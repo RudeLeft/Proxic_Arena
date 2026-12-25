@@ -68,7 +68,7 @@ services:
   init-data:
     labels:
       net.unraid.docker.icon: "https://raw.githubusercontent.com/RudeLeft/Proxic_Arena/main/docs/assets/proxic-arena-icon.png"
-    image: alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+    image: alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
     user: root
     command: sh -c "chown -R 100:101 /data && chmod 0755 /data"
     volumes:
@@ -107,13 +107,7 @@ services:
     # already configured to reach the origin on 8765.
     #
     # §1.51 permits a host port when the actual tunnel configuration
-    # requires one, which it does here. The better shape is still
-    # available: attach cloudflared to this stack's `edge` network
-    #
-    #   docker network connect proxic-arena_edge <cloudflared>
-    #
-    # point it at http://arena-server:8080, and delete this block.
-    # Then nothing is reachable from the LAN at all.
+    # requires one, which it does here.
     #
     # Override the port with PROXIC_HOST_PORT in .env if 8765 is
     # ever taken too.

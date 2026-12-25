@@ -30,7 +30,7 @@ update procedure below and the before/after report in
 `docs/features/0129-forge-2-0-16.md`. `forge-pin.properties` holds it.
 *(2026-12-06, a documentation check:)* the "Java 17 · Maven 3.9.16" line
 above is Phase 0A's toolchain. Since spec 0130 the worker is built in the
-Dockerfile's `worker` stage on Maven 3.10.2 with Temurin 25 and compiled
+Dockerfile's `worker` stage on Maven 3.10.3 with Temurin 25 and compiled
 for Java 25 (`forge-worker/pom.xml`, `maven.compiler.release`); Forge's
 own jars inside it stay Java 17 bytecode (`FORGE_WORKER_RUNTIME.md`).
 

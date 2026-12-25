@@ -36,7 +36,7 @@ object TestPostgres {
         // step 10: 16.16 -> 18.7).
         PostgreSQLContainer(
             DockerImageName
-                .parse("postgres@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71")
+                .parse("postgres@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5")
                 .asCompatibleSubstituteFor("postgres"),
         ).withDatabaseName("proxic_admin")
             .withUsername("proxic")

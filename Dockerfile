@@ -6,7 +6,7 @@
 
 # --- Stage 1: frontend ------------------------------------------------
 # Pinned by DIGEST, not just by tag (§1.58). A tag is a moving
-# pointer: `node:24.23.0-alpine` can be republished, and the build
+# pointer: `node:24.24.0-alpine` can be republished, and the build
 # that worked yesterday is then not the build that runs today. The
 # digest is the image. The tag is kept alongside it because a bare
 # digest tells a reader nothing about what it is. One exception (AGENTS
@@ -15,7 +15,7 @@
 #
 # These are manifest-LIST digests, so they still resolve per
 # architecture -- amd64 here and on the Unraid host.
-FROM node:24.23.0-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS frontend
+FROM node:24.24.0-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS frontend
 WORKDIR /src
 # package files first, so a source-only change does not re-resolve
 # every dependency.
@@ -77,7 +77,7 @@ RUN ./gradlew --no-daemon :server:installDist -x test
 # Built with Java 25 (spec 0130 step 2), to Java 25 bytecode since step 3b
 # (forge-worker/pom.xml maven.compiler.release); Forge 2.0.16's own jars
 # stay Java 17 bytecode. It runs on the runtime image's Java 25.
-FROM maven:3.10.2-eclipse-temurin-25@sha256:b4410cb65ff3657c711920266bb61a6aa66604e844a60de1524410bf90c30a3e AS worker
+FROM maven:3.10.3-eclipse-temurin-25@sha256:76d19431f9ac48f100fc7b0ba10590c643816dfbe302edc8edeca954c4772cbd AS worker
 
 # The pin, from the same file the other two builds read (§1.25).
 COPY forge-pin.properties /pin.properties

@@ -118,7 +118,7 @@ def pinned_playwright(root):
 
 def tag_key(tag):
     """(numbers padded to 6, build, variant) for tags such as 25.0.5.1_2-jdk-alpine,
-    24.23.0-alpine, 18.7-alpine, 3.24.4, 2026.11.2; None when not version-led."""
+    24.23.0-alpine, 18.7-alpine, 3.24.4; None when not version-led."""
     m = TAG.match(tag)
     if not m:
         return None

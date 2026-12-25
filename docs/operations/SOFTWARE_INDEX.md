@@ -51,8 +51,8 @@ the `Dockerfile`'s `runtime` stage.
 
 | Software | Version we use | Where it's set | Shipped? | Status |
 | --- | --- | --- | --- | --- |
-| PostgreSQL (image) | `18.7-alpine` @ `0115267ab5a5` | `docker-compose.yml`, `docker-compose.dev.yml` and `server/src/test/kotlin/net/barnflix/proxic/TestPostgres.kt`: `postgres` image | Yes (it holds the players' data) | Held on 18 (owner decision 3, spec 0130: "the most recent version that is stable and supported"; 19.0 came out 2026-11-23 and has no bug-fix release yet). Lifts when PostgreSQL 19.1 is out; a major move is a runbook, `POSTGRES_18_UPGRADE.md`. |
-| Alpine's packages in the database image (53) | as Docker built them on 2026-11-21 | comes with the image | Yes | **Waiting** on Docker's rebuild of the tag. 11 are behind Alpine 3.24 today: OpenSSL 3.5.9-r0 (3.5.10 has 10 more CVE fixes), libxml2 2.13.9-r2 (r5 has 13), zstd, BusyBox, apk-tools, libffi. None reachable here: the database is on the private Docker network without TLS, and we use no XML functions. We use the image as published (no `apk upgrade`). |
+| PostgreSQL (image) | `18.7-alpine` @ `8b91ad9fee48` | `docker-compose.yml`, `docker-compose.dev.yml` and `server/src/test/kotlin/net/barnflix/proxic/TestPostgres.kt`: `postgres` image | Yes (it holds the players' data) | Held on 18 (owner decision 3, spec 0130: "the most recent version that is stable and supported"; 19.0 came out 2026-11-23 and has no bug-fix release yet). Lifts when PostgreSQL 19.1 is out; a major move is a runbook, `POSTGRES_18_UPGRADE.md`. |
+| Alpine's packages in the database image (53) | as Docker built them on 2026-12-17, on Alpine 3.25.1 | comes with the image | Yes | Current with Docker's rebuild (moved 2026-12-25): OpenSSL 3.5.10-r0, libxml2 2.13.9-r5, zstd 1.6.0, BusyBox 1.38.0, apk-tools 3.0.12, libffi 3.8.3, which carry the fixes the build before lacked. We use the image as published (no `apk upgrade`). |
 | gosu (inside the database image) | 1.20, built with Go 1.24.6 | comes with the image | Yes | **Waiting** on Docker. It only switches the database to its own user at start. Go 1.24 is no longer supported by the Go team (1.26 and 1.27 are), so an image scanner will list Go library CVEs against it. Nothing we can change. |
 | Live Unraid database | 18.7 | the host's compose files | Yes | Current (moved 2026-12-02). |
 
@@ -123,11 +123,11 @@ libraries packed inside it, plus Forge's data files in `/app/forge/res`.
 | Forge patches | `2` | `forge_patches/` `forge_patches` | Yes | Owner-approved (VEND-002): 0001 (a leyline's last known state), 0003 (a declined attack or block tax is refunded). |
 | Gson (the worker's message format) | `2.15.0` | `forge-worker/pom.xml` `gson` | Yes | Current. |
 | Java level of the worker's compiled code | `25` | `forge-worker/pom.xml` `maven.compiler.release` | Yes | Current. Forge's own jars stay Java 17 code. |
-| Worker build image (Maven 3.10.2, Temurin 25.0.5.1+2, Ubuntu 26.04, git 2.53.0) | `3.10.2-eclipse-temurin-25` @ `b4410cb65ff3` | `Dockerfile` `worker` stage, `maven` image | Build | Current. |
+| Worker build image (Maven 3.10.3, Temurin 25.0.5.1+2, Ubuntu 26.04, git 2.53.0) | `3.10.3-eclipse-temurin-25` @ `76d19431f9ac` | `Dockerfile` `worker` stage, `maven` image | Build | Current. |
 | maven-surefire-plugin (runs the worker's tests) | `3.6.1` | `forge-worker/pom.xml` `maven-surefire-plugin` | Build | Current. |
 | maven-shade-plugin (packs the worker jar) | `3.6.2` | `forge-worker/pom.xml` `maven-shade-plugin` | Build | Current. |
 | properties-maven-plugin (reads the Forge pin) | `1.4.0` | `forge-worker/pom.xml` `properties-maven-plugin` | Build | Current. |
-| Maven's built-in plugins (compiler 3.16.0, jar 3.5.1, resources 3.5.0, install 3.2.0) | Maven 3.10.2's defaults | the Maven image | Build | Current (the newest of each 3.x). |
+| Maven's built-in plugins (compiler 3.16.0, jar 3.5.1, resources 3.5.0, install 3.2.0) | Maven 3.10.3's defaults | the Maven image | Build | Current (the newest of each 3.x). |
 | JUnit Jupiter (worker tests) | `5.14.5` | `forge-worker/pom.xml` `junit-jupiter` | Test | Held with the server's JUnit. |
 | Forge's own build plugins (compiler 3.8.1, checkstyle 10.18.2 and others, used when the image builds Forge) | Forge's | Forge's `pom.xml` | Build | Forge's. |
 | **Guava** (inside the worker jar, from forge-core) | 33.3.1-android (2024) | Forge's `forge-core/pom.xml` | Yes | Forge's. **Has a high-rated advisory, GHSA-xxph-c9ww-hj94** (fixed in 33.7.2). Not reachable: it needs Java-serialized input, and the worker reads only JSON. Report only (VEND rules). |
@@ -152,8 +152,8 @@ libraries packed inside it, plus Forge's data files in `/app/forge/res`.
 
 | Software | Version we use | Where it's set | Shipped? | Status |
 | --- | --- | --- | --- | --- |
-| Node.js (builds the pages; runs the checks) | `24.23.0` | `.nvmrc`, CI `node-version` | Build | **Held** on 24 (owner decision 5). Node 24 is in maintenance to 2028-04-30; Node 26 is the active LTS. |
-| Node build image (with npm 11.21.3) | `24.23.0-alpine` @ `da569d43a16b` | `Dockerfile` `frontend` stage, `node` image | Build | Current. |
+| Node.js (builds the pages; runs the checks) | `24.24.0` | `.nvmrc`, CI `node-version` | Build | **Held** on 24 (owner decision 5). Node 24 is in maintenance to 2028-04-30; Node 26 is the active LTS. |
+| Node build image (with npm 11.21.3) | `24.24.0-alpine` @ `deb5d6677935` | `Dockerfile` `frontend` stage, `node` image | Build | Current. |
 | Vite (builds and bundles the pages) | `8.4.1` | `frontend/package.json` `vite` | Build | Current. Brings Rolldown 1.3.4 (1.4.0 exists; Vite 8.4.1 asks for 1.3), lightningcss and PostCSS. |
 | @vitejs/plugin-react | `6.3.1` | `frontend/package.json` `@vitejs/plugin-react` | Build | Current. |
 | TypeScript | `5.9.3` | `frontend/package.json` `typescript` | Build | **Held** on 5.9 (owner decision 4). 7.0.2 is newest; typescript-eslint 8.74.0 also accepts only TypeScript below 6.1. |
@@ -197,7 +197,7 @@ Actions are pinned by exact tag, not by commit.
 | docker/setup-buildx-action | `v4.4.1` | `docker/setup-buildx-action` | Build | Current. |
 | docker/build-push-action | `v7.4.0` | `docker/build-push-action` | Build | Current. |
 | Java in CI | `25`, `17` | `ci.yml` `java-version` | Build | Major only: setup-java takes the runner's cached Temurin (25.0.5.1+2 and 17.0.21.1+2 today). |
-| Node in CI | `24.23.0` | `ci.yml` `node-version` | Build | Held on 24 (above). |
+| Node in CI | `24.24.0` | `ci.yml` `node-version` | Build | Held on 24 (above). |
 | Python 3 (runs `scripts/` and `ci/` checks; standard library only) | the runner's, 3.14.4 | not set | Build | Unpinned on purpose: every script uses only Python's own library. |
 | `webp` (apt, for the server's picture tests) | the runner's, 1.5.0 | `ci.yml` `apt-get install webp` | Test | Unpinned. Older than the image's libwebp 1.6.0; the browser tests use the image, so 1.6.0 is still tested end to end. |
 | Playwright's system libraries and fonts | Ubuntu's | `ci/browser-deps.sh` (`npx playwright install-deps`, the packages cached between runs) | Test | Unpinned (Ubuntu's packages). |
@@ -210,8 +210,7 @@ Actions are pinned by exact tag, not by commit.
 | Software | Version we use | Where it's set | Shipped? | Status |
 | --- | --- | --- | --- | --- |
 | Our app image | `latest` | `docker-compose.yml` and `docker-compose.ci.yml` (default), `ghcr.io/rudeleft/proxic_arena` | Yes | Floating on purpose: `latest` moves only when a release is published (`.github/workflows/release.yml`, spec 0146 "Releases only"), to the image CI tested on that release's commit; every fully green push to main moves `main` and `<sha>` instead. |
-| Folder-owner helper (`init-data`, Unraid only) | `3.24.4` @ `f59abe656b69` | `docker-compose.unraid.yml` `alpine` image | Yes (runs on the host at each start) | Current tag and digest. Docker rebuilds `alpine` only at point releases, so its own packages lag Alpine's fixes (it only runs `chown`, then stops). |
-| Cloudflare tunnel (optional, profile `edge`, not used live) | `2026.11.2` @ `55c7e3e8d89d` | `docker-compose.yml` `cloudflare/cloudflared` image | No | Current. The live tunnel runs outside this stack, on the host. |
+| Folder-owner helper (`init-data`, Unraid only) | `3.25.1` @ `deacde40308b` | `docker-compose.unraid.yml` `alpine` image | Yes (runs on the host at each start) | Current tag and digest. Docker rebuilds `alpine` only at point releases, so its own packages lag Alpine's fixes (it only runs `chown`, then stops). |
 | Local stacks (a, the owner's, on 8080, `docker-compose.local.yml`; test stacks b-z on 8081 up, `ci/test-stack.sh`, the same `docker-compose.ci.yml` as GitHub's, spec 0280) | built from the tree | `docker-compose.local.yml`, `docker-compose.ci.yml` | PC | Built locally (`proxic-arena-local`). |
 | Unraid and its Docker Compose Manager plugin | the host's | not in the repository | Yes (the host) | Not checkable from here; `UNRAID_INSTALL.md` was verified on Unraid 6.12/7.x. |
 | Email (SMTP), Discord and Cloudflare (DNS, tunnel) | services, not software we version | Admin's Email Account tab and Discord box (or `.env`, `PROXIC_SMTP_*`, `PROXIC_DISCORD_*`) | Yes | Outside services. |
@@ -235,8 +234,8 @@ owner's call. Nothing here ships.
 | --- | --- | --- | --- |
 | Java 25 (local JDK, for the server toolchain and the worker) | 25.0.5.1+2 | 25.0.5.1+2 | In `local/jdk/` (git-ignored); point `JAVA_HOME_25_X64` at it. |
 | Java 17 (Gradle runs on it; `JAVA_HOME`) | 17.0.20.1 | 17.0.21.1 | One security update behind. |
-| Maven | 3.9.16 | 3.10.2 | A 3.9 still builds the worker. |
-| Node.js / npm | 24.21.0 / 11.19.0 | 24.23.0 / 11.21.3 | **Misses two Node security releases** (24.22.1, 24.22.3). |
+| Maven | 3.9.16 | 3.10.3 | A 3.9 still builds the worker. |
+| Node.js / npm | 24.21.0 / 11.19.0 | 24.24.0 / 11.21.3 | **Misses three Node security releases** (24.22.1, 24.22.3, 24.24.0). |
 | Python | 3.14.6 | 3.14.10 | |
 | Docker Desktop (engine, Compose, Buildx) | 29.9.3, 5.7.1, 0.38.1 | 29.10.1, 5.8.1, 0.39.1 | |
 | Git / GitHub CLI | 2.55.0 / 2.102.0 | 2.56.1 / 2.106.0 | |
@@ -254,7 +253,7 @@ owner's call. Nothing here ships.
 | Node 24 | Owner decision 5. | The owner's word. |
 | TypeScript 5.9 | Owner decision 4; typescript-eslint also stops below 6.1. | The owner's word and a typescript-eslint for the newer TypeScript. |
 | Playwright 1.64.1 | 1.65.x's Firefox crashes our pages in CI; 1.65.2 tried 2026-12-02, same crash (CI run 47018973597, spec 0130 step 8e). Its cost: CI tests older browsers than players use (above). | A Playwright whose Firefox passes the "Other engines" job. |
-| The database image's packages | We use Docker's image as published. | Docker rebuilding `postgres:18.7-alpine`, then its new digest here. |
+| The database image's packages | We use Docker's image as published. | Each time Docker rebuilds `postgres:18.7-alpine` (last taken 2026-12-25), its new digest here. |
 | Guava and Forge's other libraries | Forge's choice (VEND rules). | A Forge release that moves them, taken by owner decision. |
 
 ## How to check each layer for updates

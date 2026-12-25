@@ -285,7 +285,7 @@ Three rules shape all of it:
 | Server | Kotlin 2.0.21 (K2), Ktor 3.2.4 (Netty 4.2.21; kotlinx-coroutines 1.10.2, kotlinx-serialization 1.8.1, kotlinx-io 0.7.0; Ktor 3.2 is the newest line built with a Kotlin 2.0 can read), Java 25 (Temurin 25.0.5.1; compiled to Java 17 bytecode), Gradle 9.9.3 (runs on Java 17: Kotlin 2.0.21 cannot run inside Java 25); the image runs the Temurin 25 JRE on Alpine 3.24 with Alpine's newest security fixes taken at build time (AGENTS ENV-003's exception, 2026-12-02) |
 | Database | PostgreSQL 18.7 (since spec 0130 step 10; moving a 16 database: `docs/operations/POSTGRES_18_UPGRADE.md`), Flyway 13.13.0 (supports PostgreSQL 12-18), HikariCP 7.1.0, PostgreSQL JDBC driver 42.7.15 |
 | Frontend | React 19.3.1, React Router 8.5.3 (the `react-router` package; `react-router-dom` ended at 7), Vite 8.4.1 (Rolldown), TypeScript 5.9.3; board is DOM + SVG. PixiJS is a written contingency, not installed (`docs/architecture/BATTLEFIELD_RENDERING.md`; removed in spec 0260) |
-| Worker | Java 25 (built with it, runs on it; Java 25 bytecode since spec 0130 step 3b, so it needs Java 25 to run; Forge 2.0.16's own jars are Java 17 bytecode), Maven 3.10.2 (the image's build; a developer's 3.9 still builds it), Gson 2.15.0 for the protocol, `forge-core` + `forge-game`, and `forge-ai` for three checks (can this be paid now? what does it cost now? which cards could convoke or improvise it?) |
+| Worker | Java 25 (built with it, runs on it; Java 25 bytecode since spec 0130 step 3b, so it needs Java 25 to run; Forge 2.0.16's own jars are Java 17 bytecode), Maven 3.10.3 (the image's build; a developer's 3.9 still builds it), Gson 2.15.0 for the protocol, `forge-core` + `forge-game`, and `forge-ai` for three checks (can this be paid now? what does it cost now? which cards could convoke or improvise it?) |
 | Tests | Vitest 5.1.2 with jsdom 31.0.1, JUnit 5.14.5 (JUnit 6 needs Kotlin 2.2), Testcontainers 2.0.5, Playwright 1.64.1 (held, spec 0130 step 1 follow-up) |
 | Analysis | ESLint 10.16.0 (typescript-eslint 8.74.0; `eslint-plugin-react-hooks` 7.1.1 with only its two 5.x rules, spec 0131), Prettier 3, ktlint 1.8.0 (Gradle plugin 14.2.0), detekt 1.23.8 |
 
@@ -296,9 +296,7 @@ the five its entrypoint needs to step down from root to the postgres
 user (CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID). On Unraid a
 short-lived `init-data` container runs as root, with every capability
 dropped but the three its chown needs (CHOWN, FOWNER, DAC_OVERRIDE) and
-`no-new-privileges`, only to set the data folder's owner. The optional
-`cloudflared` service (profile `edge`, not used live) has no extra
-hardening. See `docs/history/phases/phase-01/PHASE_01_BASELINE_REVIEW.md`.
+`no-new-privileges`, only to set the data folder's owner. See `docs/history/phases/phase-01/PHASE_01_BASELINE_REVIEW.md`.
 
 Every library and base image version is pinned exactly, and listed in
 `docs/operations/SOFTWARE_INDEX.md`. The one
@@ -402,8 +400,6 @@ a rebuild is seconds rather than an image build. Vite serves the page
 on <http://localhost:5173> and proxies `/api` and `/ws` to Ktor on
 8080, so the browser talks to one origin and no CORS config exists.
 
-`cloudflared` is **not** required for local development.
-
 ## Production-style local startup
 
 ```bash
@@ -419,13 +415,6 @@ own publishes **nothing**, so the safe configuration is the default
 rather than the one you have to remember (§1.51, §1.99). Live, the
 Unraid file publishes host port 8765 for the tunnel, which runs outside
 the stack (see "Cloudflare Tunnel deployment" below).
-
-To include the stack's own Cloudflare edge instead (an option, unused
-live and never run):
-
-```bash
-docker compose --profile edge up -d
-```
 
 ## Shutdown
 
@@ -475,7 +464,6 @@ suite telling you the truth rather than flattering you.
 ```bash
 docker compose logs -f arena-server     # server
 docker compose logs -f postgres         # database
-docker compose --profile edge logs -f cloudflared
 ```
 
 A worker's stdout is the protocol channel, and its stderr never reaches
@@ -546,12 +534,6 @@ Amendment 2 allows this). PostgreSQL is never exposed. Acceptance tests
 P1-R through P1-U passed on 2026-10-15
 (`docs/history/phases/phase-01/PHASE_01_EXIT_GATE.md`);
 `docs/operations/UNRAID_INSTALL.md` Step 9 repeats them from outside.
-
-The stack's own `cloudflared` service (profile `edge`, reaching the
-server over the `edge` network with no host port) is an option that
-has **never been run**; nothing here describes it as working (§1.71).
-Its token would come from the Unraid environment, never from the
-repository.
 
 ## Updating a base image
 

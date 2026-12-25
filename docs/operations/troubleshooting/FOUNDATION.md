@@ -365,8 +365,7 @@ docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --force-r
 (§1.51). Live on Unraid, the setup script's `COMPOSE_FILE` adds
 `docker-compose.unraid.yml`, which publishes host port 8765, and the
 Cloudflare tunnel runs as its own container outside the stack reaching
-that port; the stack's own `edge` tunnel is an unused option. To drive
-it locally, add the override:
+that port. To drive it locally, add the override:
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
@@ -387,26 +386,16 @@ old build, which looks exactly like a change that had no effect.
 
 ## Cloudflare tunnel disconnected
 
-> Not yet verified in this project. The entries below come from the
-> specification, not from a run.
-
-- The token is wrong or expired. It comes from the Unraid
-  environment, never from the repository.
-- `docker compose --profile edge logs -f cloudflared` — the edge
-  service only starts under that profile.
-- An empty `CLOUDFLARE_TUNNEL_TOKEN` fails inside the container
-  rather than blocking the whole stack from starting. That is
-  deliberate: a required-variable marker on a profiled service makes
-  `docker compose up` fail for everyone not running the edge.
+The tunnel is its own container on the Unraid host, not part of this
+stack: look at that container's state and log in Unraid. Its token and
+settings are kept there, never in this repository.
 
 ## proxic.barnflix.net does not reach Arena Server
 
 - On the live host the tunnel's `cloudflared` runs **outside** this
   stack and reaches the server on the host's port 8765 (PHASE 1
   AMENDMENT 2, `docker-compose.unraid.yml`). The tunnel's public
-  hostname must point there. (The `edge` profile's in-stack
-  `cloudflared`, routing to `arena-server:8080`, is the other shape the
-  compose file allows; it is not the one in use.)
+  hostname must point there.
 - `docker compose ps` — the server must be `healthy`, not merely
   `Up`.
 - Test the origin from the host before blaming the edge:

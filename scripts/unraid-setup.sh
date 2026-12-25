@@ -96,16 +96,6 @@ for pair in "PROXIC_SESSION_SECRET 32" "POSTGRES_PASSWORD 16"; do
     esac
 done
 
-# The tunnel runs OUTSIDE this stack on this host, reaching the
-# origin on the published port, so the compose service behind the
-# `edge` profile is unused and its token must be empty rather than
-# the word "changeme" -- which would otherwise look like a secret
-# somebody forgot.
-case "$(current .env CLOUDFLARE_TUNNEL_TOKEN)" in
-    changeme) set_var .env CLOUDFLARE_TUNNEL_TOKEN ""
-              say "Cleared CLOUDFLARE_TUNNEL_TOKEN (the tunnel runs outside this stack)" ;;
-esac
-
 chmod 600 .env 2>/dev/null || true
 
 say ""
