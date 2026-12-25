@@ -140,3 +140,31 @@ offender list empty. Then the flake list is worked and the hunting stops.
    On the 2026-12-23 local report it found one: `match-no-words-0265` passed at 183 s of 300 s (61%).
 6. AGENTS TEST-013 items 1, 2 and 4 and its gate, and `docs/testing/PREFLIGHT.md`, say all of this; the new
    self-tests run in CI's checks job.
+
+### Stage 2 (2026-12-25)
+
+The plan: Canvas 74 section 11. The owner chose option A for the deadline rules: they turn the daily run red and
+never block a push.
+
+1. **The standard:** `docs/standards/TESTING.md`, rules T1-T11, each naming its check; AGENTS TEST-015 points to it.
+2. **The check:** `ci/check-testing.mjs` (self-tested) holds T1 (helper copies by exported name; game loops without
+   `driveGame`), T2 (`waitForTimeout` without a `// still:` reason), T3 (limits over 300 s for a game test, 45 s for
+   a page test, and stuck watches over 120 s, without a `// limit:` reason), T5 (names; one game file per feature),
+   T8 (an open flake row's wording) and T9 (no stack started outside `ci/test-stack.sh`). It runs in CI's checks job,
+   so also in the preflight gate. Its lists, `ci/testing-offenders.json`, started with today's code: 64 helper
+   copies, 24 own game loops, 360 pauses in 116 files, 132 limits and 28 watches over the table, 20 names, and 123
+   game files not yet sorted by feature. The lists may not grow against main's copy (the checks job fetches it).
+   `--shrink` lowers them, never raises or adds. The canvas's counts (21 copies, 26 loops, 34 watches) came from a
+   rougher search; the check's are the record.
+3. **The daily deadlines:** the "Overdue" job of `.github/workflows/speed-daily.yml` runs
+   `node ci/check-testing.mjs --overdue`: close calls on the record for 7 days and still on it (T7), flake rows seen
+   twice and still open (T8), and yesterday's passed runs over 30 min or a machine over 15 (T10; each run timed from
+   its latest attempt). `T10budgets` lets machines run longer for now, at their current time-outs (browser 25 min,
+   the browser machine with the server tests 35, the Mechanics Lab 35, other engines 30, server tests 20, the image
+   build 30); stages 3 and 4 lower them. Its first local run, 2026-12-25, named three runs of 2026-12-24 (before
+   stage 1) over 30 min.
+4. **The flake list's open rows** now say "Open -- seen once" or "Open -- not seen". The match-speed row (seen twice)
+   is closed: the check that failed, one game judged alone on the push run, moved to the daily median of 5 in
+   stage 1 (T11).
+5. **T6** waits for stage 4's page-marker check. **T4** and **T11** are the existing `ci/check-luck.mjs` and
+   `ci/browser-shard.mjs --check`.

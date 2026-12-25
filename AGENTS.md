@@ -117,6 +117,7 @@ you were asked to do, stop and say so.
 | `docs/history/phases/phase-NN/` | **Frozen.** The main build's phase documents (specifications, amendments, deliverables, audits, exit gates, research). Never edited (PHASE-002). The code cites them by section, e.g. "PHASE_06 §6.17". Phase 0's **rules** still bind (`PHASE_00_..._SUPERSEDED.md`); Phase 0B's deferred-question triggers still apply (PHASE-004). |
 | `docs/operations/` | Installing, updating and rolling back on Unraid (`UNRAID_INSTALL.md`, `UPDATING.md`), the Discord voice setup (`DISCORD_SETUP.md`, specs 0155-0156) and the one-time PostgreSQL 16 to 18 move (`POSTGRES_18_UPGRADE.md`, done 2026-12-02); `troubleshooting/` when something misbehaves. |
 | `docs/standards/PHASE_12_APPROVED_STANDARDS.md` | Phase 12's approved standards (Standards 1-7, each with its decisions): binding on the game screen and the pages. |
+| `docs/standards/TESTING.md` | The testing standard (spec 0280 stage 2): rules T1-T11, each with its check, and the shrink-only offender lists (TEST-015). |
 | `docs/register/` | The live registers Phase 12 began: `RULES_FIDELITY.md` and `RULES_DISCREPANCIES.md` (ARCH-007), the rules index `CR_RULE_NUMBERS.txt`, the card register's behaviour groups and their evidence, and the compliance matrix, each kept up to date by the scripts and checks that read it. |
 | `docs/decisions/DECISIONS.md`, `docs/decisions/CANVAS_INDEX.md` | Owner decisions from Decision 130 (1-129 are in `docs/history/phases/phase-12/PHASE_12_DECISIONS.md`) and every canvas, Canvas 1 on. |
 | `docs/testing/PREFLIGHT.md` | The local preflight run before every push (`node ci/preflight.mjs`, TEST-013). |
@@ -1295,6 +1296,18 @@ Release-blocking. Treat every rule here as security, not presentation.
   aside); since spec 0262 a role however it reaches an element (in a
   constant, a choice, an object spread onto it, or `createElement`), and
   an SVG's `focusable`; `alt={""}` passes as `alt=""` does. _AUTO (no pieces); REVIEW (what a test reads)._
+- **TEST-015 — MUST:** Follow the testing standard,
+  `docs/standards/TESTING.md`: rules T1-T11, each with its check. Where
+  today's tests break a rule, `ci/testing-offenders.json` lists them and
+  may only shrink: a new offender is refused, and a cleaned file lowers
+  its list (`node ci/check-testing.mjs --shrink`). The deadline rules (a
+  close call for a week, a flake seen twice and still open, a run over its
+  time budget) turn the daily run red and never block a push. *(added
+  2026-12-25, owner, by prompt: spec 0280 stage 2, Decision 156, Canvas
+  74 section 11 option A.)* **Gate:** `node ci/check-testing.mjs
+  --self-test && node ci/check-testing.mjs` in CI's checks job (and so in
+  the preflight gate); `node ci/check-testing.mjs --overdue` in
+  `.github/workflows/speed-daily.yml`. _AUTO._
 
 ---
 

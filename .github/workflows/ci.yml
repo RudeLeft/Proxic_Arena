@@ -306,6 +306,11 @@ jobs:
       # Spec 0271 (TEST-013 item 5): every browser game and Lab scenario sets its cards or says
       # why any shuffle will do; no Lab scenario replays its own games.
       - run: node ci/check-luck.mjs --self-test && node ci/check-luck.mjs
+      # Spec 0280 stage 2 (docs/standards/TESTING.md): the testing rules about the code, each
+      # against its list of today's offenders, which may only shrink (compared with main's copy).
+      # (main's copy is fetched for the comparison; this PC's checkout has it already.)
+      - run: git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main || true
+      - run: node ci/check-testing.mjs --self-test && node ci/check-testing.mjs
       # Spec 0209 (AGENTS ARCH-007): every spec from 0169 has its rules-fidelity row, every
       # cited Comprehensive Rules number exists (CR_RULE_NUMBERS.txt), every RD entry is whole.
       - run: python3 -I -X utf8 scripts/check-rules-fidelity.py --self-test && python3 -I -X utf8 scripts/check-rules-fidelity.py

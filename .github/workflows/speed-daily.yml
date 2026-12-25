@@ -9,6 +9,11 @@
 # judges the MEDIAN of each number against the same limits (frontend/e2e/speed-budgets.ts,
 # CI_TIMINGS, unchanged). A red run is still a defect: it is fixed (a flake row, AGENTS
 # TEST-013), but it never blocks a push or a release.
+#
+# The same run lists what is overdue (spec 0280 stage 2, owner 2026-12-25, option A): a test
+# in the close-call record for a week, a flake seen twice and still open, yesterday's runs
+# over their time budgets (TESTING.md T7, T8, T10). It turns this run red and names them; it
+# never blocks a push.
 name: Daily speed run
 
 on:
@@ -153,3 +158,20 @@ jobs:
       # its limit fails the run (fixed as a defect, never a release gate).
       - name: Judge the median of each number
         run: node ci/speed-median.mjs "$RUNNER_TEMP"/games/speed-*
+
+  overdue:
+    name: Overdue (T7, T8, T10)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "24.24.0"
+      - name: What is overdue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node ci/check-testing.mjs --overdue
