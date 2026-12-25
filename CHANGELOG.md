@@ -4,6 +4,13 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.131.0 — 2026-12-25
+
+- **Build a deck for Commander or another format, to play somewhere else.** Under the deck's name in the Deck Builder, "For any format" opens the list of formats. Every game in Arena is still Open Format.
+- **Search by format.** Format, under Card name, follows the open deck or can be picked for one search: cards that can be played, that are banned, or that are limited to one copy. For Commander, Game Changers can be left out or shown alone.
+- **See what to fix.** A deck with a format has a folded bar at its bottom, such as "Commander check: 3 to fix". Click it for the deck's size, copies and banned cards, and its Game Changers by name. It never stops you putting the deck in Deck Depot.
+- **Download asks which file you want:** the plain list as before, or every card's details for other programs.
+
 ## 1.130.0 — 2026-12-25
 
 - **Choose the columns of the Deck Builder's list.** A Columns button shows in the List view. Set, Year, Ability, Mana value, Colors and Rules text can be added, and any column but the Name taken away. Drag a heading to move its column, and drag the line beside it to make it wider or narrower. Your columns are the same on every computer, and Reset puts the starting ones back.

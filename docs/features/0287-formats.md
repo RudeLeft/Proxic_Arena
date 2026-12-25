@@ -1,6 +1,6 @@
 # 0287 — The formats (Phase 13, P13-14)
 
-**Status:** Built. Approved (Decision 164, 2026-12-25), under the locked Phase 13 paper (Decision 143), "Step 14". The
+**Status:** Built, released in 1.131.0 (2026-12-25). Approved (Decision 164, 2026-12-25), under the locked Phase 13 paper (Decision 143), "Step 14". The
 canvas is `local/notes/canvases/canvas-87-formats/index.html`.
 
 ## What players see
