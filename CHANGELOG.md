@@ -4,6 +4,12 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.126.1 — 2026-12-25
+
+- **Newer software underneath.** The page is built with Node 24.24.0 (a security release) and the game engine's worker with Maven 3.10.3. Nothing in a game or on a page looks or works differently.
+- **For whoever runs the server: the compose files changed.** The database stays PostgreSQL 18.7 on a rebuilt image with security fixes in its libraries, and the folder helper moves to Alpine 3.25.1. These two arrive only with a `git pull` in the stack's folder before Update Stack.
+- **The stack's own Cloudflare service is gone.** It was switched off and never used. A Cloudflare tunnel that runs as its own container, as on the live server, is not affected. `CLOUDFLARE_TUNNEL_TOKEN` in `.env` is no longer read and can be deleted.
+
 ## 1.126.0 — 2026-12-25
 
 - **The Deck Builder is open to every player.** A new Deck Builder button in the top bar opens a page where you search every card, build a deck, check its stats, bring a list in or download one, and put the finished deck in Deck Depot. An unfinished deck is saved as you go and is there when you come back.

@@ -18,7 +18,7 @@ From here the project grows **one feature at a time** (owner decision,
 2026-11-06 with **1.45.0**, Phase 10 (animation: nothing on the
 battlefield jumps) closed 2026-11-19 with **1.73.0**, and Phase 11
 (efficiency) was accepted 2026-11-29 and **1.77.0** released 2026-11-29;
-the specs since then shipped in 1.78.0-1.126.0 (the latest, 2026-12-25).
+the specs since then shipped in 1.78.0-1.126.1 (the latest, 2026-12-25).
 Phase 12 (Battlefield Standardization) ran 2026-12-08 to 2026-12-22 and was
 accepted on 2026-12-22 with **1.119.0** (`docs/history/phases/phase-12/`).
 No phase is active. How new work happens:

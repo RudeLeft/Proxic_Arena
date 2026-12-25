@@ -612,3 +612,14 @@ routes (search, look-ups, working decks, Put in Deck Depot, Print proxies) and D
 Print proxies. Each player sees and changes only their own working decks, as before. The picture copy was still
 running; a picture not yet copied is copied when a card is opened. Spec 0282. Next: Canvas 83 for step 10
 (Comparison).
+
+## Decision 159 — the stack's own Cloudflare service is removed
+
+2026-12-25. The owner runs Cloudflare's tunnel in a separate container and
+asked how Arena uses Cloudflare. Asked whether to remove the spare
+`cloudflared` service from the stack file: "Yes remove it and all code related
+to it. There is no reason to keep it". Gone in 1.126.1: the service, its token
+setting, the setup script's step and its instructions. What stays is what the
+live tunnel needs: the published port 8765, and reading a player's address from
+`CF-Connecting-IP`. The same release carries the software updates the owner
+approved the same day (GitHub issues 8, 11, 14 and 15).
