@@ -23,8 +23,8 @@ import { expect, test } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { clearEverything, sharedDeck, startAMatch, relay } from "./match-helpers";
-import { still } from "./game-kit";
+import { clearEverything, sharedDeck, startAMatch, relay, takeOver } from "./match-helpers";
+import { shooter, still } from "./game-kit";
 
 type Frame = Record<string, unknown>;
 const SHOTS = process.env.PROXIC_SHOTS ?? join(process.cwd(), "test-results", "seen");
@@ -41,7 +41,7 @@ test("0266: the taste notes, seen on the game page", async ({ browser }) => {
   await signInAs(guest, secondUser, secondPassword);
   await clearEverything(guest);
   const g = await relay(guest);
-  const shot = (name: string) => guest.screenshot({ path: join(SHOTS, `0266-${name}.png`) });
+  const pic = shooter(SHOTS, { prefix: "0266-" });
 
   try {
     const deck = await sharedDeck(
@@ -51,8 +51,7 @@ test("0266: the taste notes, seen on the game page", async ({ browser }) => {
     );
     // luck: the boards are faked over the socket; a hand card only lends its picture
     await startAMatch(host, guest, deck);
-    await expect.poll(() => g.seat > 0, { timeout: 120_000 }).toBe(true);
-    g.holding = true;
+    await takeOver([guest, g]);
 
     const snap = JSON.parse(g.lastSnap) as { state: Record<string, unknown> };
     const you = g.seat;
@@ -145,7 +144,7 @@ test("0266: the taste notes, seen on the game page", async ({ browser }) => {
     const groups = guest.locator(".gs-win-groups .gs-win-group");
     await expect(groups).toHaveCount(7);
     await still(guest);
-    await shot("1-list-choices");
+    await pic(guest, "1-list-choices");
     const boxes = await groups.evaluateAll((els) =>
       els.map((e) => e.getBoundingClientRect()).map((r) => ({ x: r.x, y: r.y })),
     );
@@ -186,7 +185,7 @@ test("0266: the taste notes, seen on the game page", async ({ browser }) => {
     });
     await expect(guest.locator(".gs-dial")).toBeVisible();
     await still(guest);
-    await shot("2-choose-x");
+    await pic(guest, "2-choose-x");
     await expect.soft(guest.locator(".gs-dial-n")).toHaveText("0");
     await expect.soft(guest.locator(".gs-dial-go")).toHaveText("Cast Fireball with X = 0");
 
@@ -218,7 +217,7 @@ test("0266: the taste notes, seen on the game page", async ({ browser }) => {
     ask(fireball([]));
     await expect(guest.locator(".gs-question-title")).toBeVisible();
     await still(guest);
-    await shot("3-fireball-none");
+    await pic(guest, "3-fireball-none");
     await expect.soft(guest.locator(".gs-question-title")).toHaveText("Choose up to 8 targets");
     await expect.soft(win.locator(".gs-pick-count")).toHaveText("None chosen yet");
     await expect.soft(win.locator(".gs-win-btn", { hasText: "Cast with no target" })).toBeVisible();
@@ -226,7 +225,7 @@ test("0266: the taste notes, seen on the game page", async ({ browser }) => {
     ask(fireball(["card:9821", `player:${them}`]));
     await expect(win.locator(".gs-pick-count")).toBeVisible();
     await still(guest);
-    await shot("3-fireball-two");
+    await pic(guest, "3-fireball-two");
     await expect.soft(win.locator(".gs-pick-count")).toHaveText("2 chosen");
     await expect.soft(win.locator(".gs-win-btn-main")).toHaveText("Done with 2 targets");
 
@@ -252,7 +251,7 @@ test("0266: the taste notes, seen on the game page", async ({ browser }) => {
     });
     await expect(guest.locator(".gs-question-title")).toBeVisible();
     await still(guest);
-    await shot("4-brutality-drain");
+    await pic(guest, "4-brutality-drain");
     await expect
       .soft(guest.locator(".gs-question-title"))
       .toHaveText("Target opponent loses 2 life and you gain 2 life");
@@ -275,7 +274,7 @@ test("0266: the taste notes, seen on the game page", async ({ browser }) => {
     const coin = guest.locator(".bf-xmed");
     await expect(coin).toBeVisible();
     await still(guest, 15_000);
-    await shot("5-x-coin");
+    await pic(guest, "5-x-coin");
     const rail = (await guest.locator(".bf-rail").boundingBox())!;
     const c = (await coin.boundingBox())!;
     expect
@@ -289,7 +288,7 @@ test("0266: the taste notes, seen on the game page", async ({ browser }) => {
     });
     await expect(guest.locator(".gs-next")).toBeVisible();
     await still(guest, 15_000);
-    await shot("10-bolt-at-their-angel");
+    await pic(guest, "10-bolt-at-their-angel");
     await expect.soft(guest.locator(".gs-next")).toContainText(`→ ${theirName}'s Serra Angel`);
     await expect
       .soft(guest.locator(".gs-next .bf-said-theirs", { hasText: "Serra Angel" }))
@@ -305,7 +304,7 @@ test("0266: the taste notes, seen on the game page", async ({ browser }) => {
     });
     await expect(guest.locator(".gs-next")).toBeVisible();
     await still(guest, 15_000);
-    await shot("10-counterspell-at-copy");
+    await pic(guest, "10-counterspell-at-copy");
     await expect.soft(guest.locator(".gs-next")).toContainText("→ a copy of your Grapeshot");
     await expect
       .soft(guest.locator(".gs-next .bf-said-mine", { hasText: "your Grapeshot" }))
@@ -342,7 +341,7 @@ test("0266: the taste notes, seen on the game page", async ({ browser }) => {
     const early = await edgeSeen();
     expect.soft(early.first, "their red edge from its first frame").toBe(early.red);
     await still(guest);
-    await shot("6-their-cast");
+    await pic(guest, "6-their-cast");
     const settled = await edgeSeen();
     expect.soft(settled.first, "their red edge once it has risen").toBe(settled.red);
 
@@ -363,7 +362,7 @@ test("0266: the taste notes, seen on the game page", async ({ browser }) => {
     });
     await expect(guest.locator('[data-object-id="card:9841"]')).toBeVisible();
     await still(guest);
-    await shot("9-no-picture");
+    await pic(guest, "9-no-picture");
     await expect
       .soft(guest.locator('[data-object-id="card:9840"] .bf-window'))
       .toHaveText("Grizzly Bears");
@@ -392,7 +391,7 @@ test("0266: the taste notes, seen on the game page", async ({ browser }) => {
     const picture = guest.locator(".gs-win-picture .bf-card").first();
     await expect(picture).toBeVisible();
     await still(guest);
-    await shot("12-monitor-monitor");
+    await pic(guest, "12-monitor-monitor");
     const fits = await picture
       .locator(".bf-name")
       .evaluate(
@@ -433,7 +432,7 @@ test("0266: the taste notes, seen on the game page", async ({ browser }) => {
     const room = guest.locator(".gs-place span").first();
     await expect(room).toBeVisible();
     await still(guest);
-    await shot("13-dungeon");
+    await pic(guest, "13-dungeon");
     await expect
       .soft(room)
       .toContainText(

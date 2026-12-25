@@ -29,26 +29,14 @@ import {
   startAMatch,
   relay,
 } from "./match-helpers";
+import { shooter } from "./game-kit";
 
 type Frame = Record<string, unknown>;
 const SHOTS = process.env.PROXIC_SHOTS ?? join(process.cwd(), "test-results", "seen", "0177");
 const QUICK = { timeout: 5_000 };
 
 /** A picture once the page is still: cards landed, the gem's pop and burst done. */
-async function shot(page: Page, name: string) {
-  await page
-    .waitForFunction(
-      () =>
-        document
-          .getAnimations()
-          .filter((a) => a.playState === "running" && a.effect?.getTiming().iterations !== Infinity)
-          .length === 0,
-      undefined,
-      { timeout: 4_000 },
-    )
-    .catch(() => undefined);
-  await page.screenshot({ path: join(SHOTS, name) });
-}
+const snap = shooter(SHOTS, { settled: true });
 
 type Rect = { x: number; y: number; width: number; height: number };
 const overlaps = (a: Rect, b: Rect) =>
@@ -172,7 +160,7 @@ test("0177: ordering and damage by clicking; the note clear of gems; the title a
       unavailable: Object.fromEntries(cannot.map((c) => [c, hexproof])),
     });
     await expect(card(guest, ids[0]!)).toHaveAttribute("data-gem", "1", QUICK);
-    await shot(guest, "1a-guest-before-wrong-click.png");
+    await snap(guest, "1a-guest-before-wrong-click.png");
     // The first the window does not cover (it sits beside the card it points at).
     let wrong = "";
     for (const c of cannot) {
@@ -204,7 +192,7 @@ test("0177: ordering and damage by clicking; the note clear of gems; the title a
     targets([ids[0]!, them], [{ actionId: "picks:done", label: "Done", objectId: null }]);
     await expect(gPanel.locator(".gs-win-title").first()).toHaveText("2 targets chosen", QUICK);
     await expect(gPanel.locator(".gs-targets-done")).toBeEnabled();
-    await shot(guest, "2-guest-two-targets-chosen.png");
+    await snap(guest, "2-guest-two-targets-chosen.png");
     await guest.keyboard.press("Enter");
     expect(await answered(1)).toBe("picks:done");
     let n = 1;
@@ -230,14 +218,14 @@ test("0177: ordering and damage by clicking; the note clear of gems; the title a
     await expect(tile(libIds[2]!).locator(".bf-gem")).toHaveAttribute("data-gem", "1");
     await expect(tile(libIds[0]!).locator(".bf-gem")).toHaveAttribute("data-gem", "2");
     await expect(done).toBeDisabled();
-    await shot(guest, "3a-guest-order-two-of-three.png");
+    await snap(guest, "3a-guest-order-two-of-three.png");
     // A numbered one clicked: it and the ones after it are taken back.
     expect(await realClick(guest, tile(libIds[2]!))).toBe(true);
     await expect(tray.locator(".gs-pick-count")).toHaveText("0 of 3");
     for (const c of [libIds[1]!, libIds[2]!, libIds[0]!])
       expect(await realClick(guest, tile(c))).toBe(true);
     await expect(done).toBeEnabled();
-    await shot(guest, "3b-guest-order-all-numbered.png");
+    await snap(guest, "3b-guest-order-all-numbered.png");
     expect(await realClick(guest, done)).toBe(true);
     expect(await answered(++n)).toBe(`order:${libIds[1]}`);
     await guest.waitForTimeout(300);
@@ -261,7 +249,7 @@ test("0177: ordering and damage by clicking; the note clear of gems; the title a
     );
     await expect(trig.locator(".gs-pick-count")).toHaveText("1 of 3");
     await expect(trig.locator(".gs-win-btn-main")).toBeDisabled();
-    await shot(guest, "4-guest-triggers-taken-back.png");
+    await snap(guest, "4-guest-triggers-taken-back.png");
     await guest.keyboard.press("Escape");
     await expect(trig.locator(".gs-pick-count")).toHaveText("0 of 3");
 
@@ -306,21 +294,21 @@ test("0177: ordering and damage by clicking; the note clear of gems; the title a
     const left = deal.locator(".gs-deal-left");
     await expect(deal.locator(".gs-win-title")).toHaveText("Assign 5 damage", QUICK);
     await expect(left).toHaveAttribute("data-left", "5");
-    await shot(guest, "5a-guest-assign-five.png");
+    await snap(guest, "5a-guest-assign-five.png");
     const life = guest.locator(`.gs-life[data-object-id="${them}"]`);
-    const click = async (t: Locator, want: string) => {
+    const clickLeaves = async (t: Locator, want: string) => {
       expect(await realClick(guest, t)).toBe(true);
       await expect(left).toHaveAttribute("data-left", want, QUICK);
     };
-    await click(card(guest, theirs[0]!), "4");
-    await click(card(guest, theirs[0]!), "3");
-    await click(card(guest, theirs[1]!), "2");
+    await clickLeaves(card(guest, theirs[0]!), "4");
+    await clickLeaves(card(guest, theirs[0]!), "3");
+    await clickLeaves(card(guest, theirs[1]!), "2");
     // Trample too early: the player before the second blocker has enough.
-    await click(life, "1");
-    await click(life, "0");
+    await clickLeaves(life, "1");
+    await clickLeaves(life, "0");
     await expect(deal.locator(".gs-deal-why")).toContainText("Trample");
     await expect(deal.locator("[data-deal-done]")).toBeDisabled();
-    await shot(guest, "5b-guest-trample-too-early.png");
+    await snap(guest, "5b-guest-trample-too-early.png");
     // The − on the life's gem (pointed at first): one back.
     const lifeGem = life.locator(".bf-gem-damage");
     await expect(lifeGem).toHaveAttribute("data-gem", "2");
@@ -330,29 +318,29 @@ test("0177: ordering and damage by clicking; the note clear of gems; the title a
     });
     const minus = lifeGem.locator(".bf-gem-minus");
     await expect(minus).toHaveCSS("opacity", "1", QUICK);
-    await shot(guest, "5c-guest-gem-minus.png");
+    await snap(guest, "5c-guest-gem-minus.png");
     // A real click where the − shows: the gem's own face, pointed at.
     expect(await realClick(guest, minus)).toBe(true);
     await expect(left).toHaveAttribute("data-left", "1", QUICK);
-    await click(card(guest, theirs[1]!), "0");
+    await clickLeaves(card(guest, theirs[1]!), "0");
     await expect(deal.locator(".gs-deal-left")).toHaveText("All 5 assigned.");
     await expect(deal.locator("[data-deal-done]")).toBeEnabled();
     await guest.mouse.move(0, 0);
-    await shot(guest, "5d-guest-all-assigned.png");
+    await snap(guest, "5d-guest-all-assigned.png");
     // Esc starts over; then dealt again, and Enter is Done.
     await guest.keyboard.press("Escape");
     await expect(left).toHaveAttribute("data-left", "5", QUICK);
     await expect(guest.locator(".bf-gem-damage")).toHaveCount(0);
-    await click(card(guest, theirs[0]!), "4");
-    await click(card(guest, theirs[0]!), "3");
-    await click(card(guest, theirs[1]!), "2");
-    await click(card(guest, theirs[1]!), "1");
-    await click(life, "0");
+    await clickLeaves(card(guest, theirs[0]!), "4");
+    await clickLeaves(card(guest, theirs[0]!), "3");
+    await clickLeaves(card(guest, theirs[1]!), "2");
+    await clickLeaves(card(guest, theirs[1]!), "1");
+    await clickLeaves(life, "0");
     await guest.keyboard.press("Enter");
     expect(await answered(n + 1)).toBe(`damage:${theirs[0]}`);
     await guest.waitForTimeout(300);
     n = g.answers.length;
-    await shot(host, "5e-host-sees-no-damage-gems.png");
+    await snap(host, "5e-host-sees-no-damage-gems.png");
     await expect(host.locator(".bf-gem")).toHaveCount(0);
 
     // 6. Divided damage (Arc Lightning): each target at least 1.
@@ -384,12 +372,12 @@ test("0177: ordering and damage by clicking; the note clear of gems; the title a
       await expect(splitLeft).toHaveAttribute("data-left", want, QUICK);
     }
     await expect(split.locator(".gs-deal-why")).toHaveText("Each target gets at least 1.");
-    await shot(guest, "6a-guest-divide-each-needs-one.png");
+    await snap(guest, "6a-guest-divide-each-needs-one.png");
     await guest.keyboard.press("Escape");
     for (const t of [card(guest, theirs[0]!), card(guest, theirs[0]!), life])
       expect(await realClick(guest, t)).toBe(true);
     await expect(splitLeft).toHaveAttribute("data-left", "0", QUICK);
-    await shot(guest, "6b-guest-divide-two-and-one.png");
+    await snap(guest, "6b-guest-divide-two-and-one.png");
     expect(await realClick(guest, split.locator("[data-deal-done]"))).toBe(true);
     expect(await answered(n + 1)).toBe("divide:2");
   } finally {

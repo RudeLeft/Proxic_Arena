@@ -273,7 +273,7 @@ test("only what changed: taps, a targeted cast, combat, reload, a cut, a second 
     }
   };
   /** Nothing new on any socket for 7 s: the game waits on a player, so a new connection gets the last board. */
-  const still = async () =>
+  const socketsQuiet = async () =>
     expect
       .poll(() => Math.min(hostSockets.quietFor(), guestSockets.quietFor()) > 7_000, {
         timeout: 120_000,
@@ -315,13 +315,13 @@ test("only what changed: taps, a targeted cast, combat, reload, a cut, a second 
     }
 
     // The host reloads.
-    await still();
+    await socketsQuiet();
     await host.reload();
     await reopened(hostSockets, 2);
     sameAcrossConnections("host, reloaded", hostSockets, 1);
 
     // The guest's connection is cut; the page comes back on its own.
-    await still();
+    await socketsQuiet();
     expect(cut, "the guest's socket is routed").not.toBeNull();
     cut!();
     await expect
@@ -332,7 +332,7 @@ test("only what changed: taps, a targeted cast, combat, reload, a cut, a second 
 
     // A second tab of the host's.
     await playOn(15_000);
-    await still();
+    await socketsQuiet();
     const second = await hostContext.newPage();
     const secondSockets = sockets(second);
     await second.goto(host.url());

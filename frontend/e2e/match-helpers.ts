@@ -27,6 +27,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 import { emailOf, importPackage, secondUser, shareOpenDeckWith, testUser } from "./helpers";
+import { motionOver, until } from "./waits";
 import { geometry } from "../src/battlefield/layout";
 import { castingStackBox } from "../src/battlefield/stepAside";
 import { STACK_READ_SCALE } from "../src/battlefield/effects";
@@ -142,13 +143,21 @@ export async function realClick(
   if (!first) {
     // Under the big picture of a hand card the mouse still rests on: off it, as a player would.
     await page.mouse.move(0, 0);
-    await page.waitForTimeout(150);
-    first = await hitPoint(target);
+    await until(async () => (first = await hitPoint(target)) !== null, 1_000);
   }
   if (!first) return false;
   await page.mouse.move(first.x, first.y, { steps });
-  await page.waitForTimeout(150);
-  const at = await hitPoint(target);
+  // What the pointer does to it (a card rises) is over: the same point twice, 150 ms apart.
+  let at = await hitPoint(target);
+  await until(
+    async () => {
+      const before = at;
+      at = await hitPoint(target);
+      return at?.x === before?.x && at?.y === before?.y;
+    },
+    1_000,
+    150,
+  );
   if (!at) return false;
   await page.mouse.click(at.x, at.y, { button });
   return true;
@@ -287,12 +296,19 @@ export async function settle(
     quietMs = 2_000,
     timeout = 15_000,
     clock = "dom",
-  }: { quietMs?: number; timeout?: number; clock?: "dom" | "commits" } = {},
+    stackEmpty = true,
+  }: {
+    quietMs?: number;
+    timeout?: number;
+    clock?: "dom" | "commits";
+    /** False: a stack with something on it may settle too. */
+    stackEmpty?: boolean;
+  } = {},
 ): Promise<boolean> {
   const quiet = (page: Page) =>
     page
       .evaluate(
-        ({ quietMs, clock }) => {
+        ({ quietMs, clock, stackEmpty }) => {
           type Watch = { last: number; observer: MutationObserver };
           const w = window as unknown as {
             __e2eSettle?: Watch;
@@ -319,25 +335,25 @@ export async function settle(
             }
             last = w.__e2eSettle.last;
           }
-          const stack = document.querySelectorAll('button[data-zone="stack"]').length;
+          const stack = stackEmpty
+            ? document.querySelectorAll('button[data-zone="stack"]').length
+            : 0;
           const playing = document.getAnimations().some((a) => {
             const timing = a.effect?.getComputedTiming();
             return a.playState === "running" && timing?.iterations !== Infinity;
           });
           return performance.now() - last >= quietMs && stack === 0 && !playing;
         },
-        { quietMs, clock },
+        { quietMs, clock, stackEmpty },
       )
       .catch(() => false);
-  const end = Date.now() + timeout;
+  const allQuiet = async () => {
+    let all = true;
+    for (const page of pages) if (!(await quiet(page))) all = false;
+    return all;
+  };
   try {
-    while (Date.now() < end) {
-      let all = true;
-      for (const page of pages) if (!(await quiet(page))) all = false;
-      if (all) return true;
-      await pages[0]!.waitForTimeout(250);
-    }
-    return false;
+    return await until(allQuiet, timeout, 250);
   } finally {
     for (const page of pages)
       await page
@@ -733,10 +749,7 @@ export async function noteOf(
     if (tries > 0) await page.mouse.move(1, 1);
     // A window or panel still sliding away (the chat closing) may cover it for a moment.
     let at: Point | null = null;
-    for (const end = Date.now() + 3_000; !at && Date.now() < end;) {
-      at = await pointAt(page, target);
-      if (!at) await page.waitForTimeout(100);
-    }
+    await until(async () => (at = await pointAt(page, target)) !== null, 3_000);
     if (!at) return null;
     // Two frames (at most 100 ms: a page in the background draws none): the screen has
     // drawn the note of the control now under the pointer.
@@ -1226,14 +1239,16 @@ export async function cardCount(cards: Locator): Promise<number> {
  * engine owns the game).
  */
 export async function whoseTurn(a: Page, b: Page): Promise<{ asked: Page; waiting: Page }> {
-  const deadline = Date.now() + 240_000;
-  while (Date.now() < deadline) {
+  let asked: Page | undefined;
+  const found = async () => {
     // On your move: the act button ([PRIORITY]).
-    if ((await matchPanel(a).locator(PRIORITY).count()) > 0) return { asked: a, waiting: b };
-    if ((await matchPanel(b).locator(PRIORITY).count()) > 0) return { asked: b, waiting: a };
-    await a.waitForTimeout(500);
-  }
-  throw new Error("neither player was asked for a decision");
+    for (const page of [a, b])
+      if (!asked && (await matchPanel(page).locator(PRIORITY).count()) > 0) asked = page;
+    return asked !== undefined;
+  };
+  await until(found, 240_000);
+  if (!asked) throw new Error("neither player was asked for a decision");
+  return { asked, waiting: asked === a ? b : a };
 }
 
 // --- P11-D4: every browser game is P11-R4's browser gate (F-0117-E) ---------
@@ -1521,9 +1536,7 @@ export async function settlePregame(host: Page, guest: Page) {
   // The pregame questions are the opening window (keep, put back, play
   // first, begin with a card on the battlefield).
   const pregame = ".gs-opening";
-  const deadline = Date.now() + 300_000;
-
-  while (Date.now() < deadline) {
+  const over = async () => {
     const asked = (await matchPanel(host).locator(pregame).count())
       ? host
       : (await matchPanel(guest).locator(pregame).count())
@@ -1533,16 +1546,11 @@ export async function settlePregame(host: Page, guest: Page) {
     if (!asked) {
       // Either pregame is over, or the next question has not
       // arrived yet. Running is the signal that it is over.
-      if ((await gameRunning(host).count()) > 0) return;
-      await host.waitForTimeout(100);
-      continue;
+      return (await gameRunning(host).count()) > 0;
     }
 
     const options = await choices(asked);
-    if ((await options.count()) === 0) {
-      await asked.waitForTimeout(100);
-      continue;
-    }
+    if ((await options.count()) === 0) return false;
 
     // AGENTS TEST-011 — leave the pregame question to LOOK AT.
     // It is answered and gone within a second of appearing, so
@@ -1558,8 +1566,9 @@ export async function settlePregame(host: Page, guest: Page) {
       .first()
       .click({ timeout: 5_000 })
       .catch(() => undefined);
-    await asked.waitForTimeout(60);
-  }
+    return false;
+  };
+  await until(over, 300_000);
 }
 
 /**
@@ -1702,7 +1711,7 @@ const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
  * only, its tip on the point, then taken away.
  */
 export async function shootWithPointer(page: Page, file: string, points: [number, number][]) {
-  await page.evaluate((at) => {
+  await page.evaluate(async (at) => {
     const cursor = getComputedStyle(document.querySelector(".gs-screen")!).cursor;
     const url = /url\("([^"]+)"\)/.exec(cursor)?.[1] ?? "";
     for (const [x, y] of at) {
@@ -1719,9 +1728,9 @@ export async function shootWithPointer(page: Page, file: string, points: [number
         pointerEvents: "none",
       });
       document.body.append(img);
+      await img.decode().catch(() => undefined);
     }
   }, points);
-  await page.waitForTimeout(100);
   await page.screenshot({ path: join(SHOTS, file) });
   await page.evaluate(() => document.querySelectorAll(".e2e-pointer").forEach((el) => el.remove()));
 }
@@ -1975,3 +1984,18 @@ export function relay(page: Page, onBoard?: (snap: string) => void) {
     .then(() => r);
 }
 export type Relay = Awaited<ReturnType<typeof relay>>;
+
+/**
+ * From here on the test sends the boards (`relay.send`) and the server's are held back. Only once the
+ * game has opened on every page: a board sent while a page was still closing its opening window was
+ * never drawn (match-deep-dive-8, 2026-12-25: sent 20 ms after the last hand was kept, and twelve
+ * spells never showed).
+ */
+export async function takeOver(...seats: [Page, Relay][]) {
+  for (const [page, r] of seats) {
+    await expect.poll(() => r.seat > 0, { timeout: 120_000 }).toBe(true);
+    await expect(matchPanel(page).locator(".gs-opening")).toHaveCount(0, { timeout: 30_000 });
+    await motionOver(page, 15_000);
+  }
+  for (const [, r] of seats) r.holding = true;
+}

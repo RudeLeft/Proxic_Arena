@@ -34,9 +34,10 @@ import {
   relay,
   sharedDeck,
   startAMatch,
+  takeOver,
   SOON,
 } from "./match-helpers";
-import { still } from "./game-kit";
+import { shooter, still } from "./game-kit";
 
 type Frame = Record<string, unknown>;
 const SHOTS = process.env.PROXIC_SHOTS ?? join(process.cwd(), "test-results", "seen");
@@ -173,7 +174,7 @@ test("0267: the stack strips, the gold button, one count, whole names and the ro
   mkdirSync(SHOTS, { recursive: true });
   const { host, guest } = await twoPlayers(browser);
   const g = await relay(guest);
-  const shot = (name: string) => guest.screenshot({ path: join(SHOTS, `0267-${name}.png`) });
+  const pic = shooter(SHOTS, { prefix: "0267-" });
   try {
     const deck = await sharedDeck(
       host,
@@ -182,8 +183,7 @@ test("0267: the stack strips, the gold button, one count, whole names and the ro
     );
     // luck: the boards are faked over the socket; a hand card only lends its picture
     await startAMatch(host, guest, deck);
-    await expect.poll(() => g.seat > 0, { timeout: 120_000 }).toBe(true);
-    g.holding = true;
+    await takeOver([guest, g]);
 
     const snap = JSON.parse(g.lastSnap) as { state: Record<string, unknown> };
     const you = g.seat;
@@ -273,7 +273,7 @@ test("0267: the stack strips, the gold button, one count, whole names and the ro
         "the note level with strip 8",
       )
       .toBeLessThan(box.height * band);
-    await shot("1-strip-note");
+    await pic(guest, "1-strip-note");
     await guest.mouse.move(0, 0);
     // The strips in sight (two are rolled out of it, under "2 more"), top to bottom.
     const inSight = guest.locator('.bf-stack-slot:not([data-rolled]) > button[data-zone="stack"]');
@@ -295,7 +295,7 @@ test("0267: the stack strips, the gold button, one count, whole names and the ro
       );
       if (i === 4) {
         await still(guest);
-        await shot("1-strip-ring");
+        await pic(guest, "1-strip-ring");
       }
       await guest.keyboard.press("Tab");
     }
@@ -312,7 +312,7 @@ test("0267: the stack strips, the gold button, one count, whole names and the ro
     await still(guest);
     const look = await keep.evaluate((el) => getComputedStyle(el).backgroundImage);
     expect.soft(look, "still gold when pointed at").toContain("gradient");
-    await shot("2-gold-hover");
+    await pic(guest, "2-gold-hover");
     await guest.keyboard.press("Escape");
     await guest.keyboard.press("Escape");
 
@@ -337,7 +337,7 @@ test("0267: the stack strips, the gold button, one count, whole names and the ro
       guest.getByText("Collective Brutality: discard 2 cards to pay its cost."),
     ).toBeVisible(SOON);
     await still(guest);
-    await shot("3-discard-count");
+    await pic(guest, "3-discard-count");
     expect.soft(await guest.locator(".gs-screen").textContent()).not.toContain("(1 of 2)");
     clear();
 
@@ -354,11 +354,14 @@ test("0267: the stack strips, the gold button, one count, whole names and the ro
       ],
     });
     const bears = guest.locator('[data-zone="viewer:hand"]').filter({ hasText: /Grizzly Bears/ });
+    // Dealt from the library first: pointed at on its way, the card flies out from under the pointer.
+    await expect(bears).toBeVisible(SOON);
+    await still(guest);
     await bears.hover();
     const face = guest.locator(".bf-read-face");
     await expect(face).toBeVisible(SOON);
     await still(guest);
-    await shot("4-whole-name");
+    await pic(guest, "4-whole-name");
     const cut = await face.evaluate(
       (el) =>
         [...el.querySelectorAll("*")].filter(
@@ -393,7 +396,7 @@ test("0267: the stack strips, the gold button, one count, whole names and the ro
     await expect(list).toBeVisible(SOON);
     await expect.soft(list).not.toContainText("time counter");
     await still(guest);
-    await shot("18-list-choices");
+    await pic(guest, "18-list-choices");
     await guest.keyboard.press("Escape");
 
     // Rift Bolt's pop-up: the same row without its reminder (item 18).
@@ -404,7 +407,7 @@ test("0267: the stack strips, the gold button, one count, whole names and the ro
     await expect(guest.locator(".gs-popup-actions button").first()).toBeVisible(SOON);
     await expect.soft(guest.locator(".gs-popup-actions")).not.toContainText("time counter");
     await still(guest);
-    await shot("18-popup-row");
+    await pic(guest, "18-popup-row");
     await guest.keyboard.press("Escape");
     clear();
 
@@ -438,7 +441,7 @@ test("0267: the stack strips, the gold button, one count, whole names and the ro
     );
     for (const l of lefts) expect.soft(l, "the row's words start at its left").toBeLessThan(20);
     await still(guest);
-    await shot("20-popup-rows");
+    await pic(guest, "20-popup-rows");
     await guest.keyboard.press("Escape");
     clear();
 
@@ -468,7 +471,7 @@ test("0267: the stack strips, the gold button, one count, whole names and the ro
     await expect.soft(guest.getByText("Choose them one at a time.")).toHaveCount(0);
     await expect.soft(guest.getByRole("button", { name: /^Pass/ })).toHaveCount(0);
     await still(guest);
-    await shot("19-brainstorm-done");
+    await pic(guest, "19-brainstorm-done");
     clear();
   } finally {
     await clearEverything(host).catch(() => undefined);

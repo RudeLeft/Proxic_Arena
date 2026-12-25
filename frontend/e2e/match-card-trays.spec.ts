@@ -39,6 +39,7 @@ import {
   SOON,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
+import { shooter } from "./game-kit";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "card-trays-deck.zip");
 const SPELLS =
@@ -67,15 +68,14 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
   await clearEverything(guest);
 
   const seen = new Set<string>();
-  const shot = async (page: Page, key: string) => {
-    if (seen.has(`shot-${key}`)) return;
-    seen.add(`shot-${key}`);
+  const snap = shooter("test-results/seen", { prefix: "trays-", once: true });
+  const trayShot = async (page: Page, key: string) => {
     // The cast card's flight to the stack (spec 0044) is over in a moment:
     // the tray is shown settled, and a cast card that stays is a fault.
     await expect(page.locator(".gs-cast"), "no cast card left beside the stack").toHaveCount(0, {
       timeout: 3_000,
     });
-    await page.screenshot({ path: `test-results/seen/trays-${key}.png` });
+    await snap(page, key);
   };
   /** Questions the trays should have answered: never shown. */
   const askedAgain: string[] = [];
@@ -120,14 +120,14 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
 
           if ((await tray.locator(".gs-win-rows").count()) > 0) {
             seen.add("rows");
-            await shot(page, "rows");
+            await trayShot(page, "rows");
             await click(tray.getByRole("button", { name: "Done" }));
             continue;
           }
           if (kind === "chooseCardsPile") {
             await expect(tray.locator(".gs-win-pile"), "two piles").toHaveCount(2);
             seen.add("piles");
-            await shot(page, "piles");
+            await trayShot(page, "piles");
             await click(tray.getByRole("button", { name: "Choose this pile" }).last());
             continue;
           }
@@ -143,7 +143,7 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
             await expect(pile(2), "the card moved to pile 2").toHaveCount(1);
             await expect(one).toHaveCount(n - 1);
             seen.add("split");
-            await shot(page, "split");
+            await trayShot(page, "split");
             await click(tray.getByRole("button", { name: "Done" }));
             continue;
           }
@@ -159,7 +159,7 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
               (await anyOrder.count()) === 0
             ) {
               seen.add("brainstorm");
-              await shot(page, "brainstorm-order");
+              await trayShot(page, "brainstorm-order");
             }
             if ((await shuffle.count()) > 0 && seen.has("order") && !seen.has("shuffle")) {
               seen.add("shuffle");
@@ -168,7 +168,7 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
             }
             if ((await anyOrder.count()) > 0 && !seen.has("bottom")) {
               seen.add("bottom");
-              await shot(page, "bottom");
+              await trayShot(page, "bottom");
               await click(anyOrder);
               continue;
             }
@@ -182,7 +182,7 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
               count,
             );
             seen.add("order");
-            await shot(page, "order");
+            await trayShot(page, "order");
             await click(tray.getByRole("button", { name: "Done" }));
             continue;
           }
@@ -200,7 +200,7 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
           }
           seen.add("hidden");
           seen.add(`hidden-${kind}`);
-          await shot(page, `hidden-${asking.replace(/[^a-z]+/gi, "_") || kind}`);
+          await trayShot(page, `hidden-${asking.replace(/[^a-z]+/gi, "_") || kind}`);
           // A pick can be taken back (spec 0264 item 3), so only a card without its gem is
           // picked: in the window, else in the hand (Brainstorm's put-back); then Done.
           const pick = tray.locator("button.gs-win-tile:not(:disabled):not(:has(.bf-gem))");

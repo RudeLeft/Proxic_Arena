@@ -29,6 +29,7 @@ import { join } from "node:path";
 import { cpus, totalmem } from "node:os";
 import { BUDGETS, SCENES, type SceneName } from "../src/battlefield/benchBudgets";
 import { signIn } from "./helpers";
+import { percentile } from "./speed-kit";
 
 interface Bench {
   ready: boolean;
@@ -45,7 +46,7 @@ const CPU = Number(process.env.PROXIC_BENCH_CPU ?? 1);
 const read = (page: Page) =>
   page.evaluate(() => (window as unknown as { __bench?: Bench }).__bench);
 
-async function until(page: Page, ok: (b: Bench) => boolean, timeout = 60_000) {
+async function untilBench(page: Page, ok: (b: Bench) => boolean, timeout = 60_000) {
   await expect
     .poll(
       async () => {
@@ -61,17 +62,12 @@ async function until(page: Page, ok: (b: Bench) => boolean, timeout = 60_000) {
 /** The scene's first board drawn and settled; returns how long it records. */
 async function showScene(page: Page, scene: SceneName): Promise<number> {
   await page.goto(`/dev/bench?scene=${scene}`);
-  const ready = await until(page, (b) => b.ready);
+  const ready = await untilBench(page, (b) => b.ready);
   await page.getByRole("button", { name: "Show board" }).click();
   await page.locator(".bf-card").first().waitFor();
   await page.waitForTimeout(800); // its own entrance played out
   return ready.sceneMs ?? 0;
 }
-
-const percentile = (xs: number[], p: number) => {
-  const s = [...xs].sort((a, b) => a - b);
-  return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * p))]! : NaN;
-};
 
 const report: Record<string, unknown>[] = [];
 
@@ -109,15 +105,15 @@ test.describe("Phase 10's moments, timed (spec 0090)", () => {
         await page.waitForTimeout(ms + 300); // hands off while it plays
         const to = await busy();
         work.push((1000 * (to.task - from.task)) / (to.at - from.at));
-        const done = await until(page, (b) => b.scene?.name === scene);
+        const done = await untilBench(page, (b) => b.scene?.name === scene);
         frames.push(...done.scene!.frames);
         longTasks += done.scene!.longTasks;
       }
       const row = {
         scene,
         frames: frames.length,
-        p50: Number(percentile(frames, 0.5).toFixed(1)),
-        p95: Number(percentile(frames, 0.95).toFixed(1)),
+        p50: Number(percentile(frames, 0.5, NaN).toFixed(1)),
+        p95: Number(percentile(frames, 0.95, NaN).toFixed(1)),
         worst: Number(Math.max(...frames).toFixed(1)),
         over25ms: frames.filter((f) => f > 25).length,
         over50ms: frames.filter((f) => f > 50).length,
@@ -447,6 +443,9 @@ test.describe("Phase 10's moments, timed (spec 0090)", () => {
           )
           .map((a) => ({
             state: a.playState,
+            // For the failure's words: unsynced, or falling into step (spec 0256)?
+            rate: a.playbackRate,
+            started: a.startTime,
             // Where in its 5 s bob it is, in ms (its own offset counted).
             at: Math.round(Number(a.effect!.getComputedTiming().progress) * 5000),
           })),
@@ -456,6 +455,7 @@ test.describe("Phase 10's moments, timed (spec 0090)", () => {
     // All at one point of the bob (within a frame).
     expect(
       Math.max(...running.map((p) => p.at)) - Math.min(...running.map((p) => p.at)),
+      `where each flyer is in its bob, ms: ${JSON.stringify(running)}`,
     ).toBeLessThan(20);
     await page.evaluate(() => {
       Object.defineProperty(document, "hidden", { configurable: true, get: () => true });

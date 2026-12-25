@@ -64,7 +64,7 @@ const hostsTurn = async (host: Page) =>
   (await host.locator(".gs-seat-viewer.gs-seat-active").count()) > 0;
 
 /** A real mouse move onto a plate row, and the note it opens. */
-async function noteOf(page: Page, host: Page, id: string): Promise<string> {
+async function sigilNote(page: Page, host: Page, id: string): Promise<string> {
   const sigil = hostPlate(page, host).locator(`.gs-mark[data-mark="${id}"]`);
   await pointAt(page, sigil);
   const note = page.locator(`.gs-popouts .gs-player-note[data-player-note="${id}"]`);
@@ -153,10 +153,10 @@ test("player sigils: the shield, the lock and the heart on the plate, their note
         } else heartShotDue = true;
       }
       if (!st.shield && onHost.includes("target") && onGuest.includes("target")) {
-        const guestNote = await noteOf(guest, host, "target");
+        const guestNote = await sigilNote(guest, host, "target");
         await guest.screenshot({ path: join(SHOTS, "1-leyline-shield-note-guest.png") });
         await away(guest);
-        const hostNote = await noteOf(host, host, "target");
+        const hostNote = await sigilNote(host, host, "target");
         await host.screenshot({ path: join(SHOTS, "1-leyline-shield-note-host.png") });
         await away(host);
         st.shield = { host: hostNote, guest: guestNote };
@@ -168,7 +168,7 @@ test("player sigils: the shield, the lock and the heart on the plate, their note
         onHost.includes("cantLose") &&
         onGuest.includes("cantLose")
       ) {
-        const guestNote = await noteOf(guest, host, "cantLose");
+        const guestNote = await sigilNote(guest, host, "cantLose");
         await guest.screenshot({ path: join(SHOTS, "2-grace-lock-note-guest.png") });
         await away(guest);
         // A click on the row opens the host's list.
@@ -197,12 +197,12 @@ test("player sigils: the shield, the lock and the heart on the plate, their note
         onHost.includes("lifeCantChange") &&
         onGuest.includes("lifeCantChange")
       ) {
-        const guestNote = await noteOf(guest, host, "lifeCantChange");
+        const guestNote = await sigilNote(guest, host, "lifeCantChange");
         const shot = await guest.screenshot({ path: join(SHOTS, "4-teferi-heart-note-guest.png") });
         if (heartShotDue)
           writeFileSync(join(SHOTS, "5-heart-stays-on-guests-turn-guest.png"), shot);
         await away(guest);
-        const hostNote = await noteOf(host, host, "lifeCantChange");
+        const hostNote = await sigilNote(host, host, "lifeCantChange");
         await host.screenshot({ path: join(SHOTS, "4-teferi-heart-note-host.png") });
         await away(host);
         st.heart = { host: hostNote, guest: guestNote };

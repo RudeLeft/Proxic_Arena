@@ -14,7 +14,6 @@
 //   node ci/ci-decks.mjs --only next-label-deck.zip
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   chatButton,
@@ -31,7 +30,16 @@ import {
   sharedDeck,
   startAMatch,
 } from "./match-helpers";
-import { deckZip, lit, onBoard, priorityHere, stackCount, stepOf, still } from "./game-kit";
+import {
+  deckZip,
+  lit,
+  onBoard,
+  priorityHere,
+  shooter,
+  stackCount,
+  stepOf,
+  still,
+} from "./game-kit";
 
 test.describe.configure({ timeout: 600_000 });
 
@@ -132,8 +140,7 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
   mkdirSync(SHOTS, { recursive: true });
   const host = await (await browser.newContext({ viewport: SMALL })).newPage();
   const guest = await (await browser.newContext({ viewport: SMALL })).newPage();
-  const shoot = (page: Page, name: string) =>
-    page.screenshot({ path: join(SHOTS, `0256b-${name}.png`) });
+  const snap = shooter(SHOTS, { prefix: "0256b-" });
   const looks: Look[] = [];
   const lookAt = async (page: Page) => {
     const seen = await look(page);
@@ -219,13 +226,13 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
     await expect(host.locator(".gs-seat-viewer .gs-mana")).toBeVisible();
     await expect.poll(() => landed(guest)).toBe(true);
     const several = { host: await lookAt(host), guest: await lookAt(guest) };
-    await shoot(host, "several-1920");
+    await snap(host, "several-1920");
     await host.setViewportSize(LARGE);
     await host.waitForTimeout(500);
     const severalLarge = await look(host);
-    await shoot(host, "several-2560");
+    await snap(host, "several-2560");
     await host.setViewportSize(SMALL);
-    await shoot(guest, "theirs-1920");
+    await snap(guest, "theirs-1920");
     for (const [seen, name] of [
       [several.host, "Your Early Frost"],
       [severalLarge, "Your Early Frost"],
@@ -254,10 +261,10 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
     await expect(frost).toHaveCount(1);
     await castFrost([onBoard(host, "opponent", /^Shinka/)]);
     const one = await lookAt(host);
-    await shoot(host, "one-1920");
+    await snap(host, "one-1920");
     await host.setViewportSize(LARGE);
     await host.waitForTimeout(500);
-    await shoot(host, "one-2560");
+    await snap(host, "one-2560");
     await host.setViewportSize(SMALL);
     // Spec 0266 item 10 (Decision 134 Q10): the guest's land, named with whose it is.
     expect
@@ -279,10 +286,10 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
     const why = host.getByText("Not enough mana right now");
     await expect(why).toBeVisible();
     await still(host);
-    await shoot(host, "not-enough-1920");
+    await snap(host, "not-enough-1920");
     await host.setViewportSize(LARGE);
     await still(host);
-    await shoot(host, "not-enough-2560");
+    await snap(host, "not-enough-2560");
     await host.setViewportSize(SMALL);
     await still(host);
     const words = await contrast(why);
@@ -320,12 +327,12 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
       await host.waitForTimeout(300);
       await still(host);
       expect.soft(await places(), `the cards after pick ${i + 1}`).toEqual(first);
-      if (i === 0) await shoot(host, "graveyard-one-chosen-1920");
+      if (i === 0) await snap(host, "graveyard-one-chosen-1920");
     }
-    await shoot(host, "graveyard-both-chosen-1920");
+    await snap(host, "graveyard-both-chosen-1920");
     await host.setViewportSize(LARGE);
     await still(host);
-    await shoot(host, "graveyard-both-chosen-2560");
+    await snap(host, "graveyard-both-chosen-2560");
     await host.setViewportSize(SMALL);
     await clickNow(matchPanel(host).getByRole("button", { name: /^Done/ }));
     await expect.poll(() => landed(host)).toBe(true);
@@ -379,21 +386,21 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
       await said.getByRole("button", { name: "Send" }).click();
     }
     await expect(chatButton(host)).toHaveText("Chat & Log2");
-    await shoot(host, "chat-unread-1920");
+    await snap(host, "chat-unread-1920");
     await host.setViewportSize(LARGE);
     await still(host);
-    await shoot(host, "chat-unread-2560");
+    await snap(host, "chat-unread-2560");
     await host.setViewportSize(SMALL);
     await chatButton(host).click();
     const chat = gameChat(host);
     await expect(chat).toContainText("have fun");
     await still(host);
-    await shoot(host, "chat-open-1920");
+    await snap(host, "chat-open-1920");
     await chat.locator('[data-hover-note="Close the chat"]').click();
     await expect(chatButton(host)).toHaveText("Chat & Log");
   } finally {
-    await shoot(host, "last-host").catch(() => undefined);
-    await shoot(guest, "last-guest").catch(() => undefined);
+    await snap(host, "last-host").catch(() => undefined);
+    await snap(guest, "last-guest").catch(() => undefined);
     await clearEverything(host).catch(() => undefined);
     await host.context().close();
     await guest.context().close();

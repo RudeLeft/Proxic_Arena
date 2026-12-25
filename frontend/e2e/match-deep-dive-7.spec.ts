@@ -39,6 +39,7 @@ import {
   SOON,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
+import { shooter } from "./game-kit";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "deep-dive-7-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? join("test-results", "seen", "0264");
@@ -81,11 +82,7 @@ test("0264: a foretold counterspell, Brainstorm's put-back and order, the search
   await clearEverything(guest);
 
   const seen = new Set<string>();
-  const shot = async (page: Page, key: string) => {
-    if (seen.has(`shot-${key}`)) return;
-    seen.add(`shot-${key}`);
-    await page.screenshot({ path: join(SHOTS, `${key}.png`) });
-  };
+  const snap = shooter(SHOTS, { once: true });
   // HID-003: the guest's page, read whole, before the host casts it.
   const guestNamesIt = () =>
     guest.evaluate(() => document.documentElement.outerHTML.includes("Saw It Coming"));
@@ -205,7 +202,7 @@ test("0264: a foretold counterspell, Brainstorm's put-back and order, the search
                 2,
                 SOON,
               );
-              await shot(page, "item3-putback-picked");
+              await snap(page, "item3-putback-picked");
               continue;
             }
             await clickNow(panel.getByRole("button", { name: "Done" }));
@@ -231,7 +228,7 @@ test("0264: a foretold counterspell, Brainstorm's put-back and order, the search
             );
             if (count === 0) {
               seen.add("order-window");
-              await shot(page, "item3-order-window");
+              await snap(page, "item3-order-window");
               await clickNow(tiles.filter({ hasText: /Thoughtseize/ }));
               continue;
             }
@@ -254,7 +251,7 @@ test("0264: a foretold counterspell, Brainstorm's put-back and order, the search
             expect(stack.length, "the Tutor on the stack").toBeGreaterThan(0);
             for (const r of stack) expect(meets(box, r), "the tray over the stack").toBe(false);
             seen.add("tutor-beside");
-            await shot(page, "item2-search-beside-stack");
+            await snap(page, "item2-search-beside-stack");
             await clickNow(tiles.first());
             continue;
           }
@@ -262,7 +259,7 @@ test("0264: a foretold counterspell, Brainstorm's put-back and order, the search
             // 5b: the act button says what the window asks.
             expect(await actLine(page)).toBe("Choose one to discard");
             seen.add("discard-line");
-            await shot(page, "item5b-discard-line");
+            await snap(page, "item5b-discard-line");
             await clickNow(tiles.first());
             continue;
           }
@@ -317,7 +314,7 @@ test("0264: a foretold counterspell, Brainstorm's put-back and order, the search
               .locator("button.gs-win-option")
               .filter({ hasText: /Counter target spell/ });
             await expect(live, "the foretold Saw It Coming offered live").not.toHaveCount(0, SOON);
-            await shot(page, "item1-offered-live");
+            await snap(page, "item1-offered-live");
             await clickNow(live);
             seen.add("countered");
             continue;
@@ -339,7 +336,7 @@ test("0264: a foretold counterspell, Brainstorm's put-back and order, the search
               const greyed = popup.locator(".gs-ab-no").filter({ hasText: "No spell to counter" });
               await expect(greyed, "the cast row greyed, with why").toHaveCount(1, SOON);
               seen.add("greyed-hand");
-              await shot(page, "item1-hand-greyed");
+              await snap(page, "item1-hand-greyed");
               await clickNow(popup.locator("button.gs-option").filter({ hasText: /Foretell/ }));
               foretold += 1;
               if (foretold === 2) seen.add("foretold-2");
@@ -378,7 +375,7 @@ test("0264: a foretold counterspell, Brainstorm's put-back and order, the search
                   SOON,
                 );
                 seen.add("greyed-list");
-                await shot(page, "item1-list-greyed");
+                await snap(page, "item1-list-greyed");
                 await page.keyboard.press("Escape");
                 await expect(panel.locator(".gs-win-groups")).toHaveCount(0, SOON);
                 seen.add("esc");

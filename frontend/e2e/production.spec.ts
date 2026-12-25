@@ -50,6 +50,7 @@ import {
   wordsOf,
 } from "./match-helpers";
 import { WholeBoards } from "../src/delta";
+import { shooter } from "./game-kit";
 
 test.describe.configure({ timeout: 2_700_000 });
 // No single step may wait out the clock: an action inherits the TEST
@@ -169,8 +170,7 @@ test("one real game on the live site, both players, start to finish", async ({ b
   );
   mkdirSync(OUT, { recursive: true });
   const report: Record<string, unknown> = { site: test.info().project.use.baseURL };
-  const shot = async (page: Page, name: string) =>
-    page.screenshot({ path: `${OUT}/${name}.png`, fullPage: true });
+  const snap = shooter(OUT, { fullPage: true });
 
   const host = await (await browser.newContext()).newPage();
   const guest = await (await browser.newContext()).newPage();
@@ -212,8 +212,8 @@ test("one real game on the live site, both players, start to finish", async ({ b
     expect(matchId).toBeTruthy();
     expect((await current(guest, "matches"))?.matchId).toBe(matchId);
     report.matchId = matchId;
-    await shot(host, "1-start-host");
-    await shot(guest, "1-start-guest");
+    await snap(host, "1-start-host");
+    await snap(guest, "1-start-guest");
 
     // 5. A picture in this player's own hand actually renders.
     // Scoped to the hand: img.bf-art on the whole page is any picture.
@@ -282,8 +282,8 @@ test("one real game on the live site, both players, start to finish", async ({ b
       // 7. Mid-game, reload the guest's page.
       if (!reloaded && turn >= 4) {
         if (!midShot) {
-          await shot(host, "2-midgame-host");
-          await shot(guest, "2-midgame-guest");
+          await snap(host, "2-midgame-host");
+          await snap(guest, "2-midgame-guest");
           midShot = true;
         }
         await guest.reload();
@@ -294,7 +294,7 @@ test("one real game on the live site, both players, start to finish", async ({ b
           (await current(guest, "matches"))?.matchId,
           "the reload landed in another match",
         ).toBe(matchId);
-        await shot(guest, "3-after-reload-guest");
+        await snap(guest, "3-after-reload-guest");
         report.reloadedOnTurn = turn;
         await checkHiddenArt();
         reloaded = true;
@@ -307,8 +307,8 @@ test("one real game on the live site, both players, start to finish", async ({ b
       if (!live) {
         if (Date.now() - lastProgress > 120_000) {
           // Nobody has been asked anything for two minutes.
-          await shot(host, "stalled-host");
-          await shot(guest, "stalled-guest");
+          await snap(host, "stalled-host");
+          await snap(guest, "stalled-guest");
           report.stalled = {
             on: "nobody asked",
             host: await matchPanel(host)
@@ -389,8 +389,8 @@ test("one real game on the live site, both players, start to finish", async ({ b
       } else if (sameQuestion >= 30 || Date.now() - lastProgress > 120_000) {
         // Nothing has moved for two minutes: say exactly what was on
         // screen, rather than waiting out the clock.
-        await shot(host, "stalled-host");
-        await shot(guest, "stalled-guest");
+        await snap(host, "stalled-host");
+        await snap(guest, "stalled-guest");
         report.stalled = {
           on: me,
           heading,
@@ -415,8 +415,8 @@ test("one real game on the live site, both players, start to finish", async ({ b
         .textContent({ timeout: 5_000 })
         .catch(() => "")) ?? "";
     report.result = { [testUser]: hostLine, [secondUser]: guestLine };
-    await shot(host, "4-end-host");
-    await shot(guest, "4-end-guest");
+    await snap(host, "4-end-host");
+    await snap(guest, "4-end-guest");
     expect(hostLine, "the game did not end in time").not.toBe("");
     expect(/You won/.test(hostLine) !== /You won/.test(guestLine), "both or neither won").toBe(
       true,

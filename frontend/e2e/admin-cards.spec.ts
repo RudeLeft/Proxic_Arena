@@ -67,7 +67,7 @@ const STATES: Record<string, Record<string, unknown>> = {
   },
 };
 
-async function answer(page: Page, state: Record<string, unknown>) {
+async function serveCardList(page: Page, state: Record<string, unknown>) {
   await page.unroute("**/api/admin/card-list");
   await page.route("**/api/admin/card-list", (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(state) }),
@@ -102,7 +102,7 @@ async function linesFit(page: Page, part = "cards") {
 test("each card list line fits on one line at 1920 x 1080", async ({ page }) => {
   await signIn(page);
   for (const [name, state] of Object.entries(STATES)) {
-    await answer(page, state);
+    await serveCardList(page, state);
     await page.goto("/admin?tab=cards");
     await expect(page.locator(".pa-admin-cards .pa-panel-title")).toHaveText("Card list");
     await expect(page.locator(".pa-admin-cards-next")).toBeVisible();
@@ -117,13 +117,13 @@ test("each card list line fits on one line at 1920 x 1080", async ({ page }) => 
       await page.screenshot({ path: join(process.env.PROXIC_E2E_SHOTS, `cards-${name}.png`) });
   }
   // What each state says, as drawn on the canvas.
-  await answer(page, STATES["three-days"]!);
+  await serveCardList(page, STATES["three-days"]!);
   await page.goto("/admin?tab=cards");
   await expect(page.locator(".pa-admin-cards .pa-status-word")).toHaveText(
     "Check failed 3 days running",
   );
   await expect(page.getByRole("button", { name: "Check now" })).toBeEnabled();
-  await answer(page, STATES["checking"]!);
+  await serveCardList(page, STATES["checking"]!);
   await page.goto("/admin?tab=cards");
   await expect(page.locator(".pa-admin-cards-line")).toHaveText(
     /^Step 2 of 3: Downloading the .+ card list…$/,
@@ -134,7 +134,7 @@ test("each card list line fits on one line at 1920 x 1080", async ({ page }) => 
 test("three failed days put a red dot on the Admin menu word; a good check takes it away", async ({
   page,
 }) => {
-  await answer(page, STATES["three-days"]!);
+  await serveCardList(page, STATES["three-days"]!);
   await signIn(page);
   await page.goto("/play");
   const dot = page.locator(".pa-nav .pa-tab-alert");
@@ -156,7 +156,7 @@ test("three failed days put a red dot on the Admin menu word; a good check takes
   await expect(page).toHaveURL(/\/admin\?tab=cards$/);
   await expect(page.locator(".pa-admin-tab-on .pa-admin-tab-alert")).toBeVisible();
   // The Admin page's own read of a good check clears both.
-  await answer(page, STATES["in-use"]!);
+  await serveCardList(page, STATES["in-use"]!);
   await page.reload();
   await expect(page.locator(".pa-admin-cards .pa-status-word")).toHaveText("In use");
   await expect(dot).toHaveCount(0);
@@ -228,7 +228,7 @@ async function pictures(page: Page, state: Record<string, unknown>) {
 }
 
 test("each Card pictures line fits on one line at 1920 x 1080", async ({ page }) => {
-  await answer(page, STATES["in-use"]!);
+  await serveCardList(page, STATES["in-use"]!);
   await signIn(page);
   for (const [name, state] of Object.entries(PICTURES)) {
     await pictures(page, state);
@@ -264,7 +264,7 @@ test("each Card pictures line fits on one line at 1920 x 1080", async ({ page })
 test("the picture copy stopped on the disk floor puts the red dot on Admin; Resume takes it away", async ({
   page,
 }) => {
-  await answer(page, STATES["in-use"]!);
+  await serveCardList(page, STATES["in-use"]!);
   await pictures(page, PICTURES["disk-floor"]!);
   await signIn(page);
   await page.goto("/play");

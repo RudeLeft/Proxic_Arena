@@ -17,7 +17,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { deckZip } from "./game-kit";
+import { deckZip, shooter } from "./game-kit";
 import {
   freshDeck,
   groupPregame,
@@ -148,9 +148,7 @@ const piles = (page: Page, name: string) =>
   );
 const shadow = (card: Locator) => card.evaluate((el) => getComputedStyle(el).boxShadow);
 
-async function shot(page: Page, name: string) {
-  await page.screenshot({ path: join(SHOTS, `${name}.png`) });
-}
+const snap = shooter(SHOTS);
 
 /** The first countdown ring on the page: how much of it is left as drawn (0 to 1), and its whole time. */
 const ringLeft = (page: Page) =>
@@ -191,7 +189,7 @@ const STEPS: Record<string, StepHandler> = {
       moved.map((id) => first[id]!.name),
       "nothing but the lands moved while they were tapped",
     ).toEqual([]);
-    await shot(pages[1], "2-lands-tapped");
+    await snap(pages[1], "2-lands-tapped");
     return true;
   },
 
@@ -246,7 +244,7 @@ const STEPS: Record<string, StepHandler> = {
   async pileKept({ pages }) {
     const sorcerers = await piles(pages[1], "Prodigal Sorcerer");
     const [giant] = await piles(pages[1], "Craw Giant");
-    await shot(pages[1], "7-pile-kept");
+    await snap(pages[1], "7-pile-kept");
     expect(sorcerers.map(({ count, tapped }) => ({ count, tapped }))).toEqual([
       { count: 2, tapped: false },
       { count: 1, tapped: true },
@@ -353,7 +351,7 @@ const STEPS: Record<string, StepHandler> = {
       .toContain(await shadow(tableCard(page, "Raging Goblin")));
     // Attacking the turn it came: no zZz.
     await expect(tableCard(page, "Raging Goblin").locator(".bf-zz")).toHaveCount(0);
-    await shot(page, "4-10-attacking");
+    await snap(page, "4-10-attacking");
     // On the other page, the flyers that stayed home sway on, never hopping.
     const all = await frames(pages[2]);
     for (const name of ["Serra Angel", "Air Elemental"]) {
@@ -389,13 +387,13 @@ const STEPS: Record<string, StepHandler> = {
         })
         .map((name) => name.textContent);
     });
-    await shot(page, "17-change-split");
+    await snap(page, "17-change-split");
     expect(over, "Change split covers no card's name").toEqual([]);
     return true;
   },
 
   async blockersKept({ pages }) {
-    await shot(pages[1], "11-blockers");
+    await snap(pages[1], "11-blockers");
     for (const page of [pages[1], pages[2]]) {
       await expect(tableCard(page, "6/6"), "one of them is pumped").toBeVisible();
       const all = await frames(page);

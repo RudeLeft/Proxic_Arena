@@ -21,7 +21,7 @@ import {
   gameMenu,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
-import { ciFixture, realExport } from "./game-kit";
+import { ciFixture, realExport, stepOf } from "./game-kit";
 
 test.describe.configure({ timeout: 900_000 });
 
@@ -32,14 +32,6 @@ const turnOf = async (page: Page) =>
 // The step the game is in -- not the highlight, which walks through the
 // steps passed (owner 2026-10-22) and so can still read "Cleanup" while the
 // game asks in the next turn's Main 1 (CI, 2026-10-22).
-const stepOf = async (page: Page) =>
-  (
-    (
-      await page
-        .locator(".gs-steps")
-        .evaluateAll((els) => els.map((el) => el.getAttribute("data-step")))
-    )[0] ?? ""
-  ).trim();
 
 test("with the one stops rule, turns flow to the main phases and nobody is asked at an empty step", async ({
   browser,

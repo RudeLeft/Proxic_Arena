@@ -8,6 +8,7 @@
 
 import { type CDPSession, type Locator, type Page } from "@playwright/test";
 import { clickNow, clickUnlessCombat, handCards, passOrAct } from "./match-helpers";
+import { until } from "./waits";
 
 /** The table is "big" from this many permanents (both sides). */
 export const BIG = 28;
@@ -118,9 +119,9 @@ export async function scriptMs(p: Probe) {
   return { script: get("ScriptDuration"), task: get("TaskDuration") };
 }
 
-export const percentile = (xs: number[], q: number) => {
+export const percentile = (xs: number[], q: number, none = 0) => {
   const s = [...xs].sort((a, b) => a - b);
-  return s.length ? s[Math.min(s.length - 1, Math.floor(q * s.length))]! : 0;
+  return s.length ? s[Math.min(s.length - 1, Math.floor(q * s.length))]! : none;
 };
 export const r1 = (x: number) => Math.round(x * 10) / 10;
 
@@ -178,12 +179,8 @@ const attackReady = (page: Page) =>
  * frame, timed as the game's own work.
  */
 export async function present(target: Locator, timeout: number, what: string): Promise<void> {
-  const page = target.page();
-  const end = Date.now() + timeout;
-  while ((await target.count()) === 0) {
-    if (Date.now() > end) throw new Error(`not on the page in ${timeout} ms: ${what}`);
-    await page.waitForTimeout(100);
-  }
+  if (!(await until(async () => (await target.count()) > 0, timeout)))
+    throw new Error(`not on the page in ${timeout} ms: ${what}`);
 }
 
 /** One pass for one page: a land, a creature, a pass; never an attack. */
@@ -229,13 +226,13 @@ export const castable = (page: Page) =>
     .filter({ hasText: CREATURES })
     .and(page.locator(':not([data-unpayable="true"])'));
 
-export async function drive(pages: Page[], ms: number, until?: () => Promise<boolean>) {
-  const end = Date.now() + ms;
-  while (Date.now() < end) {
-    if (until && (await until())) return;
+export async function drive(pages: Page[], ms: number, done?: () => Promise<boolean>) {
+  const played = async () => {
+    if (done && (await done())) return true;
     for (const p of pages) await step(p, false);
-    await pages[0]!.waitForTimeout(150);
-  }
+    return false;
+  };
+  await until(played, ms, 150);
 }
 
 /** The result window is on screen ("You won", "You lost"). */

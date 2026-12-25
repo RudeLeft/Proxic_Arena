@@ -56,6 +56,7 @@ import {
   PRIORITY_KIND,
   realClick,
 } from "./match-helpers";
+import { until } from "./waits";
 import { labelsOf, shoot, tableCard, type Ctx, type Step, type StepHandler } from "./groups-driver";
 
 type Custom = Step & {
@@ -132,12 +133,17 @@ const kindsOn = (page: Page) =>
  */
 async function steady(page: Page): Promise<string> {
   let last = await kindsOn(page);
-  for (let i = 0; i < 10; i++) {
-    await page.waitForTimeout(300);
-    const now = await kindsOn(page);
-    if (now === last) return now;
-    last = now;
-  }
+  let looks = 0;
+  await until(
+    async () => {
+      if (looks++ === 0) return false;
+      const before = last;
+      last = await kindsOn(page);
+      return last === before;
+    },
+    3_000,
+    300,
+  );
   return last;
 }
 
@@ -249,7 +255,7 @@ const settle: StepHandler = async (ctx: Ctx) => {
   await payAsked(ctx);
   await wurmDeclined(ctx);
   for (const seat of [1, 2] as const) if (await busy(ctx.pages[seat])) return false;
-  await ctx.pages[1].waitForTimeout(500);
+  await ctx.pages[1].waitForTimeout(500); // still: nothing more is asked half a second later
   for (const seat of [1, 2] as const) if (await busy(ctx.pages[seat])) return false;
   return true;
 };
@@ -282,12 +288,14 @@ const stacked: StepHandler = async (ctx: Ctx) => {
 async function discardDown(page: Page): Promise<void> {
   if ((await page.locator(".gs-discard").count()) === 0) return;
   const ready = page.locator("button.gs-act-discard:not(.gs-act-discard-idle):not([disabled])");
+  const card = page
+    .locator('[data-zone="viewer:hand"][data-choosable="true"]:not([data-picked="true"])')
+    .first();
+  const picked = page.locator('[data-zone="viewer:hand"][data-picked="true"]');
   for (let i = 0; i < 10 && (await ready.count()) === 0; i++) {
-    const card = page
-      .locator('[data-zone="viewer:hand"][data-choosable="true"]:not([data-picked="true"])')
-      .first();
+    const before = await picked.count();
     if ((await card.count()) > 0) await realClick(page, card);
-    await page.waitForTimeout(300);
+    await until(async () => (await picked.count()) > before || (await ready.count()) > 0, 1_000);
   }
   await clickNow(ready);
   await expect(page.locator(".gs-discard"), "the discard was taken").toHaveCount(0, {

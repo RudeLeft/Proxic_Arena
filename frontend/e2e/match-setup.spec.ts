@@ -31,7 +31,16 @@ import {
   signInAs,
   testUser,
 } from "./helpers";
-import { chooseDeck, expectReady, inviteIn, markReady, openRoom, seatOf } from "./match-helpers";
+import {
+  chooseDeck,
+  clearEverything,
+  csrfOf,
+  expectReady,
+  inviteIn,
+  markReady,
+  openRoom,
+  seatOf,
+} from "./match-helpers";
 import { ciFixture, realExport } from "./game-kit";
 
 // Importing resolves every card through Forge, and preparation
@@ -50,37 +59,10 @@ function anyPackage(): string | null {
   return existsSync(ciFixture) ? ciFixture : null;
 }
 
-async function csrfOf(page: Page): Promise<string> {
-  const cookies = await page.context().cookies();
-  return cookies.find((cookie) => cookie.name === "proxicarena_csrf")?.value ?? "";
-}
-
 /** Start from nothing: no room, no decks of your own. */
-async function clearEverything(page: Page) {
+async function clearRoomAndDecks(page: Page) {
+  await clearEverything(page);
   const csrf = await csrfOf(page);
-
-  // A match left running by an earlier test first: while one runs the
-  // room cannot be left, and the page opens on that game (CI 2026-11-20).
-  const match = (await (await page.request.get("/api/matches/current")).json()) as {
-    match: { matchId: string } | null;
-  };
-  if (match.match) {
-    await page.request.post(`/api/matches/${match.match.matchId}/abandon`, {
-      headers: { "X-CSRF-Token": csrf },
-    });
-  }
-
-  const current = (await (await page.request.get("/api/rooms/current")).json()) as {
-    room: { roomId: string } | null;
-  };
-  if (current.room) {
-    // Leave, not close: leaving works whether or not you are the
-    // host, and a host leaving closes the room anyway (§5.18).
-    await page.request.post(`/api/rooms/${current.room.roomId}/leave`, {
-      headers: { "X-CSRF-Token": csrf },
-    });
-  }
-
   const library = (await (await page.request.get("/api/decks")).json()) as {
     mine: { deckId: string }[];
   };
@@ -98,12 +80,12 @@ test("two players choose decks, ready up, and the host prepares the match", asyn
   const hostContext = await browser.newContext();
   const host = await hostContext.newPage();
   await signIn(host);
-  await clearEverything(host);
+  await clearRoomAndDecks(host);
 
   const guestContext = await browser.newContext();
   const guest = await guestContext.newPage();
   await signInAs(guest, secondUser, secondPassword);
-  await clearEverything(guest);
+  await clearRoomAndDecks(guest);
 
   try {
     // --- a deck exists, and is shared -----------------------------
@@ -220,8 +202,8 @@ test("two players choose decks, ready up, and the host prepares the match", asyn
     await expect(seatOf(host, secondUser)).toContainText(/not ready/i);
     await expect(host.locator(".pa-deck-select select")).not.toHaveValue("");
   } finally {
-    await clearEverything(host);
-    await clearEverything(guest);
+    await clearRoomAndDecks(host);
+    await clearRoomAndDecks(guest);
     await hostContext.close();
     await guestContext.close();
   }
@@ -245,12 +227,12 @@ test("the host is told which seat needs attention, and only that player is told 
   const hostContext = await browser.newContext();
   const host = await hostContext.newPage();
   await signIn(host);
-  await clearEverything(host);
+  await clearRoomAndDecks(host);
 
   const guestContext = await browser.newContext();
   const guest = await guestContext.newPage();
   await signInAs(guest, secondUser, secondPassword);
-  await clearEverything(guest);
+  await clearRoomAndDecks(guest);
 
   try {
     await host.goto("/play");
@@ -287,8 +269,8 @@ test("the host is told which seat needs attention, and only that player is told 
     await expect(told).toBeVisible();
     await expect(told).toContainText(/Choose a deck/i);
   } finally {
-    await clearEverything(host);
-    await clearEverything(guest);
+    await clearRoomAndDecks(host);
+    await clearRoomAndDecks(guest);
     await hostContext.close();
     await guestContext.close();
   }

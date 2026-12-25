@@ -33,7 +33,7 @@ import {
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 import { WholeBoards } from "../src/delta";
-import { kindOf } from "./game-kit";
+import { kindOf, stepOf } from "./game-kit";
 
 test.describe.configure({ timeout: 900_000 });
 
@@ -229,14 +229,12 @@ test("0177: the attacker chosen and not yet sent is not on the other player's bo
           else await clickNow(passButton(page));
           continue;
         }
-        const step = (
-          (await page
-            .locator(".gs-steps")
-            .getAttribute("data-step", SOON)
-            .catch(() => null)) ?? ""
-        ).trim();
+        const stepNow = await stepOf(page);
         let pick = null;
-        if (/main/i.test(step) && (await page.locator('button[data-zone="stack"]').count()) === 0) {
+        if (
+          /main/i.test(stepNow) &&
+          (await page.locator('button[data-zone="stack"]').count()) === 0
+        ) {
           if ((await inHand(page, /^Forest/).count()) > 0) pick = inHand(page, /^Forest/);
           else if (isHost && !cast && (await inHand(page, ELVES).count()) > 0)
             pick = inHand(page, ELVES);

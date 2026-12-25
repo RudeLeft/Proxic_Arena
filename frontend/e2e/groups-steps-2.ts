@@ -51,6 +51,7 @@ import {
   stackCard,
   wordsOf,
 } from "./match-helpers";
+import { until } from "./waits";
 import type { Page } from "@playwright/test";
 import type { Ctx, Step, StepHandler } from "./groups-driver";
 
@@ -63,14 +64,10 @@ async function onStack(ctx: Ctx, step: Batch2Step): Promise<boolean> {
   const sel = (page: Page) => stackCard(page, name, '[data-zone="stack"]:not([data-rise-from])');
   // Looked for a while before the routine goes on: a trigger lands with the priority that
   // the routine would pass at once, before the shot (no step can hold the routine back).
-  const until = Date.now() + 4_000;
-  do {
-    for (const seat of [1, 2] as const) {
-      if ((await sel(ctx.pages[seat]).count()) > 0) return true;
-    }
-    await ctx.pages[1].waitForTimeout(100);
-  } while (Date.now() < until);
-  return false;
+  return until(async () => {
+    for (const seat of [1, 2] as const) if ((await sel(ctx.pages[seat]).count()) > 0) return true;
+    return false;
+  }, 4_000);
 }
 
 async function paid(ctx: Ctx, step: Batch2Step): Promise<boolean> {
@@ -78,13 +75,13 @@ async function paid(ctx: Ctx, step: Batch2Step): Promise<boolean> {
   // The rest of the cost paid here, one source at a time, all inside this step: were the
   // routine to pay the last source, it would pass the opponent's priority in the same round
   // (the spell resolving before the shot that follows).
-  const until = Date.now() + 15_000;
-  while ((await page.locator(PAYING).count()) > 0) {
-    if (Date.now() > until) return false;
+  const paid = async () => {
+    if ((await page.locator(PAYING).count()) === 0) return true;
     const options = await choices(page);
     if ((await options.count()) > 0) await answer(options.first());
-    await page.waitForTimeout(150);
-  }
+    return false;
+  };
+  if (!(await until(paid, 15_000, 150))) return false;
   // Paid: the caster holds priority now, and nothing may pass it before the shot -- so the
   // step ends here (the routine would pass next), once the spell shows on the stack.
   const entry = page.locator('[data-zone="stack"]');

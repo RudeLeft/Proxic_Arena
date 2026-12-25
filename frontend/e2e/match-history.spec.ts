@@ -160,7 +160,7 @@ test("history sent once: reload, a cut connection, a spectator and a second tab 
    * stack, spec 0105): the game is waiting on a player, so a new connection
    * is sent the board the old one had last.
    */
-  const still = async () => {
+  const socketsQuiet = async () => {
     await expect
       .poll(
         () =>
@@ -236,13 +236,13 @@ test("history sent once: reload, a cut connection, a spectator and a second tab 
     ).toBeGreaterThan(0);
 
     // The host reloads.
-    await still();
+    await socketsQuiet();
     await host.reload();
     await reopened(hostSockets, 2);
     sameAcrossConnections("host, reloaded", hostSockets, 1);
 
     // The guest's connection is cut; the page comes back on its own.
-    await still();
+    await socketsQuiet();
     expect(cut, "the guest's socket is routed").not.toBeNull();
     cut!();
     await expect
@@ -252,7 +252,7 @@ test("history sent once: reload, a cut connection, a spectator and a second tab 
     resumedOnNewest("guest, reconnected", guestSockets, 1);
 
     // The spectator reloads.
-    await still();
+    await socketsQuiet();
     await viewer.reload();
     await reopened(viewerSockets, 2);
     sameAcrossConnections("spectator, reloaded", viewerSockets, 1);
@@ -268,7 +268,7 @@ test("history sent once: reload, a cut connection, a spectator and a second tab 
     ).toBeGreaterThan(0);
 
     // ...and a second tab of the host's gets the whole lists the first rebuilt.
-    await still();
+    await socketsQuiet();
     const second = await hostContext.newPage();
     const secondSockets = sockets(second);
     await second.goto(host.url());

@@ -72,7 +72,7 @@ export function measure(files) {
     if (pauses) out.T2pauses[file] = pauses;
     if (!file.endsWith(".spec.ts")) continue;
     let copies = 0;
-    for (const m of text.matchAll(/^\s*(?:async )?function ([A-Za-z0-9_]+)|^\s*const ([A-Za-z0-9_]+) = (?:async )?\(/gm))
+    for (const m of text.matchAll(/^\s*(?:async )?function ([A-Za-z0-9_]+)|^\s*const ([A-Za-z0-9_]+) = (?:async )?\((?!\(?await\b)/gm))
       if (exported.has(m[1] ?? m[2])) copies++;
     if (copies) out.T1copies[file] = copies;
     if (isGameProject(file) && /\bwhile \(/.test(text) && !/\bdriveGame\(/.test(text)) out.T1loops.push(file);

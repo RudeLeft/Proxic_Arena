@@ -1,0 +1,38 @@
+[
+  {
+    "was": "expect .poll(noteOf, { timeout: 10000 }) .toContain(\"Choosing from your hand\") .then(() => \"Choosing from your hand\", noteOf)",
+    "now": "same place; its helper is called waitingNote now (noteOf is a shared helper that does something else)"
+  },
+  {
+    "was": "expect(apart(orb[0]!.orb!, land), \"it leaves the land that was clicked\").toBeLessThan(40 + step(0))",
+    "now": "same place; its helper is called gap now (step is a shared helper)"
+  },
+  {
+    "was": "expect(apart(end.orb!, end.circle!), \"it lands on its circle\").toBeLessThan(12 + step(-2))",
+    "now": "same place; its helper is called gap now (step is a shared helper)"
+  },
+  {
+    "was": "expect(await question(asked), \"the same question survives a refresh\").toEqual(original)",
+    "now": "same place; its helper is called openingQuestion now (question is a shared helper)"
+  },
+  {
+    "was": "expect(await question(asked), \"the same question is waiting on return\").toEqual(original)",
+    "now": "same place; its helper is called openingQuestion now (question is a shared helper)"
+  },
+  {
+    "was": "expect(await question(second), \"the second tab sees the same question\").toEqual(original)",
+    "now": "same place; its helper is called openingQuestion now (question is a shared helper)"
+  },
+  {
+    "was": "expect.poll(() => g.seat > 0 && h.seat > 0, { timeout: 120000 }).toBe(true)",
+    "now": "in takeOver (match-helpers.ts), for each page: its seat is known, its opening window is gone and nothing moves, before the test sends its own boards"
+  },
+  {
+    "was": "expect.poll(() => g.seat > 0, { timeout: 120000 }).toBe(true)",
+    "now": "in takeOver (match-helpers.ts), for each page: its seat is known, its opening window is gone and nothing moves, before the test sends its own boards"
+  },
+  {
+    "was": "expect(Math.max(...running.map((p) => p.at)) - Math.min(...running.map((p) => p.at))).toBeLessThan(20)",
+    "now": "same place, same limit; the failure now also prints where each flyer is in its bob"
+  }
+]

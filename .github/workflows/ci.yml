@@ -321,6 +321,8 @@ jobs:
 
       - run: npm ci
         working-directory: frontend
+      # Spec 0280 stage 3: the check that no test's checks go missing (it reads TypeScript).
+      - run: node ci/check-moves.mjs --self-test
       # Spec 0114 F-0114-E: the player pages' and the server's sentences follow
       # the word rules (no "Forge", no dashes, no "colour", no "(s)"); admin and
       # logs exempt. Needs frontend/node_modules (TypeScript reads the pages).

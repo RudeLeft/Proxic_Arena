@@ -9,9 +9,8 @@
 // at each step, for the owner.
 
 import { test, expect, type Browser, type Page } from "@playwright/test";
-import { mkdirSync } from "node:fs";
-import { join } from "node:path";
 import { extraPlayers, section, secondPassword, secondUser, signIn, signInAs } from "./helpers";
+import { shooter } from "./game-kit";
 
 const shots = process.env["PROXIC_E2E_SHOTS"] ?? null;
 
@@ -40,11 +39,7 @@ async function say(page: Page, text: string) {
   await page.getByRole("button", { name: "Send" }).click();
 }
 
-async function shot(page: Page, name: string) {
-  if (!shots) return;
-  mkdirSync(shots, { recursive: true });
-  await chat(page).screenshot({ path: join(shots, `${name}.png`) });
-}
+const snap = shooter(shots);
 
 test("the lobby chat is kept through a refresh; edits and deletes reach the other player", async ({
   browser,
@@ -69,7 +64,7 @@ test("the lobby chat is kept through a refresh; edits and deletes reach the othe
     await expect(ashRun.locator(".pa-chat-msg")).toHaveCount(2);
     await expect(ashRun.locator(".pa-chat-who")).toHaveCount(1);
     await expect(row(host, `Deal ${stamp}`).locator("xpath=..")).toHaveClass(/pa-chat-mine/);
-    await shot(host, "1-lobby-compact");
+    await snap(chat(host), "1-lobby-compact");
 
     // A refresh keeps it, and none of it is "new".
     await guest.reload();
@@ -77,13 +72,13 @@ test("the lobby chat is kept through a refresh; edits and deletes reach the othe
     await expect(row(guest, `Anyone up for a game? ${stamp}`)).toBeVisible();
     await expect(row(guest, `Deal ${stamp}`)).toBeVisible();
     await expect(chat(guest).locator(".pa-chat-new")).toHaveCount(0);
-    await shot(guest, "7-after-refresh");
+    await snap(chat(guest), "7-after-refresh");
 
     // The toolbar: react, edit and delete on your own; react only on theirs.
     await row(host, `Deal ${stamp}`).hover();
     const mine = row(host, `Deal ${stamp}`);
     await expect(mine.getByTitle("Edit", { exact: true })).toBeVisible();
-    await shot(host, "2-hover-toolbar");
+    await snap(chat(host), "2-hover-toolbar");
     await row(guest, `Deal ${stamp}`).hover();
     await expect(row(guest, `Deal ${stamp}`).getByTitle("React", { exact: true })).toBeVisible();
     await expect(row(guest, `Deal ${stamp}`).getByTitle("Edit", { exact: true })).toHaveCount(0);
@@ -93,13 +88,13 @@ test("the lobby chat is kept through a refresh; edits and deletes reach the othe
     await mine.getByTitle("Edit", { exact: true }).click();
     const box = chat(host).locator(".pa-chat-edit");
     await box.fill(`Deal, I'll open a room called Friday night ${stamp}`);
-    await shot(host, "3-editing");
+    await snap(chat(host), "3-editing");
     await box.press("Enter");
     const edited = row(guest, `Deal, I'll open a room called Friday night ${stamp}`);
     await expect(edited).toBeVisible();
     await expect(edited.getByText("(edited)")).toBeVisible();
     await expect(row(guest, `Deal ${stamp}`).filter({ hasNotText: "Friday" })).toHaveCount(0);
-    await shot(guest, "4-edited");
+    await snap(chat(guest), "4-edited");
 
     // Delete your own: asked once, then "Message deleted" for everybody.
     const before = await deleted(guest).count();
@@ -108,11 +103,11 @@ test("the lobby chat is kept through a refresh; edits and deletes reach the othe
     await editedMine.getByTitle("Delete", { exact: true }).click();
     const ask = chat(host).locator(".pa-chat-confirm");
     await expect(ask).toBeVisible();
-    await shot(host, "5-delete-confirm");
+    await snap(chat(host), "5-delete-confirm");
     await ask.getByRole("button", { name: "Delete", exact: true }).click();
     await expect(deleted(guest)).toHaveCount(before + 1);
     await expect(chat(guest).getByText(`Friday night ${stamp}`)).toHaveCount(0);
-    await shot(guest, "6-message-deleted");
+    await snap(chat(guest), "6-message-deleted");
 
     // An administrator deletes somebody else's line.
     const patLine = row(host, `Give me two minutes, building a deck ${stamp}`);

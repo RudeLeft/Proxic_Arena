@@ -30,6 +30,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { writeFileSync } from "node:fs";
 import { cpus, totalmem } from "node:os";
 import { signIn } from "./helpers";
+import { percentile } from "./speed-kit";
 
 test.skip(process.env.PROXIC_BENCH !== "1", "benchmarks run only when asked (PROXIC_BENCH=1)");
 test.use({ headless: false });
@@ -55,7 +56,7 @@ interface Bench {
 
 const read = (page: Page) => page.evaluate(() => window.__bench);
 
-async function until(page: Page, test: (b: Bench) => boolean) {
+async function untilBench(page: Page, test: (b: Bench) => boolean) {
   await expect
     .poll(
       async () => {
@@ -109,10 +110,6 @@ const median = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b);
   return s.length ? s[Math.floor(s.length / 2)]! : NaN;
 };
-const percentile = (xs: number[], p: number) => {
-  const s = [...xs].sort((a, b) => a - b);
-  return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * p))]! : NaN;
-};
 
 const CONFIGS = [
   { width: 1920, height: 1080, res: "full" },
@@ -145,11 +142,11 @@ test("the battlefield's performance budget", async ({ page, browserName }) => {
     let faces = 0;
     for (let run = 0; run < RUNS; run++) {
       await page.goto(`/dev/bench?permanents=80&faces=60&seed=${run + 1}&res=${config.res}`);
-      const ready = await until(page, (b) => b.ready);
+      const ready = await untilBench(page, (b) => b.ready);
       scale = ready.scale;
       faces = ready.faces;
       await page.getByRole("button", { name: "Show board" }).click();
-      const shown = await until(page, (b) => b.allFacesMs !== undefined);
+      const shown = await untilBench(page, (b) => b.allFacesMs !== undefined);
       firstPaint.push(shown.firstPaintMs!);
       allFaces.push(shown.allFacesMs!);
       estimate = shown.decodedBytes!;
@@ -160,7 +157,7 @@ test("the battlefield's performance budget", async ({ page, browserName }) => {
       for (let i = 0; i < SHIFTS; i++) {
         await page.getByRole("button", { name: "Shift all" }).click();
         await page.waitForTimeout(900); // hands off while it moves
-        const shifted = await until(page, (b) => (b.frames?.length ?? 0) > 0);
+        const shifted = await untilBench(page, (b) => (b.frames?.length ?? 0) > 0);
         frames.push(...shifted.frames!);
         longTasks += shifted.longTasks ?? 0;
         await page.evaluate(() => {
@@ -169,7 +166,7 @@ test("the battlefield's performance budget", async ({ page, browserName }) => {
         await page.waitForTimeout(150);
       }
       await page.getByRole("button", { name: "New face" }).click();
-      newFace.push((await until(page, (b) => b.newFaceMs !== undefined)).newFaceMs!);
+      newFace.push((await untilBench(page, (b) => b.newFaceMs !== undefined)).newFaceMs!);
     }
     const row = {
       viewport: `${config.width}x${config.height}`,
@@ -181,8 +178,8 @@ test("the battlefield's performance budget", async ({ page, browserName }) => {
       newFaceMs: { median: median(newFace), all: newFace.map(Math.round) },
       reCentreFrames: {
         count: frames.length,
-        p50: percentile(frames, 0.5),
-        p95: percentile(frames, 0.95),
+        p50: percentile(frames, 0.5, NaN),
+        p95: percentile(frames, 0.95, NaN),
         worst: Math.max(...frames),
         over25ms: frames.filter((f) => f > 25).length,
         longTasks,

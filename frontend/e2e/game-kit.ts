@@ -11,9 +11,10 @@
 //
 // The bounded game loop the long specs share is next door, in game-driver.ts.
 
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { join } from "node:path";
 import { boardCards, cardCount, matchPanel } from "./match-helpers";
+import { motionOver } from "./waits";
 
 // --- deck packages ---------------------------------------------------------
 
@@ -86,23 +87,57 @@ export const reportText = async (page: Page) =>
 // --- waiting ---------------------------------------------------------------
 
 /**
- * Until no animation runs on the page (at most [timeout] ms, then on
- * regardless), then [rest] ms more. The specs' two copies: 8 s and 400 ms
- * (the default), and 4 s with no rest.
+ * Until nothing on the page has moved for [rest] ms (at most [timeout] ms,
+ * then on regardless).
  */
 export async function still(page: Page, timeout = 8_000, rest = 400) {
-  await page
-    .waitForFunction(
-      () => document.getAnimations().filter((a) => a.playState === "running").length === 0,
-      undefined,
-      { timeout },
-    )
-    .catch(() => undefined);
-  if (rest > 0) await page.waitForTimeout(rest);
+  await motionOver(page, timeout, rest);
 }
 
 /** Spec 0267 (B-18) -- a picture of the page once it is [still], saved as [path]. */
 export async function shot(page: Page, path: string) {
   await still(page);
   await page.screenshot({ path });
+}
+
+/**
+ * One way to keep pictures of a test: `const snap = shooter(SHOTS, { prefix: "0267-" })`, then
+ * `await snap(page, "their-cast")` writes SHOTS/0267-their-cast.png (Playwright makes the folder).
+ * No folder: it does nothing. A picture may be of a page or of one thing on it.
+ */
+export function shooter(
+  dir: string | null | undefined,
+  {
+    prefix = "",
+    settled = false,
+    pointerAt,
+    once = false,
+    fullPage = false,
+    lenientMs,
+  }: {
+    prefix?: string;
+    /** The page is [still] first. */
+    settled?: boolean;
+    /** The pointer is moved here first, off what is pictured. */
+    pointerAt?: [number, number];
+    /** Each name is pictured the first time only. */
+    once?: boolean;
+    fullPage?: boolean;
+    /** For looking at only: given up after this long, and never fails the test. */
+    lenientMs?: number;
+  } = {},
+) {
+  const taken = new Set<string>();
+  return async (target: Page | Locator, name: string): Promise<void> => {
+    if (!dir || (once && taken.has(name))) return;
+    taken.add(name);
+    const page = "page" in target ? target.page() : target;
+    if (pointerAt) await page.mouse.move(...pointerAt);
+    if (settled) await still(page);
+    const path = join(dir, `${prefix}${name}${name.endsWith(".png") ? "" : ".png"}`);
+    const options = { path, ...(lenientMs === undefined ? {} : { timeout: lenientMs }) };
+    const took =
+      "page" in target ? target.screenshot(options) : target.screenshot({ ...options, fullPage });
+    await (lenientMs === undefined ? took : took.catch(() => undefined));
+  };
 }

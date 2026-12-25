@@ -104,7 +104,7 @@ async function payWith(page: Page, names: RegExp[]): Promise<string | null> {
   return null;
 }
 
-async function shoot(host: Page, guest: Page, name: string) {
+async function shootBoth(host: Page, guest: Page, name: string) {
   await settle([host, guest], { timeout: 20_000 });
   await host.screenshot({ path: join(SHOTS, `b6-${name}-host.png`) });
   await guest.screenshot({ path: join(SHOTS, `b6-${name}-guest.png`) });
@@ -226,7 +226,7 @@ test("moments never clicked: a cast from exile and from the graveyard, a Treasur
     const once = async (name: string) => {
       if (shots.has(name)) return;
       shots.add(name);
-      await shoot(host, guest, name);
+      await shootBoth(host, guest, name);
     };
 
     while (!done() && watch.running()) {

@@ -343,7 +343,7 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
               return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
             };
             const col = rect(document.querySelector(".gs-report-column"))!;
-            const over = (
+            const overlaps = (
               r: { left: number; top: number; right: number; bottom: number },
               right: number,
             ) => r.left < right && r.right > col.left && r.top < col.bottom && r.bottom > col.top;
@@ -360,8 +360,8 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
               col,
               x: document.querySelectorAll(".gs-reveal .gs-report-x").length,
               rowPics: document.querySelectorAll(".gs-reveal .gs-report-row-pic").length,
-              coversNow: cards.filter((c) => over(c.box, col.right)).map((c) => c.zone),
-              coveredAt340: cards.filter((c) => over(c.box, col.left + 340)).map((c) => c.zone),
+              coversNow: cards.filter((c) => overlaps(c.box, col.right)).map((c) => c.zone),
+              coveredAt340: cards.filter((c) => overlaps(c.box, col.left + 340)).map((c) => c.zone),
               opponentLands: cards.filter((c) => /opponent.*land/i.test(c.zone)).map((c) => c.box),
             };
           });

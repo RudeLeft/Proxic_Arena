@@ -154,7 +154,7 @@ test("the rules on a player, the extra combat, the turn in words and a Curse's l
     page.locator((page === host) === (seat === "host") ? ".gs-seat-viewer" : ".gs-seat-opponent");
   const row = (page: Page, seat: Seat, kind: string) =>
     plateOf(page, seat).locator(`button.gs-mark[data-mark="${kind}"]`);
-  const shot = (page: Page, name: string) =>
+  const seatShot = (page: Page, name: string) =>
     page.screenshot({ path: join(SHOTS, `${name}-${page === host ? "host" : "guest"}.png`) });
   const away = (page: Page) => page.mouse.move(400, 500, { steps: 3 });
 
@@ -181,7 +181,7 @@ test("the rules on a player, the extra combat, the turn in words and a Curse's l
   /** Each page's row and note for [play], its picture taken. */
   const read = async (play: Play) => {
     if (play.row === "extraCombat") {
-      await Promise.all([shot(host, "extraCombat"), shot(guest, "extraCombat")]);
+      await Promise.all([seatShot(host, "extraCombat"), seatShot(guest, "extraCombat")]);
       return;
     }
     for (const [, page] of pages)
@@ -197,7 +197,7 @@ test("the rules on a player, the extra combat, the turn in words and a Curse's l
         await expect(note).toContainText(
           play.row === "curse" ? "Curse of Opulence" : `From ${play.card}${play.how ?? ""}.`,
         );
-        await shot(page, `${play.row}-${seat}s-plate`);
+        await seatShot(page, `${play.row}-${seat}s-plate`);
         await away(page);
       }
   };
@@ -261,7 +261,7 @@ test("the rules on a player, the extra combat, the turn in words and a Curse's l
           await expect(list).toBeVisible();
           await atRest(list);
           lists[who] = await page.locator(".gs-thisturn-row").allTextContents();
-          await shot(page, "this-turn");
+          await seatShot(page, "this-turn");
           await page.keyboard.press("Escape");
         }
         st.turn = lists;
@@ -329,7 +329,7 @@ test("the rules on a player, the extra combat, the turn in words and a Curse's l
                     plateOf(p, "guest")
                       .locator(".gs-curse-light")
                       .waitFor({ state: "attached", timeout: 30_000 })
-                      .then(() => shot(p, "curse-light"))
+                      .then(() => seatShot(p, "curse-light"))
                       .then(() => void st.light.push(seat)),
                   );
             }

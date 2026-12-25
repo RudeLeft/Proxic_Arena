@@ -27,13 +27,14 @@
 // Screenshots (MATCH_PAUSE_SHOTS=<folder>, by hand): each look at 1920x1080.
 
 import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { firstDifference } from "../src/delta";
 import { extraPlayers, secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import { clearEverything, sharedDeck, startAMatch } from "./match-helpers";
 import { serverBoard, slowLink, type Link, type LinkOptions } from "./slow-link";
 import { drive } from "./speed-kit";
+import { shooter } from "./game-kit";
 
 // CI run 46026863141: the run hung here until the machine's 25-minute limit
 // (no step had its own limit). Every wait below has one, the test as a whole
@@ -122,11 +123,7 @@ async function exact(name: string, page: Page, link: Link) {
     .toBeNull();
 }
 
-async function shot(page: Page, name: string) {
-  if (!SHOTS) return;
-  mkdirSync(SHOTS, { recursive: true });
-  await page.screenshot({ path: join(SHOTS, name) });
-}
+const snap = shooter(SHOTS);
 
 test("a dropped connection pauses the game for everyone; the player comes back, catches up, and play goes on", async ({
   browser,
@@ -209,13 +206,13 @@ test("a dropped connection pauses the game for everyone; the player comes back, 
     const hintBox = (await hint.boundingBox())!;
     const peekBox = (await window.locator(".gs-peek-btn").boundingBox())!;
     expect(hintBox.height, "Peek and 'or hold Space' on one line").toBeLessThan(peekBox.height + 4);
-    await shot(host, "0120-pause-host.png");
+    await snap(host, "0120-pause-host.png");
     // The spectator: the words and the sign, no dim, no window.
     await expect(viewer.locator('[data-paused="dropped"]')).toBeVisible({ timeout: 5_000 });
     await expect(viewer.locator(".gs-pause-dim")).toHaveCount(0);
     await expect(viewer.locator(".gs-away-win")).toHaveCount(0);
     await expect(viewer.locator(".gs-seat-away", { hasText: "Dropped" })).toBeVisible();
-    await shot(viewer, "0120-pause-spectator.png");
+    await snap(viewer, "0120-pause-spectator.png");
 
     // No move by anybody: the host's bot tries for 6 s; the board stands.
     const before = hostTap.heard.filter(
@@ -258,7 +255,7 @@ test("a dropped connection pauses the game for everyone; the player comes back, 
     await expect(host.locator(".gs-seat-opponent .gs-seat-away")).toHaveText("Catching up");
     // OK was for the whole drop: the window does not come back with "back" (answer 2).
     await expect(host.locator(".gs-away-win")).toHaveCount(0);
-    await shot(host, "0120-back-catching-up.png");
+    await snap(host, "0120-back-catching-up.png");
     // "The game goes on" lasts only 1 s (pause.tsx BACK_LOOK_MS), so the
     // test waits for it in the page, frame by frame, and clicks at once.
     // CI run 46235273007: waiting on the tap's MATCH_RESUMED with
@@ -282,7 +279,7 @@ test("a dropped connection pauses the game for everyone; the player comes back, 
       { polling: "raf", timeout: 15_000 },
     );
     expect(hostTap.first("MATCH_RESUMED", backAt), "the look follows MATCH_RESUMED").not.toBeNull();
-    await shot(host, "0120-back-goes-on.png");
+    await snap(host, "0120-back-goes-on.png");
     await goesOn.click({ timeout: 10_000 });
     await expect(goesOn).toHaveCount(0);
     // The watcher writes "gone" on the frame after the look leaves the page:

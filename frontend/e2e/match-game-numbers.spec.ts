@@ -95,15 +95,15 @@ test("a game played to its end by life: Bolts and a Brute until the guest is at 
       seen: () => ({ bolts, axes, attacks }),
       allowEnd: true,
     });
-    const over = async () => (await host.locator(".gs-over").count()) > 0;
+    const ended = async () => (await host.locator(".gs-over").count()) > 0;
 
-    while (!(await over()) && watch.running()) {
+    while (!(await ended()) && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         const isHost = page === host;
         await page.mouse.move(0, 0);
         const panel = matchPanel(page);
-        if (await over()) break;
+        if (await ended()) break;
         if (await discardIfAsked(page)) continue;
         if ((await page.locator(".gs-reveal-close").count()) > 0) {
           await clickNow(page.locator(".gs-reveal-close"));

@@ -36,6 +36,7 @@ import {
   tableCards,
   wordsOf,
 } from "./match-helpers";
+import { until } from "./waits";
 
 type Check = { stack?: string; turnAtLeast?: number; card?: string; top?: string };
 type BatchStep = Step & {
@@ -98,21 +99,19 @@ const expect: StepHandler = async (ctx, step) => {
   if (names.length === 0) return true;
   // Pay here rather than leave it to the routine, which would also pass the other seat's
   // priority and let the spell resolve before the shot that follows can see it.
-  const until = Date.now() + 20_000;
-  while (Date.now() < until) {
+  const allShown = async () => {
     let shown = true;
     for (const name of names) if ((await onStack(ctx.pages[1], name).count()) === 0) shown = false;
     if (shown) return true;
-    let paid = false;
     for (const seat of [1, 2] as const) {
       const page = ctx.pages[seat];
       if ((await page.locator(PAYING).count()) === 0) continue;
       const options = await choices(page);
-      if ((await options.count()) > 0 && (await answer(options.first()))) paid = true;
+      if ((await options.count()) > 0) await answer(options.first());
     }
-    if (!paid) await ctx.pages[1].waitForTimeout(250);
-  }
-  return false;
+    return false;
+  };
+  return until(allShown, 20_000);
 };
 
 const castWith: StepHandler = async (ctx, step) => {
@@ -191,8 +190,7 @@ const pointSigil: StepHandler = async (ctx, step) => {
   const box = await sigil.boundingBox();
   if (!box) return false;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
-  await page.waitForTimeout(600);
-  return (await page.locator(".gs-player-note").count()) > 0;
+  return until(async () => (await page.locator(".gs-player-note").count()) > 0, 2_000);
 };
 
 export const STEPS: Record<string, StepHandler> = {

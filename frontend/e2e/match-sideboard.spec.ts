@@ -45,7 +45,7 @@ import {
   watchGame,
 } from "./match-helpers";
 import { freshDeck } from "./groups-driver";
-import { reportText } from "./game-kit";
+import { reportText, shooter } from "./game-kit";
 
 test.describe.configure({ timeout: 900_000 });
 
@@ -55,10 +55,7 @@ const unused = join(DECKS, "sideboard-unused-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen/sideboard";
 const LURRUS = "Lurrus of the Dream-Den";
 
-const shoot = async (page: Page, name: string) => {
-  await page.mouse.move(0, 0);
-  await page.screenshot({ path: join(SHOTS, `${name}.png`) });
-};
+const snap = shooter(SHOTS, { pointerAt: [0, 0] });
 const windowTitle = (page: Page) => page.locator(".gs-win .gs-win-title").first();
 /**
  * Spec 0215 (S2 B, the overlap fix) -- what on [page]'s table meets a
@@ -158,7 +155,7 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
       .filter({ has: host.locator(".pa-band-title", { hasText: /^Sideboard$/ }) });
     await expect(band.locator(".pa-band-count")).toHaveText("4", { timeout: 30_000 });
     await band.scrollIntoViewIfNeeded();
-    await shoot(host, "00-deck-page-sideboard-band-host");
+    await snap(host, "00-deck-page-sideboard-band-host");
 
     const lands = (n: number, name: string) => Array.from({ length: n }, () => name);
     await startAMatch(host, guest, deck, {
@@ -205,10 +202,10 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
           await expect(p.locator(".gs-loading")).toHaveCount(0, { timeout: 15_000 });
         }
         await expect(windowTitle(page)).toHaveText(`Use ${LURRUS} as your companion?`);
-        await shoot(page, `01-companion-window-${who}`);
+        await snap(page, `01-companion-window-${who}`);
         // The other seat waits, told only that a choice is being made.
         if ((await companionWindow(other).count()) === 0) {
-          await shoot(other, `01-companion-window-${who}--other-seat-waiting`);
+          await snap(other, `01-companion-window-${who}--other-seat-waiting`);
           // The window is the chooser's alone: the other seat is not shown it.
           expect(await other.locator("body").innerText()).not.toContain("as your companion?");
         }
@@ -236,8 +233,8 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
     });
     await expect(guest.locator(".gs-seat-viewer .gs-companion")).toHaveCount(0);
     expect(await reportText(host)).not.toContain("companion is");
-    await shoot(guest, "02-companion-report-guest");
-    await shoot(host, "02-companion-beside-plate-host");
+    await snap(guest, "02-companion-report-guest");
+    await snap(host, "02-companion-beside-plate-host");
     for (const page of [host, guest]) {
       const close = page.locator(".gs-reveal .gs-reveal-close");
       if ((await close.count()) > 0) await clickNow(close);
@@ -257,8 +254,8 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
         await page.waitForTimeout(1_500);
         expect(await companionMeets(page), `${size.width}x${size.height}`).toEqual([]);
       }
-      await shoot(host, `02c-companion-corner-${size.width}x${size.height}-host`);
-      await shoot(guest, `02c-companion-corner-${size.width}x${size.height}-guest`);
+      await snap(host, `02c-companion-corner-${size.width}x${size.height}-host`);
+      await snap(guest, `02c-companion-corner-${size.width}x${size.height}-guest`);
     }
     for (const page of [host, guest]) await page.setViewportSize(viewport);
 
@@ -269,14 +266,14 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
     await expect(host.locator(".gs-seat-opponent [data-zone-tile$=':sideboard']")).toHaveCount(0);
     await expect(guest.locator(".gs-seat-opponent [data-zone-tile$=':sideboard']")).toHaveCount(0);
     await expect(guest.locator('[data-zone-tile="viewer:sideboard"] .gs-zone-n')).toHaveText("4");
-    await shoot(guest, "03-plates-guest");
+    await snap(guest, "03-plates-guest");
     await realClick(host, tile);
     const look = host
       .locator("[data-window]")
       .filter({ has: host.locator(".gs-viewer-title", { hasText: "Your sideboard" }) });
     await expect(look).toBeVisible();
     await expect(look.locator(".gs-ztray-card")).toHaveCount(3);
-    await shoot(host, "03-sideboard-look-host");
+    await snap(host, "03-sideboard-look-host");
     await clickNow(look.locator(".gs-ztray-close"));
 
     // 3. Burning Wish, then 4. Lurrus for {3}.
@@ -318,7 +315,7 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
           await expect(tiles).toHaveCount(2);
           const offered = (await tiles.allInnerTexts()).join(" ");
           expect(offered).not.toContain("Lightning Bolt");
-          await shoot(host, "04-wish-window-host");
+          await snap(host, "04-wish-window-host");
           // Spec 0255: too long for the act button's line ("Making a choice"); the
           // server's words in full are its hover note.
           const waiting = matchPanel(guest).locator(".gs-rail .gs-waiting");
@@ -326,7 +323,7 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
             "data-hover-note-line",
             /choosing a card from outside the game/i,
           );
-          await shoot(guest, "04-wish-window--guest-waiting");
+          await snap(guest, "04-wish-window--guest-waiting");
           const note = (await waiting.getAttribute("data-hover-note-line")) ?? "";
           for (const name of ["Flame Slash", "Lightning Bolt"]) {
             expect(await guest.locator("body").innerText()).not.toContain(name);
@@ -341,7 +338,7 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
               timeout: 30_000,
             })
             .toBe(true);
-          await shoot(guest, "05-wish-revealed-guest");
+          await snap(guest, "05-wish-revealed-guest");
           await expect(tile.locator(".gs-zone-n")).toHaveText("2", { timeout: 30_000 });
           // Burning Wish has landed in exile and stopped moving: the shot is the
           // settled board, not the card in flight over the turn rail.
@@ -349,7 +346,7 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
             host.locator('[data-zone-tile="viewer:exile"] .gs-zone-n:not(.gs-zone-was)'),
           ).toHaveText("1", { timeout: 30_000 });
           await host.waitForTimeout(1_500);
-          await shoot(host, "05-wish-taken-host");
+          await snap(host, "05-wish-taken-host");
           wished = true;
           continue;
         }
@@ -362,7 +359,7 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
         }
         const lurrus = host.locator('.gs-seat-viewer .gs-companion-card[data-choosable="true"]');
         if (wished && !paidLurrus && (await lurrus.count()) > 0) {
-          await shoot(host, "06-companion-castable-host");
+          await snap(host, "06-companion-castable-host");
           await realClick(host, lurrus);
           // {3}: paid by REALLY clicking the lands the payment lights, one each.
           const inHand = host
@@ -373,7 +370,7 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
           while ((await inHand.count()) === 0 && Date.now() < paidBy) {
             if ((await host.locator(PAYING).count()) > 0) {
               if (!shotPaying) {
-                await shoot(host, "06b-companion-paying-host");
+                await snap(host, "06b-companion-paying-host");
                 shotPaying = true;
               }
               await host.mouse.move(0, 0);
@@ -387,8 +384,8 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
           await expect(inHand).toHaveCount(1);
           await expect(host.locator(".gs-companion")).toHaveCount(0);
           await expect(guest.locator(".gs-companion")).toHaveCount(0, { timeout: 30_000 });
-          await shoot(host, "07-lurrus-in-hand-host");
-          await shoot(guest, "07-lurrus-gone-guest");
+          await snap(host, "07-lurrus-in-hand-host");
+          await snap(guest, "07-lurrus-gone-guest");
           paidLurrus = true;
           continue;
         }

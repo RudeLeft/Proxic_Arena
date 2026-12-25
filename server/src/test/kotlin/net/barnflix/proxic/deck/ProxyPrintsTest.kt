@@ -94,8 +94,12 @@ class ProxyPrintsTest {
                         ),
                     )
                 }.flatten()
+        // The pictures wait until the start has been read: they come at once here, and a busy machine
+        // could be placing the 14 cards by then (CI run 51839974937).
+        val pictures = CountDownLatch(1).also { gate = it }
         val started = prints.start(rude, "Snapshot Deck", proxies, layoutOf(proxies.size))!!
         assertEquals(4, started.total, "the pictures to get, from the start")
+        pictures.countDown()
         val done = finished(rude, started.jobId)
         assertEquals(ProxyPrints.READY, done.stage)
         assertEquals(4, done.pictures)
@@ -184,6 +188,7 @@ class ProxyPrintsTest {
         assertTrue(prints.cancel(rude, UUID.fromString(job.jobId)))
         gate!!.countDown()
         assertEquals(ProxyPrints.CANCELLED, finished(rude, job.jobId).stage)
+        finished(pat, pats.jobId) // Pat's own picture may be half-fetched until then
         assertNull(prints.pdf(rude, UUID.fromString(job.jobId)))
         assertTrue(
             File(temp, "print-pdf").list().orEmpty().none { it.startsWith(job.jobId) },

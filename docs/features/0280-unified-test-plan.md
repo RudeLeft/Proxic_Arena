@@ -187,3 +187,26 @@ does not see the line, so it fully works once every chat has this version.
 The self-test plays the line on a made-up git origin with a clock that jumps: an empty line, two asking at once,
 waiting, documentation, a closed chat, a dropped place, a GitHub hiccup, a rebase and a conflict. Six deliberate
 breakages were each caught.
+
+### Stage 3 (from 2026-12-25)
+
+The plan: Canvas 74 section 13. The owner chose option A, all twelve parts: the shared tools, then casting, then down
+the table. Tests share a game only when the same cards suit them and the joined test stays under 2.5 minutes. Every
+changed test passes 5 of 5 at GitHub's speed (CPU 4x) before its part is sent.
+
+**Part 1, the shared tools:**
+
+- `frontend/e2e/waits.ts`: `until` (look again until it is so) and `motionOver` (nothing has moved for a while). The
+  shared files' 29 fixed pauses became real waits, except two: one in the behaviour groups' driver (part 11) and
+  one that sets the speed test's hovering pace (part 11). `realClick` now waits until what it points at has stopped
+  moving, instead of 150 ms.
+- One way to keep a picture (`shooter` in `game-kit.ts`) replaces 19 copies. The other copies now use the shared
+  helper, or have a name of their own where they do something else. 64 copies are down to 9, all in the Deck
+  Builder's files, which part 12 takes.
+- `takeOver` in `match-helpers.ts`: a test that sends its own boards takes over only once the game has opened on every
+  page. `match-deep-dive-8` failed once in its 5 runs: its board was sent 20 ms after the last hand was kept, and never
+  drawn. Seven more tests took over the same way.
+  It failed once more, pointing at a card still flying from the library; it now waits for the card to land.
+- `ci/check-moves.mjs` reads every check with TypeScript, before and after. Any that is gone is explained in
+  `docs/testing/moved-checks.json`: six only name a renamed helper, eight moved into `takeOver`.
+- `ci/check-testing.mjs`: `const x = (await ...)` is a value, no longer counted as a copy of a helper.

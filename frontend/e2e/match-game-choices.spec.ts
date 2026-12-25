@@ -16,7 +16,7 @@
 
 import { test, expect, type Browser, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";
-import { deckZip, stackCount, still } from "./game-kit";
+import { deckZip, shooter, stackCount, still } from "./game-kit";
 import {
   askedKind,
   clearAll,
@@ -81,10 +81,7 @@ const paid = (page: Page, seen: Page, n: number) =>
       { timeout: 60_000 },
     )
     .toBe(n);
-const shot = async (page: Page, name: string) => {
-  await still(page);
-  await page.screenshot({ path: `${SHOTS}/${name}.png` });
-};
+const snap = shooter(SHOTS, { settled: true });
 
 // --- S8 -------------------------------------------------------------------------------------
 
@@ -200,7 +197,7 @@ test("S8: a stack longer than fits is rolled, and the one at the bottom is count
       expect(fit + (await markSays(guest, "above"))).toBe(18);
       expect(await markSays(guest, "below")).toBe(0);
       await expect(mark(guest, "above")).not.toHaveClass(/bf-stack-more-pick/);
-      await shot(guest, "s8-1-at-rest");
+      await snap(guest, "s8-1-at-rest");
       const front = (await guest
         .locator(`${SEEN} button[data-zone="stack"]`)
         .first()
@@ -228,7 +225,7 @@ test("S8: a stack longer than fits is rolled, and the one at the bottom is count
         ...Array.from({ length: fit - 1 }, (_, i) => i + 5),
       ]);
       expect(await markSays(guest, "below")).toBe(3);
-      await shot(guest, "s8-2-rolled-halfway");
+      await snap(guest, "s8-2-rolled-halfway");
 
       // A drag down goes on, and lets go without choosing or opening anything.
       const at = await overTheStrips(guest);
@@ -249,7 +246,7 @@ test("S8: a stack longer than fits is rolled, and the one at the bottom is count
       expect((await numbers(guest)).at(-1)).toBe(18);
       expect(await markSays(guest, "below")).toBe(18 - fit);
       await guest.mouse.move(960, 900);
-      await shot(guest, "s8-3-rolled-to-the-end");
+      await snap(guest, "s8-3-rolled-to-the-end");
 
       // Counterspell aims at something out of sight: something new is being cast, so back to rest, and gold.
       const act = host.locator("button.gs-act").first();
@@ -273,14 +270,14 @@ test("S8: a stack longer than fits is rolled, and the one at the bottom is count
       }
       await guest.mouse.move(960, 900);
       await expect(mark(guest, "above")).toHaveClass(/bf-stack-more-pick/);
-      await shot(guest, "s8-4-choosable-and-gold");
+      await snap(guest, "s8-4-choosable-and-gold");
       await overTheStrips(guest);
       while ((await mark(guest, "above").count()) > 0) {
         await guest.mouse.wheel(0, -100);
         await guest.waitForTimeout(60);
       }
       await still(guest);
-      await shot(guest, "s8-5-rolled-to-the-one-it-can-counter");
+      await snap(guest, "s8-5-rolled-to-the-one-it-can-counter");
       // Decision 110: the card being cast stands clear of the mark.
       const cast = (await guest.locator(".gs-cast").first().boundingBox())!;
       expect(cast.x + cast.width).toBeLessThan((await mark(guest, "below").boundingBox())!.x);
@@ -312,7 +309,7 @@ test("S8: a stack longer than fits is rolled, and the one at the bottom is count
         )
         .toBe(0);
       expect(await stackCount(guest)).toBeGreaterThan(1);
-      await shot(guest, "s8-7-countered");
+      await snap(guest, "s8-7-countered");
     },
   );
 });
@@ -342,13 +339,13 @@ test("S9: a hand you have seen, then a card played face down from it", async ({ 
       await play(p, [{ pass: "resolved" }]);
       const close = host.locator(".gs-reveal").getByRole("button", { name: "Close", exact: true });
       if ((await close.count()) > 0) await realClick(host, close);
-      await shot(host, "s9-1-after-peek");
+      await snap(host, "s9-1-after-peek");
       await play(p, [
         { pass: "turn" },
         { seat: 2, activate: "Battering Craghorn", contains: "ace down" },
       ]);
       await paid(guest, host, 1);
-      await shot(host, "s9-2-face-down-on-the-stack");
+      await snap(host, "s9-2-face-down-on-the-stack");
       await play(p, [{ pass: "resolved" }]);
       await still(host);
       // Every card of the hand is a back again, and nothing on the page says which one left.
@@ -359,7 +356,7 @@ test("S9: a hand you have seen, then a card played face down from it", async ({ 
       expect(await seenText(host, own)).not.toMatch(
         /Willbender|Battering Craghorn|\bOpt\b|\bFog\b/,
       );
-      await shot(host, "s9-3-backs");
+      await snap(host, "s9-3-backs");
       await realClick(host, theirs.first());
       const list = host.locator(".gs-ztray");
       await expect(list).toContainText("hand, as you saw it");
@@ -368,14 +365,14 @@ test("S9: a hand you have seen, then a card played face down from it", async ({ 
       await expect(list.locator(".gs-ztray-since")).toContainText(
         "1 card played face down. It could be one of these, or a card drawn later.",
       );
-      await shot(host, "s9-4-the-list");
+      await snap(host, "s9-4-the-list");
       // Reconnecting changes nothing.
       await host.reload();
       await expect(host.locator(".gs-seat-viewer")).toBeVisible({ timeout: 60_000 });
       await still(host);
       await realClick(host, theirs.first());
       await expect(list.locator(".gs-ztray-since")).toContainText("1 card played face down.");
-      await shot(host, "s9-5-after-a-reload");
+      await snap(host, "s9-5-after-a-reload");
       await host.keyboard.press("Escape");
     },
   );
@@ -407,7 +404,7 @@ test("S10: who goes first, the piles, and a rebalanced card", async ({ browser }
         const waiting = (await said(pages[1])).includes("Choosing who goes first")
           ? pages[1]
           : pages[2];
-        await shot(waiting, "s10-1-choosing-who-goes-first");
+        await snap(waiting, "s10-1-choosing-who-goes-first");
       },
     },
     async (p) => {
@@ -423,7 +420,7 @@ test("S10: who goes first, the piles, and a rebalanced card", async ({ browser }
       await expect(host.locator("[data-rebalanced]")).toHaveText(
         "MTG Arena's rebalanced version of this card",
       );
-      await shot(host, "s10-2-rebalanced");
+      await snap(host, "s10-2-rebalanced");
       await host.keyboard.press("Escape");
       await play(p, [{ cast: "Fact or Fiction" }]);
       await paid(host, host, 1);
@@ -447,7 +444,7 @@ test("S10: who goes first, the piles, and a rebalanced card", async ({ browser }
           { timeout: 60_000, intervals: [400] },
         )
         .toMatch(/puts one pile into their hand and the other into their graveyard/);
-      await shot(guest, "s10-3-piles-for-the-splitter");
+      await snap(guest, "s10-3-piles-for-the-splitter");
     },
   );
 });

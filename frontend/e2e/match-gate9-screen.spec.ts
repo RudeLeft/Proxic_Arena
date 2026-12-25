@@ -39,7 +39,17 @@ import {
   startAMatch,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
-import { deckZip, kindOf, lit, onBoard, priorityHere, stackCount, stepOf, still } from "./game-kit";
+import {
+  deckZip,
+  kindOf,
+  lit,
+  onBoard,
+  priorityHere,
+  shooter,
+  stackCount,
+  stepOf,
+  still,
+} from "./game-kit";
 
 test.describe.configure({ timeout: 1_200_000 });
 
@@ -122,7 +132,7 @@ test("gate 9: a lost answer is asked again, known cards are whole, your own Sieg
   await signInAs(guest, secondUser, secondPassword);
   await clearEverything(guest);
   const wire = await hostLine(host);
-  const shot = (name: string) => host.screenshot({ path: join(SHOTS, `0239-${name}.png`) });
+  const snap = shooter(SHOTS, { prefix: "0239-" });
   const seen: Record<string, unknown> = {};
 
   try {
@@ -194,7 +204,7 @@ test("gate 9: a lost answer is asked again, known cards are whole, your own Sieg
               await host.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
               await host.keyboard.press("Enter");
               await host.waitForTimeout(1_500);
-              await shot("g4-enter-at-the-away-window");
+              await snap(host, "g4-enter-at-the-away-window");
               await expect(gone, "Enter pressed nothing").toBeVisible();
               await expect(host.locator(".gs-over")).toHaveCount(0);
               seen["G4"] = true;
@@ -204,14 +214,14 @@ test("gate 9: a lost answer is asked again, known cards are whole, your own Sieg
             const many = await tiles.count();
             for (let i = 0; i < many; i++) await realClick(host, tiles.nth(i));
             if (!seen["G1"]) {
-              await shot("g1-before-the-drop");
+              await snap(host, "g1-before-the-drop");
               wire.cutAfterNext = true;
               await realClick(host, tray.getByRole("button", { name: "Done" }));
               await expect.poll(() => wire.lost, { timeout: 10_000 }).not.toBeNull();
               await expect.poll(() => wire.askedAgain, { timeout: 30_000 }).toBe(true);
               // The question is on screen again, and its cards can be chosen.
               await expect(tiles.first(), "the question is back").toBeVisible({ timeout: 20_000 });
-              await shot("g1-asked-again");
+              await snap(host, "g1-asked-again");
               seen["G1"] = `question ${wire.lost} asked again`;
               continue;
             }
@@ -222,7 +232,7 @@ test("gate 9: a lost answer is asked again, known cards are whole, your own Sieg
             /library/.test(title) &&
             (await tray.locator(".gs-win-from").textContent())?.includes("Bribery")
           ) {
-            await shot("g13-bribery");
+            await snap(host, "g13-bribery");
             seen["G13"] = title.trim();
             await realClick(host, tiles.first());
             const done = tray.getByRole("button", { name: "Done" });
@@ -230,7 +240,7 @@ test("gate 9: a lost answer is asked again, known cards are whole, your own Sieg
             continue;
           }
           if (kind === "chooseCardsPile") {
-            await shot("g12-choose-a-pile");
+            await snap(host, "g12-choose-a-pile");
             seen["G12"] = said;
             await realClick(host, tray.getByRole("button", { name: "Choose this pile" }).first());
             continue;
@@ -268,14 +278,14 @@ test("gate 9: a lost answer is asked again, known cards are whole, your own Sieg
               "true",
               { timeout: 10_000 },
             );
-            await shot("g3-your-own-siege-glows");
+            await snap(host, "g3-your-own-siege-glows");
             await realClick(host, siege.first());
             await expect(
               page
                 .locator('.bf-cards button[data-controller="viewer"][data-attacking="true"]')
                 .filter({ hasText: BEARS }),
             ).not.toHaveCount(0, { timeout: 10_000 });
-            await shot("g3-attacking-it");
+            await snap(host, "g3-attacking-it");
             await realClick(host, panel.locator("button.gs-act-combat:not([disabled])"));
             seen["attacking"] = before;
             continue;
@@ -291,7 +301,7 @@ test("gate 9: a lost answer is asked again, known cards are whole, your own Sieg
           const now = await onBoard(host, "viewer", SIEGE).first().textContent();
           if (now !== seen["attacking"]) {
             await cardsAtRest(host);
-            await shot("g3-hit");
+            await snap(host, "g3-hit");
             seen["G3"] = [seen["attacking"], now];
           }
         }
@@ -339,7 +349,7 @@ test("gate 9: a lost answer is asked again, known cards are whole, your own Sieg
               return Math.round(most);
             }),
           );
-          await shot("g2-known-cards");
+          await snap(host, "g2-known-cards");
           expect(cut, "pixels of each known card cut off").toEqual([0, 0]);
           await expect(host.locator(".gs-control-note"), "no note over them").toHaveCount(0);
           seen["G2"] = "2 cards, none of either cut off";

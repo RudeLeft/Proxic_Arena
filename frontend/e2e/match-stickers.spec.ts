@@ -35,7 +35,7 @@ import {
   watchGame,
 } from "./match-helpers";
 import { freshDeck } from "./groups-driver";
-import { reportText } from "./game-kit";
+import { reportText, shooter } from "./game-kit";
 
 test.describe.configure({ timeout: 900_000 });
 
@@ -44,10 +44,7 @@ const pkg = join(DECKS, "stickers-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen/stickers";
 const GOBLIN = "_____ Goblin";
 
-const shoot = async (page: Page, name: string) => {
-  await page.mouse.move(0, 0);
-  await page.screenshot({ path: join(SHOTS, `${name}.png`) });
-};
+const snap = shooter(SHOTS, { pointerAt: [0, 0] });
 const stickerWindow = (page: Page) =>
   page.locator(".gs-win").filter({ has: page.locator("[data-sticker-sheets]") });
 
@@ -121,8 +118,8 @@ test("stickers: _____ Goblin gets a name sticker from the sheets, and the other 
         // The other seat is not shown the sheets.
         await expect(guest.locator("[data-sticker-sheets]")).toHaveCount(0);
         await expect(guest.locator("body")).toContainText(/choosing a sticker/i);
-        await shoot(guest, "02-sticker-window--guest-waiting");
-        await shoot(host, "02-sticker-window-host-1920");
+        await snap(guest, "02-sticker-window--guest-waiting");
+        await snap(host, "02-sticker-window-host-1920");
         for (const size of [
           { width: 3840, height: 2160 },
           { width: 1920, height: 1080 },
@@ -164,7 +161,7 @@ test("stickers: _____ Goblin gets a name sticker from the sheets, and the other 
                 .map((face) => face.textContent),
             );
           expect(broken, `${size.width}x${size.height}`).toEqual([]);
-          if (size.width === 3840) await shoot(host, "03-sticker-window-host-3840");
+          if (size.width === 3840) await snap(host, "03-sticker-window-host-3840");
         }
         word = ((await offered.first().locator(".gs-sticker-face").textContent()) ?? "").trim();
         expect(word).not.toBe("");
@@ -181,7 +178,7 @@ test("stickers: _____ Goblin gets a name sticker from the sheets, and the other 
         (await confirm.count()) > 0 &&
         (await host.locator("[data-sticker-sheets]").count()) === 0
       ) {
-        await shoot(host, "01-goblin-trigger-host");
+        await snap(host, "01-goblin-trigger-host");
         await realClick(host, confirm.first());
         continue;
       }
@@ -212,7 +209,7 @@ test("stickers: _____ Goblin gets a name sticker from the sheets, and the other 
     await expect.poll(() => reportText(guest), { timeout: 60_000 }).toContain(said);
     expect(await reportText(guest)).toContain(`${testUser} · ${GOBLIN}`);
     reported = true;
-    await shoot(guest, "04-sticker-report-guest");
+    await snap(guest, "04-sticker-report-guest");
     expect(await reportText(host)).not.toContain("put a name sticker");
 
     // 3. The name bar's little sticker and the bone sigil, on both pages.
@@ -224,8 +221,8 @@ test("stickers: _____ Goblin gets a name sticker from the sheets, and the other 
       });
     }
     await host.waitForTimeout(1_500);
-    await shoot(host, "05-goblin-stickered-host");
-    await shoot(guest, "05-goblin-stickered-guest");
+    await snap(host, "05-goblin-stickered-host");
+    await snap(guest, "05-goblin-stickered-guest");
   } finally {
     await clearEverything(host);
     await clearEverything(guest);

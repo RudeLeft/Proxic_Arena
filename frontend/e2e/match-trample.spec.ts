@@ -43,7 +43,7 @@ import {
   SOON,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
-import { DAMAGE_KIND, kindOf, lit as inHand, reportText } from "./game-kit";
+import { DAMAGE_KIND, kindOf, lit as inHand, reportText, stepOf } from "./game-kit";
 
 test.describe.configure({ timeout: 1_200_000 });
 
@@ -139,12 +139,7 @@ test("trample: Change split keeps it all on the blocker and the defender is told
       // A combat's damage is over: read the guest's life (and its report).
       const now = combats[combats.length - 1];
       if (now && now.lifeAfter === undefined && blocked && !atStop) {
-        const step = (
-          (await host
-            .locator(".gs-steps")
-            .getAttribute("data-step", SOON)
-            .catch(() => null)) ?? ""
-        ).trim();
+        const stepNow = await stepOf(host);
         // The guest's own page past combat too (P11 test sweep, habit 3): its
         // life is read there, and it can draw the damage board after the host.
         const guestStep = (
@@ -155,8 +150,8 @@ test("trample: Change split keeps it all on the blocker and the defender is told
         ).trim();
         // Past combat: Main 2 (or the next turn, when the rest was passed for it).
         if (
-          step !== "" &&
-          !/combat/i.test(step) &&
+          stepNow !== "" &&
+          !/combat/i.test(stepNow) &&
           guestStep !== "" &&
           !/combat/i.test(guestStep)
         ) {
@@ -313,13 +308,8 @@ test("trample: Change split keeps it all on the blocker and the defender is told
         }
         let pick: Locator | null = null;
         if ((await page.locator('button[data-zone="stack"]').count()) === 0) {
-          const step = (
-            (await page
-              .locator(".gs-steps")
-              .getAttribute("data-step", SOON)
-              .catch(() => null)) ?? ""
-          ).trim();
-          if (/main/i.test(step)) {
+          const stepNow = await stepOf(page);
+          if (/main/i.test(stepNow)) {
             if ((await inHand(page, /^Forest/).count()) > 0) pick = inHand(page, /^Forest/);
             else if (isHost && !cast && (await inHand(page, /^Garruk's Companion/).count()) > 0)
               pick = inHand(page, /^Garruk's Companion/);

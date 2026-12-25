@@ -63,7 +63,7 @@ type Record = {
 function recorder() {
   const w = window as unknown as { __act: Record };
   w.__act = { frames: 0, counts: [], boxes: {}, kinds: {}, cut: [] };
-  const kindOf = (el: Element) =>
+  const actKind = (el: Element) =>
     el.getAttribute("data-act") === "your-move"
       ? "your move"
       : el.matches(".gs-act-cancel")
@@ -90,7 +90,7 @@ function recorder() {
         const b = el.getBoundingClientRect();
         const key = [b.left, b.top, b.width, b.height].map((v) => v.toFixed(1)).join(",");
         r.boxes[key] = (r.boxes[key] ?? 0) + 1;
-        const kind = kindOf(el);
+        const kind = actKind(el);
         r.kinds[kind] = (r.kinds[kind] ?? 0) + 1;
         // The game's own words are never cut; a player's name ("Bob's move") may be.
         for (const line of el.querySelectorAll<HTMLElement>(
@@ -112,7 +112,7 @@ const recordOf = (page: Page) =>
 
 const actOf = (page: Page) => page.locator(".gs-rail").locator(".gs-act, .gs-waiting");
 
-async function shoot(page: Page, name: string, hover = false) {
+async function shootAct(page: Page, name: string, hover = false) {
   if (!SHOTS) return;
   mkdirSync(SHOTS, { recursive: true });
   // A window coming in beside the plate settles first.
@@ -158,8 +158,8 @@ test("the act button: one box, always there, from the deal to leaving the game",
       .toBeGreaterThan(0);
     const first = (await yourMove(host).count()) > 0 ? host : guest;
     await expect(yourMove(first)).toContainText("Your move");
-    await shoot(first, "your-move");
-    await shoot(first, "your-move-hover", true);
+    await shootAct(first, "your-move");
+    await shootAct(first, "your-move-hover", true);
     await settlePregame(host, guest);
     await expect(gameRunning(host)).toBeVisible({
       timeout: 300_000,
@@ -179,9 +179,9 @@ test("the act button: one box, always there, from the deal to leaving the game",
     const active = (await next(host).count()) > 0 ? host : guest;
     const other = active === host ? guest : host;
     await expect(next(active)).toContainText("Next");
-    await shoot(active, "pass");
-    await shoot(active, "pass-hover", true);
-    await shoot(other, "their-move");
+    await shootAct(active, "pass");
+    await shootAct(active, "pass-hover", true);
+    await shootAct(other, "their-move");
 
     // Lightning Bolt, then backed out of with the act button's Cancel.
     const bolt = active
@@ -190,8 +190,8 @@ test("the act button: one box, always there, from the deal to leaving the game",
     expect(await realClick(active, bolt.first())).toBe(true);
     const cancel = matchPanel(active).locator("button.gs-act-cancel");
     await expect(cancel).toContainText("Cancel", { timeout: 30_000 });
-    await shoot(active, "cancel");
-    await shoot(active, "cancel-hover", true);
+    await shootAct(active, "cancel");
+    await shootAct(active, "cancel-hover", true);
     expect(await realClick(active, cancel)).toBe(true);
     await expect(cancel).toHaveCount(0, { timeout: 30_000 });
 
@@ -210,23 +210,23 @@ test("the act button: one box, always there, from the deal to leaving the game",
     // On to the attack.
     const combat = matchPanel(active).locator("button.gs-act-combat");
     await passUntil(combat);
-    await shoot(active, "attack");
+    await shootAct(active, "attack");
 
     // List choices over it: the button stays where it is, greyed, until the list closes.
     const list = matchPanel(active).locator(".gs-list-choices");
     await clickNow(list);
     await expect(active.locator("fieldset.gs-act-held button.gs-act-combat")).toBeDisabled();
-    await shoot(active, "attack-list-open");
+    await shootAct(active, "attack-list-open");
     expect(await realClick(active, active.locator(".gs-tray > .gs-ztray-close"))).toBe(true);
     await expect(active.locator("fieldset.gs-act-held")).toHaveCount(0);
     expect(await attackWithAll(active)).toBe(true);
-    await shoot(active, "attack-with");
+    await shootAct(active, "attack-with");
     await clickNow(combat);
 
     // The other player blocks with nothing: their own combat button.
     const blocks = matchPanel(other).locator("button.gs-act-combat");
     await passUntil(blocks);
-    await shoot(other, "block");
+    await shootAct(other, "block");
     await passCombat(other);
 
     // The other player concedes: game over on both pages, then the button that leaves.
@@ -242,10 +242,10 @@ test("the act button: one box, always there, from the deal to leaving the game",
     await expect(banner.getByRole("heading", { name: "You won" })).toBeVisible({
       timeout: 60_000,
     });
-    await shoot(active, "game-over");
+    await shootAct(active, "game-over");
     await banner.getByRole("button", { name: "Look at the battlefield" }).click();
     await expect(active.locator("button.gs-act-leave")).toBeVisible();
-    await shoot(active, "leave");
+    await shootAct(active, "leave");
     await active.waitForTimeout(500);
 
     // Every frame on each page: one act button, the same box, nothing cut.

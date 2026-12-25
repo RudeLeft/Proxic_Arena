@@ -14,20 +14,15 @@
 // any of them: the test accounts' are @proxic.test, the others example.com.
 
 import { test, expect, type Locator, type Page } from "@playwright/test";
-import { mkdirSync } from "node:fs";
-import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import { clearEverything, inviteIn, openRoom, yourRoom } from "./match-helpers";
+import { shooter } from "./game-kit";
 
 test.describe.configure({ timeout: 240_000 });
 
 const STILLS = process.env.PROXIC_E2E_STILLS;
 
-async function still(target: Page | Locator, name: string): Promise<void> {
-  if (!STILLS) return;
-  mkdirSync(STILLS, { recursive: true });
-  await target.screenshot({ path: join(STILLS, `${name}.png`) });
-}
+const snap = shooter(STILLS);
 
 /** The panel under the title [title], as it is written on the page. */
 const panelOf = (page: Page, title: string) =>
@@ -61,7 +56,7 @@ async function asks(
   await expect(question.getByRole("button").last()).toHaveClass(
     words.risky ? /pa-btn-danger/ : /pa-btn-main/,
   );
-  await still(where, name);
+  await snap(where, name);
   await page.keyboard.press("Tab");
   await expect(question.getByRole("button").last()).toBeFocused();
   await page.keyboard.press("Escape");
@@ -234,7 +229,7 @@ test("S1 and S7: Close room asks only with somebody in it, and the orange line k
     await hold(true);
     const line = yourRoom(guest).locator(".pa-room-warning");
     await expect(line).toBeVisible();
-    await still(yourRoom(guest), "s7-room");
+    await snap(yourRoom(guest), "s7-room");
     const gaps = await line.evaluate((e) => {
       const box = e.closest(".pa-room-mine")!.getBoundingClientRect();
       const own = e.getBoundingClientRect();
@@ -286,7 +281,7 @@ test("S3: Make admin asks; a role taken away while Admin is open lands in the Lo
     await expect(pat.locator(".pa-admin")).toHaveCount(0, { timeout: 60_000 });
     await expect(pat).toHaveURL(/\/(play|login.*)$/);
     await expect(pat.getByText(/for administrators/)).toHaveCount(0);
-    await still(pat, "s3-role-taken-away");
+    await snap(pat, "s3-role-taken-away");
   } finally {
     const found = (await (await admin.request.get("/api/admin/accounts")).json()) as {
       accounts: { userId: string; displayName: string; role: string }[];
@@ -334,7 +329,7 @@ test("S5: an email change that waits has one line, after a reload too", async ({
   await expect(panel.getByText(words)).toBeVisible();
   await page.reload();
   await expect(panel.getByText(words)).toBeVisible();
-  await still(panel, "s5-waiting");
+  await snap(panel, "s5-waiting");
   // The link was opened, or ran out: the server says no more of it.
   waiting = null;
   await page.reload();
@@ -356,20 +351,20 @@ test("S6: the chosen one is softly gold, one look on every page", async ({ page 
   seen.hall = await look(tab.filter({ hasText: "Records" }));
   const other = await look(tab.filter({ hasText: "Rivalries" }));
   expect(other).not.toBe(seen.hall);
-  await still(page.locator(".pa-hp-tabs"), "s6-hall");
+  await snap(page.locator(".pa-hp-tabs"), "s6-hall");
   await page.locator(".pa-header").getByText("Report", { exact: true }).click();
   const report = page.locator(".pa-report");
   seen.report = await look(
     report.locator(".pa-report-tabs .pa-choice").filter({ hasText: "Report a problem" }),
   );
-  await still(report, "s6-report");
+  await snap(report, "s6-report");
   await page.keyboard.press("Escape");
   await page.goto("/admin?tab=accounts");
   await page.getByRole("button", { name: "+ Invite" }).first().click();
   const role = page.locator(".pa-admin-invite-role");
   await expect(role.locator(".pa-choice")).toHaveText(["Player", "Admin"]);
   seen.role = await look(role.locator(".pa-choice").filter({ hasText: "Player" }));
-  await still(role, "s6-role");
+  await snap(role, "s6-role");
   expect(new Set(Object.values(seen)).size, JSON.stringify(seen)).toBe(1);
 });
 
@@ -427,7 +422,7 @@ test("every page at 1366x768, 1920x1080 and 2560x1440: nothing cut off, no sidew
         return out;
       });
       wrong.push(...found.map((w) => `${name} ${width}x${height}: ${w}`));
-      await still(page, `look-${name}-${width}`);
+      await snap(page, `look-${name}-${width}`);
     }
   }
   expect(wrong).toEqual([]);

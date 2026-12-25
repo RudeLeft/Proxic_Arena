@@ -42,7 +42,6 @@ import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answerCardTray,
   boardCards,
-  cardCount,
   clearEverything,
   clickNow,
   clickUnlessCombat,
@@ -58,7 +57,7 @@ import {
   TARGETING,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
-import { lit, onBoard, priorityHere, stepOf } from "./game-kit";
+import { lit, onBoard, priorityHere, stepOf, untapped } from "./game-kit";
 
 test.describe.configure({ timeout: 1_200_000 });
 
@@ -86,8 +85,6 @@ const canAttack = (page: Page, name: RegExp) =>
     // Not its drifting zZz: it came in this turn.
     page.locator('[data-tapped="false"]:not(:has(.bf-zz))'),
   );
-const untapped = async (page: Page, name: RegExp) =>
-  cardCount(onBoard(page, "viewer", name).and(page.locator('[data-tapped="false"]')));
 const tileN = async (page: Page, tile: string) =>
   Number((await page.locator(`[data-zone-tile="${tile}"] .gs-zone-n`).allTextContents())[0] ?? NaN);
 /**
@@ -439,7 +436,7 @@ test("Rebuke is lit only with an attacker and says why; Slayer's stack plate has
           if (!isHost && declaring) {
             const bears = canAttack(page, /^Grizzly Bears/);
             const raven = canAttack(page, /^Mist Raven/);
-            const hostPlains = await untapped(host, /^Plains/);
+            const hostPlains = await untapped(host, "viewer", /^Plains/);
             // Only after step 1 (the host saw Rebuke unlit), so the steps come in order.
             const ready = st.notLit && !st.bearsDead && hostPlains >= 3;
             if (ready && (await bears.count()) > 0) {
@@ -497,7 +494,7 @@ test("Rebuke is lit only with an attacker and says why; Slayer's stack plate has
           // Step 1 -- three Plains up, Rebuke in hand, nothing attacking: not lit; a click says why.
           if (
             !st.notLit &&
-            (await untapped(page, /^Plains/)) >= 3 &&
+            (await untapped(page, "viewer", /^Plains/)) >= 3 &&
             (await handCard(page, /^Rebuke/).count()) > 0
           ) {
             const rebuke = handCard(page, /^Rebuke/).first();
@@ -521,7 +518,7 @@ test("Rebuke is lit only with an attacker and says why; Slayer's stack plate has
             !st.slayerCast &&
             ghoul > 0 &&
             (await lit(page, /^Slayer of the Wicked/).count()) > 0 &&
-            (await untapped(page, /^Plains/)) >= 4
+            (await untapped(page, "viewer", /^Plains/)) >= 4
           ) {
             if (await realClick(page, lit(page, /^Slayer of the Wicked/))) st.slayerCast = true;
             continue;
@@ -876,7 +873,7 @@ test("the mill re-checked: Screeching Skaab's two and Thought Scour's two each s
         const main = /Main/.test(await stepOf(page));
         let pick: Locator | null = null;
         if (isHost && main && (await stackEmpty(page))) {
-          const lands = await untapped(page, /^Island/);
+          const lands = await untapped(page, "viewer", /^Island/);
           if (!st.skaab && lands >= 3 && (await lit(page, /^Screeching Skaab/).count()) > 0) {
             st.before["skaabLib"] = await tileN(host, "viewer:library");
             st.before["skaabGrave"] = await tileN(host, "viewer:graveyard");

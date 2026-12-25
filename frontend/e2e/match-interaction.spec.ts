@@ -27,6 +27,7 @@ import {
   startAMatch,
   watchGame,
 } from "./match-helpers";
+import { stepOf } from "./game-kit";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "interaction-deck.zip");
 const BURN = /^(Shock|Lightning Bolt|Lightning Strike)/;
@@ -40,8 +41,6 @@ const opponentLife = async (page: Page) => {
 };
 
 // The step the game is in (data-step), not the highlight walking towards it.
-const stepOf = async (page: Page) =>
-  ((await page.locator(".gs-steps").first().getAttribute("data-step")) ?? "").trim();
 
 test("a click with nothing asked selects and does not attack; a cancelled target casts nothing", async ({
   browser,

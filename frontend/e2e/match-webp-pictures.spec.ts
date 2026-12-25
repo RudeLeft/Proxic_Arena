@@ -164,7 +164,7 @@ test("card pictures come as WebP and draw: the Deck Depot's close-up, the hand, 
   test.skip(!existsSync(pkg), "no WebP deck package (CI builds it)");
   test.setTimeout(600_000);
   mkdirSync("test-results/seen", { recursive: true });
-  const shot = (name: string) => `test-results/seen/webp-${browserName}-${name}.png`;
+  const picturePath = (name: string) => `test-results/seen/webp-${browserName}-${name}.png`;
 
   const host = await (await browser.newContext()).newPage();
   const guest = await (await browser.newContext()).newPage();
@@ -206,7 +206,7 @@ test("card pictures come as WebP and draw: the Deck Depot's close-up, the hand, 
     await expect(zoom.locator("img")).toHaveAttribute("src", /\?size=full$/, { timeout: 30_000 });
     const depot = await drawn(host, ".pa-zoom img");
     await expectWebp("Deck Depot close-up", depot, hostAnswers);
-    await host.screenshot({ path: shot("depot-close-up") });
+    await host.screenshot({ path: picturePath("depot-close-up") });
     await host.keyboard.press("Escape");
 
     // --- a game ------------------------------------------------------------
@@ -237,7 +237,7 @@ test("card pictures come as WebP and draw: the Deck Depot's close-up, the hand, 
         answers,
       );
     }
-    await host.screenshot({ path: shot("hand") });
+    await host.screenshot({ path: picturePath("hand") });
 
     // Whoever goes first plays a Forest and casts the Elves; the other passes.
     let caster: Page | null = null;
@@ -305,7 +305,7 @@ test("card pictures come as WebP and draw: the Deck Depot's close-up, the hand, 
         ) {
           stackShot = true;
           await page.waitForTimeout(700);
-          await page.screenshot({ path: shot("stack") });
+          await page.screenshot({ path: picturePath("stack") });
         }
         await page.waitForTimeout(150);
       }
@@ -331,7 +331,7 @@ test("card pictures come as WebP and draw: the Deck Depot's close-up, the hand, 
       await drawn(other, `.bf-cards button[data-controller="opponent"] ${ART}`),
       otherAnswers,
     );
-    await caster!.screenshot({ path: shot("art-window") });
+    await caster!.screenshot({ path: picturePath("art-window") });
 
     // A close-up: the reading card of a hand card, its sharp copy loaded.
     const card = caster!.locator('.bf-cards button[data-zone="viewer:hand"]').first();
@@ -343,7 +343,7 @@ test("card pictures come as WebP and draw: the Deck Depot's close-up, the hand, 
     const closeUp = await drawn(caster!, "img.bf-read-scan");
     await expectWebp("a close-up", closeUp, casterAnswers);
     await caster!.waitForTimeout(600); // its fade-in, for the eye
-    await caster!.screenshot({ path: shot("close-up") });
+    await caster!.screenshot({ path: picturePath("close-up") });
 
     // An old per-match address still draws, as a WebP.
     const matchId = matchIds.get(caster!);

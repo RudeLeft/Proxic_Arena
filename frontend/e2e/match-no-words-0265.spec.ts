@@ -23,7 +23,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { clearEverything, sharedDeck, startAMatch, relay } from "./match-helpers";
+import { clearEverything, sharedDeck, startAMatch, relay, takeOver } from "./match-helpers";
 import { still } from "./game-kit";
 
 type Frame = Record<string, unknown>;
@@ -87,8 +87,7 @@ test("0265: clean cards on the stack, the trigger popup, the Next label's modes,
     );
     // luck: the boards are faked over the socket; a hand card only lends its picture
     await startAMatch(host, guest, deck);
-    await expect.poll(() => g.seat > 0, { timeout: 120_000 }).toBe(true);
-    g.holding = true;
+    await takeOver([guest, g]);
 
     const snap = JSON.parse(g.lastSnap) as { state: Record<string, unknown> };
     const you = g.seat;
@@ -119,7 +118,7 @@ test("0265: clean cards on the stack, the trigger popup, the Next label's modes,
       manaCost: null,
       ...over,
     });
-    const stackCard = (id: string) =>
+    const stackCardById = (id: string) =>
       guest.locator(`button[data-zone="stack"][data-object-id="${id}"]`);
 
     for (const [width, height] of [
@@ -137,7 +136,7 @@ test("0265: clean cards on the stack, the trigger popup, the Next label's modes,
           entry("stack:9701", "Grapeshot", "spell", you, { manaCost: "{1}{R}" }),
         ],
       });
-      const trigger = stackCard("stack:9702");
+      const trigger = stackCardById("stack:9702");
       await expect(trigger).toBeVisible();
       await still(guest);
       expect(await trigger.textContent(), "no words over the trigger's picture").toBe("");
@@ -176,7 +175,7 @@ test("0265: clean cards on the stack, the trigger popup, the Next label's modes,
           }),
         ],
       });
-      const equip = stackCard("stack:9703");
+      const equip = stackCardById("stack:9703");
       await expect(equip).toBeVisible();
       await still(guest);
       expect(await equip.textContent(), "no words over the ability's picture").toBe("");
@@ -201,7 +200,7 @@ test("0265: clean cards on the stack, the trigger popup, the Next label's modes,
         }),
       ],
     });
-    const cryptic = stackCard("stack:9704");
+    const cryptic = stackCardById("stack:9704");
     await expect(cryptic).toBeVisible();
     await still(guest);
     expect(await cryptic.textContent(), "no mode over the picture").toBe("");
@@ -235,7 +234,7 @@ test("0265: clean cards on the stack, the trigger popup, the Next label's modes,
         entry("stack:9705", "Grapeshot", "spell", you),
       ],
     });
-    const copy = stackCard("stack:9706");
+    const copy = stackCardById("stack:9706");
     await expect(copy.locator("[data-copy-mark]")).toBeVisible();
     await still(guest);
     const mark = (await copy.locator("[data-copy-mark]").boundingBox())!;

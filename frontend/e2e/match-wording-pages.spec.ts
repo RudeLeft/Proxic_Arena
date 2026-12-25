@@ -33,9 +33,9 @@
 //   node scripts/make-ci-deck.mjs "Test Deck/pages-bad-picture-deck.zip" protocol/fixtures/pages-deck "--not-a-picture=Lightning Bolt"
 //   node scripts/make-ci-deck.mjs "Test Deck/pages-old-pictures-deck.zip" protocol/fixtures/pages-deck --old-pictures
 
-import { test, expect, type Locator, type Page } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs, testUser, uploadPackage } from "./helpers";
@@ -48,6 +48,7 @@ import {
   realClick,
   seatOf,
 } from "./match-helpers";
+import { shooter } from "./game-kit";
 
 test.describe.configure({ timeout: 600_000 });
 
@@ -72,11 +73,7 @@ const WORDS = {
   engine: "Rules engine",
 };
 
-async function still(target: Locator | Page, file: string) {
-  if (!STILLS) return;
-  mkdirSync(STILLS, { recursive: true });
-  await target.screenshot({ path: join(STILLS, file), timeout: 10_000 }).catch(() => undefined);
-}
+const snap = shooter(STILLS, { lenientMs: 10_000 });
 
 type Library = { mine: { deckId: string; displayName: string }[] };
 const library = async (page: Page) =>
@@ -261,8 +258,8 @@ test("the lobby refuses a five-copy deck in one sentence, after real clicks", as
     await expect(notice).toBeVisible({ timeout: 120_000 });
     const said = (await notice.innerText()).replace(/\s+/g, " ");
     console.log(`0114 five copies: ${said}`);
-    await still(notice, "lobby-five-copies.png");
-    await still(host, "lobby-five-copies-page.png");
+    await snap(notice, "lobby-five-copies.png");
+    await snap(host, "lobby-five-copies-page.png");
     expect(said).toContain(WORDS.copies);
     // Spec 0232: digits now; the old words never come back.
     expect(said).not.toMatch(/; |\bfour copies|has five\b/);
@@ -295,7 +292,7 @@ test("signing in too often says about 15 minutes, not seconds", async ({ page })
   await expect(notice).toBeVisible();
   const said = (await notice.innerText()).replace(/\s+/g, " ");
   console.log(`0114 throttle: ${said}`);
-  await still(page, "sign-in-throttle.png");
+  await snap(page, "sign-in-throttle.png");
   expect(said).toContain(WORDS.throttle);
   expect(said).not.toMatch(/seconds/);
 });
@@ -338,13 +335,13 @@ test("Admin: a player lands in the Lobby; the administrator sees Rules engine", 
     expect(Object.keys(version)).not.toContain("forgeRelease");
     expect(Object.keys(version)).not.toContain("forgeCommit");
     expect(Object.keys(version)).not.toContain("javaVersion");
-    await still(player, "admin-player.png");
+    await snap(player, "admin-player.png");
 
     await signIn(admin);
     await admin.goto("/admin?tab=server");
     await expect(admin.getByText(WORDS.engine, { exact: true })).toBeVisible({ timeout: 30_000 });
     await expect(admin.getByText("Forge Runtime")).toHaveCount(0);
-    await still(admin, "admin-server.png");
+    await snap(admin, "admin-server.png");
   } finally {
     await playerContext.close();
     await adminContext.close();

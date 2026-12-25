@@ -28,7 +28,7 @@
 //
 //   node scripts/make-ci-deck.mjs "Test Deck/wording-deck.zip" protocol/fixtures/wording-deck
 
-import { test, expect, type Browser, type Locator, type Page } from "@playwright/test";
+import { test, expect, type Browser, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs, testUser } from "./helpers";
@@ -50,7 +50,7 @@ import {
   SOON,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
-import { priorityHere } from "./game-kit";
+import { priorityHere, shooter, stepOf } from "./game-kit";
 
 test.describe.configure({ timeout: 1_200_000 });
 
@@ -119,7 +119,7 @@ const litInHand = (page: Page, name: string) =>
   page
     .locator('[data-zone="viewer:hand"][data-choosable="true"]:not([data-unpayable="true"])')
     .filter({ has: named(page, name) });
-const onBoard = (page: Page, side: "viewer" | "opponent", name: string) =>
+const onBoardNamed = (page: Page, side: "viewer" | "opponent", name: string) =>
   boardCards(page, side).filter({ has: named(page, name) });
 /** "No" on your move: never the act button's Cancel, never a discard or combat. */
 const pass = (page: Page) =>
@@ -138,13 +138,7 @@ const costWindow = (page: Page) => matchPanel(page).locator(".gs-win:has(button.
 const DIG_KIND = '[data-kind="chooseEntitiesForEffect"]';
 
 /** A still of one window, when PROXIC_E2E_STILLS names a folder. */
-async function still(target: Locator, file: string) {
-  if (!STILLS) return;
-  await target
-    .first()
-    .screenshot({ path: join(STILLS, file), timeout: 5_000 })
-    .catch(() => undefined);
-}
+const snap = shooter(STILLS, { lenientMs: 5_000 });
 
 /** Step 1 -- the act button, its words and its hover note, with the step, in one look. */
 const actOn = (page: Page) =>
@@ -222,7 +216,7 @@ async function readPlayLog(page: Page) {
     .last()
     .scrollIntoViewIfNeeded({ timeout: 5_000 })
     .catch(() => undefined);
-  await still(log, "0113-4-play-log-guest.png");
+  await snap(log, "0113-4-play-log-guest.png");
   return lines;
 }
 
@@ -326,7 +320,7 @@ test("the game screen's words: the act button, a look-at-the-top report, a count
           }
           if (report) {
             seen.dig = report;
-            await still(guest.locator(".gs-reveal"), "0113-2-dig-report-guest.png");
+            await snap(guest.locator(".gs-reveal"), "0113-2-dig-report-guest.png");
             await clickNow(guest.locator(".gs-reveal .gs-reveal-close"));
             continue;
           }
@@ -344,7 +338,7 @@ test("the game screen's words: the act button, a look-at-the-top report, a count
             const late = await digReport(guest);
             if (late) {
               seen.dig = late;
-              await still(guest.locator(".gs-reveal"), "0113-2-dig-report-guest.png");
+              await snap(guest.locator(".gs-reveal"), "0113-2-dig-report-guest.png");
             } else {
               const said = await page.locator(".gs-reveal .gs-reveal-said").allTextContents();
               console.log(`0113 guest report put away unread: ${JSON.stringify(said)}`);
@@ -358,7 +352,7 @@ test("the game screen's words: the act button, a look-at-the-top report, a count
         if (isHost && (await costWindow(page).count()) > 0) {
           if (!seen.cost) {
             seen.cost = await costOn(page);
-            await still(costWindow(page), "0113-3-cost-window-host.png");
+            await snap(costWindow(page), "0113-3-cost-window-host.png");
           }
           if (await realClick(page, costWindow(page).locator("button.gs-cost-act"))) {
             st.costPaid = true;
@@ -381,7 +375,7 @@ test("the game screen's words: the act button, a look-at-the-top report, a count
             console.log(
               `0113 dig tray: ${await tray.first().getAttribute("data-kind")} ${JSON.stringify(tiles)}`,
             );
-            await still(tray, "0113-2-dig-choice-host.png");
+            await snap(tray, "0113-2-dig-choice-host.png");
             const other = tray
               .locator("button.gs-win-tile[data-object-id]:not(:disabled)")
               .filter({ has: page.locator(".gs-win-tile-name", { hasNotText: /^Island$/ }) });
@@ -461,19 +455,15 @@ test("the game screen's words: the act button, a look-at-the-top report, a count
           continue;
         }
 
-        const step =
-          (await page
-            .locator(".gs-steps")
-            .getAttribute("data-step")
-            .catch(() => "")) ?? "";
+        const stepNow = await stepOf(page);
         const empty = (await page.locator('button[data-zone="stack"]').count()) === 0;
-        if (isHost && /Main/.test(step) && empty) {
+        if (isHost && /Main/.test(stepNow) && empty) {
           // Step 1 -- the host's first Main 1, nothing on the table that could attack.
-          if (!seen.act && step === "Main 1") {
+          if (!seen.act && stepNow === "Main 1") {
             const act = await actOn(page);
             if (act && act.creatures === 0) {
               seen.act = act;
-              await still(
+              await snap(
                 panel.locator(
                   "button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)",
                 ),
@@ -488,7 +478,7 @@ test("the game screen's words: the act button, a look-at-the-top report, a count
             continue;
           }
           // A land: an Island first, then Swamps.
-          const islands = await onBoard(page, "viewer", "Island").count();
+          const islands = await onBoardNamed(page, "viewer", "Island").count();
           const swamps = litInHand(page, "Swamp");
           const pick =
             islands === 0 || (await swamps.count()) === 0 ? litInHand(page, "Island") : swamps;
@@ -520,14 +510,14 @@ test("the game screen's words: the act button, a look-at-the-top report, a count
           if (
             st.enthusiastClicked &&
             !seen.cost &&
-            (await onBoard(page, "viewer", "Weaponcraft Enthusiast").count()) > 0
+            (await onBoardNamed(page, "viewer", "Weaponcraft Enthusiast").count()) > 0
           ) {
             throw new Error(
               `Weaponcraft Enthusiast resolved with no cost window seen: ${JSON.stringify(st)}`,
             );
           }
         }
-        if (!isHost && /Main/.test(step) && empty) {
+        if (!isHost && /Main/.test(stepNow) && empty) {
           const land = litInHand(page, "Swamp");
           if ((await land.count()) > 0 && (await realClick(page, land.first()))) continue;
         }

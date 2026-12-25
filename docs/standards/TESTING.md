@@ -19,7 +19,7 @@ Stage 3 of spec 0280 empties the lists one feature area at a time.
 | # | Rule | Checked by | When |
 |---|---|---|---|
 | T1 | **One way to play a test game.** Start, drive, wait-until-still and the stuck watch come from the shared helper files (`frontend/e2e/*.ts` that are not specs). A test file never defines its own copy of a shared helper (a function with the name a helper file exports), and a game test drives its game with `driveGame`, never its own `while (` loop. | `node ci/check-testing.mjs` (`T1copies`, `T1loops`) | every change |
-| T2 | **No fixed pause in place of a wait.** Wait for the real thing (a state, a count, an animation over). A pause (`waitForTimeout`) is allowed only to prove something stays the same, with `// still:` and the reason on its line or the line above. | `node ci/check-testing.mjs` (`T2pauses`) | every change |
+| T2 | **No fixed pause in place of a wait.** Wait for the real thing (a state, a count, an animation over), with `until` or `motionOver` from `frontend/e2e/waits.ts` where Playwright's own waits do not fit: `until` is the one loop that looks again, and it always names what it waits for. A pause (`waitForTimeout`) is allowed only to prove something stays the same, with `// still:` and the reason on its line or the line above. | `node ci/check-testing.mjs` (`T2pauses`) | every change |
 | T3 | **Time limits from one table.** A game test (`match-*.spec.ts`, the "match" project) gets 300 s, a page test 45 s (`frontend/playwright.config.ts`), and a game's stuck watch (`driveGame`'s `stepMs`) 120 s. Anything longer needs `// limit:` and the reason on its line or the line above. A limit is never raised to hide a slow test. | `node ci/check-testing.mjs` (`T3limits`, `T3watch`) | every change |
 | T4 | **Dealt games only.** A test game that needs a card or a seat first gets it from a deal, never from luck (AGENTS TEST-013 item 5). | `node ci/check-luck.mjs` | every change |
 | T5 | **One game, many checks.** A test goes into its feature's file and reuses that file's game. Files are named by feature, never by spec number or "fixes". A new file that starts a game names its feature in `T5features`, and a feature has one game file. | `node ci/check-testing.mjs` (`T5names`, `T5unsorted`, `T5features`) | every change |
@@ -40,5 +40,7 @@ Stage 3 of spec 0280 empties the lists one feature area at a time.
 
 ## What does not change
 
-No check is removed or made weaker. Tests prove what players see, never hidden words (AGENTS TEST-014). A test leaves
+No check is removed or made weaker. A change that untangles old tests (spec 0280 stage 3) runs `node ci/check-moves.mjs`
+before it is sent: it reads every check in the browser tests, before and after, and any that is gone needs a line in
+`docs/testing/moved-checks.json` saying where it went. Tests prove what players see, never hidden words (AGENTS TEST-014). A test leaves
 only when its checks have moved into another test.

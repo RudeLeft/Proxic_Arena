@@ -78,7 +78,7 @@ async function noRealDiscord(context: BrowserContext) {
   );
 }
 
-async function shot(page: Page, name: string, what?: ReturnType<Page["locator"]>) {
+async function voiceShot(page: Page, name: string, what?: ReturnType<Page["locator"]>) {
   await page.screenshot({ path: `test-results/seen/voice-${name}.png` });
   if (!shots) return;
   mkdirSync(shots, { recursive: true });
@@ -191,7 +191,7 @@ test("Link Discord, then Join voice in your room moves you in with no Discord wi
 
     // Admin's Discord box: the Client Secret, and the redirect address to copy.
     const box = await saveClientSecret(host, standIn);
-    await shot(host, "admin-discord-secret", box);
+    await voiceShot(host, "admin-discord-secret", box);
 
     // The Account page: Not linked, then Link Discord (identify only), then Linked.
     await host.goto("/account");
@@ -201,7 +201,7 @@ test("Link Discord, then Join voice in your room moves you in with no Discord wi
     await expect(panel.getByTestId("discord-link-state")).toHaveText("Not linked", {
       timeout: 60_000,
     });
-    await shot(host, "account-discord-not-linked", panel);
+    await voiceShot(host, "account-discord-not-linked", panel);
     await linkDiscord(host, standIn, me);
     const asked = standIn.authorizeAsks.at(-1)!;
     expect(asked.get("scope")).toBe("identify");
@@ -210,7 +210,7 @@ test("Link Discord, then Join voice in your room moves you in with no Discord wi
     await expect
       .poll(() => panel.locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth))
       .toBeGreaterThan(0);
-    await shot(host, "account-discord-linked", panel);
+    await voiceShot(host, "account-discord-linked", panel);
 
     // A room: its channel is made; not in voice, Join voice opens Discord as before.
     await host.goto("/play");
@@ -236,7 +236,7 @@ test("Link Discord, then Join voice in your room moves you in with no Discord wi
     await expect(room.getByText("You're still in Lobby voice.")).toBeVisible();
     await host.waitForTimeout(1_000);
     expect(standIn.voice.get(me.id)).toBe(lobby.id);
-    await shot(host, "room-join-voice", room);
+    await voiceShot(host, "room-join-voice", room);
 
     // The click: moved by the bot, no Discord tab, "In voice".
     let tabs = 0;
@@ -248,7 +248,7 @@ test("Link Discord, then Join voice in your room moves you in with no Discord wi
     await host.waitForTimeout(2_500);
     expect(tabs).toBe(0);
     expect(host.url()).toMatch(/\/play$/);
-    await shot(host, "room-in-voice", room);
+    await voiceShot(host, "room-in-voice", room);
 
     // Leaving (the host's way out is Close room): back in Lobby at once, not a minute later.
     const left = Date.now();
@@ -296,7 +296,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     const lobby = standIn.named("Lobby")[0]!;
     const tables = standIn.named("Proxic Tables")[0]!;
     expect(lobby.parent_id).toBeNull();
-    await shot(host, "lobby-voice-empty", box);
+    await voiceShot(host, "lobby-voice-empty", box);
 
     // The box sits above Chat, and Chat still has the rest of the column.
     const chat = host.locator("section.pa-chat");
@@ -334,7 +334,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     await expect
       .poll(() => face.evaluate((img: HTMLImageElement) => img.naturalWidth))
       .toBeGreaterThan(0);
-    await shot(host, "lobby-voice-3", box);
+    await voiceShot(host, "lobby-voice-3", box);
 
     // Eleven: three listed and the faces strip; opened, all eleven, scrolling in the box.
     for (let i = 3; i < 11; i++) standIn.join(person(i + 1), NAMES[i]!, lobby.id);
@@ -342,13 +342,13 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     await expect(box.getByRole("listitem")).toHaveCount(3);
     const strip = box.getByRole("button", { name: "See all 11" });
     await expect(strip).toHaveText("See all 11");
-    await shot(host, "lobby-voice-11-folded", box);
+    await voiceShot(host, "lobby-voice-11-folded", box);
     await strip.click();
     await expect(box.getByRole("listitem")).toHaveCount(11);
     const list = box.locator(".pa-voice-list-open");
     expect(await list.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
     expect((await chat.boundingBox())!.height).toBeGreaterThan(240);
-    await shot(host, "lobby-voice-11-open", box);
+    await voiceShot(host, "lobby-voice-11-open", box);
     // In a browser window (1920x947, UI-006) Chat still fits: the list gives way.
     const tall = (await chat.boundingBox())!.height;
     await host.setViewportSize({ width: 1920, height: 947 });
@@ -357,7 +357,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     expect(fitted.y + fitted.height).toBeLessThanOrEqual(947);
     expect(fitted.height).toBeGreaterThanOrEqual(239);
     expect(await list.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
-    await shot(host, "lobby-voice-11-open-947", box);
+    await voiceShot(host, "lobby-voice-11-open-947", box);
     await host.setViewportSize({ width: 1920, height: 1080 });
     await box.getByRole("button", { name: "Show fewer ▴" }).click();
     await expect(box.getByRole("listitem")).toHaveCount(3);
@@ -381,7 +381,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     await gameMenu(menu).click();
     const join = menu.getByRole("link", { name: /Join voice/ });
     await expect(join).toBeVisible({ timeout: 15_000 });
-    await shot(host, "game-menu-join-voice");
+    await voiceShot(host, "game-menu-join-voice");
     expect(await opens(host, join)).toBe(tableUrl);
 
     // Spec 0156 -- the guest, linked and in Lobby voice: the menu's Join voice
@@ -400,7 +400,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
       timeout: 15_000,
     });
     await expect(guestMenu.getByText("You're in the voice chat for your table.")).toBeVisible();
-    await shot(guest, "game-menu-in-voice");
+    await voiceShot(guest, "game-menu-in-voice");
     await gameMenu(guestMenu).click();
     expect(guestTabs).toBe(0);
 
@@ -419,7 +419,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     await expect(gameJoin).toHaveText("Join Room Voice Chat");
     expect(await opens(lobbyTab, gameJoin)).toBe(tableUrl);
     await expectOneLine(gameJoin);
-    await shot(lobbyTab, "games-being-played-join-voice", gameRow);
+    await voiceShot(lobbyTab, "games-being-played-join-voice", gameRow);
     await lobbyTab.context().close();
 
     // The game ends; the room stays open, and so does its channel.
@@ -439,7 +439,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
       await roomJoin.boundingBox(),
     ];
     expect(joinAt!.y).toBeLessThan(titleAt!.y + titleAt!.height);
-    await shot(host, "your-room-join-voice");
+    await voiceShot(host, "your-room-join-voice");
 
     // The guest leaves; the room is in their Open Rooms, with Join voice too.
     await guest.goto("/play");
@@ -455,7 +455,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     expect(await opens(guest, cardJoin)).toBe(tableUrl);
     await expectOneLine(cardJoin);
     expect([...standIn.channels.values()].filter((c) => c.parent_id === tables.id)).toHaveLength(1);
-    await shot(guest, "open-rooms-join-voice");
+    await voiceShot(guest, "open-rooms-join-voice");
 
     // The live list goes: the box says so, and its button still works.
     standIn.gatewayDown = true;
@@ -465,7 +465,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     expect(await opens(host, box.getByRole("link", { name: /Join Lobby Voice Chat/ }))).toBe(
       `https://discord.com/channels/${GUILD}/${lobby.id}`,
     );
-    await shot(host, "lobby-voice-unavailable", box);
+    await voiceShot(host, "lobby-voice-unavailable", box);
     // Last, as a prompt could hold later clicks: no Discord app here, so the browser tab.
     await appFallsBack(
       host,

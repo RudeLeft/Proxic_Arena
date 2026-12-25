@@ -48,7 +48,7 @@ import {
   SOON,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
-import { DAMAGE_KIND, kindOf, lit as inHand, reportText } from "./game-kit";
+import { DAMAGE_KIND, kindOf, lit as inHand, reportText, stepOf } from "./game-kit";
 
 test.describe.configure({ timeout: 1_200_000 });
 
@@ -62,13 +62,6 @@ const lifeOf = async (page: Page, side: "viewer" | "opponent") => {
   await lifeSettled(page);
   return Number(await page.locator(`.gs-seat-${side} .gs-life`).first().getAttribute("data-life"));
 };
-const stepOf = async (page: Page) =>
-  (
-    (await page
-      .locator(".gs-steps")
-      .getAttribute("data-step", SOON)
-      .catch(() => null)) ?? ""
-  ).trim();
 
 test("trample over planeswalkers: the planeswalker is in the split, and Change split is there when unblocked too", async ({
   browser,

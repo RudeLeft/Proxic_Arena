@@ -61,7 +61,7 @@ async function currentMatch(page: Page) {
   return body.match;
 }
 
-async function question(page: Page) {
+async function openingQuestion(page: Page) {
   const panel = matchPanel(page);
   return {
     heading:
@@ -123,7 +123,7 @@ test("refresh, disconnect, a second tab and a closed browser change nothing", as
 
     const before = await currentMatch(asked);
     expect(before, "a match exists").not.toBeNull();
-    const original = await question(asked);
+    const original = await openingQuestion(asked);
     expect(original.options.length).toBeGreaterThan(0);
 
     // --- P6-T: refresh ------------------------------------------
@@ -134,7 +134,7 @@ test("refresh, disconnect, a second tab and a closed browser change nothing", as
     await expect(matchPanel(asked).locator(".gs-opening-title", { hasText: pregame })).toBeVisible({
       timeout: 60_000,
     });
-    expect(await question(asked), "the same question survives a refresh").toEqual(original);
+    expect(await openingQuestion(asked), "the same question survives a refresh").toEqual(original);
     const afterRefresh = await currentMatch(asked);
     expect(afterRefresh?.matchId, "a refresh does not start another match").toBe(before!.matchId);
     expect(afterRefresh?.participants.length).toBe(before!.participants.length);
@@ -159,7 +159,9 @@ test("refresh, disconnect, a second tab and a closed browser change nothing", as
     await expect(matchPanel(asked).locator(".gs-opening-title", { hasText: pregame })).toBeVisible({
       timeout: 60_000,
     });
-    expect(await question(asked), "the same question is waiting on return").toEqual(original);
+    expect(await openingQuestion(asked), "the same question is waiting on return").toEqual(
+      original,
+    );
 
     const since = log.slice(mark).filter((entry) => entry.dir === "in");
     const firstSnapshot = since.findIndex((entry) => entry.frame.type === "MATCH_SNAPSHOT");
@@ -182,7 +184,9 @@ test("refresh, disconnect, a second tab and a closed browser change nothing", as
         timeout: 60_000,
       },
     );
-    expect(await question(second), "the second tab sees the same question").toEqual(original);
+    expect(await openingQuestion(second), "the second tab sees the same question").toEqual(
+      original,
+    );
 
     // Spec 0120 -- the disconnect above paused the game (a seat with no game
     // connection); it goes on 2 s after the returning page is live, and until

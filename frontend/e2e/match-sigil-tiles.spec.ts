@@ -24,6 +24,7 @@ import {
   realClick,
   sharedDeck,
   startAMatch,
+  takeOver,
   relay,
 } from "./match-helpers";
 import { still } from "./game-kit";
@@ -114,9 +115,7 @@ test("0193: sigil tiles -- group rims, no gold, emblem 80% on cards, full tiles 
     );
     // luck: the boards are faked over the socket; hand cards only lend their pictures
     await startAMatch(host, guest, deck);
-    await expect.poll(() => g.seat > 0 && h.seat > 0, { timeout: 120_000 }).toBe(true);
-    g.holding = true;
-    h.holding = true;
+    await takeOver([guest, g], [host, h]);
 
     const gSnap = JSON.parse(g.lastSnap) as { state: Record<string, unknown> };
     const hand = gSnap.state["hand"] as Frame[];

@@ -18,6 +18,7 @@ import {
   stackCard,
   wordsOf,
 } from "./match-helpers";
+import { until } from "./waits";
 
 type Batch4Step = Step & {
   name?: string;
@@ -36,16 +37,6 @@ async function listed(page: Page): Promise<string[]> {
   return wordsOf(await choices(page));
 }
 
-/** Wait up to [ms] for [ok], without acting: the step's moment is not passed by the routine. */
-async function waitFor(ok: () => Promise<boolean>, ms: number, page: Page): Promise<boolean> {
-  const until = Date.now() + ms;
-  while (Date.now() < until) {
-    if (await ok()) return true;
-    await page.waitForTimeout(150);
-  }
-  return false;
-}
-
 /**
  * The Lab's field checks are the machine half; here "expect" waits for the page to settle
  * on it: a card on the stack (zone "stack") is waited for, without acting; anything else
@@ -55,19 +46,18 @@ const expectStep: StepHandler = async (ctx: Ctx, step: Step) => {
   const s = step as Batch4Step;
   const page = ctx.pages[1];
   if (s.zone === "stack" && s.on) {
-    const seen = await waitFor(
+    const seen = await until(
       async () => (await stackCard(page, s.on!, '[data-zone="stack"]').count()) > 0,
       8_000,
-      page,
     );
     // Spec 0276 -- "without acting" includes not passing: until the card is seen on the
     // stack, the driver's routine may pay but never pass for either seat (its settle
     // marks). CI 51325885694, SPELL-SERRA: the last mana paid put Serra Angel on the
     // stack, the host's page passed by itself (nothing left to play), the routine passed
     // for the guest 0.3 s later, and Serra resolved before this wait looked again.
-    const until = seen ? Date.now() : Date.now() + 60_000;
-    ctx.mark["settle1"] = until;
-    ctx.mark["settle2"] = until;
+    const last = seen ? Date.now() : Date.now() + 60_000;
+    ctx.mark["settle1"] = last;
+    ctx.mark["settle2"] = last;
     return seen;
   }
   // A combat moment (the board's combat.blocks) is shot as it stands: waiting would let
@@ -113,7 +103,7 @@ const castWith: StepHandler = async (ctx: Ctx, step: Step) => {
   if (i < 0) return false;
   if (s.settle) {
     const stack = page.locator('[data-zone="stack"]');
-    if (!(await waitFor(async () => (await stack.count()) === 0, 2_500, page))) return false;
+    if (!(await until(async () => (await stack.count()) === 0, 2_500))) return false;
   }
   return answer(options.nth(i));
 };
@@ -167,7 +157,7 @@ const asked: StepHandler = async (ctx: Ctx, step: Step) => {
       .locator(WINDOW)
       .filter({ hasText: words(s.contains) })
       .count()) > 0;
-  return waitFor(async () => (await askedKind(page)) === s.kind && (await says()), 4_000, page);
+  return until(async () => (await askedKind(page)) === s.kind && (await says()), 4_000);
 };
 
 /** On this page's own move, the act button up (not one held between questions). */
@@ -208,7 +198,7 @@ const whyNot: StepHandler = async (ctx: Ctx, step: Step) => {
     .filter({ hasText: s.name! })
     .first();
   if ((await card.count()) === 0 || !(await realClick(page, card))) return false;
-  return waitFor(async () => (await why.count()) > 0, 2_000, page);
+  return until(async () => (await why.count()) > 0, 2_000);
 };
 
 /**
@@ -266,9 +256,10 @@ const wrongClick: StepHandler = async (ctx: Ctx, step: Step) => {
     .filter({ hasText: s.name! })
     .first();
   if ((await card.count()) === 0 || !(await realClick(page, card))) return false;
-  if (!(await waitFor(async () => (await note.count()) > 0, 2_000, page))) return false;
+  if (!(await until(async () => (await note.count()) > 0, 2_000))) return false;
   // Faded in after the shake (0.32 s, then 8% of 3.2 s): shot while fully shown.
-  await page.waitForTimeout(1_000);
+  const shown = () => note.first().evaluate((el) => Number(getComputedStyle(el).opacity) >= 0.99);
+  if (!(await until(shown, 2_500, 50))) return false;
   ctx.shots.push(await shoot(page, ctx.recipe, "wrong", s.seat ?? 1, "live", false));
   return true;
 };
@@ -278,9 +269,9 @@ const changeSplit: StepHandler = async (ctx: Ctx, step: Step) => {
   const page = ctx.pages[step.seat ?? 1];
   const open = async () => (await askedKind(page)) === "assignCombatDamage";
   const split = page.locator(".bf-split");
-  if (!(await waitFor(async () => (await split.count()) > 0, 1_500, page))) return false;
+  if (!(await until(async () => (await split.count()) > 0, 1_500))) return false;
   if (!(await realClick(page, split.first()))) return false;
-  return waitFor(open, 4_000, page);
+  return until(open, 4_000);
 };
 
 /** In the damage window: that many points clicked onto a card, or the opponent's life ("opponent"); "done" presses Done. */
@@ -295,13 +286,15 @@ const giveDamage: StepHandler = async (ctx: Ctx, step: Step) => {
           .locator('.bf-cards button.bf-card[data-choosable="true"]')
           .filter({ hasText: s.name! })
           .first();
+  const left = page.locator(".gs-deal-left").first();
   for (let n = 0; n < s.points; n++) {
+    const before = await left.getAttribute("data-left");
     if (!(await realClick(page, to))) return false;
-    await page.waitForTimeout(250);
+    await until(async () => (await left.getAttribute("data-left")) !== before, 2_000);
   }
   if (!s.done) return true;
   const done = page.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
-  return (await waitFor(async () => (await done.count()) > 0, 3_000, page)) && answer(done.first());
+  return (await until(async () => (await done.count()) > 0, 3_000)) && answer(done.first());
 };
 
 /**

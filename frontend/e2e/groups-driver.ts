@@ -48,7 +48,9 @@ import {
   tableCards,
   wordsOf,
   relay as socketRelay,
+  settle,
 } from "./match-helpers";
+import { motionOver, until } from "./waits";
 
 export type SeatRecipe = {
   deck?: [string, number][];
@@ -260,17 +262,16 @@ async function liveCheck(pages: Pages, c: LiveCheck): Promise<string | null> {
  * flake). The unread ones are left to the batch's own step.
  */
 export async function liveChecks(pages: Pages, checks: LiveCheck[], ms = 15_000) {
-  const until = Date.now() + ms;
-  let wrong: string[];
-  for (;;) {
+  let wrong: string[] = [];
+  const hold = async () => {
     wrong = [];
     for (const c of checks) {
       const seen = await liveCheck(pages, c);
       if (seen !== null && seen !== "unread") wrong.push(seen);
     }
-    if (wrong.length === 0 || Date.now() > until) break;
-    await pages[1].waitForTimeout(250);
-  }
+    return wrong.length === 0;
+  };
+  await until(hold, ms, 250);
   expect(wrong, `the page does not show the step's checks: ${wrong.join("; ")}`).toEqual([]);
 }
 
@@ -292,7 +293,7 @@ export function dealOf(recipe: Recipe): { host: SeatDeal; guest: SeatDeal } {
 /** A card on the table (not in a hand, not on the stack: Batch 3), by name. */
 export const tableCard = (page: Page, name: string): Locator => tableCards(page, name).first();
 
-/** The page still: its pictures fetched and drawn, no animation running, then a beat. */
+/** The page still: its pictures fetched and drawn, nothing moving. */
 export async function still(page: Page) {
   await page.waitForLoadState("networkidle", { timeout: 8_000 }).catch(() => undefined);
   await page
@@ -300,23 +301,7 @@ export async function still(page: Page) {
       timeout: 8_000,
     })
     .catch(() => undefined);
-  await page
-    .waitForFunction(
-      () =>
-        document.getAnimations().filter((a) => {
-          if (a.playState !== "running") return false;
-          // Batches 1-2: the act button's countdown ring (and the stack's move ring) runs
-          // for the whole priority clock, and breathing glows never end: neither is motion
-          // a shot waits for.
-          const name = (a as CSSAnimation).animationName ?? "";
-          if (name === "gs-coin-drain") return false;
-          return a.effect?.getTiming().iterations !== Infinity;
-        }).length === 0,
-      undefined,
-      { timeout: 8_000 },
-    )
-    .catch(() => undefined);
-  await page.waitForTimeout(400);
+  await motionOver(page);
 }
 
 const sha = (file: string) => createHash("sha256").update(readFileSync(file)).digest("hex");
@@ -436,8 +421,8 @@ async function pickTile(page: Page, name?: string): Promise<boolean> {
   if (name) tile = tile.filter({ has: page.locator(".gs-win-tile-name", { hasText: name }) });
   if ((await tile.count()) === 0) return false;
   if (!(await answer(tile.first()))) return false;
-  await page.waitForTimeout(300);
   const done = tray.locator("button.gs-win-btn-main:not(:disabled)");
+  await until(async () => (await done.count()) > 0 || (await tray.count()) === 0, 1_000);
   if ((await done.count()) > 0) await answer(done.first());
   return true;
 }
@@ -693,16 +678,14 @@ export async function freshDeck(host: Page, pkg: string) {
  * "Draw first". Every hand is kept; the other pregame questions take their first answer.
  */
 export async function groupPregame(host: Page, guest: Page, first: 1 | 2 = 1, ms = 300_000) {
-  const deadline = Date.now() + ms;
   const since = { gone: null as number | null };
   let asked = 0;
-  while (Date.now() < deadline) {
-    if ((await gameRunning(host).count()) > 0) return;
+  const over = async () => {
+    if ((await gameRunning(host).count()) > 0) return true;
     if (Date.now() - asked > 3_000) {
       asked = Date.now();
       await failedAtStartup(host, since);
     }
-    let acted = false;
     for (const page of [host, guest]) {
       // The pregame questions are the opening window.
       if ((await matchPanel(page).locator(".gs-opening").count()) === 0) continue;
@@ -712,12 +695,12 @@ export async function groupPregame(host: Page, guest: Page, first: 1 | 2 = 1, ms
       // The recipe's "first" seat plays first, whoever won the roll (seat 1 is the host).
       const want = (page === host) === (first === 1) ? "Play first" : "Draw first";
       const i = labels.findIndex((l) => l.startsWith(want));
-      acted = await answer(options.nth(i >= 0 ? i : 0));
+      await answer(options.nth(i >= 0 ? i : 0));
       break;
     }
-    await host.waitForTimeout(acted ? 60 : 100);
-  }
-  throw new Error("the pregame did not end within its time");
+    return false;
+  };
+  if (!(await until(over, ms))) throw new Error("the pregame did not end within its time");
 }
 
 /**
@@ -1050,7 +1033,8 @@ export async function playReplay(
       await expect(stackCard(pages[1], name, '[data-zone="stack"]').first()).toBeVisible({
         timeout: 10_000,
       });
-    else await pages[1].waitForTimeout(1_500);
+    // Nothing of its own to wait for: the board just sent is drawn once the page stops changing.
+    else await settle([pages[1]], { quietMs: 500, timeout: 10_000, stackEmpty: false });
     const seats: (1 | 2)[] = recipe.witness.hidden ? [1, 2] : [1];
     for (const seat of seats)
       shots.push(await shoot(pages[seat], recipe, moment.name, seat, "replay"));

@@ -19,7 +19,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { clearEverything, sharedDeck, startAMatch, relay } from "./match-helpers";
+import { clearEverything, sharedDeck, startAMatch, relay, takeOver } from "./match-helpers";
 import { still, shot } from "./game-kit";
 
 type Frame = Record<string, unknown>;
@@ -51,9 +51,7 @@ test("0178: sigils in the left column, the +N, the middle strip, haste; no words
     );
     // luck: the boards are faked over the socket; hand cards only lend their pictures
     await startAMatch(host, guest, deck);
-    await expect.poll(() => g.seat > 0 && h.seat > 0, { timeout: 120_000 }).toBe(true);
-    g.holding = true;
-    h.holding = true;
+    await takeOver([guest, g], [host, h]);
 
     // The guest's own cards (pictures and all), as creatures with the
     // abilities and states under test.

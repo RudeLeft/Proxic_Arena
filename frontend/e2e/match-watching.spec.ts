@@ -54,7 +54,7 @@ const goblins = join(process.cwd(), "..", "Test Deck", "goblin-deck.zip");
 /** Where the pictures go: SPEC_SHOTS, or the test results. */
 const SHOTS = process.env["SPEC_SHOTS"] ?? "test-results/seen/0067";
 mkdirSync(SHOTS, { recursive: true });
-const shot = (name: string) => join(SHOTS, name);
+const picturePath = (name: string) => join(SHOTS, name);
 
 /** The game screen's turn number, as a page shows it. */
 const turnOf = async (page: Page) =>
@@ -137,13 +137,13 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     await expect(starting).toBeVisible({ timeout: 120_000 });
     await expect(starting).toBeDisabled();
     await expect(room.getByRole("link", { name: /Spectate/ })).toHaveCount(0);
-    await room.screenshot({ path: shot("01-lobby-starting.png") });
+    await room.screenshot({ path: picturePath("01-lobby-starting.png") });
 
     await settlePregame(host, guest);
     const spectate = room.getByRole("link", { name: /Spectate/ });
     await expect(spectate).toBeVisible({ timeout: 60_000 });
     await expect(room.locator(".pa-live")).toHaveText("Live");
-    await room.screenshot({ path: shot("02-lobby-spectate.png") });
+    await room.screenshot({ path: picturePath("02-lobby-spectate.png") });
     await spectate.click();
     await expect(viewer).toHaveURL(/\/watch\//);
 
@@ -172,7 +172,7 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     expect(list.x + list.width, "the list stays left of the turn ladder").toBeLessThanOrEqual(
       ladder.x,
     );
-    await host.screenshot({ path: shot("03-players-see-who-is-watching.png") });
+    await host.screenshot({ path: picturePath("03-players-see-who-is-watching.png") });
     // The same list with five names (more accounts than the test has: the
     // four extra lines are added to the real list, to look at the size).
     await names.evaluate((el) => {
@@ -183,7 +183,7 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
         ul.appendChild(li);
       }
     });
-    await host.screenshot({ path: shot("03b-watching-list-five-names.png") });
+    await host.screenshot({ path: picturePath("03b-watching-list-five-names.png") });
 
     // The game goes on; the spectator's table follows it, and they are
     // never shown a hand or asked anything.
@@ -225,7 +225,7 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     if (switches?.spectators)
       expect(viewed.deltas, "the spectator was sent deltas").toBeGreaterThan(0);
     else if (switches) expect(viewed.deltas, "spectator deltas are off: whole boards").toBe(0);
-    await viewer.screenshot({ path: shot("04-spectator-chip.png") });
+    await viewer.screenshot({ path: picturePath("04-spectator-chip.png") });
 
     // F-0067-E: the public play log, read-only: no chat, no box to type in.
     await expect(chatButton(viewer)).toHaveText("Play Log");
@@ -236,22 +236,22 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     await expect(log.getByRole("textbox")).toHaveCount(0);
     await expect(log.locator(".gs-cw-tabs button", { hasText: /^Chat/ })).toBeHidden();
     await viewer.waitForTimeout(600); // the drawer slides in
-    await viewer.screenshot({ path: shot("05-spectator-play-log.png") });
+    await viewer.screenshot({ path: picturePath("05-spectator-play-log.png") });
     await log.locator('[data-hover-note="Close the play log"]').click();
 
     // F-0067-F: Switch sides turns the table round, plates and all.
     const bottom = async () =>
       viewer.locator(".gs-seat-viewer").getAttribute("data-seat", { timeout: 5_000 });
     const was = await bottom();
-    await viewer.screenshot({ path: shot("06-switch-sides-before.png") });
+    await viewer.screenshot({ path: picturePath("06-switch-sides-before.png") });
     await viewer.getByRole("button", { name: "Switch sides" }).click();
     await viewer.waitForTimeout(150);
-    await viewer.screenshot({ path: shot("07a-switch-sides-fading.png") });
+    await viewer.screenshot({ path: picturePath("07a-switch-sides-fading.png") });
     await viewer.waitForTimeout(350);
-    await viewer.screenshot({ path: shot("07b-switch-sides-turned-plates-gliding.png") });
+    await viewer.screenshot({ path: picturePath("07b-switch-sides-turned-plates-gliding.png") });
     await expect.poll(bottom).not.toBe(was);
     await viewer.waitForTimeout(900);
-    await viewer.screenshot({ path: shot("08-switch-sides-after.png") });
+    await viewer.screenshot({ path: picturePath("08-switch-sides-after.png") });
     expect(await viewer.locator('[data-zone="viewer:hand"]').count(), "still no hand").toBe(0);
 
     // F-0067-D: a hiccup is ridden out -- never "game over".
@@ -277,7 +277,7 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     await expect(over.getByRole("heading")).toHaveText(/won$/);
     await expect(over).toContainText("conceded");
     await expect(over.getByRole("button", { name: "Back to the lobby" })).toBeVisible();
-    await viewer.screenshot({ path: shot("09-spectator-game-over.png") });
+    await viewer.screenshot({ path: picturePath("09-spectator-game-over.png") });
     // F-0067-D: closed cleanly -- no red "no longer connected", still.
     await viewer.waitForTimeout(6_000);
     await expect(viewer.getByText("You're no longer connected to the game")).toHaveCount(0);
@@ -290,7 +290,7 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     await expect(viewer.locator(".gs-turn-value")).toBeVisible();
     // The one loading screen's burst, then the new game's table.
     await expect(viewer.locator(".gs-loading")).toHaveCount(0, { timeout: 30_000 });
-    await viewer.screenshot({ path: shot("10-spectator-followed-rematch.png") });
+    await viewer.screenshot({ path: picturePath("10-spectator-followed-rematch.png") });
 
     // Leaving: the players are told nobody is watching now.
     await viewer
@@ -419,7 +419,7 @@ test("life steps down at each hit, and a life below zero shows on the shield and
         ) {
           const life = (await guestLife.textContent(SOON).catch(() => null)) ?? "";
           seen.add(life);
-          const file = shot(
+          const file = picturePath(
             `life-fight-${String(runs).padStart(2, "0")}-frame-${String(++n).padStart(3, "0")}-life-${life}.png`,
           );
           await viewer.screenshot({ path: file });
@@ -533,11 +533,11 @@ test("life steps down at each hit, and a life below zero shows on the shield and
     if (String(final).length >= 3) {
       await expect(viewer.locator(".gs-seat-opponent .gs-life")).toHaveClass(/gs-life-long/);
     }
-    await viewer.screenshot({ path: shot("11-spectator-game-over-life.png") });
-    await host.screenshot({ path: shot("12-host-result-life.png") });
+    await viewer.screenshot({ path: picturePath("11-spectator-game-over-life.png") });
+    await host.screenshot({ path: picturePath("12-host-result-life.png") });
     await viewer
       .locator(".gs-seat-opponent .gs-life")
-      .screenshot({ path: shot("13-shield-final-life.png") });
+      .screenshot({ path: picturePath("13-shield-final-life.png") });
     // F-0067-B, item 8 A: three characters shrink to fit. A game rarely ends
     // that low, so the real shield is copied and given "-12" and the class
     // the plate gives a three-character life (lifeIsLong), to look at.
@@ -550,7 +550,7 @@ test("life steps down at each hit, and a life below zero shows on the shield and
     });
     await viewer
       .locator(".gs-life-preview")
-      .screenshot({ path: shot("14-shield-three-characters.png") });
+      .screenshot({ path: picturePath("14-shield-three-characters.png") });
   } finally {
     await clearEverything(host).catch(() => undefined);
     await clearEverything(guest).catch(() => undefined);

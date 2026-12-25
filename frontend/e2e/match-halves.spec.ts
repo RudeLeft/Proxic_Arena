@@ -69,7 +69,7 @@ const MEASURE = process.env.PROXIC_0230_MEASURE === "1";
 const SCREEN = { width: 1920, height: 1080 };
 
 /** The boards as the server sends them (whole, for reading), and the bytes it sent. */
-function relay(page: Page) {
+function countingRelay(page: Page) {
   const r = {
     client: null as WebSocketRoute | null,
     lastSnap: "",
@@ -117,7 +117,7 @@ function relay(page: Page) {
     })
     .then(() => r);
 }
-type Relay = Awaited<ReturnType<typeof relay>>;
+type Relay = Awaited<ReturnType<typeof countingRelay>>;
 
 const stateOf = (r: Relay) =>
   r.lastSnap ? (JSON.parse(r.lastSnap) as { state: Record<string, unknown> }).state : {};
@@ -169,7 +169,7 @@ test("0230: a card half wears its whole card's picture, a flipped card is upside
   await signInAs(guest, secondUser, secondPassword);
   await clearEverything(guest);
 
-  const shoot = async (name: string, pages: Page[] = [host, guest]) => {
+  const shootSeats = async (name: string, pages: Page[] = [host, guest]) => {
     if (MEASURE) return;
     await settle(pages, { timeout: 20_000 });
     for (const page of pages)
@@ -179,8 +179,8 @@ test("0230: a card half wears its whole card's picture, a flipped card is upside
   };
 
   try {
-    const h = await relay(host);
-    const g = await relay(guest);
+    const h = await countingRelay(host);
+    const g = await countingRelay(guest);
     const deck = await sharedDeck(host, guest, pkg);
     const of = (name: string, n: number) => Array.from({ length: n }, () => name);
     await startAMatch(host, guest, deck, {
@@ -319,7 +319,7 @@ test("0230: a card half wears its whole card's picture, a flipped card is upside
               expect(akki, "the art window draws Akki Lavarunner's picture").toBe(true);
             }
             st.flipped[who] = true;
-            await shoot(`4-tok-tok-flipped-${who}`, [page]);
+            await shootSeats(`4-tok-tok-flipped-${who}`, [page]);
           }
         }
       }
@@ -341,7 +341,7 @@ test("0230: a card half wears its whole card's picture, a flipped card is upside
               .toContain(singerArt);
           }
           st.prepared = true;
-          await shoot("3-prepared-mark", [host]);
+          await shootSeats("3-prepared-mark", [host]);
         }
       }
 
@@ -396,7 +396,7 @@ test("0230: a card half wears its whole card's picture, a flipped card is upside
                   })
                   .toBe(true);
               }
-              await shoot("1-stomp-casting");
+              await shootSeats("1-stomp-casting");
             }
             if (await payWith(host, [/^Mountain/, /^Island/])) continue;
           } else {
@@ -553,7 +553,7 @@ test("0230: a card half wears its whole card's picture, a flipped card is upside
     expect(await realClick(guest, tokOn(guest), { button: "right" })).toBe(true);
     await expect(guest.locator(".gs-inspect-art.bf-scan-flipped")).toBeVisible({ timeout: 10_000 });
     st.closeUp = true;
-    await shoot("4-tok-tok-close-up", [guest]);
+    await shootSeats("4-tok-tok-close-up", [guest]);
     await guest.keyboard.press("Escape");
 
     // --- 5. A picture that fails: Akki Lavarunner's, on the guest's page, reloaded.
@@ -570,7 +570,7 @@ test("0230: a card half wears its whole card's picture, a flipped card is upside
     // The other cards keep their pictures (the Hill Giant on the guest's side).
     const hill = onBoard(guest, "viewer", /^Hill Giant/).first();
     await expect(hill.locator(".bf-art, .bf-crop")).toHaveCount(1);
-    await shoot("5-picture-failed-name", [guest]);
+    await shootSeats("5-picture-failed-name", [guest]);
   } finally {
     await host.screenshot({ path: join(SHOTS, "last-host.png") }).catch(() => undefined);
     await guest.screenshot({ path: join(SHOTS, "last-guest.png") }).catch(() => undefined);

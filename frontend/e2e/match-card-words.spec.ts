@@ -52,7 +52,7 @@ import {
   startAMatch,
   relay,
 } from "./match-helpers";
-import { still } from "./game-kit";
+import { shooter, still } from "./game-kit";
 
 test.describe.configure({ timeout: 900_000 });
 
@@ -80,10 +80,7 @@ const idOf = (r: { lastSnap: string }, name: string) => {
 };
 const card = (page: Page, id: string) => page.locator(`button.bf-card[data-object-id="${id}"]`);
 
-async function shoot(page: Page, name: string) {
-  await still(page);
-  await page.screenshot({ path: join(SHOTS, `${name}.png`) });
-}
+const snap = shooter(SHOTS, { settled: true });
 
 test("0220: sigils hold what they name, a shield count, dungeons on the plate, words for a card with no picture", async ({
   browser,
@@ -162,8 +159,8 @@ test("0220: sigils hold what they name, a shield count, dungeons on the plate, w
       await expect(knight.locator(".bf-window-words")).toHaveCount(0);
       await expect(knight.locator(".bf-art, .bf-crop")).toHaveCount(1);
     }
-    await shoot(host, "1-table-host");
-    await shoot(guest, "1-table-guest");
+    await snap(host, "1-table-host");
+    await snap(guest, "1-table-guest");
     // A closer look at the four sigils and the Elves (the guest's page).
     for (const [name, file] of [
       ["Knight of Grace", "1a-knight"],
@@ -191,7 +188,7 @@ test("0220: sigils hold what they name, a shield count, dungeons on the plate, w
     await expect(art.locator(".bf-rules")).toContainText("Add");
     await expect(art.locator(".bf-mana-inline")).toHaveCount(2);
     await expect(art).not.toContainText("No picture");
-    await shoot(guest, "2-closeup-elves-guest");
+    await snap(guest, "2-closeup-elves-guest");
     await guest.keyboard.press("Escape");
     await expect(closeUp).toHaveCount(0, QUICK);
 
@@ -203,7 +200,7 @@ test("0220: sigils hold what they name, a shield count, dungeons on the plate, w
     await expect(
       closeUp.locator('[data-sigil="hexproof"] .bf-emblem-mana [data-mana="B"]'),
     ).toHaveCount(1);
-    await shoot(guest, "3-closeup-knight-guest");
+    await snap(guest, "3-closeup-knight-guest");
     await guest.keyboard.press("Escape");
     await expect(closeUp).toHaveCount(0, QUICK);
 
@@ -216,7 +213,7 @@ test("0220: sigils hold what they name, a shield count, dungeons on the plate, w
     await expect(note).toBeVisible(QUICK);
     await expect(note.locator('[data-holds="creatures"]')).toHaveCount(1);
     await expect(note).toContainText("Protection from creature");
-    await shoot(host, "4-note-chaplain-host");
+    await snap(host, "4-note-chaplain-host");
     await host.mouse.move(960, 540);
 
     // --- 3. Spec 0266 item 9: their names on their faces, no words ------------
@@ -250,7 +247,7 @@ test("0220: sigils hold what they name, a shield count, dungeons on the plate, w
     await expect(closeUp).toBeVisible(QUICK);
     await expect(closeUp.locator(".bf-rules")).toContainText("Crew 3");
     await expect(closeUp.locator(".bf-rules")).not.toContainText("…");
-    await shoot(guest, "9-closeup-mover-guest");
+    await snap(guest, "9-closeup-mover-guest");
     await guest.keyboard.press("Escape");
     await expect(closeUp).toHaveCount(0, QUICK);
 
@@ -350,7 +347,7 @@ test("0220: sigils hold what they name, a shield count, dungeons on the plate, w
       [host, "host"],
       [guest, "guest"],
     ] as const) {
-      await shoot(page, `10-foretold-fan-${who}`);
+      await snap(page, `10-foretold-fan-${who}`);
       const box = (await page.locator("[data-fan-card]").first().boundingBox())!;
       await page.screenshot({
         path: join(SHOTS, `10a-foretold-mark-${who}.png`),
@@ -387,14 +384,14 @@ test("0220: sigils hold what they name, a shield count, dungeons on the plate, w
       await expect(map).toHaveCount(1, QUICK);
       await expect(map.locator(".gs-mark-n")).toHaveText("1");
     }
-    await shoot(host, "5-shields-dungeon-host");
-    await shoot(guest, "5-shields-dungeon-guest");
+    await snap(host, "5-shields-dungeon-host");
+    await snap(guest, "5-shields-dungeon-guest");
     await pointAt(guest, guest.locator('.gs-seat-opponent .gs-mark[data-mark="dungeon"]'));
     const plateNote = guest.locator('.gs-popouts .gs-player-note[data-player-note="dungeon"]');
     await expect(plateNote).toBeVisible(QUICK);
     await expect(plateNote).toContainText("Dungeon");
     await expect(plateNote).toContainText("completed Tomb of Annihilation.");
-    await shoot(guest, "6-dungeon-note-guest");
+    await snap(guest, "6-dungeon-note-guest");
     await pointAt(
       host,
       card(host, id["Drudge Skeletons"]!).locator('.bf-badge-at:has([data-sigil="regen"])'),
@@ -402,7 +399,7 @@ test("0220: sigils hold what they name, a shield count, dungeons on the plate, w
     await expect(host.locator(".gs-popouts .bf-sigil-note")).toContainText(
       "2 regeneration shields",
     );
-    await shoot(host, "7-shields-note-host");
+    await snap(host, "7-shields-note-host");
   } finally {
     await hostContext.close();
     await guestContext.close();

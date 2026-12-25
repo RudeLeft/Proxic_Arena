@@ -178,16 +178,16 @@ test("Appetite for Brains with one card that fits: the host clicks it; the guest
           const guestTrays = await guest.locator(".gs-win.gs-tray, .gs-win-tile").count();
           // Spec 0255: the server's words in full are the act button's note; its line is
           // "Making a choice" where they are too long for it.
-          const noteOf = async () =>
+          const waitingNote = async () =>
             (await matchPanel(guest)
               .locator(".gs-waiting")
               .first()
               .getAttribute("data-hover-note-line", { timeout: 1_000 })
               .catch(() => null)) ?? "";
           const guestLine = await expect
-            .poll(noteOf, { timeout: 10_000 })
+            .poll(waitingNote, { timeout: 10_000 })
             .toContain("Choosing from your hand")
-            .then(() => "Choosing from your hand", noteOf);
+            .then(() => "Choosing from your hand", waitingNote);
           // Owner 2026-11-19: the words fit the act button (not cut off).
           const guestLineFits = await matchPanel(guest)
             .locator(".gs-waiting-sub")
