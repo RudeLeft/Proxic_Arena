@@ -4,6 +4,10 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.125.1 — 2026-12-25
+
+- **The card list loads again.** Scryfall changed its card file on 24 December (a new address and one card a line), and the server's daily check stopped with "Scryfall's answer gave no date or address for the card file". The server now reads the new file, and still reads the old one.
+
 ## 1.125.0 — 2026-12-24
 
 The Deck Builder page itself, the next five building steps. Only the admin can see it while it is built; players see no change.
