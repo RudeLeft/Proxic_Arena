@@ -18,7 +18,7 @@ From here the project grows **one feature at a time** (owner decision,
 2026-11-06 with **1.45.0**, Phase 10 (animation: nothing on the
 battlefield jumps) closed 2026-11-19 with **1.73.0**, and Phase 11
 (efficiency) was accepted 2026-11-29 and **1.77.0** released 2026-11-29;
-the specs since then shipped in 1.78.0-1.128.0 (the latest, 2026-12-25).
+the specs since then shipped in 1.78.0-1.129.0 (the latest, 2026-12-25).
 Phase 12 (Battlefield Standardization) ran 2026-12-08 to 2026-12-22 and was
 accepted on 2026-12-22 with **1.119.0** (`docs/history/phases/phase-12/`).
 No phase is active. How new work happens:
@@ -328,7 +328,7 @@ No phase is active. How new work happens:
 | 0282 | The Deck Builder for every player (Gate A passed, Decision 158): the top bar's Deck Builder button, the page and its routes, and Deck Depot's Edit, Edit a copy and Print proxies for every signed-in player; each player's working decks stay their own | **Built**, released in 1.126.0 (2026-12-25) | `docs/features/0282-deck-builder-for-everyone.md` |
 | 0283 | Phase 13 P13-10, comparing printings (Decision 160, Canvas 83): a Compare button on results, deck lines and the printings window; a bar under Results with up to seven picked cards; a window with them side by side as big as fits, and − and + for the main deck and the sideboard under each | **Built**, released in 1.127.0 (2026-12-25) | `docs/features/0283-comparison.md` |
 | 0284 | Phase 13 P13-11, deck tabs (Decision 161, Canvas 84): open decks as tabs beside the Deck Builder's title, kept with the account; a gold dot on a deck Deck Depot doesn't have as it is; the + menu with New deck, From a list and the decks put away; a tab's menu with Make a copy, Close deck and Close other decks | **Built**, released in 1.128.0 (2026-12-25) | `docs/features/0284-deck-tabs.md` |
-| 0285 | Phase 13 P13-12, the card-size slider (Decision 162, Canvas 85): in the Deck Builder's Pictures view, eight cards a row to two in seven stops, the row always full, the cards gliding to their new places | **Built**, not released | `docs/features/0285-card-size-slider.md` |
+| 0285 | Phase 13 P13-12, the card-size slider (Decision 162, Canvas 85): in the Deck Builder's Pictures view, eight cards a row to two in seven stops, the row always full, the cards gliding to their new places | **Built**, released in 1.129.0 (2026-12-25) | `docs/features/0285-card-size-slider.md` |
 | Phase 14 | **Sound effects** -- the owner's sound-effects phase (sound effects only, no music), moved from 13 by Decision 136; its own paper when it starts | Not started | — |
 | Phase 15 | **The full audit, refactor and security review** -- moved from 14 by Decision 136; it also takes Gate 10 (the owner's play-through) and the jump check by hand, the two items Phase 12 carried out (Decisions 96, 97, 129 and 136). The automatic jump tests keep running on every change | Not started | — |
 | Phase 12 | **Battlefield Standardization** -- one standard for the game screen's layers and input, look, words, clicks and choices, casting and the stack, card information, and (Decision 129) the pages; every card and ability accounted for (400 behaviour groups, 385 checked by machine and by eye, 15 settled by the owner). From the owner's master prompt | **Done** -- accepted 2026-12-22 (Decision 129), in 1.119.0; Gates 1-9 passed, Gate 10 and the hand jump check moved to the next phase (exit gate) | `docs/history/phases/phase-12/` |

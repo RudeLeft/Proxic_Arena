@@ -1,6 +1,6 @@
 # 0285 — The card-size slider (Phase 13, P13-12)
 
-**Status:** Built, not released. Approved (Decision 162, 2026-12-25), under the locked Phase 13 paper (Decision 143),
+**Status:** Built, released in 1.129.0 (2026-12-25). Approved (Decision 162, 2026-12-25), under the locked Phase 13 paper (Decision 143),
 "Steps 10-13 — The extras". The canvas is `local/notes/canvases/canvas-85-card-size/index.html`.
 
 ## What players see

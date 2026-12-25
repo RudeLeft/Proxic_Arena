@@ -4,6 +4,11 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.129.0 — 2026-12-25
+
+- **Choose how big the cards are in the Deck Builder's results.** A slider beside Pictures goes from eight cards in a row to two. The row is always full, the cards glide to their new size, and the card at the top left stays in sight. The size is remembered on that computer.
+- **A name too long for a small card shows in full when you point at the card.**
+
 ## 1.128.0 — 2026-12-25
 
 - **Several decks open at once in the Deck Builder.** Each open deck is a tab beside the page's title. Click one to switch; the deck you leave stays as it was and keeps saving. The same tabs are there next time, on another computer too.
