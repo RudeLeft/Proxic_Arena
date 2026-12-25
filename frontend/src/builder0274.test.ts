@@ -3,6 +3,7 @@
 // and List sorted by a heading as the Windows app's table sorts
 // (mtgdb/search/results.py table_sort_key), on the test card file.
 
+import { rarityRank } from "./search/columns";
 import { describe, expect, it } from "vitest";
 import { defaultPrinting, firstPick, lineOf, startTurn, type WindowPrinting } from "./printingPick";
 import { searchFile, testIndex } from "./search/testdata";
@@ -137,6 +138,8 @@ describe("spec 0274: List sorted by a heading (Windows table_sort_key)", () => {
     const key = sameKey(up[0]!);
     const order = (list: number[]) => list.filter((p) => sameKey(p) === key);
     expect(order(down)).toEqual(order(up));
-    expect(index.printing(down[0]!).rarity! >= index.printing(up[0]!).rarity!).toBe(true);
+    // Spec 0286: from common to mythic, not by the alphabet.
+    const ranks = up.map((p) => rarityRank(index.printing(p).rarity));
+    expect(ranks).toEqual([...ranks].sort((x, y) => x - y));
   });
 });

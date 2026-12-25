@@ -215,6 +215,34 @@ class WorkingDeckApiTest {
         }
 
     @Test
+    fun `the List's columns are kept for the player alone, and only columns there are`() =
+        testApplication {
+            application { module(config()) }
+            val me = signIn("RudeLeft")
+            val sam = signIn("Sam")
+            val path = "/api/working-decks/columns"
+            val none = """{"columns":[]}"""
+            assertEquals(none, call(me, "GET", path).bodyAsText())
+            val mine = """{"columns":[{"column":"name","width":300},{"column":"rules","width":400}]}"""
+            assertEquals(HttpStatusCode.NoContent, call(me, "PUT", path, mine).status)
+            assertEquals(mine, call(me, "GET", path).bodyAsText())
+            assertEquals(none, call(sam, "GET", path).bodyAsText())
+            for (wrong in listOf(
+                """[{"column":"cost","width":100}]""",
+                """[{"column":"name","width":100},{"column":"name","width":100}]""",
+                """[{"column":"name","width":100},{"column":"price","width":100}]""",
+                """[{"column":"name","width":5}]""",
+            )) {
+                assertEquals(HttpStatusCode.BadRequest, call(me, "PUT", path, """{"columns":$wrong}""").status, wrong)
+            }
+            assertEquals(mine, call(me, "GET", path).bodyAsText())
+            assertEquals(HttpStatusCode.NoContent, call(me, "PUT", path, none).status)
+            assertEquals(none, call(me, "GET", path).bodyAsText())
+            val texts = call(me, "POST", "/api/working-decks/rules-texts", """{"ids":["${UUID.randomUUID()}"]}""")
+            assertEquals("""{"texts":{}}""", texts.bodyAsText())
+        }
+
+    @Test
     fun `a working deck is never in Deck Depot, a room's pick or a share`() =
         testApplication {
             application { module(config()) }

@@ -10,16 +10,18 @@
 // buttons at its top right, + (add one copy of its default printing) and the
 // magnifier (the close-up); a plain click opens its printings. A card Arena
 // can't play has a dark band across its picture: "Can't be played yet".
-// List (Q4 B): one row per printing, the Windows app's columns (Cost, Name,
-// Type, Power, Toughness, Rarity); a heading sorts by it, again the other way.
+// List (Q4 B): one row per printing, in the player's own columns (BuilderList).
 // Spec 0283: a third round button, Compare (at a List row's end); a picked card
 // keeps a gold mark. The compare bar sits under the results.
 // Spec 0285: the card-size slider, two to eight pictures a row. The cards
 // glide from their old places to the new ones, and the top left one stays.
+// Spec 0286: the Columns button in List, and a tag for each heading's filter,
+// in Pictures too.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { ManaCost } from "./battlefield/ManaCost";
 import { reducedMotion } from "./battlefield/reducedMotion";
+import { Tag } from "./BuilderFilters";
+import { BuilderList, HEAD, ROW, type ListProps } from "./BuilderList";
 import {
   FEWEST,
   firstInSight,
@@ -29,11 +31,13 @@ import {
   savePerRow,
   scrollTo,
 } from "./cardSize";
+import { ColumnsMenu } from "./ColumnsMenu";
 import { CompareMark } from "./CompareMark";
+import { filterWords } from "./listColumns";
 import { pictureOf } from "./printingPick";
 import { CardPicture } from "./cardPicture";
-import type { PagePrinting, SearchClient, Sort } from "./search/client";
-import type { SortColumn } from "./search/protocol";
+import type { PagePrinting, SearchClient } from "./search/client";
+import type { ColumnKey } from "./search/columns";
 
 export type View = "pictures" | "list";
 
@@ -41,6 +45,8 @@ export type View = "pictures" | "list";
 export interface Held {
   id: number;
   total: number;
+  /** Without the headings' filters. */
+  of: number;
   view: View;
 }
 
@@ -50,31 +56,17 @@ const STRETCH = 60;
 const SMALL = 130;
 /** How long the cards take to their new places. */
 const GLIDE_MS = 220;
-/** List rows (Canvas 77 q4). */
-const ROW = 34;
-const HEAD = 36;
 /** Drawn beyond the edge of the view, so a quick scroll shows no gap. */
 const BEYOND = 400;
 
-const COLUMNS: { key: SortColumn; label: string; width: number }[] = [
-  { key: "cost", label: "Cost", width: 84 },
-  { key: "name", label: "Name", width: 250 },
-  { key: "type", label: "Type", width: 300 },
-  { key: "power", label: "Power", width: 74 },
-  { key: "toughness", label: "Toughness", width: 100 },
-  { key: "rarity", label: "Rarity", width: 0 },
-];
-
 const fmt = (n: number) => n.toLocaleString("en-US");
-const cap = (s: string | null) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "");
 
 export function BuilderResults({
   client,
   held,
   view,
-  sort,
+  list,
   onView,
-  onSort,
   onOpen,
   onAdd,
   onZoom,
@@ -86,9 +78,9 @@ export function BuilderResults({
   client: SearchClient | null;
   held: Held | null;
   view: View;
-  sort: Sort | null;
+  /** The List's columns, sort and headings' filters (spec 0286). */
+  list: ListProps;
   onView: (view: View) => void;
-  onSort: (sort: Sort) => void;
   /** A card's printings window, with [printing] picked when a List row named it. */
   onOpen: (row: PagePrinting, printing: string | null) => void;
   onAdd: (row: PagePrinting) => void;
@@ -209,18 +201,20 @@ export function BuilderResults({
   const shown: number[] = [];
   for (let i = first; i <= last; i += 1) shown.push(i);
 
+  const filtering = Object.keys(list.filters) as ColumnKey[];
+
   return (
     <section className="pa-db-results">
       <div className="pa-db-results-head">
         <h2 className="pa-db-results-title">Results</h2>
         {held && (
           <span className="pa-db-results-count">
-            {fmt(held.total)}{" "}
+            {held.total === held.of ? fmt(held.total) : `${fmt(held.total)} of ${fmt(held.of)}`}{" "}
             {held.view === "pictures"
-              ? held.total === 1
+              ? held.of === 1
                 ? "card"
                 : "cards"
-              : held.total === 1
+              : held.of === 1
                 ? "printing"
                 : "printings"}
           </span>
@@ -238,6 +232,7 @@ export function BuilderResults({
             <i />
           </span>
         )}
+        {view === "list" && <ColumnsMenu columns={list.columns} onColumns={list.onColumns} />}
         <span className="pa-db-switch-views">
           <button
             type="button"
@@ -260,6 +255,17 @@ export function BuilderResults({
           )}
         </span>
       </div>
+      {held && filtering.length > 0 && (
+        <div className="pa-db-tags pa-db-results-tags">
+          {filtering.map((column) => (
+            <Tag
+              key={column}
+              label={filterWords(column, list.filters[column]!)}
+              onRemove={() => list.onFilter(column, null)}
+            />
+          ))}
+        </div>
+      )}
       <div
         className="pa-db-results-scroll"
         ref={scroller}
@@ -271,9 +277,6 @@ export function BuilderResults({
         }}
       >
         {!held && <p className="pa-db-results-empty">Choose filters, then press Search.</p>}
-        {held && held.total === 0 && (
-          <p className="pa-db-results-empty">No card fits these filters.</p>
-        )}
         {held && pictures && (
           <div
             className={`pa-db-grid${tileW < SMALL ? " pa-db-grid-small" : ""}`}
@@ -358,60 +361,21 @@ export function BuilderResults({
             })}
           </div>
         )}
-        {held && !pictures && held.total > 0 && (
-          <div className="pa-db-list" style={{ height: HEAD + rows * ROW }}>
-            <div className="pa-db-list-head">
-              {COLUMNS.map((c) => (
-                <button
-                  key={c.key}
-                  type="button"
-                  className="pa-db-heading"
-                  style={c.width ? { width: c.width } : undefined}
-                  onClick={() =>
-                    onSort({
-                      column: c.key,
-                      descending: sort?.column === c.key ? !sort.descending : false,
-                    })
-                  }
-                >
-                  {c.label}
-                  {sort?.column === c.key && <span>{sort.descending ? " ▼" : " ▲"}</span>}
-                </button>
-              ))}
-            </div>
-            {shown.map((i) => {
-              const row = rowAt(i);
-              return row ? (
-                <div
-                  key={`${row.id}-${i}`}
-                  className="pa-db-row-place"
-                  style={{ top: HEAD + i * ROW }}
-                >
-                  <button type="button" className="pa-db-row" onClick={() => onOpen(row, row.id)}>
-                    <span style={{ width: 84 }}>
-                      {row.manaCost && <ManaCost cost={row.manaCost} />}
-                    </span>
-                    <span className="pa-db-row-name" style={{ width: 250 }}>
-                      {row.name}
-                      {!row.playable && <i className="pa-db-row-mark">Can&apos;t be played yet</i>}
-                    </span>
-                    <span style={{ width: 300 }}>{row.typeLine}</span>
-                    <span style={{ width: 74 }}>{row.power ?? ""}</span>
-                    <span style={{ width: 100 }}>{row.toughness ?? ""}</span>
-                    <span className="pa-db-row-last">{cap(row.rarity)}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={`pa-db-row-compare${compared.has(row.id) ? " pa-db-on" : ""}`}
-                    title="Compare"
-                    onClick={() => onCompare(row)}
-                  >
-                    <CompareMark />
-                  </button>
-                </div>
-              ) : null;
+        {held && !pictures && (held.total > 0 || filtering.length > 0) && (
+          <BuilderList
+            {...list}
+            total={held.total}
+            shown={shown.flatMap((at) => {
+              const row = rowAt(at);
+              return row ? [{ at, row }] : [];
             })}
-          </div>
+            compared={compared}
+            onOpen={(row) => onOpen(row, row.id)}
+            onCompare={onCompare}
+          />
+        )}
+        {held && held.total === 0 && (
+          <p className="pa-db-results-empty">No card fits these filters.</p>
         )}
       </div>
       {bar}

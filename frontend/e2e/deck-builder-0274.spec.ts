@@ -685,3 +685,122 @@ for (const height of [1080, 947]) {
     await slider.fill("3");
   });
 }
+
+test("the List's columns: chosen, moved, sized, filtered by, and the same on another computer", async ({
+  page,
+  browser,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  sql(`UPDATE app_user SET list_columns = NULL WHERE user_id = '${userId(testUser)}'`);
+  await signIn(page);
+  const openList = async (on: Page) => {
+    await on.goto("/deck-builder");
+    await filters(on).getByPlaceholder("Part of a name").fill("zzyzx");
+    await on.getByRole("button", { name: "Search", exact: true }).click();
+    await results(on).getByRole("button", { name: "List", exact: true }).click();
+    await expect(results(on).locator(".pa-db-row").first()).toBeVisible();
+  };
+  await openList(page);
+  const list = results(page);
+  const headings = list.locator(".pa-db-heading");
+  const count = list.locator(".pa-db-results-count");
+  const head = (name: string) =>
+    list.locator(".pa-db-head", {
+      has: page.locator(".pa-db-heading", { hasText: new RegExp(`^${name}`) }),
+    });
+  await expect(count).toHaveText("11 printings");
+
+  // Set and Year on, Power off; the Name's own line can't be pressed.
+  const menu = list.locator(".pa-db-columns");
+  await menu.getByRole("button", { name: "Columns", exact: true }).click();
+  for (const name of ["Set", "Year", "Mana value", "Power"])
+    await menu.getByRole("button", { name, exact: true }).click();
+  await expect(menu.getByRole("button", { name: "Name", exact: true })).toBeDisabled();
+  await shot(page, "columns-menu");
+  await page.keyboard.press("Escape");
+  await expect(menu.locator(".pa-db-menu")).toHaveCount(0);
+
+  // Dragged: Set goes to Type's place.
+  await head("Set").dragTo(head("Type"), { sourcePosition: { x: 14, y: 16 } });
+  const order = ["Cost", "Name", "Set", "Type", "Toughness", "Rarity", "Year", "Mana value"];
+  await expect(headings).toHaveText(order);
+  await expect(list.locator(".pa-db-row").first()).toContainText("E74");
+
+  // Sized by the line at its right end.
+  const wide = (await head("Name").boundingBox())!;
+  await page.mouse.move(wide.x + wide.width, wide.y + 17);
+  await page.mouse.down();
+  await page.mouse.move(wide.x + wide.width + 60, wide.y + 17, { steps: 4 });
+  await page.mouse.up();
+  expect((await head("Name").boundingBox())!.width).toBeCloseTo(wide.width + 60, 0);
+
+  // Wider than its place, the list slides and the names stay in sight.
+  const scroller = list.locator(".pa-db-results-scroll");
+  const nameAt = (await list.locator(".pa-db-row-name").first().boundingBox())!.x;
+  await scroller.evaluate((el) => (el.scrollLeft = el.scrollWidth));
+  expect(await scroller.evaluate((el) => el.scrollLeft)).toBeGreaterThan(50);
+  expect((await list.locator(".pa-db-row-name").first().boundingBox())!.x).toBeCloseTo(nameAt, 0);
+  await shot(page, "columns-slid");
+  await scroller.evaluate((el) => (el.scrollLeft = 0));
+
+  // Mana value 2 or more: the Spark (1) goes; its tag says so.
+  await head("Mana value").getByTitle("Filter by mana value").click();
+  await list.getByPlaceholder("Smallest").fill("2");
+  await expect(count).toHaveText("10 of 11 printings");
+  await list.getByPlaceholder("Biggest").fill("1");
+  await expect(list.getByText("The smallest is above the biggest.")).toBeVisible();
+  await shot(page, "columns-numbers");
+  await expect(count).toHaveText("10 of 11 printings");
+  await list.getByPlaceholder("Biggest").fill("");
+  await page.keyboard.press("Escape");
+  // One set ticked: its count follows the other heading's filter.
+  await head("Set").getByTitle("Filter by set").click();
+  const setA = list.locator(".pa-db-tick-line", { hasText: "Test Set A" });
+  const offered = Number(await setA.locator("span").last().innerText());
+  await setA.click();
+  await expect(count).toHaveText(`${offered} of 11 printings`);
+  await shot(page, "columns-filter");
+  await page.keyboard.press("Escape");
+  const tags = list.locator(".pa-db-results-tags .pa-db-tag");
+  await expect(tags).toHaveText(["Mana value: 2 or more", "Set: E74A"]);
+  await expect(list.locator(".pa-db-head-filters .pa-db-heading")).toHaveText([
+    "Set",
+    "Mana value",
+  ]);
+
+  // Pictures too: no Spark, and the tags say why. An x takes its filter away.
+  await list.getByRole("button", { name: "Pictures", exact: true }).click();
+  await expect(tile(page, "Zzyzx Goblin Chieftain")).toBeVisible();
+  await expect(tile(page, "Zzyzx Spark")).toHaveCount(0);
+  await expect(tags).toHaveCount(2);
+  await shot(page, "columns-pictures-tags");
+  await tags.first().getByRole("button").click();
+  await expect(tile(page, "Zzyzx Spark")).toBeVisible();
+
+  // A new Search starts without them.
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(tags).toHaveCount(0);
+  await expect(count).toHaveText("9 cards");
+
+  // Another computer: the same columns, order and widths. Reset puts the starting ones back.
+  const other = await (
+    await browser.newContext({ viewport: { width: 1920, height: 947 } })
+  ).newPage();
+  await signIn(other);
+  await openList(other);
+  await expect(results(other).locator(".pa-db-heading")).toHaveText(order);
+  const there = results(other).locator(".pa-db-head", { hasText: /^Name/ });
+  expect((await there.boundingBox())!.width).toBeCloseTo(wide.width + 60, 0);
+  await results(other).getByRole("button", { name: "Columns", exact: true }).click();
+  await results(other).getByRole("button", { name: "Reset", exact: true }).click();
+  await expect(results(other).locator(".pa-db-heading")).toHaveText([
+    "Cost",
+    "Name",
+    "Type",
+    "Power",
+    "Toughness",
+    "Rarity",
+  ]);
+  expect((await there.boundingBox())!.width).toBeCloseTo(wide.width, 0);
+  await other.context().close();
+});

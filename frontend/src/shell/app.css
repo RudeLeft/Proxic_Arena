@@ -6762,7 +6762,8 @@ main.pa-main.pa-db {
 .pa-db-tab .pa-db-tab-more {
   color: var(--pa-brass);
 }
-.pa-db-tab-more path {
+.pa-db-tab-more path,
+.pa-db-heading-more path {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.6;
@@ -7738,22 +7739,96 @@ main.pa-main.pa-db {
   accent-color: var(--pa-brass);
   cursor: pointer;
 }
-.pa-db-list {
-  margin: 0 var(--space-22);
-}
 .pa-db-list-head {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 3;
   display: flex;
   height: 36px;
   border-bottom: 1px solid var(--pa-line);
   background: var(--pa-panel);
 }
-.pa-db-heading {
+/* Spec 0286: the list's left margin covers what slides under it. */
+.pa-db-list-side,
+.pa-db-stays {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--pa-panel);
+}
+.pa-db-list-side {
   flex: none;
+  width: 22px;
+  height: 100%;
+}
+.pa-db-stays-last::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  border-right: 1px solid var(--pa-line-strong);
+}
+.pa-db-head {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 35px;
+}
+.pa-db-head.pa-db-stays {
+  position: sticky;
+  z-index: 2;
+}
+.pa-db-head.pa-db-head-open {
+  z-index: 3;
+}
+.pa-db-head-into {
+  box-shadow: inset 0 -3px var(--pa-brass);
+}
+.pa-db-heading-more {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
   margin: 0;
-  padding: 0 var(--space-10);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-4);
+  background: transparent;
+  color: var(--pa-brass);
+  cursor: pointer;
+}
+.pa-db-head-size {
+  position: absolute;
+  top: 0;
+  right: -5px;
+  z-index: 1;
+  width: 10px;
+  height: 35px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.pa-db-head-size::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 4px;
+  width: 1px;
+  height: 18px;
+  background: var(--pa-line-strong);
+}
+.pa-db-head-size:hover::after {
+  left: 3px;
+  width: 3px;
+  background: var(--pa-brass);
+}
+.pa-db-heading {
+  min-width: 0;
+  overflow: hidden;
+  margin: 0;
+  padding: 0 var(--space-4) 0 var(--space-10);
   border: 0;
   background: transparent;
   font-family: var(--pa-display);
@@ -7766,8 +7841,111 @@ main.pa-main.pa-db {
   white-space: nowrap;
   cursor: pointer;
 }
-.pa-db-heading:last-child {
+.pa-db .pa-db-head-filters .pa-db-heading {
+  color: var(--pa-brass-hi);
+}
+/* A heading's filter, and the Columns menu (Canvas 86). */
+.pa-db-head > .pa-db-under-left,
+.pa-db-columns > .pa-db-under-left {
+  left: auto;
+  right: 0;
+}
+.pa-db-heading-window {
+  width: 290px;
+  padding: var(--space-8) var(--space-12) var(--space-12);
+  cursor: default;
+}
+.pa-db-heading-window .pa-db-menu-label {
+  padding-left: 0;
+}
+.pa-db-heading-sorts {
+  display: flex;
+  gap: var(--space-6);
+  margin-bottom: var(--space-10);
+}
+.pa-db-heading-sorts > button {
   flex: 1;
+}
+.pa-db-heading-window .pa-input {
+  width: 100%;
+  margin: 0;
+}
+.pa-db-heading-numbers {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--pa-muted);
+}
+.pa-db-heading-turned {
+  margin: var(--space-8) 0 0;
+  font-size: var(--pa-size-sm);
+  color: var(--pa-bad);
+}
+.pa-db-heading-values {
+  max-height: 300px;
+  margin: 0 calc(-1 * var(--space-6));
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.pa-db-heading-clear {
+  margin-top: var(--space-10);
+}
+.pa-db-menu .pa-db-tick-line {
+  justify-content: flex-start;
+  height: 30px;
+  padding: 0 var(--space-6);
+}
+.pa-db-tick-line > b {
+  flex: 1;
+  overflow: hidden;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+  text-overflow: ellipsis;
+}
+.pa-db-tick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--pa-line-strong);
+  border-radius: var(--radius-4);
+}
+.pa-db-tick-on {
+  border-color: var(--pa-brass);
+  background: var(--pa-brass);
+}
+.pa-db-tick > svg {
+  fill: none;
+  stroke: var(--c-gold-6);
+  stroke-width: 2.4;
+}
+.pa-db-tick-into {
+  box-shadow: inset 0 0 0 2px var(--pa-brass);
+}
+.pa-db-columns {
+  position: relative;
+  margin-left: auto;
+}
+.pa-db-columns + .pa-db-switch-views {
+  margin-left: 0;
+}
+.pa-db-columns-menu {
+  width: 230px;
+}
+/* The dots a column is dragged by. */
+.pa-db-grip {
+  width: 8px;
+  height: 14px;
+  background: radial-gradient(circle, var(--pa-muted) 1.2px, transparent 1.6px) 0 0 / 4px 5px;
+  cursor: grab;
+}
+.pa-db-results-tags {
+  flex: none;
+  margin: 0;
+  padding: var(--space-8) var(--space-22);
+  border-bottom: 1px solid var(--pa-line-soft);
 }
 .pa-db-heading:hover {
   color: var(--pa-ink-bright);
@@ -7776,17 +7954,20 @@ main.pa-main.pa-db {
   position: absolute;
   left: 0;
   right: 0;
+  display: flex;
   height: 34px;
 }
 .pa-db-row-compare {
-  position: absolute;
-  top: 3px;
+  position: sticky;
   right: 10px;
+  z-index: 2;
+  flex: none;
   display: none;
   place-items: center;
   width: 36px;
   height: 28px;
-  margin: 0;
+  align-self: center;
+  margin: 0 0 0 calc(-2 * var(--space-18));
   padding: 0;
   border: 1px solid var(--c-slate-28);
   border-radius: var(--radius-4);
@@ -7812,7 +7993,7 @@ main.pa-main.pa-db {
 .pa-db-row {
   display: flex;
   align-items: center;
-  width: 100%;
+  flex: 0 0 100%;
   height: 34px;
   margin: 0;
   padding: 0;
@@ -7833,9 +8014,6 @@ main.pa-main.pa-db {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.pa-db-row > .pa-db-row-last {
-  flex: 1;
 }
 .pa-db-row-name {
   font-weight: 600;
@@ -8215,6 +8393,7 @@ main.pa-main.pa-db {
 .pa-db .pa-db-pip:hover,
 .pa-db .pa-db-view:hover,
 .pa-db .pa-db-heading:hover,
+.pa-db .pa-db-tick-line:disabled:hover,
 .pa-db .pa-db-printing:hover {
   background: transparent;
 }
@@ -8224,10 +8403,13 @@ main.pa-main.pa-db {
   background: rgb(var(--c-gold-71-rgb) / 18%);
 }
 .pa-db .pa-db-row:hover,
+.pa-db .pa-db-row:hover > .pa-db-stays,
+.pa-db .pa-db-row:hover > .pa-db-list-side,
 .pa-db .pa-db-suggestion:hover {
   background: var(--c-slate-10c);
 }
 .pa-db .pa-db-tag-x:hover,
+.pa-db .pa-db-heading-more:hover,
 .pa-db .pa-db-picker-open:hover,
 .pa-db .pa-db-advanced:hover {
   background: var(--c-slate-15);

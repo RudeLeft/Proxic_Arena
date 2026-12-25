@@ -30,6 +30,9 @@ import javax.sql.DataSource
 //   POST   /api/working-decks                 a new one ("New deck", or the next free name)
 //   PUT    /api/working-decks/tabs            spec 0284: the open tabs, in order
 //   POST   /api/working-decks/{id}/copy       spec 0284: Make a copy: the new working deck
+//   GET    /api/working-decks/columns         spec 0286: the List's columns, as the player set them
+//   PUT    /api/working-decks/columns         spec 0286: keep them; none puts the starting ones back
+//   POST   /api/working-decks/rules-texts     spec 0286: the rules texts of {ids}, for the List's column
 //   GET    /api/working-decks/printing?name=  a card's default printing (Decision 141 Q2)
 //   GET    /api/working-decks/{id}            one, with its "changed since" count and the pictures it waits for
 //   PUT    /api/working-decks/{id}/lines      autosave: the whole list, with the revision the page saw
@@ -133,6 +136,7 @@ fun Route.workingDeckRoutes(
     route("/working-decks") {
         listRoutes(desk)
         tabRoutes(desk)
+        listColumnRoutes(desk)
         saveRoutes(desk)
         putRoute(desk)
         // Spec 0275 -- the deck column's warnings, groups and "Brought with the deck", for the lines as they are now.
@@ -155,6 +159,7 @@ internal class WorkingDesk(
 ) {
     val decks = WorkingDecks(dataSource)
     val tabs = WorkingDeckTabs(dataSource)
+    val columns = ListColumns(dataSource)
     val cards = BuilderCards(dataSource)
 
     suspend fun view(

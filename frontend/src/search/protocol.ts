@@ -3,13 +3,14 @@
 // held in the worker after Search, and read a stretch at a time as the page
 // scrolls (only what is on screen is drawn).
 
-import type { CardFacts, PagePrinting, SortColumn } from "./engine";
+import type { ColumnKey, HeadingFilters, ValueCount } from "./columns";
+import type { CardFacts, PagePrinting } from "./engine";
 import type { Context, Criteria, Vocabulary } from "./types";
 
-export type { CardFacts, PagePrinting, SortColumn };
+export type { CardFacts, PagePrinting };
 
 export interface Sort {
-  column: SortColumn;
+  column: ColumnKey;
   descending: boolean;
 }
 
@@ -24,7 +25,17 @@ export type WorkerAsk =
       limit: number;
     }
   | { type: "suggest"; id: number; text: string }
-  | { type: "results"; id: number; criteria: Criteria; cards: boolean; sort: Sort | null }
+  | {
+      type: "results";
+      id: number;
+      criteria: Criteria;
+      cards: boolean;
+      sort: Sort | null;
+      /** Spec 0286 -- the headings' filters, over what the criteria find. */
+      filters: HeadingFilters;
+    }
+  /** Spec 0286 -- what a heading's filter can tick, with the other headings' filters on. */
+  | { type: "values"; id: number; criteria: Criteria; filters: HeadingFilters; column: ColumnKey }
   | { type: "rows"; id: number; results: number; offset: number; limit: number }
   /** Spec 0277 -- the deck stats: each name's facts from the card file. */
   | { type: "facts"; id: number; names: string[] };
@@ -57,6 +68,8 @@ export type WorkerAnswer =
   /** The card file arriving: bytes so far, of [total] (the gzipped size, as the server sends it). */
   | { type: "progress"; received: number; total: number }
   /** A Search's results are held under its [id] (a newer Search replaces them). */
-  | { type: "results"; id: number; total: number }
+  /** [of]: how many there are without the headings' filters. */
+  | { type: "results"; id: number; total: number; of: number }
+  | { type: "values"; id: number; values: ValueCount[] }
   | { type: "rows"; id: number; rows: PagePrinting[] }
   | { type: "facts"; id: number; facts: (CardFacts | null)[] };

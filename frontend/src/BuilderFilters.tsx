@@ -357,7 +357,7 @@ function Pips({
 }
 
 /** A pick's tag: grey, round-ended, with an x that takes it back. */
-function Tag({ label, onRemove }: { label: string; onRemove: () => void }) {
+export function Tag({ label, onRemove }: { label: string; onRemove: () => void }) {
   return (
     <span className="pa-db-tag">
       {label}

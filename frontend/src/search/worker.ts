@@ -7,6 +7,7 @@
 
 import { SearchIndex } from "./engine";
 import { SEARCH_FILE_FORMAT, type SearchFile } from "./types";
+import { countValues, passes } from "./columns";
 import type { PagePrinting, WorkerAnswer, WorkerAsk } from "./protocol";
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -137,10 +138,24 @@ self.onmessage = (event: MessageEvent<WorkerAsk>) => {
   } else if (ask.type === "suggest" && index !== null) {
     post({ type: "suggestions", id: ask.id, names: index.suggestions(ask.text) });
   } else if (ask.type === "results" && index !== null) {
-    const found = index.results(ask.criteria, ask.cards);
+    const all = index.results(ask.criteria, ask.cards);
+    let found = all;
+    if (Object.keys(ask.filters).length > 0) {
+      // By printing, then one per card: a card shows by the printing that passes.
+      const printings = ask.cards ? index.results(ask.criteria) : all;
+      found = printings.filter((p) => passes(index!.printing(p), ask.filters));
+      if (ask.cards) found = index.onePerCard(found);
+    }
     const results = ask.sort ? index.sorted(found, ask.sort.column, ask.sort.descending) : found;
     held = { id: ask.id, results };
-    post({ type: "results", id: ask.id, total: results.length });
+    post({ type: "results", id: ask.id, total: results.length, of: all.length });
+  } else if (ask.type === "values" && index !== null) {
+    const rows: PagePrinting[] = [];
+    for (const p of index.results(ask.criteria)) {
+      const row = index.printing(p);
+      if (passes(row, ask.filters, ask.column)) rows.push(row);
+    }
+    post({ type: "values", id: ask.id, values: countValues(rows, ask.column) });
   } else if (ask.type === "rows" && index !== null) {
     const rows: PagePrinting[] = [];
     if (held?.id === ask.results)

@@ -664,3 +664,16 @@ page; the open tabs are kept with the account. Spec 0284.
 
 Settled on the canvas: Pictures view only; the filters and the deck keep their width; the top left card stays in sight;
 the choice is remembered on that computer. Spec 0285.
+
+## Decision 163 — the List's columns (Canvas 86, Phase 13 step 13)
+
+2026-12-25, the owner picked the recommended option on all four questions of Canvas 86:
+
+- **Q1 A:** a click on a heading sorts; the small arrow beside it opens that column's filter.
+- **Q2 A:** the columns are chosen from a Columns button beside Pictures, in the List view only.
+- **Q3 A:** columns wider than the list slide sideways; Cost and Name stay.
+- **Q4 A:** a filtering heading turns gold, and a tag above the results says what it keeps, in Pictures too.
+
+Settled on the canvas: the list starts as today; Set, Year, Ability, Mana value, Colors and Rules text can be added;
+the Name can't be taken away; the columns are kept with the account; Search and Clear take the headings' filters
+away; one Reset. Spec 0286.

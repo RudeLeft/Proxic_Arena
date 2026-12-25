@@ -7,11 +7,13 @@
 // the decks that are not open. Names get shorter first; when even short tabs
 // do not fit, the rest wait behind a button that lists every open deck.
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { CloseMark } from "./battlefield/CloseMark";
 import { DeckRows } from "./BuilderDeck";
 import { DropArrow } from "./DropArrow";
 import { LoadFailed } from "./LoadState";
+import { Under } from "./Under";
+import { usePutAway } from "./usePutAway";
 import type { WorkingSummary } from "./workingDecks";
 
 /** The narrowest a tab gets with the gap after it; the room the two buttons keep; and
@@ -32,21 +34,6 @@ export function fitting<T>(tabs: T[], open: number, room: number): T[] {
   if (tabs.length <= room) return tabs;
   const start = Math.min(Math.max(0, open - Math.floor(room / 2)), tabs.length - room);
   return tabs.slice(start, start + room);
-}
-
-/** A menu or note under a tab or button; in the page's right half it opens leftwards. */
-function Under({ className, children }: { className: string; children: ReactNode }) {
-  const at = useRef<HTMLDivElement | null>(null);
-  const [leftwards, setLeftwards] = useState(false);
-  useLayoutEffect(() => {
-    const over = at.current?.parentElement?.getBoundingClientRect();
-    if (over) setLeftwards(over.left > window.innerWidth / 2);
-  }, []);
-  return (
-    <div ref={at} className={`${className}${leftwards ? " pa-db-under-left" : ""}`}>
-      {children}
-    </div>
-  );
 }
 
 type Menu = { kind: "plus" | "all" } | { kind: "deck"; id: string };
@@ -93,20 +80,8 @@ export function BuilderTabs({
     return () => window.removeEventListener("resize", measure);
   }, []);
 
-  // A press anywhere else, or Escape, puts an open menu away.
-  useEffect(() => {
-    if (!menu) return;
-    const press = (e: PointerEvent) => {
-      if (!(e.target as Element).closest?.(".pa-db-tab-place-open")) setMenu(null);
-    };
-    const key = (e: KeyboardEvent) => e.key === "Escape" && setMenu(null);
-    document.addEventListener("pointerdown", press, true);
-    document.addEventListener("keydown", key);
-    return () => {
-      document.removeEventListener("pointerdown", press, true);
-      document.removeEventListener("keydown", key);
-    };
-  }, [menu]);
+  const putAway = useCallback(() => setMenu(null), []);
+  usePutAway(menu !== null, ".pa-db-tab-place-open", putAway);
 
   const pick = (act: () => void) => () => {
     setMenu(null);

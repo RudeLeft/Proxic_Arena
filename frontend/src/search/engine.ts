@@ -20,6 +20,7 @@
 //  - no format filter and no Game Changer (Phase 13 step 14), and one more
 //    filter, "Only cards Arena can play".
 
+import { rarityRank, type ColumnKey } from "./columns";
 import {
   castInteger,
   caseFold,
@@ -758,7 +759,11 @@ export class SearchIndex {
           a - b,
       );
     }
-    if (!cards) return Int32Array.from(found);
+    return cards ? this.onePerCard(found) : Int32Array.from(found);
+  }
+
+  /** The first printing of each card among [found], in their order. */
+  onePerCard(found: Iterable<number>): Int32Array {
     const seen = new Set<string>();
     const one: number[] = [];
     for (const p of found) {
@@ -1470,6 +1475,9 @@ export class SearchIndex {
       manaCost: combinedManaCost(cards.manaCost[c]!, cards.backManaCost[c]!),
       typeLine: cards.typeLine[c]!,
       foldedRules: cards.oracleText[c]!,
+      cmc: cards.cmc[c] ?? 0,
+      colors: [..."WUBRG"].filter((_, i) => this.colorsMask[p]! & (1 << i)).join(""),
+      keywords: cards.keywords[c]!.filter(Boolean),
       power: cards.power[c] ?? null,
       toughness: cards.toughness[c] ?? null,
       rarity: this.file.printings.rarity[p] ?? null,
@@ -1479,9 +1487,10 @@ export class SearchIndex {
   /**
    * Spec 0274 -- List sorted by a heading, as the Windows app's table sorts
    * (mtgdb/search/results.py table_sort_key): by the column, then the name;
-   * equal rows keep the results' own order, either way round.
+   * equal rows keep the results' own order, either way round. Spec 0286: every
+   * column, and Rarity from common to mythic (Canvas 86).
    */
-  sorted(results: Int32Array, column: SortColumn, descending: boolean): Int32Array {
+  sorted(results: Int32Array, column: ColumnKey, descending: boolean): Int32Array {
     const cards = this.file.cards;
     const keyOf = (p: number): (number | string)[] => {
       const c = this.cardOf[p]!;
@@ -1499,7 +1508,21 @@ export class SearchIndex {
         case "type":
           return [caseFold(cards.typeLine[c]!), name];
         case "rarity":
-          return [caseFold(this.file.printings.rarity[p] ?? ""), name];
+          return [rarityRank(this.file.printings.rarity[p] ?? null), name];
+        case "cmc":
+          return [cards.cmc[c] ?? 0, name];
+        case "year":
+          return [this.file.printings.released[p] ?? "", name];
+        case "set":
+          return [this.file.sets.code[this.setOf[p]!]!, name];
+        case "ability":
+          return [caseFold(cards.keywords[c]!.join(", ")), name];
+        case "rules":
+          return [cards.oracleText[c]!, name];
+        case "colors": {
+          const mask = this.colorsMask[p]!;
+          return [[1, 2, 4, 8, 16].filter((bit) => mask & bit).length, mask, name];
+        }
         default:
           return [name, name];
       }
@@ -1523,9 +1546,6 @@ export class SearchIndex {
     );
   }
 }
-
-/** The List's columns a heading click sorts by (Windows TABLE_DEFAULTS "results"). */
-export type SortColumn = "cost" | "name" | "type" | "power" | "toughness" | "rarity";
 
 /** What Python's float() reads as a number (a printed "*" or "1+*" is not one). */
 const PY_FLOAT = /^\s*[-+]?(\d+(\.\d*)?|\.\d+)\s*$/;
@@ -1553,6 +1573,10 @@ export interface PagePrinting {
   typeLine: string;
   /** The rules text as the file holds it: folded for searching, never shown. */
   foldedRules: string;
+  cmc: number;
+  /** Of either face, as letters in WUBRG order. */
+  colors: string;
+  keywords: string[];
   power: string | null;
   toughness: string | null;
   rarity: string | null;

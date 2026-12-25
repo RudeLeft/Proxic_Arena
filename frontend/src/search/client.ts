@@ -11,6 +11,7 @@ import type {
   WorkerAnswer,
   WorkerAsk,
 } from "./protocol";
+import type { ColumnKey, HeadingFilters, ValueCount } from "./columns";
 import type { Criteria } from "./types";
 
 export type { Answer, CardFacts, PagePrinting, Ready, Sort };
@@ -99,17 +100,33 @@ export class SearchClient {
   /**
    * Spec 0274 -- a Search: its results held in the worker, one per card or
    * every printing, in a List heading's order when [sort] names one. Answers
-   * the id to read rows under, and how many there are.
+   * the id to read rows under, how many there are with the headings' [filters]
+   * (spec 0286), and without.
    */
   async results(
     criteria: Criteria,
     cards: boolean,
     sort: Sort | null,
-  ): Promise<{ id: number; total: number }> {
+    filters: HeadingFilters,
+  ): Promise<{ id: number; total: number; of: number }> {
     await this.ready;
     const id = ++this.nextId;
-    const answer = await this.ask(id, { type: "results", id, criteria, cards, sort });
-    return { id, total: answer.type === "results" ? answer.total : 0 };
+    const answer = await this.ask(id, { type: "results", id, criteria, cards, sort, filters });
+    return answer.type === "results"
+      ? { id, total: answer.total, of: answer.of }
+      : { id, total: 0, of: 0 };
+  }
+
+  /** Spec 0286 -- what [column]'s filter can tick among what [criteria] find. */
+  async values(
+    criteria: Criteria,
+    filters: HeadingFilters,
+    column: ColumnKey,
+  ): Promise<ValueCount[]> {
+    await this.ready;
+    const id = ++this.nextId;
+    const answer = await this.ask(id, { type: "values", id, criteria, filters, column });
+    return answer.type === "values" ? answer.values : [];
   }
 
   /** Rows [offset] to [offset + limit] of the results held under [results]. */

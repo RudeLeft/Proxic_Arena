@@ -30,6 +30,8 @@ import { defaultPrinting, lineOf, pictureOf, printingsOf } from "./printingPick"
 import { CardZoom } from "./CardZoom";
 import type { DeckEntryView } from "./decks";
 import { LoadFailed } from "./LoadState";
+import { keepColumns, keptColumns, STARTING, type ListColumn } from "./listColumns";
+import type { ColumnKey, HeadingFilters } from "./search/columns";
 import { SearchClient, type Answer, type PagePrinting, type Sort } from "./search/client";
 import { DEFAULT_CRITERIA, type Criteria } from "./search/types";
 import {
@@ -153,6 +155,24 @@ export default function DeckBuilderPage() {
   const [view, setView] = useState<View>("pictures");
   const [sort, setSort] = useState<Sort | null>(null);
   const [held, setHeld] = useState<Held | null>(null);
+  // Spec 0286 -- the List's headings: their filters (until the next Search), and the player's columns.
+  const [filters, setFilters] = useState<HeadingFilters>({});
+  const [listColumns, setListColumns] = useState<ListColumn[]>(STARTING);
+  useEffect(() => {
+    let current = true;
+    // A change made before they arrive is newer.
+    void keptColumns().then((kept) => {
+      if (current) setListColumns((now) => (now === STARTING ? kept : now));
+    });
+    return () => {
+      current = false;
+    };
+  }, []);
+  const values = useCallback(
+    async (column: ColumnKey) =>
+      client && searched ? client.values(searched, filters, column) : [],
+    [client, searched, filters],
+  );
   const [printings, setPrintings] = useState<{ row: PagePrinting; wanted: string | null } | null>(
     null,
   );
@@ -192,13 +212,13 @@ export default function DeckBuilderPage() {
     if (!client || !ready || !searched) return;
     let current = true;
     const cards = view === "pictures";
-    void client.results(searched, cards, cards ? null : sort).then((r) => {
+    void client.results(searched, cards, cards ? null : sort, filters).then((r) => {
       if (current) setHeld({ ...r, view });
     });
     return () => {
       current = false;
     };
-  }, [client, ready, searched, view, sort]);
+  }, [client, ready, searched, view, sort, filters]);
 
   // -- adding to the open deck ---------------------------------------------------
   /** A deck is being made for the first card: a second press waits for that one. */
@@ -326,17 +346,39 @@ export default function DeckBuilderPage() {
           context={answer?.context ?? null}
           vocabulary={answer?.vocabulary ?? null}
           onChange={setCriteria}
-          onSearch={() => setSearched(criteria)}
-          onClear={() => setCriteria(DEFAULT_CRITERIA)}
+          onSearch={() => {
+            setFilters({});
+            setSearched(criteria);
+          }}
+          onClear={() => {
+            setFilters({});
+            setCriteria(DEFAULT_CRITERIA);
+          }}
           loading={loading}
         />
         <BuilderResults
           client={client}
           held={held}
           view={view}
-          sort={sort}
+          list={{
+            columns: listColumns,
+            onColumns: (next) => {
+              setListColumns(next);
+              keepColumns(next);
+            },
+            sort,
+            onSort: setSort,
+            filters,
+            onFilter: (column, filter) =>
+              setFilters((was) => {
+                const next = { ...was };
+                if (filter) next[column] = filter;
+                else delete next[column];
+                return next;
+              }),
+            values,
+          }}
           onView={setView}
-          onSort={setSort}
           onOpen={(row, wanted) => setPrintings({ row, wanted })}
           onAdd={(row) => void quickAdd(row)}
           onStats={openId && openMain && ready ? () => void showStats() : null}
