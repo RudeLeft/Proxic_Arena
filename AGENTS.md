@@ -166,6 +166,11 @@ you were asked to do, stop and say so.
   exposes or enables either mode today. The preset catalogue has one
   entry, the player count is bounded at 2, and no UI presents a
   choice. _USER to change._
+  **Note (owner, Decision 137, Phase 13):** the Deck Builder page's
+  format filter, Commander Game Changer filter and other-format checks
+  help a player build a deck to play **elsewhere**. They offer no game, no
+  room choice and no deck rule in Arena; every Arena game is still Open
+  Format.
 - **FMT-005 — MUST:** Keep multiplayer reachable without rework, and
   stop there. The boundary is the point of this rule: "design for"
   became licence to build Commander inside Phase 6 the moment it was

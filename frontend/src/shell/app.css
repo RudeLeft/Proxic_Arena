@@ -6763,7 +6763,8 @@ main.pa-main.pa-db {
   color: var(--pa-brass);
 }
 .pa-db-tab-more path,
-.pa-db-heading-more path {
+.pa-db-heading-more path,
+.pa-builder-format-open path {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.6;
@@ -6880,6 +6881,64 @@ main.pa-main.pa-db {
 .pa-db-menu .pa-builder-decks {
   padding: 0 var(--space-6);
 }
+/* Spec 0287 (Decision 164, Canvas 87) -- the format a deck is built for: under
+   the deck's name, and the Format filter under the card's name. */
+.pa-builder-format,
+.pa-builder-download {
+  position: relative;
+}
+.pa-builder-format {
+  margin: var(--space-10) 0;
+}
+.pa-builder-format-open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: 34px;
+  margin: 0;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--pa-line-strong);
+  border-radius: var(--radius-8);
+  background: transparent;
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-md);
+  color: var(--pa-ink-bright);
+  cursor: pointer;
+}
+.pa-builder-format-any {
+  color: var(--pa-sub);
+}
+.pa-builder-download > .pa-db-under-left {
+  left: auto;
+  right: 0;
+}
+.pa-builder-download .pa-db-menu {
+  width: 250px;
+}
+.pa-db-formats {
+  right: 0;
+  max-height: 460px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.pa-db-formats .pa-db-menu-item {
+  height: 32px;
+}
+.pa-db-formats .pa-db-menu-item.pa-db-on {
+  background: rgb(var(--c-gold-71-rgb) / 18%);
+  color: var(--pa-ink-hi);
+}
+.pa-db-formats .pa-db-menu-item:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.pa-db-format-picked {
+  color: var(--pa-ink-bright);
+}
+.pa-db-format-chips {
+  margin-top: var(--space-10);
+}
+
 /* A deck behind another tab keeps its place, out of sight. */
 .pa-db-deck > .pa-builder-deck[hidden] {
   display: none;
@@ -7384,6 +7443,7 @@ main.pa-main.pa-db {
 .pa-db-picker-open {
   height: 38px;
   padding: 0 var(--space-12);
+  font-family: var(--pa-text);
   font-size: var(--pa-size-base);
   color: var(--pa-sub);
 }
@@ -8411,6 +8471,7 @@ main.pa-main.pa-db {
 .pa-db .pa-db-tag-x:hover,
 .pa-db .pa-db-heading-more:hover,
 .pa-db .pa-db-picker-open:hover,
+.pa-db .pa-builder-format-open:hover,
 .pa-db .pa-db-advanced:hover {
   background: var(--c-slate-15);
 }
@@ -8762,6 +8823,13 @@ main.pa-main.pa-db {
 }
 .pa-builder-fold b {
   font-size: var(--pa-size-base);
+}
+.pa-builder-fold .pa-builder-fold-ok {
+  color: var(--pa-ok-dot);
+}
+.pa-builder-changers {
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--pa-line);
 }
 .pa-builder-drawer {
   position: absolute;

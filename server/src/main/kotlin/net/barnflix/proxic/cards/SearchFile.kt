@@ -22,7 +22,10 @@ import java.util.zip.GZIPOutputStream
 //              keywords, layout, and whether the engine can play it;
 //   sets       one entry per set: code, name, type, crossover mark;
 //   printings  one entry per printing, in the Windows app's result order
-//              (name, ASCII case ignored), each naming its card and set;
+//              (name, ASCII case ignored), each naming its card, set and
+//              legality;
+//   formats    Scryfall's formats, in the lists' order (spec 0287);
+//   legalities the distinct sets of statuses: a letter for each format;
 //   catalogs   Scryfall's catalogs and the rules' supertypes, as kept.
 //
 // "Playable" is the engine's answer, read from the deck rules document
@@ -31,7 +34,7 @@ import java.util.zip.GZIPOutputStream
 // names. Nothing in a game or a deck check reads this file (AGENTS CARD-001).
 
 /** The search file's shape; raised when what it carries changes, so every browser fetches it again. */
-const val SEARCH_FILE_FORMAT = 1
+const val SEARCH_FILE_FORMAT = 2
 
 /**
  * The Windows app's result order: `name COLLATE NOCASE` (A-Z folded, every
@@ -72,6 +75,10 @@ fun searchFile(
     val sets = LinkedHashMap<List<Any?>, Int>()
     val cardOf = IntArray(ordered.size)
     val setOf = IntArray(ordered.size)
+    val statuses = ordered.map { it.legalities }.distinct().associateWith(Formats::statuses)
+    val formats = Formats.ordered(statuses.values.flatMap { it.keys }.toSet())
+    val letters = statuses.mapValues { (_, of) -> formats.joinToString("") { STATUS_LETTERS[of[it.key]] ?: "-" } }
+    val legalities = letters.values.distinct().sorted()
     ordered.forEachIndexed { i, p ->
         cardOf[i] = cards.getOrPut(cardTuple(p)) { cards.size }
         setOf[i] = sets.getOrPut(listOf(p.setCode, p.setName, p.setType, p.universesBeyond)) { sets.size }
@@ -107,10 +114,19 @@ fun searchFile(
             w.write(":")
             w.column(setRows.map { it[column] })
         }
-        w.write("},\"printings\":{\"card\":")
+        w.write("},\"formats\":{\"key\":")
+        w.strings(formats.map { it.key })
+        w.write(",\"name\":")
+        w.strings(formats.map { it.name })
+        w.write("},\"legalities\":")
+        w.strings(legalities)
+        w.write(",\"printings\":{\"card\":")
         w.column(cardOf.toList())
         w.write(",\"set\":")
         w.column(setOf.toList())
+        w.write(",\"legality\":")
+        val at = legalities.withIndex().associate { (i, one) -> one to i }
+        w.column(ordered.map { at[letters[it.legalities]] })
         w.write(",\"id\":")
         w.column(ordered.map { it.id })
         w.write(",\"number\":")
@@ -130,6 +146,9 @@ fun searchFile(
 
 /** Scryfall's games, as bits 1, 2 and 4 of a printing's `games`. */
 private val GAMES = listOf("paper", "arena", "mtgo")
+
+/** A status in the file's `legalities`; "-" where Scryfall gives none. */
+private val STATUS_LETTERS = mapOf("legal" to "l", "restricted" to "r", "banned" to "b", "not_legal" to "n")
 
 /** The per-card columns, in [cardTuple]'s order. `name` must stay first (the playable key reads it). */
 private val CARD_COLUMNS =
@@ -160,6 +179,7 @@ private val CARD_COLUMNS =
         "kind",
         "hasManaCost",
         "reserved",
+        "gameChanger",
     )
 
 private fun cardTuple(p: SearchPrinting): List<Any?> =
@@ -190,6 +210,7 @@ private fun cardTuple(p: SearchPrinting): List<Any?> =
         p.contentKind,
         p.hasManaCost,
         p.reserved,
+        p.gameChanger,
     )
 
 private fun keywordList(json: String): List<String> =

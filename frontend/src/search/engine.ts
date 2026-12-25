@@ -17,8 +17,9 @@
 //  - number filters report the range and count by the filter's own reading of
 //    a stat ("+1" is not a number), so a reported range is exactly what
 //    picking it returns (Windows read "+1" as 1 for the range only);
-//  - no format filter and no Game Changer (Phase 13 step 14), and one more
-//    filter, "Only cards Arena can play".
+//  - Commander's Game Changers are a filter of their own (spec 0287; Windows
+//    had them among the Product / status choices), and there is one more,
+//    "Only cards Arena can play".
 
 import { rarityRank, type ColumnKey } from "./columns";
 import {
@@ -37,7 +38,7 @@ import {
   typeLineFaces,
   typeLineSearchParts,
 } from "./semantics";
-import type { Context, Criteria, NumberField, SearchFile, Vocabulary } from "./types";
+import type { Context, Criteria, FormatStatus, NumberField, SearchFile, Vocabulary } from "./types";
 
 // -- bitsets -----------------------------------------------------------------
 
@@ -98,7 +99,6 @@ export const SPECIAL_PROPERTY_KEYS = [
   "color_indicator",
   "multi_faced",
 ] as const;
-/** Game Changer waits for Phase 13 step 14. */
 export const STATUS_PROPERTY_KEYS = [
   "not_universes_beyond",
   "universes_beyond",
@@ -126,6 +126,13 @@ const TRAIT = {
   variable: 16,
   topHeavy: 32,
   indicator: 64,
+};
+const FORMAT_STATUSES = ["playable", "banned", "restricted"] as const;
+/** The letters of the file's statuses each choice finds. */
+const STATUS_LETTERS: Record<FormatStatus, string> = {
+  playable: "lr",
+  banned: "b",
+  restricted: "r",
 };
 const RARITIES = ["common", "uncommon", "rare", "mythic", "special", "bonus"];
 const NUMBER_FIELDS: NumberField[] = ["cmc", "power", "toughness", "loyalty", "defense"];
@@ -213,7 +220,9 @@ type Facet =
   | "lang"
   | "pips"
   | NumberField
-  | "playable";
+  | "playable"
+  | "format"
+  | "game_changers";
 
 const FACETS: Facet[] = [
   "free_text",
@@ -242,6 +251,8 @@ const FACETS: Facet[] = [
   "loyalty",
   "defense",
   "playable",
+  "format",
+  "game_changers",
 ];
 
 /** A code per printing for a short list of values. */
@@ -276,6 +287,8 @@ export class SearchIndex {
   readonly file: SearchFile;
   /** Printings, and words of 32 printings. */
   readonly n: number;
+  /** Spec 0287 -- [key, name] of every format, the well-known ones first. */
+  readonly formats: [string, string][];
   private readonly words: number;
   private readonly universe: Bits;
   private readonly cardOf: Int32Array;
@@ -321,9 +334,11 @@ export class SearchIndex {
   private subtypePresence: string[][] | null = null;
   private english: Bits | null = null;
   private playable: Bits | null = null;
+  private gameChangers: Bits | null = null;
 
   constructor(file: SearchFile) {
     this.file = file;
+    this.formats = file.formats.key.map((key, i) => [key, file.formats.name[i]!]);
     const printings = file.printings;
     const cards = file.cards;
     const n = printings.id.length;
@@ -631,7 +646,34 @@ export class SearchIndex {
       }
       case "playable":
         return q.onlyPlayable ? this.bitsOfCardTest((c) => cards.playable[c] === 1) : this.universe;
+      case "format": {
+        if (q.fmt === null) return this.universe;
+        const wanted = this.legalitiesWith(q.fmt, q.fmtStatus);
+        return this.bitsWhere((p) => wanted[this.file.printings.legality[p]!]!);
+      }
+      case "game_changers": {
+        if (q.gameChangers === "any") return this.universe;
+        const only = q.gameChangers === "only" ? 1 : 0;
+        return this.bitsOfCardTest((c) => cards.gameChanger[c] === only);
+      }
     }
+  }
+
+  /** Which of the file's sets of statuses give [format] this status. */
+  private legalitiesWith(format: string, status: FormatStatus): boolean[] {
+    const at = this.file.formats.key.indexOf(format);
+    return this.file.legalities.map((letters) =>
+      STATUS_LETTERS[status].includes(letters[at] ?? "-"),
+    );
+  }
+
+  /** How many of [bits] have each of the file's sets of statuses. */
+  private legalityCounts(bits: Bits): Int32Array {
+    const counts = new Int32Array(this.file.legalities.length);
+    forEachBit(bits, (p) => {
+      counts[this.file.printings.legality[p]!]! += 1;
+    });
+    return counts;
   }
 
   private codeFilter(codes: Codes, values: string[]): Bits {
@@ -908,7 +950,22 @@ export class SearchIndex {
       englishCount: 0,
       allLanguageCount: 0,
       playableCount: 0,
+      formatCounts: {},
+      formatStatusCounts: { playable: 0, banned: 0, restricted: 0 },
+      gameChangerCounts: { any: 0, none: 0, only: 0 },
     };
+    const legality = this.legalityCounts(relaxed("format"));
+    const inFormat = (format: string, status: FormatStatus) =>
+      this.legalitiesWith(format, status).reduce((n, has, i) => (has ? n + legality[i]! : n), 0);
+    for (const [key] of vocabulary.formats) out.formatCounts[key] = inFormat(key, q.fmtStatus);
+    if (q.fmt !== null)
+      for (const status of FORMAT_STATUSES)
+        out.formatStatusCounts[status] = inFormat(q.fmt, status);
+    const anyChanger = relaxed("game_changers");
+    this.gameChangers ??= this.makeFragment("game_changers", { ...q, gameChangers: "only" });
+    const any = popcount(anyChanger);
+    const only = popcount(and(anyChanger, this.gameChangers));
+    out.gameChangerCounts = { any, none: any - only, only };
     for (const field of NUMBER_FIELDS) {
       const [bounds, applicable] = this.numeric(relaxed(field), field);
       out.numericRanges[field] = bounds;
@@ -1290,9 +1347,17 @@ export class SearchIndex {
                   : binary(a.name, b.name)),
         )
         .map(([code, entry]): [string, string] => [code, entry.name || code]),
+      formats: this.formatsIn(inScope),
     };
     vocabulary.equivalentLayouts = this.equivalentLayouts(vocabulary, inScope);
     return vocabulary;
+  }
+
+  private formatsIn(inScope: Bits): [string, string][] {
+    const counts = this.legalityCounts(inScope);
+    return this.formats.filter(([key]) =>
+      this.legalitiesWith(key, "playable").some((has, i) => has && counts[i]! > 0),
+    );
   }
 
   /** Every subtype catalog value by its key, with the categories that name it. */
@@ -1693,6 +1758,10 @@ function fragmentKey(facet: Facet, q: Criteria): unknown {
       return [q.pips, q.pipMin, q.pipMode];
     case "playable":
       return q.onlyPlayable;
+    case "format":
+      return [q.fmt, q.fmtStatus];
+    case "game_changers":
+      return q.gameChangers;
     default:
       return range(q, facet);
   }

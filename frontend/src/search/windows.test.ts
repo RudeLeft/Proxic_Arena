@@ -1,5 +1,5 @@
 // Spec 0273 -- the same results and the same counts as the Windows Deck
-// Builder, for the 220 searches its own code answered over the test cards
+// Builder, for the 258 searches its own code answered over the test cards
 // (testdata/windows-expected.json.gz; scripts/search-windows-expected.py says
 // how it was made). Each search is checked whole: the printings found and
 // their order, every live count, every number range and every word list.
@@ -15,6 +15,11 @@ function criteriaOf(windows: Record<string, unknown>): Criteria {
   const out: Record<string, unknown> = { ...DEFAULT_CRITERIA };
   for (const [key, value] of Object.entries(windows)) {
     const name = camel(key);
+    if (key === "status_properties" && (value as string[]).includes("game_changer")) {
+      // Spec 0287: a filter of its own in Arena.
+      out.gameChangers = windows.status_property_mode === "none" ? "none" : "only";
+      continue;
+    }
     if (!(name in DEFAULT_CRITERIA)) throw new Error(`no Arena filter for ${key}`);
     out[name] =
       typeof DEFAULT_CRITERIA[name as keyof Criteria] === "string" && Array.isArray(value)
@@ -61,7 +66,7 @@ function nonZero(counts: Record<string, number>, skip: string[] = []): Record<st
 
 describe("the same as the Windows Deck Builder", () => {
   it("was made from the same test cards", () => {
-    expect(windowsExpected.searches.length).toBe(220);
+    expect(windowsExpected.searches.length).toBe(258);
     expect(new Set(sliceIds)).toEqual(new Set(searchFile.printings.id));
   });
 
@@ -86,6 +91,11 @@ describe("the same as the Windows Deck Builder", () => {
       const vocabulary = index.vocabulary(q);
       const expectedVocabulary = windowsExpected.vocabularies[search.vocabulary]!;
       for (const [key, value] of Object.entries(expectedVocabulary)) {
+        if (key === "formats") {
+          // The same formats, in Arena's order: the well-known ones first.
+          expect(new Set(vocabulary.formats.map(([f]) => f))).toEqual(new Set(value as string[]));
+          continue;
+        }
         expect(vocabulary[camel(key) as keyof typeof vocabulary], key).toEqual(value);
       }
 
@@ -94,6 +104,7 @@ describe("the same as the Windows Deck Builder", () => {
         const name = camel(key) as keyof Context;
         if (key === "release_years") continue; // the years of release_year_counts
         if (key === "status_property_counts") {
+          if (q.gameChangers !== "any") continue; // counted with Game Changers picked, as Windows has them there
           expect(nonZero(context[name] as Record<string, number>), key).toEqual(
             nonZero(value as Record<string, number>, ["game_changer"]),
           );

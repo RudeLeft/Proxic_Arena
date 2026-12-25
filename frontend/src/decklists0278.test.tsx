@@ -14,6 +14,7 @@ import { BuilderFromList } from "./BuilderFromList";
 import {
   counts,
   deckLines,
+  deckToJson,
   deckToText,
   fileNameOf,
   listFileText,
@@ -103,6 +104,72 @@ describe("spec 0278: the downloaded file (Decision 154 Q4 A)", () => {
     expect(fileNameOf('Burn: "Fast" / Slow?')).toBe("Burn_ _Fast_ _ Slow_.txt");
     expect(fileNameOf("  Dots... ")).toBe("Dots.txt");
     expect(fileNameOf("???")).toBe("_.txt");
+    expect(fileNameOf("Rakdos Goblins", "json")).toBe("Rakdos Goblins.json");
+  });
+});
+
+describe("spec 0287: the .json download, the Windows app's Export JSON", () => {
+  it("has each card's facts by the Windows app's names, the counts, and the main deck's stats", () => {
+    const guide = {
+      id: "p1",
+      oracle_id: "o1",
+      name: "Goblin Guide",
+      mana_cost: "{R}",
+      cmc: 1,
+      type_line: "Creature — Goblin Scout",
+      oracle_text: "Haste",
+      keywords: ["Haste"],
+      colors: "R",
+      color_identity: "R",
+      legalities: { modern: "legal" },
+      set_code: "zen",
+      collector_number: "126",
+      lang: "en",
+      artist: "Warren Mahy",
+    };
+    const text = deckToJson(
+      "Rakdos Goblins",
+      "modern",
+      [
+        { quantity: 4, cardName: "Goblin Guide", setCode: "ZEN", collectorNumber: "126" },
+        { quantity: 2, cardName: "Not In The List", setCode: "XXX", sideboard: true },
+      ],
+      [guide, null],
+    );
+    const deck = JSON.parse(text) as Record<string, unknown> & { mainboard: object[] };
+    expect(deck).toMatchObject({
+      deck_name: "Rakdos Goblins",
+      format: "modern",
+      summary: {
+        mainboard_cards: 4,
+        sideboard_cards: 2,
+        mainboard_unique_cards: 1,
+        sideboard_unique_cards: 1,
+      },
+      sideboard: [{ quantity: 2, board: "side", name: "Not In The List", card: null }],
+    });
+    expect(deck.mainboard[0]).toMatchObject({
+      quantity: 4,
+      board: "main",
+      name: "Goblin Guide",
+      mana_value: 1,
+      rules_text: "Haste",
+      abilities: ["Haste"],
+      colors: ["R"],
+      color_identity: ["R"],
+      legalities: { modern: "legal" },
+      language: "en",
+      scryfall_id: "p1",
+      card: { artist: "Warren Mahy" },
+    });
+    expect(Object.keys(deck)).toEqual([
+      "deck_name",
+      "format",
+      "summary",
+      "stats",
+      "mainboard",
+      "sideboard",
+    ]);
   });
 });
 

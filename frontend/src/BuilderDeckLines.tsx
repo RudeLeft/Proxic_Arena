@@ -16,7 +16,7 @@ import { CompareMark } from "./CompareMark";
 import { CardPicture } from "./cardPicture";
 import { bandsOf, type DeckEntryView } from "./decks";
 import { pictureOf } from "./printingPick";
-import type { BroughtCard, LineCard, WorkingLine } from "./workingDecks";
+import type { BroughtCard, FormatCheck, LineCard, WorkingLine } from "./workingDecks";
 
 /** One line as the column shows it. */
 export interface Shown {
@@ -243,24 +243,63 @@ const PICTURE_W = 250;
 const PICTURE_H = 349;
 
 /** A folded bar's contents: which one is open. */
-export type Fold = "sideboard" | "ATTRACTIONS" | "CONTRAPTIONS" | "brought";
+export type Fold = "sideboard" | "ATTRACTIONS" | "CONTRAPTIONS" | "brought" | "format";
 
 export interface FoldParts {
   sideboard: Shown[];
   sections: Record<"ATTRACTIONS" | "CONTRAPTIONS", Shown[]>;
   brought: BroughtCard[];
   sideboardLeftOut: boolean;
+  /** Spec 0287 -- the deck's own format's check; null for any format. */
+  format: FormatCheck | null;
 }
 
 /** A folded bar's height (Canvas 78: 42). */
 const FOLD_H = 42;
 
-const FOLD_NAMES: Record<Fold, string> = {
+const FOLD_NAMES: Record<Exclude<Fold, "format">, string> = {
   sideboard: "Sideboard",
   ATTRACTIONS: "Attraction deck",
   CONTRAPTIONS: "Contraption deck",
   brought: "Brought with the deck",
 };
+
+/** What the format's bar says: how much to fix, "!" for what could not be checked, or a tick. */
+function FormatResult({ check }: { check: FormatCheck }) {
+  if (check.problems.length > 0) return <b>{check.problems.length} to fix</b>;
+  if (check.notes.length > 0) return <Mark stops={false} />;
+  return <b className="pa-builder-fold-ok">✓</b>;
+}
+
+/** Spec 0287 (Decision 164 Q4 A): what is wrong for the deck's format, and Commander's Game Changers in it. */
+function FormatReasons({ check }: { check: FormatCheck }) {
+  const { problems, notes, gameChangers: changers } = check;
+  const reason = (text: string, stops: boolean) => (
+    <li key={text}>
+      <Mark stops={stops} />
+      <span>{text}</span>
+    </li>
+  );
+  return (
+    <>
+      {problems.length === 0 && notes.length === 0 && (
+        <p className="pa-builder-fold-note">Nothing to fix.</p>
+      )}
+      <ul className="pa-builder-reasons">
+        {problems.map((p) => reason(p, true))}
+        {notes.map((n) => reason(n, false))}
+      </ul>
+      {changers.length > 0 && (
+        <ul className="pa-builder-reasons pa-builder-changers">
+          {reason(
+            `${changers.length} Game Changer${changers.length === 1 ? "" : "s"}: ${changers.join(", ")}.`,
+            false,
+          )}
+        </ul>
+      )}
+    </>
+  );
+}
 
 /** The folded bars pinned at the bottom, and the one opened over the lower part of the list. */
 export function Folds({
@@ -275,12 +314,14 @@ export function Folds({
   actions: LineActions;
 }) {
   const [open, setOpen] = useState<Fold | null>(null);
-  const folds: [Fold, number][] = [["sideboard", count(parts.sideboard)]];
+  const folds: [Fold, ReactNode][] = [["sideboard", <b>{count(parts.sideboard)}</b>]];
   for (const section of ["ATTRACTIONS", "CONTRAPTIONS"] as const)
-    if (parts.sections[section].length > 0) folds.push([section, count(parts.sections[section])]);
-  if (parts.brought.length > 0) folds.push(["brought", parts.brought.length]);
+    if (parts.sections[section].length > 0)
+      folds.push([section, <b>{count(parts.sections[section])}</b>]);
+  if (parts.brought.length > 0) folds.push(["brought", <b>{parts.brought.length}</b>]);
+  if (parts.format) folds.push(["format", <FormatResult check={parts.format} />]);
   const shownOpen = folds.some(([f]) => f === open) ? open : null;
-  const bar = (fold: Fold, n: number) => (
+  const bar = (fold: Fold, says: ReactNode) => (
     <button
       key={fold}
       type="button"
@@ -290,9 +331,9 @@ export function Folds({
       <span>
         {shownOpen === fold ? "▾" : "▸"}
         {"  "}
-        {FOLD_NAMES[fold]}
+        {fold === "format" ? `${parts.format?.name} check` : FOLD_NAMES[fold]}
       </span>
-      <b>{n}</b>
+      {says}
     </button>
   );
   const lines = (of: Shown[]) =>
@@ -324,6 +365,7 @@ export function Folds({
             )}
             {(shownOpen === "ATTRACTIONS" || shownOpen === "CONTRAPTIONS") &&
               lines(parts.sections[shownOpen])}
+            {shownOpen === "format" && parts.format && <FormatReasons check={parts.format} />}
             {shownOpen === "brought" && (
               <>
                 {parts.brought.map((b) => (

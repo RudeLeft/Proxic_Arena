@@ -677,3 +677,17 @@ the choice is remembered on that computer. Spec 0285.
 Settled on the canvas: the list starts as today; Set, Year, Ability, Mana value, Colors and Rules text can be added;
 the Name can't be taken away; the columns are kept with the account; Search and Clear take the headings' filters
 away; one Reset. Spec 0286.
+
+## Decision 164 — the formats (Canvas 87, Phase 13 step 14)
+
+2026-12-25, the owner picked the recommended option on all five questions of Canvas 87:
+
+- **Q1 A:** the Format filter stands under Card name, one line; a picked format has three choices under it: Can be
+  played, Banned, Only one allowed.
+- **Q2 A:** the format a deck is built for is picked under its name; opening that deck sets Search to it.
+- **Q3 A:** Commander's Game Changers are a line of their own under Format: Any, None, Only.
+- **Q4 A:** a deck with a format has its check as a folded bar in the deck. It never stops Put in Deck Depot.
+- **Q5 A:** Download asks which file: a plain list, or every card's details.
+
+Settled on the canvas: the Windows app's formats, the well-known ones first; the check does not look at a commander's
+colors; every Arena game stays Open Format (FMT-001). Spec 0287.

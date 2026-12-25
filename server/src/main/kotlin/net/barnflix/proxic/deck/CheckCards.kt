@@ -1,5 +1,8 @@
 package net.barnflix.proxic.deck
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import net.barnflix.proxic.cards.PictureCopyStore.Companion.HAS_PICTURE
 import java.sql.Connection
 import java.sql.ResultSet
@@ -31,6 +34,10 @@ data class CheckRow(
     val paper: Boolean,
     val released: String?,
     val hasPicture: Boolean,
+    /** Spec 0287 -- for the check of another format. */
+    val oracleId: UUID?,
+    val legalities: String,
+    val gameChanger: Boolean,
 )
 
 internal class CheckCards(
@@ -53,6 +60,27 @@ internal class CheckCards(
     fun byIds(ids: Collection<UUID>): Map<UUID, CheckRow> =
         if (ids.isEmpty()) emptyMap() else select("p.id = ANY (?)", ids.toList()).associateBy { it.id }
 
+    /** Spec 0287 -- everything the card list keeps of each of these printings, for the .json download. */
+    fun details(ids: Collection<UUID>): Map<UUID, JsonObject> =
+        dataSource.connection.use { c ->
+            c
+                .prepareStatement(
+                    """
+                    SELECT p.id, (to_jsonb(p) - 'slot' - 'name_search' - 'oracle_text_search')::text
+                      FROM card_printing p JOIN card_list_state s ON s.live_slot = p.slot WHERE p.id = ANY (?)
+                    """.trimIndent(),
+                ).use { s ->
+                    s.setArray(1, c.createArrayOf("uuid", ids.toTypedArray()))
+                    s.executeQuery().use { r ->
+                        buildMap {
+                            while (r.next()) {
+                                put(r.getObject(1) as UUID, Json.parseToJsonElement(r.getString(2)).jsonObject)
+                            }
+                        }
+                    }
+                }
+        }
+
     /** The token printing to bring for each name (lowercase): English, newest, with a picture. */
     fun tokensNamed(names: Collection<String>): Map<String, CheckRow> {
         if (names.isEmpty()) return emptyMap()
@@ -72,7 +100,8 @@ internal class CheckCards(
                     """
                     SELECT p.id, p.name, p.mana_cost, p.cmc, p.type_line, p.layout, p.oracle_text_search,
                            p.keywords::text, p.related_parts::text, p.content_kind, p.set_code, p.collector_number,
-                           p.lang = 'en', p.paper, p.released_at, ($HAS_PICTURE)
+                           p.lang = 'en', p.paper, p.released_at, ($HAS_PICTURE), p.oracle_id, p.legalities::text,
+                           p.game_changer
                       FROM card_printing p
                      WHERE p.slot = (SELECT live_slot FROM card_list_state WHERE id = 1) AND $where
                     """.trimIndent(),
@@ -109,6 +138,9 @@ internal class CheckCards(
             paper = r.getBoolean(14),
             released = r.getString(15),
             hasPicture = r.getBoolean(16),
+            oracleId = r.getObject(17) as UUID?,
+            legalities = r.getString(18),
+            gameChanger = r.getBoolean(19),
         )
 
     private companion object {

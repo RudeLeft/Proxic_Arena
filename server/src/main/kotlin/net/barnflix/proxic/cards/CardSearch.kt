@@ -166,6 +166,8 @@ class CardSearch(
             contentKind = getString("content_kind"),
             hasManaCost = SearchPrinting.hasManaCost(getString("mana_cost"), getString("card_faces")),
             reserved = getBoolean("reserved"),
+            gameChanger = getBoolean("game_changer"),
+            legalities = getString("legalities"),
             setCode = getString("set_code"),
             setName = getString("set_name"),
             setType = getString("set_type"),
@@ -189,8 +191,8 @@ class CardSearch(
             SELECT id, oracle_id, name, name_search, type_line, oracle_text_search, mana_cost, back_mana_cost, cmc,
                    power, toughness, loyalty, defense, back_power, back_toughness, back_loyalty, back_defense,
                    colors_mask, back_colors_mask, identity_mask, produced_mask, trait_flags, keywords::text AS keywords,
-                   layout, content_kind, card_faces::text AS card_faces, reserved, set_code, set_name, set_type,
-                   universes_beyond, collector_number, rarity, released_at, lang, games
+                   layout, content_kind, card_faces::text AS card_faces, reserved, game_changer,
+                   legalities::text AS legalities, set_code, set_name, set_type, universes_beyond, collector_number, rarity, released_at, lang, games
             FROM card_printing WHERE slot = ?
             """.trimIndent()
 

@@ -1,7 +1,8 @@
 // The Deck Builder's filters -- spec 0274 (Phase 13 step 5, Decision 150,
 // Canvas 77): the left-hand column. The Windows Deck Builder's filters in its
 // order (mtgdb/ui/search.py, search_filters.py), from spec 0273's engine:
-// "Only cards Arena can play" at the top, Card Name with suggestions,
+// "Only cards Arena can play" at the top, Card Name with suggestions, Format
+// (spec 0287),
 // Supertype, Card Type, Subtype, Mana Color, Power and Toughness, then one
 // Advanced filters button (Q6 A) with the four groups in order. Each choice
 // shows its live count in a small dark box; a choice that would leave nothing
@@ -9,11 +10,22 @@
 // pick made in a list is a grey round-ended tag with an x (Q7 B). Search and
 // Clear stay at the bottom of the column.
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { CloseMark } from "./battlefield/CloseMark";
 import { ManaCost } from "./battlefield/ManaCost";
 import type { SearchClient } from "./search/client";
-import type { ColorMatch, Context, Criteria, Match, NumberField, Vocabulary } from "./search/types";
+import {
+  inFormat,
+  type ColorMatch,
+  type Context,
+  type Criteria,
+  type FormatStatus,
+  type GameChangers,
+  type Match,
+  type NumberField,
+  type Vocabulary,
+} from "./search/types";
+import { usePutAway } from "./usePutAway";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -83,6 +95,9 @@ export interface FiltersProps {
   onClear: () => void;
   /** While the card list loads: what to say instead of the filters. */
   loading: ReactNode | null;
+  /** Spec 0287 -- [key, name] of every format, and the open deck's own (a key). */
+  formats: [string, string][];
+  deckFormat: string | null;
 }
 
 export function BuilderFilters(props: FiltersProps) {
@@ -107,6 +122,14 @@ export function BuilderFilters(props: FiltersProps) {
             <Block label="Card name">
               <CardName client={props.client} q={q} set={set} onSearch={props.onSearch} />
             </Block>
+            <FormatFilter
+              q={q}
+              context={context}
+              vocabulary={vocabulary}
+              formats={props.formats}
+              deckFormat={props.deckFormat}
+              onChange={onChange}
+            />
             <p className="pa-db-group">Type line</p>
             <Block
               label="Supertype"
@@ -225,6 +248,115 @@ export function BuilderFilters(props: FiltersProps) {
         </button>
       </div>
     </section>
+  );
+}
+
+const FORMAT_STATUS: [FormatStatus, string][] = [
+  ["playable", "Can be played"],
+  ["banned", "Banned"],
+  ["restricted", "Only one allowed"],
+];
+const GAME_CHANGERS: [GameChangers, string][] = [
+  ["any", "Any"],
+  ["none", "None"],
+  ["only", "Only"],
+];
+
+/**
+ * Spec 0287 (Decision 164 Q1 A, Q3 A, Canvas 87) -- Format: Any, or one, with
+ * its three choices under it; and Commander's Game Changers. For decks played
+ * elsewhere: every Arena game is Open Format (FMT-001).
+ */
+function FormatFilter({
+  q,
+  context,
+  vocabulary,
+  formats,
+  deckFormat,
+  onChange,
+}: {
+  q: Criteria;
+  context: Context | null;
+  vocabulary: Vocabulary | null;
+  formats: [string, string][];
+  deckFormat: string | null;
+  onChange: (next: Criteria) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  usePutAway(
+    open,
+    ".pa-db-format",
+    useCallback(() => setOpen(false), []),
+  );
+  const pick = (fmt: string | null) => {
+    setOpen(false);
+    onChange(inFormat(q, fmt));
+  };
+  const name = q.fmt && (formats.find(([key]) => key === q.fmt)?.[1] ?? q.fmt);
+  return (
+    <>
+      <Block label="Format">
+        <div className="pa-db-picker pa-db-format">
+          <button type="button" className="pa-db-picker-open" onClick={() => setOpen(!open)}>
+            <span className={name ? "pa-db-format-picked" : undefined}>
+              {name ? `${name}${q.fmt === deckFormat ? ", as this deck" : ""}` : "Any"}
+            </span>
+            <span>▾</span>
+          </button>
+          {open && (
+            <div className="pa-db-menu pa-db-formats">
+              <button
+                type="button"
+                className={`pa-db-menu-item${q.fmt === null ? " pa-db-on" : ""}`}
+                onClick={() => pick(null)}
+              >
+                Any
+              </button>
+              {(vocabulary?.formats ?? []).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={`pa-db-menu-item${q.fmt === key ? " pa-db-on" : ""}`}
+                  disabled={context?.formatCounts[key] === 0}
+                  onClick={() => pick(key)}
+                >
+                  {label}
+                  <span>{context && fmt(context.formatCounts[key] ?? 0)}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        {q.fmt && (
+          <div className="pa-db-chips pa-db-format-chips">
+            {FORMAT_STATUS.map(([status, label]) => (
+              <Chip
+                key={status}
+                label={label}
+                on={q.fmtStatus === status}
+                count={context?.formatStatusCounts[status]}
+                onToggle={() => onChange({ ...q, fmtStatus: status })}
+              />
+            ))}
+          </div>
+        )}
+      </Block>
+      {q.fmt === "commander" && (
+        <Block label="Game Changers">
+          <div className="pa-db-chips">
+            {GAME_CHANGERS.map(([key, label]) => (
+              <Chip
+                key={key}
+                label={label}
+                on={q.gameChangers === key}
+                count={context?.gameChangerCounts[key]}
+                onToggle={() => onChange({ ...q, gameChangers: key })}
+              />
+            ))}
+          </div>
+        </Block>
+      )}
+    </>
   );
 }
 
@@ -653,7 +785,7 @@ function RulesText({ q, set }: { q: Criteria; set: (patch: Partial<Criteria>) =>
   );
 }
 
-/** The four groups (Q6 A), in the Windows app's order; the format filter waits for step 14. */
+/** The four groups (Q6 A), in the Windows app's order; Format stands at the top (spec 0287). */
 function Advanced({
   q,
   context,

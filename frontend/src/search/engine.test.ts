@@ -74,6 +74,20 @@ describe("every count is what picking it returns", () => {
           q.layoutMode === "any" ? [layout] : [...q.layouts.filter((l) => l !== layout), layout];
         expect(n, `layout ${layout}`).toBe(count({ ...q, layouts }));
       }
+      for (const format of ["commander", "vintage"]) {
+        const inFormat = { ...q, fmt: format };
+        const counts = index.context(inFormat);
+        for (const [key, n] of Object.entries(counts.formatCounts))
+          expect(n, key).toBe(count({ ...q, fmt: key }));
+        for (const status of ["playable", "banned", "restricted"] as const)
+          expect(counts.formatStatusCounts[status], status).toBe(
+            count({ ...inFormat, fmtStatus: status }),
+          );
+        for (const gameChangers of ["any", "none", "only"] as const)
+          expect(counts.gameChangerCounts[gameChangers], gameChangers).toBe(
+            count({ ...inFormat, gameChangers }),
+          );
+      }
       for (const [rarity, n] of Object.entries(context.rarityCounts))
         expect(n, rarity).toBe(count({ ...q, rarities: [rarity] }));
       for (const [type, n] of Object.entries(context.setTypeCounts))

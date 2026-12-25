@@ -6,7 +6,7 @@
 // result's +, the magnifier's close-up, List's six columns and a heading's
 // sort, a faded choice that can't be clicked, Advanced filters' tag, and
 // nothing cut, wrapped or overlapping. Spec 0283 adds comparing printings side
-// by side.
+// by side. Spec 0287 adds the formats: a deck built for Commander, and Search by it.
 //
 // CI's stack holds no card list, so this file puts the cards it needs in it
 // for the run (psql in the stack's database, PROXIC_E2E_CONTAINER, as spec
@@ -22,7 +22,7 @@
 
 import { test, expect, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   emailOf,
@@ -138,6 +138,7 @@ async function nothingCut(page: Page): Promise<string[]> {
       ".pa-db-filters-foot .pa-btn",
       ".pa-builder-saved",
       ".pa-builder-changed",
+      ".pa-builder-format-open",
     ];
     for (const el of document.querySelectorAll<HTMLElement>(selectors.join(","))) {
       const box = el.getBoundingClientRect();
@@ -803,4 +804,109 @@ test("the List's columns: chosen, moved, sized, filtered by, and the same on ano
   ]);
   expect((await there.boundingBox())!.width).toBeCloseTo(wide.width, 0);
   await other.context().close();
+});
+
+test("a deck built for Commander: Search follows it, its check says what to fix, and the file with every detail", async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  const name = `${DECK} to play elsewhere`;
+  // The Chieftain is a Game Changer; the Spark is banned in Commander, and one is allowed in Vintage.
+  const facts = (card: string, legalities: string, changer: boolean) =>
+    sql(
+      `UPDATE card_printing SET legalities = '${legalities}', game_changer = ${changer} ` +
+        `WHERE name = '${card}' AND artist LIKE '${MARK}%'`,
+    );
+  facts("Zzyzx Goblin Chieftain", '{"commander":"legal","vintage":"legal"}', true);
+  facts("Zzyzx Spark", '{"commander":"banned","vintage":"restricted"}', false);
+  facts("Zzyzx Goblin Tester", '{"commander":"legal"}', false);
+  sql("UPDATE card_list_state SET switched_at = clock_timestamp() WHERE id = 1");
+  const id = sql(
+    `INSERT INTO working_deck (working_deck_id, owner_user_id, display_name) ` +
+      `VALUES (gen_random_uuid(), '${userId(testUser)}', '${name}') RETURNING working_deck_id`,
+  ).split("\n")[0]!;
+  sql(
+    `INSERT INTO working_deck_line (working_deck_id, position, quantity, card_name, set_code, collector_number) VALUES ` +
+      `('${id}', 1, 2, 'Zzyzx Goblin Chieftain', 'E74A', '7'), ('${id}', 2, 1, 'Zzyzx Spark', 'E74A', '11')`,
+  );
+  await page.setViewportSize({ width: 1920, height: 947 });
+  await signIn(page);
+  await page.goto(`/deck-builder?deck=${id}`);
+  await expect(deck(page).locator(".pa-builder-name")).toHaveText(name);
+  const bar = deck(page).locator(".pa-builder-fold", { hasText: "check" });
+  await expect(bar).toHaveCount(0);
+
+  // Under the deck's name: built for Commander.
+  await deck(page).getByRole("button", { name: "For any format" }).click({ timeout: 120_000 });
+  await shot(page, "format-menu");
+  await deck(page).getByRole("button", { name: "Commander", exact: true }).click();
+  await expect(deck(page).getByRole("button", { name: "For Commander" })).toBeVisible();
+  const format = filters(page).locator(".pa-db-format .pa-db-picker-open");
+  await expect(format).toContainText("Commander, as this deck");
+  await filters(page).getByPlaceholder("Part of a name").fill("zzyzx");
+  await expect(chip(page, "Format", "Can be played").locator(".pa-db-count")).toHaveText("4");
+  await expect(chip(page, "Format", "Banned").locator(".pa-db-count")).toHaveText("1");
+  await expect(chip(page, "Format", "Only one allowed")).toBeDisabled();
+
+  // Its check, folded at the bottom of the deck; it never stops Put in Deck Depot.
+  await expect(bar).toHaveText(/Commander check\s*3 to fix/);
+  await bar.click();
+  await expect(deck(page).locator(".pa-builder-drawer li")).toContainText([
+    "The deck has 3 cards. Commander needs exactly 100, your commander included.",
+    "Zzyzx Goblin Chieftain: 2 copies. Commander allows 1.",
+    "Zzyzx Spark is banned in Commander.",
+    "1 Game Changer: Zzyzx Goblin Chieftain.",
+  ]);
+  expect(await nothingCut(page)).toEqual([]);
+  await shot(page, "format-check");
+
+  // Search by it: the Game Changers alone, then the banned.
+  const count = results(page).locator(".pa-db-results-count");
+  await chip(page, "Game Changers", "Only").click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(count).toHaveText("1 card");
+  await expect(tile(page, "Zzyzx Goblin Chieftain")).toBeVisible();
+  await shot(page, "format-game-changers");
+  await chip(page, "Game Changers", "Any").click();
+  await chip(page, "Format", "Banned").click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(tile(page, "Zzyzx Spark")).toBeVisible();
+  await expect(count).toHaveText("1 card");
+
+  // Another format for this search only; its list has counts.
+  await chip(page, "Format", "Can be played").click();
+  await format.click();
+  await shot(page, "format-filter-list");
+  await filters(page).locator(".pa-db-menu-item", { hasText: "Vintage" }).click();
+  await expect(format).toHaveText(/^Vintage/);
+  await expect(filters(page).getByText("Game Changers", { exact: true })).toHaveCount(0);
+  await expect(deck(page).getByRole("button", { name: "For Commander" })).toBeVisible();
+
+  // Kept with the deck: opened again, Search is Commander's.
+  await page.reload();
+  await expect(format).toContainText("Commander, as this deck", { timeout: 120_000 });
+
+  // Download asks which file.
+  await deck(page).getByRole("button", { name: "Download" }).click();
+  await shot(page, "format-download");
+  const saving = page.waitForEvent("download");
+  await deck(page).getByRole("button", { name: "Every card's details" }).click();
+  const file = await saving;
+  expect(file.suggestedFilename()).toBe(`${name}.json`);
+  const written = JSON.parse(readFileSync(await file.path(), "utf-8")) as object;
+  expect(written).toMatchObject({
+    deck_name: name,
+    format: "commander",
+    summary: { mainboard_cards: 3, mainboard_unique_cards: 2 },
+    mainboard: [
+      { quantity: 2, name: "Zzyzx Goblin Chieftain", set_code: "e74a", mana_value: 3 },
+      { quantity: 1, name: "Zzyzx Spark", legalities: { commander: "banned" } },
+    ],
+  });
+
+  // For any format again: no check, and Search lets go of Commander.
+  await deck(page).getByRole("button", { name: "For Commander" }).click();
+  await deck(page).getByRole("button", { name: "Any format" }).click();
+  await expect(bar).toHaveCount(0);
+  await expect(format).toHaveText(/^Any/);
 });

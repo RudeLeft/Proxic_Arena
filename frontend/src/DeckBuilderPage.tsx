@@ -12,7 +12,8 @@
 // Pictures and List opens the deck stats window (BuilderStats). Spec 0283: two
 // to seven printings picked anywhere on the page compare side by side
 // (BuilderCompare). Spec 0284: several decks open at once, each a tab beside
-// the page's title (BuilderTabs); a deck behind its tab stays as it was.
+// the page's title (BuilderTabs); a deck behind its tab stays as it was. Spec
+// 0287: a deck can have a format to be played in elsewhere; Search follows it.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
@@ -33,7 +34,7 @@ import { LoadFailed } from "./LoadState";
 import { keepColumns, keptColumns, STARTING, type ListColumn } from "./listColumns";
 import type { ColumnKey, HeadingFilters } from "./search/columns";
 import { SearchClient, type Answer, type PagePrinting, type Sort } from "./search/client";
-import { DEFAULT_CRITERIA, type Criteria } from "./search/types";
+import { DEFAULT_CRITERIA, inFormat, type Criteria } from "./search/types";
 import {
   copyWorkingDeck,
   deleteWorkingDeck,
@@ -147,6 +148,7 @@ export default function DeckBuilderPage() {
   const [attempt, setAttempt] = useState(0);
   const [client, setClient] = useState<SearchClient | null>(null);
   const [ready, setReady] = useState(false);
+  const [formats, setFormats] = useState<[string, string][]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
   const [arrived, setArrived] = useState<{ received: number; total: number } | null>(null);
   const [criteria, setCriteria] = useState<Criteria>(DEFAULT_CRITERIA);
@@ -190,7 +192,11 @@ export default function DeckBuilderPage() {
     setLoadFailed(false);
     let current = true;
     made.opened().then(
-      () => current && setReady(true),
+      (opened) => {
+        if (!current) return;
+        setFormats(opened.formats);
+        setReady(true);
+      },
       () => current && setLoadFailed(true),
     );
     return () => {
@@ -266,6 +272,21 @@ export default function DeckBuilderPage() {
     if (has) adder.step?.(has.line, by);
     else if (by === 1) void add({ ...card.line, sideboard });
   };
+
+  // -- the open deck's format (spec 0287, Decision 164 Q2 A): Search follows it ---
+  const deckFormat = openMain?.id === openId ? (openMain?.format ?? null) : null;
+  const opening = openId !== null && openMain?.id !== openId;
+  const followed = useRef<string | null>(null);
+  useEffect(() => {
+    if (opening) return;
+    const was = followed.current;
+    followed.current = deckFormat;
+    setCriteria((q) => {
+      if (deckFormat !== null) return { ...inFormat(q, deckFormat), fmtStatus: "playable" };
+      // A deck for any format takes back only the one before's own.
+      return was !== null && q.fmt === was ? inFormat(q, null) : q;
+    });
+  }, [openId, opening, deckFormat]);
 
   const showStats = async () => {
     if (!client || !openMain) return;
@@ -352,9 +373,11 @@ export default function DeckBuilderPage() {
           }}
           onClear={() => {
             setFilters({});
-            setCriteria(DEFAULT_CRITERIA);
+            setCriteria(inFormat(DEFAULT_CRITERIA, deckFormat));
           }}
           loading={loading}
+          formats={formats}
+          deckFormat={deckFormat}
         />
         <BuilderResults
           client={client}
@@ -438,6 +461,7 @@ export default function DeckBuilderPage() {
               onMain={setOpenMain}
               compared={compared}
               onCompare={compare}
+              formats={formats}
             />
           ))}
         </section>

@@ -12,7 +12,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { Ask } from "./Ask";
-import { deckToText, download, fileNameOf } from "./decklists";
+import { deckToJson, deckToText, download, fileNameOf } from "./decklists";
+import { DownloadMenu, FormatMenu } from "./BuilderDeckMenus";
 import type { Compared } from "./compare";
 import { LoadFailed } from "./LoadState";
 import { BuilderPrintings } from "./BuilderPrintings";
@@ -28,9 +29,12 @@ import {
   type Shown,
 } from "./BuilderDeckLines";
 import {
+  cardDetails,
   changedLine,
   checkDeck,
+  saveFormat,
   type DeckCheck,
+  type DeckFormat,
   putInDepot,
   renameWorkingDeck,
   saveLines,
@@ -193,6 +197,7 @@ export function DeckColumn({
   onMain,
   compared,
   onCompare,
+  formats,
 }: {
   id: string;
   /** Spec 0284 -- its tab is the open one. Behind another tab it stays as it was, saving on. */
@@ -205,6 +210,8 @@ export function DeckColumn({
   /** Spec 0283 -- the printings picked for comparing, and picking a line's. */
   compared: ReadonlySet<string>;
   onCompare: (card: Compared) => void;
+  /** Spec 0287 -- [key, name] of every format; none until the card list is here. */
+  formats: [string, string][];
 }) {
   const [deck, setDeck] = useState<WorkingDeck | null>(null);
   const [missing, setMissing] = useState(false);
@@ -381,24 +388,54 @@ export function DeckColumn({
   const [check, setCheck] = useState<{ sent: WorkingLine[]; result: DeckCheck } | null>(null);
   const asked = useRef(0);
   const shownLines = deck?.lines;
+  const format = deck?.format ?? null;
+  const formatKey = format?.key ?? null;
   useEffect(() => {
     if (!shownLines) return;
     const ask = ++asked.current;
-    void checkDeck(shownLines).then((result) => {
+    void checkDeck(shownLines, formatKey).then((result) => {
       if (result && ask === asked.current) setCheck({ sent: shownLines, result });
     });
-  }, [shownLines]);
+  }, [shownLines, formatKey]);
   useEffect(() => {
     if (!active) return;
     const all = deck && shownOf(deck.lines, check);
-    onMain?.(all && { name: deck.displayName, main: mainOrder(mainOf(all)), all });
+    onMain?.(
+      all && {
+        id,
+        name: deck.displayName,
+        format: deck.format?.key ?? null,
+        main: mainOrder(mainOf(all)),
+        all,
+      },
+    );
     return () => onMain?.(null);
-  }, [deck, check, onMain, active]);
+  }, [id, deck, check, onMain, active]);
   const [pointed, setPointed] = useState<Pointed | null>(null);
   const [changing, setChanging] = useState<Shown | null>(null);
   // Spec 0279 -- the print window, over the page.
   const [printing, setPrinting] = useState(false);
   const column = useRef<HTMLElement | null>(null);
+  // Spec 0287 -- the deck's format, kept at once; and the .json download.
+  const [problem, setProblem] = useState<string | null>(null);
+  const pickFormat = async (next: DeckFormat | null) => {
+    setProblem(null);
+    setDeck((d) => d && { ...d, format: next });
+    if (await saveFormat(id, next?.key ?? null)) return;
+    setDeck((d) => d && { ...d, format });
+    setProblem("The format could not be saved. Try again.");
+  };
+  const downloadDetails = async () => {
+    if (!deck) return;
+    setProblem(null);
+    const cards = await cardDetails(deck.lines);
+    if (cards)
+      download(
+        fileNameOf(deck.displayName, "json"),
+        deckToJson(deck.displayName, formatKey, deck.lines, cards),
+      );
+    else setProblem("The file could not be made. Try again.");
+  };
 
   const send = async (update: boolean, name: string | null) => {
     await flush();
@@ -458,16 +495,16 @@ export function DeckColumn({
             void onChanged();
           }}
         />
+        <FormatMenu format={format} formats={formats} onPick={(f) => void pickFormat(f)} />
         <div className="pa-builder-saved-row">
           <SavedLine state={save} />
           <span className="pa-builder-saved-buttons">
             <button type="button" className="pa-btn pa-btn-sm" onClick={() => setPrinting(true)}>
               Print proxies
             </button>
-            <button
-              type="button"
-              className="pa-btn pa-btn-sm"
-              onClick={() =>
+            <DownloadMenu
+              onDetails={() => void downloadDetails()}
+              onList={() =>
                 download(
                   fileNameOf(deck.displayName),
                   deckToText(
@@ -476,11 +513,10 @@ export function DeckColumn({
                   ),
                 )
               }
-            >
-              Download
-            </button>
+            />
           </span>
         </div>
+        {problem && <p className="pa-builder-reason">{problem}</p>}
         {changed && (
           <p className="pa-builder-changed">
             <span className="pa-builder-dot pa-builder-dot-gold" />
@@ -557,6 +593,8 @@ export function DeckColumn({
             },
             brought: check?.result.brought ?? [],
             sideboardLeftOut: check?.result.sideboardLeftOut ?? false,
+            // The answer for the format before is not this one's.
+            format: (check?.result.format?.name === format?.name && check?.result.format) || null,
           }}
           pointed={pointed?.key ?? null}
           onPoint={setPointed}
@@ -637,6 +675,9 @@ const mainOf = (view: Shown[]) => view.filter((s) => !s.line.sideboard && !s.car
 
 /** Spec 0277 -- the open deck as the deck stats read it. */
 export interface OpenMain {
+  id: string;
+  /** Spec 0287 -- the key of the format it is built for. */
+  format: string | null;
   name: string;
   main: Shown[];
   /** Spec 0283 -- every line, the sideboard too: the copies the comparison shows. */

@@ -36,6 +36,8 @@ data class WorkingDeck(
     val originVersion: Int?,
     val revision: Long,
     val lines: List<WorkingLine>,
+    /** Spec 0287 -- the format it is built for, by Scryfall's key; null for any format. */
+    val format: String? = null,
 )
 
 /** A working deck in the page's list. */
@@ -80,6 +82,7 @@ internal class WorkingHead(
     val name: String,
     val icon: String? = null,
     val origin: Pair<UUID, Int>? = null,
+    val format: String? = null,
 )
 
 class WorkingDecks(
@@ -272,8 +275,9 @@ class WorkingDecks(
             c
                 .prepareStatement(
                     """
-                    INSERT INTO working_deck (working_deck_id, owner_user_id, display_name, icon, origin_deck_id, origin_version)
-                    VALUES (?, ?, ?, ?, ?, ?)
+                    INSERT INTO working_deck
+                      (working_deck_id, owner_user_id, display_name, icon, origin_deck_id, origin_version, format)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
                     """.trimIndent(),
                 ).use { s ->
                     s.setObject(1, id)
@@ -282,6 +286,7 @@ class WorkingDecks(
                     s.setString(4, head.icon)
                     s.setObject(5, head.origin?.first)
                     s.setObject(6, head.origin?.second)
+                    s.setString(7, head.format)
                     s.executeUpdate()
                 }
             writeLines(c, id, lines)
@@ -314,7 +319,7 @@ class WorkingDecks(
                 c
                     .prepareStatement(
                         """
-                        SELECT display_name, icon, origin_deck_id, origin_version, revision
+                        SELECT display_name, icon, origin_deck_id, origin_version, revision, format
                           FROM working_deck WHERE working_deck_id = ? AND owner_user_id = ?
                         """.trimIndent(),
                     ).use { s ->
@@ -331,6 +336,7 @@ class WorkingDecks(
                                 (r.getObject(4) as Number?)?.toInt(),
                                 r.getLong(5),
                                 emptyList(),
+                                r.getString(6),
                             )
                         }
                     }

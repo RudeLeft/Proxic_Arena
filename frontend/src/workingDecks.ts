@@ -41,6 +41,14 @@ export interface WorkingDeck {
   origin: WorkingOrigin | null;
   changed: number;
   waits: string[];
+  /** Spec 0287 -- the format it is built for, to play elsewhere; null for any. */
+  format?: DeckFormat | null;
+}
+
+/** A format by Scryfall's key, and its name. */
+export interface DeckFormat {
+  key: string;
+  name: string;
 }
 
 export type SaveOutcome =
@@ -318,20 +326,73 @@ export interface DeckCheck {
   cards: (LineCard | null)[];
   sideboardLeftOut: boolean;
   brought: BroughtCard[];
+  /** Spec 0287 -- the check of the deck's own format, when it was asked for. It stops nothing. */
+  format?: FormatCheck | null;
 }
 
-/** The check of [lines] as they are now; null when the server did not answer. */
+export interface FormatCheck {
+  /** The format's. */
+  name: string;
+  problems: string[];
+  /** What could not be checked. */
+  notes: string[];
+  /** Commander's, in this deck. */
+  gameChangers: string[];
+}
+
+/** The check of [lines] as they are now, and of [format] (a key); null when the server did not answer. */
 export async function checkDeck(
   lines: WorkingLine[],
+  format: string | null = null,
   fetchFn: typeof fetch = fetch,
 ): Promise<DeckCheck | null> {
   try {
     const response = await apiFetch(
       "/api/working-decks/check",
-      { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ lines }) },
+      { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ lines, format }) },
       fetchFn,
     );
     return response.ok ? await body<DeckCheck>(response) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Spec 0287 -- the format a deck is built for; null for any. */
+export async function saveFormat(
+  id: string,
+  format: string | null,
+  fetchFn: typeof fetch = fetch,
+): Promise<boolean> {
+  try {
+    const response = await apiFetch(
+      `/api/working-decks/${id}/format`,
+      { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify({ format }) },
+      fetchFn,
+    );
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+/** Spec 0287 -- everything the card list keeps of a card, by its columns. */
+export type CardDetails = Record<string, unknown>;
+
+/** Each line's card in full (null: not in the card list), for the .json download. */
+export async function cardDetails(
+  lines: WorkingLine[],
+  fetchFn: typeof fetch = fetch,
+): Promise<(CardDetails | null)[] | null> {
+  try {
+    const response = await apiFetch(
+      "/api/working-decks/details",
+      { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ lines }) },
+      fetchFn,
+    );
+    return response.ok
+      ? ((await body<{ cards: (CardDetails | null)[] }>(response))?.cards ?? null)
+      : null;
   } catch {
     return null;
   }

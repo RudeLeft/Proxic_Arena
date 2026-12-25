@@ -332,6 +332,7 @@ test("Download saves the open deck as a .txt file, and pasted back it makes the 
   await expect(column(page).locator(".pa-builder-name")).toHaveText(DECK);
   const saving = page.waitForEvent("download");
   await column(page).getByRole("button", { name: "Download" }).click();
+  await column(page).getByRole("button", { name: "Plain list" }).click();
   const file = await saving;
   expect(file.suggestedFilename()).toBe(`${DECK}.txt`);
   const text = readFileSync(await file.path(), "utf-8");

@@ -1,6 +1,7 @@
 package net.barnflix.proxic.deck
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
 import java.util.Locale
 import javax.sql.DataSource
 
@@ -58,6 +59,8 @@ data class DeckCheckView(
     val cards: List<LineCard?>,
     val sideboardLeftOut: Boolean,
     val brought: List<BroughtView>,
+    /** Spec 0287 -- the check of the format the deck is built for; null for any format. It stops nothing. */
+    val format: FormatCheckView? = null,
 )
 
 /** The stops of a deck, and whether its sideboard is left out. */
@@ -74,19 +77,39 @@ class WorkingDeckCheck(
 ) {
     private val cards = CheckCards(dataSource)
 
-    fun check(lines: List<WorkingLine>): DeckCheckView {
+    fun check(
+        lines: List<WorkingLine>,
+        format: String? = null,
+    ): DeckCheckView {
         val rows = cards.forLines(lines)
         val pool = rules()?.let { DeckPool.of(it) }
         val stops = pool?.let { stops(lines, it) }
         val kept = lines.indices.filter { stops?.sideboardLeftOut != true || !lines[it].sideboard }
         val brought = BroughtCards.of(kept.mapNotNull { rows[it] }, cards)
+        val sections = lines.map { pool?.card(it.cardName)?.section }
         return DeckCheckView(
             checked = stops != null,
             reasons = stops?.reasons.orEmpty() + legendary(lines, rows),
-            cards = rows.mapIndexed { i, row -> row?.let { lineCard(it, pool?.card(lines[i].cardName)?.section) } },
+            cards = rows.mapIndexed { i, row -> row?.let { lineCard(it, sections[i]) } },
             sideboardLeftOut = stops?.sideboardLeftOut == true,
             brought = brought.map { BroughtView(it.name, it.why, it.printing?.id?.toString()) },
+            format =
+                format?.let {
+                    // A side deck's cards (Attractions, Contraptions) are not of the deck's size.
+                    val own = lines.indices.filter { i -> sections[i] == null }
+                    FormatCheck.of(
+                        it,
+                        own.map { i -> lines[i].run { FormatLine(cardName, quantity, sideboard, rows[i]) } },
+                    )
+                },
         )
+    }
+
+    /** Spec 0287 -- each line's card in full, for the .json download. */
+    fun details(lines: List<WorkingLine>): List<JsonObject?> {
+        val rows = cards.forLines(lines)
+        val full = cards.details(rows.mapNotNull { it?.id })
+        return rows.map { row -> row?.let { full[it.id] } }
     }
 
     /** The deck's stops from the engine's deck rules; null when they could not be read just now. */

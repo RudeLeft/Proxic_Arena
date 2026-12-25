@@ -60,6 +60,7 @@ async function open(): Promise<void> {
       type: "ready",
       list: file.list,
       printings: index.n,
+      formats: index.formats,
       bytes,
       timings: {
         address: asked - started,

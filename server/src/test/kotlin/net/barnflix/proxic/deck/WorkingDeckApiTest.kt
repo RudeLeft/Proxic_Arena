@@ -243,6 +243,29 @@ class WorkingDeckApiTest {
         }
 
     @Test
+    fun `spec 0287 -- a deck keeps the format it is built for, a copy has it too, and only its owner sets it`() =
+        testApplication {
+            application { module(config()) }
+            val me = signIn("RudeLeft")
+            val id = field(call(me, "POST", "/api/working-decks").bodyAsText(), "workingDeckId")
+            val path = "/api/working-decks/$id"
+            val commander = """"format":{"key":"duel","name":"Duel Commander"}"""
+            assertFalse(call(me, "GET", path).bodyAsText().contains("\"format\":{"), "none to begin with")
+            assertEquals(HttpStatusCode.NoContent, call(me, "PUT", "$path/format", """{"format":"duel"}""").status)
+            assertTrue(call(me, "GET", path).bodyAsText().contains(commander))
+            assertTrue(call(me, "POST", "$path/copy").bodyAsText().contains(commander))
+            assertEquals(HttpStatusCode.BadRequest, call(me, "PUT", "$path/format", """{"format":"a b"}""").status)
+            assertEquals(
+                HttpStatusCode.NotFound,
+                call(signIn("Sam"), "PUT", "$path/format", """{"format":"modern"}""").status,
+            )
+            val checked = call(me, "POST", "/api/working-decks/check", """{"lines":[],"format":"duel"}""").bodyAsText()
+            assertTrue(checked.contains("The deck has 0 cards. Duel Commander needs exactly 100"), checked)
+            assertEquals(HttpStatusCode.NoContent, call(me, "PUT", "$path/format", """{"format":null}""").status)
+            assertFalse(call(me, "GET", path).bodyAsText().contains("\"format\":{"))
+        }
+
+    @Test
     fun `a working deck is never in Deck Depot, a room's pick or a share`() =
         testApplication {
             application { module(config()) }

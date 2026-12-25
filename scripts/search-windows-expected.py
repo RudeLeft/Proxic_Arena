@@ -65,7 +65,7 @@ FIELDS = (
     "rarity_counts", "numeric_ranges", "numeric_applicability", "release_years",
     "release_year_counts", "mana_feature_counts", "special_property_counts",
     "status_property_counts", "pip_counts", "content_counts", "game_counts",
-    "set_type_counts", "set_counts", "english_count", "all_language_count",
+    "set_type_counts", "set_counts", "english_count", "all_language_count", "format_counts",
 )
 
 
@@ -113,15 +113,16 @@ def main():
                     **scope, card_types=card_types, supertypes=supers, subtypes=subtypes, keywords=keywords)),
                 rarities=list(repo.rarities(**scope)), release_years=list(repo.release_years(**scope)),
                 set_types=repo.set_types(**scope),
-                sets=repo.sets(sorted(crit.set_types) if crit.set_types else None, **scope))
+                sets=repo.sets(sorted(crit.set_types) if crit.set_types else None, **scope),
+                formats=list(repo.formats_by_status(**scope)["playable"]))
         return vocab_cache[key]
 
     def context(crit, vocab):
         # As the screen asks (ui/search.py _request_search_context): the set
-        # types sorted, the eligible sets, no formats (Arena's step 14).
+        # types sorted, the eligible sets.
         payload = ctrl._vocabulary_payload(
             card_types=vocab["card_types"], supertypes=vocab["supertypes"], subtypes=vocab["subtypes"],
-            keywords=vocab["keywords"], layouts=vocab["layouts"], rarities=vocab["rarities"], formats=(),
+            keywords=vocab["keywords"], layouts=vocab["layouts"], rarities=vocab["rarities"], formats=vocab["formats"],
             set_types=sorted((t for t, _n in vocab["set_types"]), key=str.casefold), sets=vocab["sets"])
         counts = index.context_counts(crit, payload)  # the screen's path; None for a Minimum above 1
         if counts is None:
@@ -250,6 +251,23 @@ def criteria_battery(objects, vocab, supertypes):
         data = {}
         for mutate in rng.sample(dimensions, rng.randint(1, 4)):
             mutate(data)
+        battery.append(data)
+    # Spec 0287: a format's cards, and Commander's Game Changers (Windows has them among
+    # its Product / status choices: ticked alone under Any is Arena's Only, under None its None).
+    battery += [
+        {"fmt": "commander"}, {"fmt": "commander", "fmt_status": "banned"}, {"fmt": "vintage", "fmt_status": "restricted"},
+        {"fmt": "standard", "lang": ""}, {"fmt": "duel", "fmt_status": "restricted"},
+        {"fmt": "pauper", "content_types": ("card", "token", "emblem", "art")},
+        {"fmt": "commander", "status_properties": ["game_changer"], "status_property_mode": "any"},
+        {"fmt": "commander", "status_properties": ["game_changer"], "status_property_mode": "none"},
+    ]
+    formats = ["commander", "standard", "modern", "legacy", "vintage", "pauper", "oathbreaker", "duel"]
+    for _ in range(30):
+        data = {"fmt": rng.choice(formats), "fmt_status": rng.choice(("playable", "playable", "banned", "restricted"))}
+        for mutate in rng.sample(dimensions, rng.randint(0, 2)):
+            mutate(data)
+        if rng.random() < 0.3:
+            data.update(status_properties=["game_changer"], status_property_mode=rng.choice(("any", "none")))
         battery.append(data)
     return battery
 

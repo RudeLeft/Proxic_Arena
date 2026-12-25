@@ -58,7 +58,7 @@ class WorkingDeckTabs(
             WorkingDecks.insert(
                 c,
                 owner,
-                WorkingHead(DeckNames.nextFree(c, owner, deck.displayName), deck.icon),
+                WorkingHead(DeckNames.nextFree(c, owner, deck.displayName), deck.icon, format = deck.format),
                 deck.lines,
             )
         }

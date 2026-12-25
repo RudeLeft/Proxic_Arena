@@ -44,6 +44,8 @@ export interface Ready {
   type: "ready";
   list: string | null;
   printings: number;
+  /** Spec 0287 -- [key, name] of every format, for a deck's own. */
+  formats: [string, string][];
   bytes: number;
   /** Milliseconds: asking where the file is, downloading it, reading it, building the index. */
   timings: { address: number; download: number; parse: number; build: number };

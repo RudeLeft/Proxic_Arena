@@ -4,6 +4,8 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
@@ -307,6 +309,103 @@ class WorkingDeckCheckTest {
         )
         assertTrue(seen.brought.all { it.printingId != null }, "each with a picture to bring: ${seen.brought}")
         assertEquals("CREATURE", seen.cards[12]!!.category)
+    }
+
+    /** Spec 0287: each card of a deck in the live list, by its name. */
+    private fun named(
+        quantity: Int,
+        name: String,
+        sideboard: Boolean = false,
+    ) = printingOf(name).let { WorkingLine(quantity, it.first, it.second.uppercase(), numberOf(it), sideboard) }
+
+    private fun formatOf(
+        format: String,
+        vararg lines: WorkingLine,
+    ): FormatCheckView {
+        val deck = lines.toList()
+        val seen = WorkingDeckCheck(dataSource) { rules(deck.map { it.cardName }) }.check(deck, format)
+        assertEquals(
+            WorkingDeckCheck(dataSource) { rules(deck.map { it.cardName }) }.check(deck).reasons,
+            seen.reasons,
+            "the format says nothing about Arena",
+        )
+        return seen.format!!
+    }
+
+    @Test
+    fun `spec 0287 -- the format check says what to fix, by Scryfall's own lists`() {
+        val commander =
+            formatOf(
+                "commander",
+                named(2, "Sol Ring"),
+                named(1, "Mox Jet"),
+                named(1, "Rhystic Study"),
+                named(97, "Mountain"),
+            )
+        assertEquals("Commander", commander.name)
+        assertEquals(
+            listOf(
+                "The deck has 101 cards. Commander needs exactly 100, your commander included.",
+                "Sol Ring: 2 copies. Commander allows 1.",
+                "Mox Jet is banned in Commander.",
+            ),
+            commander.problems,
+        )
+        assertEquals(listOf("Rhystic Study"), commander.gameChangers)
+        assertEquals(emptyList(), commander.notes)
+
+        // A right deck: any number of basic lands and of a card that says so, nine of one that says nine.
+        val right =
+            formatOf("commander", named(9, "Nazgûl"), named(40, "Shadowborn Apostle"), named(51, "Swamp"))
+        assertEquals(emptyList(), right.problems)
+        assertEquals(
+            listOf("Nazgûl: 10 copies. Commander allows 9."),
+            formatOf("commander", named(10, "Nazgûl"), named(90, "Swamp")).problems,
+        )
+
+        // Restricted, four copies of others, and the sideboard counted with the deck.
+        assertEquals(
+            listOf("The deck has 58 cards. Vintage needs at least 60.", "Sol Ring: 2 copies. Vintage allows 1."),
+            formatOf("vintage", named(1, "Sol Ring"), named(57, "Mountain"), named(1, "Sol Ring", true)).problems,
+        )
+        assertEquals(
+            listOf(
+                "The sideboard has 16 cards. Modern allows 15.",
+                "Sol Ring is not legal in Modern.",
+            ),
+            formatOf("modern", named(1, "Sol Ring"), named(59, "Mountain"), named(16, "Mountain", true)).problems,
+        )
+        assertEquals(
+            "The sideboard has 1 card. Oathbreaker has no sideboard.",
+            formatOf("oathbreaker", named(60, "Mountain"), named(1, "Swamp", true)).problems.single(),
+        )
+    }
+
+    @Test
+    fun `spec 0287 -- what the format check can't know, it says`() {
+        val penny = formatOf("penny", named(1, "Mountain"), WorkingLine(1, "No Such Card"))
+        assertEquals(emptyList(), penny.problems)
+        assertEquals(
+            listOf(
+                "Arena doesn't know Penny Dreadful's deck rules. Only its card lists were checked, " +
+                    "not the deck's size or copies.",
+                "Scryfall doesn't say whether these can be played in Penny Dreadful: No Such Card.",
+            ),
+            penny.notes,
+        )
+        // The .json download's cards: everything the list keeps, none for a card it does not hold.
+        val (ring, none) =
+            WorkingDeckCheck(dataSource) { null }.details(listOf(named(1, "Sol Ring"), WorkingLine(1, "No Such Card")))
+        assertEquals("Artifact", ring!!.getValue("type_line").jsonPrimitive.content)
+        assertEquals(
+            "restricted",
+            ring
+                .getValue("legalities")
+                .jsonObject
+                .getValue("vintage")
+                .jsonPrimitive.content,
+        )
+        assertEquals(null, none)
     }
 
     private fun printingOf(

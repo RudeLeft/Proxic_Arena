@@ -75,6 +75,7 @@ const NOT_A_BUTTON_KIND: Record<string, string> = {
   "pa-db-tab-btn": "a deck tab's menu arrow and x (spec 0284)",
   "pa-db-tab-plus": "the deck tabs' gold + (spec 0284)",
   "pa-db-tab-all": "lists every open deck when the tabs do not fit (spec 0284)",
+  "pa-builder-format-open": "opens the list of formats a deck can be built for (spec 0287)",
   "pa-db-menu-item": "a line of the deck tabs' menus (spec 0284)",
   "pa-db-heading-more": "a List heading's arrow: its filter (spec 0286)",
   "pa-builder-line-btn": "a deck line's 28-pixel button, shown on pointing (spec 0275)",

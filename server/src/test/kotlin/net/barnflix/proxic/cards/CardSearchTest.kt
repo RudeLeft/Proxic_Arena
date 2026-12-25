@@ -125,6 +125,28 @@ class CardSearchTest {
         )
     }
 
+    @Test
+    fun `spec 0287 -- every printing carries Scryfall's status in every format, the well-known formats first`() {
+        val file = Json.parseToJsonElement(fileOf()).jsonObject
+
+        fun JsonObject.texts(key: String) = getValue(key).jsonArray.map { it.jsonPrimitive.content }
+        val formats = file.getValue("formats").jsonObject
+        val keys = formats.texts("key")
+        assertEquals(listOf("Commander", "Standard", "Pioneer"), formats.texts("name").take(3))
+        assertEquals("Pauper Commander", formats.texts("name")[keys.indexOf("paupercommander")])
+        val words = mapOf('l' to "legal", 'n' to "not_legal", 'b' to "banned", 'r' to "restricted")
+        val p = file.getValue("printings").jsonObject
+        val legality = p.texts("legality").map { file.texts("legalities")[it.toInt()] }
+        val given = CardFixtures.cards.associate { it.text("id") to it.getValue("legalities").jsonObject }
+        p.texts("id").forEachIndexed { i, id ->
+            assertEquals(
+                keys.associateWith { given.getValue(id)[it]?.jsonPrimitive?.content },
+                keys.indices.associate { f -> keys[f] to words[legality[i][f]] },
+                id,
+            )
+        }
+    }
+
     /**
      * The file the page's tests read (frontend/src/search/testdata/search-file.json.gz) is
      * this builder's, so the engine's tests run on what the server sends. Remade with

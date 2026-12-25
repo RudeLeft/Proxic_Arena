@@ -40,6 +40,9 @@ data class SearchPrinting(
     /** A mana cost on the card or on any face (a rules mana value of 0 with no cost is not one). */
     val hasManaCost: Boolean,
     val reserved: Boolean,
+    val gameChanger: Boolean,
+    /** Scryfall's status by format, as its JSON object. */
+    val legalities: String,
     val setCode: String,
     val setName: String?,
     val setType: String?,
@@ -84,6 +87,8 @@ data class SearchPrinting(
             contentKind = row.contentKind,
             hasManaCost = hasManaCost(row.manaCost, row.cardFaces),
             reserved = row.reserved,
+            gameChanger = row.gameChanger,
+            legalities = row.legalities,
             setCode = row.setCode,
             setName = row.setName,
             setType = row.setType,

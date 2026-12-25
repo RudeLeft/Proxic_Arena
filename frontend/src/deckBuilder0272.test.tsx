@@ -347,4 +347,33 @@ describe("spec 0275: the deck column", () => {
     fireEvent.click(screen.getByText(/Sideboard/).closest("button")!);
     expect(document.querySelector(".pa-builder-drawer")).toBeNull();
   });
+
+  it("spec 0287: a deck's format has its own bar, with what to fix and Commander's Game Changers", async () => {
+    shown = deck({ format: { key: "commander", name: "Commander" } });
+    checked = {
+      ...NOTHING,
+      format: {
+        name: "Commander",
+        problems: ["Lightning Bolt: 4 copies. Commander allows 1."],
+        notes: [],
+        gameChangers: ["Rhystic Study", "Cyclonic Rift"],
+      },
+    };
+    await open();
+    expect(text()).toContain("For Commander");
+    const bar = screen.getByText(/Commander check/).closest("button")!;
+    expect(bar.textContent).toContain("Commander check1 to fix");
+    fireEvent.click(bar);
+    const drawer = document.querySelector(".pa-builder-drawer")!.textContent;
+    expect(drawer).toContain("Lightning Bolt: 4 copies. Commander allows 1.");
+    expect(drawer).toContain("2 Game Changers: Rhystic Study, Cyclonic Rift.");
+    // It stops nothing in Arena.
+    expect(screen.getByText("Put in Deck Depot").closest("button")!.disabled).toBe(false);
+  });
+
+  it("spec 0287: a deck for any format has no such bar", async () => {
+    await open();
+    expect(text()).toContain("For any format");
+    expect(document.querySelectorAll(".pa-builder-fold")).toHaveLength(1);
+  });
 });

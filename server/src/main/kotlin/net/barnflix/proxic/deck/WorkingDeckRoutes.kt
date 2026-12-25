@@ -16,6 +16,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.PRINCIPAL_KEY
+import net.barnflix.proxic.cards.DeckFormat
+import net.barnflix.proxic.cards.Formats
 import net.barnflix.proxic.hall.DeckRecords
 import net.barnflix.proxic.hall.HallCache
 import net.barnflix.proxic.respondError
@@ -33,13 +35,16 @@ import javax.sql.DataSource
 //   GET    /api/working-decks/columns         spec 0286: the List's columns, as the player set them
 //   PUT    /api/working-decks/columns         spec 0286: keep them; none puts the starting ones back
 //   POST   /api/working-decks/rules-texts     spec 0286: the rules texts of {ids}, for the List's column
+//   PUT    /api/working-decks/{id}/format     spec 0287: the format it is built for, {format} (none: any)
+//   POST   /api/working-decks/details         spec 0287: the cards of {lines} in full, for the .json download
 //   GET    /api/working-decks/printing?name=  a card's default printing (Decision 141 Q2)
 //   GET    /api/working-decks/{id}            one, with its "changed since" count and the pictures it waits for
 //   PUT    /api/working-decks/{id}/lines      autosave: the whole list, with the revision the page saw
 //   PUT    /api/working-decks/{id}/name       rename; a taken name is refused with the next free one offered
 //   DELETE /api/working-decks/{id}
 //   POST   /api/working-decks/{id}/put        Put in Deck Depot: {update} or a new deck {displayName}
-//   POST   /api/working-decks/check           spec 0275: the deck column's check of {lines}, at once as they change
+//   POST   /api/working-decks/check           spec 0275: the deck column's check of {lines}, at once as they change,
+//                                             and of the {format} the deck is built for (spec 0287)
 //   POST   /api/decks/{deckId}/edit           Edit (own deck) or Edit a copy (shared): the working deck's id
 
 @Serializable
@@ -68,6 +73,8 @@ data class WorkingDeckView(
     val changed: Int = 0,
     /** Cards no printing has a picture of yet: Put in Deck Depot waits for them. */
     val waits: List<String> = emptyList(),
+    /** Spec 0287 -- the format it is built for; null for any format. */
+    val format: DeckFormat? = null,
 )
 
 @Serializable
@@ -139,13 +146,14 @@ fun Route.workingDeckRoutes(
         listColumnRoutes(desk)
         saveRoutes(desk)
         putRoute(desk)
+        formatRoutes(desk, check)
         // Spec 0275 -- the deck column's warnings, groups and "Brought with the deck", for the lines as they are now.
         post("/check") {
-            val lines = runCatching { call.receive<CheckRequest>() }.getOrNull()?.lines?.takeIf { valid(it) }
-            if (lines == null) {
+            val body = runCatching { call.receive<CheckRequest>() }.getOrNull()
+            if (body == null || !valid(body.lines) || body.format?.let(Formats::isKey) == false) {
                 return@post call.respondError(HttpStatusCode.BadRequest, "INVALID_REQUEST", UNCHECKED)
             }
-            call.respond(withContext(Dispatchers.IO) { check.check(lines) })
+            call.respond(withContext(Dispatchers.IO) { check.check(body.lines, body.format) })
         }
     }
     editRoute(desk)
@@ -160,6 +168,7 @@ internal class WorkingDesk(
     val decks = WorkingDecks(dataSource)
     val tabs = WorkingDeckTabs(dataSource)
     val columns = ListColumns(dataSource)
+    val formats = DeckFormats(dataSource)
     val cards = BuilderCards(dataSource)
 
     suspend fun view(
@@ -178,6 +187,7 @@ internal class WorkingDesk(
                 origin,
                 was?.let { WorkingDecks.changed(it, deck.lines) } ?: 0,
                 depot.waits(deck.lines),
+                deck.format?.let(Formats::of),
             )
         }
 
@@ -346,6 +356,7 @@ private const val UNCHECKED = "That deck list can't be checked."
 @Serializable
 data class CheckRequest(
     val lines: List<WorkingLine> = emptyList(),
+    val format: String? = null,
 )
 
 /** Decision 149 Q1 -- Edit on your own deck, Edit a copy on a deck shared with you. */
@@ -387,7 +398,7 @@ private suspend fun RoutingContext.nameTaken(
 private val CONTROL = Regex("\\p{Cntrl}")
 
 /** A list a working deck may hold: a bounded number of lines, each a plain card name and printing. */
-private fun valid(lines: List<WorkingLine>): Boolean =
+internal fun valid(lines: List<WorkingLine>): Boolean =
     lines.size <= WorkingDecks.MAX_LINES &&
         lines.all { line ->
             line.quantity in 1..WorkingDecks.MAX_QUANTITY &&

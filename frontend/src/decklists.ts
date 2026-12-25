@@ -7,7 +7,8 @@
 // all read: "4 Goblin Guide (ZEN) 126" under Deck and Sideboard headings.
 
 import { apiFetch } from "./auth";
-import type { WorkingLine } from "./workingDecks";
+import { analyzeDeck } from "./deckStats";
+import type { CardDetails, WorkingLine } from "./workingDecks";
 
 export interface FoundPrinting {
   id: string;
@@ -177,20 +178,90 @@ export function deckToText(name: string, lines: PlacedLine[]): string {
   return out.join("\r\n") + "\r\n";
 }
 
+const textOf = (value: unknown) => (typeof value === "string" ? value : "");
+const listOf = (joined: unknown) => textOf(joined).split(",").filter(Boolean);
+
+/**
+ * Spec 0287 (Decision 164 Q5 A) -- the .json download, for other programs:
+ * the Windows app's Export JSON (mtgdb/ui/deck_files.py), name for name. Each
+ * card is its printing's facts, then everything the card list keeps of it.
+ */
+export function deckToJson(
+  name: string,
+  format: string | null,
+  lines: WorkingLine[],
+  cards: (CardDetails | null)[],
+): string {
+  const entry = (line: WorkingLine, card: CardDetails | null) => ({
+    quantity: line.quantity,
+    board: line.sideboard ? "side" : "main",
+    name: card?.name ?? line.cardName,
+    mana_cost: card?.mana_cost ?? null,
+    mana_value: card?.cmc ?? null,
+    power: card?.power ?? null,
+    toughness: card?.toughness ?? null,
+    type_line: card?.type_line ?? null,
+    rules_text: card?.oracle_text ?? null,
+    abilities: card?.keywords ?? [],
+    colors: listOf(card?.colors),
+    color_identity: listOf(card?.color_identity),
+    legalities: card?.legalities ?? {},
+    rarity: card?.rarity ?? null,
+    set_code: card?.set_code ?? line.setCode ?? null,
+    set_name: card?.set_name ?? null,
+    collector_number: card?.collector_number ?? line.collectorNumber ?? null,
+    released_at: card?.released_at ?? null,
+    layout: card?.layout ?? null,
+    language: card?.lang ?? null,
+    oracle_id: card?.oracle_id ?? null,
+    scryfall_id: card?.id ?? null,
+    card,
+  });
+  const all = lines.map((line, i) => ({ line, card: cards[i] ?? null }));
+  const main = all.filter((l) => !l.line.sideboard);
+  const side = all.filter((l) => l.line.sideboard);
+  const total = (part: typeof all) => part.reduce((n, l) => n + l.line.quantity, 0);
+  const deck = {
+    deck_name: name,
+    format,
+    summary: {
+      mainboard_cards: total(main),
+      sideboard_cards: total(side),
+      mainboard_unique_cards: main.length,
+      sideboard_unique_cards: side.length,
+    },
+    stats: analyzeDeck(
+      main.map(({ line, card }) => ({
+        name: line.cardName,
+        quantity: line.quantity,
+        typeLine: textOf(card?.type_line),
+        manaCost: textOf(card?.mana_cost),
+        cmc: Number(card?.cmc ?? 0),
+        identity: listOf(card?.color_identity),
+        produced: listOf(card?.produced_mana),
+      })),
+    ),
+    mainboard: main.map((l) => entry(l.line, l.card)),
+    sideboard: side.map((l) => entry(l.line, l.card)),
+  };
+  return JSON.stringify(deck, null, 2) + "\n";
+}
+
 /** "Rakdos Goblins.txt", with the characters Windows refuses in a file name replaced (as the Windows app does). */
-export function fileNameOf(name: string): string {
+export function fileNameOf(name: string, kind = "txt"): string {
   const safe = name
     // eslint-disable-next-line no-control-regex
     .replace(/[<>:"/\\|?*\x00-\x1f]+/g, "_")
     .replace(/\s+/g, " ")
     .trim()
     .replace(/[. ]+$/, "");
-  return `${safe || "Deck"}.txt`;
+  return `${safe || "Deck"}.${kind}`;
 }
 
 /** Save [text] as the file [name], as the browser saves a download. */
 export function download(name: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+  const type = name.endsWith(".json") ? "application/json" : "text/plain;charset=utf-8";
+  const url = URL.createObjectURL(new Blob([text], { type }));
   const link = document.createElement("a");
   link.href = url;
   link.download = name;

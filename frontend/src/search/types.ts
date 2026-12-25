@@ -34,6 +34,7 @@ export interface SearchFile {
     kind: string[];
     hasManaCost: number[];
     reserved: number[];
+    gameChanger: number[];
     playable: number[];
   };
   sets: {
@@ -42,8 +43,14 @@ export interface SearchFile {
     type: (string | null)[];
     universesBeyond: number[];
   };
+  /** Spec 0287 -- Scryfall's formats, the well-known ones first. */
+  formats: { key: string[]; name: string[] };
+  /** The distinct sets of statuses: for each format, l(egal), r(estricted), b(anned), n(ot legal) or -. */
+  legalities: string[];
   printings: {
     card: number[];
+    /** Into `legalities`. */
+    legality: number[];
     set: number[];
     id: string[];
     number: string[];
@@ -55,11 +62,14 @@ export interface SearchFile {
 }
 
 /** The file format this engine reads. */
-export const SEARCH_FILE_FORMAT = 1;
+export const SEARCH_FILE_FORMAT = 2;
 
 /** Any / All / None, as the Windows app's Match boxes. */
 export type Match = "any" | "all" | "none";
 export type ColorMatch = "within" | "includes" | "exact";
+/** Playable is legal or restricted, as the Windows app. */
+export type FormatStatus = "playable" | "banned" | "restricted";
+export type GameChangers = "any" | "none" | "only";
 
 /** One search: every filter of the Windows Deck Builder's Search (spec 0273), plus Arena's "Only cards Arena can play". */
 export interface Criteria {
@@ -114,6 +124,11 @@ export interface Criteria {
   lang: string;
   contentTypes: string[];
   onlyPlayable: boolean;
+  /** Spec 0287 -- a format's key, or null for any; for decks played elsewhere (FMT-001). */
+  fmt: string | null;
+  fmtStatus: FormatStatus;
+  /** Commander's Game Changers. */
+  gameChangers: GameChangers;
 }
 
 /** The Windows app's Search as it opens (ui/search.py), with Arena's playable box off. */
@@ -166,7 +181,21 @@ export const DEFAULT_CRITERIA: Criteria = {
   lang: "en",
   contentTypes: ["card"],
   onlyPlayable: false,
+  fmt: null,
+  fmtStatus: "playable",
+  gameChangers: "any",
 };
+
+/**
+ * Spec 0287 -- [q] for [fmt], or for any format. Game Changers are
+ * Commander's: another format has none to filter by.
+ */
+export const inFormat = (q: Criteria, fmt: string | null): Criteria => ({
+  ...q,
+  fmt,
+  fmtStatus: fmt === null ? "playable" : q.fmtStatus,
+  gameChangers: fmt === "commander" ? q.gameChangers : "any",
+});
 
 export type NumberField = "cmc" | "power" | "toughness" | "loyalty" | "defense";
 
@@ -196,6 +225,10 @@ export interface Context {
   englishCount: number;
   allLanguageCount: number;
   playableCount: number;
+  /** Each format's printings of the status picked, and the picked format's of each status. */
+  formatCounts: Record<string, number>;
+  formatStatusCounts: Record<FormatStatus, number>;
+  gameChangerCounts: Record<GameChangers, number>;
 }
 
 /** The choices each list offers for a scope (Search Scope, Printing Type, set types). */
@@ -216,6 +249,8 @@ export interface Vocabulary {
   setTypes: [string, number][];
   /** [code, name], newest first */
   sets: [string, string][];
+  /** [key, name] of every format with a card that can be played in it */
+  formats: [string, string][];
 }
 
 /** One printing in a result list. */
