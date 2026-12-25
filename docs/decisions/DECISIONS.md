@@ -704,3 +704,36 @@ fonts, and approved the plan with the recommended option on all three questions:
 The rule: Beleren gives something its name; Inter is for everything you read, count or type. Barlow, Segoe UI, Arial and
 Consolas go. The standard is `docs/standards/FONTS.md`. The owner sees before and after pictures of every page and game
 window before the release. Spec 0288.
+
+## Decision 166 — capital letters (Canvas 89)
+
+2026-12-25, the owner asked for one standard for capital letters and approved Canvas 89's plan:
+
+- **Main words** have a capital in the names of pages, panels and sections, in badges, and (Q1 B, Q2 B, Q4 A) on
+  buttons, game window titles, messages at the top of a page, menu choices, switches, settings and box labels.
+- **The first word only** (Q3 A) in short notes, statuses, hover notes, explanations, messages and emails.
+- **All capitals** only for the 12 px labels, and a word to type to confirm.
+- Players', decks' and cards' names and a card's printed words stay exactly as written.
+
+Built after the rebuild of Decision 167, as its own release, with before and after pictures to the owner first.
+Spec 0290.
+
+## Decision 167 — sharp pictures for every deck (Canvas 90, Phase 13 step 2a)
+
+2026-12-25, every card picture being copied, the owner approved Canvas 90: Admin's Cards and Pictures has a Deck
+Pictures panel. **Q1 B:** the report lists every deck. A check changes nothing; the replacing does one deck at a time,
+games first, a deck being played last; the old pictures stay until the owner deletes them, and can be put back. Spec
+0289.
+
+## Decision 168 — Deck Depot leads to the Deck Builder, and linked computers go (Canvas 91)
+
+2026-12-25, the owner: "if it is [live] we need to change deck depot so it links to the deckbuilder and remove
+everyones linked computers".
+
+- **Q1 A:** one gold button, "Build a New Deck", at the top of the library, in place of the Windows app's box.
+- **Q2:** now, not after step 15: everyone's linked computers, the Account panel, Admin's Computers page and sending
+  from the Windows app are removed. This moves that part of Decision 140 Q19 forward. Decks already in Deck Depot stay.
+- **The invitation email** is the welcome, Create Your Account and when the link expires, and nothing about a deck
+  builder (the owner's pick over the version with a Deck Builder part).
+
+Built after spec 0289 and before the capitals. Spec 0291.

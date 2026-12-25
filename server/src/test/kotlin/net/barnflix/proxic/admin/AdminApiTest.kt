@@ -777,6 +777,12 @@ private val everyRoute =
         "POST" to "/api/admin/card-list/check",
         // Spec 0270 -- the picture copy's panel, Stop and Resume.
         "GET" to "/api/admin/pictures",
+        "GET" to "/api/admin/deck-pictures",
+        "POST" to "/api/admin/deck-pictures/check",
+        "POST" to "/api/admin/deck-pictures/start",
+        "POST" to "/api/admin/deck-pictures/stop",
+        "POST" to "/api/admin/deck-pictures/put-back",
+        "POST" to "/api/admin/deck-pictures/delete-old",
         "POST" to "/api/admin/pictures/stop",
         "POST" to "/api/admin/pictures/resume",
         // P11-E7 — the tiles' and tabs' numbers.

@@ -132,6 +132,8 @@ class AdminServices(
     val discord: net.barnflix.proxic.discord.DiscordSwitch? = null,
     /** Spec 0268 — the card list's state; none without a database. */
     val cardList: net.barnflix.proxic.cards.CardList? = null,
+    /** Spec 0289 — every Depot deck's pictures replaced once; none without a database. */
+    val deckPictures: net.barnflix.proxic.deck.DeckPictures? = null,
 )
 
 fun Route.adminRoutes(admin: AdminServices) {
@@ -172,6 +174,7 @@ fun Route.adminRoutes(admin: AdminServices) {
         // Spec 0268 — the card list's state.
         adminCardListRoutes(admin)
         adminPictureRoutes(admin)
+        adminDeckPictureRoutes(admin)
 
         // P11-E7 — the tiles' and tabs' numbers in one small answer.
         adminOverviewRoute(admin)

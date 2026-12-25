@@ -12,6 +12,8 @@ import net.barnflix.proxic.cards.cardSearchRoutes
 import net.barnflix.proxic.deck.ArtStore
 import net.barnflix.proxic.deck.CardResolver
 import net.barnflix.proxic.deck.DeckAccessListener
+import net.barnflix.proxic.deck.DeckPictureParts
+import net.barnflix.proxic.deck.DeckPictures
 import net.barnflix.proxic.deck.DeckRules
 import net.barnflix.proxic.deck.DepotReprint
 import net.barnflix.proxic.deck.ProxyPrints
@@ -21,9 +23,39 @@ import net.barnflix.proxic.deck.WorkingDeckPut
 import net.barnflix.proxic.deck.proxyRoutes
 import net.barnflix.proxic.deck.workingDeckRoutes
 import net.barnflix.proxic.hall.HallCache
+import net.barnflix.proxic.match.MatchRuntime
 import java.io.File
+import java.time.Instant
 
 // Phase 13 -- the Deck Builder page's routes, wired from Application.kt's database routes.
+
+/** Spec 0289 -- every Depot deck's pictures replaced once by the picture copy's; carries on after a restart. */
+internal fun startDeckPictures(
+    config: ServerConfig,
+    database: Database,
+    cardList: CardList,
+    runtime: MatchRuntime,
+): DeckPictures {
+    val store = ArtStore(File(config.dataRoot))
+    val parts =
+        DeckPictureParts(
+            dataSource = database.dataSource(),
+            store = store,
+            resolver = CardResolver(config),
+            copy = cardList.pictures,
+            turn = TurnedPicture(store),
+            inPlay = { runtime.games.flatMap { game -> game.match.participants.mapNotNull { it.deckId } }.toSet() },
+        )
+    val decks =
+        DeckPictures(
+            parts,
+            ready = {
+                cardList.pictures?.view(Instant.now())?.let { it.listReady && it.done >= it.total } == true
+            },
+        )
+    decks.resume()
+    return decks
+}
 
 /** Phase 13 -- the Deck Builder page's routes (every signed-in player since Gate A, Decision 158). */
 @Suppress("LongParameterList") // the page's routes read what the Depot's read

@@ -74,30 +74,45 @@ class DepotReprint(
                     )
                 }.filter { DeckReprint.same(it, pick.was) }
         if (held.isEmpty()) return ReprintResult.Gone
-        val entry =
-            WorkingDeckPut
-                .parsed(
-                    listOf(WorkingLine(1, held.first().cardName, pick.setCode, pick.number)),
-                ).entries
-                .single()
-        val resolution = resolver.resolve(listOf(entry)).single()
-        val one = ParsedDeck.of(listOf(entry))
-        val resolutions = mapOf(entry.resolutionKey to resolution)
-        cardsRefused(one, resolutions)?.let { return ReprintResult.Refused(it.problems.ifEmpty { listOf(it.detail) }) }
-        val art = mutableMapOf<String, StoredArt>()
-        val crops = mutableMapOf<String, StoredArt>()
-        val problems = BuiltPictures(dataSource, cards, pictures).fill(one, resolutions, null, art, crops)
-        if (problems.isNotEmpty()) return ReprintResult.Refused(problems)
+        val new = prepared(held.first().cardName, pick.setCode, pick.number)
+        if (new.problems.isNotEmpty()) return ReprintResult.Refused(new.problems)
         dataSource.inTransaction { c ->
             c.prepareStatement("SELECT 1 FROM imported_deck WHERE deck_id = ? FOR UPDATE").use {
                 it.setObject(1, pick.deckId)
                 it.executeQuery().close()
             }
-            DeckReprint.write(c, pick, entry, resolution, art, crops)
+            DeckReprint.write(c, pick, new)
         }
         return ReprintResult.Saved
     }
+
+    /** The printing [setCode] [number] of a card, with the engine's answer and its pictures, or why not. */
+    internal fun prepared(
+        cardName: String,
+        setCode: String,
+        number: String,
+    ): NewPrinting {
+        val entry = WorkingDeckPut.parsed(listOf(WorkingLine(1, cardName, setCode, number))).entries.single()
+        val resolution = resolver.resolve(listOf(entry)).single()
+        val one = ParsedDeck.of(listOf(entry))
+        val resolutions = mapOf(entry.resolutionKey to resolution)
+        val art = mutableMapOf<String, StoredArt>()
+        val crops = mutableMapOf<String, StoredArt>()
+        val problems =
+            cardsRefused(one, resolutions)?.let { it.problems.ifEmpty { listOf(it.detail) } }
+                ?: BuiltPictures(dataSource, cards, pictures).fill(one, resolutions, null, art, crops)
+        return NewPrinting(entry, resolution, art, crops, problems)
+    }
 }
+
+/** A line's new printing, ready to write; [problems]: why it can't be, in the import's words. */
+internal class NewPrinting(
+    val entry: DeckEntry,
+    val resolution: CardResolution,
+    val art: Map<String, StoredArt>,
+    val crops: Map<String, StoredArt>,
+    val problems: List<String>,
+)
 
 internal object DeckReprint {
     /** Same card (as written, any case) in the same printing. */
@@ -110,15 +125,15 @@ internal object DeckReprint {
             a.collectorNumber.orEmpty() == b.collectorNumber.orEmpty()
 
     /** The rows, on the caller's transaction: the lines, their new pictures and the linked working deck's lines. */
-    @Suppress("LongParameterList") // the pick, the engine's answer and the two picture maps BuiltPictures fills
     fun write(
         c: Connection,
         pick: Reprint,
-        entry: DeckEntry,
-        resolution: CardResolution,
-        art: Map<String, StoredArt>,
-        crops: Map<String, StoredArt>,
+        new: NewPrinting,
     ) {
+        val entry = new.entry
+        val resolution = new.resolution
+        val art = new.art
+        val crops = new.crops
         val deckId = pick.deckId
         val was = pick.was
         for (stored in (art.values + crops.values).distinctBy { it.sha256 }) {

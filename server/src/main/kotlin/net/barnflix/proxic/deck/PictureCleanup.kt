@@ -205,7 +205,8 @@ class PictureCleanup(
 
         /**
          * Some deck uses picture `a`: as a card, a back face, a token or an art
-         * crop; or (spec 0270) the picture copy holds it, which is kept on purpose.
+         * crop; or (spec 0270) the picture copy holds it, or (spec 0289) it is an old
+         * picture an administrator can still put back: both kept on purpose.
          */
         private const val USED =
             "(EXISTS (SELECT 1 FROM deck_entry e WHERE e.art_sha256 = a.content_sha256)" +
@@ -213,7 +214,8 @@ class PictureCleanup(
                 " OR EXISTS (SELECT 1 FROM card_picture p WHERE p.crop_sha256 = a.content_sha256)" +
                 " OR EXISTS (SELECT 1 FROM deck_face_art f WHERE f.art_sha256 = a.content_sha256)" +
                 " OR EXISTS (SELECT 1 FROM deck_token t WHERE t.art_sha256 = a.content_sha256)" +
-                " OR EXISTS (SELECT 1 FROM deck_crop_art c WHERE c.art_sha256 = a.content_sha256))"
+                " OR EXISTS (SELECT 1 FROM deck_crop_art c WHERE c.art_sha256 = a.content_sha256)" +
+                " OR EXISTS (SELECT 1 FROM deck_picture_old o WHERE o.old_sha256 = a.content_sha256))"
     }
 }
 

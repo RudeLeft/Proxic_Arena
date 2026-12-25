@@ -62,6 +62,7 @@ import {
 } from "./admin";
 import { ComputersPanel } from "./AdminComputers";
 import { CardsPanel, PicturesPanel } from "./AdminCards";
+import { DeckPicturesPanel } from "./AdminDeckPictures";
 import { alertWords, usePictureAlert } from "./pictureCopy";
 import { useCardListAlert } from "./cardList";
 import { DiscordPanel } from "./AdminDiscord";
@@ -463,6 +464,7 @@ export default function AdminPage() {
               <>
                 <CardsPanel />
                 <PicturesPanel />
+                <DeckPicturesPanel />
               </>
             )}
             {tab === "records" && (

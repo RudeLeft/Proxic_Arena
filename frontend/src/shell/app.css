@@ -6395,6 +6395,31 @@ main.pa-main.pa-account {
 .pa-admin-pictures {
   margin-top: var(--space-16);
 }
+/* Spec 0289 (Canvas 90 q1 B) -- the Deck Pictures report: every deck, a row each. */
+.pa-deck-pictures-report {
+  margin-top: var(--space-16);
+  border-top: 1px solid var(--pa-line-soft);
+}
+.pa-deck-pictures-report .pa-admin-table-head,
+.pa-deck-pictures-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.7fr) 130px minmax(0, 3fr);
+  gap: var(--space-16);
+  padding: var(--space-10) 0;
+  border-bottom: 1px solid var(--pa-line-soft);
+}
+.pa-deck-pictures-row {
+  align-items: baseline;
+  font-size: var(--pa-size-md);
+}
+.pa-deck-pictures-note {
+  display: block;
+  color: var(--pa-muted);
+}
+.pa-admin-deck-pictures .pa-btn-row:not(:empty),
+.pa-admin-deck-pictures .pa-ask {
+  margin-top: var(--space-16);
+}
 .pa-tab-alert {
   flex: none;
   width: 12px;

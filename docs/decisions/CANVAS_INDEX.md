@@ -119,3 +119,6 @@ old version is kept.
 | Canvas 86 | v1 | `canvas-86-list-columns/index.html` | The List's columns (spec 0286) | Decision 163 |
 | Canvas 87 | v1 | `canvas-87-formats/index.html` | The formats (spec 0287) | Decision 164 |
 | Canvas 88 | v2 | `canvas-88-fonts/index.html` | The fonts and sizes of the whole app (spec 0288); version 1 is kept as `index-first-version.html` | Decision 165 |
+| Canvas 89 | v1 | `canvas-89-capitals/index.html` | Capital letters in the whole app (spec 0290) | Decision 166 |
+| Canvas 90 | v1 | `canvas-90-depot-rebuild/index.html` | Sharp pictures for every deck (spec 0289) | Decision 167 |
+| Canvas 91 | v1 | `canvas-91-depot-builder/index.html` | Deck Depot leads to the Deck Builder; linked computers removed; the invitation email (spec 0291) | Decision 168 |

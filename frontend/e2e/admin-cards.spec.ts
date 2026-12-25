@@ -75,28 +75,39 @@ async function serveCardList(page: Page, state: Record<string, unknown>) {
 }
 
 /** Every line of a panel ([part]: cards or pictures): one line high, and wholly inside the panel. */
+/** The Card Pictures panel: Deck Pictures under it wears the same style (spec 0289). */
+const CARD_PANEL = ".pa-admin-pictures:not(.pa-admin-deck-pictures)";
+
 async function linesFit(page: Page, part = "cards") {
-  return page.evaluate((part) => {
-    const panel = document.querySelector(`.pa-admin-${part}`)!.getBoundingClientRect();
-    const lines = [
-      ...document.querySelectorAll(
-        `.pa-admin-${part} .pa-panel-head > *, p.pa-admin-${part}-line:not(.pa-notice), .pa-admin-${part}-line .pa-notice-text, .pa-admin-${part}-next`,
-      ),
-    ].filter((el) => (el.textContent ?? "").trim() !== "");
-    return lines.map((el) => {
-      const range = document.createRange();
-      range.selectNodeContents(el);
-      const rects = [...range.getClientRects()].filter((r) => r.width > 0);
-      const tops = new Set(rects.map((r) => Math.round(r.top)));
-      const box = range.getBoundingClientRect();
-      return {
-        text: (el.textContent ?? "").trim(),
-        rows: tops.size,
-        inside: box.left >= panel.left - 0.5 && box.right <= panel.right + 0.5,
-        clipped: (el as HTMLElement).scrollWidth > (el as HTMLElement).clientWidth + 1,
-      };
-    });
-  }, part);
+  const lines = part === "cards" ? "cards" : "pictures";
+  const within = part === "pictures" ? CARD_PANEL : `.pa-admin-${part}`;
+  return page.evaluate(
+    ([within, words]) => {
+      const panel = document.querySelector(within!)!.getBoundingClientRect();
+      const lines = [
+        ...document.querySelectorAll(
+          `.pa-panel-head > *, p.pa-admin-${words}-line:not(.pa-notice), .pa-admin-${words}-line .pa-notice-text, .pa-admin-${words}-next`
+            .split(", ")
+            .map((s) => `${within} ${s}`)
+            .join(", "),
+        ),
+      ].filter((el) => (el.textContent ?? "").trim() !== "");
+      return lines.map((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const rects = [...range.getClientRects()].filter((r) => r.width > 0);
+        const tops = new Set(rects.map((r) => Math.round(r.top)));
+        const box = range.getBoundingClientRect();
+        return {
+          text: (el.textContent ?? "").trim(),
+          rows: tops.size,
+          inside: box.left >= panel.left - 0.5 && box.right <= panel.right + 0.5,
+          clipped: (el as HTMLElement).scrollWidth > (el as HTMLElement).clientWidth + 1,
+        };
+      });
+    },
+    [within, lines],
+  );
 }
 
 test("each card list line fits on one line at 1920 x 1080", async ({ page }) => {
@@ -233,8 +244,8 @@ test("each Card pictures line fits on one line at 1920 x 1080", async ({ page })
   for (const [name, state] of Object.entries(PICTURES)) {
     await pictures(page, state);
     await page.goto("/admin?tab=cards");
-    await expect(page.locator(".pa-admin-pictures .pa-panel-title")).toHaveText("Card pictures");
-    await expect(page.locator(".pa-admin-pictures-line").last()).toBeVisible();
+    await expect(page.locator(`${CARD_PANEL} .pa-panel-title`)).toHaveText("Card pictures");
+    await expect(page.locator(`${CARD_PANEL} .pa-admin-pictures-line`).last()).toBeVisible();
     const measured = await linesFit(page, "pictures");
     expect(measured.length).toBeGreaterThan(4);
     for (const line of measured) {
@@ -248,17 +259,17 @@ test("each Card pictures line fits on one line at 1920 x 1080", async ({ page })
   // Decision 147 q4 A, worded as Decision 157: the lines under the bar, in order.
   await pictures(page, PICTURES["complete"]!);
   await page.goto("/admin?tab=cards");
-  await expect(page.locator(".pa-admin-pictures-line")).toHaveText(
+  await expect(page.locator(`${CARD_PANEL} .pa-admin-pictures-line`)).toHaveText(
     /^All 118,305 card images copied · /,
   );
   await expect(page.locator(".pa-picture-percent")).toHaveText("100%");
-  await expect(page.locator(".pa-admin-pictures-next")).toHaveText([
+  await expect(page.locator(`${CARD_PANEL} .pa-admin-pictures-next`)).toHaveText([
     "Scryfall has no images available for 162 additional printings, all of them Art Series cards.",
     /^Copied after the .+ card list update: 412 new printings, 3 pictures Scryfall replaced$/,
     "6 images copied on demand today when cards were opened.",
   ]);
-  await expect(page.locator(".pa-admin-pictures .pa-status-word")).toHaveText("Complete");
-  await expect(page.locator(".pa-admin-pictures button")).toHaveCount(0);
+  await expect(page.locator(`${CARD_PANEL} .pa-status-word`)).toHaveText("Complete");
+  await expect(page.locator(`${CARD_PANEL} button`)).toHaveCount(0);
 });
 
 test("the picture copy stopped on the disk floor puts the red dot on Admin; Resume takes it away", async ({
@@ -277,7 +288,7 @@ test("the picture copy stopped on the disk floor puts the red dot on Admin; Resu
   await page.getByRole("link", { name: "Admin" }).click();
   await expect(page).toHaveURL(/\/admin\?tab=cards$/);
   await expect(page.locator(".pa-admin-tab-on .pa-admin-tab-alert")).toBeVisible();
-  await expect(page.locator(".pa-admin-pictures .pa-notice-text")).toHaveText(
+  await expect(page.locator(`${CARD_PANEL} .pa-notice-text`)).toHaveText(
     /^Stopped by itself at 2:00 AM: only 49\.6 GB free on the server's data disk \(it stops below 50 GB\)\. Free some space, then press Resume\.$/,
   );
   // Resume: the server answers the running copy (and says so when read again), and the dot goes.
@@ -289,8 +300,77 @@ test("the picture copy stopped on the disk floor puts the red dot on Admin; Resu
       body: JSON.stringify(PICTURES["first-fill"]),
     }),
   );
-  await page.locator(".pa-admin-pictures").getByRole("button", { name: "Resume" }).click();
-  await expect(page.locator(".pa-admin-pictures .pa-status-word")).toHaveText("First fill running");
+  await page.locator(CARD_PANEL).getByRole("button", { name: "Resume" }).click();
+  await expect(page.locator(`${CARD_PANEL} .pa-status-word`)).toHaveText("First fill running");
   await expect(dot).toHaveCount(0);
   await expect(page.locator(".pa-admin-tab-alert")).toHaveCount(0);
+});
+
+/** The Deck Pictures panel's answer in each state (spec 0289, Canvas 90), with long names. */
+const DECKS = [
+  {
+    name: "Rakdos Goblins",
+    player: "Pat",
+    pictures: 32,
+    replaced: 32,
+    notes: [
+      "Mogg Fanatic (PMEI 1) has no picture. It becomes Mogg Fanatic (DDN 44), the newest English printing that has one.",
+    ],
+    done: true,
+  },
+  {
+    name: "Green Stompy With a Rather Long Name",
+    player: "TwelveLetter",
+    pictures: 30,
+    replaced: 28,
+    notes: [
+      "2 cards keep the pictures they have now, because this deck names no printing for them: Forest, Llanowar Elves.",
+    ],
+    done: false,
+  },
+];
+const DECK_BASE = {
+  ready: true,
+  at: on(0, 16),
+  depotDecks: 14,
+  decks: DECKS,
+  swapped: 1,
+  waiting: [],
+};
+const DECK_STATES: Record<string, Record<string, unknown>> = {
+  new: { ...DECK_BASE, state: "NEW", decks: [], swapped: 0 },
+  checked: { ...DECK_BASE, state: "CHECKED" },
+  working: { ...DECK_BASE, state: "WORKING", now: "Blue Fliers", waiting: [DECKS[1]!.name] },
+  stopped: {
+    ...DECK_BASE,
+    state: "STOPPED",
+    problem: `Not done yet: ${DECKS[1]!.name}. Something went wrong, so nothing in it changed.`,
+    oldBytes: 40e6,
+  },
+  done: { ...DECK_BASE, state: "DONE", oldBytes: 96e6 },
+};
+
+test("each Deck Pictures line fits on one line at 1920 x 1080", async ({ page }) => {
+  await serveCardList(page, STATES["in-use"]!);
+  await pictures(page, PICTURES["complete"]!);
+  await signIn(page);
+  for (const [name, state] of Object.entries(DECK_STATES)) {
+    await page.unroute("**/api/admin/deck-pictures");
+    await page.route("**/api/admin/deck-pictures", (route) =>
+      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(state) }),
+    );
+    await page.goto("/admin?tab=cards");
+    await expect(page.locator(".pa-admin-deck-pictures .pa-admin-pictures-line")).toBeVisible();
+    const measured = await linesFit(page, "deck-pictures");
+    expect(measured.length).toBeGreaterThan(2);
+    for (const line of measured) {
+      expect(line.rows, `${name}: "${line.text}" is on ${line.rows} lines`).toBeLessThanOrEqual(1);
+      expect(line.inside, `${name}: "${line.text}" runs out of its panel`).toBe(true);
+      expect(line.clipped, `${name}: "${line.text}" is cut off`).toBe(false);
+    }
+    if (process.env.PROXIC_E2E_SHOTS)
+      await page.locator(".pa-admin-deck-pictures").screenshot({
+        path: join(process.env.PROXIC_E2E_SHOTS, `decks-${name}.png`),
+      });
+  }
 });

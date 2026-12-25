@@ -229,7 +229,7 @@ class CardLookup(
         val printing = resolve(counted?.groupValues?.get(2)?.trim() ?: line)
         return when {
             printing != null -> {
-                val pictured = if (printing.hasPicture) null else withPicture(printing)
+                val pictured = if (printing.hasPicture) null else withPicture(printing.name, printing.set)
                 ListLine(index, quantity, board, pictured ?: printing, pictured?.let { faceless(printing) })
             }
 
@@ -294,11 +294,15 @@ class CardLookup(
      * Decision 141 Q3 -- the printing a picture-less one is swapped for: that
      * set's best with a picture, else the newest English paper one with a
      * picture (Decision 141 Q2, as BuilderCards.defaultPrinting); null when no
-     * printing of the card has one yet (the deck then waits for it).
+     * printing of the card has one yet (the deck then waits for it). Spec 0289's
+     * rebuild of the Depot decks asks for it on a connection of its own.
      */
-    private fun Connection.withPicture(printing: FoundPrinting): FoundPrinting? {
-        val front = printing.name.split(" // ", limit = 2)[0]
-        byName(front, printing.set.lowercase(), null, Scope(false, false, pictured = true))?.let { return it }
+    internal fun Connection.withPicture(
+        name: String,
+        set: String,
+    ): FoundPrinting? {
+        val front = name.split(" // ", limit = 2)[0]
+        byName(front, set.lowercase(), null, Scope(false, false, pictured = true))?.let { return it }
         return prepareStatement(
             """
             SELECT $COLUMNS FROM card_printing p
