@@ -347,6 +347,22 @@ test("the card being cast waits big at its stack spot through target and payment
           continue;
         }
 
+        // Victim of Night aimed, Disfigure not yet cast: the host never passes,
+        // in either branch below. CI 51732601330 (2026-12-25, both attempts):
+        // the host's countdown button ("Resolves in 5") came ~2.5 s after the
+        // payment, between the priority read below and the not-my-move branch's
+        // pass, which then clicked it -- Victim resolved alone. If it resolves
+        // alone anyway (its countdown ran out), say so now, not 120 s later.
+        const holding = isHost && st.gryffAimed && !st.disfigureClicked;
+        if (
+          holding &&
+          (await graveCount(host, "opponent")) > 0 &&
+          (await onBoard(host, "opponent", /^Gryff Vanguard/).count()) === 0
+        )
+          throw new Error(
+            `Victim of Night resolved before Disfigure was cast: ${JSON.stringify(st)}`,
+          );
+
         if (await answerCardTray(page)) continue;
         const combat = panel.locator("button.gs-act-combat");
         if ((await combat.count()) > 0) {
@@ -354,6 +370,7 @@ test("the card being cast waits big at its stack spot through target and payment
           continue;
         }
         if (!(await priorityHere(page))) {
+          if (holding) continue;
           const listed = panel.locator(".gs-question li button, .gs-win li button");
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
           if ((await listed.count()) > 0) await clickUnlessCombat(listed, unread);
@@ -368,8 +385,9 @@ test("the card being cast waits big at its stack spot through target and payment
         // said no; priority then arrived, and this pass fell through to the
         // Pass below -- Victim resolved alone and the game ran to turn 109.
         // Back to the top instead, where the Disfigure check now succeeds.
-        if (isHost && st.gryffAimed && !st.disfigureClicked && (await stackCount(host)) > 0)
-          continue;
+        // (2026-12-25: read from the test's own state, not the stack's count,
+        // which can still say 0 just after the payment.)
+        if (holding) continue;
 
         const main = /Main/.test(await stepOf(page));
         const empty = (await stackCount(page)) === 0;
