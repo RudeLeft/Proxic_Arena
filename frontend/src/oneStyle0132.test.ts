@@ -179,11 +179,12 @@ describe("spec 0132: one button family outside the game screen (F-0132-G)", () =
     expect(base).toMatch(/\.pa-btn-sm \{[^}]*min-height: 32px;/);
     // Spec 0234 (Decision 102 S2 A): the game's 8 px corners, by the look list's name.
     expect(base).toMatch(/\.pa-btn \{[^}]*border-radius: var\(--radius-8\);/);
-    expect(base).toMatch(/\.pa-btn \{[^}]*text-transform: uppercase;/);
-    // P11-E14: the buttons and tabs use the display face's preloaded weight
-    // (700), so no page fetches another font file for them (F-0132-D).
-    expect(base).toMatch(/\.pa-btn \{[^}]*font-weight: 700;/);
-    expect(base).toMatch(/\.pa-tab \{[^}]*font-weight: 700;/);
+    // Spec 0288: the gold button and the menu name things (Beleren); the other
+    // buttons are Inter Semibold, in normal letters.
+    expect(base).toMatch(/\.pa-btn \{[^}]*font-family: var\(--pa-text\);[^}]*font-weight: 600;/);
+    expect(base).not.toMatch(/\.pa-btn \{[^}]*text-transform/);
+    expect(base).toMatch(/\.pa-btn-main \{[^}]*font-family: var\(--pa-card\);/);
+    expect(base).toMatch(/\.pa-tab \{[^}]*font-family: var\(--pa-card\);/);
   });
 });
 
@@ -201,8 +202,8 @@ describe("spec 0132: the shared pieces", () => {
       expect(rule, piece).toMatch(/font-family: var\(--pa-card\);/);
       expect(rule, piece).toMatch(/line-height: var\(--lh-1-1\);/);
     }
-    expect(base).toMatch(/\.pa-page-title \{[^}]*font-size: var\(--pa-size-title\);/);
-    expect(base).toMatch(/\.pa-panel-title \{[^}]*font-size: var\(--pa-size-panel\);/);
+    expect(base).toMatch(/\.pa-page-title \{[^}]*font-size: var\(--pa-size-2xl\);/);
+    expect(base).toMatch(/\.pa-panel-title \{[^}]*font-size: var\(--pa-size-xl\);/);
     expect(read("battlefield/look-tokens.css")).toMatch(/--lh-1-1: 1\.1;/);
   });
 

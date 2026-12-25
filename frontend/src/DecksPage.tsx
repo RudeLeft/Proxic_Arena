@@ -14,6 +14,7 @@
 // Rename, Delete and Share on a deck lent to you is the courtesy, the
 // refusal is the protection (§4.71, §4.80).
 
+import { Sign } from "./Sign";
 import { LoadFailed } from "./LoadState";
 import { DropArrow } from "./DropArrow";
 import { gameDate } from "./dates";
@@ -219,7 +220,9 @@ function AddLine() {
           <span className="pa-depot-step-n">2</span>
           <button type="button" className="pa-btn pa-btn-sm" onClick={() => setHow(!how)}>
             How to upload decks
-            <span className="pa-depot-out">{how ? "▴" : "▾"}</span>
+            <span className="pa-depot-out">
+              <Sign of={how ? "up" : "down"} />
+            </span>
           </button>
         </li>
       </ol>
@@ -259,7 +262,9 @@ function HowToUpload() {
 function EmptyLibrary() {
   return (
     <section className="pa-section pa-panel pa-depot-empty">
-      <span className="pa-depot-empty-mark">⇣</span>
+      <span className="pa-depot-empty-mark">
+        <Sign of="arrive" />
+      </span>
       <h2 className="pa-name pa-name-lg">Your library is empty</h2>
       <p className="pa-depot-empty-lead">Decks come from the Proxic Deck Builder.</p>
       <WhereDecksComeFrom linkClass="pa-btn pa-btn-main" />

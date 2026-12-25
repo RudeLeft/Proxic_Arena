@@ -169,6 +169,7 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0285 | The card-size slider (Decision 162) | Presentation only: how big the Deck Builder draws the result pictures; the Open Format policy (FMT-002) is unchanged | Faithful |
 | 0286 | The List's columns (Decision 163) | Presentation only: which facts of a card the Deck Builder's list shows, sorts and filters by; the Open Format policy (FMT-002) is unchanged | Faithful |
 | 0287 | The formats (Decision 164) | 100.2a, 100.4a (a constructed deck's size, copies and sideboard), 903.5a, 903.5b (a Commander deck's 100 cards, one of each) in a help for decks played elsewhere, with Scryfall's lists of what is banned. It stops nothing and offers no game; the Open Format policy (FMT-001, FMT-002) is unchanged. A commander's colors (903.5c) are not checked, as the canvas says | Faithful |
+| 0288 | Two fonts, eight sizes (Decision 165) | Presentation only: the letters words and numbers are drawn in | Faithful |
 
 ## Summary
 

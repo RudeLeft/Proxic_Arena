@@ -296,10 +296,10 @@ describe("F-0171-F common fixes", () => {
     }
   });
 
-  it('the never-shipped "Inter" is named nowhere on the game screen', () => {
+  it("no file of the game screen names a face of its own (spec 0288)", () => {
     const dir = dirname(fileURLToPath(import.meta.url));
     for (const f of readdirSync(dir).filter((n) => /\.(css|tsx?)$/.test(n) && !/test/.test(n))) {
-      expect(read(`./${f}`), f).not.toMatch(/\bInter\s*[,;"')]/);
+      expect(read(`./${f}`), f).not.toMatch(/["'](Inter|Segoe UI|Arial|Barlow[^"']*)["']/);
     }
   });
 });

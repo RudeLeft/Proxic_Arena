@@ -9,6 +9,7 @@
 // "Brought with the deck" are folded bars pinned at the bottom; a click opens
 // one over the lower part of the list (Q3 C, Q5 C).
 
+import { Sign } from "./Sign";
 import { useState, type ReactNode } from "react";
 import { ManaCost } from "./battlefield/ManaCost";
 import { CloseMark } from "./battlefield/CloseMark";
@@ -163,7 +164,7 @@ export function LineRow({
             name={line.sideboard ? "Move to main deck" : "Move to sideboard"}
             onClick={() => actions.move(line)}
           >
-            ⇄
+            <Sign of="swap" />
           </LineButton>
           <LineButton name="Change printing" onClick={() => actions.change(shown)}>
             <span className="pa-builder-printings-icon" />
@@ -329,7 +330,7 @@ export function Folds({
       onClick={() => setOpen(shownOpen === fold ? null : fold)}
     >
       <span>
-        {shownOpen === fold ? "▾" : "▸"}
+        <Sign of={shownOpen === fold ? "down" : "right"} />
         {"  "}
         {fold === "format" ? `${parts.format?.name} check` : FOLD_NAMES[fold]}
       </span>

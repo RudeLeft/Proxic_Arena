@@ -27,7 +27,8 @@
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.2 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
     var(--c-moss-12);
-  font-family: var(--pa-display, "Barlow Condensed", "Segoe UI", system-ui, sans-serif);
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
   color: var(--c-grey-92);
 }
 
@@ -616,14 +617,14 @@
 .bf-type {
   overflow: hidden;
   text-overflow: ellipsis;
-  font-weight: var(--weight-500);
+  font-weight: var(--weight-600);
   opacity: var(--o-85);
 }
 .bf-pt {
   flex: none;
   /* Spec 0103, item 6 -- "Bigger text" (the canvas's 1.25em): --bf-text-scale. */
   font-size: calc(1em * var(--bf-text-scale, 1));
-  font-weight: var(--weight-700);
+  font-weight: var(--weight-600);
   font-variant-numeric: tabular-nums;
   color: var(--c-grey-92);
   /* Spec 0078: it pops from here (the canvas's). */
@@ -649,7 +650,7 @@
 .bf-size-float {
   position: absolute;
   left: calc(var(--card-h) * 0.02);
-  font: var(--weight-800) calc(var(--card-h) * 0.13) / var(--lh-1) var(--pa-card);
+  font: var(--weight-600) calc(var(--card-h) * 0.13) / var(--lh-1) var(--pa-card);
   white-space: nowrap;
   text-shadow: var(--text-shadow-size-float);
   font-variant-numeric: tabular-nums;
@@ -810,9 +811,8 @@
 .bf-pile {
   position: absolute;
   font-size: calc(var(--card-h) * 0.07);
-  font-weight: var(--weight-700);
+  font-weight: var(--weight-600);
   line-height: var(--lh-1);
-  letter-spacing: 0.06em;
   padding: 0.22em 0.4em;
   pointer-events: none;
 }
@@ -979,9 +979,10 @@
   border-radius: var(--radius-999);
   padding: var(--space-2) var(--space-7);
   box-shadow: var(--shadow-attacked-count);
-  font-family: var(--pa-display);
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
   font-size: var(--pa-size-xs);
-  font-weight: var(--weight-700);
+  font-weight: var(--weight-600);
   line-height: var(--lh-1);
 }
 
@@ -1445,7 +1446,7 @@
   background: var(--c-slate-28);
   color: var(--c-slate-92);
   font-family: var(--pa-card);
-  font-weight: var(--weight-700);
+  font-weight: var(--weight-600);
   font-size: calc(var(--card-h) * 0.1);
 }
 /* Spec 0043 — identical triggers drawn as one card: how many. */
@@ -1454,7 +1455,7 @@
   place-items: center;
   height: calc(var(--card-h) * 0.15);
   padding: 0 calc(var(--card-h) * 0.04);
-  font-weight: var(--weight-700);
+  font-weight: var(--weight-600);
   font-size: calc(var(--card-h) * 0.1);
 }
 .bf-stack-slot:has(.bf-stack-top) .bf-stack-n {
@@ -1559,8 +1560,9 @@
   background: var(--c-window);
   box-shadow: var(--shadow-stack-more);
   color: var(--c-gold-86);
-  font-family: var(--pa-display);
-  font-weight: var(--weight-700);
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-600);
   line-height: var(--lh-1);
   white-space: nowrap;
   cursor: pointer;
@@ -1664,7 +1666,7 @@
   min-width: 1.5em;
   padding: 0 var(--space-4);
   box-sizing: border-box;
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   line-height: var(--lh-1-5);
   text-align: center;
 }
@@ -1713,7 +1715,7 @@
 .bf-number {
   font-family: var(--pa-card);
   position: absolute;
-  font-weight: var(--weight-700);
+  font-weight: var(--weight-600);
   line-height: var(--lh-1);
   white-space: nowrap;
   color: var(--c-gold-86d);
@@ -1844,7 +1846,7 @@
 .bf-fight-gain {
   position: absolute;
   font-family: var(--pa-card);
-  font-weight: var(--weight-800);
+  font-weight: var(--weight-600);
   line-height: var(--lh-1);
   white-space: nowrap;
   color: var(--c-attack);
@@ -1869,7 +1871,7 @@
   border: var(--border-1-5) solid var(--c-green-83b);
   box-shadow: var(--shadow-fight-poison);
   font-family: var(--pa-card);
-  font-weight: var(--weight-800);
+  font-weight: var(--weight-600);
   line-height: var(--lh-1);
   white-space: nowrap;
   color: var(--c-green-98);
@@ -2004,7 +2006,7 @@
   height: calc(var(--card-h) * 0.13);
   border-radius: var(--radius-round);
   font-size: calc(var(--card-h) * 0.08);
-  font-weight: var(--weight-700);
+  font-weight: var(--weight-600);
   color: var(--c-grey-11);
   background: var(--c-sand-81);
 }
@@ -2031,7 +2033,8 @@ img.bf-makes-pip {
   bottom: 0;
   display: flex;
   gap: calc(var(--card-h) * 0.018);
-  font-family: var(--pa-display);
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
 .bf-badge-col {
@@ -2071,7 +2074,7 @@ img.bf-makes-pip {
   height: 72%;
 }
 .bf-badge-n {
-  font: var(--weight-700) calc(var(--card-h) * 0.098) / var(--lh-1) var(--pa-display);
+  font: var(--weight-600) calc(var(--card-h) * 0.098) / var(--lh-1) var(--pa-text);
   color: var(--c-white);
   margin-left: calc(var(--card-h) * 0.022);
   font-variant-numeric: tabular-nums;
@@ -2234,7 +2237,7 @@ img.bf-makes-pip {
   border-radius: var(--radius-999);
   background: var(--c-sigil);
   border: var(--border-1) solid var(--rim);
-  font: var(--weight-700) calc(var(--card-h) * 0.07) / var(--lh-1-1) var(--pa-display);
+  font: var(--weight-600) calc(var(--card-h) * 0.07) / var(--lh-1-1) var(--pa-text);
   color: var(--c-sigil-ink);
   text-align: center;
 }
@@ -2251,7 +2254,7 @@ img.bf-makes-pip {
   border-radius: var(--radius-999);
   border: var(--border-1) solid var(--rim);
   background: var(--c-sigil);
-  font: var(--weight-800) calc(var(--card-h) * 0.075) / var(--lh-1) var(--pa-display);
+  font: var(--weight-600) calc(var(--card-h) * 0.075) / var(--lh-1) var(--pa-text);
   color: var(--c-sigil-ink);
   text-align: center;
 }
@@ -2318,7 +2321,7 @@ img.bf-makes-pip {
   box-shadow: var(--gs-window-shadow);
   color: var(--c-window-ink);
   font-family: var(--pa-text);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   line-height: var(--lh-1-3);
   pointer-events: none;
   white-space: normal;
@@ -2380,7 +2383,7 @@ img.bf-makes-pip {
   background: var(--c-sand-81);
   color: var(--c-grey-11);
   font-size: 0.6em;
-  font-weight: var(--weight-700);
+  font-weight: var(--weight-600);
 }
 /* Spec 0058, item 2: a lower cost has no ring -- the lower cost itself is
  * the news, and the close-up says why. A higher one keeps its red edge. */
@@ -2475,10 +2478,11 @@ img.bf-makes-pip {
   position: absolute;
   left: 0;
   bottom: 0;
-  font-family: var(--pa-display, "Barlow Condensed", sans-serif);
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
   font-style: normal;
-  font-weight: var(--weight-700);
-  font-size: calc(var(--card-h) * 0.11);
+  font-weight: var(--weight-600);
+  font-size: calc(var(--card-h) * 0.098);
   line-height: var(--lh-1);
   color: var(--c-blue-95);
   -webkit-text-stroke: calc(var(--card-h) * 0.009) var(--c-black);
@@ -3333,7 +3337,7 @@ img.bf-makes-pip {
 .bf-fight-ptfloat {
   position: absolute;
   font-family: var(--pa-card);
-  font-weight: var(--weight-800);
+  font-weight: var(--weight-600);
   line-height: var(--lh-1);
   white-space: nowrap;
   color: var(--c-gain);
@@ -3529,8 +3533,9 @@ img.bf-makes-pip {
    the number ticks down (each digit in its turn) and the square goes. */
 /* Spec 0193 -- the count stands dark on the tile's ivory shield. */
 .bf-mark-prevent .bf-prevent-n {
-  font-family: var(--pa-display);
-  font-weight: var(--weight-800);
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-600);
   color: var(--c-sigil-cut);
 }
 /* Each count in its window: unseen before and after it (no fill), the
@@ -3632,9 +3637,7 @@ img.bf-makes-pip {
   place-items: center;
   padding: 0 8%;
   text-align: center;
-  text-transform: uppercase;
-  letter-spacing: var(--pa-track-button);
-  font: var(--weight-700) calc(var(--card-h) * 0.17) / var(--lh-1-1) var(--pa-display);
+  font: var(--weight-600) calc(var(--card-h) * 0.17) / var(--lh-1-1) var(--pa-text);
   color: var(--c-gold-96b);
   text-shadow: var(--text-shadow-size-float);
 }
@@ -3698,7 +3701,7 @@ img.bf-makes-pip {
   height: 80%;
 }
 .bf-fan-time-n {
-  font: var(--weight-700) calc(var(--card-h) * 0.198) / var(--lh-1) var(--pa-display);
+  font: var(--weight-600) calc(var(--card-h) * 0.198) / var(--lh-1) var(--pa-text);
   color: var(--c-white);
   margin-left: calc(var(--card-h) * 0.052);
   font-variant-numeric: tabular-nums;
@@ -3712,7 +3715,7 @@ img.bf-makes-pip {
 .bf-fan-float {
   position: absolute;
   z-index: calc(var(--layer-fans) + 800);
-  font-weight: var(--weight-800);
+  font-weight: var(--weight-600);
   font-family: var(--pa-card, inherit);
   white-space: nowrap;
   pointer-events: none;
@@ -3822,7 +3825,7 @@ img.bf-makes-pip {
   border-radius: var(--radius-round);
   display: grid;
   place-items: center;
-  font: var(--weight-800) calc(var(--card-h) * 0.055) / var(--lh-1) var(--pa-display);
+  font: var(--weight-600) calc(var(--card-h) * 0.055) / var(--lh-1) var(--pa-text);
   color: var(--c-gold-6);
   white-space: nowrap;
   background: radial-gradient(circle at 40% 35%, var(--c-gold-86), var(--c-gold-64));
@@ -3847,7 +3850,7 @@ img.bf-makes-pip {
   border-radius: var(--radius-round);
   display: grid;
   place-items: center;
-  font: var(--weight-800) var(--pa-size-xl) / var(--lh-1) var(--pa-display);
+  font: var(--weight-600) var(--pa-size-xl) / var(--lh-1) var(--pa-text);
   color: var(--c-gold-6);
   white-space: nowrap;
   background: radial-gradient(circle at 40% 35%, var(--c-gold-86), var(--c-gold-64));
@@ -3954,8 +3957,8 @@ img.bf-makes-pip {
   background: var(--c-bubble);
   color: var(--c-bubble-ink);
   box-shadow: var(--shadow-pile);
-  font-family: var(--pa-display);
-  font-weight: var(--weight-700);
+  font-family: var(--pa-text);
+  font-weight: var(--weight-600);
   font-variant-numeric: tabular-nums;
 }
 

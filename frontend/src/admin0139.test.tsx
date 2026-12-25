@@ -52,7 +52,7 @@ const panel = (title: string) =>
 const manage = (who: string) =>
   within(screen.getByText(who).closest(".pa-admin-account-line") as HTMLElement).getByRole(
     "button",
-    { name: "Manage ▾" },
+    { name: "Manage" },
   );
 /** A Manage menu item, by its words. */
 const menuItem = (words: string) => screen.getByText(words).closest("button")!;

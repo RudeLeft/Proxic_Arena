@@ -7,7 +7,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 137; Canvas 67 (`docs/decisions/CANVAS_INDEX.md`); spec 0267 (`ROADMAP.md`).
+**Next free numbers:** Decision 166; Canvas 89 (`docs/decisions/CANVAS_INDEX.md`); spec 0289 (`ROADMAP.md`).
 
 ---
 
@@ -691,3 +691,16 @@ away; one Reset. Spec 0286.
 
 Settled on the canvas: the Windows app's formats, the well-known ones first; the check does not look at a commander's
 colors; every Arena game stays Open Format (FMT-001). Spec 0287.
+
+## Decision 165 — two fonts, eight sizes (Canvas 88 version 2)
+
+2026-12-25, the owner asked for one standard for every font and size the app uses, with Inter and Beleren as the only
+fonts, and approved the plan with the recommended option on all three questions:
+
+- **Q1 A:** the top menu and the gold main buttons are Beleren; the other buttons are Inter, in normal letters.
+- **Q2 A:** a life total is 48 on the screen, on a shield a quarter bigger.
+- **Q3 A:** small labels are Inter capitals at 12.
+
+The rule: Beleren gives something its name; Inter is for everything you read, count or type. Barlow, Segoe UI, Arial and
+Consolas go. The standard is `docs/standards/FONTS.md`. The owner sees before and after pictures of every page and game
+window before the release. Spec 0288.

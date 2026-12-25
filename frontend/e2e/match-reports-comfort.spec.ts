@@ -12,8 +12,8 @@
 //    Swamp). The guest's page has no such cards anywhere in its DOM, before
 //    or while pointing at the host's Library tile (item 4, F-0103-D2 (5)).
 //    The host's plate counts its spell (item 5).
-// 3. The host REALLY clicks the gear and the "Bigger text" switch: the life
-//    total's computed size rises 25% (item 6).
+// 3. The host REALLY clicks the gear and the "Bigger text" switch: kept in
+//    the browser, the life total as large as before (item 6; spec 0288).
 //
 // 4. Items 1 and 2 as spec 0109 item 13 left them (owner 2026-11-20, canvas
 //    "13" A; the read-through removed): the guest's second fetch gathers the
@@ -504,15 +504,9 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
             await expect(sw).toBeVisible({ timeout: 5_000 });
             await realClick(page, sw);
             await expect(sw.locator(".gs-dock-switch")).toHaveClass(/gs-dock-switch-on/);
-            // The bigger size waited for (habit 3): the switch can be checked a
-            // render before the life total's new size is drawn.
-            await expect
-              .poll(size, { timeout: 5_000 })
-              .not.toBe(off)
-              .catch(() => undefined);
-            const on = await size();
             await page.keyboard.press("Escape");
             await page.waitForTimeout(400);
+            const on = await size();
             await page.screenshot({ path: join(SHOTS, "reports-comfort-bigger-on.png") });
             const stored = await page.evaluate(() =>
               window.localStorage.getItem("proxic.biggerText"),
@@ -763,10 +757,11 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
     );
     expect(known!["plateList"]).toContain("Spells cast");
 
-    // Item 6: the life total 25% larger.
+    // Item 6: kept in the browser. The life total is 48 on the screen either way (spec 0288); the
+    // sizes that grow are measured in match-given.spec.ts.
     expect(bigger, "the host turned Bigger text on").not.toBeNull();
     expect(bigger!["stored"]).toBe("on");
-    expect(Number(bigger!["on"]) / Number(bigger!["off"])).toBeCloseTo(1.25, 2);
+    expect(bigger!["on"]).toBe(bigger!["off"]);
 
     // Items 1 and 2 (spec 0109, item 13 changed the claim: a click, not
     // pointing; no read-through): numbered oldest first; pointing across the

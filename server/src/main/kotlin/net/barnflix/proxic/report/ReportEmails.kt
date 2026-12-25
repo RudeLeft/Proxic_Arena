@@ -235,11 +235,11 @@ object ReportEmail {
     private const val CARD = "background:#ffffff;padding:30px 40px 24px"
     private const val NOTE =
         "background:#f6f4ef;padding:18px 40px 20px;border-top:1px solid #ebe5d8;border-radius:0 0 6px 6px"
-    private const val LEAD = "margin:0 0 14px;font-size:15px;line-height:1.6;color:#22262c"
+    private const val LEAD = "margin:0 0 14px;font-size:16px;line-height:1.6;color:#22262c"
     private const val H1 = "margin:0 0 18px;font-size:22px;line-height:1.35;color:#14171b"
-    private const val LABEL = "margin:0 0 2px;font-size:13px;font-weight:bold;color:#6a6f77"
-    private const val VALUE = "margin:0 0 14px;font-size:15px;line-height:1.55;color:#22262c"
-    private const val SMALL = "margin:0;font-size:13px;line-height:1.6;color:#4b5058"
+    private const val LABEL = "margin:0 0 2px;font-size:14px;font-weight:bold;color:#6a6f77"
+    private const val VALUE = "margin:0 0 14px;font-size:16px;line-height:1.55;color:#22262c"
+    private const val SMALL = "margin:0;font-size:14px;line-height:1.6;color:#4b5058"
     private const val SUBJECT_WORDS = 120
 
     /** Each answer the form gives, with the form's own question, in the form's order. */
@@ -326,7 +326,7 @@ object ReportEmail {
                     )
                 }
                 append(EmailFrame.button(button, href))
-                append("<p style=\"margin:14px 0 0;font-size:13px;line-height:1.5;color:#6a6f77\">${esc(leftOut)}</p>")
+                append("<p style=\"margin:14px 0 0;font-size:14px;line-height:1.5;color:#6a6f77\">${esc(leftOut)}</p>")
                 append("</td></tr>")
                 append("<tr><td style=\"$NOTE\"><p style=\"$SMALL\">${esc(FOOTER)}</p></td></tr>")
             }

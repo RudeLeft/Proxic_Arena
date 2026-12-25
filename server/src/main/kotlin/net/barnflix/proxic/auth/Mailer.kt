@@ -307,25 +307,25 @@ object InviteEmail {
         val rows =
             """
                   <tr><td style="background:#ffffff;padding:36px 40px 8px">
-                    <h1 style="margin:0 0 14px;font-size:24px;line-height:1.3;color:#14171b">Welcome to Proxic Arena</h1>
+                    <h1 style="margin:0 0 14px;font-size:22px;line-height:1.3;color:#14171b">Welcome to Proxic Arena</h1>
                     <p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#22262c">You have an invitation to play Magic on Proxic Arena.</p>
                     <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
                       <td style="background:${EmailFrame.GOLD};border-radius:4px"><a href="$href" style="display:inline-block;padding:14px 30px;color:${EmailFrame.INK};text-decoration:none;font-weight:bold;font-size:16px">Create your account</a></td>
                     </tr></table>
-                    <p style="margin:14px 0 30px;font-size:13px;line-height:1.5;color:#6a6f77">This link works once and expires on $expires.</p>
+                    <p style="margin:14px 0 30px;font-size:14px;line-height:1.5;color:#6a6f77">This link works once and expires on $expires.</p>
                   </td></tr>
                   <tr><td style="background:#ffffff;padding:0 40px"><div style="border-top:1px solid #e3e5e9;height:1px;line-height:1px">&nbsp;</div></td></tr>
                   <tr><td style="background:#ffffff;padding:30px 40px 6px">
                     <p style="margin:0 0 6px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-weight:bold;color:#b0782a">Bring your decks</p>
-                    <h2 style="margin:0 0 10px;font-size:19px;line-height:1.35;color:#14171b">Get Proxic Deck Builder</h2>
-                    <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#22262c">A free Windows app for building decks that can be imported into Proxic Arena to play.</p>
+                    <h2 style="margin:0 0 10px;font-size:16px;line-height:1.35;color:#14171b">Get Proxic Deck Builder</h2>
+                    <p style="margin:0 0 20px;font-size:16px;line-height:1.6;color:#22262c">A free Windows app for building decks that can be imported into Proxic Arena to play.</p>
                     <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-                      <td style="border:2px solid #121519;border-radius:4px"><a href="$download" style="display:inline-block;padding:11px 24px;color:#121519;text-decoration:none;font-weight:bold;font-size:15px">Download the latest Deck Builder</a></td>
+                      <td style="border:2px solid #121519;border-radius:4px"><a href="$download" style="display:inline-block;padding:11px 24px;color:#121519;text-decoration:none;font-weight:bold;font-size:16px">Download the latest Deck Builder</a></td>
                     </tr></table>
-                    <p style="margin:14px 0 30px;font-size:13px;line-height:1.55;color:#6a6f77">Choose the file ending in <strong>-windows.zip</strong>, unzip it and run <strong>ProxicDeckBuilder.exe</strong>. The first time, Windows may say &ldquo;Windows protected your PC&rdquo;: click <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+                    <p style="margin:14px 0 30px;font-size:14px;line-height:1.55;color:#6a6f77">Choose the file ending in <strong>-windows.zip</strong>, unzip it and run <strong>ProxicDeckBuilder.exe</strong>. The first time, Windows may say &ldquo;Windows protected your PC&rdquo;: click <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
                   </td></tr>
                   <tr><td style="background:#f6f4ef;padding:28px 40px 18px;border-top:1px solid #ebe5d8">
-                    <h2 style="margin:0 0 4px;font-size:19px;line-height:1.35;color:#14171b">Link your computer to Arena</h2>
+                    <h2 style="margin:0 0 4px;font-size:16px;line-height:1.35;color:#14171b">Link your computer to Arena</h2>
                     <p style="margin:0 0 18px;font-size:14px;color:#6a6f77">You do this once, after you've created your account.</p>
                     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
                       $step1
@@ -349,8 +349,8 @@ object InviteEmail {
     ): String =
         "<tr><td valign=\"top\" style=\"padding:0 12px 12px 0;width:28px\">" +
             "<div style=\"width:26px;height:26px;line-height:26px;border-radius:13px;background:#121519;" +
-            "color:#e0a44a;font-weight:bold;font-size:13px;text-align:center\">$n</div></td>" +
-            "<td valign=\"top\" style=\"padding:3px 0 12px 0;font-size:15px;line-height:1.55;color:#22262c\">" +
+            "color:#e0a44a;font-weight:bold;font-size:14px;text-align:center\">$n</div></td>" +
+            "<td valign=\"top\" style=\"padding:3px 0 12px 0;font-size:16px;line-height:1.55;color:#22262c\">" +
             "$body</td></tr>"
 
     private fun until(expiresAt: Instant): String = EmailFrame.until(expiresAt)

@@ -144,7 +144,7 @@ describe("the Voice Chat box", () => {
     fireEvent.click(strip);
     expect(within(box).getAllByRole("listitem")).toHaveLength(11);
     expect(box.querySelector(".pa-voice-list-open")).not.toBeNull();
-    const fewer = within(box).getByRole("button", { name: "Show fewer ▴" });
+    const fewer = within(box).getByRole("button", { name: "Show fewer" });
     fireEvent.click(fewer);
     expect(within(box).getAllByRole("listitem")).toHaveLength(3);
   });

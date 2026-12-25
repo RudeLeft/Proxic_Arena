@@ -21,7 +21,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { clearEverything, sharedDeck, startAMatch, relay, takeOver } from "./match-helpers";
+import {
+  clearEverything,
+  gameMenu,
+  sharedDeck,
+  startAMatch,
+  relay,
+  takeOver,
+} from "./match-helpers";
 import { still, shot } from "./game-kit";
 
 type Frame = Record<string, unknown>;
@@ -224,6 +231,15 @@ test("0182: the + corner, pointing lights the source, 7/5 in orange and its clea
     // The Pridemate: 7/7 with 2 damage reads 7/5, the 5 orange.
     const pt = card(guest, PRIDEMATE).locator(".bf-pt");
     await expect(pt).toHaveText("7/5");
+    // "Bigger text" in the game menu draws it 25% larger, and off again as it was.
+    const size = () => pt.evaluate((e) => Number.parseFloat(getComputedStyle(e).fontSize));
+    const plain = await size();
+    for (const times of [1.25, 1]) {
+      await gameMenu(guest).click();
+      await guest.locator(".gs-dock-item-switch").filter({ hasText: "Bigger text" }).click();
+      await guest.keyboard.press("Escape");
+      await expect.poll(async () => (await size()) / plain, QUICK).toBeCloseTo(times, 2);
+    }
     await expect(pt.locator(".dmg")).toHaveText("5");
     const orange = await pt.locator(".dmg").evaluate((e) => getComputedStyle(e).color);
     expect(orange).toBe("rgb(255, 106, 42)");

@@ -6,6 +6,7 @@
 // old address is told when it changes (no password asked since owner
 // 2026-10-28).
 
+import { Sign } from "./Sign";
 import { useEffect, useState, type FormEvent } from "react";
 import { LoadFailed, useRead } from "./LoadState";
 import { apiFetch } from "./auth";
@@ -139,8 +140,8 @@ export function AccountEmail() {
         </p>
         {waiting && (
           <p className="pa-email-waiting">
-            ✉ Waiting for you to open the link we sent to <strong>{waiting.email}</strong>. Until
-            then, you sign in with your old email.
+            <Sign of="mail" /> Waiting for you to open the link we sent to{" "}
+            <strong>{waiting.email}</strong>. Until then, you sign in with your old email.
           </p>
         )}
         {email === undefined && failed && (

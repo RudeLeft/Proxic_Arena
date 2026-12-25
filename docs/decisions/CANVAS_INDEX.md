@@ -110,6 +110,12 @@ they are in `local/notes/canvases/`.
 *(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
 stopped at Canvas 49.)*
 
-Next free number: Canvas 79 (Canvas 74, the test deep dive, belongs to another chat). Numbers are never reused; a revised canvas is "Canvas N v2" and the
+Next free number: Canvas 89 (Canvas 74, the test deep dive, belongs to another chat). Numbers are never reused; a revised canvas is "Canvas N v2" and the
 old version is kept.
 | Canvas 82 | v1 | `canvas-82-card-check-words/index.html` | The Admin page's Card list steps while a check runs, and the Card pictures lines (why the two printing counts differ) | owner's A1 and own wording (Decision 157) |
+| Canvas 83 | v1 | `canvas-83-comparison/index.html` | Comparing cards (spec 0283) | Decision 160 |
+| Canvas 84 | v1 | `canvas-84-deck-tabs/index.html` | Deck tabs (spec 0284) | Decision 161 |
+| Canvas 85 | v1 | `canvas-85-card-size/index.html` | The card-size slider (spec 0285) | Decision 162 |
+| Canvas 86 | v1 | `canvas-86-list-columns/index.html` | The List's columns (spec 0286) | Decision 163 |
+| Canvas 87 | v1 | `canvas-87-formats/index.html` | The formats (spec 0287) | Decision 164 |
+| Canvas 88 | v2 | `canvas-88-fonts/index.html` | The fonts and sizes of the whole app (spec 0288); version 1 is kept as `index-first-version.html` | Decision 165 |

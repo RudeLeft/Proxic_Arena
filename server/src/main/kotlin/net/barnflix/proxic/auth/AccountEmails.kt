@@ -58,9 +58,9 @@ object EmailFrame {
             <div style="display:none;max-height:0;overflow:hidden">${escape(preview)}</div>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#eceef1">
               <tr><td align="center" style="padding:28px 12px">
-                <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;font-family:'Segoe UI',Helvetica,Arial,sans-serif">
+                <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif">
                   <tr><td align="center" style="background:#121519;padding:26px 24px 22px;border-bottom:3px solid #c8892f;border-radius:6px 6px 0 0">
-                    <img src="cid:$LOGO_ID" width="280" height="93" alt="Proxic Arena" style="display:block;width:280px;max-width:100%;height:auto;border:0;color:#e0a44a;font-size:24px;font-weight:bold">
+                    <img src="cid:$LOGO_ID" width="280" height="93" alt="Proxic Arena" style="display:block;width:280px;max-width:100%;height:auto;border:0;color:#e0a44a;font-size:22px;font-weight:bold">
                   </td></tr>
             $rows
                   <tr><td align="center" style="padding:18px 12px 0;font-size:12px;color:#5a606a">Proxic Arena &middot; $home</td></tr>
@@ -121,9 +121,9 @@ object AccountEmails {
     /** A card with no note under it, so it has the frame's round bottom corners itself. */
     private const val LAST_CARD = "$CARD;border-radius:0 0 6px 6px"
     private const val LAST = "margin:0;font-size:16px;line-height:1.6;color:#22262c"
-    private const val H1 = "margin:0 0 14px;font-size:24px;line-height:1.3;color:#14171b"
+    private const val H1 = "margin:0 0 14px;font-size:22px;line-height:1.3;color:#14171b"
     private const val BODY = "margin:0 0 18px;font-size:16px;line-height:1.6;color:#22262c"
-    private const val SMALL = "font-size:13px;line-height:1.6;color:#4b5058"
+    private const val SMALL = "font-size:14px;line-height:1.6;color:#4b5058"
     private const val FINE = "margin:0;font-size:12px;line-height:1.6;color:#6a6f77"
 
     fun passwordReset(
@@ -152,7 +152,7 @@ object AccountEmails {
                 "<p style=\"margin:0 0 24px;font-size:16px;line-height:1.6;color:#22262c\">A password reset " +
                 "was started for your Proxic Arena account.</p>" +
                 EmailFrame.button("Choose a new password", link) +
-                "<p style=\"margin:14px 0 0;font-size:13px;line-height:1.5;color:#6a6f77\">This link works once " +
+                "<p style=\"margin:14px 0 0;font-size:14px;line-height:1.5;color:#6a6f77\">This link works once " +
                 "and expires on ${EmailFrame.escape(until)}.</p>" +
                 "</td></tr>" +
                 "<tr><td style=\"$NOTE\">" +
@@ -276,7 +276,7 @@ object AccountEmails {
                 "<p style=\"margin:0 0 24px;font-size:16px;line-height:1.6;color:#22262c\">Click to use " +
                 "${EmailFrame.address(newEmail)} for your Proxic Arena account.</p>" +
                 EmailFrame.button("Confirm this email", link) +
-                "<p style=\"margin:14px 0 0;font-size:13px;line-height:1.5;color:#6a6f77\">This link works once " +
+                "<p style=\"margin:14px 0 0;font-size:14px;line-height:1.5;color:#6a6f77\">This link works once " +
                 "and expires in one hour. Until then, nothing changes.</p>" +
                 "</td></tr>" +
                 "<tr><td style=\"$NOTE\">" +

@@ -3,8 +3,7 @@
 //
 // Measured, not assumed: the label's text boxes all sit on one line, the
 // label is not cut off, and it does not leave the row it sits in. Then the
-// same again with the label made 20% wider (CI's Linux has no Segoe UI and
-// draws wider: docs say leave about 20% spare), to show the room is there.
+// same again with the label made 20% wider, to show the room is there.
 
 import { expect, type Locator } from "@playwright/test";
 

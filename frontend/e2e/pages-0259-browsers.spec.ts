@@ -102,23 +102,14 @@ test("item 7: a room of the limit in W's stays on one line in every Players row;
 
     await openRoom(host, "W".repeat(LIMIT));
     await inviteIn(host, guest, secondUser);
-    // The page's text face is Segoe UI on Windows, where the limit was
-    // measured (UI-006: the owner's screens); a Linux machine's stand-in face
-    // has other widths, so there the line is only read, not held.
-    const segoe = await host.evaluate(() => {
-      const pen = document.createElement("canvas").getContext("2d")!;
-      const width = (font: string) => ((pen.font = font), pen.measureText("WWWW").width);
-      return width('14px "Segoe UI", monospace') !== width("14px monospace");
-    });
     for (const page of [host, guest, watcher]) {
       await expect.poll(async () => (await whereLines(page)).length).toBeGreaterThan(0);
       const lines = await whereLines(page);
-      console.log(`0259 room name rows: ${JSON.stringify(lines)} (Segoe UI: ${segoe})`);
-      if (segoe)
-        expect(
-          lines.every((l) => l.lines === 1 && l.inside),
-          JSON.stringify(lines),
-        ).toBe(true);
+      console.log(`0259 room name rows: ${JSON.stringify(lines)}`);
+      expect(
+        lines.every((l) => l.lines === 1 && l.inside),
+        JSON.stringify(lines),
+      ).toBe(true);
     }
   } finally {
     for (const page of [host, guest, watcher]) {

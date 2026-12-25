@@ -19,6 +19,7 @@
 // button JOIN ROOM VOICE CHAT (the game menu keeps "Join voice"). Every
 // button label stays on one line.
 
+import { Sign } from "./Sign";
 import { useState } from "react";
 import type { LobbyState, VoiceInfo } from "./lobby";
 import { Avatar } from "./avatars";
@@ -87,7 +88,7 @@ export function LobbyVoice({ voice }: { voice: VoiceInfo | null }) {
         )}
         {opened && (
           <button type="button" className="pa-voice-fewer" onClick={() => setOpen(false)}>
-            Show fewer ▴
+            Show fewer <Sign of="up" />
           </button>
         )}
         <a

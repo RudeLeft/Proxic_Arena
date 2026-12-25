@@ -19,7 +19,7 @@
 // F-0160-E (Amendment 1): the sign-in page and the test board (the game
 // screen's board) keep no place for a scrollbar: the frame is not theirs.
 //
-// Positions only, never text widths: CI's Linux has no Segoe UI.
+// Positions only, never text widths.
 
 import { test, expect, type Page } from "@playwright/test";
 import { signIn } from "./helpers";

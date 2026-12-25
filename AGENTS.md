@@ -118,6 +118,7 @@ you were asked to do, stop and say so.
 | `docs/operations/` | Installing, updating and rolling back on Unraid (`UNRAID_INSTALL.md`, `UPDATING.md`), the Discord voice setup (`DISCORD_SETUP.md`, specs 0155-0156) and the one-time PostgreSQL 16 to 18 move (`POSTGRES_18_UPGRADE.md`, done 2026-12-02); `troubleshooting/` when something misbehaves. |
 | `docs/standards/PHASE_12_APPROVED_STANDARDS.md` | Phase 12's approved standards (Standards 1-7, each with its decisions): binding on the game screen and the pages. |
 | `docs/standards/TESTING.md` | The testing standard (spec 0280 stage 2): rules T1-T11, each with its check, and the shrink-only offender lists (TEST-015). |
+| `docs/standards/FONTS.md` | The font standard (spec 0288): two fonts, eight sizes, and which one goes where (UI-021). |
 | `docs/register/` | The live registers Phase 12 began: `RULES_FIDELITY.md` and `RULES_DISCREPANCIES.md` (ARCH-007), the rules index `CR_RULE_NUMBERS.txt`, the card register's behaviour groups and their evidence, and the compliance matrix, each kept up to date by the scripts and checks that read it. |
 | `docs/decisions/DECISIONS.md`, `docs/decisions/CANVAS_INDEX.md` | Owner decisions from Decision 130 (1-129 are in `docs/history/phases/phase-12/PHASE_12_DECISIONS.md`) and every canvas, Canvas 1 on. |
 | `docs/testing/PREFLIGHT.md` | The local preflight run before every push (`node ci/preflight.mjs`, TEST-013). |
@@ -1087,6 +1088,13 @@ Release-blocking. Treat every rule here as security, not presentation.
   `frontend/src/battlefield/fixes0255act.test.tsx` (every kind's box and
   every sentence's width) and `frontend/e2e/match-act-button.spec.ts` (a
   real game: one act button in every frame, one box). _AUTO._
+- **UI-021 — MUST:** Use two fonts, on every page, in the game and in new
+  emails (owner 2026-12-25, Decision 165, spec 0288): Beleren gives
+  something its name; Inter is for everything read, counted or typed. Eight
+  sizes, Regular and Semibold (Bold for life totals alone), capitals only for
+  12 px labels, a sign neither font has drawn (`Sign.tsx`). The table is
+  `docs/standards/FONTS.md`. **Gate:** `frontend/src/typeScale.test.ts` and
+  `frontend/src/battlefield/look.test.ts`. _AUTO._
 
 ---
 

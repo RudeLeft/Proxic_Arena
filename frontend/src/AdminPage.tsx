@@ -14,6 +14,7 @@
 // for again before these actions. A browser left signed in as an
 // administrator can change accounts; that was decided, not missed.
 
+import { Sign } from "./Sign";
 import { gameDateTime, gameTime } from "./dates";
 import { andList } from "./words";
 import { arrowKeys } from "./arrowKeys";
@@ -826,7 +827,7 @@ function AccountRow({
             className="pa-btn pa-btn-sm"
             onClick={() => setMenuOpen((open) => !open)}
           >
-            Manage ▾
+            Manage <Sign of="down" />
           </button>
           {menuOpen && (
             <div className="pa-admin-menu" onKeyDown={arrowKeys("down", false)}>

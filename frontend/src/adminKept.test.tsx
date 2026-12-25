@@ -238,7 +238,7 @@ describe("the Admin page opens at once (P11-E7)", () => {
     await settle();
     expect(keptFor("u-me", "admin/rooms")).toBeDefined();
     const patLine = screen.getByText("Pat").closest(".pa-admin-account-line") as HTMLElement;
-    fireEvent.click(within(patLine).getByRole("button", { name: "Manage ▾" }));
+    fireEvent.click(within(patLine).getByRole("button", { name: "Manage" }));
     hold = (url) => url === "/api/admin/accounts";
     fireEvent.click(screen.getByRole("button", { name: "Disable account" }));
     // Spec 0244: it asks first.

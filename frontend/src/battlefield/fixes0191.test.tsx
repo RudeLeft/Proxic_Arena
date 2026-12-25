@@ -138,7 +138,7 @@ describe("F-0191-C · the sentences in the 16 px reading text", () => {
 
   it("the gold WHO · CARD line is as it was", () => {
     const r = rule(".gs-reveal-by");
-    expect(r).toMatch(/font-family: var\(--pa-display\);/);
+    expect(r).toMatch(/font-family: var\(--pa-text\);/);
     expect(r).toMatch(/font-size: var\(--pa-size-xs\);/);
     expect(r).toMatch(/color: var\(--c-gold-line\);/);
     const c = column(1920, 1080);

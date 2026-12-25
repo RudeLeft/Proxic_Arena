@@ -311,7 +311,7 @@ export function BuilderResults({
                         {!row.playable && (
                           <span
                             className="pa-db-band"
-                            style={{ top: tileH * 0.56, height: Math.max(30, tileH * 0.13) }}
+                            style={{ top: tileH * 0.56, height: Math.max(36, tileH * 0.13) }}
                           >
                             Can&apos;t be played yet
                           </span>

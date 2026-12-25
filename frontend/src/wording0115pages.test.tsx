@@ -174,7 +174,7 @@ const row = (name: string) =>
     .getAllByRole("listitem")
     .find((li) => li.classList.contains("pa-admin-account") && li.textContent?.includes(name))!;
 /** A row's Manage button. */
-const manage = (name: string) => within(row(name)).getByRole("button", { name: "Manage ▾" });
+const manage = (name: string) => within(row(name)).getByRole("button", { name: "Manage" });
 /** A Manage menu item on a row, by its words. */
 const menuItem = (name: string, words: string) =>
   within(row(name)).getByText(words).closest("button")!;

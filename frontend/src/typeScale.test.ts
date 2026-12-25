@@ -21,9 +21,9 @@ const SHEETS = [
   "battlefield/game.css",
   "battlefield/battlefield.css",
 ];
-// Spec 0132 added two steps the shared page style needs (canvas 0, section
-// B): "panel" (21px, a panel's title) and "title" (34px, a page's title).
-const STEPS = ["xs", "sm", "md", "base", "lg", "xl", "panel", "2xl", "title", "result"];
+// Spec 0288 (Decision 165): eight sizes on the screen, two faces, three weights. The rail is
+// drawn 1.2 times on a 1080-high screen: its two own steps are 12 and 48 there.
+const STEPS = ["xs", "md", "base", "lg", "xl", "2xl", "rail", "life", "result"];
 
 // Spec 0226: a battlefield sheet names its weights and line heights from look-tokens.css;
 // read with the values put back, a `font:` shorthand says what it said.
@@ -58,7 +58,7 @@ const scaledStep = new RegExp(
 // a step or a card multiple, the face one of the shared ones (a page sheet's
 // `, inherit` fallback allowed).
 const shorthandOk = new RegExp(
-  `^([0-9]{3} )?(var\\(--pa-size-(${STEPS.join("|")})\\)|calc\\(var\\(--card-h\\) \\* [0-9.]+\\))( ?/ ?[0-9.]+)? var\\(--pa-(display|text|mono|card)(, inherit)?\\)$`,
+  `^([0-9]{3} )?(var\\(--pa-size-(${STEPS.join("|")})\\)|calc\\(var\\(--card-h\\) \\* [0-9.]+\\))( ?/ ?[0-9.]+)? var\\(--pa-(text|card)(, inherit)?\\)$`,
 );
 // Spec 0171 -- battlefield.css's sizes that follow what they sit in: text on
 // a card times "Bigger text" (spec 0103), the P/T's own 1em times it, and the
@@ -75,7 +75,8 @@ describe("the type scale", () => {
     for (const step of STEPS) {
       expect(root, step).toMatch(new RegExp(`--pa-size-${step}: [0-9.]+rem;`));
     }
-    // Nothing under 12px (owner T1): the smallest step is 0.75rem.
+    // Nothing under 12px on the screen (owner T1): 0.75rem, and 0.625rem on the rail.
+    expect(root).toMatch(/--pa-size-rail: 0\.625rem;/);
     expect(root).toMatch(/--pa-size-xs: 0\.75rem;/);
   });
 
@@ -101,14 +102,33 @@ describe("the type scale", () => {
       const typed = values(read(sheet), "font-family").filter(
         ({ value }) =>
           value !== "inherit" &&
-          !/^var\(--pa-(display|text|mono|card)\b/.test(value) &&
+          !/^var\(--pa-(text|card)\b/.test(value) &&
           value !== '"Proxic Card Title"' &&
-          value !== '"Barlow Condensed"',
+          value !== '"Inter"',
       );
       // Only styles.css itself names the faces, in their variables (and the
       // shipped faces' own @font-face rules: the card title, spec 0032, and
-      // the display face, owner 2026-11-04).
+      // Inter, spec 0288).
       expect(typed, `hand-typed typeface in ${sheet}`).toEqual([]);
+    });
+
+    it(`${sheet}: Regular, Semibold and the life totals' Bold are the only weights`, () => {
+      const css = read(sheet).replace(/@font-face \{[^}]*\}/g, "");
+      const off = values(css, "font-weight").filter(
+        ({ value }) => !["400", "600", "normal", "inherit"].includes(value),
+      );
+      const life = /\.gs-life \{[^}]*\}/.exec(css)?.[0] ?? "";
+      expect(
+        off.filter(({ value }) => !(value === "700" && life.includes("font-weight: 700"))),
+      ).toEqual([]);
+    });
+
+    it(`${sheet}: capitals are the 12px labels, spaced one way`, () => {
+      const css = read(sheet).replace(/\/\*[\s\S]*?\*\//g, "");
+      for (const [rule] of css.matchAll(/[^{}]*\{[^{}]*text-transform: uppercase;[^{}]*\}/g)) {
+        expect(rule).toMatch(/--pa-size-xs/);
+        expect(rule).toMatch(/letter-spacing: var\(--pa-track-label\);/);
+      }
     });
   }
 });

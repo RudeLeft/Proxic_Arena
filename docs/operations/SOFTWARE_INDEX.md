@@ -144,7 +144,7 @@ libraries packed inside it, plus Forge's data files in `/app/forge/res`.
 | React DOM | `19.3.1` | `frontend/package.json` `react-dom` | Yes | Current. |
 | React Router (page addresses) | `8.5.3` | `frontend/package.json` `react-router` | Yes | Current. Brings `@remix-run/route-pattern` 0.22.1 (1.0.0 exists; React Router asks for 0.22) and `cookie-es` 3.1.1. |
 | html-to-image (page parts as pictures) | `1.11.13` | `frontend/package.json` `html-to-image` | Yes | Current. |
-| Barlow Condensed (the display font; 10 files) | Google Fonts' files | `frontend/src/assets/fonts/`, licence `OFL-barlow.txt` | Yes | Stored in the repository; Barlow has not changed since 2017. |
+| Inter (the reading font; 4 files: Regular, italic, Semibold, Bold) | `4.1` | `frontend/src/assets/fonts/inter-*.woff2`, licence `OFL-inter.txt` (github.com/rsms/inter) | Yes | Stored in the repository; replaced Barlow Condensed (spec 0288). |
 | Card-title font (Beleren 2016 Bold, `card-title.woff2`) | the owner's file | `frontend/src/assets/fonts/` | Yes | The owner's choice (spec 0032), with Wizards of the Coast's notice kept inside it. |
 | Mana symbol pictures (68) | copied from the Proxic Deck Builder | `frontend/src/assets/mana/` | Yes | Ours. |
 

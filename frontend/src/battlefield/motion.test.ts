@@ -124,23 +124,23 @@ describe("the rail's zones (AMENDMENT 6)", () => {
     for (const sideboard of [false, true]) {
       const a = anchors({ ...g, sideboard });
       for (const [side, y] of [
-        ["opponent", 105],
+        ["opponent", 118],
         ["viewer", 859],
       ] as const) {
         const row = ["library", "graveyard", "exile"].map(
           (z) => a[`${side}:${z}` as "viewer:exile"],
         );
         // Three across, or four with your Sideboard, which is last.
-        const xs = side === "viewer" && sideboard ? [41.95, 92.45, 142.95] : [50.4, 117.7, 185];
+        const xs = side === "viewer" && sideboard ? [40.7, 93.7, 142.2] : [50.4, 117.7, 185];
         row.forEach((p, i) => {
           expect(p.x).toBeCloseTo(at(xs[i]!), 0);
           expect(p.y).toBeCloseTo(y, 0);
         });
       }
       // Life: the shield at the head's right.
-      expect(a["opponent:life"].x).toBeCloseTo(at(193.2), 0);
-      expect(a["opponent:life"].y).toBeCloseTo(47.5, 0);
-      expect(a["viewer:life"].y).toBeCloseTo(801.5, 0);
+      expect(a["opponent:life"].x).toBeCloseTo(at(187.7), 0);
+      expect(a["opponent:life"].y).toBeCloseTo(54, 0);
+      expect(a["viewer:life"].y).toBeCloseTo(795, 0);
     }
   });
 });

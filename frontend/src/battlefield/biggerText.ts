@@ -1,5 +1,5 @@
 // Spec 0103, item 6 (owner 2026-11-17, Q7 A) -- "Bigger text", a switch in
-// the gear menu: power/toughness, counters and the life totals 25% larger,
+// the gear menu: power/toughness, counters 25% larger (life totals are large already, spec 0288),
 // the gold squares' outlines thicker. Off by default; kept per browser, as
 // the Sounds switch is (proxic.sounds): there are no server-side
 // preferences to put it in.

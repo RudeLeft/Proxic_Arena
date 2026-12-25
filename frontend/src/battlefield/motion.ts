@@ -835,7 +835,7 @@ export type AnchorId = `${Side}:${ZoneName}` | "stack";
 const PILE_ORDER = ["library", "graveyard", "exile"] as const;
 const STACK_Y = 424;
 /** The radius lines and hits stop at, so they meet the life shield's edge, not its number. */
-export const LIFE_R = 27 / 900;
+export const LIFE_R = 34 / 900;
 
 /**
  * Spec 0066 -- the parts of each player's plate an arrow must not cross:

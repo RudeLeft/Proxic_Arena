@@ -86,19 +86,17 @@ body {
   flex-wrap: wrap;
   gap: var(--space-4);
 }
-/* Spec 0132 -- the tabs in the buttons' Barlow capitals; the page you are
+/* Spec 0132 -- the tabs; the page you are
    on has a gold underline on the header's edge and a soft glow. */
 .pa-tab {
   display: flex;
   align-items: center;
   padding: var(--space-10) var(--space-16);
   border-bottom: 2px solid transparent;
-  font-family: var(--pa-display);
-  font-weight: 700; /* the preloaded weight, as the buttons */
-  font-size: var(--pa-size-base);
+  font-family: var(--pa-card);
+  font-weight: 600;
+  font-size: var(--pa-size-lg);
   line-height: 1;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   text-decoration: none;
   color: var(--c-slate-72);
 }
@@ -135,7 +133,7 @@ body {
   padding: var(--space-6) var(--space-12);
   border: 1px solid var(--pa-line);
   border-radius: var(--radius-999);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   color: var(--pa-sub);
 }
 .pa-connection-quiet {
@@ -265,7 +263,7 @@ html:has(main.pa-frame) {
 .pa-help {
   flex: 1 1 100%;
   margin: var(--space-2) 0 0;
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   line-height: 1.55;
   color: var(--pa-faint);
 }
@@ -300,7 +298,6 @@ html:has(main.pa-frame) {
   margin-bottom: 0;
 }
 .pa-input[type="password"] {
-  letter-spacing: var(--pa-track-caps);
 }
 /* Spec 0154 — the invited email on Create your account: shown, not typed. */
 .pa-input-readonly {
@@ -312,7 +309,7 @@ html:has(main.pa-frame) {
  * Every button outside the game screen is one of these: main (filled gold,
  * one per panel), second (gold outline), plain (grey outline, the default),
  * quiet (no outline) and danger (red outline, never beside a main one); in
- * two sizes, 40 px and 32 px (pa-btn-sm), all Barlow capitals.
+ * two sizes, 40 px and 32 px (pa-btn-sm), all Inter but the gold one (spec 0288).
  * Spec 0234 (Phase 12 Decision 102 S2 A, Canvas 42 S1 A / Canvas 43 S2 A):
  * the game's button look -- the game's gold, 8 px corners, the white focus
  * ring with its dark halo, the outlined second button and the game's letter
@@ -333,15 +330,10 @@ html:has(main.pa-frame) {
   border-radius: var(--radius-8);
   background: transparent;
   color: var(--pa-ink);
-  font-family: var(--pa-display);
-  /* 700, the display face's preloaded weight (P11-E14): at 600, as on the
-     canvas, Sign in and the Deck Depot fetched one more font file. */
-  font-weight: 700;
+  font-family: var(--pa-text);
+  font-weight: 600;
   font-size: var(--pa-size-base);
   line-height: 1;
-  /* The game's letter spacing (game.css .gs-win-btn; fixes0234 holds them equal). */
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -363,6 +355,8 @@ html:has(main.pa-frame) {
   border-color: var(--c-main-edge);
   background: linear-gradient(180deg, var(--c-main-top), var(--c-main-bottom));
   color: var(--c-main-ink);
+  font-size: var(--pa-size-lg);
+  font-family: var(--pa-card);
 }
 .pa-btn-main:hover:not(:disabled) {
   background: linear-gradient(180deg, var(--c-main-top), var(--c-main-bottom));
@@ -396,6 +390,9 @@ html:has(main.pa-frame) {
   padding: 0 var(--space-12);
   font-size: var(--pa-size-md);
 }
+.pa-btn-main.pa-btn-sm {
+  font-size: var(--pa-size-base);
+}
 .pa-btn-quiet.pa-btn-sm {
   padding: 0 var(--space-8);
 }
@@ -414,12 +411,10 @@ html:has(main.pa-frame) {
   border-radius: var(--radius-8);
   background: transparent;
   color: var(--pa-ink);
-  font-family: var(--pa-display);
-  font-weight: 700;
+  font-family: var(--pa-text);
+  font-weight: 600;
   font-size: var(--pa-size-md);
   line-height: 1.15;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   cursor: pointer;
 }
 .pa-choice:hover {
@@ -498,8 +493,9 @@ html:has(main.pa-frame) {
   place-items: center;
   background: var(--pa-off-dot);
   color: var(--c-white);
-  font-family: var(--pa-display);
-  font-weight: 700;
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
   font-size: var(--pa-size-md);
   line-height: 1;
 }
@@ -517,7 +513,7 @@ html:has(main.pa-frame) {
 .pa-notice-sub {
   display: block;
   margin-top: var(--space-4);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   color: var(--c-slate-66);
 }
 .pa-notice-bad {
@@ -559,9 +555,8 @@ html:has(main.pa-frame) {
 
 /* --- headings, panels, names, status words and tags (spec 0132) ----------
  * The type roles (canvas 0, section B): page title and panel title in the
- * card-title face, names of things in it too, group labels in Barlow
- * capitals, numbers in Barlow bold with even digits, reading text in Segoe.
- * Player names stay in the reading face. Headings keep a fixed line height,
+ * card-title face, players' and decks' names in it too; labels, numbers and
+ * reading text in Inter (spec 0288). Headings keep a fixed line height,
  * so the swap from the fallback face (font-display: swap) moves nothing. */
 
 /* The page title row: title, sub-line, the page's actions, a short gold rule. */
@@ -587,10 +582,9 @@ html:has(main.pa-frame) {
 .pa-page-title {
   margin: 0;
   font-family: var(--pa-card);
-  font-weight: 700;
-  font-size: var(--pa-size-title);
+  font-weight: 600;
+  font-size: var(--pa-size-2xl);
   line-height: var(--lh-1-1);
-  letter-spacing: 0.005em;
   color: var(--pa-ink-hi);
 }
 .pa-page-actions {
@@ -616,8 +610,8 @@ html:has(main.pa-frame) {
 .pa-panel-title {
   margin: 0;
   font-family: var(--pa-card);
-  font-weight: 700;
-  font-size: var(--pa-size-panel);
+  font-weight: 600;
+  font-size: var(--pa-size-xl);
   line-height: var(--lh-1-1);
   letter-spacing: normal;
   text-transform: none;
@@ -641,11 +635,11 @@ html:has(main.pa-frame) {
   align-items: center;
   gap: var(--space-10);
   margin: var(--space-6) 0 var(--space-10);
-  font-family: var(--pa-display);
+  font-family: var(--pa-text);
   font-weight: 600;
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-xs);
   line-height: 1;
-  letter-spacing: 0.14em;
+  letter-spacing: var(--pa-track-label);
   text-transform: uppercase;
   color: var(--pa-brass-soft);
 }
@@ -659,7 +653,7 @@ html:has(main.pa-frame) {
 /* The names of things: rooms, decks, records, badges. */
 .pa-name {
   font-family: var(--pa-card);
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--pa-size-lg);
   line-height: 1.2;
   color: var(--pa-ink);
@@ -668,8 +662,8 @@ html:has(main.pa-frame) {
   font-size: var(--pa-size-xl);
 }
 .pa-number {
-  font-family: var(--pa-display);
-  font-weight: 700;
+  font-family: var(--pa-text);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -706,11 +700,11 @@ html:has(main.pa-frame) {
   border-radius: var(--radius-4);
   background: var(--c-slate-15);
   color: var(--c-slate-81);
-  font-family: var(--pa-display);
+  font-family: var(--pa-text);
   font-weight: 600;
   font-size: var(--pa-size-xs);
   line-height: 1;
-  letter-spacing: 0.1em;
+  letter-spacing: var(--pa-track-label);
   text-transform: uppercase;
 }
 .pa-tag-gold {
@@ -785,7 +779,7 @@ html:has(main.pa-frame) {
 .pa-signin-forgot {
   margin: var(--space-14) 0 0;
   text-align: center;
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   line-height: 1.5;
   color: var(--pa-muted);
 }
@@ -859,8 +853,8 @@ html:has(main.pa-frame) {
   color: var(--c-white);
   display: grid;
   place-items: center;
-  font-size: var(--pa-size-sm);
-  font-weight: 700;
+  font-size: var(--pa-size-md);
+  font-weight: 600;
   line-height: 1;
   pointer-events: none;
   opacity: 0;
@@ -903,7 +897,7 @@ html:has(main.pa-frame) {
   display: grid;
   place-items: center;
   font-size: var(--pa-size-xs);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
 }
 .pa-check-rule-ok {

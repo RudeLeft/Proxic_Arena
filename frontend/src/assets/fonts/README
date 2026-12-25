@@ -7,5 +7,6 @@ Spec 0132 measured a trimmed copy (35,724 -> 25,248 bytes); the owner kept
 the full file (2026-12-03) so the battlefield stays pixel-identical (the
 trim let the font's own "n before g" join take effect).
 
-**barlow-condensed-\*.woff2** are the display face (spec 0017; Google Fonts'
-files, SIL Open Font License, `OFL-barlow.txt`). See `styles.css`.
+**inter-\*.woff2** are the reading face (spec 0288; github.com/rsms/inter 4.1,
+SIL Open Font License, `OFL-inter.txt`): Regular and Semibold are preloaded;
+the italic, and the Bold of the life totals, load when drawn. See `styles.css`.

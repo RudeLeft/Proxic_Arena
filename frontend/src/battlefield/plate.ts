@@ -19,10 +19,10 @@ const EDGE = 2;
 const SIDE = 1;
 const PAD = 8;
 const GAP = 8;
-const HEAD_H = 55;
+const HEAD_H = 68;
 export const PILE_H = 44;
 const PILE_GAP = 4;
-const LIFE_W = 47;
+const LIFE_W = 58;
 /** Its content, left to right. */
 export const INNER_LEFT = PLATE_LEFT + SIDE + PAD;
 export const INNER_W = PLATE_W - 2 * (SIDE + PAD);
@@ -46,7 +46,15 @@ export const LIFE_Y: Record<Side, number> = {
   viewer: (HEAD.viewer.top + HEAD.viewer.bottom) / 2,
 };
 
-/** One pile's width, and the middle of the [i]th of [n] in the row. */
-export const pileW = (n: number) => (INNER_W - (n - 1) * PILE_GAP) / n;
-export const pileX = (i: number, n: number) =>
-  INNER_LEFT + i * (pileW(n) + PILE_GAP) + pileW(n) / 2;
+/** Four piles across: each as wide as its name asks (game.css `.gs-zones` with your Sideboard). */
+export const FOUR_PILES = [44, 54, 35, 53] as const;
+
+/** The [i]th pile's width in a row of [n] (the Library's by default). */
+export const pileW = (n: number, i = 0) =>
+  n === 4 ? FOUR_PILES[i]! : (INNER_W - (n - 1) * PILE_GAP) / n;
+/** The middle of the [i]th of [n] in the row. */
+export function pileX(i: number, n: number): number {
+  let left = INNER_LEFT;
+  for (let before = 0; before < i; before++) left += pileW(n, before) + PILE_GAP;
+  return left + pileW(n, i) / 2;
+}

@@ -11,6 +11,7 @@
 // code a stranger receives with the sign-in screen, avatar pictures and
 // all. Now it loads only after signing in (routes.tsx, lazily).
 
+import { Sign } from "./Sign";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { AccountDiscord } from "./AccountDiscord";
@@ -196,7 +197,9 @@ function ProfilePanel() {
               }}
             >
               {open ? "Close" : "Change avatar"}
-              <span className="pa-avatar-toggle-mark">{open ? "▴" : "▾"}</span>
+              <span className="pa-avatar-toggle-mark">
+                <Sign of={open ? "up" : "down"} />
+              </span>
             </button>
           </div>
         </div>

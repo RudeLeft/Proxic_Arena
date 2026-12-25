@@ -17,113 +17,43 @@
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
+  /* The font's own numbers (74% and 20%) draw its capitals above a line's
+     middle; the same height moved down a little stands them in it (spec 0288). */
+  ascent-override: 80%;
+  descent-override: 14%;
 }
 
-/* P11-E14 -- the display face's letters beyond Latin (Latin Extended,
-   Vietnamese), for the three weights that had them: the same files
-   @fontsource/barlow-condensed shipped, now declared once, here. They are
-   declared BEFORE the Latin faces below so those are tried first for every
-   letter, as before (a later @font-face is checked first); these load only
-   for a letter the Latin file lacks. SIL Open Font License,
-   assets/fonts/OFL-barlow.txt. */
-
+/* Spec 0288 (Decision 165) -- Inter, for everything that is read, counted or
+   typed: Regular, its italic, Semibold, and Bold for the life totals alone.
+   The project's own files (github.com/rsms/inter 4.1), SIL Open Font License,
+   assets/fonts/OFL-inter.txt. */
 @font-face {
-  font-family: "Barlow Condensed";
-  src: url("./assets/fonts/barlow-condensed-vietnamese-500.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-  unicode-range:
-    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301,
-    U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
-}
-
-@font-face {
-  font-family: "Barlow Condensed";
-  src: url("./assets/fonts/barlow-condensed-latin-ext-500.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-  unicode-range:
-    U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
-    U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-@font-face {
-  font-family: "Barlow Condensed";
-  src: url("./assets/fonts/barlow-condensed-vietnamese-600.woff2") format("woff2");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-  unicode-range:
-    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301,
-    U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
-}
-
-@font-face {
-  font-family: "Barlow Condensed";
-  src: url("./assets/fonts/barlow-condensed-latin-ext-600.woff2") format("woff2");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-  unicode-range:
-    U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
-    U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-@font-face {
-  font-family: "Barlow Condensed";
-  src: url("./assets/fonts/barlow-condensed-vietnamese-700.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-  unicode-range:
-    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301,
-    U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
-}
-
-@font-face {
-  font-family: "Barlow Condensed";
-  src: url("./assets/fonts/barlow-condensed-latin-ext-700.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-  unicode-range:
-    U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
-    U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-/* The display face, --pa-display (spec 0017). It was only named, never
-   shipped, so a player without it installed saw Segoe UI (owner
-   2026-11-04). Google Fonts' Latin files, the four weights the app uses;
-   SIL Open Font License, assets/fonts/OFL-barlow.txt. */
-@font-face {
-  font-family: "Barlow Condensed";
-  src: url("./assets/fonts/barlow-condensed-400.woff2") format("woff2");
-  font-weight: 100 400;
+  font-family: "Inter";
+  src: url("./assets/fonts/inter-400.woff2") format("woff2");
+  font-weight: 100 500;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Barlow Condensed";
-  src: url("./assets/fonts/barlow-condensed-500.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
+  font-family: "Inter";
+  src: url("./assets/fonts/inter-400-italic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Barlow Condensed";
-  src: url("./assets/fonts/barlow-condensed-600.woff2") format("woff2");
+  font-family: "Inter";
+  src: url("./assets/fonts/inter-600.woff2") format("woff2");
   font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Barlow Condensed";
-  src: url("./assets/fonts/barlow-condensed-700.woff2") format("woff2");
+  font-family: "Inter";
+  src: url("./assets/fonts/inter-700.woff2") format("woff2");
   font-weight: 700 900;
   font-style: normal;
   font-display: swap;
@@ -141,23 +71,22 @@
      the app is one of these; a unit test (typeScale.test.ts) fails on
      any other. In rem, so a player's own browser text size is followed
      (owner T2): 1rem is 16px by default. Nothing under 12px (T1). */
-  --pa-display: "Barlow Condensed", "Segoe UI", system-ui, sans-serif;
-  --pa-text: "Segoe UI", system-ui, sans-serif;
-  --pa-mono: ui-monospace, Consolas, monospace; /* codes and links to copy */
-  /* Spec 0032: the battlefield's card-title face; falls back to the display face. */
-  --pa-card: "Proxic Card Title", "Barlow Condensed", "Segoe UI", system-ui, sans-serif;
-  --pa-size-xs: 0.75rem; /* 12px: spaced-capital labels, tiny tags */
-  --pa-size-sm: 0.8125rem; /* 13px: times, meta lines, notes */
-  --pa-size-md: 0.875rem; /* 14px: secondary text, small buttons */
-  --pa-size-base: 1rem; /* 16px: reading text, inputs, rows */
-  --pa-size-lg: 1.125rem; /* 18px: card titles, room names, buttons */
-  --pa-size-xl: 1.5rem; /* 24px: page and room titles, big names */
-  --pa-size-panel: 1.3125rem; /* 21px: a panel's title (spec 0132) */
-  --pa-size-2xl: 2rem; /* 32px: the largest headings */
-  --pa-size-title: 2.125rem; /* 34px: a page's title (spec 0132) */
-  --pa-size-result: 5rem; /* 80px: the game's result banner only (Phase 9 W-24) */
-  --pa-track-caps: 0.12em; /* spaced capitals */
-  --pa-track-button: 0.08em; /* buttons */
+  /* Spec 0288 (Decision 165) -- two faces. --pa-card (Beleren) gives
+     something its name: titles, players, decks, the menu and the gold
+     buttons. --pa-text (Inter) is everything else. */
+  --pa-text: "Inter", "Segoe UI", system-ui, sans-serif;
+  --pa-card: "Proxic Card Title", "Inter", "Segoe UI", system-ui, sans-serif;
+  --pa-size-xs: 0.75rem; /* 12px: small labels in capitals, tags */
+  --pa-size-md: 0.875rem; /* 14px: notes, chat, rows, small buttons */
+  --pa-size-base: 1rem; /* 16px: reading text, inputs, buttons */
+  --pa-size-lg: 1.125rem; /* 18px: player and deck names, menu, gold buttons */
+  --pa-size-xl: 1.375rem; /* 22px: a panel's or window's title, a rating */
+  --pa-size-2xl: 1.75rem; /* 28px: a page's title, records */
+  /* The game's side rail is drawn 1.2 times on a 1080-high screen: 12 and 48 there. */
+  --pa-size-rail: 0.625rem; /* 10px: the piles' names */
+  --pa-size-life: 2.5rem; /* 40px: life totals */
+  --pa-size-result: 5rem; /* 80px: the game's result banner */
+  --pa-track-label: 0.06em; /* small labels in capitals */
   /* Spec 0168 (AGENTS UI-008) -- the five sizes of every player picture and
      deck icon, the picture itself (rings and borders outside it). The same
      numbers as pictureSizes.ts; avatarSizes.test.ts fails on any other. */
@@ -187,10 +116,23 @@ main {
   padding: var(--space-40) var(--space-20) var(--space-64);
 }
 
+/* Two weights (spec 0288): a browser's own bold is heavier than Semibold. */
+b,
+strong,
+th,
+h1,
+h2,
+h3 {
+  font-weight: 600;
+}
+code,
+pre {
+  font-family: var(--pa-text);
+}
+
 h1 {
   margin: 0;
   font-size: var(--pa-size-xl);
-  letter-spacing: 0.16em;
   font-weight: 600;
 }
 
@@ -200,7 +142,14 @@ h2 {
   font-weight: 600;
 }
 
+/* A drawn sign (Sign.tsx) stands on the words' line. */
+.pa-sign {
+  flex: none;
+  vertical-align: -0.125em;
+}
+
 button {
+  font-family: var(--pa-text);
   background: var(--c-blue-20b);
   color: var(--text);
   border: 1px solid var(--line);

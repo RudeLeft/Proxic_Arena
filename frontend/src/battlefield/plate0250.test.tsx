@@ -15,7 +15,16 @@ import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { asPlayerStates, reduceMatch, type MatchState, type PlayerState } from "../match";
 import { endLifeSteps } from "./lifeTicks";
 import { plateNotePlace } from "./ControlNote";
-import { INNER_LEFT, INNER_W, PILES, PLATE_BOTTOM, PLATE_LEFT, PLATE_TOP, PLATE_W } from "./plate";
+import {
+  FOUR_PILES,
+  INNER_LEFT,
+  INNER_W,
+  PILES,
+  PLATE_BOTTOM,
+  PLATE_LEFT,
+  PLATE_TOP,
+  PLATE_W,
+} from "./plate";
 import {
   RING_WORDS,
   completedLine,
@@ -770,8 +779,11 @@ describe("F-0250-I · the plate's places: plate.ts and game.css say the same", (
     expect(px(".gs-seat", "width")).toBe(PLATE_W);
     expect(px(".gs-seat-opponent", "top")).toBe(PLATE_TOP);
     expect(px(".gs-seat-viewer", "bottom")).toBe(900 - PLATE_BOTTOM);
-    expect(px(".gs-seat-head", "height")).toBe(55);
+    expect(px(".gs-seat-head", "height")).toBe(68);
     expect(px(".gs-zone", "height")).toBe(PILES.viewer.bottom - PILES.viewer.top);
+    const four = css.split('\n.gs-zones:has([data-zone-tile$="sideboard"]) {')[1]!.split("}")[0]!;
+    expect(four).toContain(`grid-template-columns: ${FOUR_PILES.map((w) => `${w}fr`).join(" ")};`);
+    expect(FOUR_PILES.reduce<number>((sum, w) => sum + w, 0) + 3 * 4).toBe(INNER_W);
     // The same margin both sides, and the content inside the column.
     expect(PLATE_LEFT * 2 + PLATE_W).toBeCloseTo(235.4);
     expect(INNER_LEFT + INNER_W).toBeLessThan(235.4 - PLATE_LEFT);

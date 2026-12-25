@@ -436,10 +436,8 @@
 
   /* Spec 0226 -- Font weights (font-weight, and the weight in a font shorthand). */
   --weight-400: 400;
-  --weight-500: 500;
   --weight-600: 600;
   --weight-700: 700;
-  --weight-800: 800;
 
   /* Spec 0226 -- Line heights (line-height, and the one after the / in a font
      shorthand): a plain number, or px / em when the unit is written. */

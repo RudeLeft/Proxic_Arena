@@ -805,7 +805,7 @@ test("the Hall: Belt hero, podium with First centred and tallest, one screen (sp
     // spec 0041 -- the longest a name may be (12), with a space and without,
     // on ONE line, made smaller if need be (all-W names may still be cut:
     // owner 2026-10-30); and a short one in the
-    // fallback face shown until Barlow loads (RudeLeft was cut at 1366 that
+    // fallback face shown until the font loads (RudeLeft was cut at 1366 that
     // way, 2026-10-29). The place keeps its height.
     const long = await page.evaluate(async () => {
       const frame = () => new Promise((done) => requestAnimationFrame(() => done(null)));
@@ -1082,7 +1082,7 @@ test("spec 0149: the leaderboard the whole width, five rows showing; the Records
 
   // (5) The columns size to their content: every deck name whole but the very
   // long one, which ends in "..."; the table never wider than its box, even
-  // with 12-letter names and the row with every badge (CI Linux: no Segoe).
+  // with 12-letter names and the row with every badge.
   const fit = await list.evaluate(async (wrap, long) => {
     const frame = () => new Promise((done) => requestAnimationFrame(() => done(null)));
     for (const b of wrap.querySelectorAll<HTMLElement>(".pa-hp-player b")) {

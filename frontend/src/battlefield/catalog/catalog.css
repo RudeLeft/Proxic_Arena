@@ -154,7 +154,7 @@
 .ct-family-head h2 {
   display: inline;
   margin: 0 12px 0 0;
-  font-family: var(--pa-display);
+  font-family: var(--pa-text);
   font-size: 1.3rem;
   color: var(--c-gold);
   text-transform: uppercase;

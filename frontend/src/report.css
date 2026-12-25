@@ -52,7 +52,7 @@
   font-family: var(--pa-text);
 }
 /* Spec 0132 -- the title is the panel top (.pa-panel-head, base.css); the
-   two kinds are tabs in the top bar's Barlow capitals under it. */
+   two kinds are tabs under it. */
 .pa-report-head {
   flex: none;
 }
@@ -92,11 +92,11 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   color: var(--c-slate-81);
 }
 .pa-report-note {
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   color: var(--c-slate-66);
 }
 .pa-report-field select,
@@ -174,7 +174,7 @@
   background: var(--c-sand-13);
   color: var(--c-gold-86);
   font: inherit;
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   cursor: pointer;
 }
 .pa-report-choice {
@@ -184,7 +184,7 @@
 }
 .pa-report-choice legend {
   margin-bottom: var(--space-6);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   color: var(--c-slate-81);
 }
 .pa-report-choice div {
@@ -210,7 +210,7 @@
   border: 1px dashed var(--c-slate-35);
   border-radius: var(--radius-8);
   color: var(--c-slate-66);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   cursor: pointer;
 }
 .pa-report-drop input {
@@ -227,7 +227,7 @@
   border: 1px solid var(--c-slate-18);
   border-radius: var(--radius-8);
   background: var(--c-slate-4);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   line-height: 1.45;
 }
 .pa-report-sentwith b {
@@ -280,7 +280,7 @@
 .pa-report-sent-title {
   font-family: var(--pa-card);
   font-size: var(--pa-size-xl);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--c-gold-86);
 }
 
@@ -293,9 +293,10 @@
   background: var(--c-red-43);
   color: var(--c-white);
   flex: none;
-  font-family: var(--pa-display);
-  font-size: var(--pa-size-sm);
-  font-weight: 700;
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--pa-size-md);
+  font-weight: 600;
   white-space: nowrap;
 }
 .pa-reports-filters {
@@ -340,7 +341,7 @@
 .pa-reports-number,
 .pa-reports-meta {
   color: var(--c-slate-66);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
 }
 .pa-reports-summary {
   overflow: hidden;
@@ -353,7 +354,7 @@
   padding: var(--space-2) var(--space-8);
   border-radius: var(--radius-12);
   font-size: var(--pa-size-xs);
-  font-weight: 700;
+  font-weight: 600;
 }
 .pa-reports-kind-problem {
   background: var(--c-red-12);
@@ -461,7 +462,7 @@
   background: var(--c-slate-4);
   color: var(--c-slate-96);
   font: inherit;
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
 }
 .pa-report-answers .pa-btn {
   align-self: flex-start;
@@ -499,7 +500,7 @@
   overflow: auto;
   background: var(--c-slate-4);
   color: var(--c-slate-81);
-  font-family: var(--pa-mono);
+  font-family: var(--pa-text);
   font-size: var(--pa-size-xs);
   line-height: 1.7;
   white-space: pre-wrap;

@@ -60,9 +60,9 @@
 .gs-ring-words {
   position: relative;
   margin: 0;
-  font-family: var(--pa-display);
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
   font-size: var(--pa-size-lg);
-  letter-spacing: var(--pa-track-button);
   color: var(--c-slate-88);
   text-shadow: var(--text-shadow-ring-words);
   transition: opacity var(--t-250) ease;
@@ -217,8 +217,8 @@
 .gs-seat-head {
   display: flex;
   align-items: center;
-  gap: var(--space-7);
-  height: 55px;
+  gap: var(--space-5);
+  height: 68px;
 }
 .gs-life-face {
   position: relative;
@@ -244,8 +244,7 @@
   text-overflow: ellipsis;
   font-family: var(--pa-card);
   font-size: var(--pa-size-base);
-  font-weight: var(--weight-700);
-  letter-spacing: 0.01em;
+  font-weight: var(--weight-600);
   line-height: var(--lh-1-1);
   color: var(--c-slate-96);
 }
@@ -257,20 +256,22 @@
   position: relative;
   isolation: isolate;
   flex: none;
-  width: 47px;
-  height: 55px;
+  width: 58px;
+  height: 68px;
   margin: 0;
-  padding: 0 0 var(--space-8);
+  padding: 0 0 var(--space-9);
   border: 0;
   background: none;
   color: var(--c-white);
-  font-family: var(--pa-card);
+  font-family: var(--pa-text);
   font-weight: var(--weight-700);
-  /* Spec 0103, item 6 -- "Bigger text": --bf-text-scale (1.25 when on). */
-  font-size: calc(var(--pa-size-xl) * var(--bf-text-scale, 1));
+  /* Spec 0288: larger than "Bigger text" made it before, so that switch leaves it. */
+  font-size: var(--pa-size-life);
   font-variant-numeric: tabular-nums;
   text-shadow: var(--text-shadow-life);
   cursor: default;
+  line-height: var(--lh-1);
+  letter-spacing: -0.05em;
 }
 /* The shield's picture (an element since spec 0089, so it can dim, glow
    and break apart at the end of the game). */
@@ -362,9 +363,7 @@
 /* Spec 0067, item 8 (A) -- three characters ("-12", "100") fit the same
    shield: the number a little smaller, the plate unchanged. */
 .gs-life-long {
-  /* 18px: the scale's step nearest the canvas's 19. */
-  font-size: calc(var(--pa-size-lg) * var(--bf-text-scale, 1));
-  letter-spacing: -0.02em;
+  font-size: var(--pa-size-2xl);
 }
 /* The piles in one row (spec 0250): each zone's picture at the right of its
    tile, the count large on the left over it, the word under the count. */
@@ -375,6 +374,10 @@
   grid-auto-columns: minmax(0, 1fr);
   gap: var(--space-4);
   margin-top: var(--space-8);
+}
+/* Four across: each as wide as its name asks (plate.ts FOUR_PILES). */
+.gs-zones:has([data-zone-tile$="sideboard"]) {
+  grid-template-columns: 44fr 54fr 35fr 53fr;
 }
 /* Spec 0088 (owner Q4 C) -- a library's top card the viewer may see
    (Courser of Kruphix's, Bolas's Citadel's): small at the right of the
@@ -474,8 +477,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   position: absolute;
   left: 5px;
   top: 4px;
-  font-family: var(--pa-card);
-  font-weight: var(--weight-700);
+  font-family: var(--pa-text);
+  font-weight: var(--weight-600);
   font-size: var(--pa-size-lg);
   line-height: var(--lh-1);
   font-variant-numeric: tabular-nums;
@@ -488,9 +491,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   right: 0;
   bottom: 4px;
   white-space: nowrap;
-  font-family: var(--pa-display);
-  font-size: var(--pa-size-xs);
-  /* "Graveyard" whole in a row of four. */
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--pa-size-rail);
   letter-spacing: -0.02em;
   font-weight: var(--weight-600);
   line-height: var(--lh-1);
@@ -520,21 +523,18 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-zone-empty .gs-zone-n {
   color: var(--c-lose-text);
 }
-/* "Next draw loses": one line in a row of three, two under the count in a row of four. */
+/* "Next draw loses": two lines under the count. */
+.gs-zone-empty .gs-zone-n {
+  top: 1px;
+}
 .gs-zone-empty .gs-zone-key {
   left: 3px;
-  letter-spacing: -0.05em;
+  bottom: 2px;
+  white-space: normal;
   color: var(--c-red-90);
 }
 .gs-zone-empty .gs-zone-art {
   display: none;
-}
-.gs-zones:has([data-zone-tile$="sideboard"]) .gs-zone-empty .gs-zone-n {
-  top: 1px;
-}
-.gs-zones:has([data-zone-tile$="sideboard"]) .gs-zone-empty .gs-zone-key {
-  bottom: 2px;
-  white-space: normal;
 }
 
 /* Spec 0034 (B2, Seal) — a dark rounded button with a gold edge, a coin
@@ -587,10 +587,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   transform-origin: top left;
 }
 .gs-next-cap {
-  font-family: var(--pa-display);
-  font-size: var(--pa-size-sm);
-  font-weight: var(--weight-700);
-  letter-spacing: 0.06em;
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-xs);
+  font-weight: var(--weight-600);
+  letter-spacing: var(--pa-track-label);
   text-transform: uppercase;
 }
 .gs-next-cap,
@@ -603,7 +603,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-next-small {
   padding-block: var(--space-4);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
 }
 .gs-next-small > .gs-next-name {
   font-size: var(--pa-size-md);
@@ -633,10 +633,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   transform-origin: top left;
 }
 .gs-card-note-kicker {
-  font-family: var(--pa-display);
-  font-size: var(--pa-size-sm);
-  font-weight: var(--weight-700);
-  letter-spacing: 0.06em;
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-xs);
+  font-weight: var(--weight-600);
+  letter-spacing: var(--pa-track-label);
   text-transform: uppercase;
   color: var(--c-slate-72);
 }
@@ -860,11 +860,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   background: var(--c-gold-6);
   color: var(--c-gold);
   cursor: pointer;
-  font-family: var(--pa-display);
-  font-weight: var(--weight-700);
+  font-family: var(--pa-text);
+  font-weight: var(--weight-600);
   font-size: var(--pa-size-base);
-  letter-spacing: var(--pa-track-caps);
-  text-transform: uppercase;
 }
 /* Spec 0043's "Let it all resolve", beside the act button: in "All
    attack"'s place above it. Unplaced, it sat at the top of the column over
@@ -912,11 +910,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-act-word {
   font-family: var(--pa-card);
-  font-weight: var(--weight-700);
-  font-size: var(--pa-size-md);
+  font-weight: var(--weight-600);
+  font-size: var(--pa-size-base);
   line-height: var(--lh-1-1);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 .gs-act-sub {
   font-size: var(--pa-size-xs);
@@ -932,10 +928,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-waiting-word {
   line-height: var(--lh-1-15);
   font-family: var(--pa-card);
-  font-weight: var(--weight-700);
-  font-size: var(--pa-size-md);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: var(--weight-600);
+  font-size: var(--pa-size-base);
   color: var(--c-grey-59);
 }
 /* Spec 0104 (owner 2026-11-19): what they are doing is never cut off --
@@ -1041,8 +1035,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   align-items: center;
   gap: var(--space-6);
   height: 20px;
-  font-family: var(--pa-display);
-  font-weight: var(--weight-700);
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-600);
   white-space: nowrap;
   color: var(--c-slate-92);
 }
@@ -1062,8 +1057,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   min-width: 0;
   overflow: hidden;
   font-size: var(--pa-size-base);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 .gs-whose-mine {
   color: var(--c-gold-edge);
@@ -1125,16 +1118,15 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   white-space: nowrap;
 }
 .gs-step-word {
-  font-family: var(--pa-display);
+  font-family: var(--pa-text);
   font-size: var(--pa-size-base);
-  font-weight: var(--weight-700);
+  font-weight: var(--weight-600);
   line-height: var(--lh-1);
-  text-transform: uppercase;
   color: var(--c-gold-86);
 }
 .gs-step-part {
-  font-size: var(--pa-size-sm);
-  font-weight: var(--weight-700);
+  font-size: var(--pa-size-md);
+  font-weight: var(--weight-600);
   color: var(--c-gold-edge);
 }
 .gs-step-next {
@@ -1195,7 +1187,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border: var(--border-1) solid var(--c-window-edge);
   border-radius: var(--radius-8);
   background: var(--c-window);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   color: var(--c-orange-78);
 }
 
@@ -1328,8 +1320,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   box-sizing: border-box;
   display: grid;
   place-items: center;
-  font-family: var(--pa-card);
-  font-weight: var(--weight-700);
+  font-family: var(--pa-text);
+  font-weight: var(--weight-600);
   font-size: var(--pa-size-lg);
   color: var(--c-white);
 }
@@ -1359,7 +1351,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-ab-why {
   font-style: normal;
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   color: var(--c-orange-74);
 }
 /* Spec 0057, item 5 -- a card that can be played or thrown away for
@@ -1380,10 +1372,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-8);
-  font-weight: var(--weight-700);
+  font-weight: var(--weight-600);
 }
 .gs-ab-line {
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   line-height: var(--lh-1-35);
 }
 /* Spec 0256 item 15 -- one it can't pay for now is any option, dimmed: only
@@ -1793,7 +1785,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   box-sizing: border-box;
   display: grid;
   place-items: center;
-  font-weight: var(--weight-700);
+  font-weight: var(--weight-600);
   font-size: calc(var(--card-h) * 0.09);
 }
 /* Spec 0238 -- still with reduced motion. */
@@ -1913,7 +1905,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .bf-gem b {
   position: relative;
   font-family: var(--pa-card);
-  font-weight: var(--weight-700);
+  font-weight: var(--weight-600);
   font-size: calc(var(--card-h) * 0.095);
   line-height: var(--lh-1);
   color: var(--c-main-ink);
@@ -1944,7 +1936,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 /* "1 of 2" in the window, in the gem's lettering. */
 .gs-pick-count {
   font-family: var(--pa-card);
-  font-weight: var(--weight-700);
+  font-weight: var(--weight-600);
 }
 .gs-life .bf-gem {
   --card-h: 64px;
@@ -1980,7 +1972,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-radius: var(--radius-round);
   font-style: normal;
   font-family: var(--pa-card);
-  font-weight: var(--weight-700);
+  font-weight: var(--weight-600);
   font-size: calc(var(--card-h) * 0.2);
   line-height: var(--lh-1);
   color: var(--c-attack-ink);
@@ -2122,7 +2114,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-inspect-words-type {
   padding-bottom: var(--space-8);
   border-bottom: var(--border-1) solid var(--c-slate-28);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   font-style: normal;
   color: var(--c-grey-70);
 }
@@ -2166,7 +2158,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-inspect-merged-note {
   color: var(--c-grey-59);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
 }
 /* Spec 0045 -- a stack object's facts, label beside words. */
 .gs-inspect-facts {
@@ -2197,9 +2189,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-cu-title {
   margin: 0 0 var(--space-4);
   color: var(--c-gold-69);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-xs);
   font-weight: var(--weight-600);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--pa-track-label);
   text-transform: uppercase;
 }
 .gs-cu-list {
@@ -2221,7 +2213,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-cu-printed {
   margin: 0 0 var(--space-4);
   color: var(--c-window-muted);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
 }
 .gs-cu-sticker {
   font-family: var(--pa-card);
@@ -2240,15 +2232,15 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-cu-pt td.gs-cu-num {
   padding-left: var(--space-16);
   text-align: right;
-  font-family: var(--pa-display);
-  font-weight: var(--weight-700);
+  font-family: var(--pa-text);
+  font-weight: var(--weight-600);
   font-variant-numeric: tabular-nums;
 }
 .gs-cu-pt tr[data-row="total"] td {
   border-top: var(--border-1) solid var(--c-slate-31);
   padding-top: var(--space-3);
   color: var(--c-window-title);
-  font-weight: var(--weight-700);
+  font-weight: var(--weight-600);
 }
 .gs-cu-pt tr[data-row="damage"] td {
   color: var(--c-attack);
@@ -2398,7 +2390,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-ztray-plain span {
   color: var(--c-slate-66);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
 }
 .gs-ztray-many {
   position: absolute;
@@ -2409,7 +2401,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   padding: 0 var(--space-6);
   display: grid;
   place-items: center;
-  font-weight: var(--weight-700);
+  font-weight: var(--weight-600);
   font-size: var(--pa-size-base);
 }
 /* Spec 0245 (Decision 107 S9): what everybody saw happen to a hand since you looked. */
@@ -2430,7 +2422,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-radius: var(--radius-4);
   background: var(--c-slate-7);
   color: var(--c-grey-92);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   text-align: center;
 }
 .gs-inspect-chips {
@@ -2446,7 +2438,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border: var(--border-1) solid var(--c-slate-31);
   border-radius: var(--radius-999);
   background: var(--c-slate-18);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
 }
 .gs-viewer-title {
   margin: 0 0 var(--space-10);
@@ -2506,9 +2498,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-chat-panel .pa-panel-head h2 {
   margin: 0;
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-xs);
   font-weight: var(--weight-600);
-  letter-spacing: var(--pa-track-caps);
+  letter-spacing: var(--pa-track-label);
   text-transform: uppercase;
   color: var(--c-slate-86);
 }
@@ -2581,10 +2573,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-cw-title {
   margin-right: auto;
-  font-family: var(--pa-display);
-  font-size: var(--pa-size-sm);
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-xs);
   font-weight: var(--weight-600);
-  letter-spacing: var(--pa-track-caps);
+  letter-spacing: var(--pa-track-label);
   text-transform: uppercase;
   color: var(--c-slate-86);
 }
@@ -2600,7 +2592,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   flex: none;
   margin: 0;
   padding: var(--space-8) var(--space-14);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   color: var(--c-gold-86b);
   background: var(--c-sand-13);
   border-bottom: var(--border-1) solid var(--c-gold-25);
@@ -2624,11 +2616,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-radius: 0;
   background: transparent;
   color: var(--c-slate-66);
-  font-family: var(--pa-display);
+  font-family: var(--pa-text);
   font-size: var(--pa-size-base);
   font-weight: var(--weight-600);
-  letter-spacing: var(--pa-track-button);
-  text-transform: uppercase;
   cursor: pointer;
 }
 .gs-cw-tabs button.gs-cw-tab-on {
@@ -2639,7 +2629,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   min-width: 20px;
   padding: var(--space-1) var(--space-7);
   font-size: var(--pa-size-xs);
-  font-weight: var(--weight-700);
+  font-weight: var(--weight-600);
   letter-spacing: 0;
   line-height: var(--lh-1-4);
 }
@@ -2720,7 +2710,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   background: transparent;
   color: var(--c-slate-66);
   font-family: var(--pa-text);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   cursor: pointer;
 }
 .gs-log-filters button.gs-log-filter-on {
@@ -2753,10 +2743,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   background: var(--c-slate-7);
   border-top: var(--border-1) solid var(--c-slate-18);
   border-bottom: var(--border-1) solid var(--c-slate-18);
-  font-family: var(--pa-display);
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
   font-size: var(--pa-size-base);
   font-weight: var(--weight-600);
-  letter-spacing: 0.05em;
   color: var(--c-gold);
 }
 .gs-log-who {
@@ -2765,7 +2755,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-log-you {
   font-family: var(--pa-text);
   font-size: var(--pa-size-xs);
-  font-weight: var(--weight-500);
+  font-weight: var(--weight-600);
   letter-spacing: 0;
   color: var(--c-slate-66);
 }
@@ -2773,8 +2763,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   margin: var(--space-8) 0 var(--space-2);
   font-family: var(--pa-text);
   font-size: var(--pa-size-xs);
-  font-weight: var(--weight-500);
-  letter-spacing: var(--pa-track-button);
+  font-weight: var(--weight-600);
+  letter-spacing: var(--pa-track-label);
   text-transform: uppercase;
   color: var(--c-quiet);
 }
@@ -2829,7 +2819,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-log-total {
   margin-left: var(--space-6);
   white-space: nowrap;
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   color: var(--c-gold-edge);
 }
 .gs-log-pl {
@@ -2890,9 +2880,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border: var(--border-1) solid var(--c-slate-35);
   border-radius: var(--radius-12);
   text-align: center;
-  font-family: var(--pa-display);
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
   font-size: var(--pa-size-lg);
-  font-weight: var(--weight-700);
+  font-weight: var(--weight-600);
   color: var(--c-slate-92);
 }
 /* The window of its own: this page's styles, the chat window filling it. */
@@ -3017,11 +3008,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-over-title {
   margin: 0;
   font-family: var(--pa-card);
-  font-weight: var(--weight-700);
+  font-weight: var(--weight-600);
   font-size: var(--pa-size-result);
   line-height: var(--lh-1);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   text-align: center;
   color: var(--c-slate-88);
 }
@@ -3217,8 +3206,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-radius: var(--radius-4);
   background: var(--c-gold-edge);
   color: var(--c-gold-6);
-  font: var(--weight-700) var(--pa-size-xs) / var(--lh-1-2) var(--pa-display);
-  letter-spacing: 0.08em;
+  font: var(--weight-600) var(--pa-size-xs) / var(--lh-1-2) var(--pa-text);
+  letter-spacing: var(--pa-track-label);
   pointer-events: none;
 }
 
@@ -3287,7 +3276,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-radius: var(--radius-8);
   background: var(--c-slate-7);
   color: var(--c-slate-96);
-  font-family: var(--pa-display);
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
   font-size: var(--pa-size-base);
   font-weight: var(--weight-600);
   line-height: var(--lh-1);
@@ -3317,10 +3307,11 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-left: var(--border-1) solid var(--c-slate-28);
   border-radius: 0 var(--radius-8) var(--radius-8) 0;
   background: var(--c-slate-18);
+  font-family: var(--pa-text);
 }
 .gs-mark-n {
   color: var(--c-white);
-  font: var(--weight-700) var(--pa-size-lg) / var(--lh-1) var(--pa-card);
+  font: var(--weight-600) var(--pa-size-lg) / var(--lh-1) var(--pa-card);
   font-variant-numeric: tabular-nums;
 }
 /* Spec 0257 (Decision 124) -- "See all", the marks behind it named under it, wrapping. */
@@ -3337,8 +3328,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-mark-more b {
   color: var(--c-gold-edge);
-  letter-spacing: var(--pa-track-button);
-  text-transform: uppercase;
 }
 /* At most two lines, so a plate with many marks never grows past its room; the list names every one. */
 .gs-mark-more span {
@@ -3350,7 +3339,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   max-width: 100%;
   color: var(--c-slate-81);
   font-family: var(--pa-text);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   line-height: var(--lh-1-25);
   overflow-wrap: anywhere;
 }
@@ -3462,10 +3451,11 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-radius: var(--radius-8);
   background: var(--c-slate-4);
   color: var(--c-slate-96);
-  font: var(--weight-700) var(--pa-size-base) / var(--lh-1) var(--pa-card);
+  font: var(--weight-600) var(--pa-size-base) / var(--lh-1) var(--pa-card);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   cursor: help;
+  font-family: var(--pa-text);
 }
 .gs-mana-n {
   display: inline-flex;
@@ -3480,7 +3470,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   margin-left: auto;
   font-family: var(--pa-text);
   font-size: var(--pa-size-xs);
-  font-weight: var(--weight-500);
+  font-weight: var(--weight-600);
   color: var(--c-slate-66);
 }
 /* The note of a row pointed at: the sigil note's look, in larger words. */
@@ -3489,7 +3479,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-size: var(--pa-size-lg);
 }
 .gs-player-note .bf-sigil-note-words b {
-  font-size: var(--pa-size-panel);
+  font-size: var(--pa-size-xl);
 }
 .gs-player-note .gs-mark-tile {
   width: 40px;
@@ -3587,7 +3577,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   margin: 0;
   font-family: var(--pa-card);
   font-size: var(--pa-size-lg);
-  font-weight: var(--weight-700);
+  font-weight: var(--weight-600);
   line-height: var(--lh-1-2);
   color: var(--c-window-title);
 }
@@ -3595,10 +3585,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   margin: var(--space-10) 0 var(--space-3);
   padding-bottom: var(--space-3);
   border-bottom: var(--border-1) solid var(--c-moss-20b);
-  font-family: var(--pa-display);
-  font-size: var(--pa-size-sm);
-  font-weight: var(--weight-700);
-  letter-spacing: 0.06em;
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-xs);
+  font-weight: var(--weight-600);
+  letter-spacing: var(--pa-track-label);
   text-transform: uppercase;
   color: var(--c-gold-edge);
 }
@@ -3611,7 +3601,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-status-mark b {
   font-family: var(--pa-card);
   font-size: var(--pa-size-base);
-  font-weight: var(--weight-700);
+  font-weight: var(--weight-600);
   line-height: var(--lh-1-2);
   color: var(--c-white);
 }
@@ -3640,7 +3630,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-status-foot .gs-win-btn {
   padding: var(--space-6) var(--space-12);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
 }
 
 /* --- PHASE_09 W-00: one look for every game window ------------------------- */
@@ -3894,10 +3884,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-win-from,
 .gs-reveal-by {
   display: block;
-  font-family: var(--pa-display);
+  font-family: var(--pa-text);
   font-size: var(--pa-size-xs);
   font-weight: var(--weight-600);
-  letter-spacing: 0.1em;
+  letter-spacing: var(--pa-track-label);
   text-transform: uppercase;
   color: var(--c-gold-line);
 }
@@ -3921,6 +3911,11 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-8);
+}
+/* When the buttons need the row, "or hold Space" goes under Peek; the buttons stay side by side. */
+.gs-win-actions .gs-win-peek-hint {
+  flex: 1 1 88px;
+  min-width: 0;
 }
 .gs-win-peek-hint {
   display: inline-flex;
@@ -3958,7 +3953,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   align-items: center;
   gap: var(--space-6);
   padding: var(--space-6) var(--space-12);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   touch-action: none;
   user-select: none;
 }
@@ -3978,11 +3973,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-radius: var(--radius-8);
   background: transparent;
   color: var(--c-gold-line);
-  font-family: var(--pa-display);
+  font-family: var(--pa-text);
   font-size: var(--pa-size-md);
-  font-weight: var(--weight-700);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: var(--weight-600);
   cursor: pointer;
 }
 .gs-win-btn:hover:not(:disabled) {
@@ -4006,22 +3999,24 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-color: var(--c-main-edge);
   background: linear-gradient(180deg, var(--c-main-top), var(--c-main-bottom));
   color: var(--c-main-ink);
+  font-size: var(--pa-size-base);
+  font-family: var(--pa-card);
 }
 /* Spec 0242 (Decision 105 S5) -- the same button, smaller: in the card pop-up and
    the pile tabs, inside a spectator's chip, and beside the round corner buttons. */
 .gs-win-btn.gs-btn-small {
   padding: var(--space-6) var(--space-12);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
 }
 .gs-win-btn.gs-btn-chip {
   padding: var(--space-3) var(--space-10);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
 }
 .gs-win-btn.gs-btn-corner {
   min-height: 40px;
   padding: 0 var(--space-14);
   background: rgb(var(--c-window-rgb) / 90%);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   white-space: nowrap;
 }
 .gs-win-btn.gs-list-choices {
@@ -4287,7 +4282,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   color: var(--c-slate-81);
 }
 /* Spec 0112 -- a sacrifice window's first line: what the players before you
@@ -4325,8 +4320,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-radius: var(--radius-999);
   background: rgb(var(--c-slate-4-rgb) / 85%);
   color: var(--c-gold-88e);
-  font-weight: var(--weight-700);
-  font-size: var(--pa-size-sm);
+  font-weight: var(--weight-600);
+  font-size: var(--pa-size-md);
 }
 /* Spec 0088 (Q3 C) -- older reports gathered in the same window: one line
    each at the top (medallion, WHO · CARD, the sentence; spec 0191 took its small picture),
@@ -4406,7 +4401,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-size: var(--pa-size-lg);
 }
 .gs-win-bigcard-words i {
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   font-style: normal;
   color: var(--c-grey-70);
 }
@@ -4417,7 +4412,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   z-index: var(--inside-low);
   padding: var(--space-3) var(--space-9);
   font-size: var(--pa-size-md);
-  font-weight: var(--weight-700);
+  font-weight: var(--weight-600);
 }
 /* PHASE_09 group 3 -- the card trays (CardTrays.tsx: W-07..W-10). */
 .gs-win-tile.gs-win-tile-pressed .gs-win-bigcard {
@@ -4436,7 +4431,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-win-tile-name {
   overflow: hidden;
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   font-weight: var(--weight-600);
   color: var(--c-grey-92);
   text-align: center;
@@ -4444,7 +4439,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   text-overflow: ellipsis;
 }
 .gs-win-tile-caption {
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   color: var(--c-grey-82);
   text-align: center;
 }
@@ -4478,10 +4473,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-color: var(--c-rose-35);
 }
 .gs-win-row-name {
-  font-family: var(--pa-display);
-  font-size: var(--pa-size-sm);
-  font-weight: var(--weight-700);
-  letter-spacing: 0.1em;
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-xs);
+  font-weight: var(--weight-600);
+  letter-spacing: var(--pa-track-label);
   text-transform: uppercase;
   color: var(--c-grey-66);
 }
@@ -4494,7 +4489,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-win-pile-empty {
   align-self: center;
   color: var(--c-grey-66);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
 }
 .gs-win-pile .gs-win-btn-main {
   margin-top: auto;
@@ -4507,7 +4502,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   background: var(--c-window-raised);
   color: var(--c-window-ink);
   font: inherit;
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   cursor: pointer;
 }
 .gs-win-chip-btn:hover:not(:disabled) {
@@ -4531,9 +4526,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-dial-n {
   min-width: 64px;
   text-align: center;
-  font: var(--weight-700) var(--pa-size-2xl) / var(--lh-1) var(--pa-card);
+  font: var(--weight-600) var(--pa-size-2xl) / var(--lh-1) var(--pa-card);
   color: var(--c-gold-92c);
   font-variant-numeric: tabular-nums;
+  font-family: var(--pa-text);
 }
 .gs-dial-quick {
   display: flex;
@@ -4599,7 +4595,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 /* Shown, not chosen: a picture, not a button. */
 /* Spec 0058, item 8 -- a mutated creature's trigger: its card and its words. */
 .gs-win-tile-says {
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   line-height: var(--lh-1-35);
   color: var(--c-sand-91);
 }
@@ -4613,7 +4609,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-win-stepper b {
   min-width: 26px;
-  font-family: var(--pa-display);
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
   font-size: var(--pa-size-xl);
   color: var(--c-gold-line);
   text-align: center;
@@ -4699,7 +4696,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-win-option .gs-option-note {
   color: var(--c-grey-70);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
 }
 /* Spec 0264 item 1 -- a choice the game leaves out now, in its card's group: greyed, and why. */
 .gs-win-option-no {
@@ -4777,7 +4774,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-size: var(--pa-size-xs);
 }
 .gs-win-bigcard-small.gs-win-bigcard-words b {
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
 }
 /* Spec 0042 -- the spell being cast (CastingCard.tsx); spec 0110: at the stack's next slot.
    Spec 0216 (Decision 91 Q1 F3) -- with no place to rise from (a card that
@@ -4864,7 +4861,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-cast-figure {
   margin-top: auto;
   align-self: flex-end;
-  font-family: var(--pa-card);
+  font-family: var(--pa-text);
   font-size: var(--pa-size-xl);
 }
 .gs-cast-embers {
@@ -4909,8 +4906,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   place-items: center;
   background: var(--c-sand-81);
   color: var(--c-grey-11);
-  font-weight: var(--weight-700);
-  font-size: var(--pa-size-sm);
+  font-weight: var(--weight-600);
+  font-size: var(--pa-size-md);
 }
 /* Spec 0062 -- the mana balls (manaBalls.tsx): over the whole page, so a
    ball can leave the rail's life total or mana display. */
@@ -5059,10 +5056,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-watching-head {
   margin: 0 0 var(--space-6);
-  font-family: var(--pa-display);
-  font-weight: var(--weight-700);
+  font-family: var(--pa-text);
+  font-weight: var(--weight-600);
   font-size: var(--pa-size-xs);
-  letter-spacing: var(--pa-track-caps);
+  letter-spacing: var(--pa-track-label);
   text-transform: uppercase;
   color: var(--c-gold-edge);
 }
@@ -5092,7 +5089,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-radius: var(--radius-999);
   background: rgb(var(--c-slate-4-rgb) / 91%);
   color: var(--c-slate-92);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   white-space: nowrap;
 }
 .gs-spectating b {
@@ -5122,11 +5119,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-spectator-over-title {
   margin: 0;
   font-family: var(--pa-card);
-  font-weight: var(--weight-700);
+  font-weight: var(--weight-600);
   font-size: var(--pa-size-2xl);
   line-height: var(--lh-1-1);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--c-gold-79);
 }
 .gs-spectator-over-why {
@@ -5199,7 +5194,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-opening-title {
   margin: 0;
   font-family: var(--pa-card);
-  font-weight: var(--weight-700);
+  font-weight: var(--weight-600);
   font-size: var(--pa-size-2xl);
   color: var(--c-sand-91);
 }
@@ -5260,7 +5255,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-opening-plain span {
   color: var(--c-slate-66);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
 }
 /* Spec 0089 (Q2 A) -- a card's back, laid over it while it travels face
    down (dealt from the library, swept back, put back). */
@@ -5341,14 +5336,13 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   min-width: 170px;
   padding: var(--space-14) var(--space-24);
   font-size: var(--pa-size-lg);
-  letter-spacing: var(--pa-track-button);
 }
 .gs-opening-button small {
   display: block;
   margin-top: var(--space-4);
   font-family: var(--pa-text);
-  font-weight: var(--weight-500);
-  font-size: var(--pa-size-sm);
+  font-weight: var(--weight-600);
+  font-size: var(--pa-size-md);
   letter-spacing: 0;
   text-transform: none;
 }
@@ -5408,7 +5402,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-die-poly text {
   font-family: var(--pa-text);
-  font-weight: var(--weight-700);
+  font-weight: var(--weight-600);
   fill: var(--c-slate-15);
 }
 .gs-die-spinning svg {
@@ -5590,7 +5584,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   background: var(--c-moss-13b);
   color: var(--c-grey-92);
   font: inherit;
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   text-align: left;
   cursor: pointer;
 }
@@ -5717,12 +5711,13 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-radius: var(--radius-999);
   background: var(--count-face, var(--c-sand-10));
   color: var(--count-col, var(--c-gold-80c));
-  font: var(--weight-800) var(--pa-size-md) / var(--lh-1) var(--pa-card);
+  font: var(--weight-600) var(--pa-size-md) / var(--lh-1) var(--pa-card);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   box-shadow: var(--shadow-count-pill);
   pointer-events: none;
   opacity: 0;
+  font-family: var(--pa-text);
 }
 .gs-count-pill svg,
 .gs-count-pill img {
@@ -5854,7 +5849,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-flight-big {
   display: grid;
   place-items: center;
-  font: var(--weight-800) var(--pa-size-xs) / var(--lh-1) var(--pa-card);
+  font: var(--weight-600) var(--pa-size-xs) / var(--lh-1) var(--pa-card);
   color: var(--c-white);
   text-shadow: var(--text-shadow-mode);
 }
@@ -5993,7 +5988,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 
 /* Spec 0103, item 6 (Q7 A) -- "Bigger text", the gear menu's switch: power
-   and toughness, counters and the life totals 25% larger, the gold squares'
+   and toughness, counters 25% larger (life totals are large already, spec 0288), the gold squares'
    outlines 2.5px. One variable; no card box changes size. */
 .gs-screen.gs-bigger {
   --bf-text-scale: 1.25;
@@ -6054,7 +6049,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-radius: var(--radius-8);
   background: var(--c-sand-13);
   color: var(--c-gold-86);
-  font: var(--weight-700) var(--pa-size-sm) / var(--lh-1) var(--pa-text);
+  font: var(--weight-600) var(--pa-size-xs) / var(--lh-1) var(--pa-text);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -6100,7 +6095,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-thisturn-by {
   display: block;
   margin: 0 0 var(--space-8);
-  font: var(--weight-700) var(--pa-size-lg) / var(--lh-1-2) var(--pa-card);
+  font: var(--weight-600) var(--pa-size-lg) / var(--lh-1-2) var(--pa-card);
   color: var(--c-white);
 }
 .gs-thisturn-row {
@@ -6112,7 +6107,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   color: var(--c-slate-96);
 }
 .gs-thisturn-row b {
-  font: var(--weight-700) var(--pa-size-lg) / var(--lh-1) var(--pa-card);
+  font: var(--weight-600) var(--pa-size-lg) / var(--lh-1) var(--pa-card);
   color: var(--c-white);
   font-variant-numeric: tabular-nums;
 }
@@ -6161,7 +6156,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   place-items: center;
   padding: var(--space-4);
   box-sizing: border-box;
-  font: var(--weight-700) var(--pa-size-xs) / var(--lh-1-15) var(--pa-card);
+  font: var(--weight-600) var(--pa-size-xs) / var(--lh-1-15) var(--pa-card);
   color: var(--c-sand-91);
   text-align: center;
 }
@@ -6249,7 +6244,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border: var(--border-1) solid var(--c-grey-50);
   border-bottom-width: var(--border-2);
   border-radius: var(--radius-4);
-  font: var(--weight-700) var(--pa-size-xs) / var(--lh-1) var(--pa-text);
+  font: var(--weight-600) var(--pa-size-xs) / var(--lh-1) var(--pa-text);
   color: var(--c-grey-92);
   vertical-align: 1px;
 }
@@ -6397,8 +6392,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-log-away-head {
   font-family: var(--pa-text);
   font-size: var(--pa-size-xs);
-  font-weight: var(--weight-500);
-  letter-spacing: var(--pa-track-button);
+  font-weight: var(--weight-600);
+  letter-spacing: var(--pa-track-label);
   text-transform: uppercase;
   color: var(--c-gold);
 }
@@ -6535,7 +6530,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 /* Spec 0120 (Q5) -- the away and pause windows wide enough that "Peek · or
    hold Space" never goes under Peek. */
 .gs-away-win {
-  width: 520px;
+  width: 552px;
 }
 .gs-away-win .gs-win-peek-hint {
   flex-wrap: nowrap;
@@ -6721,7 +6716,7 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
   background: transparent;
   color: var(--c-gold-line);
   font-family: var(--pa-text);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -6847,7 +6842,7 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
 .gs-sticker-sheet-name {
   margin: 0 0 var(--space-2);
   font-family: var(--pa-card);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   font-weight: var(--weight-600);
   text-align: center;
 }
@@ -6872,7 +6867,7 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
   background: var(--c-white);
   color: var(--c-black);
   font: inherit;
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   font-weight: var(--weight-600);
   cursor: pointer;
 }
@@ -6940,7 +6935,7 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
   min-height: 1.3em;
   margin: var(--space-6) 0 0;
   color: var(--c-window-muted);
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
 }
 .gs-sticker-names {
   display: flex;

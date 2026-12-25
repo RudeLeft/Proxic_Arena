@@ -11,6 +11,7 @@
 // 28 px pictures, name, belt and time on one line with the words under it,
 // your own lines with a thin gold edge.
 
+import { Sign } from "./Sign";
 import { gameTime } from "./dates";
 import {
   useEffect,
@@ -589,7 +590,9 @@ function ChatMessage({
               {...hint(look, "Edit", "Edit", "Change your message.")}
               onClick={() => onEditing(line.text)}
             >
-              <span>✎</span>
+              <span>
+                <Sign of="edit" />
+              </span>
             </button>
           )}
           {canDelete && (
@@ -599,7 +602,9 @@ function ChatMessage({
               {...hint(look, "Delete", "Delete", "Remove this message for everyone.")}
               onClick={() => onConfirming(true)}
             >
-              <span>🗑</span>
+              <span>
+                <Sign of="bin" />
+              </span>
             </button>
           )}
         </div>

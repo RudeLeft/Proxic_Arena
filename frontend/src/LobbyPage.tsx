@@ -17,6 +17,7 @@
 // join — as well as offered. The notices are cards, top right of every
 // page (spec 0050, the Shell).
 
+import { Sign } from "./Sign";
 import {
   useCallback,
   useEffect,
@@ -1255,7 +1256,9 @@ function YourRoom({
       {/* Spec 0156 -- where you are in voice, to you alone, once your Discord is linked. */}
       {(voice.line || voice.failed) && (
         <p className={`pa-room-voice-line${voice.inVoice ? " pa-room-voice-line-in" : ""}`}>
-          <span>🔊</span>{" "}
+          <span>
+            <Sign of="speaker" />
+          </span>{" "}
           {voice.failed
             ? "Couldn't move you into voice. Click Join Room Voice Chat again to open Discord."
             : voice.line}

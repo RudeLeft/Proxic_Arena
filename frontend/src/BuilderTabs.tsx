@@ -7,6 +7,7 @@
 // the decks that are not open. Names get shorter first; when even short tabs
 // do not fit, the rest wait behind a button that lists every open deck.
 
+import { Sign } from "./Sign";
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { CloseMark } from "./battlefield/CloseMark";
 import { DeckRows } from "./BuilderDeck";
@@ -161,7 +162,7 @@ export function BuilderTabs({
       {shown.length < tabs.length && (
         <span className={place(menu?.kind === "all")}>
           <button type="button" className="pa-db-tab-all" onClick={() => toggle("all")}>
-            ⋯
+            <Sign of="more" />
           </button>
           {menu?.kind === "all" && (
             <Under className="pa-db-menu pa-db-menu-tall">

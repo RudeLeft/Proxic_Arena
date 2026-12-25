@@ -235,9 +235,9 @@ describe("spec 0140: the Choose a deck view and the Deck Builder box", () => {
     const how = within(box).getByRole("button", { name: /^How to upload decks/ });
     expect(steps[1]!.contains(how)).toBe(true);
     expect(within(box).queryByRole("button", { name: "How" })).toBeNull();
-    expect(how.textContent).toBe("How to upload decks▾");
+    expect(how.textContent).toBe("How to upload decks");
     fireEvent.click(how);
-    expect(how.textContent).toBe("How to upload decks▴");
+    expect(how.textContent).toBe("How to upload decks");
     // Opened: three numbered steps, then Link a computer.
     const opened = [...box.querySelectorAll(".pa-depot-steps > li")].map((li) => li.textContent);
     expect(opened).toEqual([

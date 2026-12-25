@@ -10,6 +10,7 @@
 // pick made in a list is a grey round-ended tag with an x (Q7 B). Search and
 // Clear stay at the bottom of the column.
 
+import { Sign } from "./Sign";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { CloseMark } from "./battlefield/CloseMark";
 import { ManaCost } from "./battlefield/ManaCost";
@@ -219,7 +220,10 @@ export function BuilderFilters(props: FiltersProps) {
                 setAdvanced(!advanced);
               }}
             >
-              <span>{advanced ? "▾" : "▸"}</span> Advanced filters
+              <span>
+                <Sign of={advanced ? "down" : "right"} />
+              </span>{" "}
+              Advanced filters
             </button>
             {advanced ? (
               <Advanced q={q} context={context} vocabulary={vocabulary} set={set} />
@@ -301,7 +305,9 @@ function FormatFilter({
             <span className={name ? "pa-db-format-picked" : undefined}>
               {name ? `${name}${q.fmt === deckFormat ? ", as this deck" : ""}` : "Any"}
             </span>
-            <span>▾</span>
+            <span>
+              <Sign of="down" />
+            </span>
           </button>
           {open && (
             <div className="pa-db-menu pa-db-formats">
@@ -562,7 +568,9 @@ function Picker({
         }}
       >
         <span>{picked.length > 0 ? `Choose more ${noun}` : `Choose ${noun}`}</span>
-        <span>▾</span>
+        <span>
+          <Sign of="down" />
+        </span>
       </button>
       {open && (
         <div

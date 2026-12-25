@@ -7451,7 +7451,7 @@ function GameMenu({
                 <span className={`gs-dock-switch${bigger ? " gs-dock-switch-on" : ""}`} />
               </span>
               <span className="gs-dock-item-what">
-                Power and toughness, counters and life totals 25% larger.
+                Power and toughness, and counters, 25% larger.
               </span>
             </button>
             {/* Spec 0155 -- the table's own Discord voice channel, when there is one. */}

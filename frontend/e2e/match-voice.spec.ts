@@ -359,7 +359,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     expect(await list.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
     await voiceShot(host, "lobby-voice-11-open-947", box);
     await host.setViewportSize({ width: 1920, height: 1080 });
-    await box.getByRole("button", { name: "Show fewer ▴" }).click();
+    await box.getByRole("button", { name: "Show fewer" }).click();
     await expect(box.getByRole("listitem")).toHaveCount(3);
     // Somebody leaves: gone from the list at once.
     standIn.join(person(11), NAMES[10]!, null);

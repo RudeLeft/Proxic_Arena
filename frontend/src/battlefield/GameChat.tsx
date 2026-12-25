@@ -11,6 +11,7 @@
 // with this game's lines, as before. Spectators have no game chat; spec
 // 0067 gives them the public play log alone, read-only (`logOnly`).
 
+import { Sign } from "../Sign";
 import { arrowKeys } from "../arrowKeys";
 import {
   Fragment,
@@ -572,7 +573,7 @@ function ChatWindow({
             )}
             onClick={onUndock}
           >
-            ⇱
+            <Sign of="toCorner" />
           </WindowButton>
         )}
         {mode === "floating" && (
@@ -581,7 +582,7 @@ function ChatWindow({
             {...noteAttrs("Dock the chat", "Put it back on the edge of the battlefield.")}
             onClick={onDock}
           >
-            ⇲
+            <Sign of="fromCorner" />
           </WindowButton>
         )}
         {mode !== "popped" && canPopOut && (
@@ -590,7 +591,7 @@ function ChatWindow({
             {...noteAttrs("Open the chat in its own window", "It stays in step with the game.")}
             onClick={onPopOut}
           >
-            ⧉
+            <Sign of="windows" />
           </WindowButton>
         )}
         {mode === "popped" && (
@@ -599,7 +600,7 @@ function ChatWindow({
             {...noteAttrs("Put the chat back in the game", "Its own window closes.")}
             onClick={onComeBack}
           >
-            ⇲
+            <Sign of="fromCorner" />
           </WindowButton>
         )}
         {mode !== "popped" && (
