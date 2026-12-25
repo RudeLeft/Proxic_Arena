@@ -8213,7 +8213,7 @@ main.pa-main.pa-db {
 }
 .pa-print-columns {
   display: grid;
-  grid-template-columns: 1fr 290px;
+  grid-template-columns: 1fr 330px;
   gap: var(--space-34);
 }
 .pa-print-label {
