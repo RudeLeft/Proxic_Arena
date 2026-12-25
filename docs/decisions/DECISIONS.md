@@ -559,3 +559,25 @@ change (owner asked; a list read in is a working deck, sent only by Put in Deck 
 - **The pick from Deck Depot keeps the record** (owner, asked separately): a printing picked in the print window from a
   deck's Deck Depot page changes the Depot deck's printing and keeps its wins and losses. Same cards, same deck. This
   narrows Decision 140 Q7: a printing change made to print is not a card change.
+
+## Decision 156 — one test setup and a testing standard (Canvas 74 sections 9-10)
+
+**Owner, 2026-12-24.** First the unified test plan ("Approve the plan (Recommended)"):
+
+- One test chat works one list: ROADMAP's flake table.
+- A failure seen once gets a dated row, and is fixed on a second sighting within 2 weeks.
+- The speed test (`match-speed`, 1x and 4x) leaves the release gate for its own daily run, judged on the median of
+  5 games.
+- Step 5 is trimmed to the close-call record plus fixing the real close calls.
+- Finish line: 10 main runs in a row green on the first attempt.
+
+Then, asked to "unify the GitHub tests and the docker tests" and to "build a standard that stops slipping", the owner
+chose **A, all four stages** of the deep dive on Canvas 74 section 10:
+
+1. One path to main. Every test runs on GitHub on a test branch before main, the local check is cut to about
+   15 minutes, and one script starts a test stack in both places.
+2. `docs/standards/TESTING.md`, every rule with its own check, and today's offenders on shrink-only lists.
+3. The old browser tests untangled one feature area at a time.
+4. The deep dive's steps 6 and 7.
+
+The test deep dive's chat is the one test chat ("Unified; I build here"). Spec 0280.
