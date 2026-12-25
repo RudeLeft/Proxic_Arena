@@ -13,6 +13,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
+import io.ktor.http.isSuccess
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
@@ -42,8 +43,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * Spec 0272 -- the working-deck routes through the real server: administrators
- * only until Gate A, another player can neither read, save nor delete your
+ * Spec 0272 -- the working-deck routes through the real server: every signed-in
+ * player since Gate A (Decision 158), another player can neither read, save nor delete your
  * working deck, a working deck is never in Deck Depot's lists, a room's pick
  * or a share, two tabs' saves, a taken name's offer, and Edit.
  */
@@ -61,7 +62,7 @@ class WorkingDeckApiTest {
         database().use { db ->
             val accounts = Accounts(db.dataSource())
             accounts.createUser("RudeLeft", password, Role.ADMIN)
-            accounts.createUser("Sam", password, Role.ADMIN)
+            accounts.createUser("Sam", password, Role.PLAYER)
             accounts.createUser("Pat", password, Role.PLAYER)
         }
     }
@@ -167,14 +168,18 @@ class WorkingDeckApiTest {
         .jsonPrimitive.content
 
     @Test
-    fun `only an administrator reaches the Deck Builder, and Edit`() =
+    fun `every signed-in player reaches the Deck Builder, and Edit, since Gate A`() =
         testApplication {
             val deck = depotDeck("Red Burn", "Pat")
             application { module(config()) }
+            assertEquals(HttpStatusCode.Unauthorized, client.get("/api/working-decks").status)
             val pat = signIn("Pat")
-            assertEquals(HttpStatusCode.Forbidden, call(pat, "GET", "/api/working-decks").status)
-            assertEquals(HttpStatusCode.Forbidden, call(pat, "POST", "/api/working-decks").status)
-            assertEquals(HttpStatusCode.Forbidden, call(pat, "POST", "/api/decks/$deck/edit").status)
+            val made = call(pat, "POST", "/api/working-decks")
+            assertTrue(made.status.isSuccess(), made.bodyAsText())
+            val id = field(made.bodyAsText(), "workingDeckId")
+            assertTrue(call(pat, "GET", "/api/working-decks").bodyAsText().contains(id))
+            assertEquals(HttpStatusCode.OK, call(pat, "GET", "/api/working-decks/$id").status)
+            assertTrue(call(pat, "POST", "/api/decks/$deck/edit").status.isSuccess())
         }
 
     @Test
@@ -296,9 +301,10 @@ class WorkingDeckApiTest {
             application { module(config()) }
             val signedOut = client.post("/api/print/plan") { contentType(ContentType.Application.Json) }
             assertEquals(HttpStatusCode.Unauthorized, signedOut.status)
+            // A player who is not an administrator prints, but never another player's deck.
             val pat = signIn("Pat")
             assertEquals(
-                HttpStatusCode.Forbidden,
+                HttpStatusCode.NotFound,
                 call(pat, "POST", "/api/print/plan", """{"deckId":"$mine"}""").status,
             )
 

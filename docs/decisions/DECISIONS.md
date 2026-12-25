@@ -601,3 +601,14 @@ prompt and in their own words.
   at its right end, one decimal.
 
 Spec 0281.
+
+## Decision 158 — Gate A passed: the Deck Builder opens to every player
+
+**Owner, 2026-12-25**, on 1.125.1: "Gate A. the cards are still downloading but I was able to do everything on the
+play though checklist". Gate A's play-through (`PHASE_13_DECK_BUILDER_LOCKED.md`, "Gate A — the core play-through")
+is passed: building from nothing, stopping halfway and coming back, Put in Deck Depot, a game, the change sent both
+ways, proxies printed. As Decision 140 Q1 set, the Deck Builder page is now opened to every player: its button, its
+routes (search, look-ups, working decks, Put in Deck Depot, Print proxies) and Deck Depot's Edit, Edit a copy and
+Print proxies. Each player sees and changes only their own working decks, as before. The picture copy was still
+running; a picture not yet copied is copied when a card is opened. Spec 0282. Next: Canvas 83 for step 10
+(Comparison).

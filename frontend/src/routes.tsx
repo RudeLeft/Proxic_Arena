@@ -41,7 +41,7 @@ const DevBoardPage = lazy(() => import("./battlefield/DevBoardPage"));
 const DevBenchPage = lazy(() => import("./battlefield/DevBenchPage"));
 // Spec 0198 -- the component catalog: every battlefield piece, drawn by the game's own code.
 const DevCatalogPage = lazy(() => import("./battlefield/catalog/DevCatalogPage"));
-// Spec 0273 -- the card search, measured (administrators only, like the Deck Builder page until Gate A).
+// Spec 0273 -- the card search, measured (a developer page: administrators only).
 const DevSearchPage = lazy(() => import("./search/DevSearchPage"));
 
 /**
@@ -88,12 +88,9 @@ export function AppRoutes() {
             lands in the Lobby, with nothing of Admin fetched or shown; the
             API refuses them whatever they do (PHASE_07 §7.67). */}
         <Route path="/admin" element={<RequireAdmin>{page(<AdminPage />)}</RequireAdmin>} />
-        {/* Spec 0272 (Phase 13, Decision 140 Q1) -- the Deck Builder,
-            administrators only until Gate A, like Admin. */}
-        <Route
-          path="/deck-builder"
-          element={<RequireAdmin>{page(<DeckBuilderPage />)}</RequireAdmin>}
-        />
+        {/* Spec 0272 (Phase 13) -- the Deck Builder, every signed-in
+            player since Gate A (spec 0282, Decision 158). */}
+        <Route path="/deck-builder" element={page(<DeckBuilderPage />)} />
       </Route>
       {/* Unlinked, signed-in only, and labelled synthetic on screen
           (BATTLEFIELD_RENDERING.md §6). Not a game: no match, no

@@ -231,12 +231,10 @@ function Header() {
         <NavLink to="/decks" className={tab} onClick={visit("/decks")}>
           Deck Depot
         </NavLink>
-        {/* Spec 0274 (Decision 140 Q1) -- administrators only until Gate A. */}
-        {admin && (
-          <NavLink to="/deck-builder" className={tab} onClick={visit("/deck-builder")}>
-            Deck Builder
-          </NavLink>
-        )}
+        {/* Spec 0274; every player since Gate A (spec 0282, Decision 158). */}
+        <NavLink to="/deck-builder" className={tab} onClick={visit("/deck-builder")}>
+          Deck Builder
+        </NavLink>
         <NavLink to="/account" className={tab} onClick={visit("/account")}>
           Account
         </NavLink>

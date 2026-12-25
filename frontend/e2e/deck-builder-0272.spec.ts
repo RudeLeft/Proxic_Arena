@@ -453,7 +453,7 @@ test("check 6: a card with no picture on any printing greys the button and is na
   }
 });
 
-test("checks 7 and 8: Edit a copy of a shared deck; a player sees no Edit and no Deck Builder", async ({
+test("checks 7 and 8: Edit a copy of a shared deck; a player has Edit and the Deck Builder (Gate A)", async ({
   browser,
 }) => {
   test.setTimeout(300_000);
@@ -463,11 +463,15 @@ test("checks 7 and 8: Edit a copy of a shared deck; a player sees no Edit and no
   const lands = await importAs(pat, "Lands of Pat");
   await pat.goto(`/decks?deck=${lands}`);
   await shareOpenDeckWith(pat, testUser);
-  // Check 8: no Edit for a player, and the page is not theirs to open.
-  await expect(pat.locator(".pa-deck-head").getByRole("button", { name: "Rename" })).toBeVisible();
-  await expect(pat.getByRole("button", { name: "Edit", exact: true })).toHaveCount(0);
+  // Check 8, since Gate A (spec 0282, Decision 158): a player who is not an
+  // administrator has Edit and Print proxies on their own deck, and the page.
+  const patHead = pat.locator(".pa-deck-head");
+  await expect(patHead.getByRole("button", { name: "Rename" })).toBeVisible();
+  await expect(patHead.getByRole("button", { name: "Edit", exact: true })).toBeVisible();
+  await expect(patHead.getByRole("button", { name: "Print proxies" })).toBeVisible();
   await pat.goto("/deck-builder");
-  await expect(pat).toHaveURL(/\/play/);
+  await expect(pat).toHaveURL(/\/deck-builder/);
+  await expect(pat.locator(".pa-db-layout")).toBeVisible();
   const before = depotLines(lands);
 
   // Check 7: RudeLeft's copy is his own; Pat's deck is untouched.

@@ -173,7 +173,7 @@ How (spec 0272, migration V054):
   the Hall's history.
 - **Edit** (your own deck) opens its one working deck, made from its lines the first time;
   **Edit a copy** (a deck shared with you) makes a working deck of your own, not linked for Update.
-  Both are administrators' only until Gate A, like the page.
+  Both are every player's since Gate A (Decision 158, spec 0282), like the page.
 - Names stay unique per player across Deck Depot **and** working decks (the Windows app's name
   check included); a Depot deck and its own working deck share one, and renaming the Depot deck
   renames its working deck. A taken name is refused with the next free one offered ("Goblins 2").
@@ -185,8 +185,8 @@ How (spec 0272, migration V054):
 **Print proxies**, on the Deck Builder's open deck and in a Depot deck's header, makes a US Letter
 PDF of the deck at real card size, by the Windows Deck Builder's print rules (nine a page, the
 0.04 in cutting gap, rounded hairline borders, pictures never stretched). Only for a signed-in
-player, from their own working deck or Depot deck or one shared with them (administrators only
-until Gate A). The server fetches each exact printing's Scryfall PNG through its own Scryfall
+player, from their own working deck or Depot deck or one shared with them (every player since
+Gate A, spec 0282). The server fetches each exact printing's Scryfall PNG through its own Scryfall
 client and pace, caches it in `<data>/temp/print-png` (fetched again when older than Scryfall's
 stamp), and writes the PDF with its own small writer (`deck/ProxyPdf.kt`, no library) into
 `<data>/temp/print-pdf`; the daily clean-up removes both after a day (`UploadCleanup`). One job per

@@ -16,7 +16,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.PRINCIPAL_KEY
-import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.hall.DeckRecords
 import net.barnflix.proxic.hall.HallCache
 import net.barnflix.proxic.respondError
@@ -24,8 +23,8 @@ import java.util.UUID
 import javax.sql.DataSource
 
 // Spec 0272 (Phase 13 P13-03) -- the Deck Builder's working decks, and Deck
-// Depot's Edit and Edit a copy. Administrators only until Gate A (Decision 140
-// Q1): anybody else is refused, as the Admin API refuses them.
+// Depot's Edit and Edit a copy. Every signed-in player since Gate A (Decision
+// 158); each sees and changes only their own working decks.
 //
 //   GET    /api/working-decks                 the player's working decks
 //   POST   /api/working-decks                 a new one ("New deck", or the next free name)
@@ -135,7 +134,6 @@ fun Route.workingDeckRoutes(
         putRoute(desk)
         // Spec 0275 -- the deck column's warnings, groups and "Brought with the deck", for the lines as they are now.
         post("/check") {
-            admin() ?: return@post
             val lines = runCatching { call.receive<CheckRequest>() }.getOrNull()?.lines?.takeIf { valid(it) }
             if (lines == null) {
                 return@post call.respondError(HttpStatusCode.BadRequest, "INVALID_REQUEST", UNCHECKED)
@@ -194,18 +192,17 @@ private class WorkingDesk(
 private fun Route.listRoutes(desk: WorkingDesk) {
     val decks = desk.decks
     get {
-        val owner = admin() ?: return@get
+        val owner = player()
         call.respond(WorkingDeckList(withContext(Dispatchers.IO) { decks.list(owner) }))
     }
 
     post {
-        val owner = admin() ?: return@post
+        val owner = player()
         val id = withContext(Dispatchers.IO) { decks.create(owner) }
         call.respond(desk.view(owner, id)!!)
     }
 
     get("/printing") {
-        admin() ?: return@get
         val name =
             call.request.queryParameters["name"]
                 .orEmpty()
@@ -218,13 +215,13 @@ private fun Route.listRoutes(desk: WorkingDesk) {
     }
 
     get("/{id}") {
-        val owner = admin() ?: return@get
+        val owner = player()
         val found = workingId()?.let { desk.view(owner, it) } ?: return@get notFound()
         call.respond(found)
     }
 
     delete("/{id}") {
-        val owner = admin() ?: return@delete
+        val owner = player()
         val gone = workingId()?.let { withContext(Dispatchers.IO) { decks.delete(owner, it) } } ?: false
         if (!gone) return@delete notFound()
         call.respond(HttpStatusCode.NoContent)
@@ -235,7 +232,7 @@ private fun Route.saveRoutes(desk: WorkingDesk) {
     val decks = desk.decks
 
     put("/{id}/lines") {
-        val owner = admin() ?: return@put
+        val owner = player()
         val id = workingId() ?: return@put notFound()
         val body = runCatching { call.receive<SaveLinesRequest>() }.getOrNull()
         val lines = body?.lines?.takeIf { valid(it) }
@@ -267,7 +264,7 @@ private fun Route.saveRoutes(desk: WorkingDesk) {
     }
 
     put("/{id}/name") {
-        val owner = admin() ?: return@put
+        val owner = player()
         val id = workingId() ?: return@put notFound()
         val name =
             runCatching { call.receive<WorkingNameRequest>() }.getOrNull()?.let { DeckNames.typed(it.displayName) }
@@ -286,7 +283,7 @@ private fun Route.saveRoutes(desk: WorkingDesk) {
 
 private fun Route.putRoute(desk: WorkingDesk) {
     post("/{id}/put") {
-        val owner = admin() ?: return@post
+        val owner = player()
         val id = workingId() ?: return@post notFound()
         val body = runCatching { call.receive<PutRequest>() }.getOrNull() ?: PutRequest()
         val name =
@@ -346,7 +343,7 @@ data class CheckRequest(
 private fun Route.editRoute(desk: WorkingDesk) {
     val authorization = DeckAuthorization(desk.dataSource)
     post("/decks/{deckId}/edit") {
-        val owner = admin() ?: return@post
+        val owner = player()
         val deckId = deckIdOrNull() ?: return@post notFound()
         val made =
             withContext(Dispatchers.IO) {
@@ -360,15 +357,8 @@ private fun Route.editRoute(desk: WorkingDesk) {
     }
 }
 
-/** The caller, when an administrator; anybody else is refused (Decision 140 Q1, until Gate A). */
-private suspend fun RoutingContext.admin(): UUID? {
-    val user = call.attributes[PRINCIPAL_KEY].user
-    if (user.role != Role.ADMIN) {
-        call.respondError(HttpStatusCode.Forbidden, "FORBIDDEN", "That action needs an administrator account.")
-        return null
-    }
-    return user.userId
-}
+/** The signed-in caller: every player since Gate A (Decision 158); the /api gate refuses anybody signed out. */
+private fun RoutingContext.player(): UUID = call.attributes[PRINCIPAL_KEY].user.userId
 
 private fun RoutingContext.workingId(): UUID? =
     call.parameters["id"]?.let {

@@ -343,7 +343,8 @@ describe("spec 0137: Delete moves into the open deck's header", () => {
     // Last of the header's buttons, apart from Rename and Change icon.
     const actions = remove.parentElement!;
     const labels = [...actions.querySelectorAll("button")].map((b) => b.textContent);
-    expect(labels).toEqual(["Rename", "Change icon", "Delete deck"]);
+    // Edit and Print proxies first: every player's since Gate A (spec 0282).
+    expect(labels).toEqual(["Edit", "Print proxies", "Rename", "Change icon", "Delete deck"]);
     expect(remove.className).toContain("pa-btn-danger");
     expect(remove.className).toContain("pa-deck-delete");
 

@@ -27,7 +27,7 @@ import javax.sql.DataSource
 
 // Spec 0279 (Phase 13 step 9; Decision 155; AGENTS CARD-004) -- Print
 // proxies, on the Deck Builder and on a deck's Deck Depot page.
-// Administrators only until Gate A (Decision 140 Q1). A sheet is made only
+// Every signed-in player since Gate A (Decision 158). A sheet is made only
 // from the caller's own working deck, or a Depot deck they own or that is
 // shared with them.
 //
@@ -146,7 +146,7 @@ private class PrintDesk(
 
 private fun Route.planRoute(desk: PrintDesk) {
     post("/plan") {
-        val user = admin() ?: return@post
+        val user = player()
         val request = runCatching { call.receive<PrintRequest>() }.getOrNull() ?: return@post noDeck()
         val view =
             withContext(Dispatchers.IO) {
@@ -161,7 +161,7 @@ private fun Route.jobRoutes(
     prints: ProxyPrints,
 ) {
     post("/jobs") {
-        val user = admin() ?: return@post
+        val user = player()
         val request = runCatching { call.receive<PrintRequest>() }.getOrNull() ?: return@post noDeck()
         val found =
             withContext(Dispatchers.IO) {
@@ -191,13 +191,13 @@ private fun Route.jobRoutes(
     }
 
     get("/jobs/{id}") {
-        val user = admin() ?: return@get
+        val user = player()
         val view = jobId()?.let { prints.view(user, it) } ?: return@get noJob()
         call.respond(view)
     }
 
     delete("/jobs/{id}") {
-        val user = admin() ?: return@delete
+        val user = player()
         if (jobId()?.let { prints.cancel(user, it) } != true) return@delete noJob()
         call.respond(HttpStatusCode.NoContent)
     }
@@ -207,7 +207,7 @@ private fun Route.jobRoutes(
 
 private fun Route.pdfRoute(prints: ProxyPrints) {
     get("/jobs/{id}/pdf") {
-        val user = admin() ?: return@get
+        val user = player()
         val (file, name) =
             jobId()?.let { prints.pdf(user, it) } ?: return@get call.respondError(
                 HttpStatusCode.NotFound,
@@ -240,7 +240,7 @@ private fun Route.reprintRoute(
 ) {
     post("/decks/{deckId}/printing") {
         val principal = call.attributes[PRINCIPAL_KEY].user
-        val user = admin() ?: return@post
+        val user = player()
         val deckId = deckIdOrNull() ?: return@post noDeck()
         val body = runCatching { call.receive<ReprintRequest>() }.getOrNull() ?: return@post noDeck()
         if (authorization.accessFor(user, deckId) == DeckAccess.NO_ACCESS) return@post noDeck()
@@ -288,15 +288,8 @@ private fun encoded(name: String): String =
         .encode(name, Charsets.UTF_8)
         .replace("+", "%20")
 
-/** The caller, when an administrator; anybody else is refused (Decision 140 Q1, until Gate A). */
-private suspend fun RoutingContext.admin(): UUID? {
-    val user = call.attributes[PRINCIPAL_KEY].user
-    if (user.role != Role.ADMIN) {
-        call.respondError(HttpStatusCode.Forbidden, "FORBIDDEN", "That action needs an administrator account.")
-        return null
-    }
-    return user.userId
-}
+/** The signed-in caller: every player since Gate A (Decision 158); the /api gate refuses anybody signed out. */
+private fun RoutingContext.player(): UUID = call.attributes[PRINCIPAL_KEY].user.userId
 
 private fun RoutingContext.jobId(): UUID? =
     call.parameters["id"]?.let {

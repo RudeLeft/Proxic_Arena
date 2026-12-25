@@ -16,7 +16,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import net.barnflix.proxic.auth.Sessions
-import net.barnflix.proxic.auth.requireAdmin
+import net.barnflix.proxic.auth.requireAuth
 import net.barnflix.proxic.deck.DeckRules
 import net.barnflix.proxic.inTransaction
 import net.barnflix.proxic.respondError
@@ -36,8 +36,8 @@ import javax.sql.DataSource
 //   GET /api/cards/search/{id}   the file, gzipped, kept by the browser for a
 //                                year (an old id is never served again).
 //
-// Administrators only, like the Deck Builder page itself until Gate A
-// (Decision 140 Q1). Only that page asks for it.
+// Any signed-in player, like the Deck Builder page itself since Gate A
+// (Decision 158). Only that page asks for it.
 
 /** The current search file: its id (part of its address) and its gzipped bytes. */
 class SearchFileBuilt(
@@ -238,13 +238,13 @@ fun Route.cardSearchRoutes(
     sessions: Sessions,
 ) {
     get("/cards/search") {
-        call.requireAdmin(sessions) ?: return@get
+        call.requireAuth(sessions) ?: return@get
         val result = withContext(Dispatchers.IO) { search.current() }
         val file = result.file ?: return@get call.missing(result.missing)
         call.respond(SearchFileAddress("/api/cards/search/${file.id}", file.gzip.size, unpackedSize(file.gzip)))
     }
     get("/cards/search/{id}") {
-        call.requireAdmin(sessions) ?: return@get
+        call.requireAuth(sessions) ?: return@get
         val result = withContext(Dispatchers.IO) { search.current() }
         val file = result.file ?: return@get call.missing(result.missing)
         if (call.parameters["id"] != file.id) {

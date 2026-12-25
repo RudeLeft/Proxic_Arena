@@ -51,7 +51,7 @@ import kotlin.test.assertTrue
 /**
  * Spec 0273 (P13-04) -- the Deck Builder's search file: what it carries, that
  * it is made once per card list update with the update in its address, the
- * engine's playable names, and its routes (administrators only).
+ * engine's playable names, and its routes (every signed-in player since Gate A, Decision 158).
  */
 class CardSearchTest {
     private val pool = CardFixtures.text("deck-rules-pool.json")
@@ -266,7 +266,7 @@ class CardSearchTest {
             .jsonPrimitive.content
 
     @Test
-    fun `the file is made once per list, its address changes with the list, and only administrators get it`() =
+    fun `the file is made once per list, its address changes with the list, and every signed-in player gets it`() =
         withServer { database ->
             val ada = signIn("Ada")
             val pat = signIn("Pat")
@@ -274,11 +274,11 @@ class CardSearchTest {
 
             loadList(database, "2026-10-02", Instant.parse("2026-12-24T04:00:00Z"))
             assertEquals(HttpStatusCode.Unauthorized, ask("/api/cards/search", null).status)
-            assertEquals(HttpStatusCode.Forbidden, ask("/api/cards/search", pat).status)
+            assertEquals(HttpStatusCode.OK, ask("/api/cards/search", pat).status, "a player, not only the admin")
             val first = ask("/api/cards/search", ada)
             assertEquals(HttpStatusCode.OK, first.status, first.bodyAsText())
             val where = address(first.bodyAsText())
-            assertEquals(HttpStatusCode.Forbidden, ask(where, pat).status)
+            assertEquals(HttpStatusCode.OK, ask(where, pat).status)
 
             val served = ask(where, ada)
             assertEquals(HttpStatusCode.OK, served.status)
@@ -327,7 +327,7 @@ class CardSearchTest {
             loadList(database, "2026-10-02", Instant.parse("2026-12-24T04:00:00Z"))
             val ada = signIn("Ada")
             val pat = signIn("Pat")
-            assertEquals(HttpStatusCode.Forbidden, named(pat, "Island").status)
+            assertEquals(HttpStatusCode.OK, named(pat, "Island").status)
             val islands = Json.parseToJsonElement(named(ada, "island").bodyAsText()).jsonArray
             // A-Z case ignored; every language and set.
             assertEquals(12, islands.size)
@@ -344,7 +344,7 @@ class CardSearchTest {
             // Accents are not folded in an exact name (SQLite's NOCASE folds A-Z only).
             assertEquals("[]", named(ada, "Anduril, Flame of the West").bodyAsText())
 
-            assertEquals(HttpStatusCode.Forbidden, paste(pat, "1 Island").status)
+            assertEquals(HttpStatusCode.OK, paste(pat, "1 Island").status)
             val read =
                 paste(
                     ada,
@@ -394,7 +394,7 @@ class CardSearchTest {
                 lines,
             )
             // Spec 0274 -- the printings window: every printing of the exact name, newest first, with its facts.
-            assertEquals(HttpStatusCode.Forbidden, printings(pat, "Island").status)
+            assertEquals(HttpStatusCode.OK, printings(pat, "Island").status)
             assertEquals(HttpStatusCode.NotFound, printings(ada, "Not A Card").status)
             val window = Json.parseToJsonElement(printings(ada, "island").bodyAsText()).jsonObject
             assertEquals("Island", window["name"]!!.jsonPrimitive.content)

@@ -11,7 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.auth.Sessions
-import net.barnflix.proxic.auth.requireAdmin
+import net.barnflix.proxic.auth.requireAuth
 import net.barnflix.proxic.cards.PictureCopyStore.Companion.HAS_PICTURE
 import net.barnflix.proxic.respondError
 import java.sql.Connection
@@ -490,7 +490,7 @@ fun Route.cardLookupRoutes(
     sessions: Sessions,
 ) {
     get("/cards/named") {
-        call.requireAdmin(sessions) ?: return@get
+        call.requireAuth(sessions) ?: return@get
         val name =
             call.request.queryParameters["name"]
                 ?.trim()
@@ -500,7 +500,7 @@ fun Route.cardLookupRoutes(
     }
     // Spec 0274 -- the printings window.
     get("/cards/printings") {
-        call.requireAdmin(sessions) ?: return@get
+        call.requireAuth(sessions) ?: return@get
         val name =
             call.request.queryParameters["name"]
                 ?.trim()
@@ -512,7 +512,7 @@ fun Route.cardLookupRoutes(
         call.respond(found)
     }
     post("/cards/lines") {
-        call.requireAdmin(sessions) ?: return@post
+        call.requireAuth(sessions) ?: return@post
         val pasted = call.receive<PastedList>()
         if (pasted.text.length > MAX_LIST_CHARS) {
             return@post call.respondError(

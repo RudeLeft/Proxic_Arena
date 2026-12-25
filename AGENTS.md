@@ -459,7 +459,7 @@ CARD-003 came with P13-02 (spec 0270), CARD-004 with P13-09 (spec 0279).)*
   the daily clean-up. Proxy printing exists because the site is a
   private, invitation-only family site (owner, Decisions 137 and 140).
   **Gate:** `deck/WorkingDeckApiTest` (signed out is refused, a player
-  who is not an administrator is refused until Gate A, another
+  who is not an administrator prints since Gate A (spec 0282), another
   player's working deck or unshared Depot deck is not found, a deck
   shared with them prints) and `deck/UploadCleanupTest` (the sheets'
   pictures and PDFs a day old go, today's stay). _AUTO._ / _REVIEW._

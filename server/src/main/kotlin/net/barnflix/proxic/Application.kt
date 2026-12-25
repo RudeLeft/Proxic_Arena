@@ -555,7 +555,7 @@ private val GUARDED_API =
         "/api/voice", // spec 0155: the Voice Chat box's pictures; 0156: Link Discord and the move
         "/api/working-decks", // spec 0272: the Deck Builder's working decks
         "/api/cards", // spec 0273: the search file and the exact look-ups (administrators only, in their routes)
-        "/api/print", // spec 0279: proxy print sheets (administrators only, in their routes; CARD-004)
+        "/api/print", // spec 0279: proxy print sheets (any signed-in player; CARD-004)
     )
 
 /**

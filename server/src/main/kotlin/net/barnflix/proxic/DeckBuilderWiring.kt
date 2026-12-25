@@ -25,7 +25,7 @@ import java.io.File
 
 // Phase 13 -- the Deck Builder page's routes, wired from Application.kt's database routes.
 
-/** Phase 13 -- the Deck Builder page's routes (administrators only until Gate A). */
+/** Phase 13 -- the Deck Builder page's routes (every signed-in player since Gate A, Decision 158). */
 @Suppress("LongParameterList") // the page's routes read what the Depot's read
 internal fun Route.deckBuilderPageRoutes(
     config: ServerConfig,

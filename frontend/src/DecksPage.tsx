@@ -409,9 +409,7 @@ function OpenDeck({
   const inputRef = useRef<HTMLInputElement | null>(null);
   const renameButton = useRef<HTMLButtonElement | null>(null);
   const owned = detail.access !== "SHARED";
-  // Spec 0272 (Decision 149 Q1) -- Edit / Edit a copy, administrators only until Gate A.
-  const { state } = useAuth();
-  const admin = state.status === "authenticated" && state.user.role === "ADMIN";
+  // Spec 0272 (Decision 149 Q1) -- Edit / Edit a copy; every player since Gate A (spec 0282).
   const navigate = useNavigate();
   const [editFailed, setEditFailed] = useState(false);
   const edit = async () => {
@@ -420,14 +418,14 @@ function OpenDeck({
     if (working) void navigate(`/deck-builder?deck=${working}`);
     else setEditFailed(true);
   };
-  const editButton = admin && (
+  const editButton = (
     <button type="button" className="pa-btn pa-btn-main" onClick={() => void edit()}>
       {owned ? "Edit" : "Edit a copy"}
     </button>
   );
-  // Spec 0279 (Decision 155 Q1 A) -- Print proxies after Edit, administrators only until Gate A.
+  // Spec 0279 (Decision 155 Q1 A) -- Print proxies after Edit; every player since Gate A (spec 0282).
   const [printing, setPrinting] = useState(false);
-  const printButton = admin && (
+  const printButton = (
     <button type="button" className="pa-btn" onClick={() => setPrinting(true)}>
       Print proxies
     </button>

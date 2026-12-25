@@ -405,14 +405,14 @@ for (const [width, height] of [
   });
 }
 
-test("a player who is not an administrator has no Deck Builder button and can't open the page", async ({
+test("a player who is not an administrator has the Deck Builder button and its page (Gate A)", async ({
   page,
 }) => {
   await signInAs(page, secondUser, secondPassword);
   await page.goto("/decks");
-  await expect(page.locator(".pa-nav a", { hasText: "Deck Depot" })).toBeVisible();
-  await expect(page.locator(".pa-nav a", { hasText: "Deck Builder" })).toHaveCount(0);
-  await page.goto("/deck-builder");
-  await expect(page).toHaveURL(/\/play/);
-  await expect(page.locator(".pa-db-layout")).toHaveCount(0);
+  const button = page.locator(".pa-nav a", { hasText: "Deck Builder" });
+  await expect(button).toBeVisible();
+  await button.click();
+  await expect(page).toHaveURL(/\/deck-builder/);
+  await expect(page.locator(".pa-db-layout")).toBeVisible();
 });
