@@ -4,6 +4,12 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.127.0 — 2026-12-25
+
+- **Compare cards side by side in the Deck Builder.** Point at a card and press the new Compare button under the magnifier; a card in your deck, a List row and the printings window have it too. Picked cards wait in a bar under the results. With two to seven picked, Compare shows them large next to each other, and − and + under each one add it to your main deck or sideboard, or take it out.
+- **A card's buttons go away when you move off it.** In the Deck Builder's results they used to stay after a click until you clicked somewhere else.
+- **Adding two cards quickly with no deck open makes one new deck.** It could make two.
+
 ## 1.126.1 — 2026-12-25
 
 - **Newer software underneath.** The page is built with Node 24.24.0 (a security release) and the game engine's worker with Maven 3.10.3. Nothing in a game or on a page looks or works differently.

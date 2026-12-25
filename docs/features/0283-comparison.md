@@ -1,6 +1,6 @@
 # 0283 — Comparing printings side by side (Phase 13, P13-10)
 
-**Status:** Built (2026-12-25). Approved (Decision 160, 2026-12-25), under the locked Phase 13 paper (Decision 143),
+**Status:** Built, released in 1.127.0 (2026-12-25). Approved (Decision 160, 2026-12-25), under the locked Phase 13 paper (Decision 143),
 "Steps 10-13 — The extras". The canvas is `local/notes/canvases/canvas-83-comparison/index.html`.
 
 ## What players see
