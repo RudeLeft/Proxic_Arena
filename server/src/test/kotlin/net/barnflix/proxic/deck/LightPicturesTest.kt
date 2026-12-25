@@ -79,7 +79,7 @@ class LightPicturesTest {
         assertEquals("mountain", frontNameOf("art_crops/Mountain [SET].webp"))
         assertEquals("reckless stormseeker", frontNameOf("real_cards/Reckless Stormseeker [MID].webp"))
         // Spec 0022: pictures.json names the pictures it left out, as WebP
-        // since spec 0165 (a PNG or JPEG name refuses the deck: DeckBuilderApiTest).
+        // since spec 0165 (a PNG or JPEG name refuses the deck: DeckPackageApiTest).
         val sha = "a".repeat(64)
         val named = picturesNamed("""{"art_crops/Mountain [SET].webp":"$sha"}""".toByteArray())
         assertEquals(mapOf("art_crops/Mountain [SET].webp" to sha), named)

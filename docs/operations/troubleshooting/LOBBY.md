@@ -187,9 +187,8 @@ are listed apart, under "Shared with Me".)
 - Shared decks say **"shared by <name>"**. If yours does not, it is
   one of your own.
 
-No decks at all: send one from the Deck Builder. `/decks` has no
-import; it says how to link a computer and export from the Deck Builder
-(spec 0022).
+No decks at all: press **Build a New Deck** on `/decks`, and
+**Put in Deck Depot** in the Deck Builder when it is ready (spec 0291).
 
 ---
 

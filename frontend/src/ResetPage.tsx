@@ -178,10 +178,7 @@ export function ResetPage() {
               {busy ? "Saving…" : "Save password and sign in"}
             </button>
             <StillMissing lead="To save your new password, add:" items={missing} />
-            <p className="pa-join-hint">
-              Every other device signed in as you is signed out, and computers linked to the Deck
-              Builder are unlinked.
-            </p>
+            <p className="pa-join-hint">Every other device signed in as you is signed out.</p>
           </form>
         )}
       </div>

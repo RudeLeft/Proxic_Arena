@@ -17,8 +17,7 @@ package net.barnflix.proxic.deck
  * These limits matter more than they otherwise would. PHASE 2
  * AMENDMENT 1 enabled import on a public endpoint with no
  * authentication; since PHASE 3 AMENDMENT 1 an import needs a
- * session (or, for the Deck Builder's send, a linked device token),
- * but any signed-in account may upload, so these are still what
+ * session, but any signed-in account may upload, so these are still what
  * bounds a hostile or careless upload. They are not a formality.
  */
 object PackageLimits {
@@ -78,25 +77,4 @@ object PackageLimits {
      * and art crops did not exist.)
      */
     const val MAX_IMAGE_COUNT: Int = 500
-
-    /**
-     * Spec 0051 -- the picture formats a package may carry, as
-     * `/api/deck-rules` tells the Deck Builder (`pictures.formats`). PNG
-     * first, then JPEG (spec 0051), then WebP (spec 0147: the Deck Builder's
-     * close-ups, made once from the scan).
-     *
-     * Spec 0165 (owner 2026-12-07, step 2 of spec 0161): WebP only. The
-     * field stays, never empty: a Deck Builder that finds no `formats` sends
-     * PNGs, which Arena now refuses (`OLD_PICTURE_FORMAT`).
-     */
-    val PICTURE_FORMATS = listOf("webp")
-
-    /**
-     * Spec 0161 -- the art crop formats a package may carry, as
-     * `/api/deck-rules` tells the Deck Builder (`pictures.cropFormats`): a
-     * WebP made from Scryfall's JPEG (Deck Builder 1.4.9 makes it at 80).
-     * Spec 0165: WebP only (it was `jpeg`, `webp`); the field stays, because a
-     * Deck Builder that finds no `cropFormats` sends JPEG crops.
-     */
-    val CROP_FORMATS = listOf("webp")
 }

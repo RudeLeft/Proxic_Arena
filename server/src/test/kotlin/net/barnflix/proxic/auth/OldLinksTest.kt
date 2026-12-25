@@ -55,7 +55,7 @@ class OldLinksTest {
             }
         }
 
-    /** Every table but the four, by its number of rows: what must never change. */
+    /** Every table but the three, by its number of rows: what must never change. */
     private fun everythingElse(): Map<String, Int> {
         val tables =
             source.connection.use { c ->
@@ -69,7 +69,7 @@ class OldLinksTest {
     }
 
     @Test
-    fun `the four kinds go 30 days after they ended, however they ended, and everything else stays`() {
+    fun `the three kinds go 30 days after they ended, however they ended, and everything else stays`() {
         val sessions = Sessions(source)
         val accounts = Accounts(source, sessions)
         val owner = accounts.createUser("RudeLeft", password, Role.ADMIN).userId
@@ -77,13 +77,10 @@ class OldLinksTest {
         val resets = PasswordResets(source, accounts, sessions) { now }
         val changes = EmailChanges(source) { now }
         val invites = Invites(source, accounts, sessions) { now }
-        val devices = DeviceLinks(source) { now }
 
-        // Used: an invitation joined (it names the account it made) and a computer linked.
+        // Used: an invitation joined (it names the account it made).
         val joined = assertNotNull(invites.create("sam@example.com", Role.PLAYER, owner))
         val sam = assertIs<JoinResult.Joined>(invites.join(joined.token, "Sam", password)).user.userId
-        val code = devices.makeCode(pat)
-        assertNotNull(devices.link(code.code, "Pat's PC"))
         // Cancelled, replaced and expired ones.
         val cancelled = assertNotNull(invites.create("kim@example.com", Role.PLAYER, owner))
         invites.cancel(cancelled.inviteId)
@@ -93,7 +90,7 @@ class OldLinksTest {
         val change = changes.create(sam, "sam.new@example.com")
         assertIs<EmailConfirm.Done>(changes.confirm(change))
         AdminActionsRow.write(source, owner)
-        assertEquals(listOf(2, 1, 2, 1), LINKS.map(::count))
+        assertEquals(listOf(2, 1, 2), LINKS.map(::count))
         val others = everythingElse()
 
         // Not a day before. A link made now still works; those that ended later stay longer.
@@ -105,12 +102,12 @@ class OldLinksTest {
         now = started.plus(OldLinks.KEEP).plus(Duration.ofMinutes(10))
         val gone = OldLinks(source) { now }.purge()
         assertEquals(
-            mapOf("password reset" to 2, "email change" to 1, "invitation" to 2, "computer code" to 1),
+            mapOf("password reset" to 2, "email change" to 1, "invitation" to 2),
             gone,
             "counts, and nothing that names anybody",
         )
-        assertEquals(listOf(1, 0, 1, 0), LINKS.map(::count))
-        assertEquals(others, everythingElse(), "accounts, linked computers, Admin's record, sessions: untouched")
+        assertEquals(listOf(1, 0, 1), LINKS.map(::count))
+        assertEquals(others, everythingElse(), "accounts, Admin's record, sessions: untouched")
 
         // The working ones work, the dead ones are still refused, with the same answers.
         assertNotNull(invites.peek(waiting.token))
@@ -121,7 +118,6 @@ class OldLinksTest {
         assertNull(resets.peek(replaced))
         assertEquals(ResetResult.Invalid, resets.redeem(reset, "and another passphrase"))
         assertEquals(EmailConfirm.Invalid, changes.confirm(change))
-        assertNull(devices.link(code.code, "Another PC"))
         assertNull(invites.resend(cancelled.inviteId, owner), "Admin's Send again: no longer there")
         assertEquals(listOf("new@example.com"), invites.recent().map { it.email }, "Admin's list")
         assertEquals(1, invites.waiting())
@@ -170,6 +166,6 @@ class OldLinksTest {
     }
 
     private companion object {
-        val LINKS = listOf("password_reset", "email_change", "account_invite", "device_code")
+        val LINKS = listOf("password_reset", "email_change", "account_invite")
     }
 }

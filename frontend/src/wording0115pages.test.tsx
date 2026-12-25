@@ -54,7 +54,6 @@ const account = (over: Record<string, unknown>) => ({
   lastSignInAt: null,
   lastAdmin: false,
   email: "x@example.com",
-  computers: 0,
   ...over,
 });
 

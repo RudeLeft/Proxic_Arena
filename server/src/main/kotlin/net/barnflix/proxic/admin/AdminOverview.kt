@@ -43,7 +43,6 @@ data class AdminOverview(
     val failedToday: Int,
     val reports: Int,
     val newReports: Int,
-    val computers: Int,
     val keepDays: Long,
     val server: ServerStateView,
     /** Spec 0139 — the Games section's count: the listed games that started (the list hides the rest by default). */
@@ -76,7 +75,6 @@ fun adminOverview(
         failedToday = signIns.failed,
         reports = reports?.reports?.size ?: 0,
         newReports = reports?.newCount ?: 0,
-        computers = admin.computers?.list()?.size ?: 0,
         keepDays = admin.records.matches.keepDays,
         server = admin.serverState(),
         gamesStarted = matches.count { it.status != "FAILED_STARTUP" },

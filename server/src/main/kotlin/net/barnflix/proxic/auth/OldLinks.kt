@@ -8,8 +8,8 @@ import javax.sql.DataSource
 
 /**
  * One-time links that ended long ago -- spec 0246 (owner 2026-12-18, "After
- * 30 days"). Password resets, address changes, invitations and computer
- * codes each left a row for ever, two kinds with an email address in it.
+ * 30 days"). Password resets, address changes, invitations each
+ * left a row for ever, two kinds with an email address in it.
  *
  * A link ends by the first of: used, cancelled (or replaced), expired. Its
  * row goes [KEEP] after that moment, not after it was made. So:
@@ -19,9 +19,8 @@ import javax.sql.DataSource
  * - a spent link stays dead: every link is looked up by its code's hash, and
  *   no row is the same answer as a used one ("no longer valid").
  *
- * No other table points at these four. The accounts they name, the
- * computers the codes linked (`device_link`) and Admin's record of who did
- * what (`admin_action`, kept for good) are other rows, and stay.
+ * No other table points at these three. The accounts they name and Admin's
+ * record of who did what (`admin_action`, kept for good) are other rows, and stay.
  */
 class OldLinks(
     private val dataSource: DataSource,
@@ -51,7 +50,6 @@ class OldLinks(
                 "password reset" to "DELETE FROM password_reset WHERE LEAST(used_at, cancelled_at, expires_at) < ?",
                 "email change" to "DELETE FROM email_change WHERE LEAST(used_at, cancelled_at, expires_at) < ?",
                 "invitation" to "DELETE FROM account_invite WHERE LEAST(used_at, cancelled_at, expires_at) < ?",
-                "computer code" to "DELETE FROM device_code WHERE LEAST(used_at, expires_at) < ?",
             )
     }
 }

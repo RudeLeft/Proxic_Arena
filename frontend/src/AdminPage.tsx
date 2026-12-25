@@ -29,7 +29,6 @@ import {
   fetchAccounts,
   fetchAdminMatches,
   fetchAdminRooms,
-  fetchComputers,
   fetchSignIns,
   forceClose,
   forceClosedText,
@@ -60,7 +59,6 @@ import {
   type ServerState,
   type SignInEvent,
 } from "./admin";
-import { ComputersPanel } from "./AdminComputers";
 import { CardsPanel, PicturesPanel } from "./AdminCards";
 import { DeckPicturesPanel } from "./AdminDeckPictures";
 import { alertWords, usePictureAlert } from "./pictureCopy";
@@ -93,8 +91,6 @@ const GROUPS = [
     tabs: [
       { id: "accounts", label: "Accounts" },
       { id: "sign-ins", label: "Sign-Ins" },
-      // Spec 0027 — every computer linked to the Deck Builder.
-      { id: "computers", label: "Computers" },
     ],
   },
   {
@@ -134,7 +130,6 @@ const KEY: Record<AdminList | "overview", string> = {
   matches: "admin/matches",
   reports: "admin/reports",
   signIns: "admin/sign-ins",
-  computers: "admin/computers",
   overview: "admin/overview",
 };
 /** The keys the page reads itself (the invitations' list is Invitations' own). */
@@ -146,7 +141,6 @@ const READ: Record<AdminList, () => Promise<unknown>> = {
   matches: () => fetchAdminMatches(),
   reports: () => fetchReports(),
   signIns: () => fetchSignIns(),
-  computers: () => fetchComputers(),
 };
 
 export default function AdminPage() {
@@ -172,7 +166,6 @@ export default function AdminPage() {
   const matchesData = useKept(user, keyIf("matches"), fetchAdminMatches);
   const reportsData = useKept(user, keyIf("reports"), fetchReports);
   const signInsData = useKept(user, keyIf("signIns"), fetchSignIns);
-  const computersData = useKept(user, keyIf("computers"), fetchComputers);
   const overviewData = useKept(user, KEY.overview, fetchOverview);
   const counted = overviewData.value;
   const accounts = accountsData.value ?? null;
@@ -180,10 +173,9 @@ export default function AdminPage() {
   const matches = matchesData.value ?? null;
   const reports = reportsData.value ?? null;
   const signIns = signInsData.value ?? null;
-  const computers = computersData.value ?? null;
   const server = counted?.server ?? null;
 
-  const lists = [accountsData, roomsData, matchesData, reportsData, signInsData, computersData];
+  const lists = [accountsData, roomsData, matchesData, reportsData, signInsData];
   const latest = useRef({ lists, overviewData });
   latest.current = { lists, overviewData };
   /** Read the open section's lists and the numbers again; resolves when they are in. */
@@ -310,7 +302,6 @@ export default function AdminPage() {
         ? { text: `${countText(invitesWaiting, "invite")} waiting`, gold: true }
         : { text: counted ? String(numbers.active) : "" },
     "sign-ins": { text: counted ? countText(counted.signInNames, "name") : "" },
-    computers: { text: counted ? String(counted.computers) : "" },
     rooms: { text: counted ? String(numbers.rooms) : "" },
     games: { text: counted ? String(counted.gamesStarted ?? counted.games) : "" },
     records: { text: "" },
@@ -447,17 +438,6 @@ export default function AdminPage() {
             )}
             {tab === "sign-ins" && (
               <SignInsPanel events={signIns} failed={signInsData.failed} refresh={refresh} />
-            )}
-            {tab === "computers" && (
-              <ComputersPanel
-                computers={computers}
-                failed={computersData.failed}
-                refresh={refresh}
-                only={params.get("player")}
-                showAll={() => choose("computers")}
-                now={now}
-                run={run}
-              />
             )}
             {tab === "email" && <EmailPanel />}
             {tab === "cards" && (
@@ -612,7 +592,6 @@ function AccountsPanel({
           <span>Status</span>
           <span>Last seen</span>
           <span>Sessions</span>
-          <span>Computers</span>
           <span>Actions</span>
         </div>
         {accounts === null && (
@@ -656,7 +635,6 @@ const MENU_ICONS = {
   pen: "M4 20h4L19 9l-4-4L4 16z",
   mail: "M3 5h18v14H3zM3 7l9 6 9-6",
   key: "M11 12l9-9M17 6l3 3M8 11a4 4 0 1 0 0 8a4 4 0 1 0 0-8",
-  computer: "M3 4h18v12H3zM8 20h8M12 16v4",
   out: "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10",
   crown: "M3 8l4 4 5-6 5 6 4-4-2 11H5z",
   stop: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M6 6l12 12",
@@ -688,14 +666,12 @@ function AccountRow({
   run: Run;
 }) {
   const { lobby } = useLobbyConnection();
-  const [, setParams] = useSearchParams();
   const [menuOpen, setMenuOpen] = useState(false);
   const [editingEmail, setEditingEmail] = useState(false);
   const [emailDraft, setEmailDraft] = useState("");
   const [renaming, setRenaming] = useState(false);
   const [asking, setAsking] = useState<"out" | "admin" | "off" | null>(null);
   const email = account.email;
-  const computers = account.computers ?? 0;
   const menuRef = useRef<HTMLDivElement | null>(null);
   const manageRef = useRef<HTMLButtonElement | null>(null);
   const name = account.displayName;
@@ -740,7 +716,7 @@ function AccountRow({
     asking === "out"
       ? {
           ask: `Sign ${name} out everywhere?`,
-          why: `Every device of theirs is signed out, and their Deck Builder computers are unlinked.`,
+          why: "Every device of theirs is signed out.",
           no: "Keep signed in",
           yes: "Sign out everywhere",
           run: () => signOutEverywhere(account.userId),
@@ -805,15 +781,6 @@ function AccountRow({
           <span className="pa-admin-account-meta">{lastSeen}</span>
           <span className="pa-admin-account-meta">
             <span className="pa-number">{account.sessions}</span>
-          </span>
-          {/* Spec 0027 — computers linked to the Deck Builder; spec 0145 (9):
-              their own column, a grey 0 when none. */}
-          <span className="pa-admin-account-meta">
-            <span
-              className={`pa-number pa-admin-account-computers${computers === 0 ? " pa-admin-zero" : ""}`}
-            >
-              {computers}
-            </span>
           </span>
         </span>
         <div
@@ -885,18 +852,6 @@ function AccountRow({
                   <MenuIcon name="key" />
                   <span className="pa-admin-menu-text">Send password reset</span>
                   <span className="pa-admin-menu-hint">Email</span>
-                </button>
-                <button
-                  type="button"
-                  className="pa-admin-menu-item"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setParams({ tab: "computers", player: account.userId }, { replace: true });
-                  }}
-                >
-                  <MenuIcon name="computer" />
-                  <span className="pa-admin-menu-text">Linked computers</span>
-                  <span className="pa-admin-menu-hint pa-number">{computers}</span>
                 </button>
                 <button
                   type="button"

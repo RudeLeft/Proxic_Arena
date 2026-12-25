@@ -29,7 +29,7 @@ function respondWith(status: number, body: unknown): typeof fetch {
 describe("deck queries", () => {
   it("says it could not read the library rather than throwing, or claiming it is empty", async () => {
     const dead = vi.fn(() => Promise.reject(new Error("down"))) as unknown as typeof fetch;
-    // Spec 0008 — null, not an empty library: "Nothing imported yet"
+    // Spec 0008 — null, not an empty library: "No decks yet"
     // would be untrue when the server did not answer.
     expect(await listDecks(dead)).toBeNull();
     expect(await getDeck("abc", dead)).toBeNull();

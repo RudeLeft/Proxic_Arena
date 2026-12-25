@@ -165,7 +165,7 @@ export interface DeckDetail {
 
 /**
  * Your library; null when it could not be read. Not an empty library:
- * "Nothing imported yet" would be untrue when the server did not answer
+ * "No decks yet" would be untrue when the server did not answer
  * (spec 0008).
  */
 export async function listDecks(fetchFn: typeof fetch = primedFetch): Promise<DeckLibrary | null> {

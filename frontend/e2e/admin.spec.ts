@@ -345,7 +345,6 @@ test("Server and Checks: Status's rows, and no Board drawing row", async ({ brow
     await expect(admin.getByRole("heading", { name: "Accounts" })).toBeVisible();
     for (const name of [
       "Sign-Ins",
-      "Computers",
       "Rooms",
       "Games",
       "Belt and Records",

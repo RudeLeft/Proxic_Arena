@@ -97,7 +97,6 @@ const account = (over: Record<string, unknown>) => ({
   lastSignInAt: null,
   lastAdmin: false,
   email: "someone@example.com",
-  computers: 0,
   ...over,
 });
 
@@ -114,7 +113,6 @@ const OVERVIEW = {
   failedToday: 1,
   reports: 0,
   newReports: 0,
-  computers: 0,
   keepDays: 30,
   gamesStarted: 2,
   invitesWaiting: 1,
@@ -315,7 +313,6 @@ describe("spec 0139: the page", () => {
     expect(tabs).toEqual([
       "Accounts",
       "Sign-Ins",
-      "Computers",
       "Rooms",
       "Games",
       "Belt and Records",
@@ -418,10 +415,10 @@ describe("spec 0145: Admin's accounts and health", () => {
     return () => (ROUTES["/api/admin/accounts"] = was);
   };
 
-  it("(9) Sessions and Computers are their own columns, a grey 0 when none", async () => {
+  it("(9) Sessions is its own column", async () => {
     const restore = withAccounts([
       account({ userId: "u-me", displayName: "RudeLeft", role: "ADMIN" }),
-      account({ userId: "u-pat", displayName: "Pat", sessions: 1, computers: 2 }),
+      account({ userId: "u-pat", displayName: "Pat", sessions: 1 }),
     ]);
     try {
       page("/admin");
@@ -434,24 +431,10 @@ describe("spec 0145: Admin's accounts and health", () => {
         "Status",
         "Last seen",
         "Sessions",
-        "Computers",
         "Actions",
       ]);
-      const cells = (who: string) => {
-        const line = within(accounts).getByText(who).closest(".pa-admin-account-line")!;
-        return [...line.querySelectorAll(".pa-admin-account-facts > .pa-admin-account-meta")]
-          .slice(1)
-          .map((c) => c.querySelector(".pa-number")!);
-      };
-      const [patSessions, patComputers] = cells("Pat");
-      expect(patSessions!.textContent).toBe("1");
-      expect(patComputers!.textContent).toBe("2");
-      expect(patComputers!.className).not.toContain("pa-admin-zero");
-      const [, mine] = cells("RudeLeft");
-      expect(mine!.textContent).toBe("0");
-      expect(mine!.className).toContain("pa-admin-zero");
-      // The words left the Sessions cell.
-      expect(within(accounts).queryByText(/^\d+ computers?$/)).toBeNull();
+      const line = within(accounts).getByText("Pat").closest(".pa-admin-account-line")!;
+      expect(line.querySelector(".pa-number")!.textContent).toBe("1");
     } finally {
       restore();
     }
@@ -460,7 +443,7 @@ describe("spec 0145: Admin's accounts and health", () => {
   it("(10) the Manage menu: Profile, Sign-in and Role, with icons and no dots", async () => {
     const restore = withAccounts([
       account({ userId: "u-me", displayName: "RudeLeft", role: "ADMIN" }),
-      account({ userId: "u-pat", displayName: "Pat", computers: 3 }),
+      account({ userId: "u-pat", displayName: "Pat" }),
     ]);
     try {
       page("/admin");
@@ -480,7 +463,7 @@ describe("spec 0145: Admin's accounts and health", () => {
       );
       expect(items).toEqual([
         ["Change display name", "Change email address"],
-        ["Send password reset", "Linked computers", "Sign out everywhere"],
+        ["Send password reset", "Sign out everywhere"],
         ["Make admin", "Disable account"],
       ]);
       expect(menu.textContent).not.toContain("…");
@@ -488,7 +471,7 @@ describe("spec 0145: Admin's accounts and health", () => {
         expect(item.querySelector("svg.pa-admin-menu-icon")).toBeTruthy();
       }
       const hints = [...menu.querySelectorAll(".pa-admin-menu-hint")].map((h) => h.textContent);
-      expect(hints).toEqual(["Email", "3"]);
+      expect(hints).toEqual(["Email"]);
       // Disable account in red; the same action as before (its name unchanged).
       expect(menuItem("Disable account").className).toBe("pa-admin-menu-item pa-admin-menu-warn");
     } finally {

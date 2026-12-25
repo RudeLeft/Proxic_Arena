@@ -8,11 +8,11 @@
 // F-0137-B: Delete is only in the open deck's header, apart from the other
 //           buttons, and still asks first.
 // F-0137-C (page half): the record the deck list brings is the one drawn.
-// F-0137-D: the empty library shows the whole explanation and Link a computer.
+// F-0137-D: the empty library leads to the Deck Builder (spec 0291).
 // And: "Find a deck" past eight decks; the colors as words and symbols.
 
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import DecksPage, { FIND_FROM, shownBands } from "./DecksPage";
 import type { DeckDetail, DeckEntryView, DeckSummary } from "./decks";
@@ -95,10 +95,14 @@ const settle = () =>
     for (let i = 0; i < 8; i++) await Promise.resolve();
   });
 
+const Builder = () => <p>Deck Builder at {useLocation().search}</p>;
 const page = () =>
   render(
     <MemoryRouter>
-      <DecksPage />
+      <Routes>
+        <Route path="/deck-builder" element={<Builder />} />
+        <Route path="*" element={<DecksPage />} />
+      </Routes>
     </MemoryRouter>,
   );
 
@@ -166,20 +170,10 @@ describe("spec 0137: arriving", () => {
     // No View or Delete in the list.
     expect(screen.queryByRole("button", { name: /^View/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Delete/ })).toBeNull();
-    // "Add a deck": spec 0140 moved it to the top of the library, with How
-    // (spec 0145: "How to upload decks").
-    expect(
-      screen.getByText("New decks come from the Proxic Deck Builder on a linked computer."),
-    ).toBeTruthy();
-    expect(screen.queryByRole("link", { name: "Link a computer" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /^How to upload decks/ }));
-    expect(screen.getByRole("link", { name: "Link a computer" }).getAttribute("href")).toBe(
-      "/account",
-    );
   });
 });
 
-describe("spec 0140: the Choose a deck view and the Deck Builder box", () => {
+describe("spec 0140: the Choose a deck view and Build a New Deck", () => {
   it("F-0140-D: the owner's picture, no deck's icon, before a click; the lead line is gone", async () => {
     serve({ "/api/decks": () => json(library) });
     page();
@@ -210,45 +204,35 @@ describe("spec 0140: the Choose a deck view and the Deck Builder box", () => {
     expect(screen.queryByTestId("deck-default-picture")).toBeNull();
   });
 
-  it("F-0140-E: the Deck Builder box is first in the library, with the download link and How to upload decks", async () => {
-    serve({ "/api/decks": () => json(library) });
+  it("F-0291-A: Build a New Deck is first in the library, and opens the Deck Builder with a new deck", async () => {
+    serve({
+      "/api/decks": () => json(library),
+      "/api/working-decks": () => json({ workingDeckId: "w1" }),
+    });
     page();
     expect(await deckRow("green-deck")).toBeTruthy();
-    const libraryPanel = panel("Library");
-    const box = within(libraryPanel).getByTestId("deck-builder-box");
-    // Right under the title row, before the groups.
+    const build = within(panel("Library")).getByRole("button", { name: "Build a New Deck" });
+    const box = build.parentElement!;
     expect(box.previousElementSibling!.classList.contains("pa-panel-head")).toBe(true);
     expect(box.nextElementSibling!.classList.contains("pa-library-groups")).toBe(true);
-    const get = within(box).getByRole("link", { name: /^Get the newest Deck Builder/ });
-    expect(get.getAttribute("href")).toBe(
-      "https://github.com/RudeLeft/Proxic_Deck_Builder/releases/latest",
-    );
-    expect(get.getAttribute("target")).toBe("_blank");
-    expect(get.getAttribute("rel")).toBe("noopener noreferrer");
-    expect(get.className).toBe("pa-btn pa-btn-sm pa-btn-second");
-    // The sentence on its own line; spec 0145 (6): then two numbered buttons,
-    // one under the other, 1 Get the newest Deck Builder, 2 How to upload decks.
-    within(box).getByText("New decks come from the Proxic Deck Builder on a linked computer.");
-    const steps = [...box.querySelectorAll(".pa-depot-add-step")];
-    expect(steps.map((s) => s.querySelector(".pa-depot-step-n")!.textContent)).toEqual(["1", "2"]);
-    expect(steps[0]!.contains(get)).toBe(true);
-    const how = within(box).getByRole("button", { name: /^How to upload decks/ });
-    expect(steps[1]!.contains(how)).toBe(true);
-    expect(within(box).queryByRole("button", { name: "How" })).toBeNull();
-    expect(how.textContent).toBe("How to upload decks");
-    fireEvent.click(how);
-    expect(how.textContent).toBe("How to upload decks");
-    // Opened: three numbered steps, then Link a computer.
-    const opened = [...box.querySelectorAll(".pa-depot-steps > li")].map((li) => li.textContent);
-    expect(opened).toEqual([
-      "Install the Deck Builder on your computer with button 1.",
-      "Link your computer, once. On your Account page press Link a computer, then type the code it shows into the Deck Builder's Proxic Arena Export window.",
-      "Send a deck. In the Deck Builder press Proxic Arena Export. The deck lands here, card pictures and tokens included.",
-    ]);
-    expect(within(box).getByRole("link", { name: "Link a computer" }).getAttribute("href")).toBe(
-      "/account",
-    );
-    expect(within(box).queryByText(/Link your computer once on your Account page/)).toBeNull();
+    expect(build.className).toBe("pa-btn pa-btn-main");
+    expect(asked).not.toContain("POST /api/working-decks");
+    fireEvent.click(build);
+    expect(await screen.findByText("Deck Builder at ?deck=w1")).toBeTruthy();
+    expect(asked).toContain("POST /api/working-decks");
+  });
+
+  it("F-0291-A: a new deck the server did not make says so, and can be asked for again", async () => {
+    serve({
+      "/api/decks": () => json(library),
+      "/api/working-decks": () => Promise.resolve(new Response(null, { status: 500 })),
+    });
+    page();
+    expect(await deckRow("green-deck")).toBeTruthy();
+    const build = screen.getByRole("button", { name: "Build a New Deck" });
+    fireEvent.click(build);
+    expect(await screen.findByText("A new deck could not be started. Try again.")).toBeTruthy();
+    expect(build).toHaveProperty("disabled", false);
   });
 });
 
@@ -391,28 +375,13 @@ describe("spec 0137: Delete moves into the open deck's header", () => {
 });
 
 describe("spec 0137: an empty library, and many decks", () => {
-  it("F-0137-D no decks at all: the whole explanation and Link a computer", async () => {
+  it("F-0291-B no decks at all: Build a New Deck, and nothing about the Windows app", async () => {
     serve({ "/api/decks": () => json({ mine: [], sharedWithMe: [] }) });
     page();
-    expect(await screen.findByRole("heading", { name: "Your library is empty" })).toBeTruthy();
-    expect(screen.getByText("Decks come from the Proxic Deck Builder.")).toBeTruthy();
-    // The Deck Builder's button is "Proxic Arena Export" (owner 2026-12-06).
-    expect(screen.getByText(/Link your computer once on your Account page/).textContent).toBe(
-      "Link your computer once on your Account page. After that, the Deck Builder's Proxic Arena Export button sends a deck here with its card pictures and tokens.",
-    );
-    expect(screen.getByRole("link", { name: "Link a computer" }).getAttribute("href")).toBe(
-      "/account",
-    );
-    // Spec 0140 (1, 6): no count line; the download link as well.
-    expect(screen.queryByText("No decks yet")).toBeNull();
-    const get = screen.getByRole("link", { name: /^Get the newest Deck Builder/ });
-    expect(get.getAttribute("href")).toBe(
-      "https://github.com/RudeLeft/Proxic_Deck_Builder/releases/latest",
-    );
-    expect(get.getAttribute("target")).toBe("_blank");
-    expect(get.getAttribute("rel")).toBe("noopener noreferrer");
-    // Not the one-line form as well.
-    expect(screen.queryByRole("button", { name: /^How to upload decks/ })).toBeNull();
+    expect(await screen.findByRole("heading", { name: "Your Library Is Empty" })).toBeTruthy();
+    expect(screen.getByText("Build your first deck and put it in Deck Depot.")).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Build a New Deck" })).toHaveLength(1);
+    expect(screen.queryByText(/Link a computer|Get the newest Deck Builder/)).toBeNull();
     expect(screen.getByText("Nobody has shared a deck with you.")).toBeTruthy();
   });
 

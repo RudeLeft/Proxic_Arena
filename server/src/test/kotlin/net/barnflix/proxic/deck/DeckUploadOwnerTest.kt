@@ -51,7 +51,7 @@ import kotlin.test.assertTrue
  * library because the uploader said so.
  *
  * The package is a legal one (basics and Lightning Bolt with generated
- * pictures, as DeckBuilderApiTest builds), so the import succeeds and the
+ * pictures, as DeckPackageApiTest builds), so the import succeeds and the
  * only question left is whose deck it is. Until 2026-12-07 this test lived
  * in DeckDepotApiTest and sent 16 zero bytes, which were refused as not a
  * package whoever the owner was: it could not fail. A real import needs the

@@ -49,7 +49,6 @@ const ADMIN_LISTS = {
   matches: "/api/admin/matches",
   reports: "/api/admin/reports",
   signIns: "/api/admin/sign-ins",
-  computers: "/api/admin/computers",
 } as const;
 export type AdminList = keyof typeof ADMIN_LISTS;
 
@@ -59,7 +58,6 @@ export const ADMIN_TAB_LISTS: Record<string, readonly AdminList[]> = {
   games: ["matches"],
   reports: ["reports"],
   "sign-ins": ["signIns"],
-  computers: ["computers"],
   email: [],
   records: ["accounts"],
   server: [],

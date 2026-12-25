@@ -144,8 +144,8 @@ class DatabaseTest {
                             // spec 0035: one stops rule, nothing to save.)
                             // Spec 0014: account_invite, invitations; and
                             // mail_settings, the Email account tab's one row.
-                            // Spec 0021: device_code and device_link, a
-                            // computer linked to download the deck rules.
+                            // (Spec 0021's device_code and device_link went with
+                            // spec 0291: no computer is linked any more.)
                             // Spec 0022: deck_token, a deck's token pictures.
                             // Spec 0026: password_reset, emailed reset links.
                             // Spec 0039: bug_report, players' reports and ideas.
@@ -201,8 +201,6 @@ class DatabaseTest {
                                     "deck_picture_old",
                                     "deck_share",
                                     "deck_token",
-                                    "device_code",
-                                    "device_link",
                                     "discord_link",
                                     "discord_settings",
                                     "email_change",

@@ -5,7 +5,7 @@
 // F-0138-C: "Your Season" reads /api/hall once, not at all after a Hall visit
 // in the same tab, and nothing on the page moves when it lands.
 // (F-0138-A, every section working as before, is the Account tests already in
-// auth, admin, device-link and lobby.)
+// auth, admin and lobby.)
 // F-0167-A: with 25 and with all 48 badges (the Hall's answer changed here),
 // the badges are the Hall's own 22 px medallions, every one shown and named,
 // at most two lines, and the page still fits 1920x1080 as a player and as the
@@ -45,9 +45,8 @@ for (const who of ["player", "administrator"] as const) {
     else await signIn(page);
     await page.goto("/account");
     await expect(page.getByRole("heading", { level: 1, name: "Account" })).toBeVisible();
-    // Everything the page reads has landed: the email line, the computers' count, the season.
+    // Everything the page reads has landed: the email line, the season.
     await expect(page.locator("#account-email-hint")).not.toHaveText(" ");
-    await expect(section(page, "Deck Builder Computers", true)).toContainText(/linked/);
     await seasonShown(page);
     const size = await fits(page);
     expect(size.height, JSON.stringify(size)).toBeLessThanOrEqual(size.window);
@@ -110,7 +109,6 @@ for (const who of ["player", "administrator"] as const) {
       await page.goto("/account");
       await expect(page.getByRole("heading", { level: 1, name: "Account" })).toBeVisible();
       await expect(page.locator("#account-email-hint")).not.toHaveText(" ");
-      await expect(section(page, "Deck Builder Computers", true)).toContainText(/linked/);
       await expect(section(page, "Discord", true)).toBeVisible();
       await seasonShown(page);
       await expect(page.locator(".pa-season-label").last()).toHaveText(`Badges · ${count}`);
@@ -207,7 +205,6 @@ test("F-0138-C: Your season reads the Hall once, never after a Hall visit, and m
   await page.goto("/account");
   await expect(page.locator(".pa-season-of")).toHaveText("Loading…");
   await expect(page.locator("#account-email-hint")).not.toHaveText(" ");
-  await expect(section(page, "Deck Builder Computers", true)).toContainText(/linked/);
   const before = await panels(page);
   release();
   await seasonShown(page);

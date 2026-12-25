@@ -41,9 +41,8 @@ data class UserView(
     val userId: String,
     /**
      * Spec 0154 — the account's own email. Only ever sent to the account itself: "who am I",
-     * signing in, joining, a reset link and its own display-name change
-     * (a linked computer gets [DeviceUserView], which has none). Never to
-     * another player.
+     * signing in, joining, a reset link and its own display-name change.
+     * Never to another player.
      */
     val email: String? = null,
     val displayName: String,
@@ -78,12 +77,6 @@ data class AvatarRequest(
     val avatar: String? = null,
 )
 
-/** Spec 0021's linked computers and spec 0026's password resets: an account's reach beyond the browser. */
-class AccountLinks(
-    val devices: DeviceLinks? = null,
-    val resets: ResetDesk? = null,
-)
-
 @Serializable
 data class PasswordChangeRequest(
     val currentPassword: String = "",
@@ -99,12 +92,10 @@ fun Route.authRoutes(
     signIns: SignInLog? = null,
     // Spec 0006 — told when a name or an avatar others see changes.
     changes: AccountChanges = AccountChanges(),
-    // Specs 0021 and 0026 — linked computers, password resets and account
-    // emails; absent where no database backs them.
-    links: AccountLinks = AccountLinks(),
+    // Spec 0026 — password resets and account emails; absent where no
+    // database backs them.
+    resets: ResetDesk? = null,
 ) {
-    val devices = links.devices
-    val resets = links.resets
     // Spec 0014 — the sign-up page behind an invitation link.
     joinRoutes(config, accounts.invites(), throttle, signIns)
     // Spec 0026 — the page behind a password reset link.
@@ -261,8 +252,6 @@ fun Route.authRoutes(
         // route table that has outgrown one function is a second
         // function, not a higher threshold.
         accountRoutes(config, accounts, sessions, throttle, changes, resets)
-        // Spec 0021 -- linking a computer (the Deck Builder).
-        devices?.let { deviceRoutes(config, sessions, it, throttle) }
     }
 }
 

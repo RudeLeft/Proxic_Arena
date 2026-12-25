@@ -133,10 +133,10 @@ test("a signed-in user stays signed in across a reload", async ({ page }) => {
   // must not sign anyone out.
   await signIn(page);
   await page.goto("/decks");
-  await expect(page.getByText("Proxic Deck Builder")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Build a New Deck" })).toBeVisible();
 
   await page.reload();
-  await expect(page.getByText("Proxic Deck Builder")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Build a New Deck" })).toBeVisible();
   await expect(page).not.toHaveURL(/\/login/);
 });
 
@@ -180,7 +180,7 @@ test("sign out everywhere ends sessions in other browsers too", async ({ browser
   const otherPage = await other.newPage();
   await signIn(otherPage);
   await otherPage.goto("/decks");
-  await expect(otherPage.getByText("Proxic Deck Builder")).toBeVisible();
+  await expect(otherPage.getByRole("button", { name: "Build a New Deck" })).toBeVisible();
 
   await signIn(page);
   await page.goto("/account");

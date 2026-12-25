@@ -84,7 +84,7 @@ object ErrorWords {
     val MANY: Map<String, String> =
         mapOf(
             "INVALID_REQUEST" to "names what the request was missing",
-            "NOT_FOUND" to "names the missing thing: a page, a picture, a file, a linked computer",
+            "NOT_FOUND" to "names the missing thing: a page, a picture, a file",
             "INVALID_CREDENTIALS" to "signing in names the email or password; the Account page, the current password",
             "WEAK_PASSWORD" to "the password rule's own reason",
             "INVALID_DISPLAY_NAME" to "the display-name rule's own reason",
@@ -95,7 +95,7 @@ object ErrorWords {
             "EMAIL_NOT_SET_UP" to "the administrator is told where to set it up; a player, whom to ask",
             "TOO_SOON" to "an administrator's reset names the account; a player's email change does not",
             "TOO_MANY_ATTEMPTS" to
-                "signing in and the Account password say sign-in attempts; Join and linking a computer, tries",
+                "signing in and the Account password say sign-in attempts; Join, tries",
             "TOO_MANY" to "an administrator's reset names the account; a player's email change does not",
         )
 }

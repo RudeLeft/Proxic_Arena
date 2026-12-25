@@ -8,7 +8,7 @@ import net.barnflix.proxic.cards.cardKey
 import java.util.Locale
 
 // Spec 0275 (Phase 13 step 6) -- the engine's deck rules document (spec 0021,
-// /api/deck-rules) read once per version for the deck column's check: which
+// DeckRules) read once per version for the deck column's check: which
 // cards the engine plays, the side deck each goes to, whether its printing
 // matters (and which printings it has), and how it uses a sideboard. The
 // same document the import's own check and the search file's "playable" come

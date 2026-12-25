@@ -754,7 +754,8 @@ Windows app retires once it is signed (Decision 140 Q17).
 ### Step 16 — Retiring the Windows app (P13-16)
 
 **What.** Only after the owner says the Windows app is retired, **one release** removes it all
-(Decision 140 Q19): device linking
+(Decision 140 Q19; Decision 168 moved this step's removals, but for the
+register and ISO-002, forward: spec 0291): device linking
 (`/api/auth/device-link`, the device tokens), the Account page's "Deck Builder computers" panel, the
 Admin **Computers** tab, the `/api/deck-builder/*` routes, the device-token path of `/api/deck-rules`, and
 Deck Depot's "Get the newest Deck Builder" box and install steps (replaced by a button to the page). The

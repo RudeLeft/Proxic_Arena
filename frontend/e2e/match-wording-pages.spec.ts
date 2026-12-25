@@ -1,18 +1,15 @@
 // Plain words on the player pages -- spec 0114 (F-0114-F), AGENTS TEST-012.
 //
-// 1. Deck import. Since spec 0022 the Deck Depot has no upload box: a deck
-//    arrives from the Deck Builder, which shows Arena's words. So the two
-//    packages go through the import route with the player's own session
+// 1. Deck import. The Deck Depot has no upload box, so the two packages go
+//    through the import route with the player's own session
 //    (as decks.spec.ts does), and the reply's words are read: a card Arena
 //    doesn't know ("Line 2, Mistyped Goblin: Arena doesn't know this card
 //    yet.", W2-001) and a picture that is not one ("The picture for
 //    Lightning Bolt is not a WebP file.", W2-086 / W2-087; "not a PNG, JPEG
 //    or WebP file" before spec 0165). The import stops at the first of the
 //    two (cards are checked before pictures), so they are two packages.
-// 1b. Spec 0165: a deck from a Deck Builder before 1.4.9 (PNG pictures) sent
-//    through the Deck Builder's own route, by a computer linked with real
-//    clicks on the Account page: refused whole, in the one sentence the Deck
-//    Builder shows in its red box, and the deck rules it reads list WebP only.
+// 1b. Spec 0165: a package with PNG pictures is refused whole, in one
+//    sentence.
 // 2. The lobby. The host's deck has five Lightning Bolts (an import refuses
 //    five copies itself, so the stored deck is given a fifth in the database,
 //    which needs PROXIC_E2E_CONTAINER, as match-concurrency does). Both
@@ -35,7 +32,7 @@
 
 import { test, expect, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs, testUser, uploadPackage } from "./helpers";
@@ -134,72 +131,17 @@ test("deck import: a card Arena doesn't know and a picture that isn't one, in pl
 
 test("deck import: an old Deck Builder's pictures are refused whole, in one sentence (spec 0165)", async ({
   page,
-  playwright,
 }) => {
   test.skip(!existsSync(oldPictures), "no old-pictures package built");
   await signInAs(page, secondUser, secondPassword);
-  await page.goto("/account");
-  const panel = page
-    .locator("section.pa-panel")
-    .filter({ has: page.locator("h2", { hasText: /^Deck Builder/ }) });
-  await panel.getByRole("button", { name: "Link a computer" }).click();
-  const code = (await panel.locator(".pa-device-code-value").textContent()) ?? "";
-  const computer = `Old Deck Builder ${Date.now() % 100_000}`;
-  const deckBuilder = await playwright.request.newContext({
-    // playwright.config.ts always sets it.
-    baseURL: test.info().project.use.baseURL!,
-  });
-  try {
-    const linked = await deckBuilder.post("/api/auth/device-link", {
-      data: { code, deviceName: computer },
-    });
-    expect(linked.status()).toBe(201);
-    const { token } = (await linked.json()) as { token: string };
-    const bearer = { Authorization: `Bearer ${token}` };
-
-    // What the Deck Builder reads first: WebP only, both fields still there.
-    const rules = (await (
-      await deckBuilder.get("/api/deck-rules", { headers: bearer })
-    ).json()) as {
-      format: { pictures: Record<string, unknown> };
-    };
-    expect(rules.format.pictures).toEqual({
-      formats: ["webp"],
-      artCrops: true,
-      cropFormats: ["webp"],
-      printings: true,
-    });
-
-    const sent = await deckBuilder.post("/api/deck-builder/decks", {
-      headers: bearer,
-      multipart: {
-        package: {
-          name: "Pages Test Deck.zip",
-          mimeType: "application/zip",
-          buffer: readFileSync(oldPictures),
-        },
-      },
-      timeout: 600_000,
-    });
-    expect(sent.status(), await sent.text()).toBe(422);
-    const body = (await sent.json()) as { errorCode: string; detail: string; problems: string[] };
-    console.log(`0165 old pictures: ${JSON.stringify(body)}`);
-    expect(body.errorCode, "the code (PROTO-006)").toBe("OLD_PICTURE_FORMAT");
-    expect(body.detail).toBe(WORDS.oldPictures);
-    expect(body.problems, "one sentence, no list").toEqual([]);
-    expect(JSON.stringify(body)).not.toMatch(/forge|real_cards\/|\.png/i);
-  } finally {
-    // Unlinked again with a real click, so the Account page is as it was.
-    await page.reload();
-    await panel
-      .locator(".pa-device-row", { hasText: computer })
-      .getByRole("button", { name: "Remove", exact: true })
-      .click();
-    // Spec 0244: it asks first.
-    await panel.locator(".pa-ask").getByRole("button", { name: "Remove", exact: true }).click();
-    await expect(panel.getByText(computer)).toHaveCount(0);
-    await deckBuilder.dispose();
-  }
+  const sent = await uploadPackage(page, oldPictures);
+  expect(sent.status(), await sent.text()).toBe(422);
+  const body = (await sent.json()) as { errorCode: string; detail: string; problems: string[] };
+  console.log(`0165 old pictures: ${JSON.stringify(body)}`);
+  expect(body.errorCode, "the code (PROTO-006)").toBe("OLD_PICTURE_FORMAT");
+  expect(body.detail).toBe(WORDS.oldPictures);
+  expect(body.problems, "one sentence, no list").toEqual([]);
+  expect(JSON.stringify(body)).not.toMatch(/forge|real_cards\/|\.png/i);
 });
 
 test("the lobby refuses a five-copy deck in one sentence, after real clicks", async ({

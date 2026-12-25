@@ -94,7 +94,7 @@ class DecodedPathTest {
         val signedInOnly =
             listOf("/api/version", "/api/system/status", "/api/match-presets") +
                 listOf("/api/hall", "/api/decks", "/api/rooms") +
-                listOf("/api/admin/overview", "/api/matches/current", "/api/auth/devices", "/ws/system")
+                listOf("/api/admin/overview", "/api/matches/current", "/api/working-decks", "/ws/system")
         for (path in signedInOnly) {
             for (written in listOf(path) + spellings(path)) {
                 val answer = server.ask(written)
@@ -118,8 +118,8 @@ class DecodedPathTest {
                 "/api/./version",
                 "/api/auth/../version",
                 "/api/auth/login/../../version",
-                "/api/deck-builder/../version",
-                "/api/deck-builder/%2e%2e/version",
+                "/api/cards/../version",
+                "/api/cards/%2e%2e/version",
                 "/%2561pi/version",
                 "/%252561pi/version",
                 "/API/version",
@@ -190,6 +190,17 @@ class DecodedPathTest {
         // Signed in, another spelling is the same address: the player, not an error.
         assertEquals(200, server.ask("/%61pi/decks", headers = cookies).status)
         assertEquals("private, no-store", server.ask("/%61pi/decks", headers = cookies).header("Cache-Control"))
+    }
+
+    /** F-0291-D: the Windows app's addresses are gone, for a player and for a computer's old token. */
+    @Test
+    fun `no address is left for a linked computer`() {
+        val cookies = mapOf("Cookie" to signIn())
+        val token = mapOf("Authorization" to "Bearer ${"a".repeat(43)}")
+        for (path in listOf("/api/auth/devices", "/api/deck-rules", "/api/deck-builder/deck-names")) {
+            assertEquals(404, server.ask(path, headers = cookies).status, "GET $path, signed in")
+            assertEquals(401, server.ask(path, headers = token).status, "GET $path, a computer")
+        }
     }
 
     /** Signs Pat in: the cookies, as one header. */

@@ -103,8 +103,9 @@ class DatabaseUpdateStopTest {
         val line = errors.single { it.formattedMessage.startsWith("Database update failed:") }
         // The replayed update finds what it made already there: a table
         // (42P07) or, for an update that adds a column (V049), a column
-        // (42701). Either way the line is the same shape.
-        val state = if ("42701" in line.formattedMessage) "42701" else "42P07"
+        // (42701); one that removes a table (V060) finds it gone (42P01).
+        // Either way the line is the same shape.
+        val state = listOf("42701", "42P01").find { it in line.formattedMessage } ?: "42P07"
         assertEquals(
             "Database update failed: the update $script could not be applied " +
                 "(FlywayMigrateException (SQL state $state; caused by PSQLException)). " +

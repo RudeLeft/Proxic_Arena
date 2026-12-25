@@ -222,8 +222,7 @@ data class DeckDetail(
  * in production by owner decision, but the switch stays: an operator
  * who wants import off should not have to redeploy a different build.
  * (When the switch was made the endpoint was unauthenticated; since
- * PHASE 3 AMENDMENT 1 it needs a session, and the Deck Builder's own
- * send, deckBuilderRoutes, needs a linked device token.)
+ * PHASE 3 AMENDMENT 1 it needs a session.)
  */
 fun Route.deckRoutes(
     config: ServerConfig,
@@ -583,7 +582,6 @@ internal suspend fun ImportContext.handleImport(
     config: ServerConfig,
     importer: DeckImporter,
     importEnabled: Boolean,
-    // The caller's account: the session's, or a linked computer's (spec 0022).
     owner: UUID,
 ) {
     if (!importEnabled) {

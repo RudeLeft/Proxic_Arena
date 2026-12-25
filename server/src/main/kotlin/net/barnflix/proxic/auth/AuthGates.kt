@@ -63,7 +63,7 @@ suspend fun ApplicationCall.principal(sessions: Sessions): Principal? {
 /**
  * [Sessions.authenticate] (a query and an UPDATE of `last_active_at`, so a
  * commit), off the thread that called it: on the IO dispatcher, as
- * DeckBuilderRoutes already does for a device's token.
+ * every database call is.
  *
  * A WebSocket's handler runs on its connection's Netty event loop, which
  * every other connection on that loop shares -- live games' sockets among

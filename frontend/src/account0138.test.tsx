@@ -145,7 +145,7 @@ describe("Account, spec 0138", () => {
     );
     expect(columns).toEqual([
       ["Profile", "Your Season", "Sounds"],
-      ["Email", "Password", "Deck Builder Computers", "Sign Out Everywhere"],
+      ["Email", "Password", "Sign Out Everywhere"],
     ]);
     expect(screen.getByText(DISPLAY_NAME_HINT)).toBeTruthy();
     // F-0140-C (spec 0157: Open Hall of Champions) is a link with the button classes, to /hall, no arrow.

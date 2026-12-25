@@ -304,8 +304,8 @@ function PurgeBox({
       )}
       {kind === "everything" && (
         <p className="pa-admin-email-hint">
-          For going live: accounts, passwords, avatars, linked computers, invitations and the mail
-          settings stay. Open rooms are closed first and their players told.
+          For going live: accounts, passwords, avatars, invitations and the mail settings stay. Open
+          rooms are closed first and their players told.
         </p>
       )}
       {refused && <NoticeLine notice={{ ok: false, text: refused }} />}

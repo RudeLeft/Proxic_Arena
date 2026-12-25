@@ -2,7 +2,7 @@
 //
 // S1: each risky button asks first, in one look: "no" first with the
 // keyboard on it, "yes" last, red or gold; Escape is "no". (What "yes" does
-// is proved where the button is: auth, device-link, admin and lobby specs;
+// is proved where the button is: auth, admin and lobby specs;
 // Make admin here.)
 // S3: a tab is named page first, and a role taken away while Admin is open
 // lands in the Lobby. S5: the waiting line, after a reload. S6: the chosen
@@ -77,21 +77,6 @@ test("S1: every risky button asks first, and no keeps everything", async ({ brow
         if (r.method() !== "GET" && !r.url().includes("/auth/login")) sent.push(r.url());
       });
     await signInAs(pat, secondUser, secondPassword);
-    // One linked computer, made up: linking is device-link.spec's.
-    await pat.route("**/api/auth/devices", (route) =>
-      route.fulfill({
-        json: {
-          devices: [
-            {
-              deviceId: "d1",
-              name: "Living room PC",
-              createdAt: "2026-11-02T18:00:00Z",
-              lastUsedAt: "2026-12-16T18:00:00Z",
-            },
-          ],
-        },
-      }),
-    );
     await pat.goto("/account");
     const devices = panelOf(pat, "Sign Out Everywhere");
     await asks(
@@ -106,15 +91,6 @@ test("S1: every risky button asks first, and no keeps everything", async ({ brow
       },
       "s1-signout",
     );
-    const computers = panelOf(pat, "Deck Builder Computers");
-    await asks(
-      pat,
-      computers,
-      () => computers.getByText("Remove", { exact: true }).click(),
-      { ask: "Remove Living room PC?", no: "Keep it linked", yes: "Remove", risky: true },
-      "s1-computer",
-    );
-
     await signIn(admin);
     await admin.goto("/admin?tab=accounts");
     const row = admin
@@ -377,17 +353,9 @@ test("every page at 1366x768, 1920x1080 and 2560x1440: nothing cut off, no sidew
     ["hall", "/hall"],
     ["decks", "/decks"],
     ["account", "/account"],
-    ...[
-      "accounts",
-      "sign-ins",
-      "computers",
-      "rooms",
-      "games",
-      "records",
-      "reports",
-      "server",
-      "email",
-    ].map((tab) => [`admin-${tab}`, `/admin?tab=${tab}`] as [string, string]),
+    ...["accounts", "sign-ins", "rooms", "games", "records", "reports", "server", "email"].map(
+      (tab) => [`admin-${tab}`, `/admin?tab=${tab}`] as [string, string],
+    ),
   ];
   const wrong: string[] = [];
   for (const [name, path] of PAGES) {

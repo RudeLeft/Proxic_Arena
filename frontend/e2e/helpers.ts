@@ -94,8 +94,8 @@ export async function shareOpenDeckWith(page: Page, name: string): Promise<void>
 }
 
 /**
- * Spec 0022 — the Deck Depot has no upload box any more: decks come from a
- * linked Deck Builder. A test sends a package through the import route with
+ * Spec 0022 — the Deck Depot has no upload box: decks come from the Deck
+ * Builder page. A test sends a package through the import route with
  * the page's own session and CSRF token, so it still goes through the whole
  * import pipeline (the Forge resolution included) and not around it.
  */

@@ -40,10 +40,6 @@ import java.io.File
 //     page (spec 0014), and /reset and /reset/peek, a password reset
 //     link's page (spec 0026), and /email/confirm, a new email's
 //     confirmation link (spec 0154);
-//   - for the Deck Builder, which has no session: POST /api/auth/device-link
-//     (a one-time code for a device token, spec 0021), GET
-//     /api/deck-rules and every /api/deck-builder/... route, which check the device
-//     token themselves (specs 0021, 0022);
 //   - the health checks, from inside the server's own box only (Docker's
 //     check); from anywhere else they do not exist.
 //
@@ -79,9 +75,8 @@ internal fun signInFiles(staticRoot: File): Set<String>? {
 
 /**
  * POSTs a stranger may make: sign in, sign out, an invitation's sign-up
- * page (spec 0014), a password reset link's page (spec 0026), a new
- * email's confirmation link (spec 0154), and trading a one-time code for a
- * device token (spec 0021) -- the Deck Builder has no session to show.
+ * page (spec 0014), a password reset link's page (spec 0026) and a new
+ * email's confirmation link (spec 0154).
  */
 private val OPEN_POSTS =
     setOf(
@@ -94,24 +89,7 @@ private val OPEN_POSTS =
         // Spec 0154 — the link that confirms a player's new email, opened
         // wherever they read their mail, signed in or not.
         "/api/auth/email/confirm",
-        "/api/auth/device-link",
     )
-
-/**
- * Spec 0021: the deck rules answer a session OR a device token, and the
- * Deck Builder has only the token. The route checks both itself and gives
- * a stranger the gate's own "Sign in to continue".
- */
-private fun ApplicationCall.isDeckRules(path: String): Boolean {
-    val get = request.httpMethod == HttpMethod.Get
-    return get && path == "/api/deck-rules"
-}
-
-/**
- * Spec 0022: the Deck Builder's own routes answer a device token only, and
- * check it themselves, with the gate's own "Sign in to continue".
- */
-private fun isDeckBuilder(path: String): Boolean = path.startsWith("/api/deck-builder/")
 
 /** "Who am I" (which tells a stranger nothing), and the [OPEN_POSTS]. */
 private fun ApplicationCall.isOpenAccountRoute(path: String): Boolean =
@@ -180,14 +158,6 @@ fun Application.installSignedInGate(
             }
 
             call.isOpenAccountRoute(path) -> {
-                Unit
-            }
-
-            call.isDeckRules(path) -> {
-                Unit
-            }
-
-            isDeckBuilder(path) -> {
                 Unit
             }
 

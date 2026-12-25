@@ -117,70 +117,53 @@ class BodyLimitApiTest {
         assertTrue(text.contains("\"That was too much to send at once.\""), text)
     }
 
-    private val deviceLink = "/api/auth/device-link"
-    private val wrongCode = """{"code":"NOT-A-CODE","deviceName":"Pat's desktop"}"""
+    private val joinPeek = "/api/auth/join/peek"
+    private val wrongLink = """{"token":"not-a-link"}"""
 
     /** F-0118-A: the outside test's case -- chunked, just over 1 MB -- now 413, not 410. */
     @Test
-    fun `device link refuses a chunked body one byte over its limit`() =
+    fun `an open POST refuses a chunked body one byte over its limit`() =
         testApplication {
             application { module(config()) }
-            val limit = Limits.bodyLimitFor(deviceLink)
+            val limit = Limits.bodyLimitFor(joinPeek)
             client
-                .post(deviceLink) { setBody(ChunkedBody(ChunkedBody.padded(wrongCode, limit + 1))) }
+                .post(joinPeek) { setBody(ChunkedBody(ChunkedBody.padded(wrongLink, limit + 1))) }
                 .assertTooLarge("chunked, limit + 1")
         }
 
     /** F-0118-B: exactly at the limit, the route reads it and answers as it always did. */
     @Test
-    fun `device link reads a chunked body exactly at its limit`() =
+    fun `an open POST reads a chunked body exactly at its limit`() =
         testApplication {
             application { module(config()) }
-            val limit = Limits.bodyLimitFor(deviceLink)
-            val response = client.post(deviceLink) { setBody(ChunkedBody(ChunkedBody.padded(wrongCode, limit))) }
+            val limit = Limits.bodyLimitFor(joinPeek)
+            val response = client.post(joinPeek) { setBody(ChunkedBody(ChunkedBody.padded(wrongLink, limit))) }
             assertEquals(HttpStatusCode.Gone, response.status, response.bodyAsText())
-            assertEquals("CODE_INVALID", response.errorCode())
+            assertEquals("INVITE_INVALID", response.errorCode())
         }
 
     /** F-0118-C: a declared length over the limit is refused first, as before. */
     @Test
-    fun `device link still refuses a declared length over its limit`() =
+    fun `an open POST still refuses a declared length over its limit`() =
         testApplication {
             application { module(config()) }
-            val limit = Limits.bodyLimitFor(deviceLink)
+            val limit = Limits.bodyLimitFor(joinPeek)
             client
-                .post(deviceLink) {
+                .post(joinPeek) {
                     contentType(ContentType.Application.Json)
-                    setBody(String(ChunkedBody.padded(wrongCode, limit + 1)))
+                    setBody(String(ChunkedBody.padded(wrongLink, limit + 1)))
                 }.assertTooLarge("declared, limit + 1")
         }
 
-    /** F-0118-D: a real link, as the Deck Builder sends it, still works -- declared or chunked. */
+    /** F-0118-D: a real sign-in still works -- declared or chunked. */
     @Test
-    fun `a real device link still works`() =
+    fun `a real sign-in still works, declared or chunked`() =
         testApplication {
             application { module(config()) }
-            val pat = signIn()
-            repeat(2) { attempt ->
-                val made = client.post("/api/auth/device-codes") { authed(pat) }
-                assertEquals(HttpStatusCode.OK, made.status, made.bodyAsText())
-                val code =
-                    Json
-                        .parseToJsonElement(made.bodyAsText())
-                        .jsonObject["code"]!!
-                        .jsonPrimitive.content
-                val body = """{"code":"$code","deviceName":"Pat's desktop"}"""
-                val linked =
-                    client.post(deviceLink) {
-                        if (attempt == 0) {
-                            contentType(ContentType.Application.Json)
-                            setBody(body)
-                        } else {
-                            setBody(ChunkedBody(body.toByteArray()))
-                        }
-                    }
-                assertEquals(HttpStatusCode.Created, linked.status, linked.bodyAsText())
-            }
+            signIn()
+            val body = """{"email":"${emailOf("Pat")}","password":"$password"}"""
+            val chunked = client.post("/api/auth/login") { setBody(ChunkedBody(body.toByteArray())) }
+            assertEquals(HttpStatusCode.OK, chunked.status, chunked.bodyAsText())
         }
 
     /** F-0118-A/B on a second route with its own limit: a problem report (5 MB, 32 MiB from 2026-12-06). */

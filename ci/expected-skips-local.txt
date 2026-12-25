@@ -15,7 +15,7 @@
 #
 # One class per line. Anything else is a comment.
 
-net.barnflix.proxic.deck.DeckBuilderApiTest
+net.barnflix.proxic.deck.DeckPackageApiTest
 net.barnflix.proxic.deck.WebpFromDeckBuilderTest
 net.barnflix.proxic.deck.WebpOnlyTest
 net.barnflix.proxic.deck.WebpPicturesTest

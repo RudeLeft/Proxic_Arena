@@ -166,7 +166,6 @@ test("Admin asks nothing while its browser tab is hidden, and reads again on com
       "/api/admin/matches",
       "/api/admin/reports",
       "/api/admin/sign-ins",
-      "/api/admin/computers",
     ];
     const answered: string[] = [];
     page.on("response", (r) => answered.push(new URL(r.url()).pathname));

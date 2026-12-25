@@ -27,8 +27,6 @@ export interface AdminAccount {
    * signs in with.
    */
   email: string;
-  /** Spec 0027 — computers linked to the Deck Builder. */
-  computers?: number;
   /** P11-E2 — an active account's avatar name; absent for the default (and for a disabled one). */
   avatar?: string | null;
   /** Spec 0143 — the last time they were on the site (latest session activity or sign-in). */
@@ -192,7 +190,6 @@ export interface AdminOverview {
   failedToday: number;
   reports: number;
   newReports: number;
-  computers: number;
   keepDays: number;
   server: ServerState;
   /** Spec 0139 — the listed games that started (the Games section's count). */
@@ -227,46 +224,6 @@ export function sizeText(bytes: number): string {
 
 export const fetchSignIns = (fetchFn: typeof fetch = primedFetch) =>
   read("/api/admin/sign-ins", (b) => (b["events"] as SignInEvent[]) ?? [], fetchFn);
-
-/** Spec 0027 — a computer linked to the Deck Builder, for the Computers tab. */
-export interface AdminComputer {
-  deviceId: string;
-  userId: string;
-  /** Spec 0154 — the account's email. */
-  email: string;
-  displayName: string;
-  /** The name the player gave it when linking. */
-  name: string;
-  linkedAt: string;
-  lastUsedAt?: string | null;
-  /** Where it last connected from (owner decision 1). */
-  lastUsedFrom?: string | null;
-}
-
-export const fetchComputers = (fetchFn: typeof fetch = primedFetch) =>
-  read("/api/admin/computers", (b) => (b["computers"] as AdminComputer[]) ?? [], fetchFn);
-
-export const removeComputer = (deviceId: string, fetchFn: typeof fetch = fetch) =>
-  act(`/api/admin/computers/${encodeURIComponent(deviceId)}/remove`, "POST", undefined, fetchFn);
-
-/** A computer not used for this long reads greyed out. */
-const STALE_MS = 30 * 24 * 3_600_000;
-
-/**
- * "Last used 3 hours ago", "Last used Oct 27" (spec 0144: the Last seen
- * style) -- and whether it reads greyed out: never used, or not for a month.
- */
-export function lastUsedText(
-  lastUsedAt: string | null | undefined,
-  now: number,
-  dateOf: (iso: string) => string,
-): { text: string; stale: boolean } {
-  if (!lastUsedAt) return { text: "Not used yet", stale: true };
-  const ms = now - Date.parse(lastUsedAt);
-  const stale = ms > STALE_MS;
-  const when = ms < 24 * 3_600_000 ? agoText(lastUsedAt, now) : dateOf(lastUsedAt);
-  return { text: `Last used ${when}`, stale };
-}
 
 async function act(
   path: string,

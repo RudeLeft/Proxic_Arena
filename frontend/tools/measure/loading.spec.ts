@@ -512,7 +512,6 @@ const ADMIN_TABS: [string, string][] = [
   ["games", "Games"],
   ["reports", "Reports"],
   ["sign-ins", "Sign-Ins"],
-  ["computers", "Computers"],
   ["email", "Email Account"],
   ["records", "Belt and Records"],
   ["server", "Server and Checks"],

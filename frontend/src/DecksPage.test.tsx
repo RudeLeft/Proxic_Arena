@@ -176,6 +176,6 @@ describe("the page (C1)", () => {
       </MemoryRouter>,
     );
     expect(await screen.findByText("Your decks could not be loaded.")).toBeTruthy();
-    expect(screen.queryByText("Nothing imported yet.")).toBeNull();
+    expect(screen.queryByText("No decks yet.")).toBeNull();
   });
 });

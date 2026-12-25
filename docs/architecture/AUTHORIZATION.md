@@ -66,12 +66,10 @@ real server).
 | every other built file (`/assets/…`) | the signed-in user (`private` cache) |
 | `GET /api/health/live`, `/ready` | the server's own container only (a loopback peer: 127.0.0.1 or ::1); 404 from anywhere else |
 | `POST /api/auth/login`, `/logout` | anyone; logout with a session needs the CSRF token and the origin check (403 otherwise), and is a quiet 204 without one |
-| `POST /api/auth/join`, `/join/peek` (spec 0014), `/reset`, `/reset/peek` (spec 0026), `/email/confirm` (spec 0154), `/device-link` (spec 0021) | anyone -- each checks its own one-time link or code (`OPEN_POSTS`, `auth/SignedInGate.kt`) |
-| `GET /api/deck-rules` (spec 0021) | a signed-in user or a linked computer's device token; the route checks it |
-| `/api/deck-builder/…` (spec 0022) | a linked computer's device token only; the routes check it |
+| `POST /api/auth/join`, `/join/peek` (spec 0014), `/reset`, `/reset/peek` (spec 0026), `/email/confirm` (spec 0154) | anyone -- each checks its own one-time link (`OPEN_POSTS`, `auth/SignedInGate.kt`) |
 | `GET /api/auth/me` | anyone (204, nothing, when not signed in) |
 | `GET /api/version`, `/api/system/status`, `/ws/system` | the signed-in user; `/api/version`'s engine fields (`forgeRelease`, `forgeCommit`, `javaVersion`) an administrator only (spec 0114: a player gets the version and build id, `PlayerVersionInfo`; the route reads the gate's `SIGNED_IN` principal) |
-| any other `/api/…` address, real or not | the signed-in user -- a stranger gets the same 401 for all (under `/api/deck-builder/` an unknown path is 404: those routes take a device token) |
+| any other `/api/…` address, real or not | the signed-in user -- a stranger gets the same 401 for all |
 | `POST /api/auth/password`, `/display-name`, `/email` (spec 0154: a link to the new address first) | the signed-in user |
 | `POST /api/auth/logout-all` | the signed-in user, for their own sessions only |
 | **every** `/api/decks` route | a signed-in user, and then the deck's own rule: its owner, or a player it is shared with (below) |
@@ -131,7 +129,7 @@ page's way to add someone is an invitation (spec 0014):
   9). Its tiles and tab counts come from one small read,
   `GET /api/admin/overview?since=<the viewer's midnight>` (P11-E7,
   `AdminOverview.kt`), under the same `requireAdmin`. The rest of
-  `/api/admin/*` is the same gate too: invitations, linked computers,
+  `/api/admin/*` is the same gate too: invitations,
   the email account, the Discord settings (spec 0155), the Belt reset and
   purge, the update hold (spec 0146), the card list's state
   (`GET /api/admin/card-list`, spec 0268), and the reports

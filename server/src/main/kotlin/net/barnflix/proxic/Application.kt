@@ -39,10 +39,8 @@ import net.barnflix.proxic.deck.CardResolver
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.DeckCategoryFill
 import net.barnflix.proxic.deck.DeckImporter
-import net.barnflix.proxic.deck.deckBuilderRoutes
 import net.barnflix.proxic.deck.deckRoutes
 import net.barnflix.proxic.deck.deckRulesOf
-import net.barnflix.proxic.deck.deckRulesRoutes
 import net.barnflix.proxic.deck.startPictureCleanup
 import net.barnflix.proxic.hall.HallCache
 import net.barnflix.proxic.hall.HallGameSource
@@ -581,7 +579,7 @@ private fun Route.databaseRoutes(
     val accountChanges = AccountChanges() // spec 0006
 
     val reach = accountReach(config, database, accounts, sessions) // specs 0014, 0021, 0026
-    route("/api") { authRoutes(config, accounts, sessions, throttle, signIns, accountChanges, reach.links) }
+    route("/api") { authRoutes(config, accounts, sessions, throttle, signIns, accountChanges, reach.resets) }
 
     // §3.77-§3.82 — the authenticated WebSocket. Outside
     // /api, beside /ws/system, the infrastructure socket (§3.83),
@@ -799,9 +797,6 @@ private fun Route.databaseRoutes(
         )
 
         val deckRules = deckRulesOf(config)
-        deckRulesRoutes(deckRules, sessions, reach.devices) // spec 0021
-        // Spec 0022 -- a linked computer sends its decks.
-        deckBuilderRoutes(config, database.dataSource(), reach.devices, importer, config.deckImportEnabled)
         deckBuilderPageRoutes(config, database, sessions, deckRules, cardList, deckAccess, lobby.hall)
     }
 }

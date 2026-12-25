@@ -30,7 +30,7 @@ import kotlin.test.assertTrue
  * The decoding runs with a stand-in here (this PC has no `dwebp`); the test
  * with the real tools runs in CI (the server-tests job installs Ubuntu's
  * `webp`) and skips here. The deck rules' lists are DeckRulesTest's; the
- * sentence through the Deck Builder's own route is DeckBuilderApiTest's.
+ * sentence through the Deck Builder's own route is DeckPackageApiTest's.
  */
 class WebpOnlyTest {
     private val dir = Files.createTempDirectory("webp0165").toFile()

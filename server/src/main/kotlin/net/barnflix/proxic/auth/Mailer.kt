@@ -221,17 +221,13 @@ class SmtpMailer(
 /**
  * The invitation itself, in plain text and HTML — spec 0014, redone by the owner 2026-10-28.
  *
- * Besides the sign-up link it points at the newest Proxic Deck Builder
- * release and says how to link a computer, so a new player can bring their
- * decks on day one. The HTML is tables and inline styles, which is what
+ * The welcome and the sign-up link, nothing more (owner, Decision 168: decks
+ * are built in Arena itself). The HTML is tables and inline styles, which is what
  * mail programs (Outlook above all) draw reliably; the logo travels inside
  * the email as [LOGO_ID], so it shows without fetching anything. It
  * does not name who sent the invitation (owner 2026-10-28).
  */
 object InviteEmail {
-    /** Always the newest release: GitHub redirects `latest` to it. */
-    const val DECK_BUILDER_DOWNLOAD = "https://github.com/RudeLeft/Proxic_Deck_Builder/releases/latest"
-
     const val LOGO_ID = EmailFrame.LOGO_ID
 
     val logo: InlineImage get() = EmailFrame.logo
@@ -241,41 +237,18 @@ object InviteEmail {
     fun text(
         link: String,
         expiresAt: Instant,
-        origin: String,
-    ): String {
-        val home = origin.trimEnd('/')
-        val arenaHost = host(home)
-        return """
-            Welcome to Proxic Arena
+    ): String =
+        """
+        Welcome to Proxic Arena
 
-            You have an invitation to play Magic on Proxic Arena.
+        You have an invitation to play Magic on Proxic Arena.
 
-            Create your account:
+        Create your account:
 
-            $link
+        $link
 
-            This link works once and expires on ${until(expiresAt)}.
-
-
-            BRING YOUR DECKS: GET PROXIC DECK BUILDER
-
-            A free Windows app for building decks that can be imported into Proxic Arena to play.
-
-            Download the latest version:
-            $DECK_BUILDER_DOWNLOAD
-
-            Choose the file ending in -windows.zip, unzip it and run ProxicDeckBuilder.exe. The first time, Windows may say "Windows protected your PC": click More info, then Run anyway.
-
-
-            LINK YOUR COMPUTER TO ARENA (ONCE, AFTER YOU'VE CREATED YOUR ACCOUNT)
-
-            1. Sign in to Proxic Arena, open your Account page ($home/account) and click Link a computer. It shows a short code.
-            2. In the Deck Builder, click Proxic Arena Export at the top of the window.
-            3. Type the code into Link code and click Link. The Arena address should read $arenaHost; if it doesn't, click Change and enter $home.
-
-            That's it. From then on, Send to Arena puts your decks straight into your Deck Depot.
-            """.trimIndent()
-    }
+        This link works once and expires on ${until(expiresAt)}.
+        """.trimIndent()
 
     fun html(
         link: String,
@@ -284,26 +257,7 @@ object InviteEmail {
     ): String {
         val home = origin.trimEnd('/')
         val href = escape(link)
-        val account = escape("$home/account")
-        val arena = escape(home)
-        val arenaHost = escape(host(home))
         val expires = escape(until(expiresAt))
-        val download = escape(DECK_BUILDER_DOWNLOAD)
-        // Built here, not inside the template: ktlint wants a call's arguments on their own lines.
-        val step1 =
-            step(
-                1,
-                "Sign in to Proxic Arena, open your <a href=\"$account\" style=\"color:#9a6420;font-weight:bold\">" +
-                    "Account page</a> and click <strong>Link a computer</strong>. It shows a short code.",
-            )
-        val step2 = step(2, "In the Deck Builder, click <strong>Proxic Arena Export</strong> at the top of the window.")
-        val step3 =
-            step(
-                3,
-                "Type the code into <strong>Link code</strong> and click <strong>Link</strong>. The Arena address " +
-                    "should read <strong>$arenaHost</strong>; if it doesn't, click <strong>Change</strong> " +
-                    "and enter $arena.",
-            )
         val rows =
             """
                   <tr><td style="background:#ffffff;padding:36px 40px 8px">
@@ -314,26 +268,6 @@ object InviteEmail {
                     </tr></table>
                     <p style="margin:14px 0 30px;font-size:14px;line-height:1.5;color:#6a6f77">This link works once and expires on $expires.</p>
                   </td></tr>
-                  <tr><td style="background:#ffffff;padding:0 40px"><div style="border-top:1px solid #e3e5e9;height:1px;line-height:1px">&nbsp;</div></td></tr>
-                  <tr><td style="background:#ffffff;padding:30px 40px 6px">
-                    <p style="margin:0 0 6px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-weight:bold;color:#b0782a">Bring your decks</p>
-                    <h2 style="margin:0 0 10px;font-size:16px;line-height:1.35;color:#14171b">Get Proxic Deck Builder</h2>
-                    <p style="margin:0 0 20px;font-size:16px;line-height:1.6;color:#22262c">A free Windows app for building decks that can be imported into Proxic Arena to play.</p>
-                    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-                      <td style="border:2px solid #121519;border-radius:4px"><a href="$download" style="display:inline-block;padding:11px 24px;color:#121519;text-decoration:none;font-weight:bold;font-size:16px">Download the latest Deck Builder</a></td>
-                    </tr></table>
-                    <p style="margin:14px 0 30px;font-size:14px;line-height:1.55;color:#6a6f77">Choose the file ending in <strong>-windows.zip</strong>, unzip it and run <strong>ProxicDeckBuilder.exe</strong>. The first time, Windows may say &ldquo;Windows protected your PC&rdquo;: click <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
-                  </td></tr>
-                  <tr><td style="background:#f6f4ef;padding:28px 40px 18px;border-top:1px solid #ebe5d8">
-                    <h2 style="margin:0 0 4px;font-size:16px;line-height:1.35;color:#14171b">Link your computer to Arena</h2>
-                    <p style="margin:0 0 18px;font-size:14px;color:#6a6f77">You do this once, after you've created your account.</p>
-                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
-                      $step1
-                      $step2
-                      $step3
-                    </table>
-                    <p style="margin:4px 0 0;font-size:14px;line-height:1.55;color:#22262c">That's it. From then on, <strong>Send to Arena</strong> puts your decks straight into your Deck Depot.</p>
-                  </td></tr>
                   <tr><td style="background:#ffffff;padding:22px 40px 26px;border-radius:0 0 6px 6px;border-top:1px solid #e3e5e9">
                     <p style="margin:0;font-size:12px;line-height:1.5;color:#6a6f77">Button not working? Paste this into your browser:<br><span style="word-break:break-all;color:#22262c">$href</span></p>
                   </td></tr>
@@ -342,20 +276,7 @@ object InviteEmail {
         return EmailFrame.page("Welcome to Proxic Arena", preview, home, rows)
     }
 
-    /** One numbered step of "Link your computer"; [body] is markup already escaped. */
-    private fun step(
-        n: Int,
-        body: String,
-    ): String =
-        "<tr><td valign=\"top\" style=\"padding:0 12px 12px 0;width:28px\">" +
-            "<div style=\"width:26px;height:26px;line-height:26px;border-radius:13px;background:#121519;" +
-            "color:#e0a44a;font-weight:bold;font-size:14px;text-align:center\">$n</div></td>" +
-            "<td valign=\"top\" style=\"padding:3px 0 12px 0;font-size:16px;line-height:1.55;color:#22262c\">" +
-            "$body</td></tr>"
-
     private fun until(expiresAt: Instant): String = EmailFrame.until(expiresAt)
-
-    private fun host(origin: String): String = EmailFrame.host(origin)
 
     private fun escape(value: String): String = EmailFrame.escape(value)
 }

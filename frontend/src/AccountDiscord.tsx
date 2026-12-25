@@ -120,8 +120,8 @@ export function AccountDiscord({ fetchFn = fetch }: { fetchFn?: typeof fetch }) 
         >
           {view.linked ? "Linked" : "Not linked"}
         </span>
-        {/* Not linked: Link Discord in the panel top, as Link a computer and
-            Open Hall of Champions are, so the words below use the panel's
+        {/* Not linked: Link Discord in the panel top, as Open Hall of
+            Champions is, so the words below use the panel's
             whole width (two lines with any font; beside the button they took
             three with CI's Linux fonts and the page scrolled). */}
         {!view.linked && (

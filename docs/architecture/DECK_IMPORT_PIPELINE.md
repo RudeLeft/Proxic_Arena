@@ -10,12 +10,11 @@ The contract for the package itself is `DECK_PACKAGE_FORMAT.md`.
 ## Flow
 
 ```text
-Deck Builder (linked computer)        browser (Arena's own tests)
-    │  POST /api/deck-builder/decks       │  POST /api/decks/import
-    │  device token, spec 0022            │  session + CSRF
-    ▼                                     ▼
-DeckBuilderRoutes ──────────────── DeckRoutes.handleImport
-    │  one .zip, multipart; the owner is the token's or the session's account
+browser (Arena's own tests)
+    │  POST /api/decks/import, session + CSRF
+    ▼
+upload ────────────────────────── DeckRoutes.handleImport
+    │  one .zip, multipart; the owner is the session's account
     │  streamed to /data/temp/uploads/upload-<uuid>.zip
     │  route limit 150 MB; the GLOBAL body limit stays at 1 MB
     ▼
@@ -80,7 +79,7 @@ replaces the Depot deck's lines, back faces and crops in place (same id; tokens 
 
 **The deck column's check (spec 0275, Decision 151).** Since spec 0275 the stop list comes from
 `WorkingDeckCheck` (`deck/WorkingDeckCheck.kt`): the engine's deck rules document (`DeckPool`, the
-same document as `/api/deck-rules`) for each card's section and whether its printing matters, then
+the document `DeckRules` makes) for each card's section and whether its printing matters, then
 `OpenFormat.validate` and the import's own words (`CardResolution.wordsFor`, `SideboardUse`). The
 page asks it at once as the deck changes (`POST /api/working-decks/check`, administrators only):
 the reasons (each stops the deck or only warns, with the lines it is about), each line's card
@@ -98,14 +97,12 @@ never a reason to refuse. An Update keeps the deck's own token cards and adds br
 
 ### Upload
 
-`POST /api/deck-builder/decks` (a linked computer's device token,
-spec 0022) or `POST /api/decks/import` (a signed-in browser), multipart,
-one `.zip` and an optional typed `name`. Both run the same handler.
-Since 1.11.0 the Deck Depot page has no upload box: players' decks come
-from the Deck Builder, and the browser route is used by Arena's own
-tests.
+`POST /api/decks/import` (a signed-in browser), multipart, one `.zip` and
+an optional typed `name`. No page uses it: players' decks come from the
+Deck Builder page (`WorkingDeckPut`), and this route is used by Arena's
+own tests. The Windows Deck Builder's own send went with spec 0291.
 
-Both routes carry their **own** 150 MB limit. The global body limit
+The route carries its **own** 150 MB limit. The global body limit
 stays at 1 MB: raising it instead would let every endpoint accept a
 deck-sized body.
 
@@ -190,7 +187,7 @@ deck rules version) the server makes one compact search file
 whole list): `GET /api/cards/search` names it, `GET /api/cards/search/{id}`
 serves it once gzipped with a year-long immutable cache, and an old id answers
 404. Its "Arena can play" mark per card is read from the engine's deck rules
-document (`/api/deck-rules`, the same source Deck Depot's checks use), never
+document (`DeckRules`, the same source Deck Depot's checks use), never
 from the card list. The browser builds the Windows Deck Builder's bitset index
 from it in a Web Worker (`frontend/src/search/worker.ts`, `engine.ts`,
 `client.ts`). Exact look-ups stay on the server, from the same card list
@@ -386,7 +383,6 @@ import time           ~4 s, dominated by Forge's first load
 | | |
 | --- | --- |
 | `DeckRoutes.kt` | HTTP surface (the Deck Depot page) |
-| `DeckBuilderRoutes.kt` | the linked computer's routes (spec 0022) |
 | `PackageInspector.kt` | archive safety |
 | `OldPictures.kt` | spec 0165: a deck with PNG or JPEG pictures, refused whole |
 | `PackageLimits.kt` | the numbers, with their reasons |

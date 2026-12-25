@@ -255,7 +255,7 @@ class HttpEfficiencyTest {
             assertNull(read("/assets/entry.js", rude, gzip = false).headers[HttpHeaders.ContentEncoding])
             // Never an answer to a POST: that is where one-time secrets are handed out.
             val code =
-                client.post("/api/auth/device-codes") {
+                client.post("/api/admin/invites") {
                     header(HttpHeaders.Cookie, rude.cookie)
                     header("X-CSRF-Token", rude.csrf)
                     header(HttpHeaders.AcceptEncoding, "gzip")
@@ -268,9 +268,9 @@ class HttpEfficiencyTest {
         assertTrue(compressible(io.ktor.http.HttpMethod.Get, "/assets/x.js"))
         assertTrue(compressible(io.ktor.http.HttpMethod.Get, "/api/admin/accounts"))
         assertTrue(compressible(io.ktor.http.HttpMethod.Get, "/api/authority"))
-        val never = listOf("/api/auth", "/api/auth/me", "/api/admin/email", "/api/deck-builder/decks", "/ws/user")
-        // Spec 0147: the deck rules gzip themselves; a second gzip made them unreadable.
-        for (path in never + "/api/deck-rules") {
+        val never = listOf("/api/auth", "/api/auth/me", "/api/admin/email", "/ws/user")
+        // Spec 0147: a route that gzips its own answer, gzipped again, is unreadable.
+        for (path in never + "/api/cards/search/abc") {
             assertFalse(compressible(io.ktor.http.HttpMethod.Get, path), path)
         }
         assertFalse(compressible(io.ktor.http.HttpMethod.Post, "/api/admin/invites"))

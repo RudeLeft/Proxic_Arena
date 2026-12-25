@@ -18,8 +18,6 @@ import io.ktor.http.isSuccess
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.AdminTool
 import net.barnflix.proxic.auth.CSRF_COOKIE
@@ -239,12 +237,6 @@ class LogAddressesTest {
         return Signed(answer.cookie(SESSION_COOKIE), answer.cookie(CSRF_COOKIE))
     }
 
-    private suspend fun HttpResponse.field(name: String) =
-        Json
-            .parseToJsonElement(bodyAsText())
-            .jsonObject[name]!!
-            .jsonPrimitive.content
-
     /** The code after "#" in the newest email to [to] with a [page] link. */
     private fun mailedCode(
         to: String,
@@ -365,9 +357,6 @@ class LogAddressesTest {
             call(owner, "PUT", "$accounts/$id/status", """{"status":"DISABLED"}""")
             // The Email tab: a test sent.
             call(owner, "POST", "/api/admin/email/test", """{"to":"try@example.com"}""")
-            // A computer linked.
-            val device = call(owner, "POST", "$api/device-codes").field("code")
-            call(null, "POST", "$api/device-link", """{"code":"$device","deviceName":"My PC"}""")
             // An address in a web address, as a wrong client may send it.
             client.request("/api/nothing?email=url%40example.com") { method = HttpMethod.Get }
 

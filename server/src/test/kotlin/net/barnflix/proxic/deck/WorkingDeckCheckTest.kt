@@ -150,7 +150,7 @@ class WorkingDeckCheckTest {
                 }
                 putJsonObject("setCodes") {}
             }
-        return DeckRules.Document("test-${names.hashCode()}-$uses", json.toString().toByteArray(), ByteArray(0))
+        return DeckRules.Document("test-${names.hashCode()}-$uses", json.toString().toByteArray())
     }
 
     private fun checker(script: String) =

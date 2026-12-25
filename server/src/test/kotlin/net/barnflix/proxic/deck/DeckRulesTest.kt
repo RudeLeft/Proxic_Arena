@@ -8,7 +8,6 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import java.nio.file.Files
-import java.util.zip.GZIPInputStream
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -44,19 +43,6 @@ class DeckRulesTest {
         assertEquals(OpenFormat.BASIC_LAND_NAMES.sorted(), unlimited)
         // FMT-004: "any number" cards are not exempt.
         assertTrue("relentless rats" !in unlimited)
-        // Spec 0147, F-0147-A: WebP is listed beside PNG and JPEG (it was not under spec 0121).
-        val formats = format["pictures"]!!.jsonObject["formats"]!!.jsonArray.map { it.jsonPrimitive.content }
-        // Spec 0165: WebP only. The fields stay: a Deck Builder that finds
-        // none falls back to PNG and JPEG (its arena_support.py).
-        assertEquals(listOf("webp"), formats)
-        // Spec 0161: art crops may come as WebP, in their own field beside `formats`.
-        val crops = format["pictures"]!!.jsonObject["cropFormats"]!!.jsonArray.map { it.jsonPrimitive.content }
-        assertEquals(listOf("webp"), crops)
-        assertEquals(
-            setOf("formats", "artCrops", "cropFormats", "printings"),
-            format["pictures"]!!.jsonObject.keys,
-            "spec 0165: the shape is unchanged, only the lists",
-        )
         val sides = format["sideDecks"]!!.jsonObject
         assertEquals(15, sides["CONTRAPTIONS"]!!.jsonObject["minCards"]!!.jsonPrimitive.int)
         assertEquals(1, sides["ATTRACTIONS"]!!.jsonObject["maxCopies"]!!.jsonPrimitive.int)
@@ -129,12 +115,5 @@ class DeckRulesTest {
         val partial = Json.parseToJsonElement("""{"type":"CARD_POOL","cards":[]}""").jsonObject
         assertNull(DeckRules(root, { partial }, forgeCommit = "eeee").document())
         assertTrue(File(root, "deck-rules").listFiles().orEmpty().none { it.name.startsWith("pool-") })
-    }
-
-    @Test
-    fun `the gzipped bytes are the same document`() {
-        val document = DeckRules(folder(), { pool }, forgeCommit = "ffff").document()!!
-        val unzipped = GZIPInputStream(document.gzip.inputStream()).use { it.readBytes() }
-        assertTrue(unzipped.contentEquals(document.json))
     }
 }

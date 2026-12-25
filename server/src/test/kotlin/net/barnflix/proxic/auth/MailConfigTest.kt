@@ -38,7 +38,7 @@ class MailConfigTest {
         val at = Instant.parse("2026-10-27T20:15:00Z")
         val link = "https://proxic.barnflix.net/join#abc"
         assertEquals("Your invitation to Proxic Arena", InviteEmail.SUBJECT)
-        val text = InviteEmail.text(link, at, ORIGIN)
+        val text = InviteEmail.text(link, at)
         assertTrue(text.contains(link))
         assertTrue(InviteEmail.html("https://x/join#a\"><b>", at, ORIGIN).contains("#a&quot;&gt;&lt;b&gt;"))
         for (body in listOf(text, InviteEmail.html(link, at, ORIGIN))) {
@@ -48,18 +48,15 @@ class MailConfigTest {
     }
 
     @Test
-    fun `the email points at the newest Deck Builder and says how to link a computer (owner 2026-10-28)`() {
+    fun `the email is the welcome and its link, nothing about the Windows app (Decision 168)`() {
         val at = Instant.parse("2026-10-27T20:15:00Z")
         val link = "https://arena.example.org/join#abc"
-        val latest = "https://github.com/RudeLeft/Proxic_Deck_Builder/releases/latest"
-        for (body in listOf(InviteEmail.text(link, at, ORIGIN), InviteEmail.html(link, at, ORIGIN))) {
-            assertTrue(body.contains(latest), "always the newest release, never a pinned version")
-            // The words on the buttons the steps name, in both apps.
-            for (words in listOf("Link a computer", "Proxic Arena Export", "Link code", "Send to Arena")) {
-                assertTrue(body.contains(words), words)
+        for (body in listOf(InviteEmail.text(link, at), InviteEmail.html(link, at, ORIGIN))) {
+            assertTrue(body.contains("Welcome to Proxic Arena"))
+            assertTrue(body.contains("This link works once and expires on"))
+            for (words in listOf("Deck Builder", "Link a computer", "Windows", "github.com")) {
+                assertFalse(body.contains(words), words)
             }
-            assertTrue(body.contains("https://arena.example.org/account"), "this Arena's Account page")
-            assertTrue(body.contains("arena.example.org"), "this Arena's address, for the Deck Builder")
         }
     }
 

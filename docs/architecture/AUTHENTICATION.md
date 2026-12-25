@@ -216,48 +216,6 @@ revoke-sessions`), or either lifetime runs out.
 
 ---
 
-## Device tokens (spec 0021)
-
-A second kind of credential, for the Proxic Deck Builder on a player's
-computer. The Deck Builder is not a browser: it cannot hold the session
-cookie or answer the CSRF check, and it must never be given the
-player's password.
-
-- **Linking.** Signed in, the Account page makes a one-time code
-  (`POST /api/auth/device-codes`): 8 characters from an alphabet without
-  look-alikes, shown as `K7QX-M4PD`, good for 10 minutes and one use. A
-  new code replaces the player's last unused one. The Deck Builder sends
-  it to `POST /api/auth/device-link`, open to a caller with no session
-  (as signing in, an invitation's sign-up page, a reset link's page and
-  a new email's confirmation link are), throttled like signing in,
-  and every wrong, used or expired code gets the same 410. The answer is
-  a 256-bit token, given once, with who it was linked as
-  (`DeviceUserView`, `auth/DeviceRoutes.kt`). Spec 0154: that still has
-  a `username` field, because the Deck Builder (1.4.8) refuses an answer
-  without one; it carries the display name, and nothing in the answer is
-  an email. Dropping it is the Deck Builder's half.
-- **Kept as hashes.** Codes and tokens are stored only as SHA-256s, as
-  session tokens are; a copy of `device_code` and `device_link` opens
-  nothing.
-- **Its routes.** A token is sent as `Authorization: Bearer` and is read
-  by `GET /api/deck-rules` and, since spec 0022, the Deck Builder's own
-  routes under `/api/deck-builder/`: its deck names, which pictures its
-  decks already hold, and sending a deck (the browser import's pipeline,
-  owned by the token's account). Every other route ignores the header,
-  so a token cannot play, join a room, share or delete a deck, or change
-  the account. The `/api/deck-builder/` routes take a token only, never a
-  session, and need no CSRF header: nothing there reads a cookie.
-- **Ending one.** Remove on the Account page ends it at once, and so
-  does Remove on the Admin page's Computers tab (spec 0027), which lists
-  every live link with its player, when it was last used and the address
-  it last connected from (`last_used_from`, written on each use). Signing
-  out everywhere, an administrator's sign-out, a disabled account and a
-  new password all end every token the account holds, in the same call
-  that ends its sessions (`Sessions.revokeAllForUser`). Tokens are
-  revoked, never deleted, like sessions.
-
----
-
 ## Cookies
 
 ```text
@@ -375,16 +333,6 @@ POST /api/auth/join/peek      open: is this invitation still live (spec 0014)
 POST /api/auth/join           open: an invitation -> an account and a session
 POST /api/auth/reset/peek     open: is this reset link still live, and whose email (specs 0026, 0154)
 POST /api/auth/reset          open: a reset link -> a new password and a session
-POST /api/auth/device-codes   a one-time code to link a computer (spec 0021)
-GET  /api/auth/devices        your linked computers
-DELETE /api/auth/devices/{id} unlink one
-GET  /api/admin/computers                 administrators: every linked computer (spec 0027)
-POST /api/admin/computers/{id}/remove     administrators: unlink one
-POST /api/auth/device-link    open: a code -> a device token, once
-
-GET  /api/deck-builder/deck-names       device token: your decks' names (spec 0022)
-POST /api/deck-builder/pictures/known   device token: which picture hashes your decks hold
-POST /api/deck-builder/decks            device token: send a deck package
 ```
 
 `/api/auth/me` answers an anonymous caller with 204 and nothing else,
@@ -564,8 +512,7 @@ chooses their own password. The Admin page has no way to set a password
 - `POST /api/auth/reset/peek` and `POST /api/auth/reset` are open to a
   stranger (the gate lets them through) with the join page's origin
   check and throttle; every bad link gets the same `410 RESET_INVALID`.
-- A new password ends every session and unlinks every Deck Builder
-  computer (§3.36), signs the player in, and emails "Your password was
+- A new password ends every session (§3.36), signs the player in, and emails "Your password was
   changed". A change on the Account page sends that notice too, and so
   does `arena-admin set-password` (since 2026-11-04) when an email
   account is set up; a notice that cannot be sent never undoes the change.
@@ -592,8 +539,8 @@ chooses their own password. The Admin page has no way to set a password
   no "remember me", no signing in through OAuth (Discord's OAuth only
   links a Discord account to a signed-in player, spec 0156), no second
   factor.
-- No device token that does more than download the deck rules and send
-  decks (specs 0021, 0022).
+- No device tokens: the Windows Deck Builder's linked computers (specs
+  0021, 0022) went with spec 0291, and V060 dropped their tables.
 - No account lockout — a throttle, not a lock, so a user cannot be
   locked out by someone else failing logins at their name.
 - No HSTS from this server: Cloudflare owns it (see

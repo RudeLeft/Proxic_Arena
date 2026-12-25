@@ -53,9 +53,8 @@ sent the full-size 88% JPEG that Arena's close-up copy then was, about a
 seventh of the PNG; it still sends that when the rules list no `webp`), and each picture may bring Scryfall's **art crop**
 under `art_crops/`, named exactly as its picture is. The table's art
 window shows the crop; without one it zooms into the picture as before.
-`/api/deck-rules` says what Arena takes (`format.pictures`: formats
-`png`, `jpeg`; `artCrops`), and a Deck Builder finding no such field
-sends PNGs and no crops. `pictures.json` may name art crops too.
+Until spec 0291 the deck rules told the Windows Deck Builder what Arena
+takes (`format.pictures`). `pictures.json` may name art crops too.
 
 **Spec 0147.** A card picture may be a WebP: the Deck Builder's
 close-up, made once from Scryfall's PNG scan at quality 90 (the deck
@@ -129,10 +128,9 @@ silently would hand a player a deck they did not build.
 
 Arena keeps each picture it has been sent, by its SHA-256, for as long
 as a deck uses it (a picture no deck has used for 30 days is deleted by
-the weekly clean-up, `PictureCleanup`, spec 0052). Before
-packing, a linked Deck Builder asks which of its pictures the
-player's own decks already hold (`POST /api/deck-builder/pictures/known`)
-and leaves those out, naming each in `pictures.json` instead:
+the weekly clean-up, `PictureCleanup`, spec 0052). A
+package may leave out a picture the player's own decks already hold,
+naming it in `pictures.json` instead:
 
 ```json
 {"real_cards/Lightning Bolt [LEA].webp": "<sha-256 of the picture as first sent>"}

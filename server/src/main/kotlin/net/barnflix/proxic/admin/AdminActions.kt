@@ -36,7 +36,7 @@ enum class AdminAction {
     PASSWORD_RESET_SENT,
     EMAIL_CHANGED,
 
-    // Spec 0027 — a linked computer removed from the Computers tab.
+    // Spec 0027 — kept for the records already written (spec 0291).
     COMPUTER_REMOVED,
 
     // Spec 0048 — the Belt and records tab.

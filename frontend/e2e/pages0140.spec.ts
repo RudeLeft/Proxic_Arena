@@ -6,8 +6,8 @@
 // spec 0157: it says Open Hall of Champions, on one line with 20% to spare.
 // F-0140-D (browser half): the deck picture is asked for only by the Deck
 // Depot's Choose a deck view, never on another page.
-// F-0140-E: the Deck Builder box is first in the library (or the empty
-// library has the link), opening a new tab.
+// F-0140-E: Build a New Deck is first in the library, or in the empty
+// library (spec 0291; before it, the Windows Deck Builder's box).
 // F-0140-F: Account's picture fills its ring's inside, measured.
 
 import { test, expect, type Page } from "@playwright/test";
@@ -26,7 +26,6 @@ const notes = (page: Page) =>
 const ADMIN_SECTIONS = [
   "Accounts",
   "Sign-Ins",
-  "Computers",
   "Rooms",
   "Games",
   "Belt and Records",
@@ -35,7 +34,7 @@ const ADMIN_SECTIONS = [
   "Email Account",
 ];
 
-test("F-0140-A/C/D/E/F: titles stand alone, Open Hall of Champions, the deck picture, the Deck Builder box, the face", async ({
+test("F-0140-A/C/D/E/F: titles stand alone, Open Hall of Champions, the deck picture, Build a New Deck, the face", async ({
   page,
 }) => {
   // Every picture asked for, and on which page (built names are hashed, so
@@ -121,24 +120,14 @@ test("F-0140-A/C/D/E/F: titles stand alone, Open Hall of Champions, the deck pic
   const library = section(page, "Library", true);
   await expect(library.locator(".pa-deck-group").first()).toBeVisible();
   expect(await notes(page)).toEqual({ subs: [], notes: [] });
-  const empty = page.getByRole("heading", { name: "Your library is empty" });
-  const get = (await empty.isVisible())
-    ? page.getByRole("link", { name: "Get the newest Deck Builder" })
-    : page.getByTestId("deck-builder-box").getByRole("link", {
-        name: "Get the newest Deck Builder",
-      });
-  await expect(get).toHaveAttribute(
-    "href",
-    "https://github.com/RudeLeft/Proxic_Deck_Builder/releases/latest",
-  );
-  await expect(get).toHaveAttribute("target", "_blank");
-  await expect(get).toHaveAttribute("rel", "noopener noreferrer");
+  const empty = page.getByRole("heading", { name: "Your Library Is Empty" });
+  await expect(page.getByRole("button", { name: "Build a New Deck" })).toHaveCount(1);
   if (!(await empty.isVisible())) {
     // F-0140-E: first in the library, under its title.
     const order = await library.evaluate((panel) =>
       [...panel.children].map((child) => child.className.split(" ")[0]),
     );
-    expect(order.slice(0, 2)).toEqual(["pa-panel-head", "pa-depot-add"]);
+    expect(order.slice(0, 2)).toEqual(["pa-panel-head", "pa-depot-build"]);
     // F-0140-D: the picture, at 160 px, once; no deck icon in the view.
     const picture = page.getByTestId("deck-default-picture");
     await expect(picture).toBeVisible();

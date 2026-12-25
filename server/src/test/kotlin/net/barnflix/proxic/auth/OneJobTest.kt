@@ -76,21 +76,17 @@ class OneJobTest {
     @Test
     fun `a password change that cannot end the sessions changes nothing`() {
         val session = assertIs<LoginResult.Success>(login(old))
-        val computer = DeviceLinks(source()).let { it.link(it.makeCode(pat.userId).code, "PC") }
-        assertNotNull(computer)
 
         breaking("UPDATE user_session SET revoked_at") { accounts(it).changePassword(pat.userId, new) }
 
         assertIs<LoginResult.Success>(login(old), "the old password still signs in")
         assertIs<LoginResult.Failed>(login(new), "and the new one does not")
         assertNotNull(Sessions(source()).authenticate(session.token), "still signed in")
-        assertNotNull(DeviceLinks(source()).authenticate(computer.token), "the computer is still linked")
 
         // And when nothing fails, all of it happens.
         accounts().changePassword(pat.userId, new)
         assertIs<LoginResult.Success>(login(new))
         assertNull(Sessions(source()).authenticate(session.token))
-        assertNull(DeviceLinks(source()).authenticate(computer.token))
     }
 
     @Test
@@ -131,13 +127,5 @@ class OneJobTest {
         val first = invites.create("finn@example.test", Role.PLAYER, pat.userId)!!
         breaking("INSERT INTO account_invite") { accounts(it).invites().resend(first.inviteId, pat.userId) }
         assertNotNull(invites.peek(first.token))
-    }
-
-    @Test
-    fun `a link code whose computer cannot be saved is not spent`() {
-        val links = DeviceLinks(source())
-        val code = links.makeCode(pat.userId).code
-        breaking("INSERT INTO device_link") { DeviceLinks(it).link(code, "PC") }
-        assertEquals("PC", assertNotNull(links.link(code, "PC")).let { links.list(pat.userId).single().name })
     }
 }

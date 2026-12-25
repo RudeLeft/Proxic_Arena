@@ -217,7 +217,6 @@ describe("spec 0154: Admin", () => {
     lastSignInAt: null,
     lastAdmin: false,
     email: "x@example.com",
-    computers: 0,
     ...over,
   });
 

@@ -153,7 +153,7 @@ delivered — and nothing prevents a screenshot.
 ### Decks that change: the Deck Builder (spec 0272, R7)
 
 **Since Phase 13** (owner, Decisions 137 and 140) decks reach Deck Depot from the Deck Builder page's
-**Put in Deck Depot** button, as well as from the Windows Deck Builder until it is retired. **Deck
+**Put in Deck Depot** button, and since spec 0291 only from there. **Deck
 Depot holds only playable decks**: a deck gets there only by passing the deck check, as an import
 does. Working decks, finished or not, live in the Deck Builder (saved automatically, changes tracked)
 and are never offered for a game, shared, or counted in the Hall. Sending a changed deck either
@@ -200,29 +200,19 @@ Depot deck's printing in place (`POST /api/decks/{id}/printing`, the deck's owne
 administrator): the cards are the same, so `version` stays and the record is kept (Decision 155
 narrows Decision 140 Q7); the working deck made from it follows.
 
-### Upload
+### Where decks come from
 
-Since spec 0022 (1.11.0) decks come from the Proxic Deck Builder, not
-from this page. Its upload box is replaced by "New decks come from the
-Proxic Deck Builder on a linked computer.", a button to get the Deck
-Builder and **How to upload decks** (specs 0137, 0145: three steps, then
-a link to the Account page, where a computer is linked, spec 0021); an
-empty library says "Decks come from the Proxic Deck Builder." with the
-same links (`DecksPage.tsx`). A linked computer sends a deck with
-**Proxic Arena Export**:
+A gold **Build a New Deck** button, first in the library, makes a new
+working deck and opens the Deck Builder page with it (spec 0291,
+Decision 168); an empty library has the same button. If the server does
+not answer it says "A new deck could not be started. Try again." Until
+then (specs 0022-0145) decks were sent by the Windows Deck Builder from a
+linked computer; those decks stay as they are.
 
-```text
-Deck Builder -> POST /api/deck-builder/decks (device token)
-             -> Phase 2 pipeline (inspect, parse, legality, Forge, art)
-             -> deck row written with the token's account as owner_user_id
-```
-
-The token can also read the owner's deck names, so the Deck Builder
-warns before it sends a name already in use, and ask which pictures
-the owner's decks already hold. The browser route
-(`POST /api/decks/import`, session and CSRF, §4.51) remains for Arena's
-own tests. The Phase 2 pipeline is unchanged (§4.55), and a failed
-import creates no ownership and no rows (§4.75, §2.18).
+The package route (`POST /api/decks/import`, session and CSRF, §4.51)
+remains for Arena's own tests; no page uses it. The Phase 2 pipeline is
+unchanged (§4.55), and a failed import creates no ownership and no rows
+(§4.75, §2.18).
 
 A deck's page shows the token pictures it brought in a **Tokens** band
 under its cards, outside the card count. A deck now arrives without
@@ -244,8 +234,7 @@ content-addressed.
 18). The comparison ignores capitals and surrounding spaces, so
 "Burn" and " burn" are the same name; two players may each have a
 "Burn". An upload whose name you already use is refused with `409
-DECK_NAME_TAKEN`; the Deck Builder asks for another name and sends it
-as the optional multipart field `name` (Arena's own page has no upload). Names you type are 1 to 80
+DECK_NAME_TAKEN`; another name is the optional multipart field `name`. Names you type are 1 to 80
 characters on one line (`422 INVALID_DECK_NAME`).
 
 ```text

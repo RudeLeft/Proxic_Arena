@@ -9,7 +9,6 @@ const SIGNS = {
   right: "M9.5 6l6 6-6 6",
   swap: "M5 9h13l-3.5-3.5M19 15H6l3.5 3.5",
   more: "M6 12h.01M12 12h.01M18 12h.01",
-  arrive: "M12 4v12m-5-5l5 5 5-5M6 20h12",
   mail: "M4 6h16v12H4zM4 7l8 6 8-6",
   edit: "M5 19l1-4L16.5 4.5l3 3L9 18l-4 1z",
   bin: "M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7",

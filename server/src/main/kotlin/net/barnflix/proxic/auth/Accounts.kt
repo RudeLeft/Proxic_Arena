@@ -283,8 +283,8 @@ class Accounts(
      * when they think a session is compromised, and leaving the old
      * sessions alive would make the change cosmetic.
      *
-     * Spec 0241: one job. The password, the reset links, the computers and
-     * the sessions were four saves, so a failure between them could set the
+     * Spec 0241: one job. The password, the reset links and
+     * the sessions were separate saves, so a failure between them could set the
      * new password and leave the old sessions signed in.
      */
     fun changePassword(
@@ -521,7 +521,7 @@ private const val FOR_LOGIN =
 
 /**
  * A new password and everything that ends with it, on the caller's
- * transaction: any reset link still out (spec 0026), every linked computer
+ * transaction: any reset link still out (spec 0026)
  * and every session (§3.36). Returns the sessions ended.
  */
 internal fun savePassword(
@@ -552,16 +552,8 @@ internal fun savePassword(
 internal fun revokeAllFor(
     connection: Connection,
     userId: UUID,
-): Int {
+): Int =
     connection
-        .prepareStatement(
-            "UPDATE device_link SET revoked_at = now() " +
-                "WHERE user_id = ? AND revoked_at IS NULL",
-        ).use {
-            it.setObject(1, userId)
-            it.executeUpdate()
-        }
-    return connection
         .prepareStatement(
             "UPDATE user_session SET revoked_at = now() " +
                 "WHERE user_id = ? AND revoked_at IS NULL",
@@ -569,7 +561,6 @@ internal fun revokeAllFor(
             it.setObject(1, userId)
             it.executeUpdate()
         }
-}
 
 /** §3.90 — sessions that can never be used again: expired over 30 days ago (on `s`). */
 private const val PURGEABLE = "s.expires_at + interval '30 days' < now()"
@@ -657,10 +648,9 @@ class Sessions(
     /**
      * §3.34, §3.36, §3.37 — every session this user holds.
      *
-     * Spec 0021: and every computer they linked. Signing out everywhere,
-     * an administrator's sign-out, a disabled account and a new password
-     * all come through here, and each must end a device token as surely
-     * as a session. Returns the sessions ended, as before.
+     * Signing out everywhere, an administrator's sign-out, a disabled
+     * account and a new password all come through here. Returns the
+     * sessions ended.
      */
     fun revokeAllForUser(userId: UUID): Int = dataSource.inTransaction { revokeAllFor(it, userId) }
 

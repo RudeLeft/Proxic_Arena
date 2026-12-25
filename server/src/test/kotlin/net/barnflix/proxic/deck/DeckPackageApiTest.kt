@@ -17,8 +17,6 @@ import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.Database
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.ServerConfig
@@ -48,16 +46,17 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 0022 — a linked computer sends decks: the three Deck Builder routes,
- * with a real PostgreSQL and a real Forge worker.
+ * A deck package with card pictures, sent to the Deck Depot over HTTP, with
+ * a real PostgreSQL and a real Forge worker. Until spec 0291 the Windows
+ * Deck Builder sent these through its own routes (spec 0022).
  *
  * The package is built here (basics and Lightning Bolt, with generated
  * pictures) rather than taken from the real export, which is gitignored:
- * this test proves the routes, so it must run on CI (ci/expected-skips.txt).
+ * this test proves the import, so it must run on CI (ci/expected-skips.txt).
  * Since spec 0165 the pictures are [TestWebp]'s, which the real `dwebp`
  * reads (CI installs it; this PC skips the class anyway, with no worker).
  */
-class DeckBuilderApiTest {
+class DeckPackageApiTest {
     private val workerJar = File("../forge-worker/target/forge-worker-0.1.0.jar")
     private val resRoot = File("../spikes/forge-phase0a/forge-upstream/forge-gui/res")
     private val password = "a perfectly fine passphrase"
@@ -153,7 +152,7 @@ class DeckBuilderApiTest {
         return others + (deckText.key to text.toByteArray())
     }
 
-    // --- linking, as the Account page and the Deck Builder do it ---
+    // --- signing in and sending, as a browser does ---
 
     private class Signed(
         val token: String,
@@ -169,12 +168,6 @@ class DeckBuilderApiTest {
             .substringAfter("=")
             .substringBefore(";")
 
-    private suspend fun HttpResponse.field(name: String): String =
-        Json
-            .parseToJsonElement(bodyAsText())
-            .jsonObject[name]!!
-            .jsonPrimitive.content
-
     private suspend fun ApplicationTestBuilder.signIn(username: String): Signed {
         val response =
             client.post("/api/auth/login") {
@@ -184,27 +177,14 @@ class DeckBuilderApiTest {
         return Signed(response.cookie(SESSION_COOKIE), response.cookie(CSRF_COOKIE))
     }
 
-    private suspend fun ApplicationTestBuilder.linkedToken(who: Signed): String {
-        val code =
-            client
-                .post("/api/auth/device-codes") {
-                    header(HttpHeaders.Cookie, who.cookies)
-                    header(CSRF_HEADER, who.csrf)
-                }.field("code")
-        return client
-            .post("/api/auth/device-link") {
-                contentType(ContentType.Application.Json)
-                setBody("""{"code":"$code","deviceName":"Desktop"}""")
-            }.field("token")
-    }
-
     private suspend fun ApplicationTestBuilder.send(
-        token: String?,
+        who: Signed,
         packageBytes: ByteArray,
         name: String? = null,
     ): HttpResponse =
-        client.post("/api/deck-builder/decks") {
-            token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
+        client.post("/api/decks/import") {
+            header(HttpHeaders.Cookie, who.cookies)
+            header(CSRF_HEADER, who.csrf)
             setBody(
                 MultiPartFormDataContent(
                     formData {
@@ -222,67 +202,36 @@ class DeckBuilderApiTest {
             )
         }
 
-    private suspend fun ApplicationTestBuilder.names(token: String?): HttpResponse =
-        client.get("/api/deck-builder/deck-names") { token?.let { header(HttpHeaders.Authorization, "Bearer $it") } }
-
-    private suspend fun ApplicationTestBuilder.known(
-        token: String?,
-        hashes: List<String>,
-    ): HttpResponse =
-        client.post("/api/deck-builder/pictures/known") {
-            token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
-            contentType(ContentType.Application.Json)
-            setBody(json.encodeToString(PicturesKnownRequest.serializer(), PicturesKnownRequest(hashes)))
-        }
-
-    /** F-0022-D: a token opens the routes; nobody, a wrong token or a browser session does not. */
-    @Test
-    fun `only a linked computer's token opens the Deck Builder routes`() =
-        testApplication {
-            application { module(config()) }
-            val pat = signIn("Pat")
-            val token = linkedToken(pat)
-
-            assertEquals(HttpStatusCode.Unauthorized, names(null).status)
-            assertEquals(HttpStatusCode.Unauthorized, names("not-a-token").status)
-            val bySession = client.get("/api/deck-builder/deck-names") { header(HttpHeaders.Cookie, pat.cookies) }
-            assertEquals(HttpStatusCode.Unauthorized, bySession.status, "a browser imports through the Deck Depot")
-            assertEquals(HttpStatusCode.Unauthorized, known(null, emptyList()).status)
-            assertEquals(HttpStatusCode.Unauthorized, send(null, packageBytes).status)
-
-            val listed = names(token)
-            assertEquals(HttpStatusCode.OK, listed.status, listed.bodyAsText())
-            val names = json.decodeFromString(DeckNamesResponse.serializer(), listed.bodyAsText())
-            assertEquals(DeckNamesResponse(emptyList()), names)
-            assertEquals(HttpStatusCode.BadRequest, known(token, listOf("not-a-hash")).status)
-        }
+    /** The names in [who]'s Deck Depot. */
+    private suspend fun ApplicationTestBuilder.names(who: Signed): String =
+        client.get("/api/decks") { header(HttpHeaders.Cookie, who.cookies) }.bodyAsText()
 
     /** S1, S2, F-0022-F: a send lands in the sender's Deck Depot; a taken name or the same package is refused. */
     @Test
     fun `a sent deck lands in the Deck Depot, and a taken name asks for another`() =
         testApplication {
             application { module(config()) }
-            val token = linkedToken(signIn("Pat"))
+            val pat = signIn("Pat")
 
-            val sent = send(token, packageBytes)
+            val sent = send(pat, packageBytes)
             assertEquals(HttpStatusCode.Created, sent.status, sent.bodyAsText())
             val accepted = json.decodeFromString(ImportAcceptedResponse.serializer(), sent.bodyAsText())
             assertEquals(60, accepted.totalCards)
             val deckName = accepted.displayName
-            assertTrue(names(token).bodyAsText().contains(deckName))
+            assertTrue(names(pat).contains(deckName))
 
-            val again = send(token, packageBytes)
+            val again = send(pat, packageBytes)
             assertEquals(HttpStatusCode.Conflict, again.status)
             assertTrue(again.bodyAsText().contains("DUPLICATE_PACKAGE"), again.bodyAsText())
 
             // The same name, different cards: a new deck, under a new name.
             val changed = zip(withDeckText(deckText.value.decodeToString() + "\n"))
-            val taken = send(token, changed)
+            val taken = send(pat, changed)
             assertEquals(HttpStatusCode.Conflict, taken.status)
             assertTrue(taken.bodyAsText().contains("DECK_NAME_TAKEN"), taken.bodyAsText())
-            val renamed = send(token, changed, name = "$deckName 2")
+            val renamed = send(pat, changed, name = "$deckName 2")
             assertEquals(HttpStatusCode.Created, renamed.status, renamed.bodyAsText())
-            assertTrue(names(token).bodyAsText().contains("$deckName 2"))
+            assertTrue(names(pat).contains("$deckName 2"))
         }
 
     /** F-0022-E: pictures already held need not be sent; pictures somebody else holds must be. */
@@ -290,15 +239,10 @@ class DeckBuilderApiTest {
     fun `a picture already in your decks is not sent again, and another player's is not yours`() =
         testApplication {
             application { module(config()) }
-            val pat = linkedToken(signIn("Pat"))
-            val sam = linkedToken(signIn("Sam"))
-            val hashes = images.values.map(::sha256)
+            val pat = signIn("Pat")
+            val sam = signIn("Sam")
 
             assertEquals(HttpStatusCode.Created, send(pat, packageBytes).status)
-            val patKnows = json.decodeFromString(PicturesKnownResponse.serializer(), known(pat, hashes).bodyAsText())
-            assertEquals(hashes.toSet(), patKnows.known.toSet())
-            val samKnows = json.decodeFromString(PicturesKnownResponse.serializer(), known(sam, hashes).bodyAsText())
-            assertEquals(emptyList(), samKnows.known, "a hash must not tell Sam what Pat's decks hold")
 
             val pictures =
                 images.entries.joinToString(",", "{", "}") { (name, bytes) -> "\"$name\":\"${sha256(bytes)}\"" }
@@ -325,13 +269,12 @@ class DeckBuilderApiTest {
         testApplication {
             application { module(config()) }
             val pat = signIn("Pat")
-            val token = linkedToken(pat)
             val apeBytes = picture(0x4f7a3a)
             val withApe =
                 withDeckText(deckText.value.decodeToString().trimEnd() + "\n\n// Tokens\n1 Ape [TMH1:2]\n") +
                     ("real_cards/Ape [TMH1].webp" to apeBytes)
 
-            val sent = send(token, zip(withApe))
+            val sent = send(pat, zip(withApe))
             assertEquals(HttpStatusCode.Created, sent.status, sent.bodyAsText())
             val accepted = json.decodeFromString(ImportAcceptedResponse.serializer(), sent.bodyAsText())
             assertEquals(60, accepted.totalCards, "the token is outside the 60 to 100")
@@ -368,7 +311,7 @@ class DeckBuilderApiTest {
     fun `a 100-card deck of pictures and art crops is accepted, and 101 cards are not`() =
         testApplication {
             application { module(config()) }
-            val token = linkedToken(signIn("Pat"))
+            val pat = signIn("Pat")
             val crop = TestWebp.solid(96, 72, 0x335577)
             val entries =
                 mapOf(
@@ -378,15 +321,12 @@ class DeckBuilderApiTest {
                     "art_crops/Lightning Bolt [CI].webp" to crop,
                 )
 
-            val sent = send(token, zip(entries))
+            val sent = send(pat, zip(entries))
             assertEquals(HttpStatusCode.Created, sent.status, sent.bodyAsText())
             val accepted = json.decodeFromString(ImportAcceptedResponse.serializer(), sent.bodyAsText())
             assertEquals(100, accepted.totalCards)
             assertEquals(0, accepted.entriesWithoutArt)
 
-            val asked = known(token, listOf(sha256(crop))).bodyAsText()
-            val knows = json.decodeFromString(PicturesKnownResponse.serializer(), asked)
-            assertEquals(listOf(sha256(crop)), knows.known, "an art crop is a picture the sender holds")
             val light =
                 zip(
                     mapOf(
@@ -402,11 +342,11 @@ class DeckBuilderApiTest {
                             )}"}""".toByteArray(),
                     ),
                 )
-            val again = send(token, light, name = "Hundred again")
+            val again = send(pat, light, name = "Hundred again")
             assertEquals(HttpStatusCode.Created, again.status, again.bodyAsText())
 
             val oneMore = entries + ("Hundred.txt" to "97 Mountain\n4 Lightning Bolt\n".toByteArray())
-            val tooMany = send(token, zip(oneMore), "Too many")
+            val tooMany = send(pat, zip(oneMore), "Too many")
             assertEquals(HttpStatusCode.UnprocessableEntity, tooMany.status, tooMany.bodyAsText())
             assertTrue(tooMany.bodyAsText().contains("at most 100"), tooMany.bodyAsText())
         }
@@ -422,7 +362,7 @@ class DeckBuilderApiTest {
             application { module(config()) }
             val pat = signIn("Pat")
             val sam = signIn("Sam")
-            val sent = send(linkedToken(pat), packageBytes)
+            val sent = send(pat, packageBytes)
             val accepted = json.decodeFromString(ImportAcceptedResponse.serializer(), sent.bodyAsText())
             val page = client.get("/api/decks/${accepted.deckId}") { header(HttpHeaders.Cookie, pat.cookies) }
             val detail = json.decodeFromString(DeckDetail.serializer(), page.bodyAsText())
@@ -454,7 +394,7 @@ class DeckBuilderApiTest {
     fun `each printing of a card wears its own picture`() =
         testApplication {
             application { module(config()) }
-            val token = linkedToken(signIn("Pat"))
+            val pat = signIn("Pat")
             val name = picture(0x8a3b2a)
             val sixty = picture(0x2a8a3b)
             val sixtyTwo = picture(0x3b2a8a)
@@ -470,7 +410,7 @@ class DeckBuilderApiTest {
                     "art_crops/Mountain [DD1-60].webp" to TestWebp.solid(96, 72, 0x553377),
                 )
 
-            val sent = send(token, zip(entries))
+            val sent = send(pat, zip(entries))
             assertEquals(HttpStatusCode.Created, sent.status, sent.bodyAsText())
             val accepted = json.decodeFromString(ImportAcceptedResponse.serializer(), sent.bodyAsText())
             // P11-B3: this test failed once under load (1 of 692, a bare AssertionFailedError
@@ -564,7 +504,7 @@ class DeckBuilderApiTest {
                     "art_crops/Lightning Bolt [CI].webp" to crop,
                 )
 
-            val sent = send(linkedToken(pat), zip(entries))
+            val sent = send(pat, zip(entries))
             assertEquals(HttpStatusCode.Created, sent.status, sent.bodyAsText())
 
             val signedIn: io.ktor.client.request.HttpRequestBuilder.() -> Unit = {
@@ -591,7 +531,7 @@ class DeckBuilderApiTest {
     fun `a deck with PNG or JPEG pictures is refused whole with one sentence`() =
         testApplication {
             application { module(config()) }
-            val token = linkedToken(signIn("Pat"))
+            val pat = signIn("Pat")
             val list = "Old.txt" to "56 Mountain\n4 Lightning Bolt\n".toByteArray()
             val older =
                 mapOf(
@@ -613,7 +553,7 @@ class DeckBuilderApiTest {
                     "pictures.json" to """{"art_crops/Lightning Bolt [CI].jpg":"${"a".repeat(64)}"}""".toByteArray(),
                 )
             for (entries in listOf(older, oneFourEight, named)) {
-                val sent = send(token, zip(entries))
+                val sent = send(pat, zip(entries))
                 assertEquals(HttpStatusCode.UnprocessableEntity, sent.status, sent.bodyAsText())
                 val refused = json.decodeFromString(ImportRejectedResponse.serializer(), sent.bodyAsText())
                 assertEquals(
@@ -625,10 +565,7 @@ class DeckBuilderApiTest {
                     refused.copy(requestId = null),
                 )
             }
-            assertEquals(
-                DeckNamesResponse(emptyList()),
-                json.decodeFromString(DeckNamesResponse.serializer(), names(token).bodyAsText()),
-            )
+            assertTrue("Builder Test" !in names(pat), "no deck kept")
             assertTrue(File(dataRoot, "art/original").walkTopDown().none { it.isFile }, "no picture kept")
         }
 }

@@ -142,7 +142,6 @@ class AdminOverviewTest {
                     "failedToday" to "2",
                     "reports" to "0",
                     "newReports" to "0",
-                    "computers" to "0",
                     // Spec 0139.
                     "gamesStarted" to "0",
                     "invitesWaiting" to "0",

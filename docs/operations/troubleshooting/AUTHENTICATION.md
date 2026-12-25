@@ -34,7 +34,7 @@ the tunnel's port  http://<unraid-ip>:8765
 
 The LAN port is there for the tunnel. Without a session it answers the
 sign-in page, `/api/auth/me` (204), the open account POSTs (sign in, sign
-out, join, reset, confirming a new email since spec 0154, device-link) and the device-token routes; `/api/health/*`
+out, join, reset, confirming a new email since spec 0154); `/api/health/*`
 is 404 from outside the container, and every other `/api` address is 401. The health checks are
 read from inside the container:
 
@@ -337,10 +337,8 @@ Without `--password-stdin` it prompts for the password instead, which
 is the better choice at a terminal. A password passed as an argument
 is **refused outright**, not warned about.
 
-Setting a new password **revokes every session for that user** and
-unlinks every computer they linked to the Deck Builder. They sign in
-(and link) again. To end their sessions without changing the password
-(this unlinks their computers too):
+Setting a new password **revokes every session for that user**. They sign in
+again. To end their sessions without changing the password:
 
 ```bash
 docker compose exec arena-server /app/bin/arena-admin revoke-sessions you@example.com
@@ -359,8 +357,7 @@ user, including the browser doing it. The page says so and signs you
 out a moment later; that is the rule working, not a crash.
 
 There is also a **Sign out everywhere** button on `/account`, which
-ends every session, and unlinks every computer linked to the Deck
-Builder, without changing the password. It reports how many
+ends every session without changing the password. It reports how many
 it ended; if it says it could not, sessions elsewhere are still live
 and it is worth retrying rather than assuming.
 

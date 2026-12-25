@@ -55,6 +55,6 @@ test("the signed-in pages load under the policy too", async ({ page }) => {
   const assertClean = watchViolations(page);
   await signIn(page);
   await page.goto("/decks");
-  await expect(page.getByText("Proxic Deck Builder")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Build a New Deck" })).toBeVisible();
   assertClean();
 });

@@ -59,7 +59,7 @@ class InviteDesk(
         return mailer.send(
             invite.email,
             InviteEmail.SUBJECT,
-            InviteEmail.text(link, invite.expiresAt, publicOrigin),
+            InviteEmail.text(link, invite.expiresAt),
             InviteEmail.html(link, invite.expiresAt, publicOrigin),
             listOf(InviteEmail.logo),
         )

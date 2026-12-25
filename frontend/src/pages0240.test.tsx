@@ -98,7 +98,6 @@ describe("Admin: nothing loaded is never told as none", () => {
     ["rooms", "The rooms could not be loaded.", "No rooms are open."],
     ["games", "The games could not be loaded.", /No (matches|games) yet/],
     ["sign-ins", "The sign-ins could not be loaded.", "Nobody has tried to sign in today."],
-    ["computers", "The computers could not be loaded.", /^No computer/],
     ["invitations", "The invitations could not be loaded.", "No invitations waiting."],
     ["reports", "The reports could not be loaded.", "No reports here."],
     ["accounts", "The accounts could not be loaded.", "Nobody here is called that."],
@@ -199,11 +198,10 @@ describe("Admin: reports", () => {
 });
 
 describe("Account, with the server out of reach", () => {
-  it("email and computers say they could not be loaded", async () => {
+  it("the email says it could not be loaded", async () => {
     await page(<AccountPage />);
     expect(has("Your email address could not be loaded.")).toBe(true);
     expect(has("You have no email address yet.")).toBe(false);
-    expect(has("Your linked computers could not be loaded.")).toBe(true);
   });
 
   it("a name, a password and a picture that were not saved say so", async () => {
@@ -220,23 +218,6 @@ describe("Account, with the server out of reach", () => {
     await settle();
     expect(screen.getAllByText("The server could not be reached. Try again.")).toHaveLength(2);
     expect(current.value).toBe("a-test-passphrase");
-  });
-
-  it("a computer that was not removed stays, and says so", async () => {
-    const device = {
-      deviceId: "d1",
-      name: "Desk PC",
-      linkedAt: inMinutes(-500),
-      lastUsedAt: null,
-    };
-    routes["/api/auth/devices"] = () => json({ devices: [device] });
-    await page(<AccountPage />);
-    const remove = screen.getByRole("button", { name: /Remove/ });
-    routes["/api/auth/devices/d1"] = offline;
-    fireEvent.click(remove);
-    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
-    await settle();
-    expect(has("Desk PC could not be removed. Try again.")).toBe(true);
   });
 });
 

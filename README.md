@@ -1,8 +1,8 @@
 # Proxic Arena
 
 A browser-played Magic: The Gathering table, with **Forge** as the
-authoritative rules engine. Players open a page, import a deck
-exported by Proxic Deck Builder, and play a real game of Magic
+authoritative rules engine. Players open a page, build a deck
+in its Deck Builder, and play a real game of Magic
 adjudicated by Forge — not by a hand-written approximation of the
 rules.
 

@@ -3,7 +3,7 @@
 //
 // Two columns: you on the left (Profile, Discord once it is set up (spec
 // 0156), Your season, Sounds), keeping your account safe on the right (Email,
-// Password, Deck Builder computers, Sign out everywhere). Every section does
+// Password, Sign out everywhere). Every section does
 // exactly what it did before; only its place and look changed. At 1920x1080
 // the page fits without scrolling (F-0138-B).
 //
@@ -18,7 +18,6 @@ import { AccountDiscord } from "./AccountDiscord";
 import { Ask } from "./Ask";
 import { AccountEmail } from "./AccountEmail";
 import { useAuth } from "./AuthContext";
-import { DeckBuilderLink } from "./DeckBuilderLink";
 import { apiFetch } from "./auth";
 import {
   CheckRule,
@@ -88,7 +87,6 @@ export function AccountPage() {
           {/* Spec 0026 — where a password reset goes. */}
           <AccountEmail />
           <PasswordPanel />
-          <DeckBuilderLink />
           <SignOutEverywhere />
         </div>
       </div>
@@ -502,8 +500,7 @@ function PasswordPanel() {
         <div className="pa-notice pa-notice-warn pa-account-warning">
           <span className="pa-notice-mark" />
           <span className="pa-notice-text">
-            Changing your password signs you out everywhere, this computer included, and unlinks
-            your Deck Builder computers.
+            Changing your password signs you out everywhere, this computer included.
           </span>
         </div>
         <button
@@ -563,8 +560,8 @@ function SignOutEverywhere() {
       <div className="pa-account-body">
         <div className="pa-account-line">
           <div className="pa-account-sub pa-account-line-text">
-            Ends every session on every device, this one included, and unlinks your Deck Builder
-            computers. Use it after a shared computer, or if someone else may know your password.
+            Ends every session on every device, this one included. Use it after a shared computer,
+            or if someone else may know your password.
           </div>
           {!asking && (
             <button
@@ -580,7 +577,7 @@ function SignOutEverywhere() {
         {asking && (
           <Ask
             ask="Sign out everywhere?"
-            why="Every device is signed out, this one too, and your Deck Builder computers are unlinked."
+            why="Every device is signed out, this one too."
             no="Stay signed in"
             yes="Sign out everywhere"
             back={button}

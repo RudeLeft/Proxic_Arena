@@ -181,18 +181,12 @@ private fun Route.startReleaseCheck(
 
 /**
  * How an account is reached beyond the browser: the Email tab's settings
- * (spec 0014 amendment 1), password resets that send with them (spec 0026)
- * and linked computers (spec 0021).
+ * (spec 0014 amendment 1) and password resets that send with them (spec 0026).
  */
 internal class AccountReach(
     val mail: net.barnflix.proxic.auth.MailSettings,
     val resets: net.barnflix.proxic.auth.ResetDesk,
-    val devices: net.barnflix.proxic.auth.DeviceLinks,
-) {
-    val links =
-        net.barnflix.proxic.auth
-            .AccountLinks(devices, resets)
-}
+)
 
 /** PHASE_07 §7.67 — the Admin API's dependencies, and the server state it reports. */
 internal fun adminServices(
@@ -241,9 +235,6 @@ internal fun adminServices(
         cardList = parts.cardList,
         deckPictures = parts.cardList?.let { startDeckPictures(config, database, it, parts.runtime) }, // spec 0289
         resetDesk = reach.resets,
-        computers =
-            net.barnflix.proxic.admin
-                .AdminComputers(database.dataSource()),
         // Spec 0039 — the Reports tab.
         reports =
             net.barnflix.proxic.report
@@ -335,12 +326,7 @@ internal fun accountReach(
             emailReady = { settings.current().configured },
             publicOrigin = config.publicOrigin,
         )
-    return AccountReach(
-        settings,
-        desk,
-        net.barnflix.proxic.auth
-            .DeviceLinks(database.dataSource()),
-    )
+    return AccountReach(settings, desk)
 }
 
 /**

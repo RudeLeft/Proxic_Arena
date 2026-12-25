@@ -134,8 +134,6 @@ object Limits {
     private val ROUTE_LIMITS: List<Pair<String, Long>> =
         listOf(
             "/api/decks/import" to 150L * 1024 * 1024,
-            // Spec 0022 -- the same package, sent by a linked computer.
-            "/api/deck-builder/decks" to 150L * 1024 * 1024,
             // Spec 0086, Amendment 2 (owner 2026-11-14) -- a problem report:
             // its screen picture (now a JPEG) and its log, with room to spare;
             // 32 MiB since 2026-12-06 (a picture of up to 10 MB).

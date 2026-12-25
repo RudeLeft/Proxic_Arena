@@ -111,13 +111,6 @@ class WebpFromDeckBuilderTest {
         height: Int = 1040,
     ) = File(dir, name).also { it.writeBytes(webpBytes(width, height)) }
 
-    // --- F-0147-A --------------------------------------------------------
-
-    @Test
-    fun `F-0147-A the deck rules list WebP (since spec 0165, WebP alone)`() {
-        assertEquals(listOf("webp"), PackageLimits.PICTURE_FORMATS)
-    }
-
     // --- F-0147-B --------------------------------------------------------
 
     @Test

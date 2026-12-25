@@ -39,7 +39,6 @@ const account = (userId: string, displayName: string, status = "ACTIVE") => ({
   lastSignInAt: null,
   lastAdmin: userId === "u-me",
   email: "someone@example.com",
-  computers: 0,
 });
 
 let patStatus = "ACTIVE";
@@ -56,7 +55,6 @@ const overview = () => ({
   failedToday: 0,
   reports: 0,
   newReports: 0,
-  computers: 0,
   keepDays: 30,
   server: {
     version: "1.75.0",
@@ -95,8 +93,6 @@ function answer(url: string): unknown {
       return { reports: [], newCount: 0 };
     case "/api/admin/sign-ins":
       return { events: [] };
-    case "/api/admin/computers":
-      return { computers: [] };
     case "/api/admin/accounts/u-pat/status":
       patStatus = "DISABLED";
       return { name: "pat", detail: "done" };
@@ -180,7 +176,6 @@ describe("the Admin page opens at once (P11-E7)", () => {
         "/api/admin/matches",
         "/api/admin/reports",
         "/api/admin/sign-ins",
-        "/api/admin/computers",
       ]),
     );
   });

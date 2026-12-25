@@ -88,20 +88,18 @@ test.beforeEach(async ({ page }) => {
   await clearDecks(page);
 });
 
-test("decks come from the Deck Builder, and the Depot sends you to link a computer", async ({
+test("an empty Deck Depot leads to the Deck Builder with a new deck (spec 0291)", async ({
   page,
 }) => {
-  // Spec 0022, owner S3 -- no upload box; where it was, the way to link.
   await page.goto("/decks");
-  // Spec 0137 -- an empty library shows the whole explanation (F-0137-D).
-  await expect(page.getByRole("heading", { name: "Your library is empty" })).toBeVisible();
-  await expect(page.getByText("Decks come from the Proxic Deck Builder")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your Library Is Empty" })).toBeVisible();
+  await expect(page.getByText("Build your first deck and put it in Deck Depot.")).toBeVisible();
   await expect(page.locator('input[type="file"]')).toHaveCount(0);
   // The format rules are not spelled out here (owner 2026-10-24).
   await expect(page.getByText(/60.65 cards/)).toHaveCount(0);
-  await page.getByRole("link", { name: "Link a computer" }).click();
-  await expect(page).toHaveURL(/\/account$/);
-  await expect(section(page, "Deck Builder Computers", true)).toBeVisible();
+  await page.getByRole("button", { name: "Build a New Deck" }).click();
+  await expect(page).toHaveURL(/\/deck-builder\?deck=/);
+  await expect(page.locator(".pa-db-deck").getByText("New deck").first()).toBeVisible();
 });
 
 test("a real package imports and its artwork renders", async ({ page }) => {

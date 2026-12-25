@@ -9,22 +9,20 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 import net.barnflix.proxic.BuildInfo
+import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
-import java.util.zip.GZIPOutputStream
 
 // The deck rules the Deck Builder follows — spec 0021 (owner 2026-10-27).
 //
-// The Deck Builder warns about a card Arena cannot play, picks a printing
-// Arena accepts, and refuses a deck Arena would refuse, all before the
-// player uploads. It does that from this document rather than from Forge,
-// so a Forge update here reaches the Deck Builder with no release of its
-// own. Two halves, from their two owners:
+// The Deck Builder page's card search and deck check read this document
+// (specs 0273 and 0276), so a Forge update reaches both by itself. Until
+// spec 0291 the Windows app downloaded it too. Two halves, from their two
+// owners:
 //
 //   format  -- OpenFormat's own constants and its basic-land list (and, spec
 //              0215, its sideboard rules), so this
@@ -35,7 +33,10 @@ import java.util.zip.GZIPOutputStream
 //
 // Asking the worker costs a process (~3 s, ~611 MB), so the pool is asked
 // once per Forge commit and kept under /data/deck-rules. Import stays the
-// authority: this document only lets the Deck Builder warn first.
+// authority: this document only lets the Deck Builder say it first.
+
+/** The document as the server builds it, from its data root and worker. */
+fun deckRulesOf(config: ServerConfig) = DeckRules(File(config.dataRoot), CardResolver(config)::cardPool)
 
 class DeckRules(
     dataRoot: File,
@@ -45,11 +46,10 @@ class DeckRules(
     private val forgeRelease: String = BuildInfo.FORGE_RELEASE,
     private val arenaVersion: String = BuildInfo.PROXIC_VERSION,
 ) {
-    /** One built document: its version (the ETag), and its bytes plain and gzipped. */
+    /** One built document: its version (changes when the rules do), and its bytes. */
     class Document(
         val version: String,
         val json: ByteArray,
-        val gzip: ByteArray,
     )
 
     private val log = LoggerFactory.getLogger(DeckRules::class.java)
@@ -117,15 +117,13 @@ class DeckRules(
                 POOL_PARTS.forEach { part -> put(part, cards.getValue(part)) }
             }
         val json = JSON.encodeToString(JsonObject.serializer(), document).toByteArray(Charsets.UTF_8)
-        val gzip = ByteArrayOutputStream().also { out -> GZIPOutputStream(out).use { it.write(json) } }
         log.info(
-            "deck rules {} ready: {} cards, {} bytes ({} gzipped)",
+            "deck rules {} ready: {} cards, {} bytes",
             version,
             (cards["cards"] as? JsonArray)?.size ?: 0,
             json.size,
-            gzip.size(),
         )
-        return Document(version, json, gzip.toByteArray())
+        return Document(version, json)
     }
 
     /** Changes whenever the Forge, the pool's shape or any format rule can. */
@@ -184,22 +182,6 @@ class DeckRules(
                 // the Deck Builder need not swap one -- except a card marked
                 // `printingMatters`, which must be a printing listed for it.
                 put("anyPrinting", true)
-                // Spec 0051: the pictures a package may carry. A Deck Builder
-                // that finds no `pictures` here sends PNGs and no art crops,
-                // as every Arena before 1.28.0 took. Here, inside the format,
-                // so its version (the ETag) changes with it.
-                putJsonObject("pictures") {
-                    put("formats", buildJsonArray { PackageLimits.PICTURE_FORMATS.forEach { add(it) } })
-                    put("artCrops", true)
-                    // Spec 0161: an art crop may come as a WebP. Spec 0165: as
-                    // a WebP only; both lists stay, as a Deck Builder that
-                    // finds either missing falls back to PNG or JPEG.
-                    put("cropFormats", buildJsonArray { PackageLimits.CROP_FORMATS.forEach { add(it) } })
-                    // Spec 0053: a picture (and crop) of one printing,
-                    // `<Name> [SET-NUM]`, for a card the deck holds in more
-                    // than one printing.
-                    put("printings", true)
-                }
                 putJsonObject("sideDecks") {
                     OpenFormat.SIDE_DECKS.toSortedMap().forEach { (section, least) ->
                         putJsonObject(section) {

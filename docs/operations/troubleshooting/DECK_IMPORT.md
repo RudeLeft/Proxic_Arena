@@ -4,11 +4,10 @@ PHASE_02 §2.125. Each entry names what the player or operator sees,
 what it means, and what to do.
 
 **The import never asks anyone to read container logs for an
-ordinary package mistake.** Every rejection below is shown with its
-reason: since 1.11.0 (spec 0022) in the Deck Builder's Proxic Arena
-Export window, which sends decks straight to the Deck Depot. If you
-find one that is not, that is a bug in the error view, not in the
-package.
+ordinary package mistake.** Every rejection below comes with its
+reason. Since spec 0291 no page and no Windows app sends a package: only
+Arena's own tests use the route (`POST /api/decks/import`). What stops a
+deck on the Deck Builder page is said there, under the deck.
 
 The contract is `docs/architecture/DECK_PACKAGE_FORMAT.md`; the
 mechanism is `docs/architecture/DECK_IMPORT_PIPELINE.md`.
@@ -29,9 +28,7 @@ checked or unpacked (`OldPictures`, called first by `PackageInspector`),
 so an old Deck Builder's player always sees this and never
 `UNEXPECTED_ENTRY`.
 
-Fix: update Proxic Deck Builder to 1.4.9 or later and send the deck
-again; it reads `/api/deck-rules` (`format.pictures`: `formats` and
-`cropFormats` both `["webp"]`) and sends WebP. Nothing on the server
+Nothing on the server
 needs doing. Pictures sent as PNG or JPEG in earlier releases are WebP on
 the server already (spec 0161) and keep working.
 
@@ -269,10 +266,7 @@ never a re-zipped or password-protected copy.
 
 The package's `pictures.json` named a picture by its hash instead of
 sending it, but none of the sender's own decks uses that picture
-(spec 0022). The Deck Builder only names pictures Arena told it the
-player's decks already hold, so this means a deck was deleted between
-that question and the send. Send again: the Deck Builder asks again
-and sends the picture in full.
+(spec 0022). Send the package again with the picture in it.
 
 ## `DUPLICATE_PACKAGE` — "You already have this deck: "...""
 
@@ -362,12 +356,10 @@ which subdirectory is missing.
 ### Imports fail only for large packages
 
 Almost certainly the route body limit rather than the package.
-`/api/deck-builder/decks` and `/api/decks/import` accept 150 MB;
+`/api/decks/import` accepts 150 MB;
 a bug report or idea (`/api/reports`, with its screen picture of up to
 10 MB and the page's log) 32 MiB;
-every other endpoint accepts 1 MB. The Deck Builder leaves out
-pictures the player's decks already hold (spec 0022), so only a first
-send of a big deck comes near the cap. A reverse proxy in front may impose its own smaller limit —
+every other endpoint accepts 1 MB. A reverse proxy in front may impose its own smaller limit —
 Cloudflare's free tier caps uploads at 100 MB, which is **below**
 Arena's own limit, so a 120 MB package fails at the edge with no
 Arena error at all.

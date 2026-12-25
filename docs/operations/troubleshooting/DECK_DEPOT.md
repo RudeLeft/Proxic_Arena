@@ -12,8 +12,7 @@ rejected ZIPs, missing cards, bad artwork — are
 
 ## The Decks page sends you to sign in
 
-Decks arrive from a linked Proxic Deck Builder (spec 0022; the upload
-box is gone), which uses its device token. Every Deck Depot page route
+Every Deck Depot page route
 needs a session. If you are
 on `http://<unraid-ip>:8765`, signing in cannot work at all — a
 browser will not keep a `Secure` cookie over plain HTTP. Use
@@ -35,12 +34,8 @@ Phase 4 added two refusals to the Phase 2 list:
 Everything else — `NOT_A_ZIP`, `NO_DECK_LIST`, `CARDS_NOT_RESOLVED`
 and the rest — is documented in `DECK_IMPORT.md`.
 
-*(2026-12-21, a documentation check: since spec 0022 decks are sent by the
-Deck Builder to `POST /api/deck-builder/decks` with its device token, and
-these refusals show there, not on the Decks page. That route reads no
-cookie, so it has no CSRF check: the `403` above belongs to the browser's
-`POST /api/decks/import`, which no page uses any more
-(`DeckBuilderRoutes.kt`, `DeckRoutes.kt`).)*
+*(No page uploads a package any more: `POST /api/decks/import` is used by
+Arena's own tests (spec 0291). Decks come from the Deck Builder page.)*
 
 ### "You already have this deck" — but you have never seen it
 

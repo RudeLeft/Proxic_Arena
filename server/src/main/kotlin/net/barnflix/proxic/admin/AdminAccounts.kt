@@ -42,8 +42,6 @@ data class AdminAccountView(
      * signs in with.
      */
     val email: String,
-    /** Spec 0027 — computers linked to the Deck Builder. */
-    val computers: Int = 0,
     /**
      * P11-E2 — the avatar's name, so the list's faces don't wait for the lobby
      * connection; an active account's only, as the lobby's Players list has it
@@ -96,8 +94,6 @@ class AdminAccounts(
                              WHERE s.user_id = u.user_id AND s.revoked_at IS NULL AND s.expires_at > now()),
                            (SELECT max(e.at) FROM sign_in_event e
                              WHERE e.user_id = u.user_id AND e.kind = 'SIGNED_IN'),
-                           (SELECT count(*) FROM device_link d
-                             WHERE d.user_id = u.user_id AND d.revoked_at IS NULL),
                            CASE WHEN u.status = 'ACTIVE' THEN u.avatar END,
                            ${net.barnflix.proxic.auth.LastSeen.OF_U}
                       FROM app_user u
@@ -118,9 +114,8 @@ class AdminAccounts(
                                         lastSignInAt = rows.getTimestamp(7)?.toInstant()?.toString(),
                                         lastAdmin = admins == listOf(userId),
                                         email = rows.getString(2),
-                                        computers = rows.getInt(8),
-                                        avatar = rows.getString(9),
-                                        lastSeenAt = rows.getTimestamp(10)?.toInstant()?.toString(),
+                                        avatar = rows.getString(8),
+                                        lastSeenAt = rows.getTimestamp(9)?.toInstant()?.toString(),
                                     ),
                                 )
                             }

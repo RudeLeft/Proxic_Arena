@@ -111,8 +111,6 @@ class AdminServices(
     val mailSettings: net.barnflix.proxic.auth.MailSettings? = null,
     /** Spec 0026 — password resets by email; none without a database. */
     val resetDesk: net.barnflix.proxic.auth.ResetDesk? = null,
-    /** Spec 0027 — every linked computer; none without a database. */
-    val computers: AdminComputers? = null,
     /** Spec 0039 — players' reports of problems and ideas; none without a database. */
     val reports: net.barnflix.proxic.report.Reports? = null,
     /** Spec 0148 — Admin → Reports, "Email new reports"; none without a database. */
@@ -149,8 +147,6 @@ fun Route.adminRoutes(admin: AdminServices) {
         adminRenameRoutes(admin)
         // Spec 0026 — a reset link by email; there is no route that sets a password.
         adminResetRoutes(admin)
-        // Spec 0027 — the Computers tab.
-        adminComputerRoutes(admin)
         post("/accounts/{userId}/sign-out") { signOut(admin) }
 
         get("/rooms") {

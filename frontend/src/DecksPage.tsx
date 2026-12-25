@@ -2,8 +2,8 @@
 // laid out again by spec 0137 (canvas 3 of the 2026-12-03 redesign).
 //
 // The library on the left, the open deck on the right. Still not a deck
-// builder (§2.87): decks are made in Proxic Deck Builder, and since spec 0022
-// a linked Deck Builder sends them here. Spec 0008 added a card's close-up
+// builder (§2.87): decks are made on the Deck Builder page, which puts them
+// here; "Build a New Deck" opens it (spec 0291). Spec 0008 added a card's close-up
 // (click it), a card size and the phone fixes. Spec 0137: the whole library
 // row opens its deck (no View or Delete in the list), Delete moved into the
 // open deck's header, set apart, and the header carries the deck's colors,
@@ -14,13 +14,12 @@
 // Rename, Delete and Share on a deck lent to you is the courtesy, the
 // refusal is the protection (§4.71, §4.80).
 
-import { Sign } from "./Sign";
 import { LoadFailed } from "./LoadState";
 import { DropArrow } from "./DropArrow";
 import { gameDate } from "./dates";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Ask } from "./Ask";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import {
   bandsOf,
   SIDEBOARD_BAND,
@@ -50,7 +49,7 @@ import { ICON, PICTURE_M, PICTURE_XL, avatarOf } from "./lobbyView";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { useAuth } from "./AuthContext";
 import { PrintProxies } from "./PrintProxies";
-import { editDepotDeck } from "./workingDecks";
+import { editDepotDeck, newWorkingDeck } from "./workingDecks";
 import { DECKS_KEY, useKept } from "./kept";
 import { andList, colourWord } from "./words";
 // The board's own mana symbol files (P11-E6: one built file each). A row
@@ -161,114 +160,47 @@ function DeckGroup({
   );
 }
 
-/** Spec 0022's explanation of where decks come from, and the way to link a computer. */
-function WhereDecksComeFrom({ linkClass }: { linkClass: string }) {
-  return (
-    <>
-      <p className="pa-depot-explain">
-        Link your computer once on your Account page. After that, the Deck Builder's Proxic Arena
-        Export button sends a deck here with its card pictures and tokens.
-      </p>
-      <Link className={linkClass} to="/account">
-        Link a computer
-      </Link>
-    </>
-  );
-}
-
-/** Spec 0140 (6) — the Deck Builder's own releases page: always its newest version. */
-const DECK_BUILDER_RELEASES = "https://github.com/RudeLeft/Proxic_Deck_Builder/releases/latest";
-
-/** Spec 0140 (6) — "Get the newest Deck Builder", in a new tab; the page stays (UI-004). */
-function GetDeckBuilder() {
-  return (
-    <a
-      className="pa-btn pa-btn-sm pa-btn-second"
-      href={DECK_BUILDER_RELEASES}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      Get the newest Deck Builder
-      <span className="pa-depot-out">↗</span>
-    </a>
-  );
-}
-
 /**
- * Spec 0137 — where decks come from. Spec 0140 (6): first in the library,
- * under its title, as a framed box. Spec 0145 (6): the sentence, then two
- * numbered, full-width buttons one under the other: 1 Get the newest Deck
- * Builder, 2 How to upload decks, which opens three numbered steps and Link a
- * computer.
+ * Spec 0291 (Canvas 91, Decision 168) — decks are made in the Deck Builder:
+ * the one gold button opens it with a new, empty deck. First in the library,
+ * and all an empty library has to press.
  */
-function AddLine() {
-  const [how, setHow] = useState(false);
+function BuildNewDeck() {
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const build = async () => {
+    setBusy(true);
+    setFailed(false);
+    const made = await newWorkingDeck();
+    if (made) return void navigate(`/deck-builder?deck=${made.workingDeckId}`);
+    setBusy(false);
+    setFailed(true);
+  };
   return (
-    <div className="pa-depot-add" data-testid="deck-builder-box">
-      <div className="pa-depot-add-line">
-        <span className="pa-depot-add-mark">i</span>
-        <span className="pa-depot-add-text">
-          New decks come from the Proxic Deck Builder on a linked computer.
-        </span>
-      </div>
-      <ol className="pa-depot-add-buttons">
-        <li className="pa-depot-add-step">
-          <span className="pa-depot-step-n">1</span>
-          <GetDeckBuilder />
-        </li>
-        <li className="pa-depot-add-step">
-          <span className="pa-depot-step-n">2</span>
-          <button type="button" className="pa-btn pa-btn-sm" onClick={() => setHow(!how)}>
-            How to upload decks
-            <span className="pa-depot-out">
-              <Sign of={how ? "up" : "down"} />
-            </span>
-          </button>
-        </li>
-      </ol>
-      <div className="pa-depot-how" hidden={!how}>
-        {how && <HowToUpload />}
-      </div>
+    <div className="pa-depot-build">
+      <button
+        type="button"
+        className="pa-btn pa-btn-main"
+        disabled={busy}
+        onClick={() => void build()}
+      >
+        Build a New Deck
+      </button>
+      {failed && (
+        <p className="pa-deck-delete-failed">A new deck could not be started. Try again.</p>
+      )}
     </div>
   );
 }
 
-/** Spec 0145 (6) — How to upload decks, opened: three numbered steps, then Link a computer. */
-function HowToUpload() {
-  return (
-    <>
-      <ol className="pa-depot-steps">
-        <li>
-          <strong>Install the Deck Builder</strong> on your computer with button 1.
-        </li>
-        <li>
-          <strong>Link your computer, once.</strong> On your Account page press{" "}
-          <em>Link a computer</em>, then type the code it shows into the Deck Builder's{" "}
-          <em>Proxic Arena Export</em> window.
-        </li>
-        <li>
-          <strong>Send a deck.</strong> In the Deck Builder press <em>Proxic Arena Export</em>. The
-          deck lands here, card pictures and tokens included.
-        </li>
-      </ol>
-      <Link className="pa-btn pa-btn-sm pa-btn-second" to="/account">
-        Link a computer
-      </Link>
-    </>
-  );
-}
-
-/** Spec 0137 — no decks at all: the whole explanation, with Link a computer. */
+/** Spec 0137 — no decks at all. */
 function EmptyLibrary() {
   return (
     <section className="pa-section pa-panel pa-depot-empty">
-      <span className="pa-depot-empty-mark">
-        <Sign of="arrive" />
-      </span>
-      <h2 className="pa-name pa-name-lg">Your library is empty</h2>
-      <p className="pa-depot-empty-lead">Decks come from the Proxic Deck Builder.</p>
-      <WhereDecksComeFrom linkClass="pa-btn pa-btn-main" />
-      <GetDeckBuilder />
+      <h2 className="pa-name pa-name-lg">Your Library Is Empty</h2>
+      <p className="pa-depot-empty-lead">Build your first deck and put it in Deck Depot.</p>
+      <BuildNewDeck />
     </section>
   );
 }
@@ -1028,7 +960,7 @@ export default function DecksPage() {
               </button>
             </div>
             {/* Spec 0140 (6) -- first in the library, where people see it. */}
-            {total > 0 && <AddLine />}
+            {total > 0 && <BuildNewDeck />}
             {library === "failed" ? (
               <LoadFailed text="Your decks could not be loaded." onRetry={refresh} />
             ) : (
@@ -1053,7 +985,7 @@ export default function DecksPage() {
                       ? "Loading…"
                       : finding && mine.length > 0
                         ? "None of yours by that name."
-                        : "Nothing imported yet."
+                        : "No decks yet."
                   }
                   owned
                   openId={open?.deckId ?? null}

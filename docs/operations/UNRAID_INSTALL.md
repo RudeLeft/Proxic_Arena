@@ -220,9 +220,8 @@ Port 8765 **will** answer — that is PHASE 1 AMENDMENT 2: the
 Cloudflare tunnel, which runs outside this stack, reaches the server on
 it, so anything on your LAN can reach it too. Everything there needs a
 session except the sign-in page and its own routes (sign-in, joining by
-invitation, a password reset, confirming a new email (spec 0154),
-linking the Deck Builder); the Deck
-Builder's routes take its device token instead. The health checks
+invitation, a password reset, confirming a new email (spec 0154)).
+The health checks
 answer only inside the container (404 from anywhere else).
 
 ## Step 8 — Survive a reboot
@@ -262,14 +261,14 @@ ordinary update: `POSTGRES_18_UPGRADE.md`.
 
 ### What the server deletes by itself
 
-Never accounts, decks, results, the Hall, linked computers or Admin's
+Never accounts, decks, results, the Hall or Admin's
 record of who did what. Each job says in the log how many went, and one
 that fails stops nothing else.
 
 | What | Where | When |
 |---|---|---|
 | A game's record and its engine log (spec 0246) | `data/match-records/`, `data/match-logs/` | Checked every hour; gone 30 days after the game was last written to (`PROXIC_MATCH_RECORD_DAYS` in `.env`; Admin's Server and Checks shows the days in use). Never a game being played; a log goes only once its record has |
-| Password reset links, email changes, invitations and computer codes that are used, cancelled or expired (spec 0246) | database: `password_reset`, `email_change`, `account_invite`, `device_code` | 5 minutes after a start, then every 6 hours; gone 30 days after they ended |
+| Password reset links, email changes, and invitations that are used, cancelled or expired (spec 0246) | database: `password_reset`, `email_change`, `account_invite` | 5 minutes after a start, then every 6 hours; gone 30 days after they ended |
 | Sessions and Admin's sign-in rows | database | With the links above; see `docs/architecture/AUTHENTICATION.md` |
 | What a killed server left of a deck being sent (spec 0246) | `data/temp/uploads/`, `data/temp/deck-imports/`, and `.part` files under `data/art/original`, `display` and `zoom` | 7 minutes after a start, then daily; only what nothing has written to for 24 hours |
 | Pictures no deck has held for 30 days (spec 0052) | `data/art/` | Weekly |

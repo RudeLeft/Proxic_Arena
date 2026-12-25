@@ -725,117 +725,16 @@
   line-height: 1;
   color: var(--pa-muted);
 }
-/* Spec 0140 (6) -- the Deck Builder box: first in the library, framed, the
-   sentence on its own line and its two buttons under it. */
-.pa-depot-add {
+/* Spec 0291 -- "Build a New Deck", first in the library, the panel's width. */
+.pa-depot-build {
+  display: grid;
+  gap: var(--space-8);
   margin: var(--space-14) var(--space-16) 0;
-  border: 1px solid var(--c-gold-25);
-  border-radius: var(--radius-8);
-  background: rgb(var(--c-gold-81e-rgb) / 4%);
 }
-.pa-depot-add-line {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-12);
-  padding: var(--space-14) var(--space-14) var(--space-14) var(--space-16);
-  font-size: var(--pa-size-md);
-  line-height: 1.5;
-  color: var(--pa-ink);
+.pa-depot-empty .pa-depot-build {
+  min-width: 220px;
+  margin: var(--space-8) 0 0;
 }
-/* Spec 0145 (6) -- two numbered, full-width buttons, one under the other. */
-.pa-depot-add-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-10);
-  margin: 0;
-  padding: 0 var(--space-14) var(--space-14) var(--space-16);
-  list-style: none;
-}
-.pa-depot-add-step {
-  display: flex;
-  align-items: center;
-  gap: var(--space-12);
-}
-.pa-depot .pa-depot-add-buttons .pa-btn {
-  flex: 1 1 auto;
-  min-width: 0;
-  justify-content: center;
-  text-decoration: none;
-}
-.pa-depot-step-n {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: var(--radius-round);
-  background: var(--pa-brass);
-  color: var(--c-sand-5);
-  font-family: var(--pa-text);
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  font-size: var(--pa-size-md);
-  line-height: 1;
-}
-.pa-depot-out {
-  margin-left: var(--space-6);
-}
-.pa-depot-add-mark {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  margin-top: var(--space-1);
-  border-radius: var(--radius-round);
-  background: var(--pa-brass);
-  color: var(--c-sand-5);
-  font-family: var(--pa-text);
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  font-size: var(--pa-size-xs);
-  line-height: 1;
-}
-.pa-depot-add-text {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.pa-depot-how {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-12);
-  padding: 0 var(--space-18) var(--space-16) var(--space-50);
-}
-/* Spec 0145 (6) -- How to upload decks, opened: three numbered steps. */
-.pa-depot-steps {
-  margin: 0;
-  padding: 0 0 0 var(--space-18);
-  font-size: var(--pa-size-md);
-  line-height: 1.5;
-  color: var(--c-slate-76);
-}
-.pa-depot-steps li + li {
-  margin-top: var(--space-8);
-}
-.pa-depot-steps strong {
-  font-weight: 600;
-  color: var(--pa-brass-hi);
-}
-.pa-depot-how[hidden] {
-  display: none;
-}
-.pa-depot-explain {
-  margin: 0;
-  font-size: var(--pa-size-md);
-  line-height: 1.5;
-  color: var(--c-slate-76);
-}
-.pa-depot .pa-depot-how .pa-btn,
-.pa-depot .pa-depot-empty .pa-btn {
-  text-decoration: none;
-}
-
 /* Before a click, and an empty library. */
 .pa-depot-empty {
   display: flex;
@@ -854,17 +753,6 @@
   max-width: 460px;
   font-size: var(--pa-size-md);
   color: var(--pa-muted);
-}
-.pa-depot-empty .pa-depot-explain {
-  max-width: 460px;
-  margin-bottom: var(--space-8);
-  color: var(--pa-muted);
-}
-.pa-depot-empty-mark {
-  font-family: var(--pa-text);
-  font-size: var(--pa-size-2xl);
-  line-height: 1;
-  color: var(--pa-brass);
 }
 /* Spec 0140 (4) -- the owner's deck picture (320 px file, drawn at 160). */
 .pa-depot-pick-picture {
@@ -3196,9 +3084,8 @@
 .pa-admin-account-line {
   display: grid;
   /* Spec 0139: the Status column holds "Disabled" with a fifth to spare. Spec 0145 (9):
-     Sessions and Computers each their own column, wide enough for their
-     titles with a fifth to spare. */
-  grid-template-columns: minmax(0, 2.4fr) 110px 130px minmax(0, 1.4fr) 100px 110px 140px;
+     Sessions its own column, wide enough for its title with a fifth to spare. */
+  grid-template-columns: minmax(0, 2.4fr) 110px 130px minmax(0, 1.4fr) 100px 140px;
   align-items: center;
   gap: var(--space-12);
   padding: 0 var(--space-20);
@@ -3336,6 +3223,7 @@
 .pa-admin-menu-text {
   flex: 1 1 auto;
   min-width: 0;
+  white-space: nowrap;
 }
 .pa-admin-menu-hint {
   flex: none;
@@ -3453,54 +3341,9 @@
 .pa-admin-signin {
   border-bottom: 1px solid var(--pa-line-soft);
 }
-/* Spec 0027 — the Computers tab: the Sign-ins tab's table, with Remove
-   asking first in the row. */
-.pa-admin-computers {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.pa-admin-computer {
-  border-bottom: 1px solid var(--pa-line-soft);
-}
-.pa-admin-computer-line {
-  min-height: 58px;
-  padding: var(--space-8) var(--space-18);
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) 110px 200px 110px;
-  align-items: center;
-  gap: var(--space-12);
-}
-.pa-admin-computer-line.pa-admin-list-head {
-  min-height: 0;
-}
-.pa-admin-computer-name {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-weight: 600;
-}
-.pa-admin-computer-from {
-  display: block;
-  font-size: var(--pa-size-md);
-  color: var(--pa-muted);
-}
-.pa-admin-computer-stale {
-  color: var(--pa-muted);
-}
-/* The words are the column titles' on a wide screen, said in the line on a phone. */
-.pa-admin-computer-label {
-  display: none;
-}
 /* Spec 0244: asked under the row, in line with it. */
-.pa-admin-account > .pa-ask,
-.pa-admin-computer .pa-ask {
+.pa-admin-account > .pa-ask {
   margin: 0 var(--space-18) var(--space-12);
-}
-/* Spec 0145 (9) -- no computer linked: a grey 0. */
-.pa-admin-account-meta .pa-admin-zero {
-  color: var(--c-slate-42);
 }
 .pa-admin-signin-trouble {
   background: var(--c-grey-7);
@@ -3610,30 +3453,6 @@
   .pa-admin-signin-line {
     grid-template-columns: auto minmax(0, 1fr);
   }
-  .pa-admin-computer-line {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--space-4) var(--space-12);
-    padding-block: var(--space-12);
-  }
-  .pa-admin-computer-line.pa-admin-list-head {
-    display: none;
-  }
-  .pa-admin-computer-line > :nth-child(2),
-  .pa-admin-computer-line > :nth-child(3),
-  .pa-admin-computer-line > :nth-child(4) {
-    grid-column: 1;
-  }
-  .pa-admin-computer-line > :nth-child(5) {
-    grid-column: 2;
-    grid-row: 1 / span 4;
-  }
-  .pa-admin-computer-label {
-    display: inline;
-  }
-  .pa-admin-computer-from {
-    display: inline;
-    margin-left: var(--space-4);
-  }
   .pa-admin-signin-attempts {
     padding-left: var(--space-18);
   }
@@ -3667,8 +3486,7 @@
 
 /* --- Account, spec 0138 (canvas 4 of the 2026-12-03 redesign) ------------
    Two columns: you on the left (Profile, Your season, Sounds), keeping your
-   account safe on the right (Email, Password, Deck Builder computers, Sign
-   out everywhere). Panels as the other pages' (10 px corners, the soft top);
+   account safe on the right (Email, Password, Sign out everywhere). Panels as the other pages' (10 px corners, the soft top);
    Profile is the gold hero. No filter anywhere here: the picker repeats its
    132 tiles, and Linux WebKit draws filters in software (spec 0135's Hall).
    At 1920x1080 the page fits without scrolling (F-0138-B), so its spacing is
@@ -3771,19 +3589,11 @@ main.pa-main.pa-account {
 .pa-account-inline .pa-check-field .pa-input {
   margin-bottom: 0;
 }
-/* Words on the left, a control on the right (Sounds, Sign out everywhere, a linked computer). */
+/* Words on the left, a control on the right (Sounds, Sign out everywhere). */
 .pa-account-line {
   display: flex;
   align-items: center;
   gap: var(--space-16);
-}
-/* Spec 0244: a computer's question takes the rest of its row. */
-.pa-device-row:has(> .pa-ask) {
-  flex-wrap: wrap;
-}
-.pa-device-row > .pa-ask {
-  flex: 1 1 340px;
-  margin: 0;
 }
 .pa-account-line-text {
   flex: 1;
@@ -4039,40 +3849,6 @@ main.pa-main.pa-account {
   outline: var(--border-2) solid var(--c-focus);
   outline-offset: 2px;
   box-shadow: var(--shadow-focus-visible);
-}
-
-/* Deck Builder computers (specs 0021 and 0022). */
-.pa-device-intro {
-  margin: 0;
-}
-.pa-device-code {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-8) var(--space-16);
-  margin-top: var(--space-14);
-}
-.pa-device-code .pa-help {
-  flex: 1 1 220px;
-  margin: 0;
-}
-.pa-device-code-value {
-  font-family: var(--pa-text);
-  font-size: var(--pa-size-xl);
-  font-weight: 600;
-  color: var(--c-gold-90);
-}
-.pa-device-list {
-  margin: var(--space-12) 0 0;
-  padding: 0;
-  list-style: none;
-}
-.pa-device-row {
-  padding: var(--space-10) 0 0;
-  border-top: 1px solid var(--pa-line-soft);
-}
-.pa-device-row + .pa-device-row {
-  margin-top: var(--space-10);
 }
 
 /* The avatar picker (spec 0006): the 132 open on request, in a scrolling

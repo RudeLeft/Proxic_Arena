@@ -54,7 +54,7 @@ class Emails0244Test {
             "5-invitation" to
                 AccountEmail(
                     InviteEmail.SUBJECT,
-                    InviteEmail.text(link, at, origin),
+                    InviteEmail.text(link, at),
                     InviteEmail.html(link, at, origin),
                 ),
             "6-report" to ReportEmail.of(report(), null, null, origin),
