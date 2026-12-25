@@ -189,7 +189,11 @@ class ProxyPrintsTest {
             File(temp, "print-pdf").list().orEmpty().none { it.startsWith(job.jobId) },
             "no PDF, whole or partial",
         )
-        assertTrue(File(temp, "print-png").list()!!.none { it.endsWith(".download") }, "no half-fetched picture")
+        // A cancel before any picture was fetched leaves no folder at all: none half-fetched either.
+        assertTrue(
+            File(temp, "print-png").list().orEmpty().none { it.endsWith(".download") },
+            "no half-fetched picture",
+        )
         // After a cancel, a new job starts.
         gate = null
         assertNotNull(prints.start(rude, "Deck", listOf(face("Next")), layoutOf(1)))
