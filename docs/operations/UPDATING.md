@@ -165,7 +165,7 @@ once: one run per stack, each with its own database and test accounts.
     bash ci/local-stack-b.sh
 
 (builds it, waits for it, and creates the same test accounts CI does;
-`bash ci/local-stack.sh <letter>` does the same for stack c, d, e...).
+`bash ci/test-stack.sh <letter>` does the same for stack c, d, e...).
 
 Point a run at it with `PROXIC_E2E_URL=http://127.0.0.1:8081` and, for
 the specs that reach into the server, `PROXIC_E2E_CONTAINER=proxic-arena-b-arena-server-1`.

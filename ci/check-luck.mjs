@@ -17,7 +17,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { labScripts } from "./lab-first.mjs";
+import { labScripts } from "./lab-scripts.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -87,7 +87,7 @@ function check() {
     const why = labProblem(read(`check-${n}.py`) ?? "", read);
     if (why) problems.push(`scripts/check-${n}.py: ${why}`);
   }
-  if (labScripts(ci).length < names.length) problems.push("lab-first's script list is shorter than the Lab job's");
+  if (labScripts(ci).length < names.length) problems.push("the Lab script list (ci/lab-scripts.mjs) is shorter than the Lab job's");
   return { problems, calls, scenarios: names.length };
 }
 

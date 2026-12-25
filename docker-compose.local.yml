@@ -79,12 +79,14 @@ services:
       # waits for games (a browser test restarts the server mid-game).
       PROXIC_RELEASE_CHECK_MINUTES: "0"
       PROXIC_STOP_WAIT_MINUTES: "0"
+      # Spec 0280: test stacks b-z (ci/test-stack.sh) run docker-compose.ci.yml,
+      # GitHub's file, with these same switches; this file is stack A's and dev's.
       # Spec 0268 — the card list's daily check is off unless the shell turns
       # it on, against Scryfall itself or a stand-in (PROXIC_TEST_SCRYFALL_URL,
       # below); Decision 145 lets a local stack talk to Scryfall:
       #
       #   PROXIC_CARD_LIST_HOURS=24 [PROXIC_TEST_SCRYFALL_URL=http://host.docker.internal:<port>] \
-      #     bash ci/local-stack.sh d
+      #     bash ci/test-stack.sh d
       PROXIC_CARD_LIST_HOURS: "${PROXIC_CARD_LIST_HOURS:-0}"
       PROXIC_CARD_LIST_ZONE: "${PROXIC_CARD_LIST_ZONE:-America/Denver}"
       # Spec 0270 — the picture copy is off unless the shell turns it on; with
@@ -109,11 +111,11 @@ services:
       # email account is set up on the Admin page. Off unless the shell that
       # brings the stack up names a folder, as the real-click run does:
       #
-      #   PROXIC_TEST_MAIL_DIR=/data/test-mail bash ci/local-stack.sh d
+      #   PROXIC_TEST_MAIL_DIR=/data/test-mail bash ci/test-stack.sh d
       PROXIC_TEST_MAIL_DIR: "${PROXIC_TEST_MAIL_DIR:-}"
       # TEST ONLY -- spec 0155. Discord, the bot's API, live connection and
       # pictures, all at a stand-in (frontend/e2e/discord-stand-in.ts) that
-      # the test wanting Discord starts on the host. ci/local-stack.sh sets
+      # the test wanting Discord starts on the host. ci/test-stack.sh sets
       # it to http://host.docker.internal:<the stack's port + 1000>; while
       # nothing listens there Discord is "down": no box, no buttons, as
       # without Discord. NEVER in docker-compose.yml,

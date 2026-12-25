@@ -1202,25 +1202,31 @@ Release-blocking. Treat every rule here as security, not presentation.
      touched, TEST-012's game, tsc/eslint/prettier/vitest, and the
      worker or server gates if touched. Re-run tsc/eslint/vitest after
      every amendment edit, before pushing. **Before every push, run
-     `node ci/preflight.mjs`** (`docs/testing/PREFLIGHT.md`): the whole
-     gate (worker and server tests, the frontend checks, and every script
-     check of CI's checks job, the wording and doc-reference checks
-     included), every deck CI builds, every page spec and the game specs
-     its touch map selects for the change, over four local test stacks,
-     the speed specs alone at the end, and a skip CI would not make fails
-     it. *(amended 2026-12-05, owner, by prompt: spec 0152)* A change the
-     Mechanics Lab can see (the worker, Forge's pin or patches, the Lab's
-     corpus or scripts) is committed first: the preflight then runs CI's
-     image build and Mechanics Lab on a branch (`ci/lab-first.mjs`) and
-     passes only when they do, so the Lab is never first seen failing on
-     main. *(amended 2026-12-23, owner, by prompt: spec 0269, Decision 146;
-     gate: `node ci/lab-first.mjs --self-test` and `node ci/preflight.mjs
-     --self-test`.)*
-  2. **Full Lab and full browser suite:** CI runs them on every pushed
-     commit, and CI's run of that commit is the current RUN for them
-     (EVID-004). Locally, run the full browser suite once per release,
-     not per spec: `node ci/preflight.mjs --all`. *(amended 2026-12-05,
-     owner, by prompt: spec 0152)*
+     `node ci/preflight.mjs`** (`docs/testing/PREFLIGHT.md`), the quick
+     check: the whole gate (worker and server tests, the frontend checks,
+     and every script check of CI's checks job, the wording and
+     doc-reference checks included), then the browser spec files the change
+     itself edits on one local test stack, and a skip CI would not make
+     fails it. *(amended 2026-12-05, owner, by prompt: spec 0152; cut to
+     the quick check 2026-12-24, owner, by prompt: spec 0280, Decision 156.)*
+  2. **One path to main:** every change reaches main through
+     `node ci/test-first.mjs`: the commit (on top of origin/main) runs the
+     whole of CI's `ci.yml` on a test branch `test/<sha>`, and main is
+     fast-forwarded to that same commit only when every part passed. Main's
+     own run of it then only promotes the image that passed (`ci.yml`
+     "What changed": `ci/tested.py`), so nothing runs twice. Documentation
+     alone (ci/changes.py's rule) goes straight to main. GitHub and this PC
+     start every test stack the same way (`ci/test-stack.sh`,
+     `docker-compose.ci.yml`). The speed test (match-speed) runs on no
+     push: `.github/workflows/speed-daily.yml` plays it on 5 machines once
+     a day and judges the median of each number against the same limits
+     (`ci/speed-median.mjs`, `frontend/e2e/speed-budgets.ts`); a red day is
+     a defect to fix (item 4), never a block on a push or a release. CI's
+     run of a commit is the current RUN for the full Lab and browser suite
+     (EVID-004). `node ci/preflight.mjs --full [--all]` replays it locally
+     only on a day GitHub cannot run. *(amended 2026-12-05, owner, by
+     prompt: spec 0152; replaced 2026-12-24, owner, by prompt: spec 0280,
+     Decision 156; it folds in spec 0269's Lab-first run.)*
   3. **Clips** (Phase 10): one normal-speed clip per new moment from the
      seat that sees the change; the other seat only where what it may
      see differs; quarter speed and stills only for the part being
@@ -1238,7 +1244,13 @@ Release-blocking. Treat every rule here as security, not presentation.
      with the first attempt's error, and uploads that attempt's trace and
      screenshot. The coordinator records it in ROADMAP's flake list with
      its failing line from the job summary, then fixes or quarantines it.
-     A test that fails both attempts fails the job. **Gate:**
+     A failure seen once gets a dated row the same day; seen a second time
+     within 2 weeks, it is fixed before other test work. A passed test that
+     used half or more of its time (or of its longest step's) is a close
+     call: CI lists it in the job summary and keeps the rows 30 days
+     (`ci/close-calls.mjs`, report only). *(amended 2026-12-24, owner, by
+     prompt: spec 0280, Decision 156.)* A test that fails both attempts
+     fails the job. **Gate:**
      `ci/flaky-report.mjs` after every browser run in CI, and its
      `--self-test` in CI's checks; `retries` in
      `frontend/playwright.config.ts` is 1 only when `CI` is set.
@@ -1252,10 +1264,17 @@ Release-blocking. Treat every rule here as security, not presentation.
      2026-12-23, owner, by prompt: spec 0271, Decision 148; gate:
      `node ci/check-luck.mjs` and its `--self-test` in CI's checks job.)*
 
-  **Gate (items 1-2, spec 0152):** in CI's checks job,
+  **Gate (items 1-2, specs 0152 and 0280):** in CI's checks job,
   `node ci/preflight.mjs --self-test` (its gate runs every script step of
-  that job and everything the local gate ran; `--all` deals every game
-  spec, the speed specs alone), `node ci/touch.mjs --self-test` (the touch
+  that job and everything the local gate ran; the quick plan runs only the
+  change's own spec files on one stack; `--all` deals every game spec but
+  match-speed), `node ci/test-first.mjs --self-test` and
+  `python3 -I ci/tested.py --self-test` (the test branch's verdict: every
+  part present and passed), `node ci/browser-shard.mjs --check` (match-speed
+  on no push machine, and the daily workflow runs it),
+  `node ci/speed-median.mjs --self-test`, `node ci/close-calls.mjs
+  --self-test`, `python3 -I scripts/check-test-switch.py` (GitHub's and
+  this PC's stacks set the same switches), `node ci/touch.mjs --self-test` (the touch
   map selects every board spec for a battlefield change, `bench-scenes`
   included, none for documentation, every game spec for an unmapped file),
   `node ci/ci-decks.mjs --self-test` and

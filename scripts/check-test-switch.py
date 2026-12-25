@@ -92,42 +92,47 @@ if SELF_TEST:
     print(f"check-test-switch self-test passed: {len(bites)} planted faults caught")
     sys.exit(0)
 PRODUCTION = ("docker-compose.yml", "docker-compose.unraid.yml", "Dockerfile")
-# Each switch: the test overrides that must name it, and how.
+# Each switch: the test overrides that must name it, and how. Since spec 0280
+# (Decision 156) docker-compose.ci.yml is every test stack's file, GitHub's and
+# this PC's lettered stacks (ci/test-stack.sh); docker-compose.local.yml is the
+# owner's stack A.
 SWITCHES = {
-    # Always on in the local and CI stacks.
+    # Always on in both.
     "PROXIC_TEST_DEALS": {
         "docker-compose.local.yml": r'"true"',
         "docker-compose.ci.yml": r'"true"',
     },
-    # The local stack only, off unless the shell bringing it up says so.
+    # Off unless the shell bringing a stack up says so (the measuring kit).
     "PROXIC_TEST_TIMING": {
         "docker-compose.local.yml": r'"\$\{PROXIC_TEST_TIMING:-false\}"',
+        "docker-compose.ci.yml": r'"\$\{PROXIC_TEST_TIMING:-false\}"',
     },
-    # P11-D4: always on in CI, on in the local stack unless the shell says
-    # otherwise (the measuring kit turns it off).
+    # P11-D4: on unless the shell says otherwise (the measuring kit turns it off).
     "PROXIC_TEST_DELTA_CHECK": {
         "docker-compose.local.yml": r'"\$\{PROXIC_TEST_DELTA_CHECK:-true\}"',
-        "docker-compose.ci.yml": r'"true"',
+        "docker-compose.ci.yml": r'"\$\{PROXIC_TEST_DELTA_CHECK:-true\}"',
     },
-    # Spec 0154: the local stack only, off (empty) unless the shell names a
-    # folder; every email is then written there instead of sent.
+    # Spec 0154: off (empty) unless the shell names a folder; every email is
+    # then written there instead of sent.
     "PROXIC_TEST_MAIL_DIR": {
         "docker-compose.local.yml": r'"\$\{PROXIC_TEST_MAIL_DIR:-\}"',
+        "docker-compose.ci.yml": r'"\$\{PROXIC_TEST_MAIL_DIR:-\}"',
     },
-    # Spec 0155: Discord at a stand-in. The local stack takes it from the
-    # shell (ci/local-stack.sh sets it); CI names the runner's port.
+    # Spec 0155: Discord at a stand-in, 1000 above the stack's port: GitHub's
+    # 9080 unless ci/test-stack.sh names a local stack's.
     "PROXIC_TEST_DISCORD_URL": {
         "docker-compose.local.yml": r'"\$\{PROXIC_TEST_DISCORD_URL:-\}"',
-        "docker-compose.ci.yml": r'"http://host\.docker\.internal:9080"',
+        "docker-compose.ci.yml": r'"\$\{PROXIC_TEST_DISCORD_URL:-http://host\.docker\.internal:9080\}"',
     },
-    # Spec 0268: the local stack takes it from the shell (empty unless named;
-    # spec 0279: ci/local-stack.sh names the print test's stand-in while the
-    # card list's check is off); spec 0279: CI names the runner's port.
+    # Spec 0268/0279: Scryfall at a stand-in, 2000 above the stack's port:
+    # GitHub's 10080 unless ci/test-stack.sh names a local stack's (empty
+    # while a local stack checks Scryfall itself).
     "PROXIC_TEST_SCRYFALL_URL": {
         "docker-compose.local.yml": r'"\$\{PROXIC_TEST_SCRYFALL_URL:-\}"',
-        "docker-compose.ci.yml": r'"http://host\.docker\.internal:10080"',
+        "docker-compose.ci.yml": r'"\$\{PROXIC_TEST_SCRYFALL_URL-http://host\.docker\.internal:10080\}"',
     },
 }
+
 
 problems = []
 for name in PRODUCTION:

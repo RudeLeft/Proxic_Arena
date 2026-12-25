@@ -8,7 +8,7 @@
 //
 // Run it before committing a new or changed browser spec, against a local
 // stack (:8080, or the one PROXIC_E2E_URL names, such as stack B's :8081 from
-// ci/local-stack.sh), one run per stack at a time (its shared test accounts):
+// ci/test-stack.sh), one run per stack at a time (its shared test accounts):
 //
 //   node ci/ci-speed.mjs <spec> [<spec> ...]   each with its CI neighbour, 4x
 //   node ci/ci-speed.mjs --cpu 6 <spec>        slower still

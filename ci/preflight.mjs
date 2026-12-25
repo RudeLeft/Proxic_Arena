@@ -1,30 +1,29 @@
-// The local preflight (spec 0152): everything CI would find, found here, before a push.
+// The local check before a push (spec 0152; quick since spec 0280, Decision 156).
 //
-//   node ci/preflight.mjs [--all] [--base <ref>] [--stacks b,c,d,e] [--out <dir>] [--keep-going]
-//   node ci/preflight.mjs --plan [--all] [--base <ref>]    what it would run, and why; runs nothing
+//   node ci/preflight.mjs [--base <ref>] [--stacks b] [--out <dir>] [--keep-going] [--speed]
+//   node ci/preflight.mjs --full [--all] [--stacks b,c,d,e] ...   the old whole local replay
+//   node ci/preflight.mjs --plan [--full] [--all] [--base <ref>]  what it would run; runs nothing
 //   node ci/preflight.mjs --self-test
 //
-// What it does, in order (docs/testing/PREFLIGHT.md has the long form):
-//   1. Picks the browser specs the change needs (ci/touch.mjs and ci/touch-map.json, the
-//      change being every file that differs from the merge base with --base, default
-//      origin/main, uncommitted and new files included). Documentation alone needs no browser.
-//   2. At once: builds the image ONCE and starts the lettered test stacks from it (default
-//      b, c, d, e on 8081-8084, each with its own database and CI's test accounts; the
-//      owner's stack A on 8080 is never touched); builds every deck CI builds (the list in
-//      ci/decks.json); and runs the gate: the worker tests in both orders, the server's
-//      ktlint/detekt and its tests in CI's three parts at once (with the Forge worker and
-//      resources taken from the image just built, as CI does), npm ci only when
+// Since spec 0280 every test runs on GitHub before main (ci/test-first.mjs: the whole of
+// ci.yml on a test branch, main moved only when it is green), so this PC no longer replays
+// it all (up to 2 hours on one shared PC). What it does, in order (docs/testing/PREFLIGHT.md):
+//   1. At once: builds the image ONCE (the gate takes the Forge worker and resources from
+//      it, as CI does) and runs the gate: the worker tests in both orders, the server's
+//      ktlint/detekt and its tests in CI's three parts at once, npm ci only when
 //      package-lock.json changed, tsc, eslint, prettier, vitest, the vite build, and every
-//      script check of CI's "Static analysis and unit tests" job (read from ci.yml: the
-//      wording check of the source, the doc references and every self-test among them).
-//   3. Once the gate has passed: every spec of the "other" project plus the game specs the
-//      change touches (--all: every game spec), dealt over the stacks by measured time
-//      (ci/browser-shard.mjs), one Playwright run per stack, each with its own output folder.
-//   4. Then the speed-budget specs (touch-map.json "speed": match-speed when selected,
-//      bench-scenes always), alone, one after the other, every other stack idle.
-//   5. Every skip CI would not make fails it (ci/check-browser-skips.mjs; the server's
-//      through ci/check-skips.sh); then a summary: what ran where, how long, what failed,
-//      and what was selected and why.
+//      script check of CI's "Static analysis and unit tests" job (read from ci.yml).
+//   2. The browser spec files the change itself edits (frontend/e2e/*.spec.ts), on ONE local
+//      stack (b unless --stacks says), started as GitHub's are (ci/test-stack.sh), with every
+//      deck CI builds. A change that edits no spec file starts no stack: GitHub runs them all.
+//   3. --speed: the speed specs (touch-map.json "speed": match-speed, bench-scenes) alone at
+//      the end, against this PC's limits. match-speed runs on GitHub once a day, never on a
+//      push (spec 0280: .github/workflows/speed-daily.yml).
+//   4. Every skip CI would not make fails it (ci/check-browser-skips.mjs; the server's
+//      through ci/check-skips.sh); then a summary: what ran, how long, what failed, and why.
+//   --full: the old replay, for a day GitHub cannot run: every 'other' spec plus the game
+//   specs the change touches (--all: every game spec), dealt over the stacks (default b, c,
+//   d, e) by measured time (ci/browser-shard.mjs), then bench-scenes alone.
 //
 // The shell that runs it sets the toolchain as for the gate (AGENTS ENV-001): JAVA_HOME and
 // JAVA_HOME_25_X64 at a Java 25, and GRADLE_OPTS=-Dorg.gradle.java.home=<a Java 17>.
@@ -35,18 +34,17 @@ import { createHash } from "node:crypto";
 import { createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { dealFiles, fileFilter, matchSpecs, weightOf } from "./browser-shard.mjs";
+import { DAILY, allMatchSpecs, dealFiles, fileFilter, weightOf } from "./browser-shard.mjs";
 import { buildDecks, ciDecks, missingDecks } from "./ci-decks.mjs";
 import { changedFiles, describe as describeSelection, loadMap, select, specFiles } from "./touch.mjs";
 import { check as checkSkips, readAllowed } from "./check-browser-skips.mjs";
-import { labFirst, labTouched } from "./lab-first.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const frontend = join(root, "frontend");
 
 // ---------------------------------------------------------------- the plan
 
-/** Stack letter -> port, as ci/local-stack.sh does it. Stack a (the owner's) is refused. */
+/** Stack letter -> port, as ci/test-stack.sh does it. Stack a (the owner's) is refused. */
 export function stackOf(letter) {
   if (!/^[b-z]$/.test(letter)) throw new Error(`stack "${letter}": only b-z (a, on 8080, is the owner's)`);
   const port = 8080 + (letter.charCodeAt(0) - 97);
@@ -145,19 +143,35 @@ export function gateSteps({ res, checks }) {
   return steps;
 }
 
-/** The browser plan: { files dealt per stack, speed specs, selection }. */
-export function browserPlan({ selection, all, stacks, map = loadMap() }) {
+/** The browser spec files a change edits itself (frontend/e2e/<name>.spec.ts, still there). */
+export function ownSpecs(changed) {
+  const { all: every } = specFiles();
+  return [...new Set(changed.map((f) => f.match(/^frontend\/e2e\/([^/]+\.spec\.ts)$/)?.[1]).filter((f) => f && every.includes(f)))].sort();
+}
+
+/**
+ * The browser plan: { files dealt per stack, speed specs (alone, at the end) }.
+ * Quick (the default, spec 0280): the change's own spec files on the first stack; the speed
+ * specs only with --speed. --full: every 'other' spec plus the selected game specs (--all:
+ * every game spec), over every stack; bench-scenes alone at the end, match-speed only with
+ * --speed (it runs daily on GitHub, never on a push).
+ */
+export function browserPlan({ selection, changed = [], full = false, all = false, speed = false, stacks, map = loadMap() }) {
   const { all: every, game } = specFiles();
   const other = every.filter((f) => !game.includes(f));
-  if (!selection.browser && !all) return { runs: [], speed: [], files: [] };
-  const wanted = new Set([...other, ...(all ? game : Object.keys(selection.specs))]);
-  const speed = map.speed.filter((s) => wanted.has(s));
-  const files = [...wanted].filter((f) => !speed.includes(f)).sort();
-  const dealt = dealFiles(files, stacks.length);
+  let wanted;
+  if (full || all) wanted = selection.browser || all ? new Set([...other, ...(all ? game : Object.keys(selection.specs))]) : new Set();
+  else wanted = new Set(ownSpecs(changed));
+  const speedSpecs = map.speed.filter((s) => (speed ? true : (full || all) && !DAILY.includes(s) ? wanted.has(s) : false));
+  const files = [...wanted].filter((f) => !map.speed.includes(f)).sort();
+  // A speed spec the change edits runs alone at the end even without --speed (its own check).
+  for (const s of map.speed) if (!full && !all && wanted.has(s) && !speedSpecs.includes(s)) speedSpecs.push(s);
+  const used = full || all ? stacks : stacks.slice(0, 1);
+  const dealt = dealFiles(files, used.length);
   return {
     files,
-    speed,
-    runs: stacks.map((s, i) => ({ stack: s, files: dealt[i].files, seconds: dealt[i].total })),
+    speed: speedSpecs,
+    runs: files.length || speedSpecs.length ? used.map((s, i) => ({ stack: s, files: dealt[i].files, seconds: dealt[i].total })) : [],
   };
 }
 
@@ -292,22 +306,23 @@ async function runSteps(steps, { events, outDir, t0, onDone }) {
 async function imageAndStacks({ stacks, outDir, browser, buildId }) {
   const t = Date.now();
   const first = stacks[0];
-  const env = { PROXIC_LOCAL_PORT: String(first.port), PROXIC_BUILD_ID: buildId };
+  // Spec 0280 (T9): built as ci/test-stack.sh builds a stack's image; the stacks then start
+  // from it as GitHub's does (docker-compose.ci.yml).
   const build = await run(
     "image build",
     "docker",
-    ["compose", "-p", first.project, "-f", "docker-compose.yml", "-f", "docker-compose.local.yml", "build", "arena-server"],
-    { env, log: join(outDir, "image-build.log") },
+    ["build", "--build-arg", `PROXIC_BUILD_ID=${buildId}`, "--build-arg", `PROXIC_REVISION=${buildId}`, "-t", first.image, "."],
+    { log: join(outDir, "image-build.log") },
   );
   if (!build.ok) return { ok: false, imageOk: false, seconds: build.seconds, note: `image build failed: ${build.log}` };
   for (const s of stacks.slice(1)) execFileSync("docker", ["tag", first.image, s.image]);
   const built = Math.round((Date.now() - t) / 1000);
   if (!browser) return { ok: true, imageOk: true, seconds: built, buildSeconds: built, stacks: [] };
-  // As CI's server runs (docker-compose.ci.yml): spectators get deltas too, every delta checked.
-  const stackEnv = { PROXIC_SPECTATOR_DELTAS: "true", PROXIC_TEST_DELTA_CHECK: "true", PROXIC_TEST_TIMING: "false", MSYS_NO_PATHCONV: "1" };
+  // GitHub's settings exactly (docker-compose.ci.yml's defaults): none named here.
+  const stackEnv = { MSYS_NO_PATHCONV: "1" };
   const ups = await Promise.all(
     stacks.map((s) =>
-      bash(`stack ${s.letter}`, `bash ci/local-stack.sh ${s.letter} --no-build`, {
+      bash(`stack ${s.letter}`, `bash ci/test-stack.sh ${s.letter} --no-build`, {
         env: stackEnv,
         log: join(outDir, `stack-${s.letter}-start.log`),
       }),
@@ -362,7 +377,7 @@ function forgeFromImage(image, forgeCommit, log) {
 /** One Playwright run of these spec files against one stack; resolves its result and report. */
 function playwright(stack, files, { outDir, tag, game }) {
   const projects = [];
-  const isGame = (f) => matchSpecs().includes(f);
+  const isGame = (f) => allMatchSpecs().includes(f);
   if (files.some((f) => !isGame(f))) projects.push("--project=other");
   if (files.some(isGame)) projects.push("--project=match");
   const report = join(outDir, `results-${tag}.json`);
@@ -406,21 +421,27 @@ async function preflight(opts) {
   const stacks = opts.stacks.map(stackOf);
   const changed = changedFiles({ base: opts.base });
   const selection = select(changed, map);
-  const plan = browserPlan({ selection, all: opts.all, stacks, map });
+  const plan = browserPlan({ selection, changed, full: opts.full, all: opts.all, speed: opts.speed, stacks, map });
   const browser = plan.runs.length > 0;
   const ciText = readFileSync(join(root, ".github", "workflows", "ci.yml"), "utf8");
   const checks = checksJobCommands(ciText);
-  // Spec 0269: a change the Mechanics Lab can see runs CI's Lab on a branch first (ci/lab-first.mjs).
-  const labFiles = labTouched(changed, ciText);
   const head = sh("git rev-parse --short HEAD");
   const dirty = sh("git status --porcelain --untracked-files=no") !== "";
   const buildId = `${head}${dirty ? "-dirty" : ""}`;
   const say = (msg) => console.log(`[preflight ${clock(t0)}] ${msg}`);
 
   say(`${buildId}, against ${opts.base}: ${changed.length} files changed`);
-  console.log(describeSelection(selection));
-  if (opts.all) say("--all: every game spec");
-  say(labFiles.length ? `Mechanics Lab: on CI first, from a branch (spec 0269), for ${labFiles.join(", ")}` : "Mechanics Lab: no Lab file changed, so no Lab-first run");
+  if (opts.full || opts.all) console.log(describeSelection(selection));
+  say(
+    opts.full || opts.all
+      ? `--full${opts.all ? " --all (every game spec)" : ""}: the whole local replay`
+      : `quick (spec 0280): the gate, then ${
+          plan.files.length || plan.speed.length
+            ? `the change's own browser specs on stack ${stacks[0].letter}: ${[...plan.files, ...plan.speed.map((f) => `${f} (alone, last)`)].join(" ")}`
+            : "no browser spec (the change edits none; GitHub runs them all)"
+        }`,
+  );
+  say("everything else, the Mechanics Lab included, runs on GitHub before main: node ci/test-first.mjs");
   if (opts.planOnly) {
     printPlan(plan, stacks, checks);
     return 0;
@@ -430,21 +451,10 @@ async function preflight(opts) {
       console.error(`[preflight] ${need} is not set: set the toolchain as for the gate (docs/testing/PREFLIGHT.md)`);
       return 2;
     }
-  if (!existsSync(join(root, ".env"))) {
+  if (browser && !existsSync(join(root, ".env"))) {
     console.error("[preflight] no .env in this checkout: the stacks need one (docs/operations/UPDATING.md)");
     return 2;
   }
-  if (labFiles.length && dirty) {
-    console.error("[preflight] this change needs the Mechanics Lab first, which runs on CI from a pushed commit: commit, then run the preflight again (spec 0269)");
-    return 2;
-  }
-  // Started first: CI's build and Lab take longer than everything below.
-  const labJob = labFiles.length
-    ? labFirst({ say: (m) => say(m) }).then((r) => {
-        say(`Mechanics Lab on CI: ${r.ok ? "pass" : "FAIL"}${r.note ? ` -- ${r.note}` : ""}${r.url ? ` ${r.url}` : ""}`);
-        return r;
-      })
-    : Promise.resolve(null);
   const outDir = resolve(opts.out ?? join(root, ".preflight", new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19)));
   mkdirSync(outDir, { recursive: true });
   say(`logs and reports: ${outDir}`);
@@ -468,10 +478,10 @@ async function preflight(opts) {
     } else forgeReady(false);
     return r;
   });
-  const decksJob = buildDecks().then((results) => {
+  const decksJob = (browser ? buildDecks() : Promise.resolve([])).then((results) => {
     const failed = results.filter((d) => !d.ok);
-    const missing = missingDecks();
-    say(`decks: ${results.length - failed.length}/${results.length} built${missing.length ? `; MISSING ${missing.join(", ")}` : ""}`);
+    const missing = browser ? missingDecks() : [];
+    if (browser) say(`decks: ${results.length - failed.length}/${results.length} built${missing.length ? `; MISSING ${missing.join(", ")}` : ""}`);
     for (const d of failed) console.log(`  ${d.zip} FAILED:\n${d.text.trim().split("\n").slice(-5).join("\n")}`);
     return { ok: failed.length === 0 && missing.length === 0, results, failed: failed.map((d) => d.zip), missing };
   });
@@ -498,7 +508,7 @@ async function preflight(opts) {
   let skipCheck = null;
   const ready = stacksResult.ok && decks.ok;
   if (browser && (gateOk || opts.keepGoing) && ready) {
-    say(`browser: ${plan.files.length} spec files over ${stacks.length} stacks, then ${plan.speed.join(", ") || "no speed spec"} alone`);
+    say(`browser: ${plan.files.length} spec files over ${plan.runs.length} stack(s), then ${plan.speed.join(", ") || "no speed spec"} alone`);
     const runs = await Promise.all(
       plan.runs
         .filter((r) => r.files.length)
@@ -530,9 +540,6 @@ async function preflight(opts) {
     say(`browser: NOT RUN (${!decks.ok ? "a deck is missing" : !stacksResult.ok ? "the stacks did not start" : "the gate failed; --keep-going runs it anyway"})`);
   }
 
-  if (labFiles.length) say("waiting for the Mechanics Lab on CI");
-  const lab = await labJob;
-
   // The summary.
   const browserOk =
     !browser ||
@@ -541,17 +548,18 @@ async function preflight(opts) {
       skipCheck &&
       skipCheck.unexpected.length === 0 &&
       skipCheck.reportsMissing === 0);
-  const ok = gateOk && decks.ok && stacksResult.imageOk && (!browser || (stacksResult.ok && browserOk)) && (!lab || lab.ok);
-  const summary = summarize({ ok, t0, buildId, opts, changed, selection, plan, stacksResult, decks, gate, browserRuns, speedRuns, skipCheck, outDir, lab, labFiles });
+  const ok = gateOk && decks.ok && stacksResult.imageOk && (!browser || (stacksResult.ok && browserOk));
+  const summary = summarize({ ok, t0, buildId, opts, changed, selection, plan, stacksResult, decks, gate, browserRuns, speedRuns, skipCheck, outDir });
   writeFileSync(join(outDir, "summary.md"), summary);
   console.log(`\n${summary}`);
   return ok ? 0 : 1;
 }
 
-function summarize({ ok, t0, buildId, opts, changed, selection, plan, stacksResult, decks, gate, browserRuns, speedRuns, skipCheck, outDir, lab = null, labFiles = [] }) {
+function summarize({ ok, t0, buildId, opts, changed, selection, plan, stacksResult, decks, gate, browserRuns, speedRuns, skipCheck, outDir }) {
   const L = [];
   L.push(`# Preflight ${ok ? "PASSED" : "FAILED"}: ${buildId}, ${clock(t0)} (min:s)`, "");
-  L.push(`Against ${opts.base}${opts.all ? ", --all" : ""}; stacks ${opts.stacks.join(", ")}. Logs and reports: ${outDir}`, "");
+  L.push(`Against ${opts.base}; ${opts.full || opts.all ? `--full${opts.all ? " --all" : ""}, stacks ${opts.stacks.join(", ")}` : `quick (spec 0280), stack ${opts.stacks[0]}`}${opts.speed ? ", --speed" : ""}. Logs and reports: ${outDir}`, "");
+  L.push("Everything else, the Mechanics Lab included, runs on GitHub before main (`node ci/test-first.mjs`).", "");
   L.push("## Selected, and why", "");
   if (selection.docsOnly) L.push("Documentation only: the gate alone, no browser run.");
   const byWhy = new Map();
@@ -561,13 +569,15 @@ function summarize({ ok, t0, buildId, opts, changed, selection, plan, stacksResu
   }
   for (const [k, files] of byWhy) L.push(`- ${k}: ${files.length > 4 ? `${files.slice(0, 4).join(", ")} and ${files.length - 4} more` : files.join(", ")}`);
   if (selection.unmapped.length) L.push(`- UNMAPPED (every game spec): ${selection.unmapped.join(", ")}`);
-  L.push(`- ${changed.length} files changed; ${Object.keys(selection.specs).length} specs selected${opts.all ? " (--all: every game spec)" : ""}; every 'other' spec runs too.`);
+  L.push(
+    opts.full || opts.all
+      ? `- ${changed.length} files changed; ${Object.keys(selection.specs).length} specs selected${opts.all ? " (--all: every game spec)" : ""}; every 'other' spec runs too.`
+      : `- ${changed.length} files changed; quick: the change's own spec files (${plan.files.join(", ") || "none"}).`,
+  );
   L.push(`- Speed comparisons this change needs (node ci/measure.mjs touched): ${Object.keys(selection.measures).join(", ") || "none"}`, "");
   L.push("## Image, stacks, decks", "");
   L.push(`- image: ${stacksResult.imageOk ? `built once, ${stacksResult.buildSeconds} s` : "FAILED"}; stacks: ${plan.runs.length ? (stacksResult.ok ? `up, ${stacksResult.seconds} s in all` : `NOT up ${stacksResult.note ?? ""}`) : "not needed"}`);
-  L.push(`- decks: ${decks.results.length - decks.failed.length}/${decks.results.length} built from ci/decks.json${decks.failed.length ? `; FAILED ${decks.failed.join(", ")}` : ""}${decks.missing.length ? `; MISSING ${decks.missing.join(", ")}` : ""}`, "");
-  L.push("## Mechanics Lab", "");
-  L.push(labFiles.length ? `- on CI first, from a branch (spec 0269): ${lab ? `${lab.ok ? "pass" : "**FAIL**"}${lab.note ? ` -- ${lab.note}` : ""}${lab.url ? ` (${lab.url})` : ""}` : "**NOT RUN**"}; for ${labFiles.join(", ")}` : "- no Lab file changed: none needed", "");
+  L.push(`- decks: ${plan.runs.length ? `${decks.results.length - decks.failed.length}/${decks.results.length} built from ci/decks.json${decks.failed.length ? `; FAILED ${decks.failed.join(", ")}` : ""}${decks.missing.length ? `; MISSING ${decks.missing.join(", ")}` : ""}` : "not needed"}`, "");
   L.push("## Gate", "", "| step | result | s | at |", "|---|---|---|---|");
   for (const r of gate) L.push(`| ${r.name} | ${r.ok ? (r.note ? `pass (${r.note})` : "pass") : r.skipped ? r.note : "**FAIL**"} | ${r.seconds ?? ""} | ${r.at ?? ""} |`);
   L.push("");
@@ -595,7 +605,7 @@ function summarize({ ok, t0, buildId, opts, changed, selection, plan, stacksResu
 
 function printPlan(plan, stacks, checks) {
   if (!plan.runs.length) {
-    console.log("browser: none (documentation only)");
+    console.log("browser: none here (no spec file of the change's own; GitHub runs them all)");
   } else {
     for (const r of plan.runs) console.log(`stack ${r.stack.letter} (${r.stack.url}): ~${Math.round(r.seconds / 60)} min, ${r.files.join(" ")}`);
     console.log(`then alone on stack ${stacks[0].letter}: ${plan.speed.join(", ") || "-"}`);
@@ -647,23 +657,34 @@ function selfTest() {
   expect("the wave's comment says 20", /the wave after the build is 20/.test(ciText));
   for (const want of ["mvn -q -o test", "reversealphabetical", "-PtestShard=1", "-PtestShard=2", "-PtestShard=3", "ktlintCheck", "tsc -b", "tsconfig.e2e.json", "eslint", "prettier", "vitest run", "vite build", "npm-ci"])
     expect(`gate runs: ${want}`, names.some((n) => n.includes(want)));
-  // The browser plan: every 'other' spec and the selected ones, each once; speed specs apart.
+  // The quick plan (spec 0280): only the change's own spec files, on one stack.
   const { all, game } = specFiles();
   const stacks = ["b", "c", "d", "e"].map(stackOf);
-  const docs = browserPlan({ selection: select(["docs/features/0152-faster-testing.md"]), all: false, stacks });
-  expect("documentation only: no browser run", docs.runs.length === 0);
-  const hall = browserPlan({ selection: select(["frontend/src/HallPage.tsx"]), all: false, stacks });
+  const plan = (changed, o = {}) => browserPlan({ selection: select(changed), changed, stacks, ...o });
+  expect("quick, documentation only: no browser run", plan(["docs/features/0152-faster-testing.md"]).runs.length === 0);
+  expect("quick, a page change with no spec edited: no browser run (GitHub runs them)", plan(["frontend/src/HallPage.tsx"]).runs.length === 0);
+  const own = plan(["frontend/src/HallPage.tsx", "frontend/e2e/lobby.spec.ts", "frontend/e2e/match-concede.spec.ts"]);
+  expect("quick: the edited specs, on stack b alone", own.runs.length === 1 && own.runs[0].stack.letter === "b" && own.files.join() === "lobby.spec.ts,match-concede.spec.ts");
+  expect("quick: no speed spec", own.speed.length === 0);
+  expect("quick: a deleted spec is not run", plan(["frontend/e2e/no-such-file.spec.ts"]).runs.length === 0);
+  const edited = plan(["frontend/e2e/match-speed.spec.ts"]);
+  expect("quick: an edited speed spec runs alone", edited.speed.join() === "match-speed.spec.ts" && edited.files.length === 0 && edited.runs.length === 1);
+  expect("quick --speed: both speed specs", plan(["frontend/src/HallPage.tsx"], { speed: true }).speed.join() === "match-speed.spec.ts,bench-scenes.spec.ts");
+  // --full: the old replay -- every 'other' spec and the selected ones, each once; speed specs apart.
+  const hall = plan(["frontend/src/HallPage.tsx"], { full: true });
   const dealt = hall.runs.flatMap((r) => r.files);
   const other = all.filter((f) => !game.includes(f));
-  expect("page change: every other spec but the speed ones", other.filter((f) => !hall.speed.includes(f)).every((f) => dealt.includes(f)));
-  expect("page change: match-game-ahead and no other game spec", dealt.filter((f) => game.includes(f)).join() === "match-game-ahead.spec.ts");
-  expect("page change: bench-scenes alone, last", hall.speed.join() === "bench-scenes.spec.ts" && !dealt.includes("bench-scenes.spec.ts"));
-  expect("each spec dealt once", new Set(dealt).size === dealt.length);
-  const full = browserPlan({ selection: select(["frontend/src/HallPage.tsx"]), all: true, stacks });
+  expect("--full page change: every other spec but the speed ones", other.filter((f) => !hall.speed.includes(f)).every((f) => dealt.includes(f)));
+  expect("--full page change: match-game-ahead and no other game spec", dealt.filter((f) => game.includes(f)).join() === "match-game-ahead.spec.ts");
+  expect("--full page change: bench-scenes alone, last", hall.speed.join() === "bench-scenes.spec.ts" && !dealt.includes("bench-scenes.spec.ts"));
+  expect("--full: each spec dealt once", new Set(dealt).size === dealt.length);
+  const full = plan(["frontend/src/HallPage.tsx"], { all: true });
   const fullDealt = full.runs.flatMap((r) => r.files);
-  expect("--all: every game spec", game.filter((f) => !full.speed.includes(f)).every((f) => fullDealt.includes(f)));
-  expect("--all: match-speed alone", full.speed.includes("match-speed.spec.ts") && !fullDealt.includes("match-speed.spec.ts"));
+  expect("--all: every game spec but the speed ones", game.filter((f) => !["match-speed.spec.ts", "bench-scenes.spec.ts"].includes(f)).every((f) => fullDealt.includes(f)));
+  expect("--all: match-speed not run (daily on GitHub)", !full.speed.includes("match-speed.spec.ts") && !fullDealt.includes("match-speed.spec.ts"));
+  expect("--all --speed: match-speed alone", plan(["frontend/src/HallPage.tsx"], { all: true, speed: true }).speed.includes("match-speed.spec.ts"));
   expect("--all: four stacks used", full.runs.every((r) => r.files.length > 0));
+  expect("the daily speed run holds match-speed back from the push machines", DAILY.includes("match-speed.spec.ts") && !allMatchSpecs().every((f) => DAILY.includes(f)));
   // The decks: every one CI builds.
   expect("decks from ci/decks.json", ciDecks().length >= 40);
   expect("weights", weightOf("match-speed.spec.ts") > 60);
@@ -681,18 +702,21 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const opt = (n, fallback) => (args.includes(`--${n}`) ? args[args.indexOf(`--${n}`) + 1] : fallback);
   if (args.includes("--self-test")) selfTest();
   else {
-    const known = new Set(["--all", "--base", "--stacks", "--out", "--keep-going", "--plan"]);
+    const known = new Set(["--full", "--all", "--speed", "--base", "--stacks", "--out", "--keep-going", "--plan"]);
     const bad = args.filter((a, i) => a.startsWith("--") && !known.has(a)).concat(
       args.filter((a, i) => !a.startsWith("--") && !["--base", "--stacks", "--out"].includes(args[i - 1])),
     );
     if (bad.length) {
-      console.error(`unknown: ${bad.join(" ")}\nusage: node ci/preflight.mjs [--all] [--base <ref>] [--stacks b,c,d,e] [--out <dir>] [--keep-going] | --plan | --self-test`);
+      console.error(`unknown: ${bad.join(" ")}\nusage: node ci/preflight.mjs [--full [--all]] [--speed] [--base <ref>] [--stacks b[,c,...]] [--out <dir>] [--keep-going] | --plan | --self-test`);
       process.exit(2);
     }
+    const full = args.includes("--full") || args.includes("--all");
     const code = await preflight({
+      full,
       all: args.includes("--all"),
+      speed: args.includes("--speed"),
       base: opt("base", "origin/main"),
-      stacks: opt("stacks", "b,c,d,e").split(",").filter(Boolean),
+      stacks: opt("stacks", full ? "b,c,d,e" : "b").split(",").filter(Boolean),
       out: opt("out", null),
       keepGoing: args.includes("--keep-going"),
       planOnly: args.includes("--plan"),

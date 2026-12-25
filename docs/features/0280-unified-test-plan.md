@@ -101,3 +101,42 @@ offender list empty. Then the flake list is worked and the hunting stops.
 - A time limit is never raised to hide a slow test.
 - Tests prove what players see, never hidden words.
 - Each stage ships on its own, and the record only reports.
+
+## As built
+
+### Stage 1 (2026-12-24)
+
+1. **Test branch first:** `ci/test-first.mjs` replaces `ci/lab-first.mjs` (spec 0269's Lab-first run is folded in;
+   its Lab script list moved to `ci/lab-scripts.mjs` for `ci/check-luck.mjs`). The commit must sit on top of
+   origin/main. Documentation alone (ci/changes.py's rule, the same patterns, self-tested) goes straight to main.
+   Anything else is pushed to `test/<sha12>`, `ci.yml` is started there by hand (workflow_dispatch: every job), and
+   main is fast-forwarded only when `ci/tested.py`'s verdict passes: build, checks, the server tests, 4 Lab
+   machines, both Lab readers, 13 browser machines and the engines all present and passed (WebKit may fail, as
+   `continue-on-error` lets it in `ci.yml`). A passed run of the same commit is reused; the test branch is deleted
+   either way. Main's own push run then asks `ci/tested.py` in "What changed": with a passed test-branch run and its
+   image `ci-<sha>` still there, every job is skipped and "Promote to main" retags that image, so nothing runs
+   twice. Anything uncertain (no such run, a part missing, an error) runs everything, as before. The
+   `lab_only` input is gone.
+2. **The quick local check:** `node ci/preflight.mjs` runs the gate and only the browser spec files the change
+   itself edits, on stack b; a change that edits no spec file starts no stack and builds no deck. The speed specs run
+   only with `--speed`, or when the change edits one. `--full [--all]` keeps the old replay over four stacks, without
+   match-speed unless `--speed`. The touch map still chooses the game specs for `--full`.
+3. **One way to start a test stack:** `ci/test-stack.sh ci | <b-z> [--no-build]`, with `docker-compose.ci.yml` as
+   the one test-stack file. GitHub's browser and engine machines start theirs with `bash ci/test-stack.sh ci`; this
+   PC's stacks with the letter (the port and the Discord and Scryfall stand-ins move with it). Both create the same
+   accounts and wait on the same health check from inside the box. `ci/local-stack.sh` is kept as a one-line
+   wrapper. `scripts/check-test-switch.py` holds both to the same switches. **Not done as written:** the preflight
+   still reads the "Static analysis and unit tests" job's commands from `ci.yml`. That reading is what keeps the
+   local gate equal to GitHub's (its self-test proves every step is run), so it stays.
+4. **The daily speed run:** `.github/workflows/speed-daily.yml` (10:00 UTC and by hand): it finds the commit `:main`
+   was built from, runs 5 machines on that image, and `ci/speed-median.mjs` judges the median of each number. The
+   limits and the judge moved out of the spec into `frontend/e2e/speed-budgets.ts`, unchanged, which both the spec
+   and the median judge import. `PROXIC_SPEED_JUDGE=median` makes a game print its own misses without failing on
+   them; its other checks (the waiting plate's glow, every moment timed) still fail it. `ci/browser-shard.mjs`
+   deals match-speed (`DAILY`) to no push machine, and `--check` fails if the daily workflow stops running it.
+5. **The close-call record:** no new reporter was needed. The JSON report CI already writes holds each test's limit
+   and time, and the game driver's "longest step" note. `ci/close-calls.mjs` reads it on every browser and engine
+   machine, writes the rows to the job summary, and uploads them as `close-calls-*` for 30 days. It never fails a run.
+   On the 2026-12-23 local report it found one: `match-no-words-0265` passed at 183 s of 300 s (61%).
+6. AGENTS TEST-013 items 1, 2 and 4 and its gate, and `docs/testing/PREFLIGHT.md`, say all of this; the new
+   self-tests run in CI's checks job.

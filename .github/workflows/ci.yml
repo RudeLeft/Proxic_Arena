@@ -52,15 +52,12 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Spec 0280 (Decision 156): every change runs this whole workflow on a test branch
+  # first (ci/test-first.mjs pushes refs/heads/test/<sha> and starts it here), and
+  # main is fast-forwarded to that same commit only when the run is green. Main's own
+  # run of that commit then only promotes the image that passed ("What changed" says
+  # tested=true; ci/tested.py). Spec 0269's Lab-only run grew into this.
   workflow_dispatch:
-    # Spec 0269 (Decision 146): a push that changes the worker or the Lab's scripts runs the
-    # image and the Mechanics Lab on a branch first (ci/lab-first.mjs, started by the local
-    # preflight), and reaches main only once they pass. Every other job is skipped then.
-    inputs:
-      lab_only:
-        description: "Only the image and the Mechanics Lab (spec 0269: before a worker change reaches main)"
-        type: boolean
-        default: false
 
 # On main a newer push waits for the run in progress instead of killing
 # it (eight nearly finished runs were thrown away in two days, 2026-11-05);
@@ -93,8 +90,14 @@ jobs:
     name: What changed
     runs-on: ubuntu-26.04
     timeout-minutes: 5
+    # Spec 0280: reads this commit's test-branch run (ci/tested.py).
+    permissions:
+      contents: read
+      packages: read
+      actions: read
     outputs:
       code: ${{ steps.classify.outputs.code }}
+      tested: ${{ steps.tested.outputs.tested }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -110,6 +113,17 @@ jobs:
         run: |
           python3 -I ci/changes.py | tee -a "$GITHUB_OUTPUT"
           grep -q 'code=true' "$GITHUB_OUTPUT"             && echo '### Full suite' >> "$GITHUB_STEP_SUMMARY"             || echo '### Documentation only: the checks alone' >> "$GITHUB_STEP_SUMMARY"
+      # Spec 0280: a push to main whose exact commit passed every part on its test
+      # branch is not tested twice; anything uncertain runs everything.
+      - name: Already tested on its test branch?
+        id: tested
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.classify.outputs.code == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I ci/tested.py | tee -a "$GITHUB_OUTPUT"
+          grep -q 'tested=true' "$GITHUB_OUTPUT" \
+            && echo '### Tested on its test branch: promoting the image that passed' >> "$GITHUB_STEP_SUMMARY" || true
       - name: Sign out of ghcr.io
         if: always()
         run: docker logout ghcr.io
@@ -118,7 +132,7 @@ jobs:
     name: Build the candidate image
     runs-on: ubuntu-26.04
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.tested != 'true'
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7.0.1
@@ -153,7 +167,9 @@ jobs:
 
   checks:
     name: Static analysis and unit tests
-    if: ${{ !inputs.lab_only }}  # spec 0269: a Lab-only run skips it
+    needs: changes
+    # Spec 0280: not again for a commit that passed on its test branch.
+    if: needs.changes.outputs.tested != 'true'
     runs-on: ubuntu-26.04
     # Every push, documentation included: it runs the Mechanics Lab ledger
     # check, which reads docs/testing/, and the question record.
@@ -273,6 +289,8 @@ jobs:
       # AGENTS TEST-013 item 4 (owner 2026-11-28): the report of browser tests that
       # passed only on their retry finds a flaky and a failed test in a made-up report.
       - run: node ci/flaky-report.mjs --self-test
+      - run: node ci/close-calls.mjs --self-test
+      - run: node ci/speed-median.mjs --self-test
       # Spec 0152, the local preflight and its parts: the touch map selects what 0150
       # needed (bench-scenes included), documentation selects no browser run, and an
       # unmapped file every game spec; every deck is read from this file; a browser skip
@@ -282,7 +300,9 @@ jobs:
       - run: node ci/check-browser-skips.mjs --self-test
       - run: node ci/preflight.mjs --self-test
       # Spec 0269: which changes run the Mechanics Lab on CI first, read from the Lab job below.
-      - run: node ci/lab-first.mjs --self-test
+      # Spec 0280: one path to main -- the test branch's run and its verdict.
+      - run: node ci/test-first.mjs --self-test
+      - run: python3 -I ci/tested.py --self-test
       # Spec 0271 (TEST-013 item 5): every browser game and Lab scenario sets its cards or says
       # why any shuffle will do; no Lab scenario replays its own games.
       - run: node ci/check-luck.mjs --self-test && node ci/check-luck.mjs
@@ -355,7 +375,7 @@ jobs:
     name: Server tests (${{ matrix.machine }}/2)
     runs-on: ubuntu-26.04
     needs: [changes, build]
-    if: needs.changes.outputs.code == 'true' && !inputs.lab_only  # spec 0269
+    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.tested != 'true'  # spec 0280
     # About twice a normal run (9-10 min), so a sick machine fails in 20
     # minutes, not 46 (run 42037203224).
     timeout-minutes: 20
@@ -525,7 +545,7 @@ jobs:
     name: Mechanics Lab (${{ matrix.shard }}/4)
     runs-on: ubuntu-26.04
     needs: [changes, build]
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.tested != 'true'
     # Its own job since 2026-10-20: fifteen scenario games after the
     # server suite ran the Server tests job into its 45-minute limit.
     # Two machines since 2026-10-21, three since 2026-11-05, four since
@@ -746,7 +766,7 @@ jobs:
     name: Every answered question was asked
     runs-on: ubuntu-26.04
     needs: [changes, mechanics-lab]
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.tested != 'true'
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
@@ -765,7 +785,7 @@ jobs:
     name: Every credited behaviour group was witnessed
     runs-on: ubuntu-26.04
     needs: [changes, mechanics-lab]
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.tested != 'true'
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
@@ -780,7 +800,7 @@ jobs:
     name: ${{ matrix.server && format('Browser tests ({0}) and server tests (2/2)', matrix.part) || format('Browser tests ({0})', matrix.part) }}
     runs-on: ubuntu-26.04
     needs: [changes, build]
-    if: needs.changes.outputs.code == 'true' && !inputs.lab_only  # spec 0269
+    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.tested != 'true'  # spec 0280
     # 2026-11-29: each game machine is dealt ~14 min of games
     # (`node ci/browser-shard.mjs --check 8` then; `--check 11 --other 2`
     # since spec 0152) plus ~2 min of setup, so a
@@ -830,52 +850,16 @@ jobs:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: sh ci/ghcr-login.sh
 
-      - name: Start the candidate stack
+      # Spec 0280 (Decision 156, TESTING.md T9): every test stack, GitHub's and this
+      # PC's, starts one way -- the same compose file, settings, health wait and test
+      # accounts (ci/test-stack.sh). The candidate is pulled first (retried: ghcr.io
+      # drops connections now and then); the stack never pulls or builds it.
+      - name: Start the candidate stack, with the test accounts
+        env:
+          PROXIC_CI_IMAGE: ${{ env.IMAGE }}:${{ env.CANDIDATE_TAG }}
         run: |
-          sh ci/retry.sh docker pull "$IMAGE:$CANDIDATE_TAG"
-          # Ephemeral secrets: this database exists for one run
-          # and is thrown away. The real ones live on the host and
-          # are never in this repository.
-          {
-            echo "POSTGRES_DB=proxic"
-            echo "POSTGRES_USER=proxic"
-            echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)"
-            echo "PROXIC_SESSION_SECRET=$(openssl rand -hex 32)"
-            echo "APP_ENV=production"
-            echo "PROXIC_CI_IMAGE=$IMAGE:$CANDIDATE_TAG"
-          } > .env
-          # The database image too (Docker Hub), so "up" has nothing left to
-          # download; the candidate is already here (pull_policy: never).
-          sh ci/retry.sh docker compose -f docker-compose.yml -f docker-compose.ci.yml pull postgres
-          docker compose -f docker-compose.yml -f docker-compose.ci.yml up -d
-          # From inside the box: the health checks do not exist from
-          # outside it (owner 2026-10-24), and the version needs a
-          # session; the image's own label says which build it is.
-          for _ in $(seq 1 60); do
-            if docker compose -f docker-compose.yml -f docker-compose.ci.yml exec -T arena-server               wget -qO- http://127.0.0.1:8080/api/health/ready > /dev/null 2>&1; then break; fi
-            sleep 2
-          done
-          docker compose -f docker-compose.yml -f docker-compose.ci.yml exec -T arena-server             wget -qO- http://127.0.0.1:8080/api/health/ready
-
-      # The accounts the suites sign in as. Passwords are the
-      # defaults in e2e/helpers.ts, which exist only here and on a
-      # developer's laptop.
-      - name: Create the test accounts
-        run: |
-          server() { docker compose -f docker-compose.yml -f docker-compose.ci.yml exec -T arena-server "$@"; }
-          printf '%s' 'a perfectly fine local passphrase' \
-            | server /app/bin/arena-admin create rudeleft@proxic.test --name RudeLeft --admin --password-stdin
-          printf '%s' 'a perfectly ordinary player password' \
-            | server /app/bin/arena-admin create pat@proxic.test --name Pat --password-stdin
-          # Four more, for the concurrency specs: three matches at once
-          # need six seats. Read from the file the tests read.
-          # One name per line, then its email and its password (piped) from
-          # node itself, so no separator character has to survive the shell.
-          # Spec 0154: each signs in with its email; the name is the display name.
-          for name in $(node -p 'require("./frontend/e2e/match-accounts.json").accounts.map(a => a.name).join(" ")'); do
-            node -e 'process.stdout.write(require("./frontend/e2e/match-accounts.json").accounts.find(a => a.name === process.argv[1]).password)' "$name" \
-              | server /app/bin/arena-admin create "$(node -p 'require("./frontend/e2e/match-accounts.json").accounts.find(a => a.name === process.argv[1]).email' "$name")" --name "$name" --password-stdin
-          done
+          sh ci/retry.sh docker pull "$PROXIC_CI_IMAGE"
+          bash ci/test-stack.sh ci
 
       # Every test deck the browser suites play, from one list: ci/decks.json
       # says each one's fixture and why it exists (spec 0228; 56 steps until
@@ -977,6 +961,18 @@ jobs:
       - name: Fail on undeclared browser skips
         if: ${{ !cancelled() }}
         run: node ci/check-browser-skips.mjs frontend/playwright-report/results.json
+      # Spec 0280: passed, but used half or more of the time allowed -- the next flake.
+      # Report only; the rows are kept 30 days.
+      - name: Close calls
+        if: ${{ !cancelled() }}
+        run: node ci/close-calls.mjs frontend/playwright-report/results.json --out "$RUNNER_TEMP/close-calls.json"
+      - uses: actions/upload-artifact@v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: close-calls-browser-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/close-calls.json
+          if-no-files-found: ignore
+          retention-days: 30
 
       # Spec 0260 item 2: server tests parts 2 and 3 on this machine, after the
       # browser specs and whatever they did; the same steps as the server-tests
@@ -1094,7 +1090,7 @@ jobs:
     name: Other engines (${{ matrix.engine }})
     runs-on: ubuntu-26.04
     needs: [changes, build]
-    if: needs.changes.outputs.code == 'true' && !inputs.lab_only  # spec 0269
+    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.tested != 'true'  # spec 0280
     continue-on-error: ${{ matrix.engine != 'firefox' }}
     timeout-minutes: 30
     strategy:
@@ -1114,37 +1110,16 @@ jobs:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: sh ci/ghcr-login.sh
-      - name: Start the candidate stack
+      # Spec 0280 (Decision 156, TESTING.md T9): every test stack, GitHub's and this
+      # PC's, starts one way -- the same compose file, settings, health wait and test
+      # accounts (ci/test-stack.sh). The candidate is pulled first (retried: ghcr.io
+      # drops connections now and then); the stack never pulls or builds it.
+      - name: Start the candidate stack, with the test accounts
+        env:
+          PROXIC_CI_IMAGE: ${{ env.IMAGE }}:${{ env.CANDIDATE_TAG }}
         run: |
-          sh ci/retry.sh docker pull "$IMAGE:$CANDIDATE_TAG"
-          {
-            echo "POSTGRES_DB=proxic"
-            echo "POSTGRES_USER=proxic"
-            echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)"
-            echo "PROXIC_SESSION_SECRET=$(openssl rand -hex 32)"
-            echo "APP_ENV=production"
-            echo "PROXIC_CI_IMAGE=$IMAGE:$CANDIDATE_TAG"
-          } > .env
-          # The database image too (Docker Hub), so "up" has nothing left to
-          # download; the candidate is already here (pull_policy: never).
-          sh ci/retry.sh docker compose -f docker-compose.yml -f docker-compose.ci.yml pull postgres
-          docker compose -f docker-compose.yml -f docker-compose.ci.yml up -d
-          for _ in $(seq 1 60); do
-            if docker compose -f docker-compose.yml -f docker-compose.ci.yml exec -T arena-server wget -qO- http://127.0.0.1:8080/api/health/ready > /dev/null 2>&1; then break; fi
-            sleep 2
-          done
-          docker compose -f docker-compose.yml -f docker-compose.ci.yml exec -T arena-server wget -qO- http://127.0.0.1:8080/api/health/ready
-      - name: Create the test accounts
-        run: |
-          server() { docker compose -f docker-compose.yml -f docker-compose.ci.yml exec -T arena-server "$@"; }
-          printf '%s' 'a perfectly fine local passphrase' \
-            | server /app/bin/arena-admin create rudeleft@proxic.test --name RudeLeft --admin --password-stdin
-          printf '%s' 'a perfectly ordinary player password' \
-            | server /app/bin/arena-admin create pat@proxic.test --name Pat --password-stdin
-          for name in $(node -p 'require("./frontend/e2e/match-accounts.json").accounts.map(a => a.name).join(" ")'); do
-            node -e 'process.stdout.write(require("./frontend/e2e/match-accounts.json").accounts.find(a => a.name === process.argv[1]).password)' "$name" \
-              | server /app/bin/arena-admin create "$(node -p 'require("./frontend/e2e/match-accounts.json").accounts.find(a => a.name === process.argv[1]).email' "$name")" --name "$name" --password-stdin
-          done
+          sh ci/retry.sh docker pull "$PROXIC_CI_IMAGE"
+          bash ci/test-stack.sh ci
       # Three decks of ci/decks.json (spec 0228): the speed game's, the WebP pictures' and the whole game's.
       - name: Build the three deck packages
         run: |
@@ -1227,6 +1202,18 @@ jobs:
         env:
           PROXIC_REPORT_LABEL: ${{ matrix.engine }}
         run: node ci/flaky-report.mjs frontend/playwright-report/hidden-tab.json frontend/playwright-report/webp-pictures.json frontend/playwright-report/whole-game.json frontend/playwright-report/pages-0259.json
+      # Spec 0280: passed, but used half or more of the time allowed -- the next flake.
+      # Report only; the rows are kept 30 days.
+      - name: Close calls
+        if: ${{ !cancelled() }}
+        run: node ci/close-calls.mjs frontend/playwright-report/hidden-tab.json frontend/playwright-report/webp-pictures.json frontend/playwright-report/whole-game.json frontend/playwright-report/pages-0259.json --out "$RUNNER_TEMP/close-calls.json"
+      - uses: actions/upload-artifact@v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: close-calls-${{ matrix.engine }}
+          path: ${{ runner.temp }}/close-calls.json
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Server log, if anything failed
         if: failure() || cancelled()
         run: docker compose -f docker-compose.yml -f docker-compose.ci.yml logs --tail 200 arena-server
@@ -1267,11 +1254,19 @@ jobs:
     needs: [changes, build, checks, server-tests, mechanics-lab, questions-asked, group-witness, browser-tests, engines]
     # Only main publishes. A pull request gets the full gate and
     # changes nothing anyone can deploy. A documentation-only push tests
-    # no image, so it promotes none; success() keeps a skipped or failed
-    # need from ever reaching here.
+    # no image, so it promotes none. Every need must have succeeded --
+    # unless this exact commit passed every part on its test branch
+    # (spec 0280, ci/tested.py), when they are skipped and the image that
+    # passed there (ci-<sha>) is promoted. A failed or cancelled need
+    # never reaches here.
     if: >-
-      success() && needs.changes.outputs.code == 'true'
+      !cancelled() && !failure() && needs.changes.outputs.code == 'true'
       && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+      && (needs.changes.outputs.tested == 'true'
+          || (needs.build.result == 'success' && needs.checks.result == 'success'
+              && needs.server-tests.result == 'success' && needs.mechanics-lab.result == 'success'
+              && needs.questions-asked.result == 'success' && needs.group-witness.result == 'success'
+              && needs.browser-tests.result == 'success' && needs.engines.result == 'success'))
     timeout-minutes: 15
     steps:
       # Only ci/, for the sign-in script; nothing here builds.

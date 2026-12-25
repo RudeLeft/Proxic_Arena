@@ -23,7 +23,13 @@
 //
 // ci/preflight.mjs (spec 0152) deals its specs over the local stacks with
 // the same dealing (dealFiles), any spec file weighted by its seconds here.
-import { readFileSync, readdirSync } from "node:fs";
+//
+// Spec 0280 (Decision 156, TESTING.md T11): the speed test (DAILY below) is
+// dealt to no push machine. It runs once a day on its own
+// (.github/workflows/speed-daily.yml), judged on the median of 5 games, so a
+// shared machine's slow minute never holds up a push or a release; --check
+// proves the daily workflow runs every spec held back here.
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -33,11 +39,17 @@ export const MATCH_SPEC = /^match[^\\/]*\.spec\.ts$/;
 
 const durations = JSON.parse(readFileSync(join(root, "ci", "browser-durations.json"), "utf8"));
 
+/** Game specs that run in the daily speed run, never on a push machine (spec 0280). */
+export const DAILY = ["match-speed.spec.ts"];
+
 /** Every game spec file name, sorted. */
-export const matchSpecs = () =>
+export const allMatchSpecs = () =>
   readdirSync(join(root, "frontend", "e2e"))
     .filter((name) => MATCH_SPEC.test(name))
     .sort();
+
+/** The game specs a push runs: every one but the daily speed run's. */
+export const matchSpecs = () => allMatchSpecs().filter((name) => !DAILY.includes(name));
 
 /** A spec file's measured seconds (a game spec's on CI; another's, measured locally), or the default. */
 export const weightOf = (name) =>
@@ -87,7 +99,17 @@ export const fileFilter = (name) => `[\\\\/]${escape(name)}$`;
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const args = process.argv.slice(2);
   if (args[0] === "--check") {
+    // The daily run's specs exist and its workflow runs each one.
+    const daily = join(root, ".github", "workflows", "speed-daily.yml");
+    const text = existsSync(daily) ? readFileSync(daily, "utf8") : "";
+    for (const name of DAILY) {
+      if (!allMatchSpecs().includes(name) || !text.includes(name)) {
+        console.error(`${name} is held back from the push machines but .github/workflows/speed-daily.yml does not run it`);
+        process.exit(1);
+      }
+    }
     checkDeal(matchSpecs(), Number(args[1]), "game specs");
+    console.log(`daily, not on a push machine: ${DAILY.join(" ")} (.github/workflows/speed-daily.yml)`);
     if (args[2] === "--other") checkDeal(otherSpecs(), Number(args[3]), "page specs");
   } else {
     const other = args[0] === "--other";

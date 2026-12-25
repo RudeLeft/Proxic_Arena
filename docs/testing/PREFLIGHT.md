@@ -1,19 +1,31 @@
 # The local preflight
 
-Spec 0152 (`docs/features/0152-faster-testing.md`). One command, run before
-every push, that finds here what CI would find after it: the gate, every
-deck CI builds, every page spec, the game specs the change touches, and the
-speed specs, on four local test stacks at once. AGENTS TEST-013 item 1
-names it.
+Spec 0152 (`docs/features/0152-faster-testing.md`), made the quick check
+by spec 0280 (`docs/features/0280-unified-test-plan.md`, Decision 156).
+Run before every push (AGENTS TEST-013 item 1): the gate, then the browser
+spec files the change itself edits, on one local test stack. Expect about
+15 minutes.
+
+Everything else runs on GitHub before main. `node ci/test-first.mjs`
+pushes the commit (on top of origin/main) to a test branch `test/<sha>`,
+runs the whole of `ci.yml` there, and fast-forwards main to that commit
+only when every part passed (TEST-013 item 2). Main's own run of it then
+only promotes the image that passed. This PC no longer replays GitHub's
+tests: that took up to 2 hours, and 14 of 22 runs failed (2026-12-24).
 
 ```text
-node ci/preflight.mjs                 this change (against origin/main)
-node ci/preflight.mjs --all           every game spec: TEST-013's once-per-release full run
+node ci/preflight.mjs                 the quick check (against origin/main)
+node ci/preflight.mjs --speed         and the speed specs, alone at the end, on this PC's limits
+node ci/preflight.mjs --full          the old whole local replay (every page spec, the touched
+                                      game specs, four stacks): only when GitHub cannot run
+node ci/preflight.mjs --full --all    the same with every game spec
 node ci/preflight.mjs --base <ref>    against another base (the merge base with HEAD)
 node ci/preflight.mjs --plan          what it would run and why; runs nothing
-node ci/preflight.mjs --stacks b,c    other stacks (default b,c,d,e)
+node ci/preflight.mjs --stacks c      another stack (quick: b; --full: b,c,d,e)
 node ci/preflight.mjs --keep-going    the browser specs even when the gate failed
 node ci/preflight.mjs --out <dir>     its files there instead of .preflight/<time>/
+node ci/test-first.mjs                then: GitHub's whole run on a test branch, main on green
+node ci/test-first.mjs --no-push      GitHub's run only; main is not moved
 ```
 
 Run it from the project folder (or a worktree), in a shell with the
@@ -24,8 +36,8 @@ export JAVA_HOME=<a Java 25> JAVA_HOME_25_X64=<the same Java 25>
 export PATH="<that Java 25>/bin:$PATH" GRADLE_OPTS=-Dorg.gradle.java.home=<a Java 17>
 ```
 
-It needs `.env` in the checkout (the stacks read it; the preflight never
-does), Docker, Maven with Forge's jars in the local repository (`mvn -o`),
+It needs `.env` in the checkout when a browser spec runs (the stack reads
+it; the preflight never does), Docker, Maven with Forge's jars in the local repository (`mvn -o`),
 Python 3, Node, and libwebp's `dwebp` on the PATH (the server's deck tests
 read WebP pictures with it; on Windows, Google's libwebp build, its `dwebp`
 only -- see `ci/expected-skips-local.txt`). Logs, Playwright's reports and a `summary.md` go to
@@ -36,24 +48,27 @@ everything ran and passed.
 
 1. **Selects.** The change is every file that differs from the merge base
    with `--base` (default `origin/main`), with uncommitted and new files.
-   The touch map (`ci/touch-map.json`, read by `ci/touch.mjs`) gives each
+   Quick: the browser spec files among them (`frontend/e2e/*.spec.ts`); a
+   change that edits none starts no stack. `--full`: the touch map (`ci/touch-map.json`, read by `ci/touch.mjs`) gives each
    file the specs and speed measures it needs; a file it does not know
    selects every game spec (the safe default) and is named in the summary.
    Documentation alone (CI's own rule, `ci/changes.py`) needs no browser
    run. Try it alone: `node ci/touch.mjs [--base <ref> | --range a..b |
    --files a,b]`.
 2. **At once:**
-   - **The image, once.** `docker compose build` for the first stack, then
-     the same image tagged for the others, and each stack started from it
-     with `bash ci/local-stack.sh <letter> --no-build`: its own compose
+   - **The image, once.** `docker build` (the gate takes the Forge worker
+     from it), tagged for each stack used, and each stack started from it
+     with `bash ci/test-stack.sh <letter> --no-build`, the script GitHub's
+     browser machines start theirs with (`bash ci/test-stack.sh ci`) and
+     the one compose file (`docker-compose.ci.yml`): its own compose
      project, database and CI's six test accounts, on 8080 + the letter's
-     place (b 8081, c 8082, d 8083, e 8084), with CI's server settings
-     (spectator deltas on, every delta checked). Stack A (`proxic-arena`,
-     8080) is the owner's and is never touched; `ci/local-stack.sh` refuses
-     the letter a.
+     place (b 8081, c 8082, d 8083, e 8084), with CI's server settings.
+     Stack A (`proxic-arena`, 8080) is the owner's and is never touched;
+     `ci/test-stack.sh` refuses the letter a.
    - **The decks.** Every deck of `ci/decks.json`, the one list CI's
      browser machines build from too (`ci/ci-decks.mjs`; spec 0228), so a
-     deck CI gains is built here at once. A deck that cannot be built stops the browser run.
+     deck CI gains is built here at once. A deck that cannot be built stops
+     the browser run. Not built when no browser spec runs.
    - **The gate.** The worker tests in both orders; ktlint, detekt and a
      compile, then the server tests in CI's three parts at once
      (`-PtestShard=1|2|3`, each with its own results, `-PtestResults`),
@@ -67,35 +82,26 @@ everything ran and passed.
      and every script step of CI's "Static analysis and unit tests" job, read
      from `ci.yml`: the wording check of the source, the doc references and
      every self-test among them.
-3. **The browser specs**, once the gate has passed: every spec of the
+3. **The browser specs**, once the gate has passed. Quick: the change's own
+   spec files on the one stack. `--full`: every spec of the
    `other` project and the selected game specs, dealt over the stacks by
    measured time (`ci/browser-shard.mjs` `dealFiles`, the seconds in
    `ci/browser-durations.json`), one Playwright run per stack, each with
    its own output folder and report. No retries (TEST-013 item 4: locally,
    none).
-4. **The speed specs, alone and last** (`touch-map.json` `speed`:
-   `match-speed` when selected, `bench-scenes` always), one after the other
-   on the first stack, every other stack idle: their assertions are timing
-   budgets.
+4. **The speed specs, alone and last**, only with `--speed`, or when the
+   change edits one (`touch-map.json` `speed`: `match-speed`,
+   `bench-scenes`; `--full` also runs `bench-scenes` when selected), one
+   after the other on the first stack: their assertions are timing budgets.
+   On GitHub match-speed runs on no push: `.github/workflows/speed-daily.yml`
+   plays it once a day on 5 machines and judges the median of each number
+   (`ci/speed-median.mjs`, the limits in `frontend/e2e/speed-budgets.ts`).
 5. **The skips.** Any browser skip that CI does not make fails the
    preflight (`ci/check-browser-skips.mjs` against
    `ci/expected-browser-skips.txt`, the list CI's own machines are held to).
    A deck that was not built, or a stack set up differently from CI's, shows
    up here instead of as a quiet green.
-6. **The Mechanics Lab, on CI from a branch** (spec 0269, Decision 146),
-   only when the change touches a file the Lab can see: the worker,
-   `forge_patches/`, `forge-pin.properties`, `Test Deck/`, `scripts/lab*.py`,
-   any script CI's Lab job runs, or the Lab's own CI files (`ci/lab-first.mjs`
-   `labTouched`; `node ci/lab-first.mjs --touched` says whether a change
-   needs it). The change must be committed: the preflight then pushes HEAD
-   to `refs/heads/lab-first/<sha>`, starts `ci.yml` there with `lab_only`
-   (the image build, the four Lab machines and the two jobs that read their
-   games; nothing else), does everything above meanwhile, waits for the run
-   (about 25-35 minutes) and deletes the branch. It fails unless every Lab
-   machine, the build and both readers passed; a passed run of the same
-   commit is reused. Not played here: one Lab game needs about 1 GB, and
-   beside the stacks this PC had about 4 GB free (2026-12-23).
-7. **The summary**: what was selected and why, the gate step by step, each
+6. **The summary**: what was selected and why, the gate step by step, each
    stack's files, times and counts, the skips, and the speed comparisons
    the change needs (`node ci/measure.mjs touched`).
 
@@ -120,4 +126,14 @@ pages) still runs it.
   the reason; CI fails on an unlisted one (its browser machines run the
   same check).
 - The self-tests (`node ci/preflight.mjs --self-test`, `ci/touch.mjs`,
-  `ci/ci-decks.mjs`, `ci/check-browser-skips.mjs`) run in CI's checks job.
+  `ci/ci-decks.mjs`, `ci/check-browser-skips.mjs`, `ci/test-first.mjs`,
+  `ci/tested.py`, `ci/speed-median.mjs`, `ci/close-calls.mjs`) run in CI's
+  checks job.
+
+## Close calls
+
+Every browser machine on GitHub lists the tests that passed after using
+half or more of their time, or of their longest step's
+(`ci/close-calls.mjs`, report only, kept 30 days as `close-calls-*`). A
+test that keeps coming close is the next flake: it gets a row before it
+fails (TEST-013 item 4).
