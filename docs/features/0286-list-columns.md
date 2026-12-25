@@ -1,6 +1,6 @@
 # 0286 — The List's columns (Phase 13, P13-13)
 
-**Status:** Built, not released. Approved (Decision 163, 2026-12-25), under the locked Phase 13 paper (Decision 143),
+**Status:** Built, released in 1.130.0 (2026-12-25). Approved (Decision 163, 2026-12-25), under the locked Phase 13 paper (Decision 143),
 "Steps 10-13 — The extras". The canvas is `local/notes/canvases/canvas-86-list-columns/index.html`.
 
 ## What players see
