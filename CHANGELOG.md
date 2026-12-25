@@ -4,6 +4,13 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.134.0 — 2026-12-25
+
+- **Build a New Deck, right from Deck Depot.** A gold button at the top of your library opens the Deck Builder with a new, empty deck. A player with no decks yet sees the same button.
+- **Linked computers are gone.** Decks are now built in Arena, so the Windows Deck Builder can no longer send decks here, and every linked computer was removed. The Account and Admin pages no longer list them.
+- **Your decks stay.** Every deck in Deck Depot keeps its cards, pictures, record and shares. To bring a deck that is only in the Windows app, paste its card list into the Deck Builder.
+- **A shorter invitation email:** the welcome, the button to create an account, and when the link expires.
+
 ## 1.133.0 — 2026-12-25
 
 - **Sharp pictures for every deck.** Admin, Cards and Pictures has a new Deck Pictures panel for decks sent from the Windows app. Check the Decks lists every deck and what would change, and changes nothing. Replace the Pictures then does one deck at a time; a deck in a game waits until the game ends.

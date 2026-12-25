@@ -1,6 +1,6 @@
 # 0291 — Deck Depot leads to the Deck Builder (Phase 13)
 
-**Status:** Building. Approved (Decision 168, 2026-12-25), under the locked Phase 13 paper (Decision 143); it moves the
+**Status:** Built, released in 1.134.0 (2026-12-25). Approved (Decision 168, 2026-12-25), under the locked Phase 13 paper (Decision 143); it moves the
 removals of Step 16 forward. The canvas is `local/notes/canvases/canvas-91-depot-builder/index.html`.
 
 ## What players see
