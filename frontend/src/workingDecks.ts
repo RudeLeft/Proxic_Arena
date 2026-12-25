@@ -18,6 +18,12 @@ export interface WorkingSummary {
   displayName: string;
   cards: number;
   updatedAt: string;
+  /** Spec 0284 -- its place among the open tabs; absent while it is put away. */
+  tab?: number | null;
+  /** It came from a Deck Depot deck, or was put there. */
+  inDepot?: boolean;
+  /** Cards changed since, for an open tab. */
+  changed?: number;
 }
 
 export interface WorkingOrigin {
@@ -96,6 +102,32 @@ export async function newWorkingDeck(fetchFn: typeof fetch = fetch): Promise<Wor
     return response.ok ? await body<WorkingDeck>(response) : null;
   } catch {
     return null;
+  }
+}
+
+/** Spec 0284 -- Make a copy: the new working deck. */
+export async function copyWorkingDeck(
+  id: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<WorkingDeck | null> {
+  try {
+    const response = await apiFetch(`/api/working-decks/${id}/copy`, { method: "POST" }, fetchFn);
+    return response.ok ? await body<WorkingDeck>(response) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Spec 0284 -- the open tabs, in order. A failure costs only the next visit's tabs. */
+export async function saveTabs(decks: string[], fetchFn: typeof fetch = fetch): Promise<void> {
+  try {
+    await apiFetch(
+      "/api/working-decks/tabs",
+      { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify({ decks }) },
+      fetchFn,
+    );
+  } catch {
+    // Nothing on this page depends on it.
   }
 }
 

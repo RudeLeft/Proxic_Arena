@@ -177,6 +177,8 @@ How (spec 0272, migration V054):
 - Names stay unique per player across Deck Depot **and** working decks (the Windows app's name
   check included); a Depot deck and its own working deck share one, and renaming the Depot deck
   renames its working deck. A taken name is refused with the next free one offered ("Goblins 2").
+- `working_deck.tab_position` (spec 0284, migration V056) is a deck's place among the page's open tabs, empty
+  while it is put away. A tab's **Make a copy** makes a working deck under the next free name, linked to nothing.
 - A deck put in from the builder has no package checksum (`package_sha256` NULL, source
   "Deck Builder"): the once-per-package rule is the import's, and a builder deck is no package.
 

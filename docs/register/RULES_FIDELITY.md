@@ -165,6 +165,7 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0281 | Card list and Card pictures wording on the Admin page (Decision 157) | Presentation only: words and a percentage on the Admin page; no rule, no game | Faithful |
 | 0282 | The Deck Builder for every player (Gate A, Decision 158) | Presentation only: who may open the Deck Builder page and print proxies; no rule, no game; the Open Format policy (FMT-002) unchanged | Faithful |
 | 0283 | Comparing printings side by side (Decision 160) | Presentation only: the Deck Builder page; copies go through the deck's own save and check, so the Open Format policy (FMT-002) is unchanged | Faithful |
+| 0284 | Deck tabs (Decision 161) | Presentation only: which working decks are open on the Deck Builder page, and a copy of one; no game reads a working deck, so the Open Format policy (FMT-002) is unchanged | Faithful |
 
 ## Summary
 

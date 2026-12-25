@@ -317,7 +317,7 @@ test.afterAll(() => {
   if (slotWasEmpty) sql("UPDATE card_list_state SET live_slot = NULL WHERE id = 1");
 });
 
-const column = (page: Page) => page.locator(".pa-builder-deck");
+const column = (page: Page) => page.locator(".pa-builder-deck:visible");
 const line = (page: Page, name: string) =>
   column(page).locator(".pa-builder-line", {
     has: page.locator(".pa-builder-card", { hasText: new RegExp(`^${name}$`) }),

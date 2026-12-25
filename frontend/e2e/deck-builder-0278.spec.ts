@@ -1,6 +1,6 @@
 // Spec 0278 (Phase 13 step 8, Decision 154, Canvas 80) -- decklists in and
 // out by real clicks, as the administrator RudeLeft, with the canvas's Rakdos
-// Goblins list copied from Moxfield: From a list beside New deck; the list
+// Goblins list copied from Moxfield: From a list under the tabs' +; the list
 // pasted into the box and read as it arrives ("56 of 60 main-deck cards
 // found", the Goblin Guid line and the Lightning Bolt (ASTX) 76s swap named
 // beside the box, each marked on its own row, the Maybeboard named); the typo
@@ -21,7 +21,7 @@ import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { emailOf, signIn, testUser } from "./helpers";
+import { emailOf, fromPlus, signIn, testUser } from "./helpers";
 
 const container = process.env.PROXIC_E2E_CONTAINER;
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
@@ -185,7 +185,7 @@ const reading = (page: Page) => win(page).locator(".pa-db-list-read");
 const counts = (page: Page) => reading(page).locator(".pa-db-list-counts span");
 const box = (page: Page) => win(page).getByLabel("The list");
 const marked = (page: Page, kind: "red" | "gold") => win(page).locator(`.pa-db-list-${kind}`);
-const column = (page: Page) => page.locator(".pa-builder-deck");
+const column = (page: Page) => page.locator(".pa-builder-deck:visible");
 
 const shot = async (page: Page, name: string) => {
   mkdirSync(SHOTS, { recursive: true });
@@ -197,7 +197,7 @@ async function openBuilder(page: Page, height = 1080) {
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await signIn(page);
   await page.goto("/deck-builder");
-  await expect(page.getByRole("button", { name: "From a list" })).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator(".pa-db-tab-plus")).toBeVisible({ timeout: 60_000 });
 }
 
 /** Copies [text] and pastes it into the box, as Pat pastes what Moxfield copied. */
@@ -221,7 +221,6 @@ async function nothingCut(page: Page): Promise<string[]> {
       ".pa-db-list-part-head",
       ".pa-db-list-foot .pa-btn",
       ".pa-db-list-hint",
-      ".pa-builder-list .pa-panel-head .pa-btn",
     ];
     for (const el of document.querySelectorAll<HTMLElement>(one.join(","))) {
       if (el.getBoundingClientRect().width === 0) continue;
@@ -260,7 +259,7 @@ test("a pasted list is read as it arrives, its slip fixed in the box, and made i
 }) => {
   test.setTimeout(180_000);
   await openBuilder(page);
-  await page.getByRole("button", { name: "From a list" }).click();
+  await fromPlus(page, "From a list");
   await expect(win(page).locator(".pa-db-window-title")).toHaveText("New deck from a list");
   await expect(win(page).getByLabel("Deck name")).toHaveValue("Pasted deck");
   await expect(win(page).getByRole("button", { name: "Make the deck" })).toBeDisabled();
@@ -329,7 +328,7 @@ test("Download saves the open deck as a .txt file, and pasted back it makes the 
 }) => {
   test.setTimeout(180_000);
   await openBuilder(page);
-  await page.locator(".pa-builder-deck-name", { hasText: DECK }).first().click();
+  await page.locator(".pa-db-tab-name", { hasText: DECK }).first().click();
   await expect(column(page).locator(".pa-builder-name")).toHaveText(DECK);
   const saving = page.waitForEvent("download");
   await column(page).getByRole("button", { name: "Download" }).click();
@@ -351,8 +350,7 @@ test("Download saves the open deck as a .txt file, and pasted back it makes the 
   await shot(page, "saved-line-download");
 
   // Pasted back: every line found, nothing marked, the name read from its first line.
-  await page.getByRole("button", { name: /Your decks/ }).click();
-  await page.getByRole("button", { name: "From a list" }).click();
+  await fromPlus(page, "From a list");
   await paste(page, text);
   await expect(counts(page)).toHaveText([
     "60 of 60 main-deck cards found",
@@ -372,7 +370,7 @@ test("Upload a .txt file and a .txt file dropped on the box are read as a paste 
 }) => {
   test.setTimeout(120_000);
   await openBuilder(page);
-  await page.getByRole("button", { name: "From a list" }).click();
+  await fromPlus(page, "From a list");
   // A Moxfield-style file as Notepad saves it: a byte-order mark, Windows line ends.
   const bytes = Buffer.concat([
     Buffer.from([0xef, 0xbb, 0xbf]),
@@ -426,7 +424,7 @@ test("Upload a .txt file and a .txt file dropped on the box are read as a paste 
 
 test("the window fits at 1920 x 947 with nothing cut or wrapped", async ({ page }) => {
   await openBuilder(page, 947);
-  await page.getByRole("button", { name: "From a list" }).click();
+  await fromPlus(page, "From a list");
   await paste(page, LIST);
   await expect(counts(page)).toHaveText([
     "56 of 60 main-deck cards found",

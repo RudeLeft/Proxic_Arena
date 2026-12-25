@@ -6427,9 +6427,6 @@ main.pa-main.pa-account {
   padding: var(--space-6) 0;
   border-bottom: 1px solid var(--pa-line-soft);
 }
-.pa-builder-decks .pa-builder-open .pa-builder-deck-name {
-  color: var(--pa-brass);
-}
 .pa-builder-deck-name {
   flex: 1 1 auto;
   justify-content: space-between;
@@ -6670,8 +6667,8 @@ main.pa-main.pa-db {
 }
 /* Spec 0275 (Decision 151 Q6 A) -- the deck column does not scroll as a
    whole: its top stays, its list scrolls inside it. With no deck open the
-   page's list of decks fills it and scrolls; with one open the list folds to
-   a bar at the top, opened over the column. */
+   page's list of decks fills it and scrolls (spec 0284: with one open, the + beside the
+   tabs holds them). */
 .pa-db-deck {
   display: flex;
   flex-direction: column;
@@ -6682,28 +6679,209 @@ main.pa-main.pa-db {
   overflow-y: auto;
   scrollbar-width: thin;
 }
-.pa-db-deck > .pa-builder-list-folded {
-  padding: 0;
+
+/* Spec 0284 (Phase 13 step 11, Decision 161, Canvas 84) -- the deck tabs: on
+   the line under the page's title, beside it. The open tab is lit; a tab
+   narrows to 120 before the row uses its button for the rest. */
+.pa-db .pa-page-head {
+  flex-wrap: nowrap;
+}
+.pa-db-tabs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-4);
+  margin-bottom: calc(-1 * var(--space-16));
+}
+.pa-db-tab-place {
+  position: relative;
+  flex: none;
+}
+.pa-db-tab {
+  flex: 0 1 auto;
+  min-width: 120px;
+  max-width: 340px;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 var(--space-6) 0 0;
+  border: 1px solid var(--pa-line);
+  border-bottom: 0;
+  border-radius: var(--radius-8) var(--radius-8) 0 0;
+  background: var(--pa-panel);
+}
+.pa-db-tab-open {
+  flex-shrink: 0;
+  border-color: var(--pa-brass);
+  background: var(--c-slate-15);
+}
+.pa-db-tab .pa-db-tab-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: 100%;
+  margin: 0;
+  padding: 0 var(--space-4) 0 var(--space-14);
   border: 0;
-  border-bottom: 1px solid var(--pa-line-soft);
-  border-radius: 0;
   background: transparent;
+  font: 600 var(--pa-size-base) / 1.3 var(--pa-text);
+  color: var(--pa-muted);
+  cursor: pointer;
 }
-.pa-db-deck > .pa-builder-list-open {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 3;
-  max-height: 70%;
-  box-shadow: 0 14px 30px rgb(var(--c-black-rgb) / 60%);
+.pa-db-tab-open .pa-db-tab-name,
+.pa-db-tab:hover .pa-db-tab-name:not(:disabled) {
+  background: transparent;
+  color: var(--pa-ink-hi);
 }
-.pa-builder-fold-title {
+.pa-db-tab-name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pa-db-tab-name > i {
+  flex: none;
+}
+.pa-db-tab .pa-db-tab-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 28px;
   margin: 0;
   padding: 0;
   border: 0;
+  border-radius: var(--radius-4);
   background: transparent;
-  font: inherit;
-  color: inherit;
+  font: 400 var(--pa-size-sm) / 1 var(--pa-text);
+  color: var(--pa-muted);
   cursor: pointer;
+}
+.pa-db-tab .pa-db-tab-more {
+  color: var(--pa-brass);
+}
+.pa-db-tab-more path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+.pa-db-tab .pa-db-tab-btn:hover {
+  background: var(--c-slate-28);
+  color: var(--pa-ink-hi);
+}
+.pa-db-tabs .pa-db-tab-plus,
+.pa-db-tabs .pa-db-tab-all {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-8) var(--radius-8) 0 0;
+  background: linear-gradient(180deg, var(--c-main-top), var(--c-main-bottom));
+  font: 700 var(--pa-size-xl) / 1 var(--pa-text);
+  color: var(--c-main-ink);
+  cursor: pointer;
+}
+.pa-db-tabs .pa-db-tab-all {
+  border: 1px solid var(--pa-line);
+  border-bottom: 0;
+  background: var(--pa-panel);
+  color: var(--pa-ink);
+}
+.pa-db-tabs .pa-db-tab-plus:hover:not(:disabled) {
+  background: linear-gradient(180deg, var(--c-main-top), var(--c-main-bottom));
+  color: var(--c-main-ink);
+  filter: brightness(1.08);
+}
+.pa-db-tabs .pa-db-tab-all:hover:not(:disabled) {
+  background: var(--c-slate-15);
+  color: var(--pa-ink-hi);
+}
+.pa-db-tab-tip {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 6;
+  padding: var(--space-4) var(--space-9);
+  border: 1px solid var(--c-slate-28);
+  border-radius: var(--radius-4);
+  background: var(--c-slate-15);
+  font: 400 var(--pa-size-sm) / 1.3 var(--pa-text);
+  color: var(--pa-ink);
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgb(var(--c-black-rgb) / 50%);
+  pointer-events: none;
+}
+.pa-db-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 7;
+  display: block;
+  min-width: 190px;
+  padding: var(--space-6);
+  border: 1px solid var(--c-slate-28);
+  border-radius: var(--radius-8);
+  background: var(--pa-panel);
+  box-shadow: 0 14px 30px rgb(var(--c-black-rgb) / 60%);
+}
+.pa-db-menu-plus {
+  width: 340px;
+}
+.pa-db-menu-tall {
+  max-height: 70vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.pa-db-tab-place > .pa-db-under-left {
+  left: auto;
+  right: 0;
+}
+.pa-db-menu .pa-db-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  width: 100%;
+  height: 38px;
+  margin: 0;
+  padding: 0 var(--space-12);
+  border: 0;
+  border-radius: var(--radius-4);
+  background: transparent;
+  font: 400 var(--pa-size-base) / 1 var(--pa-text);
+  color: var(--pa-ink);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pa-db-menu .pa-db-menu-item:hover {
+  background: var(--c-slate-15);
+}
+.pa-db-menu-item > span {
+  font-size: var(--pa-size-sm);
+  color: var(--pa-muted);
+}
+.pa-db-menu hr {
+  margin: var(--space-6) 0;
+  border: 0;
+  border-top: 1px solid var(--pa-line);
+}
+.pa-db-menu-label {
+  margin: 0;
+  padding: var(--space-6) var(--space-12);
+  font: 700 var(--pa-size-xs) / 1 var(--pa-display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pa-muted);
+}
+.pa-db-menu .pa-builder-decks {
+  padding: 0 var(--space-6);
+}
+/* A deck behind another tab keeps its place, out of sight. */
+.pa-db-deck > .pa-builder-deck[hidden] {
+  display: none;
 }
 
 /* Spec 0278 (Decision 154, Canvas 80) -- From a list beside New deck, and

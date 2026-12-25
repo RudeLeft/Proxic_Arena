@@ -43,6 +43,7 @@ class WorkingDecksTest {
     private lateinit var rude: UUID
     private lateinit var pat: UUID
     private val decks by lazy { WorkingDecks(dataSource) }
+    private val tabs by lazy { WorkingDeckTabs(dataSource) }
 
     /** Fifteen cards of the test list, each one English printing with a picture: (name, set, number). */
     private lateinit var cards: List<Triple<String, String, String>>
@@ -369,6 +370,44 @@ class WorkingDecksTest {
         assertEquals(1, int("SELECT version FROM imported_deck WHERE deck_id = '${shared.deckId}'"))
 
         assertEquals(pats, decks.editOwn(pat, shared.deckId), "Edit reopens the one it has")
+    }
+
+    @Test
+    fun `spec 0284 -- open tabs keep their order, a closed tab keeps its deck, and a copy stands on its own`() {
+        val burn = working(sixty())
+        assertIs<PutResult.Put>(runBlocking { put().put(rude, burn, update = false, name = "Red Burn") })
+        val fresh = decks.create(rude)
+        val pats = decks.create(pat)
+        tabs.open(pat, listOf(pats))
+
+        fun opened(owner: UUID) =
+            decks
+                .list(owner)
+                .filter { it.tab != null }
+                .sortedBy { it.tab }
+                .map { it.workingDeckId }
+        // Another player's deck is never a tab of yours, nor moved among theirs.
+        tabs.open(rude, listOf(fresh, pats, burn))
+        assertEquals(listOf(fresh.toString(), burn.toString()), opened(rude))
+        assertEquals(listOf(pats.toString()), opened(pat))
+
+        fun shown(id: UUID) = decks.list(rude).single { it.workingDeckId == id.toString() }
+        assertEquals(true to 0, shown(burn).let { it.inDepot to it.changed })
+        assertEquals(false, shown(fresh).inDepot)
+        val cut = decks.get(rude, burn)!!
+        decks.save(rude, burn, cut.revision, cut.lines.drop(1))
+        assertEquals(cut.lines.first().quantity, shown(burn).changed)
+
+        val copy = tabs.copy(rude, burn)!!
+        val made = decks.get(rude, copy)!!
+        assertEquals(cut.lines.drop(1), made.lines)
+        assertEquals("${cut.displayName} 2", made.displayName)
+        assertNull(made.originDeckId, "a copy came from no Deck Depot deck")
+        assertNull(tabs.copy(pat, burn), "another player's deck")
+
+        tabs.open(rude, emptyList())
+        assertEquals(emptyList(), opened(rude))
+        assertEquals(3, decks.list(rude).size, "closing a tab deletes nothing")
     }
 
     @Test

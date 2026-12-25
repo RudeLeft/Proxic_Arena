@@ -288,9 +288,6 @@ private fun encoded(name: String): String =
         .encode(name, Charsets.UTF_8)
         .replace("+", "%20")
 
-/** The signed-in caller: every player since Gate A (Decision 158); the /api gate refuses anybody signed out. */
-private fun RoutingContext.player(): UUID = call.attributes[PRINCIPAL_KEY].user.userId
-
 private fun RoutingContext.jobId(): UUID? =
     call.parameters["id"]?.let {
         runCatching { UUID.fromString(it) }.getOrNull()

@@ -61,6 +61,12 @@ export async function signIn(page: Page): Promise<void> {
   await expect(page).not.toHaveURL(/\/login/);
 }
 
+/** Spec 0284 -- the + beside the Deck Builder's tabs: New deck, From a list, or a deck that is put away. */
+export async function fromPlus(page: Page, name: string | RegExp): Promise<void> {
+  await page.locator(".pa-db-tab-plus").click();
+  await page.locator(".pa-db-menu-plus").getByRole("button", { name, exact: true }).click();
+}
+
 /**
  * Four more players, for tests that need more than one match at
  * once (P6-AX, P6-AY, P6-AZ). Read from match-accounts.json, which

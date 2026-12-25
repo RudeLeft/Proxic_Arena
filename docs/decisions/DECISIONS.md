@@ -638,3 +638,18 @@ approved the same day (GitHub issues 8, 11, 14 and 15).
 
 Kept from the Windows app: two at least and seven at most, exact printings in the order picked, no names or table of
 differences, an eighth refused in red with a pulse, and the card staying after an add. Spec 0283.
+
+## Decision 161 — deck tabs (Canvas 84, Phase 13 step 11)
+
+2026-12-25, the owner picked the recommended option on all four questions of Canvas 84:
+
+- **Q1 A:** the tabs sit beside the page's title.
+- **Q2 A:** the gold + holds everything: New deck, From a list, and the decks that are not open, with Delete. The
+  "Your decks" bar leaves the deck column.
+- **Q3 A:** a gold dot on a tab whose deck Deck Depot doesn't have as it is, also one never put there; pointing at the
+  tab says why.
+- **Q4 A:** a small ▾ on the open tab opens its menu (Make a copy, Close deck, Close other decks); a right click on any
+  tab opens it too.
+
+Settled on the canvas: closing a tab only puts the deck away and asks nothing; one search and one set of picks for the
+page; the open tabs are kept with the account. Spec 0284.

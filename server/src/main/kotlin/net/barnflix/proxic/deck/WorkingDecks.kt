@@ -45,6 +45,12 @@ data class WorkingDeckSummary(
     val displayName: String,
     val cards: Int,
     val updatedAt: String,
+    /** Spec 0284 -- its place among the open tabs; null while it is put away. */
+    val tab: Int? = null,
+    /** It came from a Deck Depot deck, or was put there. */
+    val inDepot: Boolean = false,
+    /** Cards changed since (Decision 149 Q5); counted for an open tab only. */
+    val changed: Int = 0,
 )
 
 sealed interface SaveResult {
@@ -69,6 +75,13 @@ sealed interface WorkingRename {
     data object Gone : WorkingRename
 }
 
+/** A new working deck's name, icon and the Depot deck (and its version) it came from. */
+internal class WorkingHead(
+    val name: String,
+    val icon: String? = null,
+    val origin: Pair<UUID, Int>? = null,
+)
+
 class WorkingDecks(
     private val dataSource: DataSource,
 ) {
@@ -79,7 +92,8 @@ class WorkingDecks(
                     """
                     SELECT w.working_deck_id, w.display_name, w.updated_at,
                            coalesce((SELECT sum(quantity) FROM working_deck_line l
-                                      WHERE l.working_deck_id = w.working_deck_id AND NOT l.sideboard), 0)
+                                      WHERE l.working_deck_id = w.working_deck_id AND NOT l.sideboard), 0),
+                           w.tab_position, w.origin_deck_id
                       FROM working_deck w WHERE w.owner_user_id = ?
                      ORDER BY lower(w.display_name)
                     """.trimIndent(),
@@ -88,12 +102,18 @@ class WorkingDecks(
                     s.executeQuery().use { r ->
                         buildList {
                             while (r.next()) {
+                                val id = r.getObject(1) as UUID
+                                val tab = (r.getObject(5) as Number?)?.toInt()
+                                val origin = r.getObject(6) as UUID?
                                 add(
                                     WorkingDeckSummary(
-                                        r.getObject(1).toString(),
+                                        id.toString(),
                                         r.getString(2),
                                         r.getInt(4),
                                         r.getTimestamp(3).toInstant().toString(),
+                                        tab,
+                                        origin != null,
+                                        if (tab == null || origin == null) 0 else changedSince(c, owner, id, origin),
                                     ),
                                 )
                             }
@@ -106,7 +126,7 @@ class WorkingDecks(
     fun create(owner: UUID): UUID =
         dataSource.inTransaction { c ->
             DeckNames.lockOwner(c, owner)
-            insert(c, owner, Head(DeckNames.nextFree(c, owner, NEW_DECK)), emptyList())
+            insert(c, owner, WorkingHead(DeckNames.nextFree(c, owner, NEW_DECK)), emptyList())
         }
 
     fun get(
@@ -193,7 +213,7 @@ class WorkingDecks(
             DeckNames.lockOwner(c, owner)
             val depot = depotDeck(c, deckId)?.takeIf { it.owner == owner } ?: return@inTransaction null
             workingOf(c, deckId)?.let { return@inTransaction it }
-            insert(c, owner, Head(depot.name, depot.icon, deckId to depot.version), depotLines(c, deckId))
+            insert(c, owner, WorkingHead(depot.name, depot.icon, deckId to depot.version), depotLines(c, deckId))
         }
 
     /**
@@ -209,41 +229,8 @@ class WorkingDecks(
         dataSource.inTransaction { c ->
             DeckNames.lockOwner(c, owner)
             val depot = depotDeck(c, deckId) ?: return@inTransaction null
-            insert(c, owner, Head(DeckNames.nextFree(c, owner, depot.name), depot.icon), depotLines(c, deckId))
+            insert(c, owner, WorkingHead(DeckNames.nextFree(c, owner, depot.name), depot.icon), depotLines(c, deckId))
         }
-
-    /** A new working deck's name, icon and the Depot deck (and its version) it came from. */
-    private class Head(
-        val name: String,
-        val icon: String? = null,
-        val origin: Pair<UUID, Int>? = null,
-    )
-
-    private fun insert(
-        c: Connection,
-        owner: UUID,
-        head: Head,
-        lines: List<WorkingLine>,
-    ): UUID {
-        val id = UUID.randomUUID()
-        c
-            .prepareStatement(
-                """
-                INSERT INTO working_deck (working_deck_id, owner_user_id, display_name, icon, origin_deck_id, origin_version)
-                VALUES (?, ?, ?, ?, ?, ?)
-                """.trimIndent(),
-            ).use { s ->
-                s.setObject(1, id)
-                s.setObject(2, owner)
-                s.setString(3, head.name)
-                s.setString(4, head.icon)
-                s.setObject(5, head.origin?.first)
-                s.setObject(6, head.origin?.second)
-                s.executeUpdate()
-            }
-        writeLines(c, id, lines)
-        return id
-    }
 
     private class Depot(
         val owner: UUID,
@@ -274,6 +261,39 @@ class WorkingDecks(
 
         /** The most copies one line holds (a deck of basic lands is under 100). */
         const val MAX_QUANTITY = 250
+
+        internal fun insert(
+            c: Connection,
+            owner: UUID,
+            head: WorkingHead,
+            lines: List<WorkingLine>,
+        ): UUID {
+            val id = UUID.randomUUID()
+            c
+                .prepareStatement(
+                    """
+                    INSERT INTO working_deck (working_deck_id, owner_user_id, display_name, icon, origin_deck_id, origin_version)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    """.trimIndent(),
+                ).use { s ->
+                    s.setObject(1, id)
+                    s.setObject(2, owner)
+                    s.setString(3, head.name)
+                    s.setString(4, head.icon)
+                    s.setObject(5, head.origin?.first)
+                    s.setObject(6, head.origin?.second)
+                    s.executeUpdate()
+                }
+            writeLines(c, id, lines)
+            return id
+        }
+
+        fun changedSince(
+            c: Connection,
+            owner: UUID,
+            id: UUID,
+            origin: UUID,
+        ): Int = read(c, owner, id)?.let { changed(depotLines(c, origin), it.lines) } ?: 0
 
         /** The working deck made from Depot deck [deckId], if any. */
         fun workingOf(

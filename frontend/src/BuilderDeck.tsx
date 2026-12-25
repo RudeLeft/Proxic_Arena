@@ -45,7 +45,23 @@ const SAVE_AFTER_MS = 2000;
 /** A failed save is tried again this often until it works. */
 const RETRY_MS = 3000;
 
+/** A closed tab's last changes are tried this often in all: a minute's lost connection. */
+const LEAVE_TRIES = 20;
+
 type SaveState = "saved" | "saving" | "offline";
+
+/**
+ * Spec 0284 -- decks whose tab closed with changes still being saved: opened
+ * again, a deck waits for them, so it never shows the list before them.
+ */
+const leaving = new Map<string, Promise<void>>();
+
+async function saveAway(id: string, revision: number, lines: WorkingLine[]) {
+  for (let i = 0; i < LEAVE_TRIES; i++) {
+    if ((await saveLines(id, revision, lines, true)).kind !== "failed") return;
+    await new Promise((done) => window.setTimeout(done, RETRY_MS));
+  }
+}
 
 /**
  * Spec 0274 -- how the page adds to the open deck: [current] is the open
@@ -59,83 +75,26 @@ export interface Adder {
   step: ((line: WorkingLine, by: number) => void) | null;
 }
 
-export function DeckList({
+/** Spec 0284 -- the player's decks as rows: a click opens one, Delete asks first. */
+export function DeckRows({
   decks,
-  failed,
-  openId,
   onOpen,
-  onRetry,
-  onNew,
-  onFromList,
   onDelete,
-  folded = false,
 }: {
-  decks: WorkingSummary[] | null;
-  failed: boolean;
-  openId: string | null;
+  decks: WorkingSummary[];
   onOpen: (id: string) => void;
-  onRetry: () => Promise<void>;
-  onNew: () => Promise<void>;
-  /** Spec 0278 -- From a list (Decision 154 Q1 C): the window that makes a deck from a pasted list or a .txt file. */
-  onFromList: () => void;
   onDelete: (id: string) => Promise<boolean>;
-  /** Spec 0275 -- with a deck open, the list folds to one bar at the column's top; a click opens it. */
-  folded?: boolean;
 }) {
   const [asking, setAsking] = useState<string | null>(null);
   const [deleteFailed, setDeleteFailed] = useState(false);
-  const [unfolded, setUnfolded] = useState(false);
-  useEffect(() => setUnfolded(false), [openId]);
-  if (folded && !unfolded)
-    return (
-      <section className="pa-section pa-builder-list pa-builder-list-folded">
-        <button type="button" className="pa-builder-fold" onClick={() => setUnfolded(true)}>
-          <span>▸ Your decks</span>
-          <b>{decks?.length ?? ""}</b>
-        </button>
-      </section>
-    );
   return (
-    <section
-      className={`pa-section pa-panel pa-builder-list${folded ? " pa-builder-list-open" : ""}`}
-    >
-      <div className="pa-panel-head">
-        <h2 className="pa-panel-title">
-          {folded ? (
-            <button
-              type="button"
-              className="pa-builder-fold-title"
-              onClick={() => setUnfolded(false)}
-            >
-              ▾ Your decks
-            </button>
-          ) : (
-            "Your decks"
-          )}
-        </h2>
-        <span className="pa-builder-list-buttons">
-          <button type="button" className="pa-btn pa-btn-sm" onClick={onFromList}>
-            From a list
-          </button>
-          <button
-            type="button"
-            className="pa-btn pa-btn-main pa-btn-sm"
-            onClick={() => void onNew()}
-          >
-            New deck
-          </button>
-        </span>
-      </div>
-      {failed && <LoadFailed text="Your decks could not be loaded." onRetry={onRetry} />}
+    <>
       {deleteFailed && (
         <p className="pa-builder-problem">That deck could not be deleted. Try again.</p>
       )}
       <ul className="pa-builder-decks">
-        {(decks ?? []).map((deck) => (
-          <li
-            key={deck.workingDeckId}
-            className={deck.workingDeckId === openId ? "pa-builder-open" : undefined}
-          >
+        {decks.map((deck) => (
+          <li key={deck.workingDeckId}>
             {asking === deck.workingDeckId ? (
               <Ask
                 ask={`Delete ${deck.displayName}?`}
@@ -170,6 +129,44 @@ export function DeckList({
           </li>
         ))}
       </ul>
+    </>
+  );
+}
+
+/** With no tab open: the player's decks, in the deck column. */
+export function DeckList({
+  decks,
+  failed,
+  onOpen,
+  onRetry,
+  onNew,
+  onFromList,
+  onDelete,
+}: {
+  decks: WorkingSummary[] | null;
+  failed: boolean;
+  onOpen: (id: string) => void;
+  onRetry: () => Promise<void>;
+  onNew: () => void;
+  /** Spec 0278 -- From a list (Decision 154 Q1 C): the window that makes a deck from a pasted list or a .txt file. */
+  onFromList: () => void;
+  onDelete: (id: string) => Promise<boolean>;
+}) {
+  return (
+    <section className="pa-section pa-panel pa-builder-list">
+      <div className="pa-panel-head">
+        <h2 className="pa-panel-title">Your decks</h2>
+        <span className="pa-builder-list-buttons">
+          <button type="button" className="pa-btn pa-btn-sm" onClick={onFromList}>
+            From a list
+          </button>
+          <button type="button" className="pa-btn pa-btn-main pa-btn-sm" onClick={onNew}>
+            New deck
+          </button>
+        </span>
+      </div>
+      {failed && <LoadFailed text="Your decks could not be loaded." onRetry={onRetry} />}
+      <DeckRows decks={decks ?? []} onOpen={onOpen} onDelete={onDelete} />
     </section>
   );
 }
@@ -190,6 +187,7 @@ type PutShown =
 
 export function DeckColumn({
   id,
+  active = true,
   onChanged,
   adder,
   onMain,
@@ -197,6 +195,8 @@ export function DeckColumn({
   onCompare,
 }: {
   id: string;
+  /** Spec 0284 -- its tab is the open one. Behind another tab it stays as it was, saving on. */
+  active?: boolean;
   onChanged: () => Promise<void>;
   /** Spec 0274 -- the results' + and Add 1 to the deck add through it. */
   adder: Adder;
@@ -216,9 +216,11 @@ export function DeckColumn({
   const lines = useRef<WorkingLine[]>([]);
   const dirty = useRef(false);
   const inFlight = useRef<Promise<void> | null>(null);
+  const gone = useRef(false);
   const timer = useRef<number | null>(null);
 
   const load = useCallback(async () => {
+    await leaving.get(id);
     const found = await getWorkingDeck(id);
     setMissing(found === null);
     if (!found) return;
@@ -260,28 +262,41 @@ export function DeckColumn({
       } else {
         dirty.current = true;
         setSave("offline");
+        if (gone.current) return;
         timer.current = window.setTimeout(() => void flush(), RETRY_MS);
       }
     })();
     inFlight.current = run;
     await run;
     inFlight.current = null;
-    if (dirty.current && timer.current === null)
+    if (dirty.current && timer.current === null && !gone.current)
       timer.current = window.setTimeout(() => void flush(), SAVE_AFTER_MS);
   }, [id, load, onChanged]);
 
-  // Leaving the page saves what is not saved yet.
+  // Leaving the page, or closing the deck's tab, saves what is not saved yet.
   useEffect(() => {
+    gone.current = false;
     const leave = () => {
       if (dirty.current) void saveLines(id, revision.current, lines.current, true);
     };
     window.addEventListener("pagehide", leave);
     return () => {
       window.removeEventListener("pagehide", leave);
-      leave();
+      gone.current = true;
       if (timer.current !== null) window.clearTimeout(timer.current);
+      if (!dirty.current && !inFlight.current) return;
+      const away = (async () => {
+        await inFlight.current;
+        if (!dirty.current) return;
+        dirty.current = false;
+        await saveAway(id, revision.current, lines.current);
+        await onChanged();
+      })().finally(() => {
+        if (leaving.get(id) === away) leaving.delete(id);
+      });
+      leaving.set(id, away);
     };
-  }, [id]);
+  }, [id, onChanged]);
 
   const change = (next: WorkingLine[]) => {
     lines.current = next;
@@ -309,7 +324,7 @@ export function DeckColumn({
 
   // Spec 0274 -- the results and the printings window add through this deck's own save.
   useEffect(() => {
-    if (!deck) return;
+    if (!deck || !active) return;
     adder.current = add;
     adder.step = step;
     for (const line of adder.waiting.splice(0)) add(line);
@@ -374,10 +389,11 @@ export function DeckColumn({
     });
   }, [shownLines]);
   useEffect(() => {
+    if (!active) return;
     const all = deck && shownOf(deck.lines, check);
     onMain?.(all && { name: deck.displayName, main: mainOrder(mainOf(all)), all });
-  }, [deck, check, onMain]);
-  useEffect(() => () => onMain?.(null), [onMain]);
+    return () => onMain?.(null);
+  }, [deck, check, onMain, active]);
   const [pointed, setPointed] = useState<Pointed | null>(null);
   const [changing, setChanging] = useState<Shown | null>(null);
   // Spec 0279 -- the print window, over the page.
@@ -408,11 +424,11 @@ export function DeckColumn({
 
   if (missing)
     return (
-      <section className="pa-section pa-panel pa-builder-deck">
+      <section className="pa-section pa-panel pa-builder-deck" hidden={!active}>
         <p className="pa-builder-problem">That deck could not be opened.</p>
       </section>
     );
-  if (!deck) return <section className="pa-section pa-panel pa-builder-deck" />;
+  if (!deck) return <section className="pa-section pa-panel pa-builder-deck" hidden={!active} />;
 
   const changed = changedLine(deck.changed);
   const waiting = deck.waits.length > 0;
@@ -430,7 +446,7 @@ export function DeckColumn({
   const pointedShown = pointed ? view.find((s) => s.key === pointed.key) : undefined;
 
   return (
-    <section className="pa-section pa-panel pa-builder-deck" ref={column}>
+    <section className="pa-section pa-panel pa-builder-deck" ref={column} hidden={!active}>
       <div className="pa-builder-top">
         <p className="pa-builder-kicker">
           Working deck · {deck.origin ? "from Deck Depot" : "new"}

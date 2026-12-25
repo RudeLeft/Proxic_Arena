@@ -25,6 +25,7 @@ import {
   signInAs,
   testUser,
   uploadPackage,
+  fromPlus,
 } from "./helpers";
 
 const container = process.env.PROXIC_E2E_CONTAINER;
@@ -100,7 +101,7 @@ const shot = async (page: Page, name: string) => {
   await page.screenshot({ path: join(SHOTS, `${name}.png`) });
 };
 
-const builder = (page: Page) => page.locator(".pa-builder-deck");
+const builder = (page: Page) => page.locator(".pa-builder-deck:visible");
 const line = (page: Page, card: string) =>
   builder(page).locator(".pa-builder-line", {
     has: page.locator(".pa-builder-card", { hasText: new RegExp(`^${card}$`) }),
@@ -219,7 +220,7 @@ test("checks 1, 2 and 6: a new deck is kept, saved through a lost connection, re
   test.setTimeout(300_000);
   await signIn(page);
   await page.goto("/deck-builder");
-  await page.getByRole("button", { name: "New deck" }).click();
+  await fromPlus(page, "New deck");
   await expect(builder(page).getByRole("button", { name: /^New deck/ })).toBeVisible();
   await builder(page)
     .getByRole("button", { name: /^New deck/ })
@@ -250,7 +251,7 @@ test("checks 1, 2 and 6: a new deck is kept, saved through a lost connection, re
   await page.close();
   const again = await context.newPage();
   await again.goto("/deck-builder");
-  await again.getByRole("button", { name: /^Forty-one/ }).click();
+  await again.locator(".pa-db-tab-name", { hasText: "Forty-one" }).click();
   await expect(builder(again).locator(".pa-builder-head")).toHaveText("Main deck41 of 60");
   await expect(builder(again).getByText("Saved", { exact: true })).toBeVisible();
   // Its printing: the picture shown when its line is pointed at.
@@ -381,7 +382,7 @@ test("checks 3 and 4: Edit, a swap kept apart from Deck Depot, Update restarts t
     data: { icon: "dragon" },
   });
   await tab.goBack();
-  await tab.getByRole("button", { name: "Red Burn", exact: true }).click();
+  await builder(tab).getByRole("button", { name: "Red Burn", exact: true }).click();
   await tab.locator(".pa-builder-rename input").fill("Red Burn Mk II");
   await tab.getByRole("button", { name: "Save name" }).click();
   await tab.getByRole("button", { name: "Put in Deck Depot" }).click();
@@ -443,8 +444,8 @@ test("check 6: a card with no picture on any printing greys the button and is na
       `SELECT ${working}, max(position) + 1, 1, '${card}' FROM working_deck_line WHERE working_deck_id = ${working}`,
   );
   try {
-    await page.goto("/deck-builder");
-    await page.getByRole("button", { name: /^Red Burn 2/ }).click();
+    const id = sql(`SELECT ${working}`);
+    await page.goto(`/deck-builder?deck=${id}`);
     await expect(page.getByText(`Waits for the picture of ${card}`)).toBeVisible();
     await expect(page.getByRole("button", { name: "Put in Deck Depot" })).toBeDisabled();
     await shot(page, "waiting-line");

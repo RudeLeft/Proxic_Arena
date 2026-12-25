@@ -121,7 +121,7 @@ describe("spec 0272: the Saved line", () => {
     await open();
     expect(text()).toContain("Saved");
     point("Lightning Bolt");
-    fireEvent.click(screen.getAllByText("+")[0]!);
+    fireEvent.click(screen.getByText("One more").closest("button")!);
     expect(text()).toContain("Saving...");
     expect(saves).toEqual([]);
     act(() => void vi.advanceTimersByTime(2000));

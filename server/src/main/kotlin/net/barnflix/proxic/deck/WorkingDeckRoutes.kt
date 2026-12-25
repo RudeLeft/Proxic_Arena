@@ -28,6 +28,8 @@ import javax.sql.DataSource
 //
 //   GET    /api/working-decks                 the player's working decks
 //   POST   /api/working-decks                 a new one ("New deck", or the next free name)
+//   PUT    /api/working-decks/tabs            spec 0284: the open tabs, in order
+//   POST   /api/working-decks/{id}/copy       spec 0284: Make a copy: the new working deck
 //   GET    /api/working-decks/printing?name=  a card's default printing (Decision 141 Q2)
 //   GET    /api/working-decks/{id}            one, with its "changed since" count and the pictures it waits for
 //   PUT    /api/working-decks/{id}/lines      autosave: the whole list, with the revision the page saw
@@ -130,6 +132,7 @@ fun Route.workingDeckRoutes(
     val desk = WorkingDesk(dataSource, depot, hall)
     route("/working-decks") {
         listRoutes(desk)
+        tabRoutes(desk)
         saveRoutes(desk)
         putRoute(desk)
         // Spec 0275 -- the deck column's warnings, groups and "Brought with the deck", for the lines as they are now.
@@ -145,12 +148,13 @@ fun Route.workingDeckRoutes(
 }
 
 /** What the routes share: the stores, and a working deck as the page sees it. */
-private class WorkingDesk(
+internal class WorkingDesk(
     val dataSource: DataSource,
     val depot: WorkingDeckPut,
     val hall: HallCache?,
 ) {
     val decks = WorkingDecks(dataSource)
+    val tabs = WorkingDeckTabs(dataSource)
     val cards = BuilderCards(dataSource)
 
     suspend fun view(
@@ -358,14 +362,14 @@ private fun Route.editRoute(desk: WorkingDesk) {
 }
 
 /** The signed-in caller: every player since Gate A (Decision 158); the /api gate refuses anybody signed out. */
-private fun RoutingContext.player(): UUID = call.attributes[PRINCIPAL_KEY].user.userId
+internal fun RoutingContext.player(): UUID = call.attributes[PRINCIPAL_KEY].user.userId
 
-private fun RoutingContext.workingId(): UUID? =
+internal fun RoutingContext.workingId(): UUID? =
     call.parameters["id"]?.let {
         runCatching { UUID.fromString(it) }.getOrNull()
     }
 
-private suspend fun RoutingContext.notFound() =
+internal suspend fun RoutingContext.notFound() =
     call.respondError(HttpStatusCode.NotFound, "DECK_NOT_FOUND", ErrorWords.NO_DECK)
 
 private suspend fun RoutingContext.nameTaken(

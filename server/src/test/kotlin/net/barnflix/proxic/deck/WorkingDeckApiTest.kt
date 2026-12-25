@@ -199,6 +199,17 @@ class WorkingDeckApiTest {
                 call(sam, "PUT", "/api/working-decks/$id/name", """{"displayName":"Mine"}""").status,
             )
             assertEquals(HttpStatusCode.NotFound, call(sam, "DELETE", "/api/working-decks/$id").status)
+            assertEquals(HttpStatusCode.NotFound, call(sam, "POST", "/api/working-decks/$id/copy").status)
+            // Spec 0284: the open tabs, over the web.
+            assertEquals(
+                HttpStatusCode.NoContent,
+                call(me, "PUT", "/api/working-decks/tabs", """{"decks":["$id"]}""").status,
+            )
+            assertTrue(call(me, "GET", "/api/working-decks").bodyAsText().contains("\"tab\":1"))
+            assertEquals(
+                HttpStatusCode.BadRequest,
+                call(me, "PUT", "/api/working-decks/tabs", """{"decks":["x"]}""").status,
+            )
             assertFalse(call(sam, "GET", "/api/working-decks").bodyAsText().contains(id))
             assertEquals(HttpStatusCode.OK, call(me, "GET", "/api/working-decks/$id").status, "still there")
         }

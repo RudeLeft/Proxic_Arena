@@ -24,7 +24,15 @@ import { test, expect, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { emailOf, secondPassword, secondUser, signIn, signInAs, testUser } from "./helpers";
+import {
+  emailOf,
+  fromPlus,
+  secondPassword,
+  secondUser,
+  signIn,
+  signInAs,
+  testUser,
+} from "./helpers";
 
 const container = process.env.PROXIC_E2E_CONTAINER;
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
@@ -238,7 +246,7 @@ test.afterAll(() => {
 
 const filters = (page: Page) => page.locator(".pa-db-filters");
 const results = (page: Page) => page.locator(".pa-db-results");
-const deck = (page: Page) => page.locator(".pa-builder-deck");
+const deck = (page: Page) => page.locator(".pa-builder-deck:visible");
 /** Spec 0275: a deck line's printing is on the picture shown when the line is pointed at. */
 async function printingOf(page: Page, name: string) {
   await deck(page)
@@ -295,7 +303,7 @@ for (const [width, height] of [
     expect(labels.indexOf("Deck Builder")).toBe(labels.indexOf("Deck Depot") + 1);
     await nav.filter({ hasText: "Deck Builder" }).click();
     await expect(page).toHaveURL(/\/deck-builder/);
-    await page.getByRole("button", { name: "New deck" }).click();
+    await fromPlus(page, "New deck");
     await deck(page)
       .getByRole("button", { name: /^New deck/ })
       .click();
@@ -435,6 +443,8 @@ for (const [width, height] of [
     const seen = (name: string) => shot(page, height === 1080 ? name : `${name}-947`);
     await page.setViewportSize({ width, height });
     await signIn(page);
+    // No deck open: its tabs put away (spec 0284).
+    sql(`UPDATE working_deck SET tab_position = NULL WHERE owner_user_id = '${userId(testUser)}'`);
     await page.goto("/deck-builder");
     await filters(page).getByPlaceholder("Part of a name").fill("zzyzx goblin");
     await page.getByRole("button", { name: "Search", exact: true }).click();

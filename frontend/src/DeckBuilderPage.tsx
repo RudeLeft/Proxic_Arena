@@ -11,7 +11,8 @@
 // Deck Depot's own close-up. Spec 0277: with a deck open, Deck stats beside
 // Pictures and List opens the deck stats window (BuilderStats). Spec 0283: two
 // to seven printings picked anywhere on the page compare side by side
-// (BuilderCompare).
+// (BuilderCompare). Spec 0284: several decks open at once, each a tab beside
+// the page's title (BuilderTabs); a deck behind its tab stays as it was.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
@@ -20,6 +21,7 @@ import { BuilderFilters } from "./BuilderFilters";
 import { BuilderFromList } from "./BuilderFromList";
 import { BuilderPrintings } from "./BuilderPrintings";
 import { BuilderResults, type Held, type View } from "./BuilderResults";
+import { BuilderTabs } from "./BuilderTabs";
 import { DeckColumn, DeckList, type Adder, type OpenMain } from "./BuilderDeck";
 import { BuilderStats, type StatLine } from "./BuilderStats";
 import { linesOf, toggled, type Compared } from "./compare";
@@ -31,9 +33,11 @@ import { LoadFailed } from "./LoadState";
 import { SearchClient, type Answer, type PagePrinting, type Sort } from "./search/client";
 import { DEFAULT_CRITERIA, type Criteria } from "./search/types";
 import {
+  copyWorkingDeck,
   deleteWorkingDeck,
   listWorkingDecks,
   newWorkingDeck,
+  saveTabs,
   type WorkingLine,
   type WorkingSummary,
 } from "./workingDecks";
@@ -44,20 +48,98 @@ export default function DeckBuilderPage() {
   const [params, setParams] = useSearchParams();
   const openId = params.get("deck");
   const [decks, setDecks] = useState<WorkingSummary[] | null>(null);
+  const [tabIds, setTabIds] = useState<string[] | null>(null);
   const [failed, setFailed] = useState(false);
   const adder = useRef<Adder>({ current: null, waiting: [], step: null }).current;
 
   const refresh = useCallback(async () => {
     const list = await listWorkingDecks();
     setFailed(list === null);
-    if (list) setDecks(list);
+    if (!list) return;
+    setDecks(list);
+    // Spec 0284 -- the tabs as they were left, on the first answer.
+    setTabIds(
+      (now) =>
+        now ??
+        list
+          .filter((d) => d.tab != null)
+          .sort((a, b) => a.tab! - b.tab!)
+          .map((d) => d.workingDeckId),
+    );
   }, []);
 
   useEffect(() => {
     void refresh();
   }, [refresh]);
 
-  const open = (id: string | null) => setParams(id ? { deck: id } : {});
+  const open = useCallback(
+    (id: string | null, replace = false) => setParams(id ? { deck: id } : {}, { replace }),
+    [setParams],
+  );
+
+  // -- the deck tabs (spec 0284) ---------------------------------------------------
+  const saving = useRef(Promise.resolve());
+  const showTabs = useCallback((ids: string[]) => {
+    setTabIds(ids);
+    saving.current = saving.current.then(() => saveTabs(ids));
+  }, []);
+  const lastOpen = useRef<string | null>(null);
+  /** The decks looked at since the page opened: their columns stay, hidden behind the open one. */
+  const [visited, setVisited] = useState<string[]>([]);
+  useEffect(() => {
+    if (!decks || !tabIds) return;
+    const known = (id: string) => decks.some((d) => d.workingDeckId === id);
+    if (openId) {
+      // Only a deck just opened gets a tab: one just closed is still in the address for a moment.
+      if (openId === lastOpen.current) return;
+      lastOpen.current = openId;
+      if (known(openId) && !tabIds.includes(openId)) {
+        showTabs([...tabIds, openId]);
+        // Its changes are counted once it is a tab: its dot.
+        void saving.current.then(refresh);
+      }
+      return;
+    }
+    // No deck in the address: the tab open last, or the one changed last.
+    const there = decks.filter((d) => tabIds.includes(d.workingDeckId));
+    const next =
+      there.find((d) => d.workingDeckId === lastOpen.current) ??
+      there.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+    if (next) open(next.workingDeckId, true);
+    else lastOpen.current = null;
+  }, [decks, tabIds, openId, open, showTabs, refresh]);
+  useEffect(() => {
+    if (openId) setVisited((ids) => (ids.includes(openId) ? ids : [...ids, openId]));
+  }, [openId]);
+  const tabs = (tabIds ?? []).flatMap((id) => decks?.find((d) => d.workingDeckId === id) ?? []);
+  const others = (decks ?? []).filter((d) => !tabIds?.includes(d.workingDeckId));
+  const columns = [
+    ...visited.filter((id) => id !== openId && tabIds?.includes(id)),
+    ...(openId ? [openId] : []),
+  ];
+
+  const close = (ids: string[]) => {
+    const now = tabs.map((d) => d.workingDeckId);
+    const left = now.filter((id) => !ids.includes(id));
+    showTabs(left);
+    setVisited((all) => all.filter((id) => !ids.includes(id)));
+    if (!openId || !ids.includes(openId)) return;
+    // Its right-hand neighbour opens, or its left one.
+    const at = now.indexOf(openId);
+    open(now.slice(at + 1).find((id) => left.includes(id)) ?? left.at(-1) ?? null);
+  };
+  const make = async (made: Promise<{ workingDeckId: string } | null>) => {
+    const deck = await made;
+    if (!deck) return false;
+    await refresh();
+    open(deck.workingDeckId);
+    return true;
+  };
+  const remove = async (id: string) => {
+    const gone = await deleteWorkingDeck(id);
+    await refresh();
+    return gone;
+  };
 
   // -- the search ---------------------------------------------------------------
   const [attempt, setAttempt] = useState(0);
@@ -121,6 +203,9 @@ export default function DeckBuilderPage() {
   // -- adding to the open deck ---------------------------------------------------
   /** A deck is being made for the first card: a second press waits for that one. */
   const making = useRef(false);
+  useEffect(() => {
+    if (openId) making.current = false;
+  }, [openId]);
   const add = async (line: WorkingLine) => {
     if (adder.current) {
       adder.current(line);
@@ -130,12 +215,7 @@ export default function DeckBuilderPage() {
     adder.waiting.push(line);
     if (openId || making.current) return;
     making.current = true;
-    const made = await newWorkingDeck();
-    if (made) {
-      await refresh();
-      open(made.workingDeckId);
-    }
-    making.current = false;
+    if (!(await make(newWorkingDeck()))) making.current = false;
   };
 
   /** The result's +: one copy of its default printing (Decision 141 Q2). */
@@ -225,6 +305,19 @@ export default function DeckBuilderPage() {
         <div>
           <h1 className="pa-page-title">Deck Builder</h1>
         </div>
+        <BuilderTabs
+          tabs={tabs}
+          others={others}
+          openId={openId}
+          failed={failed}
+          onOpen={open}
+          onClose={close}
+          onCopy={(id) => void make(copyWorkingDeck(id))}
+          onNew={() => void make(newWorkingDeck())}
+          onFromList={() => setFromList(true)}
+          onDelete={remove}
+          onRetry={refresh}
+        />
       </header>
       <div className="pa-db-layout">
         <BuilderFilters
@@ -281,40 +374,30 @@ export default function DeckBuilderPage() {
           }
         />
         <section className="pa-db-deck">
-          <DeckList
-            decks={decks}
-            failed={failed}
-            openId={openId}
-            folded={Boolean(openId)}
-            onOpen={open}
-            onRetry={refresh}
-            onFromList={() => setFromList(true)}
-            onNew={async () => {
-              const made = await newWorkingDeck();
-              if (!made) return;
-              await refresh();
-              open(made.workingDeckId);
-            }}
-            onDelete={async (id) => {
-              const gone = await deleteWorkingDeck(id);
-              if (gone && id === openId) open(null);
-              await refresh();
-              return gone;
-            }}
-          />
-          {openId ? (
+          {!openId && (
+            <DeckList
+              decks={decks}
+              failed={failed}
+              onOpen={open}
+              onRetry={refresh}
+              onFromList={() => setFromList(true)}
+              onNew={() => void make(newWorkingDeck())}
+              onDelete={remove}
+            />
+          )}
+          {!openId && <p className="pa-builder-empty">Open a deck, or make a new one.</p>}
+          {columns.map((id) => (
             <DeckColumn
-              key={openId}
-              id={openId}
+              key={id}
+              id={id}
+              active={id === openId}
               onChanged={refresh}
               adder={adder}
               onMain={setOpenMain}
               compared={compared}
               onCompare={compare}
             />
-          ) : (
-            <p className="pa-builder-empty">Open a deck, or make a new one.</p>
-          )}
+          ))}
         </section>
       </div>
       {fromList && (
