@@ -65,7 +65,7 @@ describe("the card list line", () => {
     );
   });
 
-  it("checking: how far the download is, and the list still in use", () => {
+  it("checking: which of the three steps, and the list still in use", () => {
     const lines = cardListLines(
       asCardList({
         ...base,
@@ -78,10 +78,14 @@ describe("the card list line", () => {
       now,
     );
     expect([lines.word, lines.canCheck]).toEqual(["Checking", false]);
-    expect(lines.line).toBe("Downloading Scryfall's list of Dec 23: 34%");
+    expect(lines.line).toBe("Step 2 of 3: Downloading the Dec 23 card list…");
     expect(lines.next).toBe(
-      "Still using Dec 22's list until the new one is checked and switched in. Games carry on as normal.",
+      "Games continue using the Dec 22 card list until the update is complete.",
     );
+    const step = (s: Record<string, unknown>) =>
+      cardListLines(asCardList({ ...base, updating: true, newDate: at(23, 1), ...s }), now).line;
+    expect(step({ step: "ASKING" })).toBe("Step 1 of 3: Checking Scryfall for a newer card list…");
+    expect(step({ step: "LOADING" })).toBe("Step 3 of 3: Verifying the Dec 23 card list…");
   });
 
   it("with checks off it says so and offers no Check now", () => {

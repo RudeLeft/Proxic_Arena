@@ -54,9 +54,11 @@ export interface PictureLines {
   bar: { percent: number; tone: "gold" | "grey" | "green" } | null;
   /** A red notice above the big line (the floor). */
   notice: string | null;
-  /** The quieter line under the bar. */
+  /** Under the bar: the printings Scryfall has no image for (Decision 157). */
+  gap: string | null;
+  /** The quieter line under that. */
   quiet: string | null;
-  /** Decision 147 q4 A: the top-up, first-look and no-picture lines. */
+  /** Decision 147 q4 A: the top-up and on-demand lines. */
   extras: string[];
 }
 
@@ -140,10 +142,17 @@ export function gigabytes(bytes: number): string {
 
 const count = (n: number) => n.toLocaleString("en-US");
 
-/** "about 2 h left", "about 40 min left". */
-function timeLeft(seconds: number): string {
+/** The bar's words (owner, 2026-12-25): "1.4%", "100%"; never rounded up to 100. */
+export function percentWords(percent: number): string {
+  return percent >= 100 ? "100%" : `${(Math.floor(percent * 10) / 10).toFixed(1)}%`;
+}
+
+/** "About 2 hours remaining", "About 40 minutes remaining"; before a pace, "Estimating time remaining…". */
+function timeLeft(seconds: number | null): string {
+  if (seconds === null) return "Estimating time remaining…";
   const minutes = Math.max(1, Math.round(seconds / 60));
-  return minutes < 60 ? `about ${minutes} min left` : `about ${Math.round(minutes / 60)} h left`;
+  const [n, unit] = minutes < 60 ? [minutes, "minute"] : [Math.round(minutes / 60), "hour"];
+  return `About ${n} ${unit}${n === 1 ? "" : "s"} remaining`;
 }
 
 /** "at 2:05 PM" today, "on Dec 21 at 2:05 PM" another day. */
@@ -175,22 +184,28 @@ export function extraLines(state: PictureCopyState, now: Date): string[] {
     );
   }
   lines.push(
-    `Copied today because someone opened a card before it was copied: ${count(state.copiedOnLook)}`,
-  );
-  const art =
-    state.noPicture === 0 || state.noPictureArtSeries === 0
-      ? ""
-      : state.noPictureArtSeries === state.noPicture
-        ? " (all Art Series cards)"
-        : ` (${count(state.noPictureArtSeries)} of them Art Series cards)`;
-  lines.push(
-    `Printings Scryfall has no picture for: ${state.noPicture === 0 ? "none" : count(state.noPicture)}${art}`,
+    `${plural(state.copiedOnLook, "image", "images")} copied on demand today when cards were opened.`,
   );
   return lines;
 }
 
+/** Decision 157: why the copy's whole is lower than the card list's printings. */
+export function gapLine(state: PictureCopyState): string {
+  if (state.noPicture === 0) return "Scryfall has an image for every printing.";
+  const printings = plural(state.noPicture, "additional printing", "additional printings");
+  const art =
+    state.noPictureArtSeries === 0
+      ? ""
+      : state.noPictureArtSeries === state.noPicture
+        ? state.noPicture === 1
+          ? ", an Art Series card"
+          : ", all of them Art Series cards"
+        : `, including ${plural(state.noPictureArtSeries, "Art Series card", "Art Series cards")}`;
+  return `Scryfall has no images available for ${printings}${art}.`;
+}
+
 export function pictureLines(state: PictureCopyState, now: Date): PictureLines {
-  const none = { bar: null, notice: null, quiet: null, extras: [] };
+  const none = { bar: null, notice: null, gap: null, quiet: null, extras: [] };
   if (!state.on) {
     return {
       ...none,
@@ -210,11 +225,12 @@ export function pictureLines(state: PictureCopyState, now: Date): PictureLines {
     };
   }
   const percent = state.total > 0 ? (100 * state.done) / state.total : 0;
-  const progress = `${count(state.done)} of ${count(state.total)} printings`;
+  const progress = `${count(state.done)} of ${count(state.total)} card images copied`;
   const used = `${gigabytes(state.usedBytes)} used`;
   const free = `${gigabytes(state.freeBytes)} free`;
   const floor = gigabytes(state.floorBytes).replace(".0 ", " ");
   const extras = extraLines(state, now);
+  const gap = gapLine(state);
 
   if (state.stoppedBy === "DISK_FLOOR") {
     const when = state.stoppedAt ? ` ${atWords(state.stoppedAt, now)}` : "";
@@ -228,6 +244,7 @@ export function pictureLines(state: PictureCopyState, now: Date): PictureLines {
       line: `${progress} · ${used}`,
       bar: { percent, tone: "grey" },
       quiet: null,
+      gap,
       extras,
     };
   }
@@ -241,12 +258,13 @@ export function pictureLines(state: PictureCopyState, now: Date): PictureLines {
       line: `${progress} · ${used} · ${free}`,
       bar: { percent, tone: "grey" },
       quiet: `You stopped it${when}. Resume carries on with the next printing. A card someone opens meanwhile is still copied on the spot.`,
+      gap,
       extras,
     };
   }
-  const gamesFirst = `Games get the processor first. Stops by itself below ${floor} free.`;
+  const gamesFirst = `Games receive CPU priority. Copying stops automatically if free space drops below ${floor}.`;
   if (state.running) {
-    const left = state.secondsLeft !== null ? ` · ${timeLeft(state.secondsLeft)}` : "";
+    const left = ` · ${timeLeft(state.secondsLeft)}`;
     if (state.topUp && state.runTotal !== null && state.runListDate) {
       const runPercent = state.runTotal > 0 ? (100 * (state.runDone ?? 0)) / state.runTotal : 0;
       return {
@@ -256,9 +274,10 @@ export function pictureLines(state: PictureCopyState, now: Date): PictureLines {
         notice: null,
         line:
           `Copying ${count(state.runDone ?? 0)} of ${count(state.runTotal)} after the ` +
-          `${gameDate(state.runListDate, { now })} card list update · ${used} · ${free}`,
+          `${gameDate(state.runListDate, { now })} card list update · ${used} · ${free}${left}`,
         bar: { percent: runPercent, tone: "gold" },
         quiet: gamesFirst,
+        gap,
         extras,
       };
     }
@@ -270,6 +289,7 @@ export function pictureLines(state: PictureCopyState, now: Date): PictureLines {
       line: `${progress} · ${used} · ${free}${left}`,
       bar: { percent, tone: "gold" },
       quiet: gamesFirst,
+      gap,
       extras,
     };
   }
@@ -279,9 +299,10 @@ export function pictureLines(state: PictureCopyState, now: Date): PictureLines {
       tone: "ok",
       button: null,
       notice: null,
-      line: `All ${count(state.total)} printings · ${used} · ${free}`,
+      line: `All ${count(state.total)} card images copied · ${used} · ${free}`,
       bar: { percent: 100, tone: "green" },
       quiet: null,
+      gap,
       extras,
     };
   }
@@ -299,6 +320,7 @@ export function pictureLines(state: PictureCopyState, now: Date): PictureLines {
       : state.failed > 0
         ? `${plural(state.failed, "printing", "printings")} could not be copied${why}.${retry}`
         : "The copy carries on in a moment.",
+    gap,
     extras,
   };
 }

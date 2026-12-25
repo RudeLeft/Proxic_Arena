@@ -17,6 +17,7 @@ import {
 } from "./cardList";
 import {
   fetchPictureCopy,
+  percentWords,
   pictureLines,
   pressPictureCopy,
   sharePictureCopy,
@@ -218,10 +219,14 @@ export function PicturesPanel() {
         )}
         {lines && <p className="pa-admin-pictures-line">{lines.line}</p>}
         {lines?.bar && (
-          <div className={`pa-picture-bar pa-picture-bar-${lines.bar.tone}`}>
-            <span style={{ width: `${lines.bar.percent.toFixed(1)}%` }} />
+          <div className="pa-picture-progress">
+            <div className={`pa-picture-bar pa-picture-bar-${lines.bar.tone}`}>
+              <span style={{ width: `${lines.bar.percent.toFixed(1)}%` }} />
+            </div>
+            <span className="pa-picture-percent">{percentWords(lines.bar.percent)}</span>
           </div>
         )}
+        {lines?.gap && <p className="pa-admin-pictures-next">{lines.gap}</p>}
         {lines?.quiet && <p className="pa-admin-pictures-next">{lines.quiet}</p>}
         {lines && lines.extras.length > 0 && (
           <div className="pa-picture-extras">

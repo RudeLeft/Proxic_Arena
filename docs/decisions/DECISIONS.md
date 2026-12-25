@@ -581,3 +581,23 @@ chose **A, all four stages** of the deep dive on Canvas 74 section 10:
 4. The deep dive's steps 6 and 7.
 
 The test deep dive's chat is the one test chat ("Unified; I build here"). Spec 0280.
+
+## Decision 157 — the Card list and Card pictures wording on the Admin page (Canvas 82)
+
+**Owner, 2026-12-25**, while the first card list check after 1.125.1 ran ("can we improve the wording of that"), by
+prompt and in their own words.
+
+- **Card list, while a check runs:** A, numbered steps, reworded as A1, "with no percentage in step 2 since card
+  picture section is already doing that": "Step 1 of 3: Checking Scryfall for a newer card list…", "Step 2 of 3:
+  Downloading the Dec 25 card list…", "Step 3 of 3: Verifying the Dec 25 card list…". Under it: "Games continue using
+  the Dec 24 card list until the update is complete." (with no list yet: "Games carry on as normal.").
+- **Card pictures:** the owner's own wording, after asking why it counts 119,587 printings when the card list has
+  120,319 (the other 732 have no picture at Scryfall): "12 of 119,587 card images copied · 0.4 GB used · 812 GB free ·
+  Estimating time remaining…" (later "About 14 hours remaining"); under the bar "Scryfall has no images available for
+  732 additional printings, including 162 Art Series cards.", "Games receive CPU priority. Copying stops automatically
+  if free space drops below 50 GB." and "66 images copied on demand today when cards were opened." The other states use
+  the same words ("All 119,587 card images copied").
+- **The picture bar shows its percentage** (owner: "make sure the card picture progress bar shows a percentage"),
+  at its right end, one decimal.
+
+Spec 0281.

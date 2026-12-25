@@ -7,8 +7,10 @@ import {
   alertWords,
   asPictureCopy,
   extraLines,
+  gapLine,
   gigabytes,
   pictureAlert,
+  percentWords,
   pictureLines,
 } from "./pictureCopy";
 
@@ -33,14 +35,29 @@ describe("the Card pictures panel", () => {
     const lines = pictureLines(asPictureCopy({ ...base, running: true, secondsLeft: 7400 }), now);
     expect([lines.word, lines.tone, lines.button]).toEqual(["First fill running", "warn", "Stop"]);
     expect(lines.line).toBe(
-      "61,204 of 118,305 printings · 18.2 GB used · 231 GB free · about 2 h left",
+      "61,204 of 118,305 card images copied · 18.2 GB used · 231 GB free · About 2 hours remaining",
     );
     expect(lines.bar).toEqual({ percent: (100 * 61204) / 118305, tone: "gold" });
-    expect(lines.quiet).toBe("Games get the processor first. Stops by itself below 50 GB free.");
+    expect(lines.gap).toBe(
+      "Scryfall has no images available for 162 additional printings, all of them Art Series cards.",
+    );
+    expect(lines.quiet).toBe(
+      "Games receive CPU priority. Copying stops automatically if free space drops below 50 GB.",
+    );
     // Before the fill is done there is no top-up line.
-    expect(lines.extras).toEqual([
-      "Copied today because someone opened a card before it was copied: 0",
-      "Printings Scryfall has no picture for: 162 (all Art Series cards)",
+    expect(lines.extras).toEqual(["0 images copied on demand today when cards were opened."]);
+  });
+
+  it("the time remaining: estimating before a pace, then hours or minutes", () => {
+    const left = (secondsLeft: number | null) =>
+      pictureLines(asPictureCopy({ ...base, running: true, secondsLeft }), now).line.split(
+        " · ",
+      )[3];
+    expect([left(null), left(3600), left(1500), left(60)]).toEqual([
+      "Estimating time remaining…",
+      "About 1 hour remaining",
+      "About 25 minutes remaining",
+      "About 1 minute remaining",
     ]);
   });
 
@@ -72,7 +89,7 @@ describe("the Card pictures panel", () => {
     expect(lines.notice).toBe(
       "Stopped by itself at 2:00 AM: only 49.6 GB free on the server's data disk (it stops below 50 GB). Free some space, then press Resume.",
     );
-    expect(lines.line).toBe("61,204 of 118,305 printings · 18.2 GB used");
+    expect(lines.line).toBe("61,204 of 118,305 card images copied · 18.2 GB used");
     expect(pictureAlert(state)).toBe(
       "Card pictures stopped: the disk is nearly full (49.6 GB free). Open Admin to see and resume.",
     );
@@ -95,12 +112,11 @@ describe("the Card pictures panel", () => {
     });
     const lines = pictureLines(state, now);
     expect([lines.word, lines.tone, lines.button]).toEqual(["Complete", "ok", null]);
-    expect(lines.line).toBe("All 118,305 printings · 35.4 GB used · 196 GB free");
+    expect(lines.line).toBe("All 118,305 card images copied · 35.4 GB used · 196 GB free");
     expect(lines.bar).toEqual({ percent: 100, tone: "green" });
     expect(lines.extras).toEqual([
       "Copied after the Dec 21 card list update: 412 new printings, 3 pictures Scryfall replaced",
-      "Copied today because someone opened a card before it was copied: 6",
-      "Printings Scryfall has no picture for: 162 (all Art Series cards)",
+      "6 images copied on demand today when cards were opened.",
     ]);
   });
 
@@ -119,12 +135,13 @@ describe("the Card pictures panel", () => {
         fillDone: true,
         // The top-up before it, of an earlier list.
         topUpListDate: at(20, 9),
+        secondsLeft: 900,
       }),
       now,
     );
     expect(lines.word).toBe("Top-up running");
     expect(lines.line).toBe(
-      "Copying 212 of 415 after the Dec 21 card list update · 35.4 GB used · 196 GB free",
+      "Copying 212 of 415 after the Dec 21 card list update · 35.4 GB used · 196 GB free · About 15 minutes remaining",
     );
   });
 
@@ -138,8 +155,7 @@ describe("the Card pictures panel", () => {
     };
     expect(extraLines(asPictureCopy({ ...one, copiedOnLook: 1 }), now)).toEqual([
       "Copied after the Dec 22 card list update: 1 new printing, 1 picture Scryfall replaced",
-      "Copied today because someone opened a card before it was copied: 1",
-      "Printings Scryfall has no picture for: 162 (all Art Series cards)",
+      "1 image copied on demand today when cards were opened.",
     ]);
     const lines = extraLines(
       asPictureCopy({
@@ -152,12 +168,14 @@ describe("the Card pictures panel", () => {
       now,
     );
     expect(lines[0]).toBe("Nothing new to copy after the Dec 22 card list update");
-    expect(lines[2]).toBe(
-      "Printings Scryfall has no picture for: 170 (162 of them Art Series cards)",
-    );
-    expect(extraLines(asPictureCopy({ ...base, noPicture: 0 }), now)[1]).toBe(
-      "Printings Scryfall has no picture for: none",
-    );
+    const gap = (noPicture: number, noPictureArtSeries: number) =>
+      gapLine(asPictureCopy({ ...base, noPicture, noPictureArtSeries }));
+    expect([gap(732, 162), gap(5, 0), gap(1, 1), gap(0, 0)]).toEqual([
+      "Scryfall has no images available for 732 additional printings, including 162 Art Series cards.",
+      "Scryfall has no images available for 5 additional printings.",
+      "Scryfall has no images available for 1 additional printing, an Art Series card.",
+      "Scryfall has an image for every printing.",
+    ]);
   });
 
   it("off, and waiting for the card list", () => {
@@ -184,6 +202,15 @@ describe("the Card pictures panel", () => {
     expect(lines.quiet).toBe(
       "2 printings could not be copied: Scryfall answered with an error (HTTP 404). Trying again at 3:05 PM.",
     );
+  });
+
+  it("the bar's percentage: one decimal, never rounded up to 100", () => {
+    expect([percentWords(0), percentWords(1.37), percentWords(99.96), percentWords(100)]).toEqual([
+      "0.0%",
+      "1.3%",
+      "99.9%",
+      "100%",
+    ]);
   });
 
   it("space early in a fill in MB, then GB with one decimal under 100", () => {

@@ -126,7 +126,7 @@ test("each card list line fits on one line at 1920 x 1080", async ({ page }) => 
   await answer(page, STATES["checking"]!);
   await page.goto("/admin?tab=cards");
   await expect(page.locator(".pa-admin-cards-line")).toHaveText(
-    /^Downloading Scryfall's list of .+: 34%$/,
+    /^Step 2 of 3: Downloading the .+ card list…$/,
   );
   await expect(page.getByRole("button", { name: "Check now" })).toBeDisabled();
 });
@@ -245,14 +245,17 @@ test("each Card pictures line fits on one line at 1920 x 1080", async ({ page })
     if (process.env.PROXIC_E2E_SHOTS)
       await page.screenshot({ path: join(process.env.PROXIC_E2E_SHOTS, `pictures-${name}.png`) });
   }
-  // Decision 147 q4 A: the three lines, in full words.
+  // Decision 147 q4 A, worded as Decision 157: the lines under the bar, in order.
   await pictures(page, PICTURES["complete"]!);
   await page.goto("/admin?tab=cards");
-  const extras = page.locator(".pa-picture-extras .pa-admin-pictures-next");
-  await expect(extras).toHaveText([
+  await expect(page.locator(".pa-admin-pictures-line")).toHaveText(
+    /^All 118,305 card images copied · /,
+  );
+  await expect(page.locator(".pa-picture-percent")).toHaveText("100%");
+  await expect(page.locator(".pa-admin-pictures-next")).toHaveText([
+    "Scryfall has no images available for 162 additional printings, all of them Art Series cards.",
     /^Copied after the .+ card list update: 412 new printings, 3 pictures Scryfall replaced$/,
-    "Copied today because someone opened a card before it was copied: 6",
-    "Printings Scryfall has no picture for: 162 (all Art Series cards)",
+    "6 images copied on demand today when cards were opened.",
   ]);
   await expect(page.locator(".pa-admin-pictures .pa-status-word")).toHaveText("Complete");
   await expect(page.locator(".pa-admin-pictures button")).toHaveCount(0);

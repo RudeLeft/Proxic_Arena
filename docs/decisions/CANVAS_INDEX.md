@@ -112,3 +112,4 @@ stopped at Canvas 49.)*
 
 Next free number: Canvas 79 (Canvas 74, the test deep dive, belongs to another chat). Numbers are never reused; a revised canvas is "Canvas N v2" and the
 old version is kept.
+| Canvas 82 | v1 | `canvas-82-card-check-words/index.html` | The Admin page's Card list steps while a check runs, and the Card pictures lines (why the two printing counts differ) | owner's A1 and own wording (Decision 157) |

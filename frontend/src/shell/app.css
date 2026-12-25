@@ -6352,9 +6352,22 @@ main.pa-main.pa-account {
 }
 /* Spec 0270 (Canvas 73 q3 A) -- the picture copy's bar: gold while it
    copies, grey when stopped, green when every printing is in. */
+.pa-picture-progress {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-12);
+  margin: var(--space-12) 0 var(--space-6);
+}
+.pa-picture-percent {
+  min-width: 48px;
+  color: var(--pa-muted);
+  font-size: var(--pa-size-md);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
 .pa-picture-bar {
   height: 12px;
-  margin: var(--space-12) 0 var(--space-6);
   overflow: hidden;
   border-radius: var(--radius-999);
   background: var(--c-slate-15);

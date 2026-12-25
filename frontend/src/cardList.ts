@@ -32,7 +32,6 @@ export interface CardListState {
   updating: boolean;
   /** ASKING, DOWNLOADING or LOADING, while updating. */
   step: string | null;
-  percent: number | null;
   newDate: string | null;
 }
 
@@ -71,7 +70,6 @@ export function asCardList(body: Record<string, unknown>): CardListState {
     downloadAgainAt: str(body["downloadAgainAt"]),
     updating: body["updating"] === true,
     step: str(body["step"]),
-    percent: num(body["percent"]),
     newDate: str(body["newDate"]),
   };
 }
@@ -164,19 +162,21 @@ export function cardListLines(state: CardListState, now: Date): CardListLines {
   }
   if (state.updating) {
     const day = state.newDate ? gameDate(state.newDate, { now }) : null;
+    // Decision 157 (Canvas 82, A1): numbered steps; no percentage, the
+    // picture copy's panel shows the long wait.
     const line =
       state.step === "DOWNLOADING" && day
-        ? `Downloading Scryfall's list of ${day}: ${state.percent ?? 0}%`
+        ? `Step 2 of 3: Downloading the ${day} card list…`
         : state.step === "LOADING" && day
-          ? `Checking Scryfall's list of ${day} before switching it in`
-          : "Asking Scryfall whether it has a newer list";
+          ? `Step 3 of 3: Verifying the ${day} card list…`
+          : "Step 1 of 3: Checking Scryfall for a newer card list…";
     return {
       word: "Checking",
       tone: "warn",
       line,
       failed: false,
       next: list
-        ? `Still using ${list}'s list until the new one is checked and switched in. Games carry on as normal.`
+        ? `Games continue using the ${list} card list until the update is complete.`
         : "Games carry on as normal.",
       canCheck: false,
     };
