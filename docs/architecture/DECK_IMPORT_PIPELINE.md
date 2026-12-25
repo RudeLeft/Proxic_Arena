@@ -200,7 +200,7 @@ exact name), `POST /api/cards/lines` (a pasted list's lines) and, since spec
 printing of one exact name, newest first, with its set name, artist and
 whether it has a picture). `GET /api/cards/search` also says the file's
 unpacked size (`unpacked`), so the page can say how much has arrived. All of
-`/api/cards` is for signed-in administrators only while the Deck Builder is.
+`/api/cards` is for any signed-in player (spec 0282).
 
 **The Deck Builder page (spec 0274, Decision 150).** `/deck-builder`
 (`frontend/src/DeckBuilderPage.tsx`), reached from the header's "Deck Builder"

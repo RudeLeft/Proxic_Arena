@@ -4,6 +4,11 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.126.0 — 2026-12-25
+
+- **The Deck Builder is open to every player.** A new Deck Builder button in the top bar opens a page where you search every card, build a deck, check its stats, bring a list in or download one, and put the finished deck in Deck Depot. An unfinished deck is saved as you go and is there when you come back.
+- **Edit and Print proxies in Deck Depot.** Open one of your decks to change it in the Deck Builder or to make a PDF of real-size cards to print. A deck shared with you has Edit a copy instead of Edit. Only you can see the decks you are still building.
+
 ## 1.125.2 — 2026-12-25
 
 - **Clearer words on the Admin page's Cards and Pictures.** A card list check now shows its three steps ("Step 2 of 3: Downloading the Dec 25 card list…") and says games keep the old list until the update is complete. The picture copy says how many card images are copied, about how much time is left, and why its count is lower than the card list's (Scryfall has no image for some printings). Its bar shows a percentage.

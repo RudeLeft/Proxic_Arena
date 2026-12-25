@@ -1,6 +1,6 @@
 # 0282 — The Deck Builder for every player (Gate A, Decision 158)
 
-**Status:** Built 2026-12-25. Approved (Decision 158, 2026-12-25). Under the locked Phase 13 paper (Decision 143): Gate A, then
+**Status:** Built, released in 1.126.0 (2026-12-25). Approved (Decision 158, 2026-12-25). Under the locked Phase 13 paper (Decision 143): Gate A, then
 "the Deck Builder button is opened to every player" (Decision 140 Q1).
 
 ## What players see
