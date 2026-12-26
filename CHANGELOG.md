@@ -4,6 +4,12 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.135.0 — 2026-12-26
+
+- **One rule for capital letters.** Titles, buttons, menus, settings and labels have a capital on each main word: "Build a New Deck", "Which Resolves First?", "To Blocks". It is the same on every page and in the game.
+- **Notes and messages read like a sentence:** "In the lobby", "2 attackers, 7 power".
+- **Names stay as they are.** Players', decks' and cards' names, and a card's printed words, are written exactly as before.
+
 ## 1.134.0 — 2026-12-25
 
 - **Build a New Deck, right from Deck Depot.** A gold button at the top of your library opens the Deck Builder with a new, empty deck. A player with no decks yet sees the same button.
