@@ -1,0 +1,46 @@
+# Phase 13 Exit Gate
+
+**Status: OPEN (2026-12-26).** 5 of the 13 lines hold, and 2 more do when 1.137.0 is out. What is left is under "Still needed".
+
+Phase 13 (`PHASE_13_DECK_BUILDER_LOCKED.md`, locked 2026-12-23, Decision 143): the Windows Deck Builder rebuilt as
+Arena's own Deck Builder page. Its work shipped in 1.123.0 to 1.137.0, specs 0268 to 0297 (`ROADMAP.md` has each one;
+0269, 0271, 0276 and 0280 are the test work's).
+
+## The gate, line by line
+
+| # | Line | Result | Evidence |
+|---|---|---|---|
+| 1 | Every step built and released | **Holds when 1.137.0 is out** | Steps 0 to 16: `PHASE_13_PLAN.md`, the ROADMAP rows, each spec's As built or Status line. None dropped |
+| 2 | Card data | **Needs the owner's look** | A broken, cut-off or short file leaves the old list in place: `CardListUpdateTest` (spec 0268, F-0268-D). The live check ran on 2026-12-25 once 1.125.1 could read Scryfall's changed answer. Not yet seen: a newer list that arrived by itself |
+| 3 | The mirror | **Needs the owner's look** | The owner, 2026-12-25: "All 119,587 card images copied". Not yet recorded: the space it takes on the server (41 to 42 GB expected, spec 0270), and a new set's cards arriving by themselves. A printing with no picture is refused, in a deck and on a print sheet: `deck-builder-0272.spec.ts` check 6, `deck-builder-0279.spec.ts`, `WorkingDecksTest` |
+| 3a | The rebuild | **Holds** | Spec 0289 (1.133.0): the report before the run, record, shares and room picks kept. The owner, 2026-12-26: "i upgraded all of the deck pictures"; the backup was deleted at the owner's word (Decision 170, spec 0293) |
+| 4 | Search | **Holds** | 258 searches give the Windows app's answers on every CI run (`frontend/src/search/windows.test.ts`); the same 258 over all 118,467 printings too (`NOTHING_MISSING.md`). Measured in spec 0273: slowest pick 26 ms in Chrome and Edge, 46 ms in Firefox; the card file 6.0 MB then, 6.6 MB measured 2026-12-26; memory 42 MB in Chrome and Edge. **Firefox does not let its memory be read** |
+| 5 | Saving | **Holds** | `deck-builder-0272.spec.ts`: autosave, the network cut and back, Update with its note and 0-0, Add as a New Deck, by real clicks. The page's last change is sent as the tab closes (`pagehide`) |
+| 6 | Proxies | **Needs the owner** | One printed sheet at 100%, held against a real card |
+| 7 | Gate A, open to every player, each extra seen by the owner | **Holds** | Decision 158, spec 0282 (1.126.0). The extras: comparing (Decision 160), deck tabs (161), card size (162), List columns (163), formats (164), each picked by the owner on its canvas and released on the owner's word |
+| 8 | Loading | **Holds in part** | Below |
+| 9 | Nothing missing | **Holds** | `NOTHING_MISSING.md`, signed 2026-12-26 (Decision 171): 366 rules, 25 differences, each settled |
+| 10 | Retired | **Holds when 1.137.0 is out** | Specs 0291 and 0295: the link removed, ISO-002 retired, the papers say decks are made on the Deck Builder page |
+| 11 | CI green on main for the closing release, no re-runs | **Not yet** | The closing release's run |
+| 12 | The owner accepts | **Not yet** | |
+
+## Line 8, plainly
+
+- **The Deck Builder misses Phase 11's targets.** On slow 4G its first visit takes about 37 seconds (target 2), because the
+  whole card list, 6.6 MB, comes down once so that every count is instant after it. A return visit takes 1.0 second
+  (target 0.9). On a fast line the first visit is about 1.2 seconds. The page says how much has arrived.
+- **The other menu pages and sign-in against 1.119.0**, the release that closed Phase 12, slow 4G, first visit: the Lobby, Hall, Deck Depot,
+  Account and Admin are faster (0.1 to 1.1 seconds). **Sign-in is 0.1 second slower**: it now loads Inter (Decision 165).
+  Spec 0296 Amendment 1 is part of this.
+  The game and watch pages were not compared.
+
+## Still needed
+
+1. 1.137.0 on the live server.
+2. From the owner: one proxy sheet printed at 100% and held against a real card.
+3. From the owner: what Admin's Cards and Pictures says -- how many pictures are copied, the space used, the card list's
+   date, and whether a newer list came by itself.
+4. The owner's word on line 8, and acceptance.
+
+On acceptance this paper, `PHASE_13_DECK_BUILDER_LOCKED.md` and the rest of `docs/phase-13/` move to
+`docs/history/phases/phase-13/` unedited.

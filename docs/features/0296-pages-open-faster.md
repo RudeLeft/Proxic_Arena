@@ -49,7 +49,8 @@ after:
 ## Amendment 1 (2026-12-26) — an emoji fetched a whole font
 
 The whole Inter files named no letters, so a browser that met an emoji (the Lobby's chat has 😊 on every line) fetched one,
-109 KB, and the emoji was not in it. They now name the letters they are for.
+109 KB, and the emoji was not in it. They now name the letters they are for (not the heart: the red ❤️ of the
+reactions fetched one too).
 
 **Against 1.119.0, the release that closed Phase 12:** the page files of each release behind one local server, Chrome, slow
 4G, a first visit, 5 runs in turn, the middle one, milliseconds until the page and its fonts are in:
