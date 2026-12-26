@@ -222,7 +222,7 @@ Actions are pinned by exact tag, not by commit.
 | --- | --- | --- | --- | --- |
 | Python scripts (`scripts/*.py`, `ci/*.py`) | any Python 3 with its standard library | run with `python -I` | Build | No third-party modules (checked 2026-12-02). |
 | Node scripts (`ci/*.mjs`, `scripts/*.mjs`) | Node 24 | | Build | Node's own modules, plus the project's TypeScript and Playwright. |
-| `scripts/run-production-check.ps1` | PowerShell 7 | | PC | |
+| `scripts/run-production-check.ps1` | Windows PowerShell 5.1 | | PC | |
 | `scripts/unraid-setup.sh` | the host's shell | | Host | Uses `openssl` if the host has it. |
 | Phase 0A harnesses (`spikes/forge-phase0a/*/pom.xml`: shade 3.5.3, Java 17) | historical | `spikes/` | No | Not built by anything; kept as evidence. Only the folder's `forge-upstream` path is still used, as where local tools look for Forge's files. |
 

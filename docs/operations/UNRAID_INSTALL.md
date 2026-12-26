@@ -64,7 +64,7 @@ whole requirement — not which parent folder they sit under.
 
 The repository is **public**; no credentials needed. If `git` is
 missing, install **NerdTools** from Community Applications, or copy
-the folder over SMB (it is small — 9.8 MB).
+the folder over SMB (about 56 MB, plus Git's own history).
 
 Check the commit line is the one you expect. A deployment built from
 the wrong commit is the kind of thing nobody notices for a week.

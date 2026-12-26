@@ -588,7 +588,7 @@ raw session token, the CSRF token, the password hash. The session
 recorded — a brute-force attempt is illegible without it. In the log it
 is hidden like every address (below): its first letter and where it is
 from, or the first letter alone when what was typed is not an address.
-Admin's Sign-ins page shows the whole of what was typed.
+Admin's Sign-Ins page shows the whole of what was typed.
 
 **No whole email address is in the log (spec 0246, owner 2026-12-18).**
 `LogAddresses.kt` writes every one as `p***@example.com`, on every line
