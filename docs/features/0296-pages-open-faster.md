@@ -18,6 +18,8 @@ two slowdowns that came in after Phase 11, and this spec takes them out. Nothing
 |---|---|---|
 | F-0296-A | A page is drawn when its code is in, with no time passing; at once on a second visit | `lazyPage.test.tsx` |
 | F-0296-B | A page whose code cannot be fetched shows the error screen, and Try Again fetches it | `lazyPage.test.tsx` |
+| F-0296-D | An emoji in the Lobby's chat fetches no whole Inter file (Amendment 1) | `e2e/lobby.spec.ts`, the chat test |
+| F-0296-E | Many flyers bob in step from the moment the board is drawn (Amendment 1) | `fixes0090.test.tsx`; `e2e/bench-scenes.spec.ts` F-0090-C |
 | F-0296-C | The times, before and after | MEASURED |
 
 ## Measured (2026-12-26)
@@ -43,3 +45,30 @@ after:
   So two are faster and two are 12 to 40 slower.
 - **Phase 11's targets not met:** a first visit on slow 4G (2,000) by every page but sign-in, the Deck Builder by far (its
   6.6 MB card file, spec 0273); its reload, slow 4G (900) and local (100); the Hall's and Admin's local reload (100), by 9 and 15.
+
+## Amendment 1 (2026-12-26) — an emoji fetched a whole font
+
+The whole Inter files named no letters, so a browser that met an emoji (the Lobby's chat has 😊 on every line) fetched one,
+109 KB, and the emoji was not in it. They now name the letters they are for.
+
+**Against 1.119.0, the release that closed Phase 12:** the page files of each release behind one local server, Chrome, slow
+4G, a first visit, 5 runs in turn, the middle one, milliseconds until the page and its fonts are in:
+
+| Page | 1.119.0 | As first built | With this amendment |
+|---|---|---|---|
+| Sign-in | 1,789 | 1,893 | 1,874 |
+| Lobby | 3,068 | 3,897 | 2,987 |
+| Hall | 3,490 | 2,431 | 2,422 |
+| Deck Depot | 3,494 | 2,438 | 2,438 |
+| Account | 2,521 | 2,424 | 2,429 |
+| Admin | 2,620 | 2,523 | 2,501 |
+
+This waits for the fonts too, so it reads higher than the table above.
+
+**Flyers that stood still.** With more than 12 flyers on the table they bob in step on the page's clock, each with its own
+offset. A board drawn sooner than a flyer's offset (up to 5 seconds) after the page loaded had a start ahead of the clock, so
+that flyer stood still until the clock got there. Pages now draw sooner, so CI met it every time (F-0090-C). Before: 10 of 20
+flyers still at 1.3 to 1.6 seconds; now none. Each start is counted from one bob earlier.
+
+**The loading measure on a stack with no card list** (CI's) waited for a count that never comes; it now takes the page's
+"The card list could not be loaded." as ready.

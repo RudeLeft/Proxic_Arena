@@ -8,8 +8,8 @@
 /* Spec 0032 — the card-title face: the battlefield's card names and types,
    the numbers, names and big words of the game screen; and, since spec 0132,
    the headings and the names of things on every page. One bold face, so
-   every weight maps to it rather than a faked one. Trimmed to the Latin
-   letters card names use (spec 0132, assets/fonts/README); never preloaded,
+   every weight maps to it rather than a faked one. The owner's
+   full file, not trimmed (spec 0132, assets/fonts/README); never preloaded,
    and swapped in when it arrives, so it never holds a page back (P11-E14). */
 @font-face {
   font-family: "Proxic Card Title";
@@ -33,6 +33,9 @@
   font-weight: 100 500;
   font-style: normal;
   font-display: swap;
+  unicode-range:
+    U+0-52F, U+1D00-1FFF, U+2000-25FF, U+2605-2606, U+2661, U+2665, U+266A-266B, U+26A0, U+2713,
+    U+2717, U+2C00-2E7F;
 }
 
 @font-face {
@@ -41,6 +44,9 @@
   font-weight: 100 900;
   font-style: italic;
   font-display: swap;
+  unicode-range:
+    U+0-52F, U+1D00-1FFF, U+2000-25FF, U+2605-2606, U+2661, U+2665, U+266A-266B, U+26A0, U+2713,
+    U+2717, U+2C00-2E7F;
 }
 
 @font-face {
@@ -49,6 +55,9 @@
   font-weight: 600;
   font-style: normal;
   font-display: swap;
+  unicode-range:
+    U+0-52F, U+1D00-1FFF, U+2000-25FF, U+2605-2606, U+2661, U+2665, U+266A-266B, U+26A0, U+2713,
+    U+2717, U+2C00-2E7F;
 }
 
 @font-face {
@@ -57,11 +66,15 @@
   font-weight: 700 900;
   font-style: normal;
   font-display: swap;
+  unicode-range:
+    U+0-52F, U+1D00-1FFF, U+2000-25FF, U+2605-2606, U+2661, U+2665, U+266A-266B, U+26A0, U+2713,
+    U+2717, U+2C00-2E7F;
 }
 
 /* Spec 0296 -- the everyday letters alone, from the same files (112 KB to 20 KB
    each). Declared last, so they are used first; a whole file above loads only
-   when a letter outside this range is drawn (a Greek name). */
+   when a letter outside this range is drawn (a Greek name). The whole files name
+   their letters too: with no list, an emoji would fetch 112 KB and still not be in it. */
 @font-face {
   font-family: "Inter";
   src: url("./assets/fonts/inter-400-latin.woff2") format("woff2");

@@ -434,7 +434,7 @@ describe("F-0090-C · flyers in step above 12, still while the tab is hidden", (
     const list = fakeFlying(["bf-fly", "bf-fly-shadow", "gs-breathe-dim"], 1200);
     const root = { getAnimations: () => list } as unknown as Element;
     bobInStep(root);
-    expect(list.map((a) => a.startTime)).toEqual([1200, 1200, null]);
+    expect(list.map((a) => a.startTime)).toEqual([-3800, -3800, null]); // (one 5 s bob back: never ahead of the clock)
   });
 
   it("F-0256-18: a flyer already hovering falls into step over one bob, never hopping", () => {
@@ -456,7 +456,7 @@ describe("F-0090-C · flyers in step above 12, still while the tab is hidden", (
     expect((then - (now + LOOP)) % LOOP).toBeCloseTo(0, 6);
     vi.advanceTimersByTime(LOOP);
     expect(a!.playbackRate).toBe(1);
-    expect(a!.startTime).toBe(1200);
+    expect(a!.startTime).toBe(-3800);
     vi.useRealTimers();
   });
 
@@ -477,7 +477,7 @@ describe("F-0090-C · flyers in step above 12, still while the tab is hidden", (
       return this.classList.contains("bf-board") ? list : [];
     };
     render(draw(flyers(FLY_SYNC_AT + 3)));
-    expect(list.map((a) => a.startTime)).toEqual([0, 0, 0]);
+    expect(list.map((a) => a.startTime)).toEqual([-5000, -5000, -5000]);
     let hidden = true;
     vi.spyOn(document, "hidden", "get").mockImplementation(() => hidden);
     act(() => {
@@ -490,6 +490,6 @@ describe("F-0090-C · flyers in step above 12, still while the tab is hidden", (
     });
     expect(list.every((a) => a.playState === "running")).toBe(true);
     // Shown again, back in step.
-    expect(list.map((a) => a.startTime)).toEqual([0, 0, 0]);
+    expect(list.map((a) => a.startTime)).toEqual([-5000, -5000, -5000]);
   });
 });

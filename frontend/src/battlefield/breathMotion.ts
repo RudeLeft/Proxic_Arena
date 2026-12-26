@@ -177,7 +177,8 @@ export function bobInStep(root: Element | null, now = false) {
   for (const a of flyAnimations(root)) {
     if (inStep.has(a) && !now) continue;
     inStep.add(a);
-    const start = -Number(a.effect?.getTiming().delay ?? 0);
+    // One bob earlier: a start ahead of a new page's clock would hold the flyer still until then.
+    const start = -Number(a.effect?.getTiming().delay ?? 0) - FLY_LOOP_MS;
     const set = () => {
       a.playbackRate = 1;
       a.startTime = start;

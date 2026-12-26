@@ -252,6 +252,15 @@ test("chat: the time by the name, your own lines, emoji, reactions and New, and 
     await expect(two).toHaveTitle("Lobby - Proxic Arena");
     await expect(chat(two).locator(".pa-chat-new")).toBeVisible();
     await expect(chat(one).locator(".pa-chat-new")).toHaveCount(0);
+
+    // Spec 0296 -- an emoji is not in Inter, so it fetches no whole Inter file (over 110 KB each).
+    const fonts = await two.evaluate(() =>
+      (performance.getEntriesByType("resource") as PerformanceResourceTiming[])
+        .filter((entry) => entry.name.endsWith(".woff2"))
+        .map((entry) => entry.decodedBodySize),
+    );
+    expect(fonts.length).toBeGreaterThan(0);
+    expect(Math.max(...fonts)).toBeLessThan(60_000);
   });
 });
 

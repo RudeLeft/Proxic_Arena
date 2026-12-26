@@ -1952,7 +1952,7 @@ moves[i].from / to        "sideboard" (Moves.zoneName): a wish's card out of it
                           (named only to whoever may see it), Wizened Arbiter's
                           into it (a back to the other seat)
 action key COMPANION      "<owner>'s companion is <card>.", the card face up, to
-                          the OTHER player once the companion is chosen
+                          the OTHER player once the opening hands are kept
 action key FOUND_NOTHING  with a sideboard: "<card> found nothing: your sideboard
                           has no card it can take."; without one, spec 0214's
                           sentence. NO_COMPANION only for a deck with no
@@ -2008,7 +2008,7 @@ decision chooseSingleEntityForEffect
                           permanent with stickers leaving, CR 123.5c), mandatory
 waiting line              "Choosing a sticker" (AskingWords) for both sticker kinds
 action key STICKER        to the OTHER player only, for every sticker (art too):
-                          cantPay holds "<player> put a <kind> sticker on <card>."
+                          said holds "<player> put a <kind> sticker on <card>."
                           and, for a name, "It's now <new name>.", a size "It's
                           now P/T.", an ability "It now has <ability>."; its card
                           is the permanent as it is now, with no other card's id;

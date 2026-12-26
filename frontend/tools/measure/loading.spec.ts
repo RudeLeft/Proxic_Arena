@@ -460,7 +460,9 @@ const READY = `window.__ready = (() => {
       return seen(h?.closest("section")?.querySelector("li"));
     },
     // Phase 13 (exit gate 8): the card file in and counted: "Search · 35,672 Cards" can be pressed.
+    // A stack with no card list (CI's) has none to count, and the page says so.
     builder: () =>
+      /The card list could not be loaded/.test(q(".pa-db-filters")?.textContent || "") ||
       [...document.querySelectorAll("button")].some(
         (b) => /^Search\\D+[1-9]/.test(b.textContent || "") && !b.disabled && seen(b),
       ),
