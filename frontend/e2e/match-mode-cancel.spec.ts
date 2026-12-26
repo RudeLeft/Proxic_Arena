@@ -159,6 +159,13 @@ test("Cancel at Abrade's Choose one: back in the hand, nothing tapped, cast agai
               await expect.poll(() => lit(host, /Abrade/).count(), { timeout: 15_000 }).toBe(1);
               await expect(modes).toHaveCount(0, { timeout: 10_000 });
               await still(host, 4_000, 0);
+              // The card flown back lies over the hand's own until that one has faded in.
+              await expect
+                .poll(() => drawnInHand(host, /Abrade/), {
+                  timeout: 10_000,
+                  message: "Abrade is back in the hand",
+                })
+                .toBe(1);
               st.back = {
                 handAbrade: await drawnInHand(host, /Abrade/),
                 lit: await lit(host, /Abrade/).count(),
