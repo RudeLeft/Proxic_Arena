@@ -164,7 +164,7 @@ async function openStats(page: Page, height: number, id = deckId, name = DECK) {
   await page.goto(`/deck-builder?deck=${id}`);
   await page
     .locator(".pa-db-results-head")
-    .getByRole("button", { name: "Deck stats" })
+    .getByRole("button", { name: "Deck Stats" })
     .click({ timeout: 180_000 });
   await expect(statsWindow(page).getByText(`${name}: deck stats`)).toBeVisible();
 }
@@ -233,22 +233,22 @@ test("Deck stats shows Rakdos Goblins' numbers, nothing cut, at 1920 x 1080", as
   await expect(win.locator(".pa-db-stats-top .pa-db-stats-big")).toHaveText(
     "60cards2.15average mana value20lands",
   );
-  await expect(part(page, "Card types").locator(".pa-db-stats-type")).toHaveText([
+  await expect(part(page, "Card Types").locator(".pa-db-stats-type")).toHaveText([
     "Creatures2643%",
     "Instants1017%",
     "Sorceries47%",
     "Lands2033%",
   ]);
-  await expect(part(page, "Card types").locator(".pa-db-stats-note")).toHaveText(
+  await expect(part(page, "Card Types").locator(".pa-db-stats-note")).toHaveText(
     "Fell the Profane // Fell Mire counts as an instant: a double-faced card counts by its front face.",
   );
-  const mana = part(page, "Mana symbols and sources");
+  const mana = part(page, "Mana Symbols and Sources");
   await expect(mana.locator("tbody tr")).toHaveText(["Black1212", "Red4418!"]);
   await expect(mana.locator("tbody tr").nth(1).locator(".pa-builder-mark-warn")).toBeVisible();
   await expect(mana.locator(".pa-db-stats-note")).toHaveText(
     "22 cards make mana. Red is light: fewer cards make it than half its symbols.",
   );
-  await expect(barLabels(page, "Mana curve")).toHaveText([
+  await expect(barLabels(page, "Mana Curve")).toHaveText([
     "0",
     "20",
     "2",
@@ -258,14 +258,14 @@ test("Deck stats shows Rakdos Goblins' numbers, nothing cut, at 1920 x 1080", as
     "0",
     "0",
   ]);
-  await expect(part(page, "Mana curve").locator(".pa-db-stats-note")).toHaveText(
-    "Average mana value 2.15 · the 20 lands are not counted.",
+  await expect(part(page, "Mana Curve").locator(".pa-db-stats-note")).toHaveText(
+    "Average Mana Value 2.15 · the 20 lands are not counted.",
   );
-  const lands = part(page, "Lands in the opening hand");
+  const lands = part(page, "Lands in the Opening Hand");
   await expect(lands.locator(".pa-db-stats-big")).toHaveText(
     "2.3lands on average71.7%chance of 2 to 4",
   );
-  await expect(barLabels(page, "Lands in the opening hand")).toHaveText([
+  await expect(barLabels(page, "Lands in the Opening Hand")).toHaveText([
     "4.8%",
     "20%",
     "32%",
@@ -278,7 +278,7 @@ test("Deck stats shows Rakdos Goblins' numbers, nothing cut, at 1920 x 1080", as
   await expect(lands.locator(".pa-db-stats-note")).toHaveText(
     "Lands in the first 7 cards. Gold: 2 to 4 lands. 0 or 1 land: 24.7% · 5 or more: 3.6%.",
   );
-  const odds = part(page, "Draw odds");
+  const odds = part(page, "Draw Odds");
   await expect(odds.locator("tbody tr", { hasText: "Krenko, Mob Boss" })).toHaveText(
     "Krenko, Mob Boss222.1%28.0%36.3%",
   );
@@ -288,13 +288,13 @@ test("Deck stats shows Rakdos Goblins' numbers, nothing cut, at 1920 x 1080", as
   expect(await nothingCut(page)).toEqual([]);
   await shot(page, "stats-window");
 
-  await part(page, "Mana curve").getByRole("button", { name: "By type" }).click();
-  await expect(part(page, "Mana curve").locator(".pa-db-stats-legend span")).toHaveText([
+  await part(page, "Mana Curve").getByRole("button", { name: "By Type" }).click();
+  await expect(part(page, "Mana Curve").locator(".pa-db-stats-legend span")).toHaveText([
     "Creatures 26",
     "Instants 10",
     "Sorceries 4",
   ]);
-  await expect(barLabels(page, "Mana curve")).toHaveText([
+  await expect(barLabels(page, "Mana Curve")).toHaveText([
     "0",
     "20",
     "2",
@@ -306,8 +306,8 @@ test("Deck stats shows Rakdos Goblins' numbers, nothing cut, at 1920 x 1080", as
   ]);
   expect(await nothingCut(page)).toEqual([]);
   await shot(page, "curve-by-type");
-  await part(page, "Mana curve").getByRole("button", { name: "By color" }).click();
-  await expect(part(page, "Mana curve").locator(".pa-db-stats-legend span")).toHaveText([
+  await part(page, "Mana Curve").getByRole("button", { name: "By Color" }).click();
+  await expect(part(page, "Mana Curve").locator(".pa-db-stats-legend span")).toHaveText([
     "Black 6",
     "Red 30",
     "Multicolor 4",
@@ -317,7 +317,7 @@ test("Deck stats shows Rakdos Goblins' numbers, nothing cut, at 1920 x 1080", as
 
   await win.getByRole("button", { name: "Close" }).click();
   await expect(win).toHaveCount(0);
-  await page.locator(".pa-db-results-head").getByRole("button", { name: "Deck stats" }).click();
+  await page.locator(".pa-db-results-head").getByRole("button", { name: "Deck Stats" }).click();
   await expect(win).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(win).toHaveCount(0);
@@ -337,16 +337,16 @@ test("the sample hand: seven from the main deck, Draw a card, New hand, Back to 
     return hand.locator(".pa-card-words-name").allTextContents();
   };
   // A random hand never holding Duress proves nothing once; ten hands of seven, 70 cards, do.
-  await win.getByRole("button", { name: "Show a sample hand" }).click();
+  await win.getByRole("button", { name: "Show a Sample Hand" }).click();
   await expect(win.getByText(`${DECK}: sample hand`)).toBeVisible();
   for (let i = 0; i < 10; i += 1) {
-    if (i > 0) await win.getByRole("button", { name: "New hand" }).click();
+    if (i > 0) await win.getByRole("button", { name: "New Hand" }).click();
     await expect(hand).toHaveCount(7);
     for (const name of await handNames(7)) expect(names.has(name), name).toBe(true);
   }
   expect(await nothingCut(page)).toEqual([]);
   await shot(page, "sample-hand");
-  await win.getByRole("button", { name: "Draw a card" }).click();
+  await win.getByRole("button", { name: "Draw a Card" }).click();
   await expect(hand).toHaveCount(8);
   const eight = await handNames(8);
   expect(names.has(eight[7]!)).toBe(true);
@@ -356,11 +356,11 @@ test("the sample hand: seven from the main deck, Draw a card, New hand, Back to 
   expect(Math.round(last!.x)).toBe(Math.round(first!.x));
   expect(await nothingCut(page)).toEqual([]);
   await shot(page, "sample-hand-eight-cards");
-  await win.getByRole("button", { name: "New hand" }).click();
+  await win.getByRole("button", { name: "New Hand" }).click();
   await expect(hand).toHaveCount(7);
-  await win.getByRole("button", { name: "Back to stats" }).click();
+  await win.getByRole("button", { name: "Back to Stats" }).click();
   await expect(win.getByText(`${DECK}: deck stats`)).toBeVisible();
-  await expect(barLabels(page, "Mana curve")).toHaveText([
+  await expect(barLabels(page, "Mana Curve")).toHaveText([
     "0",
     "20",
     "2",
@@ -377,7 +377,7 @@ test("at 1920 x 947 the window fits the screen and only the draw odds rows scrol
 }) => {
   test.setTimeout(300_000);
   await openStats(page, 947);
-  await expect(part(page, "Draw odds").locator("tbody tr")).toHaveCount(16);
+  await expect(part(page, "Draw Odds").locator("tbody tr")).toHaveCount(16);
   expect(await nothingCut(page)).toEqual([]);
   await shot(page, "stats-window-947");
 });
@@ -387,7 +387,7 @@ test("a deck of 80 cards in 36 rows: at 1920 x 947 the draw odds rows scroll, no
 }) => {
   test.setTimeout(300_000);
   await openStats(page, 947, wideId, WIDE_DECK);
-  const odds = part(page, "Draw odds");
+  const odds = part(page, "Draw Odds");
   await expect(odds.locator("tbody tr")).toHaveCount(36);
   await expect(statsWindow(page).locator(".pa-db-stats-top .pa-db-stats-big")).toHaveText(
     "80cards1.77average mana value20lands",

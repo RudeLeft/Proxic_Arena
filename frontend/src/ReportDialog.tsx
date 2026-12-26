@@ -31,40 +31,40 @@ export interface ReportGame {
 }
 
 const WHERE = [
-  "In a game",
-  "Lobby and rooms",
+  "In a Game",
+  "Lobby and Rooms",
   "Deck Depot",
   "Hall of Champions",
-  "Account and sign-in",
+  "Account and Sign-In",
   "Admin",
-  "Somewhere else",
+  "Somewhere Else",
 ];
 const PART = [
-  "A card did the wrong thing",
-  "Playing a card or ability",
-  "Attacking or blocking",
-  "Targets and choices",
-  "Mana and paying costs",
-  "The stack and responding",
-  "Turn steps and passing",
-  "Something looks wrong on screen",
-  "The game froze or stopped",
-  "I got disconnected",
-  "Something else",
+  "A Card Did the Wrong Thing",
+  "Playing a Card or Ability",
+  "Attacking or Blocking",
+  "Targets and Choices",
+  "Mana and Paying Costs",
+  "The Stack and Responding",
+  "Turn Steps and Passing",
+  "Something Looks Wrong on Screen",
+  "The Game Froze or Stopped",
+  "I Got Disconnected",
+  "Something Else",
 ];
-const IMPACT = ["Game stopped", "Couldn't do what I meant", "Looks wrong", "Small thing"];
-const BEFORE = ["First time", "Sometimes", "Every time"];
-const WHEN = ["Just now", "Earlier in this game", "In an earlier game"];
+const IMPACT = ["Game Stopped", "Couldn't Do What I Meant", "Looks Wrong", "Small Thing"];
+const BEFORE = ["First Time", "Sometimes", "Every Time"];
+const WHEN = ["Just Now", "Earlier in This Game", "In an Earlier Game"];
 const ABOUT = [
-  "The game screen",
-  "Playing a game (rules, speed)",
-  "Lobby and rooms",
+  "The Game Screen",
+  "Playing a Game (Rules, Speed)",
+  "Lobby and Rooms",
   "Deck Depot",
   "Hall of Champions",
   "Account",
-  "Something new",
+  "Something New",
 ];
-const MATTERS = ["Nice to have", "I'd use it every game", "I'd play more with it"];
+const MATTERS = ["Nice to Have", "I'd Use It Every Game", "I'd Play More with It"];
 
 /** Spec 0086, Amendment 2 -- the screen picture's JPEG quality: no visible loss. */
 export const SCREEN_QUALITY = 0.92;
@@ -89,13 +89,13 @@ export function whoseTurnWords(mine: boolean, name: string | null | undefined): 
 
 /** The page a path is, in the form's words. */
 export function pageOf(path: string, inGame: boolean): string {
-  if (inGame) return "In a game";
+  if (inGame) return "In a Game";
   if (path.startsWith("/decks")) return "Deck Depot";
   if (path.startsWith("/hall")) return "Hall of Champions";
-  if (path.startsWith("/account")) return "Account and sign-in";
+  if (path.startsWith("/account")) return "Account and Sign-In";
   if (path.startsWith("/admin")) return "Admin";
-  if (path.startsWith("/play")) return "Lobby and rooms";
-  return "Somewhere else";
+  if (path.startsWith("/play")) return "Lobby and Rooms";
+  return "Somewhere Else";
 }
 
 /** "Chrome 130 on Windows", from the browser's own description. */
@@ -351,8 +351,8 @@ export function ReportDialog({
       kind === "PROBLEM"
         ? {
             where,
-            ...(where === "In a game" && part ? { part } : {}),
-            ...(where === "In a game" && cards.length ? { cards } : {}),
+            ...(where === "In a Game" && part ? { part } : {}),
+            ...(where === "In a Game" && cards.length ? { cards } : {}),
             happened,
             ...(expected ? { expected } : {}),
             ...(impact ? { impact } : {}),
@@ -424,7 +424,7 @@ export function ReportDialog({
           {game && <span className="pa-report-note">Your game carried on the whole time.</span>}
           <div className="pa-report-actions">
             <button type="button" className="pa-btn pa-btn-quiet" onClick={onClose} autoFocus>
-              {game ? "Back to the game" : "Close"}
+              {game ? "Back to the Game" : "Close"}
             </button>
           </div>
         </div>
@@ -444,7 +444,7 @@ export function ReportDialog({
             on the panel top every page uses; the tabs below choose which. */}
         <div className="pa-panel-head pa-report-head">
           <h2 className="pa-panel-title">
-            {kind === "PROBLEM" ? "Report a problem" : "Suggest an idea"}
+            {kind === "PROBLEM" ? "Report a Problem" : "Suggest an Idea"}
           </h2>
           <div className="pa-panel-actions">
             <button
@@ -465,14 +465,14 @@ export function ReportDialog({
             className={`pa-choice${kind === "PROBLEM" ? " pa-choice-on" : ""}`}
             onClick={() => setKind("PROBLEM")}
           >
-            Report a problem
+            Report a Problem
           </button>
           <button
             type="button"
             className={`pa-choice${kind === "IDEA" ? " pa-choice-on" : ""}`}
             onClick={() => setKind("IDEA")}
           >
-            Suggest an idea
+            Suggest an Idea
           </button>
         </div>
         <div className="pa-report-body">
@@ -492,17 +492,17 @@ export function ReportDialog({
                 </span>
               </div>
               <div className="pa-report-pair">
-                <Field label="Where were you?">
+                <Field label="Where Were You?">
                   <select value={where} onChange={(e) => setWhere(e.target.value)}>
                     {WHERE.map((w) => (
                       <option key={w}>{w}</option>
                     ))}
                   </select>
                 </Field>
-                {where === "In a game" && (
-                  <Field label="What part of the game?">
+                {where === "In a Game" && (
+                  <Field label="What Part of the Game?">
                     <select value={part} onChange={(e) => setPart(e.target.value)}>
-                      <option value="">Choose one</option>
+                      <option value="">Choose One</option>
                       {PART.map((p) => (
                         <option key={p}>{p}</option>
                       ))}
@@ -511,10 +511,10 @@ export function ReportDialog({
                 )}
               </div>
               {/* Spec 0132 (review #16) -- asked only about a game. */}
-              {where === "In a game" && (
+              {where === "In a Game" && (
                 <div className="pa-report-field">
                   <span>
-                    Which cards?{" "}
+                    Which Cards?{" "}
                     <span className="pa-report-note">
                       (optional{game ? ": choose from this game, or type a name" : ""})
                     </span>
@@ -554,7 +554,7 @@ export function ReportDialog({
                   </div>
                 </div>
               )}
-              <Field label="What happened?" note="required">
+              <Field label="What Happened?" note="required">
                 <textarea
                   rows={3}
                   value={happened}
@@ -563,7 +563,7 @@ export function ReportDialog({
                   onChange={(e) => setHappened(e.target.value)}
                 />
               </Field>
-              <Field label="What did you expect?">
+              <Field label="What Did You Expect?">
                 <textarea
                   rows={2}
                   value={expected}
@@ -598,15 +598,15 @@ export function ReportDialog({
           ) : (
             <>
               <div className="pa-report-pair">
-                <Field label="What is it about?">
+                <Field label="What Is It About?">
                   <select value={about} onChange={(e) => setAbout(e.target.value)}>
-                    <option value="">Choose one</option>
+                    <option value="">Choose One</option>
                     {ABOUT.map((a) => (
                       <option key={a}>{a}</option>
                     ))}
                   </select>
                 </Field>
-                <Field label="Your idea in a few words" note="required">
+                <Field label="Your Idea in a Few Words" note="required">
                   <input
                     type="text"
                     value={title}
@@ -615,7 +615,7 @@ export function ReportDialog({
                   />
                 </Field>
               </div>
-              <Field label="What would you like?">
+              <Field label="What Would You Like?">
                 <textarea
                   rows={3}
                   value={want}
@@ -623,7 +623,7 @@ export function ReportDialog({
                   onChange={(e) => setWant(e.target.value)}
                 />
               </Field>
-              <Field label="What would it help with?">
+              <Field label="What Would It Help With?">
                 <textarea
                   rows={2}
                   value={helps}
@@ -647,14 +647,14 @@ export function ReportDialog({
                   checked={withShot}
                   onChange={(e) => setWithShot(e.target.checked)}
                 />
-                Add a picture of my screen as it is now
+                Add a Picture of My Screen As It Is Now
               </label>
             )}
             {added && (
               <span>
                 Your picture is added.{" "}
                 <button type="button" className="pa-report-link" onClick={() => setAdded(null)}>
-                  Remove it
+                  Remove It
                 </button>
               </span>
             )}
@@ -704,7 +704,7 @@ export function ReportDialog({
             disabled={!ready || sending}
             onClick={() => void send()}
           >
-            {sending ? "Sending…" : kind === "PROBLEM" ? "Send report" : "Send idea"}
+            {sending ? "Sending…" : kind === "PROBLEM" ? "Send Report" : "Send Idea"}
           </button>
         </div>
       </div>

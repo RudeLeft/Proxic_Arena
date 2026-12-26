@@ -112,12 +112,12 @@ test("several modes are ticked then Done, and the page answers the rest; the wai
     ask(1, [], true);
     const window = panel
       .locator("[data-window]")
-      .filter({ has: guest.locator(".gs-win-title", { hasText: /^Choose one to 3/ }) });
+      .filter({ has: guest.locator(".gs-win-title", { hasText: /^Choose one to 3/i }) });
     await expect(window).toBeVisible();
-    await expect(window.locator(".gs-win-title")).toHaveText("Choose one to 3");
+    await expect(window.locator(".gs-win-title")).toHaveText("Choose One to 3");
     await window.getByRole("button", { name: "Draw a card." }).click();
     await window.getByRole("button", { name: "Tap all creatures your opponents control." }).click();
-    await expect(window.locator(".gs-win-title")).toHaveText("Choose one to 3 (2 chosen)");
+    await expect(window.locator(".gs-win-title")).toHaveText("Choose One to 3 (2 Chosen)");
     await guest.screenshot({ path: "test-results/seen/a21-modes.png" });
     await window.locator(".gs-modes-done").click();
     // The first tick, in the window's order, answers the first question.

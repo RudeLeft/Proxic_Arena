@@ -65,7 +65,7 @@ test("each printing of a card wears its own picture", async ({ browser }) => {
       const labels = await wordsOf(options);
       const heading = await askedWords(live);
       let pick = labels.findIndex((label) =>
-        (/Keep this hand/.test(heading) ? /Keep/ : /Play land/).test(label),
+        (/Keep this hand/i.test(heading) ? /Keep/ : /Play land/i).test(label),
       );
       if (pick < 0 && /Play first|go first/i.test(heading + labels.join(" "))) pick = 0;
       if (pick >= 0) await answer(options.nth(pick));

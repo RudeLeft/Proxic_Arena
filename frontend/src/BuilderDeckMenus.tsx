@@ -34,7 +34,7 @@ export function FormatMenu({
         if (of?.key !== format?.key) onPick(of);
       }}
     >
-      {of?.name ?? "Any format"}
+      {of?.name ?? "Any Format"}
     </button>
   );
   return (
@@ -45,7 +45,7 @@ export function FormatMenu({
         disabled={formats.length === 0}
         onClick={() => setOpen(!open)}
       >
-        For {format?.name ?? "any format"}
+        For {format?.name ?? "Any Format"}
         <DropArrow />
       </button>
       {open && (
@@ -85,8 +85,8 @@ export function DownloadMenu({ onList, onDetails }: { onList: () => void; onDeta
       </button>
       {open && (
         <Under className="pa-db-menu">
-          {item("Plain list", ".TXT", onList)}
-          {item("Every card's details", ".JSON", onDetails)}
+          {item("Plain List", ".TXT", onList)}
+          {item("Every Card's Details", ".JSON", onDetails)}
         </Under>
       )}
     </span>

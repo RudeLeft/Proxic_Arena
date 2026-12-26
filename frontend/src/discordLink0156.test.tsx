@@ -144,7 +144,7 @@ describe("what your own room's Join voice does", () => {
     await settle();
     expect(calls).toEqual([{ url: "/api/voice/move", method: "POST" }]);
     expect(open).not.toHaveBeenCalled();
-    expect(link.textContent).toContain("In voice");
+    expect(link.textContent).toContain("In Voice");
     expect(screen.getByText("You're in the voice chat for Table 3.")).toBeTruthy();
   });
 
@@ -193,7 +193,7 @@ describe("what your own room's Join voice does", () => {
   it("in the table's channel already: In voice, green", () => {
     render(<Room lobby={lobbyWith(linked("TABLE", ROOM))} />);
     const link = screen.getByRole("link");
-    expect(link.textContent).toContain("In voice");
+    expect(link.textContent).toContain("In Voice");
     expect(link.className).toContain("pa-voice-btn-in");
     expect(link.getAttribute("data-voice")).toBe("in");
   });

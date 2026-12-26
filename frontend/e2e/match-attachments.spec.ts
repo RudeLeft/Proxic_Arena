@@ -151,9 +151,9 @@ test("attachments are drawn with what they modify, on either side of the table",
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
 
       let pick = -1;
-      if (/Choose a creature to (attack|block) with/.test(prompt)) {
+      if (/Choose a creature to (attack|block) with/i.test(prompt)) {
         pick = -1; // nobody fights: the board stays readable
-      } else if (/Your move/.test(heading) && live === host) {
+      } else if (/Your move/i.test(heading) && live === host) {
         const mine = cardsOf(host, "viewer");
         const free = mine.filter({ hasNotText: "tapped" });
         const mountains = await cardCount(free.filter({ hasText: "Mountain" }));
@@ -174,9 +174,9 @@ test("attachments are drawn with what they modify, on either side of the table",
         const allPlains = await cardCount(mine.filter({ hasText: "Plains" }));
 
         pick = find(
-          allPlains < allMountains / 2 ? /^Plains · .*Play land/ : /^Mountain · .*Play land/,
+          allPlains < allMountains / 2 ? /^Plains · .*Play land/ : /^Mountain · .*Play land/i,
         );
-        if (pick < 0) pick = find(/Play land/);
+        if (pick < 0) pick = find(/Play land/i);
         if (pick < 0 && goblins > 0 && (await has("Bonesplitter")) && !equipped && lands >= 1) {
           pick = find(/^Bonesplitter · .*Equip/);
           if (pick >= 0) intent = "goblin";
@@ -200,15 +200,15 @@ test("attachments are drawn with what they modify, on either side of the table",
           pick = find(/^Rabbit Battery · \{R\}/);
         if (pick < 0 && !(await has("Bonesplitter")) && lands >= 1)
           pick = find(/^Bonesplitter · \{1\}/);
-      } else if (/Your move/.test(heading)) {
+      } else if (/Your move/i.test(heading)) {
         // The guest: lands, and Grizzly Bears to be pacified.
         const free = cardsOf(guest, "viewer").filter({ hasNotText: "tapped" });
         const forests = await cardCount(free.filter({ hasText: "Forest" }));
-        pick = find(/^Forest · .*Play land/);
-        if (pick < 0) pick = find(/Play land/);
+        pick = find(/^Forest · .*Play land/i);
+        if (pick < 0) pick = find(/Play land/i);
         if (pick < 0 && forests >= 2) pick = find(/^Grizzly Bears · \{/);
-      } else if ((/Pay the mana|^\s*Pay \{/.test(heading) ? 0 : -1) >= 0) {
-        pick = /Pay the mana|^\s*Pay \{/.test(heading) ? 0 : -1;
+      } else if ((/Pay the mana|^\s*Pay \{/i.test(heading) ? 0 : -1) >= 0) {
+        pick = /Pay the mana|^\s*Pay \{/i.test(heading) ? 0 : -1;
       } else if (intent === "pacifism" && find(/^Grizzly Bears/) >= 0) {
         pick = find(/^Grizzly Bears/);
       } else if (intent === "goblin" && find(/^Raging Goblin/) >= 0) {

@@ -193,7 +193,7 @@ describe("spec 0272: changed since, waiting and refusals", () => {
     await open();
     fireEvent.click(screen.getByText("Put in Deck Depot"));
     await settle();
-    expect(screen.getByText("Open it in Deck Depot").getAttribute("href")).toBe("/decks?deck=d9");
+    expect(screen.getByText("Open It in Deck Depot").getAttribute("href")).toBe("/decks?deck=d9");
   });
 });
 
@@ -217,7 +217,7 @@ describe("spec 0272: the Update window", () => {
       "Red Burn is already in Deck Depot. 2 cards changed since it was put there.",
     );
     expect(text()).toContain("Update “Red Burn”");
-    expect(text()).toContain("Add as a new deck");
+    expect(text()).toContain("Add As a New Deck");
     expect(text()).toContain(
       "Updating Red Burn changes the deck itself. Its record (12-4) starts again at 0-0, because it is not the same deck any more. To keep the record, add it as a new deck.",
     );
@@ -316,7 +316,7 @@ describe("spec 0275: the deck column", () => {
       "Lightning Bolt",
       "Mountain",
     ]);
-    expect(all(".pa-builder-head")).toEqual(["Main deck39 of 60"]);
+    expect(all(".pa-builder-head")).toEqual(["Main Deck39 of 60"]);
     const marks = (name: string) =>
       [
         ...screen.getByText(name).closest(".pa-builder-line")!.querySelectorAll(".pa-builder-mark"),
@@ -341,7 +341,7 @@ describe("spec 0275: the deck column", () => {
     expect(saves.at(-1)?.lines).toEqual([
       expect.objectContaining({ quantity: 6, sideboard: true }),
     ]);
-    expect(text()).toContain("Main deck0");
+    expect(text()).toContain("Main Deck0");
     fireEvent.click(screen.getByText(/Sideboard/).closest("button")!);
     expect(document.querySelector(".pa-builder-drawer")?.textContent).toContain("Lightning Bolt");
     fireEvent.click(screen.getByText(/Sideboard/).closest("button")!);
@@ -373,7 +373,7 @@ describe("spec 0275: the deck column", () => {
 
   it("spec 0287: a deck for any format has no such bar", async () => {
     await open();
-    expect(text()).toContain("For any format");
+    expect(text()).toContain("For Any Format");
     expect(document.querySelectorAll(".pa-builder-fold")).toHaveLength(1);
   });
 });

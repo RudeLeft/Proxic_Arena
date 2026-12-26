@@ -20,7 +20,7 @@ export function LinkNotChecked({ why, onRetry }: { why: NotChecked; onRetry: () 
   return (
     <section className="pa-signin-form">
       <h2 className="pa-page-title pa-signin-title">
-        {why.reached ? "That did not work" : "The server could not be reached"}
+        {why.reached ? "That Did Not Work" : "The Server Could Not Be Reached"}
       </h2>
       <p className="pa-join-sub">
         {why.reached
@@ -28,7 +28,7 @@ export function LinkNotChecked({ why, onRetry }: { why: NotChecked; onRetry: () 
           : "Check your connection and try again."}
       </p>
       <button type="button" className="pa-btn pa-btn-main pa-btn-wide" onClick={onRetry}>
-        Try again
+        Try Again
       </button>
     </section>
   );

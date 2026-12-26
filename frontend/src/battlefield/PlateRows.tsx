@@ -64,6 +64,7 @@ import { reducedMotion } from "./reducedMotion";
 import { SigilTile } from "./SigilTile";
 import { StickerSheets } from "./StickerWindows";
 import { screenZoom, unzoomRect } from "./uiScale";
+import { Titled } from "./Titled";
 
 export type PlateSide = "viewer" | "opponent";
 /** What a plate has open beside it: the player's list, or their sticker sheets. */
@@ -445,7 +446,7 @@ export function PlateRows({
       {folded.length > 0 && (
         // Spec 0257 (Decision 124) -- "See all" names the marks behind it, no count.
         <button type="button" className="gs-mark-more" data-row="more" onClick={toggle("list")}>
-          <b>See all</b>
+          <b>See All</b>
           <span>{folded.map((m) => m.name).join(", ")}</span>
         </button>
       )}
@@ -606,7 +607,9 @@ function PlateWindow({
       >
         <span className="gs-status-pointer" />
         <div className="gs-status-body">
-          <h2 className="gs-status-title">{title}</h2>
+          <h2 className="gs-status-title">
+            <Titled>{title}</Titled>
+          </h2>
           {children}
         </div>
         <PeekFoot className="gs-status-foot">
@@ -659,7 +662,9 @@ export function PlateList({
         if (mine.length === 0) return null;
         return (
           <section key={group}>
-            <h3 className="gs-status-sec">{heads[group]}</h3>
+            <h3 className="gs-status-sec">
+              <Titled>{heads[group]}</Titled>
+            </h3>
             {mine.map((mark) => (
               <div key={mark.key} className="gs-status-mark" data-list-mark={mark.kind}>
                 <MarkTile mark={mark} />

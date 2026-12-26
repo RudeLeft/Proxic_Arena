@@ -244,7 +244,7 @@ describe("spec 0141 · F-0141-C the wall in 4 tier sections", () => {
       [...document.querySelectorAll<HTMLElement>(".pa-hp-tier-sec")].map((s) => s.dataset["tier"]),
     ).toEqual(["common"]);
     expect(sectionCards("common")).toEqual(["night-owl", "games", "first-blood"]);
-    fireEvent.click(screen.getByRole("button", { name: "Still to earn" }));
+    fireEvent.click(screen.getByRole("button", { name: "Still to Earn" }));
     expect(sectionCards("common")).toHaveLength(9);
     expect(sectionCards("legendary")).toHaveLength(12);
     // Inside a section: the closest first (Loyal, three of ten, heads Epic).

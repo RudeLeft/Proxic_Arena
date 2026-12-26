@@ -59,6 +59,7 @@ import {
   targetTakeBack,
   type TargetTray,
 } from "./choosing";
+import { Titled } from "./Titled";
 
 // Spec 0222 (F-WIN-23) -- written once in windowParts.tsx; kept importable from here.
 export { BigCard, NO_LABEL, Picture, cardNote };
@@ -890,7 +891,9 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
             disabled={busy}
             onClick={() => onAnswer(o.actionId)}
           >
-            <ManaText text={labelOf(o, decision.kind)} />
+            <Titled>
+              <ManaText text={labelOf(o, decision.kind)} />
+            </Titled>
           </button>
         </li>
       ))}
@@ -1381,7 +1384,7 @@ export function NumberWindow(props: Common) {
             disabled={busy}
             onClick={() => setAt(most)}
           >
-            Most you can pay: {values[most]}
+            Most You Can Pay: {values[most]}
           </button>
         )}
       </div>
@@ -1485,7 +1488,7 @@ export function NameWindow(
                 disabled={busy}
                 onClick={() => onAnswer(option.actionId)}
               >
-                <span className="gs-name-result-name">{option.label ?? "This name"}</span>
+                <span className="gs-name-result-name">{option.label ?? "This Name"}</span>
                 {option.cost && (
                   <span className="gs-name-result-cost">
                     <ManaText text={option.cost} />

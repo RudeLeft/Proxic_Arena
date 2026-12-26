@@ -78,7 +78,7 @@ test("the opening hand: play or draw, a mulligan put back by clicking, a Leyline
             const buttons = page.locator(".gs-opening-button");
             // The question's kind, not its words (PROTO-006, spec 0113).
             if ((await window.getAttribute("data-kind", SOON)) === "tuckCardsViaMulligan") {
-              expect(title).toMatch(/^Put one card back/);
+              expect(title).toMatch(/^Put one card back/i);
               await page.locator(".gs-opening-card:not(.gs-opening-still)").first().click(SOON);
               await expect(page.locator(".gs-opening-back")).toHaveCount(1);
               await buttons.first().click(SOON);
@@ -98,16 +98,16 @@ test("the opening hand: play or draw, a mulligan put back by clicking, a Leyline
                   .toMatch(/mulliganed once/i);
                 toldMulligan = true;
               }
-            } else if (/Which cards start on the battlefield\?/.test(line) && !ticked) {
+            } else if (/Which cards start on the battlefield\?/i.test(line) && !ticked) {
               const card = page.locator(".gs-opening-card:not(.gs-opening-still)").first();
               const name = await cardNameOf(card);
               await card.click(SOON);
-              await expect(buttons.first()).toHaveText(/Begin with one on the battlefield/);
+              await expect(buttons.first()).toHaveText(/Begin with one on the battlefield/i);
               ticked = { page, name };
               await buttons.first().click(SOON);
             } else if (
               page === host &&
-              /Keep this hand/.test(title) &&
+              /Keep this hand/i.test(title) &&
               !mulliganed &&
               !/start on the battlefield/.test(line)
             ) {

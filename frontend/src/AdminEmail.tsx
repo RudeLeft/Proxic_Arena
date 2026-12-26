@@ -142,7 +142,7 @@ export function EmailPanel() {
             <form className="pa-admin-email-form" onSubmit={(event) => void save(event)}>
               <div className="pa-admin-email-row">
                 <label className="pa-label" htmlFor={`${id}-host`}>
-                  Email server
+                  Email Server
                 </label>
                 <div className="pa-admin-email-inline">
                   <input
@@ -265,16 +265,16 @@ export function EmailPanel() {
                     className="pa-btn pa-btn-danger"
                     onClick={() => setAsking(true)}
                   >
-                    Remove these settings
+                    Remove These Settings
                   </button>
                 )}
               </div>
               {asking && (
                 <Ask
-                  ask="Remove these email settings?"
+                  ask="Remove These Email Settings?"
                   why="Arena can't send invitations or password resets until you set up email again."
-                  no="Keep settings"
-                  yes="Remove settings"
+                  no="Keep Settings"
+                  yes="Remove Settings"
                   back={removeButton}
                   onNo={() => setAsking(false)}
                   onYes={() => {
@@ -287,7 +287,7 @@ export function EmailPanel() {
 
             <form className="pa-admin-email-test" onSubmit={(event) => void test(event)}>
               <label className="pa-label" htmlFor={`${id}-test`}>
-                Send a test email to
+                Send a Test Email to
               </label>
               <div className="pa-admin-email-inline">
                 <input
@@ -304,7 +304,7 @@ export function EmailPanel() {
                   className="pa-btn"
                   disabled={testing || view?.source === "NONE"}
                 >
-                  {testing ? "Sending…" : "Send test"}
+                  {testing ? "Sending…" : "Send Test"}
                 </button>
               </div>
               {testResult && (

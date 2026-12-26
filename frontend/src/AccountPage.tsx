@@ -194,7 +194,7 @@ function ProfilePanel() {
                 setOpen((was) => !was);
               }}
             >
-              {open ? "Close" : "Change avatar"}
+              {open ? "Close" : "Change Avatar"}
               <span className="pa-avatar-toggle-mark">
                 <Sign of={open ? "up" : "down"} />
               </span>
@@ -218,7 +218,7 @@ function ProfilePanel() {
 
         <form className="pa-account-field" onSubmit={(event) => void saveDisplayName(event)}>
           <label className="pa-label" htmlFor="display-name">
-            Display name
+            Display Name
           </label>
           <div className="pa-account-inline">
             <CheckedInput
@@ -369,7 +369,7 @@ function SoundsSection() {
           whole width: beside the switch they took two lines with CI's Linux
           fonts and the page scrolled. */}
       <div className="pa-account-body pa-sound-line">
-        <div className="pa-account-strong">Chime for invitations</div>
+        <div className="pa-account-strong">Chime for Invitations</div>
         <label className="pa-sound-switch">
           <input
             type="checkbox"
@@ -445,7 +445,7 @@ function PasswordPanel() {
       </div>
       <form className="pa-account-body" onSubmit={(event) => void changePassword(event)}>
         <label className="pa-label" htmlFor="current">
-          Current password
+          Current Password
         </label>
         <input
           className="pa-input"
@@ -460,7 +460,7 @@ function PasswordPanel() {
         <div className="pa-account-pair">
           <div>
             <label className="pa-label" htmlFor="new">
-              New password
+              New Password
             </label>
             <CheckedInput
               ok={passwordOk(newPassword)}
@@ -476,7 +476,7 @@ function PasswordPanel() {
           {/* Spec 0041: typed twice, so a slip can't lock you out. */}
           <div>
             <label className="pa-label" htmlFor="new-again">
-              Confirm password
+              Confirm Password
             </label>
             <CheckedInput
               ok={againOk(newPassword, newAgain)}
@@ -510,7 +510,7 @@ function PasswordPanel() {
             currentPassword.length === 0 || passwordMissing(newPassword, newAgain).length > 0
           }
         >
-          Change password
+          Change Password
         </button>
         {/* Said once the change is started, not on every visit. */}
         {(currentPassword || newPassword || newAgain) && (
@@ -570,16 +570,16 @@ function SignOutEverywhere() {
               className="pa-btn pa-btn-danger"
               onClick={() => setAsking(true)}
             >
-              Sign out everywhere
+              Sign Out Everywhere
             </button>
           )}
         </div>
         {asking && (
           <Ask
-            ask="Sign out everywhere?"
+            ask="Sign Out Everywhere?"
             why="Every device is signed out, this one too."
-            no="Stay signed in"
-            yes="Sign out everywhere"
+            no="Stay Signed In"
+            yes="Sign Out Everywhere"
             back={button}
             onNo={() => setAsking(false)}
             onYes={() => {

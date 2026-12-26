@@ -101,7 +101,7 @@ test("a turn with nothing to play: the act button says Passing and why, no notic
       }
       const options = await choices(live);
       const labels = await wordsOf(options);
-      const land = labels.findIndex((label) => /Play land/.test(label));
+      const land = labels.findIndex((label) => /Play land/i.test(label));
       const keep = labels.findIndex((label) => /Keep/.test(label));
       const pass = passes(live);
       if (keep >= 0) await answer(options.nth(keep));
@@ -115,7 +115,7 @@ test("a turn with nothing to play: the act button says Passing and why, no notic
     // F-0097-B: the act button says it ...
     expect(words).toContain("Passing");
     expect(words).toMatch(
-      /Nothing to play\W+(No lands|One land|\w+ lands); (no land in hand|a land already played this turn|no land you can play)/,
+      /Nothing to play\W+(No lands|One land|\w+ lands); (no land in hand|a land already played this turn|no land you can play)/i,
     );
     await page.screenshot({ path: "test-results/seen/0097-passing.png" });
     // ... and nothing says it at the top right, on either page.
@@ -434,13 +434,13 @@ test("spec 0124: the ante window, Bob's move over Passing, and Passing re-checke
       "the host's page was looked at with the Bolt on the stack",
     ).toBeGreaterThan(0);
     expect(stackLooks.passing, "never Passing with the Bolt on the stack").toBe(0);
-    expect(afterBolt, "Passing back once the stack was empty").toMatch(/Nothing to play/);
+    expect(afterBolt, "Passing back once the stack was empty").toMatch(/Nothing to play/i);
     // 3. Re-checked after the Thief's draw: a reason that is true now.
     expect(attackTurn, "the host attacked with Scroll Thief").not.toBeNull();
-    expect(before, "the host's turn was passing before the attack").toMatch(/Nothing to play/);
+    expect(before, "the host's turn was passing before the attack").toMatch(/Nothing to play/i);
     // The reason as it is after the draw: a land now in hand ("no land you can
     // play" at the combat steps, then asked at Main 2), or one more land.
-    expect(after, "a fresh reason after the draw").toMatch(/Nothing to play: /);
+    expect(after, "a fresh reason after the draw").toMatch(/Nothing to play: /i);
     expect(after, "not the reason from before the draw").not.toBe(before);
     // The "Passing" element never carried other words (one look in the page each time).
     expect(odd, "a Passing element that did not say Passing").toEqual([]);
@@ -598,7 +598,7 @@ test("spec 0124: passing up a playable card keeps Passing away for the rest of t
 
     console.log(JSON.stringify({ passingEarlier, declinedTurn, declines, after, endLook }));
     // The rule is on: an earlier turn passed for the host.
-    expect(passingEarlier, "an earlier turn was passed for the host").toMatch(/Nothing to play/);
+    expect(passingEarlier, "an earlier turn was passed for the host").toMatch(/Nothing to play/i);
     expect(declinedTurn, "the host passed up Air Elemental it could pay for").not.toBeNull();
     expect(declines, "passed up at Main 1 and at Main 2").toBeGreaterThanOrEqual(1);
     expect(endLook, "the host's button after its Main 2 pass").not.toBeNull();

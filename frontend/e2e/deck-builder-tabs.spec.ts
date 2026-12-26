@@ -138,7 +138,7 @@ test("decks open in tabs, keep every change through switching and closing, and a
   await expect(tabs(page)).toHaveCount(2);
   await expect(shownDeck(page).locator(".pa-builder-name")).toHaveText(BURN);
   await fromPlus(page, new RegExp(`^${TEMPO}`));
-  await expect(shownDeck(page).locator(".pa-builder-head")).toHaveText("Main deck21 of 60");
+  await expect(shownDeck(page).locator(".pa-builder-head")).toHaveText("Main Deck21 of 60");
   expect(copies(TEMPO)).toBe("21");
 
   // Next time: the same tabs, and the deck changed last.
@@ -150,14 +150,14 @@ test("decks open in tabs, keep every change through switching and closing, and a
   // The open tab's menu: Make a copy.
   await tab(page, TEMPO).locator(".pa-db-tab-more").click();
   await seen(page, "tabs-deck-menu");
-  await page.getByRole("button", { name: "Make a copy" }).click();
+  await page.getByRole("button", { name: "Make a Copy" }).click();
   await expect(shownDeck(page).locator(".pa-builder-name")).toHaveText(`${TEMPO} 2`);
   await expect(tabs(page)).toHaveCount(4);
   await expect.poll(() => copies(`${TEMPO} 2`)).toBe("21");
 
   // Another tab's right click: everything else is put away, nothing is deleted.
   await tab(page, GOBLINS).click({ button: "right" });
-  await page.getByRole("button", { name: "Close other decks" }).click();
+  await page.getByRole("button", { name: "Close Other Decks" }).click();
   await expect(tabs(page).locator(".pa-db-tab-name")).toHaveText([GOBLINS]);
   await expect(shownDeck(page).locator(".pa-builder-name")).toHaveText(GOBLINS);
   await tab(page, GOBLINS).locator(".pa-db-tab-btn").last().click();

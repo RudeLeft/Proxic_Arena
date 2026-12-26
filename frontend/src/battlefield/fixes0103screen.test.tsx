@@ -556,7 +556,7 @@ describe('item 5 · "this turn" on both plates (spec 0254: one button), the list
     const mine = c.querySelector<HTMLElement>(".gs-seat-viewer .gs-thisturn")!;
     const theirs = c.querySelector<HTMLElement>(".gs-seat-opponent .gs-thisturn")!;
     // Spec 0254: one "This turn" button on each plate; a click opens the list.
-    expect([mine.textContent, theirs.textContent]).toEqual(["This turn", "This turn"]);
+    expect([mine.textContent, theirs.textContent]).toEqual(["This Turn", "This Turn"]);
     expect(c.querySelector(".gs-thisturn-list")).toBeNull();
     fireEvent.mouseEnter(mine);
     expect(c.querySelector(".gs-thisturn-list")).toBeNull(); // pointing alone opens nothing
@@ -633,7 +633,7 @@ describe("F-0103-F · Bigger text: the gear menu's switch, kept in this browser"
   const flip = (c: HTMLElement) => {
     fireEvent.click(c.querySelector('[data-hover-note="Game menu"]')!);
     const sw = c.querySelector<HTMLElement>(".gs-dock-item-switch")!;
-    expect(sw.textContent).toContain("Bigger text");
+    expect(sw.textContent).toContain("Bigger Text");
     fireEvent.click(sw);
     return sw;
   };

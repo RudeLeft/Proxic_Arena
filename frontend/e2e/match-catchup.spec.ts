@@ -212,7 +212,7 @@ test("a stalled page catches up: replay, skip, jump with the window, a refresh s
       .toBeGreaterThan(0);
     const first = (await seenOn(guest)).signs[0]!;
     expect(first.text).toContain("Catching up…");
-    expect(first.text).toContain("Tap to skip");
+    expect(first.text).toContain("Tap to Skip");
     await expect
       .poll(async () => (await seenOn(guest)).signs[0]!.off !== null, { timeout: 10_000 })
       .toBe(true);

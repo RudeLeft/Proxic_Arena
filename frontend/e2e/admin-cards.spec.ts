@@ -115,7 +115,7 @@ test("each card list line fits on one line at 1920 x 1080", async ({ page }) => 
   for (const [name, state] of Object.entries(STATES)) {
     await serveCardList(page, state);
     await page.goto("/admin?tab=cards");
-    await expect(page.locator(".pa-admin-cards .pa-panel-title")).toHaveText("Card list");
+    await expect(page.locator(".pa-admin-cards .pa-panel-title")).toHaveText("Card List");
     await expect(page.locator(".pa-admin-cards-next")).toBeVisible();
     const measured = await linesFit(page);
     expect(measured.length).toBeGreaterThan(3);
@@ -133,13 +133,13 @@ test("each card list line fits on one line at 1920 x 1080", async ({ page }) => 
   await expect(page.locator(".pa-admin-cards .pa-status-word")).toHaveText(
     "Check failed 3 days running",
   );
-  await expect(page.getByRole("button", { name: "Check now" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Check Now" })).toBeEnabled();
   await serveCardList(page, STATES["checking"]!);
   await page.goto("/admin?tab=cards");
   await expect(page.locator(".pa-admin-cards-line")).toHaveText(
-    /^Step 2 of 3: Downloading the .+ card list…$/,
+    /^Step 2 of 3: Downloading the .+ card list…$/i,
   );
-  await expect(page.getByRole("button", { name: "Check now" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Check Now" })).toBeDisabled();
 });
 
 test("three failed days put a red dot on the Admin menu word; a good check takes it away", async ({
@@ -244,7 +244,7 @@ test("each Card pictures line fits on one line at 1920 x 1080", async ({ page })
   for (const [name, state] of Object.entries(PICTURES)) {
     await pictures(page, state);
     await page.goto("/admin?tab=cards");
-    await expect(page.locator(`${CARD_PANEL} .pa-panel-title`)).toHaveText("Card pictures");
+    await expect(page.locator(`${CARD_PANEL} .pa-panel-title`)).toHaveText("Card Pictures");
     await expect(page.locator(`${CARD_PANEL} .pa-admin-pictures-line`).last()).toBeVisible();
     const measured = await linesFit(page, "pictures");
     expect(measured.length).toBeGreaterThan(4);
@@ -260,12 +260,12 @@ test("each Card pictures line fits on one line at 1920 x 1080", async ({ page })
   await pictures(page, PICTURES["complete"]!);
   await page.goto("/admin?tab=cards");
   await expect(page.locator(`${CARD_PANEL} .pa-admin-pictures-line`)).toHaveText(
-    /^All 118,305 card images copied · /,
+    /^All 118,305 card images copied · /i,
   );
   await expect(page.locator(".pa-picture-percent")).toHaveText("100%");
   await expect(page.locator(`${CARD_PANEL} .pa-admin-pictures-next`)).toHaveText([
     "Scryfall has no images available for 162 additional printings, all of them Art Series cards.",
-    /^Copied after the .+ card list update: 412 new printings, 3 pictures Scryfall replaced$/,
+    /^Copied after the .+ card list update: 412 new printings, 3 pictures Scryfall replaced$/i,
     "6 images copied on demand today when cards were opened.",
   ]);
   await expect(page.locator(`${CARD_PANEL} .pa-status-word`)).toHaveText("Complete");

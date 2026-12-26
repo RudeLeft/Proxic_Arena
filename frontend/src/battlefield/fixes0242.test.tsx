@@ -117,11 +117,11 @@ describe("F-0242-B · conceding and abandoning ask in the shared window", () => 
       expect(win.contains(document.activeElement)).toBe(true);
       fireEvent.keyDown(document.activeElement!, { key: "Escape" });
       fireEvent.keyDown(document.activeElement!, { key: "Enter" });
-      const gold = button("Keep playing");
+      const gold = button("Keep Playing");
       expect(gold.className).toContain("gs-win-btn-main");
       fireEvent.click(gold);
       expect(log).toEqual(["keep", "keep", "keep"]);
-      const end = button(what === "concede" ? "Concede" : "End the game");
+      const end = button(what === "concede" ? "Concede" : "End the Game");
       expect(end.className).toContain("gs-win-btn-second");
       // Reached by Tab it keeps its own Enter: nothing takes the key from it.
       act(() => end.focus());
@@ -134,8 +134,8 @@ describe("F-0242-B · conceding and abandoning ask in the shared window", () => 
   it("while the game is being ended nothing in it answers", () => {
     const { log, button } = open("abandon", true);
     fireEvent.keyDown(document.body, { key: "Escape" });
-    expect(button("End the game").disabled).toBe(true);
-    expect(button("Keep playing").disabled).toBe(true);
+    expect(button("End the Game").disabled).toBe(true);
+    expect(button("Keep Playing").disabled).toBe(true);
     expect(log).toEqual([]);
   });
 });
@@ -153,7 +153,7 @@ describe("F-0242-C · the last old buttons", () => {
   it("the card pop-up's Look closer and Close are buttons of the same set", () => {
     const c = draw("win-action-popup");
     const foot = [...c.querySelectorAll(".gs-popup-foot button")];
-    expect(foot.map((b) => b.textContent)).toEqual(["Look closer", "Close"]);
+    expect(foot.map((b) => b.textContent)).toEqual(["Look Closer", "Close"]);
     for (const b of foot) expect(b.className).toContain("gs-win-btn");
   });
 });

@@ -142,7 +142,7 @@ export const ICON_SHEETS: { name: string; icons: string[] }[] = [
     ],
   },
   {
-    name: "More families",
+    name: "More Families",
     icons: [
       "merfolk",
       "spirit",

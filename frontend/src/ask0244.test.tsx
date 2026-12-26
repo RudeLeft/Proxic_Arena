@@ -91,7 +91,7 @@ describe("an email change that waits", () => {
     expect(line()?.textContent).toContain(
       "Waiting for you to open the link we sent to pat.new@example.com. Until then, you sign in with your old email.",
     );
-    expect(screen.getByLabelText<HTMLInputElement>("Email address").value).toBe("pat@example.com");
+    expect(screen.getByLabelText<HTMLInputElement>("Email Address").value).toBe("pat@example.com");
   });
 
   it("goes when the link runs out", async () => {
@@ -116,7 +116,7 @@ describe("an email change that waits", () => {
     await screen.findByText("pat.new@example.com");
     fireEvent.focus(window);
     await vi.waitFor(() => expect(line()).toBeNull());
-    expect(screen.getByLabelText<HTMLInputElement>("Email address").value).toBe(
+    expect(screen.getByLabelText<HTMLInputElement>("Email Address").value).toBe(
       "pat.new@example.com",
     );
   });

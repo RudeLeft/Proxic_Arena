@@ -282,7 +282,7 @@ test("past seven places the fan shows six and a +N; a real click opens the pile,
     expect(fanned!.shown).toBe(6);
     expect([3, 4], `"+${fanned!.more}"`).toContain(fanned!.more);
     expect(opened, "the real click on +N opened the pile viewer on the graveyard").toBe(
-      "Your graveyard",
+      "Your Graveyard",
     );
     // Amendment 1: no "Your move" window for the fan's cards; in the viewer
     // the castable ones breathe, and a real click there casts one.

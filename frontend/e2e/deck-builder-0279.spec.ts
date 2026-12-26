@@ -355,8 +355,8 @@ test("from the Deck Builder: the red block, the ticks, the two steps and the PDF
   await page.goto(`/deck-builder?deck=${workingId}`);
   const saved = page.locator(".pa-builder-saved-row");
   await expect(saved.getByRole("button", { name: "Download" })).toBeVisible({ timeout: 180_000 });
-  await saved.getByRole("button", { name: "Print proxies" }).click();
-  await expect(printWindow(page).getByText(`Print proxies: ${DECK}`)).toBeVisible();
+  await saved.getByRole("button", { name: "Print Proxies" }).click();
+  await expect(printWindow(page).getByText(`Print Proxies: ${DECK}`)).toBeVisible();
 
   // Zzyzx Fanatic's printing has no picture: the red block, Make the PDF off.
   const block = printWindow(page).locator(".pa-print-block");
@@ -386,22 +386,22 @@ test("from the Deck Builder: the red block, the ticks, the two steps and the PDF
     .toBe("E79B 50 4");
 
   // 62 main deck (the two-faced card's 2 copies print 4), 2 sideboard, the token filling page 8.
-  await expect(tick(page, "Main deck")).toContainText(
+  await expect(tick(page, "Main Deck")).toContainText(
     "60 cards. Zzyzx Gate // Zzyzx Field has 2 faces, so its 2 copies print 4.",
   );
-  await expect(tick(page, "Main deck").locator(".pa-print-count")).toHaveText("62proxies");
+  await expect(tick(page, "Main Deck").locator(".pa-print-count")).toHaveText("62proxies");
   await expect(tick(page, "Sideboard")).toContainText("2 Zzyzx Breaker.");
-  await expect(tick(page, "Brought with the deck")).toContainText(
+  await expect(tick(page, "Brought with the Deck")).toContainText(
     "8 Zzyzx Goblin from Zzyzx Boss: one of each, then they fill the last page.",
   );
   await expect(pagesLine(page)).toHaveText("8pages · 72 cards · no empty places");
   await expect(printWindow(page).locator(".pa-print-sheet")).toHaveCount(8);
   await tick(page, "Sideboard").click();
-  await tick(page, "Brought with the deck").click();
+  await tick(page, "Brought with the Deck").click();
   await expect(pagesLine(page)).toHaveText("7pages · 62 cards · 1 empty place");
   await expect(printWindow(page).locator(".pa-print-sheet")).toHaveCount(7);
   await tick(page, "Sideboard").click();
-  await tick(page, "Brought with the deck").click();
+  await tick(page, "Brought with the Deck").click();
   await expect(pagesLine(page)).toHaveText("8pages · 72 cards · no empty places");
   expect(await onScreen(page)).toEqual([]);
   await shot(page, "p0279-print-window");
@@ -454,8 +454,8 @@ test("from Deck Depot: the header's button, a pick that keeps the record, and Ca
   await expect(head.getByRole("button", { name: "Edit", exact: true })).toBeVisible({
     timeout: 60_000,
   });
-  await head.getByRole("button", { name: "Print proxies" }).click();
-  await expect(printWindow(page).getByText(`Print proxies: ${DEPOT}`)).toBeVisible();
+  await head.getByRole("button", { name: "Print Proxies" }).click();
+  await expect(printWindow(page).getByText(`Print Proxies: ${DEPOT}`)).toBeVisible();
   await expect(printWindow(page).locator(".pa-print-block")).toContainText(
     "Forest (E79D 3) has no picture: pick a printing that has one",
   );
@@ -474,7 +474,7 @@ test("from Deck Depot: the header's button, a pick that keeps the record, and Ca
   await expect(make(page)).toBeEnabled();
 
   // Cancel mid-way: the pictures held, Cancel, then nothing of it is left.
-  const pdfs = (): string[] => printFiles().match(/\S+\.(pdf|part|download)\b/g) ?? [];
+  const pdfs = (): string[] => printFiles().match(/\S+\.(pdf|part|download)\b/gi) ?? [];
   const before = pdfs();
   stand.held = true;
   await make(page).click();

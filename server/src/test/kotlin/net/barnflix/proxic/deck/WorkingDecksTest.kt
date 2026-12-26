@@ -231,8 +231,8 @@ class WorkingDecksTest {
         assertEquals(WorkingRename.Taken("Goblins 3"), decks.rename(rude, decks.create(rude), "Goblins 2"))
         val taken = runBlocking { put().put(rude, working(sixty()), update = false, name = "Goblins") }
         assertEquals(PutResult.NameTaken("Goblins", "Goblins 3"), taken)
-        // New decks are named "New deck", "New deck 2"...
-        assertEquals(listOf("Goblins", "Goblins 2", "New deck", "New deck 2"), decks.list(rude).map { it.displayName })
+        // New Decks are named "New Deck", "New Deck 2"...
+        assertEquals(listOf("Goblins", "Goblins 2", "New Deck", "New Deck 2"), decks.list(rude).map { it.displayName })
     }
 
     @Test

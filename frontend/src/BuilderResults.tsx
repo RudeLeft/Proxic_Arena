@@ -250,7 +250,7 @@ export function BuilderResults({
           </button>
           {onStats && (
             <button type="button" className="pa-db-view pa-db-stats-open" onClick={onStats}>
-              Deck stats
+              Deck Stats
             </button>
           )}
         </span>

@@ -200,12 +200,12 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
       list.push({
         key: "ended",
         tone: "red",
-        label: "Signed out",
-        title: "Your session ended",
+        label: "Signed Out",
+        title: "Your Session Ended",
         line: "You were signed out, perhaps from another tab or device.",
         actions: [
           {
-            label: "Sign in again",
+            label: "Sign In Again",
             primary: true,
             // Spec 0240: Sign in then says the session ended.
             run: () => void signOut("expired").then(() => navigate("/login", { replace: true })),
@@ -253,7 +253,7 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
       list.push({
         key: `asked-${askKey}`,
         tone: "gold",
-        label: "Request to join",
+        label: "Request to Join",
         title: `${askedBy.from.displayName} would like to join your room`,
         line: "Their seat is held until you answer. You can also answer from the seat in your room.",
         actions: [
@@ -279,8 +279,8 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
       list.push({
         key: "setup",
         tone: "red",
-        label: "Your deck",
-        title: "Your deck needs attention",
+        label: "Your Deck",
+        title: "Your Deck Needs Attention",
         line: setupProblemLine(lobby.setupProblem),
         actions: marked
           ? [
@@ -329,8 +329,8 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
       list.push({
         key: "version",
         tone: "blue",
-        label: "New version",
-        title: "Proxic Arena has been updated",
+        label: "New Version",
+        title: "Proxic Arena Has Been Updated",
         line: "Reload to get the new version. Nothing you're doing is lost.",
         actions: [{ label: "Reload", primary: true, run: () => window.location.reload() }],
         close: () => setVersionClosed(true),

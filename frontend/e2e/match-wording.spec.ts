@@ -64,7 +64,7 @@ const WORDS = {
   act: "To Main 2",
   actNote: "Nothing can attack, so this goes on to Main 2.",
   dig: `${testUser} looked at the top 2 cards of their library, putting an Island into their graveyard and the other card into their hand.`,
-  cost: "Put 2 +1/+1 counters on Weaponcraft Enthusiast?",
+  cost: "Put 2 +1/+1 Counters on Weaponcraft Enthusiast?",
 };
 
 type Seen = {
@@ -199,7 +199,7 @@ const costOn = (page: Page) =>
 
 /** Step 4 -- open the play log (as match-play-log does) and read every line. */
 async function readPlayLog(page: Page) {
-  const chat = await openChatOn(page, /^Play log/);
+  const chat = await openChatOn(page, /^Play Log/);
   const log = chat.locator(".gs-log-lines");
   await expect(log.locator(".gs-log-ent").first()).toBeVisible({ timeout: 30_000 });
   const lines = await log.locator(".gs-log-ent").evaluateAll((rows) =>

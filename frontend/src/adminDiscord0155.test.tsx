@@ -76,7 +76,7 @@ async function box(start: DiscordSettingsView) {
   await settle();
 }
 
-const keyBox = () => screen.getByLabelText<HTMLInputElement>("Bot key");
+const keyBox = () => screen.getByLabelText<HTMLInputElement>("Bot Key");
 const state = () => screen.getByTestId("discord-state");
 
 describe("spec 0155 Amendment 1: the Discord box", () => {
@@ -90,7 +90,7 @@ describe("spec 0155 Amendment 1: the Discord box", () => {
     expect(keyBox().autocomplete).toBe("off");
     expect(keyBox().placeholder).toBe("Paste the bot's key");
     expect(screen.getByLabelText("Server ID")).toBeTruthy();
-    expect(screen.getByLabelText("Invite link (optional)")).toBeTruthy();
+    expect(screen.getByLabelText("Invite Link (Optional)")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Save" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Turn Discord off" })).toBeNull();
   });
@@ -103,7 +103,7 @@ describe("spec 0155 Amendment 1: the Discord box", () => {
     expect(keyBox().placeholder).toBe("Saved ✓ (hidden)");
     expect(screen.getByText(/never shown again/)).toBeTruthy();
     expect(screen.getByLabelText<HTMLInputElement>("Server ID").value).toBe(ON.serverId);
-    expect(screen.getByRole("button", { name: "Turn Discord off" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Turn Discord Off" })).toBeTruthy();
   });
 
   it("a problem: red, with Discord's reason, and the last error kept", async () => {
@@ -168,13 +168,13 @@ describe("spec 0155 Amendment 1: the Discord box", () => {
 
   it("Turn Discord off asks first; Keep it on changes nothing; Turn off empties the box", async () => {
     await box(ON);
-    fireEvent.click(screen.getByRole("button", { name: "Turn Discord off" }));
+    fireEvent.click(screen.getByRole("button", { name: "Turn Discord Off" }));
     expect(screen.getByText(/Voice hides for everyone/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Keep it on" }));
+    fireEvent.click(screen.getByRole("button", { name: "Keep It On" }));
     expect(sent.some((s) => s.method === "DELETE")).toBe(false);
 
-    fireEvent.click(screen.getByRole("button", { name: "Turn Discord off" }));
-    fireEvent.click(screen.getByRole("button", { name: "Turn off" }));
+    fireEvent.click(screen.getByRole("button", { name: "Turn Discord Off" }));
+    fireEvent.click(screen.getByRole("button", { name: "Turn Off" }));
     await settle();
     expect(sent.at(-1)!.method).toBe("DELETE");
     expect(state().textContent).toBe("Not set up");

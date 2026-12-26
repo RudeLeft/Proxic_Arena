@@ -135,8 +135,8 @@ describe("the Voice Chat box", () => {
     const box = screen.getByRole("heading", { name: "Voice Chat" }).closest("section")!;
     expect(within(box).getAllByRole("listitem")).toHaveLength(3);
     // Spec 0257 (F-0257-F): the whole count, never "more".
-    const strip = within(box).getByRole("button", { name: "See all 11" });
-    expect(strip.textContent).toBe("See all 11");
+    const strip = within(box).getByRole("button", { name: "See All 11" });
+    expect(strip.textContent).toBe("See All 11");
     const faces = strip.querySelectorAll("img");
     expect(faces).toHaveLength(4);
     for (const face of faces) expect(face.getAttribute("width")).toBe(String(ICON));
@@ -144,7 +144,7 @@ describe("the Voice Chat box", () => {
     fireEvent.click(strip);
     expect(within(box).getAllByRole("listitem")).toHaveLength(11);
     expect(box.querySelector(".pa-voice-list-open")).not.toBeNull();
-    const fewer = within(box).getByRole("button", { name: "Show fewer" });
+    const fewer = within(box).getByRole("button", { name: "Show Fewer" });
     fireEvent.click(fewer);
     expect(within(box).getAllByRole("listitem")).toHaveLength(3);
   });
@@ -163,7 +163,7 @@ describe("the Voice Chat box", () => {
 
   it("offers the invitation into the server when there is one", () => {
     render(<LobbyVoice voice={voice(0, { inviteUrl: "https://discord.gg/proxic" })} />);
-    const invite = screen.getByRole("link", { name: "Join the Proxic Discord server" });
+    const invite = screen.getByRole("link", { name: "Join the Proxic Discord Server" });
     expect(invite.getAttribute("href")).toBe("https://discord.gg/proxic");
   });
 });

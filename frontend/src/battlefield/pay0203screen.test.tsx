@@ -222,7 +222,7 @@ describe("F-0203-F · Propaganda's tax names Propaganda; the coins go with the B
       options: tapOptions,
     });
     expect(fromOf(c)).toBe("Propaganda");
-    expect(titleOf(c)).toContain("for Grizzly Bears to attack");
+    expect(titleOf(c)).toContain("for Grizzly Bears to Attack");
     expect(titleOf(c)).not.toContain("'s ability");
     expect(win(c).textContent).toContain(
       "Propaganda: pay it, or pass and Grizzly Bears doesn't attack.",
@@ -232,7 +232,7 @@ describe("F-0203-F · Propaganda's tax names Propaganda; the coins go with the B
     expect(picture?.textContent).toContain("Propaganda");
     const cancel = cancelOf(c);
     // Spec 0255: the button's two lines; the creature is named in its note.
-    expect(cancel.querySelector(".gs-act-word")?.textContent).toBe("Don't attack");
+    expect(cancel.querySelector(".gs-act-word")?.textContent).toBe("Don't Attack");
     expect(cancel.querySelector(".gs-act-sub")?.textContent).toBe("Nothing is spent (Esc)");
     expect(cancel.dataset["hoverNote"]).toBe("Don't attack with Grizzly Bears");
     expect(cancel.dataset["hoverNoteLine"]).toBe("Nothing is spent. (Esc)");
@@ -274,11 +274,11 @@ describe("F-0203-G · the block form, and two taxes at once", () => {
       options: tapOptions,
     });
     expect(fromOf(c)).toBe("War Cadence");
-    expect(titleOf(c)).toContain("for Wall of Wood to block");
+    expect(titleOf(c)).toContain("for Wall of Wood to Block");
     expect(win(c).textContent).toContain(
       "War Cadence: pay it, or pass and Wall of Wood doesn't block.",
     );
-    expect(cancelOf(c).querySelector(".gs-act-word")?.textContent).toBe("Don't block");
+    expect(cancelOf(c).querySelector(".gs-act-word")?.textContent).toBe("Don't Block");
     expect(cancelOf(c).dataset["hoverNote"]).toBe("Don't block with Wall of Wood");
     expect(c.querySelector('.bf-owe-foot[data-pay-for="card:6"]')).not.toBeNull();
   });
@@ -354,7 +354,7 @@ describe("F-0203-H · paying for Make Disappear's unless", () => {
     );
     expect(win(c).querySelector(".gs-win-picture")).toBeNull();
     const cancel = cancelOf(c);
-    expect(cancel.querySelector(".gs-act-word")?.textContent).toBe("Don't pay");
+    expect(cancel.querySelector(".gs-act-word")?.textContent).toBe("Don't Pay");
     expect(cancel.dataset["hoverNoteLine"]).toBe("Giant Growth is countered. (Esc)");
     // The coins stay on the asking stack card; none at a creature's foot.
     expect(c.querySelector(".bf-owe-foot")).toBeNull();

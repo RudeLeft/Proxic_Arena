@@ -10494,7 +10494,7 @@ export function Board({
               onClick={() => onSplit?.(split.actionId)}
             >
               {SPLIT_ICON}
-              <span>Change split</span>
+              <span>Change Split</span>
             </button>
           );
         })}

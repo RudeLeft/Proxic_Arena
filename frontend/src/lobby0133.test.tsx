@@ -221,12 +221,12 @@ describe("the Lobby page (spec 0133)", () => {
     const roomsHead = rooms.querySelector(":scope > .pa-panel-head") as HTMLElement;
     const form = roomsHead.querySelector("form.pa-panel-actions.pa-open-room") as HTMLElement;
     expect(form.previousElementSibling?.textContent).toBe("Open Rooms");
-    expect(within(form).getByRole("button", { name: "Open a room" }).className).toBe(
+    expect(within(form).getByRole("button", { name: "Open a Room" }).className).toBe(
       "pa-btn pa-btn-main pa-btn-sm",
     );
     const name = within(form).getByPlaceholderText<HTMLInputElement>("Room name (optional)");
     expect(name.maxLength).toBe(17); // spec 0259 item 7
-    expect(screen.getAllByRole("button", { name: "Open a room" })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "Open a Room" })).toHaveLength(1);
     expect(screen.queryByText("Play a game")).toBeNull();
   });
 
@@ -277,7 +277,7 @@ describe("the Lobby page (spec 0133)", () => {
     const cards = within(rooms).getAllByRole("article");
     expect(within(cards[0]!).getByRole("heading", { name: "Friday night" })).toBeTruthy();
     expect(cards[0]!.className).toContain("pa-room-invited");
-    expect(within(cards[0]!).getByText("Invitation for you")).toBeTruthy();
+    expect(within(cards[0]!).getByText("Invitation for You")).toBeTruthy();
     expect(within(cards[0]!).getByText(/^RudeLeft invited you · your seat is held/)).toBeTruthy();
     expect(within(cards[0]!).getByText("Held for you")).toBeTruthy();
     fireEvent.click(within(cards[0]!).getByRole("button", { name: "Accept" }));
@@ -295,7 +295,7 @@ describe("the Lobby page (spec 0133)", () => {
     await lobbyPage();
     const rooms = panel("Open Rooms");
     const first = within(rooms).getAllByRole("article")[0]!;
-    expect(within(first).getByText("Invitation for you")).toBeTruthy();
+    expect(within(first).getByText("Invitation for You")).toBeTruthy();
     fireEvent.click(within(first).getByRole("button", { name: "Accept" }));
     expect(held.sent).toEqual([{ type: "INVITE_ACCEPT", roomId: "r-friday" }]);
   });
@@ -377,7 +377,7 @@ describe("the Lobby page (spec 0133)", () => {
     const main = document.querySelector(".pa-lobby-main")!;
     const hero = main.firstElementChild!;
     expect(hero.className).toContain("pa-room-mine");
-    expect(within(hero as HTMLElement).getByText("Your room")).toBeTruthy();
+    expect(within(hero as HTMLElement).getByText("Your Room")).toBeTruthy();
     expect(within(hero as HTMLElement).getByRole("heading", { name: "Pat's room" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Open a room" })).toBeNull();
     expect(hero.querySelector("ol.pa-steps")).toBeTruthy();
@@ -431,7 +431,7 @@ describe("the Lobby page while an update is coming (spec 0146; spec 0153)", () =
     const view = await lobbyPage();
     // Spec 0159: the button is in the Open Rooms title row.
     const head = panel("Open Rooms").querySelector(":scope > .pa-panel-head") as HTMLElement;
-    const open = within(head).getByRole<HTMLButtonElement>("button", { name: "Open a room" });
+    const open = within(head).getByRole<HTMLButtonElement>("button", { name: "Open a Room" });
     expect(open.disabled).toBe(true);
     // Spec 0153 — the reason is the page's Update notice, not a line here.
     expect(head.querySelector(".pa-room-warning")).toBeNull();
@@ -445,7 +445,7 @@ describe("the Lobby page while an update is coming (spec 0146; spec 0153)", () =
     );
     await settle();
     expect(
-      within(head).getByRole<HTMLButtonElement>("button", { name: "Open a room" }).disabled,
+      within(head).getByRole<HTMLButtonElement>("button", { name: "Open a Room" }).disabled,
     ).toBe(false);
   });
 });
@@ -481,7 +481,7 @@ describe("the Update notice on every page (spec 0153)", () => {
       expect(shown).not.toBeNull();
       expect(shown?.className).toContain("pa-note-blue");
       expect(shown?.querySelector(".pa-note-label")?.textContent).toBe("Update");
-      expect(shown?.querySelector(".pa-note-title")?.textContent).toBe("An update is coming");
+      expect(shown?.querySelector(".pa-note-title")?.textContent).toBe("An Update Is Coming");
       expect(shown?.querySelector(".pa-note-line")?.textContent).toBe(
         "New games start again in a few minutes. A game already being played finishes as usual.",
       );

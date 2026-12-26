@@ -120,9 +120,9 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
 
       let pick = -1;
-      if (/Keep this hand/.test(heading)) {
+      if (/Keep this hand/i.test(heading)) {
         pick = find(/Keep/);
-      } else if (/Choose attackers/.test(prompt)) {
+      } else if (/Choose attackers/i.test(prompt)) {
         // Nobody attacks: life must not move.
         pick = -1;
       } else if (live === host) {
@@ -136,17 +136,17 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
         );
         // Every mill targets the host itself.
         pick = find(new RegExp(`^${testUser}`));
-        if (pick < 0) pick = /Pay the mana|^\s*Pay \{/.test(heading) ? 0 : -1;
+        if (pick < 0) pick = /Pay the mana|^\s*Pay \{/i.test(heading) ? 0 : -1;
         if (pick < 0 && maniacOut) {
           for (const [cast, cost] of MILLS) {
             if (pick < 0 && untapped >= cost) pick = find(cast);
           }
         }
-        if (pick < 0) pick = find(/Play land/);
+        if (pick < 0) pick = find(/Play land/i);
         if (pick < 0 && !maniacOut && untapped >= 3) pick = find(/^Laboratory Maniac · \{2\}\{U\}/);
       } else {
         // The guest plays lands and nothing else.
-        pick = find(/Play land/);
+        pick = find(/Play land/i);
       }
       // Mandatory questions with no rule above take Forge's first.
       if (pick < 0 && (await passes(live).count()) === 0 && labels.length) {
@@ -167,19 +167,19 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
     // What the page said, so a failure names how the game DID end.
     const said = async () =>
       (await matchPanel(host).locator(".gs-seat, .gs-over").allTextContents())
-        .filter((text) => /won|draw|stopped|life/.test(text))
+        .filter((text) => /won|draw|stopped|life/i.test(text))
         .join(" | ");
     // Phase 9 W-24: the banner says it once -- who won, Forge's reason
     // (reworded by spec 0113, W1-131), and the turn.
     const banner = host.locator(".gs-over");
     await expect(
-      banner.getByRole("heading", { name: "You won" }),
+      banner.getByRole("heading", { name: "You Won" }),
       `after ${answered} decisions; the page said: ${await said()}`,
     ).toBeVisible({ timeout: 120_000 });
     await expect(banner.locator(".gs-over-why")).toHaveText(
       /^You won because of Laboratory Maniac\. Turn \d+\.$/, // spec 0172: whole sentences
     );
-    await expect(gameResult(guest)).toHaveText(`${testUser} won`, { timeout: 30_000 });
+    await expect(gameResult(guest)).toHaveText(`${testUser} Won`, { timeout: 30_000 });
     await expect(guest.locator(".gs-over .gs-over-why")).toContainText(why.slice(0, -1));
     // Life never moved, so it could not have decided anything; the
     // host's library is empty, which is the Maniac's condition.

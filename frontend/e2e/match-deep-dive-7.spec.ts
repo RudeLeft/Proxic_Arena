@@ -216,7 +216,7 @@ test("0264: a foretold counterspell, Brainstorm's put-back and order, the search
           const kind = (await tray.getAttribute("data-kind", SOON).catch(() => null)) ?? "";
           const title = ((await tray.locator(".gs-win-title").allTextContents())[0] ?? "").trim();
           const tiles = tray.locator("button.gs-win-tile:not(:disabled)");
-          if (isHost && kind === "orderMoveToZoneList" && title === "Put them back in order") {
+          if (isHost && kind === "orderMoveToZoneList" && title === "Put Them Back in Order") {
             // Item 3: Thoughtseize 1 (the top), then Mountain, then Done.
             const count = Number(
               (
@@ -239,7 +239,7 @@ test("0264: a foretold counterspell, Brainstorm's put-back and order, the search
             await clickNow(tray.getByRole("button", { name: "Done" }));
             continue;
           }
-          if (isHost && /^Search your library/.test(title) && !seen.has("tutor-beside")) {
+          if (isHost && /^Search Your Library/.test(title) && !seen.has("tutor-beside")) {
             // Item 2: clear of the stack card and its badges.
             const box = (await tray.boundingBox())!;
             const stack = await page.locator(".bf-stack-slot, .bf-stack-tag").evaluateAll((els) =>
@@ -255,7 +255,7 @@ test("0264: a foretold counterspell, Brainstorm's put-back and order, the search
             await clickNow(tiles.first());
             continue;
           }
-          if (isHost && /hand$/.test(title) && kind === "chooseEntitiesForEffect") {
+          if (isHost && /hand$/i.test(title) && kind === "chooseEntitiesForEffect") {
             // 5b: the act button says what the window asks.
             expect(await actLine(page)).toBe("Choose one to discard");
             seen.add("discard-line");
@@ -312,7 +312,7 @@ test("0264: a foretold counterspell, Brainstorm's put-back and order, the search
             await clickNow(panel.locator(".gs-list-choices"));
             const live = panel
               .locator("button.gs-win-option")
-              .filter({ hasText: /Counter target spell/ });
+              .filter({ hasText: /Counter target spell/i });
             await expect(live, "the foretold Saw It Coming offered live").not.toHaveCount(0, SOON);
             await snap(page, "item1-offered-live");
             await clickNow(live);

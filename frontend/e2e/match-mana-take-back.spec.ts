@@ -303,7 +303,7 @@ test("take back one Mountain tapped for Abrade; every mode a button; Cancel says
     expect(st.tapped!.pips, "its mana lit a symbol").toBe(1);
     expect(st.tapped!.fit.subCut, "the line whole").toBe(false);
     expect(st.tapped!.fit.note, "the 0176 sentence, in the note").toMatch(
-      /^What you tapped untaps/,
+      /^What you tapped untaps/i,
     );
     expect(st.tapped!.fit.overlaps).toBe(0);
     expect(st.back, "the Mountain was taken back").not.toBeNull();

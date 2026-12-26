@@ -235,15 +235,15 @@ test("the act button: one box, always there, from the deal to leaving the game",
     await menu.locator(".gs-dock-menu").getByRole("button", { name: "Concede" }).click();
     await menu
       .locator(".gs-end-ask")
-      .filter({ hasText: "Concede this game?" })
+      .filter({ hasText: "Concede This Game?" })
       .getByRole("button", { name: "Concede", exact: true })
       .click();
     const banner = active.locator(".gs-over");
-    await expect(banner.getByRole("heading", { name: "You won" })).toBeVisible({
+    await expect(banner.getByRole("heading", { name: "You Won" })).toBeVisible({
       timeout: 60_000,
     });
     await shootAct(active, "game-over");
-    await banner.getByRole("button", { name: "Look at the battlefield" }).click();
+    await banner.getByRole("button", { name: "Look at the Battlefield" }).click();
     await expect(active.locator("button.gs-act-leave")).toBeVisible();
     await shootAct(active, "leave");
     await active.waitForTimeout(500);

@@ -48,7 +48,15 @@ import { FitName, useFit } from "../FitName";
 import { TargetPointer } from "./TargetPointer";
 import { extraWords } from "./SpellMarks";
 import { ControlNotes, MessageNote, cardNoteAttrs, countNote, noteAttrs } from "./ControlNote";
-import { andList, capital, capitalNumber, countWords, numberWord, ordinalWord } from "../words";
+import {
+  andList,
+  capital,
+  capitalNumber,
+  countWords,
+  mainWords,
+  numberWord,
+  ordinalWord,
+} from "../words";
 import {
   EMPTY_MATCH,
   settleCatchUp,
@@ -338,6 +346,7 @@ import { CloseMark } from "./CloseMark";
 import { EYE_PATH } from "./iconPaths";
 import { DROP, EASE, SHADOW, SPACE, T } from "./lookValues";
 import { CoinPicture, type ActPicture } from "./actPictures";
+import { OwnNames, Titled } from "./Titled";
 
 /** Spec 0005 — the response window on your own spell or trigger (spec 0035, owner 2026-10-29: 5 s). */
 const RESPONSE_WINDOW_MS = T[5000]; // not paced: a wait (spec 0106)
@@ -1080,6 +1089,19 @@ export function GameScreen({
   // result is on screen (it says the game is over), none for a spectator.
   const awayRefusal = watching || finished ? null : awayEndReport(game.awayEnd);
   // Spec 0120 -- the pause: who dropped, and how this page shows it (pause.tsx).
+  // Spec 0290 -- a title or a button in main words leaves these as they are written.
+  const ownNamesKey = board
+    ? [
+        ...board.players.map((p) => p.name),
+        ...[...board.battlefield, ...board.hand, ...board.graveyard, ...board.exile, ...board.stack]
+          .map((c) => c.name)
+          .filter((name) => mainWords(name) !== name),
+      ].join("\n")
+    : "";
+  const ownNames = useMemo(
+    () => [...new Set(ownNamesKey.split("\n"))].filter(Boolean),
+    [ownNamesKey],
+  );
   const seatName = (seat: number) =>
     game.board?.players.find((p) => p.seat === seat)?.name ??
     lobby.players.find(
@@ -3301,848 +3323,854 @@ export function GameScreen({
   // damage is dealt, every gem is the orange damage gem. Spec 0225 (fix 3): the
   // two providers here, not in a component of their own drawn every update.
   return (
-    <SeatsContext.Provider value={match.participants}>
-      <GemTone.Provider value={dealing ? "damage" : "gold"}>
-        <section
-          ref={screenRef}
-          className={`gs-screen${bigger ? " gs-bigger" : ""}`}
-          // Spec 0106 -- the style sheets' movements read the table's pace from here.
-          // P11-D6 (spec 0119) -- three times as fast while catching up.
-          // Spec 0212 (Decision 86 F-D) -- the whole screen at height / 1080 (uiScale.ts).
-          style={{
-            ["--pa-pace" as string]: String(catching ? PACE / CATCH_UP_RATE : PACE),
-            // Spec 0256 (item 21) -- and the effects whose times the page works out itself.
-            ["--pa-catch-up" as string]: catching ? String(1 / CATCH_UP_RATE) : undefined,
-            ...uiScaleStyle(uiScale),
-          }}
-          data-ui-scale={uiScale === 1 ? undefined : String(uiScale)}
-          data-catching-up={catching ? "true" : undefined}
-          // P11-D6 -- the board drawn now, by revision (tests read what a replay has reached).
-          data-drawn={board ? `${board.gameEpoch}.${board.stateRevision}` : undefined}
-        >
-          {data && board ? (
-            <Board
-              battlefield={data.battlefield}
-              hand={data.hand}
-              opponentHand={data.opponentHand}
-              opponentName={board.players.find((p) => p.seat !== board.seat)?.name}
-              viewerName={
-                board.spectator
-                  ? (board.players.find((p) => p.seat === board.seat)?.name ?? null)
-                  : null
-              }
-              onOpponentHand={
-                data.opponentHand.some((card) => card.shown) ||
-                // Spec 0245 -- or it was seen earlier: the list as it was then.
-                (board.seenHands ?? []).length > 0
-                  ? () => {
-                      const them = board.players.find((p) => p.seat !== board.seat);
-                      if (them) setViewer({ seat: them.seat, zone: "hand" });
-                    }
-                  : undefined
-              }
-              onFanMore={(side, zone) => {
-                // Spec 0106 -- a fan's "+N" opens that side's pile in the viewer.
-                const seat =
-                  side === "viewer"
-                    ? board.seat
-                    : board.players.find((p) => p.seat !== board.seat)?.seat;
-                if (seat !== undefined) setViewer({ seat, zone });
-              }}
-              viewerSeat={board.seat}
-              artUrl={pictureUrl}
-              arrivals={data.arrivals}
-              departures={data.departures}
-              merges={data.merges}
-              returns={data.returns}
-              tileMoves={data.tileMoves}
-              countered={data.countered}
-              leftBy={data.leftBy}
-              fizzled={data.fizzled}
-              survive={data.survive}
-              opening={data.opening ?? null}
-              openingDelay={vortex.show ? BURST_MS : 0}
-              restart={data.restart ?? null}
-              onRestartSwept={restartDone}
-              veilHand={
-                !!board &&
-                ((board.turn === 0 &&
-                  !!decision &&
-                  OPENING_KINDS.has(decision.kind) &&
-                  decision.kind !== "chooseStartingPlayer") ||
-                  (!!openingHeld && (board.turn === 0 || openingHeld.mode === "closing")))
-              }
-              moments={data.moments}
-              castCover={casting ? stackUnder(board, casting.id).count : null}
-              castCoverMany={casting ? stackUnder(board, casting.id).many : 0}
-              castCoverSeen={CAST_PLACE}
-              landingOnStack={
-                asideCut.current?.board === board
-                  ? { id: asideCut.current.stackId, ms: asideCut.current.ms }
-                  : null
-              }
-              fans={data.fans}
-              companions={companionSides(board)}
-              sideboard={sideboardPile}
-              pileCards={pileCards}
-              piled={piled}
-              onStackFocus={setStackFocusId}
-              flyingOnto={flyingOnto}
-              castFromHand={castFromHand}
-              castingId={castingNow?.id ?? null}
-              handLeft={
-                theirOrigin?.zone === "hand" && theirOrigin.side === "opponent"
-                  ? theirOrigin.back
-                  : null
-              }
-              hiddenStack={hiddenStack}
-              restPause={restPause}
-              stackPay={stackPay}
-              stackPayLive={owingNow !== null}
-              // Spec 0184 (E7 b) -- an activated ability, paid like a spell.
-              // Spec 0254 -- the other player's too, as its mana flies (an
-              // ability is public), when its card is on the battlefield.
-              stackPayCard={
-                payingAbility(owingNow !== null, decision?.about) ??
-                (owingNow === null && stackPay && abilityPay?.kind === "ability"
-                  ? watchedAbility(board, abilityPay)
-                  : null)
-              }
-              // Spec 0203 (Decision 72) -- a tax: its coins at the creature's foot
-              // (the payer's question, or the other player's payment as it flies),
-              // and its source lit.
-              stackPayAt={
-                owingNow !== null && decision?.about?.kind === "tax"
-                  ? (decision.about.card ?? null)
-                  : owingNow === null && abilityPay?.kind === "tax"
-                    ? abilityPay.for
+    <OwnNames.Provider value={ownNames}>
+      <SeatsContext.Provider value={match.participants}>
+        <GemTone.Provider value={dealing ? "damage" : "gold"}>
+          <section
+            ref={screenRef}
+            className={`gs-screen${bigger ? " gs-bigger" : ""}`}
+            // Spec 0106 -- the style sheets' movements read the table's pace from here.
+            // P11-D6 (spec 0119) -- three times as fast while catching up.
+            // Spec 0212 (Decision 86 F-D) -- the whole screen at height / 1080 (uiScale.ts).
+            style={{
+              ["--pa-pace" as string]: String(catching ? PACE / CATCH_UP_RATE : PACE),
+              // Spec 0256 (item 21) -- and the effects whose times the page works out itself.
+              ["--pa-catch-up" as string]: catching ? String(1 / CATCH_UP_RATE) : undefined,
+              ...uiScaleStyle(uiScale),
+            }}
+            data-ui-scale={uiScale === 1 ? undefined : String(uiScale)}
+            data-catching-up={catching ? "true" : undefined}
+            // P11-D6 -- the board drawn now, by revision (tests read what a replay has reached).
+            data-drawn={board ? `${board.gameEpoch}.${board.stateRevision}` : undefined}
+          >
+            {data && board ? (
+              <Board
+                battlefield={data.battlefield}
+                hand={data.hand}
+                opponentHand={data.opponentHand}
+                opponentName={board.players.find((p) => p.seat !== board.seat)?.name}
+                viewerName={
+                  board.spectator
+                    ? (board.players.find((p) => p.seat === board.seat)?.name ?? null)
                     : null
-              }
-              sourceLight={
-                owingNow !== null && decision?.about?.kind === "tax"
-                  ? (decision.about.sources ?? null)
-                  : null
-              }
-              quietStack={quietStack.current}
-              combat={data.combat}
-              stack={stackShown}
-              copying={data.copying}
-              onFrontArriving={setFrontArriving}
-              handCosts={handCosts}
-              damage={data.damage}
-              life={data.life}
-              sizeChanges={data.sizes}
-              dayTime={board.dayTime}
-              pulse={board.pulse ?? null}
-              onPick={pick}
-              onInspect={setInspecting}
-              // Spec 0107 -- "Change split" under each blocked trampler, while asked.
-              splits={busy || watching ? undefined : question?.splits}
-              onSplit={(actionId) => answer(actionId)}
-              choosable={dealChoosable}
-              marked={marked}
-              picked={pickedNow}
-              liftHand={
-                // Spec 0173 (Decision 35) -- the hand card a window is about rises.
-                windowed && !answeredForYou && decision?.kind !== PRIORITY_KIND
-                  ? handSubjectId(decision, board, castFromHand)
-                  : null
-              }
-              chosenTargets={chosenTargets}
-              gems={gems}
-              shake={wrong}
-              payPicks={payPicks}
-              turnNow={{ turn: board.turn, activeSeat: board.activeSeat, phase: board.phase }}
-              lit={lit}
-              unpayable={unpayable}
-              selected={selected}
-              asking={question?.context === "choose"}
-              top={
-                <>
-                  {turning > 0 && <div key={turning} className="gs-turning" />}
-                  {/* Spec 0120 -- the quiet dim over the table (not the rail); players only. */}
-                  {!watching && !finished && pause.dropped && pause.shown && (
-                    <div className="gs-pause-dim" />
-                  )}
-                  <KeptNoticeStack notices={tableNotices} place="table" />
-                </>
-              }
-              // Spec 0170 (Standard 1, move 3) -- the result and the pause window
-              // at the game-state layer, with the away window (spec 0169's B4 made
-              // structural).
-              state={
-                <>
-                  {over && !over.aside && bannerDue && (
-                    <EndEnter start={end?.start ?? -1}>
-                      {watching ? (
-                        <SpectatorOver
-                          over={over}
-                          onLeave={onLeave}
-                          onAnother={onSpectateAnother}
-                        />
-                      ) : (
-                        <ResultBanner
-                          over={over}
-                          onLeave={onLeave}
-                          onAside={() => setResultAside(true)}
+                }
+                onOpponentHand={
+                  data.opponentHand.some((card) => card.shown) ||
+                  // Spec 0245 -- or it was seen earlier: the list as it was then.
+                  (board.seenHands ?? []).length > 0
+                    ? () => {
+                        const them = board.players.find((p) => p.seat !== board.seat);
+                        if (them) setViewer({ seat: them.seat, zone: "hand" });
+                      }
+                    : undefined
+                }
+                onFanMore={(side, zone) => {
+                  // Spec 0106 -- a fan's "+N" opens that side's pile in the viewer.
+                  const seat =
+                    side === "viewer"
+                      ? board.seat
+                      : board.players.find((p) => p.seat !== board.seat)?.seat;
+                  if (seat !== undefined) setViewer({ seat, zone });
+                }}
+                viewerSeat={board.seat}
+                artUrl={pictureUrl}
+                arrivals={data.arrivals}
+                departures={data.departures}
+                merges={data.merges}
+                returns={data.returns}
+                tileMoves={data.tileMoves}
+                countered={data.countered}
+                leftBy={data.leftBy}
+                fizzled={data.fizzled}
+                survive={data.survive}
+                opening={data.opening ?? null}
+                openingDelay={vortex.show ? BURST_MS : 0}
+                restart={data.restart ?? null}
+                onRestartSwept={restartDone}
+                veilHand={
+                  !!board &&
+                  ((board.turn === 0 &&
+                    !!decision &&
+                    OPENING_KINDS.has(decision.kind) &&
+                    decision.kind !== "chooseStartingPlayer") ||
+                    (!!openingHeld && (board.turn === 0 || openingHeld.mode === "closing")))
+                }
+                moments={data.moments}
+                castCover={casting ? stackUnder(board, casting.id).count : null}
+                castCoverMany={casting ? stackUnder(board, casting.id).many : 0}
+                castCoverSeen={CAST_PLACE}
+                landingOnStack={
+                  asideCut.current?.board === board
+                    ? { id: asideCut.current.stackId, ms: asideCut.current.ms }
+                    : null
+                }
+                fans={data.fans}
+                companions={companionSides(board)}
+                sideboard={sideboardPile}
+                pileCards={pileCards}
+                piled={piled}
+                onStackFocus={setStackFocusId}
+                flyingOnto={flyingOnto}
+                castFromHand={castFromHand}
+                castingId={castingNow?.id ?? null}
+                handLeft={
+                  theirOrigin?.zone === "hand" && theirOrigin.side === "opponent"
+                    ? theirOrigin.back
+                    : null
+                }
+                hiddenStack={hiddenStack}
+                restPause={restPause}
+                stackPay={stackPay}
+                stackPayLive={owingNow !== null}
+                // Spec 0184 (E7 b) -- an activated ability, paid like a spell.
+                // Spec 0254 -- the other player's too, as its mana flies (an
+                // ability is public), when its card is on the battlefield.
+                stackPayCard={
+                  payingAbility(owingNow !== null, decision?.about) ??
+                  (owingNow === null && stackPay && abilityPay?.kind === "ability"
+                    ? watchedAbility(board, abilityPay)
+                    : null)
+                }
+                // Spec 0203 (Decision 72) -- a tax: its coins at the creature's foot
+                // (the payer's question, or the other player's payment as it flies),
+                // and its source lit.
+                stackPayAt={
+                  owingNow !== null && decision?.about?.kind === "tax"
+                    ? (decision.about.card ?? null)
+                    : owingNow === null && abilityPay?.kind === "tax"
+                      ? abilityPay.for
+                      : null
+                }
+                sourceLight={
+                  owingNow !== null && decision?.about?.kind === "tax"
+                    ? (decision.about.sources ?? null)
+                    : null
+                }
+                quietStack={quietStack.current}
+                combat={data.combat}
+                stack={stackShown}
+                copying={data.copying}
+                onFrontArriving={setFrontArriving}
+                handCosts={handCosts}
+                damage={data.damage}
+                life={data.life}
+                sizeChanges={data.sizes}
+                dayTime={board.dayTime}
+                pulse={board.pulse ?? null}
+                onPick={pick}
+                onInspect={setInspecting}
+                // Spec 0107 -- "Change split" under each blocked trampler, while asked.
+                splits={busy || watching ? undefined : question?.splits}
+                onSplit={(actionId) => answer(actionId)}
+                choosable={dealChoosable}
+                marked={marked}
+                picked={pickedNow}
+                liftHand={
+                  // Spec 0173 (Decision 35) -- the hand card a window is about rises.
+                  windowed && !answeredForYou && decision?.kind !== PRIORITY_KIND
+                    ? handSubjectId(decision, board, castFromHand)
+                    : null
+                }
+                chosenTargets={chosenTargets}
+                gems={gems}
+                shake={wrong}
+                payPicks={payPicks}
+                turnNow={{ turn: board.turn, activeSeat: board.activeSeat, phase: board.phase }}
+                lit={lit}
+                unpayable={unpayable}
+                selected={selected}
+                asking={question?.context === "choose"}
+                top={
+                  <>
+                    {turning > 0 && <div key={turning} className="gs-turning" />}
+                    {/* Spec 0120 -- the quiet dim over the table (not the rail); players only. */}
+                    {!watching && !finished && pause.dropped && pause.shown && (
+                      <div className="gs-pause-dim" />
+                    )}
+                    <KeptNoticeStack notices={tableNotices} place="table" />
+                  </>
+                }
+                // Spec 0170 (Standard 1, move 3) -- the result and the pause window
+                // at the game-state layer, with the away window (spec 0169's B4 made
+                // structural).
+                state={
+                  <>
+                    {over && !over.aside && bannerDue && (
+                      <EndEnter start={end?.start ?? -1}>
+                        {watching ? (
+                          <SpectatorOver
+                            over={over}
+                            onLeave={onLeave}
+                            onAnother={onSpectateAnother}
+                          />
+                        ) : (
+                          <ResultBanner
+                            over={over}
+                            onLeave={onLeave}
+                            onAside={() => setResultAside(true)}
+                          />
+                        )}
+                      </EndEnter>
+                    )}
+                    {pauseWindowShown && !finished && theirPause && (
+                      // Spec 0120 (answers 1, 2) -- beside their plate, once per drop.
+                      <PauseWindow
+                        name={theirPause.name}
+                        face={
+                          <Avatar
+                            avatar={theirId ? avatarOf(lobby, theirId) : null}
+                            size={PICTURE_M}
+                            rank={theirId ? rankOf(lobby, theirId) : undefined}
+                            noted
+                          />
+                        }
+                        onOk={() => setPauseOk(goneSince)}
+                      />
+                    )}
+                  </>
+                }
+                rail={
+                  <CompanionContext.Provider value={companionTools}>
+                    <Rail
+                      catchingUp={
+                        catching ? { progress: catchUp.progress, onSkip: catchUp.skip } : null
+                      }
+                      stackFocus={stackFocusId}
+                      stackHidden={hiddenStack}
+                      link={plateLink}
+                      pauseAct={pauseActNode}
+                      end={end}
+                      board={board}
+                      question={question}
+                      refused={
+                        question?.context === "priority" ? (decision?.refused ?? null) : null
+                      }
+                      aim={aimAt}
+                      dealGems={dealing ? (dealGems ?? null) : null}
+                      dealable={
+                        dealing && dealClicks.length < dealing.total ? dealIds(dealing) : null
+                      }
+                      actingSeat={actingSeat}
+                      mySeat={board.seat}
+                      sideboardPile={sideboardPile}
+                      asking={
+                        // Spec 0173 -- their spell still shown as its back (cast from
+                        // the hand, being paid for) is not named in the waiting line.
+                        game.asking?.subject === "casting" && castingHiddenBy !== null
+                          ? { ...game.asking, subject: null }
+                          : game.asking
+                      }
+                      busy={busy}
+                      onPick={pickLatest}
+                      onPass={() => answer(null)}
+                      combat={
+                        decision && question && DECLARE_KINDS.has(decision.kind)
+                          ? {
+                              kind: decision.kind,
+                              ...combatWords(decision.kind, board, board.seat),
+                              // W-14: "All attack" selects; you then point.
+                              onAll:
+                                decision.options.some((o) => o.actionId === ALL_ATTACK) &&
+                                joinable(decision).some((id) => !marked.includes(id))
+                                  ? selectAll
+                                  : null,
+                              marked: marked.length,
+                              canPass: question.canPass,
+                              // Spec 0097, item 5 -- an attack or a block the rules
+                              // refused: said here, where the player acted.
+                              notice: game.notice ?? combatNote ?? decision.refused ?? null,
+                            }
+                          : null
+                      }
+                      cancel={
+                        decision &&
+                        question &&
+                        // Spec 0175 (Decision 37): one "no", and Cancel only where legal.
+                        actCancel(decision, cancelKind(decision) && question.canPass)
+                          ? { ...cancelWords(decision.about), answer: question.cancel }
+                          : null
+                      }
+                      ask={
+                        decision && question?.context !== "priority" && windowHeading
+                          ? yourMoveWords(askedTitle ?? windowHeading, decision.kind)
+                          : null
+                      }
+                      held={listOpen}
+                      onAnswer={answer}
+                      countdown={countdown}
+                      landing={hiddenStack !== null || frontArriving}
+                      windowPaused={windowPaused}
+                      onPauseWindow={pauseWindow}
+                      onResolveAll={() => {
+                        if (answer(null)) setResolveAll(new Set(board.stack.map((e) => e.id)));
+                      }}
+                      resting={restingNow}
+                      onView={setViewer}
+                      over={over}
+                      onLeave={onLeave}
+                      watching={game.watching}
+                      watchers={game.watchers ?? []}
+                      placing={
+                        placingTriggers(decision) ? (answeredForYou ? "answering" : "asking") : null
+                      }
+                      discard={discardButton}
+                      onDiscard={confirmDiscard}
+                    />
+                  </CompanionContext.Provider>
+                }
+                overlay={(at, geometry) => {
+                  atRef.current = at;
+                  geometryRef.current = geometry;
+                  const aside =
+                    casting && asideRun.current?.card === casting.id ? asideRun.current : null;
+                  // Spec 0072 -- their fan as drawn now; the casting card, first
+                  // seen, rises from the fan as it was drawn just before.
+                  const fan = { hidden: [] as Box[], shown: new Map<string, Box>() };
+                  for (const card of data.opponentHand) {
+                    const box = at(card.id);
+                    if (!box) continue;
+                    if (card.shown) fan.shown.set(card.id, box);
+                    else fan.hidden.push(box);
+                  }
+                  if (theirCast && theirOrigin && riseFrom.current?.id !== theirCast.id) {
+                    riseFrom.current = {
+                      id: theirCast.id,
+                      glide: placeOf(theirOrigin, lastFan.current, geometry, at, theirCast.id),
+                    };
+                  }
+                  lastFan.current = fan;
+                  return (
+                    <>
+                      {/* P11-C4 -- only once a roll has been made since the page opened. */}
+                      {board && rollsSince(board, rollsBefore.current) && (
+                        <KeptRollsOverlay
+                          rolls={board.rolls ?? []}
+                          stack={board.stack}
+                          since={rollsBefore.current ?? Number.MAX_SAFE_INTEGER}
+                          arrived={rollsArrived.current}
+                          now={rollsNow}
+                          at={at}
+                          spot={stackSpotBoxes(geometry, 1)[0] ?? null}
                         />
                       )}
-                    </EndEnter>
-                  )}
-                  {pauseWindowShown && !finished && theirPause && (
-                    // Spec 0120 (answers 1, 2) -- beside their plate, once per drop.
-                    <PauseWindow
-                      name={theirPause.name}
-                      face={
-                        <Avatar
-                          avatar={theirId ? avatarOf(lobby, theirId) : null}
-                          size={PICTURE_M}
-                          rank={theirId ? rankOf(lobby, theirId) : undefined}
-                          noted
-                        />
-                      }
-                      onOk={() => setPauseOk(goneSince)}
-                    />
-                  )}
-                </>
-              }
-              rail={
-                <CompanionContext.Provider value={companionTools}>
-                  <Rail
-                    catchingUp={
-                      catching ? { progress: catchUp.progress, onSkip: catchUp.skip } : null
-                    }
-                    stackFocus={stackFocusId}
-                    stackHidden={hiddenStack}
-                    link={plateLink}
-                    pauseAct={pauseActNode}
-                    end={end}
-                    board={board}
-                    question={question}
-                    refused={question?.context === "priority" ? (decision?.refused ?? null) : null}
-                    aim={aimAt}
-                    dealGems={dealing ? (dealGems ?? null) : null}
-                    dealable={
-                      dealing && dealClicks.length < dealing.total ? dealIds(dealing) : null
-                    }
-                    actingSeat={actingSeat}
-                    mySeat={board.seat}
-                    sideboardPile={sideboardPile}
-                    asking={
-                      // Spec 0173 -- their spell still shown as its back (cast from
-                      // the hand, being paid for) is not named in the waiting line.
-                      game.asking?.subject === "casting" && castingHiddenBy !== null
-                        ? { ...game.asking, subject: null }
-                        : game.asking
-                    }
-                    busy={busy}
-                    onPick={pickLatest}
-                    onPass={() => answer(null)}
-                    combat={
-                      decision && question && DECLARE_KINDS.has(decision.kind)
-                        ? {
-                            kind: decision.kind,
-                            ...combatWords(decision.kind, board, board.seat),
-                            // W-14: "All attack" selects; you then point.
-                            onAll:
-                              decision.options.some((o) => o.actionId === ALL_ATTACK) &&
-                              joinable(decision).some((id) => !marked.includes(id))
-                                ? selectAll
-                                : null,
-                            marked: marked.length,
-                            canPass: question.canPass,
-                            // Spec 0097, item 5 -- an attack or a block the rules
-                            // refused: said here, where the player acted.
-                            notice: game.notice ?? combatNote ?? decision.refused ?? null,
-                          }
-                        : null
-                    }
-                    cancel={
-                      decision &&
-                      question &&
-                      // Spec 0175 (Decision 37): one "no", and Cancel only where legal.
-                      actCancel(decision, cancelKind(decision) && question.canPass)
-                        ? { ...cancelWords(decision.about), answer: question.cancel }
-                        : null
-                    }
-                    ask={
-                      decision && question?.context !== "priority" && windowHeading
-                        ? yourMoveWords(askedTitle ?? windowHeading, decision.kind)
-                        : null
-                    }
-                    held={listOpen}
-                    onAnswer={answer}
-                    countdown={countdown}
-                    landing={hiddenStack !== null || frontArriving}
-                    windowPaused={windowPaused}
-                    onPauseWindow={pauseWindow}
-                    onResolveAll={() => {
-                      if (answer(null)) setResolveAll(new Set(board.stack.map((e) => e.id)));
-                    }}
-                    resting={restingNow}
-                    onView={setViewer}
-                    over={over}
-                    onLeave={onLeave}
-                    watching={game.watching}
-                    watchers={game.watchers ?? []}
-                    placing={
-                      placingTriggers(decision) ? (answeredForYou ? "answering" : "asking") : null
-                    }
-                    discard={discardButton}
-                    onDiscard={confirmDiscard}
-                  />
-                </CompanionContext.Provider>
-              }
-              overlay={(at, geometry) => {
-                atRef.current = at;
-                geometryRef.current = geometry;
-                const aside =
-                  casting && asideRun.current?.card === casting.id ? asideRun.current : null;
-                // Spec 0072 -- their fan as drawn now; the casting card, first
-                // seen, rises from the fan as it was drawn just before.
-                const fan = { hidden: [] as Box[], shown: new Map<string, Box>() };
-                for (const card of data.opponentHand) {
-                  const box = at(card.id);
-                  if (!box) continue;
-                  if (card.shown) fan.shown.set(card.id, box);
-                  else fan.hidden.push(box);
-                }
-                if (theirCast && theirOrigin && riseFrom.current?.id !== theirCast.id) {
-                  riseFrom.current = {
-                    id: theirCast.id,
-                    glide: placeOf(theirOrigin, lastFan.current, geometry, at, theirCast.id),
-                  };
-                }
-                lastFan.current = fan;
-                return (
-                  <>
-                    {/* P11-C4 -- only once a roll has been made since the page opened. */}
-                    {board && rollsSince(board, rollsBefore.current) && (
-                      <KeptRollsOverlay
-                        rolls={board.rolls ?? []}
-                        stack={board.stack}
-                        since={rollsBefore.current ?? Number.MAX_SAFE_INTEGER}
-                        arrived={rollsArrived.current}
-                        now={rollsNow}
-                        at={at}
-                        spot={stackSpotBoxes(geometry, 1)[0] ?? null}
-                      />
-                    )}
-                    {/* Spec 0086 -- the crown, the initiative, emblems, the Ring,
+                      {/* Spec 0086 -- the crown, the initiative, emblems, the Ring,
                     energy's sparks and mana coming in, flying (flights.tsx);
                     and, when the turn becomes yours, the band of light. */}
-                    {board && <KeptPlayerFlights board={board} />}
-                    {board && <KeptTurnSweep board={turnOf(board)} geometry={geometry} />}
-                    {board && (
-                      <KeptManaBalls
-                        payments={board.payments ?? NO_PAYMENTS}
-                        battlefield={board.battlefield}
-                        picked={payPicks}
-                        at={at}
-                        geometry={geometry}
-                        ledger={balls.current}
-                        onLanded={ballsLanded}
-                        aside={aside}
-                      />
-                    )}
-                    {/* Spec 0254, items 1 and 3 -- the fire arrow from the
+                      {board && <KeptPlayerFlights board={board} />}
+                      {board && <KeptTurnSweep board={turnOf(board)} geometry={geometry} />}
+                      {board && (
+                        <KeptManaBalls
+                          payments={board.payments ?? NO_PAYMENTS}
+                          battlefield={board.battlefield}
+                          picked={payPicks}
+                          at={at}
+                          geometry={geometry}
+                          ledger={balls.current}
+                          onLanded={ballsLanded}
+                          aside={aside}
+                        />
+                      )}
+                      {/* Spec 0254, items 1 and 3 -- the fire arrow from the
                       attackers (blockers, blue) chosen so far to the pointer. */}
-                    {declaring && aimAt && (
-                      <CombatAim
-                        geometry={geometry}
-                        from={[...new Set(marked.map(at))].filter((box) => box !== null)}
-                        targets={aimAt}
-                        tone={declaring.kind === "declareBlockers" ? "block" : "attack"}
-                      />
-                    )}
-                    {aiming && (
-                      <AimPointer
-                        key={decision.decisionId}
-                        geometry={geometry}
-                        from={
-                          aimCopy && at(aimCopy.id)
-                            ? at(aimCopy.id)
-                            : aimCard
-                              ? castBox(geometry, aimCard)
-                              : aimSource
-                                ? at(aimSource.id)
-                                : board?.stack[0]
-                                  ? at(board.stack[0].id)
-                                  : null
-                        }
-                        attach={aimAttach}
-                      />
-                    )}
-                    {/* Spec 0179 (Decision 47 E1 A+, Decision 46 E6 C) -- one card, one
+                      {declaring && aimAt && (
+                        <CombatAim
+                          geometry={geometry}
+                          from={[...new Set(marked.map(at))].filter((box) => box !== null)}
+                          targets={aimAt}
+                          tone={declaring.kind === "declareBlockers" ? "block" : "attack"}
+                        />
+                      )}
+                      {aiming && (
+                        <AimPointer
+                          key={decision.decisionId}
+                          geometry={geometry}
+                          from={
+                            aimCopy && at(aimCopy.id)
+                              ? at(aimCopy.id)
+                              : aimCard
+                                ? castBox(geometry, aimCard)
+                                : aimSource
+                                  ? at(aimSource.id)
+                                  : board?.stack[0]
+                                    ? at(board.stack[0].id)
+                                    : null
+                          }
+                          attach={aimAttach}
+                        />
+                      )}
+                      {/* Spec 0179 (Decision 47 E1 A+, Decision 46 E6 C) -- one card, one
                       journey: the card cast (or cancelled) goes on as the SAME
                       element, keyed by its card, from its place to where it
                       went; never replaced by a second drawing. One list, so the
                       key carries the element from "being cast" to "on its way". */}
-                    {[
-                      ...(flight && !flight.hidden && flight.card.id !== casting?.id
-                        ? [flight.card]
-                        : []
-                      )
-                        .concat(departing && departing.id !== flight?.card.id ? [departing] : [])
-                        .map((card) => {
-                          const journey = flight && flight.card.id === card.id ? flight : null;
-                          const onStack = journey
-                            ? board?.stack.find((entry) => spellOf(entry, card.id))
-                            : undefined;
+                      {[
+                        ...(flight && !flight.hidden && flight.card.id !== casting?.id
+                          ? [flight.card]
+                          : []
+                        )
+                          .concat(departing && departing.id !== flight?.card.id ? [departing] : [])
+                          .map((card) => {
+                            const journey = flight && flight.card.id === card.id ? flight : null;
+                            const onStack = journey
+                              ? board?.stack.find((entry) => spellOf(entry, card.id))
+                              : undefined;
+                            return (
+                              <CastingCard
+                                key={card.id}
+                                card={card}
+                                edge={card.seat === board?.seat ? "mine" : "theirs"}
+                                geometry={geometry}
+                                box={castBox(geometry, card)}
+                                from={null}
+                                owing={null}
+                                artUrl={artUrl}
+                                hiddenBy={
+                                  (journey ? journey.reveal : departingHidden)
+                                    ? (board?.players.find((p) => p.seat === card.seat)?.name ??
+                                      "Your opponent")
+                                    : null
+                                }
+                                aside={asideRun.current?.card === card.id ? asideRun.current : null}
+                                onAsideDone={asideDone}
+                                going={!journey}
+                                leave={
+                                  journey
+                                    ? {
+                                        key: journey.key,
+                                        to:
+                                          at(onStack?.id ?? flyingOnto ?? card.id) ??
+                                          journey.spot ??
+                                          null,
+                                        reveal: journey.reveal,
+                                        landing: flyingOnto !== null && !backInHand && !onStack,
+                                        fromOffset: journey.from ?? null,
+                                        x: onStack?.x,
+                                        gone: goneTile(card, geometry),
+                                        onDone: () => landFlight(journey.key),
+                                      }
+                                    : null
+                                }
+                              />
+                            );
+                          }),
+                        casting && (
+                          <CastingCard
+                            key={casting.id}
+                            card={casting}
+                            edge={casting.seat === board?.seat ? "mine" : "theirs"}
+                            geometry={geometry}
+                            box={castBox(geometry, casting)}
+                            from={
+                              castFrom.current?.id === casting.id
+                                ? castFrom.current.box
+                                : ownPileRise(casting, geometry)
+                            }
+                            owing={castOwing}
+                            cost={castCost}
+                            paid={castPaid?.mana ?? null}
+                            artUrl={artUrl}
+                            hiddenBy={castingHiddenBy}
+                            asking={decision?.decisionId ?? null}
+                            theirs={
+                              theirCast && riseFrom.current?.id === theirCast.id
+                                ? riseFrom.current.glide
+                                : null
+                            }
+                            onRisen={() => {
+                              if (casting.id === freeCasting?.id) freeRisen();
+                              setRisen(casting.id);
+                            }}
+                            aside={aside}
+                            onAsideDone={asideDone}
+                          />
+                        ),
+                      ]}
+                      {theirBack.current &&
+                        (() => {
+                          const going = theirBack.current;
+                          const place = placeOf(going.origin, fan, geometry, at);
+                          const own = going.backId ? at(going.backId) : null;
+                          const shown = going.origin.shown ? at(going.origin.shown) : null;
                           return (
-                            <CastingCard
-                              key={card.id}
-                              card={card}
-                              edge={card.seat === board?.seat ? "mine" : "theirs"}
+                            <CastingFlight
+                              key={`back:${going.key}`}
+                              card={going.card}
+                              edge={going.card.seat === board?.seat ? "mine" : "theirs"}
                               geometry={geometry}
-                              box={castBox(geometry, card)}
-                              from={null}
-                              owing={null}
+                              box={castBox(geometry, going.card)}
+                              to={null}
                               artUrl={artUrl}
-                              hiddenBy={
-                                (journey ? journey.reveal : departingHidden)
-                                  ? (board?.players.find((p) => p.seat === card.seat)?.name ??
-                                    "Your opponent")
-                                  : null
-                              }
-                              aside={asideRun.current?.card === card.id ? asideRun.current : null}
-                              onAsideDone={asideDone}
-                              going={!journey}
-                              leave={
-                                journey
-                                  ? {
-                                      key: journey.key,
-                                      to:
-                                        at(onStack?.id ?? flyingOnto ?? card.id) ??
-                                        journey.spot ??
-                                        null,
-                                      reveal: journey.reveal,
-                                      landing: flyingOnto !== null && !backInHand && !onStack,
-                                      fromOffset: journey.from ?? null,
-                                      x: onStack?.x,
-                                      gone: goneTile(card, geometry),
-                                      onDone: () => landFlight(journey.key),
-                                    }
-                                  : null
-                              }
+                              hidden={!going.faceUp}
+                              back={{
+                                box: own ?? shown ?? place.box,
+                                origin: place.origin,
+                                // Into their hand it lands as the card there (the
+                                // fan's new back, turning round on the way to face
+                                // him as his backs do); into a pile, it shrinks and
+                                // fades there, as a spell going to the stack.
+                                opacity: going.origin.zone === "hand" ? 1 : 0.3,
+                                turn: own !== null,
+                              }}
+                              onDone={() => {
+                                if (theirBack.current?.key === going.key) theirBack.current = null;
+                                setBackDone((n) => n + 1);
+                              }}
                             />
                           );
-                        }),
-                      casting && (
-                        <CastingCard
-                          key={casting.id}
-                          card={casting}
-                          edge={casting.seat === board?.seat ? "mine" : "theirs"}
+                        })()}
+                      {/* A hidden card going home (a cancelled cast seen as a back): its own drawing. */}
+                      {flight?.hidden && (
+                        <CastingFlight
+                          key={flight.key}
+                          card={flight.card}
+                          edge={flight.card.seat === board?.seat ? "mine" : "theirs"}
                           geometry={geometry}
-                          box={castBox(geometry, casting)}
-                          from={
-                            castFrom.current?.id === casting.id
-                              ? castFrom.current.box
-                              : ownPileRise(casting, geometry)
-                          }
-                          owing={castOwing}
-                          cost={castCost}
-                          paid={castPaid?.mana ?? null}
+                          box={castBox(geometry, flight.card)}
+                          to={at(flyingOnto ?? flight.card.id) ?? flight.spot ?? null}
+                          gone={goneTile(flight.card, geometry)}
+                          fromOffset={flight.from ?? null}
                           artUrl={artUrl}
-                          hiddenBy={castingHiddenBy}
-                          asking={decision?.decisionId ?? null}
-                          theirs={
-                            theirCast && riseFrom.current?.id === theirCast.id
-                              ? riseFrom.current.glide
+                          onDone={() => landFlight(flight.key)}
+                          hidden
+                        />
+                      )}
+                      {/* Spec 0103, item 3 -- the replay's layer, over the table. */}
+                      {replayNow && (
+                        <ReplayLayer
+                          key={replayNow.n}
+                          pair={replayNow.pair}
+                          playW={geometry.play.w}
+                          artUrl={artUrl}
+                          onProgress={replayRing}
+                          onDone={() => setReplaying(null)}
+                        />
+                      )}
+                      {/* Spec 0127 -- "End the game" refused by the game: the report window, until closed. */}
+                      {awayRefusal && (
+                        <RevealTray
+                          reveal={awayRefusal}
+                          geometry={geometry}
+                          atTop={windowed}
+                          artUrl={artUrl}
+                          onClose={() => setGame((previous) => ({ ...previous, awayEnd: null }))}
+                        />
+                      )}
+                      {/* P11-D6 -- reports gather while the table catches up, and open once it is live. */}
+                      {reveal && !catching && !awayRefusal && (
+                        <RevealTray
+                          viewerSeat={board?.seat ?? 0}
+                          replay={
+                            replayOffered || (replayNow && replayNow.pair.key === reveal.key)
+                              ? {
+                                  key: reveal.key,
+                                  offered: replayOffered,
+                                  playing: !!replayNow,
+                                  onReplay: startReplay,
+                                }
                               : null
                           }
-                          onRisen={() => {
-                            if (casting.id === freeCasting?.id) freeRisen();
-                            setRisen(casting.id);
+                          reveal={reveal}
+                          who={acting}
+                          whoOf={actingAs}
+                          geometry={geometry}
+                          atTop={windowed}
+                          artUrl={artUrl}
+                          onClose={() => closeReports(reveal)}
+                          onEarlier={() => {
+                            setChatOpen(true);
+                            setLogAsk((n) => n + 1);
                           }}
-                          aside={aside}
-                          onAsideDone={asideDone}
+                          drainMs={holdingWindow === reveal.key ? RESTART_HOLD_MS : null}
                         />
-                      ),
-                    ]}
-                    {theirBack.current &&
-                      (() => {
-                        const going = theirBack.current;
-                        const place = placeOf(going.origin, fan, geometry, at);
-                        const own = going.backId ? at(going.backId) : null;
-                        const shown = going.origin.shown ? at(going.origin.shown) : null;
-                        return (
-                          <CastingFlight
-                            key={`back:${going.key}`}
-                            card={going.card}
-                            edge={going.card.seat === board?.seat ? "mine" : "theirs"}
-                            geometry={geometry}
-                            box={castBox(geometry, going.card)}
-                            to={null}
-                            artUrl={artUrl}
-                            hidden={!going.faceUp}
-                            back={{
-                              box: own ?? shown ?? place.box,
-                              origin: place.origin,
-                              // Into their hand it lands as the card there (the
-                              // fan's new back, turning round on the way to face
-                              // him as his backs do); into a pile, it shrinks and
-                              // fades there, as a spell going to the stack.
-                              opacity: going.origin.zone === "hand" ? 1 : 0.3,
-                              turn: own !== null,
-                            }}
-                            onDone={() => {
-                              if (theirBack.current?.key === going.key) theirBack.current = null;
-                              setBackDone((n) => n + 1);
-                            }}
-                          />
-                        );
-                      })()}
-                    {/* A hidden card going home (a cancelled cast seen as a back): its own drawing. */}
-                    {flight?.hidden && (
-                      <CastingFlight
-                        key={flight.key}
-                        card={flight.card}
-                        edge={flight.card.seat === board?.seat ? "mine" : "theirs"}
-                        geometry={geometry}
-                        box={castBox(geometry, flight.card)}
-                        to={at(flyingOnto ?? flight.card.id) ?? flight.spot ?? null}
-                        gone={goneTile(flight.card, geometry)}
-                        fromOffset={flight.from ?? null}
-                        artUrl={artUrl}
-                        onDone={() => landFlight(flight.key)}
-                        hidden
-                      />
-                    )}
-                    {/* Spec 0103, item 3 -- the replay's layer, over the table. */}
-                    {replayNow && (
-                      <ReplayLayer
-                        key={replayNow.n}
-                        pair={replayNow.pair}
-                        playW={geometry.play.w}
-                        artUrl={artUrl}
-                        onProgress={replayRing}
-                        onDone={() => setReplaying(null)}
-                      />
-                    )}
-                    {/* Spec 0127 -- "End the game" refused by the game: the report window, until closed. */}
-                    {awayRefusal && (
-                      <RevealTray
-                        reveal={awayRefusal}
-                        geometry={geometry}
-                        atTop={windowed}
-                        artUrl={artUrl}
-                        onClose={() => setGame((previous) => ({ ...previous, awayEnd: null }))}
-                      />
-                    )}
-                    {/* P11-D6 -- reports gather while the table catches up, and open once it is live. */}
-                    {reveal && !catching && !awayRefusal && (
-                      <RevealTray
-                        viewerSeat={board?.seat ?? 0}
-                        replay={
-                          replayOffered || (replayNow && replayNow.pair.key === reveal.key)
-                            ? {
-                                key: reveal.key,
-                                offered: replayOffered,
-                                playing: !!replayNow,
-                                onReplay: startReplay,
-                              }
-                            : null
-                        }
-                        reveal={reveal}
-                        who={acting}
-                        whoOf={actingAs}
-                        geometry={geometry}
-                        atTop={windowed}
-                        artUrl={artUrl}
-                        onClose={() => closeReports(reveal)}
-                        onEarlier={() => {
-                          setChatOpen(true);
-                          setLogAsk((n) => n + 1);
-                        }}
-                        drainMs={holdingWindow === reveal.key ? RESTART_HOLD_MS : null}
-                      />
-                    )}
-                    {/* Amendment 22: every window shows a refusal, and who it answers for. */}
-                    <WindowFacts.Provider
-                      value={{
-                        notice: game.notice,
-                        actingFor:
-                          decision && mine && decision.actedForSeat !== mine.seatNumber
-                            ? playingFor(board, decision.actedForSeat)
-                            : decision
-                              ? voteLine(decision, board)
-                              : null,
-                      }}
-                    >
-                      {gameWindow(geometry)}
-                    </WindowFacts.Provider>
-                    {awayLong && !finished && (
-                      // W-26 (Amendment 20): a game window beside their plate.
-                      // Spec 0128 (owner 2026-11-29): in front of this player's
-                      // own windows (the opening questions), so End the game can
-                      // be pressed without answering first; Keep waiting puts it
-                      // away and their question is in front again. Its own layer,
-                      // placed as the table's top layer (.bf-top) is.
-                      <div
-                        className="gs-away-front"
-                        style={{
-                          width: geometry.play.w,
-                          ["--rail-scale" as string]: String(geometry.height / 900),
+                      )}
+                      {/* Amendment 22: every window shows a refusal, and who it answers for. */}
+                      <WindowFacts.Provider
+                        value={{
+                          notice: game.notice,
+                          actingFor:
+                            decision && mine && decision.actedForSeat !== mine.seatNumber
+                              ? playingFor(board, decision.actedForSeat)
+                              : decision
+                                ? voteLine(decision, board)
+                                : null,
                         }}
                       >
-                        <AwayWindow
-                          name={theirName}
-                          face={
-                            <Avatar
-                              avatar={theirId ? avatarOf(lobby, theirId) : null}
-                              size={PICTURE_M}
-                              rank={theirId ? rankOf(lobby, theirId) : undefined}
-                              noted
-                            />
-                          }
-                          minutes={game.awayMinutes}
-                          note={awayEndText(game.awayEnd, theirName, game.awayMinutes, started)}
-                          sent={game.awayEnd === "SENT"}
-                          started={started}
-                          onWait={() => setKeptWaiting(goneSince)}
-                          onEnd={() => {
-                            setGame((previous) => ({ ...previous, awayEnd: null }));
-                            socketRef.current?.endForAway();
+                        {gameWindow(geometry)}
+                      </WindowFacts.Provider>
+                      {awayLong && !finished && (
+                        // W-26 (Amendment 20): a game window beside their plate.
+                        // Spec 0128 (owner 2026-11-29): in front of this player's
+                        // own windows (the opening questions), so End the game can
+                        // be pressed without answering first; Keep waiting puts it
+                        // away and their question is in front again. Its own layer,
+                        // placed as the table's top layer (.bf-top) is.
+                        <div
+                          className="gs-away-front"
+                          style={{
+                            width: geometry.play.w,
+                            ["--rail-scale" as string]: String(geometry.height / 900),
                           }}
-                        />
-                      </div>
-                    )}
-                    {(() => {
-                      // Spec 0173 (Decision 39) -- the card the other player is
-                      // choosing for, ringed on this screen (only what the
-                      // server says everyone can see; never a hidden card).
-                      // Spec 0189 (Decision 57) -- red, theirs; none on a
-                      // card shown on the stack (it wears its own outline) or
-                      // on the card being cast (it shows big, floating).
-                      const ring = board ? theirRing(game.asking, board) : null;
-                      if (!ring) return null;
-                      const { subject } = ring;
-                      const box = at(subject);
-                      return box ? (
-                        <span
-                          key={`their-ring-${subject}`}
-                          className={`gs-asking-ring gs-their-ring${ring.theirs ? "" : " gs-their-ring-mine"}`}
-                          data-subject={subject}
-                          style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
-                        />
-                      ) : null;
-                    })()}
-                    {wrong &&
-                      (() => {
-                        // Spec 0176 (Decision 40) -- the reason, after the shake.
-                        const box = at(wrong.objectId);
-                        return box ? <WrongNote key={wrong.n} box={box} text={wrong.text} /> : null;
-                      })()}
-                    {nothing &&
-                      nothing.objectId === selected &&
-                      !offer &&
-                      (() => {
-                        const box = at(selected);
+                        >
+                          <AwayWindow
+                            name={theirName}
+                            face={
+                              <Avatar
+                                avatar={theirId ? avatarOf(lobby, theirId) : null}
+                                size={PICTURE_M}
+                                rank={theirId ? rankOf(lobby, theirId) : undefined}
+                                noted
+                              />
+                            }
+                            minutes={game.awayMinutes}
+                            note={awayEndText(game.awayEnd, theirName, game.awayMinutes, started)}
+                            sent={game.awayEnd === "SENT"}
+                            started={started}
+                            onWait={() => setKeptWaiting(goneSince)}
+                            onEnd={() => {
+                              setGame((previous) => ({ ...previous, awayEnd: null }));
+                              socketRef.current?.endForAway();
+                            }}
+                          />
+                        </div>
+                      )}
+                      {(() => {
+                        // Spec 0173 (Decision 39) -- the card the other player is
+                        // choosing for, ringed on this screen (only what the
+                        // server says everyone can see; never a hidden card).
+                        // Spec 0189 (Decision 57) -- red, theirs; none on a
+                        // card shown on the stack (it wears its own outline) or
+                        // on the card being cast (it shows big, floating).
+                        const ring = board ? theirRing(game.asking, board) : null;
+                        if (!ring) return null;
+                        const { subject } = ring;
+                        const box = at(subject);
                         return box ? (
-                          <NothingNote
-                            key={nothing.n}
-                            box={box}
-                            text={nothing.text}
-                            onDone={() => setNothing(null)}
+                          <span
+                            key={`their-ring-${subject}`}
+                            className={`gs-asking-ring gs-their-ring${ring.theirs ? "" : " gs-their-ring-mine"}`}
+                            data-subject={subject}
+                            style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
                           />
                         ) : null;
                       })()}
-                    {selected &&
-                    (offer || why || (decision?.notNow?.[selected]?.length ?? 0) > 0) ? (
-                      // Phase 9 W-16: one panel -- what it can do, cost first;
-                      // what it can't do now, greyed with why; or, for a card
-                      // that can't be played, the reason, until clicked away.
-                      <ActionPopup
-                        anchor={(() => {
-                          // Spec 0173 (Decision 43) -- beside its card, like every window.
-                          const box = at(selected);
-                          const casting = castingAt(geometry);
-                          return windowAsk({
-                            subject: box
-                              ? {
-                                  id: selected,
-                                  box,
-                                  inHand: !!board?.hand.some((c) => c.id === selected),
-                                }
-                              : null,
-                            question: null,
-                            board,
-                            geometry,
-                            at,
-                            casting,
-                            extra: theirHand(),
-                            choosable: false,
-                          });
+                      {wrong &&
+                        (() => {
+                          // Spec 0176 (Decision 40) -- the reason, after the shake.
+                          const box = at(wrong.objectId);
+                          return box ? (
+                            <WrongNote key={wrong.n} box={box} text={wrong.text} />
+                          ) : null;
                         })()}
-                        geometry={geometry}
-                        name={objectName(selected)}
-                        card={board ? cardOf(board, selected) : null}
-                        artUrl={pictureUrl}
-                        options={offer ?? []}
-                        notNow={decision?.notNow?.[selected] ?? []}
-                        why={why && why.objectId === selected ? why.text : null}
-                        busy={busy}
-                        onChoose={answer}
-                        onInspect={() => setInspecting(selected)}
-                        onClose={() => {
-                          setSelected(null);
-                          setOffer(null);
-                          setWhy(null);
-                        }}
-                      />
-                    ) : null}
-                  </>
-                );
-              }}
-            />
-          ) : null}
-          {/* Spec 0065 -- the mana vortex while the table is coming, and its
+                      {nothing &&
+                        nothing.objectId === selected &&
+                        !offer &&
+                        (() => {
+                          const box = at(selected);
+                          return box ? (
+                            <NothingNote
+                              key={nothing.n}
+                              box={box}
+                              text={nothing.text}
+                              onDone={() => setNothing(null)}
+                            />
+                          ) : null;
+                        })()}
+                      {selected &&
+                      (offer || why || (decision?.notNow?.[selected]?.length ?? 0) > 0) ? (
+                        // Phase 9 W-16: one panel -- what it can do, cost first;
+                        // what it can't do now, greyed with why; or, for a card
+                        // that can't be played, the reason, until clicked away.
+                        <ActionPopup
+                          anchor={(() => {
+                            // Spec 0173 (Decision 43) -- beside its card, like every window.
+                            const box = at(selected);
+                            const casting = castingAt(geometry);
+                            return windowAsk({
+                              subject: box
+                                ? {
+                                    id: selected,
+                                    box,
+                                    inHand: !!board?.hand.some((c) => c.id === selected),
+                                  }
+                                : null,
+                              question: null,
+                              board,
+                              geometry,
+                              at,
+                              casting,
+                              extra: theirHand(),
+                              choosable: false,
+                            });
+                          })()}
+                          geometry={geometry}
+                          name={objectName(selected)}
+                          card={board ? cardOf(board, selected) : null}
+                          artUrl={pictureUrl}
+                          options={offer ?? []}
+                          notNow={decision?.notNow?.[selected] ?? []}
+                          why={why && why.objectId === selected ? why.text : null}
+                          busy={busy}
+                          onChoose={answer}
+                          onInspect={() => setInspecting(selected)}
+                          onClose={() => {
+                            setSelected(null);
+                            setOffer(null);
+                            setWhy(null);
+                          }}
+                        />
+                      ) : null}
+                    </>
+                  );
+                }}
+              />
+            ) : null}
+            {/* Spec 0065 -- the mana vortex while the table is coming, and its
         burst played over the table once it is here (never holding it up). */}
-          {vortex.show && (
-            <LoadingRing
-              words={
-                finished
-                  ? "The game is over."
-                  : reconnecting
-                    ? "Reconnecting to the game…"
-                    : watching
-                      ? SPECTATE_LOADING_WORDS
-                      : match.status === "LAUNCHING"
-                        ? "Setting up the table…"
-                        : "Shuffling up and dealing…"
-              }
-              ready={vortex.ready}
-              onDone={vortex.done}
-            />
-          )}
-
-          {/* Spec 0170 (Standard 1, move 2) -- where the plate pop-outs draw (PopOut.tsx). */}
-          <div className="gs-popouts" />
-          {/* Spec 0234 (Decision 101 S2 A) -- the one hover note (ControlNote.tsx). */}
-          <ControlNotes viewerSeat={board?.seat} />
-          <div className="gs-corner">
-            {/* Spec 0067 (item 10, B) -- what a spectator is watching, and how
-          to leave it, in one place: "Spectating Alice vs Bob · Stop". */}
-            {watching && board && drawn && (
-              <SpectatingChip
-                names={[...board.players].sort((a, b) => a.seat - b.seat).map((p) => p.name)}
-                onStop={onLeave}
+            {vortex.show && (
+              <LoadingRing
+                words={
+                  finished
+                    ? "The game is over."
+                    : reconnecting
+                      ? "Reconnecting to the game…"
+                      : watching
+                        ? SPECTATE_LOADING_WORDS
+                        : match.status === "LAUNCHING"
+                          ? "Setting up the table…"
+                          : "Shuffling up and dealing…"
+                }
+                ready={vortex.ready}
+                onDone={vortex.done}
               />
             )}
-          </div>
 
-          {/* Owner 2026-10-21: the game's controls at the bottom left, where no
+            {/* Spec 0170 (Standard 1, move 2) -- where the plate pop-outs draw (PopOut.tsx). */}
+            <div className="gs-popouts" />
+            {/* Spec 0234 (Decision 101 S2 A) -- the one hover note (ControlNote.tsx). */}
+            <ControlNotes viewerSeat={board?.seat} />
+            <div className="gs-corner">
+              {/* Spec 0067 (item 10, B) -- what a spectator is watching, and how
+          to leave it, in one place: "Spectating Alice vs Bob · Stop". */}
+              {watching && board && drawn && (
+                <SpectatingChip
+                  names={[...board.players].sort((a, b) => a.seat - b.seat).map((p) => p.name)}
+                  onStop={onLeave}
+                />
+              )}
+            </div>
+
+            {/* Owner 2026-10-21: the game's controls at the bottom left, where no
         card is drawn -- a gear (Bigger text, Join voice when the table has a channel, Concede,
         Abandon; spec 0035 took Stops out). Spec 0256 item 3 -- and Chat & Log, which GameChat
         draws into its slot here. */}
-          <div className="gs-dock-anchor" hidden={!drawn && !longLoad}>
-            {/* Spec 0047 -- a spectator concedes nothing: they can only leave
+            <div className="gs-dock-anchor" hidden={!drawn && !longLoad}>
+              {/* Spec 0047 -- a spectator concedes nothing: they can only leave
           (the chip, top left) or, spec 0067, turn the table round. */}
-            {watching ? (
-              <div className="gs-dock-row">
-                <span ref={setChatSlot} />
-                {board && (
-                  <SwitchSides
-                    from={board.players.find((p) => p.seat === board.seat)?.name ?? null}
-                    onSwitch={switchSides}
-                  />
-                )}
-              </div>
-            ) : (
-              <KeptGameMenu
-                chatSlot={setChatSlot}
-                match={match}
-                report={reportGame}
-                live={live && !finished}
-                choices={decision ? decision.options.length - (question?.cancel ? 1 : 0) : null}
-                onList={toggleList}
-                concession={finished ? null : concessionText(game.concession)}
-                bigger={bigger}
-                onBigger={setBigger}
-                opponent={board?.players.find((p) => p.seat !== mine?.seatNumber)?.name ?? null}
-                onConcede={concede}
-                voiceUrl={ownVoice(lobby, roomOf(lobby.rooms, me)?.roomId)?.url ?? null}
-                voiceMode={ownVoice(lobby, roomOf(lobby.rooms, me)?.roomId)?.mode ?? null}
+              {watching ? (
+                <div className="gs-dock-row">
+                  <span ref={setChatSlot} />
+                  {board && (
+                    <SwitchSides
+                      from={board.players.find((p) => p.seat === board.seat)?.name ?? null}
+                      onSwitch={switchSides}
+                    />
+                  )}
+                </div>
+              ) : (
+                <KeptGameMenu
+                  chatSlot={setChatSlot}
+                  match={match}
+                  report={reportGame}
+                  live={live && !finished}
+                  choices={decision ? decision.options.length - (question?.cancel ? 1 : 0) : null}
+                  onList={toggleList}
+                  concession={finished ? null : concessionText(game.concession)}
+                  bigger={bigger}
+                  onBigger={setBigger}
+                  opponent={board?.players.find((p) => p.seat !== mine?.seatNumber)?.name ?? null}
+                  onConcede={concede}
+                  voiceUrl={ownVoice(lobby, roomOf(lobby.rooms, me)?.roomId)?.url ?? null}
+                  voiceMode={ownVoice(lobby, roomOf(lobby.rooms, me)?.roomId)?.mode ?? null}
+                />
+              )}
+            </div>
+
+            {inspecting && board && board.stack.some((entry) => entry.id === inspecting) && (
+              <StackInspect
+                board={board}
+                id={inspecting}
+                mySeat={mine?.seatNumber ?? null}
+                artUrl={pictureUrl}
+                onClose={() => setInspecting(null)}
               />
             )}
-          </div>
 
-          {inspecting && board && board.stack.some((entry) => entry.id === inspecting) && (
-            <StackInspect
-              board={board}
-              id={inspecting}
-              mySeat={mine?.seatNumber ?? null}
-              artUrl={pictureUrl}
-              onClose={() => setInspecting(null)}
-            />
-          )}
+            {viewer && board && (
+              <ZoneViewer
+                board={board}
+                seat={viewer.seat}
+                zone={viewer.zone}
+                mySeat={board.spectator ? -1 : board.seat}
+                artUrl={pictureUrl}
+                onZone={setViewer}
+                onInspect={setInspecting}
+                nameable={nameable}
+                onName={nameCard}
+                aimed={aimedInPiles}
+                castable={viewerCastable}
+                onCast={(id) => {
+                  // Spec 0106 Amendment 1 -- played from the viewer as from the
+                  // table (the same click), and the viewer gets out of the way.
+                  setViewer(null);
+                  pick(id);
+                }}
+                onClose={() => setViewer(null)}
+              />
+            )}
 
-          {viewer && board && (
-            <ZoneViewer
-              board={board}
-              seat={viewer.seat}
-              zone={viewer.zone}
-              mySeat={board.spectator ? -1 : board.seat}
-              artUrl={pictureUrl}
-              onZone={setViewer}
-              onInspect={setInspecting}
-              nameable={nameable}
-              onName={nameCard}
-              aimed={aimedInPiles}
-              castable={viewerCastable}
-              onCast={(id) => {
-                // Spec 0106 Amendment 1 -- played from the viewer as from the
-                // table (the same click), and the viewer gets out of the way.
-                setViewer(null);
-                pick(id);
-              }}
-              onClose={() => setViewer(null)}
-            />
-          )}
-
-          {/* A stack object that has resolved is gone, and so is its close-up.
+            {/* A stack object that has resolved is gone, and so is its close-up.
           After the zone viewer, so a card opened from it is on top
           (Phase 9 W-19: it opened behind the list). */}
-          {inspecting && board && !inspecting.startsWith("stack:") && (
-            <Inspect
-              card={cardOf(board, inspecting)}
-              name={objectName(inspecting)}
-              costNow={cardOf(board, inspecting)?.costNow ?? null}
-              artUrl={pictureUrl}
-              board={board}
-              mySeat={board.spectator ? -1 : board.seat}
-              onClose={() => setInspecting(null)}
-            />
-          )}
+            {inspecting && board && !inspecting.startsWith("stack:") && (
+              <Inspect
+                card={cardOf(board, inspecting)}
+                name={objectName(inspecting)}
+                costNow={cardOf(board, inspecting)?.costNow ?? null}
+                artUrl={pictureUrl}
+                board={board}
+                mySeat={board.spectator ? -1 : board.seat}
+                onClose={() => setInspecting(null)}
+              />
+            )}
 
-          {/* A game that ended before the table was drawn: the result alone. */}
-          {over && !over.aside && !drawn && (
-            <ResultBanner over={over} onLeave={onLeave} onAside={null} />
-          )}
+            {/* A game that ended before the table was drawn: the result alone. */}
+            {over && !over.aside && !drawn && (
+              <ResultBanner over={over} onLeave={onLeave} onAside={null} />
+            )}
 
-          {/* Spec 0067 (checklist 5) -- a spectator reads the public play log,
+            {/* Spec 0067 (checklist 5) -- a spectator reads the public play log,
         read-only: no chat, no box to type in. */}
-          {drawn && board && (
-            <KeptGameChat
-              slot={chatSlot}
-              open={chatOpen}
-              onToggle={setChatOpen}
-              me={me}
-              matchId={match.matchId}
-              lines={playLog}
-              players={board.players}
-              mySeat={board.spectator ? -1 : board.seat}
-              handCount={board.hand.length}
-              logOnly={watching}
-              onInspect={inspectFromLog}
-              logAsk={logAsk}
-              away={awayMark}
-            />
-          )}
-        </section>
-      </GemTone.Provider>
-    </SeatsContext.Provider>
+            {drawn && board && (
+              <KeptGameChat
+                slot={chatSlot}
+                open={chatOpen}
+                onToggle={setChatOpen}
+                me={me}
+                matchId={match.matchId}
+                lines={playLog}
+                players={board.players}
+                mySeat={board.spectator ? -1 : board.seat}
+                handCount={board.hand.length}
+                logOnly={watching}
+                onInspect={inspectFromLog}
+                logAsk={logAsk}
+                away={awayMark}
+              />
+            )}
+          </section>
+        </GemTone.Provider>
+      </SeatsContext.Provider>
+    </OwnNames.Provider>
   );
 }
 
@@ -5471,9 +5499,9 @@ const EMBLEM_TONE: Partial<Record<ActPicture, string>> = {
 
 function passEmblem(word: string): ActPicture {
   if (word === "Resolve") return "resolve";
-  if (word === "End turn") return "end";
-  if (word === "To blocks") return "shield";
-  if (word === "To damage") return "sword";
+  if (word === "End Turn") return "end";
+  if (word === "To Blocks") return "shield";
+  if (word === "To Damage") return "sword";
   return "next";
 }
 
@@ -5555,7 +5583,7 @@ function CatchUpAct({ progress, onSkip }: { progress: number; onSkip: () => void
       </span>
       <span className="gs-act-text">
         <span className="gs-waiting-name">Catching up…</span>
-        <span className="gs-waiting-sub">Tap to skip</span>
+        <span className="gs-waiting-sub">Tap to Skip</span>
       </span>
       <span className="gs-catchup-bar">
         <i style={{ width: `${Math.round(progress * 100)}%` }} />
@@ -5745,7 +5773,9 @@ export function DiscardAct({
       >
         <Coin emblem="cancel" />
         <span className="gs-act-text">
-          <span className="gs-act-word">{discard.word}</span>
+          <span className="gs-act-word">
+            <Titled>{discard.word}</Titled>
+          </span>
           <span className="gs-act-sub">{discard.sub}</span>
         </span>
       </button>
@@ -5935,7 +5965,9 @@ export function Rail({
       >
         <Coin emblem="leave" />
         <span className="gs-act-text">
-          <span className="gs-act-word">{over.leaveWord}</span>
+          <span className="gs-act-word">
+            <Titled>{over.leaveWord}</Titled>
+          </span>
           <span className="gs-act-sub">{over.word}</span>
         </span>
       </button>
@@ -5943,7 +5975,7 @@ export function Rail({
       <ul className="gs-combat-options">
         <li>
           <button type="button" className="gs-act-all" onClick={over.onShow}>
-            Show the result
+            Show the Result
           </button>
         </li>
       </ul>
@@ -5999,7 +6031,9 @@ export function Rail({
         >
           <Coin emblem={combat.kind === "declareAttackers" ? "sword" : "shield"} />
           <span className="gs-act-text">
-            <span className="gs-act-word">{combat.word}</span>
+            <span className="gs-act-word">
+              <Titled>{combat.word}</Titled>
+            </span>
             <span className="gs-act-sub">{combat.sub}</span>
           </span>
         </button>
@@ -6021,7 +6055,9 @@ export function Rail({
     >
       <Coin emblem="cancel" />
       <span className="gs-act-text">
-        <span className="gs-act-word">{cancel.act.word}</span>
+        <span className="gs-act-word">
+          <Titled>{cancel.act.word}</Titled>
+        </span>
         <span className="gs-act-sub">{cancel.act.sub}</span>
       </span>
     </button>
@@ -6058,7 +6094,7 @@ export function Rail({
               anything new is added to it. */}
       {board.stack.length > 1 && (
         <button type="button" className="gs-act-all" disabled={busy} onClick={onResolveAll}>
-          Let it all resolve
+          Let It All Resolve
         </button>
       )}
     </div>
@@ -6077,7 +6113,7 @@ export function Rail({
       <Coin emblem="play" />
       <span className="gs-act-text">
         <span className="gs-act-word">Paused</span>
-        <span className="gs-act-sub">Resolve when ready</span>
+        <span className="gs-act-sub">Resolve When Ready</span>
       </span>
     </button>
   ) : myPriority ? (
@@ -6102,7 +6138,7 @@ export function Rail({
       </button>
       {board.stack.length > 1 && (
         <button type="button" className="gs-act-all" disabled={busy} onClick={onResolveAll}>
-          Let it all resolve
+          Let It All Resolve
         </button>
       )}
     </div>
@@ -6388,7 +6424,9 @@ export function ResultBanner({
       className={`${over.won ? "gs-over-won" : ""}${onAside ? "" : " gs-over-alone"}`.trim()}
       peek={false}
     >
-      <h2 className="gs-over-title">{over.word}</h2>
+      <h2 className="gs-over-title">
+        <Titled>{over.word}</Titled>
+      </h2>
       <p className="gs-over-why">{overWhy(over.sub, over.turn)}</p>
       <div className="gs-over-buttons">
         <WindowButton look="main" onClick={onLeave}>
@@ -6490,7 +6528,7 @@ export function combatWords(kind: string, board: Snapshot, mySeat: number): ActW
           note: "Choose more, or click one to take it back.",
         }
       : {
-          word: "No attacks",
+          word: "No Attacks",
           sub: "Choose attackers",
           note: "Choose attackers, then what they attack.",
         };
@@ -6507,7 +6545,7 @@ export function combatWords(kind: string, board: Snapshot, mySeat: number): ActW
           note: `${through} power still gets through. ${change}`,
         }
     : {
-        word: "No blocks",
+        word: "No Blocks",
         sub: "Choose blockers",
         note: "Choose blockers, then what they block.",
       };
@@ -6684,7 +6722,7 @@ export function ActionPopup({
           className="gs-btn-small"
           onClick={onInspect}
         >
-          Look closer
+          Look Closer
         </WindowButton>
         <WindowButton look="second" className="gs-btn-small" onClick={onClose}>
           Close
@@ -7200,7 +7238,9 @@ export function ZoneViewer({
       backdrop={onClose}
     >
       <div className="gs-ztray-head">
-        <h2 className="gs-viewer-title">{title}</h2>
+        <h2 className="gs-viewer-title">
+          <Titled>{title}</Titled>
+        </h2>
         <span className="gs-ztray-count">
           {asSeen
             ? lookedOn(asSeen)
@@ -7232,7 +7272,7 @@ export function ZoneViewer({
             >
               {t.zone === "hand"
                 ? seenHand(t.seat)
-                  ? "Hand as seen"
+                  ? "Hand As Seen"
                   : "Hand"
                 : `${whose(t.seat)} ${t.zone}`}{" "}
               · {n}
@@ -7277,7 +7317,7 @@ export function ZoneViewer({
                   <img src={artUrl(picture)} alt="" draggable={false} />
                 ) : (
                   <span className="gs-ztray-plain">
-                    <b>{card.faceDown && !card.known ? "Face down" : card.name}</b>
+                    <b>{card.faceDown && !card.known ? "Face Down" : card.name}</b>
                     <span>{card.types}</span>
                   </span>
                 )}
@@ -7343,7 +7383,7 @@ export function EndAsk({
       className="gs-end-ask"
       escape={{ rank: ESCAPE_ORDER.gameMenu, on: keep }}
     >
-      <WindowHead from={concede ? "Concede" : "Abandon game"} title={title} />
+      <WindowHead from={concede ? "Concede" : "Abandon Game"} title={title} />
       <p className="gs-question-prompt">
         {concede
           ? `${opponent ?? "Your opponent"} wins, and it can't be undone.`
@@ -7447,7 +7487,7 @@ function GameMenu({
               onClick={() => onBigger(!bigger)}
             >
               <span className="gs-dock-item-name">
-                Bigger text
+                Bigger Text
                 <span className={`gs-dock-switch${bigger ? " gs-dock-switch-on" : ""}`} />
               </span>
               <span className="gs-dock-item-what">
@@ -7465,7 +7505,7 @@ function GameMenu({
                 data-voice={voice.plan ?? undefined}
               >
                 <span className="gs-dock-item-name">
-                  {voice.inVoice ? "In voice" : "Join voice"}
+                  {voice.inVoice ? "In Voice" : "Join Voice"}
                 </span>
                 <span className="gs-dock-item-what">
                   {voice.inVoice
@@ -7486,7 +7526,7 @@ function GameMenu({
               className="gs-dock-item gs-dock-item-warn"
               onClick={() => choose("abandon")}
             >
-              <span className="gs-dock-item-name">Abandon game</span>
+              <span className="gs-dock-item-name">Abandon Game</span>
               <span className="gs-dock-item-what">
                 For a stuck game: it ends for both of you with no winner.
               </span>
@@ -7515,7 +7555,7 @@ function GameMenu({
             className={`gs-icon-button${menuOpen ? " gs-btn-on" : ""}`}
             {...noteAttrs(
               "Game menu",
-              `${andList(["Bigger text", ...(voiceUrl ? ["Join voice"] : []), "Concede", "Abandon game"])}.`,
+              `${andList(["Bigger Text", ...(voiceUrl ? ["Join Voice"] : []), "Concede", "Abandon Game"])}.`,
             )}
             onClick={() => setMenuOpen((open) => !open)}
           >
@@ -7530,7 +7570,7 @@ function GameMenu({
             // §7.29 and the keyboard: every answer, as a plain list, from
             // anywhere -- the board is the quick way, never the only way.
             <WindowButton look="second" className="gs-btn-corner gs-list-choices" onClick={onList}>
-              List choices ({choices})
+              List Choices ({choices})
             </WindowButton>
           )}
         </span>
@@ -7630,7 +7670,7 @@ function SwitchSides({ from, onSwitch }: { from: string | null; onSwitch: () => 
         )}
       </span>
       <WindowButton look="second" className="gs-btn-chip" onClick={onSwitch}>
-        Switch sides
+        Switch Sides
       </WindowButton>
     </span>
   );
@@ -7652,7 +7692,9 @@ export function SpectatorOver({
 }) {
   return (
     <WindowShell frame="spectatorOver" data={{ "data-testid": "spectator-over" }} peek={false}>
-      <h2 className="gs-spectator-over-title">{over.word}</h2>
+      <h2 className="gs-spectator-over-title">
+        <Titled>{over.word}</Titled>
+      </h2>
       <p className="gs-spectator-over-why">{overWhy(over.sub, over.turn)}</p>
       <div className="gs-spectator-over-buttons">
         <WindowButton look="main" onClick={onLeave}>

@@ -57,7 +57,7 @@ export type ReadOutcome =
   { kind: "read"; list: ReadList } | { kind: "too-long"; message: string } | { kind: "failed" };
 
 /** The deck's name when the list does not give one. */
-export const PASTED_DECK = "Pasted deck";
+export const PASTED_DECK = "Pasted Deck";
 
 export async function readList(text: string, fetchFn: typeof fetch = fetch): Promise<ReadOutcome> {
   try {

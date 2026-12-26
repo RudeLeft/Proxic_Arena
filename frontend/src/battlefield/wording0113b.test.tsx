@@ -263,7 +263,7 @@ describe("the board's words", () => {
         more={{ side: "viewer", count: 3, names: ["A", "B", "C"], zone: "graveyard", box }}
       />,
     ).container;
-    expect(c.querySelector("button")!.textContent).toBe("Open pile");
+    expect(c.querySelector("button")!.textContent).toBe("Open Pile");
   });
 });
 
@@ -364,13 +364,13 @@ describe("close-ups and trays", () => {
     expect(named.querySelector(".gs-ztray-count")!.textContent).toBe("3 cards, newest first");
     const hand = open(snap({ otherHands: pile }), "hand");
     expect(hand.querySelector(".gs-viewer-title")!.textContent).toBe(
-      "Bob's hand: the cards you can see",
+      "Bob's Hand: The Cards You Can See",
     );
     const unnamed = open(
       snap({ graveyard: pile, players: [{ seat: 1, name: "Alice" }] } as never),
       "graveyard",
     );
-    expect(unnamed.querySelector(".gs-viewer-title")!.textContent).toBe("Their graveyard");
+    expect(unnamed.querySelector(".gs-viewer-title")!.textContent).toBe("Their Graveyard");
   });
 
   it("W1-112: counter notes in the tray use the players' name, in words", () => {
@@ -408,7 +408,7 @@ describe("the plate's marks", () => {
       { designations: ["monarch"], ringTempted: 3, command: ["The Ring"] },
       "opponent",
     );
-    expect(list.querySelector(".gs-status-title")!.textContent).toBe("Alice: in effect for them");
+    expect(list.querySelector(".gs-status-title")!.textContent).toBe("Alice: In Effect for Them");
     expect(list.textContent).toContain("It has tempted Alice 3 times.");
     expect(list.textContent).toContain(
       "Alice draws a card at the end of their turn. Deal combat damage to them to take it.",
@@ -583,7 +583,7 @@ describe("the game screen's own words", () => {
     render(<GameScreen match={match} me="u-9" watching onLeave={() => {}} />);
     send({ spectator: true, seat: 3, viewFrom: 3, activeSeat: 4 });
     expect(document.querySelector(".gs-switch-sides")!.textContent).toBe(
-      "From this sideSwitch sides",
+      "From this sideSwitch Sides",
     );
     expect(document.querySelector(".gs-whose")!.textContent).toBe("Their turn");
   });

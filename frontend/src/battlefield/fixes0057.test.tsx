@@ -257,7 +257,7 @@ describe("a chosen cost: the effect, 'Cancel' and the action (F-0057-D)", () => 
       />,
     ).container;
     const buttons = [...c.querySelectorAll(".gs-win-actions > button")].map((b) => b.textContent);
-    expect(buttons).toEqual(["Don't pay", "Pay"]);
+    expect(buttons).toEqual(["Don't Pay", "Pay"]);
   });
 });
 

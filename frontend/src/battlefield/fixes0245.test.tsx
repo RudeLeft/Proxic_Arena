@@ -284,7 +284,7 @@ describe("F-0245-D · a hand you have seen", () => {
         onClose={vi.fn()}
       />,
     ).container;
-    expect(c.textContent).toContain("hand, as you saw it");
+    expect(c.textContent).toContain("Hand, As You Saw It");
     expect(c.querySelector(".gs-ztray-count")!.textContent).toContain("You looked on turn 4");
     expect(c.querySelectorAll(".gs-ztray-card")).toHaveLength(2);
     expect(c.querySelector(".gs-ztray-since")!.textContent).toBe(

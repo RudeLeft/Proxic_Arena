@@ -35,11 +35,11 @@ class Emails0244Test {
             answers =
                 JsonObject(
                     mapOf(
-                        "where" to JsonPrimitive("In a game"),
+                        "where" to JsonPrimitive("In a Game"),
                         "cards" to JsonArray(listOf("Opt", "Shock", "Duress").map(::JsonPrimitive)),
                     ),
                 ),
-            context = JsonObject(mapOf("page" to JsonPrimitive("In a game"), "version" to JsonPrimitive("1.110.0"))),
+            context = JsonObject(mapOf("page" to JsonPrimitive("In a Game"), "version" to JsonPrimitive("1.110.0"))),
             matchId = null,
             adminNote = "",
             files = listOf(ReportFile("browser-log.jsonl", 10)),

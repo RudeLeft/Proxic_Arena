@@ -16,7 +16,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import type { Decision, DecisionOption, Snapshot, SnapshotCard, SnapshotRoll } from "../match";
 import { cardOf } from "./windowParts";
-import { andList, capitalNumber, countWords, numberWord, plural } from "../words";
+import { andList, capital, capitalNumber, countWords, numberWord, plural } from "../words";
 import { modesHeading } from "../matchText";
 import { Die3D } from "./Die3D";
 import { Bubble, WindowButton } from "./GameWindow";
@@ -93,7 +93,7 @@ export function diceWords(decision: Decision): {
         says: by ? `${by} lets you reroll${price ? ` for ${price}` : ""}.` : null,
         pass: chosen ? "Done" : one ? `Keep the ${r}` : "Keep them",
         main: one ? `Reroll${price ? ` for ${price}` : ""}` : null,
-        dieWord: "reroll",
+        dieWord: "Reroll",
       };
     }
     case "nudge":
@@ -102,7 +102,7 @@ export function diceWords(decision: Decision): {
         says: by ? `${by} can raise or lower a roll by one.` : null,
         pass: one ? `Keep the ${r}` : "Keep them",
         main: one ? "Change it" : null,
-        dieWord: "change",
+        dieWord: "Change",
       };
     case "swap":
       return {
@@ -110,7 +110,7 @@ export function diceWords(decision: Decision): {
         says: null,
         pass: "Don't swap",
         main: one ? "Exchange it" : null,
-        dieWord: "exchange",
+        dieWord: "Exchange",
       };
     case "swapValue":
       return {
@@ -126,7 +126,7 @@ export function diceWords(decision: Decision): {
         says: "Choose the die to ignore. The other one counts.",
         pass: null,
         main: null,
-        dieWord: "ignore",
+        dieWord: "Ignore",
       };
     default:
       return { title: "Choose a roll", says: null, pass: "Pass", main: null, dieWord: "" };
@@ -289,7 +289,7 @@ function PlaceChoices({
             }}
           >
             <b>{name}</b>
-            <span>{[note, words(cards)].filter(Boolean).join(", ")}</span>
+            <span>{capital([note, words(cards)].filter(Boolean).join(", "))}</span>
           </button>
         </li>
       ))}

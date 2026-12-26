@@ -211,7 +211,7 @@ describe('F-0175-A/B/C · targets: the gold gem, "2 of 2", and Done at the count
     expect(c.querySelector(".gs-pick-count")?.textContent).toBe("2 of 2");
     expect(c.querySelectorAll(".gs-bubble li button").length).toBe(0);
     const done = c.querySelector<HTMLButtonElement>(".gs-bubble .gs-targets-done")!;
-    expect(done.textContent).toBe("Done with 2 targets");
+    expect(done.textContent).toBe("Done with 2 Targets");
     fireEvent.click(done);
     expect(socket.answers).toEqual(["picks:done"]);
   });
@@ -278,7 +278,7 @@ describe("F-0175-A/B/C · a cost picked card by card: gems, the count, take-back
     expect(gemOn(c, "card:62")).toBe("2");
     expect(c.querySelector(".gs-pick-count")?.textContent).toBe("2 of 2");
     const done = c.querySelector<HTMLButtonElement>(".gs-targets-done")!;
-    expect(done.textContent).toBe("Done with 2 cards");
+    expect(done.textContent).toBe("Done with 2 Cards");
     fireEvent.click(done);
     expect(socket.answers).toEqual(["cost:done"]);
   });
@@ -303,7 +303,7 @@ describe('F-0175-D · one "no", and Cancel only where the rules allow it', () =>
       options: options(true),
     });
     const decline = c.querySelector<HTMLButtonElement>(".gs-win-decline");
-    expect(decline?.textContent).toBe("Don't deal damage");
+    expect(decline?.textContent).toBe("Don't Deal Damage");
     expect(c.querySelector(".gs-act-cancel")).toBeNull();
     expect(c.querySelector(".gs-targets-done")).toBeNull();
     fireEvent.click(decline!);

@@ -34,7 +34,7 @@ export function LoadFailed({
     <div className="pa-load-failed">
       <span>{text}</span>
       <button type="button" className="pa-btn pa-btn-sm" onClick={() => void again()}>
-        Try again
+        Try Again
       </button>
     </div>
   );

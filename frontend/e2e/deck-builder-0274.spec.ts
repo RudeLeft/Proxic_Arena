@@ -304,17 +304,17 @@ for (const [width, height] of [
     expect(labels.indexOf("Deck Builder")).toBe(labels.indexOf("Deck Depot") + 1);
     await nav.filter({ hasText: "Deck Builder" }).click();
     await expect(page).toHaveURL(/\/deck-builder/);
-    await fromPlus(page, "New deck");
+    await fromPlus(page, "New Deck");
     await deck(page)
-      .getByRole("button", { name: /^New deck/ })
+      .getByRole("button", { name: /^New Deck/ })
       .click();
     await deck(page).locator(".pa-builder-rename input").fill(name);
-    await page.getByRole("button", { name: "Save name" }).click();
+    await page.getByRole("button", { name: "Save Name" }).click();
     await expect(deck(page).getByRole("button", { name })).toBeVisible();
 
     await filters(page).getByPlaceholder("Part of a name").fill("goblin", { timeout: 120_000 });
     await filters(page).locator(".pa-db-pip-r").click();
-    const creature = chip(page, "Card type", "Creature");
+    const creature = chip(page, "Card Type", "Creature");
     await expect(creature.locator(".pa-db-count")).toHaveText(/^[\d,]+$/);
     // The count follows the picks: it settles, then is read.
     await page.waitForTimeout(400);
@@ -374,7 +374,7 @@ for (const [width, height] of [
     await win.locator(".pa-db-printing", { hasText: `${MARK} Artist C` }).click();
     await expect(win.locator(".pa-db-window-said")).toHaveText("No picture: pick one that has one");
     await expect(win.locator(".pa-db-printing", { hasText: `${MARK} Artist C` })).toContainText(
-      "No picture",
+      "No Picture",
     );
     await win.locator(".pa-db-printing", { hasText: `${MARK} Artist B` }).click();
     await expect(win.locator(".pa-db-printing.pa-db-on")).toContainText(`${MARK} Artist B`);
@@ -419,7 +419,7 @@ for (const [width, height] of [
     if (big) await shot(page, "whole-page-list");
 
     // Advanced filters: Rarity inside, then closed: its pick is a tag under the button.
-    const advanced = filters(page).getByRole("button", { name: /Advanced filters/ });
+    const advanced = filters(page).getByRole("button", { name: /Advanced Filters/ });
     await advanced.click();
     await chip(page, "Rarity", "Rare").click();
     await advanced.scrollIntoViewIfNeeded();
@@ -484,7 +484,7 @@ for (const [width, height] of [
 
     // The window: four in one row; + with no deck open makes one, − takes a copy out again.
     await open.click();
-    await expect(win.locator(".pa-db-window-title")).toHaveText("Comparing 4 cards");
+    await expect(win.locator(".pa-db-window-title")).toHaveText("Comparing 4 Cards");
     const cards = win.locator(".pa-db-compared");
     await expect(cards).toHaveCount(4);
     const rows = async () =>
@@ -714,7 +714,7 @@ test("the List's columns: chosen, moved, sized, filtered by, and the same on ano
   // Set and Year on, Power off; the Name's own line can't be pressed.
   const menu = list.locator(".pa-db-columns");
   await menu.getByRole("button", { name: "Columns", exact: true }).click();
-  for (const name of ["Set", "Year", "Mana value", "Power"])
+  for (const name of ["Set", "Year", "Mana Value", "Power"])
     await menu.getByRole("button", { name, exact: true }).click();
   await expect(menu.getByRole("button", { name: "Name", exact: true })).toBeDisabled();
   await shot(page, "columns-menu");
@@ -723,7 +723,7 @@ test("the List's columns: chosen, moved, sized, filtered by, and the same on ano
 
   // Dragged: Set goes to Type's place.
   await head("Set").dragTo(head("Type"), { sourcePosition: { x: 14, y: 16 } });
-  const order = ["Cost", "Name", "Set", "Type", "Toughness", "Rarity", "Year", "Mana value"];
+  const order = ["Cost", "Name", "Set", "Type", "Toughness", "Rarity", "Year", "Mana Value"];
   await expect(headings).toHaveText(order);
   await expect(list.locator(".pa-db-row").first()).toContainText("E74");
 
@@ -745,7 +745,7 @@ test("the List's columns: chosen, moved, sized, filtered by, and the same on ano
   await scroller.evaluate((el) => (el.scrollLeft = 0));
 
   // Mana value 2 or more: the Spark (1) goes; its tag says so.
-  await head("Mana value").getByTitle("Filter by mana value").click();
+  await head("Mana Value").getByTitle("Filter by mana value").click();
   await list.getByPlaceholder("Smallest").fill("2");
   await expect(count).toHaveText("10 of 11 printings");
   await list.getByPlaceholder("Biggest").fill("1");
@@ -763,10 +763,10 @@ test("the List's columns: chosen, moved, sized, filtered by, and the same on ano
   await shot(page, "columns-filter");
   await page.keyboard.press("Escape");
   const tags = list.locator(".pa-db-results-tags .pa-db-tag");
-  await expect(tags).toHaveText(["Mana value: 2 or more", "Set: E74A"]);
+  await expect(tags).toHaveText(["Mana Value: 2 or more", "Set: E74A"]);
   await expect(list.locator(".pa-db-head-filters .pa-db-heading")).toHaveText([
     "Set",
-    "Mana value",
+    "Mana Value",
   ]);
 
   // Pictures too: no Spark, and the tags say why. An x takes its filter away.
@@ -837,19 +837,19 @@ test("a deck built for Commander: Search follows it, its check says what to fix,
   await expect(bar).toHaveCount(0);
 
   // Under the deck's name: built for Commander.
-  await deck(page).getByRole("button", { name: "For any format" }).click({ timeout: 120_000 });
+  await deck(page).getByRole("button", { name: "For Any Format" }).click({ timeout: 120_000 });
   await shot(page, "format-menu");
   await deck(page).getByRole("button", { name: "Commander", exact: true }).click();
   await expect(deck(page).getByRole("button", { name: "For Commander" })).toBeVisible();
   const format = filters(page).locator(".pa-db-format .pa-db-picker-open");
   await expect(format).toContainText("Commander, as this deck");
   await filters(page).getByPlaceholder("Part of a name").fill("zzyzx");
-  await expect(chip(page, "Format", "Can be played").locator(".pa-db-count")).toHaveText("4");
+  await expect(chip(page, "Format", "Can Be Played").locator(".pa-db-count")).toHaveText("4");
   await expect(chip(page, "Format", "Banned").locator(".pa-db-count")).toHaveText("1");
-  await expect(chip(page, "Format", "Only one allowed")).toBeDisabled();
+  await expect(chip(page, "Format", "Only One Allowed")).toBeDisabled();
 
   // Its check, folded at the bottom of the deck; it never stops Put in Deck Depot.
-  await expect(bar).toHaveText(/Commander check\s*3 to fix/);
+  await expect(bar).toHaveText(/Commander check\s*3 to fix/i);
   await bar.click();
   await expect(deck(page).locator(".pa-builder-drawer li")).toContainText([
     "The deck has 3 cards. Commander needs exactly 100, your commander included.",
@@ -874,7 +874,7 @@ test("a deck built for Commander: Search follows it, its check says what to fix,
   await expect(count).toHaveText("1 card");
 
   // Another format for this search only; its list has counts.
-  await chip(page, "Format", "Can be played").click();
+  await chip(page, "Format", "Can Be Played").click();
   await format.click();
   await shot(page, "format-filter-list");
   await filters(page).locator(".pa-db-menu-item", { hasText: "Vintage" }).click();
@@ -890,7 +890,7 @@ test("a deck built for Commander: Search follows it, its check says what to fix,
   await deck(page).getByRole("button", { name: "Download" }).click();
   await shot(page, "format-download");
   const saving = page.waitForEvent("download");
-  await deck(page).getByRole("button", { name: "Every card's details" }).click();
+  await deck(page).getByRole("button", { name: "Every Card's Details" }).click();
   const file = await saving;
   expect(file.suggestedFilename()).toBe(`${name}.json`);
   const written = JSON.parse(readFileSync(await file.path(), "utf-8")) as object;
@@ -906,7 +906,7 @@ test("a deck built for Commander: Search follows it, its check says what to fix,
 
   // For any format again: no check, and Search lets go of Commander.
   await deck(page).getByRole("button", { name: "For Commander" }).click();
-  await deck(page).getByRole("button", { name: "Any format" }).click();
+  await deck(page).getByRole("button", { name: "Any Format" }).click();
   await expect(bar).toHaveCount(0);
   await expect(format).toHaveText(/^Any/);
 });

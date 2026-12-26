@@ -235,11 +235,11 @@ describe("the Admin page opens at once (P11-E7)", () => {
     const patLine = screen.getByText("Pat").closest(".pa-admin-account-line") as HTMLElement;
     fireEvent.click(within(patLine).getByRole("button", { name: "Manage" }));
     hold = (url) => url === "/api/admin/accounts";
-    fireEvent.click(screen.getByRole("button", { name: "Disable account" }));
+    fireEvent.click(screen.getByRole("button", { name: "Disable Account" }));
     // Spec 0244: it asks first.
     await settle();
     expect(document.querySelector(".pa-ask")!.textContent).toContain("Disable Pat's account?");
-    fireEvent.click(screen.getByRole("button", { name: "Disable account" }));
+    fireEvent.click(screen.getByRole("button", { name: "Disable Account" }));
     await settle();
     // The server has disabled Pat; the re-read is out: no message yet, and
     // the list still says what it said (not yet replaced by the answer).

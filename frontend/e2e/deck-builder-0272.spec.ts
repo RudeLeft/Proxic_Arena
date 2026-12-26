@@ -128,8 +128,8 @@ test.beforeAll(async ({ browser }) => {
     "Red Burn",
     "Red Burn Mk II",
     "Red Burn 2",
-    "New deck",
-    "New deck 2",
+    "New Deck",
+    "New Deck 2",
     "Forty-one",
     "Lands of Pat",
   ]);
@@ -199,8 +199,8 @@ test.afterAll(async ({ browser }) => {
     "Red Burn",
     "Red Burn Mk II",
     "Red Burn 2",
-    "New deck",
-    "New deck 2",
+    "New Deck",
+    "New Deck 2",
     "Forty-one",
     "Lands of Pat",
   ]);
@@ -220,13 +220,13 @@ test("checks 1, 2 and 6: a new deck is kept, saved through a lost connection, re
   test.setTimeout(300_000);
   await signIn(page);
   await page.goto("/deck-builder");
-  await fromPlus(page, "New deck");
-  await expect(builder(page).getByRole("button", { name: /^New deck/ })).toBeVisible();
+  await fromPlus(page, "New Deck");
+  await expect(builder(page).getByRole("button", { name: /^New Deck/ })).toBeVisible();
   await builder(page)
-    .getByRole("button", { name: /^New deck/ })
+    .getByRole("button", { name: /^New Deck/ })
     .click();
   await builder(page).locator(".pa-builder-rename input").fill("Forty-one");
-  await page.getByRole("button", { name: "Save name" }).click();
+  await page.getByRole("button", { name: "Save Name" }).click();
   // Spec 0274: search adds cards now. Mountain by its suggestion, then this file's printing of it.
   await page.getByPlaceholder("Part of a name").fill("mountain");
   await page.locator(".pa-db-suggestion", { hasText: /^Mountain$/ }).click();
@@ -241,9 +241,9 @@ test("checks 1, 2 and 6: a new deck is kept, saved through a lost connection, re
   await page.locator(".pa-db-printing", { hasText: MARK }).click();
   await page.getByRole("button", { name: "Add 1 to the deck" }).click();
   await page.locator(".pa-db-window-close").click();
-  await expect(builder(page).locator(".pa-builder-head")).toHaveText("Main deck1 of 60");
+  await expect(builder(page).locator(".pa-builder-head")).toHaveText("Main Deck1 of 60");
   for (let i = 0; i < 40; i++) await plus(page, "Mountain");
-  await expect(builder(page).locator(".pa-builder-head")).toHaveText("Main deck41 of 60");
+  await expect(builder(page).locator(".pa-builder-head")).toHaveText("Main Deck41 of 60");
   await expect(builder(page).getByText("Saved", { exact: true })).toBeVisible({ timeout: 10_000 });
   expect(serverLines("Forty-one")).toBe("41 Mountain");
 
@@ -252,7 +252,7 @@ test("checks 1, 2 and 6: a new deck is kept, saved through a lost connection, re
   const again = await context.newPage();
   await again.goto("/deck-builder");
   await again.locator(".pa-db-tab-name", { hasText: "Forty-one" }).click();
-  await expect(builder(again).locator(".pa-builder-head")).toHaveText("Main deck41 of 60");
+  await expect(builder(again).locator(".pa-builder-head")).toHaveText("Main Deck41 of 60");
   await expect(builder(again).getByText("Saved", { exact: true })).toBeVisible();
   // Its printing: the picture shown when its line is pointed at.
   await line(again, "Mountain").hover();
@@ -286,7 +286,7 @@ test("checks 1, 2 and 6: a new deck is kept, saved through a lost connection, re
   // Grown to 60, it goes straight in, with its pictures from the picture copy.
   for (let i = 0; i < 18; i++) await plus(again, "Mountain");
   await again.getByRole("button", { name: "Put in Deck Depot" }).click();
-  await expect(again.getByText("Open it in Deck Depot")).toBeVisible({ timeout: 120_000 });
+  await expect(again.getByText("Open It in Deck Depot")).toBeVisible({ timeout: 120_000 });
   const added = sql(
     `SELECT total_cards || ' ' || (SELECT count(*) FROM deck_entry e WHERE e.deck_id = d.deck_id AND e.art_sha256 IS NOT NULL) ` +
       `FROM imported_deck d WHERE display_name = 'Forty-one' AND owner_user_id = '${userId(testUser)}'`,
@@ -384,7 +384,7 @@ test("checks 3 and 4: Edit, a swap kept apart from Deck Depot, Update restarts t
   await tab.goBack();
   await builder(tab).getByRole("button", { name: "Red Burn", exact: true }).click();
   await tab.locator(".pa-builder-rename input").fill("Red Burn Mk II");
-  await tab.getByRole("button", { name: "Save name" }).click();
+  await tab.getByRole("button", { name: "Save Name" }).click();
   await tab.getByRole("button", { name: "Put in Deck Depot" }).click();
   await expect(
     tab.getByText("Only its name or icon changed, so updating Red Burn keeps its record (2-1)."),
@@ -393,7 +393,7 @@ test("checks 3 and 4: Edit, a swap kept apart from Deck Depot, Update restarts t
   await expect(
     tab.getByText("Red Burn Mk II is updated in Deck Depot. Its record stays."),
   ).toBeVisible({ timeout: 120_000 });
-  await tab.getByRole("button", { name: "Keep building" }).click();
+  await tab.getByRole("button", { name: "Keep Building" }).click();
   const kept = (await (await tab.request.get("/api/decks")).json()) as typeof summary;
   expect(kept.mine.find((d) => d.deckId === redBurn)).toMatchObject({ wins: 2, losses: 1 });
 
@@ -401,11 +401,11 @@ test("checks 3 and 4: Edit, a swap kept apart from Deck Depot, Update restarts t
   await plus(tab, "Plains");
   await expect(builder(tab).getByText("Saved", { exact: true })).toBeVisible({ timeout: 10_000 });
   await tab.getByRole("button", { name: "Put in Deck Depot" }).click();
-  await tab.getByText("Add as a new deck", { exact: true }).first().click();
+  await tab.getByText("Add As a New Deck", { exact: true }).first().click();
   await tab.locator(".pa-builder-pick input.pa-input").fill("Red Burn 2");
   await tab
     .locator(".pa-builder-choice")
-    .getByRole("button", { name: "Add as a new deck" })
+    .getByRole("button", { name: "Add As a New Deck" })
     .click();
   await expect(tab.getByText("Red Burn 2 is in Deck Depot, beside Red Burn Mk II.")).toBeVisible({
     timeout: 120_000,
@@ -469,7 +469,7 @@ test("checks 7 and 8: Edit a copy of a shared deck; a player has Edit and the De
   const patHead = pat.locator(".pa-deck-head");
   await expect(patHead.getByRole("button", { name: "Rename" })).toBeVisible();
   await expect(patHead.getByRole("button", { name: "Edit", exact: true })).toBeVisible();
-  await expect(patHead.getByRole("button", { name: "Print proxies" })).toBeVisible();
+  await expect(patHead.getByRole("button", { name: "Print Proxies" })).toBeVisible();
   await pat.goto("/deck-builder");
   await expect(pat).toHaveURL(/\/deck-builder/);
   await expect(pat.locator(".pa-db-layout")).toBeVisible();
@@ -479,7 +479,7 @@ test("checks 7 and 8: Edit a copy of a shared deck; a player has Edit and the De
   const me = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
   await signIn(me);
   await me.goto(`/decks?deck=${lands}`);
-  const copy = me.locator(".pa-deck-head").getByRole("button", { name: "Edit a copy" });
+  const copy = me.locator(".pa-deck-head").getByRole("button", { name: "Edit a Copy" });
   await expect(copy).toBeVisible();
   await shot(me, "depot-header-edit-a-copy");
   await copy.click();

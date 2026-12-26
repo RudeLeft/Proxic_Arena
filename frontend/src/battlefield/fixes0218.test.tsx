@@ -234,7 +234,7 @@ describe("F-0218-Q the sticker window (Q1 A)", () => {
     const optional = render(
       <StickerWindow {...common(decision({ arrange: { stickers: window } }), board())} />,
     ).container;
-    expect(optional.textContent).toContain("Don't put a sticker");
+    expect(optional.textContent).toContain("Don't Put a Sticker");
     const must = render(
       <StickerWindow
         {...common(decision({ mandatory: true, arrange: { stickers: window } }), board())}
@@ -266,7 +266,7 @@ describe("F-0218-R where the word goes (Q2 A)", () => {
       arrange: { stickerName: { word: "Hot Dog", target: "card:7" } },
     });
     const c = render(<StickerNameWindow {...common(d, board(), onAnswer)} />).container;
-    expect(c.textContent).toContain('Where does "Hot Dog" go?');
+    expect(c.textContent).toContain('Where Does "Hot Dog" Go?');
     const names = [...c.querySelectorAll("[data-sticker-name]")];
     expect(names.map((n) => n.textContent)).toEqual([
       "Hot Dog Aerialephant",

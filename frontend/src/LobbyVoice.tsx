@@ -88,7 +88,7 @@ export function LobbyVoice({ voice }: { voice: VoiceInfo | null }) {
         )}
         {opened && (
           <button type="button" className="pa-voice-fewer" onClick={() => setOpen(false)}>
-            Show fewer <Sign of="up" />
+            Show Fewer <Sign of="up" />
           </button>
         )}
         <a
@@ -108,7 +108,7 @@ export function LobbyVoice({ voice }: { voice: VoiceInfo | null }) {
           <p className="pa-voice-invite">
             First time?{" "}
             <a href={voice.inviteUrl} target="_blank" rel="noopener noreferrer">
-              Join the Proxic Discord server
+              Join the Proxic Discord Server
             </a>{" "}
             first.
           </p>
@@ -164,7 +164,7 @@ export function OwnRoomVoice({
       data-voice={voice.plan ?? undefined}
     >
       <i className="pa-voice-dot" />
-      {voice.inVoice ? "In voice" : voice.moving ? "Joining…" : "Join Room Voice Chat"}
+      {voice.inVoice ? "In Voice" : voice.moving ? "Joining…" : "Join Room Voice Chat"}
     </a>
   );
 }

@@ -128,7 +128,7 @@ test("poison, energy and the monarch show on the board as Forge's state", async 
       let pick = -1;
       // Combat is the act button (owner 2026-10-22): its list picks, the button declares.
       const combat = panel.locator("button.gs-act-combat");
-      if (/Declare blockers/.test(heading)) {
+      if (/Declare blockers/i.test(heading)) {
         // Never block: every infect attacker connects, so the game poisons
         // somebody. Taking Forge's first answer here blocked every infect
         // creature, and poison came only when a blocker happened to be
@@ -136,20 +136,20 @@ test("poison, energy and the monarch show on the board as Forge's state", async 
         await answer(combat);
         await live.waitForTimeout(40);
         continue;
-      } else if (/Declare attackers/.test(heading)) {
+      } else if (/Declare Attackers/.test(heading)) {
         // Infect attacks until someone has been poisoned once: picked, then declared.
         if (!poisoned)
           pick = labels.findIndex(
             (label) =>
               INFECT.some((name) => label.startsWith(`${name} · `)) &&
-              !/Stop attacking/.test(label),
+              !/Stop attacking/i.test(label),
           );
         if (pick < 0) {
           await answer(combat);
           await live.waitForTimeout(40);
           continue;
         }
-      } else if (/Your move/.test(heading)) {
+      } else if (/Your move/i.test(heading)) {
         const lands = panel
           .locator(
             '.bf-cards button[data-controller="viewer"][data-object-id]:not([data-zone="viewer:hand"])',
@@ -158,8 +158,8 @@ test("poison, energy and the monarch show on the board as Forge's state", async 
         const forests = await cardCount(lands.filter({ hasText: "Forest" }));
         const plains = await cardCount(lands.filter({ hasText: "Plains" }));
         const hubs = await cardCount(lands.filter({ hasText: "Aether Hub" }));
-        pick = find(/^Aether Hub · no cost · Play land/);
-        if (pick < 0) pick = find(/Play land/);
+        pick = find(/^Aether Hub · no cost · Play land/i);
+        if (pick < 0) pick = find(/Play land/i);
         // What is still missing is cast first: a Palace card while there
         // is no monarch, infect while nobody is poisoned.
         const wanted = (name: string) =>
@@ -177,8 +177,8 @@ test("poison, energy and the monarch show on the board as Forge's state", async 
         // Mana, targets, confirmations: Forge's first. Mandatory
         // questions with nothing else to go on take it too.
         if (
-          (/Pay the mana|^\s*Pay \{/.test(heading) ? 0 : -1) >= 0 ||
-          find(/^Pay the cost/) >= 0 ||
+          (/Pay the mana|^\s*Pay \{/i.test(heading) ? 0 : -1) >= 0 ||
+          find(/^Pay the cost/i) >= 0 ||
           labels.length
         )
           pick = 0;

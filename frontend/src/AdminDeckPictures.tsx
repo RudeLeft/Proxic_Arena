@@ -134,7 +134,7 @@ export function DeckPicturesPanel() {
         {state && state.state !== "NEW" && <Report state={state} />}
         {asking === "put-back" && (
           <Ask
-            ask="Put the old pictures back?"
+            ask="Put the Old Pictures Back?"
             why="Every deck gets the pictures and printings it had before."
             no="Keep the Sharp Ones"
             yes="Put Them Back"
@@ -145,7 +145,7 @@ export function DeckPicturesPanel() {
         )}
         {asking === "delete-old" && (
           <Ask
-            ask="Delete the old pictures?"
+            ask="Delete the Old Pictures?"
             why="They can't be put back after this. The space is free again within about a month."
             no="Keep Them"
             yes="Delete Them"

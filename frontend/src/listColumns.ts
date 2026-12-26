@@ -19,11 +19,11 @@ export const HEADINGS: Record<ColumnKey, { label: string; width: number }> = {
   year: { label: "Year", width: 86 },
   ability: { label: "Ability", width: 150 },
   rarity: { label: "Rarity", width: 104 },
-  cmc: { label: "Mana value", width: 132 },
+  cmc: { label: "Mana Value", width: 132 },
   power: { label: "Power", width: 92 },
   toughness: { label: "Toughness", width: 126 },
   colors: { label: "Colors", width: 104 },
-  rules: { label: "Rules text", width: 360 },
+  rules: { label: "Rules Text", width: 360 },
 };
 const ALL = Object.keys(HEADINGS) as ColumnKey[];
 

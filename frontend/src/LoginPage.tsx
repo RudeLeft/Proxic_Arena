@@ -145,7 +145,7 @@ export function LoginPage() {
           </div>
 
           <button type="submit" className="pa-btn pa-btn-main pa-btn-wide" disabled={busy}>
-            {busy ? "Signing in…" : "Sign in"}
+            {busy ? "Signing in…" : "Sign In"}
           </button>
           <p className="pa-signin-forgot">
             Forgot your password? Ask the person who runs this Arena to send you a reset link.

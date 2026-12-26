@@ -110,7 +110,7 @@ describe("DeckIconPicker", () => {
     fireEvent.click(screen.getByRole("button", { name: "Families" }));
     fireEvent.click(screen.getByTitle("Goblin"));
     expect(screen.getByTitle("Goblin").className).toContain("pa-icon-choice-on");
-    fireEvent.click(screen.getByRole("button", { name: "Use this icon" }));
+    fireEvent.click(screen.getByRole("button", { name: "Use This Icon" }));
     expect(onUse).toHaveBeenCalledWith("goblin");
     expect(screen.getByRole("button", { name: "Later" })).toBeTruthy();
   });

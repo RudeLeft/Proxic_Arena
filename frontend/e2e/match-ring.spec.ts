@@ -126,12 +126,12 @@ test("the Ring-bearer, the Ring and the dungeon room show on the board", async (
 
       let pick = -1;
       if (
-        /Choose a creature to (attack|block)/.test(prompt) ||
-        /Declare (attackers|blockers)/.test(heading)
+        /Choose a creature to (attack|block)/i.test(prompt) ||
+        /Declare (attackers|blockers)/i.test(heading)
       ) {
         // No combat: the initiative stays where it was taken.
         pick = -1;
-      } else if (/Your move/.test(heading)) {
+      } else if (/Your move/i.test(heading)) {
         const mine = panel.locator(
           '.bf-cards button[data-controller="viewer"][data-object-id]:not([data-zone="viewer:hand"])',
         );
@@ -143,7 +143,7 @@ test("the Ring-bearer, the Ring and the dungeon room show on the board", async (
         pick = find(
           new RegExp(`^${swampsOut <= plainsOut ? "Swamp" : "Plains"} · no cost · Play land`),
         );
-        if (pick < 0) pick = find(/Play land/);
+        if (pick < 0) pick = find(/Play land/i);
         for (const [name, cost] of Object.entries(COSTS)) {
           if (pick >= 0) break;
           if (
@@ -154,7 +154,7 @@ test("the Ring-bearer, the Ring and the dungeon room show on the board", async (
           const affordable = swamps >= cost.B && plains >= cost.W && swamps + plains >= cost.total;
           if (affordable) pick = find(new RegExp(`^${name} · \\{`));
         }
-      } else if (/Pay 2 life\? You have ([0-7])\./.test(prompt)) {
+      } else if (/Pay 2 life\? You have ([0-7])\./i.test(prompt)) {
         // Call of the Ring's draw, every upkeep: paying it every time is
         // how the host died on turn 25 in CI 41860617095 before either
         // player found White Plume Adventurer. Nobody attacks, so with the

@@ -65,7 +65,7 @@ const CLIPS = process.env.PROXIC_CLIPS;
 
 // Spec 0266 item 3 (Decision 134 Q3): the heading names what is chosen, and its
 // line is said once (was spec 0172's "Choose a target" over the instruction).
-const HEADING = "Choose a creature that isn't a Vampire, Werewolf or Zombie";
+const HEADING = "Choose a Creature That Isn't a Vampire, Werewolf or Zombie";
 
 const stackEmpty = async (page: Page) =>
   (await page.locator('button[data-zone="stack"]').count()) === 0;
@@ -489,9 +489,9 @@ test("your spell's short target window; no window for Mist Raven's bounce, a pla
 
     // The play log of each page, opened in the game chat.
     const logOf = async (page: Page) => {
-      const chat = await openChatOn(page, /^Play log/);
+      const chat = await openChatOn(page, /^Play Log/);
       // The chat slides open: click the tab until it is the one shown.
-      const tab = chat.locator(".gs-cw-tabs button", { hasText: /^Play log/ });
+      const tab = chat.locator(".gs-cw-tabs button", { hasText: /^Play Log/ });
       const log = chat.locator(".gs-log-lines");
       await expect(tab).toBeVisible({ timeout: 10_000 });
       for (let i = 0; i < 10 && (await log.locator(".gs-log-ent").count()) === 0; i++) {
@@ -528,11 +528,11 @@ test("your spell's short target window; no window for Mist Raven's bounce, a pla
     expect(st.corpseHome, "the Raven sent the host's Corpse home").not.toBeNull();
     expect(st.corpseHome!.reports, "no report window on the host's page").toEqual([]);
     expect(
-      hostLog.some((line) => /Walking Corpse returned to .+'s hand/.test(line)),
+      hostLog.some((line) => /Walking Corpse returned to .+'s hand/i.test(line)),
       "the host's play log has the line",
     ).toBe(true);
     expect(
-      guestLog.some((line) => /Walking Corpse returned to .*hand/.test(line)),
+      guestLog.some((line) => /Walking Corpse returned to .*hand/i.test(line)),
       "the guest's play log has it too",
     ).toBe(true);
     // 3.
@@ -546,7 +546,7 @@ test("your spell's short target window; no window for Mist Raven's bounce, a pla
     // once the guest has drawn it, the guest's hand card (the report's link).
     expect(st.report!.litTile, "one thing kept bright").toHaveLength(1);
     expect(st.report!.litTile[0], "the guest's Library tile, or the Raven itself").toMatch(
-      /^(viewer:library|Mist Raven)/,
+      /^(viewer:library|Mist Raven)/i,
     );
     expect(st.report!.undimmed, "a click on the empty table brings it back").toBe(true);
   } finally {

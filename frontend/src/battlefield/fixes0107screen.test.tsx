@@ -152,7 +152,7 @@ describe("F-0107-J · Change split, under the attacker, while its player is aske
     expect(buttons).toHaveLength(1);
     const button = buttons[0]!;
     expect(button.dataset["split"]).toBe("card:7");
-    expect(button.textContent).toBe("Change split");
+    expect(button.textContent).toBe("Change Split");
     // Placed on the table (where exactly is the stills' and the e2e's to see).
     expect(parseFloat(button.style.top)).toBeGreaterThan(0);
     expect(parseFloat(button.style.left)).toBeGreaterThan(0);
@@ -193,7 +193,7 @@ describe("F-0107-J · Change split, under the attacker, while its player is aske
     });
     const win = c.querySelector('.gs-win[data-kind="assignCombatDamage"]')!;
     expect(win).not.toBeNull();
-    expect(win.querySelector(".gs-win-title")!.textContent).toBe("Assign 6 damage");
+    expect(win.querySelector(".gs-win-title")!.textContent).toBe("Assign 6 Damage");
     expect(win.querySelector(".gs-deal-left")!.getAttribute("data-left")).toBe("6");
     const bears = c.querySelector<HTMLElement>('.bf-card[data-object-id="card:64"]')!;
     const life = c.querySelector<HTMLElement>('.gs-life[data-object-id="player:2"]')!;

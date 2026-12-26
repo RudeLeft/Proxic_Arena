@@ -234,7 +234,7 @@ describe("F-0266-2 · Choose X opens at 0", () => {
     expect(win.querySelectorAll<HTMLButtonElement>(".gs-dial-step")[0]!.disabled).toBe(true);
     expect(wordsOf(win.querySelector(".gs-dial-go"))).toBe("Cast Fireball with X = 0");
     expect(wordsOf(win.querySelector(".gs-dial-cost"))).toBe("Cost: {R}");
-    expect(wordsOf(win)).toContain("Most you can pay: 8");
+    expect(wordsOf(win)).toContain("Most You Can Pay: 8");
     expect(socket.answers).toEqual([]);
   });
 });
@@ -275,11 +275,11 @@ describe("F-0266-3 · target windows say what and how many", () => {
     const c = open();
     send({ battlefield: [bears] });
     ask(fireball([]));
-    expect(titleOf(c)).toBe("Choose up to 8 targets");
+    expect(titleOf(c)).toBe("Choose Up to 8 Targets");
     expect(wordsOf(windowOf(c).querySelector(".gs-pick-count"))).toBe("None chosen yet");
     const buttons = buttonsOf(c);
-    expect(buttons.find((b) => b.words === "Cast with no target")).toEqual({
-      words: "Cast with no target",
+    expect(buttons.find((b) => b.words === "Cast with No Target")).toEqual({
+      words: "Cast with No Target",
       gold: false,
     });
     expect(buttons.some((b) => b.gold)).toBe(false);
@@ -291,7 +291,7 @@ describe("F-0266-3 · target windows say what and how many", () => {
     ask(fireball(["card:62", "player:2"]));
     expect(wordsOf(windowOf(c).querySelector(".gs-pick-count"))).toBe("2 chosen");
     expect(buttonsOf(c).filter((b) => b.gold)).toEqual([
-      { words: "Done with 2 targets", gold: true },
+      { words: "Done with 2 Targets", gold: true },
     ]);
   });
 
@@ -326,7 +326,7 @@ describe("F-0266-3 · target windows say what and how many", () => {
         { actionId: "target:cancel", label: "Cancel", objectId: null },
       ],
     });
-    expect(titleOf(c)).toBe("Choose a creature card");
+    expect(titleOf(c)).toBe("Choose a Creature Card");
     const said = wordsOf(windowOf(c));
     expect(said.split("Choose a target creature card.").length - 1).toBeLessThanOrEqual(1);
   });
@@ -346,7 +346,7 @@ describe("F-0266-3 · target windows say what and how many", () => {
         { actionId: "target:cancel", label: "Cancel", objectId: null },
       ],
     });
-    expect(titleOf(c)).toBe("Choose a creature to enchant");
+    expect(titleOf(c)).toBe("Choose a Creature to Enchant");
   });
 });
 

@@ -405,7 +405,7 @@ test("0186: states as sigils with their notes; 0188: the blue block tether; 0196
       await expect(closeUp).toBeVisible(QUICK);
       const line = closeUp
         .locator(".gs-cu-section")
-        .filter({ has: page.locator("h3.gs-cu-title", { hasText: /^Sigils on this card$/ }) })
+        .filter({ has: page.locator("h3.gs-cu-title", { hasText: /^Sigils on This Card$/ }) })
         .locator('[data-sigil-key="state:chosen"]');
       await expect(line).toContainText("Chosen: Grim Lavamancer", QUICK);
       await expect(line.locator('[data-sigil="chosen"]')).toHaveAttribute("data-rim", "bone");
@@ -460,7 +460,7 @@ test("0186: states as sigils with their notes; 0188: the blue block tether; 0196
         await expect(closeUp).toBeVisible(QUICK);
         const line = closeUp
           .locator(".gs-cu-section")
-          .filter({ has: page.locator("h3.gs-cu-title", { hasText: /^Sigils on this card$/ }) })
+          .filter({ has: page.locator("h3.gs-cu-title", { hasText: /^Sigils on This Card$/ }) })
           .locator(`[data-sigil-key="state:${sigil}"]`);
         for (const w of words) await expect(line).toContainText(w, QUICK);
         await still(page);

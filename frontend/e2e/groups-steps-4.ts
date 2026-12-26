@@ -213,7 +213,7 @@ const castOnTurn: StepHandler = async (ctx: Ctx, step: Step) => {
   if ((await passes(page).count()) === 0) {
     const listed = await choices(page);
     const labels = await wordsOf(listed);
-    const i = labels.findIndex((l) => l.startsWith(s.name!) && !/Play land/.test(l));
+    const i = labels.findIndex((l) => l.startsWith(s.name!) && !/Play land/i.test(l));
     return i >= 0 && answer(listed.nth(i));
   }
   const card = page

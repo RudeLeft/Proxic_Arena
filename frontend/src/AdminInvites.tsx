@@ -187,7 +187,7 @@ function InvitationList({
                   className="pa-btn pa-btn-sm"
                   onClick={() => void onResend(invite)}
                 >
-                  Send again
+                  Send Again
                 </button>
                 {invite.state === "WAITING" && (
                   <button
@@ -264,10 +264,10 @@ function InviteDialog({
   };
 
   return (
-    <InPlace label="Invite someone" onClose={onClose} first={first}>
+    <InPlace label="Invite Someone" onClose={onClose} first={first}>
       <form className="pa-form" onSubmit={(event) => void submit(event)}>
         <label className="pa-label" htmlFor={`${id}-email`}>
-          Their email address
+          Their Email Address
         </label>
         <input
           id={`${id}-email`}
@@ -309,8 +309,8 @@ function InviteDialog({
               : emailReady === null
                 ? "Invite"
                 : emailReady
-                  ? "Send invitation"
-                  : "Make the link"}
+                  ? "Send Invitation"
+                  : "Make the Link"}
           </button>
         </div>
       </form>
@@ -330,7 +330,7 @@ function SentDialog({ sent, onClose }: { sent: InviteSent; onClose: () => void }
   };
   return (
     <InPlace
-      label={sent.emailed ? "Invitation sent" : "Invitation link"}
+      label={sent.emailed ? "Invitation Sent" : "Invitation Link"}
       onClose={onClose}
       first={copyButton}
     >

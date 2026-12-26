@@ -335,6 +335,8 @@ jobs:
       # dot); beside check-colours in spirit, here because it reads the pages
       # through TypeScript (after npm ci).
       - run: node ci/check-words.mjs --self-test && node ci/check-words.mjs
+      # Spec 0290 (AGENTS UI-022): a button, title or label has its main words capitalized.
+      - run: node ci/check-capitals.mjs --self-test && node ci/check-capitals.mjs
       # Spec 0238: the looks checks read the code through TypeScript too (ci/game-scope.mjs),
       # so they run after npm ci.
       # Spec 0170 (Phase 12 Standard 1, AGENTS UI-009): every z-index on the game

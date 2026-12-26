@@ -154,7 +154,7 @@ async function startWithDecks(host: Page, guest: Page, hostDeck: string, guestDe
   }
 
   // PHASE_07 §7.64 — one button: prepared and launched behind it.
-  const start = host.getByRole("button", { name: "Start game" });
+  const start = host.getByRole("button", { name: "Start Game" });
   await expect(start).toBeEnabled();
   await start.click();
   await settlePregame(host, guest);
@@ -340,16 +340,16 @@ test("one real game on the live site, both players, start to finish", async ({ b
       const find = (test: (label: string) => boolean) => labels.findIndex(test);
 
       let pick = -1;
-      if (/attack with/i.test(prompt) || /Declare attackers/.test(heading)) {
+      if (/attack with/i.test(prompt) || /Declare Attackers/i.test(heading)) {
         // Everything still offered: the list holds only creatures not
         // yet attacking. Not by label -- two "Goblin Token -- 1/1" read
         // the same, and skipping the second (a token that MUST attack)
         // had Forge refuse the declaration for ever (dry run 4).
         pick = labels.length ? 0 : -1;
-      } else if (/block/i.test(prompt) || /Declare blockers/.test(heading)) {
+      } else if (/block/i.test(prompt) || /Declare blockers/i.test(heading)) {
         pick = -1;
-      } else if (/Your move/.test(heading)) {
-        pick = find((label) => /Play land/.test(label));
+      } else if (/Your move/i.test(heading)) {
+        pick = find((label) => /Play land/i.test(label));
         if (pick < 0) {
           pick = find(
             (label) =>
@@ -361,7 +361,7 @@ test("one real game on the live site, both players, start to finish", async ({ b
         }
       } else if (
         /chooseTargetsFor/.test(kinds) ||
-        /Choose a target|Choose what to attack/.test(heading)
+        /Choose a target|Choose what to attack/i.test(heading)
       ) {
         pick = find((label) => label === them);
         if (pick < 0) pick = find((label) => label !== me);
@@ -418,7 +418,7 @@ test("one real game on the live site, both players, start to finish", async ({ b
     await snap(host, "4-end-host");
     await snap(guest, "4-end-guest");
     expect(hostLine, "the game did not end in time").not.toBe("");
-    expect(/You won/.test(hostLine) !== /You won/.test(guestLine), "both or neither won").toBe(
+    expect(/You won/i.test(hostLine) !== /You won/i.test(guestLine), "both or neither won").toBe(
       true,
     );
     expect(reloaded, "the game ended before the reload test could run").toBe(true);

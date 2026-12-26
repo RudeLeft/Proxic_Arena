@@ -111,10 +111,10 @@ test("conceding is a real loss: Forge names the other player the winner, and bot
     // It asks first, and keeping playing changes nothing.
     // Spec 0242: in the shared game window, naming who wins; the gold button,
     // Escape and Enter each keep playing.
-    const ask = menu.locator(".gs-end-ask").filter({ hasText: "Concede this game?" });
+    const ask = menu.locator(".gs-end-ask").filter({ hasText: "Concede This Game?" });
     for (const keep of ["button", "Escape", "Enter"]) {
       await expect(ask).toContainText(`${secondUser} wins, and it can't be undone.`);
-      if (keep === "button") await ask.getByRole("button", { name: "Keep playing" }).click();
+      if (keep === "button") await ask.getByRole("button", { name: "Keep Playing" }).click();
       else await host.keyboard.press(keep);
       await expect(ask).toHaveCount(0);
       await gameMenu(menu).click();
@@ -123,28 +123,28 @@ test("conceding is a real loss: Forge names the other player the winner, and bot
     await ask.getByRole("button", { name: "Concede", exact: true }).click();
 
     // FORGE's result, for each of them (worded as a concession below).
-    await expect(gameResult(host)).toHaveText(`${secondUser} won`, { timeout: 60_000 });
-    await expect(gameResult(guest)).toHaveText("You won", { timeout: 60_000 });
+    await expect(gameResult(host)).toHaveText(`${secondUser} Won`, { timeout: 60_000 });
+    await expect(gameResult(guest)).toHaveText("You Won", { timeout: 60_000 });
     await host.screenshot({ path: "test-results/seen/conceded-host.png", fullPage: true });
     await guest.screenshot({ path: "test-results/seen/conceded-guest.png", fullPage: true });
 
     // Phase 9 W-24: the banner says it once, and can be put away to look
     // at the board; the column's button then goes back to the room.
     const banner = guest.locator(".gs-over");
-    await expect(banner.getByRole("heading", { name: "You won" })).toBeVisible();
+    await expect(banner.getByRole("heading", { name: "You Won" })).toBeVisible();
     await expect(banner.locator(".gs-over-why")).toHaveText(
       new RegExp(`^${testUser} conceded\\. Turn \\d+\\.$`), // spec 0172: whole sentences
     );
     await expect(
-      host.locator(".gs-over").getByRole("heading", { name: `${secondUser} won` }),
+      host.locator(".gs-over").getByRole("heading", { name: `${secondUser} Won` }),
     ).toBeVisible();
-    await banner.getByRole("button", { name: "Look at the battlefield" }).click();
+    await banner.getByRole("button", { name: "Look at the Battlefield" }).click();
     await expect(banner).toHaveCount(0);
     await guest.screenshot({ path: "test-results/seen/game-over-aside.png" });
-    await guest.getByRole("button", { name: "Show the result" }).click();
+    await guest.getByRole("button", { name: "Show the Result" }).click();
     await expect(banner).toBeVisible();
-    await banner.getByRole("button", { name: "Look at the battlefield" }).click();
-    await guest.getByRole("button", { name: /^Back to the room/ }).click();
+    await banner.getByRole("button", { name: "Look at the Battlefield" }).click();
+    await guest.getByRole("button", { name: /^Back to the room/i }).click();
     await expect(guest).toHaveURL(/\/play$/);
 
     // Spec 0134 (owner decision 2): the concession counts for the winner's
@@ -182,10 +182,10 @@ test("abandoning still ends the match with no winner, after asking", async ({ br
 
     const menu = matchPanel(guest);
     await gameMenu(menu).click();
-    await menu.getByRole("button", { name: "Abandon game" }).click();
-    const ask = menu.locator(".gs-end-ask").filter({ hasText: "End this game for both players?" });
+    await menu.getByRole("button", { name: "Abandon Game" }).click();
+    const ask = menu.locator(".gs-end-ask").filter({ hasText: "End This Game for Both Players?" });
     await expect(ask).toContainText("Nobody wins, and it can't be resumed.");
-    await ask.getByRole("button", { name: "End the game" }).click();
+    await ask.getByRole("button", { name: "End the Game" }).click();
 
     for (const page of [host, guest]) {
       // Spec 0050 — a card: the title, and what it means.

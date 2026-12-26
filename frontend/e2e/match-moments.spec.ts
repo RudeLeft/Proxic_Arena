@@ -367,7 +367,7 @@ test("moments never clicked: a cast from exile and from the graveyard, a Treasur
         if (
           isHost &&
           st.disputeClicked &&
-          (await panel.getByText(/Choose what to sacrifice/).count()) > 0
+          (await panel.getByText(/Choose What to Sacrifice/).count()) > 0
         ) {
           const spirit = choosableOn(host, "viewer", /^Spirit/);
           if ((await spirit.count()) > 0) {

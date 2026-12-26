@@ -90,7 +90,7 @@ test("surveil and scry show their cards to the player looking, and are answered 
         if ((await rows.count()) > 0) {
           const kind = (await rows.getAttribute("data-kind")) ?? "";
           const cards = rows.locator("button.gs-win-tile");
-          const topName = page.locator(".gs-win-row-name", { hasText: /^Top of library/ });
+          const topName = page.locator(".gs-win-row-name", { hasText: /^Top of library/i });
           const top = rows
             .locator(".gs-win-row")
             .filter({ has: topName })

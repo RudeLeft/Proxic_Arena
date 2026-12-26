@@ -261,20 +261,20 @@ export default function AdminPage() {
     {
       key: "Online now",
       value: numbers.online,
-      sub: numbers.away ? `${numbers.away} away` : "nobody away",
+      sub: numbers.away ? `${numbers.away} away` : "Nobody away",
       // You are on the list yourself: an empty one has not arrived yet.
       ...(numbers.online === 0 ? NONE : {}),
     },
     {
       key: "Accounts",
       value: numbers.active,
-      sub: numbers.disabled ? `${numbers.disabled} disabled` : "none disabled",
+      sub: numbers.disabled ? `${numbers.disabled} disabled` : "None disabled",
       ...(unread ? NONE : {}),
     },
     {
       key: "Rooms in use",
       value: numbers.rooms,
-      sub: numbers.playing ? `${countText(numbers.playing, "game")} running` : "no games running",
+      sub: numbers.playing ? `${countText(numbers.playing, "game")} running` : "No games running",
       ...(unread ? NONE : {}),
     },
     {
@@ -283,14 +283,14 @@ export default function AdminPage() {
       sub: numbers.didNotStart
         ? `and ${numbers.didNotStart} that never started`
         : started
-          ? "every one started"
-          : "none yet",
+          ? "Every one started"
+          : "None yet",
       ...(unread ? NONE : {}),
     },
     {
       key: "Sign-ins today",
       value: numbers.signedIn,
-      sub: numbers.failed ? `${numbers.failed} failed` : "none failed",
+      sub: numbers.failed ? `${numbers.failed} failed` : "None failed",
       ...(unread ? NONE : {}),
     },
   ];
@@ -717,8 +717,8 @@ function AccountRow({
       ? {
           ask: `Sign ${name} out everywhere?`,
           why: "Every device of theirs is signed out.",
-          no: "Keep signed in",
-          yes: "Sign out everywhere",
+          no: "Keep Signed In",
+          yes: "Sign Out Everywhere",
           run: () => signOutEverywhere(account.userId),
           done: `${name} is signed out everywhere.`,
         }
@@ -726,8 +726,8 @@ function AccountRow({
         ? {
             ask: `Make ${name} an administrator?`,
             why: "They can manage every account and change this server.",
-            no: "Keep as player",
-            yes: "Make admin",
+            no: "Keep As Player",
+            yes: "Make Admin",
             run: () => setRole(account.userId, "ADMIN"),
             done: `${name} is now an administrator.`,
           }
@@ -735,8 +735,8 @@ function AccountRow({
           ? {
               ask: `Disable ${name}'s account?`,
               why: `${name} is signed out now and can't sign in until you enable it again.`,
-              no: "Keep active",
-              yes: "Disable account",
+              no: "Keep Active",
+              yes: "Disable Account",
               run: () => setStatus(account.userId, "DISABLED"),
               done: `${name} is disabled and signed out everywhere.`,
             }
@@ -816,7 +816,7 @@ function AccountRow({
                   }}
                 >
                   <MenuIcon name="pen" />
-                  <span className="pa-admin-menu-text">Change display name</span>
+                  <span className="pa-admin-menu-text">Change Display Name</span>
                 </button>
                 <button
                   type="button"
@@ -829,7 +829,7 @@ function AccountRow({
                   }}
                 >
                   <MenuIcon name="mail" />
-                  <span className="pa-admin-menu-text">Change email address</span>
+                  <span className="pa-admin-menu-text">Change Email Address</span>
                 </button>
               </div>
               <div className="pa-admin-menu-sep" />
@@ -850,7 +850,7 @@ function AccountRow({
                   }
                 >
                   <MenuIcon name="key" />
-                  <span className="pa-admin-menu-text">Send password reset</span>
+                  <span className="pa-admin-menu-text">Send Password Reset</span>
                   <span className="pa-admin-menu-hint">Email</span>
                 </button>
                 <button
@@ -860,7 +860,7 @@ function AccountRow({
                   onClick={() => askFirst("out")}
                 >
                   <MenuIcon name="out" />
-                  <span className="pa-admin-menu-text">Sign out everywhere</span>
+                  <span className="pa-admin-menu-text">Sign Out Everywhere</span>
                 </button>
               </div>
               <div className="pa-admin-menu-sep" />
@@ -892,7 +892,7 @@ function AccountRow({
                     >
                       <MenuIcon name={admin ? "person" : "crown"} />
                       <span className="pa-admin-menu-text">
-                        {admin ? "Make player" : "Make admin"}
+                        {admin ? "Make Player" : "Make Admin"}
                       </span>
                     </button>
                     <button
@@ -909,7 +909,7 @@ function AccountRow({
                     >
                       <MenuIcon name={on ? "stop" : "person"} />
                       <span className="pa-admin-menu-text">
-                        {on ? "Disable account" : "Enable"}
+                        {on ? "Disable Account" : "Enable"}
                       </span>
                     </button>
                   </>
@@ -1223,8 +1223,8 @@ function RoomsPanel({
                           } sent back to the lobby.`
                         : undefined
                   }
-                  no="Keep it open"
-                  yes="Close room"
+                  no="Keep It Open"
+                  yes="Close Room"
                   back={asked}
                   onNo={() => setConfirming(null)}
                   onYes={() => {
@@ -1249,7 +1249,7 @@ function RoomsPanel({
                     setConfirming(room.roomId);
                   }}
                 >
-                  Force close
+                  Force Close
                 </button>
               )}
             </li>
@@ -1288,7 +1288,7 @@ function GamesPanel({ matches, failed, refresh }: Loading & { matches: AdminMatc
         <h2 className="pa-panel-title">Games</h2>
         <div className="pa-panel-actions">
           <label className="pa-sound-switch pa-admin-switch" htmlFor={switchId}>
-            <span className="pa-admin-switch-words">Hide games that never started</span>
+            <span className="pa-admin-switch-words">Hide Games That Never Started</span>
             <input
               id={switchId}
               type="checkbox"
@@ -1345,7 +1345,7 @@ function GamesPanel({ matches, failed, refresh }: Loading & { matches: AdminMatc
               </span>
               {m.recordBytes !== null ? (
                 <a className="pa-btn pa-btn-sm" href={recordUrl(m.matchId)} download>
-                  Download record · {sizeText(m.recordBytes)}
+                  Download Record · {sizeText(m.recordBytes)}
                 </a>
               ) : (
                 <span className="pa-admin-account-meta">No record kept</span>
@@ -1357,7 +1357,7 @@ function GamesPanel({ matches, failed, refresh }: Loading & { matches: AdminMatc
       {!all && kept.length > RECORD_LINES && (
         <p className="pa-admin-more">
           <button type="button" className="pa-btn pa-btn-sm" onClick={() => setAll(true)}>
-            Show all {kept.length}
+            Show All {kept.length}
           </button>
         </p>
       )}

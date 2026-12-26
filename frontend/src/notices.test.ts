@@ -106,7 +106,7 @@ describe("the words", () => {
         detail: "A deck could not be read, so the game did not start. The room is open again.",
         aboutMatch: true,
       }),
-    ).toMatchObject({ label: "Game", title: "The game did not start", problem: true });
+    ).toMatchObject({ label: "Game", title: "The Game Did Not Start", problem: true });
     expect(
       lobbyNoticeOf({
         kind: "error",
@@ -114,7 +114,7 @@ describe("the words", () => {
         detail: "The room changed while you were deciding.",
       }),
     ).toMatchObject({
-      title: "That didn't work",
+      title: "That Didn't Work",
       line: "The room changed while you were deciding.",
       problem: true,
     });

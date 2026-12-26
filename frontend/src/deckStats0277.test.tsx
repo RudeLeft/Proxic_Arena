@@ -239,11 +239,11 @@ describe("F-0277-C the window, as a player reads it", () => {
 
   it("shows the top line, types, the light color, the curve under each switch and the land odds", () => {
     open();
-    expect(screen.getByText("Rakdos Goblins: deck stats")).toBeTruthy();
+    expect(screen.getByText("Rakdos Goblins: Deck Stats")).toBeTruthy();
     expect(document.querySelector(".pa-db-stats-big")!.textContent).toBe(
       "60cards2.15average mana value20lands",
     );
-    const types = section("Card types");
+    const types = section("Card Types");
     expect([...types.querySelectorAll(".pa-db-stats-type")].map((r) => r.textContent)).toEqual([
       "Creatures2643%",
       "Instants1017%",
@@ -253,27 +253,27 @@ describe("F-0277-C the window, as a player reads it", () => {
     expect(types.textContent).toContain(
       "Fell the Profane // Fell Mire counts as an instant: a double-faced card counts by its front face.",
     );
-    const mana = section("Mana symbols and sources");
+    const mana = section("Mana Symbols and Sources");
     const rows = [...mana.querySelectorAll("tbody tr")].map((r) => r.textContent);
     expect(rows).toEqual(["Black1212", "Red4418!"]);
     expect(mana.textContent).toContain(
       "22 cards make mana. Red is light: fewer cards make it than half its symbols.",
     );
-    const curve = section("Mana curve");
+    const curve = section("Mana Curve");
     const labels = () =>
       [...curve.querySelectorAll(".pa-db-chart-slot b")].map((b) => b.textContent);
     expect(labels()).toEqual(["0", "20", "2", "10", "8", "0", "0", "0"]);
-    fireEvent.click(within(curve).getByText("By type"));
+    fireEvent.click(within(curve).getByText("By Type"));
     expect(curve.querySelector(".pa-db-stats-legend")!.textContent).toBe(
       "Creatures 26Instants 10Sorceries 4",
     );
-    fireEvent.click(within(curve).getByText("By color"));
+    fireEvent.click(within(curve).getByText("By Color"));
     expect(curve.querySelector(".pa-db-stats-legend")!.textContent).toBe(
       "Black 6Red 30Multicolor 4",
     );
     expect(labels()).toEqual(["0", "20", "2", "10", "8", "0", "0", "0"]);
-    expect(curve.textContent).toContain("Average mana value 2.15 · the 20 lands are not counted.");
-    const lands = section("Lands in the opening hand");
+    expect(curve.textContent).toContain("Average Mana Value 2.15 · the 20 lands are not counted.");
+    const lands = section("Lands in the Opening Hand");
     expect(lands.textContent).toContain("2.3lands on average");
     expect(lands.textContent).toContain("71.7%chance of 2 to 4");
     expect(lands.textContent).toContain("0 or 1 land: 24.7% · 5 or more: 3.6%.");
@@ -284,17 +284,17 @@ describe("F-0277-C the window, as a player reads it", () => {
 
   it("the sample hand: seven, eight with Draw a card, seven with New hand, Back to stats", () => {
     open();
-    fireEvent.click(screen.getByText("Show a sample hand"));
-    expect(screen.getByText("Rakdos Goblins: sample hand")).toBeTruthy();
+    fireEvent.click(screen.getByText("Show a Sample Hand"));
+    expect(screen.getByText("Rakdos Goblins: Sample Hand")).toBeTruthy();
     const hand = () => document.querySelectorAll(".pa-db-hand-card");
     expect(hand()).toHaveLength(7);
     const names = new Set(RAKDOS.map((r) => r[0]));
     for (const c of hand()) expect(names.has(c.querySelector("b")!.textContent)).toBe(true);
-    fireEvent.click(screen.getByText("Draw a card"));
+    fireEvent.click(screen.getByText("Draw a Card"));
     expect(hand()).toHaveLength(8);
-    fireEvent.click(screen.getByText("New hand"));
+    fireEvent.click(screen.getByText("New Hand"));
     expect(hand()).toHaveLength(7);
-    fireEvent.click(screen.getByText("Back to stats"));
-    expect(screen.getByText("Rakdos Goblins: deck stats")).toBeTruthy();
+    fireEvent.click(screen.getByText("Back to Stats"));
+    expect(screen.getByText("Rakdos Goblins: Deck Stats")).toBeTruthy();
   });
 });

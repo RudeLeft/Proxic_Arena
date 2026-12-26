@@ -401,7 +401,7 @@ export function GameChat({
             lobby={lobby}
             me={me}
             lines={lobby.gameChat}
-            title="Game chat"
+            title="Game Chat"
             className="gs-chat-panel"
             look="game"
             onSay={(text) => send({ type: "CHAT", text, scope: "game" })}
@@ -563,7 +563,7 @@ function ChatWindow({
         onPointerUp={onUp}
         onPointerCancel={onUp}
       >
-        <span className="gs-cw-title">{logOnly ? "Play log (read only)" : "Game chat"}</span>
+        <span className="gs-cw-title">{logOnly ? "Play Log (Read Only)" : "Game Chat"}</span>
         {mode === "docked" && (
           <WindowButton
             className="gs-cw-ib"
@@ -631,7 +631,7 @@ function ChatWindow({
           className={tab === "log" ? "gs-cw-tab-on" : undefined}
           onClick={() => onTab("log")}
         >
-          Play log
+          Play Log
           {logUnread > 0 && <span className="gs-cw-cnt gs-cw-cnt-grey">{logUnread}</span>}
         </button>
       </div>
@@ -858,7 +858,7 @@ export function PlayLogView({
           className={filter === "plays" ? "gs-log-filter-on" : undefined}
           onClick={() => setFilter("plays")}
         >
-          Spells and combat
+          Spells and Combat
         </button>
       </div>
       <div
@@ -877,12 +877,12 @@ export function PlayLogView({
             <section key={g.key} className="gs-log-turn">
               <h3 className="gs-log-head">
                 {g.turn === 0 ? (
-                  "Before the game"
+                  "Before the Game"
                 ) : (
                   <>
-                    {/* Spec 0113 (W1-138): "Turn 3, RudeLeft (your turn)". */}
+                    {/* Spec 0113 (W1-138): "Turn 3, RudeLeft (Your Turn)". */}
                     Turn {g.turn}, <span className="gs-log-who">{nameOf(g.active)}</span>
-                    {g.active === mySeat && <span className="gs-log-you">(your turn)</span>}
+                    {g.active === mySeat && <span className="gs-log-you">(Your turn)</span>}
                   </>
                 )}
               </h3>
@@ -928,7 +928,7 @@ export function PlayLogView({
       </div>
       {!atBottom && (
         <WindowButton className="gs-btn-small gs-log-jump" onClick={jump}>
-          Jump to latest
+          Jump to Latest
         </WindowButton>
       )}
       {peek && (

@@ -45,7 +45,7 @@ export async function signInAs(page: Page, name: string, password: string): Prom
   await page.goto("/login");
   await page.getByLabel("Email").fill(emailOf(name));
   await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Sign In" }).click();
   await expect(page).not.toHaveURL(/\/login/);
 }
 
@@ -53,7 +53,7 @@ export async function signIn(page: Page): Promise<void> {
   await page.goto("/login");
   await page.getByLabel("Email").fill(emailOf(testUser));
   await page.getByLabel("Password", { exact: true }).fill(testPassword);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Sign In" }).click();
   // Wait for sign-in to COMPLETE before the caller navigates.
   // Without this, a following page.goto aborts the login request in
   // flight, and the tests fail with "not signed in" while the same

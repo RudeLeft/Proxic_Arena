@@ -99,7 +99,7 @@ test("a game's chat survives a refresh, and an edit and a delete reach the other
     await theirs.hover();
     await theirs.locator('[data-hover-note="Delete"]').click();
     await gameChat(guest)
-      .locator(".pa-chat-confirm", { hasText: "Delete this message?" })
+      .locator(".pa-chat-confirm", { hasText: "Delete This Message?" })
       .getByRole("button", { name: "Delete", exact: true })
       .click();
     await expect(gameChat(host).getByText(`you too ${stamp}`)).toHaveCount(0);

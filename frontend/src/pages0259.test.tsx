@@ -137,14 +137,14 @@ describe("item 9: the deck check, marked in Deck Depot", () => {
       </MemoryRouter>,
     );
     const card = document.querySelector(".pa-note-red")!;
-    expect(card.textContent).toContain("Your deck needs attention");
+    expect(card.textContent).toContain("Your Deck Needs Attention");
     expect(card.textContent).toContain(
       "Some cards in this deck can't be played yet. They're marked in Deck Depot.",
     );
     fireEvent.click(screen.getByRole("button", { name: "Open Deck Depot" }));
     expect(screen.getByTestId("where").textContent).toBe("/decks?deck=d-oracle");
     // The card goes with the click, so it never covers the deck it opened.
-    expect(screen.queryByText("Your deck needs attention")).toBeNull();
+    expect(screen.queryByText("Your Deck Needs Attention")).toBeNull();
   });
 
   it("any other deck problem has no button", () => {
@@ -260,7 +260,7 @@ describe("item 6: a bad watch link", () => {
       </MemoryRouter>,
     );
     await settle();
-    expect(screen.getByRole("heading", { name: "That game wasn't found" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "That Game Wasn't Found" })).toBeTruthy();
     expect(screen.queryByText("Finding the game…")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Back to Lobby" }));
     expect(screen.getByTestId("where").textContent).toBe("/play");
@@ -272,7 +272,7 @@ describe("item 8: Account while it loads", () => {
     let answer: (response: Response) => void = () => {};
     vi.stubGlobal("fetch", () => new Promise<Response>((resolve) => (answer = resolve)));
     render(<AccountEmail />);
-    const box = screen.getByLabelText<HTMLInputElement>("Email address");
+    const box = screen.getByLabelText<HTMLInputElement>("Email Address");
     expect(box.placeholder).toBe("Loading…");
     expect(box.placeholder).not.toContain("example.com");
     await act(async () => {

@@ -64,7 +64,7 @@ describe("the notice (F-0056-B; spec 0153)", () => {
     expect(notice.label).toBe("Update");
     expect(notice.tone).toBe("blue");
     expect(`${notice.title} — ${notice.line}`).toBe(
-      "An update is coming — New games start again in a few minutes. A game already being played finishes as usual.",
+      "An Update Is Coming — New games start again in a few minutes. A game already being played finishes as usual.",
     );
     expect(notice.close).toBeUndefined();
     expect(notice.fadeMs).toBeUndefined();

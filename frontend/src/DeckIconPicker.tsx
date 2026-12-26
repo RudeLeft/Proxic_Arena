@@ -78,7 +78,7 @@ export function DeckIconPicker({
           disabled={busy}
           onClick={() => onUse(picked)}
         >
-          {busy ? "Saving…" : "Use this icon"}
+          {busy ? "Saving…" : "Use This Icon"}
         </button>
         <button type="button" className="pa-btn" onClick={onCancel}>
           {cancelLabel}

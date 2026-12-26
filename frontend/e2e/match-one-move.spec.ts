@@ -148,11 +148,11 @@ test("0243: a cost is one move, and the damage that kills is on the card", async
     const delta = mine(/^Polluted Delta/);
     for (const cancel of [true, false]) {
       await clickOn(host, delta);
-      await expect(title(host)).toHaveText("Pay 1 life and sacrifice Polluted Delta?", WAIT);
+      await expect(title(host)).toHaveText("Pay 1 Life and Sacrifice Polluted Delta?", WAIT);
       await expect(win(host)).toContainText("Search your library for an Island or Swamp card");
       await expect(life(host)).toHaveText("20");
       await snap(host, cancel ? "s3-delta" : "s3-delta-again");
-      await press(host, cancel ? /^Cancel/ : "Pay both");
+      await press(host, cancel ? /^Cancel/ : "Pay Both");
       if (!cancel) break;
       await expect(win(host)).toHaveCount(0, WAIT);
       await expect(life(host)).toHaveText("20");
@@ -171,12 +171,12 @@ test("0243: a cost is one move, and the damage that kills is on the card", async
       await clickOn(host, mine(/^Yawgmoth/));
       const row = host.locator(".gs-popup button").filter({ hasText: /counter/ });
       await clickOn(host, row);
-      await expect(title(host)).toHaveText("Put a -1/-1 counter", WAIT);
+      await expect(title(host)).toHaveText("Put a -1/-1 Counter", WAIT);
       if (cancel) await snap(host, "s3-yawgmoth-target");
       await clickOn(host, onBoard(host, "opponent", /^Ancient Carp/));
       const go = win(host).getByRole("button", { name: /^(Done|Continue)/ });
-      if (/counter/.test((await title(host).textContent()) ?? "")) await clickNow(go);
-      await expect(title(host)).toHaveText("Pay 1 life and sacrifice which creature?", WAIT);
+      if (/counter/i.test((await title(host).textContent()) ?? "")) await clickNow(go);
+      await expect(title(host)).toHaveText("Pay 1 Life and Sacrifice Which Creature?", WAIT);
       await expect(win(host)).toContainText("Click the creature. That pays both.");
       await expect(life(host)).toHaveText("19");
       if (cancel) {
@@ -199,7 +199,7 @@ test("0243: a cost is one move, and the damage that kills is on the card", async
 
     // S8 D -- 3 damage: 4 left, in orange; the close-up says why.
     await clickOn(host, lit(host, /^Lightning Bolt/));
-    await expect(title(host)).toHaveText("Deal 3 damage", WAIT);
+    await expect(title(host)).toHaveText("Deal 3 Damage", WAIT);
     await clickOn(host, mine(/^Zilortha/));
     await castThrough([host, guest], host);
     for (const [page, side] of [
@@ -246,12 +246,12 @@ test("0243: whose vote it is, and how many extra", async ({ browser }) => {
     };
     // One Ballot Broker: a yes or no.
     await clickOn(host, lit(host, /^Plea for Power/));
-    await onTo(pages, asked(host, /Vote one more time/));
+    await onTo(pages, asked(host, /Vote one more time/i));
     await expect(win(host)).toContainText("Ballot Broker lets you vote an additional time.");
     await snap(host, "s7-one-broker");
     await press(host, "No");
-    await vote(host, "Your vote", "s7-your-vote");
-    await vote(guest, "Your vote", "s7-pats-own-vote");
+    await vote(host, "Your Vote", "s7-your-vote");
+    await vote(guest, "Your Vote", "s7-pats-own-vote");
     await onTo(pages, quiet(host));
 
     // Illusion of Choice, and a second Broker: the number, and Pat's vote is yours to choose.
@@ -261,16 +261,16 @@ test("0243: whose vote it is, and how many extra", async ({ browser }) => {
     await castThrough(pages, host);
     await expect(onBoard(host, "viewer", /^Ballot Broker/)).not.toHaveCount(0);
     await clickOn(host, lit(host, /^Plea for Power/));
-    await onTo(pages, asked(host, /How many extra votes/));
+    await onTo(pages, asked(host, /How many extra votes/i));
     await expect(win(host)).toContainText(
       "Your two Ballot Brokers let you vote up to two additional times.",
     );
     await snap(host, "s7-two-brokers");
-    await press(host, "Vote twice more");
-    for (let i = 0; i < 3; i++) await vote(host, "Your vote", `s7-vote-${i + 1}-of-3`);
-    await onTo(pages, asked(host, /Pat's vote/));
+    await press(host, "Vote Twice More");
+    for (let i = 0; i < 3; i++) await vote(host, "Your Vote", `s7-vote-${i + 1}-of-3`);
+    await onTo(pages, asked(host, /Pat's vote/i));
     await expect(win(host)).toContainText("You choose how Pat votes.");
-    await vote(host, "Pat's vote", "s7-pats-vote");
+    await vote(host, "Pat's Vote", "s7-pats-vote");
     await onTo(pages, quiet(host));
   } finally {
     await cleanUp();

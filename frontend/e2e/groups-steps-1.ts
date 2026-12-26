@@ -225,7 +225,7 @@ async function payAsked(ctx: Ctx): Promise<void> {
   const page = ctx.pages[1];
   const pay = page
     .locator('.gs-win[data-kind="confirmPayment"]')
-    .or(page.locator(".gs-win").filter({ hasText: /Pay \w+ energy\?/ }))
+    .or(page.locator(".gs-win").filter({ hasText: /Pay \w+ energy\?/i }))
     // A cost's window drawn with no kind ("Return Attunement to its owner's hand?"): its
     // no is "Cancel" (a "may" trigger's is "No" or "Don't ...").
     .or(
@@ -246,7 +246,7 @@ async function wurmDeclined(ctx: Ctx): Promise<void> {
   const page = ctx.pages[1];
   const no = page
     .locator(".gs-win.gs-bubble:not([data-kind])")
-    .filter({ hasText: "Do you want to play Panglacial Wurm?" })
+    .filter({ hasText: "Do You Want to Play Panglacial Wurm?" })
     .locator('button[data-key="esc"]:not(:disabled)');
   if ((await no.count()) > 0) await answer(no.first());
 }

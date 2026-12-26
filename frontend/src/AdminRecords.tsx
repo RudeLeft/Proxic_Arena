@@ -27,9 +27,9 @@ import { defendText, heldFor } from "./hall";
 type Kind = PurgeScope["scope"];
 
 const KINDS: { kind: Kind; label: string }[] = [
-  { kind: "player", label: "One player's games" },
-  { kind: "before", label: "Games before a date" },
-  { kind: "everything", label: "Fresh start" },
+  { kind: "player", label: "One Player's Games" },
+  { kind: "before", label: "Games Before a Date" },
+  { kind: "everything", label: "Fresh Start" },
 ];
 
 type Notice = { ok: boolean; text: string } | null;
@@ -122,7 +122,7 @@ function BeltBox({ onChanged }: { onChanged: () => void }) {
       <NoticeLine notice={notice} />
       <form className="pa-admin-records-confirm" onSubmit={(event) => void reset(event)}>
         <label className="pa-label" htmlFor={`${id}-reset`}>
-          Type RESET to reset the Belt
+          Type RESET to Reset the Belt
         </label>
         <div className="pa-admin-email-inline">
           <input
@@ -267,7 +267,7 @@ function PurgeBox({
               value={userId}
               onChange={(event) => setUserId(event.target.value)}
             >
-              <option value="">Choose a player</option>
+              <option value="">Choose a Player</option>
               {accounts.map((a) => (
                 <option key={a.userId} value={a.userId}>
                   {a.email ? `${a.displayName} (${a.email})` : a.displayName}
@@ -281,7 +281,7 @@ function PurgeBox({
       {kind === "before" && (
         <div className="pa-admin-email-row">
           <label className="pa-label" htmlFor={`${id}-before`}>
-            Games that ended before
+            Games That Ended Before
           </label>
           <input
             id={`${id}-before`}
@@ -313,7 +313,7 @@ function PurgeBox({
 
       <form className="pa-admin-records-confirm" onSubmit={(event) => void run(event)}>
         <label className="pa-label" htmlFor={`${id}-confirm`}>
-          Type PURGE to delete
+          Type PURGE to Delete
         </label>
         <div className="pa-admin-email-inline">
           <input

@@ -247,3 +247,38 @@ export function shortTime(minutes: number): string {
   const hours = Math.floor(minutes / 60);
   return hours === 1 ? "1 hour" : `${hours} hours`;
 }
+
+/** Spec 0290 -- the joining words: small in a title unless they come first or last. */
+const JOINING = new Set("a an the and or of in on at to for with from by".split(" "));
+
+/**
+ * Spec 0290 (Decision 166) -- [text] with its main words capitalized, for a
+ * title or a button: "Choose a Creature", "Keep This Hand?". A whole sentence
+ * (it ends with a full stop) stays as it is, and so do a card's printed words
+ * ("Target creature gets -2/-2 until end of turn"), quoted words, mana
+ * symbols and [names]. [starts], [ends]: false when words stand before or after it.
+ */
+export function mainWords(
+  text: string,
+  names: readonly string[] = [],
+  starts = true,
+  ends = true,
+): string {
+  if (/\.\s*$|^Target [a-z]/.test(text)) return text;
+  const kept = [
+    /"[^"]*"|“[^”]*”|\{[^}]*\}/.source,
+    ...names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
+  ].join("|");
+  const last = ends ? text.replace(/\W+$/, "").length : Infinity;
+  let first = starts;
+  return text.replace(
+    new RegExp(`(?<![\\w'])(?:(?:${kept})(?!\\w)|[A-Za-z][\\w']*)`, "g"),
+    (word, at: number) => {
+      const joins =
+        JOINING.has(word) && !first && !/:\s*$/.test(text.slice(0, at)) && at + word.length < last;
+      first = false;
+      if (joins || names.includes(word) || !/^[a-z]/.test(word)) return word;
+      return word[0]!.toUpperCase() + word.slice(1);
+    },
+  );
+}

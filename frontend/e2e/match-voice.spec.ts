@@ -216,7 +216,7 @@ test("Link Discord, then Join voice in your room moves you in with no Discord wi
     await host.goto("/play");
     await openRoom(host, "Rude's Table");
     const room = yourRoom(host);
-    const join = room.getByRole("link", { name: /^(Join Room Voice Chat|Joining…|In voice)$/ });
+    const join = room.getByRole("link", { name: /^(Join Room Voice Chat|Joining…|In voice)$/i });
     await expect(join).toBeVisible({ timeout: 60_000 });
     await expect(join).toHaveAttribute("data-voice", "open");
     await expect(join).toHaveText("Join Room Voice Chat");
@@ -243,7 +243,7 @@ test("Link Discord, then Join voice in your room moves you in with no Discord wi
     host.context().on("page", () => (tabs += 1));
     await join.click();
     await expect.poll(() => standIn.voice.get(me.id)).toBe(table.id);
-    await expect(room.getByRole("link", { name: "In voice", exact: true })).toBeVisible();
+    await expect(room.getByRole("link", { name: "In Voice", exact: true })).toBeVisible();
     await expect(room.getByText("You're in the voice chat for Rude's Table.")).toBeVisible();
     await host.waitForTimeout(2_500);
     expect(tabs).toBe(0);
@@ -252,7 +252,7 @@ test("Link Discord, then Join voice in your room moves you in with no Discord wi
 
     // Leaving (the host's way out is Close room): back in Lobby at once, not a minute later.
     const left = Date.now();
-    await room.getByRole("button", { name: "Close room" }).click();
+    await room.getByRole("button", { name: "Close Room" }).click();
     await expect.poll(() => standIn.voice.get(me.id), { timeout: 20_000 }).toBe(lobby.id);
     expect(Date.now() - left).toBeLessThan(20_000);
   } finally {
@@ -320,7 +320,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     );
 
     // A player new to the server is offered the invitation into it.
-    await expect(box.getByRole("link", { name: "Join the Proxic Discord server" })).toHaveAttribute(
+    await expect(box.getByRole("link", { name: "Join the Proxic Discord Server" })).toHaveAttribute(
       "href",
       "https://discord.gg/stand-in",
     );
@@ -340,8 +340,8 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     for (let i = 3; i < 11; i++) standIn.join(person(i + 1), NAMES[i]!, lobby.id);
     await expect(box.getByText("11 in voice")).toBeVisible({ timeout: 15_000 });
     await expect(box.getByRole("listitem")).toHaveCount(3);
-    const strip = box.getByRole("button", { name: "See all 11" });
-    await expect(strip).toHaveText("See all 11");
+    const strip = box.getByRole("button", { name: "See All 11" });
+    await expect(strip).toHaveText("See All 11");
     await voiceShot(host, "lobby-voice-11-folded", box);
     await strip.click();
     await expect(box.getByRole("listitem")).toHaveCount(11);
@@ -359,7 +359,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     expect(await list.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
     await voiceShot(host, "lobby-voice-11-open-947", box);
     await host.setViewportSize({ width: 1920, height: 1080 });
-    await box.getByRole("button", { name: "Show fewer" }).click();
+    await box.getByRole("button", { name: "Show Fewer" }).click();
     await expect(box.getByRole("listitem")).toHaveCount(3);
     // Somebody leaves: gone from the list at once.
     standIn.join(person(11), NAMES[10]!, null);
@@ -379,7 +379,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     // The game menu's Join voice opens it.
     const menu = matchPanel(host);
     await gameMenu(menu).click();
-    const join = menu.getByRole("link", { name: /Join voice/ });
+    const join = menu.getByRole("link", { name: /Join Voice/ });
     await expect(join).toBeVisible({ timeout: 15_000 });
     await voiceShot(host, "game-menu-join-voice");
     expect(await opens(host, join)).toBe(tableUrl);
@@ -389,14 +389,14 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     standIn.join(guestMe.id, guestMe.name, lobby.id);
     const guestMenu = matchPanel(guest);
     await gameMenu(guestMenu).click();
-    const guestJoin = guestMenu.getByRole("link", { name: /Join voice/ });
+    const guestJoin = guestMenu.getByRole("link", { name: /Join Voice/ });
     await expect(guestJoin).toHaveAttribute("data-voice", "move", { timeout: 15_000 });
     let guestTabs = 0;
     guest.context().on("page", () => (guestTabs += 1));
     await guestJoin.click();
     await expect.poll(() => standIn.voice.get(guestMe.id)).toBe(table.id);
     await gameMenu(guestMenu).click();
-    await expect(guestMenu.getByRole("link", { name: /In voice/ })).toBeVisible({
+    await expect(guestMenu.getByRole("link", { name: /In voice/i })).toBeVisible({
       timeout: 15_000,
     });
     await expect(guestMenu.getByText("You're in the voice chat for your table.")).toBeVisible();
@@ -424,8 +424,8 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
 
     // The game ends; the room stays open, and so does its channel.
     await gameMenu(guestMenu).click();
-    await guestMenu.getByRole("button", { name: "Abandon game" }).click();
-    await guestMenu.getByRole("button", { name: "End the game" }).click();
+    await guestMenu.getByRole("button", { name: "Abandon Game" }).click();
+    await guestMenu.getByRole("button", { name: "End the Game" }).click();
     await host.goto("/play");
     const mine = host.locator(".pa-room-mine");
     const roomJoin = mine.getByRole("link", { name: "Join Room Voice Chat", exact: true });
@@ -443,7 +443,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
 
     // The guest leaves; the room is in their Open Rooms, with Join voice too.
     await guest.goto("/play");
-    await guest.getByRole("button", { name: "Leave seat" }).click();
+    await guest.getByRole("button", { name: "Leave Seat" }).click();
     // Spec 0156 -- the linked guest left their seat: back in Lobby voice at once.
     await expect.poll(() => standIn.voice.get(guestMe.id), { timeout: 20_000 }).toBe(lobby.id);
     standIn.join(guestMe.id, guestMe.name, null);

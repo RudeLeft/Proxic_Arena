@@ -29,7 +29,7 @@ import javax.sql.DataSource
 // 158); each sees and changes only their own working decks.
 //
 //   GET    /api/working-decks                 the player's working decks
-//   POST   /api/working-decks                 a new one ("New deck", or the next free name)
+//   POST   /api/working-decks                 a new one ("New Deck", or the next free name)
 //   PUT    /api/working-decks/tabs            spec 0284: the open tabs, in order
 //   POST   /api/working-decks/{id}/copy       spec 0284: Make a copy: the new working deck
 //   GET    /api/working-decks/columns         spec 0286: the List's columns, as the player set them

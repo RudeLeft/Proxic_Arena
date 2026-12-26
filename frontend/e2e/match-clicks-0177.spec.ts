@@ -190,7 +190,7 @@ test("0177: ordering and damage by clicking; the note clear of gems; the title a
 
     // 2. The 0176 title fix: Electrolyze at "2 of 2" says it is ready, Done lit.
     targets([ids[0]!, them], [{ actionId: "picks:done", label: "Done", objectId: null }]);
-    await expect(gPanel.locator(".gs-win-title").first()).toHaveText("2 targets chosen", QUICK);
+    await expect(gPanel.locator(".gs-win-title").first()).toHaveText("2 Targets Chosen", QUICK);
     await expect(gPanel.locator(".gs-targets-done")).toBeEnabled();
     await snap(guest, "2-guest-two-targets-chosen.png");
     await guest.keyboard.press("Enter");
@@ -292,7 +292,7 @@ test("0177: ordering and damage by clicking; the note clear of gems; the title a
     });
     const deal = gPanel.locator('.gs-win[data-kind="assignCombatDamage"]');
     const left = deal.locator(".gs-deal-left");
-    await expect(deal.locator(".gs-win-title")).toHaveText("Assign 5 damage", QUICK);
+    await expect(deal.locator(".gs-win-title")).toHaveText("Assign 5 Damage", QUICK);
     await expect(left).toHaveAttribute("data-left", "5");
     await snap(guest, "5a-guest-assign-five.png");
     const life = guest.locator(`.gs-life[data-object-id="${them}"]`);
@@ -365,7 +365,7 @@ test("0177: ordering and damage by clicking; the note clear of gems; the title a
       },
     });
     const split = gPanel.locator('.gs-win[data-kind="divideAsYouChoose"]');
-    await expect(split.locator(".gs-win-title")).toHaveText("Divide 3 damage", QUICK);
+    await expect(split.locator(".gs-win-title")).toHaveText("Divide 3 Damage", QUICK);
     const splitLeft = split.locator(".gs-deal-left");
     for (const want of ["2", "1", "0"]) {
       expect(await realClick(guest, card(guest, theirs[0]!))).toBe(true);

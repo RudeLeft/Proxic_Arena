@@ -141,7 +141,7 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
             await click(tray.locator("li button").first());
             continue;
           }
-          expect(title, "the split's title").toMatch(/^Divide \d+ damage$/);
+          expect(title, "the split's title").toMatch(/^Divide \d+ damage$/i);
           const offer = await dealOffer(page);
           expect(offer?.left, "all of it left to deal").toBe(offer?.total);
           const words = ((await tray.textContent()) ?? "").replace(/\s+/g, " ").trim();
@@ -165,19 +165,19 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
           const title = ((await dial.locator(".gs-win-title").textContent()) ?? "").trim();
           const says = ((await dial.locator(".decision-prompt").textContent()) ?? "").trim();
           const go = dial.locator("button.gs-dial-go");
-          const most = dial.getByRole("button", { name: /^Most you can pay/ });
+          const most = dial.getByRole("button", { name: /^Most You Can Pay/ });
           if (kind === "announceRequirements") {
             expect(title).toBe("Choose X");
             // Spec 0258 item 10: the card's words alone; the mana under the dial.
-            expect(says, "the card's words alone").not.toMatch(/You can make/);
+            expect(says, "the card's words alone").not.toMatch(/You can make/i);
             await expect(dial.locator(".gs-dial-have"), "the mana you have").toHaveText(
-              /^You have \d+ mana$/,
+              /^You have \d+ mana$/i,
             );
           } else if (kind === "chooseNumberForKeywordCost") {
-            expect(title).toBe("Kick it how many times?");
+            expect(title).toBe("Kick It How Many Times?");
             expect(says).toContain("Each time costs");
           } else {
-            expect(title).toBe("Pay how much energy?");
+            expect(title).toBe("Pay How Much Energy?");
             expect(says).toMatch(/You have \w+ energy\./);
           }
           if ((await most.count()) > 0) await click(most);
@@ -241,7 +241,7 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
             // really cancels -- the first time; then Done goes on.
             const bubble = panel.locator('.gs-win[data-kind="chooseTargetsFor"]');
             // Spec 0267 item 5: one chosen target per line under "Chosen so far:".
-            await expect(bubble.locator(".gs-targets-chosen")).toHaveText(/^Chosen so far:/);
+            await expect(bubble.locator(".gs-targets-chosen")).toHaveText(/^Chosen so far:/i);
             await expect(bubble.locator(".gs-targets-chosen-one")).toHaveCount(chosenNow);
             // Below the most, the title says how many more may be. At the most
             // (Rolling Thunder with X = 2: two damage, two targets at most) it
@@ -251,15 +251,15 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
             const count = bubble.locator(".gs-pick-count");
             await expect(count).toHaveText("2 chosen");
             const title = bubble.locator(".gs-win-title");
-            await expect(title).toHaveText(/^(2 targets chosen|Choose up to \w+ more targets?)$/);
-            const atCount = ((await title.textContent()) ?? "").trim() === "2 targets chosen";
+            await expect(title).toHaveText(/^(2 targets chosen|Choose up to \w+ more targets?)$/i);
+            const atCount = ((await title.textContent()) ?? "").trim() === "2 Targets Chosen";
             console.log(
               `numbers: ${spellName}, two targets chosen, ${atCount ? "at" : "below"} the count`,
             );
             const tags = page.locator('[data-chosen-target="true"]');
             await expect(tags, "a TARGET tag on each chosen target").toHaveCount(2);
             const done = bubble.locator("button.gs-targets-done");
-            await expect(done).toHaveText("Done with 2 targets");
+            await expect(done).toHaveText("Done with 2 Targets");
             const cancel = panel.locator("button.gs-act-cancel");
             // Spec 0255: "Cancel" on the button, the card's name in its note.
             await expect(cancel.locator(".gs-act-word")).toHaveText("Cancel");

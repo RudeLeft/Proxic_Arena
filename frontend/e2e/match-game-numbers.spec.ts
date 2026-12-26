@@ -194,10 +194,10 @@ test("a game played to its end by life: Bolts and a Brute until the guest is at 
     }
 
     // The game's own result, on the host's page: the host won.
-    await expect(gameResult(host)).toHaveText("You won", { timeout: 30_000 });
+    await expect(gameResult(host)).toHaveText("You Won", { timeout: 30_000 });
     // And the guest's: she lost, her opponent won.
-    await expect(gameResult(guest)).toHaveText(/ won$/, { timeout: 30_000 });
-    await expect(gameResult(guest)).not.toHaveText("You won");
+    await expect(gameResult(guest)).toHaveText(/ Won$/, { timeout: 30_000 });
+    await expect(gameResult(guest)).not.toHaveText("You Won");
     const life = (page: Page) => page.locator(".gs-seat-viewer .gs-life-n").first().textContent();
     const guestLife = Number((await life(guest))?.replace(/[^\d-−]/g, "").replace("−", "-"));
     console.log(

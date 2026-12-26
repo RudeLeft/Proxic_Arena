@@ -73,7 +73,7 @@ export function CardsPanel() {
   return (
     <section className="pa-admin-panel pa-admin-cards">
       <div className="pa-panel-head">
-        <h2 className="pa-panel-title">Card list</h2>
+        <h2 className="pa-panel-title">Card List</h2>
         {lines && (
           <span
             className={
@@ -93,7 +93,7 @@ export function CardsPanel() {
             disabled={busy || !lines?.canCheck}
             onClick={() => void checkNow()}
           >
-            Check now
+            Check Now
           </button>
         )}
       </div>
@@ -180,7 +180,7 @@ export function PicturesPanel() {
   return (
     <section className="pa-admin-panel pa-admin-pictures">
       <div className="pa-panel-head">
-        <h2 className="pa-panel-title">Card pictures</h2>
+        <h2 className="pa-panel-title">Card Pictures</h2>
         {lines && (
           <span
             className={

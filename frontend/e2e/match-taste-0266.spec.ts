@@ -218,16 +218,16 @@ test("0266: the taste notes, seen on the game page", async ({ browser }) => {
     await expect(guest.locator(".gs-question-title")).toBeVisible();
     await still(guest);
     await pic(guest, "3-fireball-none");
-    await expect.soft(guest.locator(".gs-question-title")).toHaveText("Choose up to 8 targets");
+    await expect.soft(guest.locator(".gs-question-title")).toHaveText("Choose Up to 8 Targets");
     await expect.soft(win.locator(".gs-pick-count")).toHaveText("None chosen yet");
-    await expect.soft(win.locator(".gs-win-btn", { hasText: "Cast with no target" })).toBeVisible();
+    await expect.soft(win.locator(".gs-win-btn", { hasText: "Cast with No Target" })).toBeVisible();
     await expect.soft(win.locator(".gs-win-btn-main")).toHaveCount(0);
     ask(fireball(["card:9821", `player:${them}`]));
     await expect(win.locator(".gs-pick-count")).toBeVisible();
     await still(guest);
     await pic(guest, "3-fireball-two");
     await expect.soft(win.locator(".gs-pick-count")).toHaveText("2 chosen");
-    await expect.soft(win.locator(".gs-win-btn-main")).toHaveText("Done with 2 targets");
+    await expect.soft(win.locator(".gs-win-btn-main")).toHaveText("Done with 2 Targets");
 
     // Item 4 -- Collective Brutality's drain mode: its mode's words.
     ask({

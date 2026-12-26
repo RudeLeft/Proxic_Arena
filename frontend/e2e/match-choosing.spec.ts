@@ -153,7 +153,7 @@ test("0175: the gold gem, one click for one pick, Done for several, take-back; t
     await expect(card(guest, ids[0]!)).toHaveAttribute("data-gem", "1", QUICK);
     await expect(guest.locator(`.bf-gem[data-gem="1"]`)).toHaveCount(1);
     await expect(gPanel.locator(".gs-pick-count")).toHaveText("1 of 2", QUICK);
-    await expect(gPanel.locator(".gs-targets-done")).toHaveText("Done with one target");
+    await expect(gPanel.locator(".gs-targets-done")).toHaveText("Done with One Target");
     h.send({ type: "MATCH_ASKING", seat: g.seat, doing: "Choosing targets", subject: ids[0] });
     await expect(host.locator(`.gs-their-ring[data-subject="${ids[0]}"]`)).toBeVisible(QUICK);
     // Spec 0189 (Decision 57): in their colour, red (colours.ts `theirs`), never gold.
@@ -175,7 +175,7 @@ test("0175: the gold gem, one click for one pick, Done for several, take-back; t
     twoTargets([ids[0]!, them], [{ actionId: "picks:done", label: "Done", objectId: null }]);
     await expect(life.locator(".bf-gem")).toHaveText("2", QUICK);
     const done = gPanel.locator(".gs-targets-done");
-    await expect(done).toHaveText("Done with 2 targets", QUICK);
+    await expect(done).toHaveText("Done with 2 Targets", QUICK);
     await expect(gPanel.locator(".gs-pick-count")).toHaveText("2 of 2");
     await shot(guest, join(SHOTS, "3-guest-done-with-two.png"));
     expect(await realClick(guest, done)).toBe(true);

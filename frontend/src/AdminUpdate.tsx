@@ -90,7 +90,7 @@ export function UpdateWaitingPanel() {
       <div className="pa-admin-update-body">
         <div className="pa-admin-update-line">
           <div className="pa-admin-update-words">
-            <span className="pa-admin-update-name">Hold new games</span>
+            <span className="pa-admin-update-name">Hold New Games</span>
             <span className="pa-admin-update-help">
               {state?.release
                 ? "Comes on by itself when a new release is out. Running games finish; nobody can open a room or start a game; a room with no game closes after 10 minutes. Switching it off cancels the hold for this release."

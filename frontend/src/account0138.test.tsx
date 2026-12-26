@@ -243,7 +243,7 @@ describe("Account, spec 0138", () => {
     page();
     await settle();
     expect(document.querySelectorAll("img")).toHaveLength(1);
-    fireEvent.click(screen.getByRole("button", { name: /^Change avatar/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Change Avatar/ }));
     expect(document.querySelectorAll("#avatar-choices img")).toHaveLength(AVATARS.length);
     expect(screen.getByRole("button", { name: /^Close/ })).toBeTruthy();
   });

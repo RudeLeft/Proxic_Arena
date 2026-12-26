@@ -119,7 +119,7 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
           if (said.length > 0) {
             await page.screenshot({ path: "test-results/seen/w20-trigger-words.png" });
             expect(said[0]).toMatch(
-              /^Trigger\s*(?:Your|.+'s) Ajani's Pridemate's trigger\s*Whenever you gain life/,
+              /^Trigger\s*(?:Your|.+'s) Ajani's Pridemate's trigger\s*Whenever you gain life/i,
             );
             sawWords = true;
           }
@@ -152,7 +152,7 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
             if (words) {
               await page.screenshot({ path: "test-results/seen/0045-stack-close-up.png" });
               expect(words).toContain("Whenever you gain life");
-              expect(words).toMatch(/Why ?\S+ gained 1 life \(Soul Warden\)/);
+              expect(words).toMatch(/Why ?\S+ gained 1 life \(Soul Warden\)/i);
               // Whose: "Yours" on its controller's side, their name on the other.
               expect(words).toMatch(/Whose ?(Yours|Pat|RudeLeft)/);
               expect(words).toMatch(/Does ?Whenever/);
@@ -179,7 +179,7 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
             chip.locator('.bf-badge-at:has([data-counter="P1P1"])').first(),
           ).toHaveAttribute(
             "data-note",
-            /the last from Ajani's Pridemate's trigger, when \S+ gained 1 life \(Soul Warden\)/,
+            /the last from Ajani's Pridemate's trigger, when \S+ gained 1 life \(Soul Warden\)/i,
           );
           await chip.hover(SOON).catch(() => undefined);
           await page.screenshot({ path: "test-results/seen/0045-counter.png" });

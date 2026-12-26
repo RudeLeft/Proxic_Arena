@@ -84,12 +84,12 @@ test("naming a card is a search over Forge's names, and the pick is one of them"
     await startAMatch(host, guest, deckName, { deal: { host: dealt, guest: dealt } });
 
     const seen = { any: false, nonland: false };
-    const naming = /^Name a (nonland )?card$/;
+    const naming = /^Name a (nonland )?card$/i;
 
     /** The question on `page`, checked, looked at, and answered. */
     const answerNaming = async (page: Page, panel: Locator) => {
       const heading = (await panel.getByRole("heading", { name: naming }).textContent()) ?? "";
-      const nonland = /nonland/.test(heading);
+      const nonland = /nonland/i.test(heading);
 
       // Searchable: a box, and no list of thirty thousand buttons.
       const box = panel.getByPlaceholder("Type any card's name");
@@ -199,7 +199,7 @@ test("naming a card is a search over Forge's names, and the pick is one of them"
       const prompt = (await matchPanel(live).locator(".decision-prompt").allTextContents()).join(
         " ",
       );
-      if (/Choose a creature to (attack|block) with/.test(prompt)) {
+      if (/Choose a creature to (attack|block) with/i.test(prompt)) {
         // Bounded, every click in this loop: an element that goes between
         // finding and clicking otherwise waits out the whole test (CI,
         // 2026-10-21 -- 15 minutes, no word of which one).
@@ -215,7 +215,7 @@ test("naming a card is a search over Forge's names, and the pick is one of them"
       );
       const land = labels.findIndex((label) => label.includes("Play land"));
       const paying =
-        labels.length > 0 && /Pay the mana|^\s*Pay \{/.test(await askedWords(live)) ? 0 : -1;
+        labels.length > 0 && /Pay the mana|^\s*Pay \{/i.test(await askedWords(live)) ? 0 : -1;
       const pick = paying >= 0 ? paying : namer >= 0 ? namer : land;
       if (pick >= 0) {
         await options

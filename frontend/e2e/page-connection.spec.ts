@@ -27,14 +27,14 @@ test("item 9: a newer server's frame is not acted on, and the page asks for a re
   live.send(
     JSON.stringify({ protocolVersion: protocolVersion + 1, type: "UPDATE_WAITING", on: true }),
   );
-  await expect(page.getByText("Proxic Arena has been updated")).toBeVisible();
+  await expect(page.getByText("Proxic Arena Has Been Updated")).toBeVisible();
   await expect(page.getByRole("button", { name: "Reload" })).toBeVisible();
   // Nothing in it was acted on: the frame said an update is coming.
-  await expect(page.getByText("An update is coming")).toHaveCount(0);
+  await expect(page.getByText("An Update Is Coming")).toHaveCount(0);
   await page.screenshot({ path: "test-results/seen/0260-newer-server.png" });
   // The same frame in this page's version is (the injection itself works).
   live.send(JSON.stringify({ protocolVersion, type: "UPDATE_WAITING", on: true }));
-  await expect(page.getByText("An update is coming")).toBeVisible();
+  await expect(page.getByText("An Update Is Coming")).toBeVisible();
 });
 
 test("item 10: the Lobby back from the back/forward cache while a reconnect waits: one connection", async ({

@@ -320,7 +320,7 @@ describe("F-0233-C the Deck Depot's close-up", () => {
 
   it("a turned card whose back picture fails says the back's name, never the front's words", () => {
     render(<CardZoom cards={cards} index={1} onIndex={() => {}} onClose={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Turn over" }));
+    fireEvent.click(screen.getByRole("button", { name: "Turn Over" }));
     fail(pictureOf(picture(7), zoomBox()));
     const card = words(zoomBox())[0]!;
     expect(card.textContent).toBe("Insectile Aberration");

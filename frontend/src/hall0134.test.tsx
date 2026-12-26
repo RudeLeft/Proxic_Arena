@@ -277,23 +277,23 @@ describe("spec 0134 · the leaderboard", () => {
 
   it("'How rating works' is a quiet button opening today's words", async () => {
     await open(hall());
-    const button = screen.getByRole("button", { name: /How rating works/ });
+    const button = screen.getByRole("button", { name: /How Rating Works/ });
     expect(button.className).toMatch(/\bpa-btn-quiet\b/);
     fireEvent.click(button);
     expect(document.querySelector<HTMLElement>(".pa-hp-help-tip")!.textContent).toContain(
       "You need 5 games in a season to be ranked.",
     );
     // This season / All time: the one look for a chosen thing (spec 0244).
-    expect(screen.getByRole("button", { name: "This season" }).className).toBe(
+    expect(screen.getByRole("button", { name: "This Season" }).className).toBe(
       "pa-choice pa-choice-on",
     );
-    expect(screen.getByRole("button", { name: "All time" }).className).toBe("pa-choice");
+    expect(screen.getByRole("button", { name: "All Time" }).className).toBe("pa-choice");
   });
 
   // Owner 2026-12-07: the words were cut off by the Leaderboard's box when it was short.
   it("'How rating works' is drawn on top of the page, outside every box that could cut it off", async () => {
     await open(hall());
-    fireEvent.click(screen.getByRole("button", { name: /How rating works/ }));
+    fireEvent.click(screen.getByRole("button", { name: /How Rating Works/ }));
     const tip = document.querySelector<HTMLElement>(".pa-hp-help-tip")!;
     expect(tip.parentElement).toBe(document.body);
     expect(tip.closest(".pa-panel")).toBeNull();
@@ -388,7 +388,7 @@ describe("spec 0142 · the Belt's 3 days and 2-month seasons (F-0142-B, F-0142-E
     expect(screen.getByTestId("belt-defend").textContent).toMatch(/· 2 days left$/);
     // A season badge not yet earned: the day after the season's second month.
     expect(screen.getAllByText("This season ends Feb 1, 2027").length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole("button", { name: /How rating works/ }));
+    fireEvent.click(screen.getByRole("button", { name: /How Rating Works/ }));
     expect(document.querySelector<HTMLElement>(".pa-hp-help-tip")!.textContent).toContain(
       "A season is 2 months",
     );

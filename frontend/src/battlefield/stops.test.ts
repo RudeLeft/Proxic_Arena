@@ -43,7 +43,7 @@ describe("passWords", () => {
     expect(passWords(board("UPKEEP", 1), 1).word).toBe("Next");
     // Spec 0255 (Canvas 53 section 5): a short line; the note says it whole.
     expect(passWords(board("MAIN2", 1), 1)).toEqual({
-      word: "End turn",
+      word: "End Turn",
       sub: "Their turn next",
       note: "Over to Bob",
     });
@@ -121,7 +121,7 @@ describe("passWords", () => {
       creature("card:3", 1, 2),
     ];
     expect(passWords(board("COMBAT_DECLARE_ATTACKERS", 2, [], attacking), 1)).toEqual({
-      word: "To blocks",
+      word: "To Blocks",
       sub: "2 attackers, 7 power",
       note: "2 attackers with 7 power coming",
     });
@@ -136,7 +136,7 @@ describe("passWords", () => {
       },
     } as unknown as Snapshot;
     expect(passWords(blocked, 1)).toEqual({
-      word: "To damage",
+      word: "To Damage",
       sub: "3 power gets through",
       note: "3 power gets through",
     });

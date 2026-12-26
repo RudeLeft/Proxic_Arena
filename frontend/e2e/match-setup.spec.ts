@@ -173,7 +173,7 @@ test("two players choose decks, ready up, and the host prepares the match", asyn
     //
     // Two halves, because they can fail independently. The page
     // stops offering the controls...
-    await expect(host.getByRole("button", { name: /I'm ready|Ready ✓/ })).toBeDisabled();
+    await expect(host.getByRole("button", { name: /I'm ready|Ready ✓/i })).toBeDisabled();
     await expect(host.getByRole("button", { name: "Cancel", exact: true })).toBeVisible();
 
     // ...and the SERVER refuses anyway, which is the rule. A page
@@ -198,7 +198,7 @@ test("two players choose decks, ready up, and the host prepares the match", asyn
     // --- cancel ---------------------------------------------------
     // §5.117 — back to OPEN, readiness reset, deck choices kept.
     await host.getByRole("button", { name: "Cancel", exact: true }).click();
-    await expect(host.getByRole("button", { name: "I'm ready" })).toBeEnabled();
+    await expect(host.getByRole("button", { name: "I'm Ready" })).toBeEnabled();
     await expect(seatOf(host, secondUser)).toContainText(/not ready/i);
     await expect(host.locator(".pa-deck-select select")).not.toHaveValue("");
   } finally {
@@ -265,9 +265,9 @@ test("the host is told which seat needs attention, and only that player is told 
 
     // And each player is told about their OWN deck, on their own
     // socket, without reloading.
-    const told = noticeCard(guest, "Your deck needs attention");
+    const told = noticeCard(guest, "Your Deck Needs Attention");
     await expect(told).toBeVisible();
-    await expect(told).toContainText(/Choose a deck/i);
+    await expect(told).toContainText(/Choose a Deck/i);
   } finally {
     await clearRoomAndDecks(host);
     await clearRoomAndDecks(guest);

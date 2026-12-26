@@ -530,14 +530,14 @@ function ChatMessage({
         )}
         {confirming && !line.deleted && (
           <div className="pa-chat-confirm">
-            <span>Delete this message?</span>
+            <span>Delete This Message?</span>
             {/* Spec 0244: "no" first, as every question. */}
             <button
               type="button"
               className={look === "game" ? "gs-win-btn" : "pa-btn pa-btn-sm"}
               onClick={() => onConfirming(false)}
             >
-              Keep it
+              Keep It
             </button>
             <button
               type="button"

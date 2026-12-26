@@ -118,6 +118,7 @@ you were asked to do, stop and say so.
 | `docs/operations/` | Installing, updating and rolling back on Unraid (`UNRAID_INSTALL.md`, `UPDATING.md`), the Discord voice setup (`DISCORD_SETUP.md`, specs 0155-0156) and the one-time PostgreSQL 16 to 18 move (`POSTGRES_18_UPGRADE.md`, done 2026-12-02); `troubleshooting/` when something misbehaves. |
 | `docs/standards/PHASE_12_APPROVED_STANDARDS.md` | Phase 12's approved standards (Standards 1-7, each with its decisions): binding on the game screen and the pages. |
 | `docs/standards/TESTING.md` | The testing standard (spec 0280 stage 2): rules T1-T11, each with its check, and the shrink-only offender lists (TEST-015). |
+| `docs/standards/CAPITALS.md` | The capitals standard (spec 0290): what has its main words capitalized, what only its first (UI-022). |
 | `docs/standards/FONTS.md` | The font standard (spec 0288): two fonts, eight sizes, and which one goes where (UI-021). |
 | `docs/register/` | The live registers Phase 12 began: `RULES_FIDELITY.md` and `RULES_DISCREPANCIES.md` (ARCH-007), the rules index `CR_RULE_NUMBERS.txt`, the card register's behaviour groups and their evidence, and the compliance matrix, each kept up to date by the scripts and checks that read it. |
 | `docs/decisions/DECISIONS.md`, `docs/decisions/CANVAS_INDEX.md` | Owner decisions from Decision 130 (1-129 are in `docs/history/phases/phase-12/PHASE_12_DECISIONS.md`) and every canvas, Canvas 1 on. |
@@ -1095,6 +1096,14 @@ Release-blocking. Treat every rule here as security, not presentation.
   12 px labels, a sign neither font has drawn (`Sign.tsx`). The table is
   `docs/standards/FONTS.md`. **Gate:** `frontend/src/typeScale.test.ts` and
   `frontend/src/battlefield/look.test.ts`. _AUTO._
+- **UI-022 — MUST:** Capitalize the main words of what names a thing or does
+  something (titles, buttons, menus, settings, labels), and only the first
+  word of what is read (notes, statuses, messages, emails) (owner
+  2026-12-25, Decision 166, spec 0290). Players', decks' and cards' names
+  and a card's printed words stay as written. A game window's title and
+  buttons go through `Titled`. The table is `docs/standards/CAPITALS.md`.
+  **Gate:** `node ci/check-capitals.mjs` in CI's checks job, and
+  `frontend/src/mainWords.test.ts`. _AUTO._
 
 ---
 

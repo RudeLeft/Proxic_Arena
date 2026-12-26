@@ -105,7 +105,7 @@ const FILTERS = [
   { id: "PROBLEM", label: "Problems" },
   { id: "IDEA", label: "Ideas" },
   { id: "NEW", label: "New" },
-  { id: "open", label: "Not fixed yet" },
+  { id: "open", label: "Not Fixed Yet" },
 ] as const;
 
 /** Spec 0148 — what "Email new reports" does. */
@@ -169,7 +169,7 @@ export function ReportsPanel({
         {list !== null && (
           <div className="pa-panel-actions">
             <label className="pa-sound-switch pa-admin-switch" htmlFor={emailId} title={EMAIL_HELP}>
-              <span className="pa-admin-switch-words">Email new reports</span>
+              <span className="pa-admin-switch-words">Email New Reports</span>
               <input
                 id={emailId}
                 type="checkbox"
@@ -232,7 +232,7 @@ export function ReportsPanel({
                   ? r.attached
                       .map((a) => (a === "record" ? "Record" : a === "log" ? "Log" : "Picture"))
                       .join(" · ")
-                  : "none"}
+                  : "None"}
               </span>
             </button>
           </li>
@@ -243,10 +243,10 @@ export function ReportsPanel({
 }
 
 const LOG_TABS = [
-  { id: "browser-log.jsonl", label: "Their screen" },
-  { id: "game-record.jsonl.gz", label: "The game record" },
-  { id: "server-log.txt", label: "The server" },
-  { id: "engine-errors.txt", label: "Engine errors" },
+  { id: "browser-log.jsonl", label: "Their Screen" },
+  { id: "game-record.jsonl.gz", label: "The Game Record" },
+  { id: "server-log.txt", label: "The Server" },
+  { id: "engine-errors.txt", label: "Engine Errors" },
 ] as const;
 const LOG_SHOWN = 300;
 
@@ -374,7 +374,7 @@ function ReportView({
     return (
       <section className="pa-admin-panel pa-report-view">
         <button type="button" className="pa-report-link" onClick={onBack}>
-          ‹ All reports
+          ‹ All Reports
         </button>
         <p className="pa-group-empty">That report is gone.</p>
       </section>
@@ -384,7 +384,7 @@ function ReportView({
     return (
       <section className="pa-admin-panel pa-report-view">
         <button type="button" className="pa-report-link" onClick={onBack}>
-          ‹ All reports
+          ‹ All Reports
         </button>
         <LoadFailed text="The report could not be loaded." onRetry={load} />
       </section>
@@ -399,7 +399,7 @@ function ReportView({
   return (
     <section className="pa-admin-panel pa-report-view">
       <button type="button" className="pa-report-link" onClick={onBack}>
-        ‹ All reports
+        ‹ All Reports
       </button>
       <div className="pa-report-view-head">
         <div className="pa-report-view-title">
@@ -449,8 +449,8 @@ function ReportView({
         <Ask
           ask={`Delete #${number}?`}
           why="Its files go too. This can't be undone."
-          no="Keep report"
-          yes="Delete report"
+          no="Keep Report"
+          yes="Delete Report"
           back={deleteButton}
           onNo={() => setConfirming(false)}
           onYes={() => void remove()}
@@ -478,7 +478,7 @@ function ReportView({
             </div>
           )}
           <div>
-            <dt>Your note</dt>
+            <dt>Your Note</dt>
             <dd>
               <textarea
                 rows={2}
@@ -492,7 +492,7 @@ function ReportView({
                 disabled={note === report.adminNote}
                 onClick={() => void save({ adminNote: note })}
               >
-                Save note
+                Save Note
               </button>
             </dd>
           </div>

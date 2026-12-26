@@ -211,7 +211,7 @@ describe("F-0109-A · the short window only while your own spell's big card show
     expect(c.querySelector(".gs-cast")).toBeTruthy();
     // Spec 0266 item 3 (Decision 134 Q3): the heading names what is chosen; the hint
     // saying the same is not said again under it.
-    expect(title(c)).toBe("Choose a creature that isn't a Vampire, Werewolf or Zombie");
+    expect(title(c)).toBe("Choose a Creature That Isn't a Vampire, Werewolf or Zombie");
     expect(lines(c)).toEqual([]);
     expect(c.querySelector(".gs-bubble .decision-prompt")).toBeNull();
     // "Up to" with one chosen: the title says how many more (targetsTitle, unchanged
@@ -222,7 +222,7 @@ describe("F-0109-A · the short window only while your own spell's big card show
       arrange: arrange({ chosen: ["card:60"], enough: true, more: 1 }),
       options: targets,
     });
-    expect(title(c)).toBe("Choose up to one more target");
+    expect(title(c)).toBe("Choose Up to One More Target");
     // Spec 0175 (Decision 36): "1 of 2" in the window, before the chosen line.
     expect(lines(c)).toEqual([
       "1 of 2",

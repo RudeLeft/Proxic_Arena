@@ -229,7 +229,7 @@ test("gate 9: a lost answer is asked again, known cards are whole, your own Sieg
             continue;
           }
           if (
-            /library/.test(title) &&
+            /library/i.test(title) &&
             (await tray.locator(".gs-win-from").textContent())?.includes("Bribery")
           ) {
             await snap(host, "g13-bribery");
@@ -242,7 +242,7 @@ test("gate 9: a lost answer is asked again, known cards are whole, your own Sieg
           if (kind === "chooseCardsPile") {
             await snap(host, "g12-choose-a-pile");
             seen["G12"] = said;
-            await realClick(host, tray.getByRole("button", { name: "Choose this pile" }).first());
+            await realClick(host, tray.getByRole("button", { name: "Choose This Pile" }).first());
             continue;
           }
           // Done first, and only cards not picked yet: a second click takes a card back.
@@ -254,7 +254,7 @@ test("gate 9: a lost answer is asked again, known cards are whole, your own Sieg
         }
         if (!isHost && (await tray.count()) > 0) {
           const title = (await tray.locator(".gs-win-title").first().textContent()) ?? "";
-          if (title === "Split these into 2 piles") {
+          if (title === "Split These Into 2 Piles") {
             await page.screenshot({ path: join(SHOTS, "0239-g12-split.png") });
             seen["split"] = (await tray.textContent()) ?? "";
             await realClick(page, tiles.first());
@@ -385,7 +385,7 @@ test("gate 9: a lost answer is asked again, known cards are whole, your own Sieg
     expect(Object.keys(seen).sort()).toEqual(
       expect.arrayContaining(["G1", "G12", "G13", "G2", "G3", "G4"]),
     );
-    expect(seen["G13"], "whose library: never yours").toMatch(/^Search .+'s library/);
+    expect(seen["G13"], "whose library: never yours").toMatch(/^Search .+'s library/i);
     expect(seen["G12"]).toContain("opponent separates those cards into two piles");
     expect(wire.reached.length, "no question was answered twice at the server").toBe(
       new Set(wire.reached).size,

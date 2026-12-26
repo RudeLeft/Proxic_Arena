@@ -178,7 +178,7 @@ test("0176: wrong click, take-back, Enter / Esc, the may once, Cancel's words, D
     // 3. Enter and Esc (Decision 41): no number key; Enter presses the gold Done.
     const them = `player:${h.seat}`;
     twoTargets([ids[0]!, them], [{ actionId: "picks:done", label: "Done", objectId: null }]);
-    await expect(gPanel.locator(".gs-targets-done")).toHaveText("Done with 2 targets", QUICK);
+    await expect(gPanel.locator(".gs-targets-done")).toHaveText("Done with 2 Targets", QUICK);
     await shot(guest, join(SHOTS, "3a-guest-done-for-enter.png"));
     await guest.keyboard.press("1");
     await guest.keyboard.press("Enter");
@@ -193,7 +193,7 @@ test("0176: wrong click, take-back, Enter / Esc, the may once, Cancel's words, D
     });
     const actCancel = guest.locator(".gs-act-cancel");
     // Spec 0255: short on the button; the card and the whole sentence in its note.
-    await expect(actCancel).toContainText(/Cancel\s*Back to your hand \(Esc\)/, QUICK);
+    await expect(actCancel).toContainText(/Cancel\s*Back to your hand \(Esc\)/i, QUICK);
     await expect(actCancel).toHaveAttribute("data-hover-note", "Cancel Shock");
     await expect(actCancel).toHaveAttribute(
       "data-hover-note-line",
@@ -231,10 +231,10 @@ test("0176: wrong click, take-back, Enter / Esc, the may once, Cancel's words, D
         { actionId: "confirm:no", label: "No", role: "no" },
       ],
     });
-    await expect(guest.getByRole("button", { name: "Deal 1 damage", exact: true })).toBeVisible(
+    await expect(guest.getByRole("button", { name: "Deal 1 Damage", exact: true })).toBeVisible(
       QUICK,
     );
-    await expect(guest.getByRole("button", { name: "Don't deal 1 damage" })).toBeVisible();
+    await expect(guest.getByRole("button", { name: "Don't Deal 1 Damage" })).toBeVisible();
     await shot(guest, join(SHOTS, "4b-guest-may-asked-once.png"));
     await guest.keyboard.press("Escape");
     await answered(4, "confirm:no");
@@ -302,7 +302,7 @@ test("0176: wrong click, take-back, Enter / Esc, the may once, Cancel's words, D
       options: libIds.slice(1).map((id) => ({ actionId: id, label: "a card", objectId: id })),
     });
     await expect(guest.locator(".gs-win-tile-picked .bf-gem").first()).toBeVisible(QUICK);
-    await expect(guest.locator(".gs-targets-done")).toHaveText("Done with one card");
+    await expect(guest.locator(".gs-targets-done")).toHaveText("Done with One Card");
     await shot(guest, join(SHOTS, "7-guest-search-tray-gem-done.png"));
   } finally {
     await clearEverything(host).catch(() => undefined);

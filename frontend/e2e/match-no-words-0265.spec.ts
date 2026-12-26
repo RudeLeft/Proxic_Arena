@@ -181,7 +181,7 @@ test("0265: clean cards on the stack, the trigger popup, the Next label's modes,
       expect(await equip.textContent(), "no words over the ability's picture").toBe("");
       const a = await popupOn(guest, equip);
       expect(a.heading).toBe("Ability");
-      await expect(a.name).toHaveText(/^.+'s Bonesplitter's ability$/);
+      await expect(a.name).toHaveText(/^.+'s Bonesplitter's ability$/i);
       await expect(a.name).toHaveClass(/bf-said-theirs/);
       expect(await a.note.locator(".gs-card-note-said img").count(), "{1} as a mana symbol").toBe(
         1,

@@ -172,7 +172,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
     const questions = [
       {
         name: "the counter-type choice",
-        heading: /Choose a kind of counter/,
+        heading: /Choose a kind of counter/i,
         shot: "test-results/seen/counter-type.png",
         check: async (panel: Locator) => {
           // FORGE's four candidates, named — not a number, not an
@@ -191,7 +191,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
           // rewritten — it is the only thing that says which card
           // this is about.
           // Spec 0113 (W1-313): Forge's question in our words.
-          await expect(panel.getByText(/Choose a kind of counter to put on/)).toBeVisible();
+          await expect(panel.getByText(/Choose a kind of counter to put on/i)).toBeVisible();
 
           // Mandatory: there is no "neither", so no Pass.
           await expect(panel.getByRole("button", { name: "Pass" })).toHaveCount(0);
@@ -200,7 +200,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
       {
         name: "the modal choice",
         // Spec 0169 Amendment 1 (Decision 23): the title is the card's own words.
-        heading: /^Choose one$/,
+        heading: /^Choose one$/i,
         shot: "test-results/seen/choose-mode.png",
         check: async (panel: Locator) => {
           // Alley Evasion is "choose one —", and the two modes do
@@ -225,7 +225,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
         // looked for the question as the title and played on for ten minutes). Spec
         // 0227 (Decision 98 S7 B): too long for a title, it gets a short one from its
         // own words, "Choose a permanent card", the rest under it.
-        heading: /^Choose a permanent card$/,
+        heading: /^Choose a Permanent Card$/,
         shot: "test-results/seen/library-search.png",
         check: async (panel: Locator) => {
           // Elspeth's -3. The options are cards out of a hidden
@@ -241,7 +241,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
           // Spec 0227 (S7 B) -- the short title, and the rest of Elspeth's question
           // under it with the card said as "one".
           await expect(panel.locator(".gs-win .gs-win-title")).toHaveText(
-            "Choose a permanent card",
+            "Choose a Permanent Card",
           );
           await expect(panel.locator(".gs-win .gs-win-prompt")).toHaveText(
             /^You may choose one with mana value 3 or less to put on the battlefield \(up to one, or pass\)\.$/,
@@ -265,7 +265,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
       },
       {
         name: "the library ordering",
-        heading: /Put them back in order/,
+        heading: /Put Them Back in Order/,
         shot: "test-results/seen/order-library.png",
         check: async (panel: Locator) => {
           // Sensei's Divining Top: look at the top three, put them
@@ -296,7 +296,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
             /^Cast Secure the Wastes with X = \d+$/,
           );
           // Spec 0258 item 10: the mana you have, under the dial.
-          await expect(panel.getByText(/^You have \d+ mana$/)).toBeVisible();
+          await expect(panel.getByText(/^You have \d+ mana$/i)).toBeVisible();
 
           // Every value is still an option, in "List choices": consecutive,
           // starting at the minimum, so the player is not quietly offered
@@ -473,13 +473,13 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
         );
       }
       if (
-        /Keep this hand|Play first or draw first|Put \w+ cards? back|Your opening hand/.test(
+        /Keep this hand|Play first or draw first|Put \w+ cards? back|Your opening hand/i.test(
           heading,
         )
       ) {
         const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
         let pregame = 0;
-        if (/Keep this hand/.test(heading)) {
+        if (/Keep this hand/i.test(heading)) {
           if (!checkedDeal.has(live)) {
             // F-0098-A: the deal reached the game -- the three dealt
             // spells are in the opening hand this seat is asked about
@@ -493,7 +493,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
             checkedDeal.add(live);
           }
           pregame = find(/Keep/);
-        } else if (/Put \w+ cards? back/.test(heading)) {
+        } else if (/Put \w+ cards? back/i.test(heading)) {
           // Never put her back.
           pregame = labels.findIndex((label) => !label.includes("Elspeth"));
         }

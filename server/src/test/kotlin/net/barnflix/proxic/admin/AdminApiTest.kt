@@ -586,7 +586,7 @@ class AdminApiTest {
                     "/api/reports",
                     """
                     {"kind":"PROBLEM",
-                     "answers":{"where":"Lobby and rooms","happened":"The rooms list did not update.",
+                     "answers":{"where":"Lobby and Rooms","happened":"The rooms list did not update.",
                                 "expected":"My room to show.","impact":"Small thing","cards":["Lightning Bolt"]},
                      "context":{"page":"Lobby","version":"1.20.0","browser":"Chrome","screen":"1920×1080"},
                      "matchId":"${UUID.randomUUID()}",

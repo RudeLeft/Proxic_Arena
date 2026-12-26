@@ -200,7 +200,7 @@ export function BuilderPrintings({
                         typeLine={typeLine}
                       />
                     ) : (
-                      <span className="pa-db-printing-none">No picture</span>
+                      <span className="pa-db-printing-none">No Picture</span>
                     )}
                     {p.id === picked.id && <span className="pa-db-picked-mark">Picked</span>}
                   </span>

@@ -330,7 +330,7 @@ export default function LobbyPage() {
         // top right, not a line here.
         disabled={busy || lobby.updateWaiting}
       >
-        Open a room
+        Open a Room
       </button>
     </form>
   );
@@ -506,7 +506,7 @@ function PlayersPanel({
             ask="You need a room before you can invite anyone."
             why={`Open a room and the invitation to ${row.user.displayName} will be for that one.`}
             no="Cancel"
-            yes="Open a room"
+            yes="Open a Room"
             risky={false}
             onNo={onNoRoom}
             onYes={onOpenRoomAndInvite}
@@ -806,7 +806,7 @@ function InvitationTop({
   return (
     <>
       <div className="pa-room-head">
-        <span className="pa-tag pa-tag-gold pa-room-invite-tag">Invitation for you</span>
+        <span className="pa-tag pa-tag-gold pa-room-invite-tag">Invitation for You</span>
         <h3 className="pa-name pa-name-lg pa-room-name">{roomName}</h3>
         <span className="pa-room-sub pa-room-invite-line">{line}</span>
       </div>
@@ -931,7 +931,7 @@ function RoomCard({
                 className="pa-btn pa-btn-second"
                 onClick={() => onAsk(room.roomId)}
               >
-                Ask to join
+                Ask to Join
               </button>
             )}
           </span>
@@ -1106,7 +1106,7 @@ function AroundTheArena({ lobby }: { lobby: LobbyState }) {
           )}
         </div>
         <div className="pa-around-latest">
-          <div className="pa-around-label">Latest games</div>
+          <div className="pa-around-label">Latest Games</div>
           {results.length === 0 ? (
             <div className="pa-around-sub">No games have finished yet.</div>
           ) : (
@@ -1242,7 +1242,7 @@ function YourRoom({
       {/* Spec 0133 (6) -- the gold hero panel at the top of the middle column;
           how it works is unchanged. */}
       <div className="pa-panel-head pa-room-top">
-        <span className="pa-tag pa-tag-gold pa-room-yours">Your room</span>
+        <span className="pa-tag pa-tag-gold pa-room-yours">Your Room</span>
         <h2 className="pa-panel-title pa-room-title">{room.name}</h2>
         <span
           className={`pa-status-word ${playing || checking ? "pa-status-word-warn" : "pa-status-word-ok"}`}
@@ -1270,7 +1270,7 @@ function YourRoom({
         <div className="pa-room-warning">
           <span>This room closes {warning} because nothing has happened.</span>
           <button type="button" className="pa-btn pa-btn-main" disabled={busy} onClick={onKeepOpen}>
-            Keep it open
+            Keep It Open
           </button>
         </div>
       )}
@@ -1386,7 +1386,7 @@ function YourRoom({
                   {/* Spec 0019 — shown until a deck is chosen, never offered in the
                       open list: the only choices are decks. */}
                   <option value="" disabled hidden>
-                    {decksRead.value && decks.length === 0 ? "No decks yet" : "Choose a deck"}
+                    {decksRead.value && decks.length === 0 ? "No Decks Yet" : "Choose a Deck"}
                   </option>
                   {decks.map(({ deck, shared }) => (
                     <option key={deck.deckId} value={deck.deckId}>
@@ -1424,7 +1424,7 @@ function YourRoom({
                   }
                   onClick={() => onReady(!myMember.ready)}
                 >
-                  {myMember.ready ? "Ready ✓" : "I'm ready"}
+                  {myMember.ready ? "Ready ✓" : "I'm Ready"}
                 </button>
               )}
             </li>
@@ -1445,7 +1445,7 @@ function YourRoom({
                 </span>
               ) : iHost && canStart ? (
                 <button type="button" className="pa-btn pa-btn-main pa-start" onClick={onStart}>
-                  Start game
+                  Start Game
                 </button>
               ) : (
                 // Spec 0013 — shaped like a button, plainly not one: dashed,
@@ -1453,7 +1453,7 @@ function YourRoom({
                 // what it is waiting for. Spec 0157: hourglass B, "glass only".
                 <span className="pa-start-box pa-start-wait">
                   <Hourglass size={16} />
-                  {iHost && room.everyoneReady && !updating ? "Start game" : waitingFor}
+                  {iHost && room.everyoneReady && !updating ? "Start Game" : waitingFor}
                 </span>
               )}
             </li>
@@ -1461,9 +1461,9 @@ function YourRoom({
 
           {guest && removing === guest.userId ? (
             <Ask
-              ask={`Remove ${guest.displayName} from the room?`}
+              ask={`Remove ${guest.displayName} from the Room?`}
               why="They go back to the lobby and their seat opens. You can invite them again."
-              no="Keep them"
+              no="Keep Them"
               yes="Remove"
               busy={busy}
               back={removeButton}
@@ -1477,8 +1477,8 @@ function YourRoom({
             <Ask
               ask={`Close ${room.name}?`}
               why={`${guest.displayName} is sent back to the lobby.`}
-              no="Keep it open"
-              yes="Close room"
+              no="Keep It Open"
+              yes="Close Room"
               busy={busy}
               back={closeButton}
               onNo={() => setClosing(null)}
@@ -1512,12 +1512,12 @@ function YourRoom({
                     // Spec 0244: asked first only when somebody else would be sent away.
                     onClick={() => (guest ? setClosing(guest.userId) : onClose())}
                   >
-                    Close room
+                    Close Room
                   </button>
                 </>
               ) : (
                 <button type="button" className="pa-btn" disabled={busy} onClick={onLeave}>
-                  Leave seat
+                  Leave Seat
                 </button>
               )}
             </div>

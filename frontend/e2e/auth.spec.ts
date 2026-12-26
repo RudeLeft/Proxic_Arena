@@ -31,7 +31,7 @@ test("the address everyone types leads in, and every page says who you are", asy
   // the pages and the way out on every signed-in page.
   await page.goto("/");
   await expect(page).toHaveURL(/\/login/);
-  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign In" })).toBeVisible();
 
   await signIn(page);
   await page.goto("/");
@@ -46,9 +46,9 @@ test("the address everyone types leads in, and every page says who you are", asy
   await expect(page.getByText("Administrator", { exact: true })).toBeVisible();
 
   // ...and out again, from the header, back to Sign in.
-  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await page.getByRole("button", { name: "Sign Out", exact: true }).click();
   await expect(page).toHaveURL(/\/login/);
-  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign In" })).toBeVisible();
 });
 
 test("an anonymous visitor to a protected page is sent to login", async ({ page }) => {
@@ -58,7 +58,7 @@ test("an anonymous visitor to a protected page is sent to login", async ({ page 
   await page.goto("/decks");
   // Carrying nothing (owner 2026-10-24): no address to bounce back to.
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign In" })).toBeVisible();
 });
 
 test("signing in always lands in the lobby, whatever was asked for", async ({ page }) => {
@@ -67,7 +67,7 @@ test("signing in always lands in the lobby, whatever was asked for", async ({ pa
   await page.goto("/login?from=%2Fdecks");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Sign In" }).click();
   await expect(page).toHaveURL(/\/play$/);
 
   await page.goto("/login?from=https%3A%2F%2Fevil.example%2F");
@@ -78,7 +78,7 @@ test("a wrong password says so without revealing whether the user exists", async
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill("definitely not the password");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Sign In" }).click();
 
   // The red notice above the button (PHASE_07 §7.63).
   const error = page.locator(".pa-signin-slot .pa-notice-bad");
@@ -99,7 +99,7 @@ test("an unknown user gets the same message as a wrong password", async ({ page 
   await page.goto("/login");
   await page.getByLabel("Email").fill("definitely-not-a-user@proxic.test");
   await page.getByLabel("Password", { exact: true }).fill("whatever");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Sign In" }).click();
   // Its words waited for, not only the alert (P11 test sweep, habit 3).
   const problem = page.locator(".pa-signin-slot .pa-notice-bad");
   await expect(problem).not.toBeEmpty();
@@ -108,7 +108,7 @@ test("an unknown user gets the same message as a wrong password", async ({ page 
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill("definitely not the password");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Sign In" }).click();
   await expect(problem).not.toBeEmpty();
   const wrong = await problem.textContent();
 
@@ -164,7 +164,7 @@ test("signing out ends the session and protects the page again", async ({ page }
   // exposed to it.
   await Promise.all([
     page.waitForResponse((r) => r.url().includes("/api/auth/logout") && r.status() < 500),
-    page.getByRole("button", { name: "Sign out", exact: true }).click(),
+    page.getByRole("button", { name: "Sign Out", exact: true }).click(),
   ]);
 
   await page.goto("/decks");
@@ -184,12 +184,12 @@ test("sign out everywhere ends sessions in other browsers too", async ({ browser
 
   await signIn(page);
   await page.goto("/account");
-  await page.getByRole("button", { name: "Sign out everywhere" }).click();
+  await page.getByRole("button", { name: "Sign Out Everywhere" }).click();
   // Spec 0244: it asks first; "Stay signed in" changes nothing, for either browser.
-  await page.getByRole("button", { name: "Stay signed in" }).click();
+  await page.getByRole("button", { name: "Stay Signed In" }).click();
   expect((await otherPage.request.get("/api/decks")).status()).toBe(200);
-  await page.getByRole("button", { name: "Sign out everywhere" }).click();
-  await page.locator(".pa-ask").getByRole("button", { name: "Sign out everywhere" }).click();
+  await page.getByRole("button", { name: "Sign Out Everywhere" }).click();
+  await page.locator(".pa-ask").getByRole("button", { name: "Sign Out Everywhere" }).click();
   // Spec 0114 (W2-014): "Signed out of two sessions.", the count in words.
   await expect(page.getByText(/Signed out of [a-z0-9]+ sessions?\./)).toBeVisible();
 
@@ -260,7 +260,7 @@ test("the avatars fold away, open on request, and a pick saves and folds them ag
   const choices = profile.locator(".pa-avatar-grid");
   await expect(choices).toBeHidden();
   // Spec 0114 (W2-016): the button no longer shows the count; the 132 are counted below.
-  const open = profile.getByRole("button", { name: /^Change avatar/ });
+  const open = profile.getByRole("button", { name: /^Change Avatar/ });
   await open.click();
   await expect(choices).toBeVisible();
   const avatars = choices.locator(".pa-avatar-choice");
@@ -269,7 +269,7 @@ test("the avatars fold away, open on request, and a pick saves and folds them ag
   await expect(profile.locator(".pa-notice-ok")).toContainText("Avatar saved.");
   await expect(choices).toBeHidden();
   await page.reload();
-  await profile.getByRole("button", { name: /Change avatar/ }).click();
+  await profile.getByRole("button", { name: /Change Avatar/ }).click();
   await expect(avatars.nth(131)).toHaveClass(/pa-avatar-chosen/);
 });
 
@@ -406,7 +406,7 @@ test("P11-E5: a session that ended elsewhere: each early start is refused, costs
   // the lobby with its own styles and its connection.
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Sign In" }).click();
   await expect(page).toHaveURL(/\/play$/);
   await expect(page.locator(".pa-connection").filter({ hasText: "Connected" })).toBeVisible();
   await expect(page.locator(".pa-header")).toHaveCSS("display", "flex");

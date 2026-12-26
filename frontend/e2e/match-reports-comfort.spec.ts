@@ -478,7 +478,7 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
             const guestPointing = await knownInDom(guest);
             await guest.screenshot({ path: join(SHOTS, "reports-comfort-guest-library.png") });
             await guest.mouse.move(0, 0);
-            const spellsSeen = Number(/Spells cast(\d+)/.exec(plateList)?.[1] ?? 0);
+            const spellsSeen = Number(/Spells cast(\d+)/i.exec(plateList)?.[1] ?? 0);
             known = {
               spellsSeen,
               numbers,
@@ -500,7 +500,7 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
             await page.screenshot({ path: join(SHOTS, "reports-comfort-bigger-off.png") });
             moment(`host turns on Bigger text (item 6)`);
             await realClick(page, gameMenu(page));
-            const sw = page.locator(".gs-dock-item-switch").filter({ hasText: "Bigger text" });
+            const sw = page.locator(".gs-dock-item-switch").filter({ hasText: "Bigger Text" });
             await expect(sw).toBeVisible({ timeout: 5_000 });
             await realClick(page, sw);
             await expect(sw.locator(".gs-dock-switch")).toHaveClass(/gs-dock-switch-on/);
@@ -557,7 +557,7 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
         if (isHost && brainstormCast && putBack.length === 2 && !ordered) {
           const done = putWin
             .locator("button.gs-targets-done:not(:disabled)")
-            .filter({ hasText: /^Done with 2 cards$/ });
+            .filter({ hasText: /^Done with 2 Cards$/ });
           if ((await done.count()) > 0) {
             await clickNow(done);
             moment(`host put back Consider and Swamp (Brainstorm)`);
@@ -571,7 +571,7 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
           // and CI be1837d6: Consider cast, then Swamp the only pick, "1 of 2" for good). Read
           // with allTextContents, which does not wait while no window is open.
           const asking = (await putWin.locator(".gs-win-title").allTextContents()).some((t) =>
-            t.startsWith("Put 2 cards from your hand on top of your library"),
+            t.startsWith("Put 2 Cards from Your Hand on Top of Your Library"),
           );
           const inHand = page
             .locator('[data-zone="viewer:hand"][data-choosable="true"]')

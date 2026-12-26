@@ -161,7 +161,7 @@ async function attackWith(page: Page, creature: Locator): Promise<boolean> {
   if (!(await realClick(page, life))) return false;
   const go = panel
     .locator("button.gs-act-combat:not([disabled])")
-    .filter({ hasText: /Attack with/ });
+    .filter({ hasText: /Attack with/i });
   await expect(go).toHaveCount(1, { timeout: 10_000 });
   return realClick(page, go);
 }

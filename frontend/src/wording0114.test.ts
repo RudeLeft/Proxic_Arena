@@ -244,7 +244,7 @@ describe("W2-030..W2-032, W2-044, W2-156: the lobby's notices", () => {
     });
     expect(
       lobbyNoticeOf({ kind: "error", errorCode: "X", detail: "Y.", aboutMatch: true }),
-    ).toMatchObject({ label: "Game", title: "The game did not start" });
+    ).toMatchObject({ label: "Game", title: "The Game Did Not Start" });
   });
 
   it("W2-044: a refusal's title", () => {
@@ -252,7 +252,7 @@ describe("W2-030..W2-032, W2-044, W2-156: the lobby's notices", () => {
       lobbyNoticeOf({ kind: "error", errorCode: "STALE", detail: "The room changed." }),
     ).toEqual({
       label: "Room",
-      title: "That didn't work",
+      title: "That Didn't Work",
       line: "The room changed.",
       problem: true,
     });
@@ -273,7 +273,7 @@ describe("W2-030..W2-032, W2-044, W2-156: the lobby's notices", () => {
     });
     expect(state.news).toEqual([REQUEST_TAKEN_BACK]);
     expect(newsOf(state.news[0]!)).toEqual({
-      label: "Request to join",
+      label: "Request to Join",
       title: "The player took back their request to join.",
     });
     // The asker's own ending still says they can ask again.
@@ -305,7 +305,7 @@ describe("W2-054, W2-153: the icon picker's tabs", () => {
   it("are 'Colors' and 'More families'", () => {
     const names = ICON_SHEETS.map((sheet) => sheet.name);
     expect(names).toContain("Colors");
-    expect(names).toContain("More families");
+    expect(names).toContain("More Families");
     expect(names.join(" ")).not.toMatch(/Colours|Families 2/);
   });
 });

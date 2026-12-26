@@ -495,7 +495,7 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
               await realClick(page, named.first());
               continue;
             }
-            const list = page.getByRole("button", { name: /^List choices/ });
+            const list = page.getByRole("button", { name: /^List choices/i });
             const open = (await every.count()) > 0;
             if ((await list.count()) > 0 && !open) {
               await realClick(page, list.first());

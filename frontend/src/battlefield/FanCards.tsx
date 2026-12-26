@@ -145,7 +145,7 @@ export function FanMoreView({
         onClick={() => onOpen?.(more)}
       >
         <span className="bf-card-back" />
-        <b className="bf-fan-more-n">Open pile</b>
+        <b className="bf-fan-more-n">Open Pile</b>
       </button>
     </div>
   );

@@ -116,7 +116,7 @@ ${await screens()}`);
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
 
       let pick = -1;
-      if (/Keep this hand/.test(heading)) {
+      if (/Keep this hand/i.test(heading)) {
         pick = find(/Keep/);
       } else if (live === host && /reveal cards to other players/i.test(heading)) {
         // The look reached the player before the question did: the card,
@@ -131,11 +131,11 @@ ${await screens()}`);
         pick = find(/^Yes/);
         if (pick < 0) pick = 0;
       } else if (live === host) {
-        pick = find(/Play land/);
+        pick = find(/Play land/i);
         if (pick < 0 && (await front.count()) === 0) pick = find(/^Delver of Secrets · \{U\}/);
-        if (pick < 0) pick = /Pay the mana|^\s*Pay \{/.test(heading) ? 0 : -1;
+        if (pick < 0) pick = /Pay the mana|^\s*Pay \{/i.test(heading) ? 0 : -1;
       } else {
-        pick = find(/Play land/);
+        pick = find(/Play land/i);
       }
       if (pick < 0 && (await passes(live).count()) === 0 && labels.length) {
         pick = 0;

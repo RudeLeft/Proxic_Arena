@@ -153,7 +153,7 @@ describe("spec 0279: the print window", () => {
       />,
     );
     await settle();
-    expect(screen.getByText("Print proxies: Rakdos Goblins")).toBeTruthy();
+    expect(screen.getByText("Print Proxies: Rakdos Goblins")).toBeTruthy();
     expect(
       screen.getByText("Mogg Fanatic (PMEI 1) has no picture: pick a printing that has one"),
     ).toBeTruthy();
@@ -220,9 +220,9 @@ describe("spec 0279: the print window", () => {
     expect(last.querySelectorAll(".pa-print-side")).toHaveLength(2);
 
     fireEvent.click(tick("Sideboard"));
-    fireEvent.click(tick("Brought with the deck"));
+    fireEvent.click(tick("Brought with the Deck"));
     expect(pagesLine()).toBe("7pages · 62 cards · 1 empty place");
-    fireEvent.click(tick("Brought with the deck"));
+    fireEvent.click(tick("Brought with the Deck"));
     // With the sideboard out, the main deck fills its page: one Goblin of each, on a page of its own.
     expect(pagesLine()).toBe("8pages · 64 cards · 8 empty places");
     expect(
@@ -271,7 +271,7 @@ describe("spec 0279: the print window", () => {
     expect(screen.getByRole("link", { name: "Download PDF" }).getAttribute("href")).toBe(
       "/api/print/jobs/j1/pdf",
     );
-    expect(screen.getByRole("link", { name: "Open in a new tab" }).getAttribute("href")).toBe(
+    expect(screen.getByRole("link", { name: "Open in a New Tab" }).getAttribute("href")).toBe(
       "/api/print/jobs/j1/pdf?inline=1",
     );
     // Nothing happens to the file until Pat picks one; polling has stopped.

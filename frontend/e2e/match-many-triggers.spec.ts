@@ -302,7 +302,7 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
           const name = (await target.first().locator(".gs-win-from").textContent()) ?? "";
           if (!name.startsWith(BOGGART)) {
             await clickNow(
-              target.locator("button.gs-win-chip").filter({ hasNotText: /\(you\)|^You$/ }),
+              target.locator("button.gs-win-chip").filter({ hasNotText: /\(you\)|^You$/i }),
             );
             continue;
           }
@@ -312,7 +312,7 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
           copies = Number(/(\d+) triggers/i.exec(from)?.[1] ?? 0);
           lifeBefore = await life(page, "opponent");
           await clickNow(
-            target.locator("button.gs-win-chip").filter({ hasNotText: /\(you\)|^You$/ }),
+            target.locator("button.gs-win-chip").filter({ hasNotText: /\(you\)|^You$/i }),
           );
           continue;
         }
@@ -331,7 +331,7 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
         }
 
         // W-04: the yes -- "Yes to all N" when it is one of N copies.
-        const all = page.getByRole("button", { name: /^Yes to (both|all \w+)$/ });
+        const all = page.getByRole("button", { name: /^Yes to (both|all \w+)$/i });
         if ((await all.count()) > 0) {
           const card = await bubbleCard(page);
           if (card === null) continue;
@@ -372,7 +372,7 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
         // between W-04's look above and this one, and W-04 records it.
         const yes = page
           .locator(".gs-bubble button.gs-win-btn-main")
-          .filter({ hasNotText: /^Yes to (both|all)/ });
+          .filter({ hasNotText: /^Yes to (both|all)/i });
         if ((await yes.count()) > 0) {
           const card = await bubbleCard(page);
           if (card === null) continue;

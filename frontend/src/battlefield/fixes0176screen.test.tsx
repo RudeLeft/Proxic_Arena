@@ -360,7 +360,7 @@ describe('F-0176-D · a "may" is asked once, as it resolves, named for the effec
     const buttons = [
       ...c.querySelectorAll<HTMLButtonElement>(".gs-bubble .gs-win-actions .gs-win-btn"),
     ].map((b) => b.textContent);
-    expect(buttons.filter((b) => b !== "Peek")).toEqual(["Don't deal 1 damage", "Deal 1 damage"]);
+    expect(buttons.filter((b) => b !== "Peek")).toEqual(["Don't Deal 1 Damage", "Deal 1 Damage"]);
     fireEvent.keyDown(document.body, { key: "Escape", code: "Escape" });
     expect(socket.answers).toEqual(["confirm:no"]);
   });

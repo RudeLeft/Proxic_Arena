@@ -260,7 +260,7 @@ function Header() {
           void signOut().then(() => navigate("/login", { replace: true }));
         }}
       >
-        Sign out
+        Sign Out
       </button>
     </header>
   );

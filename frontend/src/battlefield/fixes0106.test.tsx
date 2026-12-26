@@ -136,7 +136,7 @@ describe("F-0106-D · the card in the last place", () => {
     const c = render(<FanMoreView more={more} onOpen={onOpen} />).container;
     const button = c.querySelector("button")!;
     expect(button.querySelector(".bf-card-back")).toBeTruthy();
-    expect(button.textContent).toBe("Open pile");
+    expect(button.textContent).toBe("Open Pile");
     const wrap = c.querySelector<HTMLElement>("[data-fan-more]")!;
     expect(wrap.style.transform).toBe(
       asTransform(`translate3d(${more.box.x}px, ${more.box.y}px, 0)`),
