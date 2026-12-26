@@ -1,6 +1,6 @@
 # 0296 — Pages open faster (Phase 13, exit gate)
 
-**Status:** Built, not released. The Phase 13 exit gate asks for page loading to be measured again; the measuring found
+**Status:** Built, released in 1.137.0 (2026-12-26). The Phase 13 exit gate asks for page loading to be measured again; the measuring found
 two slowdowns that came in after Phase 11, and this spec takes them out. Nothing looks different.
 
 ## What was slow

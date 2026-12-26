@@ -1,6 +1,6 @@
 # 0297 — Wider filters and deck columns (Phase 13)
 
-**Status:** Built, not released. Approved (Decision 172, 2026-12-26), under the locked Phase 13 paper (Decision 143).
+**Status:** Built, released in 1.137.0 (2026-12-26). Approved (Decision 172, 2026-12-26), under the locked Phase 13 paper (Decision 143).
 The canvas is `local/notes/canvases/canvas-93-wider-columns/index.html`.
 
 ## What players see

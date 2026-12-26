@@ -4,6 +4,13 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.137.0 — 2026-12-26
+
+- **More room in the Deck Builder.** The filters and your deck are both wider, so more choices fit on a line and long card names have space. The cards in the middle fit themselves to the room that is left.
+- **Pages open faster**, most of all on a slow connection: the sign-in page's first visit takes about a third less time. Moving from page to page no longer has a short wait before the page is drawn.
+- **Flying creatures all hover at once.** With more than 12 on the table, some stood still for a moment if the game opened right after the page loaded.
+- **For whoever runs the server:** the Unraid guide now says how much disk space the card pictures need, about 42 GB.
+
 ## 1.136.0 — 2026-12-26
 
 - **The + adds the printing you see**, and Side + beside it adds the card to the sideboard. With several cards picked, Add 1 of Each or To Sideboard adds them all at once.

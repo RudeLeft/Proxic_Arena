@@ -1,6 +1,6 @@
 # 0295 — The Windows Deck Builder is retired (Phase 13, Step 16)
 
-**Status:** Built. Approved (Decision 171, 2026-12-26), under the locked Phase 13 paper (Decision 143). Nothing a
+**Status:** Built, released in 1.137.0 (2026-12-26). Approved (Decision 171, 2026-12-26), under the locked Phase 13 paper (Decision 143). Nothing a
 player sees changes, so it has no release of its own.
 
 ## What it is
