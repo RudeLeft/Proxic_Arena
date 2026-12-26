@@ -806,17 +806,50 @@ export class SearchIndex {
 
   /** The first printing of each card among [found], in their order. */
   onePerCard(found: Iterable<number>): Int32Array {
-    const seen = new Set<string>();
+    const keys = this.keys();
+    const seen = new Uint8Array(keys.length);
     const one: number[] = [];
     for (const p of found) {
-      const c = this.cardOf[p]!;
-      const key = this.file.cards.oracleId[c] ?? `name:${this.file.cards.name[c]}`;
-      if (!seen.has(key)) {
-        seen.add(key);
-        one.push(p);
-      }
+      const key = keys[this.cardOf[p]!]!;
+      if (seen[key] === 0) one.push(p);
+      seen[key] = 1;
     }
     return Int32Array.from(one);
+  }
+
+  private cardKeys: Int32Array | null = null;
+
+  /** Each of the file's cards by number, the ones Scryfall has as one card (their oracle id) by the same. */
+  private keys(): Int32Array {
+    if (!this.cardKeys) {
+      const { oracleId, name } = this.file.cards;
+      const seen = new Map<string, number>();
+      this.cardKeys = Int32Array.from(name, (n, c) => {
+        const key = oracleId[c] ?? `name:${n}`;
+        if (!seen.has(key)) seen.set(key, seen.size);
+        return seen.get(key)!;
+      });
+    }
+    return this.cardKeys;
+  }
+
+  /** How many cards [bits]' printings are of. */
+  private cardsIn(bits: Bits): number {
+    const keys = this.keys();
+    const seen = new Uint8Array(keys.length);
+    let n = 0;
+    forEachBit(bits, (p) => {
+      const key = keys[this.cardOf[p]!]!;
+      if (seen[key] === 0) n += 1;
+      seen[key] = 1;
+    });
+    return n;
+  }
+
+  /** Spec 0292 -- how many cards, or printings, [q] finds. */
+  count(q: Criteria, cards: boolean): number {
+    const bits = this.filter(q);
+    return cards ? this.cardsIn(bits) : popcount(bits);
   }
 
   /** The live counts (Windows FacetIndex.context_counts). */
@@ -853,6 +886,7 @@ export class SearchIndex {
     const setTypeVocab = vocabulary.setTypes.map(([t]) => t).sort(byCaseFold);
     const out: Context = {
       resultCount: popcount(base),
+      cardCount: this.cardsIn(base),
       cardTypeCounts: typeCounts(
         "card_types",
         vocabulary.cardTypes,
@@ -1546,6 +1580,7 @@ export class SearchIndex {
       power: cards.power[c] ?? null,
       toughness: cards.toughness[c] ?? null,
       rarity: this.file.printings.rarity[p] ?? null,
+      layout: cards.layout[c] ?? null,
     };
   }
 
@@ -1645,6 +1680,7 @@ export interface PagePrinting {
   power: string | null;
   toughness: string | null;
   rarity: string | null;
+  layout: string | null;
 }
 
 type Match = Criteria["textMode"];

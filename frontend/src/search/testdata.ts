@@ -4,17 +4,18 @@
 // 220 searches over the same cards (scripts/search-windows-expected.py).
 
 import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 import { SearchIndex } from "./engine";
 import type { SearchFile } from "./types";
 
-function gz<T>(path: URL): T {
+function gz<T>(file: string): T {
+  const path = resolve(dirname(fileURLToPath(import.meta.url)), file);
   return JSON.parse(gunzipSync(readFileSync(path)).toString("utf8")) as T;
 }
 
-export const searchFile = gz<SearchFile>(
-  new URL("./testdata/search-file.json.gz", import.meta.url),
-);
+export const searchFile = gz<SearchFile>("testdata/search-file.json.gz");
 
 let built: SearchIndex | null = null;
 
@@ -41,11 +42,9 @@ export interface WindowsExpected {
   searches: WindowsSearch[];
 }
 
-export const windowsExpected = gz<WindowsExpected>(
-  new URL("./testdata/windows-expected.json.gz", import.meta.url),
-);
+export const windowsExpected = gz<WindowsExpected>("testdata/windows-expected.json.gz");
 
 /** The test cards' Scryfall ids, by their place in the slice the Windows script read. */
 export const sliceIds: string[] = gz<{ id: string }[]>(
-  new URL("../../../server/src/test/resources/cards/default-cards-slice.json.gz", import.meta.url),
+  "../../../server/src/test/resources/cards/default-cards-slice.json.gz",
 ).map((card) => card.id);

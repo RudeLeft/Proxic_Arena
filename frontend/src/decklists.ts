@@ -8,7 +8,7 @@
 
 import { apiFetch } from "./auth";
 import { analyzeDeck } from "./deckStats";
-import type { CardDetails, WorkingLine } from "./workingDecks";
+import type { CardDetails, DeckFormat, WorkingLine } from "./workingDecks";
 
 export interface FoundPrinting {
   id: string;
@@ -48,6 +48,8 @@ export interface SkippedSection {
 export interface ReadList {
   /** From a "// Name" first line. */
   name: string | null;
+  /** Spec 0292 -- from "// Name (modern)". */
+  format: DeckFormat | null;
   lines: ListLine[];
   notFound: MissingLine[];
   skipped: SkippedSection[];
@@ -160,18 +162,19 @@ export interface PlacedLine {
 }
 
 /**
- * The downloaded file (Decision 154 Q4 A): a "// Name" line, then Deck and
+ * The downloaded file (Decision 154 Q4 A): a "// Name" line, with the deck's
+ * format in brackets as the Windows app wrote it (spec 0292), then Deck and
  * each line's printing, then Sideboard, Attractions and Contraptions when the
  * deck has them. Cards brought with the deck are not lines, so not written.
  */
-export function deckToText(name: string, lines: PlacedLine[]): string {
+export function deckToText(name: string, format: string | null, lines: PlacedLine[]): string {
   const parts: [string, PlacedLine[]][] = [
     ["Deck", lines.filter((l) => !l.line.sideboard && !l.section)],
     ["Sideboard", lines.filter((l) => l.line.sideboard)],
     ["Attractions", lines.filter((l) => !l.line.sideboard && l.section === "ATTRACTIONS")],
     ["Contraptions", lines.filter((l) => !l.line.sideboard && l.section === "CONTRAPTIONS")],
   ];
-  const out = [`// ${name}`];
+  const out = [`// ${name}${format ? ` (${format})` : ""}`];
   for (const [heading, part] of parts)
     if (heading === "Deck" || part.length > 0)
       out.push("", heading, ...part.map((l) => written(l.line)));

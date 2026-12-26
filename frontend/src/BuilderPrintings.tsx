@@ -6,7 +6,7 @@
 // set, year, number and artist; a click picks it. A printing with no picture
 // is greyed and marked "No picture", and a click on it says so (Decision 141
 // Q1). At first the picked printing is the one a quick add would take.
-// Spec 0283 adds Compare.
+// Spec 0283 adds Compare. Spec 0292: above the printings, where the card can be played.
 
 import { useEffect, useRef, useState } from "react";
 import { CloseMark } from "./battlefield/CloseMark";
@@ -35,6 +35,7 @@ export function BuilderPrintings({
   foldedRules,
   wanted,
   action = "Add 1 to the deck",
+  tokens = false,
   onAdd,
   compared,
   onCompare,
@@ -47,6 +48,8 @@ export function BuilderPrintings({
   wanted: string | null;
   /** Spec 0275 -- the button under the picked printing: Change printing's "Use this printing". */
   action?: string;
+  /** Spec 0294 -- the printings of the token of this name, not of a card named like it. */
+  tokens?: boolean;
   onAdd: (line: WorkingLine) => void;
   /** Spec 0283 -- the printings picked for comparing, and picking one (false: no room). No button without it. */
   compared?: ReadonlySet<string>;
@@ -64,7 +67,7 @@ export function BuilderPrintings({
 
   useEffect(() => {
     let current = true;
-    void printingsOf(name).then((found) => {
+    void printingsOf(name, tokens).then((found) => {
       if (!current) return;
       setFailed(found === null);
       setCard(found);
@@ -73,7 +76,7 @@ export function BuilderPrintings({
     return () => {
       current = false;
     };
-  }, [name, wanted, attempt]);
+  }, [name, wanted, tokens, attempt]);
 
   useEffect(() => window.current?.focus(), []);
 
@@ -184,6 +187,16 @@ export function BuilderPrintings({
               </div>
             </div>
             <div className="pa-db-printings">
+              {card.formats.length > 0 && (
+                <div className="pa-db-played-in">
+                  {card.formats.map((f) => (
+                    <p key={f.copies}>
+                      <span className="pa-db-label">{f.copies}</span>
+                      {f.formats.join(", ")}
+                    </p>
+                  ))}
+                </div>
+              )}
               {card.printings.map((p) => (
                 <button
                   key={p.id}

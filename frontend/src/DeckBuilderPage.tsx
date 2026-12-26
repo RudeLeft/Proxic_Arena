@@ -14,6 +14,8 @@
 // (BuilderCompare). Spec 0284: several decks open at once, each a tab beside
 // the page's title (BuilderTabs); a deck behind its tab stays as it was. Spec
 // 0287: a deck can have a format to be played in elsewhere; Search follows it.
+// Spec 0292: what is added is the printing on show, to the deck or its
+// sideboard, and the search is there again when the player comes back.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
@@ -27,13 +29,14 @@ import { DeckColumn, DeckList, type Adder, type OpenMain } from "./BuilderDeck";
 import { BuilderStats, type StatLine } from "./BuilderStats";
 import { linesOf, toggled, type Compared } from "./compare";
 import { statCardOf } from "./deckStats";
-import { defaultPrinting, lineOf, pictureOf, printingsOf } from "./printingPick";
+import { hasBack, pictureOf, printingToAdd, printingsOf, startTurn } from "./printingPick";
 import { CardZoom } from "./CardZoom";
 import type { DeckEntryView } from "./decks";
 import { LoadFailed } from "./LoadState";
 import { keepColumns, keptColumns, STARTING, type ListColumn } from "./listColumns";
 import type { ColumnKey, HeadingFilters } from "./search/columns";
 import { SearchClient, type Answer, type PagePrinting, type Sort } from "./search/client";
+import { fitting, keepSearch, keptSearch } from "./search/picks";
 import { DEFAULT_CRITERIA, inFormat, type Criteria } from "./search/types";
 import {
   copyWorkingDeck,
@@ -151,14 +154,19 @@ export default function DeckBuilderPage() {
   const [formats, setFormats] = useState<[string, string][]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
   const [arrived, setArrived] = useState<{ received: number; total: number } | null>(null);
-  const [criteria, setCriteria] = useState<Criteria>(DEFAULT_CRITERIA);
+  const [kept] = useState(keptSearch);
+  const [criteria, setCriteria] = useState<Criteria>(kept.criteria);
   const [answer, setAnswer] = useState<Answer | null>(null);
-  const [searched, setSearched] = useState<Criteria | null>(null);
-  const [view, setView] = useState<View>("pictures");
-  const [sort, setSort] = useState<Sort | null>(null);
+  const [searched, setSearched] = useState<Criteria | null>(kept.searched);
+  const [view, setView] = useState<View>(kept.view);
+  const [sort, setSort] = useState<Sort | null>(kept.sort);
   const [held, setHeld] = useState<Held | null>(null);
   // Spec 0286 -- the List's headings: their filters (until the next Search), and the player's columns.
-  const [filters, setFilters] = useState<HeadingFilters>({});
+  const [filters, setFilters] = useState<HeadingFilters>(kept.filters);
+  useEffect(
+    () => keepSearch({ criteria, searched, view, sort, filters }),
+    [criteria, searched, view, sort, filters],
+  );
   const [listColumns, setListColumns] = useState<ListColumn[]>(STARTING);
   useEffect(() => {
     let current = true;
@@ -175,9 +183,7 @@ export default function DeckBuilderPage() {
       client && searched ? client.values(searched, filters, column) : [],
     [client, searched, filters],
   );
-  const [printings, setPrintings] = useState<{ row: PagePrinting; wanted: string | null } | null>(
-    null,
-  );
+  const [printings, setPrintings] = useState<PagePrinting | null>(null);
   const [fromList, setFromList] = useState(false);
   const [zoom, setZoom] = useState<{ rows: PagePrinting[]; index: number } | null>(null);
   // Spec 0277 -- the open deck's main deck, and the deck stats window (the numbers as it opened).
@@ -209,7 +215,10 @@ export default function DeckBuilderPage() {
   useEffect(() => {
     if (!client || !ready) return;
     void client.search(criteria, { limit: 0 }).then((a) => {
-      if (a) setAnswer(a);
+      if (!a) return;
+      setAnswer(a);
+      // Another Search Scope or set type can take a pick off its list: it goes.
+      setCriteria((q) => (q === criteria ? fitting(q, a.vocabulary) : q));
     });
   }, [client, ready, criteria]);
 
@@ -244,12 +253,12 @@ export default function DeckBuilderPage() {
     if (!(await make(newWorkingDeck()))) making.current = false;
   };
 
-  /** The result's +: one copy of its default printing (Decision 141 Q2). */
-  const quickAdd = async (row: PagePrinting) => {
+  /** The result's + and Side +: one copy of the printing on show (Decision 169 Q1 A, Q2 A). */
+  const quickAdd = async (row: PagePrinting, sideboard: boolean) => {
     const found = await printingsOf(row.name);
-    const printing = found && defaultPrinting(found.printings);
-    if (found && printing) await add(lineOf(found.name, printing));
-    else setPrintings({ row, wanted: null });
+    const line = found && printingToAdd(found, row.id);
+    if (line) await add({ ...line, sideboard });
+    else setPrintings(row);
   };
 
   // -- comparing (spec 0283): the picks last through new searches, until Clear -----
@@ -338,6 +347,7 @@ export default function DeckBuilderPage() {
       // The search file holds rules text only folded for searching: a
       // picture that is not there shows the name and type line.
       typeLine: row.typeLine,
+      ...(hasBack(row.layout) ? { backArtUrl: pictureOf(row.id, false, 1) } : {}),
     })) ?? [];
 
   return (
@@ -378,6 +388,7 @@ export default function DeckBuilderPage() {
           loading={loading}
           formats={formats}
           deckFormat={deckFormat}
+          cards={view === "pictures"}
         />
         <BuilderResults
           client={client}
@@ -402,8 +413,8 @@ export default function DeckBuilderPage() {
             values,
           }}
           onView={setView}
-          onOpen={(row, wanted) => setPrintings({ row, wanted })}
-          onAdd={(row) => void quickAdd(row)}
+          onOpen={(row) => setPrintings(row)}
+          onAdd={(row, sideboard) => void quickAdd(row, sideboard)}
           onStats={openId && openMain && ready ? () => void showStats() : null}
           compared={compared}
           onCompare={(row) =>
@@ -423,6 +434,9 @@ export default function DeckBuilderPage() {
             <CompareBar
               picked={picked}
               refused={refused}
+              onAdd={(sideboard) => {
+                for (const c of picked) void add({ ...c.line, sideboard });
+              }}
               onTakeOut={(card) => compare(card)}
               onCompare={() => setComparing(true)}
               onClear={() => take([])}
@@ -478,10 +492,10 @@ export default function DeckBuilderPage() {
       )}
       {printings && (
         <BuilderPrintings
-          name={printings.row.name}
-          typeLine={printings.row.typeLine}
-          foldedRules={printings.row.foldedRules}
-          wanted={printings.wanted}
+          name={printings.name}
+          typeLine={printings.typeLine}
+          foldedRules={printings.foldedRules}
+          wanted={printings.id}
           onAdd={(line) => void add(line)}
           compared={compared}
           onCompare={compare}
@@ -505,6 +519,10 @@ export default function DeckBuilderPage() {
           index={zoom.index}
           onIndex={(index) => setZoom({ ...zoom, index })}
           onClose={() => setZoom(null)}
+          turnOf={(index) => {
+            const row = zoom.rows[index]!;
+            return startTurn(row.layout, row.typeLine, row.foldedRules);
+          }}
           meta={(_, index) => {
             const row = zoom.rows[index]!;
             return [row.setName ?? row.set.toUpperCase(), row.year, `No. ${row.number}`]

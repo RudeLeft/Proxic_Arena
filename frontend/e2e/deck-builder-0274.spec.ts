@@ -7,6 +7,8 @@
 // sort, a faded choice that can't be clicked, Advanced filters' tag, and
 // nothing cut, wrapped or overlapping. Spec 0283 adds comparing printings side
 // by side. Spec 0287 adds the formats: a deck built for Commander, and Search by it.
+// Spec 0292 adds the sideboard's +, adding every picked card, a search with no
+// card in it, and the search kept for the next visit.
 //
 // CI's stack holds no card list, so this file puts the cards it needs in it
 // for the run (psql in the stack's database, PROXIC_E2E_CONTAINER, as spec
@@ -328,7 +330,7 @@ for (const [width, height] of [
     await expect(faded).toHaveCSS("opacity", "0.35");
     if (big) await shot(page, "tags-and-faded-choices");
 
-    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await page.getByRole("button", { name: /^Search · / }).click();
     await expect(results(page).locator(".pa-db-results-count")).toHaveText(/^[\d,]+ cards?$/);
     // List: one row per printing, as many as Creature's count said.
     await results(page).getByRole("button", { name: "List" }).click();
@@ -345,17 +347,17 @@ for (const [width, height] of [
     const tester = await findTile(page, "Zzyzx Goblin Tester");
     await expect(tester.locator(".pa-db-band")).toHaveText("Can't be played yet");
     await tester.hover();
-    // +, the magnifier and Compare (spec 0283).
-    await expect(tester.locator(".pa-db-round")).toHaveCount(3);
+    // Side + and + (spec 0292), the magnifier and Compare (spec 0283).
+    await expect(tester.locator(".pa-db-round")).toHaveCount(4);
     if (big) await shot(page, "cant-be-played-yet-pointed-at");
-    // The +: one copy of its default printing.
-    await tester.getByRole("button", { name: "+" }).click();
+    // The +: one copy of the printing on show.
+    await tester.getByRole("button", { name: "+", exact: true }).click();
     await expect(await printingOf(page, "Zzyzx Goblin Tester")).toHaveText(
       "E74A 10 · Zzyzx Goblin Tester",
     );
     // The magnifier: Deck Depot's close-up.
     await tester.hover();
-    await tester.locator(".pa-db-round").nth(1).click();
+    await tester.locator(".pa-db-round").nth(2).click();
     await expect(page.locator(".pa-zoom-name")).toHaveText("Zzyzx Goblin Tester");
     await expect(page.locator(".pa-zoom-meta")).toHaveText("Test Set A · 2030 · No. 10");
     await page.keyboard.press("Escape");
@@ -448,7 +450,7 @@ for (const [width, height] of [
     sql(`UPDATE working_deck SET tab_position = NULL WHERE owner_user_id = '${userId(testUser)}'`);
     await page.goto("/deck-builder");
     await filters(page).getByPlaceholder("Part of a name").fill("zzyzx goblin");
-    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await page.getByRole("button", { name: /^Search · / }).click();
     const bar = page.locator(".pa-db-compare-bar");
     const pictures = bar.locator(".pa-db-compare-pick");
     const count = bar.locator(".pa-db-compare-count");
@@ -579,7 +581,7 @@ for (const height of [1080, 947]) {
     await signIn(page);
     await page.goto("/deck-builder");
     await filters(page).getByPlaceholder("Part of a name").fill("zzyzx");
-    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await page.getByRole("button", { name: /^Search · / }).click();
     const tiles = results(page).locator(".pa-db-tile");
     await expect(tiles.first().locator(".pa-db-card")).toBeVisible();
     const slider = results(page).locator(".pa-db-size input");
@@ -697,7 +699,7 @@ test("the List's columns: chosen, moved, sized, filtered by, and the same on ano
   const openList = async (on: Page) => {
     await on.goto("/deck-builder");
     await filters(on).getByPlaceholder("Part of a name").fill("zzyzx");
-    await on.getByRole("button", { name: "Search", exact: true }).click();
+    await on.getByRole("button", { name: /^Search · / }).click();
     await results(on).getByRole("button", { name: "List", exact: true }).click();
     await expect(results(on).locator(".pa-db-row").first()).toBeVisible();
   };
@@ -779,7 +781,7 @@ test("the List's columns: chosen, moved, sized, filtered by, and the same on ano
   await expect(tile(page, "Zzyzx Spark")).toBeVisible();
 
   // A new Search starts without them.
-  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page.getByRole("button", { name: /^Search · / }).click();
   await expect(tags).toHaveCount(0);
   await expect(count).toHaveText("9 cards");
 
@@ -863,13 +865,13 @@ test("a deck built for Commander: Search follows it, its check says what to fix,
   // Search by it: the Game Changers alone, then the banned.
   const count = results(page).locator(".pa-db-results-count");
   await chip(page, "Game Changers", "Only").click();
-  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page.getByRole("button", { name: /^Search · / }).click();
   await expect(count).toHaveText("1 card");
   await expect(tile(page, "Zzyzx Goblin Chieftain")).toBeVisible();
   await shot(page, "format-game-changers");
   await chip(page, "Game Changers", "Any").click();
   await chip(page, "Format", "Banned").click();
-  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page.getByRole("button", { name: /^Search · / }).click();
   await expect(tile(page, "Zzyzx Spark")).toBeVisible();
   await expect(count).toHaveText("1 card");
 
@@ -909,4 +911,80 @@ test("a deck built for Commander: Search follows it, its check says what to fix,
   await deck(page).getByRole("button", { name: "Any Format" }).click();
   await expect(bar).toHaveCount(0);
   await expect(format).toHaveText(/^Any/);
+});
+
+test("adding the printing on show, Side + and the picked cards; nothing fits, and what to take off; the search is there on coming back", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await signIn(page);
+  sql(`UPDATE working_deck SET tab_position = NULL WHERE owner_user_id = '${userId(testUser)}'`);
+  await page.goto("/deck-builder");
+  const name = filters(page).getByPlaceholder("Part of a name");
+  const search = filters(page).getByRole("button", { name: /^Search · / });
+  await name.fill("zzyzx goblin");
+  // The Chieftain, the Tester and the Scouts.
+  await expect(search).toHaveText(`Search · ${SCOUTS + 2} Cards`);
+  await search.click();
+
+  // The List is of printings: the Chieftain has 3.
+  await results(page).getByRole("button", { name: "List" }).click();
+  await expect(search).toHaveText(`Search · ${SCOUTS + 4} Printings`);
+  await results(page).getByRole("button", { name: "Pictures" }).click();
+  await tile(page, "Zzyzx Goblin Scout 1").hover();
+  await tile(page, "Zzyzx Goblin Scout 1").getByRole("button", { name: "Side +" }).click();
+  // Into the folded Sideboard bar, which counts it.
+  const side = deck(page).getByRole("button", { name: /Sideboard/ });
+  await expect(side).toHaveText(/Sideboard\s*1$/);
+  await side.click();
+  const lines = deck(page).locator(".pa-builder-card");
+  await expect(lines).toHaveText(["Zzyzx Goblin Scout 1"]);
+  await expect(page).toHaveURL(/deck=/);
+  made.push(new URL(page.url()).searchParams.get("deck")!);
+  await tile(page, "Zzyzx Goblin Scout 1").hover();
+  await shot(page, "side-plus");
+
+  // Two picked: 1 of each to the deck.
+  for (const i of [2, 3]) {
+    await tile(page, `Zzyzx Goblin Scout ${i}`).hover();
+    await tile(page, `Zzyzx Goblin Scout ${i}`).getByTitle("Compare").click();
+  }
+  const bar = page.locator(".pa-db-compare-bar");
+  await shot(page, "compare-bar-adds");
+  await bar.getByRole("button", { name: "Add 1 of Each" }).click();
+  await expect(lines).toHaveText([
+    "Zzyzx Goblin Scout 2",
+    "Zzyzx Goblin Scout 3",
+    "Zzyzx Goblin Scout 1",
+  ]);
+  await bar.getByRole("button", { name: "Clear" }).click();
+
+  // Nothing is a Zzyzx goblin with 99 power: the 99 is what to take off.
+  const power = filters(page).locator(".pa-db-pair input").first();
+  await power.fill("99");
+  await expect(search).toHaveText("Search · 0 Cards");
+  const advice = filters(page).locator(".pa-db-loosen");
+  await expect(advice).toContainText(`Without Power: 99 or more, ${SCOUTS + 2} do.`);
+  await shot(page, "nothing-fits");
+  await advice.getByRole("button", { name: "Take It Off" }).click();
+  await expect(search).toHaveText(`Search · ${SCOUTS + 2} Cards`);
+
+  // The note beside a filter, wholly in sight.
+  await filters(page).getByText("Contains", { exact: true }).hover();
+  const note = page.locator(".pa-db-filter-note");
+  await expect(note).toContainText("All of these colors, and maybe more.");
+  await shot(page, "filter-note");
+  const over = (await note.boundingBox())!;
+  expect(over.y + over.height).toBeLessThanOrEqual(1080);
+
+  // Away and back: the words, the results and the way they show are as they were.
+  await results(page).getByRole("button", { name: "List" }).click();
+  await page.locator(".pa-nav a", { hasText: "Deck Depot" }).click();
+  await expect(page).toHaveURL(/\/decks/);
+  await page.locator(".pa-nav a", { hasText: "Deck Builder" }).click();
+  await expect(name).toHaveValue("zzyzx goblin");
+  await expect(results(page).locator(".pa-db-results-count")).toHaveText(`${SCOUTS + 4} printings`);
+  await filters(page).getByRole("button", { name: "Clear" }).click();
+  await page.reload();
+  await expect(name).toHaveValue("");
 });

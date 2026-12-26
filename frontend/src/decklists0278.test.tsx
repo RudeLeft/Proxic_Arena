@@ -68,7 +68,7 @@ describe("spec 0278: the downloaded file (Decision 154 Q4 A)", () => {
 
   it("is the name line, Deck and each line's printing, then Sideboard and the side decks", () => {
     const coaster = { ...line(1, "Kiddie Coaster", "UNF", "219c"), section: "ATTRACTIONS" };
-    const text = deckToText("Rakdos Goblins", [
+    const text = deckToText("Rakdos Goblins", null, [
       line(4, "Goblin Guide", "ZEN", "126"),
       line(4, "Lightning Bolt", "PLST", "CLB-187"),
       line(2, "Fell the Profane // Fell Mire", "MH3", "244"),
@@ -92,11 +92,11 @@ describe("spec 0278: the downloaded file (Decision 154 Q4 A)", () => {
     ]);
   });
 
-  it("writes no empty heading but Deck, and a line with no printing by its name", () => {
-    const text = deckToText("Lands", [
+  it("writes no empty heading but Deck, and a line with no printing by its name; the format in brackets (spec 0292)", () => {
+    const text = deckToText("Lands", "modern", [
       { line: { quantity: 20, cardName: "Mountain" }, section: null },
     ]);
-    expect(text).toBe("// Lands\r\n\r\nDeck\r\n20 Mountain\r\n");
+    expect(text).toBe("// Lands (modern)\r\n\r\nDeck\r\n20 Mountain\r\n");
   });
 
   it("is named after the deck, with the characters Windows refuses replaced", () => {
@@ -244,6 +244,7 @@ function readOf(text: string): ReadList {
   });
   return {
     name: null,
+    format: null,
     lines,
     notFound,
     skipped: text.includes("Maybeboard") ? [{ line: 22, heading: "Maybeboard", lines: 2 }] : [],

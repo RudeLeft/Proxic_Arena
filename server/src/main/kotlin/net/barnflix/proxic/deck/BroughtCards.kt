@@ -30,14 +30,16 @@ data class Brought(
 internal object BroughtCards {
     private val JSON = Json { ignoreUnknownKeys = true }
 
-    /** What the cards of [rows] (the deck's lines, in order) bring, read through [cards]. */
+    /** What the cards of [rows] (the deck's lines, in order) bring, read through [cards]; [picks]: spec 0294. */
     fun of(
         rows: List<CheckRow>,
         cards: CheckCards,
+        picks: List<WorkingLine> = emptyList(),
     ): List<Brought> {
         val parts = rows.filter { it.contentKind == "card" }.map { it to parts(it.relatedParts) }
         val linked = cards.byIds(parts.flatMap { (_, p) -> p.mapNotNull { it.id } }.toSet())
-        return tokens(parts, cards) + roles(parts, linked) + melds(parts, linked) + faces(parts, linked)
+        return tokens(parts, cards, cards.tokensAt(picks)) + roles(parts, linked) + melds(parts, linked) +
+            faces(parts, linked)
     }
 
     /**
@@ -104,10 +106,11 @@ internal object BroughtCards {
     /** "Bruna" of "Bruna, the Fading Light": how "Meld result of" and "Specialize face of" name a card. */
     private fun short(name: String) = front(name).substringBefore(",").trim()
 
-    /** Ordinary tokens, one line per name, naming every card that makes it. */
+    /** Ordinary tokens, one line per name, naming every card that makes it, in the picture [picked] or Arena's. */
     private fun tokens(
         parts: List<Pair<CheckRow, List<Part>>>,
         cards: CheckCards,
+        picked: Map<String, CheckRow>,
     ): List<Brought> {
         val found = LinkedHashMap<String, Triple<Part, MutableList<String>, MutableList<UUID>>>()
         for ((row, list) in parts) {
@@ -131,7 +134,8 @@ internal object BroughtCards {
                         .lowercase(Locale.ROOT)
                         .replaceFirstChar { it.uppercase(Locale.ROOT) }
                         .ifEmpty { "Token" }
-                val picture = partIds.mapNotNull { ids[it] }.firstOrNull { it.hasPicture } ?: named[key]
+                val picture =
+                    picked[key] ?: partIds.mapNotNull { ids[it] }.firstOrNull { it.hasPicture } ?: named[key]
                 Brought(BroughtKind.TOKEN, part.name, "$kind, from ${makers.joinToString(", ")}", picture)
             }
     }

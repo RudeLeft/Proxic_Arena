@@ -97,6 +97,14 @@ export class SearchClient {
     return answer.type === "suggestions" ? answer.names : [];
   }
 
+  /** Spec 0292 -- how many cards, or printings, each of [criteria] finds. */
+  async counts(criteria: Criteria[], cards: boolean): Promise<number[]> {
+    await this.ready;
+    const id = ++this.nextId;
+    const answer = await this.ask(id, { type: "counts", id, criteria, cards });
+    return answer.type === "counts" ? answer.counts : criteria.map(() => 0);
+  }
+
   /**
    * Spec 0274 -- a Search: its results held in the worker, one per card or
    * every printing, in a List heading's order when [sort] names one. Answers

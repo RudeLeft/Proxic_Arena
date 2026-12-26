@@ -138,6 +138,9 @@ self.onmessage = (event: MessageEvent<WorkerAsk>) => {
     }
   } else if (ask.type === "suggest" && index !== null) {
     post({ type: "suggestions", id: ask.id, names: index.suggestions(ask.text) });
+  } else if (ask.type === "counts" && index !== null) {
+    const counts = ask.criteria.map((q) => index!.count(q, ask.cards));
+    post({ type: "counts", id: ask.id, counts });
   } else if (ask.type === "results" && index !== null) {
     const all = index.results(ask.criteria, ask.cards);
     let found = all;

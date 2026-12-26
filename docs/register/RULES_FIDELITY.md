@@ -173,6 +173,9 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0289 | Deck Pictures (Decision 167) | 100.2a, 100.4a (a deck's cards, copies and sideboard): none of them change, only which printing's picture a card shows | Faithful |
 | 0290 | One rule for capital letters (Decision 166) | Presentation only: how a title or a button is written; a card's printed words stay as printed | Faithful |
 | 0291 | Deck Depot leads to the Deck Builder; linked computers go (Decision 168) | Presentation only: where a deck is made and how it reaches Deck Depot; the checks a deck passes are the same | Faithful |
+| 0292 | Nothing missing in the Deck Builder (Decision 169) | 100.2a, 903.5b (how many copies each format allows) in a help for decks played elsewhere; Open Format (FMT-002) is unchanged | Faithful |
+| 0293 | Deck Pictures goes (Decision 170) | Presentation only: a one-time tool of the administrator's is removed; no deck changes | Faithful |
+| 0294 | A token's picture (Decision 169) | 111 (tokens): only which printing's picture a token wears; what it is comes from the engine | Faithful |
 
 ## Summary
 

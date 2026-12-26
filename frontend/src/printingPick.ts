@@ -31,16 +31,19 @@ export interface CardPrintings {
   name: string;
   /** Newest first. */
   printings: WindowPrinting[];
+  /** Spec 0292 -- the formats it can be played in, by how many copies a deck may hold. */
+  formats: { copies: string; formats: string[] }[];
 }
 
-/** Every printing of the card named exactly [name]; null when none or the server did not answer. */
+/** Every printing of the card (with [tokens], the token) named exactly [name]; null when none or the server did not answer. */
 export async function printingsOf(
   name: string,
+  tokens = false,
   fetchFn: typeof fetch = fetch,
 ): Promise<CardPrintings | null> {
   try {
     const response = await apiFetch(
-      `/api/cards/printings?name=${encodeURIComponent(name)}`,
+      `/api/cards/printings?name=${encodeURIComponent(name)}${tokens ? "&tokens=true" : ""}`,
       {},
       fetchFn,
     );
@@ -71,15 +74,18 @@ export function defaultPrinting(printings: readonly WindowPrinting[]): WindowPri
 }
 
 /**
- * The window's first pick: the printing a List row named, else the one a
- * quick add would take, else the newest.
+ * The window's first pick: the printing on show or named by a List row, when
+ * it has a picture, else the one a quick add would take, else the newest.
  */
 export function firstPick(
   printings: readonly WindowPrinting[],
   wanted: string | null,
 ): WindowPrinting | null {
   return (
-    printings.find((p) => p.id === wanted) ?? defaultPrinting(printings) ?? printings[0] ?? null
+    printings.find((p) => p.id === wanted && p.hasPicture) ??
+    defaultPrinting(printings) ??
+    printings[0] ??
+    null
   );
 }
 
@@ -92,6 +98,23 @@ export function lineOf(name: string, printing: WindowPrinting): WorkingLine {
     collectorNumber: printing.number,
   };
 }
+
+/**
+ * Spec 0292 (Decision 169 Q1 A) -- the deck line a result's + makes: the
+ * printing on show, [id], or the default one when that has no picture; null
+ * when no printing has one.
+ */
+export function printingToAdd(card: CardPrintings, id: string): WorkingLine | null {
+  const shown = card.printings.find((p) => p.id === id && p.hasPicture);
+  const printing = shown ?? defaultPrinting(card.printings);
+  return printing && lineOf(card.name, printing);
+}
+
+/** Spec 0292 -- a card of this layout has a second side with a picture of its own. */
+export const hasBack = (layout: string | null) =>
+  ["transform", "modal_dfc", "double_faced_token", "reversible_card", "art_series"].includes(
+    layout ?? "",
+  );
 
 /** "Eternal Masters · 2016 · No. 138": where a printing is from. */
 export function printingFacts(printing: WindowPrinting): string {

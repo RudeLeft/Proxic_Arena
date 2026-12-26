@@ -36,6 +36,7 @@ import javax.sql.DataSource
 //   PUT    /api/working-decks/columns         spec 0286: keep them; none puts the starting ones back
 //   POST   /api/working-decks/rules-texts     spec 0286: the rules texts of {ids}, for the List's column
 //   PUT    /api/working-decks/{id}/format     spec 0287: the format it is built for, {format} (none: any)
+//   PUT    /api/working-decks/{id}/token      spec 0294: the picture of one token it brings
 //   POST   /api/working-decks/details         spec 0287: the cards of {lines} in full, for the .json download
 //   GET    /api/working-decks/printing?name=  a card's default printing (Decision 141 Q2)
 //   GET    /api/working-decks/{id}            one, with its "changed since" count and the pictures it waits for
@@ -75,6 +76,8 @@ data class WorkingDeckView(
     val waits: List<String> = emptyList(),
     /** Spec 0287 -- the format it is built for; null for any format. */
     val format: DeckFormat? = null,
+    /** Spec 0294 -- the pictures picked for the tokens it brings, a line for each. */
+    val tokens: List<WorkingLine> = emptyList(),
 )
 
 @Serializable
@@ -147,13 +150,15 @@ fun Route.workingDeckRoutes(
         saveRoutes(desk)
         putRoute(desk)
         formatRoutes(desk, check)
+        tokenPictureRoute(desk)
         // Spec 0275 -- the deck column's warnings, groups and "Brought with the deck", for the lines as they are now.
         post("/check") {
             val body = runCatching { call.receive<CheckRequest>() }.getOrNull()
-            if (body == null || !valid(body.lines) || body.format?.let(Formats::isKey) == false) {
+            val lines = body?.run { valid(lines) && valid(tokens) } ?: false
+            if (body == null || !lines || body.format?.let(Formats::isKey) == false) {
                 return@post call.respondError(HttpStatusCode.BadRequest, "INVALID_REQUEST", UNCHECKED)
             }
-            call.respond(withContext(Dispatchers.IO) { check.check(body.lines, body.format) })
+            call.respond(withContext(Dispatchers.IO) { check.check(body.lines, body.format, body.tokens) })
         }
     }
     editRoute(desk)
@@ -169,6 +174,7 @@ internal class WorkingDesk(
     val tabs = WorkingDeckTabs(dataSource)
     val columns = ListColumns(dataSource)
     val formats = DeckFormats(dataSource)
+    val tokens = TokenPictures(dataSource)
     val cards = BuilderCards(dataSource)
 
     suspend fun view(
@@ -188,6 +194,7 @@ internal class WorkingDesk(
                 was?.let { WorkingDecks.changed(it, deck.lines) } ?: 0,
                 depot.waits(deck.lines),
                 deck.format?.let(Formats::of),
+                deck.tokens,
             )
         }
 
@@ -357,6 +364,7 @@ private const val UNCHECKED = "That deck list can't be checked."
 data class CheckRequest(
     val lines: List<WorkingLine> = emptyList(),
     val format: String? = null,
+    val tokens: List<WorkingLine> = emptyList(),
 )
 
 /** Decision 149 Q1 -- Edit on your own deck, Edit a copy on a deck shared with you. */

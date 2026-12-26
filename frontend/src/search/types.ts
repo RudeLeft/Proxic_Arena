@@ -202,6 +202,8 @@ export type NumberField = "cmc" | "power" | "toughness" | "loyalty" | "defense";
 /** The live counts: for every choice, how many printings picking it would leave. */
 export interface Context {
   resultCount: number;
+  /** Spec 0292 -- the cards those printings are of. */
+  cardCount: number;
   cardTypeCounts: Record<string, number>;
   supertypeCounts: Record<string, number>;
   subtypeCounts: Record<string, number>;

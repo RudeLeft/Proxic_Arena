@@ -192,6 +192,16 @@ test.beforeAll(() => {
     type: "Token Creature — Goblin",
     kind: "token",
   });
+  // Another printing of it, and a card of the same name, which is no token (spec 0294).
+  printing({
+    name: "Goblin",
+    set: "e75b",
+    number: "t9",
+    type: "Token Creature — Goblin",
+    kind: "token",
+    artist: `${MARK} B`,
+  });
+  printing({ name: "Goblin", number: "60", type: "Creature — Goblin" });
   printing({
     name: "Krenko, Mob Boss",
     number: "40",
@@ -470,6 +480,30 @@ test("two Krenkos only warn; Brisela, the Role sheet, the Goblin and five faces 
   ).toBeVisible();
   expect(await nothingCut(page)).toEqual([]);
   await shot(page, "brought-with-the-deck");
+
+  // Spec 0294: the Goblin's picture, picked from the token's own two printings, still there on coming back.
+  const change = brought.getByRole("button", { name: "Change Picture" });
+  await expect(change).toHaveCount(1);
+  await change.click();
+  const win = page.locator(".pa-db-window");
+  await expect(win.locator(".pa-db-printing")).toHaveCount(2);
+  await shot(page, "change-picture-window");
+  await win.locator(".pa-db-printing", { hasText: `${MARK} B` }).click();
+  await win.getByRole("button", { name: "Use This Picture" }).click();
+  await expect(win).toHaveCount(0);
+  await expect
+    .poll(() =>
+      sql(
+        `SELECT token_name || ' ' || set_code || ' ' || collector_number FROM working_deck_token WHERE working_deck_id = '${decks.brought!}'`,
+      ),
+    )
+    .toBe("Goblin E75B t9");
+  await page.reload();
+  await column(page)
+    .getByRole("button", { name: /Brought with the Deck/ })
+    .click();
+  await change.click();
+  await expect(win.locator(".pa-db-printing.pa-db-on")).toContainText(`${MARK} B`);
 });
 
 test("each line button ends Saved; the sideboard bar opens and closes", async ({ page }) => {

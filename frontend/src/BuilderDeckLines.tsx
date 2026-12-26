@@ -308,11 +308,14 @@ export function Folds({
   pointed,
   onPoint,
   actions,
+  onToken,
 }: {
   parts: FoldParts;
   pointed: string | null;
   onPoint: (p: Pointed | null) => void;
   actions: LineActions;
+  /** Spec 0294 -- Change Picture beside a token. */
+  onToken: (token: BroughtCard) => void;
 }) {
   const [open, setOpen] = useState<Fold | null>(null);
   const folds: [Fold, ReactNode][] = [["sideboard", <b>{count(parts.sideboard)}</b>]];
@@ -380,6 +383,11 @@ export function Folds({
                       <b>{b.name}</b>
                       <span>{b.why}</span>
                     </span>
+                    {b.token && (
+                      <button type="button" className="pa-btn pa-btn-sm" onClick={() => onToken(b)}>
+                        Change Picture
+                      </button>
+                    )}
                   </div>
                 ))}
                 <p className="pa-builder-fold-note">{BROUGHT_NOTE}</p>

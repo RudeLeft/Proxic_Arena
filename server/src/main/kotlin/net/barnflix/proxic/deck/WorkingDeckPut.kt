@@ -153,7 +153,8 @@ class WorkingDeckPut(
         val tokens =
             deckCheck
                 ?.let {
-                    BroughtPictures(cards, pictures, turn).fill(it.brought(kept), art, working.lines.size)
+                    val brought = it.brought(kept, working.tokens)
+                    BroughtPictures(cards, pictures, turn).fill(brought, art, working.lines.size)
                 }.orEmpty()
 
         val prepared =
@@ -214,7 +215,7 @@ class WorkingDeckPut(
             )
         }
 
-    /** Update: the Depot deck's cards and pictures replaced in place; its tokens, icon and shares stay. */
+    /** Update: the Depot deck's cards and pictures replaced in place; its icon and shares stay. */
     private fun replace(
         prepared: PreparedImport,
         working: WorkingDeck,
@@ -237,7 +238,11 @@ class WorkingDeckPut(
                     it.executeUpdate()
                 }
             }
-            // Its own token cards stay; what the deck's cards bring is added beside them (spec 0275).
+            // Its own token cards stay, but one now in another picture picked for it (spec 0294) is replaced;
+            // what the deck's cards bring is added beside them (spec 0275).
+            for (token in prepared.deck.tokens) {
+                if (working.tokens.any { it.names(token) }) dropOtherPicture(c, deckId, token)
+            }
             val held = heldTokens(c, deckId)
             val last = held.values.maxOrNull() ?: 0
             val brought =
@@ -350,6 +355,30 @@ private fun refusedBy(stops: DeckStops): PutResult.Refused {
         PutResult.Refused("CARDS_NOT_RESOLVED", "Some cards in this deck are not supported yet.", reasons)
     }
 }
+
+/** This pick is [token]'s printing. */
+private fun WorkingLine.names(token: DeckEntry) =
+    cardName.equals(token.name, ignoreCase = true) && setCode.equals(token.setCode, ignoreCase = true) &&
+        collectorNumber == token.collectorNumber
+
+/** Takes the deck's token of [token]'s name out, unless it is that printing already. */
+private fun dropOtherPicture(
+    c: Connection,
+    deckId: UUID,
+    token: DeckEntry,
+) = c
+    .prepareStatement(
+        """
+        DELETE FROM deck_token WHERE deck_id = ? AND lower(token_name) = lower(?)
+           AND (lower(set_code), collector_number) IS DISTINCT FROM (lower(?), ?)
+        """.trimIndent(),
+    ).use {
+        it.setObject(1, deckId)
+        it.setString(2, token.name)
+        it.setString(3, token.setCode)
+        it.setString(4, token.collectorNumber)
+        it.executeUpdate()
+    }
 
 /** The deck's own token cards: name (lowercase) to line. */
 private fun heldTokens(

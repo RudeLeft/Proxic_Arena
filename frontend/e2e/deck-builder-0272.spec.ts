@@ -230,7 +230,7 @@ test("checks 1, 2 and 6: a new deck is kept, saved through a lost connection, re
   // Spec 0274: search adds cards now. Mountain by its suggestion, then this file's printing of it.
   await page.getByPlaceholder("Part of a name").fill("mountain");
   await page.locator(".pa-db-suggestion", { hasText: /^Mountain$/ }).click();
-  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page.getByRole("button", { name: /^Search · / }).click();
   // (A stack with the full card list has its own Mountain beside this file's;
   // either one's window lists every printing named Mountain.)
   await page

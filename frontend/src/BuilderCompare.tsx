@@ -2,7 +2,8 @@
 // 160, Canvas 83). The bar along the bottom of Results holds the picked cards
 // (Q2 A); Compare opens the window: two to four cards in one row, five to
 // seven in two, each as big as fits, never scrolled (Q3 A). Under each card,
-// the copies in the main deck and the sideboard with − and + (Q4 A).
+// the copies in the main deck and the sideboard with − and + (Q4 A). Spec
+// 0292: the bar can add the picked cards too, 1 of each.
 
 import { useEffect, useRef, useState } from "react";
 import { CloseMark } from "./battlefield/CloseMark";
@@ -15,6 +16,7 @@ import { pictureOf, printingsOf } from "./printingPick";
 export function CompareBar({
   picked,
   refused,
+  onAdd,
   onTakeOut,
   onCompare,
   onClear,
@@ -22,6 +24,8 @@ export function CompareBar({
   picked: readonly Compared[];
   /** How often an eighth card was refused since the picks last changed. */
   refused: number;
+  /** Adds 1 of each to the deck, or to its sideboard. */
+  onAdd: (sideboard: boolean) => void;
   onTakeOut: (card: Compared) => void;
   onCompare: () => void;
   onClear: () => void;
@@ -50,17 +54,25 @@ export function CompareBar({
       <span className="pa-db-compare-count">
         {refused ? COMPARE_FULL : picked.length < COMPARE_MIN ? `${count}: pick one more` : count}
       </span>
-      <button
-        type="button"
-        className="pa-btn pa-btn-main"
-        disabled={picked.length < COMPARE_MIN}
-        onClick={onCompare}
-      >
-        Compare
-      </button>
-      <button type="button" className="pa-btn" onClick={onClear}>
-        Clear
-      </button>
+      <span className="pa-db-compare-buttons">
+        <button type="button" className="pa-btn pa-btn-sm" onClick={() => onAdd(false)}>
+          Add 1 of Each
+        </button>
+        <button
+          type="button"
+          className="pa-btn pa-btn-sm pa-btn-main"
+          disabled={picked.length < COMPARE_MIN}
+          onClick={onCompare}
+        >
+          Compare
+        </button>
+        <button type="button" className="pa-btn pa-btn-sm" onClick={() => onAdd(true)}>
+          To Sideboard
+        </button>
+        <button type="button" className="pa-btn pa-btn-sm" onClick={onClear}>
+          Clear
+        </button>
+      </span>
     </div>
   );
 }

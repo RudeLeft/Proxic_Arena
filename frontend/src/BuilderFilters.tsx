@@ -8,13 +8,31 @@
 // shows its live count in a small dark box; a choice that would leave nothing
 // is faded and can't be picked (one already picked stays removable); each
 // pick made in a list is a grey round-ended tag with an x (Q7 B). Search and
-// Clear stay at the bottom of the column.
+// Clear stay at the bottom of the column. Spec 0292: Search says how many fit,
+// and at none which pick to take off; a note says what each filter does.
 
 import { Sign } from "./Sign";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  COLOR_NOTES,
+  FADED,
+  FILTER_NOTES,
+  MATCH_NOTES,
+  PRODUCES_NOTES,
+  SCOPE_NOTES,
+} from "./filterNotes";
+import { FilterNote, noted } from "./FilterNote";
 import { CloseMark } from "./battlefield/CloseMark";
 import { ManaCost } from "./battlefield/ManaCost";
 import type { SearchClient } from "./search/client";
+import {
+  NUMBER_KEYS,
+  numberOf,
+  shownNumber,
+  toggled,
+  withColor,
+  withContent,
+} from "./search/picks";
 import {
   inFormat,
   type ColorMatch,
@@ -80,9 +98,6 @@ const WITHIN: [ColorMatch, string][] = [
   ["exact", "Exactly"],
 ];
 
-const toggled = (list: readonly string[], value: string) =>
-  list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
-
 /** The session remembers whether Advanced filters is open (the Windows app's). */
 const ADVANCED_KEY = "proxic.builder.advanced";
 
@@ -94,6 +109,8 @@ export interface FiltersProps {
   onChange: (next: Criteria) => void;
   onSearch: () => void;
   onClear: () => void;
+  /** Spec 0292 -- the results come as cards (Pictures), or printings (List). */
+  cards: boolean;
   /** While the card list loads: what to say instead of the filters. */
   loading: ReactNode | null;
   /** Spec 0287 -- [key, name] of every format, and the open deck's own (a key). */
@@ -105,13 +122,19 @@ export function BuilderFilters(props: FiltersProps) {
   const { criteria: q, context, vocabulary, onChange } = props;
   const [advanced, setAdvanced] = useState(() => sessionStorage.getItem(ADVANCED_KEY) === "1");
   const set = (patch: Partial<Criteria>) => onChange({ ...q, ...patch });
+  const column = useRef<HTMLElement | null>(null);
+  const fit = context && (props.cards ? context.cardCount : context.resultCount);
 
   return (
-    <section className="pa-db-filters">
+    <section className="pa-db-filters" ref={column}>
+      <FilterNote column={column} />
       <div className="pa-db-filters-scroll">
         {props.loading ?? (
           <>
-            <label className="pa-db-switch">
+            <label
+              className="pa-db-switch"
+              {...noted("Only Cards Arena Can Play", FILTER_NOTES.playable)}
+            >
               <input
                 type="checkbox"
                 checked={q.onlyPlayable}
@@ -120,7 +143,7 @@ export function BuilderFilters(props: FiltersProps) {
               <span className="pa-db-switch-track" />
               Only Cards Arena Can Play
             </label>
-            <Block label="Card Name">
+            <Block label="Card Name" note={FILTER_NOTES.name}>
               <CardName client={props.client} q={q} set={set} onSearch={props.onSearch} />
             </Block>
             <FormatFilter
@@ -134,10 +157,12 @@ export function BuilderFilters(props: FiltersProps) {
             <p className="pa-db-group">Type Line</p>
             <Block
               label="Supertype"
+              note={FILTER_NOTES.supertype}
               mode={
                 <Mode
                   value={q.supertypeMode}
                   choices={ANY_ALL_NONE}
+                  notes={MATCH_NOTES}
                   onPick={(m) => set({ supertypeMode: m })}
                 />
               }
@@ -151,10 +176,12 @@ export function BuilderFilters(props: FiltersProps) {
             </Block>
             <Block
               label="Card Type"
+              note={FILTER_NOTES.cardType}
               mode={
                 <Mode
                   value={q.cardTypeMode}
                   choices={ANY_ALL_NONE}
+                  notes={MATCH_NOTES}
                   onPick={(m) => set({ cardTypeMode: m })}
                 />
               }
@@ -168,10 +195,12 @@ export function BuilderFilters(props: FiltersProps) {
             </Block>
             <Block
               label="Subtype"
+              note={FILTER_NOTES.subtype}
               mode={
                 <Mode
                   value={q.subtypeMode}
                   choices={ANY_ALL_NONE}
+                  notes={MATCH_NOTES}
                   onPick={(m) => set({ subtypeMode: m })}
                 />
               }
@@ -184,11 +213,12 @@ export function BuilderFilters(props: FiltersProps) {
                 onChange={(subtypes) => set({ subtypes })}
               />
             </Block>
-            <Block label="Mana Color">
+            <Block label="Mana Color" note={FILTER_NOTES.color}>
               <Pips
                 picked={q.colors}
                 counts={context?.colorCounts}
-                onToggle={(c) => set({ colors: toggled(q.colors, c) })}
+                noColorless={q.colors.some((c) => c !== "C")}
+                onToggle={(c) => set({ colors: withColor(q.colors, c) })}
               />
               <div className="pa-db-modes">
                 <Mode
@@ -197,16 +227,18 @@ export function BuilderFilters(props: FiltersProps) {
                     ["identity", "Color Identity"],
                     ["colors", "Card Colors"],
                   ]}
+                  notes={SCOPE_NOTES}
                   onPick={(colorScope) => set({ colorScope })}
                 />
                 <Mode
                   value={q.colorMode}
                   choices={WITHIN}
+                  notes={COLOR_NOTES}
                   onPick={(colorMode) => set({ colorMode })}
                 />
               </div>
             </Block>
-            <Block label="Power / Toughness">
+            <Block label="Power / Toughness" note={FILTER_NOTES.stats}>
               <div className="pa-db-pair">
                 <Range field="power" q={q} context={context} set={set} />
                 <Range field="toughness" q={q} context={context} set={set} />
@@ -233,6 +265,15 @@ export function BuilderFilters(props: FiltersProps) {
           </>
         )}
       </div>
+      {fit === 0 && props.loading === null && (
+        <Loosen
+          client={props.client}
+          q={q}
+          cards={props.cards}
+          tags={[...basicTags(q, props.formats), ...advancedTags(q, vocabulary)]}
+          onChange={onChange}
+        />
+      )}
       <div className="pa-db-filters-foot">
         <button
           type="button"
@@ -241,6 +282,8 @@ export function BuilderFilters(props: FiltersProps) {
           onClick={props.onSearch}
         >
           Search
+          {fit !== null &&
+            ` · ${fmt(fit)} ${props.cards ? (fit === 1 ? "Card" : "Cards") : fit === 1 ? "Printing" : "Printings"}`}
         </button>
         <button
           type="button"
@@ -252,6 +295,63 @@ export function BuilderFilters(props: FiltersProps) {
         </button>
       </div>
     </section>
+  );
+}
+
+/**
+ * Spec 0292 (Decision 169 Q5 A) -- nothing fits: which one pick, taken off,
+ * gives back the most.
+ */
+function Loosen({
+  client,
+  q,
+  cards,
+  tags,
+  onChange,
+}: {
+  client: SearchClient | null;
+  q: Criteria;
+  cards: boolean;
+  tags: TagItem[];
+  onChange: (next: Criteria) => void;
+}) {
+  const [best, setBest] = useState<{ q: Criteria; label: string; next: Criteria; n: number }>();
+  const without = useRef<{ label: string; next: Criteria }[]>([]);
+  without.current = tags.map((t) => ({ label: t.label, next: t.clear(q) }));
+  useEffect(() => {
+    let current = true;
+    const tried = without.current;
+    void client
+      ?.counts(
+        tried.map((t) => t.next),
+        cards,
+      )
+      .then((counts) => {
+        const n = Math.max(0, ...counts);
+        const pick = tried[counts.indexOf(n)];
+        if (current) setBest(n > 0 && pick ? { q, ...pick, n } : undefined);
+      });
+    return () => {
+      current = false;
+    };
+  }, [client, q, cards]);
+  return (
+    <div className="pa-db-loosen">
+      <p>
+        No card fits these filters.
+        {best?.q === q && (
+          <>
+            {" "}
+            Without <b>{best.label}</b>, {fmt(best.n)} {best.n === 1 ? "does" : "do"}.
+          </>
+        )}
+      </p>
+      {best?.q === q && (
+        <button type="button" className="pa-btn pa-btn-sm" onClick={() => onChange(best.next)}>
+          Take It Off
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -299,7 +399,7 @@ function FormatFilter({
   const name = q.fmt && (formats.find(([key]) => key === q.fmt)?.[1] ?? q.fmt);
   return (
     <>
-      <Block label="Format">
+      <Block label="Format" note={FILTER_NOTES.format}>
         <div className="pa-db-picker pa-db-format">
           <button type="button" className="pa-db-picker-open" onClick={() => setOpen(!open)}>
             <span className={name ? "pa-db-format-picked" : undefined}>
@@ -348,7 +448,7 @@ function FormatFilter({
         )}
       </Block>
       {q.fmt === "commander" && (
-        <Block label="Game Changers">
+        <Block label="Game Changers" note={FILTER_NOTES.gameChangers}>
           <div className="pa-db-chips">
             {GAME_CHANGERS.map(([key, label]) => (
               <Chip
@@ -368,15 +468,18 @@ function FormatFilter({
 
 function Block({
   label,
+  note,
   mode,
   children,
 }: {
   label: string;
+  /** Spec 0292 -- what it does, for its note. */
+  note: string;
   mode?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <div className="pa-db-block">
+    <div className="pa-db-block" {...noted(label, note)}>
       <div className="pa-db-block-head">
         <span className="pa-db-label">{label}</span>
         {mode}
@@ -389,10 +492,12 @@ function Block({
 function Mode<T extends string>({
   value,
   choices,
+  notes,
   onPick,
 }: {
   value: T;
   choices: readonly (readonly [T, string])[];
+  notes: Record<T, string>;
   onPick: (value: T) => void;
 }) {
   return (
@@ -402,6 +507,7 @@ function Mode<T extends string>({
           key={key}
           type="button"
           className={`pa-db-mode-btn${key === value ? " pa-db-on" : ""}`}
+          {...noted(label, notes[key])}
           onClick={() => onPick(key)}
         >
           {label}
@@ -423,11 +529,13 @@ function Chip({
   count: number | undefined;
   onToggle: () => void;
 }) {
+  const faded = !on && count === 0;
   return (
     <button
       type="button"
       className={`pa-db-chip${on ? " pa-db-on" : ""}`}
-      disabled={!on && count === 0}
+      disabled={faded}
+      {...(faded ? noted(label, FADED) : {})}
       onClick={onToggle}
     >
       {label}
@@ -465,10 +573,13 @@ function Chips({
 function Pips({
   picked,
   counts,
+  noColorless = false,
   onToggle,
 }: {
   picked: readonly string[];
   counts: Record<string, number> | undefined;
+  /** A color is picked, so Colorless can't be (spec 0292). */
+  noColorless?: boolean;
   onToggle: (colour: string) => void;
 }) {
   return (
@@ -476,17 +587,21 @@ function Pips({
       {COLOURS.map((c) => {
         const on = picked.includes(c);
         const count = counts?.[c] ?? 0;
+        const kept = c === "C" && noColorless;
+        const faded = kept || (!on && counts !== undefined && count === 0);
+        const name = COLOUR_NAMES[c]!;
         return (
           <button
             key={c}
             type="button"
             className={`pa-db-pip pa-db-pip-${c.toLowerCase()}${on ? " pa-db-on" : ""}`}
-            disabled={!on && counts !== undefined && count === 0}
-            title={COLOUR_NAMES[c]}
+            disabled={faded}
+            title={name}
+            {...(kept ? noted(name, FILTER_NOTES.colorless) : faded ? noted(name, FADED) : {})}
             onClick={() => onToggle(c)}
           >
             <ManaCost cost={`{${c}}`} />
-            {counts && <i className="pa-db-count">{fmt(count)}</i>}
+            {counts && !kept && <i className="pa-db-count">{fmt(count)}</i>}
           </button>
         );
       })}
@@ -614,20 +729,32 @@ function Picker({
   );
 }
 
-const RANGE_KEYS: Record<NumberField, [keyof Criteria, keyof Criteria]> = {
-  cmc: ["cmcMin", "cmcMax"],
-  power: ["powerMin", "powerMax"],
-  toughness: ["toughnessMin", "toughnessMax"],
-  loyalty: ["loyaltyMin", "loyaltyMax"],
-  defense: ["defenseMin", "defenseMax"],
-};
-
-/** A number's text as typed; "" when empty or not a number. */
-const numberOf = (text: string): number | null => {
-  const n = Number(text.replace("−", "-"));
-  return text.trim() === "" || Number.isNaN(n) ? null : n;
-};
-const shownNumber = (n: number) => (n < 0 ? `−${-n}` : String(n));
+/** One number box. It keeps what is typed until it is left, so "-1" and "0.5" can be typed (spec 0292). */
+function NumberBox({
+  value,
+  placeholder = "",
+  onChange,
+}: {
+  value: number | null;
+  placeholder?: string;
+  onChange: (value: number | null) => void;
+}) {
+  const [typed, setTyped] = useState<string | null>(null);
+  const kept = value === null ? "" : shownNumber(value);
+  return (
+    <input
+      className="pa-input pa-db-num"
+      inputMode="decimal"
+      value={typed !== null && numberOf(typed) === value ? typed : kept}
+      placeholder={placeholder}
+      onChange={(e) => {
+        setTyped(e.target.value);
+        onChange(numberOf(e.target.value));
+      }}
+      onBlur={() => setTyped(null)}
+    />
+  );
+}
 
 /** Two number boxes; their empty boxes show the range still possible. */
 function Range({
@@ -641,7 +768,7 @@ function Range({
   context: Context | null;
   set: (patch: Partial<Criteria>) => void;
 }) {
-  const [minKey, maxKey] = RANGE_KEYS[field];
+  const [minKey, maxKey] = NUMBER_KEYS[field];
   const range = context?.numericRanges[field] ?? null;
   return (
     <NumberPair
@@ -666,21 +793,20 @@ function NumberPair({
 }) {
   return (
     <span className="pa-db-nums">
-      <input
-        className="pa-input pa-db-num"
-        inputMode="decimal"
-        value={min === null ? "" : shownNumber(min)}
+      <NumberBox
+        value={min}
         placeholder={range ? shownNumber(range[0]) : ""}
-        onChange={(e) => onChange(numberOf(e.target.value), max)}
+        onChange={(n) => onChange(n, max)}
       />
       to
-      <input
-        className="pa-input pa-db-num"
-        inputMode="decimal"
-        value={max === null ? "" : shownNumber(max)}
+      <NumberBox
+        value={max}
         placeholder={range ? shownNumber(range[1]) : ""}
-        onChange={(e) => onChange(min, numberOf(e.target.value))}
+        onChange={(n) => onChange(min, n)}
       />
+      {min !== null && max !== null && min > max && (
+        <span className="pa-db-nums-wrong">The first number is above the second.</span>
+      )}
     </span>
   );
 }
@@ -699,7 +825,15 @@ function CardName({
 }) {
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [focused, setFocused] = useState(false);
+  /** The suggestion the arrow keys are on; -1: none, Enter searches for what is typed. */
+  const [at, setAt] = useState(-1);
+  const open = focused && suggestions.length > 0;
+  const take = (name: string) => {
+    set({ name: "", names: q.names.includes(name) ? q.names : [...q.names, name] });
+    setFocused(false);
+  };
   useEffect(() => {
+    setAt(-1);
     let current = true;
     if (!client || !q.name.trim()) {
       setSuggestions([]);
@@ -718,28 +852,42 @@ function CardName({
         className="pa-input"
         value={q.name}
         placeholder="Part of a name"
-        onChange={(e) => set({ name: e.target.value })}
+        onChange={(e) => {
+          setFocused(true);
+          set({ name: e.target.value });
+        }}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         onKeyDown={(event) => {
           if (event.key === "Enter") {
+            const name = open ? suggestions[at] : undefined;
+            if (name) take(name);
+            else {
+              setFocused(false);
+              onSearch();
+            }
+          } else if (open && event.key === "Escape") {
             setFocused(false);
-            onSearch();
+          } else if (open && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+            event.preventDefault();
+            // One place before the first name is the box itself.
+            const places = suggestions.length + 1;
+            const by = event.key === "ArrowDown" ? 1 : -1;
+            setAt(((at + 1 + by + places) % places) - 1);
           }
         }}
       />
-      {focused && suggestions.length > 0 && (
+      {open && (
         <div className="pa-db-suggestions">
-          {suggestions.map((name) => (
+          {suggestions.map((name, i) => (
             <button
               key={name}
               type="button"
-              className="pa-db-suggestion"
+              className={`pa-db-suggestion${i === at ? " pa-db-on" : ""}`}
               // Before the box loses focus, so the list is still there to click.
               onMouseDown={(event) => {
                 event.preventDefault();
-                set({ name: "", names: q.names.includes(name) ? q.names : [...q.names, name] });
-                setFocused(false);
+                take(name);
               }}
             >
               {name}
@@ -812,24 +960,26 @@ function Advanced({
   return (
     <div className="pa-db-advanced-body">
       <p className="pa-db-group">Search Scope</p>
-      <div className="pa-db-block">
+      <div className="pa-db-block" {...noted("Search Scope", FILTER_NOTES.scope)}>
         <Chips
           values={CONTENT}
           picked={q.contentTypes}
           counts={context?.contentCounts}
-          onToggle={(v) => set({ contentTypes: toggled(q.contentTypes, v) })}
+          onToggle={(v) => set({ contentTypes: withContent(q.contentTypes, v) })}
         />
       </div>
       <p className="pa-db-group">Mana</p>
-      <Block label="Mana Value">
+      <Block label="Mana Value" note={FILTER_NOTES.manaValue}>
         <Range field="cmc" q={q} context={context} set={set} />
       </Block>
       <Block
         label="Mana Produced"
+        note={FILTER_NOTES.produced}
         mode={
           <Mode
             value={q.producesMode}
             choices={WITHIN}
+            notes={PRODUCES_NOTES}
             onPick={(producesMode) => set({ producesMode })}
           />
         }
@@ -842,8 +992,14 @@ function Advanced({
       </Block>
       <Block
         label="Mana Symbols in Cost"
+        note={FILTER_NOTES.symbols}
         mode={
-          <Mode value={q.pipMode} choices={ANY_ALL_NONE} onPick={(pipMode) => set({ pipMode })} />
+          <Mode
+            value={q.pipMode}
+            choices={ANY_ALL_NONE}
+            notes={MATCH_NOTES}
+            onPick={(pipMode) => set({ pipMode })}
+          />
         }
       >
         <Pips
@@ -853,21 +1009,18 @@ function Advanced({
         />
         <span className="pa-db-nums pa-db-minimum">
           At least
-          <input
-            className="pa-input pa-db-num"
-            inputMode="numeric"
-            value={q.pipMin === null ? "" : String(q.pipMin)}
-            onChange={(e) => set({ pipMin: numberOf(e.target.value) })}
-          />
+          <NumberBox value={q.pipMin} onChange={(pipMin) => set({ pipMin })} />
           symbols
         </span>
       </Block>
       <Block
         label="Mana Cost Features"
+        note={FILTER_NOTES.costFeatures}
         mode={
           <Mode
             value={q.manaFeatureMode}
             choices={ANY_ALL_NONE}
+            notes={MATCH_NOTES}
             onPick={(manaFeatureMode) => set({ manaFeatureMode })}
           />
         }
@@ -880,18 +1033,20 @@ function Advanced({
         />
       </Block>
       <p className="pa-db-group">Card</p>
-      <Block label="Loyalty">
+      <Block label="Loyalty" note={FILTER_NOTES.loyalty}>
         <Range field="loyalty" q={q} context={context} set={set} />
       </Block>
-      <Block label="Defense">
+      <Block label="Defense" note={FILTER_NOTES.defense}>
         <Range field="defense" q={q} context={context} set={set} />
       </Block>
       <Block
         label="Mechanics"
+        note={FILTER_NOTES.mechanics}
         mode={
           <Mode
             value={q.keywordMode}
             choices={ANY_ALL_NONE}
+            notes={MATCH_NOTES}
             onPick={(keywordMode) => set({ keywordMode })}
           />
         }
@@ -906,10 +1061,12 @@ function Advanced({
       </Block>
       <Block
         label="Rules Text"
+        note={FILTER_NOTES.rules}
         mode={
           <Mode
             value={q.textMode}
             choices={ANY_ALL_NONE}
+            notes={MATCH_NOTES}
             onPick={(textMode) => set({ textMode })}
           />
         }
@@ -918,6 +1075,7 @@ function Advanced({
       </Block>
       <Block
         label="Card Form"
+        note={FILTER_NOTES.form}
         mode={
           <Mode
             value={q.layoutMode}
@@ -925,6 +1083,7 @@ function Advanced({
               ["any", "Any"],
               ["none", "None"],
             ]}
+            notes={MATCH_NOTES}
             onPick={(layoutMode) => set({ layoutMode })}
           />
         }
@@ -942,10 +1101,12 @@ function Advanced({
       </Block>
       <Block
         label="Special Properties"
+        note={FILTER_NOTES.special}
         mode={
           <Mode
             value={q.specialPropertyMode}
             choices={ANY_ALL_NONE}
+            notes={MATCH_NOTES}
             onPick={(specialPropertyMode) => set({ specialPropertyMode })}
           />
         }
@@ -958,7 +1119,7 @@ function Advanced({
         />
       </Block>
       <p className="pa-db-group">Printing &amp; Status</p>
-      <Block label="Printings">
+      <Block label="Printings" note={FILTER_NOTES.printings}>
         <Chips
           values={GAMES}
           picked={q.games}
@@ -997,7 +1158,7 @@ function Advanced({
           onChange={(setCodes) => set({ setCodes: setCodes.length > 0 ? setCodes : null })}
         />
       </Block>
-      <Block label="Rarity">
+      <Block label="Rarity" note={FILTER_NOTES.rarity}>
         <Chips
           values={(vocabulary?.rarities ?? []).map((v) => [v, cap(v)])}
           picked={q.rarities}
@@ -1005,7 +1166,7 @@ function Advanced({
           onToggle={(v) => set({ rarities: toggled(q.rarities, v) })}
         />
       </Block>
-      <Block label="Released">
+      <Block label="Released" note={FILTER_NOTES.released}>
         <NumberPair
           min={q.releasedFrom}
           max={q.releasedTo}
@@ -1015,10 +1176,12 @@ function Advanced({
       </Block>
       <Block
         label="Product / Status"
+        note={FILTER_NOTES.status}
         mode={
           <Mode
             value={q.statusPropertyMode}
             choices={ANY_ALL_NONE}
+            notes={MATCH_NOTES}
             onPick={(statusPropertyMode) => set({ statusPropertyMode })}
           />
         }
@@ -1040,6 +1203,39 @@ const rangeWords = (from: number | null, to: number | null) =>
     : from !== null
       ? `${shownNumber(from)} or more`
       : `${shownNumber(to!)} or less`;
+
+/** Spec 0292 -- the picks above Advanced Filters, each by what the page calls it. */
+export function basicTags(q: Criteria, formats: [string, string][]): TagItem[] {
+  const tags: TagItem[] = [];
+  const tag = (label: string, patch: (c: Criteria) => Partial<Criteria>) =>
+    tags.push({ label, clear: (c) => ({ ...c, ...patch(c) }) });
+  const many = (key: "names" | "supertypes" | "cardTypes" | "subtypes" | "colors") => {
+    for (const v of q[key])
+      tag(key === "colors" ? COLOUR_NAMES[v]! : v, (c) => ({
+        [key]: c[key].filter((x) => x !== v),
+      }));
+  };
+  if (q.onlyPlayable) tag("Only Cards Arena Can Play", () => ({ onlyPlayable: false }));
+  if (q.name.trim()) tag(`“${q.name.trim()}”`, () => ({ name: "" }));
+  many("names");
+  if (q.fmt !== null) {
+    const name = formats.find(([key]) => key === q.fmt)?.[1] ?? q.fmt;
+    tag(name, (c) => inFormat(c, null));
+  }
+  if (q.gameChangers !== "any") tag("Game Changers", () => ({ gameChangers: "any" }));
+  many("supertypes");
+  many("cardTypes");
+  many("subtypes");
+  many("colors");
+  if (q.powerMin !== null || q.powerMax !== null)
+    tag(`Power: ${rangeWords(q.powerMin, q.powerMax)}`, () => ({ powerMin: null, powerMax: null }));
+  if (q.toughnessMin !== null || q.toughnessMax !== null)
+    tag(`Toughness: ${rangeWords(q.toughnessMin, q.toughnessMax)}`, () => ({
+      toughnessMin: null,
+      toughnessMax: null,
+    }));
+  return tags;
+}
 
 /**
  * Decision 150 Q6 A -- with Advanced filters closed, every pick made inside
@@ -1071,7 +1267,11 @@ export function advancedTags(q: Criteria, vocabulary: Vocabulary | null): TagIte
   const named = (list: [string, string][]) => (v: string) => list.find(([k]) => k === v)?.[1] ?? v;
   const setNames = new Map(vocabulary?.sets ?? []);
   if (q.contentTypes.join() !== "card")
-    many("Search Scope", "contentTypes", q.contentTypes, named(CONTENT));
+    for (const v of q.contentTypes)
+      tags.push({
+        label: `Search Scope: ${named(CONTENT)(v)}`,
+        clear: (c) => ({ ...c, contentTypes: withContent(c.contentTypes, v) }),
+      });
   range("Mana Value", "cmcMin", "cmcMax");
   many("Mana Produced", "produces", q.produces, (v) => COLOUR_NAMES[v] ?? v);
   many("Mana Symbols", "pips", q.pips, (v) => COLOUR_NAMES[v] ?? v);

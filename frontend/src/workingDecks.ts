@@ -43,6 +43,8 @@ export interface WorkingDeck {
   waits: string[];
   /** Spec 0287 -- the format it is built for, to play elsewhere; null for any. */
   format?: DeckFormat | null;
+  /** Spec 0294 -- the pictures picked for the tokens it brings, a line for each. */
+  tokens?: WorkingLine[];
 }
 
 /** A format by Scryfall's key, and its name. */
@@ -317,6 +319,8 @@ export interface BroughtCard {
   name: string;
   why: string;
   printingId: string | null;
+  /** Spec 0294 -- a token, whose picture a player can pick. */
+  token?: boolean;
 }
 
 export interface DeckCheck {
@@ -340,16 +344,17 @@ export interface FormatCheck {
   gameChangers: string[];
 }
 
-/** The check of [lines] as they are now, and of [format] (a key); null when the server did not answer. */
+/** The check of [lines] as they are now, of [format] (a key), its tokens in the pictures of [tokens]; null when the server did not answer. */
 export async function checkDeck(
   lines: WorkingLine[],
   format: string | null = null,
+  tokens: WorkingLine[] = [],
   fetchFn: typeof fetch = fetch,
 ): Promise<DeckCheck | null> {
   try {
     const response = await apiFetch(
       "/api/working-decks/check",
-      { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ lines, format }) },
+      { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ lines, format, tokens }) },
       fetchFn,
     );
     return response.ok ? await body<DeckCheck>(response) : null;
@@ -368,6 +373,24 @@ export async function saveFormat(
     const response = await apiFetch(
       `/api/working-decks/${id}/format`,
       { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify({ format }) },
+      fetchFn,
+    );
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+/** Spec 0294 -- the picture of a token the deck brings: a line naming it and its printing. */
+export async function saveToken(
+  id: string,
+  token: WorkingLine,
+  fetchFn: typeof fetch = fetch,
+): Promise<boolean> {
+  try {
+    const response = await apiFetch(
+      `/api/working-decks/${id}/token`,
+      { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify(token) },
       fetchFn,
     );
     return response.ok;

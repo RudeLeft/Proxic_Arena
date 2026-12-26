@@ -29,6 +29,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
@@ -309,6 +310,88 @@ class WorkingDeckCheckTest {
         )
         assertTrue(seen.brought.all { it.printingId != null }, "each with a picture to bring: ${seen.brought}")
         assertEquals("CREATURE", seen.cards[12]!!.category)
+    }
+
+    @Test
+    fun `spec 0294 -- a token wears the picture picked for it, in the check, in Deck Depot and in a copy`() {
+        val krenko = printingOf("Krenko, Mob Boss")
+        // The test cards have one Goblin token: a second printing of it.
+        sql(
+            """
+            CREATE TEMP TABLE g AS SELECT * FROM card_printing WHERE name = 'Goblin' AND content_kind = 'token';
+            UPDATE g SET id = gen_random_uuid(), collector_number = '99';
+            INSERT INTO card_printing SELECT * FROM g;
+            """.trimIndent(),
+        )
+        val goblins =
+            query(
+                "SELECT name, set_code, collector_number, id FROM card_printing WHERE name = 'Goblin' " +
+                    "AND content_kind = 'token' AND image_png IS NOT NULL ORDER BY set_code, collector_number",
+            ) { WorkingLine(1, it.getString(1), it.getString(2), it.getString(3)) to it.getString(4) }
+        val lines =
+            (1 until 15).map { line(it) } +
+                WorkingLine(4, krenko.first, krenko.second.uppercase(), numberOf(krenko))
+        copied(krenko.second, numberOf(krenko))
+        goblins.forEach { (g, _) -> copied(g.setCode!!, g.collectorNumber!!) }
+        val check = WorkingDeckCheck(dataSource) { null }
+
+        fun shown(tokens: List<WorkingLine>) =
+            check
+                .check(lines, tokens = tokens)
+                .brought
+                .single { it.name == "Goblin" }
+        val usual = shown(emptyList())
+        assertTrue(usual.token)
+        val (pick, picture) = goblins.first { it.second != usual.printingId }
+        assertEquals(picture, shown(listOf(pick)).printingId)
+        assertEquals(usual, shown(listOf(pick.copy(collectorNumber = "0"))), "no such printing: Arena's own")
+
+        val id = working(lines)
+        val picks = TokenPictures(dataSource)
+        assertTrue(picks.pick(rude, id, pick))
+        assertFalse(picks.pick(UUID.randomUUID(), id, pick), "another player's deck")
+
+        fun put(update: Boolean) =
+            WorkingDeckPut(dataSource, checker("words"), null, deckCheck = check).let {
+                assertIs<PutResult.Put>(runBlocking { it.put(rude, id, update, name = null) })
+            }
+        val made = put(update = false)
+
+        fun inDepot() =
+            query(
+                "SELECT set_code, collector_number, art_sha256 FROM deck_token " +
+                    "WHERE deck_id = '${made.deckId}' AND token_name = 'Goblin'",
+            ) {
+                Triple(it.getString(1).lowercase(), it.getString(2), it.getString(3))
+            }.single()
+
+        fun wearing(line: WorkingLine) =
+            query(
+                "SELECT full_sha256 FROM card_picture c JOIN card_printing p ON p.id = c.printing_id " +
+                    "WHERE p.set_code = '${line.setCode}' AND p.collector_number = '${line.collectorNumber}'",
+            ) { Triple(line.setCode!!.lowercase(), line.collectorNumber!!, it.getString(1)) }.first()
+        assertEquals(wearing(pick), inDepot())
+
+        // Another picture, and Update: the deck's own token changes, its version (and so its record) stays.
+        val other = goblins.first { it.first != pick }.first
+        assertTrue(picks.pick(rude, id, other.copy(cardName = "goblin")))
+        put(update = true)
+        assertEquals(wearing(other), inDepot())
+        assertEquals(1, query("SELECT version FROM imported_deck") { it.getInt(1) }.single())
+
+        // A picture of its own that came with the deck stays when Update has none to put in its place.
+        sql("UPDATE deck_token SET collector_number = 'own' WHERE token_name = 'Goblin'")
+        assertTrue(picks.pick(rude, id, other.copy(collectorNumber = "own")))
+        put(update = true)
+        assertEquals("own", inDepot().second)
+        sql("UPDATE deck_token SET collector_number = '${other.collectorNumber}' WHERE token_name = 'Goblin'")
+        assertTrue(picks.pick(rude, id, other))
+
+        // A copy of it, from Deck Depot or from its tab, has the picture too.
+        for (copy in listOf(decks.editCopy(rude, made.deckId)!!, WorkingDeckTabs(dataSource).copy(rude, id)!!)) {
+            val kept = decks.get(rude, copy)!!.tokens.single { it.cardName.equals("Goblin", ignoreCase = true) }
+            assertEquals(wearing(other), wearing(kept.copy(setCode = kept.setCode!!.lowercase())))
+        }
     }
 
     /** Spec 0287: each card of a deck in the live list, by its name. */

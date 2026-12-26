@@ -60,7 +60,7 @@ export function fetchAhead(urls: Iterable<string>): void {
 }
 
 /** The close-up URL for a card picture's table URL. */
-export const closeUpOf = (url: string) => `${url}?size=full`;
+export const closeUpOf = (url: string) => `${url}${url.includes("?") ? "&" : "?"}size=full`;
 
 /**
  * Spec 0052 -- a picture's one address, by its content hash: the same in

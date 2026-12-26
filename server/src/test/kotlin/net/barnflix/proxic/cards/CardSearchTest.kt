@@ -46,6 +46,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -409,6 +410,8 @@ class CardSearchTest {
                     "2 main cma 293",
                     // A two-faced card by its front face.
                     "1 main chk 153",
+                    // Spec 0292: a digital-only card needs no set (Azorius Charm is Arena-only here).
+                    "1 main pio 205",
                     "1 main pio 205",
                     // A set the list lacks: the line as a name.
                     "3 side eld 255",
@@ -436,10 +439,10 @@ class CardSearchTest {
             )
             assertTrue(shown.none { it["backFace"]!!.jsonPrimitive.content == "true" })
 
-            // An untagged name needs a paper printing (Azorius Charm is Arena-only here); a heading is not a card.
+            // A heading is not a card.
             // Spec 0278: each named as it was typed, with its place in the list.
             assertEquals(
-                listOf("7 1 Azorius Charm main", "11 1 Not A Card side"),
+                listOf("11 1 Not A Card side"),
                 list["notFound"]!!.jsonArray.map {
                     val o = it.jsonObject
                     listOf("line", "text", "board").joinToString(" ") { k -> o[k]!!.jsonPrimitive.content }
@@ -577,6 +580,19 @@ class CardSearchTest {
                 readLines(bare),
             )
             assertEquals(listOf("3 Not A Card", "Not A Card Either"), missing(bare))
+
+            // Spec 0292: a format in brackets after the deck's name is read, by Scryfall's word or by its name.
+            suspend fun formatOf(first: String) =
+                readList(ada, "// $first\n4 Island")["format"]
+                    ?.takeUnless { it is JsonNull }
+                    ?.jsonObject
+                    ?.get("name")
+                    ?.jsonPrimitive
+                    ?.content
+            assertEquals("Modern", formatOf("Burn (modern)"))
+            assertEquals("Duel Commander", formatOf("Burn (Duel Commander)"))
+            assertNull(formatOf("Burn (60)"))
+            assertNull(formatOf("Burn"))
 
             // The token check: a tag may name a token's printing; an untagged name never does.
             val tokens = readList(ada, "1 Vampire // Treasure [F17:10]\n1 Vampire // Treasure\n")

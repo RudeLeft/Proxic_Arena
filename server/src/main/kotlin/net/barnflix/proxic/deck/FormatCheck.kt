@@ -138,26 +138,36 @@ object FormatCheck {
 
         /** The most permissive of its printings' limits; null for any number. */
         private fun limit(usual: Int): Int? {
-            val limits = lines.map { if (it.row == null) usual else copyLimit(it.row, usual) }
+            val limits =
+                lines.map {
+                    if (it.row ==
+                        null
+                    ) {
+                        usual
+                    } else {
+                        it.row.run { copyLimit(name, typeLine, foldedRules, usual) }
+                    }
+                }
             return if (null in limits) null else limits.maxOf { it!! }
         }
     }
 
     /** How many copies a card allows by its own words; null for any number, as basic lands and Relentless Rats. */
     internal fun copyLimit(
-        row: CheckRow,
+        name: String,
+        typeLine: String,
+        foldedRules: String,
         usual: Int,
     ): Int? {
         val basic =
-            row.typeLine.split("//").any { face ->
+            typeLine.split("//").any { face ->
                 val words = face.trim().split(Regex("\\s+[—–-]\\s+"), limit = 2)[0].split(Regex("\\s+"))
                 "Basic" in words && "Land" in words
             }
         if (basic) return null
-        val named = "cards named ${Regex.escape(normalizeRulesText(row.name))}(?!\\w)"
-        val rules = row.foldedRules
-        if (Regex("\\bdeck can have any number of $named").containsMatchIn(rules)) return null
-        val upTo = Regex("\\bdeck can have up to ([a-z]+|\\d+) $named").find(rules)?.groupValues?.get(1)
+        val named = "cards named ${Regex.escape(normalizeRulesText(name))}(?!\\w)"
+        if (Regex("\\bdeck can have any number of $named").containsMatchIn(foldedRules)) return null
+        val upTo = Regex("\\bdeck can have up to ([a-z]+|\\d+) $named").find(foldedRules)?.groupValues?.get(1)
         return upTo?.let { it.toIntOrNull() ?: NUMBERS.indexOf(it).takeIf { n -> n >= 0 } } ?: usual
     }
 

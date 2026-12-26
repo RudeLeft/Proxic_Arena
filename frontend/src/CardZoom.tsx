@@ -20,6 +20,7 @@ export function CardZoom({
   onIndex,
   onClose,
   meta,
+  turnOf,
 }: {
   cards: DeckEntryView[];
   index: number;
@@ -27,13 +28,17 @@ export function CardZoom({
   onClose: () => void;
   /** Spec 0274 -- the Deck Builder's results say where a printing is from, not how many copies. */
   meta?: (card: DeckEntryView, index: number) => string;
+  /** Spec 0292 -- how far a card starts turned (degrees: a split card lies on its side); with it comes Rotate. */
+  turnOf?: (index: number) => number;
 }) {
   const card = cards[index]!;
   const [turned, setTurned] = useState(false);
+  const [rotated, setRotated] = useState(0);
   const dialog = useRef<HTMLDivElement | null>(null);
 
   const step = (by: number) => {
     setTurned(false);
+    setRotated(0);
     onIndex((index + by + cards.length) % cards.length);
   };
 
@@ -57,6 +62,7 @@ export function CardZoom({
   }, [cards, index]);
 
   const back = turned && card.backArtUrl;
+  const turn = (turnOf?.(index) ?? 0) + rotated;
   const art = back ? card.backArtUrl : card.artUrl;
   // Spec 0245 -- MTG Arena's rebalanced version: the real name, and a line that says so.
   const name = realName(back ? (card.backFaceName ?? card.cardName) : card.cardName);
@@ -115,7 +121,14 @@ export function CardZoom({
               <path d="M14 4 7 11l7 7" />
             </svg>
           </button>
-          <div className="pa-zoom-card">
+          <div
+            className="pa-zoom-card"
+            style={{
+              transform: turn
+                ? `rotate(${turn}deg)${turn % 180 === 90 ? " scale(0.7165)" : ""}`
+                : undefined,
+            }}
+          >
             {art && failed ? (
               <span className="pa-zoom-art pa-zoom-words">
                 <CardWords
@@ -158,6 +171,15 @@ export function CardZoom({
               onClick={() => setTurned(!turned)}
             >
               Turn Over
+            </button>
+          )}
+          {turnOf && (
+            <button
+              type="button"
+              className="pa-btn pa-btn-second pa-zoom-turn"
+              onClick={() => setRotated((rotated + 90) % 360)}
+            >
+              Rotate
             </button>
           )}
         </div>

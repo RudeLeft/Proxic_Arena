@@ -88,7 +88,15 @@ beforeEach(() => {
       }
       if (url.endsWith("/put")) return putAnswer();
       // Spec 0275: the deck column's check.
-      if (url.endsWith("/check")) return reply(checked);
+      if (url.endsWith("/check")) {
+        asked.push(JSON.parse(init?.body as string) as { tokens: unknown[] });
+        return reply(checked);
+      }
+      if (url.endsWith("/token")) {
+        saves.push(JSON.parse(init?.body as string) as { revision: number; lines: unknown[] });
+        return reply({}, tokenFails ? 500 : 200);
+      }
+      if (url.startsWith("/api/cards/printings")) return reply(tokenPrintings(url));
       return reply(shown);
     }),
   );
@@ -97,6 +105,29 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
   document.body.innerHTML = "";
+});
+
+/** Spec 0294: the deck checks asked for, and the printings a token has. */
+let asked: { tokens: unknown[] }[] = [];
+let tokenFails = false;
+const tokenPrintings = (url: string) => ({
+  name: `${new URL(url, "http://x").searchParams.get("name")}`,
+  formats: [],
+  printings: url.endsWith("&tokens=true")
+    ? ["m10", "m13"].map((set, i) => ({
+        id: `t-${set}`,
+        set,
+        setName: set.toUpperCase(),
+        number: `${i + 1}`,
+        released: "2012-01-01",
+        artist: "Someone",
+        lang: "en",
+        paper: true,
+        hasPicture: true,
+        backFace: false,
+        layout: "token",
+      }))
+    : [],
 });
 
 const NOTHING = { checked: true, reasons: [], cards: [], sideboardLeftOut: false, brought: [] };
@@ -237,6 +268,48 @@ describe("spec 0272: the Update window", () => {
     );
     fireEvent.click(screen.getByText("Cancel"));
     expect(text()).not.toContain("is already in Deck Depot");
+  });
+});
+
+describe("spec 0294: a token's picture", () => {
+  const goblin = { name: "Goblin", why: "Token creature, from Krenko", printingId: "t-m10" };
+  const pickM13 = async () => {
+    checked = { ...NOTHING, brought: [{ ...goblin, token: true }] };
+    asked = [];
+    await open();
+    fireEvent.click(screen.getByText("Brought with the Deck").closest("button")!);
+    fireEvent.click(screen.getByText("Change Picture"));
+    await settle();
+    fireEvent.click(screen.getByText("M13").closest("button")!);
+    fireEvent.click(screen.getByText("Use This Picture"));
+    await settle();
+  };
+  const picked = expect.objectContaining({
+    cardName: "Goblin",
+    setCode: "M13",
+    collectorNumber: "2",
+  }) as unknown;
+
+  it("is picked from the token's own printings, kept, and shown by the next check", async () => {
+    tokenFails = false;
+    await pickM13();
+    expect(saves).toEqual([picked]);
+    expect(asked.at(-1)!.tokens).toEqual([picked]);
+    expect(document.querySelector(".pa-db-window")).toBeNull();
+  });
+
+  it("goes back to the one before, and says so, when it could not be kept", async () => {
+    tokenFails = true;
+    await pickM13();
+    expect(text()).toContain("The token's picture could not be saved. Try again.");
+    expect(asked.at(-1)!.tokens).toEqual([]);
+  });
+
+  it("is not offered for a melded card", async () => {
+    checked = { ...NOTHING, brought: [{ ...goblin, token: false }] };
+    await open();
+    fireEvent.click(screen.getByText("Brought with the Deck").closest("button")!);
+    expect(screen.queryByText("Change Picture")).toBeNull();
   });
 });
 

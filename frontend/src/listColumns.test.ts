@@ -25,6 +25,7 @@ const card = (over: Partial<PagePrinting>): PagePrinting => ({
   power: "2",
   toughness: "1",
   rarity: "common",
+  layout: "normal",
   ...over,
 });
 

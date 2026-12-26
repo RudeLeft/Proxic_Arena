@@ -48,6 +48,8 @@ data class BroughtView(
     val name: String,
     val why: String,
     val printingId: String? = null,
+    /** Spec 0294 -- a token, whose picture a player can pick. */
+    val token: Boolean = false,
 )
 
 @Serializable
@@ -80,19 +82,24 @@ class WorkingDeckCheck(
     fun check(
         lines: List<WorkingLine>,
         format: String? = null,
+        tokens: List<WorkingLine> = emptyList(),
     ): DeckCheckView {
         val rows = cards.forLines(lines)
         val pool = rules()?.let { DeckPool.of(it) }
         val stops = pool?.let { stops(lines, it) }
         val kept = lines.indices.filter { stops?.sideboardLeftOut != true || !lines[it].sideboard }
-        val brought = BroughtCards.of(kept.mapNotNull { rows[it] }, cards)
+        val brought = BroughtCards.of(kept.mapNotNull { rows[it] }, cards, tokens)
         val sections = lines.map { pool?.card(it.cardName)?.section }
         return DeckCheckView(
             checked = stops != null,
             reasons = stops?.reasons.orEmpty() + legendary(lines, rows),
             cards = rows.mapIndexed { i, row -> row?.let { lineCard(it, sections[i]) } },
             sideboardLeftOut = stops?.sideboardLeftOut == true,
-            brought = brought.map { BroughtView(it.name, it.why, it.printing?.id?.toString()) },
+            brought =
+                brought.map {
+                    val token = it.kind == BroughtKind.TOKEN && it.printing != null
+                    BroughtView(it.name, it.why, it.printing?.id?.toString(), token)
+                },
             format =
                 format?.let {
                     // A side deck's cards (Attractions, Contraptions) are not of the deck's size.
@@ -115,8 +122,14 @@ class WorkingDeckCheck(
     /** The deck's stops from the engine's deck rules; null when they could not be read just now. */
     fun stops(lines: List<WorkingLine>): DeckStops? = rules()?.let { stops(lines, DeckPool.of(it)) }
 
-    /** What the deck's cards bring, for Put in Deck Depot: [lines] as kept (a left-out sideboard taken off). */
-    fun brought(lines: List<WorkingLine>): List<Brought> = BroughtCards.of(cards.forLines(lines).filterNotNull(), cards)
+    /**
+     * What the deck's cards bring, for Put in Deck Depot: [lines] as kept (a
+     * left-out sideboard taken off), its tokens in the pictures picked.
+     */
+    fun brought(
+        lines: List<WorkingLine>,
+        tokens: List<WorkingLine>,
+    ): List<Brought> = BroughtCards.of(cards.forLines(lines).filterNotNull(), cards, tokens)
 
     companion object {
         /** The reasons that stop the deck, in the import's words and order. */

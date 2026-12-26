@@ -38,6 +38,8 @@ data class WorkingDeck(
     val lines: List<WorkingLine>,
     /** Spec 0287 -- the format it is built for, by Scryfall's key; null for any format. */
     val format: String? = null,
+    /** Spec 0294 -- the pictures picked for the tokens it brings. */
+    val tokens: List<WorkingLine> = emptyList(),
 )
 
 /** A working deck in the page's list. */
@@ -83,6 +85,7 @@ internal class WorkingHead(
     val icon: String? = null,
     val origin: Pair<UUID, Int>? = null,
     val format: String? = null,
+    val tokens: List<WorkingLine> = emptyList(),
 )
 
 class WorkingDecks(
@@ -216,7 +219,14 @@ class WorkingDecks(
             DeckNames.lockOwner(c, owner)
             val depot = depotDeck(c, deckId)?.takeIf { it.owner == owner } ?: return@inTransaction null
             workingOf(c, deckId)?.let { return@inTransaction it }
-            insert(c, owner, WorkingHead(depot.name, depot.icon, deckId to depot.version), depotLines(c, deckId))
+            val head =
+                WorkingHead(
+                    depot.name,
+                    depot.icon,
+                    deckId to depot.version,
+                    tokens = TokenPictures.ofDepot(c, deckId),
+                )
+            insert(c, owner, head, depotLines(c, deckId))
         }
 
     /**
@@ -232,7 +242,9 @@ class WorkingDecks(
         dataSource.inTransaction { c ->
             DeckNames.lockOwner(c, owner)
             val depot = depotDeck(c, deckId) ?: return@inTransaction null
-            insert(c, owner, WorkingHead(DeckNames.nextFree(c, owner, depot.name), depot.icon), depotLines(c, deckId))
+            val name = DeckNames.nextFree(c, owner, depot.name)
+            val head = WorkingHead(name, depot.icon, tokens = TokenPictures.ofDepot(c, deckId))
+            insert(c, owner, head, depotLines(c, deckId))
         }
 
     private class Depot(
@@ -290,6 +302,7 @@ class WorkingDecks(
                     s.executeUpdate()
                 }
             writeLines(c, id, lines)
+            TokenPictures.write(c, id, head.tokens)
             return id
         }
 
@@ -365,7 +378,7 @@ class WorkingDecks(
                             }
                         }
                     }
-            return head.copy(lines = lines)
+            return head.copy(lines = lines, tokens = TokenPictures.of(c, id))
         }
 
         /** A Depot deck's lines as a working deck holds them: each card's set and number come with it. */

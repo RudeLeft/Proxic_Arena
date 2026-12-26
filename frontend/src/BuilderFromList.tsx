@@ -19,7 +19,13 @@ import {
   readList,
   type ReadList,
 } from "./decklists";
-import { deleteWorkingDeck, newWorkingDeck, renameWorkingDeck, saveLines } from "./workingDecks";
+import {
+  deleteWorkingDeck,
+  newWorkingDeck,
+  renameWorkingDeck,
+  saveFormat,
+  saveLines,
+} from "./workingDecks";
 
 /** Read again this long after typing stops (Canvas 80 Q2 A). */
 const READ_AFTER_MS = 300;
@@ -115,6 +121,7 @@ export function BuilderFromList({
         ? await saveLines(made.workingDeckId, made.revision, deckLines(list))
         : null;
     if (saved?.kind === "saved") {
+      if (list.format) await saveFormat(made.workingDeckId, list.format.key);
       await onMade(made.workingDeckId);
       return;
     }
@@ -252,6 +259,11 @@ export function BuilderFromList({
                         {found.side}
                       </b>{" "}
                       of {found.sideAsked} sideboard cards found
+                    </span>
+                  )}
+                  {list.format && (
+                    <span>
+                      Format: <b>{list.format.name}</b>
                     </span>
                   )}
                 </p>

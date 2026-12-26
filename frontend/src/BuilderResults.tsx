@@ -17,6 +17,7 @@
 // glide from their old places to the new ones, and the top left one stays.
 // Spec 0286: the Columns button in List, and a tag for each heading's filter,
 // in Pictures too.
+// Spec 0292: Side + beside the +, for the sideboard; both add the printing on show.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { reducedMotion } from "./battlefield/reducedMotion";
@@ -81,9 +82,9 @@ export function BuilderResults({
   /** The List's columns, sort and headings' filters (spec 0286). */
   list: ListProps;
   onView: (view: View) => void;
-  /** A card's printings window, with [printing] picked when a List row named it. */
-  onOpen: (row: PagePrinting, printing: string | null) => void;
-  onAdd: (row: PagePrinting) => void;
+  /** A card's printings window, with this printing picked. */
+  onOpen: (row: PagePrinting) => void;
+  onAdd: (row: PagePrinting, sideboard: boolean) => void;
   /** The close-up of [row], among the [around] rows read with it. */
   onZoom: (row: PagePrinting, around: PagePrinting[]) => void;
   /** Spec 0277 -- Deck stats, while a deck is open (null: no button). */
@@ -300,7 +301,7 @@ export function BuilderResults({
                         type="button"
                         className="pa-card-art pa-db-card"
                         style={{ height: tileH }}
-                        onClick={() => onOpen(row, null)}
+                        onClick={() => onOpen(row)}
                       >
                         <CardPicture
                           src={pictureOf(row.id, false)}
@@ -318,14 +319,24 @@ export function BuilderResults({
                         )}
                       </button>
                       <span className="pa-db-rounds">
-                        <button
-                          type="button"
-                          className="pa-db-round pa-db-round-add"
-                          title="Add 1 to the deck"
-                          onClick={() => onAdd(row)}
-                        >
-                          +
-                        </button>
+                        <span className="pa-db-adds">
+                          <button
+                            type="button"
+                            className="pa-db-round pa-db-round-side"
+                            title="Add 1 to the sideboard"
+                            onClick={() => onAdd(row, true)}
+                          >
+                            Side +
+                          </button>
+                          <button
+                            type="button"
+                            className="pa-db-round pa-db-round-add"
+                            title="Add 1 to the deck"
+                            onClick={() => onAdd(row, false)}
+                          >
+                            +
+                          </button>
+                        </span>
                         <button
                           type="button"
                           className="pa-db-round"
@@ -370,7 +381,7 @@ export function BuilderResults({
               return row ? [{ at, row }] : [];
             })}
             compared={compared}
-            onOpen={(row) => onOpen(row, row.id)}
+            onOpen={onOpen}
             onCompare={onCompare}
           />
         )}

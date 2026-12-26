@@ -90,6 +90,24 @@ internal class CheckCards(
         ).sortedWith(DEFAULT_FIRST).groupBy { it.name.lowercase(Locale.ROOT) }.mapValues { it.value.first() }
     }
 
+    /** Spec 0294 -- the token printing each of [picks] names, with a picture, by its name (lowercase). */
+    fun tokensAt(picks: List<WorkingLine>): Map<String, CheckRow> {
+        if (picks.isEmpty()) return emptyMap()
+        val rows =
+            select(
+                "lower(p.name) = ANY (?) AND p.content_kind = 'token' AND ($HAS_PICTURE)",
+                picks.map { it.cardName.lowercase(Locale.ROOT) },
+            )
+        return picks
+            .mapNotNull { pick ->
+                rows
+                    .firstOrNull {
+                        it.name.equals(pick.cardName, ignoreCase = true) &&
+                            it.setCode.equals(pick.setCode, ignoreCase = true) && it.number == pick.collectorNumber
+                    }?.let { pick.cardName.lowercase(Locale.ROOT) to it }
+            }.toMap()
+    }
+
     private fun select(
         where: String,
         values: List<Any>,

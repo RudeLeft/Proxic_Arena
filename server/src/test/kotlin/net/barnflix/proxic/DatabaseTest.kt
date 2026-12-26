@@ -173,8 +173,8 @@ class DatabaseTest {
                             // picture_copy_state, the picture copy (CARD-003).
                             // Spec 0272 (P13-03): working_deck and
                             // working_deck_line, the Deck Builder's decks.
-                            // Spec 0289 (P13-02a): deck_picture_job, _deck and _old,
-                            // every deck's pictures replaced once.
+                            // Spec 0294: working_deck_token, a token's picked
+                            // picture.
                             // Still no table for friends, ratings or
                             // spectators.
                             assertEquals(
@@ -196,9 +196,6 @@ class DatabaseTest {
                                     "deck_crop_art",
                                     "deck_entry",
                                     "deck_face_art",
-                                    "deck_picture_deck",
-                                    "deck_picture_job",
-                                    "deck_picture_old",
                                     "deck_share",
                                     "deck_token",
                                     "discord_link",
@@ -220,6 +217,7 @@ class DatabaseTest {
                                     "user_session",
                                     "working_deck",
                                     "working_deck_line",
+                                    "working_deck_token",
                                 ),
                                 tables.sorted(),
                                 "unexpected schema: $tables",

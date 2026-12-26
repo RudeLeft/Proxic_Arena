@@ -737,3 +737,27 @@ everyones linked computers".
   builder (the owner's pick over the version with a Deck Builder part).
 
 Built after spec 0289 and before the capitals. Spec 0291.
+
+## Decision 169 — nothing missing (Canvas 92, Phase 13 step 15)
+
+2026-12-26, the owner answered what the check of the Windows app against Arena's Deck Builder found:
+
+- **Q1 A:** + adds the printing on show. **Q2 A:** Side + beside it, for the sideboard. **Q3 A:** the Compare bar adds
+  1 of each, to the deck or the sideboard.
+- **Q4 A:** the search is there again when the player comes back, in the same browser. **Q5 A:** Search says how many
+  cards fit; at none, which pick to take off. **Q6 A:** a note says what each filter does.
+- **Q7 A:** a card's window says where it can be played, in clear words: "Up to 4 copies", "Only 1 copy per deck, like
+  every card there", "Only 1 copy: too strong for 4".
+- **Q8 A:** a player picks the picture of each token a deck brings; the Deck Depot and the game show it.
+- **Q9 B:** long lists stay in ABC order.
+- The nine faults are fixed. The seven differences stay as they are: one file with every deck, older copies of a deck,
+  the List heading filters, "Search for this card", minus on the last copy, printings that count as one, and a
+  "Searching" sign.
+
+Specs 0292 (all but Q8) and 0294 (Q8).
+
+## Decision 170 — Deck Pictures goes (spec 0293)
+
+2026-12-26, the owner, with every deck's pictures replaced: "i upgraded all of the deck pictures we can remove the Deck
+pictures code from the app". Admin's Deck Pictures panel, its server code and its tables go, and with them the old
+pictures it could put back. Spec 0293.

@@ -33,6 +33,8 @@ import {
   changedLine,
   checkDeck,
   saveFormat,
+  saveToken,
+  type BroughtCard,
   type DeckCheck,
   type DeckFormat,
   putInDepot,
@@ -390,13 +392,14 @@ export function DeckColumn({
   const shownLines = deck?.lines;
   const format = deck?.format ?? null;
   const formatKey = format?.key ?? null;
+  const tokens = deck?.tokens;
   useEffect(() => {
     if (!shownLines) return;
     const ask = ++asked.current;
-    void checkDeck(shownLines, formatKey).then((result) => {
+    void checkDeck(shownLines, formatKey, tokens).then((result) => {
       if (result && ask === asked.current) setCheck({ sent: shownLines, result });
     });
-  }, [shownLines, formatKey]);
+  }, [shownLines, formatKey, tokens]);
   useEffect(() => {
     if (!active) return;
     const all = deck && shownOf(deck.lines, check);
@@ -424,6 +427,18 @@ export function DeckColumn({
     if (await saveFormat(id, next?.key ?? null)) return;
     setDeck((d) => d && { ...d, format });
     setProblem("The format could not be saved. Try again.");
+  };
+  // Spec 0294 -- the picture of a token the deck brings, kept at once; a pick for each name.
+  const [picturing, setPicturing] = useState<BroughtCard | null>(null);
+  const pickToken = async (picked: WorkingLine) => {
+    setPicturing(null);
+    setProblem(null);
+    const name = picked.cardName.toLowerCase();
+    const next = [...(tokens ?? []).filter((t) => t.cardName.toLowerCase() !== name), picked];
+    setDeck((d) => d && { ...d, tokens: next });
+    if (await saveToken(id, picked)) return;
+    setDeck((d) => d && { ...d, tokens: tokens ?? [] });
+    setProblem("The token's picture could not be saved. Try again.");
   };
   const downloadDetails = async () => {
     if (!deck) return;
@@ -509,6 +524,7 @@ export function DeckColumn({
                   fileNameOf(deck.displayName),
                   deckToText(
                     deck.displayName,
+                    formatKey,
                     view.map((s) => ({ line: s.line, section: s.card?.section ?? null })),
                   ),
                 )
@@ -599,6 +615,7 @@ export function DeckColumn({
           pointed={pointed?.key ?? null}
           onPoint={setPointed}
           actions={actions}
+          onToken={setPicturing}
         />
       </div>
       {pointed && pointedShown && column.current && (
@@ -620,6 +637,18 @@ export function DeckColumn({
             setChanging(null);
           }}
           onClose={() => setChanging(null)}
+        />
+      )}
+      {picturing && (
+        <BuilderPrintings
+          name={picturing.name}
+          typeLine=""
+          foldedRules=""
+          wanted={picturing.printingId}
+          action="Use This Picture"
+          tokens
+          onAdd={(picked) => void pickToken(picked)}
+          onClose={() => setPicturing(null)}
         />
       )}
       {printing && (

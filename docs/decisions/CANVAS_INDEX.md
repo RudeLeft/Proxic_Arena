@@ -110,7 +110,7 @@ they are in `local/notes/canvases/`.
 *(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
 stopped at Canvas 49.)*
 
-Next free number: Canvas 92 (Canvas 74, the test deep dive, belongs to another chat). Numbers are never reused; a revised canvas is "Canvas N v2" and the
+Next free number: Canvas 93 (Canvas 74, the test deep dive, belongs to another chat). Numbers are never reused; a revised canvas is "Canvas N v2" and the
 old version is kept.
 | Canvas 82 | v1 | `canvas-82-card-check-words/index.html` | The Admin page's Card list steps while a check runs, and the Card pictures lines (why the two printing counts differ) | owner's A1 and own wording (Decision 157) |
 | Canvas 83 | v1 | `canvas-83-comparison/index.html` | Comparing cards (spec 0283) | Decision 160 |
@@ -122,3 +122,4 @@ old version is kept.
 | Canvas 89 | v1 | `canvas-89-capitals/index.html` | Capital letters in the whole app (spec 0290) | Decision 166 |
 | Canvas 90 | v1 | `canvas-90-depot-rebuild/index.html` | Sharp pictures for every deck (spec 0289) | Decision 167 |
 | Canvas 91 | v1 | `canvas-91-depot-builder/index.html` | Deck Depot leads to the Deck Builder; linked computers removed; the invitation email (spec 0291) | Decision 168 |
+| Canvas 92 | v1 | `canvas-92-nothing-missing/index.html` | What the Windows app has and Arena's Deck Builder lacks (specs 0292 and 0294) | Decision 169 |

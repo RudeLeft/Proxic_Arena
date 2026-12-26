@@ -13,6 +13,8 @@ import kotlinx.serialization.Serializable
 import net.barnflix.proxic.auth.Sessions
 import net.barnflix.proxic.auth.requireAuth
 import net.barnflix.proxic.cards.PictureCopyStore.Companion.HAS_PICTURE
+import net.barnflix.proxic.deck.CardFormats
+import net.barnflix.proxic.deck.WhereItCanBePlayed
 import net.barnflix.proxic.respondError
 import java.sql.Connection
 import java.sql.ResultSet
@@ -60,6 +62,8 @@ data class CardPrintings(
     val name: String,
     /** Newest first. */
     val printings: List<WindowPrinting>,
+    /** Spec 0292 -- the formats it can be played in, by how many copies. */
+    val formats: List<CardFormats>,
 )
 
 /** Spec 0278 -- what one card line of a pasted list read as. */
@@ -99,6 +103,8 @@ data class SkippedSection(
 data class ReadList(
     /** The deck's name from a "// Name" first line; null when there is none. */
     val name: String?,
+    /** Spec 0292 -- the format in brackets after that name ("// Burn (modern)"). */
+    val format: DeckFormat?,
     val lines: List<ListLine>,
     /** Every line that named no card (spec 0278: all of them, never only the first 30). */
     val notFound: List<MissingLine>,
@@ -128,19 +134,27 @@ class CardLookup(
 
     /**
      * Spec 0274 -- every printing of the card named exactly [name] (A-Z case
-     * ignored), newest first, for the printings window; null when there is none.
+     * ignored), newest first, for the printings window; null when there is
+     * none. Spec 0294: with [tokens], of the token of that name alone (some
+     * tokens are named like a card).
      */
-    fun printings(name: String): CardPrintings? =
+    fun printings(
+        name: String,
+        tokens: Boolean = false,
+    ): CardPrintings? =
         dataSource.connection.use { c ->
             c.prepareStatement(WINDOW).use { s ->
                 s.setString(1, name)
                 s.setString(2, name)
+                s.setBoolean(3, tokens)
                 s.executeQuery().use { r ->
                     var named: String? = null
+                    val formats = CardWords()
                     val found =
                         buildList {
                             while (r.next()) {
                                 named = named ?: r.getString("name")
+                                formats.read(r)
                                 add(
                                     WindowPrinting(
                                         id = r.getString("id"),
@@ -158,7 +172,7 @@ class CardLookup(
                                 )
                             }
                         }
-                    named?.let { CardPrintings(it, found) }
+                    named?.let { CardPrintings(it, found, formats.of(it)) }
                 }
             }
         }
@@ -178,6 +192,7 @@ class CardLookup(
             val notFound = mutableListOf<MissingLine>()
             val skipped = mutableListOf<SkippedSection>()
             var name: String? = null
+            var format: DeckFormat? = null
             var board: String? = "main"
             val rows = text.trimStart(BOM).lines()
             val first = rows.indexOfFirst { it.trim(BOM, ' ', '\t').isNotEmpty() }
@@ -187,7 +202,10 @@ class CardLookup(
                     line.isEmpty() || line.startsWith("#") -> {}
 
                     line.startsWith("//") -> {
-                        if (index == first) name = deckName(line)
+                        if (index == first) {
+                            name = deckName(line)
+                            format = c.deckFormat(line)
+                        }
                     }
 
                     section(line) != null -> {
@@ -214,7 +232,7 @@ class CardLookup(
                     }
                 }
             }
-            ReadList(name, lines, notFound, skipped)
+            ReadList(name, format, lines, notFound, skipped)
         }
 
     /** One card line: what it named, or the line itself when it named nothing; null for "0 Island" or a heading. */
@@ -229,7 +247,7 @@ class CardLookup(
         val printing = resolve(counted?.groupValues?.get(2)?.trim() ?: line)
         return when {
             printing != null -> {
-                val pictured = if (printing.hasPicture) null else withPicture(printing.name, printing.set)
+                val pictured = if (printing.hasPicture) null else withPicture(printing)
                 ListLine(index, quantity, board, pictured ?: printing, pictured?.let { faceless(printing) })
             }
 
@@ -244,10 +262,33 @@ class CardLookup(
         }
     }
 
-    /** "// Rakdos Goblins" or "// Burn (modern)": the name, without a format or count in brackets. */
-    private fun deckName(line: String): String? {
-        val body = line.removePrefix("//").trim()
-        return (NAMED.matchEntire(body)?.groupValues?.get(1) ?: body).trim().ifEmpty { null }
+    /** Spec 0292 -- "// Burn (modern)": Modern, by Scryfall's word for it or its name; null for anything else. */
+    private fun Connection.deckFormat(line: String): DeckFormat? {
+        val said =
+            NAMED
+                .matchEntire(line.removePrefix("//").trim())
+                ?.groupValues
+                ?.get(2)
+                ?.trim() ?: return null
+        return prepareStatement(FORMATS)
+            .use { s ->
+                s.executeQuery().use { r -> buildList { while (r.next()) add(Formats.of(r.getString(1))) } }
+            }.firstOrNull { said.equals(it.key, ignoreCase = true) || said.equals(it.name, ignoreCase = true) }
+    }
+
+    /** What a card's formats are read from: its printings' statuses, and its own words on copies. */
+    private class CardWords {
+        private var typeLine = ""
+        private var rules = ""
+        private val legalities = mutableSetOf<String>()
+
+        fun read(r: ResultSet) {
+            typeLine = r.getString("type_line")
+            rules = r.getString("oracle_text_search")
+            legalities += r.getString("legalities")
+        }
+
+        fun of(name: String) = WhereItCanBePlayed.of(name, typeLine, rules, legalities)
     }
 
     /** A section heading: Deck / Sideboard start a board, Maybeboard and the like are skipped. */
@@ -263,7 +304,10 @@ class CardLookup(
             else -> null
         }
 
-    /** One line's printing: the one it names, else that set's, else the whole line as a name. */
+    /**
+     * One line's printing: the one it names, else that set's, else the whole
+     * line as a name: a paper printing, or a digital-only card's (spec 0292).
+     */
     private fun Connection.resolve(spec: String): FoundPrinting? {
         val tagged = SET_TAG.matchEntire(spec)
         if (tagged != null) {
@@ -288,21 +332,18 @@ class CardLookup(
                     ?: byName(name, set, n, any.copy(allowNonCard = true))?.takeUnless { p -> p.hasPicture }
             } ?: byName(name, set, null, any)
         } ?: byName(spec, null, null, Scope(paperOnly = true, allowNonCard = false))
+            ?: byName(spec, null, null, Scope(paperOnly = false, allowNonCard = false))
     }
 
     /**
      * Decision 141 Q3 -- the printing a picture-less one is swapped for: that
      * set's best with a picture, else the newest English paper one with a
      * picture (Decision 141 Q2, as BuilderCards.defaultPrinting); null when no
-     * printing of the card has one yet (the deck then waits for it). Spec 0289's
-     * rebuild of the Depot decks asks for it on a connection of its own.
+     * printing of the card has one yet (the deck then waits for it).
      */
-    internal fun Connection.withPicture(
-        name: String,
-        set: String,
-    ): FoundPrinting? {
-        val front = name.split(" // ", limit = 2)[0]
-        byName(front, set.lowercase(), null, Scope(false, false, pictured = true))?.let { return it }
+    private fun Connection.withPicture(printing: FoundPrinting): FoundPrinting? {
+        val front = printing.name.split(" // ", limit = 2)[0]
+        byName(front, printing.set.lowercase(), null, Scope(false, false, pictured = true))?.let { return it }
         return prepareStatement(
             """
             SELECT $COLUMNS FROM card_printing p
@@ -428,12 +469,18 @@ class CardLookup(
             """
             SELECT p.id, p.name, p.set_code, p.set_name, p.collector_number, p.released_at, p.artist, p.lang,
                    p.paper, p.layout, (${PictureCopyStore.HAS_PICTURE}) AS has_picture,
-                   (p.card_faces -> 1 -> 'image_uris') IS NOT NULL AS back_face
+                   (p.card_faces -> 1 -> 'image_uris') IS NOT NULL AS back_face,
+                   p.type_line, p.oracle_text_search, p.legalities
               FROM card_printing p
-             WHERE $LIVE AND $NAME_IS
+             WHERE $LIVE AND $NAME_IS AND (NOT ? OR p.content_kind = 'token')
              ORDER BY p.released_at DESC NULLS LAST, p.set_code,
                       COALESCE(substring(p.collector_number from '^\s*\d{1,9}')::int, 0), p.collector_number, p.id
             """.trimIndent()
+
+        /** Every format of the live list: Scryfall gives each card a status in all of them. */
+        private const val FORMATS =
+            "SELECT jsonb_object_keys(legalities) FROM " +
+                "(SELECT legalities FROM card_printing WHERE $LIVE AND legalities <> '{}' LIMIT 1) one"
 
         private val LINE = Regex("""^\s*(\d+)\s*[xX]?\s+(.+?)\s*$""")
         private val SET_TAG = Regex("""^(.*?)\s+\[([A-Za-z0-9]{2,12})(?::([^\]]+))?\]\s*$""")
@@ -469,6 +516,12 @@ class CardLookup(
             add(ARENA_SUFFIX.replace(bracketless, ""))
             for (base in out.toList()) if ("/" in base) add(SLASHES.replace(base, " // "))
             return out
+        }
+
+        /** "// Rakdos Goblins" or "// Burn (modern)": the name, without a format or count in brackets. */
+        private fun deckName(line: String): String? {
+            val body = line.removePrefix("//").trim()
+            return (NAMED.matchEntire(body)?.groupValues?.get(1) ?: body).trim().ifEmpty { null }
         }
 
         private fun likeEscaped(value: String) = value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
@@ -509,7 +562,8 @@ fun Route.cardLookupRoutes(
             call.request.queryParameters["name"]
                 ?.trim()
                 .orEmpty()
-        val found = if (name.isEmpty()) null else withContext(Dispatchers.IO) { lookup.printings(name) }
+        val tokens = call.request.queryParameters["tokens"] == "true"
+        val found = if (name.isEmpty()) null else withContext(Dispatchers.IO) { lookup.printings(name, tokens) }
         if (found == null) {
             return@get call.respondError(HttpStatusCode.NotFound, "CARD_NOT_FOUND", "No card has that exact name.")
         }

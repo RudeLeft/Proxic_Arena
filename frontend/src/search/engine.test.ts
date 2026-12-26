@@ -51,6 +51,7 @@ describe("every count is what picking it returns", () => {
       const context = index.context(q);
       const vocabulary = index.vocabulary(q);
       expect(context.resultCount).toBe(count(q));
+      expect(context.cardCount).toBe(index.results(q, true).length);
 
       const lists: [ListKey, Match, Record<string, number>][] = [
         ["cardTypes", q.cardTypeMode, context.cardTypeCounts],
