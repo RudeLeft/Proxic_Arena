@@ -123,8 +123,9 @@ Spec 0022 amends §6.128: a deck may bring token pictures (its decklist's
 token picture with its name, or its name without " Token" ("Ape Token"
 matches "Ape"), from its controller's deck first, then the other
 player's; only a token picture, never a card's or a face's of that name.
-The one exception (spec 0079): a token that is a **copy** of a card
-(Cackling Counterpart's Serra Angel) wears that card's picture first,
+The exceptions: a token that is a **copy** of a card (spec 0079; Cackling
+Counterpart's Serra Angel) wears that card's picture first, a prepared
+spell's token copy its creature's (spec 0230),
 and a token picture of its name otherwise (`MatchArt.kt`). A token is on the table for everyone, so its picture reveals nothing
 hidden, and a viewer may fetch it once shown, as for any card. With no
 match there is still no `art`, and the board shows the token as a named

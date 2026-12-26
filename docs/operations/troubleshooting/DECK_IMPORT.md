@@ -93,7 +93,10 @@ document §3.1.
 
 ## `DECK_NOT_LEGAL` — "The deck is not legal in Open Format."
 
-Every problem is listed at once (`OpenFormat.kt` `validate`):
+Problems come in two passes, each listed whole. First what needs no Forge:
+too few cards, too many copies (`OpenFormat.kt` `certainViolations`). Only
+when there are none, and Forge has read the cards, the rest: too many cards,
+the sideboard, the Contraption and Attraction decks (`validate`):
 
 ```text
 Open Format requires at least 60 cards. This deck has 54.

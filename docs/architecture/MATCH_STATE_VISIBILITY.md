@@ -71,7 +71,7 @@ snapshots (P6-BK).
 A card keeps its id for the whole match, across zones (Phase 0A), so an
 id is a handle on the card wherever it goes. **No snapshot carries the id
 of a card now in a zone hidden from its viewer** -- every library, every
-hand but the viewer's own, less what Forge shows in `otherHands` or
+hand and sideboard but the viewer's own, less what Forge shows in `otherHands` or
 `libraryTop` -- under any key. The board's lists never did; the history sent with them did: the
 round's `moves`, the last 24 `payments` (`for`, a mana's `from`), `rolls`,
 `action`, `damage`, the play log. Found by CI on Krark, the Thumbless (a
@@ -176,7 +176,8 @@ drop the items; decision: the link). Each report card the reader may
 identify carries `table`, that card's own id, kept ONLY while the same
 snapshot's board lists show that card (`HiddenIds.keepTableLinks`:
 battlefield, hand, otherHands, casting, graveyard, exile, command,
-libraryTop -- never the stack, never a hidden zone), then stripped again by
+libraryTop, and since spec 0215 the viewer's own sideboard and the
+companions -- never the stack, never a hidden zone), then stripped again by
 `HiddenIds.strip` like any id. The report's own ids stay stand-ins.
 Checked by `TableLinksTest` and `check-hidden-tops.py` (whose
 `--self-test` fails a link to a library card).

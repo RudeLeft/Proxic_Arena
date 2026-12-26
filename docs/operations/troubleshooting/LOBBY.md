@@ -244,7 +244,8 @@ Readiness is reset by anything that changes what people agreed to:
 
 - the player count changing (§5.60),
 - your deck changing (§5.59),
-- losing access to your deck (§5.51),
+- losing access to your deck (§5.51; everyone's tick, if the game was
+  prepared),
 - your deck failing the preflight (§5.98),
 - the host cancelling a preparation (§5.117),
 - after the game was prepared, the other player leaving or being
@@ -252,6 +253,7 @@ Readiness is reset by anything that changes what people agreed to:
   game has to be prepared again; owner 2026-11-04),
 - a guest being taken out for being offline 10 minutes (everyone's
   tick clears; spec 0054),
+- a game ending or failing to start (everyone's tick clears),
 - **a server restart** (§5.198).
 
 The last one surprises people. "Ready" is a claim about somebody who

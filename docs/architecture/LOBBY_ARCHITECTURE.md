@@ -176,7 +176,7 @@ check:
 
 | Trigger | What happens |
 | --- | --- |
-| share revoked | that recipient's seat is cleared; everyone else keeps theirs |
+| share revoked | that recipient's seat is cleared; everyone else keeps their deck (if the game was prepared, nobody stays ready) |
 | deck deleted | every seat holding it is cleared, in every active room |
 | preparation | `canUseDeck` is asked again for every seat (§5.93); a seat that fails is a `SETUP_PROBLEM` and is not cleared; a deck that fails the Forge check (step 2) clears that seat's readiness, never its selection |
 
@@ -202,12 +202,13 @@ Server-authoritative, and yours alone to change (§5.57).
   made a minute ago.
 - Readiness is cleared by: changing your own deck (§5.59), a material
   room change such as the player count (§5.60), losing access to your
-  deck, a failed preflight for your deck (§5.98), cancelling a
+  deck (everyone's, if the game is prepared), a failed preflight for your deck (§5.98), cancelling a
   preparation (§5.117), a guest leaving or being removed while the game
   is prepared (everyone's; owner 2026-11-04), a member unticking ready
   while the game is prepared (everyone's; owner 2026-11-04), a guest taken out for
-  being away (everyone's, prepared or not; spec 0054), and **a server
-  restart** (§5.198).
+  being away (everyone's, prepared or not; spec 0054), a game
+  ending or failing to start (everyone's; `MatchRecords.releaseRoom`), and
+  **a server restart** (§5.198).
 
 ---
 

@@ -143,8 +143,8 @@ process (P6-AW, P6-AX: a worker killed with SIGKILL among three).
 
 A start that fails records `FAILED_STARTUP` with a code
 (`WORKER_UNCONFIGURED`, `WORKER_MISSING`, `WORKER_UNREACHABLE`,
-`WORKER_INCOMPATIBLE`, `GAME_START_TIMEOUT`, `DECK_UNAVAILABLE`, or the
-worker's own, such as `GAME_START_FAILED` and `DECK_UNRESOLVED`) and
+`WORKER_INCOMPATIBLE`, `GAME_START_TIMEOUT`, `WORKER_MESSAGE_UNREADABLE`,
+`DECK_UNAVAILABLE`, or the worker's own, such as `GAME_START_FAILED` and `DECK_UNRESOLVED`) and
 gives the room back
 (P6-AT).
 
