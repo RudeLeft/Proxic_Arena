@@ -176,6 +176,7 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0292 | Nothing missing in the Deck Builder (Decision 169) | 100.2a, 903.5b (how many copies each format allows) in a help for decks played elsewhere; Open Format (FMT-002) is unchanged | Faithful |
 | 0293 | Deck Pictures goes (Decision 170) | Presentation only: a one-time tool of the administrator's is removed; no deck changes | Faithful |
 | 0294 | A token's picture (Decision 169) | 111 (tokens): only which printing's picture a token wears; what it is comes from the engine | Faithful |
+| 0295 | The Windows Deck Builder is retired (Decision 171) | Presentation only: papers and a check script; no game or deck changes | Faithful |
 
 ## Summary
 

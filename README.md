@@ -324,7 +324,7 @@ green push to main moves `main` instead.
 | --- | --- |
 | **This repository** | `Proxic_Arena` — the authoritative project |
 | Previous implementation | `Proxic_Arena_OLD`, deleted by the owner 2026-12-02 (AGENTS ISO-001, retired); its lessons are in `docs/history/`. |
-| Deck Builder | `../Proxic_Deck_Builder` — a separate sibling, being rebuilt as Arena's own Deck Builder page (Phase 13) and retired after it. Arena may read and use its files freely; never write into its folder (AGENTS ISO-002). |
+| Windows Deck Builder | `../Proxic_Deck_Builder` — retired 2026-12-26; decks are made on Arena's Deck Builder page. Never written into (AGENTS ISO-002). |
 
 ---
 

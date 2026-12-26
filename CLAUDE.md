@@ -48,9 +48,7 @@ This session is scoped to `Proxic_Arena` (this folder) only.
 - The previous implementation, `Proxic_Arena_OLD`, was deleted by the
   owner on 2026-12-02 (AGENTS.md ISO-001, retired); its lessons are in
   `docs/history/`.
-- `../Proxic_Deck_Builder` is a separate sibling project handled in its
-  own session. Its features are being rebuilt as Arena's own Deck Builder
-  page (Phase 13), and it is retired after Phase 13's "nothing missing"
-  check. Arena may read and use its files freely; never write into its
-  folder. See AGENTS.md ISO-002.
-
+- The Windows Deck Builder, `../Proxic_Deck_Builder`, was retired by the
+  owner on 2026-12-26 (AGENTS.md ISO-002, retired): decks are made on
+  Arena's own Deck Builder page. Never write into its folder or delete it;
+  archiving it is the owner's.

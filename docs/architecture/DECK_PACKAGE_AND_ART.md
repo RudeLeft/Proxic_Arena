@@ -24,16 +24,15 @@ per printing by one background job that follows Scryfall's rules (AGENTS
 CARD-002, CARD-003), and topped up when new cards arrive
 (`server/.../cards/PictureCopy.kt`). A player's browser still loads
 pictures only from Arena (`img-src 'self'`); nothing a game does waits on
-Scryfall; a game uses the deck's own pictures, as before. Decks still sent
-from the Windows app keep working, with their own pictures, until it is
-retired. Gate: `cards/PictureCopyTest`, `cards/PictureMakerTest`.
+Scryfall; a game uses the deck's own pictures, as before. Decks once sent
+from the Windows app (retired 2026-12-26) keep working. Gate: `cards/PictureCopyTest`, `cards/PictureMakerTest`.
 
 ---
 
 ## 2. The package contract, read from the exporter
 
 Not inferred — read from `Proxic_Deck_Builder/mtgdb/arena/export.py`
-(a sibling Arena reads but never writes, AGENTS ISO-002).
+(the Windows Deck Builder, since retired, AGENTS ISO-002).
 
 ```text
 <DeckName>.txt

@@ -7,7 +7,7 @@
 //   node ci/measure.mjs loading --engines firefox     where Firefox starts (CI's Linux)
 //   node ci/measure.mjs loading --links local,slow4g  fewer links
 //
-// Every page -- sign-in, lobby, Hall, Deck Depot, Account, Admin and each of
+// Every page -- sign-in, lobby, Hall, Deck Depot, Deck Builder, Account, Admin and each of
 // its tabs, Status; then a room, the game and spectate -- cold (a new
 // browser profile), reloaded (its cache full), and visited in the app, first
 // and again, over each fixed link (tools/measure/link.ts: local, slow 4G,
@@ -459,6 +459,11 @@ const READY = `window.__ready = (() => {
       const h = [...document.querySelectorAll("h3")].find((e) => /^My Decks/.test(e.textContent.trim()));
       return seen(h?.closest("section")?.querySelector("li"));
     },
+    // Phase 13 (exit gate 8): the card file in and counted: "Search · 35,672 Cards" can be pressed.
+    builder: () =>
+      [...document.querySelectorAll("button")].some(
+        (b) => /^Search\\D+[1-9]/.test(b.textContent || "") && !b.disabled && seen(b),
+      ),
     // Spec 0138: the Profile panel (the avatar's own heading before it).
     account: () => seen(q("#profile-head")),
     // P11-E7: the accounts themselves, not "Loading accounts…" (an li too,
@@ -504,6 +509,7 @@ const PAGES: PageDef[] = [
   { name: "lobby", path: "/play", nav: "Lobby", check: "lobby" },
   { name: "Hall", path: "/hall", nav: "Hall of Champions", check: "hall" },
   { name: "Deck Depot", path: "/decks", nav: "Deck Depot", check: "decks" },
+  { name: "Deck Builder", path: "/deck-builder", nav: "Deck Builder", check: "builder" },
   { name: "Account", path: "/account", nav: "Account", check: "account" },
   { name: "Admin", path: "/admin", nav: "Admin", check: "admin" },
 ];

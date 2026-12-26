@@ -7,7 +7,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 169; Canvas 92 (`docs/decisions/CANVAS_INDEX.md`); spec 0292 (`ROADMAP.md`).
+**Next free numbers:** Decision 172; Canvas 93 (`docs/decisions/CANVAS_INDEX.md`); spec 0296 (`ROADMAP.md`).
 
 ---
 
@@ -761,3 +761,16 @@ Specs 0292 (all but Q8) and 0294 (Q8).
 2026-12-26, the owner, with every deck's pictures replaced: "i upgraded all of the deck pictures we can remove the Deck
 pictures code from the app". Admin's Deck Pictures panel, its server code and its tables go, and with them the old
 pictures it could put back. Spec 0293.
+
+## Decision 171 — the checklist is signed, and the Windows app is retired
+
+**Owner, 2026-12-26, by prompt**, the checklist shown in the browser pane (`docs/phase-13/NOTHING_MISSING.md`):
+
+- **Item 13, zooming in further on a card's close-up:** "A: as it is now". No zoom.
+- **The checklist:** "Signed: nothing is missing". All 366 rules of the Windows app are on the page, make no sense in a
+  browser, or were dropped or left by the owner. 258 searches gave the same answers in both apps; of 300 decks checked
+  against 23 formats, 298 were the same, and the other 2 hold an Attraction, which Arena rightly leaves out of the size.
+- **So the Windows Deck Builder is retired** (Decision 140 Q17 and Q19; step 16). What players saw of it went in 1.134.0
+  (Decision 168). Its folder and its repository stay as they are: archiving them is the owner's.
+
+Spec 0295.

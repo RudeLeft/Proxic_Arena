@@ -25,7 +25,7 @@ _MANUAL._   only a human can judge it
 CURRENT PROJECT  (build here)
 C:\Users\Eric\Desktop\Claude Working Folder\Proxic_Arena
 
-SIBLING PROJECT  (read only, permanently separate)
+RETIRED  (the Windows Deck Builder: read only, never written into)
 C:\Users\Eric\Desktop\Claude Working Folder\Proxic_Deck_Builder
 ```
 
@@ -254,16 +254,14 @@ you were asked to do, stop and say so.
   its Complete Build Plan is kept in the owner's git-ignored
   `local/notes/`. `scripts/check-integrity.py` no longer checks it.
   _REVIEW._
-- **ISO-002 — MUST NOT:** Write into `Proxic_Deck_Builder`. **AMENDED
-  (owner, Decisions 136 and 137, Phase 13 locked 2026-12-23; Decisions 140
-  and 143; Decision 145).** Its features are being rebuilt as Arena's own
-  Deck Builder page (Phase 13). It is still a separate project, handled in
-  its own session, until the owner retires it after Phase 13's "nothing
-  missing" check. Arena may read and use its files (its code, data and
-  checks) as needed; the only limit is never writing into its folder
-  (ISO-003 still applies to what is copied: a copied rule or test is
-  re-checked against Arena, not trusted because it worked there).
-  _REVIEW._
+- **ISO-002 — RETIRED 2026-12-26 (owner, by prompt):** the Windows Deck
+  Builder (`Proxic_Deck_Builder`) is retired: the owner signed the check
+  of its 366 rules against Arena's Deck Builder page ("Signed: nothing is
+  missing", Decision 171; `docs/phase-13/NOTHING_MISSING.md`). Decks are
+  made on the page. Its folder and its own repository are the owner's to
+  archive: never write into them or delete them. Arena's builds and tests
+  need nothing from it; only `scripts/search-windows-expected.py`, which
+  made a test's stored answers, reads it. _REVIEW._
 - **ISO-003 — MUST NOT:** Treat copied code as correct because it worked
   before. Ask whether it still matches current Forge, still matches the
   new architecture, carries a workaround no longer needed, or carries a

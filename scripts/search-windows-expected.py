@@ -1,7 +1,7 @@
 """Spec 0273 -- the Windows Deck Builder's own answers to a fixed set of searches.
 
 Runs the Windows app's search code (``../Proxic_Deck_Builder/mtgdb``; read and
-run, never written into: AGENTS ISO-002) over Arena's test card file
+run, never written into; retired 2026-12-26, AGENTS ISO-002) over Arena's test card file
 (``server/src/test/resources/cards/``: the 2,081 printings, the catalogs and the
 rules' supertypes) and writes, for every search, what the Windows app answers:
 the printings in its order, the count, every live count and the pickers' word
