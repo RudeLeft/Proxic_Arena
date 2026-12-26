@@ -242,7 +242,7 @@ describe("F-0264-D · Brainstorm: picks, then the order window", () => {
       vi.advanceTimersByTime(500);
     });
     expect(socket.answers.length, "not answered for you").toBe(answered);
-    expect(c.querySelector(".gs-win-title")?.textContent).toBe("Put them back in order");
+    expect(c.querySelector(".gs-win-title")?.textContent).toBe("Put Them Back in Order");
   });
 });
 

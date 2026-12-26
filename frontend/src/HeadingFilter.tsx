@@ -21,10 +21,10 @@ const typed = (text: string): number | null =>
 
 /** The sort buttons' words: the column's own two ends. */
 function ends(column: ColumnKey): [string, string] {
-  if (column === "rarity") return ["Common first", "Mythic first"];
-  if (column === "year") return ["Oldest first", "Newest first"];
-  if (column === "colors") return ["Fewest first", "Most first"];
-  if (column === "cost" || FILTER_KIND[column] === "numbers") return ["Low to high", "High to low"];
+  if (column === "rarity") return ["Common First", "Mythic First"];
+  if (column === "year") return ["Oldest First", "Newest First"];
+  if (column === "colors") return ["Fewest First", "Most First"];
+  if (column === "cost" || FILTER_KIND[column] === "numbers") return ["Low to High", "High to Low"];
   return ["A to Z", "Z to A"];
 }
 
@@ -91,7 +91,7 @@ export function HeadingFilter({
           className="pa-db-view pa-db-heading-clear"
           onClick={() => onFilter(null)}
         >
-          Clear this
+          Clear This
         </button>
       )}
     </Under>

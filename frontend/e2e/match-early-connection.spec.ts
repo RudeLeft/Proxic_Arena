@@ -373,7 +373,7 @@ test("into the game by the early connection: reload, a second tab, spectate; no 
         .poll(
           async () =>
             new URL(page.url()).pathname === "/play" ||
-            (await page.getByText(/Back to the room|Back to the lobby/).count()) > 0,
+            (await page.getByText(/Back to the room|Back to the lobby/i).count()) > 0,
           { timeout: 30_000, message: "the game's end, or the lobby" },
         )
         .toBe(true);

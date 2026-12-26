@@ -96,7 +96,7 @@ describe("spec 0154: the pages", () => {
     fireEvent.change(screen.getByLabelText("Password", { exact: true }), {
       target: { value: "wrong" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign In" }));
     expect(await screen.findByText("The email or password you entered is incorrect.")).toBeTruthy();
     expect(screen.getByLabelText<HTMLInputElement>("Email").value).toBe("pat@example.com");
     expect(document.body.textContent).not.toMatch(/username/i);
@@ -120,26 +120,26 @@ describe("spec 0154: the pages", () => {
     expect(email.value).toBe("aerri@example.com");
     expect(email.readOnly).toBe(true);
     expect(screen.queryByLabelText("Username")).toBeNull();
-    expect(screen.getByLabelText("Confirm password")).toBeTruthy();
+    expect(screen.getByLabelText("Confirm Password")).toBeTruthy();
     expect(screen.queryByLabelText("Password again")).toBeNull();
     // Spec 0154: the button's reminder says "confirm password".
     expect(screen.getByText("confirm password")).toBeTruthy();
 
-    fireEvent.change(screen.getByLabelText("Display name"), { target: { value: "Cory" } });
+    fireEvent.change(screen.getByLabelText("Display Name"), { target: { value: "Cory" } });
     fireEvent.change(screen.getByLabelText("Password", { exact: true }), {
       target: { value: "a long enough password" },
     });
-    fireEvent.change(screen.getByLabelText("Confirm password"), {
+    fireEvent.change(screen.getByLabelText("Confirm Password"), {
       target: { value: "a long enough password" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create Account" }));
     const taken = await screen.findByText("Someone already uses that name. Try another.");
     // Under the Display name box, marked wrong.
     const rule = taken.closest(".pa-check-rule")!;
     expect(rule.className).toContain("pa-check-rule-wrong");
-    expect(rule.previousElementSibling!.contains(screen.getByLabelText("Display name"))).toBe(true);
+    expect(rule.previousElementSibling!.contains(screen.getByLabelText("Display Name"))).toBe(true);
     // Another name clears it.
-    fireEvent.change(screen.getByLabelText("Display name"), { target: { value: "Cory B" } });
+    fireEvent.change(screen.getByLabelText("Display Name"), { target: { value: "Cory B" } });
     expect(screen.queryByText("Someone already uses that name. Try another.")).toBeNull();
     expect(document.body.textContent).not.toMatch(/username/i);
   });
@@ -149,8 +149,8 @@ describe("spec 0154: the pages", () => {
     serve({ "/api/auth/reset/peek": () => json({ email: "aerri@example.com" }) });
     page(<ResetPage />);
     expect(await screen.findByText("aerri@example.com")).toBeTruthy();
-    expect(screen.getByLabelText("New password")).toBeTruthy();
-    expect(screen.getByLabelText("Confirm password")).toBeTruthy();
+    expect(screen.getByLabelText("New Password")).toBeTruthy();
+    expect(screen.getByLabelText("Confirm Password")).toBeTruthy();
     expect(screen.queryByText(/New password again/)).toBeNull();
   });
 
@@ -165,7 +165,7 @@ describe("spec 0154: the pages", () => {
     page(<AccountPage />);
     await settle();
     expect(screen.getByText("Email:", { exact: false }).textContent).toBe("Email: pat@example.com");
-    expect(screen.getByLabelText("Confirm password")).toBeTruthy();
+    expect(screen.getByLabelText("Confirm Password")).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/username/i);
 
     vi.stubGlobal(
@@ -177,7 +177,7 @@ describe("spec 0154: the pages", () => {
       ),
     );
     const panel = screen.getByRole("heading", { name: "Email" }).closest("section") as HTMLElement;
-    fireEvent.change(within(panel).getByLabelText("Email address", { exact: true }), {
+    fireEvent.change(within(panel).getByLabelText("Email Address", { exact: true }), {
       target: { value: "pat.new@example.com" },
     });
     fireEvent.click(within(panel).getByRole("button", { name: "Change" }));
@@ -187,7 +187,7 @@ describe("spec 0154: the pages", () => {
       ),
     ).toBeTruthy();
     expect(
-      within(panel).getByLabelText<HTMLInputElement>("Email address", { exact: true }).value,
+      within(panel).getByLabelText<HTMLInputElement>("Email Address", { exact: true }).value,
     ).toBe("pat@example.com");
   });
 
@@ -203,7 +203,7 @@ describe("spec 0154: the pages", () => {
     window.location.hash = "#used";
     serve({ "/api/auth/email/confirm": () => json({ errorCode: "CONFIRM_INVALID" }, 410) });
     page(<ConfirmEmailPage />);
-    expect(await screen.findByRole("heading", { name: "This link no longer works" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "This Link No Longer Works" })).toBeTruthy();
   });
 });
 

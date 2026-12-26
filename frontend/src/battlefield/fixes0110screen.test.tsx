@@ -412,7 +412,7 @@ describe("F-0110-D · spec 0109's short target window, beside the card at its ne
     // Spec 0266 item 3: the heading names it; the same words are not said again under it.
     expect(lines).toEqual([]);
     expect(c.querySelector(".gs-bubble .gs-question-title")!.textContent).toBe(
-      "Choose a creature that isn't a Vampire, Werewolf or Zombie",
+      "Choose a Creature That Isn't a Vampire, Werewolf or Zombie",
     );
     const bubble = c.querySelector<HTMLElement>(".gs-bubble")!;
     const b = styleBox(bubble);

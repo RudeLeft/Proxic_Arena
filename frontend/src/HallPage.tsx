@@ -77,10 +77,10 @@ import { useLobbyConnection } from "./shell/LobbyConnection";
 import { useMinute } from "./useMinute";
 
 const PLACES: { place: number; label: string; short: string; trophy: string; rank: Rank }[] = [
-  { place: 1, label: "First place", short: "First", trophy: trophyGold, rank: 1 },
-  { place: 2, label: "Second place", short: "Second", trophy: trophySilver, rank: 2 },
-  { place: 3, label: "Third place", short: "Third", trophy: trophyBronze, rank: 3 },
-  { place: 4, label: "Last place", short: "Last", trophy: trophyLast, rank: "last" },
+  { place: 1, label: "First Place", short: "First", trophy: trophyGold, rank: 1 },
+  { place: 2, label: "Second Place", short: "Second", trophy: trophySilver, rank: 2 },
+  { place: 3, label: "Third Place", short: "Third", trophy: trophyBronze, rank: 3 },
+  { place: 4, label: "Last Place", short: "Last", trophy: trophyLast, rank: "last" },
 ];
 
 /** Spec 0134 — the podium's order: Second, First (centred, tallest), Third, then Last at the end. */
@@ -401,7 +401,7 @@ function RatingHelp() {
         onBlur={() => setPinned(false)}
       >
         <span className="pa-hp-help-i">i</span>
-        How rating works
+        How Rating Works
       </button>
       {open &&
         createPortal(
@@ -466,14 +466,14 @@ function Board({
               className={`pa-choice${scope === "season" ? " pa-choice-on" : ""}`}
               onClick={() => onScope("season")}
             >
-              This season
+              This Season
             </button>
             <button
               type="button"
               className={`pa-choice${scope === "all" ? " pa-choice-on" : ""}`}
               onClick={() => onScope("all")}
             >
-              All time
+              All Time
             </button>
           </span>
           <RatingHelp />
@@ -498,7 +498,7 @@ function Board({
                 <th scope="col">Win %</th>
                 <th scope="col">Last 5</th>
                 <th scope="col">Badges</th>
-                <th scope="col">Favorite deck</th>
+                <th scope="col">Favorite Deck</th>
               </tr>
             </thead>
             <tbody>
@@ -516,7 +516,7 @@ function Board({
                 <tr className="pa-hp-qual-head">
                   <td colSpan={8}>
                     <h3 className="pa-group">
-                      Playing Their Way In <span className="pa-group-n">5 games to be ranked</span>
+                      Playing Their Way In <span className="pa-group-n">5 Games to Be Ranked</span>
                     </h3>
                   </td>
                 </tr>
@@ -943,7 +943,7 @@ function Side({
 const FILTERS: { value: WallFilter; label: string }[] = [
   { value: "everyone", label: "Everyone's" },
   { value: "mine", label: "Mine" },
-  { value: "todo", label: "Still to earn" },
+  { value: "todo", label: "Still to Earn" },
 ];
 
 /**

@@ -282,11 +282,11 @@ describe("F-0104-H · a plain reveal stays across the turn line until it is clos
       cards: HAND.slice(1).map((x, i) => ({ ...x, id: `revealed:1:${i}`, to: "hand" })),
     };
     send(state({ stack: [], reveal }));
-    expect(c.querySelector(".gs-reveal")!.textContent).toContain("Appetite for Brains revealed");
+    expect(c.querySelector(".gs-reveal")!.textContent).toContain("Appetite for Brains Revealed");
     // Alice's turn passes at once: Bob's turn begins, the worker keeps sending it.
     send(state({ stack: [], turn: 2, phase: "UPKEEP", activeSeat: 2, prioritySeat: 2, reveal }));
     send(state({ stack: [], turn: 2, phase: "MAIN1", activeSeat: 2, prioritySeat: 2, reveal }));
-    expect(c.querySelector(".gs-reveal")!.textContent).toContain("Appetite for Brains revealed");
+    expect(c.querySelector(".gs-reveal")!.textContent).toContain("Appetite for Brains Revealed");
     fireEvent.click(c.querySelector(".gs-reveal-close")!);
     expect(c.querySelector(".gs-reveal")).toBeNull();
     expect(socket.closed).toEqual([1]);

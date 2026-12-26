@@ -238,7 +238,7 @@ describe("a spectator is nobody's you (spec 0067)", () => {
     expect(said).not.toMatch(PLAYER_WORDS);
 
     // Switch sides: Bob at the bottom, still nobody's "you".
-    fireEvent.click(view.getByRole("button", { name: "Switch sides" }));
+    fireEvent.click(view.getByRole("button", { name: "Switch Sides" }));
     act(() => {
       vi.advanceTimersByTime(1000);
     });
@@ -277,7 +277,7 @@ describe("a spectator is nobody's you (spec 0067)", () => {
       }));
       const view = render(<GameScreen match={match} me="u-9" watching onLeave={() => {}} />);
       board({}, true);
-      fireEvent.click(view.getByRole("button", { name: "Switch sides" }));
+      fireEvent.click(view.getByRole("button", { name: "Switch Sides" }));
       expect(bottom(view.container)).toBe(reduce ? "2" : "1");
       expect(view.container.querySelector(".gs-turning") !== null).toBe(!reduce);
       view.unmount();

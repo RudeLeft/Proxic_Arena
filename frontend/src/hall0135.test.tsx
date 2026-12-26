@@ -147,7 +147,7 @@ describe("spec 0135 · the badge wall", () => {
     fireEvent.click(screen.getByRole("button", { name: "Mine" }));
     expect(cards()).toEqual(["night-owl", "games", "first-blood"]);
     expect(screen.getByRole("button", { name: "Mine" }).className).toContain("pa-choice-on");
-    fireEvent.click(screen.getByRole("button", { name: "Still to earn" }));
+    fireEvent.click(screen.getByRole("button", { name: "Still to Earn" }));
     expect(cards()).toHaveLength(45);
     expect(cards()).not.toContain("first-blood");
     fireEvent.click(screen.getByRole("button", { name: "Everyone's" }));

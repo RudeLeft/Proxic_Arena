@@ -172,8 +172,8 @@ describe("the roll windows (W-17)", () => {
     });
     const c = render(<DiceWindow {...common(d, board(), onAnswer)} />).container;
     const words = [...c.querySelectorAll("button")].map((b) => b.textContent);
-    expect(words).toEqual(expect.arrayContaining(["Power (5)", "Toughness (1)", "Don't swap"]));
-    fireEvent.click([...c.querySelectorAll("button")].find((b) => b.textContent === "Don't swap")!);
+    expect(words).toEqual(expect.arrayContaining(["Power (5)", "Toughness (1)", "Don't Swap"]));
+    fireEvent.click([...c.querySelectorAll("button")].find((b) => b.textContent === "Don't Swap")!);
     expect(onAnswer).toHaveBeenCalledWith(null);
   });
 
@@ -221,9 +221,9 @@ describe("sectors and sprockets (W-17)", () => {
     const c = render(<SectorWindow {...common(d, b)} onLight={onLight} />).container;
     const places = [...c.querySelectorAll(".gs-place")];
     expect(places.map((p) => p.textContent)).toEqual([
-      "Alphayour Savannah Lions",
-      "Betaempty",
-      "Gammayour Savannah Lions, their Hill Giant",
+      "AlphaYour Savannah Lions",
+      "BetaEmpty",
+      "GammaYour Savannah Lions, their Hill Giant",
     ]);
     fireEvent.mouseEnter(places[2]!);
     expect(onLight).toHaveBeenLastCalledWith(["card:1", "card:2"]);
@@ -253,7 +253,7 @@ describe("sectors and sprockets (W-17)", () => {
     const c = render(<SectorWindow {...common(d, b)} onLight={() => {}} />).container;
     const beta = c.querySelectorAll(".gs-place")[1]!;
     expect(beta.querySelector("span")!.textContent).toBe(
-      "their 6 Warrior Tokens, your 2 Grizzly Bears, your Savannah Lions",
+      "Their 6 Warrior Tokens, your 2 Grizzly Bears, your Savannah Lions",
     );
   });
 
@@ -274,9 +274,9 @@ describe("sectors and sprockets (W-17)", () => {
     });
     const c = render(<SprocketWindow {...common(d, b)} onLight={vi.fn()} />).container;
     expect([...c.querySelectorAll(".gs-place")].map((p) => p.textContent)).toEqual([
-      "Sprocket 1cranks next turn, empty",
-      "Sprocket 2cranks in 2 turns, empty",
-      "Sprocket 3cranks in 3 turns, Boomflinger",
+      "Sprocket 1Cranks next turn, empty",
+      "Sprocket 2Cranks in 2 turns, empty",
+      "Sprocket 3Cranks in 3 turns, Boomflinger",
     ]);
   });
 
@@ -495,12 +495,12 @@ describe("several modes, ticked then Done (Phase 9 Amendment 21)", () => {
     expect(done().disabled).toBe(true);
     fireEvent.click(modes()[3]!);
     fireEvent.click(modes()[1]!);
-    expect(title()).toBe("Choose 2 (2 chosen)");
+    expect(title()).toBe("Choose 2 (2 Chosen)");
     // The count is reached: the others dim and can't be added.
     expect(modes()[0]!.disabled).toBe(true);
     // A tick taken back.
     fireEvent.click(modes()[3]!);
-    expect(title()).toBe("Choose 2 (one chosen)");
+    expect(title()).toBe("Choose 2 (One Chosen)");
     fireEvent.click(modes()[2]!);
     fireEvent.click(done());
     expect(onDone).toHaveBeenCalledWith([

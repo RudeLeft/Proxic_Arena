@@ -12,6 +12,7 @@
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
+import { mainWords } from "../words";
 import { reduceMatch, type MatchState } from "../match";
 import { endLifeSteps } from "./lifeTicks";
 import { leave, noteOn, point, wordsOf } from "../test-renders";
@@ -220,7 +221,7 @@ describe("F-0258-B · item 8: the attacker list says it once", () => {
     });
     fireEvent.click(c.querySelector<HTMLElement>(".gs-list-choices")!);
     const tray = c.querySelector(".gs-tray")!;
-    expect(wordsOf(tray.querySelector(".gs-win-title"))).toBe("Declare attackers");
+    expect(wordsOf(tray.querySelector(".gs-win-title"))).toBe("Declare Attackers");
     const text = wordsOf(tray);
     expect(text.split("Choose attackers, then what they attack.").length - 1).toBe(1);
   });
@@ -307,7 +308,7 @@ describe("F-0258-C · item 17: the act button names the window's question", () =
       send(over);
       ask(question);
       const win = c.querySelector(".gs-win")!;
-      expect(wordsOf(win.querySelector(".gs-win-title"))).toBe(title);
+      expect(wordsOf(win.querySelector(".gs-win-title"))).toBe(mainWords(title));
       const box = actOf(c);
       expect(wordsOf(box.querySelector(".gs-waiting-name"))).toBe("Your move");
       expect(wordsOf(box.querySelector(".gs-waiting-sub"))).toBe(title);
@@ -351,7 +352,7 @@ describe("F-0258-D · item 2: a choice that can't be picked stands in its place"
     const before = counter.innerHTML;
     fireEvent.click(counter.firstElementChild!);
     expect(counter.innerHTML).toBe(before);
-    expect(wordsOf(c.querySelector(".gs-modes-done"))).toBe("Choose 2 more");
+    expect(wordsOf(c.querySelector(".gs-modes-done"))).toBe("Choose 2 More");
     expect(socket.answers).toEqual([]);
   });
 
@@ -364,7 +365,7 @@ describe("F-0258-D · item 2: a choice that can't be picked stands in its place"
     expect(rows(c)).toEqual(MODES);
     const counter = c.querySelector<HTMLElement>(".gs-win .gs-modes > li button")!;
     fireEvent.click(counter);
-    expect(wordsOf(c.querySelector(".gs-modes-done"))).toBe("Choose one more");
+    expect(wordsOf(c.querySelector(".gs-modes-done"))).toBe("Choose One More");
   });
 
   it("a choose-one card says it the same way: Izzet Charm with nothing to counter", () => {
@@ -558,19 +559,19 @@ describe("F-0258-I · item 10: Choose X", () => {
     expect(wordsOf(win.querySelector(".gs-question-prompt"))).toBe(SAYS);
     expect(wordsOf(win)).not.toContain("You can make");
     expect(wordsOf(win)).toContain("You have 7 mana");
-    // Spec 0266 item 2: it opens at 0; "Most you can pay" is one click away: 6.
+    // Spec 0266 item 2: it opens at 0; "Most You Can Pay" is one click away: 6.
     expect(wordsOf(win.querySelector(".gs-dial-n"))).toBe("0");
     expect(wordsOf(win.querySelector(".gs-dial-cost"))).toBe("Cost: {W}");
     fireEvent.click(
       [...win.querySelectorAll<HTMLButtonElement>(".gs-win-chip-btn")].find((b) =>
-        wordsOf(b).startsWith("Most you can pay"),
+        wordsOf(b).startsWith("Most You Can Pay"),
       )!,
     );
     expect(wordsOf(win.querySelector(".gs-dial-cost"))).toBe("Cost: {6}{W}");
     fireEvent.click(win.querySelectorAll<HTMLButtonElement>(".gs-dial-step")[0]!);
     expect(wordsOf(win.querySelector(".gs-dial-cost"))).toBe("Cost: {5}{W}");
     const buttons = [...win.querySelectorAll(".gs-win-btn")].map((b) => wordsOf(b));
-    expect(buttons.slice(-2)).toEqual(["Cast Secure the Wastes with X = 5", "Back to your hand"]);
+    expect(buttons.slice(-2)).toEqual(["Cast Secure the Wastes with X = 5", "Back to Your Hand"]);
     expect(wordsOf(actOf(c))).toBe("Your move Choose X");
   });
 
@@ -615,15 +616,15 @@ describe("F-0262-A6 · the arrow keys choose a tab, as a click does", () => {
     )!;
     fireEvent.click(pile);
     const title = () => wordsOf(c.querySelector(".gs-viewer-title"));
-    expect(title()).toBe("Your graveyard");
+    expect(title()).toBe("Your Graveyard");
     const tabs = () => [...c.querySelectorAll<HTMLButtonElement>(".gs-ztray-tabs button")];
-    expect(wordsOf(tabs()[0]!)).toBe("Your graveyard · 1");
+    expect(wordsOf(tabs()[0]!)).toBe("Your Graveyard · 1");
     tabs()[0]!.focus();
     fireEvent.keyDown(tabs()[0]!, { key: "ArrowRight" });
-    expect(title()).toBe("Your exile");
+    expect(title()).toBe("Your Exile");
     expect(document.activeElement).toBe(tabs()[1]);
     fireEvent.keyDown(tabs()[1]!, { key: "ArrowLeft" });
-    expect(title()).toBe("Your graveyard");
+    expect(title()).toBe("Your Graveyard");
     expect(document.activeElement).toBe(tabs()[0]);
   });
 
@@ -639,8 +640,8 @@ describe("F-0262-A6 · the arrow keys choose a tab, as a click does", () => {
     tab("Chat").focus();
     fireEvent.keyDown(tab("Chat"), { key: "ArrowRight" });
     expect(shownWords(chat)).toContain("Nothing has happened yet.");
-    expect(document.activeElement).toBe(tab("Play log"));
-    fireEvent.keyDown(tab("Play log"), { key: "ArrowLeft" });
+    expect(document.activeElement).toBe(tab("Play Log"));
+    fireEvent.keyDown(tab("Play Log"), { key: "ArrowLeft" });
     expect(shownWords(chat)).not.toContain("Nothing has happened yet.");
     expect(document.activeElement).toBe(tab("Chat"));
   });

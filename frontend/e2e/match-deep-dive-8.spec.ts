@@ -113,7 +113,7 @@ test("0267 item 5: Fireball's chosen targets and what each extra one costs, by r
         await expect(targets.locator(".gs-cost-each")).toHaveText(
           "Each target after the first costs 1 more mana.",
         );
-        await expect(targets.locator(".gs-targets-chosen")).toHaveText(/^Chosen so far:/);
+        await expect(targets.locator(".gs-targets-chosen")).toHaveText(/^Chosen so far:/i);
         const lines = (await chosen.allTextContents()).map((t) => t.trim()).sort();
         expect(lines).toHaveLength(2);
         expect(lines[0]).toMatch(/^\S+'s Gray Ogre$/);
@@ -467,7 +467,7 @@ test("0267: the stack strips, the gold button, one count, whole names and the ro
       },
       options: [{ actionId: "picks:done", label: "Done", objectId: null }],
     });
-    await expect(guest.getByRole("button", { name: "Done with 2 cards" })).toBeVisible(SOON);
+    await expect(guest.getByRole("button", { name: "Done with 2 Cards" })).toBeVisible(SOON);
     await expect.soft(guest.getByText("Choose them one at a time.")).toHaveCount(0);
     await expect.soft(guest.getByRole("button", { name: /^Pass/ })).toHaveCount(0);
     await still(guest);

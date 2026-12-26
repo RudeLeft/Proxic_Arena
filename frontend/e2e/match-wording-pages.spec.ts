@@ -187,12 +187,12 @@ test("the lobby refuses a five-copy deck in one sentence, after real clicks", as
       [guest, secondUser, [testUser]],
     ] as const) {
       for (const other of others) await expectReady(seatOf(page, other));
-      const ready = page.getByRole("button", { name: "I'm ready" });
+      const ready = page.getByRole("button", { name: "I'm Ready" });
       expect(await realClick(page, ready), "the Ready button takes a real click").toBe(true);
       await expectReady(seatOf(page, who));
     }
 
-    const start = host.getByRole("button", { name: "Start game" });
+    const start = host.getByRole("button", { name: "Start Game" });
     await expect(start).toBeEnabled();
     expect(await realClick(host, start), "Start game takes a real click").toBe(true);
 
@@ -222,7 +222,7 @@ test("signing in too often says about 15 minutes, not seconds", async ({ page })
   for (let attempt = 1; attempt <= 11; attempt++) {
     await page.getByLabel("Email").fill(nobody);
     await page.getByLabel("Password", { exact: true }).fill("not the password at all");
-    const button = page.getByRole("button", { name: "Sign in" });
+    const button = page.getByRole("button", { name: "Sign In" });
     await expect(button).toBeEnabled();
     const answered = page.waitForResponse((r) => r.url().endsWith("/api/auth/login"));
     expect(await realClick(page, button), "Sign in takes a real click").toBe(true);

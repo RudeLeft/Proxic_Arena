@@ -77,7 +77,7 @@ async function playLands(host: Page, guest: Page, lands: number, enough?: () => 
     const labels = await wordsOf(options);
     const heading = await askedWords(live);
     let pick = labels.findIndex((label) =>
-      (/Keep this hand/.test(heading) ? /Keep/ : /Play land/).test(label),
+      (/Keep this hand/i.test(heading) ? /Keep/ : /Play land/i).test(label),
     );
     if (pick < 0 && /Play first|go first/i.test(heading + labels.join(" "))) pick = 0;
     // "Do you want to play Fiery Temper?" (madness) and the like: no, only lands here.
@@ -94,7 +94,7 @@ async function playLands(host: Page, guest: Page, lands: number, enough?: () => 
 }
 
 async function openLog(page: Page): Promise<Locator> {
-  const chat = await openChatOn(page, /^Play log/);
+  const chat = await openChatOn(page, /^Play Log/);
   return chat.locator(".gs-log-lines");
 }
 
@@ -275,7 +275,7 @@ test("each player's play log, the floating window and the window of its own", as
     const win = chatOf(host).getByTestId("game-chat-window");
     await expect(win).toHaveClass(/gs-cw-floating/);
     await chatOf(host)
-      .locator(".gs-cw-tabs button", { hasText: /^Play log/ })
+      .locator(".gs-cw-tabs button", { hasText: /^Play Log/ })
       .click();
     const floated = await restingRect(win);
     for (const zone of await keepClear(host)) expect(overlap(floated, zone)).toBe(false);
@@ -317,7 +317,7 @@ test("each player's play log, the floating window and the window of its own", as
     ]);
     await popup.setViewportSize({ width: 440, height: 720 });
     await expect(popup.locator(".gs-cw-tabs button", { hasText: /^Chat/ })).toBeVisible();
-    await popup.locator(".gs-cw-tabs button", { hasText: /^Play log/ }).click();
+    await popup.locator(".gs-cw-tabs button", { hasText: /^Play Log/ }).click();
     const popLog = popup.locator(".gs-log-lines");
     await expect(popLog.locator(".gs-log-ent").first()).toBeVisible();
     const inPopup = (await readLog(popLog)).length;
@@ -339,7 +339,7 @@ test("each player's play log, the floating window and the window of its own", as
         await expect(chatOf(guest)).toContainText("from my second screen", { timeout: 15_000 });
       });
     await popup.screenshot({ path: join(shots, "popped-out-chat.png") });
-    await popup.locator(".gs-cw-tabs button", { hasText: /^Play log/ }).click();
+    await popup.locator(".gs-cw-tabs button", { hasText: /^Play Log/ }).click();
     await popup.screenshot({ path: join(shots, "popped-out-log.png") });
     await host.screenshot({ path: join(shots, "popped-out-table.png") });
     // Closing it puts the chat back in the game.

@@ -364,7 +364,7 @@ describe("Amendment 3 · your move opens no window for a fan card; the click cas
   };
   const land = { actionId: "card:60/play", label: "Play Forest", objectId: "card:60" };
   // The window's heading.
-  const asked = () => screen.queryAllByRole("heading", { name: /Your move/ })[0] ?? null;
+  const asked = () => screen.queryAllByRole("heading", { name: /Your Move/ })[0] ?? null;
 
   it("no window; the fan card breathes; a real click on it sends its flashback", () => {
     const c = open();

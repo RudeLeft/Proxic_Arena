@@ -39,7 +39,7 @@ const myDecks = (page: Page) => section(page, "My Decks").getByRole("listitem");
 const accountRows = (page: Page) => section(page, "Accounts", true).locator("li.pa-admin-account");
 
 async function signOut(page: Page) {
-  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await page.getByRole("button", { name: "Sign Out", exact: true }).click();
   await expect(page).toHaveURL(/\/login/);
 }
 
@@ -104,7 +104,7 @@ test("a revisit draws the kept lists at once; signing out forgets them, so the n
     // memory is the same (a reload would forget everything by itself).
     await page.getByLabel("Email").fill(emailOf(secondUser));
     await page.getByLabel("Password", { exact: true }).fill(secondPassword);
-    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.getByRole("button", { name: "Sign In" }).click();
     await expect(page).not.toHaveURL(/\/login/);
     await header(page, "Deck Depot").click();
     await expect(page.getByRole("heading", { name: "Library", exact: true })).toBeVisible();

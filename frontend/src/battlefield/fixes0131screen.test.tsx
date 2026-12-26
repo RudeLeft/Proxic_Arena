@@ -203,7 +203,7 @@ describe("F-0131-A · a new question is drawn without the last one's list, selec
     const c = open();
     const listButton = () =>
       [...c.querySelectorAll<HTMLButtonElement>("button.gs-list-choices")].find((b) =>
-        /^List choices/.test(b.textContent ?? ""),
+        /^List Choices/.test(b.textContent ?? ""),
       ) ?? null;
     look = () => (listButton() ? String(!!c.querySelector(".gs-win-groups")) : "none");
     const options = [
@@ -224,15 +224,15 @@ describe("F-0131-A · a new question is drawn without the last one's list, selec
 });
 
 // Spec 0172 (Decision 32) took the tick box away: the copies window offers
-// "Choose each one" instead. The same rule holds -- a new batch's first copy
+// "Choose Each One" instead. The same rule holds -- a new batch's first copy
 // is drawn as the one window for all of them from its first frame, never
-// with the last batch's "Choose each one" still chosen.
+// with the last batch's "Choose Each One" still chosen.
 describe("F-0131-B · a new first copy is the window for all of them from its first frame", () => {
   it("Choose each one on one batch's first copy; the next batch's first copy asks for all at once", () => {
     const c = open();
     const eachButton = () =>
       [...c.querySelectorAll<HTMLButtonElement>(".gs-bubble button")].find(
-        (b) => b.textContent === "Choose each one",
+        (b) => b.textContent === "Choose Each One",
       ) ?? null;
     look = () => (eachButton() ? "all" : "each");
     const goblin = (n: number) =>
@@ -361,7 +361,7 @@ describe("F-0131-F · after Yes to all, no copy's yes window is drawn, not even 
     send(state({ stack: copies(3) }));
     const one = confirm();
     const all = [...c.querySelectorAll<HTMLButtonElement>(".gs-bubble button")].find(
-      (b) => b.textContent === "Yes to all 3",
+      (b) => b.textContent === "Yes to All 3",
     );
     expect(all).toBeTruthy();
     fireEvent.click(all!);

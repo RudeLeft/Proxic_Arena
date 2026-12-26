@@ -147,11 +147,11 @@ export function BuilderTabs({
             {tip && !menuOpen && <Under className="pa-db-tab-tip">{tip}</Under>}
             {menuOpen && (
               <Under className="pa-db-menu">
-                {item("Make a copy", () => onCopy(id))}
+                {item("Make a Copy", () => onCopy(id))}
                 <hr />
                 {item("Close deck", () => onClose([id]))}
                 {tabs.length > 1 &&
-                  item("Close other decks", () =>
+                  item("Close Other Decks", () =>
                     onClose(tabs.map((d) => d.workingDeckId).filter((other) => other !== id)),
                   )}
               </Under>
@@ -186,14 +186,14 @@ export function BuilderTabs({
         </button>
         {menu?.kind === "plus" && (
           <Under className="pa-db-menu pa-db-menu-plus pa-db-menu-tall">
-            {item("New deck", onNew)}
-            {item("From a list", onFromList)}
+            {item("New Deck", onNew)}
+            {item("From a List", onFromList)}
             {failed && <LoadFailed text="Your decks could not be loaded." onRetry={onRetry} />}
             {others.length > 0 && (
               <>
                 <hr />
                 <p className="pa-db-menu-label">
-                  {tabs.length ? "Your other decks" : "Your decks"}
+                  {tabs.length ? "Your Other Decks" : "Your Decks"}
                 </p>
                 <DeckRows
                   decks={others}

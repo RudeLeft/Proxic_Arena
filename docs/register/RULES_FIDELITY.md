@@ -171,6 +171,7 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0287 | The formats (Decision 164) | 100.2a, 100.4a (a constructed deck's size, copies and sideboard), 903.5a, 903.5b (a Commander deck's 100 cards, one of each) in a help for decks played elsewhere, with Scryfall's lists of what is banned. It stops nothing and offers no game; the Open Format policy (FMT-001, FMT-002) is unchanged. A commander's colors (903.5c) are not checked, as the canvas says | Faithful |
 | 0288 | Two fonts, eight sizes (Decision 165) | Presentation only: the letters words and numbers are drawn in | Faithful |
 | 0289 | Deck Pictures (Decision 167) | 100.2a, 100.4a (a deck's cards, copies and sideboard): none of them change, only which printing's picture a card shows | Faithful |
+| 0290 | One rule for capital letters (Decision 166) | Presentation only: how a title or a button is written; a card's printed words stay as printed | Faithful |
 | 0291 | Deck Depot leads to the Deck Builder; linked computers go (Decision 168) | Presentation only: where a deck is made and how it reaches Deck Depot; the checks a deck passes are the same | Faithful |
 
 ## Summary

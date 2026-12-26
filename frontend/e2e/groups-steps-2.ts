@@ -126,7 +126,7 @@ async function nameCard(ctx: Ctx, step: Batch2Step): Promise<boolean> {
 }
 
 async function doneTargets(ctx: Ctx, step: Batch2Step): Promise<boolean> {
-  const done = ctx.pages[step.seat ?? 1].getByRole("button", { name: /^Done with/ });
+  const done = ctx.pages[step.seat ?? 1].getByRole("button", { name: /^Done with/i });
   if ((await done.count()) === 0) return false;
   return answer(done.first());
 }
@@ -162,11 +162,11 @@ async function bid(ctx: Ctx, step: Batch2Step & { n?: number }): Promise<boolean
   if ((await win.count()) === 0) return false;
   const n = step.n ?? 0;
   const go = win.locator(".gs-dial-go");
-  if (!(await win.textContent())?.includes("Your starting bid")) return 'no "Your starting bid"';
+  if (!(await win.textContent())?.includes("Your Starting Bid")) return 'no "Your Starting Bid"';
   const shown = (await win.locator(".gs-dial-n").textContent())?.trim();
   if (shown !== "0") return `the dial starts at ${shown}, not 0`;
   const first = (await go.textContent())?.trim();
-  if (first !== "Bid 0 life") return `the button says "${first}", not "Bid 0 life"`;
+  if (first !== "Bid 0 Life") return `the button says "${first}", not "Bid 0 life"`;
   // No pass on the bid: no Pass or Cancel, in the window or on the act button.
   const pass = matchPanel(page)
     .locator("button.gs-act:not(.gs-act-discard)")
@@ -179,7 +179,7 @@ async function bid(ctx: Ctx, step: Batch2Step & { n?: number }): Promise<boolean
   return answer(go);
 }
 
-const EXTRA_WORDS: Record<number, string> = { 1: "Pay it once", 2: "Pay it twice" };
+const EXTRA_WORDS: Record<number, string> = { 1: "Pay It Once", 2: "Pay It Twice" };
 
 async function extra(ctx: Ctx, step: Batch2Step & { n?: number }): Promise<boolean | string> {
   const page = ctx.pages[step.seat ?? 1];
@@ -188,7 +188,7 @@ async function extra(ctx: Ctx, step: Batch2Step & { n?: number }): Promise<boole
   const n = step.n ?? 0;
   const go = win.locator(".gs-dial-go");
   const title = (await win.locator(".gs-win-title").textContent())?.trim();
-  if (title !== "Pay the extra cost how many times?") return `the window is "${title}"`;
+  if (title !== "Pay the Extra Cost How Many Times?") return `the window is "${title}"`;
   const shown = (await win.locator(".gs-dial-n").textContent())?.trim();
   if (shown !== "0") return `the dial starts at ${shown}, not 0`;
   const first = (await go.textContent())?.trim();
@@ -210,7 +210,7 @@ async function clash(ctx: Ctx, step: Batch2Step): Promise<boolean | string> {
   const tray = page.locator('.gs-tray[data-kind="willPutCardOnTop"]');
   if ((await tray.count()) === 0) return false;
   const title = (await tray.locator(".gs-win-title").textContent())?.trim();
-  if (title !== "Clash: top or bottom?") return `the tray is "${title}"`;
+  if (title !== "Clash: Top or Bottom?") return `the tray is "${title}"`;
   const words = (await tray.textContent()) ?? "";
   if (!words.includes("both players saw these cards")) return 'no "both players saw these cards"';
   if (/scry|only you can see/i.test(words)) return `the tray says scry or private: ${words}`;

@@ -46,7 +46,7 @@ const container = process.env.PROXIC_E2E_CONTAINER;
 const anyPackage = () =>
   existsSync(realExport) ? realExport : existsSync(ciFixture) ? ciFixture : null;
 
-const pregame = /Play first or draw first|Keep this hand|Put \w+ cards? back/;
+const pregame = /Play first or draw first|Keep this hand|Put \w+ cards? back/i;
 
 /** A shell command inside the server container. */
 function inContainer(script: string): string {
@@ -291,13 +291,13 @@ test("three matches at once stay separate, and one crashing leaves the others pl
     await expect(
       matchPanel(all[0]!.host)
         .locator(".gs-over-why")
-        .getByText(/Something went wrong, so this game has no winner/),
+        .getByText(/Something went wrong, so this game has no winner/i),
       "the crashed match tells its players it stopped",
     ).toBeVisible({ timeout: 60_000 });
     await expect(
       matchPanel(all[0]!.guest)
         .locator(".gs-over-why")
-        .getByText(/Something went wrong, so this game has no winner/),
+        .getByText(/Something went wrong, so this game has no winner/i),
       "and the other player is told too",
     ).toBeVisible({ timeout: 60_000 });
     expect(["LAUNCHING", "RUNNING"]).not.toContain((await currentMatch(all[0]!.host))?.status);
@@ -430,7 +430,7 @@ test("a server restart during a match follows the documented policy", async ({ b
     // 2026-11-05 and still looked for a Start game button).
     await pair!.host.goto("/play");
     const roomCard = pair!.host.locator("article.pa-room-mine");
-    await expect(roomCard.getByRole("button", { name: "I'm ready" })).toBeVisible({
+    await expect(roomCard.getByRole("button", { name: "I'm Ready" })).toBeVisible({
       timeout: 30_000,
     });
     await pair!.host.screenshot({ path: "test-results/seen/after-restart.png", fullPage: true });

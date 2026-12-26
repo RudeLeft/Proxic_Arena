@@ -157,7 +157,7 @@ export function CardZoom({
               className={`pa-btn pa-btn-second pa-zoom-turn${turned ? " pa-zoom-turn-on" : ""}`}
               onClick={() => setTurned(!turned)}
             >
-              Turn over
+              Turn Over
             </button>
           )}
         </div>

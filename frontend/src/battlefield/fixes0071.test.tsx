@@ -312,12 +312,12 @@ describe("picks stay in the window, signed, and can be taken back (F-0071-C)", (
     board({});
     askWindow(["card:60", "card:63", "card:64", "card:65"], ["card:61", "card:62"]);
     expect(c.querySelectorAll(".gs-win-tile-picked")).toHaveLength(2);
-    expect(c.textContent).toContain("up to 3 more");
+    expect(c.textContent).toContain("Up to 3 More");
     fireEvent.click(tile(c, "card:61")!);
     expect(socket.answers.at(-1)).toEqual([asked, "unpick:card:61"]);
     askWindow(["card:60", "card:61", "card:63", "card:64", "card:65"], ["card:62"]);
     expect(c.querySelectorAll(".gs-win-tile-picked")).toHaveLength(1);
-    expect(c.textContent).toContain("up to 4 more");
+    expect(c.textContent).toContain("Up to 4 More");
     // Offered again: a click picks it.
     const again = [...c.querySelectorAll<HTMLElement>(".gs-win-tile:not(.gs-win-tile-picked)")];
     expect(again).toHaveLength(5);
@@ -344,7 +344,7 @@ describe("picks stay in the window, signed, and can be taken back (F-0071-C)", (
     expect(picked.querySelector(".bf-gem")?.textContent).toBe("1");
     // Spec 0176 (Standard 4 item 3): the gold Done with the count.
     expect(
-      [...c.querySelectorAll("button")].some((b) => b.textContent === "Done with one card"),
+      [...c.querySelectorAll("button")].some((b) => b.textContent === "Done with One Card"),
     ).toBe(true);
     fireEvent.click(picked);
     expect(socket.answers.at(-1)).toEqual([asked, "unpick:card:70"]);

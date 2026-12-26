@@ -234,7 +234,7 @@ test("dice tumble on the stack; the roll, sector, sprocket and crank windows say
     await expect(reroll).toContainText("Monitor Monitor lets you reroll for");
     await expect(reroll.locator(".gs-dice .gs-die-cube")).toHaveCount(1);
     await expect(reroll.getByRole("button", { name: "Keep the 4" })).toBeVisible();
-    await expect(reroll.getByRole("button", { name: /^Reroll/ })).toBeVisible();
+    await expect(reroll.getByRole("button", { name: /^Reroll for/ })).toBeVisible();
     await expect(reroll.locator('[data-hover-note="Peek"]')).toBeVisible();
     await expect(reroll).not.toContainText("These are the actions you can take");
     await guest.waitForTimeout(1_300);
@@ -251,7 +251,7 @@ test("dice tumble on the stack; the roll, sector, sprocket and crank windows say
       ],
       arrange: { binary: "IncreaseOrDecrease" },
     });
-    const raise = window(/^Raise or lower the roll\?$/);
+    const raise = window(/^Raise or lower the roll\?$/i);
     await expect(raise).toBeVisible();
     await expect(raise).not.toContainText("flips");
     await expect(panel.getByText("Heads or tails?", { exact: true })).toHaveCount(0);
@@ -267,7 +267,7 @@ test("dice tumble on the stack; the roll, sector, sprocket and crank windows say
       ],
       arrange: { dice: { how: "ignore", sides: 6, rolls: [4, 5], by: [] } },
     });
-    const ignore = window(/^Ignore which roll\?$/);
+    const ignore = window(/^Ignore which roll\?$/i);
     await expect(ignore.locator(".gs-dice-pick")).toHaveCount(2);
     await guest.waitForTimeout(1_300);
     await guest.screenshot({ path: "test-results/seen/w17-ignore.png" });
@@ -284,11 +284,11 @@ test("dice tumble on the stack; the roll, sector, sprocket and crank windows say
       })),
       arrange: null,
     });
-    const sector = window(/^Choose a sector$/);
+    const sector = window(/^Choose a sector$/i);
     await expect(sector.locator(".gs-place")).toHaveText([
-      /Alphayour Savannah Lions/,
-      /Betaempty/,
-      /Gammayour Savannah Lions, their Hill Giant/,
+      /AlphaYour Savannah Lions/,
+      /BetaEmpty/,
+      /GammaYour Savannah Lions, their Hill Giant/i,
     ]);
     await sector.locator(".gs-place").nth(2).hover();
     await expect(panel.locator('[data-lit="true"]')).toHaveCount(2);
@@ -308,11 +308,11 @@ test("dice tumble on the stack; the roll, sector, sprocket and crank windows say
       ],
       arrange: { crankNext: 1 },
     });
-    const sprocket = window(/^Put Goblin Slingshot on a sprocket$/);
+    const sprocket = window(/^Put Goblin Slingshot on a sprocket$/i);
     await expect(sprocket.locator(".gs-place")).toHaveText([
-      /cranks next turn, empty/, // spec 0172: no ' · ' inside a sentence
-      /cranks in 2 turns, empty/,
-      /cranks in 3 turns, Goblin Slingshot/,
+      /Cranks next turn, empty/i, // spec 0172: no ' · ' inside a sentence
+      /Cranks in 2 turns, empty/i,
+      /Cranks in 3 turns, Goblin Slingshot/i,
     ]);
     await expect(sprocket).not.toContainText("--");
     await guest.screenshot({ path: "test-results/seen/w17-sprocket.png" });
@@ -327,7 +327,7 @@ test("dice tumble on the stack; the roll, sector, sprocket and crank windows say
     });
     const crank = window(/^Crank Goblin Slingshot\?$/);
     await expect(crank.locator(".gs-win-bigcard")).toHaveCount(1);
-    await expect(crank.getByRole("button", { name: "Don't crank" })).toBeVisible();
+    await expect(crank.getByRole("button", { name: "Don't Crank" })).toBeVisible();
     await expect(crank.getByRole("button", { name: "Crank", exact: true })).toBeVisible();
     await guest.screenshot({ path: "test-results/seen/w17-crank.png" });
   } finally {

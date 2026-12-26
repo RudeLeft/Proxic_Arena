@@ -128,7 +128,7 @@ test("under Mindslaver the controller answers for the other player and sees thei
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
 
       let pick = -1;
-      if (/Keep this hand/.test(heading)) {
+      if (/Keep this hand/i.test(heading)) {
         const hand = await panel.locator('[data-zone="viewer:hand"]').allTextContents();
         // At most two mulligans, then keep and draw into it: each
         // mulligan shrinks the hand, an EMPTY hand can never hold the
@@ -137,7 +137,7 @@ test("under Mindslaver the controller answers for the other player and sees thei
           live !== host || mulligans >= 2 || hand.some((name) => name.includes("Mindslaver"));
         if (!keep) mulligans += 1;
         pick = find(keep ? /Keep/ : /Mulligan/);
-      } else if (/Put \w+ cards? back/.test(heading)) {
+      } else if (/Put \w+ cards? back/i.test(heading)) {
         pick = find(/^Mountain/);
       } else if (live === host) {
         const mine = panel.locator(
@@ -149,15 +149,15 @@ test("under Mindslaver the controller answers for the other player and sees thei
         );
         const lands = await cardCount(mine.filter({ hasText: "Mountain" }));
         // Forge offers what cannot be paid for; count first.
-        if (out && untapped >= 4) pick = find(/You control target player/);
+        if (out && untapped >= 4) pick = find(/You control target player/i);
         if (pick >= 0) used = true;
-        if (pick < 0) pick = find(/Play land/);
+        if (pick < 0) pick = find(/Play land/i);
         if (pick < 0 && !out && lands >= 6 && untapped >= 6) pick = find(/^Mindslaver · \{6\}/);
-        if (pick < 0) pick = /Pay the mana|^\s*Pay \{/.test(heading) ? 0 : -1;
+        if (pick < 0) pick = /Pay the mana|^\s*Pay \{/i.test(heading) ? 0 : -1;
         if (pick < 0) pick = find(new RegExp(`^${secondUser}`)); // the target
-        if (pick < 0) pick = find(/^Pay the cost/); // sacrificing it
+        if (pick < 0) pick = find(/^Pay the cost/i); // sacrificing it
       } else {
-        pick = find(/Play land/);
+        pick = find(/Play land/i);
       }
       if (pick < 0 && (await passes(live).count()) === 0 && labels.length) {
         pick = 0;
@@ -183,12 +183,12 @@ test("under Mindslaver the controller answers for the other player and sees thei
     const viewer = host.locator("[data-window]:has(.gs-viewer-title)");
     await expect(viewer).toBeVisible();
     await expect(viewer.locator(".gs-viewer-title")).toHaveText(
-      `${secondUser}'s hand: the cards you can see`,
+      `${secondUser}'s Hand: The Cards You Can See`,
     );
     await viewer.locator(".gs-ztray-close").click();
 
     // Spec 0102, item 2 -- never a seat number in a heading.
-    await expect(matchPanel(host).getByText(/Playing for seat/)).toHaveCount(0);
+    await expect(matchPanel(host).getByText(/Playing for seat/i)).toHaveCount(0);
     // The controlled player's page: the window, and the chain round its plate.
     const told = matchPanel(guest)
       .locator(".gs-reveal")
@@ -228,7 +228,7 @@ test("under Mindslaver the controller answers for the other player and sees thei
       }
       const options = await choices(host);
       const labels = await wordsOf(options);
-      const land = labels.findIndex((label) => /Play land/.test(label));
+      const land = labels.findIndex((label) => /Play land/i.test(label));
       if (land >= 0) {
         if (await answer(options.nth(land))) await host.waitForTimeout(1_500);
       } else if ((await passes(host).count()) > 0) {

@@ -54,8 +54,8 @@ test("a Leyline in the opening hand can begin the game on the battlefield, uncas
       deal: { host: { hand: ["Leyline of the Void"] }, guest: { hand: ["Leyline of Sanctity"] } },
     });
 
-    const opening = /Your opening hand/;
-    const other = /Keep this hand|Play first or draw first|Put \w+ cards? back/;
+    const opening = /Your opening hand/i;
+    const other = /Keep this hand|Play first or draw first|Put \w+ cards? back/i;
     const began: { page: Page; name: string }[] = [];
     let offered = 0;
 
@@ -87,7 +87,7 @@ test("a Leyline in the opening hand can begin the game on the battlefield, uncas
             // A "may": declining is an answer, so Pass is offered.
             await expect(panel.getByRole("button", { name: "Pass" })).toBeVisible();
             // And the page says it is not a spell.
-            await expect(panel.getByText(/They aren't cast and cost nothing/)).toBeVisible();
+            await expect(panel.getByText(/They aren't cast and cost nothing/i)).toBeVisible();
             await page.screenshot({ path: "test-results/seen/leyline-offer.png", fullPage: true });
 
             // Bounded (P11 test sweep, habit 4): the offer can go between the

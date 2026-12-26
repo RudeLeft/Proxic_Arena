@@ -319,7 +319,7 @@ describe("F-0169-H · Amendment 1 (Decision 23): a choose-one bubble says what t
     );
     const window_ = c.querySelector<HTMLElement>('[data-kind="chooseModeForAbility"]')!;
     expect(window_).not.toBeNull();
-    expect(window_.querySelector(".gs-question-title")!.textContent).toBe("Choose one");
+    expect(window_.querySelector(".gs-question-title")!.textContent).toBe("Choose One");
     expect(window_.querySelector(".decision-prompt")).toBeNull();
     for (const p of window_.querySelectorAll("p.gs-win-prompt")) {
       expect(p.textContent, "no empty paragraph under the title").not.toBe("");

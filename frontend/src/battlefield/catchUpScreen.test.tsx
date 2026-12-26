@@ -260,7 +260,7 @@ describe("F-0119-D · catch-up after a stall, on the game screen", () => {
     expect(onTable(c, "card:101")).toBe(true);
     expect(onTable(c, "card:102")).toBe(false);
     expect(sign(c)?.textContent).toContain("Catching up…");
-    expect(sign(c)?.textContent).toContain("Tap to skip");
+    expect(sign(c)?.textContent).toContain("Tap to Skip");
     // Each held its moment at 3x: a land's glide and settle, a third of it.
     const hold = holdOf(null, { moves: [played(1)], stack: [], seat: 1 } as never);
     expect(hold).toBeLessThan(400);

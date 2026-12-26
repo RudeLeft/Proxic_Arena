@@ -145,7 +145,7 @@ test("P11-E6: sitting in a room fetches the game's code and mana pictures ahead;
       if (frame === host.mainFrame() && new URL(frame.url()).pathname === "/game" && !at)
         at = Date.now();
     });
-    await host.getByRole("button", { name: "Start game" }).click();
+    await host.getByRole("button", { name: "Start Game" }).click();
     // The table, drawn from its first board (the life totals).
     await expect(matchPanel(host).locator(".gs-life-n").first()).toBeVisible({ timeout: 120_000 });
     expect(at, "the host went to the game's page").toBeGreaterThan(0);

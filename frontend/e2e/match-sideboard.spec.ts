@@ -100,7 +100,7 @@ const companionMeets = (page: Page) =>
 const companionWindow = (page: Page) =>
   page
     .locator(".gs-win")
-    .filter({ has: page.locator(".gs-win-title", { hasText: "as your companion?" }) });
+    .filter({ has: page.locator(".gs-win-title", { hasText: "As Your Companion?" }) });
 
 test("the optional sideboard: a companion chosen and paid for, the Sideboard tile, a wish, and a sideboard left out", async ({
   browser,
@@ -201,17 +201,17 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
         for (const p of [page, other]) {
           await expect(p.locator(".gs-loading")).toHaveCount(0, { timeout: 15_000 });
         }
-        await expect(windowTitle(page)).toHaveText(`Use ${LURRUS} as your companion?`);
+        await expect(windowTitle(page)).toHaveText(`Use ${LURRUS} As Your Companion?`);
         await snap(page, `01-companion-window-${who}`);
         // The other seat waits, told only that a choice is being made.
         if ((await companionWindow(other).count()) === 0) {
           await snap(other, `01-companion-window-${who}--other-seat-waiting`);
           // The window is the chooser's alone: the other seat is not shown it.
-          expect(await other.locator("body").innerText()).not.toContain("as your companion?");
+          expect(await other.locator("body").innerText()).not.toContain("As Your Companion?");
         }
         if (who === "host")
           await realClick(page, page.getByRole("button", { name: `Use ${LURRUS}` }));
-        else await realClick(page, page.getByRole("button", { name: "Not this game" }));
+        else await realClick(page, page.getByRole("button", { name: "Not This Game" }));
         answered[who] = true;
       }
       await host.waitForTimeout(200);
@@ -270,7 +270,7 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
     await realClick(host, tile);
     const look = host
       .locator("[data-window]")
-      .filter({ has: host.locator(".gs-viewer-title", { hasText: "Your sideboard" }) });
+      .filter({ has: host.locator(".gs-viewer-title", { hasText: "Your Sideboard" }) });
     await expect(look).toBeVisible();
     await expect(look.locator(".gs-ztray-card")).toHaveCount(3);
     await snap(host, "03-sideboard-look-host");
@@ -308,7 +308,7 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
           continue;
         }
         const wishWindow = host.locator(".gs-win").filter({
-          has: host.locator(".gs-win-title", { hasText: "Choose a card from your sideboard" }),
+          has: host.locator(".gs-win-title", { hasText: "Choose a Card from Your Sideboard" }),
         });
         if ((await wishWindow.count()) > 0) {
           const tiles = wishWindow.locator("button.gs-win-tile:not([disabled])");

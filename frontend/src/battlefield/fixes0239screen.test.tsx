@@ -215,7 +215,7 @@ const button = (c: HTMLElement, words: string) =>
   );
 const press = (c: HTMLElement, words: string) => {
   const found = button(c, words);
-  expect(found, `no "${words}" button`).toBeTruthy();
+  expect(found, `No "${words}" button`).toBeTruthy();
   fireEvent.click(found!);
 };
 
@@ -615,7 +615,7 @@ describe("F-0239-H · G5: Yes to all is for your copies, and for this batch only
       says({ type: "MATCH_SNAPSHOT", state: state({ stack: [mine(3)], turn: 11 }) });
       ask(102, may);
       expect(answers()).toEqual([[101, gave]]);
-      press(c, "Don't draw");
+      press(c, "Don't Draw");
       expect(answers()).toEqual([
         [101, gave],
         [102, "no"],
@@ -671,7 +671,7 @@ describe("F-0239-I · G6: choosing nothing, where the game allows it", () => {
   it('copies of an "up to one target" trigger: Done with no target', () => {
     const c = open({ battlefield: [giant] });
     ask(101, upTo(1));
-    press(c, "Done with no target");
+    press(c, "Done with No Target");
     expect(answers()).toEqual([[101, null]]);
   });
 
@@ -855,13 +855,13 @@ describe("F-0239-S · G12, G13: the words say what is so", () => {
   it("Bribery: you search the other player's library, by their name", () => {
     const c = open();
     ask(101, library(2));
-    expect(c.querySelector(".gs-win")!.textContent).toContain("Search Bob's library");
+    expect(c.querySelector(".gs-win")!.textContent).toContain("Search Bob's Library");
     expect(c.querySelector(".gs-win")!.textContent).not.toContain("your library");
   });
   it("your own search reads as it did", () => {
     const c = open();
     ask(101, library(1));
-    expect(c.querySelector(".gs-win")!.textContent).toContain("Search your library");
+    expect(c.querySelector(".gs-win")!.textContent).toContain("Search Your Library");
   });
 
   const says6 =

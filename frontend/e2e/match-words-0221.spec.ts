@@ -93,16 +93,16 @@ test("0221: Mogg Flunkies' refusal names it; a may-draw asks in our words", asyn
 
         // 2. The Sphinx's may-draw: our sentence, buttons that say what happens.
         const draw = panel.locator(".gs-win, .gs-bubble").filter({
-          has: page.locator(".gs-win-title", { hasText: /^Draw 2 cards\?$/ }),
+          has: page.locator(".gs-win-title", { hasText: /^Draw 2 Cards\?$/ }),
         });
         if (isHost && (await draw.count()) > 0) {
           const buttons = await draw.first().locator(".gs-win-actions > button").allTextContents();
           await page.waitForTimeout(400);
           await page.screenshot({ path: join(SHOTS, "yes-no-draw-two-cards.png") });
-          expect(buttons).toContain("Draw 2 cards");
-          expect(buttons).toContain("Don't draw");
+          expect(buttons).toContain("Draw 2 Cards");
+          expect(buttons).toContain("Don't Draw");
           expect(buttons.some((b) => /^Yes\b/.test(b))).toBe(false);
-          await realClick(page, draw.first().getByRole("button", { name: "Draw 2 cards" }));
+          await realClick(page, draw.first().getByRole("button", { name: "Draw 2 Cards" }));
           seen.asked = true;
           continue;
         }
@@ -132,7 +132,7 @@ test("0221: Mogg Flunkies' refusal names it; a may-draw asks in our words", asyn
               });
               await page.waitForTimeout(400);
               await page.screenshot({ path: join(SHOTS, "mogg-flunkies-refused.png") });
-              await expect(page.getByText(/That attack breaks a rule/)).toHaveCount(0);
+              await expect(page.getByText(/That attack breaks a rule/i)).toHaveCount(0);
               seen.refused = true;
               // Close a refusal window if it has one, then add the Sphinx: the attack is legal.
               const ok = page.locator(".gs-win .gs-win-btn-main:not(:disabled)").filter({

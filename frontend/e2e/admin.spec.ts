@@ -125,15 +125,15 @@ test("an administrator invites someone, who makes their own account; then sends 
     // Spec 0014 — by invitation. No email account on this stack, so the
     // dialog hands over the link to send by hand.
     await admin.getByRole("button", { name: "+ Invite" }).click();
-    const form = section(admin, "Invite someone", true);
-    await form.getByLabel("Their email address").fill(invited);
+    const form = section(admin, "Invite Someone", true);
+    await form.getByLabel("Their Email Address").fill(invited);
     // Spec 0154: the note never speaks of a username. (Its "They choose a
     // display name and password." shows only with an email account set up,
     // which this stack has not: email0154pages.test.tsx and the real-click
     // run read it.)
     await expect(form.locator(".pa-admin-invite-note")).toContainText("48 hours");
     await expect(form.locator(".pa-admin-invite-note")).not.toContainText(/username/i);
-    await form.getByRole("button", { name: /Make the link|Send invitation/ }).click();
+    await form.getByRole("button", { name: /Make the link|Send invitation/i }).click();
     const link = await admin.locator(".pa-admin-invite-link input").inputValue();
     expect(link).toMatch(/\/join#.{40,}$/);
     await admin.getByRole("button", { name: "Done" }).click();
@@ -147,10 +147,10 @@ test("an administrator invites someone, who makes their own account; then sends 
     await expect(playerPage.getByLabel("Email")).toHaveValue(invited);
     await expect(playerPage.getByLabel("Email")).not.toBeEditable();
     // Spec 0041: a display name is at most 12 characters.
-    await playerPage.getByLabel("Display name").fill(shown);
+    await playerPage.getByLabel("Display Name").fill(shown);
     await playerPage.getByLabel("Password", { exact: true }).fill(first);
-    await playerPage.getByLabel("Confirm password").fill(first);
-    await playerPage.getByRole("button", { name: "Create account" }).click();
+    await playerPage.getByLabel("Confirm Password").fill(first);
+    await playerPage.getByRole("button", { name: "Create Account" }).click();
     await expect(playerPage).toHaveURL(/\/play$/);
 
     // Used once: the same link is dead now.
@@ -158,7 +158,7 @@ test("an administrator invites someone, who makes their own account; then sends 
     const stranger = await again.newPage();
     await stranger.goto(link.replace(/^https?:\/\/[^/]+/, ""));
     await expect(
-      stranger.getByRole("heading", { name: "This invitation is no longer valid" }),
+      stranger.getByRole("heading", { name: "This Invitation Is No Longer Valid" }),
     ).toBeVisible();
     await again.close();
 
@@ -173,18 +173,18 @@ test("an administrator invites someone, who makes their own account; then sends 
     const row = accountRow(admin, shown);
     await expect(row).toContainText(invited);
     await manage(row);
-    await expect(menuItem(row, /Set a new password/)).toHaveCount(0);
-    await menuItem(row, "Send password reset").click();
+    await expect(menuItem(row, /Set a new password/i)).toHaveCount(0);
+    await menuItem(row, "Send Password Reset").click();
     // No email account on this stack (or, while the Email tab test runs,
     // one nothing listens on): refused in words, and no link shown.
     await expect(
-      refusedMessage(admin).filter({ hasText: /No email account is set up|The email didn't go/ }),
+      refusedMessage(admin).filter({ hasText: /No email account is set up|The email didn't go/i }),
     ).toBeVisible({ timeout: 30_000 });
     expect(await admin.content()).not.toContain("/reset#");
 
     await manage(row);
-    await menuItem(row, "Change email address").click();
-    await row.getByPlaceholder(/Email address for/).fill(`${id}.new@example.com`);
+    await menuItem(row, "Change Email Address").click();
+    await row.getByPlaceholder(/Email address for/i).fill(`${id}.new@example.com`);
     await row.getByRole("button", { name: "Save" }).click();
     await expect(done(admin).filter({ hasText: "email address is saved" })).toBeVisible();
     await expect(row).toContainText(`${id}.new@example.com`);
@@ -197,11 +197,11 @@ test("an administrator invites someone, who makes their own account; then sends 
     await playerPage.goto("/account");
     await expect(playerPage.getByText(`Email: ${id}.new@example.com`)).toBeVisible();
     const email = section(playerPage, "Email", true);
-    await expect(email.getByLabel("Email address", { exact: true })).toHaveValue(
+    await expect(email.getByLabel("Email Address", { exact: true })).toHaveValue(
       `${id}.new@example.com`,
     );
-    await expect(email.getByLabel("Current password")).toHaveCount(0);
-    await email.getByLabel("Email address", { exact: true }).fill(`${id}.mine@example.com`);
+    await expect(email.getByLabel("Current Password")).toHaveCount(0);
+    await email.getByLabel("Email Address", { exact: true }).fill(`${id}.mine@example.com`);
     await email.getByRole("button", { name: "Change", exact: true }).click();
     await expect(email.locator(".pa-notice-bad")).toContainText(/can't send email yet|didn't go/);
     await admin.reload();
@@ -211,7 +211,7 @@ test("an administrator invites someone, who makes their own account; then sends 
     // A reset link that doesn't work says so, the same for every bad link.
     await playerPage.goto("/reset#not-a-real-link");
     await expect(
-      playerPage.getByRole("heading", { name: "This reset link no longer works" }),
+      playerPage.getByRole("heading", { name: "This Reset Link No Longer Works" }),
     ).toBeVisible();
 
     // Disable: refused at sign-in from then on. A disabled account is
@@ -219,8 +219,8 @@ test("an administrator invites someone, who makes their own account; then sends 
     await manage(row);
     await menuItem(row, /^Disable/).click();
     // Spec 0244: it asks first; the keyboard starts on "Keep active".
-    await expect(row.getByRole("button", { name: "Keep active" })).toBeFocused();
-    await row.getByRole("button", { name: "Disable account" }).click();
+    await expect(row.getByRole("button", { name: "Keep Active" })).toBeFocused();
+    await row.getByRole("button", { name: "Disable Account" }).click();
     await expect(admin.getByText(/^Disabled · \d+$/)).toBeVisible();
     await expect(row).toContainText("Disabled");
     expect((await playerPage.request.get("/api/rooms/current")).status()).toBe(401);
@@ -250,7 +250,7 @@ test("an administrator renames a player, who is told once", async ({ browser }) 
     const row = namedRow(admin, was);
     await manage(row);
     await admin.screenshot({ path: "test-results/rename-manage-menu.png" });
-    await menuItem(row, "Change display name").click();
+    await menuItem(row, "Change Display Name").click();
     const field = row.locator(".pa-admin-password input");
     await expect(field).toHaveValue(was);
     // Required: blank cannot be saved (the box stops at 12 characters).
@@ -303,7 +303,7 @@ test("the last administrator is not offered Disable or Make player", async ({ br
       menuItem(row, "The last administrator can't be made a player or switched off"),
     ).toBeDisabled();
     await expect(menuItem(row, /^Disable/)).toHaveCount(0);
-    await expect(menuItem(row, "Make player")).toHaveCount(0);
+    await expect(menuItem(row, "Make Player")).toHaveCount(0);
   } finally {
     await admin.context().close();
   }
@@ -320,7 +320,7 @@ test("the server's health is on the title row, seen from every section", async (
     await expect(chips).toHaveText([
       "Healthy",
       /^Version \d+\.\d+\.\d+/,
-      /^Up (\d+ |less than 1 minute$)/,
+      /^Up (\d+ |less than 1 minute$)/i,
     ]);
     await expect(head.getByTestId("health-state")).toHaveClass(/pa-admin-chip-ok/);
     await expect(admin.locator(".pa-admin-tab-alert")).toHaveCount(0);
@@ -370,7 +370,7 @@ test("Server and Checks: Status's rows, and no Board drawing row", async ({ brow
     await expect(
       hold
         .locator(".pa-admin-update-line")
-        .filter({ hasText: "Hold new games" })
+        .filter({ hasText: "Hold New Games" })
         .locator(".pa-sound-switch"),
     ).toBeVisible();
     await expect(hold).toContainText(
@@ -537,12 +537,12 @@ test("force close asks first, and the player in the room is told", async ({ brow
     const forceClose = rooms
       .getByRole("listitem")
       .filter({ hasText: "Admin Closes This" })
-      .getByRole("button", { name: "Force close" });
+      .getByRole("button", { name: "Force Close" });
     await forceClose.click();
     await expect(rooms.locator(".pa-ask")).toContainText("Close Admin Closes This?");
-    await rooms.getByRole("button", { name: "Keep it open" }).click();
+    await rooms.getByRole("button", { name: "Keep It Open" }).click();
     await forceClose.click();
-    await rooms.getByRole("button", { name: "Close room" }).click();
+    await rooms.getByRole("button", { name: "Close Room" }).click();
     // Spec 0115 (F-0115-C, W3-009): the page's own sentence, really clicked.
     await expect(done(admin)).toContainText(
       "Admin Closes This is closed. Both players were told an administrator closed it.",
@@ -551,7 +551,7 @@ test("force close asks first, and the player in the room is told", async ({ brow
     await admin.screenshot({ path: "test-results/seen/0115-force-closed.png" });
 
     await expect(noticeCard(player, "An administrator closed this room")).toBeVisible();
-    await expect(player.getByRole("button", { name: "Open a room" })).toBeVisible();
+    await expect(player.getByRole("button", { name: "Open a Room" })).toBeVisible();
   } finally {
     await clearEverything(player);
     await playerContext.close();
@@ -596,11 +596,11 @@ test("force closing a room mid-game ends the game with no winner, for both playe
     await openTab(admin, "Rooms");
     const rooms = section(admin, "Rooms", true);
     const row = rooms.getByRole("listitem").filter({ hasText: "In a game" });
-    await row.getByRole("button", { name: "Force close" }).click();
+    await row.getByRole("button", { name: "Force Close" }).click();
     await expect(row.locator(".pa-ask")).toContainText(
       "The game ends with no winner, and both players are sent back to the lobby.",
     );
-    await row.getByRole("button", { name: "Close room" }).click();
+    await row.getByRole("button", { name: "Close Room" }).click();
     // Spec 0115 (W3-009, W3-017): the page's sentence, the game said.
     await expect(done(admin)).toContainText(
       "is closed. The game in it ended with no winner. Both players were told an administrator closed it.",
@@ -668,10 +668,10 @@ test("spec 0115: a finished game reads who won on which turn on the Games tab", 
     await gameMenu(menu).click();
     await menu.getByRole("button", { name: "Concede" }).click();
     await menu
-      .locator(".gs-end-ask", { hasText: "Concede this game?" })
+      .locator(".gs-end-ask", { hasText: "Concede This Game?" })
       .getByRole("button", { name: "Concede", exact: true })
       .click();
-    await expect(gameResult(guest)).toHaveText("You won", { timeout: 60_000 });
+    await expect(gameResult(guest)).toHaveText("You Won", { timeout: 60_000 });
 
     await admin.reload();
     await openTab(admin, "Games");
@@ -708,7 +708,7 @@ test("the Email account tab saves the account, never shows the password, and a t
   try {
     await admin.goto("/admin?tab=email");
     const tab = section(admin, "Email Account", true);
-    await tab.getByLabel("Email server").fill("127.0.0.1");
+    await tab.getByLabel("Email Server").fill("127.0.0.1");
     await tab.getByLabel("Port").fill("1");
     await tab.getByLabel("Username").fill("me@example.com");
     await tab.getByLabel("Password").fill(secret);
@@ -716,11 +716,11 @@ test("the Email account tab saves the account, never shows the password, and a t
     await tab.getByRole("button", { name: "Save" }).click();
     await expect(tab.locator(".pa-notice-ok").filter({ hasText: "Saved" })).toBeVisible();
     await expect(tab.getByLabel("Password")).toHaveValue("");
-    await expect(tab.getByLabel("Password")).toHaveAttribute("placeholder", /A password is saved/);
+    await expect(tab.getByLabel("Password")).toHaveAttribute("placeholder", /A password is saved/i);
     expect(await admin.content()).not.toContain(secret);
 
-    await tab.getByLabel("Send a test email to").fill("me@example.com");
-    await tab.getByRole("button", { name: "Send test" }).click();
+    await tab.getByLabel("Send a Test Email to").fill("me@example.com");
+    await tab.getByRole("button", { name: "Send Test" }).click();
     const refused = tab
       .locator(".pa-notice-bad, .pa-admin-email-bad")
       .filter({ hasText: "Couldn't reach the email server" });
@@ -732,11 +732,11 @@ test("the Email account tab saves the account, never shows the password, and a t
     await admin.screenshot({ path: "test-results/seen/0115-email-refused.png" });
 
     // Spec 0244: it asks first.
-    await tab.getByRole("button", { name: "Remove these settings" }).click();
-    await tab.getByRole("button", { name: "Keep settings" }).click();
-    await expect(tab.getByLabel("Email server")).toHaveValue("127.0.0.1");
-    await tab.getByRole("button", { name: "Remove these settings" }).click();
-    await tab.getByRole("button", { name: "Remove settings", exact: true }).click();
+    await tab.getByRole("button", { name: "Remove These Settings" }).click();
+    await tab.getByRole("button", { name: "Keep Settings" }).click();
+    await expect(tab.getByLabel("Email Server")).toHaveValue("127.0.0.1");
+    await tab.getByRole("button", { name: "Remove These Settings" }).click();
+    await tab.getByRole("button", { name: "Remove Settings", exact: true }).click();
     await expect(tab).toContainText("Not set up");
   } finally {
     await admin.context().close();

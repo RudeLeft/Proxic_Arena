@@ -199,7 +199,7 @@ describe("F-0112-D · Bob's window opens with what Alice sacrificed", () => {
     // Each picture is the board's own card (in Alice's graveyard on Bob's board).
     expect(pics.every((p) => p.querySelector(".gs-win-bigcard"))).toBe(true);
     // The question as today: its heading, and the table is the answer.
-    expect(win.querySelector(".gs-question-title")!.textContent).toBe("Choose what to sacrifice");
+    expect(win.querySelector(".gs-question-title")!.textContent).toBe("Choose What to Sacrifice");
     const choosable = [
       ...c.querySelectorAll<HTMLElement>('.bf-cards button.bf-card[data-choosable="true"]'),
     ].map((b) => b.dataset.objectId);
@@ -246,6 +246,6 @@ describe("F-0112-D · Bob's window opens with what Alice sacrificed", () => {
     const win = sacrificeWindow(c)!;
     expect(win).not.toBeNull();
     expect(win.querySelector(".gs-earlier")).toBeNull();
-    expect(win.querySelector(".gs-question-title")!.textContent).toBe("Choose what to sacrifice");
+    expect(win.querySelector(".gs-question-title")!.textContent).toBe("Choose What to Sacrifice");
   });
 });

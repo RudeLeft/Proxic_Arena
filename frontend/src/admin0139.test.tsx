@@ -363,7 +363,7 @@ describe("spec 0139: the page", () => {
     expect(within(games).getByText("9 turns · 18 min")).toBeTruthy();
     expect(within(games).queryByText("Never vs Started")).toBeNull();
     const reads = asked.filter((a) => a === "/api/admin/matches").length;
-    const toggle = within(games).getByRole("checkbox", { name: "Hide games that never started" });
+    const toggle = within(games).getByRole("checkbox", { name: "Hide Games That Never Started" });
     expect((toggle as HTMLInputElement).checked).toBe(true);
     fireEvent.click(toggle);
     expect(within(games).getByText("Never vs Started")).toBeTruthy();
@@ -396,7 +396,7 @@ describe("spec 0139: the page", () => {
     expect(server.textContent).not.toContain("Board drawing");
     expect(within(server).queryByRole("button", { name: "Run check" })).toBeNull();
     const hold = panel("Before an Update");
-    expect(within(hold).getByText("Hold new games")).toBeTruthy();
+    expect(within(hold).getByText("Hold New Games")).toBeTruthy();
     expect(within(hold).getByRole("checkbox")).toBeTruthy();
     expect(hold.textContent).toContain(SAFE_TO_UPDATE);
     expect(hold.textContent).not.toMatch(/Update waiting|Switch on before updating/);
@@ -462,9 +462,9 @@ describe("spec 0145: Admin's accounts and health", () => {
           .map((b) => b.querySelector(".pa-admin-menu-text")!.textContent),
       );
       expect(items).toEqual([
-        ["Change display name", "Change email address"],
-        ["Send password reset", "Sign out everywhere"],
-        ["Make admin", "Disable account"],
+        ["Change Display Name", "Change Email Address"],
+        ["Send Password Reset", "Sign Out Everywhere"],
+        ["Make Admin", "Disable Account"],
       ]);
       expect(menu.textContent).not.toContain("…");
       for (const item of within(menu).getAllByRole("button")) {
@@ -473,7 +473,7 @@ describe("spec 0145: Admin's accounts and health", () => {
       const hints = [...menu.querySelectorAll(".pa-admin-menu-hint")].map((h) => h.textContent);
       expect(hints).toEqual(["Email"]);
       // Disable account in red; the same action as before (its name unchanged).
-      expect(menuItem("Disable account").className).toBe("pa-admin-menu-item pa-admin-menu-warn");
+      expect(menuItem("Disable Account").className).toBe("pa-admin-menu-item pa-admin-menu-warn");
     } finally {
       restore();
     }

@@ -46,7 +46,7 @@ describe("spec 0286: the List's columns", () => {
 
   it("says a filter in its tag", () => {
     expect(filterWords("cmc", { kind: "numbers", min: null, max: 3 })).toBe(
-      "Mana value: 3 or less",
+      "Mana Value: 3 or less",
     );
     expect(filterWords("power", { kind: "numbers", min: 2, max: 4 })).toBe("Power: 2 to 4");
     expect(filterWords("rarity", { kind: "values", values: ["rare", "mythic"] })).toBe(

@@ -349,7 +349,7 @@ describe("F-0210b-A · spec 0210b: no numbered gem on creatures tapped for Convo
     expect(gemmed(c)).toEqual([]);
     // The Done stays (Decision 84).
     const done = [...c.querySelectorAll("button")].map((b) => b.textContent);
-    expect(done).toContain("Done with one card");
+    expect(done).toContain("Done with One Card");
   });
 
   it("a second creature clicked, the receipt in: no gem, at once and 1000 ms later", () => {

@@ -81,9 +81,9 @@ describe("the page's log", () => {
 describe("the report form's plain words", () => {
   it("names the page", () => {
     expect(pageOf("/decks/5", false)).toBe("Deck Depot");
-    expect(pageOf("/play", false)).toBe("Lobby and rooms");
-    expect(pageOf("/decks", true)).toBe("In a game");
-    expect(pageOf("/nowhere", false)).toBe("Somewhere else");
+    expect(pageOf("/play", false)).toBe("Lobby and Rooms");
+    expect(pageOf("/decks", true)).toBe("In a Game");
+    expect(pageOf("/nowhere", false)).toBe("Somewhere Else");
   });
 
   it("names the browser, Edge before Chrome", () => {

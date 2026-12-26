@@ -95,7 +95,7 @@ export default function WatchPage() {
       // In the game screen's place, as its loading ring was (the header stays covered).
       <section className="gs-screen pa-watch-gone">
         <div className="pa-panel pa-watch-gone-card">
-          <h1 className="pa-panel-title">That game wasn&apos;t found</h1>
+          <h1 className="pa-panel-title">That Game Wasn&apos;t Found</h1>
           <button
             type="button"
             className="pa-btn pa-btn-main"

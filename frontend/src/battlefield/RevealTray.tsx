@@ -24,6 +24,7 @@ import { noteAttrs } from "./ControlNote";
 import { EASE, SPACE } from "./lookValues";
 import { andList, capital, colourLetter } from "../words";
 import { reducedMotion } from "./reducedMotion";
+import { Titled } from "./Titled";
 
 /** Where a revealed card went, as the tray says it. */
 export function wentWords(to: string | null | undefined): string | null {
@@ -569,7 +570,9 @@ function ReportBody({
             </div>
           </div>
         ) : (
-          <h2 className="gs-reveal-title">{reveal.title}</h2>
+          <h2 className="gs-reveal-title">
+            <Titled>{reveal.title}</Titled>
+          </h2>
         )}
       </div>
       <ul className="gs-reveal-cards">

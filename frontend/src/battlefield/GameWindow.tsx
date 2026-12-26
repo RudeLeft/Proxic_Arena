@@ -52,6 +52,7 @@ import { screenZoom, unzoomRect } from "./uiScale";
 import { EYE_PATH } from "./iconPaths";
 import { CloseMark } from "./CloseMark";
 import { noteAttrs } from "./ControlNote";
+import { Titled } from "./Titled";
 
 // Rule 6 (Amendment 18): holding Space, or holding any window's Peek
 // button, fades EVERY open window at once to show the table; letting go
@@ -473,7 +474,9 @@ export function WindowKicker({
   return (
     <>
       <span className="gs-win-from">{from}</span>
-      <h2 className={`gs-win-title${titleClass ? ` ${titleClass}` : ""}`}>{title}</h2>
+      <h2 className={`gs-win-title${titleClass ? ` ${titleClass}` : ""}`}>
+        <Titled>{title}</Titled>
+      </h2>
     </>
   );
 }
@@ -557,7 +560,7 @@ export function WindowButton({
       className={`gs-win-btn${LOOKS[look]}${decline ? " gs-win-decline" : ""}${className ? ` ${className}` : ""}`}
       {...rest}
     >
-      {children}
+      <Titled>{children}</Titled>
     </button>
   );
 }

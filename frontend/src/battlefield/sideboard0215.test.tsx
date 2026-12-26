@@ -121,10 +121,10 @@ describe("F-0215-T · the wish's window (S1 A) and the companion's (S2)", () => 
       card("card:6", "Flame Slash"),
     ]);
     const c = render(<HiddenZoneTray {...tray(d)} />).container;
-    expect(text(c, ".gs-win-title")).toBe("Choose a card from your sideboard");
+    expect(text(c, ".gs-win-title")).toBe("Choose a Card from Your Sideboard");
     expect(c.textContent).toContain("Only you can see these");
     expect([...c.querySelectorAll("button")].map((b) => b.textContent)).toContain(
-      "Don't take a card",
+      "Don't Take a Card",
     );
   });
   it("cards from several places: each a picture to click, and never called a library or private", () => {
@@ -146,14 +146,14 @@ describe("F-0215-T · the wish's window (S1 A) and the companion's (S2)", () => 
       card("card:61", "Lurrus of the Dream-Den", { kind: "creature" }),
     ]);
     const c = render(<HiddenZoneTray {...tray(d)} onAnswer={onAnswer} />).container;
-    expect(text(c, ".gs-win-title")).toBe("Use Lurrus of the Dream-Den as your companion?");
+    expect(text(c, ".gs-win-title")).toBe("Use Lurrus of the Dream-Den As Your Companion?");
     expect(text(c, ".gs-win-from")).toBe("Before the opening hands");
     expect(text(c, ".gs-win-prompt")).toBe(
       "Your deck meets Lurrus of the Dream-Den's condition. It starts outside the game, shown to both players; once per game, pay  any time you could cast a sorcery to put it into your hand.",
     );
     expect(c.querySelector(".gs-win-prompt .bf-pip")!.getAttribute("src")).toBe(symbolUrl("3"));
     const buttons = [...c.querySelectorAll("button")].map((b) => b.textContent);
-    expect(buttons).toContain("Not this game");
+    expect(buttons).toContain("Not This Game");
     expect(buttons).toContain("Use Lurrus of the Dream-Den");
     c.querySelector<HTMLButtonElement>("[data-companion-use]")!.click();
     expect(onAnswer).toHaveBeenCalledWith("pick:card:61");

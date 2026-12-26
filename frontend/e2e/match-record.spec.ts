@@ -123,7 +123,7 @@ test("a real match leaves a record of every question, answer and refusal, for th
     const records = host
       .locator("section.pa-admin-panel")
       .filter({ has: host.getByRole("heading", { name: "Games", exact: true }) });
-    await expect(records.getByRole("link", { name: /Download record/ }).first()).toBeVisible();
+    await expect(records.getByRole("link", { name: /Download record/i }).first()).toBeVisible();
   } finally {
     // The game ended here, not left running for the next spec (P11 test sweep, habit 5).
     await clearEverything(host).catch(() => undefined);

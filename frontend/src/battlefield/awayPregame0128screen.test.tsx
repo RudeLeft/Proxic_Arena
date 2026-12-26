@@ -237,12 +237,12 @@ describe("spec 0128: End the game before the first turn", () => {
     const c = open(0);
     const away = bobAway(c);
     expect(prompt(away)).toBe("The game hasn't started, so ending it now means nobody wins.");
-    expect(buttons(away)).toContain("End the game");
+    expect(buttons(away)).toContain("End the Game");
     expect(buttons(away)).not.toContain("End the game. You win.");
-    fireEvent.click(button(away, "End the game"));
+    fireEvent.click(button(away, "End the Game"));
     expect(socket.ended).toBe(1);
     message({ type: "AWAY_END_ACCEPTED" });
-    expect(button(away, "End the game").disabled).toBe(true);
+    expect(button(away, "End the Game").disabled).toBe(true);
     expect(away.querySelector(".gs-win-notice")?.textContent).toBe("Ending the game.");
   });
 
@@ -275,12 +275,12 @@ describe("spec 0128: End the game before the first turn", () => {
     expect(zOf(".gs-away-front")).toBeGreaterThan(zOf(".gs-win"));
     expect(zOf(".gs-away-front")).toBeGreaterThan(zOf(".gs-opening"));
     // End the game is pressable at once, the question unanswered.
-    fireEvent.click(button(away, "End the game"));
+    fireEvent.click(button(away, "End the Game"));
     expect(socket.ended).toBe(1);
     expect(socket.answers).toEqual([]);
 
     // Keep waiting: the away window goes, and the question is there to answer.
-    fireEvent.click(button(away, "Keep waiting"));
+    fireEvent.click(button(away, "Keep Waiting"));
     expect(c.querySelector(".gs-away-win:not(.gs-pause-win)")).toBeNull();
     expect(c.querySelector(".gs-opening")).not.toBeNull();
   });

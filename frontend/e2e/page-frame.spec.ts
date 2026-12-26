@@ -213,7 +213,7 @@ test("F-0160-E: the sign-in page and the game's board keep no scrollbar place", 
       frame: document.querySelectorAll(".pa-frame").length,
     }));
   await page.goto("/login");
-  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign In" })).toBeVisible();
   expect(await gutter()).toEqual({ gutter: "auto", inside: 1920, frame: 0 });
   await signIn(page);
   await page.goto("/dev/board?permanents=40&faces=30&seed=1");

@@ -168,7 +168,7 @@ test("Karn's ultimate restarts the game, and both players see game 2 begin", asy
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
 
       let pick = -1;
-      if (/Keep this hand/.test(heading)) {
+      if (/Keep this hand/i.test(heading)) {
         pick = find(/Keep/);
       } else if (live === host) {
         const mine = panel.locator(
@@ -179,18 +179,18 @@ test("Karn's ultimate restarts the game, and both players see game 2 begin", asy
         // an unpaid cast rolls back to the same question -- clicking
         // Karn at six lands would loop for ever. So count first.
         const lands = await cardCount(mine.filter({ hasText: "Plains" }));
-        pick = find(/-14: Restart the game/);
-        if (pick < 0) pick = find(/\+4: Target player/);
-        if (pick < 0) pick = find(/Play land/);
+        pick = find(/-14: Restart the game/i);
+        if (pick < 0) pick = find(/\+4: Target player/i);
+        if (pick < 0) pick = find(/Play land/i);
         if (pick < 0 && !karnOut && lands >= 7) pick = find(/^Karn Liberated · \{7\}/);
-        if (pick < 0) pick = /Pay the mana|^\s*Pay \{/.test(heading) ? 0 : -1;
+        if (pick < 0) pick = /Pay the mana|^\s*Pay \{/i.test(heading) ? 0 : -1;
         if (pick < 0) pick = find(new RegExp(`^${secondUser}`)); // +4's target: the opponent
       } else {
         // The guest plays lands and nothing else; when Karn's +4 makes
         // it exile a card from hand, any card will do.
-        pick = find(/Play land/);
+        pick = find(/Play land/i);
         // Spec 0221 -- the title is the game's own question now ("Choose a card to exile").
-        if (pick < 0 && /Choose one|^Choose|^Exile/.test(heading)) pick = 0;
+        if (pick < 0 && /Choose one|^Choose|^Exile/i.test(heading)) pick = 0;
       }
       // Mandatory questions with no rule above take Forge's first.
       if (pick < 0 && (await passes(live).count()) === 0 && labels.length) {

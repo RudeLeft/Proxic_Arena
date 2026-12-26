@@ -48,14 +48,14 @@ describe("routes", () => {
    * lands on Sign in when signed out (and the Lobby when signed in). */
   it("sends an anonymous visitor from / to sign in", async () => {
     at("/");
-    expect(await screen.findByRole("button", { name: "Sign in" })).toBeDefined();
+    expect(await screen.findByRole("button", { name: "Sign In" })).toBeDefined();
   });
 
   // Spec 0244: the Server check page (/status) is gone, so its address is one of these.
   it.each(["/no/such/page", "/status"])("sends the unknown address %s home", async (path) => {
     // Owner 2026-10-24: no "Not found" placeholder for a stranger to read.
     at(path);
-    expect(await screen.findByRole("button", { name: "Sign in" })).toBeDefined();
+    expect(await screen.findByRole("button", { name: "Sign In" })).toBeDefined();
     expect(
       screen.queryByText(/Not found|Not implemented|Foundation Build|Rules engine/i),
     ).toBeNull();
@@ -75,8 +75,8 @@ describe("routes", () => {
    */
   it("sends an anonymous visitor from /play to sign in", async () => {
     at("/play");
-    // The form, not the heading: both say "Sign in".
-    expect(await screen.findByRole("button", { name: "Sign in" })).toBeDefined();
+    // The form, not the heading: both say "Sign In".
+    expect(await screen.findByRole("button", { name: "Sign In" })).toBeDefined();
   });
 
   function signedInAs(role: "PLAYER" | "ADMIN") {

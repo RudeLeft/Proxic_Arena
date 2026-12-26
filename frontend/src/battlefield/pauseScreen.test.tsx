@@ -244,7 +244,7 @@ describe("F-0120-H · the pause on the game screen", () => {
     expect(c.querySelector('.gs-seat[data-seat="2"] .gs-seat-dropsign')).not.toBeNull();
     const w = pauseWin(c)!;
     expect(w.querySelector(".gs-win-from")?.textContent).toBe("Bob · connection");
-    expect(w.querySelector(".gs-win-title")?.textContent).toBe("Bob's connection dropped");
+    expect(w.querySelector(".gs-win-title")?.textContent).toBe("Bob's Connection Dropped");
     expect(w.querySelector(".gs-win-prompt")?.textContent).toBe(
       "The game is paused until Bob is back. You can look at cards, chat or concede.",
     );

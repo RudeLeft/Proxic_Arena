@@ -150,7 +150,7 @@ export function DiscordPanel() {
           <form className="pa-admin-email-form" onSubmit={(event) => void save(event)}>
             <div className="pa-admin-email-row">
               <label className="pa-label" htmlFor={`${id}-key`}>
-                Bot key
+                Bot Key
               </label>
               <input
                 id={`${id}-key`}
@@ -189,7 +189,7 @@ export function DiscordPanel() {
 
             <div className="pa-admin-email-row">
               <label className="pa-label" htmlFor={`${id}-invite`}>
-                Invite link (optional)
+                Invite Link (Optional)
               </label>
               <input
                 id={`${id}-invite`}
@@ -231,7 +231,7 @@ export function DiscordPanel() {
 
             {view.redirectUrl && (
               <div className="pa-admin-email-row">
-                <span className="pa-label">Redirect address</span>
+                <span className="pa-label">Redirect Address</span>
                 <div className="pa-admin-discord-redirect">
                   <code data-testid="discord-redirect">{view.redirectUrl}</code>
                   <button
@@ -266,16 +266,16 @@ export function DiscordPanel() {
                   disabled={busy}
                   onClick={() => setConfirming(true)}
                 >
-                  Turn Discord off
+                  Turn Discord Off
                 </button>
               )}
             </div>
             {confirming && (
               <Ask
-                ask="Turn Discord off?"
+                ask="Turn Discord Off?"
                 why="Voice hides for everyone. Channels already made stay in Discord."
-                no="Keep it on"
-                yes="Turn off"
+                no="Keep It On"
+                yes="Turn Off"
                 back={offButton}
                 onNo={() => setConfirming(false)}
                 onYes={() => void off()}

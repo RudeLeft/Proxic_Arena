@@ -359,7 +359,7 @@ test("S9: a hand you have seen, then a card played face down from it", async ({ 
       await snap(host, "s9-3-backs");
       await realClick(host, theirs.first());
       const list = host.locator(".gs-ztray");
-      await expect(list).toContainText("hand, as you saw it");
+      await expect(list).toContainText("Hand, As You Saw It");
       await expect(list).toContainText("You looked on turn 1");
       await expect(list.locator(".gs-ztray-cards img"), "all 7, as they were seen").toHaveCount(7);
       await expect(list.locator(".gs-ztray-since")).toContainText(

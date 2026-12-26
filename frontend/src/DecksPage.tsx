@@ -226,7 +226,7 @@ function PickADeck({ failed }: { failed: boolean }) {
         />
       )}
       <h2 className="pa-name pa-name-lg">
-        {failed ? "That deck could not be opened" : "Choose a deck from your library"}
+        {failed ? "That Deck Could Not Be Opened" : "Choose a Deck from Your Library"}
       </h2>
       {failed && (
         <p className="pa-depot-empty-lead pa-open-failed">
@@ -279,7 +279,7 @@ function DeckStats({
         <dd className="pa-number">{detail.distinctCards}</dd>
       </div>
       <div className="pa-deck-stat pa-deck-stat-mix">
-        <dt>{parts.map((part) => `${part.label} ${part.count}`).join(" · ") || "Cards by type"}</dt>
+        <dt>{parts.map((part) => `${part.label} ${part.count}`).join(" · ") || "Cards by Type"}</dt>
         <dd className="pa-mix">
           {parts.map((part) => (
             <i
@@ -357,14 +357,14 @@ function OpenDeck({
   };
   const editButton = (
     <button type="button" className="pa-btn pa-btn-main" onClick={() => void edit()}>
-      {owned ? "Edit" : "Edit a copy"}
+      {owned ? "Edit" : "Edit a Copy"}
     </button>
   );
   // Spec 0279 (Decision 155 Q1 A) -- Print proxies after Edit; every player since Gate A (spec 0282).
   const [printing, setPrinting] = useState(false);
   const printButton = (
     <button type="button" className="pa-btn" onClick={() => setPrinting(true)}>
-      Print proxies
+      Print Proxies
     </button>
   );
 
@@ -488,8 +488,8 @@ function OpenDeck({
               <Ask
                 ask={`Delete ${detail.displayName}?`}
                 why="This can't be undone, and everyone it is shared with loses it."
-                no="Keep deck"
-                yes="Delete deck"
+                no="Keep Deck"
+                yes="Delete Deck"
                 back={deleteButton}
                 onNo={() => setConfirming(false)}
                 onYes={() => {
@@ -524,7 +524,7 @@ function OpenDeck({
                     className="pa-btn"
                     onClick={() => setChoosingIcon(true)}
                   >
-                    Change icon
+                    Change Icon
                   </button>
                 )}
                 <button
@@ -533,7 +533,7 @@ function OpenDeck({
                   className="pa-btn pa-btn-danger pa-deck-delete"
                   onClick={() => setConfirming(true)}
                 >
-                  Delete deck
+                  Delete Deck
                 </button>
               </>
             )}
@@ -548,7 +548,7 @@ function OpenDeck({
       </div>
       {owned && choosingIcon && (
         <DeckIconPicker
-          title="Change icon"
+          title="Change Icon"
           current={icon}
           suggested={suggested}
           busy={iconBusy}
@@ -651,7 +651,7 @@ function ShareLine({ detail, onChanged }: { detail: DeckDetail; onChanged: () =>
               className="pa-chip-button"
               onClick={() => void revoke(recipient.userId, recipient.displayName)}
             >
-              Stop sharing
+              Stop Sharing
             </button>
           </span>
         ))}
@@ -664,7 +664,7 @@ function ShareLine({ detail, onChanged }: { detail: DeckDetail; onChanged: () =>
             onChange={(event) => setChosen(event.target.value)}
           >
             <option value="">
-              {list.candidates.length === 0 ? "Nobody else to share with" : "Share with a player…"}
+              {list.candidates.length === 0 ? "Nobody Else to Share With" : "Share with a Player…"}
             </option>
             {/* Spec 0154: picked by display name (unique since then), sent by id. */}
             {list.candidates.map((candidate) => (
@@ -804,7 +804,7 @@ function CardsPanel({ detail, bands }: { detail: DeckDetail; bands: CardBand[] }
                         rulesText={entry.rulesText && realWords(entry.rulesText)}
                       />
                     ) : (
-                      <span className="pa-card-noart">No art</span>
+                      <span className="pa-card-noart">No Art</span>
                     )}
                   </button>
                   {/* The copy count on a gold-ringed coin over the corner

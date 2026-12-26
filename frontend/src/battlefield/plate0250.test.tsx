@@ -413,7 +413,7 @@ describe("F-0250-B · at most six rows, five while mana floats", () => {
     expect(rows(c, 1)).toHaveLength(5);
     const more = c.querySelector<HTMLElement>(".gs-mark-more")!;
     // Spec 0257 (Decision 124): the button names every mark behind it, no count.
-    expect(more.querySelector("b")!.textContent).toBe("See all");
+    expect(more.querySelector("b")!.textContent).toBe("See All");
     expect(more.querySelector("span")!.textContent).toBe(
       "Rad, Energy, Experience, Tickets, Oil counters, The Ring, Speed, Coolness, City's blessing, Dungeon, Liliana emblem, Stickers, Life can't change, More lands, No hand limit",
     );
@@ -569,12 +569,12 @@ describe("F-0250-E · the list: every mark explained, in the plate's order", () 
       }),
     );
     fireEvent.click(row(c, "cantLose"));
-    expect(list()!.querySelector(".gs-status-title")!.textContent).toBe("Alice: in effect for you");
+    expect(list()!.querySelector(".gs-status-title")!.textContent).toBe("Alice: In Effect for You");
     const said = [...list()!.querySelectorAll<HTMLElement>("[data-list-mark]")];
     expect(said.map((r) => r.dataset.listMark)).toEqual(rows(c, 1));
     expect([...list()!.querySelectorAll("h3")].map((h) => h.textContent)).toEqual([
-      "Titles and emblems",
-      "Rules on you",
+      "Titles and Emblems",
+      "Rules on You",
     ]);
     expect(said[1]!.textContent).toContain("From Leyline of Sanctity, while it stays.");
     expect(said[2]!.textContent).toContain("From Angel's Grace, until end of turn.");
@@ -640,7 +640,7 @@ describe("F-0250-E · the list: every mark explained, in the plate's order", () 
     act(() => void fireEvent.pointerDown(row(c, "initiative")));
     fireEvent.click(row(c, "initiative"));
     const open2 = document.querySelectorAll(".gs-status-list .gs-status-title");
-    expect([...open2].map((l) => l.textContent)).toEqual(["Bob: in effect for them"]);
+    expect([...open2].map((l) => l.textContent)).toEqual(["Bob: In Effect for Them"]);
     fireEvent.click(row(c, "initiative"));
     expect(list()).toBeNull();
   });
@@ -672,10 +672,10 @@ describe("F-0250-F · the Stickers row opens the sheets, to look at", () => {
     ).container;
     fireEvent.click(c.querySelector(".gs-mark-more")!);
     fireEvent.click(
-      [...list()!.querySelectorAll("button")].find((b) => b.textContent === "Look at the sheets")!,
+      [...list()!.querySelectorAll("button")].find((b) => b.textContent === "Look at the Sheets")!,
     );
     expect(list()!.querySelector(".gs-status-title")!.textContent).toBe(
-      "RudeLeft's sticker sheets",
+      "RudeLeft's Sticker Sheets",
     );
     expect(list()!.textContent).toContain("1 used so far. RudeLeft has 2 tickets.");
     expect(list()!.textContent).toContain("Tightrope");
@@ -689,7 +689,7 @@ describe("F-0250-F · the Stickers row opens the sheets, to look at", () => {
       <TestPlate player={plainPlayer({ stickerSheets: EVERYTHING.stickerSheets })} />,
     ).container;
     fireEvent.click(row(few, "stickers"));
-    expect(list()!.querySelector(".gs-status-title")!.textContent).toBe("Your sticker sheets");
+    expect(list()!.querySelector(".gs-status-title")!.textContent).toBe("Your Sticker Sheets");
   });
 });
 

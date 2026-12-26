@@ -236,7 +236,7 @@ test("0182: the + corner, pointing lights the source, 7/5 in orange and its clea
     const plain = await size();
     for (const times of [1.25, 1]) {
       await gameMenu(guest).click();
-      await guest.locator(".gs-dock-item-switch").filter({ hasText: "Bigger text" }).click();
+      await guest.locator(".gs-dock-item-switch").filter({ hasText: "Bigger Text" }).click();
       await guest.keyboard.press("Escape");
       await expect.poll(async () => (await size()) / plain, QUICK).toBeCloseTo(times, 2);
     }

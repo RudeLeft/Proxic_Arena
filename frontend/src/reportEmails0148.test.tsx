@@ -22,7 +22,7 @@ function draw(shown: ReportsList | null, refresh = vi.fn(() => Promise.resolve()
   render(
     <ReportsPanel list={shown} failed={false} open={null} onOpen={() => {}} refresh={refresh} />,
   );
-  return screen.getByRole("checkbox", { name: "Email new reports" });
+  return screen.getByRole("checkbox", { name: "Email New Reports" });
 }
 
 describe("Email new reports (spec 0148)", () => {

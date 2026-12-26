@@ -232,7 +232,7 @@ describe("F-0177-A · ordering by clicking pictures", () => {
     fireEvent.click(tile("card:1"));
     expect(c.querySelector(".gs-pick-count")!.textContent).toBe("1 of 3");
     const startOver = c.querySelector<HTMLButtonElement>('[data-key="esc"]')!;
-    expect(startOver.textContent).toBe("Start over");
+    expect(startOver.textContent).toBe("Start Over");
     fireEvent.click(startOver);
     expect(c.querySelector(".gs-pick-count")!.textContent).toBe("0 of 3");
     expect(c.querySelectorAll(".bf-gem")).toHaveLength(0);

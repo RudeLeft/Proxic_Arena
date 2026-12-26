@@ -185,7 +185,7 @@ export function PrintProxies({
         }}
       >
         <div className="pa-db-window-head pa-print-head">
-          <h2 className="pa-db-window-title">Print proxies: {plan?.deckName ?? deckName}</h2>
+          <h2 className="pa-db-window-title">Print Proxies: {plan?.deckName ?? deckName}</h2>
           <button
             type="button"
             className="pa-zoom-close pa-db-window-close"
@@ -269,11 +269,11 @@ function Choose({
         ))}
         <div className="pa-print-columns">
           <div>
-            <p className="pa-print-label">What goes in</p>
+            <p className="pa-print-label">What Goes In</p>
             <Tick
               on={ticks.main}
               onFlip={() => onTicks({ ...ticks, main: !ticks.main })}
-              title="Main deck"
+              title="Main Deck"
               proxies={plan.mainProxies}
               line={[
                 `${plural(plan.mainCards, "card")}.`,
@@ -299,7 +299,7 @@ function Choose({
               on={ticks.brought && plan.brought.length > 0}
               off={plan.brought.length === 0}
               onFlip={() => onTicks({ ...ticks, brought: !ticks.brought })}
-              title="Brought with the deck"
+              title="Brought with the Deck"
               proxies={
                 withBrought
                   ? plan.brought.reduce((n, b, i) => n + (withBrought.tokens[i] ?? 0) * b.faces, 0)
@@ -391,7 +391,7 @@ function Pages({ layout }: { layout: SheetLayout | undefined }) {
   const empty = pages.length * PER_PAGE - cards;
   return (
     <div>
-      <p className="pa-print-label">The pages</p>
+      <p className="pa-print-label">The Pages</p>
       <p className="pa-print-pages-line">
         <b>{pages.length}</b>
         {pages.length === 1 ? "page" : "pages"} · {plural(cards, "card")} ·{" "}
@@ -419,7 +419,7 @@ function Pages({ layout }: { layout: SheetLayout | undefined }) {
       <p className="pa-print-key">
         <span>
           <i className="pa-print-main" />
-          Main deck
+          Main Deck
         </span>
         <span>
           <i className="pa-print-side" />
@@ -574,7 +574,7 @@ function Ready({ job, onClose }: { job: PrintJob; onClose: () => void }) {
           Close
         </button>
         <a className="pa-btn" href={pdfUrl(job.jobId, true)} target="_blank" rel="noreferrer">
-          Open in a new tab
+          Open in a New Tab
         </a>
         <a className="pa-btn pa-btn-main" href={pdfUrl(job.jobId)} download={job.fileName}>
           Download PDF

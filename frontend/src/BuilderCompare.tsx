@@ -98,7 +98,7 @@ export function BuilderCompare({
         }}
       >
         <div className="pa-db-window-head">
-          <h2 className="pa-db-window-title">Comparing {cards.length} cards</h2>
+          <h2 className="pa-db-window-title">Comparing {cards.length} Cards</h2>
           <button
             type="button"
             className="pa-zoom-close pa-db-window-close"

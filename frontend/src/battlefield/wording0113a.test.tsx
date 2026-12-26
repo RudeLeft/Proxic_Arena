@@ -297,7 +297,7 @@ describe("W1 stops.ts: the act button, the waiting line, game over", () => {
       ],
     });
     expect(passWords(b, 1)).toEqual({
-      word: "To blocks",
+      word: "To Blocks",
       sub: "2 attackers, 5 power",
       note: "2 attackers with 5 power coming",
     });
@@ -410,9 +410,9 @@ describe("W1 QuestionWindows: targets, the dial, the lists", () => {
   it("W1-025: Done with 2 targets", () => {
     const d = asked(["player:2", "card:7"], 1);
     const c = render(<ChoiceWindow {...common(d, table)} />).container;
-    expect(text(c, ".gs-targets-done")).toBe("Done with 2 targets");
+    expect(text(c, ".gs-targets-done")).toBe("Done with 2 Targets");
     const none = render(<ChoiceWindow {...common(asked([], 1), table)} />).container;
-    expect(text(none, ".gs-targets-done")).toBe("Done with no target");
+    expect(text(none, ".gs-targets-done")).toBe("Done with No Target");
   });
   it("W1-028: the list's line", () => {
     const cave = card("card:5", "Forgotten Cave", { kind: "land", types: "Land" });
@@ -537,9 +537,9 @@ describe("W1 TriggerWindows", () => {
     const c = confirm("confirmTrigger", board({ stack: goblin(7, [{ player: 3 }]) as never }));
     // Spec 0172 (Decision 32): WHO · CARD and digits, "Yes to all 7".
     expect(text(c, ".gs-win-from")).toBe("Goblin Arsonist · 7 triggers");
-    expect(c.textContent).toContain("Yes to all 7");
-    expect(c.textContent).toContain("Choose each one");
-    expect(c.textContent).toContain("No to all 7");
+    expect(c.textContent).toContain("Yes to All 7");
+    expect(c.textContent).toContain("Choose Each One");
+    expect(c.textContent).toContain("No to All 7");
     expect(text(c, ".gs-win-target")).toBe("Targeting the other player");
   });
   it('spec 0232 (Decision 101 S3a): three targets read "A, B and C", never "A and B and C"', () => {
@@ -555,7 +555,7 @@ describe("W1 TriggerWindows", () => {
   });
   it("W1-053: Don't pay for all 7 (spec 0172: \"Don't\" for a decline)", () => {
     const c = confirm("confirmPayment", board({ stack: goblin(7) as never }));
-    expect(c.textContent).toContain("Don't pay for all 7");
+    expect(c.textContent).toContain("Don't Pay for All 7");
   });
   it("W1-055, W1-056, W1-301, W1-358: the copy's target window", () => {
     const d = decision({
@@ -582,7 +582,7 @@ describe("W1 TriggerWindows", () => {
     // Spec 0172 (Decision 32): one window for all of them, no tick box.
     expect(text(c, ".gs-win-from")).toBe("Goblin Arsonist · 7 triggers");
     expect(c.querySelector("input[type=checkbox]")).toBeNull();
-    expect(c.textContent).toContain("Choose each one");
+    expect(c.textContent).toContain("Choose Each One");
     expect([...c.querySelectorAll(".gs-win-chip")].map((b) => b.textContent)).toEqual([
       "You",
       "This choice",
@@ -628,7 +628,7 @@ describe("W1 CardTrays and cardPlans", () => {
     const c = render(
       <OrderCardsTray {...tray(asking("orderMoveToZoneList", { to: "graveyard" }), board())} />,
     ).container;
-    expect(text(c, ".gs-win-title")).toBe("Choose the order they go to your graveyard");
+    expect(text(c, ".gs-win-title")).toBe("Choose the Order They Go to Your Graveyard");
     expect(text(c, ".gs-win-from")).toBe("Only you can see these");
   });
   it("W1-061, W1-062: the bottom prompts", () => {
@@ -662,7 +662,7 @@ describe("W1 CardTrays and cardPlans", () => {
   it("W1-067: no full stop in the hand tray's title", () => {
     const d = asking("chooseSingleEntityForEffect", { zone: "hand", owner: 2 });
     const c = render(<HiddenZoneTray {...tray(d, board())} />).container;
-    expect(text(c, ".gs-win-title")).toBe("Look at Bob's hand");
+    expect(text(c, ".gs-win-title")).toBe("Look at Bob's Hand");
   });
   it("W1-068: a split pile's label", () => {
     const c = render(<SplitTray {...tray(asking("chooseCardsPile", {}), board())} />).container;
@@ -783,7 +783,7 @@ describe("W1 DiceWindows", () => {
       arrange: { crankNext: 1 },
     });
     const c = render(<SprocketWindow {...common(d, board())} onLight={vi.fn()} />).container;
-    expect(c.textContent).toContain("cranks in 2 turns");
+    expect(c.textContent).toContain("Cranks in 2 turns");
     expect(c.textContent).toContain(
       "On each of your turns, one sprocket cranks: 1, then 2, then 3, then 1 again.",
     );
@@ -857,7 +857,7 @@ describe("W1 DiceWindows", () => {
     });
     const c = render(<ModesWindow {...common(d, board())} onDone={vi.fn()} />).container;
     fireEvent.click(c.querySelector(".gs-mode")!);
-    expect(text(c, ".gs-modes-done")).toBe("Choose one more");
+    expect(text(c, ".gs-modes-done")).toBe("Choose One More");
   });
   it("W1-085: a Season mode's paw prints in brackets", () => {
     const d = decision({
@@ -898,7 +898,7 @@ describe("W1 the opening hand, the away window", () => {
         onEnd={vi.fn()}
       />,
     ).container;
-    expect(c.textContent).toContain("Pat has been gone 10 minutes");
+    expect(c.textContent).toContain("Pat Has Been Gone 10 Minutes");
     expect(c.textContent).toContain("End the game. You win.");
   });
 });
@@ -945,7 +945,7 @@ describe("W1 the opening hand window", () => {
     expect(text(c, ".gs-opening-title")).toBe("Keep this hand?");
     expect(text(c, ".gs-opening-line")).toBe("7 cards, 3 lands. Bob mulliganed 3 times.");
     const buttons = [...c.querySelectorAll(".gs-opening-button")].map((b) => b.textContent);
-    expect(buttons[0]).toBe("Keep these 7");
+    expect(buttons[0]).toBe("Keep These 7");
     expect(buttons[1]).toContain("Draw 7 again and put one back");
   });
   it("W1-090, W1-091: the cards to put back", () => {
@@ -971,7 +971,7 @@ describe("W1 the opening hand window", () => {
     fireEvent.click(cards[0]!);
     fireEvent.click(cards[1]!);
     const button = c.querySelector(".gs-opening-button")!.textContent;
-    expect(button).toContain("Keep these 5");
+    expect(button).toContain("Keep These 5");
     expect(button).toContain("The 2 you chose go to the bottom");
   });
   it("W1-094: begin with 2 on the battlefield", () => {
@@ -983,7 +983,7 @@ describe("W1 the opening hand window", () => {
     const cards = c.querySelectorAll<HTMLButtonElement>(".gs-opening-card");
     fireEvent.click(cards[0]!);
     fireEvent.click(cards[1]!);
-    expect(text(c, ".gs-opening-button")).toBe("Begin with 2 on the battlefield");
+    expect(text(c, ".gs-opening-button")).toBe("Begin with 2 on the Battlefield");
   });
 });
 
@@ -1009,7 +1009,7 @@ describe("W1 the play log's turn line", () => {
         onInspect={() => false}
       />,
     ).container;
-    expect(text(c, ".gs-log-head")).toBe("Turn 3, Bob(your turn)");
+    expect(text(c, ".gs-log-head")).toBe("Turn 3, Bob(Your turn)");
   });
   it("a comma or 's after a name stays on the name's line", () => {
     const c = render(

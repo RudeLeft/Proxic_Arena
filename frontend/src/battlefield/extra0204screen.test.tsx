@@ -190,7 +190,7 @@ describe("F-0204-E · the extra-cost dial (Decision 73, Canvas 28 A)", () => {
     ask(extraCost);
     const win = dial(c);
     expect(win.querySelector(".gs-win-title")?.textContent).toBe(
-      "Pay the extra cost how many times?",
+      "Pay the Extra Cost How Many Times?",
     );
     expect(win.textContent).not.toContain("Choose X");
     // The mana symbols are drawn as pictures among the words.
@@ -201,11 +201,11 @@ describe("F-0204-E · the extra-cost dial (Decision 73, Canvas 28 A)", () => {
     expect(buttons(win)).toContain("Pass");
     const more = step(win, "+");
     fireEvent.click(more);
-    expect(go(c).textContent).toBe("Pay it once");
+    expect(go(c).textContent).toBe("Pay It Once");
     fireEvent.click(more);
-    expect(go(c).textContent).toBe("Pay it twice");
+    expect(go(c).textContent).toBe("Pay It Twice");
     fireEvent.click(more);
-    expect(go(c).textContent).toBe("Pay it 3 times");
+    expect(go(c).textContent).toBe("Pay It 3 Times");
     fireEvent.click(step(win, "−"));
     fireEvent.click(go(c));
     expect(socket.answers).toEqual(["number:2"]);
@@ -219,7 +219,7 @@ describe("F-0204-E · the extra-cost dial (Decision 73, Canvas 28 A)", () => {
       prompt: "Pay the extra cost for Intrepid Adversary how many times?",
       about: { name: "Intrepid Adversary", kind: "ability", from: "stack" },
     });
-    expect(go(c).textContent).toBe("Don't pay");
+    expect(go(c).textContent).toBe("Don't Pay");
   });
 });
 
@@ -263,7 +263,7 @@ describe("F-0204-G · a clash says it is a clash (Decision 73, Canvas 29 A)", ()
     send(state({ stack: [lashOut] }));
     ask(topOrBottom(true));
     const t = tray(c);
-    expect(t.querySelector(".gs-win-title")?.textContent).toBe("Clash: top or bottom?");
+    expect(t.querySelector(".gs-win-title")?.textContent).toBe("Clash: Top or Bottom?");
     expect(t.querySelector(".gs-win-from")?.textContent).toBe(
       "Lash Out: both players saw these cards",
     );
@@ -287,7 +287,7 @@ describe("F-0204-G · a clash says it is a clash (Decision 73, Canvas 29 A)", ()
     send(state({ stack: [lashOut] }));
     ask(topOrBottom(false));
     const t = tray(c);
-    expect(t.querySelector(".gs-win-title")?.textContent).toBe("Scry: top or bottom?");
+    expect(t.querySelector(".gs-win-title")?.textContent).toBe("Scry: Top or Bottom?");
     expect(t.querySelector(".gs-win-from")?.textContent).toBe("Lash Out: only you can see these");
   });
 });

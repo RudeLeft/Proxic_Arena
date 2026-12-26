@@ -59,7 +59,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <img src={logo} alt="" width={420} height={140} />
           </div>
           <section className="pa-signin-form">
-            <h2 className="pa-page-title pa-signin-title">Something went wrong</h2>
+            <h2 className="pa-page-title pa-signin-title">Something Went Wrong</h2>
             <p className="pa-join-sub">
               This can happen when Proxic Arena is updated while the page is open. Reloading usually
               fixes it. Your decks and games are kept.
@@ -70,10 +70,10 @@ export class ErrorBoundary extends Component<Props, State> {
                 className="pa-btn pa-btn-main pa-btn-wide"
                 onClick={() => window.location.reload()}
               >
-                Reload the page
+                Reload the Page
               </button>
               <button type="button" className="pa-btn pa-btn-wide" onClick={this.reset}>
-                Try again
+                Try Again
               </button>
             </div>
           </section>

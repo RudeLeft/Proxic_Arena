@@ -73,7 +73,7 @@ class ReportMailTest {
         answers =
             JsonObject(
                 mapOf(
-                    "where" to JsonPrimitive("In a game"),
+                    "where" to JsonPrimitive("In a Game"),
                     "part" to JsonPrimitive("My hand"),
                     "cards" to JsonArray(listOf(JsonPrimitive("Lightning Bolt"), JsonPrimitive("Shock"))),
                     "happened" to JsonPrimitive(summary),
@@ -84,7 +84,7 @@ class ReportMailTest {
         context =
             JsonObject(
                 mapOf(
-                    "page" to JsonPrimitive("In a game"),
+                    "page" to JsonPrimitive("In a Game"),
                     "game" to JsonPrimitive("with Sam"),
                     "turn" to JsonPrimitive("7"),
                     "whose" to JsonPrimitive("Your turn"),

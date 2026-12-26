@@ -19,11 +19,14 @@ import {
 import { SIGILS } from "./sigils";
 import { SaidWords } from "./SigilParts";
 import { SigilTile } from "./SigilTile";
+import { Titled } from "./Titled";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="gs-cu-section">
-      <h3 className="gs-cu-title">{title}</h3>
+      <h3 className="gs-cu-title">
+        <Titled>{title}</Titled>
+      </h3>
       {children}
     </section>
   );

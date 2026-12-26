@@ -192,7 +192,7 @@ describe("spec 0115: the Admin page", () => {
     expect(last.disabled).toBe(true);
     expect(screen.queryByText(/Last Administrator: Cannot Remove/)).toBeNull();
     fireEvent.click(manage("Pat"));
-    expect(menuItem("Pat", "Sign out everywhere")).toBeTruthy();
+    expect(menuItem("Pat", "Sign Out Everywhere")).toBeTruthy();
     expect(screen.queryByText(/Revoke/)).toBeNull();
   });
 
@@ -200,7 +200,7 @@ describe("spec 0115: the Admin page", () => {
     page("/admin");
     await settle();
     fireEvent.click(manage("Pat"));
-    fireEvent.click(menuItem("Pat", "Send password reset"));
+    fireEvent.click(menuItem("Pat", "Send Password Reset"));
     await settle();
     expect(said()).toContain(
       "A reset link was sent to Pat. Pat chooses a new password from the link.",
@@ -215,8 +215,8 @@ describe("spec 0115: the Admin page", () => {
     expect(rooms.textContent).toContain("3 hours · closes now");
     expect(rooms.textContent).not.toContain("closes in now");
     const patsRoom = within(rooms).getByText("Pat's room").closest("li")!;
-    fireEvent.click(within(patsRoom).getByRole("button", { name: "Force close" }));
-    fireEvent.click(within(rooms).getByRole("button", { name: "Close room" }));
+    fireEvent.click(within(patsRoom).getByRole("button", { name: "Force Close" }));
+    fireEvent.click(within(rooms).getByRole("button", { name: "Close Room" }));
     await settle();
     expect(said()).toContain(
       "Pat's room is closed. The game in it ended with no winner. Both players were told an administrator closed it.",

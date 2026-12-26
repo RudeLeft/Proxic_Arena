@@ -121,7 +121,7 @@ test("a sacrifice is answered by clicking your own creature, and cannot be cance
             .toBeGreaterThan(0)
             .catch(() => undefined);
           const { heading, prompt } = await question(page);
-          expect(heading).toContain("Choose what to sacrifice");
+          expect(heading).toContain("Choose What to Sacrifice");
           // What is asking is named: on the other player's spell, the
           // only way to know why your creature is going.
           expect(prompt).toContain("Innocent Blood: sacrifice a creature");

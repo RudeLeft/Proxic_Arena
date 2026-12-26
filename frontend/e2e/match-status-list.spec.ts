@@ -237,7 +237,7 @@ test("a player's list says what things do, beside the plate; Space and Peek fade
     // Six things and two kinds of mana: four rows, "See all" and the mana.
     await expect(mine.locator("button.gs-mark")).toHaveCount(4);
     // Spec 0257: "See all" names the three behind it, no count.
-    await expect(mine.locator(".gs-mark-more b")).toHaveText("See all");
+    await expect(mine.locator(".gs-mark-more b")).toHaveText("See All");
     await expect(mine.locator(".gs-mark-more span")).toHaveText(
       "The Ring, Dungeon, Liliana emblem",
     );
@@ -249,7 +249,7 @@ test("a player's list says what things do, beside the plate; Space and Peek fade
     // Found by whose it is, its title read (PROTO-006, spec 0113).
     const list = panel.locator(".gs-status-list-viewer[data-window]");
     await expect(list).toBeVisible();
-    await expect(list.locator(".gs-status-title")).toHaveText(/: in effect for you/);
+    await expect(list.locator(".gs-status-title")).toHaveText(/: In Effect for You/);
     const listBox = await box(list);
     const rail = await box(panel.locator(".bf-rail"));
     expect(listBox.x + listBox.width, "left of the right-hand column").toBeLessThanOrEqual(
@@ -297,7 +297,7 @@ test("a player's list says what things do, beside the plate; Space and Peek fade
     await theirRows.locator(".gs-mark").first().click();
     const theirs = panel.locator(".gs-status-list-opponent[data-window]");
     await expect(theirs).toBeVisible();
-    await expect(theirs.locator(".gs-status-title")).toHaveText(/: in effect for them/);
+    await expect(theirs.locator(".gs-status-title")).toHaveText(/: In Effect for Them/);
     await expect(list).toHaveCount(0);
     await expect(theirs).toContainText(
       "Theirs for the rest of the game: cards with ascend count it.",
@@ -326,7 +326,7 @@ test("a player's list says what things do, beside the plate; Space and Peek fade
     // A question's window (here "List choices", a tray): Peek where
     // "Hold Space to see the table" was.
     // Whoever holds priority has choices to list.
-    const listChoices = (p: Page) => p.getByRole("button", { name: /^List choices/ });
+    const listChoices = (p: Page) => p.getByRole("button", { name: /^List choices/i });
     let chooser: Page | null = null;
     await expect
       .poll(

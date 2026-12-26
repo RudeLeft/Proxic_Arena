@@ -132,7 +132,7 @@ export function JoinPage() {
               You are signed in as {state.user.displayName}. To use this invitation, open it in a
               private window or sign out first.
               <span className="pa-notice-sub">
-                <Link to="/play">Go to the lobby</Link>
+                <Link to="/play">Go to the Lobby</Link>
               </span>
             </span>
           </div>
@@ -146,13 +146,13 @@ export function JoinPage() {
           />
         ) : stage.kind === "dead" ? (
           <section className="pa-signin-form">
-            <h2 className="pa-page-title pa-signin-title">This invitation is no longer valid</h2>
+            <h2 className="pa-page-title pa-signin-title">This Invitation Is No Longer Valid</h2>
             <p className="pa-join-sub">
               It may have been used already or canceled, or it may have expired. Ask whoever invited
               you for a new one.
             </p>
             <Link className="pa-btn pa-btn-main pa-btn-wide" to="/login">
-              Go to sign in
+              Go to Sign In
             </Link>
           </section>
         ) : (
@@ -183,7 +183,7 @@ export function JoinPage() {
             />
 
             <label className="pa-label" htmlFor="join-name">
-              Display name
+              Display Name
             </label>
             <CheckedInput
               ok={displayNameOk(displayName) && !nameTaken}
@@ -216,7 +216,7 @@ export function JoinPage() {
             <CheckRule ok={passwordOk(password)}>{passwordRule(password)}</CheckRule>
 
             <label className="pa-label" htmlFor="join-again">
-              Confirm password
+              Confirm Password
             </label>
             <CheckedInput
               ok={againOk(password, again)}
@@ -240,7 +240,7 @@ export function JoinPage() {
               className="pa-btn pa-btn-main pa-btn-wide"
               disabled={busy || missing.length > 0}
             >
-              {busy ? "Creating…" : "Create account"}
+              {busy ? "Creating…" : "Create Account"}
             </button>
             <StillMissing lead="To create your account, add:" items={missing} />
           </form>

@@ -106,7 +106,7 @@ export function AccountEmail() {
       </div>
       <form className="pa-account-body" onSubmit={(event) => void save(event)}>
         <label className="pa-label" htmlFor="account-email">
-          Email address
+          Email Address
         </label>
         <div className="pa-account-inline">
           <input

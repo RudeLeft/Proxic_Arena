@@ -199,13 +199,13 @@ describe("F-0158-C: the toolbar, editing and deleting", () => {
   it("delete asks once, in place; Keep it keeps it, Delete sends it", () => {
     const { calls, row } = panel();
     fireEvent.click(within(row("words 2")).getByTitle("Delete"));
-    const ask = screen.getByText("Delete this message?").parentElement!;
-    fireEvent.click(within(ask).getByRole("button", { name: "Keep it" }));
-    expect(screen.queryByText("Delete this message?")).toBeNull();
+    const ask = screen.getByText("Delete This Message?").parentElement!;
+    fireEvent.click(within(ask).getByRole("button", { name: "Keep It" }));
+    expect(screen.queryByText("Delete This Message?")).toBeNull();
     expect(calls.del).not.toHaveBeenCalled();
     fireEvent.click(within(row("words 2")).getByTitle("Delete"));
     fireEvent.click(
-      within(screen.getByText("Delete this message?").parentElement!).getByRole("button", {
+      within(screen.getByText("Delete This Message?").parentElement!).getByRole("button", {
         name: "Delete",
       }),
     );

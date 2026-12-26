@@ -141,7 +141,7 @@ describe("spec 0137: arriving", () => {
     expect(await deckRow("green-deck")).toBeTruthy();
     await settle();
     expect(asked).toEqual(["GET /api/decks"]);
-    expect(screen.getByText("Choose a deck from your library")).toBeTruthy();
+    expect(screen.getByText("Choose a Deck from Your Library")).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Cards" })).toBeNull();
     // No card picture is in the page: only deck icons and mana symbols.
     const pictures = [...document.querySelectorAll("img")].map((i) => i.getAttribute("src") ?? "");
@@ -178,7 +178,7 @@ describe("spec 0140: the Choose a deck view and Build a New Deck", () => {
     serve({ "/api/decks": () => json(library) });
     page();
     expect(await deckRow("green-deck")).toBeTruthy();
-    const pick = panel("Choose a deck from your library");
+    const pick = panel("Choose a Deck from Your Library");
     const picture = within(pick).getByTestId("deck-default-picture");
     expect(picture.getAttribute("src")).toMatch(/deck-default\.webp$/);
     expect(picture.getAttribute("width")).toBe("160");
@@ -199,7 +199,7 @@ describe("spec 0140: the Choose a deck view and Build a New Deck", () => {
     });
     page();
     fireEvent.click(await deckRow("green-deck"));
-    expect(await screen.findByText("That deck could not be opened")).toBeTruthy();
+    expect(await screen.findByText("That Deck Could Not Be Opened")).toBeTruthy();
     expect(screen.getByText(/It may have been deleted/)).toBeTruthy();
     expect(screen.queryByTestId("deck-default-picture")).toBeNull();
   });
@@ -317,7 +317,7 @@ describe("spec 0137: Delete moves into the open deck's header", () => {
     page();
     fireEvent.click(await deckRow("green-deck"));
     await screen.findByRole("heading", { name: "green-deck", level: 2 });
-    const remove = screen.getByRole("button", { name: "Delete deck" });
+    const remove = screen.getByRole("button", { name: "Delete Deck" });
     // Not in the library.
     expect(
       within(panel(/^My Decks/)).queryByRole("button", {
@@ -328,7 +328,7 @@ describe("spec 0137: Delete moves into the open deck's header", () => {
     const actions = remove.parentElement!;
     const labels = [...actions.querySelectorAll("button")].map((b) => b.textContent);
     // Edit and Print proxies first: every player's since Gate A (spec 0282).
-    expect(labels).toEqual(["Edit", "Print proxies", "Rename", "Change icon", "Delete deck"]);
+    expect(labels).toEqual(["Edit", "Print Proxies", "Rename", "Change Icon", "Delete Deck"]);
     expect(remove.className).toContain("pa-btn-danger");
     expect(remove.className).toContain("pa-deck-delete");
 
@@ -336,17 +336,17 @@ describe("spec 0137: Delete moves into the open deck's header", () => {
     const ask = document.querySelector<HTMLElement>(".pa-ask")!;
     expect(ask.textContent).toContain("Delete green-deck?");
     expect(ask.textContent).toContain("can't be undone");
-    fireEvent.click(within(ask).getByRole("button", { name: "Keep deck" }));
+    fireEvent.click(within(ask).getByRole("button", { name: "Keep Deck" }));
     expect(asked.some((a) => a.startsWith("DELETE"))).toBe(false);
 
-    fireEvent.click(screen.getByRole("button", { name: "Delete deck" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete Deck" }));
     serve({
       "/api/decks": () => json({ ...library, mine: library.mine.slice(1) }),
       "DELETE /api/decks/green": () => Promise.resolve(new Response(null, { status: 204 })),
     });
     const askAgain = document.querySelector<HTMLElement>(".pa-ask")!;
-    fireEvent.click(within(askAgain).getByRole("button", { name: "Delete deck" }));
-    expect(await screen.findByText("Choose a deck from your library")).toBeTruthy();
+    fireEvent.click(within(askAgain).getByRole("button", { name: "Delete Deck" }));
+    expect(await screen.findByText("Choose a Deck from Your Library")).toBeTruthy();
     expect(asked).toContain("DELETE /api/decks/green");
   });
 

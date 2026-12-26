@@ -844,7 +844,7 @@ test("room, game and spectate: cold and reload, over each link", async ({
 });
 
 /**
- * P11-E6 -- from "Start game" to the game table. The host's room is made
+ * P11-E6 -- from "Start Game" to the game table. The host's room is made
  * and both seats readied on the setup pages; then the host's own new profile
  * opens the lobby over the link and either sits in the room until its page
  * has fetched all it fetches on its own ("sat": the game's code ahead, once
@@ -916,7 +916,7 @@ test("start game: from the room to the game table, over each link", async ({
           });
           await page.goto("/play");
           const roomUsable = await usableAt(page, "room", secondUser);
-          const start = page.getByRole("button", { name: "Start game" });
+          const start = page.getByRole("button", { name: "Start Game" });
           await expect(start).toBeEnabled();
           if (mode === "sat") {
             rec.reset();

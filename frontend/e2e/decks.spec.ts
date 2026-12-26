@@ -99,7 +99,7 @@ test("an empty Deck Depot leads to the Deck Builder with a new deck (spec 0291)"
   await expect(page.getByText(/60.65 cards/)).toHaveCount(0);
   await page.getByRole("button", { name: "Build a New Deck" }).click();
   await expect(page).toHaveURL(/\/deck-builder\?deck=/);
-  await expect(page.locator(".pa-db-deck").getByText("New deck").first()).toBeVisible();
+  await expect(page.locator(".pa-db-deck").getByText("New Deck").first()).toBeVisible();
 });
 
 test("a real package imports and its artwork renders", async ({ page }) => {
@@ -228,7 +228,7 @@ test("importing the same package twice is refused and points at the deck", async
   // Owner decision D3: refusing is right, a dead end is not -- the
   // sentence names the deck you have.
   expect(((await again.json()) as { detail: string }).detail).toMatch(
-    /You already have this deck: "/,
+    /You already have this deck: "/i,
   );
 });
 
@@ -276,10 +276,10 @@ test("a card opens large, steps through the deck, turns over, and the size is re
   await page.keyboard.press("ArrowRight");
   await expect(zoomName).toHaveText("Island");
   await expect(zoom).toContainText("56 copies · 2 of 2");
-  await expect(page.getByRole("button", { name: "Turn over" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Turn Over" })).toHaveCount(0);
   await page.keyboard.press("ArrowLeft");
 
-  await page.getByRole("button", { name: "Turn over" }).click();
+  await page.getByRole("button", { name: "Turn Over" }).click();
   await expect(zoomName).toHaveText("Insectile Aberration");
   await expect
     .poll(() => art.evaluate((i) => (i as HTMLImageElement).naturalWidth))
@@ -311,8 +311,8 @@ test("a failed delete says so, and the deck stays", async ({ page }) => {
   );
   // Spec 0137: Delete is in the open deck's header, and asks first.
   await deckRow(page, "Phone Deck").click();
-  await page.getByRole("button", { name: "Delete deck" }).click();
-  await page.locator(".pa-ask").getByRole("button", { name: "Delete deck" }).click();
+  await page.getByRole("button", { name: "Delete Deck" }).click();
+  await page.locator(".pa-ask").getByRole("button", { name: "Delete Deck" }).click();
   await expect(page.getByText("That deck could not be deleted. Try again.")).toBeVisible();
   await page.unroute("**/api/decks/*");
 });
@@ -372,15 +372,15 @@ test("one name per player: a clash asks for another, rename refuses one, delete 
   // Delete asks first; Keep keeps it. Spec 0137 (F-0137-B): it is in the open
   // deck's header, never in the list.
   await expect(mine.getByRole("button", { name: /Delete/ })).toHaveCount(0);
-  await page.getByRole("button", { name: "Delete deck" }).click();
+  await page.getByRole("button", { name: "Delete Deck" }).click();
   await expect(page.locator(".pa-ask")).toContainText("Delete Sixty-one Mountains?");
-  await page.getByRole("button", { name: "Keep deck" }).click();
+  await page.getByRole("button", { name: "Keep Deck" }).click();
   await expect(mine.getByRole("listitem")).toHaveCount(2);
-  await page.getByRole("button", { name: "Delete deck" }).click();
-  await page.locator(".pa-ask").getByRole("button", { name: "Delete deck" }).click();
+  await page.getByRole("button", { name: "Delete Deck" }).click();
+  await page.locator(".pa-ask").getByRole("button", { name: "Delete Deck" }).click();
   await expect(mine.getByRole("listitem")).toHaveCount(1);
   // It was open; it is not any more.
-  await expect(page.getByText("Choose a deck from your library")).toBeVisible();
+  await expect(page.getByText("Choose a Deck from Your Library")).toBeVisible();
 });
 
 test("a deck selected in a room can be renamed, and the other player sees the new name", async ({
@@ -462,14 +462,14 @@ test("an imported deck shows the icon its colours suggest, keeps the one chosen,
   await deckRow(page, "Delver Zoom").click();
 
   // Changed: the Goblin, from Families, kept across a reload.
-  await page.getByRole("button", { name: "Change icon" }).click();
+  await page.getByRole("button", { name: "Change Icon" }).click();
   const change = page.locator(".pa-icon-picker");
   const water = change.getByTitle("Water", { exact: true });
   await expect(water).toHaveClass(/pa-icon-choice-on/);
   await expect(water).toContainText("Suggested");
   await change.getByRole("button", { name: "Families", exact: true }).click();
   await change.getByTitle("Goblin", { exact: true }).click();
-  await change.getByRole("button", { name: "Use this icon" }).click();
+  await change.getByRole("button", { name: "Use This Icon" }).click();
   await expect(change).toHaveCount(0);
   await expect(row.locator("img.pa-deck-icon")).toHaveAttribute("data-icon", "goblin");
   await page.reload();

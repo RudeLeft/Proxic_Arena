@@ -380,13 +380,13 @@ describe("F-0187-H · the close-up, drawn", () => {
     });
     const c = open(pridemate, board([pridemate, rancor, splitter, wolfir]));
     expect([...c.querySelectorAll(".gs-cu-title")].map((h) => h.textContent)).toEqual([
-      "Power and toughness",
-      "Printed abilities",
-      "Given abilities",
+      "Power and Toughness",
+      "Printed Abilities",
+      "Given Abilities",
       "Counters",
       "Attached",
       "Paired",
-      "Sigils on this card",
+      "Sigils on This Card",
       "Owner",
     ]);
     expect(c.querySelector('tr[data-row="damage"]')?.textContent).toBe(
@@ -412,12 +412,12 @@ describe("F-0187-H · the close-up, drawn", () => {
         .querySelector<HTMLImageElement>(".gs-inspect-art img, img.gs-inspect-art")
         ?.getAttribute("src") ?? "";
     expect(art()).toContain("a".repeat(64));
-    const turn = [...c.querySelectorAll("button")].find((b) => b.textContent === "Turn over")!;
+    const turn = [...c.querySelectorAll("button")].find((b) => b.textContent === "Turn Over")!;
     fireEvent.click(turn);
     expect(c.querySelector(".gs-inspect-name")?.textContent).toContain("Storm-Charged Slasher");
     expect(art()).toContain("d".repeat(64));
     const plain = open(card({ id: "card:2" }), board([card({ id: "card:2" })]));
-    expect([...plain.querySelectorAll("button")].some((b) => b.textContent === "Turn over")).toBe(
+    expect([...plain.querySelectorAll("button")].some((b) => b.textContent === "Turn Over")).toBe(
       false,
     );
   });
@@ -431,7 +431,7 @@ describe("F-0187-H · the close-up, drawn", () => {
     });
     const c = open(down, board([down]), 2);
     expect(c.querySelector("[data-closeup-sections]")).toBeNull();
-    expect([...c.querySelectorAll("button")].some((b) => b.textContent === "Turn over")).toBe(
+    expect([...c.querySelectorAll("button")].some((b) => b.textContent === "Turn Over")).toBe(
       false,
     );
   });

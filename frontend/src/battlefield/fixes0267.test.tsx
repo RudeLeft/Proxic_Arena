@@ -512,7 +512,7 @@ describe("F-0267-D · item 19: every pick made, Done is the only button", () => 
     ).container;
     expect(c.textContent).not.toContain("Choose them one at a time.");
     // Peek (fade the window) stays; Pass, which sent the same as Done here, goes.
-    expect(buttons(c)).toEqual(["Peek", "Done with 2 cards"]);
+    expect(buttons(c)).toEqual(["Peek", "Done with 2 Cards"]);
   });
 
   it("while picking, the line stays", () => {

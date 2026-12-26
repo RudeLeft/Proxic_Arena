@@ -145,7 +145,7 @@ export function passWords(board: Snapshot, mySeat: number): ActWords {
       const attackers = `${numberWord(n)} ${n === 1 ? "attacker" : "attackers"}`;
       const power = totalPower(attacking);
       return {
-        word: "To blocks",
+        word: "To Blocks",
         sub: fitted("line", `${capital(attackers)}, ${power} power`, capital(attackers)),
         note: `${capital(attackers)} with ${power} power coming`,
       };
@@ -153,9 +153,9 @@ export function passWords(board: Snapshot, mySeat: number): ActWords {
     if (board.phase === "COMBAT_DECLARE_BLOCKERS" && attacking.length > 0) {
       const through = unblockedPower(board);
       return through === null
-        ? { word: "To damage", sub: "Combat damage next", note: "Combat damage is dealt next" }
+        ? { word: "To Damage", sub: "Combat damage next", note: "Combat damage is dealt next" }
         : {
-            word: "To damage",
+            word: "To Damage",
             sub: fitted("line", `${through} power gets through`, `${through} power`),
             note: `${through} power gets through`,
           };
@@ -191,7 +191,7 @@ export function passWords(board: Snapshot, mySeat: number): ActWords {
     case "MAIN2":
     case "END_OF_TURN":
     case "CLEANUP":
-      return { word: "End turn", sub: "Their turn next", note: `Over to ${other}` };
+      return { word: "End Turn", sub: "Their turn next", note: `Over to ${other}` };
     default:
       return next("To Main 2");
   }

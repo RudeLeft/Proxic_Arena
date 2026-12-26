@@ -100,7 +100,7 @@ describe("the close-up (Z1)", () => {
     expect(screen.queryByRole("button", { name: "Turn over" })).toBeNull();
 
     view.rerender(<CardZoom cards={cards} index={1} onIndex={() => {}} onClose={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Turn over" }));
+    fireEvent.click(screen.getByRole("button", { name: "Turn Over" }));
     expect(document.querySelector(".pa-zoom-art img")!.getAttribute("src")).toBe(
       cards[1]!.backArtUrl,
     );

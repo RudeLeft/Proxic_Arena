@@ -24,7 +24,7 @@ setup("warm up: sign in, the lobby and the Admin page load once", async ({ page 
     await page.goto("/login", slow);
     await page.getByLabel("Email").fill(emailOf(testUser), slow);
     await page.getByLabel("Password", { exact: true }).fill(testPassword, slow);
-    await page.getByRole("button", { name: "Sign in" }).click(slow);
+    await page.getByRole("button", { name: "Sign In" }).click(slow);
     await expect(page).toHaveURL(/\/play$/, slow);
     await expect(page.locator(".pa-nav").getByRole("link", { name: "Lobby" })).toBeVisible(slow);
     await page.goto("/admin", slow);

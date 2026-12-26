@@ -101,8 +101,8 @@ describe("win-table-question: a short window that sends you to the table", () =>
   it("WHO · CARD once and the title once; the creature chosen on the table, not listed", () => {
     const win = entry("win-table-question").querySelector<HTMLElement>(".gs-bubble")!;
     expect(win.querySelector(".gs-win-from")!.textContent).toBe("Pacifism");
-    expect(win.querySelector("h2.gs-win-title")!.textContent).toBe("Choose a creature");
-    expect(win.textContent.split("Choose a creature")).toHaveLength(2);
+    expect(win.querySelector("h2.gs-win-title")!.textContent).toBe("Choose a Creature");
+    expect(win.textContent.split("Choose a Creature")).toHaveLength(2);
     expect(win.querySelector(".gs-win-list")).toBeNull();
     expect(win.textContent).not.toContain("Hill Giant");
   });

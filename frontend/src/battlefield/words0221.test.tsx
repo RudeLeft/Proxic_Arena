@@ -188,15 +188,15 @@ describe("F-0221-C · the few-cards tray asks the game's question (S7, F-WIN-06)
   it("the question is the title, said once; the rest is the line", () => {
     const c = dig("Choose a card to put into your hand. The rest go to the bottom.");
     expect(c.querySelector(".gs-win-title")!.textContent).toBe(
-      "Choose a card to put into your hand",
+      "Choose a Card to Put Into Your Hand",
     );
     expect(c.textContent).toContain("The rest go to the bottom.");
-    expect(c.textContent.split("Choose a card to put into your hand").length - 1).toBe(1);
+    expect(c.textContent.split("Choose a Card to Put Into Your Hand").length - 1).toBe(1);
   });
 
   it("no question: the kind's own label stays", () => {
     const c = dig(null);
-    expect(c.querySelector(".gs-win-title")!.textContent).toBe("Choose from these");
+    expect(c.querySelector(".gs-win-title")!.textContent).toBe("Choose from These");
   });
 });
 
@@ -229,11 +229,11 @@ describe("F-0221-D · a yes-or-no in our words (S7, F-WIN-03, F-WIN-04)", () => 
         { actionId: "confirm:no", role: "no", label: "Don't draw" },
       ],
     });
-    expect(c.querySelector(".gs-win-title")!.textContent).toBe("Draw 2 cards?");
-    expect(buttons(c)).toEqual(["Don't draw", "Draw 2 cards"]);
+    expect(c.querySelector(".gs-win-title")!.textContent).toBe("Draw 2 Cards?");
+    expect(buttons(c)).toEqual(["Don't Draw", "Draw 2 Cards"]);
     // Said once: the title, never again as a line under it.
-    expect(c.textContent.split("Draw 2 cards?").length - 1).toBe(1);
-    fireEvent.click([...c.querySelectorAll("button")].find((b) => b.textContent === "Don't draw")!);
+    expect(c.textContent.split("Draw 2 Cards?").length - 1).toBe(1);
+    fireEvent.click([...c.querySelectorAll("button")].find((b) => b.textContent === "Don't Draw")!);
     expect(onAnswer).toHaveBeenCalledWith("confirm:no");
   });
 
@@ -249,7 +249,7 @@ describe("F-0221-D · a yes-or-no in our words (S7, F-WIN-03, F-WIN-04)", () => 
         { actionId: "confirm:no", role: "no", label: "No" },
       ],
     });
-    expect(c.querySelector(".gs-win-title")!.textContent).toBe("Use this triggered ability?");
+    expect(c.querySelector(".gs-win-title")!.textContent).toBe("Use This Triggered Ability?");
   });
 
   it("a question with no words of its own: plain Yes and No", () => {

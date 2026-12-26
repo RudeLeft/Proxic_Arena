@@ -183,7 +183,7 @@ test.afterAll(() => {
 const win = (page: Page) => page.locator(".pa-db-list-window");
 const reading = (page: Page) => win(page).locator(".pa-db-list-read");
 const counts = (page: Page) => reading(page).locator(".pa-db-list-counts span");
-const box = (page: Page) => win(page).getByLabel("The list");
+const box = (page: Page) => win(page).getByLabel("The List");
 const marked = (page: Page, kind: "red" | "gold") => win(page).locator(`.pa-db-list-${kind}`);
 const column = (page: Page) => page.locator(".pa-builder-deck:visible");
 
@@ -259,10 +259,10 @@ test("a pasted list is read as it arrives, its slip fixed in the box, and made i
 }) => {
   test.setTimeout(180_000);
   await openBuilder(page);
-  await fromPlus(page, "From a list");
-  await expect(win(page).locator(".pa-db-window-title")).toHaveText("New deck from a list");
-  await expect(win(page).getByLabel("Deck name")).toHaveValue("Pasted deck");
-  await expect(win(page).getByRole("button", { name: "Make the deck" })).toBeDisabled();
+  await fromPlus(page, "From a List");
+  await expect(win(page).locator(".pa-db-window-title")).toHaveText("New Deck from a List");
+  await expect(win(page).getByLabel("Deck Name")).toHaveValue("Pasted Deck");
+  await expect(win(page).getByRole("button", { name: "Make the Deck" })).toBeDisabled();
   await shot(page, "from-a-list-window");
 
   await paste(page, LIST);
@@ -272,9 +272,9 @@ test("a pasted list is read as it arrives, its slip fixed in the box, and made i
   ]);
   await expect(reading(page).locator(".pa-db-list-part-head")).toHaveText([
     // Each after its mark: red for no card, gold for a swap.
-    /^No card found · 1 line$/,
-    /^!Swapped for a printing with a picture · 1 line$/,
-    "Not read · 1 section",
+    /^No Card Found · 1 line$/i,
+    /^!Swapped for a printing with a picture · 1 line$/i,
+    "Not Read · 1 section",
   ]);
   await expect(reading(page).locator(".pa-db-list-item p").first()).toHaveText(
     "4 Goblin Guid: no card by this name",
@@ -301,8 +301,8 @@ test("a pasted list is read as it arrives, its slip fixed in the box, and made i
   await expect(marked(page, "red")).toHaveCount(0);
   await expect(marked(page, "gold")).toHaveCount(1);
 
-  await win(page).getByLabel("Deck name").fill(DECK);
-  await win(page).getByRole("button", { name: "Make the deck" }).click();
+  await win(page).getByLabel("Deck Name").fill(DECK);
+  await win(page).getByRole("button", { name: "Make the Deck" }).click();
   await expect(win(page)).toHaveCount(0);
   await expect(column(page).locator(".pa-builder-name")).toHaveText(DECK);
   await expect(column(page).locator(".pa-builder-saved", { hasText: /^Saved$/ })).toBeVisible();
@@ -332,7 +332,7 @@ test("Download saves the open deck as a .txt file, and pasted back it makes the 
   await expect(column(page).locator(".pa-builder-name")).toHaveText(DECK);
   const saving = page.waitForEvent("download");
   await column(page).getByRole("button", { name: "Download" }).click();
-  await column(page).getByRole("button", { name: "Plain list" }).click();
+  await column(page).getByRole("button", { name: "Plain List" }).click();
   const file = await saving;
   expect(file.suggestedFilename()).toBe(`${DECK}.txt`);
   const text = readFileSync(await file.path(), "utf-8");
@@ -351,7 +351,7 @@ test("Download saves the open deck as a .txt file, and pasted back it makes the 
   await shot(page, "saved-line-download");
 
   // Pasted back: every line found, nothing marked, the name read from its first line.
-  await fromPlus(page, "From a list");
+  await fromPlus(page, "From a List");
   await paste(page, text);
   await expect(counts(page)).toHaveText([
     "60 of 60 main-deck cards found",
@@ -359,9 +359,9 @@ test("Download saves the open deck as a .txt file, and pasted back it makes the 
   ]);
   await expect(reading(page)).toContainText("Every line found its printing.");
   await expect(win(page).locator(".pa-db-list-red, .pa-db-list-gold")).toHaveCount(0);
-  await expect(win(page).getByLabel("Deck name")).toHaveValue(DECK);
-  await win(page).getByLabel("Deck name").fill(`${DECK} again`);
-  await win(page).getByRole("button", { name: "Make the deck" }).click();
+  await expect(win(page).getByLabel("Deck Name")).toHaveValue(DECK);
+  await win(page).getByLabel("Deck Name").fill(`${DECK} again`);
+  await win(page).getByRole("button", { name: "Make the Deck" }).click();
   await expect(column(page).locator(".pa-builder-name")).toHaveText(`${DECK} again`);
   expect(savedLines(`${DECK} again`)).toEqual(savedLines(DECK));
 });
@@ -371,20 +371,20 @@ test("Upload a .txt file and a .txt file dropped on the box are read as a paste 
 }) => {
   test.setTimeout(120_000);
   await openBuilder(page);
-  await fromPlus(page, "From a list");
+  await fromPlus(page, "From a List");
   // A Moxfield-style file as Notepad saves it: a byte-order mark, Windows line ends.
   const bytes = Buffer.concat([
     Buffer.from([0xef, 0xbb, 0xbf]),
     Buffer.from(`// ${DECK}\r\n${LIST.replace(/\n/g, "\r\n")}`, "utf-8"),
   ]);
   const choosing = page.waitForEvent("filechooser");
-  await win(page).getByRole("button", { name: "Upload a .txt file" }).click();
+  await win(page).getByRole("button", { name: "Upload a .txt File" }).click();
   await (await choosing).setFiles({ name: `${DECK}.txt`, mimeType: "text/plain", buffer: bytes });
   await expect(counts(page)).toHaveText([
     "56 of 60 main-deck cards found",
     "3 of 3 sideboard cards found",
   ]);
-  await expect(win(page).getByLabel("Deck name")).toHaveValue(DECK);
+  await expect(win(page).getByLabel("Deck Name")).toHaveValue(DECK);
   await expect(marked(page, "red")).toHaveText(["4 Goblin Guid"]);
 
   // Dropped on the box: a gold dashed edge while it is held over, then read the same way.
@@ -414,7 +414,7 @@ test("Upload a .txt file and a .txt file dropped on the box are read as a paste 
     "Deck\n2 Goblin Guide (ZEN) 126\n2 Krenko, Mob Boss (FDN) 204\n",
   );
   await expect(counts(page)).toHaveText(["4 of 4 main-deck cards found"]);
-  await expect(win(page).getByLabel("Deck name")).toHaveValue("Pasted deck");
+  await expect(win(page).getByLabel("Deck Name")).toHaveValue("Pasted Deck");
   await shot(page, "dropped-file");
   await drop("Goblins.png", "not a list", "image/png");
   await expect(win(page).getByText("That isn't a .txt decklist.")).toBeVisible();
@@ -425,7 +425,7 @@ test("Upload a .txt file and a .txt file dropped on the box are read as a paste 
 
 test("the window fits at 1920 x 947 with nothing cut or wrapped", async ({ page }) => {
   await openBuilder(page, 947);
-  await fromPlus(page, "From a list");
+  await fromPlus(page, "From a List");
   await paste(page, LIST);
   await expect(counts(page)).toHaveText([
     "56 of 60 main-deck cards found",

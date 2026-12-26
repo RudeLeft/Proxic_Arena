@@ -181,10 +181,10 @@ test("item 5: signed out while Deck Depot is open, a click on a deck says so, an
   );
   await deck.first().click();
   await expect(page.getByText("Your session ended. Please sign in again.")).toBeVisible();
-  await expect(page.getByText("That deck could not be opened")).toHaveCount(0);
+  await expect(page.getByText("That Deck Could Not Be Opened")).toHaveCount(0);
   await page.getByLabel("Email").fill(`${secondUser.toLowerCase()}@proxic.test`);
   await page.getByLabel("Password", { exact: true }).fill(secondPassword);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Sign In" }).click();
   await expect(page).toHaveURL(/\/decks$/);
   await expect(page.getByRole("heading", { name: "Deck Depot" })).toBeVisible();
 });
@@ -194,7 +194,7 @@ test("item 6: a watch link that names no game says so, and Back to Lobby opens t
 }) => {
   await signIn(page);
   await page.goto("/watch/nope");
-  await expect(page.getByRole("heading", { name: "That game wasn't found" })).toBeVisible({
+  await expect(page.getByRole("heading", { name: "That Game Wasn't Found" })).toBeVisible({
     timeout: 5_000,
   });
   await page.getByRole("button", { name: "Back to Lobby" }).click();
@@ -241,16 +241,16 @@ test("item 9: the deck check's red card and button, and the marks in Deck Depot"
       [guest, secondUser, [testUser]],
     ] as const) {
       for (const other of others) await expectReady(seatOf(page, other));
-      expect(await realClick(page, page.getByRole("button", { name: "I'm ready" }))).toBe(true);
+      expect(await realClick(page, page.getByRole("button", { name: "I'm Ready" }))).toBe(true);
       await expectReady(seatOf(page, who));
     }
-    const start = host.getByRole("button", { name: "Start game" });
+    const start = host.getByRole("button", { name: "Start Game" });
     await expect(start).toBeEnabled();
     expect(await realClick(host, start)).toBe(true);
 
     const card = host.locator('[data-notice="setup"]');
     await expect(card).toBeVisible({ timeout: 120_000 });
-    await expect(card).toContainText("Your deck needs attention");
+    await expect(card).toContainText("Your Deck Needs Attention");
     await expect(card).toContainText(
       "Some cards in this deck can't be played yet. They're marked in Deck Depot.",
     );
@@ -266,8 +266,8 @@ test("item 9: the deck check's red card and button, and the marks in Deck Depot"
     await expect(tagged).toHaveCount(2);
     // Spec 0265: the words end each card's name line, under its picture.
     await expect(tagged.locator("figcaption")).toHaveText([
-      /^Mistyped Ogre\s*Not playable yet$/,
-      /^Mistyped Giant\s*Not playable yet$/,
+      /^Mistyped Ogre\s*Not playable yet$/i,
+      /^Mistyped Giant\s*Not playable yet$/i,
     ]);
     await host.screenshot({ path: join(SHOTS, "0265-deck-depot-not-playable.png") });
     for (const size of ["Small", "Medium", "Large"]) {
@@ -282,7 +282,7 @@ test("item 9: the deck check's red card and button, and the marks in Deck Depot"
       .first()
       .click();
     await expect(host.getByRole("heading", { name: playable })).toBeVisible();
-    await expect(host.getByText(/Can't be played yet/)).toHaveCount(0);
+    await expect(host.getByText(/Can't be played yet/i)).toHaveCount(0);
     await expect(host.getByText("Not playable yet")).toHaveCount(0);
   } finally {
     for (const [real, wrong] of Object.entries(unknown)) rename(wrong, real);
@@ -374,14 +374,14 @@ test("item 11: 'The server could not be reached' goes once the connection is bac
   await signIn(page);
   await clearEverything(page);
   await page.goto("/play");
-  await expect(page.getByRole("button", { name: "Open a room" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Open a Room" })).toBeEnabled();
 
   // The connection drops, and a click is made while it is down.
   cut = true;
   for (const socket of open) await socket.close();
   await page.route("**/api/rooms", (route) => route.abort());
   await expect(page.locator('[data-notice="reconnecting"]')).toBeVisible({ timeout: 15_000 });
-  await page.getByRole("button", { name: "Open a room" }).click();
+  await page.getByRole("button", { name: "Open a Room" }).click();
   const unreachable = noticeCard(page, "The server could not be reached.");
   await expect(unreachable).toBeVisible();
 

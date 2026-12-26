@@ -449,7 +449,7 @@ export const seatOf = (page: Page, name: string) =>
 /** Open a room from the Lobby (Amendment 9), optionally named. */
 export async function openRoom(page: Page, name?: string) {
   if (name) await page.getByPlaceholder("Room name (optional)").fill(name);
-  await page.getByRole("button", { name: "Open a room" }).click();
+  await page.getByRole("button", { name: "Open a Room" }).click();
   await expect(yourRoom(page)).toBeVisible();
 }
 
@@ -507,7 +507,7 @@ export async function chooseDeck(page: Page, deckName: string, sharedBy?: string
 
 /** Press "I'm ready", and wait until the server says you are. */
 export async function markReady(page: Page) {
-  await page.getByRole("button", { name: "I'm ready" }).click();
+  await page.getByRole("button", { name: "I'm Ready" }).click();
   await expect(page.getByRole("button", { name: "Ready ✓" })).toBeVisible();
 }
 
@@ -558,7 +558,7 @@ export async function askedWords(page: Page): Promise<string> {
     .evaluate(
       (screen, priority) => {
         const combat = screen.querySelector(".gs-combat")?.getAttribute("data-kind");
-        if (combat === "declareAttackers") return "Declare attackers";
+        if (combat === "declareAttackers") return "Declare Attackers";
         if (combat === "declareBlockers") return "Declare blockers";
         if (screen.querySelector(".gs-discard")) return "Discard a card";
         return screen.querySelector(priority) ? "Your move" : "";
@@ -631,7 +631,7 @@ export function doing(line: string): string {
 export const everyChoice = (page: Page) => page.locator(".gs-win.gs-tray:has(> .gs-ztray-close)");
 
 export async function choices(page: Page): Promise<Locator> {
-  const list = page.getByRole("button", { name: /^List choices/ });
+  const list = page.getByRole("button", { name: /^List choices/i });
   // Read and click without waiting: the question can be answered (and
   // the menu item go) between two calls, and a click would then wait for
   // it to come back -- for the rest of the test. The list is open when its
@@ -970,7 +970,7 @@ export async function askedKinds(
 export const orderTray = (page: Page) =>
   page
     .locator(".gs-win.gs-tray")
-    .filter({ has: page.locator(".gs-win-title", { hasText: "Which resolves first?" }) });
+    .filter({ has: page.locator(".gs-win-title", { hasText: "Which Resolves First?" }) });
 
 /** A target question (a spell's or a trigger's): a step a bot usually aims itself. */
 export const TARGETING = '[data-kind="chooseTargetsFor"]';
@@ -1430,7 +1430,7 @@ export async function startAMatch(
   }
 
   // §7.64 — one button: the server prepares and launches behind it.
-  const start = host.getByRole("button", { name: "Start game" });
+  const start = host.getByRole("button", { name: "Start Game" });
   await expect(start).toBeEnabled();
   if (deal) await queueDeal(host, { [hostName]: deal.host ?? {}, [guestName]: deal.guest ?? {} });
   await start.click();

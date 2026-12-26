@@ -332,7 +332,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const box = () => screen.getByLabelText("The list");
+const box = () => screen.getByLabelText("The List");
 const markedRows = (kind: "red" | "gold") =>
   [...document.querySelectorAll(`.pa-db-list-${kind}`)].map((row) => row.textContent);
 
@@ -344,10 +344,10 @@ async function paste(text: string) {
 describe("spec 0278: the From a list window", () => {
   it("reads the list as Pat goes and names every slip, swap and skipped section", async () => {
     render(<BuilderFromList onMade={() => {}} onClose={() => {}} />);
-    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Make the deck" }).disabled).toBe(
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Make the Deck" }).disabled).toBe(
       true,
     );
-    expect(screen.getByLabelText<HTMLInputElement>("Deck name").value).toBe("Pasted deck");
+    expect(screen.getByLabelText<HTMLInputElement>("Deck Name").value).toBe("Pasted Deck");
     fireEvent.change(box(), { target: { value: LIST } });
     await wait(200);
     expect(reads).toEqual([]);
@@ -358,10 +358,10 @@ describe("spec 0278: the From a list window", () => {
     expect(reading.querySelector(".pa-db-list-counts")?.textContent).toBe(
       "56 of 60 main-deck cards found3 of 3 sideboard cards found",
     );
-    expect(screen.getByText("No card found · 1 line")).toBeTruthy();
+    expect(screen.getByText("No Card Found · 1 line")).toBeTruthy();
     expect(reading.textContent).toContain("4 Goblin Guid: no card by this name");
     expect(reading.textContent).toContain("Left as it is, these 4 cards stay out of the deck.");
-    expect(screen.getByText("Swapped for a printing with a picture · 1 line")).toBeTruthy();
+    expect(screen.getByText("Swapped for a Printing with a Picture · 1 line")).toBeTruthy();
     expect(
       screen.getByText(
         "Lightning Bolt (ASTX) 76s has no picture: using Lightning Bolt (PLST) CLB-187",
@@ -372,7 +372,7 @@ describe("spec 0278: the From a list window", () => {
     // Each line is marked on its own row in the box.
     expect(markedRows("red")).toEqual(["4 Goblin Guid"]);
     expect(markedRows("gold")).toEqual(["4 Lightning Bolt (ASTX) 76s"]);
-    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Make the deck" }).disabled).toBe(
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Make the Deck" }).disabled).toBe(
       false,
     );
 
@@ -381,7 +381,7 @@ describe("spec 0278: the From a list window", () => {
     expect(reading.querySelector(".pa-db-list-counts")?.textContent).toBe(
       "60 of 60 main-deck cards found3 of 3 sideboard cards found",
     );
-    expect(screen.queryByText("No card found · 1 line")).toBeNull();
+    expect(screen.queryByText("No Card Found · 1 line")).toBeNull();
     expect(markedRows("red")).toEqual([]);
   });
 
@@ -389,8 +389,8 @@ describe("spec 0278: the From a list window", () => {
     const made = vi.fn();
     render(<BuilderFromList onMade={made} onClose={() => {}} />);
     await paste(LIST);
-    fireEvent.change(screen.getByLabelText("Deck name"), { target: { value: "Rakdos Goblins" } });
-    fireEvent.click(screen.getByRole("button", { name: "Make the deck" }));
+    fireEvent.change(screen.getByLabelText("Deck Name"), { target: { value: "Rakdos Goblins" } });
+    fireEvent.click(screen.getByRole("button", { name: "Make the Deck" }));
     await settle();
     expect(
       calls
@@ -413,16 +413,16 @@ describe("spec 0278: the From a list window", () => {
   it("says a taken name in the window and leaves no deck behind", async () => {
     renameAnswer = () =>
       reply(
-        { detail: "You already have a deck called Pasted deck.", suggestion: "Pasted deck 2" },
+        { detail: "You already have a deck called Pasted Deck.", suggestion: "Pasted Deck 2" },
         409,
       );
     const made = vi.fn();
     render(<BuilderFromList onMade={made} onClose={() => {}} />);
     await paste(LIST);
-    fireEvent.click(screen.getByRole("button", { name: "Make the deck" }));
+    fireEvent.click(screen.getByRole("button", { name: "Make the Deck" }));
     await settle();
     expect(
-      screen.getByText('You already have a deck called Pasted deck. Try "Pasted deck 2".'),
+      screen.getByText('You already have a deck called Pasted Deck. Try "Pasted Deck 2".'),
     ).toBeTruthy();
     expect(calls.at(-1)).toMatchObject({ method: "DELETE", url: "/api/working-decks/w9" });
     expect(made).not.toHaveBeenCalled();
@@ -466,6 +466,6 @@ describe("spec 0278: the From a list window", () => {
     const named = vi.mocked(fetch);
     named.mockImplementationOnce(() => reply({ ...readOf(LIST), name: "Rakdos Goblins" }));
     await paste(`// Rakdos Goblins\n${LIST}`);
-    expect(screen.getByLabelText<HTMLInputElement>("Deck name").value).toBe("Rakdos Goblins");
+    expect(screen.getByLabelText<HTMLInputElement>("Deck Name").value).toBe("Rakdos Goblins");
   });
 });

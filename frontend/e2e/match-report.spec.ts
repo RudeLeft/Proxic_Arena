@@ -68,16 +68,16 @@ test("a report from a real game reaches the administrator, with everything in it
     await guest.locator("button.pa-report-coin").click();
     const form = guest.locator(".pa-report[data-window]");
     await expect(form.getByText(/^Turn \d+, /)).toBeVisible();
-    await expect(form.getByLabel("Add a picture of my screen as it is now")).toBeChecked();
-    await form.getByLabel(/What happened\?/).fill(`The ${stamp} did nothing`);
-    await form.getByRole("button", { name: "Small thing", exact: true }).click();
-    await form.getByRole("button", { name: "Send report" }).click();
+    await expect(form.getByLabel("Add a Picture of My Screen As It Is Now")).toBeChecked();
+    await form.getByLabel(/What Happened\?/).fill(`The ${stamp} did nothing`);
+    await form.getByRole("button", { name: "Small Thing", exact: true }).click();
+    await form.getByRole("button", { name: "Send Report" }).click();
     const sent = guest
       .locator(".pa-report-sent")
       .filter({ hasText: "Thanks. Your report was sent." });
     await expect(sent).toContainText("this game's record");
     const number = Number((await sent.locator("b").innerText()).replace("#", ""));
-    await sent.getByRole("button", { name: "Back to the game" }).click();
+    await sent.getByRole("button", { name: "Back to the Game" }).click();
     await expect(guest.locator(".bf-cards")).toBeVisible();
 
     // A player cannot read reports.
@@ -90,10 +90,10 @@ test("a report from a real game reaches the administrator, with everything in it
     const ideaForm = host.locator(".pa-report[data-window]");
     await ideaForm
       .locator(".pa-report-tabs")
-      .getByRole("button", { name: "Suggest an idea" })
+      .getByRole("button", { name: "Suggest an Idea" })
       .click();
-    await ideaForm.getByLabel(/Your idea in a few words/).fill(`Idea ${stamp}`);
-    await ideaForm.getByRole("button", { name: "Send idea" }).click();
+    await ideaForm.getByLabel(/Your Idea in a Few Words/).fill(`Idea ${stamp}`);
+    await ideaForm.getByRole("button", { name: "Send Idea" }).click();
     await expect(
       host.locator(".pa-report-sent").filter({ hasText: "Thanks. Your report was sent." }),
     ).toBeVisible();
@@ -121,7 +121,7 @@ test("a report from a real game reaches the administrator, with everything in it
     await expect(host.getByRole("heading", { name: `The ${stamp} did nothing` })).toBeVisible();
     await expect(host.locator("img.pa-report-shot")).toBeVisible();
     await expect(
-      host.locator(".pa-report-logtabs").getByRole("button", { name: "The game record" }),
+      host.locator(".pa-report-logtabs").getByRole("button", { name: "The Game Record" }),
     ).toBeVisible();
     await expect(host.locator(".pa-report-log")).toContainText("DECISION");
     // Opening it marked it Seen.
@@ -162,7 +162,7 @@ test("a report from a real game reaches the administrator, with everything in it
 
     // Delete, after asking, leaves it gone.
     await host.getByRole("button", { name: "Delete", exact: true }).click();
-    await host.getByRole("button", { name: "Delete report" }).click();
+    await host.getByRole("button", { name: "Delete Report" }).click();
     await expect(host.getByRole("heading", { name: "Reports" })).toBeVisible();
     expect((await host.request.get(`/api/admin/reports/${number}`)).status()).toBe(404);
 

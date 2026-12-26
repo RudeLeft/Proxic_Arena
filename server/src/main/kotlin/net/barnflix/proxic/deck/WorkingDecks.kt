@@ -125,7 +125,7 @@ class WorkingDecks(
                 }
         }
 
-    /** A new, empty working deck named "New deck" (or the next free name). */
+    /** A new, empty working deck named "New Deck" (or the next free name). */
     fun create(owner: UUID): UUID =
         dataSource.inTransaction { c ->
             DeckNames.lockOwner(c, owner)
@@ -257,7 +257,7 @@ class WorkingDecks(
             }
 
     companion object {
-        const val NEW_DECK = "New deck"
+        const val NEW_DECK = "New Deck"
 
         /** The most lines a working deck holds: far past any 100-card deck and its sideboard. */
         const val MAX_LINES = 250

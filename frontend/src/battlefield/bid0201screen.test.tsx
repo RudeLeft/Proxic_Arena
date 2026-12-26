@@ -188,15 +188,15 @@ describe("F-0201-C · the starting bid (Decision 71, Canvas 26 A)", () => {
     send(state({ stack: [painsReward] }));
     ask(startingBid);
     const win = dial(c);
-    expect(win.textContent).toContain("Your starting bid");
+    expect(win.textContent).toContain("Your Starting Bid");
     expect(win.textContent).not.toContain("Choose X");
     expect(win.querySelector(".gs-question-prompt")?.textContent).toBe(SAYS);
     expect(win.querySelector(".gs-dial-n")?.textContent).toBe("0");
-    expect(go(c).textContent).toBe("Bid 0 life");
-    // No way to answer "no bid": no Pass, no Cancel, no "Most you can pay".
+    expect(go(c).textContent).toBe("Bid 0 Life");
+    // No way to answer "no bid": no Pass, no Cancel, no "Most You Can Pay".
     const all = buttons(win);
     expect(all.some((b) => /^(Pass|Cancel)/.test(b))).toBe(false);
-    expect(all.some((b) => /Most you can pay/.test(b))).toBe(false);
+    expect(all.some((b) => /Most You Can Pay/.test(b))).toBe(false);
     expect(
       [...c.querySelectorAll("button")].some((b) => /^\s*(Pass|Cancel)\b/.test(b.textContent)),
     ).toBe(false);
@@ -209,7 +209,7 @@ describe("F-0201-C · the starting bid (Decision 71, Canvas 26 A)", () => {
     fireEvent.click(more);
     fireEvent.click(more);
     expect(win.querySelector(".gs-dial-n")?.textContent).toBe("3");
-    expect(go(c).textContent).toBe("Bid 3 life");
+    expect(go(c).textContent).toBe("Bid 3 Life");
     fireEvent.click(go(c));
     expect(socket.answers).toEqual(["number:3"]);
   });
@@ -233,12 +233,12 @@ describe("F-0201-D · a real X keeps its words and its way back", () => {
     });
     const win = dial(c);
     expect(win.textContent).toContain("Choose X");
-    // Spec 0266 item 2 (Decision 134 Q2 A): it opens at 0; "Most you can pay" sets the most.
+    // Spec 0266 item 2 (Decision 134 Q2 A): it opens at 0; "Most You Can Pay" sets the most.
     expect(go(c).textContent).toBe("Cast Fireball with X = 0");
     fireEvent.click(
-      [...win.querySelectorAll("button")].find((b) => /Most you can pay/.test(b.textContent))!,
+      [...win.querySelectorAll("button")].find((b) => /Most You Can Pay/.test(b.textContent))!,
     );
     expect(go(c).textContent).toBe("Cast Fireball with X = 3");
-    expect(buttons(win)).toContain("Back to your hand");
+    expect(buttons(win)).toContain("Back to Your Hand");
   });
 });

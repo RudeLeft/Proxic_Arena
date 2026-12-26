@@ -166,7 +166,7 @@ test("an unknown address goes to Sign in for a stranger, and to the Lobby when s
   expect(response?.status()).toBe(200);
   await expect(page).toHaveURL(/\/login$/);
   await expect(
-    page.getByText(/Not implemented|Not found|Foundation Build|Rules engine/),
+    page.getByText(/Not implemented|Not found|Foundation Build|Rules engine/i),
   ).toHaveCount(0);
 
   await signIn(page);

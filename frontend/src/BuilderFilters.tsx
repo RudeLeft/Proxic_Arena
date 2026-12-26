@@ -59,10 +59,10 @@ const MANA_FEATURES: [string, string][] = [
   ["has_x_cost", "X"],
 ];
 const SPECIAL: [string, string][] = [
-  ["top_heavy", "Power greater than toughness"],
-  ["variable_stats", "Variable power or toughness (*)"],
-  ["color_indicator", "Has a color indicator"],
-  ["multi_faced", "Has multiple faces"],
+  ["top_heavy", "Power Greater Than Toughness"],
+  ["variable_stats", "Variable Power or Toughness (*)"],
+  ["color_indicator", "Has a Color Indicator"],
+  ["multi_faced", "Has Multiple Faces"],
 ];
 const STATUS: [string, string][] = [
   ["not_universes_beyond", "Not Universes Beyond"],
@@ -118,9 +118,9 @@ export function BuilderFilters(props: FiltersProps) {
                 onChange={() => set({ onlyPlayable: !q.onlyPlayable })}
               />
               <span className="pa-db-switch-track" />
-              Only cards Arena can play
+              Only Cards Arena Can Play
             </label>
-            <Block label="Card name">
+            <Block label="Card Name">
               <CardName client={props.client} q={q} set={set} onSearch={props.onSearch} />
             </Block>
             <FormatFilter
@@ -131,7 +131,7 @@ export function BuilderFilters(props: FiltersProps) {
               deckFormat={props.deckFormat}
               onChange={onChange}
             />
-            <p className="pa-db-group">Type line</p>
+            <p className="pa-db-group">Type Line</p>
             <Block
               label="Supertype"
               mode={
@@ -150,7 +150,7 @@ export function BuilderFilters(props: FiltersProps) {
               />
             </Block>
             <Block
-              label="Card type"
+              label="Card Type"
               mode={
                 <Mode
                   value={q.cardTypeMode}
@@ -184,7 +184,7 @@ export function BuilderFilters(props: FiltersProps) {
                 onChange={(subtypes) => set({ subtypes })}
               />
             </Block>
-            <Block label="Mana color">
+            <Block label="Mana Color">
               <Pips
                 picked={q.colors}
                 counts={context?.colorCounts}
@@ -194,8 +194,8 @@ export function BuilderFilters(props: FiltersProps) {
                 <Mode
                   value={q.colorScope}
                   choices={[
-                    ["identity", "Color identity"],
-                    ["colors", "Card colors"],
+                    ["identity", "Color Identity"],
+                    ["colors", "Card Colors"],
                   ]}
                   onPick={(colorScope) => set({ colorScope })}
                 />
@@ -223,7 +223,7 @@ export function BuilderFilters(props: FiltersProps) {
               <span>
                 <Sign of={advanced ? "down" : "right"} />
               </span>{" "}
-              Advanced filters
+              Advanced Filters
             </button>
             {advanced ? (
               <Advanced q={q} context={context} vocabulary={vocabulary} set={set} />
@@ -256,9 +256,9 @@ export function BuilderFilters(props: FiltersProps) {
 }
 
 const FORMAT_STATUS: [FormatStatus, string][] = [
-  ["playable", "Can be played"],
+  ["playable", "Can Be Played"],
   ["banned", "Banned"],
-  ["restricted", "Only one allowed"],
+  ["restricted", "Only One Allowed"],
 ];
 const GAME_CHANGERS: [GameChangers, string][] = [
   ["any", "Any"],
@@ -567,7 +567,7 @@ function Picker({
           if (event.key === "Escape") setOpen(false);
         }}
       >
-        <span>{picked.length > 0 ? `Choose more ${noun}` : `Choose ${noun}`}</span>
+        <span>{picked.length > 0 ? `Choose More ${noun}` : `Choose ${noun}`}</span>
         <span>
           <Sign of="down" />
         </span>
@@ -811,7 +811,7 @@ function Advanced({
     years.length > 0 ? [Number(years[0]), Number(years[years.length - 1])] : null;
   return (
     <div className="pa-db-advanced-body">
-      <p className="pa-db-group">Search scope</p>
+      <p className="pa-db-group">Search Scope</p>
       <div className="pa-db-block">
         <Chips
           values={CONTENT}
@@ -821,11 +821,11 @@ function Advanced({
         />
       </div>
       <p className="pa-db-group">Mana</p>
-      <Block label="Mana value">
+      <Block label="Mana Value">
         <Range field="cmc" q={q} context={context} set={set} />
       </Block>
       <Block
-        label="Mana produced"
+        label="Mana Produced"
         mode={
           <Mode
             value={q.producesMode}
@@ -841,7 +841,7 @@ function Advanced({
         />
       </Block>
       <Block
-        label="Mana symbols in cost"
+        label="Mana Symbols in Cost"
         mode={
           <Mode value={q.pipMode} choices={ANY_ALL_NONE} onPick={(pipMode) => set({ pipMode })} />
         }
@@ -863,7 +863,7 @@ function Advanced({
         </span>
       </Block>
       <Block
-        label="Mana cost features"
+        label="Mana Cost Features"
         mode={
           <Mode
             value={q.manaFeatureMode}
@@ -905,7 +905,7 @@ function Advanced({
         />
       </Block>
       <Block
-        label="Rules text"
+        label="Rules Text"
         mode={
           <Mode
             value={q.textMode}
@@ -917,7 +917,7 @@ function Advanced({
         <RulesText q={q} set={set} />
       </Block>
       <Block
-        label="Card form"
+        label="Card Form"
         mode={
           <Mode
             value={q.layoutMode}
@@ -941,7 +941,7 @@ function Advanced({
         />
       </Block>
       <Block
-        label="Special properties"
+        label="Special Properties"
         mode={
           <Mode
             value={q.specialPropertyMode}
@@ -957,7 +957,7 @@ function Advanced({
           onToggle={(v) => set({ specialProperties: toggled(q.specialProperties, v) })}
         />
       </Block>
-      <p className="pa-db-group">Printing &amp; status</p>
+      <p className="pa-db-group">Printing &amp; Status</p>
       <Block label="Printings">
         <Chips
           values={GAMES}
@@ -973,7 +973,7 @@ function Advanced({
             onToggle={() => set({ lang: "en" })}
           />
           <Chip
-            label="Every language"
+            label="Every Language"
             on={q.lang === ""}
             count={context?.allLanguageCount}
             onToggle={() => set({ lang: "" })}
@@ -1014,7 +1014,7 @@ function Advanced({
         />
       </Block>
       <Block
-        label="Product / status"
+        label="Product / Status"
         mode={
           <Mode
             value={q.statusPropertyMode}
@@ -1071,16 +1071,16 @@ export function advancedTags(q: Criteria, vocabulary: Vocabulary | null): TagIte
   const named = (list: [string, string][]) => (v: string) => list.find(([k]) => k === v)?.[1] ?? v;
   const setNames = new Map(vocabulary?.sets ?? []);
   if (q.contentTypes.join() !== "card")
-    many("Search scope", "contentTypes", q.contentTypes, named(CONTENT));
-  range("Mana value", "cmcMin", "cmcMax");
-  many("Mana produced", "produces", q.produces, (v) => COLOUR_NAMES[v] ?? v);
-  many("Mana symbols", "pips", q.pips, (v) => COLOUR_NAMES[v] ?? v);
-  many("Mana cost", "manaFeatures", q.manaFeatures, named(MANA_FEATURES));
+    many("Search Scope", "contentTypes", q.contentTypes, named(CONTENT));
+  range("Mana Value", "cmcMin", "cmcMax");
+  many("Mana Produced", "produces", q.produces, (v) => COLOUR_NAMES[v] ?? v);
+  many("Mana Symbols", "pips", q.pips, (v) => COLOUR_NAMES[v] ?? v);
+  many("Mana Cost", "manaFeatures", q.manaFeatures, named(MANA_FEATURES));
   range("Loyalty", "loyaltyMin", "loyaltyMax");
   range("Defense", "defenseMin", "defenseMax");
   many("Mechanics", "keywords", q.keywords, (v) => v);
-  many("Rules text", "text", q.text, (v) => v);
-  many("Card form", "layouts", q.layouts, words);
+  many("Rules Text", "text", q.text, (v) => v);
+  many("Card Form", "layouts", q.layouts, words);
   many("Special", "specialProperties", q.specialProperties, named(SPECIAL));
   for (const [key, label] of GAMES)
     if (!q.games.includes(key))
@@ -1089,7 +1089,7 @@ export function advancedTags(q: Criteria, vocabulary: Vocabulary | null): TagIte
         clear: (c) => ({ ...c, games: [...c.games, key] }),
       });
   if (q.lang === "")
-    tags.push({ label: "Printings: every language", clear: (c) => ({ ...c, lang: "en" }) });
+    tags.push({ label: "Printings: Every Language", clear: (c) => ({ ...c, lang: "en" }) });
   for (const v of q.setTypes ?? [])
     tags.push({
       label: `Set type: ${words(v)}`,

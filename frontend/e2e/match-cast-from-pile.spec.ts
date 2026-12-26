@@ -52,7 +52,7 @@ const DIG = /^(Opt|Consider|Brainstorm|Impulse)\b/;
 const yourMoveWindow = (page: Page) =>
   matchPanel(page)
     .locator(".gs-question-title")
-    .filter({ hasText: /Your move/ });
+    .filter({ hasText: /Your move/i });
 
 test("a card you may cast from your graveyard: no window, and a click on it casts it", async ({
   browser,
@@ -136,7 +136,7 @@ test("a card you may cast from your graveyard: no window, and a click on it cast
       const asked = await heading(live);
 
       // THE MOMENT: the host's move, Think Twice castable from the fan.
-      if (live === host && !clicked && /Your move/.test(asked)) {
+      if (live === host && !clicked && /Your move/i.test(asked)) {
         if ((await castable.count()) > 0) {
           if (CLIP) await film(host, CLIP);
           await host.waitForTimeout(1_200);
@@ -189,23 +189,23 @@ test("a card you may cast from your graveyard: no window, and a click on it cast
       const labels = await wordsOf(options);
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
       let pick = -1;
-      if (/Keep this hand/.test(asked)) {
+      if (/Keep this hand/i.test(asked)) {
         const hand = await matchPanel(live).locator('[data-zone="viewer:hand"]').allTextContents();
         const keep =
           live !== host || mulligans >= 2 || hand.some((name) => name.includes("Think Twice"));
         if (!keep) mulligans += 1;
         pick = find(keep ? /Keep/ : /Mulligan/);
-      } else if (/Play first or draw first/.test(asked)) {
+      } else if (/Play first or draw first/i.test(asked)) {
         pick = 0;
-      } else if (/Put \w+ cards? back/.test(asked)) {
+      } else if (/Put \w+ cards? back/i.test(asked)) {
         pick = find(/^Island/);
         // A second put-back after two mulligans may have no Island left
         // (CI a03a3db stalled 120 s): any card but Think Twice.
         if (pick < 0) pick = labels.findIndex((label) => !/^Think Twice/.test(label));
-      } else if (/Pay the mana|^\s*Pay \{/.test(asked)) {
+      } else if (/Pay the mana|^\s*Pay \{/i.test(asked)) {
         pick = 0;
-      } else if (/Your move/.test(asked)) {
-        pick = find(/Play land/);
+      } else if (/Your move/i.test(asked)) {
+        pick = find(/Play land/i);
         // Dig for Think Twice until one is in the graveyard; then keep the mana.
         if (pick < 0 && live === host && (await fan.count()) === 0) {
           pick = find(/^Think Twice/);

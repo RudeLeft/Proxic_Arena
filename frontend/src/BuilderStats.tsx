@@ -137,15 +137,15 @@ export function BuilderStats({
       >
         <div className="pa-db-window-head">
           <h2 className="pa-db-window-title">
-            {name}: {hand ? "sample hand" : "deck stats"}
+            {name}: {hand ? "Sample Hand" : "Deck Stats"}
           </h2>
           {hand && (
             <span className="pa-db-stats-hand-buttons">
               <button type="button" className="pa-btn pa-btn-sm" onClick={() => setHand(null)}>
-                Back to stats
+                Back to Stats
               </button>
               <button type="button" className="pa-btn pa-btn-sm pa-btn-main" onClick={deal}>
-                New hand
+                New Hand
               </button>
               <button
                 type="button"
@@ -153,7 +153,7 @@ export function BuilderStats({
                 disabled={hand.count >= hand.pool.length}
                 onClick={() => setHand({ ...hand, count: hand.count + 1 })}
               >
-                Draw a card
+                Draw a Card
               </button>
             </span>
           )}
@@ -204,7 +204,7 @@ function Stats({ lines, onHand }: { lines: StatLine[]; onHand: () => void }) {
           </span>
         </div>
         <button type="button" className="pa-btn pa-btn-sm pa-btn-main" onClick={onHand}>
-          Show a sample hand
+          Show a Sample Hand
         </button>
       </div>
       <div className="pa-db-stats-cols">
@@ -215,13 +215,13 @@ function Stats({ lines, onHand }: { lines: StatLine[]; onHand: () => void }) {
         <div className="pa-db-stats-col">
           <section className="pa-db-stats-sec">
             <h3 className="pa-db-stats-head">
-              Mana curve
+              Mana Curve
               <span className="pa-db-stats-switch">
                 {(
                   [
                     ["total", "Total"],
-                    ["type", "By type"],
-                    ["color", "By color"],
+                    ["type", "By Type"],
+                    ["color", "By Color"],
                   ] as const
                 ).map(([key, label]) => (
                   <button
@@ -237,7 +237,7 @@ function Stats({ lines, onHand }: { lines: StatLine[]; onHand: () => void }) {
             </h3>
             <Curve deck={deck} curve={a.curve} mode={mode} />
             <p className="pa-db-stats-note">
-              Average mana value <b>{average}</b>
+              Average Mana Value <b>{average}</b>
               {spells > 0 && a.lands > 0
                 ? a.lands === 1
                   ? " · the 1 land is not counted."
@@ -271,7 +271,7 @@ function Types({
   return (
     <section className="pa-db-stats-sec">
       <h3 className="pa-db-stats-head">
-        Card types
+        Card Types
         <span className="pa-db-stats-sub">
           {cards(total)} · {different} different
         </span>
@@ -311,14 +311,14 @@ function Mana({
   const names = light.map((c) => COLOR_NAMES[c]!);
   return (
     <section className="pa-db-stats-sec">
-      <h3 className="pa-db-stats-head">Mana symbols and sources</h3>
+      <h3 className="pa-db-stats-head">Mana Symbols and Sources</h3>
       {shown.length > 0 && (
         <table className="pa-db-stats-table">
           <thead>
             <tr>
               <th>Color</th>
-              <th>Symbols in costs</th>
-              <th>Cards that make it</th>
+              <th>Symbols in Costs</th>
+              <th>Cards That Make It</th>
             </tr>
           </thead>
           <tbody>
@@ -465,7 +465,7 @@ function Lands({
   return (
     <section className="pa-db-stats-sec">
       <h3 className="pa-db-stats-head">
-        Lands in the opening hand
+        Lands in the Opening Hand
         <span className="pa-db-stats-sub">
           {lands} of {cards(total)}
         </span>
@@ -502,7 +502,7 @@ function Odds({ deck }: { deck: StatCard[] }) {
   return (
     <section className="pa-db-stats-sec pa-db-stats-odds">
       <h3 className="pa-db-stats-head">
-        Draw odds<span className="pa-db-stats-sub">every card</span>
+        Draw Odds<span className="pa-db-stats-sub">Every card</span>
       </h3>
       <div className="pa-db-stats-odds-scroll">
         <table className="pa-db-stats-table">

@@ -136,7 +136,7 @@ test("a host invites somebody who is online, and they take the empty seat", asyn
     // card at the top of Open rooms, with Accept and Decline: no pop-up.
     const kitchen = roomCard(guest, "Kitchen Table");
     await expect(kitchen).toHaveClass(/pa-room-invited/);
-    await expect(kitchen).toContainText("Invitation for you");
+    await expect(kitchen).toContainText("Invitation for You");
     await expect(kitchen).toContainText(`${testUser} invited you`);
     await expect(section(guest, "Open Rooms", true).locator("article").first()).toContainText(
       "Kitchen Table",
@@ -154,9 +154,9 @@ test("a host invites somebody who is online, and they take the empty seat", asyn
 
     // §5.56 — nobody can be ready without a deck, and the page says
     // so rather than letting a click fail.
-    await expect(host.getByRole("button", { name: "I'm ready" })).toBeDisabled();
+    await expect(host.getByRole("button", { name: "I'm Ready" })).toBeDisabled();
     // Spec 0016 (4) — Start is not a button yet, and says what it waits for.
-    await expect(host.getByRole("button", { name: "Start game" })).toHaveCount(0);
+    await expect(host.getByRole("button", { name: "Start Game" })).toHaveCount(0);
     await expect(yourRoom(host).locator(".pa-start-wait")).toHaveText(
       "Waiting for you to be ready",
     );
@@ -168,13 +168,13 @@ test("a host invites somebody who is online, and they take the empty seat", asyn
     // touching anything.
     // Spec 0244: Pat is in it, so it asks first; "Keep it open" keeps it.
     const ask = yourRoom(host).locator(".pa-ask");
-    await host.getByRole("button", { name: "Close room" }).click();
-    await ask.getByRole("button", { name: "Keep it open" }).click();
+    await host.getByRole("button", { name: "Close Room" }).click();
+    await ask.getByRole("button", { name: "Keep It Open" }).click();
     await expect(yourRoom(guest)).toBeVisible();
-    await host.getByRole("button", { name: "Close room" }).click();
-    await ask.getByRole("button", { name: "Close room" }).click();
+    await host.getByRole("button", { name: "Close Room" }).click();
+    await ask.getByRole("button", { name: "Close Room" }).click();
     await expect(guest.getByText(/host closed the room/i)).toBeVisible();
-    await expect(guest.getByRole("button", { name: "Open a room" })).toBeVisible();
+    await expect(guest.getByRole("button", { name: "Open a Room" })).toBeVisible();
   });
 });
 
@@ -317,7 +317,7 @@ test("a player idle for 5 minutes shows away to the other, on the list, the seat
         console.log(`guest socket:\n${said.join("\n")}`);
         throw error;
       }
-      await expect(row).toContainText(/Away for [a-z0-9]+ minutes? · in your room/);
+      await expect(row).toContainText(/Away for [a-z0-9]+ minutes? · in your room/i);
       await expect(badge(seat, /away/)).toBeVisible();
       await expect(badge(chat(host), /away/).first()).toBeVisible();
 
@@ -344,7 +344,7 @@ test("an invitation can be declined; the host is told and the seat stays open", 
     // The card goes, and nothing else does: declining is not
     // joining, and the host's room is untouched.
     await expect(card).toHaveCount(0);
-    await expect(guest.getByRole("button", { name: "Open a room" })).toBeVisible();
+    await expect(guest.getByRole("button", { name: "Open a Room" })).toBeVisible();
     await expect(seatOf(host, "Open seat")).toBeVisible();
     // Amendment 11 — the host hears it, and the note stays on the row.
     await expect(playerRow(host, secondUser)).toContainText("Declined your invitation");
@@ -363,7 +363,7 @@ test("Ask to join: the host declines, then accepts, and everybody sees the held 
   await twoPlayers(browser, async (host, guest) => {
     await openRoom(host, "Knock Knock");
     const card = roomCard(guest, "Knock Knock");
-    await card.getByRole("button", { name: "Ask to join" }).click();
+    await card.getByRole("button", { name: "Ask to Join" }).click();
 
     // The asker's card says so, with a way to take it back.
     await expect(card).toContainText("Asked to join");
@@ -382,7 +382,7 @@ test("Ask to join: the host declines, then accepts, and everybody sees the held 
     await expect(card).toContainText("One seat open");
 
     // Asked again, and accepted: the guest is seated.
-    await card.getByRole("button", { name: "Ask to join" }).click();
+    await card.getByRole("button", { name: "Ask to Join" }).click();
     await noticeCard(host, "would like to join your room")
       .getByRole("button", { name: "Accept" })
       .click();
@@ -456,15 +456,15 @@ test("leaving a room gives the lobby back without a refresh", async ({ browser }
     await inviteIn(host, guest, secondUser);
 
     // The GUEST leaves: the case with no socket message to the leaver.
-    await guest.getByRole("button", { name: "Leave seat" }).click();
-    await expect(guest.getByRole("button", { name: "Open a room" })).toBeEnabled();
+    await guest.getByRole("button", { name: "Leave Seat" }).click();
+    await expect(guest.getByRole("button", { name: "Open a Room" })).toBeEnabled();
 
     // And the host sees the seat free again, also without a reload.
     await seatsTaken(host, 1);
 
     // The HOST closes: the HTTP answer must not put the dead room back.
-    await host.getByRole("button", { name: "Close room" }).click();
-    await expect(host.getByRole("button", { name: "Open a room" })).toBeEnabled();
+    await host.getByRole("button", { name: "Close Room" }).click();
+    await expect(host.getByRole("button", { name: "Open a Room" })).toBeEnabled();
 
     // The real proof that the lobby is usable again.
     await openRoom(host);
@@ -487,15 +487,15 @@ test("removing a player asks first; keeping them changes nothing", async ({ brow
     await remove.click();
     // Spec 0267 item 7: asked in place, in your room, as Close room is.
     const ask = yourRoom(host).locator(".pa-ask");
-    await expect(ask).toContainText(`Remove ${secondUser} from the room?`);
-    await ask.getByRole("button", { name: "Keep them" }).click();
+    await expect(ask).toContainText(`Remove ${secondUser} from the Room?`);
+    await ask.getByRole("button", { name: "Keep Them" }).click();
     await expect(ask).toHaveCount(0);
     await seatsTaken(host, 2);
 
     await remove.click();
     await ask.getByRole("button", { name: "Remove" }).click();
     await seatsTaken(host, 1);
-    await expect(guest.getByRole("button", { name: "Open a room" })).toBeEnabled();
+    await expect(guest.getByRole("button", { name: "Open a Room" })).toBeEnabled();
   });
 });
 
@@ -538,7 +538,7 @@ test("spec 0159: Open a room sits in the Open Rooms title row, on one line, and 
 
     const rooms = section(page, "Open Rooms", true);
     const head = rooms.locator(":scope > .pa-panel-head");
-    const button = head.getByRole("button", { name: "Open a room" });
+    const button = head.getByRole("button", { name: "Open a Room" });
     const name = head.getByPlaceholder("Room name (optional)");
     await expect(name).toHaveAttribute("placeholder", "Room name (optional)");
     await expect(name).toHaveAttribute("maxlength", "17");
@@ -602,11 +602,11 @@ test("spec 0159: Open a room sits in the Open Rooms title row, on one line, and 
     await name.fill("Enter Proof 0159");
     await name.press("Enter");
     await expect(roomCard(page, "Enter Proof 0159")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Open a room" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Open a Room" })).toHaveCount(0);
     await expect(page.getByPlaceholder("Room name (optional)")).toHaveCount(0);
 
     // Leaving gives it back, in the same place, empty.
-    await yourRoom(page).getByRole("button", { name: "Close room" }).click();
+    await yourRoom(page).getByRole("button", { name: "Close Room" }).click();
     await expect(button).toBeEnabled();
     await expect(name).toHaveValue("");
   } finally {
@@ -654,7 +654,7 @@ test("an anonymous visitor is sent to sign in rather than shown a broken lobby",
   try {
     await page.goto("/play");
     await expect(page).toHaveURL(/\/login/);
-    await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sign In" })).toBeVisible();
   } finally {
     await context.close();
   }
@@ -687,7 +687,7 @@ test("every room is listed for everybody, with seats, no decks and no way in una
     await expect(card).toContainText("One seat open");
     // ...and no control that would take a seat without the host: only Ask to join.
     await expect(card.getByRole("button")).toHaveCount(1);
-    await expect(card.getByRole("button", { name: "Ask to join" })).toBeVisible();
+    await expect(card.getByRole("button", { name: "Ask to Join" })).toBeVisible();
     await expect(other.getByRole("button", { name: "Accept" })).toHaveCount(0);
     if (deck) await expect(card).not.toContainText(deck);
   });
@@ -702,7 +702,7 @@ test("the Hall of Champions has its own page, fits one screen, and the season le
   // their picture in the Players list (or beside your chat line).
   await signIn(page);
   await openLobby(page);
-  await expect(section(page, "This season")).toHaveCount(0);
+  await expect(section(page, "This Season")).toHaveCount(0);
 
   await page.getByRole("link", { name: "Hall of Champions", exact: true }).click();
   await expect(page).toHaveURL(/\/hall$/);
@@ -885,7 +885,7 @@ test("the Hall's badge wall: below the first screen, every medallion drawn in th
   // Mine: exactly the badges the server says the viewer has; Still to earn: the others.
   await wall.getByRole("button", { name: "Mine" }).click();
   await expect(wall.locator(".pa-hp-medal-card")).toHaveCount(mine.length || 0);
-  await wall.getByRole("button", { name: "Still to earn" }).click();
+  await wall.getByRole("button", { name: "Still to Earn" }).click();
   await expect(wall.locator(".pa-hp-medal-card")).toHaveCount(BADGES.length - mine.length);
   await expect(wall.locator(".pa-hp-medal-card:not(.pa-hp-locked)")).toHaveCount(0);
   await wall.getByRole("button", { name: "Everyone's" }).click();
@@ -901,7 +901,7 @@ test("the Hall's badge wall: below the first screen, every medallion drawn in th
     await face.hover();
     await expect(face.locator(".pa-hp-face-tip")).toBeVisible();
     await expect(face.locator(".pa-hp-face-tip")).toHaveText(
-      /(earned it on|since) [A-Z][a-z]{2} \d+$/,
+      /(earned it on|since) [A-Z][a-z]{2} \d+$/i,
     );
   }
   // No picture comes from a medallion: they are <use> of the page's symbols.
@@ -978,7 +978,7 @@ test("the Hall, round two: four tier sections of 12, every badge on the leaderbo
   // E: every record a card in the panel, which scrolls; no "Show all".
   const body = page.getByTestId("hall-tab-body");
   await expect(body.locator(".pa-hp-rec-card")).toHaveCount(hall.records.length);
-  await expect(page.getByRole("button", { name: /Show all/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Show all/i })).toHaveCount(0);
   const scroll = await body.evaluate((el) => getComputedStyle(el).overflowY);
   expect(scroll).toBe("auto");
   const tabs = page.locator(".pa-hp-tabs");
@@ -1139,7 +1139,7 @@ test("spec 0149: the leaderboard the whole width, five rows showing; the Records
       beside: Math.abs(label.top + label.height / 2 - (pill.top + pill.height / 2)),
     };
   });
-  await expect(side.locator(".pa-hp-rival .pa-hp-h2h")).toHaveText(/You\s*6 to 16\s*A player/);
+  await expect(side.locator(".pa-hp-rival .pa-hp-h2h")).toHaveText(/You\s*6 to 16\s*A player/i);
   expect(rival.pill.width).toBeLessThanOrEqual(420);
   expect(rival.pill.height).toBeLessThanOrEqual(64);
   expect(Math.abs(rival.centre)).toBeLessThanOrEqual(2);

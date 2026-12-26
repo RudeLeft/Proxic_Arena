@@ -80,7 +80,7 @@ test("two players reach a real Forge game and one of them is asked to act", asyn
     // filename), as sharedDeck takes it. "The host's first deck" was the
     // pages-deck an earlier spec on the same CI machine imports -- five
     // Lightning Bolts on purpose -- so the room refused to start (CI run
-    // 46054823866, machine 5: "Your deck needs attention").
+    // 46054823866, machine 5: "Your Deck Needs Attention").
     const wanted = basename(pkg!, extname(pkg!));
     const ours = async () =>
       (
@@ -117,8 +117,8 @@ test("two players reach a real Forge game and one of them is asked to act", asyn
     await startAMatch(host, guest, deckName);
 
     // §6.152 — and the lobby can no longer touch the room.
-    await expect(host.getByRole("button", { name: "Close room" })).toHaveCount(0);
-    await expect(guest.getByRole("button", { name: "Leave seat" })).toHaveCount(0);
+    await expect(host.getByRole("button", { name: "Close Room" })).toHaveCount(0);
+    await expect(guest.getByRole("button", { name: "Leave Seat" })).toHaveCount(0);
 
     // --- A DECISION, FOR EXACTLY ONE OF THEM ----------------------
     const { asked, waiting } = await whoseTurn(host, guest);
@@ -245,7 +245,7 @@ test("two players reach a real Forge game and one of them is asked to act", asyn
       const live = (await passButton(asked).count()) ? asked : waiting;
       const land = matchPanel(live)
         .getByRole("listitem")
-        .getByRole("button", { name: /Play land/ });
+        .getByRole("button", { name: /Play land/i });
       const options = await choices(live);
 
       if ((await land.count()) > 0) {
@@ -340,16 +340,16 @@ test.fixme("a match can always be abandoned, and the room comes back", async ({ 
     // The guest abandons, not the host: ANY participant may, and
     // the trapped case is precisely the one where the host is gone.
     await gameMenu(guest).click({ timeout: 30_000 });
-    await guest.getByRole("button", { name: "Abandon game" }).click({ timeout: 30_000 });
-    await guest.getByRole("button", { name: "End the game" }).click({ timeout: 30_000 });
+    await guest.getByRole("button", { name: "Abandon Game" }).click({ timeout: 30_000 });
+    await guest.getByRole("button", { name: "End the Game" }).click({ timeout: 30_000 });
 
     // §6.153 — nobody won it, and both are told so without
     // refreshing.
-    await expect(guest.getByText(/Nobody won it/)).toBeVisible({ timeout: 60_000 });
-    await expect(host.getByText(/Nobody won it/)).toBeVisible({ timeout: 60_000 });
+    await expect(guest.getByText(/Nobody won it/i)).toBeVisible({ timeout: 60_000 });
+    await expect(host.getByText(/Nobody won it/i)).toBeVisible({ timeout: 60_000 });
 
     // D4 — and the room is usable again, which is the point.
-    await expect(host.getByRole("button", { name: "Close room" })).toBeVisible({
+    await expect(host.getByRole("button", { name: "Close Room" })).toBeVisible({
       timeout: 60_000,
     });
   } finally {

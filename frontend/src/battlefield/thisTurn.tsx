@@ -73,7 +73,7 @@ export function ThisTurnButton({
         <svg viewBox="0 0 24 24">
           <path d="M15 5l-7 7 7 7" />
         </svg>
-        This turn
+        This Turn
       </button>
       {open && !waiting && (
         // Where the rail's CSS put it: 12 rail units left of the plate

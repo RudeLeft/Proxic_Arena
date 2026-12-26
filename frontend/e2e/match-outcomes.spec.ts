@@ -554,7 +554,7 @@ test("printed combat squares in combat; a Stifled ping crumbles with a window to
       ["guest", shielded!.guest],
     ] as const)
       expect(
-        seen.said.filter((s) => /countered your Wingshield Agent/.test(s)),
+        seen.said.filter((s) => /countered your Wingshield Agent/i.test(s)),
         `${who}: no "countered your Wingshield Agent" window`,
       ).toEqual([]);
   } finally {

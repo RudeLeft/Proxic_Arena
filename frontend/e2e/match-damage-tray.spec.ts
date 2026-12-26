@@ -109,7 +109,7 @@ test("two blockers: the damage is one window, dealt by clicking the blockers", a
           const offer = await dealOffer(page);
           expect(offer?.targets.length ?? 0, "two or more blockers").toBeGreaterThanOrEqual(2);
           expect(offer?.left, "all of it left to deal").toBe(offer?.total);
-          await expect(tray.locator(".gs-win-title")).toHaveText(/^Assign \d+ damage$/);
+          await expect(tray.locator(".gs-win-title")).toHaveText(/^Assign \d+ damage$/i);
           if (trays === 0) await page.screenshot({ path: "test-results/seen/damage-tray.png" });
           expect(await dealByClicking(page), "dealt by real clicks on the blockers").toBe(true);
           trays += 1;

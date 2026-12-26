@@ -118,11 +118,11 @@ describe("the account pages (W2-008..W2-017)", () => {
     // Spec 0138 (review #10): the hint replaced "Needed, up to 12 characters".
     expect(screen.getByText(DISPLAY_NAME_HINT)).toBeTruthy();
     expect(screen.queryByText("Needed, up to 12 characters")).toBeNull();
-    expect(screen.getByRole("button", { name: /^Change avatar/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Change Avatar/ })).toBeTruthy();
     expect(screen.queryByText(/Change avatar \(/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Sign out all" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Sign out everywhere" }));
-    fireEvent.click(screen.getByRole("button", { name: "Sign out everywhere" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign Out Everywhere" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign Out Everywhere" }));
     expect(
       await screen.findByText("Signed out of 3 sessions. You'll be taken to sign in."),
     ).toBeTruthy();
@@ -132,8 +132,8 @@ describe("the account pages (W2-008..W2-017)", () => {
     held.signOutEverywhere = () => Promise.resolve(1);
     serve({});
     page(<AccountPage />);
-    fireEvent.click(screen.getByRole("button", { name: "Sign out everywhere" }));
-    fireEvent.click(screen.getByRole("button", { name: "Sign out everywhere" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign Out Everywhere" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign Out Everywhere" }));
     expect(
       await screen.findByText("Signed out of one session. You'll be taken to sign in."),
     ).toBeTruthy();
@@ -198,7 +198,7 @@ describe("the account pages (W2-008..W2-017)", () => {
     fireEvent.change(screen.getByLabelText("Password", { exact: true }), {
       target: { value: "pw" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign In" }));
     const notice = await screen.findByText("The email or password you entered is incorrect.");
     expect(slot!.contains(notice)).toBe(true);
   });
@@ -216,7 +216,7 @@ describe("the account pages (W2-008..W2-017)", () => {
     fireEvent.change(screen.getByLabelText("Password", { exact: true }), {
       target: { value: "pw" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign In" }));
     const alert = (await screen.findByText(/This is only a short wait/)).closest(".pa-notice")!;
     expect(alert.textContent).toContain(
       "This is only a short wait, not a lock. Nothing has been switched off, and no one can lock you out by guessing.",
@@ -346,14 +346,14 @@ describe("the lobby (W2-033..W2-040)", () => {
     page(<LobbyPage />);
     await settle();
     fireEvent.click(screen.getByRole("button", { name: "Remove Pat" }));
-    const ask = (await screen.findByText("Remove Pat from the room?")).closest<HTMLElement>(
+    const ask = (await screen.findByText("Remove Pat from the Room?")).closest<HTMLElement>(
       ".pa-ask",
     )!;
     expect(
       within(ask)
         .getAllByRole("button")
         .map((b) => b.textContent),
-    ).toEqual(["Keep them", "Remove"]);
+    ).toEqual(["Keep Them", "Remove"]);
     expect(document.querySelector(".pa-dialog-backdrop")).toBeNull();
     expect(within(ask).queryByRole("button", { name: "Put this aside for now" })).toBeNull();
   });
@@ -470,7 +470,7 @@ describe("the Deck Depot (W2-045..W2-053)", () => {
     expect(screen.getByText("Different")).toBeTruthy();
     expect(screen.queryByText("Distinct")).toBeNull();
 
-    const stop = await screen.findByRole("button", { name: "Stop sharing" });
+    const stop = await screen.findByRole("button", { name: "Stop Sharing" });
     vi.stubGlobal(
       "fetch",
       vi.fn(() => Promise.reject(new Error("down"))),
@@ -553,13 +553,13 @@ describe("the Hall (W2-055..W2-067, W2-154)", () => {
     ).toBeTruthy();
     expect(screen.getByRole("columnheader", { name: "Badges" })).toBeTruthy();
     expect(screen.getByRole("columnheader", { name: "Won · Lost · Drawn" })).toBeTruthy();
-    expect(screen.getByRole("columnheader", { name: "Favorite deck" })).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: "Favorite Deck" })).toBeTruthy();
     expect(screen.getByText("▲2")).toBeTruthy();
     expect(screen.getByText("▼1")).toBeTruthy();
     const forms = [...document.querySelectorAll(".pa-hp-form")].map((f) => f.textContent);
     expect(forms.filter((f) => f === "WLDWW")).toHaveLength(2);
     expect(
-      screen.getByRole("heading", { name: "Playing Their Way In 5 games to be ranked" }),
+      screen.getByRole("heading", { name: "Playing Their Way In 5 Games to Be Ranked" }),
     ).toBeTruthy();
     expect(document.querySelector(".pa-hp-q .pa-hp-progress")!.textContent).toMatch(/2 of 5$/);
     fireEvent.click(screen.getByRole("button", { name: "Rivalries" }));
@@ -630,14 +630,14 @@ describe("the report dialog (W2-077..W2-080)", () => {
     serve({ "/api/version": () => json({ proxicVersion: "1.80.0" }) });
     page(<ReportDialog picture={null} onClose={() => {}} />, "/play");
     await settle();
-    expect(screen.getByRole("heading", { name: "Report a problem" })).toBeTruthy();
-    const happened = screen.getByLabelText(/What happened\?/);
+    expect(screen.getByRole("heading", { name: "Report a Problem" })).toBeTruthy();
+    const happened = screen.getByLabelText(/What Happened\?/);
     expect(happened.getAttribute("placeholder")).toMatch(/^For example: /);
     // On the lobby the question is not asked...
-    expect(screen.queryByText(/Which cards\?/)).toBeNull();
+    expect(screen.queryByText(/Which Cards\?/)).toBeNull();
     // ...and it is, once "In a game" is chosen.
-    fireEvent.change(screen.getByLabelText("Where were you?"), { target: { value: "In a game" } });
-    expect(screen.getByText(/Which cards\?/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Where Were You?"), { target: { value: "In a Game" } });
+    expect(screen.getByText(/Which Cards\?/)).toBeTruthy();
   });
 
   it("W2-079: the sent note names the report's number once", async () => {
@@ -649,7 +649,7 @@ describe("the report dialog (W2-077..W2-080)", () => {
     );
     page(<ReportDialog picture={null} onClose={() => {}} />, "/play");
     await settle();
-    fireEvent.change(screen.getByLabelText(/What happened\?/), {
+    fireEvent.change(screen.getByLabelText(/What Happened\?/), {
       target: { value: "The lobby froze." },
     });
     fireEvent.click(screen.getByRole("button", { name: /^Send/ }));

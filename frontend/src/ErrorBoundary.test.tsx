@@ -40,9 +40,9 @@ describe("ErrorBoundary", () => {
     // how the server is run.
     expect(screen.queryByText(/component exploded/)).toBeNull();
     expect(document.body.textContent).not.toMatch(/docker|console|arena-server/i);
-    expect(screen.getByRole("button", { name: "Reload the page" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Reload the Page" })).toBeDefined();
     // The heading proves the page is still a page, not an empty body.
-    expect(screen.getByRole("heading", { name: "Something went wrong" })).toBeDefined();
+    expect(screen.getByRole("heading", { name: "Something Went Wrong" })).toBeDefined();
     // Spec 0244: the sign-in pages' look, with the logo.
     expect(document.querySelector(".pa-signin .pa-signin-logo img")).not.toBeNull();
   });

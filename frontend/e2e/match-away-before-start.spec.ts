@@ -58,7 +58,8 @@ test("spec 0128: End the game before the first turn ends it with no winner, in f
 
     // Pat answers the opening questions put to him until RudeLeft is asked
     // one of his own; RudeLeft answers none.
-    const pregame = /Keep this hand|Play first or draw first|Put \w+ cards? back|Your opening hand/;
+    const pregame =
+      /Keep this hand|Play first or draw first|Put \w+ cards? back|Your opening hand/i;
     const asked = (page: Page) =>
       matchPanel(page).locator(".gs-opening-title").filter({ hasText: pregame });
     const until = Date.now() + 120_000;
@@ -80,7 +81,7 @@ test("spec 0128: End the game before the first turn ends it with no winner, in f
     await guestContext.close();
     const away = panel
       .locator(".gs-away-win")
-      .filter({ has: host.locator(".gs-win-title", { hasText: /has been gone one minute$/ }) });
+      .filter({ has: host.locator(".gs-win-title", { hasText: /has been gone one minute$/i }) });
     await expect(away).toBeVisible({ timeout: 150_000 });
     // Before turn 1 the window promises no win.
     await expect(away).toContainText(
@@ -94,7 +95,7 @@ test("spec 0128: End the game before the first turn ends it with no winner, in f
     // In front: the real click lands (an opening window over it would
     // intercept it, as spec 0127's run found).
     await away
-      .getByRole("button", { name: "End the game", exact: true })
+      .getByRole("button", { name: "End the Game", exact: true })
       .click({ timeout: 10_000 });
 
     // No winner, as Abandon game: told, and the room is back.
@@ -105,8 +106,8 @@ test("spec 0128: End the game before the first turn ends it with no winner, in f
         timeout: 60_000,
       },
     );
-    await expect(host.getByRole("button", { name: "Close room" })).toBeVisible({ timeout: 60_000 });
-    await expect(host.getByText(/You won|You lost/)).toHaveCount(0);
+    await expect(host.getByRole("button", { name: "Close Room" })).toBeVisible({ timeout: 60_000 });
+    await expect(host.getByText(/You won|You lost/i)).toHaveCount(0);
     const current = (await (await host.request.get("/api/matches/current")).json()) as {
       match: unknown;
     };

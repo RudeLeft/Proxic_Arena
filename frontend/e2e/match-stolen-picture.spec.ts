@@ -94,12 +94,12 @@ test("a stolen creature wears its owner's picture, and the graveyard shows pictu
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
 
       let pick = -1;
-      if (/Keep this hand/.test(heading)) pick = find(/Keep/);
+      if (/Keep this hand/i.test(heading)) pick = find(/Keep/);
       else if (/Play first|go first|Play first or draw first/i.test(heading)) pick = 0;
-      else if (/Put \w+ cards? back/.test(heading)) pick = find(/^Mountain/);
+      else if (/Put \w+ cards? back/i.test(heading)) pick = find(/^Mountain/);
       else {
-        pick = find(/Play land/);
-        if (pick < 0) pick = /Pay the mana|^\s*Pay \{/.test(heading) ? 0 : -1;
+        pick = find(/Play land/i);
+        if (pick < 0) pick = /Pay the mana|^\s*Pay \{/i.test(heading) ? 0 : -1;
         if (pick < 0 && live === host) {
           const mine = boardCards(host, "viewer").filter({ hasText: "Mountain" });
           const untapped = await cardCount(mine.filter({ hasNotText: "tapped" }));
@@ -110,7 +110,7 @@ test("a stolen creature wears its owner's picture, and the graveyard shows pictu
           if (theirs > 0 && untapped >= 3) pick = find(STEAL);
           // The target: the host has no creatures, so any creature offered is the guest's.
           if (pick < 0) pick = find(CREATURE);
-          if (pick < 0) pick = find(/^Pay the cost/);
+          if (pick < 0) pick = find(/^Pay the cost/i);
         }
         if (pick < 0 && live === guest) {
           pick = labels.findIndex((label) => CREATURE.test(label) && / [·—] \{/.test(label));
@@ -174,7 +174,7 @@ test("a stolen creature wears its owner's picture, and the graveyard shows pictu
     // Phase 9 W-18: your own pile is "Your graveyard".
     const viewer = host
       .locator("[data-window]")
-      .filter({ has: host.locator(".gs-viewer-title", { hasText: "Your graveyard" }) });
+      .filter({ has: host.locator(".gs-viewer-title", { hasText: "Your Graveyard" }) });
     await viewer.locator("button.gs-viewer-card").first().click();
     await expect(
       host.locator("img.gs-inspect-art"),

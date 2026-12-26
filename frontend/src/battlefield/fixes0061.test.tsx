@@ -193,7 +193,7 @@ describe("the hand-size discard needs a pick and Discard (F-0061-C)", () => {
       />,
     ).container;
     const red = ready.querySelector<HTMLButtonElement>("button.gs-act-discard")!;
-    expect(red.textContent).toContain("Discard it");
+    expect(red.textContent).toContain("Discard It");
     expect(red.dataset["hoverNoteLine"]).toBe("Discard Elvish Warrior, or choose another card.");
     expect(red.classList.contains("gs-act-discard-idle")).toBe(false);
     fireEvent.click(red);

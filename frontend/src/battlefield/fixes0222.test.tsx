@@ -177,7 +177,7 @@ describe("F-0222-A · Tab stays inside the open window (F-LAY-12)", () => {
       seen.push(focused());
     }
     expect(seen[0]).toBe("Peek");
-    expect(seen).toContain("Keep waiting");
+    expect(seen).toContain("Keep Waiting");
     expect(seen).not.toContain("Grizzly Bears");
     expect(seen[3]).toBe("Peek");
   });

@@ -74,11 +74,11 @@ test("a face-down creature is named for its controller and hidden from the oppon
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
 
       let pick = -1;
-      if (/Your move/.test(heading)) {
-        pick = find(/Play land/);
+      if (/Your move/i.test(heading)) {
+        pick = find(/Play land/i);
         if (pick < 0 && live === host) pick = find(/cast this card face down/);
-      } else if ((/Pay the mana|^\s*Pay \{/.test(heading) ? 0 : -1) >= 0) {
-        pick = /Pay the mana|^\s*Pay \{/.test(heading) ? 0 : -1;
+      } else if ((/Pay the mana|^\s*Pay \{/i.test(heading) ? 0 : -1) >= 0) {
+        pick = /Pay the mana|^\s*Pay \{/i.test(heading) ? 0 : -1;
       } else if (labels.length && (await passes(live).count()) === 0) {
         pick = 0;
       }

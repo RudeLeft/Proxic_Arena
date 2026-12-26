@@ -385,7 +385,7 @@ export async function askedKind(page: Page): Promise<string> {
   // Not the trigger-order tray, which has no data-kind either.
   const bare = page
     .locator(".gs-win:not([data-kind])")
-    .filter({ hasNot: page.locator(".gs-win-title", { hasText: "Which resolves first?" }) });
+    .filter({ hasNot: page.locator(".gs-win-title", { hasText: "Which Resolves First?" }) });
   if ((await bare.count()) > 0) return UNKINDED;
   return "";
 }
@@ -467,14 +467,14 @@ async function act(ctx: Ctx, seat: 1 | 2, step: Step): Promise<boolean> {
   // phase (Specialize, taken back in the first) waited at combat for ever.
   if ((step.cast || step.activate || step.play) && /^declare(Attackers|Blockers)$/.test(kind))
     return false;
-  if (step.cast) return pickListed(page, step.cast, (l) => !/Play land/.test(l));
+  if (step.cast) return pickListed(page, step.cast, (l) => !/Play land/i.test(l));
   if (step.activate)
     return pickListed(
       page,
       step.activate,
       (l) => !step.contains || doing(l).includes(step.contains),
     );
-  if (step.play) return pickListed(page, step.play, (l) => /Play land/.test(l));
+  if (step.play) return pickListed(page, step.play, (l) => /Play land/i.test(l));
   if (step.target) {
     if ((await page.locator(TARGETS).count()) === 0) return false;
     if (step.target === "opponent" || step.target === "you") {
@@ -526,7 +526,7 @@ async function act(ctx: Ctx, seat: 1 | 2, step: Step): Promise<boolean> {
     for (const name of step.attack) await realClick(page, tableCard(page, name));
     const life = page.locator(".gs-seat-opponent .gs-life.gs-choosable");
     if ((await life.count()) > 0) await realClick(page, life.first());
-    await counted(combat, /Attack with/);
+    await counted(combat, /Attack with/i);
     await clickNow(combat);
     return true;
   }
@@ -535,7 +535,7 @@ async function act(ctx: Ctx, seat: 1 | 2, step: Step): Promise<boolean> {
     const combat = matchPanel(page).locator("button.gs-act-combat");
     if ((await combat.count()) === 0) return false;
     for (const name of step.block) await realClick(page, tableCard(page, name));
-    await counted(combat, /Block with/);
+    await counted(combat, /Block with/i);
     await clickNow(combat);
     return true;
   }

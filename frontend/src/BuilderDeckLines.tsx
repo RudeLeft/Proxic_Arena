@@ -105,7 +105,7 @@ export function MainList({
   return (
     <>
       <h3 className="pa-builder-head">
-        <span>Main deck</span>
+        <span>Main Deck</span>
         <b className={short ? "pa-builder-bad" : undefined}>{short ?? count(shown)}</b>
       </h3>
       {bands.map((band) => (
@@ -260,9 +260,9 @@ const FOLD_H = 42;
 
 const FOLD_NAMES: Record<Exclude<Fold, "format">, string> = {
   sideboard: "Sideboard",
-  ATTRACTIONS: "Attraction deck",
-  CONTRAPTIONS: "Contraption deck",
-  brought: "Brought with the deck",
+  ATTRACTIONS: "Attraction Deck",
+  CONTRAPTIONS: "Contraption Deck",
+  brought: "Brought with the Deck",
 };
 
 /** What the format's bar says: how much to fix, "!" for what could not be checked, or a tick. */

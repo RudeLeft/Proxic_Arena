@@ -103,8 +103,8 @@ export function DeckRows({
               <Ask
                 ask={`Delete ${deck.displayName}?`}
                 why="This can't be undone. A deck in Deck Depot stays."
-                no="Keep deck"
-                yes="Delete deck"
+                no="Keep Deck"
+                yes="Delete Deck"
                 onNo={() => setAsking(null)}
                 onYes={() => {
                   setAsking(null);
@@ -159,13 +159,13 @@ export function DeckList({
   return (
     <section className="pa-section pa-panel pa-builder-list">
       <div className="pa-panel-head">
-        <h2 className="pa-panel-title">Your decks</h2>
+        <h2 className="pa-panel-title">Your Decks</h2>
         <span className="pa-builder-list-buttons">
           <button type="button" className="pa-btn pa-btn-sm" onClick={onFromList}>
-            From a list
+            From a List
           </button>
           <button type="button" className="pa-btn pa-btn-main pa-btn-sm" onClick={onNew}>
-            New deck
+            New Deck
           </button>
         </span>
       </div>
@@ -500,7 +500,7 @@ export function DeckColumn({
           <SavedLine state={save} />
           <span className="pa-builder-saved-buttons">
             <button type="button" className="pa-btn pa-btn-sm" onClick={() => setPrinting(true)}>
-              Print proxies
+              Print Proxies
             </button>
             <DownloadMenu
               onDetails={() => void downloadDetails()}
@@ -543,7 +543,7 @@ export function DeckColumn({
             ))}
           {put.kind === "done" && !choosing && (
             <p className="pa-builder-done">
-              In Deck Depot · <Link to={`/decks?deck=${put.deckId}`}>Open it in Deck Depot</Link>
+              In Deck Depot · <Link to={`/decks?deck=${put.deckId}`}>Open It in Deck Depot</Link>
             </p>
           )}
           {put.kind === "refused" && !choosing && (
@@ -614,7 +614,7 @@ export function DeckColumn({
           typeLine={changing.card?.typeLine ?? ""}
           foldedRules={changing.card?.foldedRules ?? ""}
           wanted={changing.card?.printingId ?? null}
-          action="Use this printing"
+          action="Use This Printing"
           onAdd={(picked) => {
             reprint(changing.line, picked);
             setChanging(null);
@@ -779,7 +779,7 @@ function DeckName({ deck, onNamed }: { deck: WorkingDeck; onNamed: (name: string
         onChange={(e) => setName(e.target.value)}
       />
       <button type="submit" className="pa-btn pa-btn-main">
-        Save name
+        Save Name
       </button>
       <button type="button" className="pa-btn" onClick={() => setEditing(false)}>
         Cancel
@@ -865,7 +865,7 @@ function PutChoice({
             <p className="pa-builder-choice-sub">{result}</p>
             <div className="pa-btn-row">
               <button type="button" className="pa-btn" onClick={onCancel}>
-                Keep building
+                Keep Building
               </button>
               <Link className="pa-btn pa-btn-main" to={`/decks?deck=${done}`}>
                 Open in Deck Depot
@@ -896,7 +896,7 @@ function PutChoice({
                   checked={!update}
                   onChange={() => setUpdate(false)}
                 />
-                <strong>Add as a new deck</strong>
+                <strong>Add As a New Deck</strong>
                 <span>A second deck beside {depotName}, which keeps its cards and its record.</span>
                 <input
                   className="pa-input"
@@ -924,7 +924,7 @@ function PutChoice({
                   Cancel
                 </button>
                 <button type="button" className="pa-btn pa-btn-main" onClick={() => void go()}>
-                  {update ? `Update ${depotName}` : "Add as a new deck"}
+                  {update ? `Update ${depotName}` : "Add As a New Deck"}
                 </button>
               </div>
             )}

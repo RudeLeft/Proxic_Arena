@@ -204,21 +204,21 @@ test("0187: the close-up's sections, one item per line, damage in orange, Turn o
     // The canvas's Bears: one item per line.
     await open(BEARS);
     await expect(closeUp.locator(".gs-cu-title")).toHaveText([
-      "Power and toughness",
-      "Given abilities",
+      "Power and Toughness",
+      "Given Abilities",
       "Attached",
       "Paired",
-      "Sigils on this card",
+      "Sigils on This Card",
       "Owner",
     ]);
-    await expect(lines("Power and toughness")).toHaveText([
+    await expect(lines("Power and Toughness")).toHaveText([
       "Printed2/2",
       "Rancor+2/+0",
       "Bonesplitter+2/+0",
       "Paired with Wolfir Silverheart+4/+4",
       "Total10/6",
     ]);
-    await expect(lines("Given abilities")).toHaveText(["Trample from Rancor, while attached"]);
+    await expect(lines("Given Abilities")).toHaveText(["Trample from Rancor, while attached"]);
     await expect(lines("Attached")).toHaveText(["Rancor +2/+0 and trample", "Bonesplitter +2/+0"]);
     await expect(lines("Attached").locator("img")).toHaveCount(2);
     await expect(lines("Paired")).toHaveText(["Paired with Wolfir Silverheart +4/+4 while paired"]);
@@ -228,7 +228,7 @@ test("0187: the close-up's sections, one item per line, damage in orange, Turn o
 
     // The Pridemate: counters, Giant Growth until end of turn, damage in orange.
     await open(PRIDEMATE);
-    await expect(lines("Power and toughness")).toHaveText([
+    await expect(lines("Power and Toughness")).toHaveText([
       "Printed2/2",
       "2 +1/+1 counters+2/+2",
       "Giant Growth, until end of turn+3/+3",
@@ -247,12 +247,12 @@ test("0187: the close-up's sections, one item per line, damage in orange, Turn o
 
     // Wolfir Silverheart: its own +4/+4; owned by the host, controlled by you.
     await open(WOLFIR);
-    await expect(lines("Power and toughness")).toHaveText([
+    await expect(lines("Power and Toughness")).toHaveText([
       "Printed4/4",
       "Its own ability+4/+4",
       "Total8/8",
     ]);
-    await expect(closeUp.locator(".gs-cu-owner")).toHaveText(/^Owned by .+, controlled by you$/);
+    await expect(closeUp.locator(".gs-cu-owner")).toHaveText(/^Owned by .+, controlled by you$/i);
     await expect(lines("Paired")).toHaveText(["Paired with Grizzly Bears"]);
     await shot(guest, join(SHOTS, "3-wolfir-closeup-owner.png"));
     await shut();
@@ -261,7 +261,7 @@ test("0187: the close-up's sections, one item per line, damage in orange, Turn o
     await open(SEEKER);
     const art = closeUp.locator("img.gs-inspect-art, .gs-inspect-art img").first();
     const before = await art.getAttribute("src");
-    const turn = closeUp.getByRole("button", { name: "Turn over" });
+    const turn = closeUp.getByRole("button", { name: "Turn Over" });
     await expect(turn).toBeVisible();
     await turn.click();
     await expect(closeUp.locator(".gs-inspect-name")).toContainText("Storm-Charged Slasher");
@@ -271,7 +271,7 @@ test("0187: the close-up's sections, one item per line, damage in orange, Turn o
     await shut();
     // A card of one face: no Turn over.
     await open(PRIDEMATE);
-    await expect(closeUp.getByRole("button", { name: "Turn over" })).toHaveCount(0);
+    await expect(closeUp.getByRole("button", { name: "Turn Over" })).toHaveCount(0);
     // The picture keeps a card's shape however long the text column is
     // (owner 2026-12-11: a stretched box cut the card's sides off).
     const box = (await closeUp.locator(".gs-inspect-art").first().boundingBox())!;

@@ -112,13 +112,13 @@ export function ResetPage() {
           />
         ) : stage.kind === "dead" ? (
           <section className="pa-signin-form">
-            <h2 className="pa-page-title pa-signin-title">This reset link no longer works</h2>
+            <h2 className="pa-page-title pa-signin-title">This Reset Link No Longer Works</h2>
             <p className="pa-join-sub">
               It may have been used already or replaced by a newer one, or it may have expired
               (links last an hour). Ask the person who runs your Proxic Arena for a new one.
             </p>
             <Link className="pa-btn pa-btn-main pa-btn-wide" to="/login">
-              Go to sign in
+              Go to Sign In
             </Link>
           </section>
         ) : (
@@ -137,7 +137,7 @@ export function ResetPage() {
               </div>
             )}
             <label className="pa-label" htmlFor="reset-password">
-              New password
+              New Password
             </label>
             <CheckedInput
               ok={passwordOk(password)}
@@ -151,7 +151,7 @@ export function ResetPage() {
             <CheckRule ok={passwordOk(password)}>{passwordRule(password)}</CheckRule>
 
             <label className="pa-label" htmlFor="reset-again">
-              Confirm password
+              Confirm Password
             </label>
             <CheckedInput
               ok={againOk(password, again)}
@@ -175,7 +175,7 @@ export function ResetPage() {
               className="pa-btn pa-btn-main pa-btn-wide"
               disabled={busy || missing.length > 0}
             >
-              {busy ? "Saving…" : "Save password and sign in"}
+              {busy ? "Saving…" : "Save Password and Sign In"}
             </button>
             <StillMissing lead="To save your new password, add:" items={missing} />
             <p className="pa-join-hint">Every other device signed in as you is signed out.</p>

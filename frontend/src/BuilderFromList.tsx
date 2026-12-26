@@ -148,7 +148,7 @@ export function BuilderFromList({
         }}
       >
         <div className="pa-db-window-head">
-          <h2 className="pa-db-window-title">New deck from a list</h2>
+          <h2 className="pa-db-window-title">New Deck from a List</h2>
           <button
             type="button"
             className="pa-zoom-close pa-db-window-close"
@@ -161,7 +161,7 @@ export function BuilderFromList({
         <div className="pa-db-list-body">
           <div className="pa-db-list-left">
             <label className="pa-db-list-label">
-              Deck name
+              Deck Name
               <input
                 className="pa-input"
                 value={name}
@@ -173,7 +173,7 @@ export function BuilderFromList({
               />
             </label>
             <label className="pa-db-list-label" htmlFor="pa-db-list-box">
-              The list
+              The List
             </label>
             <div
               className={`pa-db-list-box${dragging ? " pa-db-list-dragging" : ""}`}
@@ -224,7 +224,7 @@ export function BuilderFromList({
             </div>
           </div>
           <div className="pa-db-list-read">
-            <h3 className="pa-db-list-label">What was read</h3>
+            <h3 className="pa-db-list-label">What Was Read</h3>
             {reading.kind === "empty" && (
               <p className="pa-db-list-quiet">
                 Paste a list into the box, or upload a .txt file. It is read as you go.
@@ -259,7 +259,7 @@ export function BuilderFromList({
                   <section className="pa-db-list-part">
                     <h4 className="pa-db-list-part-head pa-db-list-part-red">
                       <Mark stops small />
-                      No card found · {plural(list.notFound.length, "line")}
+                      No Card Found · {plural(list.notFound.length, "line")}
                     </h4>
                     {list.notFound.map((m) => (
                       <div key={m.line} className="pa-db-list-item">
@@ -279,7 +279,7 @@ export function BuilderFromList({
                   <section className="pa-db-list-part">
                     <h4 className="pa-db-list-part-head pa-db-list-part-gold">
                       <Mark stops={false} small />
-                      Swapped for a printing with a picture · {plural(swaps.length, "line")}
+                      Swapped for a Printing with a Picture · {plural(swaps.length, "line")}
                     </h4>
                     {swaps.map((l) => (
                       <div key={l.line} className="pa-db-list-item">
@@ -294,7 +294,7 @@ export function BuilderFromList({
                 {list.skipped.length > 0 && (
                   <section className="pa-db-list-part">
                     <h4 className="pa-db-list-part-head">
-                      Not read · {plural(list.skipped.length, "section")}
+                      Not Read · {plural(list.skipped.length, "section")}
                     </h4>
                     {list.skipped.map((s) => (
                       <div key={s.line} className="pa-db-list-item">
@@ -320,7 +320,7 @@ export function BuilderFromList({
         </div>
         <div className="pa-db-list-foot">
           <button type="button" className="pa-btn" onClick={() => file.current?.click()}>
-            Upload a .txt file
+            Upload a .txt File
           </button>
           <input
             ref={file}
@@ -344,7 +344,7 @@ export function BuilderFromList({
             disabled={making || !list || list.lines.length === 0 || !name.trim()}
             onClick={() => void make()}
           >
-            {making ? "Making the deck..." : "Make the deck"}
+            {making ? "Making the Deck…" : "Make the Deck"}
           </button>
         </div>
       </div>

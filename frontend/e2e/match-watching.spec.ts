@@ -86,7 +86,7 @@ async function playOn(host: Page, guest: Page, ms: number) {
 /** The players' next game in the same room: Back to the room, Ready, Start. */
 async function rematch(host: Page, guest: Page) {
   for (const page of [host, guest]) {
-    await page.getByRole("button", { name: /^Back to the room/ }).click();
+    await page.getByRole("button", { name: /^Back to the room/i }).click();
     await expect(page).toHaveURL(/\/play$/, { timeout: 30_000 });
   }
   await markReady(host);
@@ -95,7 +95,7 @@ async function rematch(host: Page, guest: Page) {
   await markReady(guest);
   await expectReady(seatOf(guest, secondUser));
   await expectReady(seatOf(host, secondUser));
-  const start = host.getByRole("button", { name: "Start game" });
+  const start = host.getByRole("button", { name: "Start Game" });
   await expect(start).toBeEnabled();
   await start.click();
   await settlePregame(host, guest);
@@ -231,7 +231,7 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     await expect(chatButton(viewer)).toHaveText("Play Log");
     await chatButton(viewer).click();
     const log = gameChat(viewer);
-    await expect(log.locator(".gs-cw-title")).toHaveText("Play log (read only)");
+    await expect(log.locator(".gs-cw-title")).toHaveText("Play Log (Read Only)");
     await expect(log.locator(".gs-log-lines")).toContainText(/drew/, { timeout: 30_000 });
     await expect(log.getByRole("textbox")).toHaveCount(0);
     await expect(log.locator(".gs-cw-tabs button", { hasText: /^Chat/ })).toBeHidden();
@@ -244,7 +244,7 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
       viewer.locator(".gs-seat-viewer").getAttribute("data-seat", { timeout: 5_000 });
     const was = await bottom();
     await viewer.screenshot({ path: picturePath("06-switch-sides-before.png") });
-    await viewer.getByRole("button", { name: "Switch sides" }).click();
+    await viewer.getByRole("button", { name: "Switch Sides" }).click();
     await viewer.waitForTimeout(150);
     await viewer.screenshot({ path: picturePath("07a-switch-sides-fading.png") });
     await viewer.waitForTimeout(350);
@@ -269,14 +269,14 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     await menu.getByRole("button", { name: "Concede" }).click();
     await menu
       .locator(".gs-end-ask")
-      .filter({ hasText: "Concede this game?" })
+      .filter({ hasText: "Concede This Game?" })
       .getByRole("button", { name: "Concede", exact: true })
       .click();
     const over = viewer.getByTestId("spectator-over");
     await expect(over).toBeVisible({ timeout: 60_000 });
-    await expect(over.getByRole("heading")).toHaveText(/won$/);
+    await expect(over.getByRole("heading")).toHaveText(/Won$/);
     await expect(over).toContainText("conceded");
-    await expect(over.getByRole("button", { name: "Back to the lobby" })).toBeVisible();
+    await expect(over.getByRole("button", { name: "Back to the Lobby" })).toBeVisible();
     await viewer.screenshot({ path: picturePath("09-spectator-game-over.png") });
     // F-0067-D: closed cleanly -- no red "no longer connected", still.
     await viewer.waitForTimeout(6_000);

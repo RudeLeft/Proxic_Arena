@@ -69,14 +69,14 @@ test("an away player: Away on their plate, then a window beside it with Keep wai
     });
     // Found by its words (PROTO-006, spec 0113): the window's title.
     const away = panel.locator(".gs-away-win");
-    await expect(away.locator(".gs-win-title")).toHaveText(/'s connection dropped$/);
+    await expect(away.locator(".gs-win-title")).toHaveText(/'s connection dropped$/i);
     await expect(away).toBeVisible({ timeout: 150_000 });
     // Spec 0120: the pause window first, replaced by this one at the away time.
-    await expect(away.locator(".gs-win-title")).toHaveText(/has been gone one minute$/, {
+    await expect(away.locator(".gs-win-title")).toHaveText(/has been gone one minute$/i, {
       timeout: 150_000,
     });
     await expect(away).toContainText("Ending the game counts as");
-    await expect(away.getByRole("button", { name: "Keep waiting" })).toBeVisible();
+    await expect(away.getByRole("button", { name: "Keep Waiting" })).toBeVisible();
     await expect(away.getByRole("button", { name: "End the game. You win." })).toBeVisible();
 
     // Beside their plate, pointing at it: left of the column, level with it.
@@ -122,7 +122,7 @@ test("an away player: Away on their plate, then a window beside it with Keep wai
     await guest.keyboard.up("Space");
 
     // Keep waiting puts it away; the plate still says Away.
-    await away.getByRole("button", { name: "Keep waiting" }).click();
+    await away.getByRole("button", { name: "Keep Waiting" }).click();
     await expect(away).toHaveCount(0);
     await expect(theirPlate.locator(".gs-seat-away")).toBeVisible();
   } finally {

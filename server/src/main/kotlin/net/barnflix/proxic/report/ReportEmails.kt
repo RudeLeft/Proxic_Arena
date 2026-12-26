@@ -372,9 +372,9 @@ object ReportEmail {
         val at = runCatching { EmailFrame.until(Instant.parse(report.createdAt)) }.getOrDefault(report.createdAt)
         val page = field(report.context, "page")
         val from =
-            when (page) {
-                null, "Somewhere else" -> ""
-                "In a game" -> ", from a game"
+            when (page?.lowercase()) {
+                null, "somewhere else" -> ""
+                "in a game" -> ", from a game"
                 else -> ", from $page"
             }
         val about =

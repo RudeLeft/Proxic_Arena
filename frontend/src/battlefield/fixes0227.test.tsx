@@ -263,7 +263,7 @@ describe("F-0227-C · the companion window asks, from the card's name (S6 A)", (
           card("card:61", name),
         ]),
       );
-      expect(text(c, ".gs-win-title")).toBe(`Use ${name} as your companion?`);
+      expect(text(c, ".gs-win-title")).toBe(`Use ${name} As Your Companion?`);
     }
   });
 });
@@ -337,7 +337,7 @@ describe("F-0227-D · a long question gets a short title from its own words (S7 
         card("card:2", "Steel Wall"),
       ]),
     );
-    expect(text(c, ".gs-win-title")).toBe("Choose a permanent card");
+    expect(text(c, ".gs-win-title")).toBe("Choose a Permanent Card");
     expect(text(c, ".gs-win-prompt")).toBe(
       "You may choose one with mana value 3 or less to put on the battlefield (up to one, or pass).",
     );
@@ -346,7 +346,7 @@ describe("F-0227-D · a long question gets a short title from its own words (S7 
   it("no short title can be made: 'Choose from these', the question whole below", () => {
     const [mutate] = REAL.find(([, t]) => t === null)!;
     const c = tray(asking(mutate, { zone: "library" }, [card("card:1", "Wall of Omens")]));
-    expect(text(c, ".gs-win-title")).toBe("Choose from these");
+    expect(text(c, ".gs-win-title")).toBe("Choose from These");
     expect(c.textContent).toContain("for its mutate cost");
     expect(
       [...c.querySelectorAll(".bf-mana-inline .bf-pip")].map((p) => p.getAttribute("src")),

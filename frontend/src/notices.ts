@@ -103,7 +103,7 @@ export function newsOf(text: string): NewsItem {
     return { label: "Account", title: asSentence(text) };
   }
   // Spec 0114 W2-156: told to the host, who did not ask -- nothing to ask again.
-  if (text === REQUEST_TAKEN_BACK) return { label: "Request to join", title: asSentence(text) };
+  if (text === REQUEST_TAKEN_BACK) return { label: "Request to Join", title: asSentence(text) };
   return {
     label: "Request to join",
     title: asSentence(text),
@@ -135,13 +135,13 @@ export function lobbyNoticeOf(
     };
   }
   if (notice.aboutMatch) {
-    return { label: "Game", title: "The game did not start", line: notice.detail, problem: true };
+    return { label: "Game", title: "The Game Did Not Start", line: notice.detail, problem: true };
   }
-  return { label: "Room", title: "That didn't work", line: notice.detail, problem: true };
+  return { label: "Room", title: "That Didn't Work", line: notice.detail, problem: true };
 }
 
 /**
- * Spec 0114 W2-081 -- the line under "Your deck needs attention", from the
+ * Spec 0114 W2-081 -- the line under "Your Deck Needs Attention", from the
  * problem's code (the server's codes, room/MatchSetupService.kt and
  * room/MatchPreflight.kt's DeckVerdict). A deck's own rule problem (too
  * few cards, too many copies, a card that can't be played) names the
@@ -195,7 +195,7 @@ export function updateWaitingNotice(): Notice {
     label: "Update",
     // Spec 0146 — the owner's words, "An update is coming — new games start
     // again in a few minutes.", as a title and its line (no dash).
-    title: "An update is coming",
+    title: "An Update Is Coming",
     // Spec 0153 — one line for every page, a game included.
     line: "New games start again in a few minutes. A game already being played finishes as usual.",
     actions: [],

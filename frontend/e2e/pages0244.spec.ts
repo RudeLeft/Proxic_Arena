@@ -82,11 +82,11 @@ test("S1: every risky button asks first, and no keeps everything", async ({ brow
     await asks(
       pat,
       devices,
-      () => devices.getByRole("button", { name: "Sign out everywhere" }).click(),
+      () => devices.getByRole("button", { name: "Sign Out Everywhere" }).click(),
       {
-        ask: "Sign out everywhere?",
-        no: "Stay signed in",
-        yes: "Sign out everywhere",
+        ask: "Sign Out Everywhere?",
+        no: "Stay Signed In",
+        yes: "Sign Out Everywhere",
         risky: true,
       },
       "s1-signout",
@@ -103,25 +103,25 @@ test("S1: every risky button asks first, and no keeps everything", async ({ brow
     await asks(
       admin,
       row,
-      choose("Make admin"),
-      { ask: "Make Pat an administrator?", no: "Keep as player", yes: "Make admin", risky: true },
+      choose("Make Admin"),
+      { ask: "Make Pat an administrator?", no: "Keep As Player", yes: "Make Admin", risky: true },
       "s1-make-admin",
     );
     await asks(
       admin,
       row,
-      choose("Disable account"),
-      { ask: "Disable Pat's account?", no: "Keep active", yes: "Disable account", risky: true },
+      choose("Disable Account"),
+      { ask: "Disable Pat's account?", no: "Keep Active", yes: "Disable Account", risky: true },
       "s1-disable",
     );
     await asks(
       admin,
       row,
-      choose("Sign out everywhere"),
+      choose("Sign Out Everywhere"),
       {
         ask: "Sign Pat out everywhere?",
-        no: "Keep signed in",
-        yes: "Sign out everywhere",
+        no: "Keep Signed In",
+        yes: "Sign Out Everywhere",
         risky: true,
       },
       "s1-admin-signout",
@@ -146,11 +146,11 @@ test("S1: every risky button asks first, and no keeps everything", async ({ brow
     await asks(
       admin,
       email,
-      () => email.getByRole("button", { name: "Remove these settings" }).click(),
+      () => email.getByRole("button", { name: "Remove These Settings" }).click(),
       {
-        ask: "Remove these email settings?",
-        no: "Keep settings",
-        yes: "Remove settings",
+        ask: "Remove These Email Settings?",
+        no: "Keep Settings",
+        yes: "Remove Settings",
         risky: true,
       },
       "s1-email",
@@ -186,7 +186,7 @@ test("S1 and S7: Close room asks only with somebody in it, and the orange line k
 
     // Alone in it: it closes at once, nobody loses anything.
     await openRoom(host, "Alone Here");
-    await yourRoom(host).getByRole("button", { name: "Close room" }).click();
+    await yourRoom(host).getByRole("button", { name: "Close Room" }).click();
     await expect(yourRoom(host)).toHaveCount(0);
 
     await openRoom(host, "Kitchen Table");
@@ -194,13 +194,13 @@ test("S1 and S7: Close room asks only with somebody in it, and the orange line k
     await asks(
       host,
       yourRoom(host),
-      () => yourRoom(host).getByRole("button", { name: "Close room" }).click(),
-      { ask: "Close Kitchen Table?", no: "Keep it open", yes: "Close room", risky: true },
+      () => yourRoom(host).getByRole("button", { name: "Close Room" }).click(),
+      { ask: "Close Kitchen Table?", no: "Keep It Open", yes: "Close Room", risky: true },
       "s1-room",
     );
     await expect(yourRoom(guest)).toBeVisible();
     // The guest's own way out is theirs: it is not asked about.
-    await expect(yourRoom(guest).getByRole("button", { name: "Close room" })).toHaveCount(0);
+    await expect(yourRoom(guest).getByRole("button", { name: "Close Room" })).toHaveCount(0);
 
     await hold(true);
     const line = yourRoom(guest).locator(".pa-room-warning");
@@ -240,8 +240,8 @@ test("S3: Make admin asks; a role taken away while Admin is open lands in the Lo
   try {
     await admin.goto("/admin?tab=accounts");
     await row.getByText("Manage").click();
-    await row.getByText("Make admin", { exact: true }).click();
-    await row.locator(".pa-ask").getByRole("button", { name: "Make admin" }).click();
+    await row.getByText("Make Admin", { exact: true }).click();
+    await row.locator(".pa-ask").getByRole("button", { name: "Make Admin" }).click();
     await expect(row.getByText("Admin", { exact: true })).toBeVisible();
 
     await signInAs(pat, secondUser, secondPassword);
@@ -250,7 +250,7 @@ test("S3: Make admin asks; a role taken away while Admin is open lands in the Lo
     await expect(pat).toHaveTitle(/Admin - Proxic Arena$/);
 
     await row.getByText("Manage").click();
-    await row.getByText("Make player", { exact: true }).click();
+    await row.getByText("Make Player", { exact: true }).click();
     await expect(row.getByText("Admin", { exact: true })).toHaveCount(0);
     // Admin reads the server by itself: its next read is refused, and nothing
     // of Admin stays. Nobody clicks anything on Pat's page.
@@ -309,8 +309,8 @@ test("S5: an email change that waits has one line, after a reload too", async ({
   // The link was opened, or ran out: the server says no more of it.
   waiting = null;
   await page.reload();
-  await expect(panel.getByText(/Password resets are sent here/)).toBeVisible();
-  await expect(panel.getByText(/Waiting for you/)).toHaveCount(0);
+  await expect(panel.getByText(/Password resets are sent here/i)).toBeVisible();
+  await expect(panel.getByText(/Waiting for you/i)).toHaveCount(0);
 });
 
 test("S6: the chosen one is softly gold, one look on every page", async ({ page }) => {
@@ -331,7 +331,7 @@ test("S6: the chosen one is softly gold, one look on every page", async ({ page 
   await page.locator(".pa-header").getByText("Report", { exact: true }).click();
   const report = page.locator(".pa-report");
   seen.report = await look(
-    report.locator(".pa-report-tabs .pa-choice").filter({ hasText: "Report a problem" }),
+    report.locator(".pa-report-tabs .pa-choice").filter({ hasText: "Report a Problem" }),
   );
   await snap(report, "s6-report");
   await page.keyboard.press("Escape");

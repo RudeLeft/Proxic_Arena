@@ -128,10 +128,10 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
             await expect(tray.locator(".gs-win-pile"), "two piles").toHaveCount(2);
             seen.add("piles");
             await trayShot(page, "piles");
-            await click(tray.getByRole("button", { name: "Choose this pile" }).last());
+            await click(tray.getByRole("button", { name: "Choose This Pile" }).last());
             continue;
           }
-          if (title === "Split these into 2 piles") {
+          if (title === "Split These Into 2 Piles") {
             const pile = (n: number) =>
               tray
                 .locator(".gs-win-pile")
@@ -148,8 +148,8 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
             continue;
           }
           if (kind === "orderMoveToZoneList" || kind.startsWith("arrangeFor")) {
-            const shuffle = tray.getByRole("button", { name: "Shuffle instead" });
-            const anyOrder = tray.getByRole("button", { name: "Any order" });
+            const shuffle = tray.getByRole("button", { name: "Shuffle Instead" });
+            const anyOrder = tray.getByRole("button", { name: "Any Order" });
             // Brainstorm's is the order with neither (Ponder has Shuffle
             // instead, Impulse's rest Any order): spec 0264 item 3, asked
             // here after its put-back, ordered as any other.

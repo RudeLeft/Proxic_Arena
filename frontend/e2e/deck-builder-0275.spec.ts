@@ -409,7 +409,7 @@ test("a 101-card deck is warned at once, and Put in Deck Depot refuses it in the
   await openDeck(page, decks.big!);
   await expect(reasons(page)).toHaveText([SIZE]);
   await expect(reasons(page).first().locator(".pa-builder-mark-stop")).toBeVisible();
-  await expect(column(page).locator(".pa-builder-head")).toHaveText("Main deck101 of 100");
+  await expect(column(page).locator(".pa-builder-head")).toHaveText("Main Deck101 of 100");
   await expect(column(page).locator(".pa-builder-head .pa-builder-bad")).toHaveCSS(
     "color",
     "rgb(240, 178, 168)",
@@ -424,7 +424,7 @@ test("a 101-card deck is warned at once, and Put in Deck Depot refuses it in the
   expect(await nothingCut(page)).toEqual([]);
   await shot(page, "refused-deck");
   await page.reload();
-  await expect(column(page).locator(".pa-builder-head")).toHaveText("Main deck101 of 100", {
+  await expect(column(page).locator(".pa-builder-head")).toHaveText("Main Deck101 of 100", {
     timeout: 60_000,
   });
 });
@@ -434,7 +434,7 @@ test("five Lightning Bolts: the red mark on its line", async ({ page }) => {
   await expect(reasons(page)).toHaveText([FIVE]);
   await expect(line(page, "Lightning Bolt").locator(".pa-builder-mark-stop")).toBeVisible();
   await expect(line(page, "Goblin Guide").locator(".pa-builder-mark")).toHaveCount(0);
-  await expect(column(page).locator(".pa-builder-head")).toHaveText("Main deck61");
+  await expect(column(page).locator(".pa-builder-head")).toHaveText("Main Deck61");
   expect(await nothingCut(page)).toEqual([]);
   await shot(page, "warnings-with-marks");
 });
@@ -452,7 +452,7 @@ test("two Krenkos only warn; Brisela, the Role sheet, the Goblin and five faces 
     /^Line 5, Zzyzx Specialist, the Test: /,
   ]);
   await column(page)
-    .getByRole("button", { name: /Brought with the deck/ })
+    .getByRole("button", { name: /Brought with the Deck/ })
     .click();
   const brought = column(page).locator(".pa-builder-brought");
   await expect(brought.locator(".pa-builder-brought-words")).toHaveText([
@@ -515,7 +515,7 @@ test("each line button ends Saved; the sideboard bar opens and closes", async ({
     "4 Lightning Bolt E75A 1 main",
     "52 Mountain E75A 2 main",
   ]);
-  await expect(column(page).locator(".pa-builder-head")).toHaveText("Main deck56 of 60");
+  await expect(column(page).locator(".pa-builder-head")).toHaveText("Main Deck56 of 60");
   const bar = column(page).getByRole("button", { name: /Sideboard/ });
   await expect(bar).toHaveText(/Sideboard\s*4$/);
   await bar.click();
@@ -536,7 +536,7 @@ test("each line button ends Saved; the sideboard bar opens and closes", async ({
   const win = page.locator(".pa-db-window");
   await expect(win.locator(".pa-db-window-title")).toHaveText("Lightning Bolt");
   await win.locator(".pa-db-printing", { hasText: `${MARK} B` }).click();
-  await win.getByRole("button", { name: "Use this printing" }).click();
+  await win.getByRole("button", { name: "Use This Printing" }).click();
   await expect(win).toHaveCount(0);
   await after([
     "4 Goblin Guide E75A 10 main",
@@ -553,7 +553,7 @@ for (const height of [1080, 947]) {
   test(`a 100-card deck scrolls under a top that stays, at 1920 x ${height}`, async ({ page }) => {
     await openDeck(page, decks.hundred!, height);
     await expect(reasons(page)).toHaveCount(0);
-    await expect(column(page).locator(".pa-builder-head")).toHaveText("Main deck100");
+    await expect(column(page).locator(".pa-builder-head")).toHaveText("Main Deck100");
     const put = column(page).getByRole("button", { name: "Put in Deck Depot" });
     const before = await put.boundingBox();
     const scroller = column(page).locator(".pa-builder-scroll");

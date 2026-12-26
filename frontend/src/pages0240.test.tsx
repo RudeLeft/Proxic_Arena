@@ -112,7 +112,7 @@ describe("Admin: nothing loaded is never told as none", () => {
     expect(has("No rooms are open.")).toBe(false);
     routes["/api/admin/rooms"] = () => json({ rooms: [] });
     const row = screen.getByText("The rooms could not be loaded.").closest(".pa-load-failed")!;
-    await click("Try again", row as HTMLElement);
+    await click("Try Again", row as HTMLElement);
     expect(has("The rooms could not be loaded.")).toBe(false);
     expect(has("No rooms are open.")).toBe(true);
   });
@@ -152,7 +152,7 @@ describe("Admin: reports", () => {
   };
 
   it("a report that could not be read is not gone; Try again reads it", async () => {
-    const again = () => click("Try again", document.querySelector<HTMLElement>(".pa-report-view")!);
+    const again = () => click("Try Again", document.querySelector<HTMLElement>(".pa-report-view")!);
     await open();
     expect(has("The report could not be loaded.")).toBe(true);
     expect(has("That report is gone.")).toBe(false);
@@ -206,13 +206,13 @@ describe("Account, with the server out of reach", () => {
 
   it("a name, a password and a picture that were not saved say so", async () => {
     await page(<AccountPage />);
-    fireEvent.change(screen.getByLabelText("Display name"), { target: { value: "Rude" } });
-    fireEvent.submit(screen.getByLabelText("Display name").closest("form")!);
+    fireEvent.change(screen.getByLabelText("Display Name"), { target: { value: "Rude" } });
+    fireEvent.submit(screen.getByLabelText("Display Name").closest("form")!);
     await settle();
     expect(screen.getAllByText("The server could not be reached. Try again.")).toHaveLength(1);
-    const current = screen.getByLabelText<HTMLInputElement>("Current password");
+    const current = screen.getByLabelText<HTMLInputElement>("Current Password");
     fireEvent.change(current, { target: { value: "a-test-passphrase" } });
-    for (const label of ["New password", "Confirm password"])
+    for (const label of ["New Password", "Confirm Password"])
       fireEvent.change(screen.getByLabelText(label), { target: { value: "another-passphrase" } });
     fireEvent.submit(current.closest("form")!);
     await settle();
@@ -227,16 +227,16 @@ describe("an emailed link the server did not answer for", () => {
   });
 
   it.each([
-    ["Join", JoinPage, "This invitation is no longer valid"],
-    ["Reset", ResetPage, "This reset link no longer works"],
-    ["Confirm", ConfirmEmailPage, /no longer works/],
+    ["Join", JoinPage, "This Invitation Is No Longer Valid"],
+    ["Reset", ResetPage, "This Reset Link No Longer Works"],
+    ["Confirm", ConfirmEmailPage, /No Longer Works/],
   ])("%s: not a dead link, and Try again asks again", async (_, Page, dead) => {
     window.location.hash = "#token=abc";
     await page(<Page />);
     expect(screen.queryByRole("heading", { name: dead })).toBeNull();
-    expect(screen.getByRole("heading", { name: "The server could not be reached" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "The Server Could Not Be Reached" })).toBeTruthy();
     otherwise = () => json({ detail: "gone" }, 410);
-    await click("Try again");
+    await click("Try Again");
     expect(screen.getByRole("heading", { name: dead })).toBeTruthy();
   });
 
@@ -245,7 +245,7 @@ describe("an emailed link the server did not answer for", () => {
     otherwise = () => json({ detail: "Too many attempts. Wait a minute." }, 429);
     await page(<JoinPage />);
     expect(has("Too many attempts. Wait a minute.")).toBe(true);
-    expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Try Again" })).toBeTruthy();
   });
 });
 
@@ -253,7 +253,7 @@ describe("the Hall", () => {
   it("that could not be loaded offers Try again", async () => {
     await page(<HallPage />);
     expect(has("The Hall of Champions could not be loaded.")).toBe(true);
-    expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Try Again" })).toBeTruthy();
   });
 });
 
@@ -336,7 +336,7 @@ describe("your room, when the deck list could not be read", () => {
     expect(has("No decks yet")).toBe(false);
     expect(has("Go to the Deck Depot to add a deck")).toBe(false);
     routes["/api/decks"] = () => json({ mine: [], sharedWithMe: [] });
-    await click("Try again");
+    await click("Try Again");
     expect(has("Go to the Deck Depot to add a deck")).toBe(true);
   });
 });
@@ -382,7 +382,7 @@ describe("the keyboard", () => {
     });
     fireEvent.submit(dialog.querySelector("form")!);
     await settle();
-    dialog = screen.getByRole("heading", { name: "Invitation link" }).closest(".pa-admin-new")!;
+    dialog = screen.getByRole("heading", { name: "Invitation Link" }).closest(".pa-admin-new")!;
     expect(dialog.contains(document.activeElement)).toBe(true);
     (document.activeElement as HTMLElement).blur();
     fireEvent.keyDown(document.body, { key: "Escape" });

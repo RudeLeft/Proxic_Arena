@@ -47,7 +47,7 @@ test("the Hall says when the holder must defend the Belt, and the rule; after a 
   await page.goto("/hall");
   const belt = page.locator(".pa-hp-belt");
   await expect(page.getByTestId("belt-defend")).toHaveText(
-    /^Defend by \w{3}, \w{3} \d{1,2} · 2 days left$/,
+    /^Defend by \w{3}, \w{3} \d{1,2} · 2 days left$/i,
   );
   // Spec 0134: the rule in the canvas's words, and the date in gold.
   await expect(belt).toContainText(
@@ -152,9 +152,9 @@ test("Belt and Records: each purge shows what it deletes and needs PURGE; Reset 
   await expect(panel.getByTestId("admin-belt")).toContainText("2 days left");
   const reset = panel.getByRole("button", { name: "Reset the Belt" });
   await expect(reset).toBeDisabled();
-  await panel.getByLabel("Type RESET to reset the Belt").fill("reset");
+  await panel.getByLabel("Type RESET to Reset the Belt").fill("reset");
   await expect(reset).toBeDisabled();
-  await panel.getByLabel("Type RESET to reset the Belt").fill("RESET");
+  await panel.getByLabel("Type RESET to Reset the Belt").fill("RESET");
   await reset.click();
   await expect(panel.getByTestId("admin-belt")).toHaveText(
     "Nobody holds it: the next game's winner takes it.",
@@ -172,7 +172,7 @@ test("Belt and Records: each purge shows what it deletes and needs PURGE; Reset 
   );
   const remove = panel.getByRole("button", { name: "Delete", exact: true });
   await expect(remove).toBeDisabled();
-  await panel.getByLabel("Type PURGE to delete").fill("PURGE");
+  await panel.getByLabel("Type PURGE to Delete").fill("PURGE");
   await page.screenshot({ path: "test-results/seen/admin-belt-and-records.png" });
   await remove.click();
   await expect(
@@ -182,18 +182,18 @@ test("Belt and Records: each purge shows what it deletes and needs PURGE; Reset 
     path: "purge",
     body: { scope: "player", userId: pat, confirm: "PURGE" },
   });
-  await expect(panel.getByLabel("Type PURGE to delete")).toHaveValue("");
+  await expect(panel.getByLabel("Type PURGE to Delete")).toHaveValue("");
 
   // Games before a date.
-  await panel.locator(".pa-choice", { hasText: "Games before a date" }).click();
-  await panel.getByLabel("Games that ended before").fill("2026-11-01");
+  await panel.locator(".pa-choice", { hasText: "Games Before a Date" }).click();
+  await panel.getByLabel("Games That Ended Before").fill("2026-11-01");
   await expect(preview).toHaveText(
     "Delete 112 games that ended before Nov 1 and their recordings.",
   );
 
   // A fresh start: the server's real counts (nothing is deleted here).
   const fresh = page.waitForResponse((r) => r.url().endsWith("/api/admin/purge/preview"));
-  await panel.locator(".pa-choice", { hasText: "Fresh start" }).click();
+  await panel.locator(".pa-choice", { hasText: "Fresh Start" }).click();
   const real = (await (await fresh).json()) as { games?: number; accountsKept?: number };
   // Its own numbers, never the date choice's left over (they once flashed up together).
   await expect(preview).toContainText(`Delete ${(real.games ?? 0).toLocaleString("en")} game`);

@@ -188,7 +188,7 @@ describe("F-0222-D · the old question bar's questions in the standard windows",
     noBar(c);
     const win = c.querySelector<HTMLElement>('.gs-win[data-kind="chooseCardName"]')!;
     expect(win).toBeTruthy();
-    expect(win.querySelector(".gs-win-title")!.textContent).toBe("Name a card");
+    expect(win.querySelector(".gs-win-title")!.textContent).toBe("Name a Card");
     expect(win.querySelector<HTMLInputElement>("input.gs-name-search")!.placeholder).toBe(
       "Type any card's name",
     );

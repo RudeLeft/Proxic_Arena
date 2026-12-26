@@ -238,9 +238,9 @@ describe("the play log on the page", () => {
     const { chat, c } = screen();
     open(chat());
     expect(tab(chat(), /^Chat/).classList.contains("gs-cw-tab-on")).toBe(true);
-    fireEvent.click(tab(chat(), /^Play log/));
+    fireEvent.click(tab(chat(), /^Play Log/));
     const log = chat().querySelector<HTMLElement>(".gs-log-lines")!;
-    expect(text(log.querySelector(".gs-log-head")!)).toBe("Turn 5, Alice(your turn)");
+    expect(text(log.querySelector(".gs-log-head")!)).toBe("Turn 5, Alice(Your turn)");
     const rows = [...log.querySelectorAll(".gs-log-ent")].map(text);
     expect(rows).toEqual([
       "Alice drew Lightning Bolt",
@@ -260,8 +260,8 @@ describe("the play log on the page", () => {
   it("filters to spells and combat", () => {
     const { chat } = screen();
     open(chat());
-    fireEvent.click(tab(chat(), /^Play log/));
-    fireEvent.click(within(chat()).getByRole("button", { name: "Spells and combat" }));
+    fireEvent.click(tab(chat(), /^Play Log/));
+    fireEvent.click(within(chat()).getByRole("button", { name: "Spells and Combat" }));
     const rows = [...chat().querySelectorAll(".gs-log-ent")].map(text);
     expect(rows).toEqual(["Alice cast Lightning Bolt targeting Bob's Grizzly Bears"]);
     fireEvent.click(within(chat()).getByRole("button", { name: "Everything" }));
@@ -274,10 +274,10 @@ describe("the play log on the page", () => {
     expect(chat().querySelector(".gs-cw-cnt")).toBeNull();
     board(4, [line(5, 4, "damage", [bolt, " dealt 3 damage to ", bears])]);
     board(5, [line(6, 5, "death", [bears, " died"])]);
-    const plays = tab(chat(), /^Play log/);
+    const plays = tab(chat(), /^Play Log/);
     expect(plays.querySelector(".gs-cw-cnt-grey")!.textContent).toBe("2");
     fireEvent.click(plays);
-    expect(tab(chat(), /^Play log/).querySelector(".gs-cw-cnt")).toBeNull();
+    expect(tab(chat(), /^Play Log/).querySelector(".gs-cw-cnt")).toBeNull();
     // Bob says something while the log is showing.
     lobbyBecomes({
       ...EMPTY_LOBBY,
@@ -321,7 +321,7 @@ describe("the play log on the page", () => {
   it("spec 0158: the game chat a refresh brings back is not new; a line after it is", () => {
     const { chat } = screen();
     open(chat());
-    fireEvent.click(tab(chat(), /^Play log/));
+    fireEvent.click(tab(chat(), /^Play Log/));
     const said = (id: string, old: boolean) => ({
       id,
       fromUserId: "u-2",
@@ -343,7 +343,7 @@ describe("the play log on the page", () => {
     vi.useFakeTimers();
     const { chat } = screen();
     open(chat());
-    fireEvent.click(tab(chat(), /^Play log/));
+    fireEvent.click(tab(chat(), /^Play Log/));
     // Bob casts: that board is HELD on screen a moment so it can be seen...
     const shock = {
       id: "stack:9",
@@ -366,13 +366,13 @@ describe("the play log on the page", () => {
   it("scrolls with the game, and offers Jump to latest when you scrolled up", () => {
     const { chat } = screen();
     open(chat());
-    fireEvent.click(tab(chat(), /^Play log/));
+    fireEvent.click(tab(chat(), /^Play Log/));
     const log = chat().querySelector<HTMLElement>(".gs-log-lines")!;
     Object.defineProperty(log, "scrollHeight", { configurable: true, value: 1000 });
     Object.defineProperty(log, "clientHeight", { configurable: true, value: 300 });
     log.scrollTop = 100;
     fireEvent.scroll(log);
-    const jump = within(chat()).getByRole("button", { name: "Jump to latest" });
+    const jump = within(chat()).getByRole("button", { name: "Jump to Latest" });
     fireEvent.click(jump);
     expect(log.scrollTop).toBe(1000);
     expect(within(chat()).queryByRole("button", { name: "Jump to latest" })).toBeNull();
@@ -475,7 +475,7 @@ describe("the window of its own (F-0064-D)", () => {
     fireEvent.click(noted(chat(), "Open the chat in its own window"));
     expect(doc.title).toBe("Game chat, Proxic Arena");
     const tabs = [...doc.querySelectorAll(".gs-cw-tabs button")];
-    expect(tabs.map(text)).toEqual(["Chat", "Play log"]);
+    expect(tabs.map(text)).toEqual(["Chat", "Play Log"]);
     expect(doc.querySelector('input[placeholder="Type a message…"]')).not.toBeNull();
     fireEvent.click(tabs[1]!);
     expect([...doc.querySelectorAll(".gs-log-ent")].map(text)).toContain(
