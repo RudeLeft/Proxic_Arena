@@ -213,8 +213,8 @@ Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. B
     player's status row", Decision 105 S6 A); its note says what it means. It is the
     player's, so it stays when she leaves.
 17. **The pages (Decision 107 S1 to S7, Canvas 45, spec 0244):**
-    - **Asking first (S1 A):** Sign out everywhere, Remove a computer, Make admin, Disable account,
-      Remove email settings, and Close room when somebody else is in it. "'No' comes first and says
+    - **Asking first (S1 A):** Sign out everywhere, Make admin, Disable account,
+      Remove email settings, and Close room when somebody else is in it (Remove a computer went with linked computers, spec 0291). "'No' comes first and says
       what you keep; 'yes' comes last and says what it does, red when risky, gold when not." One
       piece, `Ask.tsx`. The game's Concede window keeps its Canvas 44 look.
     - **Emails (S2 A):** "all nine emails in the one look, dark words on the gold button, a darker

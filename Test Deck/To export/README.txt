@@ -4,13 +4,12 @@ TEST DECKS (the lists; the exports stay on this computer only)
 These decklists rebuild the real-picture test material in "Test Deck".
 The pictures are Wizards card art, so the exported files are never put
 in git (AGENTS GIT-001). CI does not need any of this: it builds its own
-picture-free decks. The lists below are kept in git so the exports can
-be made again at any time.
+picture-free decks. The lists below are kept in git as the record of
+what each export holds.
 
-How to make them: Proxic Deck Builder 1.4.5 or later, File > Test Deck
-Export. (Not 1.4.4: its export adds back faces and other printings, and
-the tests count pictures exactly. Not "Send to Arena": that fills the
-Deck Depot, not a file.)
+They were made with the Windows Deck Builder's File > Test Deck Export,
+taken out of that app on 2026-11-04; the app itself was retired on
+2026-12-26. Nothing makes them now, so keep the exported files.
 
 The export is a .zip holding the decklist (named from the list's first
 "// Name" line) and real_cards/, one PNG of the FRONT face of each
@@ -42,4 +41,4 @@ different card.
 Everything else in Test Deck (ci-deck.zip, the numbers, loyalty, crop
 decks and the rest) is built by the project itself, no export needed:
     node scripts/make-ci-deck.mjs "Test Deck/<name>.zip" protocol/fixtures/<folder> [flags]
-with the exact pairs listed in .github/workflows/ci.yml.
+with the exact pairs listed in ci/decks.json.
