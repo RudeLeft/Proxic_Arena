@@ -7,7 +7,7 @@
 // 2026-10-28).
 
 import { Sign } from "./Sign";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useState, type FormEvent } from "react";
 import { LoadFailed, useRead } from "./LoadState";
 import { apiFetch } from "./auth";
 
@@ -54,7 +54,8 @@ export function AccountEmail() {
   });
 
   // The link may have been opened in another tab: look again on coming back.
-  useEffect(() => {
+  // A layout effect, so it listens from the moment the line is on the page.
+  useLayoutEffect(() => {
     if (!waiting) return undefined;
     const look = () => void again();
     window.addEventListener("focus", look);
