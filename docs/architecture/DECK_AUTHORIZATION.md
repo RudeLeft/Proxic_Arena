@@ -54,6 +54,8 @@ answer** (§4.65). The caller must not be able to tell them apart.
 | `mayView()` — detail, entries, artwork | yes | yes | no |
 | `mayUse()` — play it (§4.47) | yes | yes | no |
 | `mayManage()` — share and revoke (`DeckSharing`); delete, the share list, rename and change its icon (`DeckRoutes.kt`, `DeckShareRoutes.kt`, `DeckRenameRoutes.kt`, `DeckIconRoutes.kt`) test for `OWNER` directly, with the same answer | yes | no | no |
+| Edit a Copy, Print Proxies (the owner's button is Edit) | yes | yes | no |
+| Save another printing from the print window (spec 0279) | yes | administrators only | no |
 
 Three states rather than a boolean, because "may view" and "may
 delete" have different answers for a recipient, and a boolean forces
@@ -72,6 +74,7 @@ drift apart.
 | recipient tries to delete | `403` | §4.66 — they can see it, so `404` would be a lie they could disprove |
 | recipient tries to share | `403` | §4.24 |
 | recipient tries to rename it or change its icon | `403` | as delete |
+| recipient, not an administrator, saves another printing | `409 NOT_DECK_OWNER` | the pick is used for that PDF only |
 | recipient asks who else holds it | `403`, no names | §4.99 |
 | asset not in that deck | `404` | §4.68 |
 
@@ -151,6 +154,8 @@ seeing an opponent's card grants nothing here. See
 
 - **No ownership transfer** (§4.17).
 - **No admin override** (§4.49, §4.50) — proven by test, not asserted.
+  One exception: an administrator a deck is shared with may change a
+  printing in it (spec 0279, `DeckReprint.kt`).
 - **No public or anonymous sharing** (§4.39, §4.40). Every share
   names an account.
 - **No re-sharing** (§4.24). A recipient cannot pass a deck on.

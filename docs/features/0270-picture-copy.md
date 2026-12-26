@@ -6,6 +6,8 @@
 147's changes to it. The Admin look follows Canvas 73 (Decision 144 q3 A: a bar and the numbers with Stop / Resume, the
 50 GB floor notice, the done notice; q4 B: the red dot) and Canvas 75 q4 A (three extra lines, spelled out).
 
+*(2026-12-26, a documentation check: the panel's words were changed by spec 0281, 1.125.2.)*
+
 What Decision 147 changes from the paper: the pictures **keep Scryfall's see-through corners** (no fill colour), and
 every frame that holds a card picture on a page rounds to the card's own curve (q1 E); WebP 90 / 80 stays (q2 A); a
 printing not copied yet shows an empty card frame with a small spinning ring until its picture arrives (q3 B); the

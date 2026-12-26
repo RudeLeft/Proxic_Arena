@@ -13,9 +13,10 @@ and how it is served. Written from `MatchArt.kt`, `MatchRecords.kt`,
 > `GET /api/pictures/{sha}` (`?size=full` for the close-up), which any
 > signed-in player may load (owner D1), with `private` caching so
 > Cloudflare keeps nothing (D2). What still holds: a snapshot names a
-> picture (`art`, `crop`) only for a card this viewer may identify, so a
-> player learns an address only by being shown the card; a hidden card's
-> picture is never named. What changed: an address, once known, keeps
+> picture (`art`, `crop`) only for a card this viewer may identify, so it
+> never says which picture a hidden card has. (Since spec 0270 any
+> printing's picture can be loaded by its printing id,
+> `/api/card-pictures/{printingId}`, which says nothing about a game.) What changed: an address, once known, keeps
 > working for any signed-in player, beyond the match. The match route
 > below still answers with its per-viewer check, for a page opened before
 > the update. Card pictures are Scryfall's public card images.
@@ -59,11 +60,12 @@ printing (`MatchArt.stackArt`).
 
 ### Match-scoped reference
 
-The server adds `art: <sha256>` to a card in a viewer's snapshot when
-that card is `known` and an asset exists for it, and `crop: <sha256>`
-when the deck brought that card's art crop (spec 0051). **Sending it is
-the grant:** each viewer's set of fetchable assets is built from exactly the
-references its own snapshots carried (`MatchArt.shown[seat]`).
+The server adds `art: <sha256>` to a card in a viewer's snapshot when that
+card is `known` and an asset exists for it, and `crop: <sha256>` when the
+deck brought that card's art crop (spec 0051), and `backArt: <sha256>` for a
+two-faced card's other face (spec 0187). **Sending it is the grant:** each
+viewer's set of fetchable assets is built from exactly the references its
+own snapshots carried (`MatchArt.shown[seat]`).
 
 ### Viewer authorization and retrieval
 
@@ -148,6 +150,6 @@ since spec 0052 (`/api/pictures/{sha}`) does not end (above).
 Separate on purpose. Seeing an opponent's card during a match grants
 **no** access to their deck: the Deck Depot's image route still requires
 owning or being shared the deck, and this route serves only what this
-match has shown you (§6.122, §6.129). Being shown four cards lets you
-fetch four images, not the package -- through `/api/pictures/` too,
-since an address is learned only by being shown the card (spec 0052).
+match has shown you (§6.122, §6.129). Being shown four cards tells you
+four cards, not the package: the match names no other picture. (Any
+printing's picture is open to a signed-in player since spec 0270.)

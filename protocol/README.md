@@ -134,12 +134,12 @@ extraCombats spec 0252: the combat phases still waiting this turn past the
              one under way; absent when none. Public
 skipped      spec 0213: the steps a replacement skipped this turn (Eon
              Hub's "skip their upkeep steps"), absent when none:
-             [{step, from?, says?}]; step: Forge's phase name ("UPKEEP"),
+             [{step, from?, card?}]; step: Forge's phase name ("UPKEEP"),
              recorded when the game's BeginPhase replacement is chosen and
              taken back if that step begins after all; from: the
-             replacement's card, only when face up in a public zone; says:
-             its own words, only with from. Cleared at the next turn.
-             Public; about 70 bytes
+             replacement's card, only when face up in a public zone; card:
+             its id ("card:N"), for the note's picture (spec 0250), only
+             with from. Cleared at the next turn. Public; about 70 bytes
 card.printing  "SET/NUMBER" Forge built the card from, e.g. "M10/242"
              (P6-BD). Only for a card this viewer may identify. A
              token has no real printing: Forge's token answers its
@@ -304,8 +304,9 @@ player.coolness           spec 0242: how cool the player is, in percent
                           when she leaves; absent at 0. Public.
                           Fixture: `fixtures/numbers/coolness.json`
 player.dungeonsCompleted  one dungeon name per completion; public. Spec
-                          0220 (Decision 95 S3 A): the plate's map sigil,
-                          its count, and its note naming them
+                          0220 (Decision 95 S3 A); since spec 0250 the
+                          plate's Dungeon row, its number and its note
+                          naming them
 player.command            a dungeon carries its room:
                           "Undercity (room: Lost Well)"; "The Ring"
                           once the Ring has tempted the player
@@ -830,7 +831,7 @@ arrange.number            on a number question (announceRequirements,
                           optional extra cost paid that many times, Taste
                           of Paradise, the Adversaries, Primitive Justice,
                           options "None" / "Pay it once" / "Pay it twice"
-                          / "Pay it three times", each priced, its pass
+                          / "Pay it 3 times", each priced, its pass
                           kept, `each` the cost paid once; spec 0204;
                           "votes": two or more extra votes, Ballot Brokers,
                           spec 0243, `says` the cards that give them; one
@@ -865,6 +866,9 @@ arrange.targets           on every target question (chooseTargetsFor):
                           page keeps that mode's line beside the big card
                           (its short window otherwise drops the card's
                           sentence)
+                          Spec 0267 item 5: perTarget, what each target after
+                          the first adds to the cost ("{1}" for Fireball);
+                          absent when nothing
                           Spec 0266 item 3: least and most, the game's own
                           counts of targets (Forge's min and max, the max
                           held to what can be divided), so the window says
@@ -1015,9 +1019,10 @@ card.manaCost             the printed mana cost of the face that is up
                           ("{1}{R}"); a stack entry has its own
 card.counterFrom          spec 0045: where its counters came from, oldest
                           first; absent when not known
-card.harnessed            true on a harnessed permanent
-card.protector            on a battle, the seat that protects it
-card.onceOnly             its once-only abilities, and whether each is used
+card.states.harnessed     true on a harnessed permanent
+card.states.protector     on a battle, the seat that protects it
+card.states.onceOnly      its once-only abilities, [{kind "exhaust" |
+                          "powerUp", text, used}]; absent until one is used
 card.pairedWith           spec 0111: on a soulbond-paired permanent, its
                           partner's id ("card:N", the snapshot's own id,
                           PROTO-001), from Forge's current pair
@@ -1912,15 +1917,16 @@ out); `groups-5c` carries one for the four sideboard groups.
 decklist                  a `// Sideboard` line, then card lines: the sideboard.
                           `// Sideboard` and `// Tokens` each end the other's
                           section (DeckListParser)
-GET /api/deck-rules       format.sideboard was false; now {maxCards 15,
+deck rules (DeckRules.kt; the address /api/deck-rules went with spec 0291)
+                          format.sideboard was false; now {maxCards 15,
                           copiesCountWithMain true, companionCounts true,
                           marker "// Sideboard", onlyWhenUsed true, leftOutNote
                           "Sideboard left out: nothing in this deck uses it."};
-                          pool revision 4: a card that uses a sideboard carries
+                          since pool revision 4 (now 5): a card that uses a sideboard carries
                           sideboard "USES" (it reaches outside the game or puts
                           a card there) or "COMPANION" (worker CardPool,
                           ForgeRuntime.Resolution.sideboardUse)
-import answer             (POST /api/decks/import, POST /api/deck-builder/decks)
+import answer             (POST /api/decks/import)
                           gains sideboardCards (kept, 0 when left out) and notes
                           (today only leftOutNote)
 GET /api/decks/{id}       entries[i].sideboard true on a sideboard line
@@ -1961,7 +1967,7 @@ Arena at random and the game deals 3 (`docs/features/0218-stickers.md`, OPEN_FOR
 answer. Fixture: `protocol/fixtures/stickers-deck` (four _____ Goblin).
 
 ```text
-GET /api/deck-rules       pool revision 5: sticker cards are in the pool as any card
+deck rules document       pool revision 5: sticker cards are in the pool as any card
 worker START_GAME         the worker gives a deck with a sticker card its ten
                           sheets (ForgeRuntime.giveStickerSheets); TEST ONLY:
                           labDeal.stickerSheets names them (behind --lab-deal)
@@ -1970,8 +1976,9 @@ snapshot.players[i].stickerSheets
                           (CR 123.2c): [{name, stickers: [{slot, kind "name" |
                           "art" | "ability" | "pt", word | text | power and
                           toughness, tickets (ability and pt), used true}]}];
-                          absent with no sheets. The page shows them only in the
-                          sticker window (Q4 C)
+                          absent with no sheets. The page shows them in the
+                          sticker window (Q4 C) and, since spec 0250, from the
+                          Stickers row on that player's plate, to look at only
 card.printedName          a KNOWN card renamed by a name sticker: its printed name
                           (the picture's name; name is the new one). Never on a
                           face-down card

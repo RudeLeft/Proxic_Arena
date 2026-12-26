@@ -61,7 +61,7 @@ when the room closes, or when one of the two has been offline 60 seconds
 Still forbidden: friends, friend requests, a social graph and public
 invite URLs (§5.13). The room list is the one loosening: spec 0016 (R1)
 shows every room to everyone as a card with its seats, and a player in
-no room may **Ask to join** one with an open seat (R3); the host accepts
+no room may **Ask to Join** one with an open seat (R3); the host accepts
 or declines. There is still no code to type and no link that admits
 anybody. **Players** lists every active account (`PLAYERS`: name,
 picture, when last seen) and which of them are online and away right
@@ -349,16 +349,15 @@ are server settings (`PROXIC_ROOM_ALONE_MINUTES`,
 `PROXIC_ROOM_TOGETHER_MINUTES`, `PROXIC_AWAY_MINUTES`,
 `PROXIC_ROOM_WARNING_MINUTES`; `ServerConfig`, `RoomTimeouts`).
 
-Activity is joining, leaving, configuring, selecting a deck, readying,
-a host action (§5.124), "Keep it open", and -- at most once a minute --
-sending an invitation or a lobby chat line or reaction from one of the
-room's members. A game starting and a game ending write it too (a room
-back from a game starts a fresh clock), as do a seat losing access to
-its deck, a failed preflight clearing seats, and an away guest being
-taken out.
-**A browser holding a socket open is not activity** — that is why
-`last_activity_at` is written by those operations and never by the
-heartbeat.
+Activity is joining, leaving, configuring, selecting a deck, readying, a
+host action (§5.124), "Keep It Open", and -- at most once a minute --
+sending an invitation or a lobby chat line from one of the room's
+members (a reaction does not count). A game starting and a game ending
+write it too (a room back from a game starts a fresh clock), as do a
+seat losing access to its deck, a failed preflight clearing seats, and
+an away guest being taken out. **A browser holding a socket open is not
+activity** — that is why `last_activity_at` is written by those
+operations and never by the heartbeat.
 
 A sweep every minute closes them (`ROOM_CLOSED` with reason `IDLE_30`,
 `IDLE_120` or `HOST_AWAY`; a guest taken out gets `ROOM_REMOVED`,

@@ -178,10 +178,11 @@ Every frame the server sends is a Phase 1 envelope:
 ```
 
 The browser's frames carry only `type` and their fields (`{"type":
-"PING"}`), and the server reads only `type`. Since spec 0260
+"PING"}`), and the
+server reads those, never a `protocolVersion`. Since spec 0260
 item 9 the lobby page checks `protocolVersion` on every frame: a frame of
-another version is not acted on, and the page shows its "Proxic Arena has
-been updated" notice with Reload (`protocol.ts` `otherProtocol`,
+another version is not acted on, and the page shows its "Proxic Arena Has
+Been Updated" notice with Reload (`protocol.ts` `otherProtocol`,
 `updateReload.ts` `serverIsNewer`). The Admin page checks
 `/api/version`'s `protocolVersion` (`status.ts` `versionState`); no page
 has opened the foundation socket (`/ws/system`) since spec 0244, though
@@ -241,8 +242,8 @@ Anything else is answered `ERROR` / `UNKNOWN_TYPE`.
 | `SESSION_ENDED` | your session was revoked | the connection |
 | `UPDATE_WAITING` | `on`: whether the update hold is on (spec 0056; since spec 0146 "Update coming", also on by itself when a newer release is published, or while the server waits for games before a stop) -- while it is, no room opens and no new game starts and the room says why; a room with no game closes 10 minutes in (`ROOMS`' `updateClosesAt`); every page shows the Update notice until it is off (spec 0153; a player in a game only, before it). Sent on every connect, and to everybody when it changes (with `ROOMS` again) | every connection |
 | `RENAMED` | an administrator changed your display name (`displayName`): told once, at once if you are here, else on your next connect (spec 0041 Amendment 3) | every tab of that user |
-| `VOICE` | spec 0155, only when the server has Discord settings (Admin's Discord box, else the settings file): `voice` = `{available, lobbyUrl, inviteUrl, live, people: [{id, name, face}], tables: [{roomId, url}]}`. `available` false (Discord down, or not set up properly) hides the Voice Chat box and every voice button (JOIN ROOM VOICE CHAT, the game menu's Join voice; spec 0157's words); `live` false is "Voice list unavailable". `people` are the Lobby voice channel's, by their **Discord** names (never their Arena names, even when linked, spec 0156), in the order they came in; `face` is this server's copy of their picture (`GET /api/voice/faces/{id}`, signed in, only for somebody in voice now). `tables` gives each open room's own channel. Links are `https://discord.com/channels/{server}/{channel}`. Sent on connect and to everybody whenever it changes; spec 0155 Amendment 1: a Save or Turn Discord off in Admin's Discord box sends everybody `available` false at once (then, after a Save, the new channels when they are ready), and once off, nothing on connect | every connection |
-| `VOICE_YOU` | spec 0156, only to a player who linked their Discord (Account → Discord), and only while Discord is on: `you` = `{linked, where, roomId}`, `where` one of `LOBBY`, `TABLE` (an open room's channel; `roomId` is that room), `OTHER` (any other channel) or `NONE`. Their own room's JOIN ROOM VOICE CHAT and the game menu's Join voice read it before the click: `LOBBY` or `TABLE` (not their own) means the click asks the bot to move them (`POST /api/voice/move`), and no Discord window opens; anything else opens Discord as before. Sent on connect and whenever it changes; `linked: false` once, after Unlink. Nobody else is ever told | every tab of that user |
+| `VOICE` | spec 0155, only when the server has Discord settings (Admin's Discord box, else the settings file): `voice` = `{available, lobbyUrl, inviteUrl, live, people: [{id, name, face}], tables: [{roomId, url}]}`. `available` false (Discord down, or not set up properly) hides the Voice Chat box and every voice button (Join Room Voice Chat, the game menu's Join Voice; spec 0157's words); `live` false is "Voice list unavailable". `people` are the Lobby voice channel's, by their **Discord** names (never their Arena names, even when linked, spec 0156), in the order they came in; `face` is this server's copy of their picture (`GET /api/voice/faces/{id}`, signed in, only for somebody in voice now). `tables` gives each open room's own channel. Links are `https://discord.com/channels/{server}/{channel}`. Sent on connect and to everybody whenever it changes; spec 0155 Amendment 1: a Save or Turn Discord Off in Admin's Discord box sends everybody `available` false at once (then, after a Save, the new channels when they are ready), and once off, nothing on connect | every connection |
+| `VOICE_YOU` | spec 0156, only to a player who linked their Discord (Account → Discord), and only while Discord is on: `you` = `{linked, where, roomId}`, `where` one of `LOBBY`, `TABLE` (an open room's channel; `roomId` is that room), `OTHER` (any other channel) or `NONE`. Their own room's Join Room Voice Chat and the game menu's Join Voice read it before the click: `LOBBY` or `TABLE` (not their own) means the click asks the bot to move them (`POST /api/voice/move`), and no Discord window opens; anything else opens Discord as before. Sent on connect and whenever it changes; `linked: false` once, after Unlink. Nobody else is ever told | every tab of that user |
 
 `ROOM` is sent **once per member**, not once to all of them, because
 each member's copy names only their own deck.
@@ -258,17 +259,17 @@ update hold first listed it).
 A client that meets an unfamiliar reason should say something true and
 vague rather than show the code.
 
-**Spec 0054 (idle rooms close), additive only.** A room in the lobby
-closes after 30 minutes with nothing happening while the host is alone,
-2 hours with two players (server settings): `ROOM_CLOSED` reason
-`IDLE_<minutes>` (`IDLE_30`, `IDLE_120`). A host offline 10 minutes
-closes it: reason `HOST_AWAY`. A guest offline 10 minutes is taken out:
-`ROOM_REMOVED` reason `AWAY`. `ROOMS` entries add `warnsAt`, from
-when the room's members are warned; `clearsAt` is now the idle close.
-`POST /api/rooms/{roomId}/keep-open` (a member) starts the clock again
-and answers the room. A lobby chat line or reaction from a member of a
-room in the lobby also counts, at most once a minute, without moving the room's
-revision. `EXPIRED` is no longer sent (the 24-hour rule is gone).
+**Spec 0054 (idle rooms close), additive only.** A room in the lobby closes
+after 30 minutes with nothing happening while the host is alone, 2 hours with
+two players (server settings): `ROOM_CLOSED` reason `IDLE_<minutes>`
+(`IDLE_30`, `IDLE_120`). A host offline 10 minutes closes it: reason
+`HOST_AWAY`. A guest offline 10 minutes is taken out: `ROOM_REMOVED` reason
+`AWAY`. `ROOMS` entries add `warnsAt`, from when the room's members are warned;
+`clearsAt` is now the idle close. `POST /api/rooms/{roomId}/keep-open` (a
+member) starts the clock again and answers the room. A lobby chat line, or
+sending an invitation, from a member of a room in the lobby also counts, at
+most once a minute, without moving the room's revision. A reaction does not
+count. `EXPIRED` is no longer sent (the 24-hour rule is gone).
 
 **PHASE_07 additions (§7.64, Amendments 9 and 11), additive only:**
 

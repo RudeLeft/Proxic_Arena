@@ -98,7 +98,7 @@ they are in `local/notes/canvases/`.
 | Canvas 71 | v1 | `canvas-71-no-picture-printings/index.html` (`preview.png`, `shots/`) | Printings with no picture in the Deck Builder: the printings strip, the default printing, pasted lists, a card with no picture yet, old Depot decks, the print warning | picked (Decision 141) |
 | Canvas 72 | v1 | `canvas-72-tabs-and-gallery/index.html` (`preview.png`, `shots/`) | Two Deck Builder extras rethought: deck tabs against browser tabs, the Results Gallery against a size switch on the Pictures view | picked (Decision 142) |
 | Canvas 73 | v1 | `canvas-73-admin-card-status/index.html` (`preview.png`, `shots/`) | Phase 13 on the Admin page: where the card list and picture copy live, the card list line, the fill's progress, notices outside Admin | picked (Decision 144) |
-| Canvas 74 | v1 | `canvas-74-test-deep-dive/index.html` (`preview.png`) | The test deep dive: how often CI fails, the three causes, the open flakes, how big; the sort of every red run (section 5); step 2, the Mechanics Lab before main (section 6) | picked (Decision 146; spec 0269) |
+| Canvas 74 | v1 | `canvas-74-test-deep-dive/index.html` (`preview.png`) | The test deep dive: how often CI fails, the three causes, the open flakes, how big; the sort of every red run (section 5); step 2, the Mechanics Lab before main (section 6) | picked (section 6: Decision 146, spec 0269; 7: Decision 148, spec 0271; 8: Decision 152, spec 0276; 9-10: Decision 156, spec 0280; 11-13: spec 0280) |
 | Canvas 75 | v2 | `canvas-75-picture-copy/index.html` (`preview.png`, `shots/`) | Phase 13 step 2, the picture copy: the card's corners, picture quality, a printing not copied yet, the Admin page's picture lines | picked (Decision 147) |
 | Canvas 76 | v1 | `canvas-76-working-decks/index.html` (`preview.png`, `shots/`) | Phase 13 step 3, working decks: Edit and Edit a copy in Deck Depot, the "Saved" line, Update or Add as a new deck, refusals and waiting for a picture, "changed since" | picked (Decision 149) |
 | Canvas 77 | v2 | `canvas-77-deck-builder-page/index.html` (`preview.png`, `shots/`) | Phase 13 step 5, the Deck Builder page: column widths (redrawn after the owner asked for wider filters), Pictures size, a card in the results, List columns, printings and the close-up, Advanced filters, tags and counts | picked (Decision 150) |
@@ -106,12 +106,6 @@ they are in `local/notes/canvases/`.
 | Canvas 79 | v2 | `canvas-79-deck-stats/index.html` (`preview.png`, `shots/`) | Phase 13 step 7, deck stats: where they live (redrawn for the window after Q1), arrangement, the curve, symbols and sources, opening-hand lands, draw odds, the sample hand | picked (Decision 153) |
 | Canvas 80 | v1 | `canvas-80-decklists/index.html` (`preview.png`, `shots/`) | Phase 13 step 8, decklists in and out: where the buttons live, what a paste does, lines that name nothing and swaps, the downloaded file, dragging a file | picked (Decision 154) |
 | Canvas 81 | v1 | `canvas-81-proxy-printing/index.html` (`preview.png`, `shots/`) | Phase 13 step 9, proxy printing: where the button sits, the print window, tokens, a printing with no picture, progress and the finished PDF | picked (Decision 155) |
-
-*(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
-stopped at Canvas 49.)*
-
-Next free number: Canvas 93 (Canvas 74, the test deep dive, belongs to another chat). Numbers are never reused; a revised canvas is "Canvas N v2" and the
-old version is kept.
 | Canvas 82 | v1 | `canvas-82-card-check-words/index.html` | The Admin page's Card list steps while a check runs, and the Card pictures lines (why the two printing counts differ) | owner's A1 and own wording (Decision 157) |
 | Canvas 83 | v1 | `canvas-83-comparison/index.html` | Comparing cards (spec 0283) | Decision 160 |
 | Canvas 84 | v1 | `canvas-84-deck-tabs/index.html` | Deck tabs (spec 0284) | Decision 161 |
@@ -124,3 +118,8 @@ old version is kept.
 | Canvas 91 | v1 | `canvas-91-depot-builder/index.html` | Deck Depot leads to the Deck Builder; linked computers removed; the invitation email (spec 0291) | Decision 168 |
 | Canvas 92 | v1 | `canvas-92-nothing-missing/index.html` | What the Windows app has and Arena's Deck Builder lacks (specs 0292 and 0294) | Decision 169 |
 | Canvas 93 | v1 | `canvas-93-wider-columns/index.html` | Wider filters and deck columns on the Deck Builder (spec 0297) | Decision 172 |
+
+*(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
+stopped at Canvas 49.)*
+
+Next free number: Canvas 94. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.

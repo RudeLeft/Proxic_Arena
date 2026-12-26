@@ -19,11 +19,11 @@ picture in the folder (`Opt [J25].png`: the name before ` [SET]`; a two-faced
 card by its front face) gets that picture; every other card keeps its colour
 block. The script prints how many names it found.
 
-The pictures are made the way Proxic Deck Builder sends them (Arena specs
-0147 and 0165): WebP, quality 90, full size (Arena makes its own table copy),
-see-through corners filled with the card's border colour. Pillow does the
-encoding, so `python` with Pillow must be on the PATH (`PROXIC_PYTHON` names
-another).
+The pictures are made the way the retired Windows Deck Builder sent them
+(Arena specs 0147 and 0165): WebP, quality 90, full size (Arena makes its own
+table copy), see-through corners filled with the card's border colour. Pillow
+does the encoding, so `python` with Pillow must be on the PATH
+(`PROXIC_PYTHON` names another).
 
 ## Play the batch with it
 

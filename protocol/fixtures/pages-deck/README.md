@@ -20,10 +20,10 @@ Three packages are built from it:
   "The picture for Lightning Bolt is not a WebP file." (spec 0165; "... not a
   PNG, JPEG or WebP file." before).
 - `Test Deck/pages-old-pictures-deck.zip` (spec 0165), with PNG pictures as
-  Deck Builders before 1.4.8 sent them: sent through the Deck Builder's own
-  route, it is refused whole with the one sentence "This deck's pictures are
-  in an older format that Proxic Arena no longer takes. Update Proxic Deck
-  Builder to 1.4.9 or later, then send the deck again." (`OLD_PICTURE_FORMAT`).
+  Deck Builders before 1.4.8 sent them: sent to `POST /api/decks/import`, it is
+  refused whole with the one sentence "This deck's pictures are in an older
+  format that Proxic Arena no longer takes. Update Proxic Deck Builder to 1.4.9
+  or later, then send the deck again." (`OLD_PICTURE_FORMAT`).
 
 Used by `frontend/e2e/match-wording-pages.spec.ts`. CI builds all three with
 `scripts/make-ci-deck.mjs`:

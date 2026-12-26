@@ -554,7 +554,7 @@ The owner's decisions "D+F", "Tokens by the lands" and "Normal + Compact
   attackers' own pile (`ridersOf`, `matchRiders`).
 - **What piles.** A copy piles only with copies of the same card, and a
   prepared creature only with prepared ones (`identity`).
-- **Switch sides** hands each player's remembered rows to that player's side of
+- **Switch Sides** hands each player's remembered rows to that player's side of
   the screen (`Board.tsx` `ownSides`).
 
 `layout.test.ts` "the battlefield holds still (spec 0256)";

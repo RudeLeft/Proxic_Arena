@@ -3,6 +3,8 @@
 **Status:** Built and released in 1.124.0 (2026-12-24; migration V054). Departures and choices, each
 with its reason:
 
+*(2026-12-26, a documentation check: Gate A passed. Since spec 0282, 1.126.0, every player has the Deck Builder and Edit, so check 8 no longer holds.)*
+
 - Built decks have no package checksum (`package_sha256` made nullable, source "Deck Builder") rather than a content
   hash: the once-per-package rule is about packages, and a hash of the list would refuse Add as a new deck of an
   unchanged list.

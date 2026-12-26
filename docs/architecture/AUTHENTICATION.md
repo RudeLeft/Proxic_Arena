@@ -255,10 +255,9 @@ every browser ignores, and the value is untouched (`AuthRoutes.kt`).
 
 ## CSRF protection
 
-Two independent gates on every mutating request (POST/PUT/PATCH/
-DELETE) made with a session. The open POSTs -- sign-in, joining by
-invitation, a password reset, confirming a new email (spec 0154) and
-linking a computer -- have no session
+Two independent gates on every mutating request (POST/PUT/PATCH/DELETE)
+made with a session. The open POSTs -- sign-in, joining by invitation, a
+password reset and confirming a new email (spec 0154) -- have no session
 and so no CSRF cookie yet; they get the origin check (and a throttle)
 only. Signing out (`/api/auth/logout`) is behind both gates when it
 carries a session (it had neither until 2026-11-04, owner; a page
@@ -301,10 +300,9 @@ Docker's bridge address made every local sign-in take about 1.1 s
 until 2026-11-22 (Phase 11, P11-E9).
 
 A success clears the counter. Expired entries are evicted rather than
-accumulating. The Account page's "current password" on a password
-change counts under the same key (since 2026-11-18; below). The device
-link, invitation, reset and email-confirmation routes use the same
-throttle under keys of
+accumulating. The Account page's "current password" on a password change
+counts under the same key (since 2026-11-18; below). The invitation,
+reset and email-confirmation routes use the same throttle under keys of
 their own (a fixed name in place of the email).
 
 Keyed on the pair, not on the email alone, so that one attacker
@@ -425,10 +423,11 @@ The first administrator is created this way; see Step 5 of
 
 ## Expired-session cleanup
 
-A background sweep every 6 hours deletes `user_session` rows **30
-days past expiry** and evicts stale throttle entries. The first run
-is 5 minutes after boot, because startup is the busiest moment the
-server has.
+A background sweep every 6 hours deletes `user_session` rows **30 days
+past expiry** and evicts stale throttle entries; it also deletes old
+sign-in records, and reset, email-change and invitation links 30 days
+after they ended. The first run is 5 minutes after boot, because startup
+is the busiest moment the server has.
 
 It is housekeeping, not security: `authenticate` already refuses
 expired, revoked and disabled sessions, so if the sweep stopped
@@ -483,10 +482,10 @@ the lifetime of the process.
   (`PasswordHasher`: one per core, at least 2 and at most 8, 64 MB each) and with no
   database connection held.
 - **A change of several saves is one job** (spec 0241): a new password,
-  the reset links it cancels, the computers and the sessions it ends are
-  saved together or not at all, as are disabling an account and spending
-  a reset link (`Transactions.kt` `inTransaction`, the server's only
-  transaction; `OneJobTest`, `TransactionsTest`).
+  the reset links it cancels and the sessions it ends are saved together
+  or not at all, as are disabling an account and spending a reset link
+  (`Transactions.kt` `inTransaction`, the server's only transaction;
+  `OneJobTest`, `TransactionsTest`).
 - Logs carry connection id, session id and user id. Never the token:
   logs are copied, shipped and kept.
 
@@ -499,7 +498,7 @@ nothing else: it now needs a session, like `/api/version` and
 
 ## Password reset by email (spec 0026)
 
-An administrator clicks **Send password reset** on the Admin page; Arena
+An administrator clicks **Send Password Reset** on the Admin page; Arena
 emails the account's address a link (`/reset#<code>`) and the player
 chooses their own password. The Admin page has no way to set a password
 (owner 2026-10-28), and never shows the link.

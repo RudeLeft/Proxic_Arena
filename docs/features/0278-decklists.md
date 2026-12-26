@@ -8,6 +8,8 @@ printings swapped, every swap listed back). The canvas is `local/notes/canvases/
 "for the builder" lines give sizes and its Rakdos Goblins list is the worked example. Built on specs 0272 (working
 decks), 0273 (the card file), 0274 (the page) and 0275 (the deck column, side decks). Deck Depot does not change.
 
+*(2026-12-26, a documentation check: open to every player since spec 0282.)*
+
 ## What players see
 
 Only administrators until Gate A.

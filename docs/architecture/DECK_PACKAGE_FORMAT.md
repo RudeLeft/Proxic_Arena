@@ -1,7 +1,8 @@
 # Deck package format
 
-**The interoperability contract between Proxic Deck Builder and
-Proxic Arena.** PHASE_02 §2.11–§2.16.
+**The deck package the Windows Deck Builder sent Proxic Arena until it
+was retired (spec 0295; sending ended with spec 0291).** Arena's import still reads it; only Arena's
+tests send one now. PHASE_02 §2.11–§2.16.
 
 ```text
 Proxic Deck Builder
@@ -15,8 +16,9 @@ intends. The original shape was observed from a real export
 exercised by a test that imports it; each later addition (specs 0022,
 0051, 0053, 0147) is exercised by import tests of its own.
 
-The Windows Deck Builder was retired 2026-12-26 (AGENTS ISO-002). The page
-packs its decks in this format; it changes only with this document.
+The Windows Deck Builder was retired 2026-12-26 (AGENTS ISO-002). The Deck
+Builder page makes no package (`DECK_IMPORT_PIPELINE.md`, Put in Deck
+Depot).
 
 ---
 
@@ -85,10 +87,8 @@ format.pictures.cropFormats  ["jpeg", "webp"]          (art crops; spec 0161)
 A Deck Builder that finds no `cropFormats` sends JPEG crops (Deck
 Builder 1.4.9 sends WebP 80 crops when the list has `webp`).
 
-**Spec 0165 (step 2, owner 2026-12-07).** WebP only. The rules list it
-alone, in both fields; both fields stay, because a Deck Builder that
-finds either missing falls back to PNG (`formats`) or JPEG
-(`cropFormats`):
+**Spec 0165 (step 2, owner 2026-12-07).** WebP only. Until spec 0291 the
+deck rules told the Windows app so:
 
 ```text
 format.pictures   {"formats": ["webp"], "artCrops": true,
@@ -105,11 +105,11 @@ refused **whole** before anything is unpacked, by the names alone, with
 > takes. Update Proxic Deck Builder to 1.4.9 or later, then send the deck
 > again.
 
-The Deck Builder shows it in the red box at the top of its Proxic Arena
-Export window. Arena keeps each WebP as it came; nothing is converted.
-Pictures sent as PNG or JPEG before are WebP on the server since spec
-0161's one-time job, under the same address (the SHA-256 of the bytes
-first sent), so `pictures.json` and "which do you have" still find them.
+The Windows Deck Builder showed it in the red box at the top of its
+Proxic Arena Export window. Arena keeps each WebP as it came; nothing is
+converted. Pictures sent as PNG or JPEG before are WebP on the server
+since spec 0161's one-time job, under the same address (the SHA-256 of
+the bytes first sent), so `pictures.json` still finds them.
 
 Nothing else is permitted. A package containing any other member is
 rejected, including a nested archive, a stray `notes.txt`, or a file
@@ -126,10 +126,10 @@ silently would hand a player a deck they did not build.
 ### 2.1 Pictures already sent (spec 0022, 1.11.0)
 
 Arena keeps each picture it has been sent, by its SHA-256, for as long
-as a deck uses it (a picture no deck has used for 30 days is deleted by
-the weekly clean-up, `PictureCleanup`, spec 0052). A
-package may leave out a picture the player's own decks already hold,
-naming it in `pictures.json` instead:
+as a deck or the picture copy (spec 0270) uses it (one neither has used
+for 30 days is deleted by the weekly clean-up, `PictureCleanup`, spec
+0052). A package may leave out a picture the player's own decks already
+hold, naming it in `pictures.json` instead:
 
 ```json
 {"real_cards/Lightning Bolt [LEA].webp": "<sha-256 of the picture as first sent>"}
@@ -375,10 +375,10 @@ e.g. real_cards/Mountain [DD1-60].webp  for  6 Mountain [DD1:60]
   everything before the first `-` (set codes never hold one), the
   collector number the rest.
 - A deck line wears its own printing's picture (and crop) when the
-  package brought one, else the name's (§5.2). Deck Builder sends the
+  package brought one, else the name's (§5.2). Deck Builder sent the
   deck's first printing of a name as the name's picture and each other
-  printing this way, only to an Arena whose deck rules say
-  `format.pictures.printings: true`.
+  printing this way (until spec 0291 the deck rules said Arena takes
+  them).
 - Arena also asks Forge about each printing separately, so each line
   keeps the printing Forge plays for it (`resolved_set`,
   `resolved_number`), and a game shows each card's own picture.
@@ -471,16 +471,15 @@ Rats and similar — are **not** exempt (owner decision 2026-10-15).
 
 ## 9. Changing this contract
 
-Deck Builder is a separate project and Arena cannot change it
-(§2.7). If a future export needs a different shape:
+No program sends this format now except Arena's tests. If it ever
+changes:
 
-1. Update this document first, from a real export.
+1. Update this document first.
 2. Arena's parser follows the document.
 3. Arena keeps accepting the previous shape until no package of it
    remains.
 
-If inspection ever shows the package lacks information Arena needs,
-§2.7 requires stopping and asking the owner rather than inferring.
+
 
 ---
 

@@ -173,12 +173,12 @@ old files kept 30 days in `art/retired/`). See
 `docs/features/0161-card-pictures-webp-only-step-1.md`.
 
 **Since spec 0165 (step 2, owner 2026-12-07)** Arena takes WebP pictures
-and art crops only: the deck rules list `webp` alone in
-`format.pictures.formats` and `cropFormats`, and a deck carrying (or
-naming in `pictures.json`) a PNG or JPEG card picture or art crop is
-refused whole, with one sentence asking for Deck Builder 1.4.9 or later
-(`OLD_PICTURE_FORMAT`, `deck/OldPictures.kt`). Nothing is converted any
-more: each WebP is kept as it came. See
+and art crops only: the deck rules listed `webp` alone (until spec
+0291) in `format.pictures.formats` and `cropFormats`, and a deck
+carrying (or naming in `pictures.json`) a PNG or JPEG card picture or
+art crop is refused whole, with one sentence asking for Deck Builder
+1.4.9 or later (`OLD_PICTURE_FORMAT`, `deck/OldPictures.kt`). Nothing
+is converted any more: each WebP is kept as it came. See
 `docs/features/0165-card-pictures-webp-only-step-2.md`.
 
 ---
@@ -264,7 +264,8 @@ authorization. Shared storage is an implementation detail; **access is
 still per match and per viewer**, and a player must not be able to
 enumerate art they have no right to see. (As built, spec 0052: one
 address, `/api/pictures/{sha}`, for any signed-in player; a hidden
-card's address is never sent, and there is no listing.)
+card's address is never sent. Since spec 0270 any printing's picture can
+also be loaded by its printing id, which says nothing about a game.)
 
 ---
 

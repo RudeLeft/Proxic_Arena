@@ -31,6 +31,8 @@ live; AGENTS cites its standards. The bare names in it -- `PHASE_12_DECISIONS.md
 changes a standard is in `docs/decisions/DECISIONS.md`, and the item names it.)*
 *(2026-12-22, spec 0265: Decisions 132 and 133 (Canvases 63 and 64; no words over card pictures, the trigger popup)
 written into Standard 2 item 12, Standard 5 items 5, 6 and 9, Standard 6 item 5 and Standard 7 item 4.)*
+*(2026-12-25, Decisions 165 and 166: fonts and sizes are in `FONTS.md`, capital letters in `CAPITALS.md`. A button or
+window title quoted below in small letters is drawn in main words: "Keep This Hand?".)*
 
 ## Standard 1 — Battlefield layers and input (Gate 4; Decisions 18-22, 2026-12-09)
 
@@ -120,7 +122,7 @@ Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. B
 5. **One named colour list.** Every game-screen colour is a name from one list; a CI check (like
    `ci/check-layers.mjs`) fails the build on a loose colour on the game screen.
 6. **Fixed in every direction (Canvas 6 "common"):** one number bubble (today ten), close drawn one
-   way (today five), corners from a short list (today 39), the never-shipped "Inter" font removed,
+   way (today five), corners from a short list (today 39), the never-shipped "Inter" font removed (Decision 165, spec 0288: Inter is now the reading font; `FONTS.md`),
    the type-size check extended to `battlefield.css` and `font:` shorthands.
 7. **Kept:** the medallion faces, PEEK and "or hold Space", the bubble pointer, the act pill and
    its coin, the picture sizes (UI-008), the card-type frame colours, counters' colour plus
@@ -735,12 +737,12 @@ spec's gates; the records under "How the standards are checked" cover Standards 
    the hidden page header.
 4. **The "Not playable yet" mark (Decision 125 S12 item 22 and S17 A, A, the owner's own design; spec 0259 item 9):**
    the Lobby's red "Your deck needs attention" card says "Some cards in this deck can't be played yet. They're marked in
-   Deck Depot." with an OPEN DECK DEPOT button, and names no cards. Deck Depot marks each such card under its greyed
+   Deck Depot." with an Open Deck Depot button, and names no cards. Deck Depot marks each such card under its greyed
    picture, in the card's name line, in red: "Not playable yet" (Decision 132 Q3 A, spec 0265; was a red "NOT
    PLAYABLE YET" tag on the picture), and a red line under the deck's name names every one: "Can't be played yet:
    Oracle of the Alpha and Faceless Agent".
 5. **Lists name everything (Decision 124, spec 0257):** the owner: "Whenever we can avoid it we need to stay away from
-   N+ wording/options". The Lobby's Voice Chat faces strip ends "See all 11" (everyone, not "more"); Deck Depot's
+   N+ wording/options". The Lobby's Voice Chat faces strip ends "See All 11" (everyone, not "more"); Deck Depot's
    "Can't be played yet" line names every card, never "and N more" (item 4).
 
 ## How the standards are checked (Gate 9; Decisions 66-68, 80, 93)

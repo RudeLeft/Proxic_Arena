@@ -3,9 +3,9 @@
 With this done, the Arena makes a Discord voice channel for every room,
 named after the room, under a **Proxic Tables** category in your Discord
 server. Each room gets a **Join Room Voice Chat** button, and the game
-screen's menu a **Join voice** (spec 0157's words). One minute after a room closes, everyone still in its channel is
+screen's menu a **Join Voice** (spec 0157's words). One minute after a room closes, everyone still in its channel is
 moved to the permanent **Lobby** voice channel and the table's channel is
-deleted; when the host closes it (**Close room**), at once (spec 0156
+deleted; when the host closes it (**Close Room**), at once (spec 0156
 Amendment 1). The Lobby page gets a **Voice Chat** box above Chat that shows
 who is in the Lobby voice channel.
 
@@ -88,10 +88,10 @@ No terminal, no settings file, no restart.
 
 1. In the Arena, signed in as an administrator: **Admin** → **Server and
    Checks**. Under the checks is the **Discord** box.
-2. **Bot key**: paste the key from step 5. (The box shows dots; that is
+2. **Bot Key**: paste the key from step 5. (The box shows dots; that is
    right.)
 3. **Server ID**: paste the ID from step 3.
-4. **Invite link (optional)**: the link from step 8; you can add it later.
+4. **Invite Link (Optional)**: the link from step 8; you can add it later.
 5. **Save**. Within a few seconds the badge beside **Discord** turns
    **Connected**.
 
@@ -104,19 +104,19 @@ new key, paste it in and **Save**.
 `PROXIC_DISCORD_SERVER_ID` and `PROXIC_DISCORD_INVITE_URL` still work while
 the box has never been saved (the box then says the settings come from the
 server's settings file). Once the box is saved, even with **Turn Discord
-off**, the box wins and those lines are ignored.
+Off**, the box wins and those lines are ignored.
 
 ## 8. An invitation link for players
 
 Players need to be in your Discord server once before a voice button can take
 them into a channel. The Voice Chat box shows them this link
-("First time? Join the Proxic Discord server first.").
+("First time? Join the Proxic Discord Server first.").
 
 1. In Discord, **right-click your server's icon** → **Invite People**.
 2. **Edit invite link** (small, at the bottom): **Expire After: Never**,
    **Max Number of Uses: No limit** → **Generate a New Link**.
 3. **Copy** it (it looks like `https://discord.gg/AbCdEf`), paste it
-   into the Discord box's **Invite link** (step 7) and **Save**.
+   into the Discord box's **Invite Link** (step 7) and **Save**.
 
 ## 9. Check it works
 
@@ -141,7 +141,7 @@ If the Discord box says **Problem**, it says what:
 | ... Missing Access, code 50001 (or Unknown Guild, 10004) | The bot is not in that server: invite it (step 6), or check the ID. |
 | Discord did not answer / is limiting how fast we call it | Discord is down or busy; the Arena tries again by itself. |
 
-To switch it off: **Turn Discord off** in the box (it asks first). Voice
+To switch it off: **Turn Discord Off** in the box (it asks first). Voice
 hides everywhere at once, as if it was never set up. The channels already
 made stay in Discord until you delete them. (It also empties the Client
 Secret of step 10.)
@@ -150,14 +150,14 @@ Secret of step 10.)
 
 With this, players get a **Link Discord** button on their Account page.
 Once linked, a player who is in **Lobby** voice and clicks **Join Room
-Voice Chat** in their own room (or **Join voice** in the game menu) is
+Voice Chat** in their own room (or **Join Voice** in the game menu) is
 moved into the table's voice by the bot, with no Discord window. Leaving
 the room puts them back in Lobby. Nobody is ever moved without clicking
 one of those first, and nobody is pulled out of any
 other channel (a music channel, say).
 
 1. In the Arena: **Admin** → **Server and Checks** → the **Discord** box.
-   Under the other boxes is **Redirect address**: press **Copy** beside
+   Under the other boxes is **Redirect Address**: press **Copy** beside
    it.
 2. In your browser, <https://discord.com/developers/applications> → your
    **Proxic Arena** app → on the left, **OAuth2**.

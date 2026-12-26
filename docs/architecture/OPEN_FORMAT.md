@@ -82,11 +82,12 @@ Forge's Constructed has a **minimum of 60 and no maximum**; Open Format
 has a **maximum of 100** (65 until 2026-11-01). These are not the same rule, so Proxic cannot
 simply delegate deck validation to `DeckFormat.Constructed`.
 
-**Deck legality is a Proxic concern, enforced at import (Phase 2) and
-at match setup (Phase 5).** This does not violate the "Forge owns the
-rules" boundary: deck *construction* legality is a format policy, while
-Forge remains sole authority for everything that happens once the game
-starts. Phase 2 already treats structural validation as Proxic's job.
+**Deck legality is a Proxic concern, enforced at import (Phase 2), at
+Put in Deck Depot (spec 0272) and at match setup (Phase 5).** This does
+not violate the "Forge owns the rules" boundary: deck *construction*
+legality is a format policy, while Forge remains sole authority for
+everything that happens once the game starts. Phase 2 already treats
+structural validation as Proxic's job.
 
 ---
 
@@ -153,8 +154,9 @@ Supersedes §4.2 (spec 0215, `docs/features/0215-optional-sideboard.md`).
   the send is told -- which keeps §4.2's reason.
 - In a game: hidden from the other player (R4), never swapped between
   games (R5: a match is one game), a wish offers only what it can take
-  (R6). Who checks what: import (`OpenFormat`, `DeckImporter`) the size,
-  copies and use; the Forge worker the game.
+  (R6). Who checks what: import and Put in Deck Depot (`OpenFormat`,
+  `DeckImporter`, `WorkingDeckCheck`) the size, copies and use; the
+  Forge worker the game.
 
 ### 4.2b Sticker sheets come with a sticker deck — CONFIRMED
 

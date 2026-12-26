@@ -10,6 +10,8 @@ no same-day retry after a broken download; the daily check at 4 AM Mountain Time
 forbade Arena talking to Scryfall or using the Windows Deck Builder's files removed; the weekly check for new Scryfall
 words built now, as a weekly GitHub job (item 11).
 
+*(2026-12-26, a documentation check: the panel's words were changed by spec 0281, 1.125.2.)*
+
 The research is `local/notes/deck-builder-in-arena/card-data.md` and `online-checks.md` (Scryfall's rules, read
 2026-12-23). The Windows Deck Builder's card-data code (`Proxic_Deck_Builder/mtgdb/database/`: `bulk_import.py`,
 `semantics.py`, `sync.py`, `schema.py`) and its weekly check (`tests/taxonomy_audit.py`,

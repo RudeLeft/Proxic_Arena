@@ -70,28 +70,30 @@ cleanup ────────────────────────
 Since Phase 13 a deck also reaches Deck Depot from the Deck Builder page (`WorkingDeckPut`), with
 no package. Its list is the working deck's lines; its pictures come from the picture copy
 (`card_picture`, fetched then for a printing not copied yet) or, for a deck that came from Deck
-Depot, the pictures that deck already wears. The checks are the import's own, in the same order
-and with the same player words: `OpenFormat.certainViolations`, `DeckNames.taken`, `CardResolver`,
-`SideboardUse`, `legalityByForge`, `cardsRefused`; then a card with no picture (a printing with
-none is refused by name; a card no printing has one of yet waits for it). It writes the same rows
-through `saveDeck` / `saveDeckLines` (`DeckRows.kt`) in one transaction, or for an **Update**
-replaces the Depot deck's lines, back faces and crops in place (same id; tokens kept).
+Depot, the pictures that deck already wears. The checks are the import's own, with the same player
+words. First, a card still waiting for its picture is refused (`PICTURE_WAITING`); then
+`OpenFormat.certainViolations`, `DeckNames.taken`, `CardResolver`, `SideboardUse`,
+`legalityByForge`, `cardsRefused`; last, a printing with no picture is refused by name
+(`PICTURE_MISSING`). It writes the same rows through `saveDeck` / `saveDeckLines` (`DeckRows.kt`)
+in one transaction, or for an **Update** replaces the Depot deck's lines, back faces and crops in
+place (same id; tokens kept, except one the player picked another picture for).
 
 **The deck column's check (spec 0275, Decision 151).** Since spec 0275 the stop list comes from
 `WorkingDeckCheck` (`deck/WorkingDeckCheck.kt`): the engine's deck rules document (`DeckPool`, the
-the document `DeckRules` makes) for each card's section and whether its printing matters, then
+document `DeckRules` makes) for each card's section and whether its printing matters, then
 `OpenFormat.validate` and the import's own words (`CardResolution.wordsFor`, `SideboardUse`). The
-page asks it at once as the deck changes (`POST /api/working-decks/check`, administrators only):
-the reasons (each stops the deck or only warns, with the lines it is about), each line's card
-(`CheckCards`: cost, group, picture), "Sideboard left out", and what the deck brings. Put in Deck
-Depot runs the same `stops` first, so its refusal has the page's words; it falls back to
-`certainViolations` only when the rules document is not there, and still asks the engine
+page asks it at once as the deck changes (`POST /api/working-decks/check`, any signed-in player
+since spec 0282): the reasons (each stops the deck or only warns, with the lines it is about), each
+line's card (`CheckCards`: cost, group, picture), "Sideboard left out", and what the deck brings.
+Put in Deck Depot runs the same `stops` first, so its refusal has the page's words; it falls back
+to `certainViolations` only when the rules document is not there, and still asks the engine
 (`legalityByForge`) when the stops pass. More than one copy of a legendary permanent only warns.
 **Brought with the deck** (`BroughtCards.kt`, ported from the Windows app's `arena_tokens.py` and
 `arena_check.py`): from the card list's related parts, the tokens and Role sheets the deck's cards
 make (sent as token cards, Role sheets with their second face turned, `TurnedPicture`), meld
 results and Specialize faces (filed as pictures by their own name, `deck_face_art`); never counted,
-never a reason to refuse. An Update keeps the deck's own token cards and adds brought ones it lacks.
+never a reason to refuse. An Update keeps the deck's own token cards, adds brought ones it lacks,
+and replaces one the player picked another picture for (spec 0294).
 
 ## Steps
 
@@ -188,57 +190,59 @@ whole list): `GET /api/cards/search` names it, `GET /api/cards/search/{id}`
 serves it once gzipped with a year-long immutable cache, and an old id answers
 404. Its "Arena can play" mark per card is read from the engine's deck rules
 document (`DeckRules`, the same source Deck Depot's checks use), never
-from the card list. The browser builds the Windows Deck Builder's bitset index
-from it in a Web Worker (`frontend/src/search/worker.ts`, `engine.ts`,
-`client.ts`). Exact look-ups stay on the server, from the same card list
-(`cards/CardLookup.kt`): `GET /api/cards/named?name=` (every printing of one
-exact name), `POST /api/cards/lines` (a pasted list's lines) and, since spec
-0274, `GET /api/cards/printings?name=` (the printings window's list: every
-printing of one exact name, newest first, with its set name, artist and
-whether it has a picture). `GET /api/cards/search` also says the file's
-unpacked size (`unpacked`), so the page can say how much has arrived. All of
-`/api/cards` is for any signed-in player (spec 0282).
+from the card list. The browser builds the Windows Deck Builder's bitset
+index from it in a Web Worker (`frontend/src/search/worker.ts`,
+`engine.ts`, `client.ts`). Exact look-ups stay on the server, from the
+same card list (`cards/CardLookup.kt`): `GET /api/cards/named?name=`
+(every printing of one exact name), `POST /api/cards/lines` (a pasted
+list's lines) and, since spec 0274, `GET /api/cards/printings?name=` (the
+printings window's list: every printing of one exact name, newest first,
+with its set name, artist, whether it has a picture, and the formats the
+card can be played in, spec 0292; `&tokens=true` asks for the token of
+that name, spec 0294). `GET /api/cards/search` also says the file's
+unpacked size (`unpacked`), so the page can say how much has arrived. All
+of `/api/cards` is for any signed-in player (spec 0282).
 
 **The Deck Builder page (spec 0274, Decision 150).** `/deck-builder`
-(`frontend/src/DeckBuilderPage.tsx`), reached from the header's "Deck Builder"
-button, shown to administrators only (`shell/Shell.tsx`; `RequireAdmin` sends
-anyone else to the lobby). Three columns: the filters (`BuilderFilters.tsx`,
-spec 0273's criteria and live counts), the results (`BuilderResults.tsx`:
-Pictures and List, drawing only what is on screen and asking the worker for
-60 rows at a time), and the deck (`BuilderDeck.tsx`, spec 0272's working
-decks; since spec 0275 the deck column of `BuilderDeckLines.tsx`: a top that
-stays, Deck Depot's groups scrolling under it, folded bars for the sideboard,
-side decks and "Brought with the deck"). A card's printings window is `BuilderPrintings.tsx`; the default
-printing a quick add takes is `printingPick.ts` (the server's own order,
-`BuilderCards.defaultPrinting`). The page's code and the card file load only
-on this page. Since spec 0277 (Decision 153) a Deck stats button in the
-results header opens the deck stats window (`BuilderStats.tsx`): the numbers
-are the Windows app's `analysis.py`, ported to `deckStats.ts`, worked out in
-the browser over the open deck's main deck (the deck column's lines in its own
-order) with each card's type line, mana cost, mana value, color identity and
-mana made read from the card file by the search worker (`facts`); no server
-call. The sample hand shows the deck's picked printings.
+(`frontend/src/DeckBuilderPage.tsx`), reached from the header's "Deck Builder" button, shown to every
+signed-in player since Gate A (`shell/Shell.tsx`, spec 0282). Open decks are tabs above the columns
+(`BuilderTabs.tsx`, spec 0284). Three columns: the filters (`BuilderFilters.tsx`, spec 0273's criteria
+and live counts), the results (`BuilderResults.tsx`: Pictures and List, drawing only what is on screen
+and asking the worker for 60 rows at a time), and the deck (`BuilderDeck.tsx`, spec 0272's working
+decks; since spec 0275 the deck column of `BuilderDeckLines.tsx`: a top that stays, Deck Depot's groups
+scrolling under it, folded bars for the sideboard, side decks and "Brought with the Deck"). A card's
+printings window is `BuilderPrintings.tsx`; a quick add takes the printing on show, or the default when
+that one has no picture (`printingPick.ts` `printingToAdd`, spec 0292; the default is the server's own
+order, `BuilderCards.defaultPrinting`). The page's code and the card file load only on this page. Since
+spec 0277 (Decision 153) a Deck Stats button in the results header opens the deck stats window
+(`BuilderStats.tsx`): the numbers are the Windows app's `analysis.py`, ported to `deckStats.ts`, worked
+out in the browser over the open deck's main deck (the deck column's lines in its own order) with each
+card's type line, mana cost, mana value, color identity and mana made read from the card file by the
+search worker (`facts`); no server call. The sample hand shows the deck's picked printings.
 
 **Decklists in and out (spec 0278, Decision 154).** A list comes in through
-**From a list** beside New deck (`BuilderFromList.tsx`): pasted or typed into
-its box, or a .txt file uploaded or dropped on the box (decoded in the browser
-as the Windows app's `read_deck_text` does: a byte-order mark says UTF-8 or
-UTF-16, else UTF-8, else Windows-1252; `decklists.ts listFileText`). The one
-reader is the server's `POST /api/cards/lines` (`cards/CardLookup.kt read`,
-ported from the Windows app's `deck_from_text`): every line style it reads, the
-exact printing, else that set's, else the whole line as a name. It answers each
-line by its place in the list (the window marks it in the box), the name from
-a `// Name` first line, every line that names no card, every section it skips
-(Maybeboard, Considering, Tokens, Stickers, About) with its line count, and,
-for a printing with no picture, the one it is swapped for (that set's with a
-picture, else the newest English paper one; Decision 141 Q3). Attractions and
-Contraptions headings are read into the deck (each card's type puts it in its
-side deck); a bare line that reads as a heading ("Creatures (24)", "Lands:") is
-not a card. Make the deck always makes a new working deck. **Download** on the
-open deck's Saved line writes "<deck name>.txt" in the browser (`deckToText`):
-a `// Name` line, `Deck`, each line as `4 Goblin Guide (ZEN) 126`, then
-`Sideboard`, `Attractions` and `Contraptions` when the deck has them; read back,
-it gives the same deck.
+**From a List**, in the + menu of the deck tabs and in the deck column when no
+deck is open (`BuilderFromList.tsx`): pasted or typed into its box, or a .txt
+file uploaded or dropped on the box (decoded in the browser as the Windows
+app's `read_deck_text` does: a byte-order mark says UTF-8 or UTF-16, else
+UTF-8, else Windows-1252; `decklists.ts listFileText`). The one reader is the
+server's `POST /api/cards/lines` (`cards/CardLookup.kt read`, ported from the
+Windows app's `deck_from_text`): every line style it reads, the exact printing,
+else that set's, else the whole line as a name. It answers each line by its
+place in the list (the window marks it in the box), the name, and the format in
+brackets after it (spec 0292), from a `// Name (format)` first line, every line
+that names no card, every section it skips (Maybeboard, Considering, Tokens,
+Stickers, About) with its line count, and, for a printing with no picture, the
+one it is swapped for (that set's with a picture, else the newest English paper
+one; Decision 141 Q3). Attractions and Contraptions headings are read into the
+deck (each card's type puts it in its side deck); a bare line that reads as a
+heading ("Creatures (24)", "Lands:") is not a card. Make the Deck always makes
+a new working deck. **Download** on the open deck's Saved line is a menu of two
+files made in the browser (spec 0287): Every Card's Details (.JSON,
+`deckToJson`) and Plain List (.TXT, `deckToText`): a `// Name (format)` line
+(no brackets when the deck has no format, spec 0292), `Deck`, each line as `4
+Goblin Guide (ZEN) 126`, then `Sideboard`, `Attractions` and `Contraptions`
+when the deck has them; read back, it gives the same deck.
 
 ### Picture validation
 
@@ -332,10 +336,11 @@ nobody watches.
 GET /api/decks/{deckId}/assets/{assetId}
 ```
 
-Since 1.30.0 (spec 0052) the pages load pictures from
-`GET /api/pictures/{sha}` instead, and a weekly sweep (`PictureCleanup`)
-deletes pictures no deck has held for 30 days, never one a running game
-may show (corrected 2026-11-18). The per-deck route still answers.
+Since 1.30.0 (spec 0052) the pages load pictures from `GET
+/api/pictures/{sha}` instead, and a weekly sweep (`PictureCleanup`)
+deletes pictures that neither a deck nor the picture copy (spec 0270)
+has held for 30 days, never one a running game may show (corrected
+2026-11-18). The per-deck route still answers.
 
 `assetId` **is** the content hash. Its shape is validated — 64 hex
 characters — so traversal is impossible whatever is sent, rather
@@ -347,10 +352,13 @@ PNG copies are never served, and the type is always `image/webp`). Content-addre
 responses are cacheable for a year.
 
 De-duplication is **storage only**. Since spec 0052 the pages load a
-picture from `/api/pictures/{sha}`, which any signed-in player may
-fetch (`MATCH_ASSET_AUTHORIZATION.md`); what keeps a hidden card hidden
-is that its address is never sent to a player who may not see it.
-There is no listing, so nothing here lets a player enumerate art.
+picture from `/api/pictures/{sha}`, which any signed-in player may fetch
+(`MATCH_ASSET_AUTHORIZATION.md`); what keeps a hidden card hidden is
+that its address is never sent to a player who may not see it. Since
+spec 0270 any signed-in player can load any printing's picture (`GET
+/api/card-pictures/{printingId}`); that says nothing about a game,
+because a hidden card's picture is never named to a player who may not
+see it.
 
 ### Unraid-backed persistent storage
 

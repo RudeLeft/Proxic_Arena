@@ -23,6 +23,15 @@ The research behind this paper is the owner's git-ignored pack `local/notes/deck
 docs), RUN (measured), THINK (an estimate that must be measured before a spec relies on it), USER (the
 owner's words).
 
+**Amendment, 2026-12-26 (what later decisions changed; a documentation audit).** Where this paper says otherwise:
+
+- **`/api/deck-rules` is gone** (spec 0291). The page's checks read the same rules document through the server.
+- **The PDF maker uses no library** (spec 0279): the server writes the PDF itself, so the software list has no row.
+- **The one-time rebuild (Step 2a) is done** (2026-12-25; spec 0289, Decision 167). The owner then had its Admin
+  panel and the old pictures' backup removed (Decision 170, spec 0293), so exit gate 3a's backup is no longer kept.
+- **Step 16 is done** (Decision 171; specs 0291 and 0295): the Windows app is retired.
+- The sentence Decision 145 removes (below) stands in R4, How work runs and Risks, not R3.
+
 **Amendment, 2026-12-23 (owner, Decision 145).** The owner: "any rules that says arena cannot talk to
 scryfall or use deck builder files gets removed so that you can build what is needed". So, below:
 CARD-002's sentence "No test, CI run or preflight talks to Scryfall" (R3 and How work runs) is removed:

@@ -37,9 +37,12 @@ docker compose version
 A version number means yes. "docker: 'compose' is not a docker
 command" means the plugin did not install its binary — stop there.
 
-**Disk space:** about **1.5 GB** for the pulled image. The host no
-longer builds, so the Forge clone and Maven cache that used to need
-~4 GB of array are GitHub's problem now.
+**Disk space:** about **1.5 GB** for the pulled image, and about **42
+GB** in the data folder for the server's own copy of the card pictures
+(spec 0270). The copy stops by itself below 50 GB free, so have about
+95 GB free before the first start, or set `PROXIC_PICTURE_COPY=false`
+in `.env`. The host no longer builds, so the Forge clone and Maven
+cache that used to need ~4 GB of array are GitHub's problem now.
 
 ---
 
@@ -241,7 +244,7 @@ mounted, the stack came back unattended, and readiness reported
 ```text
 /mnt/user/appdata/proxic_arena/src/          repository, compose files, .env
 /mnt/user/appdata/proxic_arena/v2/postgres   database (PostgreSQL 18 keeps it in 18/docker)
-/mnt/user/appdata/proxic_arena/v2/data       card art and uploads (/data)
+/mnt/user/appdata/proxic_arena/v2/data       card pictures (about 42 GB) and uploads (/data)
 ```
 
 The data lives under `appdata` so Unraid's backup routines and the
@@ -271,7 +274,8 @@ that fails stops nothing else.
 | Password reset links, email changes, and invitations that are used, cancelled or expired (spec 0246) | database: `password_reset`, `email_change`, `account_invite` | 5 minutes after a start, then every 6 hours; gone 30 days after they ended |
 | Sessions and Admin's sign-in rows | database | With the links above; see `docs/architecture/AUTHENTICATION.md` |
 | What a killed server left of a deck being sent (spec 0246) | `data/temp/uploads/`, `data/temp/deck-imports/`, and `.part` files under `data/art/original`, `display` and `zoom` | 7 minutes after a start, then daily; only what nothing has written to for 24 hours |
-| Pictures no deck has held for 30 days (spec 0052) | `data/art/` | Weekly |
+| What Print Proxies fetched and made (spec 0279) | `data/temp/print-png/`, `data/temp/print-pdf/` | With the row above: daily, once a day old |
+| Pictures neither a deck nor the picture copy has held for 30 days (specs 0052 and 0270) | `data/art/` | Weekly |
 
 ## Everyday commands
 
@@ -325,7 +329,7 @@ for the first and third):
 The Admin page's **+ Invite** can email the invitation link itself. Set
 the account up on the Admin page's **Email Account** tab: the email
 server, port, security, username, password and From, then **Save** and
-**Send a test email to** yourself. The tab says in plain words what went
+**Send a Test Email to** yourself. The tab says in plain words what went
 wrong if the test fails. The password is stored encrypted and never
 shown again; to change provider, fill the tab in again.
 
@@ -334,7 +338,7 @@ For Gmail, use a dedicated account (e.g. proxicarena@gmail.com) with
 Security → App passwords), never the normal password. "Use Gmail's"
 fills in the server and port.
 
-Until it is set up, the Invite dialog says so and shows the link to copy.
+Until it is set up, Admin's **Invite Someone** says so and shows the link to copy.
 
 The settings file can still carry the account instead (the tab's
 settings win when both exist):
@@ -365,15 +369,15 @@ restart. Its badge says Connected, Not set up, or what went wrong. Leave it
 empty and nothing about Discord shows.
 
 Spec 0156 adds players' **Link Discord** (Account page), so Join Room Voice
-Chat at a table (Join voice in the game menu) moves a player in Lobby voice into the table's voice: the box's
-**Client Secret** field, and the **Redirect address** it shows pasted into
+Chat at a table (Join Voice in the game menu) moves a player in Lobby voice into the table's voice: the box's
+**Client Secret** field, and the **Redirect Address** it shows pasted into
 the Discord Developer Portal (DISCORD_SETUP.md, step 10). The server
 uses `https://proxic.barnflix.net`, as for the email links; at any other
 address, add `PUBLIC_BASE_URL` to the compose file's `environment` list.
 
 (Advanced: `PROXIC_DISCORD_BOT_TOKEN`, `PROXIC_DISCORD_SERVER_ID` and
 `PROXIC_DISCORD_INVITE_URL` in `.env` still work while the box has never
-been saved; once it is saved, even with **Turn Discord off**, the box wins.
+been saved; once it is saved, even with **Turn Discord Off**, the box wins.
 The bot's key is kept encrypted with a key made from
 `PROXIC_SESSION_SECRET`: if that secret is ever changed, paste the bot's key
 into the box again.)
@@ -397,16 +401,13 @@ PROXIC_ROOM_WARNING_MINUTES=5     how long before closing the room says so
 Leave them out to keep the defaults.
 
 
-## Never set: PROXIC_TEST_DEALS (spec 0098), PROXIC_TEST_TIMING (P11-D0), PROXIC_TEST_DELTA_CHECK (P11-D4), PROXIC_TEST_MAIL_DIR (spec 0154), PROXIC_TEST_DISCORD_URL (spec 0155)
+## Never set: PROXIC_TEST_DEALS (spec 0098), PROXIC_TEST_TIMING (P11-D0), PROXIC_TEST_DELTA_CHECK (P11-D4), PROXIC_TEST_MAIL_DIR (spec 0154), PROXIC_TEST_DISCORD_URL (spec 0155), PROXIC_TEST_SCRYFALL_URL (spec 0268)
 
-`PROXIC_TEST_DEALS` is a switch for automated tests only: it lets a test
-choose the cards a game deals. `PROXIC_TEST_TIMING` is another: it writes a
-timing line to the logs for every board and message (Phase 11's
-measurements). `PROXIC_TEST_DELTA_CHECK` adds the whole board to every
-update so a test can compare the two (P11-D4). `PROXIC_TEST_MAIL_DIR`
-writes every email to a folder instead of sending it, and
-`PROXIC_TEST_DISCORD_URL` points the Discord bot at a stand-in Discord.
-None of them must **ever**
-be set on this server -- not in the settings file, not in a compose file. The production compose files do not
-pass them to the container, and the project's checks fail if they ever do
-(`scripts/check-test-switch.py`).
+`PROXIC_TEST_DEALS` is a switch for automated tests only: it lets a test choose the cards a game deals.
+`PROXIC_TEST_TIMING` is another: it writes a timing line to the logs for every board and message (Phase 11's
+measurements). `PROXIC_TEST_DELTA_CHECK` adds the whole board to every update so a test can compare the two
+(P11-D4). `PROXIC_TEST_MAIL_DIR` writes every email to a folder instead of sending it,
+`PROXIC_TEST_DISCORD_URL` points the Discord bot at a stand-in Discord, and `PROXIC_TEST_SCRYFALL_URL` points
+the card list and proxy printing at a stand-in Scryfall. None of them must **ever** be set on this server --
+not in the settings file, not in a compose file. The production compose files do not pass them to the
+container, and the project's checks fail if they ever do (`scripts/check-test-switch.py`).

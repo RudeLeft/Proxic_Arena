@@ -31,11 +31,12 @@ imported_deck.owner_user_id -> app_user.user_id   NOT NULL
 
 ### ADMIN is not a master key
 
-An administrator has no privileged access to another user's deck
-(§4.49, §4.50) — not detail, artwork, shares, deletion or sharing.
-Nothing in the authorization path consults the role at all, and a
-test tries each of those as an admin, because "it does not do that"
-is only worth believing once somebody has tried.
+An administrator has no privileged access to another user's deck (§4.49,
+§4.50) — not detail, artwork, shares, deletion or sharing. One exception
+(spec 0279): an administrator a deck is shared with may save another
+printing in it from the print window (`DeckReprint.kt`). Nothing else
+consults the role, and a test tries each of those as an admin, because
+"it does not do that" is only worth believing once somebody has tried.
 
 Account administration lives in the Admin page (PHASE_07 §7.67) and in
 `arena-admin`, behind host access; see `AUTHORIZATION.md`.
@@ -93,6 +94,8 @@ Sharing with three people duplicates nothing.
 | see it in their library | yes | yes, under *Shared with Me* | no |
 | open it, with artwork | yes | yes | no |
 | use it in a match (§4.47) | yes | yes | no |
+| Edit a Copy, Print Proxies | yes (Edit, not a copy) | yes | no |
+| save another printing from the print window | yes | administrators only (spec 0279) | no |
 | share, revoke, delete | yes | **no** (§4.23, §4.24, §4.80) | no |
 | see who else holds it | yes | **no** (§4.99) | no |
 
@@ -119,9 +122,10 @@ is the protection.
   then, §4.29). The deck's share list carries `candidates`, every other
   active account it is not yet shared with, as `userId` and `displayName`
   (display names are unique since spec 0154); the page offers them by
-  display name in a **Share with a player** list and sends
-  `POST /api/decks/{deckId}/shares` `{"userId": …}`. An id that is no
-  account is `404 SHARE_USER_NOT_FOUND`. Neither the candidates nor the
+  display name in a **Share with a Player** list and sends `POST
+  /api/decks/{deckId}/shares` `{"userId": …}`. An id that is no account
+  is a `404` (the route's `SHARE_USER_NOT_FOUND`, which reaches the
+  browser as `NOT_FOUND`, like every 404). Neither the candidates nor the
   recipients carry an email or a username.
 
 ### Revocation
@@ -153,14 +157,14 @@ delivered — and nothing prevents a screenshot.
 ### Decks that change: the Deck Builder (spec 0272, R7)
 
 **Since Phase 13** (owner, Decisions 137 and 140) decks reach Deck Depot from the Deck Builder page's
-**Put in Deck Depot** button, and since spec 0291 only from there. **Deck
-Depot holds only playable decks**: a deck gets there only by passing the deck check, as an import
-does. Working decks, finished or not, live in the Deck Builder (saved automatically, changes tracked)
-and are never offered for a game, shared, or counted in the Hall. Sending a changed deck either
-**updates** the Depot deck it came from (it keeps its name, icon, shares and id; its record starts
-again at 0-0 after any card change, with a note first: owner, "it's not the same deck anymore") or
-**adds it as a new deck**. Until it is sent, the Depot deck stays exactly as it was. A room that has the
-deck picked takes the new list; a game already running keeps the list it started with (the frozen
+**Put in Deck Depot** button, and since spec 0291 only from there. **Deck Depot holds only playable
+decks**: a deck gets there only by passing the deck check, as an import does. Working decks, finished or
+not, live in the Deck Builder (saved automatically, changes tracked) and are never offered for a game,
+shared, or counted in the Hall. Sending a changed deck either **updates** the Depot deck it came from
+(it keeps its icon, shares and id, and takes the working deck's name if that was changed; its record
+starts again at 0-0 after any card change, with a note first: owner, "it's not the same deck anymore")
+or **adds it as a new deck**. Until it is sent, the Depot deck stays exactly as it was. A room that has
+the deck picked takes the new list; a game already running keeps the list it started with (the frozen
 match setup).
 
 How (spec 0272, migration V054):
@@ -172,19 +176,19 @@ How (spec 0272, migration V054):
   games at the deck's current version, so an Update that changes cards reads 0-0 without editing
   the Hall's history.
 - **Edit** (your own deck) opens its one working deck, made from its lines the first time;
-  **Edit a copy** (a deck shared with you) makes a working deck of your own, not linked for Update.
+  **Edit a Copy** (a deck shared with you) makes a working deck of your own, not linked for Update.
   Both are every player's since Gate A (Decision 158, spec 0282), like the page.
-- Names stay unique per player across Deck Depot **and** working decks (the Windows app's name
-  check included); a Depot deck and its own working deck share one, and renaming the Depot deck
-  renames its working deck. A taken name is refused with the next free one offered ("Goblins 2").
+- Names stay unique per player across Deck Depot **and** working decks; a Depot deck and its own
+  working deck share one, and renaming the Depot deck renames its working deck. A taken name is
+  refused with the next free one offered ("Goblins 2").
 - `working_deck.tab_position` (spec 0284, migration V056) is a deck's place among the page's open tabs, empty
-  while it is put away. A tab's **Make a copy** makes a working deck under the next free name, linked to nothing.
+  while it is put away. A tab's **Make a Copy** makes a working deck under the next free name, linked to nothing.
 - A deck put in from the builder has no package checksum (`package_sha256` NULL, source
   "Deck Builder"): the once-per-package rule is the import's, and a builder deck is no package.
 
-### Print proxies (spec 0279, AGENTS CARD-004)
+### Print Proxies (spec 0279, AGENTS CARD-004)
 
-**Print proxies**, on the Deck Builder's open deck and in a Depot deck's header, makes a US Letter
+**Print Proxies**, on the Deck Builder's open deck and in a Depot deck's header, makes a US Letter
 PDF of the deck at real card size, by the Windows Deck Builder's print rules (nine a page, the
 0.04 in cutting gap, rounded hairline borders, pictures never stretched). Only for a signed-in
 player, from their own working deck or Depot deck or one shared with them (every player since
@@ -196,9 +200,9 @@ player; Cancel or closing the window removes its partial files. Routes: `POST /a
 `POST /api/print/jobs`, `GET` / `DELETE /api/print/jobs/{id}`, `GET /api/print/jobs/{id}/pdf`.
 
 A printing with no picture is picked in the print window. From Deck Depot that pick changes the
-Depot deck's printing in place (`POST /api/decks/{id}/printing`, the deck's owner or an
-administrator): the cards are the same, so `version` stays and the record is kept (Decision 155
-narrows Decision 140 Q7); the working deck made from it follows.
+Depot deck's printing in place (`POST /api/decks/{id}/printing`, the deck's owner, or an
+administrator it is shared with): the cards are the same, so `version` stays and the record is
+kept (Decision 155 narrows Decision 140 Q7); the working deck made from it follows.
 
 ### Where decks come from
 
@@ -217,9 +221,9 @@ unchanged (§4.55), and a failed import creates no ownership and no rows
 A deck's page shows the token pictures it brought in a **Tokens** band
 under its cards, outside the card count. A deck now arrives without
 the page opening it, so the icon its colours suggest shows until one
-is chosen from **Change icon** (spec 0012's "Choose an icon" after an
+is chosen from **Change Icon** (spec 0012's "Choose an icon" after an
 import went with the upload box). Choosing one is the owner's, later,
-from **Change icon**.
+from **Change Icon**.
 
 **The same package may be imported by different owners** (PHASE 4
 AMENDMENT 4). Each account may import a given package once; a
@@ -266,7 +270,7 @@ until Forge has been asked, which the background fill does once for
 older decks) and `icon` (the owner's choice, or `null`). With no
 choice the page shows the suggestion from the colours
 (`deckIcons.tsx`). Setting it is the owner's: a recipient gets `403`, a
-stranger `404`, a name outside the set `422 INVALID_ICON`. "Change icon" opens the picker. The icon
+stranger `404`, a name outside the set `422 INVALID_ICON`. "Change Icon" opens the picker. The icon
 shows where the deck's name does (the list, the deck's header, your own
 deck dropdown in a room). Since spec 0018 (owner H8, 2026-10-27) a
 deck's **name and icon** may be shown to other players -- the Hall of
@@ -293,9 +297,9 @@ refused at the table (owner decision D2).
 ### Share, revoke, delete
 
 Open a deck you own and the Share panel appears: a **Share with a
-player…** list (every other active account not yet shared with) and,
+Player** list (every other active account not yet shared with) and,
 under **Shared with**, the current recipients, each with a **Stop
-sharing** button (`DecksPage.tsx`). A
+Sharing** button (`DecksPage.tsx`). A
 recipient opening the same deck sees no panel.
 
 Deleting a deck removes its entries and its shares (§4.78, §4.91),
@@ -343,8 +347,9 @@ Every original is its own close-up, never squeezed again; only the table
 copy is made from it (`PictureCopies`; spec 0147 for the Deck Builder's
 WebP, every picture since spec 0165).
 
-Pictures no deck holds are removed by a weekly sweep once unused for
-30 days (`PictureCleanup`, spec 0052).
+Pictures that neither a deck nor the picture copy (`card_picture`, spec
+0270) holds are removed by a weekly sweep once unused for 30 days
+(`PictureCleanup`, spec 0052).
 
 The asset id **is** the SHA-256 of the image, so one file is shared
 by every deck that uses that printing, whoever owns them. This is

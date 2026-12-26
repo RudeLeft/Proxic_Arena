@@ -3,6 +3,9 @@
 **Status:** Built, released in 1.125.0 (2026-12-24, branch p0274; no migration). Departures and choices, each with its
 reason:
 
+*(2026-12-26, a documentation check: changed since: open to every player, spec 0282; card size, 0285; the List's columns, 0286; the
+format filter, 0287; + adds the printing you see, 0292; the columns are 540 and 440 wide, 0297.)*
+
 - A click on a "No picture" printing says "No picture: pick one that has one": a colon where Decision 141 drew a
   dash. The owner's choice (2026-12-24, keep the colon); the wording gate refuses a dash in our own sentences.
 - The results stay empty until the first Search ("Choose filters, then press Search."), as in the Windows app;

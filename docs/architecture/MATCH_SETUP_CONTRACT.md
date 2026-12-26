@@ -166,6 +166,7 @@ A setup is `READY` until something ends it:
 | host closes the room (§5.79), or leaves it (corrected 2026-11-18: `RoomService` closes a room its host leaves) | `INVALIDATED` | `CLOSED` |
 | the room closes idle or with its host away (spec 0054; was §5.125's expiry) | `INVALIDATED` | `CLOSED` (`EXPIRED` before spec 0054) |
 | an administrator closes the room (Admin page) | `INVALIDATED` | `CLOSED` |
+| an update is coming and the room's 10 minutes are up (spec 0146) | `INVALIDATED` | `CLOSED` |
 | the server restarts (`RoomRecovery`) | `INVALIDATED` | `OPEN` |
 | **Phase 6 launches it** | `CONSUMED` | Phase 6's |
 

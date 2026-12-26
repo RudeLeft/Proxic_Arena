@@ -29,8 +29,9 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
 
   **A card's own printed text stays exactly as printed**: its rules text,
   the close-up, a dungeon room's words, quoted Oracle text ("Draw two
-  cards."). Our yes/no buttons are our words: "Draw 2 cards" / "Don't
-  draw" over a card that says "you may draw two cards".
+  cards."). Our yes/no buttons are our words: "Draw 2 Cards" / "Don't
+  Draw" (capitals: `docs/standards/CAPITALS.md`) over a card that says
+  "you may draw two cards".
 - **Lists** (spec 0232, Decision 101 S3a): "A", "A and B", "A, B and C",
   never "A and B and C"; one helper on each side (`andList` / `orList`,
   `PlainWords.and` / `PlainWords.or`).

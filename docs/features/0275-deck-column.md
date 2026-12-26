@@ -8,6 +8,9 @@ again on Put in Deck Depot), 141 and 142 (no Undo). The canvas is
 `local/notes/canvases/canvas-78-deck-column/index.html`; its "for the builder" lines give sizes. Built on spec 0274 (the
 page and its 380-wide deck column), 0272 (working decks, autosave, Put in Deck Depot) and 0273 (the card file).
 
+*(2026-12-26, a documentation check: changed since: open to every player, spec 0282; the "Your decks" bar became tabs, 0284;
+`/api/deck-rules` went, 0291; the column is 440 wide, 0297.)*
+
 ## What players see
 
 Only administrators until Gate A.

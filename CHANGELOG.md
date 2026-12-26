@@ -22,7 +22,7 @@ words, newest first. Each release on GitHub carries the same notes
 - **Notes and messages read like a sentence:** "In the lobby", "2 attackers, 7 power".
 - **Names stay as they are.** Players', decks' and cards' names, and a card's printed words, are written exactly as before.
 
-## 1.134.0 — 2026-12-25
+## 1.134.0 — 2026-12-26
 
 - **Build a New Deck, right from Deck Depot.** A gold button at the top of your library opens the Deck Builder with a new, empty deck. A player with no decks yet sees the same button.
 - **Linked computers are gone.** Decks are now built in Arena, so the Windows Deck Builder can no longer send decks here, and every linked computer was removed. The Account and Admin pages no longer list them.

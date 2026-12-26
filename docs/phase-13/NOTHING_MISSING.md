@@ -30,7 +30,7 @@ the deck's size and Arena, by the Magic rules, does not. `server/...` is `server
 | 11 | A range the wrong way round | Is named. | Is named. | On the page | `frontend/src/nothingMissing0292.test.tsx` |
 | 12 | A token's picture | Put the token card you like in the deck. | Change Picture beside the token. A Tokens section in a pasted list is still skipped. | On the page | Decision 169 Q8; `server/.../deck/WorkingDeckCheckTest.kt` |
 | 13 | The close-up | Rotate, Flip, and zooming in further. | Rotate and Turn Over. Zooming in further on part of a card is not there. | Left by the owner (Decision 171) |  |
-| 14 | Search for a card from the deck | Right click, for 1 or several cards. | Change Printing shows every printing of 1 card. | Dropped or left by the owner | Decision 169, left as it is |
+| 14 | Search for a card from the deck | Right click, for 1 or several cards. | Change printing shows every printing of 1 card. | Dropped or left by the owner | Decision 169, left as it is |
 | 15 | Picks that no longer fit | Dropped. | Dropped. | On the page | `frontend/src/nothingMissing0292.test.tsx` |
 | 16 | No Search Scope picked | Means Cards. | Goes back to Cards. | On the page | `frontend/src/nothingMissing0292.test.tsx` |
 | 17 | Colorless beside a color | A color lets go of Colorless. | A color lets go of Colorless. | On the page | `frontend/src/nothingMissing0292.test.tsx` |
@@ -49,15 +49,15 @@ the deck's size and Arena, by the Magic rules, does not. `server/...` is `server
 |---|---|---|---|
 | SRCH-007 | The full number of matches is always shown | On the page | `frontend/e2e/deck-builder-0274.spec.ts` |
 | SRCH-009 | Any, All, colors, numbers, language, format, rarity, types and sets mean what they meant | On the page | `frontend/src/search/windows.test.ts` (the same answers as the Windows app) |
-| SRCH-034 | Everyday filters in view, the rest behind Advanced filters | On the page | `frontend/e2e/deck-builder-0274.spec.ts`; order in `frontend/src/BuilderFilters.tsx` |
-| SRCH-021 | The filters keep their names: Mechanics, Card form, Search scope | On the page | `frontend/src/BuilderFilters.tsx` `Advanced` |
+| SRCH-034 | Everyday filters in view, the rest behind Advanced Filters | On the page | `frontend/e2e/deck-builder-0274.spec.ts`; order in `frontend/src/BuilderFilters.tsx` |
+| SRCH-021 | The filters keep their names: Mechanics, Card Form, Search Scope | On the page | `frontend/src/BuilderFilters.tsx` `Advanced` |
 | SRCH-037 | None beside Any and All, to turn a filter around | On the page | `frontend/src/search/windows.test.ts` |
 | SRCH-038 | Format: can be played, banned, or only 1 allowed | On the page | `frontend/e2e/deck-builder-0274.spec.ts`; `server/.../cards/CardSearchTest.kt` |
 | SRCH-016 | Restricted cards count as playable | On the page | `frontend/src/search/windows.test.ts` |
 | SRCH-036 | The Any/All/None choice looks the same everywhere | On the page | `frontend/src/BuilderFilters.tsx` `Mode` |
 | SRCH-033 | Mana produced reads what a card can make; Colorless gives way to a color | On the page | item 17 |
 | SRCH-039 | Mana color looks at color identity or the card's own colors | On the page | `frontend/src/search/windows.test.ts` |
-| SRCH-040 | "Has multiple faces" comes from the card's real faces | On the page | `frontend/src/search/windows.test.ts` |
+| SRCH-040 | "Has Multiple Faces" comes from the card's real faces | On the page | `frontend/src/search/windows.test.ts` |
 | SRCH-041 | A hybrid symbol counts once toward "At least" | On the page | `frontend/src/search/engine.test.ts` |
 | SRCH-024 | Rules text words in any order, or a phrase in quotes | On the page | `frontend/src/search/windows.test.ts` |
 | SRCH-052 | A two-faced card is found by either face | On the page | `frontend/src/search/engine.test.ts` |
@@ -211,7 +211,7 @@ the deck's size and Arena, by the Magic rules, does not. `server/...` is `server
 | DBS-016 | What was downloaded is recorded with the cards | On the page | `server/.../cards/CardListUpdateTest.kt` |
 | DBS-017 | "Could not check" is never said as "nothing new" | On the page | `server/.../cards/CardListUpdateTest.kt` |
 | DBS-018 | A failing source is tried on a schedule | On the page | `server/.../cards/CardListUpdateTest.kt` |
-| DBS-019 | The update's words fit the reason; Update Database | On the page | `frontend/e2e/admin-cards.spec.ts`; `server/.../cards/CardListUpdateTest.kt` (Check now, for the administrator) |
+| DBS-019 | The update's words fit the reason; Update Database | On the page | `frontend/e2e/admin-cards.spec.ts`; `server/.../cards/CardListUpdateTest.kt` (Check Now, for the administrator) |
 | DBS-020 | Never says there are no cards while the list is only being swapped | On the page | `server/.../cards/CardListUpdateTest.kt` |
 | DATA-012 | New kinds of card data are noticed | On the page | `.github/workflows/scryfall-weekly.yml`, `scripts/scryfall-weekly.py` |
 | PORT-003 | A broken download never replaces good cards | On the page | `server/.../cards/CardListUpdateTest.kt` |

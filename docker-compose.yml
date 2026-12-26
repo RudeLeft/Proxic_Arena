@@ -118,7 +118,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       PROXIC_SESSION_SECRET: ${PROXIC_SESSION_SECRET:?set PROXIC_SESSION_SECRET in .env}
       # Specs 0014, 0026 — invitation and reset email. All optional, and
-      # only the fallback: the Admin page's Email tab, once saved, wins.
+      # only the fallback: the Admin page's Email Account tab, once saved, wins.
       # With neither, invitations are links an administrator sends by hand.
       PROXIC_SMTP_HOST: ${PROXIC_SMTP_HOST:-}
       PROXIC_SMTP_PORT: ${PROXIC_SMTP_PORT:-587}
@@ -193,5 +193,5 @@ networks:
   # No external access. PostgreSQL lives only here.
   internal:
     internal: true
-  # The server's way out (Scryfall, email, Discord).
+  # The server's way out (Scryfall, email, Discord, GitHub).
   edge:

@@ -94,11 +94,11 @@ Bolt bounced to the other player's hand still flies there as a back
 (`fromSnapshot` `withLeavers`). `scripts/check-hidden-hands.py` now looks
 at every string that is a card id, under any key.
 
-Since P11-D3 (2026-11-22) the server sends `payments`, `rolls` and
-`notices` to a page once (protocol `kept`), but always as a run of the
-seat's own whole list as the worker stripped it: an entry whose id was
-stripped after it was sent no longer matches what the page holds, so the
-list is sent again, stripped. Nothing is decided about visibility there.
+Since P11-D3 (2026-11-22) the server sends `payments` and `rolls` to a
+page once (protocol `kept`), but always as a run of the seat's own whole
+list as the worker stripped it: an entry whose id was stripped after it
+was sent no longer matches what the page holds, so the list is sent
+again, stripped. Nothing is decided about visibility there.
 
 Since P11-D4 (spec 0117, 2026-11-23) a page that asks is sent each board as
 a `MATCH_DELTA`: what changed since the board THAT connection was last sent.
@@ -327,12 +327,12 @@ pass, then the hidden checks over its rebuilt traces.
 
 ## The play log (spec 0064)
 
-The game chat's Play log tab is written **per seat by the worker**
+The game chat's Play Log tab is written **per seat by the worker**
 (`PlayLog`), from Forge's events as they happen -- never from Forge's own
 game log (`GAME_LOG`, which can name hidden cards and goes to the admin
 game record only). Each card in a line is named for a seat only when
-Forge says that seat may identify it at that moment (both questions,
-as for the board), or when it was public in the zone it just left (a
+Forge says that seat may identify it at that moment (both questions, as
+for the board), or when it was public in the zone it just left (a
 creature bounced to a hand). Otherwise the line says "a card", "a
 face-down creature" ("Bob drew a card"; "Alice cast a face-down spell").
 A card Forge revealed to one seat is named in that seat's line alone.

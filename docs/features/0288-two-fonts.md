@@ -3,6 +3,8 @@
 **Status:** Built, released in 1.132.0 (2026-12-25). Approved (Decision 165, 2026-12-25). The canvas is `local/notes/canvases/canvas-88-fonts/index.html`.
 The standard is `docs/standards/FONTS.md` (AGENTS UI-021).
 
+*(2026-12-26, a documentation check: button words follow spec 0290's capitals since 1.135.0.)*
+
 ## What players see
 
 Every page and the game use two fonts. Beleren, the letters on a Magic card, names things: a page, a window, a player,

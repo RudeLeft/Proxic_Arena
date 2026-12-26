@@ -14,6 +14,6 @@ Numbers Test Deck.txt   24 Mountain, 4 Gray Ogre, 4 Hill Giant (targets)
                         a number: 4 Harnessed Lightning (energy)
 ```
 
-Used by `frontend/e2e/match-numbers.spec.ts`. Build the package with:
+Used by `frontend/e2e/match-numbers.spec.ts` and `match-deep-dive-8.spec.ts`. Build the package with:
 
     node scripts/make-ci-deck.mjs "Test Deck/numbers-deck.zip" protocol/fixtures/numbers-deck

@@ -37,7 +37,7 @@ signed in.
   spec 0146 a server told to stop first waits up to 2 hours for running
   games to end (`PROXIC_STOP_WAIT_MINUTES`, `ServerStopping.kt`), so this
   is a stop that ran out of time, or one with the wait set to 0.
-- **Truly stuck.** Either player can press **Abandon game**: no winner
+- **Truly stuck.** Either player can press **Abandon Game**: no winner
   is recorded and the room comes back. Then look at that match's log.
 
 ## "Something went wrong, so this game has no winner."

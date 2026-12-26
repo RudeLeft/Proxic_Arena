@@ -3,6 +3,8 @@
 **Status:** Built, released in 1.131.0 (2026-12-25). Approved (Decision 164, 2026-12-25), under the locked Phase 13 paper (Decision 143), "Step 14". The
 canvas is `local/notes/canvases/canvas-87-formats/index.html`.
 
+*(2026-12-26, a documentation check: button words follow spec 0290's capitals since 1.135.0.)*
+
 ## What players see
 
 Pat builds a Commander deck in Arena to play at the shop on Friday. Every game in Arena is still Open Format.

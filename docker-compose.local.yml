@@ -49,12 +49,8 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      # A second local stack (owner 2026-11-21: two agents test at once):
-      #   PROXIC_LOCAL_PORT=8081 docker compose -p proxic-arena-b
-      #     -f docker-compose.yml -f docker-compose.local.yml up -d --build
-      # Its own project name gives it its own database, so its own test
-      # accounts. Point the tests at it with PROXIC_E2E_URL and
-      # PROXIC_E2E_CONTAINER (see docs/operations/UPDATING.md).
+      # Test stacks b-z start with `bash ci/test-stack.sh <letter>` instead
+      # (docker-compose.ci.yml, spec 0280; docs/operations/UPDATING.md).
       - "127.0.0.1:${PROXIC_LOCAL_PORT:-8080}:8080"
     environment:
       # PHASE_03 §3.22, §3.23 and owner decision D2.
@@ -86,7 +82,7 @@ services:
       # below); Decision 145 lets a local stack talk to Scryfall:
       #
       #   PROXIC_CARD_LIST_HOURS=24 [PROXIC_TEST_SCRYFALL_URL=http://host.docker.internal:<port>] \
-      #     bash ci/test-stack.sh d
+      #     docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
       PROXIC_CARD_LIST_HOURS: "${PROXIC_CARD_LIST_HOURS:-0}"
       PROXIC_CARD_LIST_ZONE: "${PROXIC_CARD_LIST_ZONE:-America/Denver}"
       # Spec 0270 — the picture copy is off unless the shell turns it on; with
@@ -111,12 +107,13 @@ services:
       # email account is set up on the Admin page. Off unless the shell that
       # brings the stack up names a folder, as the real-click run does:
       #
-      #   PROXIC_TEST_MAIL_DIR=/data/test-mail bash ci/test-stack.sh d
+      #   PROXIC_TEST_MAIL_DIR=/data/test-mail \
+      #     docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
       PROXIC_TEST_MAIL_DIR: "${PROXIC_TEST_MAIL_DIR:-}"
       # TEST ONLY -- spec 0155. Discord, the bot's API, live connection and
       # pictures, all at a stand-in (frontend/e2e/discord-stand-in.ts) that
-      # the test wanting Discord starts on the host. ci/test-stack.sh sets
-      # it to http://host.docker.internal:<the stack's port + 1000>; while
+      # the test wanting Discord starts on the host. Empty unless the shell sets
+      # it (test stacks set theirs in ci/test-stack.sh); while
       # nothing listens there Discord is "down": no box, no buttons, as
       # without Discord. NEVER in docker-compose.yml,
       # docker-compose.unraid.yml or the Dockerfile

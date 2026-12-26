@@ -3,6 +3,9 @@
 **Status:** **Approved by the owner 2026-12-23 (Decision 146, by prompt on Canvas 74 section 6: "Lab on CI, branch
 first").** Step 2 of the test deep dive's seven (Decision 146).
 
+*(2026-12-26, a documentation check: built, then replaced on 2026-12-24 by spec 0280 stage 1: `ci/test-first.mjs` runs every test on a
+branch before main. `ci/lab-first.mjs` and `lab_only` below are gone.)*
+
 The drawing and the numbers: `local/notes/canvases/canvas-74-test-deep-dive/index.html` (sections 1, 5 and 6). The
 data behind section 5: every failed CI run on main from 2026-12-11 to 2026-12-23, sorted one failure at a time
 (`local/tmp/flake-brainstorm/all.jsonl`, kept outside git).

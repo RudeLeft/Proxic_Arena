@@ -3,11 +3,13 @@
 PHASE_02 §2.125. Each entry names what the player or operator sees,
 what it means, and what to do.
 
-**The import never asks anyone to read container logs for an
-ordinary package mistake.** Every rejection below comes with its
-reason. Since spec 0291 no page and no Windows app sends a package: only
-Arena's own tests use the route (`POST /api/decks/import`). What stops a
-deck on the Deck Builder page is said there, under the deck.
+**The import never asks anyone to read container logs for an ordinary
+package mistake.** Every rejection below comes with its reason. Since
+spec 0291 no page and no Windows app sends a package: only Arena's own
+tests use the route (`POST /api/decks/import`). What stops a deck on
+the Deck Builder page is said there, under the deck. Where an entry
+below says to send or export the deck again, rebuild the test's
+package; the quoted messages are still the server's own words.
 
 The contract is `docs/architecture/DECK_PACKAGE_FORMAT.md`; the
 mechanism is `docs/architecture/DECK_IMPORT_PIPELINE.md`.
@@ -37,19 +39,15 @@ the server already (spec 0161) and keep working.
 The upload is not a readable ZIP. A `.zip` extension is not
 evidence.
 
-Usually the wrong file. Send the deck again from Proxic Deck Builder
-(Arena's Decks page has no upload since spec 0022); a renamed decklist
-is not a package.
+Usually the wrong file; a renamed decklist is not a package.
 
 ## `NO_FILE` — "No deck file arrived. Try sending it again."
 
 The send arrived with no file in it, or with an empty one
-(`DeckRoutes.kt` `handleImport`, for both the browser's import and the
-Deck Builder's send).
+(`DeckRoutes.kt` `handleImport`).
 
 Usually a send cut off before the package was attached, or a package
-file that is 0 bytes on disk. Send the deck again from Proxic Deck
-Builder; if the package file itself is empty, export it again.
+file that is 0 bytes on disk.
 
 `NOT_A_FILE`, with the same words, is the package check's own guard
 (`PackageInspector.kt` `inspect`: the saved upload is not a file).
@@ -287,8 +285,7 @@ you already use, and for a rename on the Decks page to such a name
 (`DeckRoutes.kt` `importAndRespond`, `DeckRenameRoutes.kt`). Another
 player's deck of the same name does not count.
 
-The Deck Builder asks for another name and sends again with it. Or
-rename or delete your existing deck first.
+Choose another name, or rename or delete your existing deck first.
 
 ## `INVALID_DECK_NAME` — "A deck name can be up to 80 characters, on one line."
 
@@ -301,12 +298,12 @@ Type a shorter name on one line.
 
 ## `IMPORT_DISABLED` — "Deck import is disabled on this server."
 
-`DECK_IMPORT_ENABLED=false` on this server. Only importing is off
-(the Deck Builder's sends included); reading, renaming, deleting,
-sharing and icons still work. The server reads it (default `true`), but no
-compose file passes it through, so on the Compose/Unraid stack it is
-only off if someone added it to the `arena-server` environment; remove
-it there (or set `true`) and Compose Up again.
+`DECK_IMPORT_ENABLED=false` on this server. Only the import route is off,
+which only Arena's own tests use; reading, renaming, deleting, sharing and
+icons still work. The server reads it (default `true`), but no compose
+file passes it through, so on the Compose/Unraid stack it is only off if
+someone added it to the `arena-server` environment; remove it there (or
+set `true`) and Compose Up again.
 
 ## `IMPORT_FAILED` — "The deck could not be added. Try sending it again."
 
@@ -385,20 +382,22 @@ it should not.
 ### Disk filling up
 
 Art is de-duplicated by content hash, so decks sharing cards cost
-nothing extra. What does accumulate:
+nothing extra. The picture copy takes about 42 GB there (spec 0270);
+that is normal. What does accumulate:
 
 ```bash
 du -sh /mnt/user/appdata/proxic_arena/v2/data/art/*
 du -sh /mnt/user/appdata/proxic_arena/v2/data/temp
 ```
 
-`temp` should be nearly empty — staging is removed after every
-import. Anything persistent there is a bug worth reporting.
+`temp` holds work in hand: card list downloads, pictures being copied,
+and what Print Proxies fetched and made, deleted a day later. Anything
+there for more than a few days is worth reporting.
 
 Deleting a deck does **not** delete its art at once, because another
 deck may share it. A weekly sweep (`PictureCleanup`, spec 0052) removes
-pictures no deck has held for 30 days, never one a game now running
-may show.
+pictures neither a deck nor the picture copy has held for 30 days, never
+one a game now running may show.
 
 **After updating to the release with spec 0161**, `art/retired/` holds
 the old PNG and JPEG files the one-time WebP job replaced (about the

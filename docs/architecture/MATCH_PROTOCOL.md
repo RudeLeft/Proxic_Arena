@@ -13,14 +13,14 @@ internal (`FORGE_WORKER_RUNTIME.md`).
 
 ## Version
 
-Every frame the server sends carries `protocolVersion` (currently
-**1**), `type` and a fresh `messageId`; the browser's frames carry only
-`type` and their fields. `/api/version` reports the same number. Since spec
-0260 item 9 the game page checks `protocolVersion` on every frame: a
-frame of another version is not acted on, and the page shows its "Proxic
-Arena has been updated" notice with Reload, in a game too (`protocol.ts`
-`otherProtocol`, `updateReload.ts` `serverIsNewer`). An unknown `type` is
-ignored rather than misread.
+Every frame the server sends carries `protocolVersion` (currently **1**),
+`type` and a fresh `messageId`; the browser's frames carry only `type` and
+their fields. `/api/version` reports the same number. Since spec 0260 item
+9 the game page checks `protocolVersion` on every frame: a frame of another
+version is not acted on, and the page shows its "Proxic Arena Has Been
+Updated" notice with Reload, in a game too (`protocol.ts` `otherProtocol`,
+`updateReload.ts` `serverIsNewer`). An unknown `type` is ignored rather
+than misread.
 
 ## Finding the match (HTTP)
 
@@ -37,7 +37,7 @@ GET  /api/matches/watch/{roomId}   spec 0047: the game a room is playing, to wat
                                    409 YOUR_GAME for one of its players,
                                    400 for an address that is no room id
                                    (spec 0259 item 6: the page says
-                                   "That game wasn't found" with Back to
+                                   "That Game Wasn't Found" with Back to
                                    Lobby instead of looking for ever).
                                    Spec 0067: every running game; the page
                                    asks it every 3 s to follow the players
@@ -145,8 +145,7 @@ regression game (P6-L, `scripts/check-snapshot-first.py`).
 ```text
 MATCH_SNAPSHOT          state: viewer snapshot (below)
 MATCH_DELTA             P11-D4, `?deltas=1` only: gameEpoch, from, to, set?,
-                        unset?, lists?, and P11-D3's kept/payments/rolls/
-                        notices -- the board as what changed since the board
+                        unset?, lists?, and P11-D3's kept/payments/rolls -- the board as what changed since the board
                         THIS connection was last sent (`protocol/README.md`,
                         "Only what changed"); whole? in tests only
 MATCH_STEP              state: the step bar's state -- a step nobody is asked
@@ -336,155 +335,107 @@ those could answer for somebody else or defeat the staleness check
 
 ## Viewer snapshots
 
-One per player, built by the worker for that viewer from Forge's state;
-the server does not re-filter or rebuild it (§6.42) -- it only adds the
-picture addresses (`art`, `crop`) for the cards that viewer was sent
-(`MATCH_ASSET_AUTHORIZATION.md`), and (P11-D3) sends the history lists
-`payments`, `rolls` and `notices` to each connection once: a board carries
-only the entries that connection's page lacks, and `kept` says how many of
-its own to keep; the page rebuilds the whole board before reading it
-(`protocol/README.md`, `kept`; `BoardHistory.kt`, `history.ts`). Since
-P11-D4 a page that asks (`?deltas=1`) is sent each board as a `MATCH_DELTA`
-(a spectator's too, unless `PROXIC_SPECTATOR_DELTAS` is off; default on since spec 0246)
-from the board that connection was last sent (`BoardStream.kt`,
-`BoardDelta.kt`; the page `delta.ts`): whole on a connection's first board,
-a new game, every new turn (the checkpoint), a resync, and whenever the
-delta would not be shorter; the page's rebuilt board is the worker's board
-exactly (P11-R4's gate: `scripts/check-deltas.py` over the Lab, the
-test-only `whole` over every browser game). Carries the turn, phase, active seat, `dayTime`, `gameEpoch`,
-`stateRevision`, every player's public totals and Forge state
-(counters, designations, command zone, Ring temptations, completed
-dungeons), and the zones this viewer may see: `hand` (own), `otherHands`
-(only what Forge reveals; spec 0070: a card revealed to this viewer stays
-there, `seen`, until it leaves that hand -- and a `hand` card another seat
-has seen carries `seen` too), `battlefield`, `graveyard`, `exile`,
-`stack`, plus `notices` -- Forge's messages to this player; always empty
-since spec 0124, whose ante report was the last of them -- and
-`action`: who searched, looked at or moved cards, in this reader's words
-(Phase 9 Amendments 12, 13; never to the seat that chose; spec 0074
-Amendment 1: counters, mills, cards out of a graveyard; spec 0075: a
-bounce to the owner, the other player's cycling, choices and coin flips
-with `marks` pictures, an empty look; spec 0124: the ante cards taken out
-of the reader's own deck, the game's own report, `by` 0 with `byWords`). Card actions are never told as
-`notices` (spec 0075). Spec 0077: `life`, the round's changes to each
-player's life and poison in Forge's order -- damage, loss, gain or poison,
-with the amount and the source where it is known and the reader may see it
-(an infect hit is poison, never damage) -- so the board can show each as
-it lands; a presentation hint like the damage wave, the totals stay the
-truth (PROTO-007). Spec 0078: a creature's move off the battlefield
-carries `last`, its power and toughness as it last stood there, so a
-creature killed by shrinking can be shown shrinking before it breaks; the
-page works out every other size change by comparing two boards. Spec
-0079: a copy says so (`copy`, and `copyOf` -- the card or stack entry it
-copied, only while the reader may see it); a copied spell ending on the
-stack moves to "nowhere"; a spell that fizzled has why "fizzled", and both
-players get an `action` report ("Alice's Lightning Bolt did nothing: its
-target was gone.") and a play-log line. Spec 0082: copies on their way
-onto the stack (storm, Fork, a Strionic Resonator's copy of a trigger) are
-sent in `copying` -- each while it is asked "new target?" (`aiming`) and
-while Forge holds it until its maker has resolved -- never in `casting`;
-copies of one batch carry a stable `group`, an ability copy is marked
-`copy` too, and a prepared creature names its prepared spell (`prepared`),
-a copy of it (`copyOf`) in exile and while it is cast; a cast copy (a token
-spell) ends "nowhere". Spec 0083: a stack entry says `splitSecond` or
-`cantBeCountered` (Forge's own checks), a Room its `locked` doors, a card
-revealed from an opening hand reaches the other player's report window
-(`reveal`, through turn 1), and identical replacement effects applied
-without a question send `pulse` (their permanents) instead of a notice.
-Spec 0084: a sacrifice that was a cost, its card's own ability or a Saga's
-end is a move marked `spent` (an edict never is); `shuffles` names the
-libraries shuffled, `crewed` each vehicle's crew, and a fight or bite
-spell's damage wave says `fight` with its `fights`.
-Spec 0087: a graveyard or exile card says who may still use it from there
-and how (`uses`: cast, an ability, or suspended), from Forge's own list of
-cards usable outside the hand, and whether it is `foretold` or `plotted`;
-a card a viewer may not identify is listed for them only for a public reason
-(an effect, foretold, plotted), never by what it is. The other players'
-pile cards a player may use (Gonti's, Hostage Taker's) are now offered too
-(FMT-003).
-Spec 0088: `libraryTop`, a library's top card, sent only to a viewer Forge
-lets see it (Courser of Kruphix, Future Sight: every player; Bolas's
-Citadel, Vizier of the Menagerie: its owner alone), with its picture.
-Spec 0086: a player's floating mana names the card that made each run
-(`manaFrom`, Forge's own record), each command-zone piece has its id
-(`commandIds`), `emblems` lists every emblem with the card that made it (the
-server puts that card's picture on it), a trigger that is the monarch's or
-the initiative's own says so (`from`), and the `action` report tells an
-extra turn at its start (since its Amendment 4, everyone but the player
-who played the card) and a completed dungeon (the other player, with a
-dungeon mark).
-Spec 0085: a permanent says which keywords it `gained` (not printed), a
-given "can't be blocked" (`unblockable`), that a creature lost all its
-abilities (`lostAbilities`), and which exiled cards it `holds` (Banishing
-Light's, an imprint, a Hideaway card; ids only, each named in `exile` as
-the viewer may know it).
-Spec 0178: a creature on the battlefield says `hasty` (true, absent
-otherwise) only on the turn haste matters: it came under its controller's
-control this turn and haste is why it is not sick. About 13 bytes on one
-card for one turn; it is a card field, so the per-card update sends it only
-when it changes.
-Spec 0182: a permanent on the battlefield says which other card gives it
-what (`givenBy`: the source's id and name, whether it is attached, the
-keywords and the power and toughness it adds), from Forge's own records,
-never guessed; a source in a hand or a library is left out. About 60-75
-bytes a source, sent only when it changes (measured over a Lab game: six
-updates, 702 bytes in all).
-Spec 0185: a player says its `states` (absent when none): can't be targeted
-(hexproof, shroud, protection), can't lose, life can't change, each with the
-card the game links to it and how long, when the game says (never guessed).
-Leyline of Sanctity's is 73 bytes, Teferi's Protection's two 134; a player
-entry goes whole in a delta only when something on it changed (P11-D4).
-Spec 0252 adds the rules on a player to them (can't gain life, can't cast,
-one spell or draw a turn, no lands, skipped turns and steps, a smaller hand
-limit, extra turns, all damage prevented), and `extraCombats`, the combat
-phases still waiting this turn.
-Spec 0186: a permanent on the battlefield carries `states` (can't attack /
-block, must attack, must be blocked, goaded by whom, detained, exerted,
-doesn't untap, borrowed with the effect's own duration words and source,
-monstrous, renowned, suspected, saddled, leaves at end of turn; Class level
-and a chosen colour / type only for a viewer who may identify it); absent
-when none, sent only on change (16-54 bytes measured). A face-down creature
-sends its public keywords (a disguised card's Ward).
-Spec 0080: phased-out permanents
-are sent, flagged `phasedOut` (they were left out and drawn exiled), with
-the round's `phased` changes; a flicker is one move ("flickered", `via`
-its exile); `shields` and `indestructible` ride on a permanent; the
-round's `survived` names a regeneration used or an indestructible
-permanent something tried to destroy; prevented damage is a hit with
-`prevented` (amount 0); and the other player's permanents phasing out
-gives an `action` report ("Bob's permanents phased out until Bob's next
-turn.", adding "Bob's life can't change." when the same effect left Forge a
-CantChangeLife static ability for that player: Teferi's Protection). All public.
-Spec 0100: a spell on the stack says what its caster chose as it was cast
--- `x`, its `modes` (each with `chosen`), `extra` (kicked, overloaded,
-evoked, entwined, escalated), multikicker's `kicks`, an overloaded spell's
-`hits`, and each divided target's `amount`; an Aura on a player says which
-(`attachedToPlayer`); a change of a spell's targets is an `action` report
-(RETARGET) to that spell's controller, unless that player changed it. Spec 0101: `survived` also names a
-shield counter used ("shield"), a prevented hit says `by` ("shield",
-"prevent-next"), `preventNext` rides on a permanent or player, a stack
-entry says `ward`, the round's `left` lists stack entries that left without
-resolving (countered, or ended by Time Stop), `blockerCandidates` names the
-blockers the game offers from the attack until the blocks, and an ability
-countered is an `action` report (COUNTER_ABILITY). Spec 0125: a lone block
-refused because the attacker has menace is told to every board once
-(`blockRefused`). Spec 0102: a player
-controlled by another says so (`controlledBy`, `controlledFrom`), with
-`action` reports CONTROL, END_TURN and SKIP (and, spec 0242, SEARCH_CONTROL
-and SEARCHED_FOR for a search another player controls), and a restart forgets every
-open report first. Spec 0103: each player's `thisTurn` (spells cast, life
-gained, whether a permanent of theirs left the battlefield; spec 0252: cards
-drawn, land played, life lost, attacked, crime committed); `knownTop`,
-the cards a viewer itself put on top of its own library in a known order,
-in that viewer's snapshot only; and a report card's `table`, the id of
-that card on the table, sent only while the reader's own board shows it.
-Spec 0107: the attacking player's priority question at declare blockers
-may carry "Change split" options, each with its `fight` (a blocked
-trampler that can trample over); a changed split that kept the extra on
-the blockers is an `action` report (TRAMPLE_KEPT) for the defender only.
-What may
-appear is `MATCH_STATE_VISIBILITY.md`; every field is in
-`protocol/README.md`.
+One per player, built by the worker for that viewer from Forge's state; the server does not re-filter or
+rebuild it (§6.42) -- it only adds the picture addresses (`art`, `crop`) for the cards that viewer was
+sent (`MATCH_ASSET_AUTHORIZATION.md`), and (P11-D3) sends the history lists `payments` and `rolls` to
+each connection once: a board carries only the entries that connection's page lacks, and `kept` says how
+many of its own to keep; the page rebuilds the whole board before reading it (`protocol/README.md`,
+`kept`; `BoardHistory.kt`, `history.ts`). Since P11-D4 a page that asks (`?deltas=1`) is sent each board
+as a `MATCH_DELTA` (a spectator's too, unless `PROXIC_SPECTATOR_DELTAS` is off; default on since spec
+0246) from the board that connection was last sent (`BoardStream.kt`, `BoardDelta.kt`; the page
+`delta.ts`): whole on a connection's first board, a new game, every new turn (the checkpoint), a resync,
+and whenever the delta would not be shorter; the page's rebuilt board is the worker's board exactly
+(P11-R4's gate: `scripts/check-deltas.py` over the Lab, the test-only `whole` over every browser game).
+Carries the turn, phase, active seat, `dayTime`, `gameEpoch`, `stateRevision`, every player's public
+totals and Forge state (counters, designations, command zone, Ring temptations, completed dungeons), and
+the zones this viewer may see: `hand` (own), `otherHands` (only what Forge reveals; spec 0070: a card
+revealed to this viewer stays there, `seen`, until it leaves that hand -- and a `hand` card another seat
+has seen carries `seen` too), `battlefield`, `graveyard`, `exile`, `stack`, plus `notices` -- Forge's
+messages to this player; always empty since spec 0124, whose ante report was the last of them -- and
+`action`: who searched, looked at or moved cards, in this reader's words (Phase 9 Amendments 12, 13;
+never to the seat that chose; spec 0074 Amendment 1: counters, mills, cards out of a graveyard; spec
+0075: a bounce to the owner, the other player's cycling, choices and coin flips with `marks` pictures, an
+empty look; spec 0124: the ante cards taken out of the reader's own deck, the game's own report, `by` 0
+with `byWords`). Card actions are never told as `notices` (spec 0075). Spec 0077: `life`, the round's
+changes to each player's life and poison in Forge's order -- damage, loss, gain or poison, with the
+amount and the source where it is known and the reader may see it (an infect hit is poison, never damage)
+-- so the board can show each as it lands; a presentation hint like the damage wave, the totals stay the
+truth (PROTO-007). Spec 0078: a creature's move off the battlefield carries `last`, its power and
+toughness as it last stood there, so a creature killed by shrinking can be shown shrinking before it
+breaks; the page works out every other size change by comparing two boards. Spec 0079: a copy says so
+(`copy`, and `copyOf` -- the card or stack entry it copied, only while the reader may see it); a copied
+spell ending on the stack moves to "nowhere"; a spell that fizzled has why "fizzled", and both players
+get an `action` report ("Alice's Lightning Bolt did nothing: its target was gone.") and a play-log line.
+Spec 0082: copies on their way onto the stack (storm, Fork, a Strionic Resonator's copy of a trigger) are
+sent in `copying` -- each while it is asked "new target?" (`aiming`) and while Forge holds it until its
+maker has resolved -- never in `casting`; copies of one batch carry a stable `group`, an ability copy is
+marked `copy` too, and a prepared creature names its prepared spell (`prepared`), a copy of it (`copyOf`)
+in exile and while it is cast; a cast copy (a token spell) ends "nowhere". Spec 0083: a stack entry says
+`splitSecond` or `cantBeCountered` (Forge's own checks), a Room its `locked` doors, a card revealed from
+an opening hand reaches the other player's report window (`reveal`, through turn 1), and identical
+replacement effects applied without a question send `pulse` (their permanents) instead of a notice. Spec
+0084: a sacrifice that was a cost, its card's own ability or a Saga's end is a move marked `spent` (an
+edict never is); `shuffles` names the libraries shuffled, `crewed` each vehicle's crew, and a fight or
+bite spell's damage wave says `fight` with its `fights`. Spec 0087: a graveyard or exile card says who
+may still use it from there and how (`uses`: cast, an ability, or suspended), from Forge's own list of
+cards usable outside the hand, and whether it is `foretold` or `plotted`; a card a viewer may not
+identify is listed for them only for a public reason (an effect, foretold, plotted), never by what it is.
+The other players' pile cards a player may use (Gonti's, Hostage Taker's) are now offered too (FMT-003).
+Spec 0088: `libraryTop`, a library's top card, sent only to a viewer Forge lets see it (Courser of
+Kruphix, Future Sight: every player; Bolas's Citadel, Vizier of the Menagerie: its owner alone), with its
+picture. Spec 0086: a player's floating mana names the card that made each run (`manaFrom`, Forge's own
+record), each command-zone piece has its id (`commandIds`), `emblems` lists every emblem with the card
+that made it (the server puts that card's picture on it), a trigger that is the monarch's or the
+initiative's own says so (`from`), and the `action` report tells an extra turn at its start (since its
+Amendment 4, everyone but the player who played the card) and a completed dungeon (the other player, with
+a dungeon mark). Spec 0085: a permanent says which keywords it `gained` (not printed), a given "can't be
+blocked" (`unblockable`), that a creature lost all its abilities (`lostAbilities`), and which exiled
+cards it `holds` (Banishing Light's, an imprint, a Hideaway card; ids only, each named in `exile` as the
+viewer may know it). Spec 0178: a creature on the battlefield says `hasty` (true, absent otherwise) only
+on the turn haste matters: it came under its controller's control this turn and haste is why it is not
+sick. About 13 bytes on one card for one turn; it is a card field, so the per-card update sends it only
+when it changes. Spec 0182: a permanent on the battlefield says which other card gives it what
+(`givenBy`: the source's id and name, whether it is attached, the keywords and the power and toughness it
+adds), from Forge's own records, never guessed; a source in a hand or a library is left out. About 60-75
+bytes a source, sent only when it changes (measured over a Lab game: six updates, 702 bytes in all). Spec
+0185: a player says its `states` (absent when none): can't be targeted (hexproof, shroud, protection),
+can't lose, life can't change, each with the card the game links to it and how long, when the game says
+(never guessed). Leyline of Sanctity's is 73 bytes, Teferi's Protection's two 134; a player entry goes
+whole in a delta only when something on it changed (P11-D4). Spec 0252 adds the rules on a player to them
+(can't gain life, can't cast, one spell or draw a turn, no lands, skipped turns and steps, a smaller hand
+limit, extra turns, all damage prevented), and `extraCombats`, the combat phases still waiting this turn.
+Spec 0186: a permanent on the battlefield carries `states` (can't attack / block, must attack, must be
+blocked, goaded by whom, detained, exerted, doesn't untap, borrowed with the effect's own duration words
+and source, monstrous, renowned, suspected, saddled, leaves at end of turn; Class level and a chosen
+colour / type only for a viewer who may identify it); absent when none, sent only on change (16-54 bytes
+measured). A face-down creature sends its public keywords (a disguised card's Ward). Spec 0080:
+phased-out permanents are sent, flagged `phasedOut` (they were left out and drawn exiled), with the
+round's `phased` changes; a flicker is one move ("flickered", `via` its exile); `shields` and
+`indestructible` ride on a permanent; the round's `survived` names a regeneration used or an
+indestructible permanent something tried to destroy; prevented damage is a hit with `prevented` (amount
+0); and the other player's permanents phasing out gives an `action` report ("Bob's permanents phased out
+until Bob's next turn.", adding "Bob's life can't change." when the same effect left Forge a
+CantChangeLife static ability for that player: Teferi's Protection). All public. Spec 0100: a spell on
+the stack says what its caster chose as it was cast -- `x`, its `modes` (each with `chosen`), `extra`
+(kicked, overloaded, evoked, entwined, escalated), multikicker's `kicks`, an overloaded spell's `hits`,
+and each divided target's `amount`; an Aura on a player says which (`attachedToPlayer`); a change of a
+spell's targets is an `action` report (RETARGET) to that spell's controller, unless that player changed
+it. Spec 0101: `survived` also names a shield counter used ("shield"), a prevented hit says `by`
+("shield", "prevent-next"), `preventNext` rides on a permanent or player, a stack entry says `ward`, the
+round's `left` lists stack entries that left without resolving (countered, or ended by Time Stop),
+`blockerCandidates` names the blockers the game offers from the attack until the blocks, and an ability
+countered is an `action` report (COUNTER_ABILITY). Spec 0125: a lone block refused because the attacker
+has menace is told to every board once (`blockRefused`). Spec 0102: a player controlled by another says
+so (`controlledBy`, `controlledFrom`), with `action` reports CONTROL, END_TURN and SKIP (and, spec 0242,
+SEARCH_CONTROL and SEARCHED_FOR for a search another player controls), and a restart forgets every open
+report first. Spec 0103: each player's `thisTurn` (spells cast, life gained, whether a permanent of
+theirs left the battlefield; spec 0252: cards drawn, land played, life lost, attacked, crime committed);
+`knownTop`, the cards a viewer itself put on top of its own library in a known order, in that viewer's
+snapshot only; and a report card's `table`, the id of that card on the table, sent only while the
+reader's own board shows it. Spec 0107: the attacking player's priority question at declare blockers may
+carry "Change split" options, each with its `fight` (a blocked trampler that can trample over); a changed
+split that kept the extra on the blockers is an `action` report (TRAMPLE_KEPT) for the defender only.
+What may appear is `MATCH_STATE_VISIBILITY.md`; every field is in `protocol/README.md`.
 
 ## Identity
 

@@ -8,6 +8,8 @@ stats") with **Decision 153** (the owner's picks on Canvas 79) for the look. The
 ("Rakdos Goblins", 60 real cards) gives numbers to check against. Built on specs 0274 (the page, the printings window's
 frame) and 0275 (the deck column and its grouping). Spec numbers 0276 and Decision 152 belong to the test deep dive.
 
+*(2026-12-26, a documentation check: open to every player since spec 0282.)*
+
 ## What players see
 
 Only administrators until Gate A.

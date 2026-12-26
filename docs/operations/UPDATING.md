@@ -31,7 +31,7 @@ workflow, with its tag (and "Only say what would move" off).
 than itself, **Update coming** turns on by itself:
 
 - no new room opens and no new game starts; every page shows the blue
-  Update notice, top right, "An update is coming" (spec 0153), until the
+  Update notice, top right, "An Update Is Coming" (spec 0153), until the
   hold ends;
 - games being played carry on to the end;
 - a room with no game gets 10 minutes (its players see the count), then
@@ -44,7 +44,7 @@ administrator role and an email address) get one email when it becomes
 safe, if the Email Account tab's account is set up. Then press Check for Updates
 and Update Stack.
 
-The same switch, **Hold new games**, holds by hand (with no release), and
+The same switch, **Hold New Games**, holds by hand (with no release), and
 switching it off cancels the automatic hold for that release (a newer
 release holds again).
 
@@ -104,13 +104,14 @@ image, which is exactly right and completely useless.
 ## What happens now
 
 ```text
-push to main
+node ci/test-first.mjs: the commit runs on a test branch, test/<sha> (spec 0280)
    -> build the candidate image          ghcr.io/...:ci-<sha>
    -> static analysis + the frontend tests
    -> the server tests                   against that image's Forge
    -> the browser tests and the          against that image, running
       Mechanics Lab checks
-   -> all green? retag it main and <sha>
+   -> all green? main moves to that commit, and main's run only retags the
+      tested image main and <sha>
    -> a release (scripts/release.py): retag that commit's image latest
       and <version> (release.yml, spec 0146)
    -> Unraid: Check for Updates -> Update Stack
@@ -153,11 +154,11 @@ several times slower than this machine, and the CI-only failures of
 that stack's shared test accounts (`PROXIC_E2E_URL` points it at
 another stack, below).
 
-**Before every push, the preflight** (spec 0152): `node ci/preflight.mjs`
-builds the image once, starts four test stacks (b-e) from it, builds
-every deck CI builds, runs the gate, then every page spec and the game
-specs the change touches over the four stacks, and the speed specs alone
-at the end. `docs/testing/PREFLIGHT.md` says how.
+**Before every push, the preflight** (spec 0152, quick since spec 0280):
+`node ci/preflight.mjs` builds the image once, runs the gate, then the
+browser spec files the change itself edits, on one test stack. `node
+ci/test-first.mjs` then runs everything on GitHub, and moves main only
+when it is green. `docs/testing/PREFLIGHT.md` says how.
 
 **A second local stack** (owner 2026-11-21) lets two test runs go at
 once: one run per stack, each with its own database and test accounts.
@@ -311,15 +312,10 @@ the database needs a word first.
 
 Rare, and each has a plain cause.
 
-**"Check for Updates" says nothing changed.** Either the run is still
-going — the full gate takes about half an hour — or it failed and
-nothing was published, or the push changed only documentation (the
-run says "Documentation only" and publishes nothing; the image is the
-same). The Actions tab on GitHub says which, and a
-failed run names the test that stopped it.
-
-That is the gate working. The alternative is a green button that
-deploys a broken build.
+**"Check for Updates" says nothing changed.** Usually nothing has been
+released: `:latest` moves only when a release is published. Just after
+a release, its Release run may still be going or have failed; the
+Actions tab on GitHub says which.
 
 **It updated, but the site looks the same.** Check `buildId` first.
 If it changed, the server is new and the browser is holding the old

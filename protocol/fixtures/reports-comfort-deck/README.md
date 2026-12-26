@@ -4,7 +4,7 @@ A legal 60-card Open Format deck for spec 0103's real-click game
 (F-0103-G): a fetch land cracked by the guest (the host's report window,
 replayed by R and by its medallion), Brainstorm cast by the host (the cards
 it put back, known on top of its library), the plates' "this turn" counts,
-and the "Bigger text" switch.
+and the "Bigger Text" switch.
 
 ```text
 Reports Comfort Test Deck.txt   32 Island, 8 Swamp

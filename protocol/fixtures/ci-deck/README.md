@@ -1,9 +1,9 @@
 # The CI gate deck
 
-A minimal, legal deck package used when the real Proxic Deck Builder
-export is not available — which on a CI runner is always, because
-that export carries Wizards of the Coast artwork and is gitignored
-for exactly that reason.
+A minimal, legal deck package used when a real export from the Windows
+Deck Builder (retired, spec 0295) is not available — which on a CI
+runner is always, because that export carries Wizards of the Coast
+artwork and is gitignored for exactly that reason.
 
 ```text
 CI Gate Deck.txt      65 cards, five basic lands, 13 each

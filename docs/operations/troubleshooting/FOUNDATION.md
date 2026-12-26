@@ -191,7 +191,7 @@ own HELLO was rejected by its own client parser. Both sides use
 envelope parser is gone since spec 0260 item 9. The server's `/ws/system`
 socket still answers `MALFORMED_MESSAGE` and `PROTOCOL_VERSION_MISMATCH`;
 the game and Lobby pages act on no frame of another `protocolVersion` and
-show "Proxic Arena has been updated" with Reload instead (`protocol.ts`
+show "Proxic Arena Has Been Updated" with Reload instead (`protocol.ts`
 `otherProtocol`). A player who sees that notice after an update only needs
 to reload.)*
 
@@ -228,7 +228,7 @@ echo '{"type":"VERIFY_RESOURCES"}' | java -jar forge-worker/target/forge-worker-
 
 ## Protocol version mismatch
 
-A player's page shows "Proxic Arena has been updated" with Reload (the
+A player's page shows "Proxic Arena Has Been Updated" with Reload (the
 game and Lobby pages act on no frame of another `protocolVersion`), and
 Admin's server checks say **Version mismatch**. Only the server's
 `/ws/system` socket closes with `CANNOT_ACCEPT`.

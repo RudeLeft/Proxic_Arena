@@ -123,7 +123,7 @@ backup. The server log says `N accounts had no email and cannot sign in
 until given one` (`err=ACCOUNT_WITHOUT_EMAIL`); everyone else signs in as
 always. Admin, Accounts and `arena-admin list` show such an account with
 an address like `no-email-<id>@proxic.invalid`. Give it a real one
-(Manage, Change email address), or from the host:
+(Manage, Change Email Address), or from the host:
 
 ```bash
 docker compose exec arena-server /app/bin/arena-admin set-email no-email-<id>@proxic.invalid <new email>
@@ -321,7 +321,7 @@ http://127.0.0.1:8080/api/health/ready`; a 503 means a check failed --
 ## Password reset
 
 The everyday way (spec 0026): on the Admin page, open the player's
-**Manage** menu and choose **Send password reset**. Arena emails them a
+**Manage** menu and choose **Send Password Reset**. Arena emails them a
 link that works once, for an hour, and they choose their own password.
 It needs an email account set up on the Admin page's Email Account tab.
 If the page says why it can't send, that is what to fix.
@@ -350,13 +350,13 @@ access, which is the boundary the design intends.
 
 ---
 
-## "Sign out everywhere"
+## "Sign Out Everywhere"
 
 Changing a password at `/account` revokes **every** session for that
 user, including the browser doing it. The page says so and signs you
 out a moment later; that is the rule working, not a crash.
 
-There is also a **Sign out everywhere** button on `/account`, which
+There is also a **Sign Out Everywhere** button on `/account`, which
 ends every session without changing the password. It reports how many
 it ended; if it says it could not, sessions elsewhere are still live
 and it is worth retrying rather than assuming.

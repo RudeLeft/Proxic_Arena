@@ -73,13 +73,11 @@ result`).
 
 While a match is `LAUNCHING` or `RUNNING` its room is `IN_MATCH`:
 
-- no lobby action can change it -- leave, close, readying and
-  un-readying, prepare are refused (§6.152; un-readying was accepted and
-  changed nothing until 2026-11-04, owner); the match ends through the game: its own end, a concession
-  (PHASE_07 §7.55), "End the game" for a player gone as long as the away
-  setting (spec 0054), or "Abandon game" -- or an administrator closing
-  the room from the Admin page, which abandons the match first
-  (`ROOM_CLOSED` reason `CLOSED_BY_ADMIN`);
+- no lobby action can change it -- leave, close, readying and un-readying, prepare are refused
+  (§6.152; un-readying was accepted and changed nothing until 2026-11-04, owner); the match ends
+  through the game: its own end, a concession (PHASE_07 §7.55), "End the game" for a player gone as
+  long as the away setting (spec 0054), or "Abandon Game" -- or an administrator closing the room from
+  the Admin page, which abandons the match first (`ROOM_CLOSED` reason `CLOSED_BY_ADMIN`);
 - it is still the players' room: a refreshed page is given it back, and
   neither player can host or join another room (`RoomStore.activeRoomOf
   (includeInMatch = true)`; fixed 2026-10-20, found by the live-site run);
@@ -208,7 +206,8 @@ losing.
   also makes an empty `proxic-custom-editions*` folder in `/tmp` and
   removes it once Forge has read it (`FORGE_WORKER_RUNTIME.md`); nothing
   else is created per match (§6.30).
-- Card artwork is served from the imported packages; nothing is
+- Card artwork is served from the pictures stored with each deck
+  (imported, or put in Deck Depot from the Deck Builder); nothing is
   copied per match.
 
 ## Measured (P6-AY, local stack, 2026-10-20)

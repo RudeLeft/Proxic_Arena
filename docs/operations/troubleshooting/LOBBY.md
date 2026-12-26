@@ -9,7 +9,7 @@ alternative is looking for a bug that is not there.
 
 ---
 
-## "Open a room" is refused
+## "Open a Room" is refused
 
 > **ALREADY_IN_A_ROOM** — Leave your current room first.
 
@@ -29,7 +29,7 @@ with two players (spec 0054; server settings).
 > **UPDATE_WAITING** — An update is coming. New games start again in a few minutes.
 
 Spec 0146 "Update coming": a newer release is published, an
-administrator switched on **Hold new games**, or the server is waiting
+administrator switched on **Hold New Games**, or the server is waiting
 for games to end before it stops. No room opens and no game starts
 until the update is done; games being played carry on. A room with no
 game closes 10 minutes after the hold began ("The room closed for an
@@ -45,7 +45,7 @@ AMENDMENT 2 replaced them with presence and invitations.
 
 The host clicks **Invite** beside your name in **Players** and you get
 a prompt. Or
-find the room in the room list and click **Ask to join** (spec 0016):
+find the room in the room list and click **Ask to Join** (spec 0016):
 it shows on a room with an open seat while you are in no room, and the
 host accepts or declines. There is no code and no link, by design
 (§5.13).
@@ -78,7 +78,7 @@ A user in two tabs appears **once** (§5.6). That is deliberate.
 ## The Invite button is greyed out, or not there
 
 **Invite** shows beside every online player who is not in your room.
-With no room yet, clicking it offers **Open a room**, and the
+With no room yet, clicking it offers **Open a Room**, and the
 invitation is for that one. Once sent, it reads **Invited**, and
 **Withdraw** under the pointer. Otherwise there is no faded button
 (spec 0133; `InviteControl` in `lobbyView.ts`). A player in a room or a
@@ -204,7 +204,7 @@ Somebody changed deck access underneath the room (§5.50, §5.51):
 
 This is the rule working, and it is better than the alternative: a
 match that cannot start, discovered at the moment the host presses
-Start game.
+Start Game.
 
 Choose another deck.
 
@@ -260,9 +260,9 @@ the old process.
 
 ---
 
-## There is no "Start game" button
+## There is no "Start Game" button
 
-The host's **Start game** needs **every** seat filled, decked and
+The host's **Start Game** needs **every** seat filled, decked and
 ready (§5.92); until then the box says what it waits for ("Waiting for
 a second player", "Waiting for you to be ready", "Waiting for <name> to
 be ready"). Your seat shows "No deck chosen yet" or "Not ready".
@@ -276,7 +276,7 @@ An empty seat counts: a one-player Open Format match is not a match.
 > **SETUP_NOT_READY** — A seat needs attention before the game can start.
 
 The host sees **which** seats need attention. Each affected player
-sees **why**, on their own screen, under "Your deck needs attention".
+sees **why**, on their own screen, under "Your Deck Needs Attention".
 
 That split is deliberate (§5.101): the reason is about a deck that
 was shared with that player, not with the table. If you are the host
@@ -368,12 +368,12 @@ page that is not applying `ROOM` messages.
 Spec 0054: a room in the lobby closes after 30 minutes with nothing
 happening while the host is alone, 2 hours with two players, or when the
 host has been offline 10 minutes; a guest offline 10 minutes is taken
-out. The room says so 5 minutes before an idle close, with **Keep it
-open**. Activity is joining, leaving, configuring, selecting a deck,
-readying, a host action (§5.124), pressing **Keep it open**, a game
+out. The room says so 5 minutes before an idle close, with **Keep It
+Open**. Activity is joining, leaving, configuring, selecting a deck,
+readying, a host action (§5.124), pressing **Keep It Open**, a game
 starting or ending, and -- at most once a minute -- sending an
-invitation, or a lobby chat line or reaction from one of the room's
-members.
+invitation, or a lobby chat line from one of the room's members (a
+reaction does not count).
 
 **Holding a socket open is not activity.** A room with a game in it is
 never closed this way. The limits are server settings

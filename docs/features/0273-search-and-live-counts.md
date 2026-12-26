@@ -7,6 +7,8 @@ shown and marked; an "Only cards Arena can play" filter that starts off) and Q13
 speed pass marks are the owner's (by prompt, 2026-12-23). Built side by side with spec 0272 (the plan's
 "After P13-01" note: they touch different parts).
 
+*(2026-12-26, a documentation check: the search is open to every signed-in player since spec 0282.)*
+
 **This step is the search engine, not the page's look.** The filter column, the results grid and list, the tags and the
 "Can't be played yet" mark are drawn on step 5's canvas and built in step 5. Step 4 delivers everything under them,
 proven by tests and measured in real browsers. No player sees anything new; the Deck Builder stays admin only.

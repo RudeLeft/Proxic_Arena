@@ -120,28 +120,28 @@ page's way to add someone is an invitation (spec 0014):
 
 - **`arena-admin`**, run inside the container by someone with shell
   access to the host. It stays (§7.67) and is the recovery tool.
-- **The Admin page**, `/api/admin/*` (PHASE_07 §7.67, amending Phase
-  3's "host only"). Every route calls `requireAdmin` — 401 for nobody,
-  403 for a player — and CSRF on every change. It also shows the open
-  rooms with **force close** (a running match ends with no winner, as
-  Abandon), the server's state, and the last day of **sign-in
-  activity** with each attempt's address (`sign_in_event`, Amendment
-  9). Its tiles and tab counts come from one small read,
-  `GET /api/admin/overview?since=<the viewer's midnight>` (P11-E7,
-  `AdminOverview.kt`), under the same `requireAdmin`. The rest of
-  `/api/admin/*` is the same gate too: invitations,
-  the email account, the Discord settings (spec 0155), the Belt reset and
-  purge, the update hold (spec 0146), the card list's state
-  (`GET /api/admin/card-list`, spec 0268), and the reports
-  (`report/ReportRoutes.kt`). Every admin action is written to the server log and to
-  `admin_action` (who, what, to which account or room, when); never a
-  password. Since spec 0158 an administrator may also delete anybody's
-  chat line, on the lobby socket (`CHAT_DELETE`, `lobby/ChatDesk.kt`;
-  a game's chat only in games they are seated in); that is recorded as
-  `CHAT_MESSAGE_DELETED`, without the line's words
+- **The Admin page**, `/api/admin/*` (PHASE_07 §7.67, amending Phase 3's "host
+  only"). Every route calls `requireAdmin` — 401 for nobody, 403 for a player — and
+  CSRF on every change. It also shows the open rooms with **Force Close** (a running
+  match ends with no winner, as Abandon), the server's state, and the last day of
+  **sign-in activity** with each attempt's address (`sign_in_event`, Amendment 9).
+  Its tiles and tab counts come from one small read, `GET
+  /api/admin/overview?since=<the viewer's midnight>` (P11-E7, `AdminOverview.kt`),
+  under the same `requireAdmin`. The rest of `/api/admin/*` is the same gate too:
+  invitations, the email account, the Discord settings (spec 0155), the Belt reset
+  and purge, the update hold (spec 0146), the card list's state and Check Now (`GET
+  /api/admin/card-list`, `POST /api/admin/card-list/check`, spec 0268), the picture
+  copy's state, Stop and Resume (`/api/admin/pictures`, `/stop`, `/resume`, spec
+  0270), and the reports (`report/ReportRoutes.kt`). Every admin action except the
+  card list's Check Now, the picture copy's Stop and Resume, changing or deleting a
+  report, and sending a test email is written to the server log and to
+  `admin_action` (who, what, to which account or room, when); never a password.
+  Since spec 0158 an administrator may also delete anybody's chat line, on the lobby
+  socket (`CHAT_DELETE`, `lobby/ChatDesk.kt`; a game's chat only in games they are
+  seated in); that is recorded as `CHAT_MESSAGE_DELETED`, without the line's words
   (`admin/ChatDeletions.kt`). The Deck Builder's routes (`/api/cards/*`,
-  `/api/working-decks*`, `/api/print*`) are any signed-in player's since
-  Gate A (spec 0282, Decision 158), each for their own decks.
+  `/api/working-decks*`, `/api/print*`) are any signed-in player's since Gate A
+  (spec 0282, Decision 158), each for their own decks.
 
 **Accepted trade-off (owner decision 15):** no password re-entry and no
 home-network restriction, so a browser left signed in as an

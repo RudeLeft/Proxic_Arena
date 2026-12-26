@@ -175,7 +175,8 @@ libraries packed inside it, plus Forge's data files in `/app/forge/res`.
 
 ## 6. CI (GitHub Actions)
 
-Workflows: `.github/workflows/ci.yml` (every push),
+Workflows: `.github/workflows/ci.yml` (every change, on its test branch, then on main; spec 0280),
+`.github/workflows/speed-daily.yml` (daily: the speed test on 5 machines, and what is overdue; spec 0280),
 `.github/workflows/release.yml` (a published release: moves `latest`, spec 0146),
 `.github/workflows/forge-watch.yml` (Mondays: is there a newer Forge?),
 `.github/workflows/scryfall-weekly.yml` (Mondays: does Scryfall use a word
@@ -213,7 +214,7 @@ Actions are pinned by exact tag, not by commit.
 | Folder-owner helper (`init-data`, Unraid only) | `3.25.1` @ `deacde40308b` | `docker-compose.unraid.yml` `alpine` image | Yes (runs on the host at each start) | Current tag and digest. Docker rebuilds `alpine` only at point releases, so its own packages lag Alpine's fixes (it only runs `chown`, then stops). |
 | Local stacks (a, the owner's, on 8080, `docker-compose.local.yml`; test stacks b-z on 8081 up, `ci/test-stack.sh`, the same `docker-compose.ci.yml` as GitHub's, spec 0280) | built from the tree | `docker-compose.local.yml`, `docker-compose.ci.yml` | PC | Built locally (`proxic-arena-local`). |
 | Unraid and its Docker Compose Manager plugin | the host's | not in the repository | Yes (the host) | Not checkable from here; `UNRAID_INSTALL.md` was verified on Unraid 6.12/7.x. |
-| Email (SMTP), Discord and Cloudflare (DNS, tunnel) | services, not software we version | Admin's Email Account tab and Discord box (or `.env`, `PROXIC_SMTP_*`, `PROXIC_DISCORD_*`) | Yes | Outside services. |
+| Email (SMTP), Discord, Scryfall (card list and pictures), GitHub (the release check) and Cloudflare (DNS, tunnel) | services, not software we version | Admin's Email Account tab and Discord box (or `.env`, `PROXIC_SMTP_*`, `PROXIC_DISCORD_*`); `PROXIC_CARD_LIST_*`, `PROXIC_PICTURE_COPY`, `PROXIC_RELEASE_CHECK_MINUTES` | Yes | Outside services. |
 
 ## 8. Scripts and tools in the repository
 

@@ -1,8 +1,7 @@
 # 0276 — The flakes still open
 
-**Status:** **Built 2026-12-24, not yet released.** Approved by the owner 2026-12-24 (Decision 152, by prompt on
-Canvas 74 section 8: "A: all nine").
-Step 4 of the test deep dive's seven (Decision 146).
+**Status:** **Built, released in 1.125.0 (2026-12-24).** Approved by the owner 2026-12-24 (Decision 152, by
+prompt on Canvas 74 section 8: "A: all nine"). Step 4 of the test deep dive's seven (Decision 146).
 
 The drawing and the list: `local/notes/canvases/canvas-74-test-deep-dive/index.html` section 8.
 

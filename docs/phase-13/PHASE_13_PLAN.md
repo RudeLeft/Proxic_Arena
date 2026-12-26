@@ -1,7 +1,9 @@
 # Phase 13 — plan
 
 **Status: LOCKED** with the Phase 13 paper (`PHASE_13_DECK_BUILDER_LOCKED.md`, at the top of the
-project), 2026-12-23 (Decision 143). P13-00 is done; P13-01 is next.
+project), 2026-12-23 (Decision 143). Every step is built (P13-00
+to P13-16; `ROADMAP.md` has each spec and its release). What is left is the paper's exit gate. The rest of this
+page is the plan as it was made.
 
 The specs in order, their rough sizes, what can run side by side, and which need a canvas from the
 owner before building. Spec numbers are given when each spec is written (fetch main first: the checkout
@@ -87,7 +89,7 @@ P13-07   P13-08    P13-09
 
 ## 3. What needs the owner, and when
 
-The paper's 19 open questions were answered on Canvas 70 (Decision 140, 2026-12-23); question 15 was reopened and settled on Canvas 71 (Decision 141). What is left:
+The paper's 19 open questions were answered on Canvas 70 (Decision 140, 2026-12-23); question 15 was reopened and settled on Canvas 71 (Decision 141). What was left then (all done by 2026-12-26: Decisions 143, 149-155, 158, 160-164, 167, 169 and 171):
 
 | When | What |
 |---|---|

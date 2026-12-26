@@ -14,9 +14,9 @@ Halves Test Deck.txt   24 Mountain
                         4 Raging Goblin        filler
 ```
 
-CI builds it with `--no-picture=Ice`, so it carries the pictures exactly as
-Deck Builder sends these cards: one for Bonecrusher Giant, one for Fire // Ice
-under its first half "Fire", one for Akki Lavarunner (none for Tok-Tok) and one
-for Blazing Firesinger (none for Seething Song):
+CI builds it with `--no-picture=Ice`, so it carries the pictures exactly as the
+Windows Deck Builder sent these cards: one for Bonecrusher Giant, one for Fire
+// Ice under its first half "Fire", one for Akki Lavarunner (none for Tok-Tok)
+and one for Blazing Firesinger (none for Seething Song):
 
     node scripts/make-ci-deck.mjs "Test Deck/halves-deck.zip" protocol/fixtures/halves-deck "--no-picture=Ice"

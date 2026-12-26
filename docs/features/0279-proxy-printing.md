@@ -8,6 +8,8 @@ Decisions 140 Q10 (tokens and Role sheets printed) and 141 Q4/Q6 (never without 
 Goblins example gives the counts (62 main-deck proxies with Fell the Profane's two faces, 3 sideboard, tokens filling
 page 8). Built on specs 0272 to 0278.
 
+*(2026-12-26, a documentation check: Gate A passed. `/api/print` takes any signed-in player since spec 0282.)*
+
 ## What players see
 
 Only administrators until Gate A, on both pages.

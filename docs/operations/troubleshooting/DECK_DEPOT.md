@@ -61,9 +61,9 @@ In order of likelihood:
 2. **It is under the other heading.** A deck someone shared with you
    appears in **Shared with Me**, never in **My Decks** (§4.60; title
    case since spec 0151).
-3. **The import did not finish.** A failed import leaves nothing at
-   all (§2.18, §4.75) — there is no half-imported deck. The Deck
-   Builder would have shown the refusal (spec 0022).
+3. **It never got there.** A deck is in Deck Depot only once Put in Deck
+   Depot has worked; a refused one leaves nothing at all (§2.18, §4.75).
+   The Deck Builder page says under the deck what stops it.
 4. **The share was revoked.** Then it is gone from your library,
    which is the feature working.
 
@@ -80,17 +80,18 @@ docker compose exec postgres psql -U proxic -d proxic -c \
   "select d.display_name, u.email from imported_deck d join app_user u on u.user_id = d.owner_user_id;"
 ```
 
-If a deck genuinely belongs to the wrong account, the supported fix
-is: the right owner imports the package themselves, and the wrong
-one deletes their copy. Since AMENDMENT 4 both can hold it at once,
-so nothing is lost in between.
+If a deck genuinely belongs to the wrong account, the supported fix is:
+the wrong owner shares the deck with the right one, who makes it theirs
+with Edit a Copy and Put in Deck Depot; then the wrong one deletes their
+copy. Since AMENDMENT 4 both can hold it at once, so nothing is lost in
+between.
 
 ## Sharing says the user does not exist
 
 The server answers `SHARE_USER_NOT_FOUND` with a 404, which reaches the
 browser as `NOT_FOUND` "That page doesn't exist." like every 404
 (below; "No such endpoint." before spec 0114). The
-Share panel's **Share with a player** list
+Share panel's **Share with a Player** list
 holds every other active account the deck is not yet shared with, by
 display name, and sends the account's id (spec 0154), so this means no
 player was chosen, or the account was removed after the page loaded.

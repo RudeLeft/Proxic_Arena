@@ -71,7 +71,7 @@ catch-up after a stall and a hard pause while a player is away) was
 accepted by the owner 2026-11-29, with the items its exit gate lists as
 not met still open
 (`docs/history/phases/phase-11/PHASE_11_EXIT_GATE.md`). 1.77.0 (specs 0117-0128 and Phase 11's work since 1.76.0)
-released 2026-11-29, and specs 0129-0266 since (and spec 0184's fix d), in
+released 2026-11-29, and specs 0129-0294 since (and spec 0184's fix d), in
 1.78.0-1.136.0 (the latest, 2026-12-26). **Phase 12 (Battlefield Standardization: one design,
 layer, communication, language, interaction and inspection standard for
 the game screen, every card accounted for) is COMPLETE**: accepted by the
@@ -80,16 +80,11 @@ owner 2026-12-22 (Decision 129 Q1), version 1.119.0, Gates 1-9 passed
 its live files went). **Phase 13 (the Deck Builder in Arena) is LOCKED and
 ACTIVE** since 2026-12-23 (owner: "lock it. and start building"; Decisions
 136, 137 and 140-143): its paper is `PHASE_13_DECK_BUILDER_LOCKED.md`, with
-its plan and answered questions in `docs/phase-13/`. Its work runs one
-approved spec at a time in the paper's order (P13-00, the lock and ISO-002,
-is done; P13-01, card data on the server, is built as spec 0268, which
-made the "no card database" statement, CARD-001, CARD-002 and ARCH-006's
-note true with their gates; P13-02, the picture copy, is built as spec
-0270, which added CARD-003 and the picture copy's wording in
-`DECK_PACKAGE_AND_ART.md` with their gates; P13-09, proxy printing, is
-built as spec 0279, which added CARD-004 with its gate). The rules the
-paper changes later (Deck Depot's wording, FMT-001's note) are amended by
-the spec it names for each, with its gate; until then they stand. Then Phase 14 (sound effects) and Phase 15 (the full audit,
+its plan and answered questions in `docs/phase-13/`. Every step
+to P13-16 is built (`ROADMAP.md` lists the specs), and every rule the paper
+changes is amended with its gate (CARD-001 to CARD-004, ARCH-006's note,
+FMT-001's note, Deck Depot's wording, ISO-002 retired). What is left is the
+paper's exit gate. Then Phase 14 (sound effects) and Phase 15 (the full audit,
 refactor and security review), which also takes Gate 10, the owner's
 play-through, and the jump check by hand (Decisions 96, 97, 129 and 136);
 the automatic jump tests keep running on every change. Phase 12's
@@ -129,7 +124,7 @@ you were asked to do, stop and say so.
 | `docs/architecture/OPEN_FORMAT.md` | The only supported play mode. Read before anything format-related. |
 | `docs/architecture/RULES_COVERAGE.md` | Who applies each Magic rule (Forge), what Arena enforces on Forge's behalf, every answer Arena gives without asking, and the proof of each. Change it with any change to how a rule is applied. |
 | `docs/architecture/DECK_PACKAGE_AND_ART.md` | The Deck Builder ZIP contract and the card-art pipeline. |
-| `docs/architecture/DECK_PACKAGE_FORMAT.md` | The deck package itself, as it really works between the Deck Builder and Arena. |
+| `docs/architecture/DECK_PACKAGE_FORMAT.md` | The deck package itself, which the retired Windows app sent and Arena's import still reads. |
 | `docs/architecture/DECK_IMPORT_PIPELINE.md` | What happens between a package arriving and a deck existing, and where each step's code lives. |
 | `docs/architecture/LOBBY_ARCHITECTURE.md` | How a room works: who owns what, what is kept, what happens when things go wrong. |
 | `docs/architecture/LOBBY_PROTOCOL.md` | The lobby wire: routes, socket events, snapshots and refusals. |

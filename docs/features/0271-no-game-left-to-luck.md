@@ -3,6 +3,8 @@
 **Status:** **Approved by the owner 2026-12-23 (Decision 148, by prompt on Canvas 74 section 7: "A: all of it").**
 Step 3 of the test deep dive's seven (Decision 146).
 
+*(2026-12-26, a documentation check: built, in 1.124.0; tests only.)*
+
 The drawing and the numbers: `local/notes/canvases/canvas-74-test-deep-dive/index.html` section 7.
 
 ## What the owner sees change

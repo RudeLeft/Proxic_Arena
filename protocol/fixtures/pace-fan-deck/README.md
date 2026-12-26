@@ -1,8 +1,8 @@
 # The pace-fan test deck
 
-A legal 60-card Open Format deck for spec 0106's real-click game
-(F-0106-I): a graveyard holding more cards you may cast than the fan has
-places, so the fan shows six and an "Open pile" card (a "+N" before spec 0257).
+A legal 60-card Open Format deck for spec 0106's real-click game (F-0106-I): a
+graveyard holding more cards you may cast than the fan has places, so the fan
+shows six and an "Open Pile" card (a "+N" before spec 0257).
 
 ```text
 Pace Fan Test Deck.txt   24 Island, 20 Swamp

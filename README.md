@@ -148,6 +148,7 @@ it pays and adds a play log and a floating window to the game chat;
 1.120.0 offers a foretold Saw It Coming when there is a spell to counter, takes the words off card pictures (a trigger or ability is explained in a popup that points at its card, a modal spell's modes are named in the Next label), and fixes Brainstorm's put-back, the search window's place, mana symbols on the act button and eight smaller things.
 1.121.0 makes the game's choice windows say what and how many, starts Choose X at 0, names whose each target is in the Next label, shows a card with no picture by its name on its colour, keeps windows clear of leaning cards, and wraps small names whole.
 1.122.0 keeps the gold button gold on hover, lines stack notes up with their strips, lists Fireball's targets one per line with whose they are, drops reminder text from List choices rows, asks page questions in place, and locks Phase 13 (the Deck Builder in Arena).
+1.123.0 gives the server its own copy of Scryfall's card list, checked every morning, and its own copy of every card picture, filled in the background; Deck Depot's cards get the card's own rounded corners.
 1.124.0 adds working decks and card search for the Deck Builder in Arena, shown to the admin only while it is built.
 1.125.0 builds the Deck Builder page itself: search with pictures, the deck column and its warnings, deck stats, decklists in and out, and proxy printing, still shown to the admin only.
 1.125.1 reads Scryfall's new card file, so the server's card list loads again.
@@ -164,12 +165,12 @@ it pays and adds a play log and a floating window to the game chat;
 1.134.0 starts a new deck from Deck Depot, and linked computers and sending from the Windows app are gone.
 1.135.0 writes every title, button and label in the app with the same rule for capital letters.
 1.136.0 adds what the Deck Builder page still missed: Side +, a search that is kept, and a picked token picture.
-1.123.0 gives the server its own copy of Scryfall's card list, checked every morning, and its own copy of every card picture, filled in the background; Deck Depot's cards get the card's own rounded corners.
 Two players
 play a real game of Magic, run by Forge, on a graphical battlefield in
 the style of MTG Arena — cards clicked to play, target, attack and
 block, each player seeing only what Forge lets them see — with every
-page built: sign in, Lobby, Deck Depot, Account, Admin. What each of
+page built: sign in, Lobby, Deck Builder,
+Deck Depot, Hall of Champions, Account, Admin. What each of
 the thirteen phases (0A and 1-12) proved is in `docs/history/phases/`; what changed in
 each release is `CHANGELOG.md`; what is next, and how new features are
 specified and approved, is `ROADMAP.md`.
@@ -230,8 +231,8 @@ list of rooms and who sits in them — never their decks — but cannot
 walk into one uninvited. There is no matchmaking. See `docs/architecture/LOBBY_ARCHITECTURE.md`,
 and `docs/operations/troubleshooting/LOBBY.md` when a room misbehaves.
 
-**Decks are private.** Each belongs to the account that uploaded it,
-and is visible to nobody else until its owner shares it with a player
+**Decks are private.** Each belongs to the player who put it in Deck
+Depot, and is visible to nobody else until its owner shares it with a player
 (the deck's Share panel lists every other active account to choose from).
 In a room, the other player learns that you have chosen a deck —
 never which one.
@@ -616,6 +617,7 @@ frontend/                  React + Vite — board is DOM + SVG
 protocol/                  shared fixtures (four messages, test decks, delta boards, recorded Lab games)
 database/                  see its README — migrations are NOT here
 config/                    detekt configuration
+PHASE_13_DECK_BUILDER_LOCKED.md   the active phase's paper
 docs/
   architecture/            how the game works today (kept current)
   features/                one spec per feature; template in README.md
@@ -623,7 +625,8 @@ docs/
     troubleshooting/       FOUNDATION, DECK_IMPORT, AUTHENTICATION,
                            DECK_DEPOT, LOBBY, MATCH_RUNTIME
   decisions/               ADRs, owner decisions from 130 (DECISIONS.md), the canvas index
-  standards/               Phase 12's approved standards (binding)
+  standards/               binding standards: Phase 12's, testing, capitals, fonts
+  phase-13/                the active phase's plan, answered questions, signed checklist
   register/                rules fidelity and discrepancies, card register, compliance matrix
   testing/                 Mechanics Lab ledger and evidence, the preflight (PREFLIGHT.md)
   assets/                  logo, icon, brand images
@@ -648,9 +651,8 @@ ci/                        CI helpers: the local preflight (docs/testing/PREFLIG
    start.
 5. `docs/history/phases/phase-01/PHASE_01_BASELINE_REVIEW.md` — the §1.99 baseline,
    checked rather than asserted.
-6. `docs/architecture/DECK_PACKAGE_FORMAT.md` — the Deck Builder ↔
-   Arena contract, and `DECK_IMPORT_PIPELINE.md` for how an import
-   actually runs.
+6. `docs/architecture/DECK_PACKAGE_FORMAT.md` — the deck package Arena's import reads,
+   and `DECK_IMPORT_PIPELINE.md` for how an import actually runs.
 7. `docs/architecture/AUTHENTICATION.md` — who someone is, and
    `AUTHORIZATION.md` — what they may then do. When a login will not
    work, `docs/operations/troubleshooting/AUTHENTICATION.md`, which starts with
