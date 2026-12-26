@@ -50,6 +50,14 @@ class MatchSetupService(
     private val rooms = RoomStore(dataSource)
     private val setups = MatchSetupStore(dataSource)
 
+    /**
+     * The checks running now, by room and the revision each started from. A
+     * browser sends a request again when its connection is dropped, and an
+     * unanswered one is dropped after [net.barnflix.proxic.Limits.REQUEST_READ_TIMEOUT_SECONDS]:
+     * the same Start joins the check it already began.
+     */
+    private val running = SharedRuns<Pair<UUID, Long>, PrepareResult>()
+
     /** §5.91 — host-only. Validates and freezes; starts nothing. */
     fun prepare(
         roomId: UUID,
@@ -59,19 +67,21 @@ class MatchSetupService(
         val checked = firstPass(roomId, hostUserId, expectedRevision)
         if (checked !is FirstPass.Proceed) return (checked as FirstPass.Answer).result
 
-        // Step 2 — slow, and outside every lock.
-        val problems = checkDecks(preflight, checked.decks)
+        return running.joinOrRun(roomId to checked.revision) {
+            // Step 2 — slow, and outside every lock.
+            val problems = checkDecks(preflight, checked.decks)
 
-        if (problems.isNotEmpty()) {
-            // §5.98 — the room stays OPEN, no setup is created, and
-            // the readiness that was based on a deck Forge has just
-            // rejected is cleared. Leaving it set would show a
-            // table that is ready and cannot start.
-            clearReadinessFor(roomId, problems.map { it.userId })
-            return PrepareResult.NotReady(problems)
+            if (problems.isNotEmpty()) {
+                // §5.98 — the room stays OPEN, no setup is created, and
+                // the readiness that was based on a deck Forge has just
+                // rejected is cleared. Leaving it set would show a
+                // table that is ready and cannot start.
+                clearReadinessFor(roomId, problems.map { it.userId })
+                return@joinOrRun PrepareResult.NotReady(problems)
+            }
+
+            secondPass(roomId, checked.revision)
         }
-
-        return secondPass(roomId, checked.revision)
     }
 
     /**
@@ -148,6 +158,8 @@ class MatchSetupService(
                     ?: return@inTransaction refuse(RoomError.NotFound)
 
             if (expectedRevision != null && expectedRevision != room.revision) {
+                alreadyFrozen(connection, room, hostUserId, expectedRevision)
+                    ?.let { return@inTransaction FirstPass.Answer(it) }
                 return@inTransaction refuse(RoomError.StaleRevision(room.revision))
             }
             if (!room.isHost(hostUserId)) return@inTransaction refuse(RoomError.HostRequired)
@@ -202,6 +214,18 @@ class MatchSetupService(
                 decks = room.members.map { it.userId to it.selectedDeckId!! },
             )
         }
+
+    /** The answer to a Start sent again after its own check froze the room; null for any other. */
+    private fun alreadyFrozen(
+        connection: Connection,
+        room: Room,
+        hostUserId: UUID,
+        expectedRevision: Long,
+    ): PrepareResult? {
+        if (room.status != RoomStatus.READY_FOR_MATCH || !room.isHost(hostUserId)) return null
+        val existing = setups.readySetup(connection, room.roomId) ?: return null
+        return if (existing.sourceRoomRevision == expectedRevision) PrepareResult.Prepared(existing, room) else null
+    }
 
     /**
      * §5.92's per-seat preconditions, in the order a player would
@@ -260,6 +284,9 @@ class MatchSetupService(
             // at all moved the room: refuse rather than write a
             // snapshot of facts that have expired.
             if (room.revision != expectedRevision) {
+                // The same Start again, begun as the first one finished.
+                alreadyFrozen(connection, room, room.hostUserId, expectedRevision)
+                    ?.let { return@inTransaction it }
                 return@inTransaction PrepareResult.Refused(RoomError.StaleRevision(room.revision))
             }
 

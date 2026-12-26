@@ -1812,19 +1812,19 @@ export async function prepareMatch(
   revision: number,
   fetchFn: typeof fetch = fetch,
 ): Promise<RoomResult> {
-  let response: Response;
-  try {
+  // Checking two decks can outlast the connection on a busy server, which drops
+  // a request unanswered for 30 s. Asked again from the same revision, it joins
+  // the check already running, so the room is never left locked with nobody
+  // waiting for it.
+  let response: Response | null = null;
+  for (let asked = 0; asked < 3 && !response; asked += 1) {
     response = await apiFetch(
       `/api/rooms/${roomId}/prepare-match?expectedRoomRevision=${revision}`,
       { method: "POST" },
       fetchFn,
-    );
-  } catch {
-    return {
-      ok: false,
-      failure: NETWORK_FAILURE,
-    };
+    ).catch(() => null);
   }
+  if (!response) return { ok: false, failure: NETWORK_FAILURE };
 
   const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
   if (!response.ok) {

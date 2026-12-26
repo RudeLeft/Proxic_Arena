@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import {
   EMPTY_LOBBY,
   LOBBY_CHAT_LINES,
+  prepareMatch,
   reduceLobby,
   type LobbyState,
   type RoomView,
@@ -652,5 +653,37 @@ describe("an abandoned match", () => {
     ]);
     expect(state.notice?.kind).toBe("error");
     expect(state.notice?.detail).toContain("deck could not be read");
+  });
+});
+
+describe("prepareMatch · a deck check that outlasts the connection", () => {
+  /** A server that drops the first [dropped] requests, then answers. */
+  const server = (dropped: number) => {
+    const asked: string[] = [];
+    const fetchFn = ((url: string) => {
+      asked.push(url);
+      return asked.length <= dropped
+        ? Promise.reject(new TypeError("Failed to fetch"))
+        : Promise.resolve(
+            Response.json({ room: room({ status: "READY_FOR_MATCH", revision: 6 }) }),
+          );
+    }) as typeof fetch;
+    return { asked, fetchFn };
+  };
+
+  it("asks again from the same revision, and gets the check's answer", async () => {
+    const { asked, fetchFn } = server(2);
+    const result = await prepareMatch("r-1", 5, fetchFn);
+    expect(result.ok).toBe(true);
+    expect(asked).toEqual(Array(3).fill("/api/rooms/r-1/prepare-match?expectedRoomRevision=5"));
+  });
+
+  it("says the server could not be reached after three", async () => {
+    const { asked, fetchFn } = server(9);
+    expect(await prepareMatch("r-1", 5, fetchFn)).toMatchObject({
+      ok: false,
+      failure: { errorCode: "NETWORK" },
+    });
+    expect(asked).toHaveLength(3);
   });
 });

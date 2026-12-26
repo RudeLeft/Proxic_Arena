@@ -23,6 +23,10 @@ import net.barnflix.proxic.findByName
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -340,6 +344,60 @@ class MatchSetupServiceTest {
         val refused = assertIs<PrepareResult.Refused>(result, "got: $result")
         assertIs<RoomError.StaleRevision>(refused.error)
         assertNull(setups().readySetup(room.roomId), "nothing should have been written")
+    }
+
+    /**
+     * A browser sends a request again when its connection is dropped, and the
+     * server drops one that is unanswered for 30 s: the same Start, twice. The
+     * second was refused as stale, and the room stayed on "Checking both decks".
+     */
+    @Test
+    fun `the same start sent again while the decks are checked joins that check`() {
+        val room = readyRoom()
+        val checks = AtomicInteger()
+        val checking = CountDownLatch(1)
+        val finish = CountDownLatch(1)
+        val service =
+            setups(
+                DeckPreflight {
+                    checks.incrementAndGet()
+                    checking.countDown()
+                    check(finish.await(20, TimeUnit.SECONDS)) { "never let go" }
+                    DeckCheck(DeckVerdict.VALID, "")
+                },
+            )
+        val pool = Executors.newFixedThreadPool(2)
+        try {
+            val start = { service.prepare(room.roomId, room.hostUserId, room.revision) }
+            val first = pool.submit<PrepareResult>(start)
+            assertTrue(checking.await(20, TimeUnit.SECONDS), "the first check began")
+            val begun = checks.get()
+            val again = pool.submit<PrepareResult>(start)
+            Thread.sleep(500) // the second is given time to begin a check of its own
+            assertEquals(begun, checks.get(), "no second check of the same decks")
+            finish.countDown()
+
+            val one = assertIs<PrepareResult.Prepared>(first.get(20, TimeUnit.SECONDS))
+            val two = assertIs<PrepareResult.Prepared>(again.get(20, TimeUnit.SECONDS))
+            assertEquals(one.setup.setupId, two.setup.setupId)
+        } finally {
+            finish.countDown()
+            pool.shutdownNow()
+        }
+    }
+
+    @Test
+    fun `the same start sent again after the decks were checked is answered with its setup`() {
+        val room = readyRoom()
+        val service = setups()
+        val one = assertIs<PrepareResult.Prepared>(service.prepare(room.roomId, room.hostUserId, room.revision))
+        val two = assertIs<PrepareResult.Prepared>(service.prepare(room.roomId, room.hostUserId, room.revision))
+        assertEquals(one.setup.setupId, two.setup.setupId)
+
+        // Cancelled since: that start is over, and its revision is stale again.
+        assertIs<RoomResult.Ok>(service.cancel(room.roomId, room.hostUserId))
+        val late = assertIs<PrepareResult.Refused>(service.prepare(room.roomId, room.hostUserId, room.revision))
+        assertIs<RoomError.StaleRevision>(late.error)
     }
 
     /** §5.136 — the host's own stale click, before any of this. */
