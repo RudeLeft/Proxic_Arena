@@ -227,30 +227,54 @@ test("a stalled page catches up: replay, skip, jump with the window, a refresh s
     await exact("after the replay", guest, links, link().url);
 
     // 2. Tap to skip, a real click on the act button during the replay. A
-    // replay of a few boards lasts under a second, so a round whose replay
-    // ended before the click landed is played again (at most four).
+    // replay of a few boards lasts about half a second, less than a locator's
+    // click may take on a busy machine: the mouse waits at the sign's place (the
+    // act button's, which never moves) and presses as the sign shows. A round
+    // whose replay ended before the press is played again (at most four).
     const sign = guest.locator(".gs-catchup");
     let skippedIn: number | null = null;
     for (let round = 0; round < 4 && skippedIn === null; round += 1) {
       await turnOf([host, guest], links, theirs());
+      const at = guest.locator(".gs-act, .gs-waiting").first();
+      await expect.poll(() => at.boundingBox()).not.toBeNull();
+      const place = (await at.boundingBox())!;
+      await guest.mouse.move(place.x + place.width / 2, place.y + place.height / 2);
+      await guest.evaluate(() => {
+        // What the press, and the click it ends as, were on. The page skips on the press itself, and
+        // the sign is gone by the release.
+        const w = window as unknown as { __hits: string[][] };
+        w.__hits = [];
+        for (const kind of ["pointerdown", "mousedown", "click"])
+          window.addEventListener(
+            kind,
+            (e) => w.__hits.push([kind, (e.target as Element).closest("button")?.className ?? ""]),
+            { capture: true, once: true },
+          );
+      });
       before = link().boards;
       // Spec 0120: under 5 s of silence (a longer stall is a drop: the game pauses).
       stall = stallFor(link(), 3_000);
-      await drive([host], 3_000);
-      stall.resume();
-      if (
-        !(await sign.waitFor({ state: "visible", timeout: 10_000 }).then(
-          () => true,
-          () => false,
-        ))
-      )
-        continue;
-      const clicked = Date.now();
-      const hit = await sign.click({ timeout: 1_000 }).then(
-        () => true,
+      // The stall may end during the drive: the press waits for the sign from here on, and its
+      // down and up go out together.
+      let clicked = 0;
+      const pressed = sign.waitFor({ state: "visible", timeout: 15_000 }).then(
+        async () => {
+          clicked = Date.now();
+          await Promise.all([guest.mouse.down(), guest.mouse.up()]);
+          return true;
+        },
         () => false,
       );
-      if (!hit) continue;
+      await drive([host], 3_000);
+      stall.resume();
+      if (!(await pressed)) continue;
+      const hits = await guest.evaluate(() => (window as unknown as { __hits: string[][] }).__hits);
+      console.log(`[catch-up] press: ${JSON.stringify(hits)}`);
+      if (!hits.some(([kind, on]) => kind === "pointerdown" && /gs-catchup/.test(on!))) continue;
+      expect(
+        hits.filter(([, on]) => /gs-act/.test(on!)),
+        "the press that skips presses nothing else",
+      ).toEqual([]);
       await expect(sign).toHaveCount(0, { timeout: 1_000 });
       skippedIn = Date.now() - clicked;
       console.log(
