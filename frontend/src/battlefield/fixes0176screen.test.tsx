@@ -340,6 +340,44 @@ describe("F-0176-C · Enter and Esc, no number keys (Decision 41)", () => {
   });
 });
 
+describe('F-0176-C · Esc presses every window\'s "no" (owner, 2026-12-26, Canvas 74 section 14)', () => {
+  const escape = () => fireEvent.keyDown(document.body, { key: "Escape", code: "Escape" });
+  const said = (c: HTMLElement) =>
+    [...c.querySelectorAll(".gs-win .gs-win-btn")].map((b) => b.textContent);
+  const cost = {
+    kind: "chooseOptionalCosts",
+    prompt: "Choose optional costs",
+    about: { name: "Archon's Glory", kind: "spell", from: "hand" },
+    options: [{ actionId: "cost:0", label: "Bargain" }],
+  };
+
+  it("an optional cost's No: the spell is cast without it", () => {
+    const c = open();
+    send(board());
+    ask(cost);
+    expect(said(c)).toContain("No");
+    escape();
+    expect(socket.answers).toEqual([null]);
+  });
+
+  it("a window's Pass", () => {
+    const c = open();
+    send(board());
+    ask({ ...cost, kind: "chooseSingleCard", prompt: "Choose a card" });
+    expect(said(c)).toContain("Pass");
+    escape();
+    expect(socket.answers).toEqual([null]);
+  });
+
+  it('no "no" in the window: Esc answers nothing', () => {
+    open();
+    send(board());
+    ask({ ...cost, mandatory: true });
+    escape();
+    expect(socket.answers).toEqual([]);
+  });
+});
+
 describe('F-0176-D · a "may" is asked once, as it resolves, named for the effect (Decision 53)', () => {
   it("Boggart Shenanigans resolving: Deal 1 damage / Don't deal 1 damage, Esc declines, Enter deals", () => {
     const c = open();

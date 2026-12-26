@@ -475,22 +475,34 @@ function passUnlessDone(decision: Decision, word: string | null): string | null 
   return doneOf(decision)?.actionId === null || allPicked(decision) ? null : word;
 }
 
-/** "Pass", or what backing out undoes ("Cancel Lightning Bolt"). */
+/**
+ * "Pass", or what backing out undoes ("Cancel Lightning Bolt"). Esc presses it (Decision 41;
+ * the owner, 2026-12-26: every window's "no"), but a "Done" is not a "no".
+ */
 export function PassButton({
   word,
   busy,
   onPass,
   className = "",
+  escape = true,
 }: {
   word: string | null;
   busy: boolean;
   onPass: () => void;
   /** A class the scripted games read (spec 0222: the old bar's `gs-pass`). */
   className?: string;
+  /** False beside the window's own decline, which is Esc's: a window marks one button. */
+  escape?: boolean;
 }) {
   if (!word) return null;
   return (
-    <WindowButton look="second" className={className} disabled={busy} onClick={onPass}>
+    <WindowButton
+      look="second"
+      className={className}
+      data-key={escape && word !== "Done" ? "esc" : undefined}
+      disabled={busy}
+      onClick={onPass}
+    >
       {word}
     </WindowButton>
   );
@@ -711,6 +723,7 @@ export function TableQuestionWindow(props: Common) {
             word={passUnlessDone(decision, props.passWord)}
             busy={busy}
             onPass={() => onAnswer(null)}
+            escape={!decline}
           />
         </>
       }

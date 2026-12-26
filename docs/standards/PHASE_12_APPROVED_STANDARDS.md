@@ -437,7 +437,8 @@ question, window and choice, now and in future.
    while the other player has the move; "This card can't do anything right now" on your own move
    (was "Nothing to do with this card right now").
 7. **Action button and keys** (Decision 41): no misleading words while a window holds the answer;
-   Enter = main button, Esc = decline/cancel/start over; no number keys.
+   Enter = main button, Esc = decline/cancel/start over; no number keys. Esc presses every
+   window's "no" (the owner, 2026-12-26): an optional cost's "No" and a "Pass" too; a "Done" is not one.
 8. **Ordering** (Decision 42): click pictures in turn in a window, gold gem numbers, take back from a
    number on, Start over, Done when all are numbered.
 9. **Rules safety:** the game alone decides legality, counts and refunds; nothing is skipped, chosen
