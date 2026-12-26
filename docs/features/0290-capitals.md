@@ -1,6 +1,6 @@
 # 0290 — One rule for capital letters
 
-**Status:** Built, not released. Approved (Decision 166, 2026-12-25). The canvas is
+**Status:** Built, released in 1.135.0 (2026-12-26). Approved (Decision 166, 2026-12-25). The canvas is
 `local/notes/canvases/canvas-89-capitals/index.html`. The standard is `docs/standards/CAPITALS.md` (AGENTS UI-022).
 
 ## What players see

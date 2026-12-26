@@ -6,7 +6,7 @@ in its Deck Builder, and play a real game of Magic
 adjudicated by Forge — not by a hand-written approximation of the
 rules.
 
-**Version 1.134.0 (2026-12-25).** The main build was completed in 1.1.0,
+**Version 1.135.0 (2026-12-26).** The main build was completed in 1.1.0,
 with every question Forge can ask answered (Phase 8); 1.2.0 added the
 redesigned lobby with avatars, a friendlier chat and card close-ups in
 the Deck Depot; 1.3.0 added online/away badges, the Hall of Champions,
@@ -162,6 +162,7 @@ it pays and adds a play log and a floating window to the game chat;
 1.132.0 puts the whole app in two fonts, Beleren for names and Inter for everything read.
 1.133.0 gives every deck in Deck Depot the sharp card pictures, when the administrator says so.
 1.134.0 starts a new deck from Deck Depot, and linked computers and sending from the Windows app are gone.
+1.135.0 writes every title, button and label in the app with the same rule for capital letters.
 1.123.0 gives the server its own copy of Scryfall's card list, checked every morning, and its own copy of every card picture, filled in the background; Deck Depot's cards get the card's own rounded corners.
 Two players
 play a real game of Magic, run by Forge, on a graphical battlefield in
@@ -190,7 +191,7 @@ code, data and connection at once and keeps what it read, pictures are
 WebP, a slow or dropped connection catches up and a dropped player pauses
 the game -- measured before and after in Chromium and WebKit, with
 Firefox in CI. Its exit gate lists what was not met. 1.77.0 released
-2026-11-29, and the feature specs since then shipped in 1.78.0-1.134.0.
+2026-11-29, and the feature specs since then shipped in 1.78.0-1.135.0.
 
 **Phase 10 is complete** (`docs/history/phases/phase-10/`, 1.73.0):
 nothing on the battlefield jumps -- every card that changes place, side
