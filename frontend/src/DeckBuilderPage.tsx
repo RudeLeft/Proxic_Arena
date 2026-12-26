@@ -1,7 +1,7 @@
 // The Deck Builder page -- spec 0274 (Phase 13 step 5, Decision 150, Canvas
 // 77), on spec 0272's working decks and spec 0273's search. Every signed-in
-// player since Gate A (spec 0282, Decision 158). Three columns at 1920 x 1080 (480 / the rest / 380, Q1
-// A): the filters, the results, and the deck (spec 0272's deck column, with
+// player since Gate A (spec 0282, Decision 158). Three columns at 1920 x 1080 (540 / the rest / 440,
+// spec 0297): the filters, the results, and the deck (spec 0272's deck column, with
 // the player's working decks at its top). The page itself does not scroll;
 // each column scrolls inside itself. The search runs in a background worker
 // that downloads the card file the first time (kept by the browser until the

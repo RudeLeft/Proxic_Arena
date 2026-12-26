@@ -6182,7 +6182,7 @@ main.pa-main.pa-account {
 }
 
 /* Spec 0272 (Phase 13 step 3, Canvas 76) -- the deck column's parts; spec
-   0274 (Decision 150, Canvas 77) put them in the page's 380 right column. */
+   0274 (Decision 150, Canvas 77) put them in the page's right column. */
 .pa-builder-list {
   padding-bottom: var(--space-8);
   border-bottom: 1px solid var(--pa-line);
@@ -6412,8 +6412,8 @@ main.pa-main.pa-account {
 }
 
 /* --- Spec 0274 (Phase 13 step 5, Decision 150, Canvas 77) -- the Deck
-   Builder page. Three columns at 1920 x 1080: filters 480, results the rest
-   (965), deck 380 (Q1 A), 20 apart, as Deck Depot's page padding. The page
+   Builder page. Three columns at 1920 x 1080: filters 540, results the rest
+   (845), deck 440 (spec 0297), 20 apart, as Deck Depot's page padding. The page
    itself does not scroll: each column scrolls inside itself. */
 main.pa-main.pa-db {
   display: flex;
@@ -6427,7 +6427,7 @@ main.pa-main.pa-db {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 480px minmax(0, 1fr) 380px;
+  grid-template-columns: 540px minmax(0, 1fr) 440px;
   grid-template-rows: minmax(0, 1fr);
   gap: var(--space-20);
 }

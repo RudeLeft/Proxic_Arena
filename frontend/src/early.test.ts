@@ -442,7 +442,7 @@ describe("the build's list of each page's files", () => {
 
   it("covers every page routes.tsx loads lazily", () => {
     const routes = readFileSync(join(__dirname, "routes.tsx"), "utf8");
-    const lazy = [...routes.matchAll(/lazy\(\(\) => import\("\.\/([\w/]+)"\)/g)]
+    const lazy = [...routes.matchAll(/lazyPage\(\(\) => import\("\.\/([\w/]+)"\)/g)]
       .map((m) => `${m[1]}.tsx`)
       // The dev pages (/dev/board, /dev/bench, spec 0198's /dev/catalog, spec 0273's /dev/search) load nothing early.
       .filter(

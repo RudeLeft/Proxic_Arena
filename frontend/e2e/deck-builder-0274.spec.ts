@@ -158,6 +158,9 @@ async function nothingCut(page: Page): Promise<string[]> {
     const cols = [".pa-db-filters", ".pa-db-results", ".pa-db-deck"].map((s) =>
       document.querySelector(s)!.getBoundingClientRect(),
     );
+    // Spec 0297 (Decision 172): the filters 540 wide and the deck 440, the results the rest.
+    const wide = cols.map((c) => Math.round(c.width));
+    if (wide[0] !== 540 || wide[2] !== 440) bad.push(`the columns are ${wide.join(", ")} wide`);
     for (let i = 1; i < cols.length; i++)
       if (cols[i]!.left < cols[i - 1]!.right) bad.push(`columns ${i - 1} and ${i} overlap`);
     if (cols.some((c) => c.bottom > innerHeight)) bad.push("a column runs below the window");

@@ -6,7 +6,7 @@
 // in -- and shows nothing of its own (owner 2026-10-24: no developer
 // placeholder for a stranger to read).
 
-import { lazy, Suspense, useLayoutEffect, type ReactNode } from "react";
+import { useLayoutEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router";
 import { LoginPage } from "./LoginPage";
 // Spec 0014 — loaded with Sign in: a stranger with an invitation link must
@@ -17,32 +17,32 @@ import { ResetPage } from "./ResetPage";
 import { ConfirmEmailPage } from "./ConfirmEmailPage";
 import { RequireAuth, useAuth } from "./AuthContext";
 import { RequireAdmin } from "./AdminOnly";
+import { lazyPage } from "./lazyPage";
 import { pageTitleOf, setTitlePage } from "./tabTitle";
 
 // Every signed-in page is its own download, fetched after signing in
 // and refused by the server to anybody without a session (owner
 // 2026-10-24: a stranger gets the sign-in screen and nothing else).
-const AdminPage = lazy(() => import("./AdminPage"));
-const DecksPage = lazy(() => import("./DecksPage"));
-const DeckBuilderPage = lazy(() => import("./DeckBuilderPage"));
-const LobbyPage = lazy(() => import("./LobbyPage"));
-const HallPage = lazy(() => import("./HallPage"));
-const GamePage = lazy(() => import("./GamePage"));
-const WatchPage = lazy(() => import("./WatchPage"));
-const AccountPage = lazy(() => import("./AccountPage").then((m) => ({ default: m.AccountPage })));
-const Shell = lazy(() => import("./shell/Shell").then((m) => ({ default: m.Shell })));
-
-/** A page being fetched shows nothing, briefly -- the header comes with it. */
-const page = (element: ReactNode) => <Suspense fallback={null}>{element}</Suspense>;
+const AdminPage = lazyPage(() => import("./AdminPage"));
+const DecksPage = lazyPage(() => import("./DecksPage"));
+const DeckBuilderPage = lazyPage(() => import("./DeckBuilderPage"));
+const LobbyPage = lazyPage(() => import("./LobbyPage"));
+const HallPage = lazyPage(() => import("./HallPage"));
+const GamePage = lazyPage(() => import("./GamePage"));
+const WatchPage = lazyPage(() => import("./WatchPage"));
+const AccountPage = lazyPage(() =>
+  import("./AccountPage").then((m) => ({ default: m.AccountPage })),
+);
+const Shell = lazyPage(() => import("./shell/Shell").then((m) => ({ default: m.Shell })));
 
 // BATTLEFIELD_RENDERING.md §6: a synthetic board for development. Loaded
 // on demand so the board's code and fonts are not in every page's bundle.
-const DevBoardPage = lazy(() => import("./battlefield/DevBoardPage"));
-const DevBenchPage = lazy(() => import("./battlefield/DevBenchPage"));
+const DevBoardPage = lazyPage(() => import("./battlefield/DevBoardPage"));
+const DevBenchPage = lazyPage(() => import("./battlefield/DevBenchPage"));
 // Spec 0198 -- the component catalog: every battlefield piece, drawn by the game's own code.
-const DevCatalogPage = lazy(() => import("./battlefield/catalog/DevCatalogPage"));
+const DevCatalogPage = lazyPage(() => import("./battlefield/catalog/DevCatalogPage"));
 // Spec 0273 -- the card search, measured (a developer page: administrators only).
-const DevSearchPage = lazy(() => import("./search/DevSearchPage"));
+const DevSearchPage = lazyPage(() => import("./search/DevSearchPage"));
 
 /**
  * The address everyone types (the canvas's note f1): the Lobby when
@@ -74,23 +74,36 @@ export function AppRoutes() {
           behind them requires a session: an anonymous visitor would
           otherwise meet a page of 401s rather than a login form
           (PHASE_03 §3.67, PHASE_05 AMENDMENT 4). */}
-      <Route element={<RequireAuth>{page(<Shell />)}</RequireAuth>}>
-        <Route path="/play" element={page(<LobbyPage />)} />
+      <Route
+        element={
+          <RequireAuth>
+            <Shell />
+          </RequireAuth>
+        }
+      >
+        <Route path="/play" element={<LobbyPage />} />
         {/* Spec 0018 — the Hall of Champions. */}
-        <Route path="/hall" element={page(<HallPage />)} />
+        <Route path="/hall" element={<HallPage />} />
         {/* Spec 0013 — the game on its own page: a refresh draws the game,
             never the lobby first. */}
-        <Route path="/game" element={page(<GamePage />)} />
-        <Route path="/watch/:roomId" element={page(<WatchPage />)} />
-        <Route path="/decks" element={page(<DecksPage />)} />
-        <Route path="/account" element={page(<AccountPage />)} />
+        <Route path="/game" element={<GamePage />} />
+        <Route path="/watch/:roomId" element={<WatchPage />} />
+        <Route path="/decks" element={<DecksPage />} />
+        <Route path="/account" element={<AccountPage />} />
         {/* Administrators only (spec 0244, Decision 107 S3): anybody else
             lands in the Lobby, with nothing of Admin fetched or shown; the
             API refuses them whatever they do (PHASE_07 §7.67). */}
-        <Route path="/admin" element={<RequireAdmin>{page(<AdminPage />)}</RequireAdmin>} />
+        <Route
+          path="/admin"
+          element={
+            <RequireAdmin>
+              <AdminPage />
+            </RequireAdmin>
+          }
+        />
         {/* Spec 0272 (Phase 13) -- the Deck Builder, every signed-in
             player since Gate A (spec 0282, Decision 158). */}
-        <Route path="/deck-builder" element={page(<DeckBuilderPage />)} />
+        <Route path="/deck-builder" element={<DeckBuilderPage />} />
       </Route>
       {/* Unlinked, signed-in only, and labelled synthetic on screen
           (BATTLEFIELD_RENDERING.md §6). Not a game: no match, no
@@ -99,9 +112,7 @@ export function AppRoutes() {
         path="/dev/bench"
         element={
           <RequireAuth>
-            <Suspense fallback={null}>
-              <DevBenchPage />
-            </Suspense>
+            <DevBenchPage />
           </RequireAuth>
         }
       />
@@ -109,9 +120,7 @@ export function AppRoutes() {
         path="/dev/board"
         element={
           <RequireAuth>
-            <Suspense fallback={null}>
-              <DevBoardPage />
-            </Suspense>
+            <DevBoardPage />
           </RequireAuth>
         }
       />
@@ -121,9 +130,7 @@ export function AppRoutes() {
         path="/dev/catalog"
         element={
           <RequireAuth>
-            <Suspense fallback={null}>
-              <DevCatalogPage />
-            </Suspense>
+            <DevCatalogPage />
           </RequireAuth>
         }
       />
@@ -133,9 +140,7 @@ export function AppRoutes() {
         element={
           <RequireAuth>
             <RequireAdmin>
-              <Suspense fallback={null}>
-                <DevSearchPage />
-              </Suspense>
+              <DevSearchPage />
             </RequireAdmin>
           </RequireAuth>
         }

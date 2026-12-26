@@ -123,3 +123,4 @@ old version is kept.
 | Canvas 90 | v1 | `canvas-90-depot-rebuild/index.html` | Sharp pictures for every deck (spec 0289) | Decision 167 |
 | Canvas 91 | v1 | `canvas-91-depot-builder/index.html` | Deck Depot leads to the Deck Builder; linked computers removed; the invitation email (spec 0291) | Decision 168 |
 | Canvas 92 | v1 | `canvas-92-nothing-missing/index.html` | What the Windows app has and Arena's Deck Builder lacks (specs 0292 and 0294) | Decision 169 |
+| Canvas 93 | v1 | `canvas-93-wider-columns/index.html` | Wider filters and deck columns on the Deck Builder (spec 0297) | Decision 172 |

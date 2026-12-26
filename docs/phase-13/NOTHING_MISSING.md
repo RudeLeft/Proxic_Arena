@@ -223,7 +223,7 @@ the deck's size and Arena, by the Magic rules, does not. `server/...` is `server
 
 | Id | What it does | Result | Shown by |
 |---|---|---|---|
-| LAY-001 | 3 columns of fixed width | Dropped or left by the owner | Decision 150 Q1: filters 480, deck 380, results the rest |
+| LAY-001 | 3 columns of fixed width | Dropped or left by the owner | Decision 150 Q1: filters 480, deck 380, results the rest (540 and 440 since Decision 172) |
 | LAY-004 | The compare bar under the deck's name | Dropped or left by the owner | Decision 160 Q2: along the bottom of Results |
 | LAY-005 | Deck tabs, New Deck, columns, and a bar to drag between the boards | Dropped or left by the owner | Decision 151 Q3 folds the sideboard, so nothing is dragged; tabs and columns are in `frontend/e2e/deck-builder-tabs.spec.ts` and `frontend/e2e/deck-builder-0274.spec.ts` |
 | LAY-011 | Search and Clear stay in view however many filters are open | On the page | `frontend/src/BuilderFilters.tsx` (the filters scroll above them); `frontend/e2e/deck-builder-0274.spec.ts` |

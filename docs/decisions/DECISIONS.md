@@ -774,3 +774,12 @@ pictures it could put back. Spec 0293.
   (Decision 168). Its folder and its repository stay as they are: archiving them is the owner's.
 
 Spec 0295.
+
+## Decision 172 — wider filters and deck columns
+
+**Owner, 2026-12-26, by prompt, Canvas 93 shown in the browser pane**, after asking for both columns to be wider:
+
+- **The widths:** A, filters 540 and deck 440 (were 480 and 380, Decision 150 Q1); the results take the rest. Not
+  chosen: B (580 and 500), C (640 and 560), which make the cards in the middle smaller still.
+
+Spec 0297.

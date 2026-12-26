@@ -177,6 +177,8 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0293 | Deck Pictures goes (Decision 170) | Presentation only: a one-time tool of the administrator's is removed; no deck changes | Faithful |
 | 0294 | A token's picture (Decision 169) | 111 (tokens): only which printing's picture a token wears; what it is comes from the engine | Faithful |
 | 0295 | The Windows Deck Builder is retired (Decision 171) | Presentation only: papers and a check script; no game or deck changes | Faithful |
+| 0296 | Pages open faster (Phase 13 exit gate) | Presentation only: font files and when a page is drawn; no game or deck changes | Faithful |
+| 0297 | Wider filters and deck columns (Decision 172) | Presentation only: column widths; no game or deck changes | Faithful |
 
 ## Summary
 

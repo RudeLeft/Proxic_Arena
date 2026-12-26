@@ -59,6 +59,57 @@
   font-display: swap;
 }
 
+/* Spec 0296 -- the everyday letters alone, from the same files (112 KB to 20 KB
+   each). Declared last, so they are used first; a whole file above loads only
+   when a letter outside this range is drawn (a Greek name). */
+@font-face {
+  font-family: "Inter";
+  src: url("./assets/fonts/inter-400-latin.woff2") format("woff2");
+  font-weight: 100 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+20-7E, U+A0-17F, U+2C6, U+2DA, U+2DC, U+2000-200A, U+2010-2015, U+2018-2022, U+2026, U+202F,
+    U+2032-2033, U+2039-203A, U+20AC, U+2122, U+2190-2193, U+2197, U+2212, U+2215, U+221E, U+2260,
+    U+2264-2265, U+25B2, U+25BC, U+25BE, U+25C0, U+25C6-25C7, U+25CB, U+2713, U+2764;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("./assets/fonts/inter-400-italic-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+  unicode-range:
+    U+20-7E, U+A0-17F, U+2C6, U+2DA, U+2DC, U+2000-200A, U+2010-2015, U+2018-2022, U+2026, U+202F,
+    U+2032-2033, U+2039-203A, U+20AC, U+2122, U+2190-2193, U+2197, U+2212, U+2215, U+221E, U+2260,
+    U+2264-2265, U+25B2, U+25BC, U+25BE, U+25C0, U+25C6-25C7, U+25CB, U+2713, U+2764;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("./assets/fonts/inter-600-latin.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+20-7E, U+A0-17F, U+2C6, U+2DA, U+2DC, U+2000-200A, U+2010-2015, U+2018-2022, U+2026, U+202F,
+    U+2032-2033, U+2039-203A, U+20AC, U+2122, U+2190-2193, U+2197, U+2212, U+2215, U+221E, U+2260,
+    U+2264-2265, U+25B2, U+25BC, U+25BE, U+25C0, U+25C6-25C7, U+25CB, U+2713, U+2764;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("./assets/fonts/inter-700-latin.woff2") format("woff2");
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+20-7E, U+A0-17F, U+2C6, U+2DA, U+2DC, U+2000-200A, U+2010-2015, U+2018-2022, U+2026, U+202F,
+    U+2032-2033, U+2039-203A, U+20AC, U+2122, U+2190-2193, U+2197, U+2212, U+2215, U+221E, U+2260,
+    U+2264-2265, U+25B2, U+25BC, U+25BE, U+25C0, U+25C6-25C7, U+25CB, U+2713, U+2764;
+}
+
 :root {
   color-scheme: dark;
   --bg: var(--c-slate-4);

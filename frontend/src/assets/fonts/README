@@ -8,5 +8,7 @@ the full file (2026-12-03) so the battlefield stays pixel-identical (the
 trim let the font's own "n before g" join take effect).
 
 **inter-\*.woff2** are the reading face (spec 0288; github.com/rsms/inter 4.1,
-SIL Open Font License, `OFL-inter.txt`): Regular and Semibold are preloaded;
-the italic, and the Bold of the life totals, load when drawn. See `styles.css`.
+SIL Open Font License, `OFL-inter.txt`): the `-latin` files hold the everyday letters
+(spec 0296, cut with fontTools from the whole files), Regular and Semibold of them preloaded;
+the italic, and the Bold of the life totals, load when drawn. A whole file loads only when a
+letter outside the `unicode-range` in `styles.css` is drawn.
