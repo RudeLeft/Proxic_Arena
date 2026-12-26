@@ -169,8 +169,8 @@ libraries packed inside it, plus Forge's data files in `/app/forge/res`.
 | jsdom (fake browser for unit tests) | `31.0.1` | `frontend/package.json` `jsdom` | Test | Current. |
 | @testing-library/react | `16.3.3` | `frontend/package.json` `@testing-library/react` | Test | Current. |
 | @testing-library/dom | `10.4.2` | `frontend/package.json` `@testing-library/dom` | Test | Current. |
-| Playwright (drives real browsers) | `1.64.1` | `frontend/package.json` `@playwright/test` | Test | **Held**: 1.65.x's Firefox crashes our pages in CI on Linux (spec 0130, step 1 follow-up). 1.65.2 (2026-12-01) ships the same Firefox (159, rev 1572) and was tried on CI 2026-12-02 (owner, by prompt): same crash (spec 0130, step 8e). Lifts with a Playwright whose Firefox passes the "Other engines" job. The weekly version watch opens an issue for any Playwright newer than 1.65.2 (`scripts/version-watch.py` `PLAYWRIGHT_TRIED`; raise it after each refused trial). |
-| Playwright's browsers | Chromium 156, Firefox 157, WebKit 27.2 | follow Playwright | Test | Held with Playwright. **Behind the browsers players use**: Chrome is at 159 and Firefox at 161 today, and AGENTS UI-007 supports each one's current and previous version, so CI's Chromium and Firefox are older than any supported version. 1.65.2 would bring Chromium 159 (Firefox still 159). |
+| Playwright (drives real browsers) | `1.66.1` | `frontend/package.json` `@playwright/test` | Test | Current. Moved from 1.64.1 on 2026-12-26 (owner) after a full CI trial passed (spec 0130, step 8f). 1.65.x was refused: its Firefox (159, rev 1572) crashes our pages in CI on Linux (step 8e). Try each newer one on a side branch first; the weekly version watch opens an issue for it (`scripts/version-watch.py`; raise `PLAYWRIGHT_REFUSED` after a refused trial). |
+| Playwright's browsers | Chromium 161, Firefox 162, WebKit 27.2 | follow Playwright | Test | Current with Playwright 1.66.1 (rev 1260, 1589 and 2413). |
 | The rest of `frontend/package-lock.json` (229 packages) | as locked | `frontend/package-lock.json` | mostly Build | Follow their parents. `npm audit`: 0. |
 
 ## 6. CI (GitHub Actions)
@@ -252,7 +252,6 @@ owner's call. Nothing here ships.
 | PostgreSQL 18.7 (not 19) | Owner decision 3: the newest that is stable and supported; 19 has no bug-fix release. | PostgreSQL 19.1, then a runbook like `POSTGRES_18_UPGRADE.md`. |
 | Node 24 | Owner decision 5. | The owner's word. |
 | TypeScript 5.9 | Owner decision 4; typescript-eslint also stops below 6.1. | The owner's word and a typescript-eslint for the newer TypeScript. |
-| Playwright 1.64.1 | 1.65.x's Firefox crashes our pages in CI; 1.65.2 tried 2026-12-02, same crash (CI run 47018973597, spec 0130 step 8e). Its cost: CI tests older browsers than players use (above). | A Playwright whose Firefox passes the "Other engines" job. |
 | The database image's packages | We use Docker's image as published. | Each time Docker rebuilds `postgres:18.7-alpine` (last taken 2026-12-25), its new digest here. |
 | Guava and Forge's other libraries | Forge's choice (VEND rules). | A Forge release that moves them, taken by owner decision. |
 

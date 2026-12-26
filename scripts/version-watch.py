@@ -20,7 +20,7 @@ the registries, read-only, three things:
      newest-pushed first.
   3. Playwright: is npm's latest @playwright/test newer than both our pin
      (frontend/package.json) and the newest version already tried and
-     refused (PLAYWRIGHT_TRIED)? If so, which Firefox build does it ship
+     refused (PLAYWRIGHT_REFUSED)? If so, which Firefox build does it ship
      (its playwright-core browsers.json, one small file from jsDelivr).
 
 Each finding is written to DIR as NN.title and NN.md, one GitHub issue
@@ -53,12 +53,11 @@ AGENT = "version-watch (GitHub Actions)"
 WORKFLOW = ".github/workflows/version-watch.yml"
 INDEX = "docs/operations/SOFTWARE_INDEX.md"
 
-# Playwright is held (spec 0130, step 1 follow-up and step 8e): 1.65.x ships
-# Firefox build 1572, which crashes our pages in CI. 1.65.2 was tried on a
-# side branch 2026-12-02 and refused. Raise this after each refused trial,
-# so the watch reports only versions nobody has tried yet.
-PLAYWRIGHT_HELD_AT = "1.64.1"
-PLAYWRIGHT_TRIED = "1.65.2"
+# The newest Playwright tried on a side branch and refused: 1.65.2, whose
+# Firefox (build 1572) crashes our pages in CI (spec 0130, step 8e). 1.66.1
+# passed and is in use (step 8f). Raise this after each refused trial, so
+# the watch reports only versions nobody has tried yet.
+PLAYWRIGHT_REFUSED = "1.65.2"
 CRASHING_FIREFOX = "1572"
 
 IMAGE = re.compile(r"([\w./-]+?):([\w.\-]+)@sha256:([0-9a-f]{64})")
@@ -260,7 +259,7 @@ Opened by the weekly version watch (`{WORKFLOW}`). Nothing updates by itself.
 
 
 def playwright_issue(pinned, latest, firefox, prefix):
-    title = f"{prefix}Playwright {latest} is out (we hold {pinned})"
+    title = f"{prefix}Playwright {latest} is out (we use {pinned})"
     revision, browser = firefox
     if revision:
         same = " (the same build that crashes our pages)" if revision == CRASHING_FIREFOX else \
@@ -268,17 +267,14 @@ def playwright_issue(pinned, latest, firefox, prefix):
         ff = f"It ships Firefox {browser}, build {revision}{same}."
     else:
         ff = "Its Firefox build could not be read; see `node_modules/playwright-core/browsers.json` after installing it."
-    why = (f"We hold `@playwright/test` at {pinned} because 1.65.x's Firefox (build {CRASHING_FIREFOX}) crashes the "
-           f"page in CI (spec 0130, step 1 follow-up; 1.65.2 tried and refused, step 8e)."
-           if pinned == PLAYWRIGHT_HELD_AT else f"We pin `@playwright/test` at {pinned}.")
-    body = f"""Playwright **{latest}** is on npm. {why}
+    body = f"""Playwright **{latest}** is on npm. We pin `@playwright/test` at {pinned}.
 
 {ff}
 
 **What to do**
-1. Try it on a side branch, as spec 0130 §8e did for 1.65.2: only `@playwright/test` and its lock file move, then run CI (`workflow_dispatch`) and read the "Other engines (firefox)" job.
+1. Try it on a side branch, as spec 0130 §8f did for 1.66.1: only `@playwright/test` and its lock file move, then run CI (`workflow_dispatch`) and read the "Other engines (firefox)" job.
 2. If Firefox passes, move it on main with `{INDEX}` (AGENTS ENV-005), push, and release as usual.
-3. If it still crashes, record the trial in spec 0130 and raise `PLAYWRIGHT_TRIED` in `scripts/version-watch.py` to {latest}.
+3. If it still crashes, record the trial in spec 0130 and raise `PLAYWRIGHT_REFUSED` in `scripts/version-watch.py` to {latest}.
 
 Opened by the weekly version watch (`{WORKFLOW}`). Nothing updates by itself.
 """
@@ -336,7 +332,7 @@ def watch(root, net, test_image=None, test_playwright=None, log=print):
 
     if test_playwright or not testing:
         pinned = test_playwright or pinned_playwright(root)
-        tried = test_playwright or PLAYWRIGHT_TRIED
+        tried = test_playwright or PLAYWRIGHT_REFUSED
         try:
             latest = net.playwright_latest()
         except LookupError as e:
@@ -421,12 +417,12 @@ def self_test():
                       + ["17.0.21_11-jdk-alpine", "17.0.22_7-jdk-alpine"]}, "1.65.2"), {},
          ["eclipse-temurin:17.0.22_7-jdk-alpine is out (we use 17.0.21.1_2-jdk-alpine)"]),
         ("Playwright newer than the tried one", Fake(today, tags_today, "1.66.0", ("1590", "161.0")), {},
-         ["Playwright 1.66.0 is out (we hold 1.64.1)"]),
+         ["Playwright 1.66.0 is out (we use 1.64.1)"]),
         ("test input: a fake old digest", Fake(today, tags_today, "1.65.2"),
          {"test_image": f"postgres:18.7-alpine@sha256:{'0' * 64}"},
          [f"[test] New build of postgres:18.7-alpine available (sha256:{d_pg[:SHORT]})"]),
         ("test input: an old Playwright", Fake(today, tags_today, "1.65.2"), {"test_playwright": "1.60.0"},
-         ["[test] Playwright 1.65.2 is out (we hold 1.60.0)"]),
+         ["[test] Playwright 1.65.2 is out (we use 1.60.0)"]),
     ]
     failed = 0
     with tempfile.TemporaryDirectory() as tmp:
@@ -454,15 +450,15 @@ def self_test():
                                              "server/src/test/kotlin/TestPostgres.kt")) and f"sha256:{d_pg}" in body
         failed += not ok
         print(("PASS " if ok else "FAIL ") + "the issue lists every file holding the old digest")
-        # The Playwright issue names the Firefox build and the hold.
+        # The Playwright issue names the Firefox build and the trial to run.
         issues, _, _ = watch(root, Fake(today, tags_today, "1.66.0", ("1572", "159.0")), log=lambda _line: None)
-        ok = "build 1572 (the same build that crashes our pages)" in issues[0][1] and "§8e" in issues[0][1]
+        ok = "build 1572 (the same build that crashes our pages)" in issues[0][1] and "§8f" in issues[0][1]
         failed += not ok
-        print(("PASS " if ok else "FAIL ") + "the Playwright issue names its Firefox build and the hold")
+        print(("PASS " if ok else "FAIL ") + "the Playwright issue names its Firefox build and the trial to run")
         # A failed lookup is reported, and what was found is still returned.
         broken = Fake({k: v for k, v in today.items() if k[0] != "library/node"}, tags_today, "1.66.0")
         issues, lookups, _ = watch(root, broken, log=lambda _line: None)
-        ok = len(lookups) == 1 and "node" in lookups[0] and [t for t, _ in issues] == ["Playwright 1.66.0 is out (we hold 1.64.1)"]
+        ok = len(lookups) == 1 and "node" in lookups[0] and [t for t, _ in issues] == ["Playwright 1.66.0 is out (we use 1.64.1)"]
         failed += not ok
         print(("PASS " if ok else "FAIL ") + "a failed lookup is reported without losing the rest")
     print("self-test:", "FAILED" if failed else "passed")

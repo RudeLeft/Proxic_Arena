@@ -295,7 +295,7 @@ Three rules shape all of it:
 | Database | PostgreSQL 18.7 (since spec 0130 step 10; moving a 16 database: `docs/operations/POSTGRES_18_UPGRADE.md`), Flyway 13.13.0 (supports PostgreSQL 12-18), HikariCP 7.1.0, PostgreSQL JDBC driver 42.7.15 |
 | Frontend | React 19.3.1, React Router 8.5.3 (the `react-router` package; `react-router-dom` ended at 7), Vite 8.4.1 (Rolldown), TypeScript 5.9.3; board is DOM + SVG. PixiJS is a written contingency, not installed (`docs/architecture/BATTLEFIELD_RENDERING.md`; removed in spec 0260) |
 | Worker | Java 25 (built with it, runs on it; Java 25 bytecode since spec 0130 step 3b, so it needs Java 25 to run; Forge 2.0.16's own jars are Java 17 bytecode), Maven 3.10.3 (the image's build; a developer's 3.9 still builds it), Gson 2.15.0 for the protocol, `forge-core` + `forge-game`, and `forge-ai` for three checks (can this be paid now? what does it cost now? which cards could convoke or improvise it?) |
-| Tests | Vitest 5.1.2 with jsdom 31.0.1, JUnit 5.14.5 (JUnit 6 needs Kotlin 2.2), Testcontainers 2.0.5, Playwright 1.64.1 (held, spec 0130 step 1 follow-up) |
+| Tests | Vitest 5.1.2 with jsdom 31.0.1, JUnit 5.14.5 (JUnit 6 needs Kotlin 2.2), Testcontainers 2.0.5, Playwright 1.66.1 |
 | Analysis | ESLint 10.16.0 (typescript-eslint 8.74.0; `eslint-plugin-react-hooks` 7.1.1 with only its two 5.x rules, spec 0131), Prettier 3, ktlint 1.8.0 (Gradle plugin 14.2.0), detekt 1.23.8 |
 
 The server container runs as non-root with every Linux capability

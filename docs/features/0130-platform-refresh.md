@@ -484,6 +484,16 @@ Owner, by prompt, 2026-12-02: "Try 1.65.2 on a test branch" (move if Firefox no 
 
 `@playwright/test` stays **1.64.1** (the pin on main never moved; the trial branch is not merged). Lifts with a Playwright that ships a newer Firefox build than rev 1572 and passes the "Other engines" job; 1.66.0 is still only `next` alphas.
 
+#### 8f — Playwright 1.66.1 tried on CI: Firefox passes, moved (2026-12-26)
+
+The owner, 2026-12-25: "Try it after part 1"; and 2026-12-26, by prompt: "Move main". Branch `test/playwright-1.66.1` (commit b30e3f54, on 79cc6316: only `@playwright/test` 1.64.1 -> 1.66.1, its lock file, the index and README), CI run 51877492779, RUN 2026-12-25:
+
+- 1.66.1 brings Chromium 161.0.8219.4 (rev 1260), Firefox 162.0.1 (rev 1589, not the crashing 1572) and WebKit 27.2 (rev 2413).
+- "Other engines (firefox)" passed, read in its own log: `match-webp-pictures.spec.ts` and all three of `tools/measure/loading.spec.ts`, the tests that crashed on 1.65.2, and the hidden-tab, whole-game and header tests.
+- Every other job passed too; every flaky-report says "0 flaky, 0 failed on every attempt".
+
+The hold of step 1's follow-up is lifted. `scripts/version-watch.py` keeps 1.65.2 as the newest refused version (`PLAYWRIGHT_REFUSED`).
+
 #### Step 8's proof, on the last commit (RUN 2026-12-02)
 
 - Local gates all PASS: worker tests forward and reversed, server ktlint + detekt + tests, `npm ci`, tsc (app and e2e), eslint, prettier, vitest (2,058), vite build, doc refs, check-deltas, as-sent traces, test switch. (A first run had vitest's `pauseScreen.test.tsx` ten-minute test time out at 5.2 s against its 5 s limit while the stack B image was building beside it; it takes 0.7 s alone on jsdom 31 and on jsdom 25, and 2.8-2.9 s inside a full run on either, so not this step's. The run that counts had nothing beside it.)
