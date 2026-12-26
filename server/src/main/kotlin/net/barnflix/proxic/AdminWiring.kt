@@ -233,7 +233,6 @@ internal fun adminServices(
         // Spec 0155 Amendment 1 — the Discord box.
         discord = parts.discord,
         cardList = parts.cardList,
-        deckPictures = parts.cardList?.let { startDeckPictures(config, database, it, parts.runtime) }, // spec 0289
         resetDesk = reach.resets,
         // Spec 0039 — the Reports tab.
         reports =
