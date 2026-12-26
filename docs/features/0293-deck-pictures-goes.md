@@ -1,6 +1,6 @@
 # 0293 — Deck Pictures goes
 
-**Status:** Built, not released. Approved (Decision 170, 2026-12-26).
+**Status:** Built, released in 1.136.0 (2026-12-26). Approved (Decision 170, 2026-12-26).
 
 Spec 0289's Deck Pictures panel gave every deck in Deck Depot the sharp pictures, once. That is done, so it is removed:
 

@@ -1,6 +1,6 @@
 # 0292 — Nothing missing in the Deck Builder (Phase 13, Step 15)
 
-**Status:** Built, not released. Approved (Decision 169, 2026-12-26), under the locked Phase 13 paper (Decision 143). The
+**Status:** Built, released in 1.136.0 (2026-12-26). Approved (Decision 169, 2026-12-26), under the locked Phase 13 paper (Decision 143). The
 canvas is `local/notes/canvases/canvas-92-nothing-missing/index.html`.
 
 ## What players see

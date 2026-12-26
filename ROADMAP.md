@@ -18,7 +18,7 @@ From here the project grows **one feature at a time** (owner decision,
 2026-11-06 with **1.45.0**, Phase 10 (animation: nothing on the
 battlefield jumps) closed 2026-11-19 with **1.73.0**, and Phase 11
 (efficiency) was accepted 2026-11-29 and **1.77.0** released 2026-11-29;
-the specs since then shipped in 1.78.0-1.135.0 (the latest, 2026-12-26).
+the specs since then shipped in 1.78.0-1.136.0 (the latest, 2026-12-26).
 Phase 12 (Battlefield Standardization) ran 2026-12-08 to 2026-12-22 and was
 accepted on 2026-12-22 with **1.119.0** (`docs/history/phases/phase-12/`).
 No phase is active. How new work happens:
@@ -335,9 +335,9 @@ No phase is active. How new work happens:
 | 0289 | Phase 13 P13-02a, sharp pictures for every Deck Depot deck, once (Decision 167, Canvas 90): Admin's Deck Pictures checks the decks, reports what would change, replaces their pictures from Arena's own copy one deck at a time, and keeps the old ones until they are deleted | **Built**, released in 1.133.0 (2026-12-25) | `docs/features/0289-deck-pictures.md` |
 | 0290 | One rule for capital letters (Decision 166, Canvas 89): titles, buttons, menus, settings and labels in main words, notes and messages like a sentence, on every page and in the game, with a check that keeps it | **Built**, released in 1.135.0 (2026-12-26) | `docs/features/0290-capitals.md` |
 | 0291 | Deck Depot leads to the Deck Builder (Decision 168, Canvas 91): one gold button, Build a New Deck; everyone's linked computers, Admin's Computers page and sending from the Windows app are gone; the invitation email is only the welcome | **Built**, released in 1.134.0 (2026-12-25) | `docs/features/0291-depot-to-deck-builder.md` |
-| 0292 | Phase 13 step 15, nothing missing (Decision 169, Canvas 92): + adds the printing on show, Side + and the Compare bar add too, the search is kept, how many cards fit and what to take off, a note on each filter, where a card can be played, and nine faults | **Built**, not released | `docs/features/0292-nothing-missing.md` |
-| 0293 | Deck Pictures goes (Decision 170): every deck wears the sharp pictures, so Admin's one-time panel, its code and its tables are removed | **Built**, not released | `docs/features/0293-deck-pictures-goes.md` |
-| 0294 | Phase 13 step 15, a token's picture (Decision 169 Q8, Canvas 92): Change Picture beside each token a deck brings, shown in Deck Depot and in a game | **Built**, not released | `docs/features/0294-token-pictures.md` |
+| 0292 | Phase 13 step 15, nothing missing (Decision 169, Canvas 92): + adds the printing on show, Side + and the Compare bar add too, the search is kept, how many cards fit and what to take off, a note on each filter, where a card can be played, and nine faults | **Built**, released in 1.136.0 (2026-12-26) | `docs/features/0292-nothing-missing.md` |
+| 0293 | Deck Pictures goes (Decision 170): every deck wears the sharp pictures, so Admin's one-time panel, its code and its tables are removed | **Built**, released in 1.136.0 (2026-12-26) | `docs/features/0293-deck-pictures-goes.md` |
+| 0294 | Phase 13 step 15, a token's picture (Decision 169 Q8, Canvas 92): Change Picture beside each token a deck brings, shown in Deck Depot and in a game | **Built**, released in 1.136.0 (2026-12-26) | `docs/features/0294-token-pictures.md` |
 | Phase 14 | **Sound effects** -- the owner's sound-effects phase (sound effects only, no music), moved from 13 by Decision 136; its own paper when it starts | Not started | — |
 | Phase 15 | **The full audit, refactor and security review** -- moved from 14 by Decision 136; it also takes Gate 10 (the owner's play-through) and the jump check by hand, the two items Phase 12 carried out (Decisions 96, 97, 129 and 136). The automatic jump tests keep running on every change | Not started | — |
 | Phase 12 | **Battlefield Standardization** -- one standard for the game screen's layers and input, look, words, clicks and choices, casting and the stack, card information, and (Decision 129) the pages; every card and ability accounted for (400 behaviour groups, 385 checked by machine and by eye, 15 settled by the owner). From the owner's master prompt | **Done** -- accepted 2026-12-22 (Decision 129), in 1.119.0; Gates 1-9 passed, Gate 10 and the hand jump check moved to the next phase (exit gate) | `docs/history/phases/phase-12/` |

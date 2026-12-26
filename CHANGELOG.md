@@ -4,6 +4,18 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.136.0 — 2026-12-26
+
+- **The + adds the printing you see**, and Side + beside it adds the card to the sideboard. With several cards picked, Add 1 of Each or To Sideboard adds them all at once.
+- **Your search waits for you.** Leave the Deck Builder and come back: the filters and results are as you left them.
+- **See how many cards fit before you search.** The button says "Search · 214 Cards". When nothing fits, it names the filter in the way and offers to take it off.
+- **Point at a filter to see what it does**, and why a choice is faded.
+- **Where a card can be played** is listed in the card's window, with how many copies each format allows.
+- **Choose the picture of a token.** Under Brought with the Deck, Change Picture shows every picture of that token. Your pick is used in Deck Depot and in your games.
+- **2-faced and sideways cards:** the close-up can turn a card over and rotate it.
+- **Decklists keep their format**, so a Commander list pasted back is still a Commander deck.
+- **Deck Pictures is gone from Admin.** Every deck already has its sharp pictures. This update deletes the old pictures it kept, so they can no longer be put back.
+
 ## 1.135.0 — 2026-12-26
 
 - **One rule for capital letters.** Titles, buttons, menus, settings and labels have a capital on each main word: "Build a New Deck", "Which Resolves First?", "To Blocks". It is the same on every page and in the game.
