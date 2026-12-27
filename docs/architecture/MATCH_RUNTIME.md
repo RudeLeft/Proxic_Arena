@@ -177,7 +177,7 @@ game starts (`409 UPDATE_WAITING` from `RoomService.create` and
 `POST /api/matches`, both inside `room/NewGames.kt`'s `admitting`), games
 being played carry on, and a room with no game closes after 10 minutes
 (`ROOM_CLOSED` reason `UPDATE_COMING`). It is held in memory, off at
-start. **The stop waits for games first** (`match/ServerStopping.kt`
+start. **The stop waits for games first** (`match/live/ServerStopping.kt`
 `prepareStop`, `waitForGames`): with games running, the hold goes on and
 the server waits until they end or `PROXIC_STOP_WAIT_MINUTES` (120 by
 default; 0 in tests and the local and CI stacks) passes, and only then

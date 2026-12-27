@@ -5,6 +5,7 @@ import net.barnflix.proxic.admin.update.UpdateWaiting
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.auth.signin.SignInLog
+import net.barnflix.proxic.match.live.MatchRuntime
 
 // What the Admin API needs of what is already built.
 
@@ -14,7 +15,7 @@ internal class AdminParts(
     val accounts: Accounts,
     val signIns: SignInLog,
     val rooms: net.barnflix.proxic.room.RoomService,
-    val runtime: net.barnflix.proxic.match.MatchRuntime,
+    val runtime: MatchRuntime,
     val lobby: net.barnflix.proxic.lobby.LobbyService,
     /** Spec 0056, 0146 — the hold the lobby, the rooms and the launcher also read, and what it waits for. */
     val updates: UpdateDesk =

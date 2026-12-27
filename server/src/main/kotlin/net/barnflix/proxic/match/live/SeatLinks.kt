@@ -1,4 +1,4 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.live
 
 // Spec 0120 (P11, the hard pause; owner 2026-11-26, Amendment 1 2026-11-27)
 // -- which seats have a game connection, which have dropped, and when the

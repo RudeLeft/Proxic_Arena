@@ -1,11 +1,11 @@
 package net.barnflix.proxic.match.socket
 
 import kotlinx.serialization.json.JsonObject
-import net.barnflix.proxic.match.DecisionAnnouncer
-import net.barnflix.proxic.match.MatchPauses
 import net.barnflix.proxic.match.board.DeltaSettings
 import net.barnflix.proxic.match.board.DiffMemo
-import net.barnflix.proxic.match.concedeRefusedMessage
+import net.barnflix.proxic.match.live.DecisionAnnouncer
+import net.barnflix.proxic.match.live.MatchPauses
+import net.barnflix.proxic.match.live.concedeRefusedMessage
 import net.barnflix.proxic.match.worker.DecisionRefusal
 import net.barnflix.proxic.match.worker.DecisionRequest
 import net.barnflix.proxic.match.worker.MatchTiming

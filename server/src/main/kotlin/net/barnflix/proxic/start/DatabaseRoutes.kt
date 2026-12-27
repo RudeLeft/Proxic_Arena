@@ -39,9 +39,9 @@ import net.barnflix.proxic.lobby.LobbyHub
 import net.barnflix.proxic.lobby.LobbyService
 import net.barnflix.proxic.lobby.StandingsSource
 import net.barnflix.proxic.match.MatchLauncher
-import net.barnflix.proxic.match.MatchRuntime
 import net.barnflix.proxic.match.TestDeals
 import net.barnflix.proxic.match.board.matchHubFor
+import net.barnflix.proxic.match.live.MatchRuntime
 import net.barnflix.proxic.match.matchRoutes
 import net.barnflix.proxic.match.records.MatchRecovery
 import net.barnflix.proxic.match.records.MatchStore

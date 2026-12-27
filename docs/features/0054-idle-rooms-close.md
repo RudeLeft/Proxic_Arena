@@ -139,5 +139,5 @@ after it, beside the pause's own window. What is offered (Keep waiting /
 End the game) is unchanged. The lobby's room rules (the host or a guest
 offline for `away`) are unchanged. `match-away.spec.ts` sends the away
 time as 1 minute in both `MATCH_HELLO` and `MATCH_PAUSED`
-(code: server/src/main/kotlin/net/barnflix/proxic/match/SeatLinks.kt,
+(code: server/src/main/kotlin/net/barnflix/proxic/match/live/SeatLinks.kt,
 frontend/src/battlefield/pause.tsx).

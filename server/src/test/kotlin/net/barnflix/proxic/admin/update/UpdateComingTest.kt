@@ -5,7 +5,7 @@ import kotlinx.coroutines.runBlocking
 import net.barnflix.proxic.auth.mail.Delivery
 import net.barnflix.proxic.auth.mail.InlineImage
 import net.barnflix.proxic.auth.mail.Mailer
-import net.barnflix.proxic.match.waitForGames
+import net.barnflix.proxic.match.live.waitForGames
 import net.barnflix.proxic.room.Room
 import net.barnflix.proxic.room.RoomMember
 import net.barnflix.proxic.room.RoomStatus

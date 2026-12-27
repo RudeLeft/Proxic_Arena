@@ -13,6 +13,8 @@ import net.barnflix.proxic.auth.accounts.EmailAddresses
 import net.barnflix.proxic.auth.mail.MailSettings
 import net.barnflix.proxic.auth.mail.mailerFor
 import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.match.live.MatchRuntime
+import net.barnflix.proxic.match.live.stopMatchesWithServer
 import net.barnflix.proxic.match.socket.MatchHub
 
 // "Update coming" and the watch for a new release.
@@ -25,7 +27,7 @@ private fun updateDesk(
     config: ServerConfig,
     database: Database,
     hold: UpdateWaiting,
-    runtime: net.barnflix.proxic.match.MatchRuntime,
+    runtime: MatchRuntime,
     mail: MailSettings,
 ): UpdateDesk {
     val rooms =
@@ -70,10 +72,10 @@ internal fun Route.startUpdateWatch(
     config: ServerConfig,
     database: Database,
     hold: UpdateWaiting,
-    runtime: net.barnflix.proxic.match.MatchRuntime,
+    runtime: MatchRuntime,
     hub: MatchHub,
 ): UpdateDesk {
-    net.barnflix.proxic.match.stopMatchesWithServer(
+    stopMatchesWithServer(
         this,
         runtime,
         hub,

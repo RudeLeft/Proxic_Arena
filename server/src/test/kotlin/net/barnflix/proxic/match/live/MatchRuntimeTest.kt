@@ -1,4 +1,4 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.live
 
 import net.barnflix.proxic.deck.DeckEntry
 import net.barnflix.proxic.match.worker.MatchWorker

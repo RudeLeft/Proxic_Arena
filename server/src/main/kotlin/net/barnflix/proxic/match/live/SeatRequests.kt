@@ -1,4 +1,4 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.live
 
 import net.barnflix.proxic.match.worker.concede
 import net.barnflix.proxic.match.worker.reportsClosed

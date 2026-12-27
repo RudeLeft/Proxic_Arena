@@ -6,8 +6,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
-import net.barnflix.proxic.match.LiveMatch
-import net.barnflix.proxic.match.PUBLIC_SEAT
+import net.barnflix.proxic.match.live.LiveMatch
+import net.barnflix.proxic.match.live.PUBLIC_SEAT
 import net.barnflix.proxic.start.BuildInfo
 import java.util.UUID
 

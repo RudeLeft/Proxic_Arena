@@ -633,7 +633,7 @@ describe("F-0255-B · every line the button can show fits its one line", () => {
 
   // The server's words for what the other player is doing (AskingWords.kt), as sent.
   const SERVER_WORDS = [
-    ...read("../../../server/src/main/kotlin/net/barnflix/proxic/match/AskingWords.kt").matchAll(
+    ...read("../../../server/src/main/kotlin/net/barnflix/proxic/match/live/AskingWords.kt").matchAll(
       /"((?:Choosing|Splitting)[^"$]*)"/g,
     ),
   ].map((m) => m[1]!);

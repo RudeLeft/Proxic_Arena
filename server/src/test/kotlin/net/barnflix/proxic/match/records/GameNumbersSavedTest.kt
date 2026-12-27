@@ -9,13 +9,13 @@ import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.depot.DeckSharing
 import net.barnflix.proxic.findByName
-import net.barnflix.proxic.match.DecisionAnnouncer
 import net.barnflix.proxic.match.LaunchResult
-import net.barnflix.proxic.match.LiveMatch
 import net.barnflix.proxic.match.MatchAnnouncer
-import net.barnflix.proxic.match.MatchDecisions
-import net.barnflix.proxic.match.MatchEndings
 import net.barnflix.proxic.match.MatchLauncher
+import net.barnflix.proxic.match.live.DecisionAnnouncer
+import net.barnflix.proxic.match.live.LiveMatch
+import net.barnflix.proxic.match.live.MatchDecisions
+import net.barnflix.proxic.match.live.MatchEndings
 import net.barnflix.proxic.match.worker.GameOutcome
 import net.barnflix.proxic.match.worker.MatchWorker
 import net.barnflix.proxic.room.DeckCheck

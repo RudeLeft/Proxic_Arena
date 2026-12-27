@@ -1,4 +1,4 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.live
 
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
@@ -7,6 +7,9 @@ import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
+import net.barnflix.proxic.match.LaunchResult
+import net.barnflix.proxic.match.Match
+import net.barnflix.proxic.match.MatchLauncher
 import net.barnflix.proxic.match.worker.ImpostorWorker
 import net.barnflix.proxic.match.worker.WorkerStart
 import net.barnflix.proxic.room.DeckCheck

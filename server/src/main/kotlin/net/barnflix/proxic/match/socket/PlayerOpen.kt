@@ -6,8 +6,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import net.barnflix.proxic.base.LogContext
 import net.barnflix.proxic.base.MatchLogContext
-import net.barnflix.proxic.match.MatchRuntime
-import net.barnflix.proxic.match.askingFor
+import net.barnflix.proxic.match.live.MatchRuntime
+import net.barnflix.proxic.match.live.askingFor
 import net.barnflix.proxic.match.worker.MatchTiming
 import net.barnflix.proxic.web.Limits
 import java.util.UUID

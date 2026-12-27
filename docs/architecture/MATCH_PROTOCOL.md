@@ -301,7 +301,7 @@ never ended by a timer.
 *As of 2026-11-28 (a documentation check):* since spec 0120 the 10
 minutes count from the other player's GAME connection dropping, not the
 lobby's, or end sooner once that seat's paused time this game is spent
-(below; code: server/src/main/kotlin/net/barnflix/proxic/match/SeatLinks.kt,
+(below; code: server/src/main/kotlin/net/barnflix/proxic/match/live/SeatLinks.kt,
 `awayAt`).
 
 **Stops (spec 0035; was PHASE_07 §7.53, AMENDMENT 13).** One rule for

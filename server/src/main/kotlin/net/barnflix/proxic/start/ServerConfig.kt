@@ -135,7 +135,7 @@ data class ServerConfig(
     /**
      * Spec 0146 -- PROXIC_STOP_WAIT_MINUTES: told to stop while games run,
      * the server holds and waits up to this long for them to end before
-     * today's stop (match/ServerStopping.kt). 0 is no wait: the default
+     * today's stop (match/live/ServerStopping.kt). 0 is no wait: the default
      * here, so tests stop at once; [fromEnvironment] makes it 120 (the
      * owner's "Up to 2 hours"), and the local and CI overrides set 0.
      * docker-compose.yml's stop_grace_period is a little longer.

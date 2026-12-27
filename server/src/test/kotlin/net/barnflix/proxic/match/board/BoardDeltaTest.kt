@@ -15,7 +15,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import kotlinx.serialization.json.put
-import net.barnflix.proxic.match.PUBLIC_SEAT
+import net.barnflix.proxic.match.live.PUBLIC_SEAT
 import net.barnflix.proxic.match.socket.Connection
 import net.barnflix.proxic.match.socket.MatchHub
 import net.barnflix.proxic.match.socket.Resume

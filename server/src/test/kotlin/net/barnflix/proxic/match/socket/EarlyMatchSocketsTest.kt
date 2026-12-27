@@ -25,9 +25,9 @@ import net.barnflix.proxic.findByName
 import net.barnflix.proxic.match.LaunchResult
 import net.barnflix.proxic.match.Match
 import net.barnflix.proxic.match.MatchLauncher
-import net.barnflix.proxic.match.MatchRuntime
 import net.barnflix.proxic.match.MatchStatus
-import net.barnflix.proxic.match.PUBLIC_SEAT
+import net.barnflix.proxic.match.live.MatchRuntime
+import net.barnflix.proxic.match.live.PUBLIC_SEAT
 import net.barnflix.proxic.match.records.MatchStore
 import net.barnflix.proxic.match.worker.GameOutcome
 import net.barnflix.proxic.match.worker.ImpostorWorker

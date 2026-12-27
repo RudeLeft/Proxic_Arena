@@ -1,4 +1,4 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.live
 
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -6,6 +6,12 @@ import kotlinx.serialization.json.put
 import net.barnflix.proxic.base.LogContext
 import net.barnflix.proxic.base.errorCoded
 import net.barnflix.proxic.base.warnCoded
+import net.barnflix.proxic.match.Match
+import net.barnflix.proxic.match.MatchAnnouncer
+import net.barnflix.proxic.match.MatchAssets
+import net.barnflix.proxic.match.MatchControl
+import net.barnflix.proxic.match.MatchStarter
+import net.barnflix.proxic.match.TestDeals
 import net.barnflix.proxic.match.records.MatchRecords
 import net.barnflix.proxic.match.socket.SpectatorsTold
 import net.barnflix.proxic.match.socket.askingMessage

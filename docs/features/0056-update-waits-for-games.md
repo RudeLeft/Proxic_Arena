@@ -106,7 +106,7 @@ loss is recorded for it (as today's SERVER_RESTARTED).
   on each game's match socket (players and spectators), records
   `FAILED_RUNTIME` / `SERVER_RESTARTED` with no result, gives the room
   back (the lobby's `MATCH` carries `failureCode: SERVER_RESTARTED`), then
-  stops the worker (`match/ServerStopping.kt`). `GET /api/matches/{id}`
+  stops the worker (`match/live/ServerStopping.kt`). `GET /api/matches/{id}`
   now carries `failureCode`, so a page that finds the match after a
   restart (MatchRecovery) shows the same words. The result banner:
   "The server is being updated" / "This game couldn't be finished before

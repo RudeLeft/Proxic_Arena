@@ -1,8 +1,8 @@
 package net.barnflix.proxic.match.worker
 
-import net.barnflix.proxic.match.concedeFrame
-import net.barnflix.proxic.match.reportsClosedFrame
-import net.barnflix.proxic.match.watchedFrame
+import net.barnflix.proxic.match.live.concedeFrame
+import net.barnflix.proxic.match.live.reportsClosedFrame
+import net.barnflix.proxic.match.live.watchedFrame
 
 // What a running game's worker is told.
 

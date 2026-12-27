@@ -5,10 +5,10 @@ import io.ktor.websocket.close
 import io.ktor.websocket.readText
 import net.barnflix.proxic.auth.accounts.User
 import net.barnflix.proxic.base.LogContext
-import net.barnflix.proxic.match.LiveMatch
-import net.barnflix.proxic.match.MatchRuntime
-import net.barnflix.proxic.match.PUBLIC_SEAT
-import net.barnflix.proxic.match.askingFor
+import net.barnflix.proxic.match.live.LiveMatch
+import net.barnflix.proxic.match.live.MatchRuntime
+import net.barnflix.proxic.match.live.PUBLIC_SEAT
+import net.barnflix.proxic.match.live.askingFor
 import net.barnflix.proxic.match.worker.watched
 import java.util.UUID
 

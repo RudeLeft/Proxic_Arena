@@ -27,11 +27,11 @@ import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
-import net.barnflix.proxic.match.LiveMatch
 import net.barnflix.proxic.match.Match
 import net.barnflix.proxic.match.MatchAnnouncer
-import net.barnflix.proxic.match.MatchEndings
 import net.barnflix.proxic.match.MatchStatus
+import net.barnflix.proxic.match.live.LiveMatch
+import net.barnflix.proxic.match.live.MatchEndings
 import net.barnflix.proxic.match.records.MatchRecords
 import net.barnflix.proxic.match.worker.GameOutcome
 import net.barnflix.proxic.match.worker.MatchWorker

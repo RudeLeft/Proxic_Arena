@@ -1,4 +1,4 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.live
 
 import io.ktor.websocket.Frame
 import io.ktor.websocket.readText
@@ -7,6 +7,9 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import net.barnflix.proxic.match.Match
+import net.barnflix.proxic.match.MatchParticipant
+import net.barnflix.proxic.match.MatchStatus
 import net.barnflix.proxic.match.socket.MatchHub
 import java.util.UUID
 import kotlin.test.Test

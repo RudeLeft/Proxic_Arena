@@ -97,7 +97,7 @@ stop-time wait (with a short cap in tests); CI change proven on a throwaway bran
   when that release's hold first finds it safe and the Email tab's account is set up.
   Kept in memory: a restart before the update may send it once more. A hold by hand
   sends none.
-- **Safety net** (`match/ServerStopping.kt` `prepareStop`). On `ApplicationStopPreparing`
+- **Safety net** (`match/live/ServerStopping.kt` `prepareStop`). On `ApplicationStopPreparing`
   with games running: the hold goes on, then `waitForGames` polls every second until no
   game runs or `PROXIC_STOP_WAIT_MINUTES` (120; 0 = no wait, the tests' and the local
   and CI stacks' setting, so `docker restart` in e2e stays quick) passes, then spec
