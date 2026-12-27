@@ -42,8 +42,6 @@ import {
 import { driveGame } from "./game-driver";
 import { lit, priorityHere, stackCount, stepOf } from "./game-kit";
 
-test.describe.configure({ timeout: 900_000 });
-
 const pkg = join(process.cwd(), "..", "Test Deck", "player-sigils-deck.zip");
 const SHOTS = join(process.env.PROXIC_SHOTS ?? "test-results/seen", "0185");
 
@@ -120,7 +118,7 @@ test("player sigils: the shield, the lock and the heart on the plate, their note
       heartGone: false,
     };
     const done = () => st.heartGone && st.lockGone;
-    const watch = driveGame([host, guest], { budgetMs: 700_000, stepMs: 90_000, seen: () => st });
+    const watch = driveGame([host, guest], { budgetMs: 240_000, stepMs: 90_000, seen: () => st });
 
     while (!done() && watch.running()) {
       await watch.check();
