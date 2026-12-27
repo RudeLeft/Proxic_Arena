@@ -10,6 +10,7 @@ import { useEffect, useId, useState, type FormEvent } from "react";
 import { DropArrow } from "./DropArrow";
 import { arrowKeys } from "./arrowKeys";
 import { LoadFailed, NotLoaded, useRead } from "./LoadState";
+import { Notice } from "./Notice";
 import {
   fetchAdminBelt,
   previewPurge,
@@ -32,17 +33,7 @@ const KINDS: { kind: Kind; label: string }[] = [
   { kind: "everything", label: "Fresh Start" },
 ];
 
-type Notice = { ok: boolean; text: string } | null;
-
-function NoticeLine({ notice }: { notice: Notice }) {
-  if (!notice) return null;
-  return (
-    <div className={`pa-notice ${notice.ok ? "pa-notice-ok" : "pa-notice-bad"}`}>
-      <span className="pa-notice-mark" />
-      <span className="pa-notice-text">{notice.text}</span>
-    </div>
-  );
-}
+type Said = { ok: boolean; text: string } | null;
 
 interface AccountsRead {
   /** Null until they are read. */
@@ -60,28 +51,55 @@ export function BeltRecordsPanel({
   /** After a reset or purge: the page's other lists are out of date. */
   onChanged: () => void;
 }) {
+  const [belt, setBelt] = useState<AdminBelt | null>(null);
+  const { failed: beltFailed, again: readBelt, drop } = useRead(fetchAdminBelt, setBelt);
   return (
     <section className="pa-admin-panel pa-admin-records">
       <div className="pa-panel-head">
         <h2 className="pa-panel-title">Belt and Records</h2>
       </div>
       <div className="pa-admin-records-body">
-        <BeltBox onChanged={onChanged} />
-        <PurgeBox accounts={accounts} failed={failed} refresh={refresh} onChanged={onChanged} />
+        <BeltBox
+          belt={belt}
+          failed={beltFailed}
+          again={readBelt}
+          onReset={(next) => {
+            drop();
+            setBelt(next);
+            onChanged();
+          }}
+        />
+        <PurgeBox
+          accounts={accounts}
+          failed={failed}
+          refresh={refresh}
+          onChanged={() => {
+            // Who holds the Belt is worked out from the games left.
+            void readBelt();
+            onChanged();
+          }}
+        />
       </div>
     </section>
   );
 }
 
-function BeltBox({ onChanged }: { onChanged: () => void }) {
+function BeltBox({
+  belt,
+  failed,
+  again,
+  onReset,
+}: {
+  belt: AdminBelt | null;
+  failed: boolean;
+  again: () => Promise<void>;
+  onReset: (belt: AdminBelt) => void;
+}) {
   const id = useId();
-  const [belt, setBelt] = useState<AdminBelt | null>(null);
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<Notice>(null);
+  const [notice, setNotice] = useState<Said>(null);
   const now = Date.now();
-
-  const { failed, again } = useRead(fetchAdminBelt, setBelt);
 
   const reset = async (event: FormEvent) => {
     event.preventDefault();
@@ -89,10 +107,9 @@ function BeltBox({ onChanged }: { onChanged: () => void }) {
     const outcome = await resetBelt(typed);
     setBusy(false);
     if (outcome.ok) {
-      setBelt(outcome.value);
+      onReset(outcome.value);
       setTyped("");
       setNotice({ ok: true, text: "The Belt is reset: the next game's winner takes it." });
-      onChanged();
     } else {
       setNotice({ ok: false, text: outcome.message });
     }
@@ -119,7 +136,7 @@ function BeltBox({ onChanged }: { onChanged: () => void }) {
           Nobody holds it: the next game&apos;s winner takes it.
         </p>
       )}
-      <NoticeLine notice={notice} />
+      {notice && <Notice {...notice} />}
       <form className="pa-admin-records-confirm" onSubmit={(event) => void reset(event)}>
         <label className="pa-label" htmlFor={`${id}-reset`}>
           Type RESET to Reset the Belt
@@ -173,7 +190,7 @@ function PurgeBox({
   );
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<Notice>(null);
+  const [notice, setNotice] = useState<Said>(null);
   // Bumped after a purge, so the counts are read again.
   const [round, setRound] = useState(0);
 
@@ -208,6 +225,12 @@ function PurgeBox({
     // The scope is fully described by its key.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, round]);
+
+  /** Another choice: the word typed was for the one before. */
+  const chosen = () => {
+    setTyped("");
+    setNotice(null);
+  };
 
   const run = async (event: FormEvent) => {
     event.preventDefault();
@@ -246,8 +269,7 @@ function PurgeBox({
             className={`pa-choice${kind === k.kind ? " pa-choice-on" : ""}`}
             onClick={() => {
               setKind(k.kind);
-              setTyped("");
-              setNotice(null);
+              chosen();
             }}
           >
             {k.label}
@@ -265,7 +287,10 @@ function PurgeBox({
               id={`${id}-player`}
               className="pa-select"
               value={userId}
-              onChange={(event) => setUserId(event.target.value)}
+              onChange={(event) => {
+                setUserId(event.target.value);
+                chosen();
+              }}
             >
               <option value="">Choose a Player</option>
               {accounts.map((a) => (
@@ -288,7 +313,10 @@ function PurgeBox({
             className="pa-input pa-admin-records-date"
             type="date"
             value={before}
-            onChange={(event) => setBefore(event.target.value)}
+            onChange={(event) => {
+              setBefore(event.target.value);
+              chosen();
+            }}
           />
         </div>
       )}
@@ -308,8 +336,8 @@ function PurgeBox({
           rooms are closed first and their players told.
         </p>
       )}
-      {refused && <NoticeLine notice={{ ok: false, text: refused }} />}
-      <NoticeLine notice={notice} />
+      {refused && <Notice text={refused} />}
+      {notice && <Notice {...notice} />}
 
       <form className="pa-admin-records-confirm" onSubmit={(event) => void run(event)}>
         <label className="pa-label" htmlFor={`${id}-confirm`}>

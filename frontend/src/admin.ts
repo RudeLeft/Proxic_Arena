@@ -5,13 +5,13 @@
 // each answer into words a person can act on.
 
 import { gameDate, minutesLeft } from "./dates";
-import { apiFetch, heard } from "./auth";
+import { adminAct, adminRead, str, type Answer } from "./adminCall";
 import { primedFetch } from "./early";
 import { adminOverviewAddress, dayStart } from "./earlyPages";
 import { learnAvatars } from "./knownAvatars";
 import type { DirectoryRoom } from "./lobby";
 import { agoText } from "./lobbyView";
-import { andList, counted, countWords, shortTime } from "./words";
+import { andList, counted, countWords, lowerFirst, shortTime } from "./words";
 
 export interface AdminAccount {
   userId: string;
@@ -56,11 +56,17 @@ interface DiscordStatus {
   lastErrorAt?: string | null;
 }
 
+/** How a state is drawn: green, amber, red, or plain. */
+export type Tone = "ok" | "warn" | "bad" | "plain";
+
+export const toneClass = (tone: Tone) =>
+  tone === "plain" ? "pa-status-word" : `pa-status-word pa-status-word-${tone}`;
+
 /** Spec 0155 — the Discord line's words: what it says, and its state word with its tone. */
 export function discordLine(
   status: DiscordStatus | undefined,
   now: number = Date.now(),
-): { value: string; state: [string, "ok" | "warn" | "bad" | "plain"] } {
+): { value: string; state: [string, Tone] } {
   const last =
     status?.lastError && status.lastErrorAt
       ? ` Last error ${agoWords(status.lastErrorAt, now)}: ${status.lastError}`
@@ -88,13 +94,13 @@ export function discordLine(
   }
 }
 
-/** "5 minutes ago", "just now". */
+/** "5 minutes ago", "just now"; unlike `agoText`, in hours up to 2 days. */
 function agoWords(at: string, now: number): string {
   const minutes = Math.max(0, Math.round((now - Date.parse(at)) / 60_000));
   if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes} minute${minutes === 1 ? "" : "s"} ago`;
+  if (minutes < 60) return `${counted(minutes, "minute")} ago`;
   const hours = Math.round(minutes / 60);
-  if (hours < 48) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+  if (hours < 48) return `${counted(hours, "hour")} ago`;
   return `${Math.round(hours / 24)} days ago`;
 }
 
@@ -139,24 +145,11 @@ interface SignInLine extends SignInEvent {
   count: number;
 }
 
-export type AdminOutcome = { ok: true; detail: string } | { ok: false; message: string };
-
-async function read<T>(
-  path: string,
-  pick: (body: Record<string, unknown>) => T,
-  fetchFn: typeof fetch,
-): Promise<T | null> {
-  try {
-    const response = heard(await fetchFn(path, { credentials: "same-origin" }));
-    if (!response.ok) return null;
-    return pick((await response.json()) as Record<string, unknown>);
-  } catch {
-    return null;
-  }
-}
+/** A press of the Accounts and Rooms lists: "Done.", or why not. */
+export type AdminOutcome = Answer<string>;
 
 export const fetchAccounts = (fetchFn: typeof fetch = primedFetch) =>
-  read(
+  adminRead(
     "/api/admin/accounts",
     (b) => {
       const accounts = (b["accounts"] as AdminAccount[]) ?? [];
@@ -170,12 +163,11 @@ export const fetchAccounts = (fetchFn: typeof fetch = primedFetch) =>
   );
 
 export const fetchAdminRooms = (fetchFn: typeof fetch = primedFetch) =>
-  read("/api/admin/rooms", (b) => (b["rooms"] as AdminRoom[]) ?? [], fetchFn);
+  adminRead("/api/admin/rooms", (b) => (b["rooms"] as AdminRoom[]) ?? [], fetchFn);
 
 /**
  * P11-E7 — the five tiles' and the tab counts' numbers, counted by the
- * server from the same lists by the same rules as `overview` and
- * `signInsByPerson` (server `AdminOverview.kt`), with the server's state.
+ * server by the same rules as `signInsByPerson` (server `AdminOverview.kt`), with the server's state.
  */
 export interface AdminOverview {
   accounts: number;
@@ -200,10 +192,10 @@ export interface AdminOverview {
 
 /** The overview for the day that began at [since] (the viewer's midnight). */
 export const fetchOverview = (since = dayStart(), fetchFn: typeof fetch = primedFetch) =>
-  read(adminOverviewAddress(since), (b) => b as unknown as AdminOverview, fetchFn);
+  adminRead(adminOverviewAddress(since), (b) => b as unknown as AdminOverview, fetchFn);
 
 export const fetchAdminMatches = (fetchFn: typeof fetch = primedFetch) =>
-  read(
+  adminRead(
     "/api/admin/matches",
     (b) => ({
       matches: (b["matches"] as AdminMatch[]) ?? [],
@@ -223,37 +215,15 @@ export function sizeText(bytes: number): string {
 }
 
 export const fetchSignIns = (fetchFn: typeof fetch = primedFetch) =>
-  read("/api/admin/sign-ins", (b) => (b["events"] as SignInEvent[]) ?? [], fetchFn);
+  adminRead("/api/admin/sign-ins", (b) => (b["events"] as SignInEvent[]) ?? [], fetchFn);
 
-async function act(
+const act = (
   path: string,
   method: "POST" | "PUT",
   body: unknown,
   fetchFn: typeof fetch,
-): Promise<AdminOutcome> {
-  let response: Response;
-  try {
-    response = await apiFetch(
-      path,
-      {
-        method,
-        ...(body === undefined
-          ? {}
-          : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
-      },
-      fetchFn,
-    );
-  } catch {
-    return { ok: false, message: "The server could not be reached." };
-  }
-  const answer = (await response.json().catch(() => null)) as {
-    detail?: string;
-  } | null;
-  if (response.ok) return { ok: true, detail: answer?.detail ?? "Done." };
-  // The server's own words: it knows whether this was the last
-  // administrator, a taken email or name, or a weak password.
-  return { ok: false, message: answer?.detail ?? "That did not work." };
-}
+): Promise<AdminOutcome> =>
+  adminAct(path, method, body, (b) => str(b["detail"]) ?? "Done.", fetchFn, "Done.");
 
 // --- update waiting (spec 0056) ------------------------------------------------------
 
@@ -316,7 +286,7 @@ export function updateHeadline(state: UpdateWaitingState): { text: string; safe:
   }
   if (state.release) {
     return {
-      text: `Update ${state.release} is ready — ${state.safe ? SAFE_TO_UPDATE.charAt(0).toLowerCase() + SAFE_TO_UPDATE.slice(1) : still}`,
+      text: `Update ${state.release} is ready — ${state.safe ? lowerFirst(SAFE_TO_UPDATE) : still}`,
       safe: state.safe,
     };
   }
@@ -343,17 +313,17 @@ function asUpdateWaiting(body: Record<string, unknown>): UpdateWaitingState {
   const games = Array.isArray(body["games"]) ? (body["games"] as RunningGame[]) : [];
   const rooms = Array.isArray(body["rooms"])
     ? (body["rooms"] as Record<string, unknown>[]).map((room) => ({
-        roomId: typeof room["roomId"] === "string" ? room["roomId"] : "",
-        name: typeof room["name"] === "string" ? room["name"] : "A room",
-        players: typeof room["players"] === "string" ? room["players"] : "",
-        closesAt: typeof room["closesAt"] === "string" ? room["closesAt"] : null,
+        roomId: str(room["roomId"]) ?? "",
+        name: str(room["name"]) ?? "A room",
+        players: str(room["players"]) ?? "",
+        closesAt: str(room["closesAt"]),
       }))
     : [];
   return {
     on: body["on"] === true,
     games,
     manual: body["manual"] === true,
-    release: typeof body["release"] === "string" ? body["release"] : null,
+    release: str(body["release"]),
     cancelled: body["cancelled"] === true,
     stopping: body["stopping"] === true,
     rooms,
@@ -367,31 +337,11 @@ function asUpdateWaiting(body: Record<string, unknown>): UpdateWaitingState {
 }
 
 export const fetchUpdateWaiting = (fetchFn: typeof fetch = fetch) =>
-  read("/api/admin/update-waiting", asUpdateWaiting, fetchFn);
+  adminRead("/api/admin/update-waiting", asUpdateWaiting, fetchFn);
 
 /** Switch "Update waiting" on or off; the new state, or why not. */
-export async function setUpdateWaiting(
-  on: boolean,
-  fetchFn: typeof fetch = fetch,
-): Promise<{ ok: true; state: UpdateWaitingState } | { ok: false; message: string }> {
-  let response: Response;
-  try {
-    response = await apiFetch(
-      "/api/admin/update-waiting",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ on }),
-      },
-      fetchFn,
-    );
-  } catch {
-    return { ok: false, message: "The server could not be reached." };
-  }
-  const body = (await response.json().catch(() => null)) as Record<string, unknown> | null;
-  if (response.ok && body) return { ok: true, state: asUpdateWaiting(body) };
-  return { ok: false, message: (body?.["detail"] as string | undefined) ?? "That did not work." };
-}
+export const setUpdateWaiting = (on: boolean, fetchFn: typeof fetch = fetch) =>
+  adminAct("/api/admin/update-waiting", "POST", { on }, asUpdateWaiting, fetchFn);
 
 // --- invitations (spec 0014) -------------------------------------------------------
 
@@ -415,40 +365,17 @@ export interface InviteSent {
   emailProblem?: string | null;
 }
 
-export type InviteOutcome = { ok: true; sent: InviteSent } | { ok: false; message: string };
+export type InviteOutcome = Answer<InviteSent>;
 
 export const fetchInvites = (fetchFn: typeof fetch = primedFetch) =>
-  read(
+  adminRead(
     "/api/admin/invites",
     (b) => ({ invites: (b["invites"] as Invite[]) ?? [], emailReady: b["emailReady"] === true }),
     fetchFn,
   );
 
-async function inviteCall(
-  path: string,
-  body: unknown,
-  fetchFn: typeof fetch,
-): Promise<InviteOutcome> {
-  let response: Response;
-  try {
-    response = await apiFetch(
-      path,
-      {
-        method: "POST",
-        ...(body === undefined
-          ? {}
-          : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
-      },
-      fetchFn,
-    );
-  } catch {
-    return { ok: false, message: "The server could not be reached." };
-  }
-  const answer = (await response.json().catch(() => null)) as
-    (InviteSent & { detail?: string }) | null;
-  if (response.ok && answer?.link) return { ok: true, sent: answer };
-  return { ok: false, message: answer?.detail ?? "That did not work." };
-}
+const inviteCall = (path: string, body: unknown, fetchFn: typeof fetch): Promise<InviteOutcome> =>
+  adminAct(path, "POST", body, (b) => (b["link"] ? (b as unknown as InviteSent) : null), fetchFn);
 
 export const sendInvite = (
   email: string,
@@ -559,21 +486,23 @@ export function closesText(now: number, clearsAt: string): string {
 }
 
 /**
- * Spec 0115 (W3-009, W3-017) — after Force close, the page's own sentence;
- * the server's `detail` is never pasted in. A room in a game says so.
+ * Spec 0115 (W3-009, W3-017) — after Force Close, the page's own sentence;
+ * the server's `detail` is never pasted in. A room in a game says so, and
+ * who was told: the [players] who were in it.
  */
-export function forceClosedText(roomName: string, inGame: boolean): string {
+export function forceClosedText(roomName: string, inGame: boolean, players: string[]): string {
+  const told = players.length === 2 ? "Both players were" : players[0] ? `${players[0]} was` : null;
   return (
     `${roomName} is closed.` +
     (inGame ? " The game in it ended with no winner." : "") +
-    " Both players were told an administrator closed it."
+    (told ? ` ${told} told an administrator closed it.` : "")
   );
 }
 
 /** The worker's state, in words. */
 export function workerText(state: ServerState): string {
   const running = state.gamesRunning;
-  const games = running === 0 ? "" : running === 1 ? " · 1 game" : ` · ${running} games`;
+  const games = running === 0 ? "" : ` · ${counted(running, "game")}`;
   switch (state.forgeWorker) {
     case "ok":
       return `Ready${games}`;
@@ -652,7 +581,7 @@ export const REASON_WORDS: Record<string, string> = {
  */
 export function outcomeText(match: AdminMatch): {
   text: string;
-  tone: "ok" | "warn" | "bad" | "plain";
+  tone: Tone;
   code: string | null;
 } {
   const reason = (prefix: string) => {
@@ -717,11 +646,7 @@ export function gameResult(match: AdminMatch): ReturnType<typeof outcomeText> {
 /** Spec 0139 (review #14) — "12 turns · 18 min", "1 turn · less than 1 minute", "1 hour 5 min"; "" when not known. */
 export function lastedText(match: AdminMatch): string {
   const turns =
-    typeof match.turns === "number" && match.turns > 0
-      ? match.turns === 1
-        ? "1 turn"
-        : `${match.turns} turns`
-      : null;
+    typeof match.turns === "number" && match.turns > 0 ? counted(match.turns, "turn") : null;
   const ms = match.endedAt ? Date.parse(match.endedAt) - Date.parse(match.createdAt) : NaN;
   let time: string | null = null;
   if (!Number.isNaN(ms) && ms >= 0) {
@@ -797,11 +722,7 @@ export function signInsByPerson(events: SignInEvent[]): SignInPerson[] {
  * P11-E7 — the five tiles' numbers from the server's overview (none yet: all
  * nought, as the page drew them before its lists arrived).
  */
-export function overviewNumbers(
-  counted: AdminOverview | undefined,
-  online: number,
-  away: number,
-): ReturnType<typeof overview> {
+export function overviewNumbers(counted: AdminOverview | undefined, online: number, away: number) {
   return {
     online,
     away,
@@ -813,33 +734,6 @@ export function overviewNumbers(
     didNotStart: counted?.didNotStart ?? 0,
     signedIn: counted?.signedInToday ?? 0,
     failed: counted?.failedToday ?? 0,
-  };
-}
-
-/** The five tiles' numbers (spec 0010). [today] is the start of the viewer's day. */
-export function overview(input: {
-  online: number;
-  away: number;
-  accounts: AdminAccount[];
-  rooms: AdminRoom[];
-  matches: AdminMatch[];
-  signIns: SignInEvent[];
-  today: number;
-}) {
-  const sinceToday = (at: string) => Date.parse(at) >= input.today;
-  const gamesToday = input.matches.filter((m) => sinceToday(m.createdAt));
-  const signInsToday = input.signIns.filter((e) => sinceToday(e.at));
-  return {
-    online: input.online,
-    away: input.away,
-    active: input.accounts.filter((a) => a.status === "ACTIVE").length,
-    disabled: input.accounts.filter((a) => a.status === "DISABLED").length,
-    rooms: input.rooms.length,
-    playing: input.rooms.filter((r) => r.room.status === "IN_MATCH").length,
-    gamesToday: gamesToday.length,
-    didNotStart: gamesToday.filter((m) => m.status === "FAILED_STARTUP").length,
-    signedIn: signInsToday.filter((e) => e.kind === "SIGNED_IN").length,
-    failed: signInsToday.filter((e) => e.kind !== "SIGNED_IN").length,
   };
 }
 
@@ -868,42 +762,16 @@ interface DiscordSettingsInput {
   clientSecret: string | null;
 }
 
-type DiscordOutcome = { ok: true; view: DiscordSettingsView } | { ok: false; message: string };
-
 export const fetchDiscordSettings = (fetchFn: typeof fetch = fetch) =>
-  read("/api/admin/discord", (b) => b as unknown as DiscordSettingsView, fetchFn);
+  adminRead("/api/admin/discord", (b) => b as unknown as DiscordSettingsView, fetchFn);
 
-async function discordCall(
-  method: "PUT" | "DELETE",
-  body: unknown,
-  fetchFn: typeof fetch,
-): Promise<DiscordOutcome> {
-  let response: Response;
-  try {
-    response = await apiFetch(
-      "/api/admin/discord",
-      {
-        method,
-        ...(body === undefined
-          ? {}
-          : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
-      },
-      fetchFn,
-    );
-  } catch {
-    return { ok: false, message: "The server could not be reached." };
-  }
-  const answer = (await response.json().catch(() => null)) as
-    (DiscordSettingsView & { detail?: string }) | null;
-  if (response.ok && answer) return { ok: true, view: answer };
-  return { ok: false, message: answer?.detail ?? "That did not work." };
-}
+const asDiscord = (b: object) => b as DiscordSettingsView;
 
 export const saveDiscordSettings = (input: DiscordSettingsInput, fetchFn: typeof fetch = fetch) =>
-  discordCall("PUT", input, fetchFn);
+  adminAct("/api/admin/discord", "PUT", input, asDiscord, fetchFn);
 
 export const turnDiscordOff = (fetchFn: typeof fetch = fetch) =>
-  discordCall("DELETE", undefined, fetchFn);
+  adminAct("/api/admin/discord", "DELETE", undefined, asDiscord, fetchFn);
 
 // --- the Email account tab (spec 0014 amendment 1) ---------------------------------
 
@@ -930,66 +798,30 @@ interface MailSettingsInput {
   password: string | null;
 }
 
-type MailOutcome = { ok: true; view: MailSettingsView } | { ok: false; message: string };
-
 export const fetchMailSettings = (fetchFn: typeof fetch = fetch) =>
-  read("/api/admin/email", (b) => b as unknown as MailSettingsView, fetchFn);
+  adminRead("/api/admin/email", (b) => b as unknown as MailSettingsView, fetchFn);
 
-async function mailCall(
-  method: "PUT" | "DELETE",
-  body: unknown,
-  fetchFn: typeof fetch,
-): Promise<MailOutcome> {
-  let response: Response;
-  try {
-    response = await apiFetch(
-      "/api/admin/email",
-      {
-        method,
-        ...(body === undefined
-          ? {}
-          : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
-      },
-      fetchFn,
-    );
-  } catch {
-    return { ok: false, message: "The server could not be reached." };
-  }
-  const answer = (await response.json().catch(() => null)) as
-    (MailSettingsView & { detail?: string }) | null;
-  if (response.ok && answer) return { ok: true, view: answer };
-  return { ok: false, message: answer?.detail ?? "That did not work." };
-}
+const asMail = (b: object) => b as MailSettingsView;
 
 export const saveMailSettings = (input: MailSettingsInput, fetchFn: typeof fetch = fetch) =>
-  mailCall("PUT", input, fetchFn);
+  adminAct("/api/admin/email", "PUT", input, asMail, fetchFn);
 
 export const removeMailSettings = (fetchFn: typeof fetch = fetch) =>
-  mailCall("DELETE", undefined, fetchFn);
+  adminAct("/api/admin/email", "DELETE", undefined, asMail, fetchFn);
 
 /** Sends a test email; says whether it went and, if not, why. */
 export async function testMail(
   to: string,
   fetchFn: typeof fetch = fetch,
 ): Promise<{ sent: boolean; detail: string }> {
-  try {
-    const response = await apiFetch(
-      "/api/admin/email/test",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ to }),
-      },
-      fetchFn,
-    );
-    const answer = (await response.json().catch(() => null)) as {
-      sent?: boolean;
-      detail?: string;
-    } | null;
-    return { sent: answer?.sent === true, detail: answer?.detail ?? "That did not work." };
-  } catch {
-    return { sent: false, detail: "The server could not be reached." };
-  }
+  const answer = await adminAct(
+    "/api/admin/email/test",
+    "POST",
+    { to },
+    (b) => ({ sent: b["sent"] === true, detail: str(b["detail"]) ?? "That did not work." }),
+    fetchFn,
+  );
+  return answer.ok ? answer.value : { sent: false, detail: answer.message };
 }
 
 // --- the Belt and the purge (spec 0048) -----------------------------------------
@@ -1021,65 +853,36 @@ export type PurgeScope =
   | { scope: "before"; before: string }
   | { scope: "everything" };
 
-type RecordsOutcome<T> = { ok: true; value: T } | { ok: false; message: string };
-
 export const fetchAdminBelt = (fetchFn: typeof fetch = fetch) =>
-  read("/api/admin/belt", (b) => b as unknown as AdminBelt, fetchFn);
-
-async function recordsCall<T>(
-  path: string,
-  body: unknown,
-  fetchFn: typeof fetch,
-): Promise<RecordsOutcome<T>> {
-  let response: Response;
-  try {
-    response = await apiFetch(
-      path,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      },
-      fetchFn,
-    );
-  } catch {
-    return { ok: false, message: "The server could not be reached." };
-  }
-  const answer = (await response.json().catch(() => null)) as (T & { detail?: string }) | null;
-  if (response.ok && answer) return { ok: true, value: answer };
-  return { ok: false, message: answer?.detail ?? "That did not work." };
-}
+  adminRead("/api/admin/belt", (b) => b as unknown as AdminBelt, fetchFn);
 
 /** Reset the Belt: nobody holds it; the next game's winner takes it. */
 export const resetBelt = (confirm: string, fetchFn: typeof fetch = fetch) =>
-  recordsCall<AdminBelt>("/api/admin/belt/reset", { scope: "belt", confirm }, fetchFn);
+  adminAct(
+    "/api/admin/belt/reset",
+    "POST",
+    { scope: "belt", confirm },
+    (b) => b as unknown as AdminBelt,
+    fetchFn,
+  );
 
 /** The server leaves out what is zero or empty: fill it in. */
-function countsOf(outcome: RecordsOutcome<Partial<PurgeCounts>>): RecordsOutcome<PurgeCounts> {
-  if (!outcome.ok) return outcome;
-  const v = outcome.value;
-  return {
-    ok: true,
-    value: {
-      games: v.games ?? 0,
-      against: v.against ?? {},
-      decks: v.decks ?? 0,
-      rooms: v.rooms ?? 0,
-      reports: v.reports ?? 0,
-      signIns: v.signIns ?? 0,
-      accountsKept: v.accountsKept ?? 0,
-      refused: v.refused ?? null,
-    },
-  };
-}
+const countsOf = (v: Partial<PurgeCounts>): PurgeCounts => ({
+  games: v.games ?? 0,
+  against: v.against ?? {},
+  decks: v.decks ?? 0,
+  rooms: v.rooms ?? 0,
+  reports: v.reports ?? 0,
+  signIns: v.signIns ?? 0,
+  accountsKept: v.accountsKept ?? 0,
+  refused: v.refused ?? null,
+});
 
-export const previewPurge = async (scope: PurgeScope, fetchFn: typeof fetch = fetch) =>
-  countsOf(await recordsCall<Partial<PurgeCounts>>("/api/admin/purge/preview", scope, fetchFn));
+export const previewPurge = (scope: PurgeScope, fetchFn: typeof fetch = fetch) =>
+  adminAct("/api/admin/purge/preview", "POST", scope, countsOf, fetchFn);
 
-export const purge = async (scope: PurgeScope, confirm: string, fetchFn: typeof fetch = fetch) =>
-  countsOf(
-    await recordsCall<Partial<PurgeCounts>>("/api/admin/purge", { ...scope, confirm }, fetchFn),
-  );
+export const purge = (scope: PurgeScope, confirm: string, fetchFn: typeof fetch = fetch) =>
+  adminAct("/api/admin/purge", "POST", { ...scope, confirm }, countsOf, fetchFn);
 
 /** "Nov 1" from "2026-11-01" (spec 0232: the game's one date style, month first). */
 export const dayText = (date: string) => gameDate(`${date}T12:00:00Z`, { utc: true });

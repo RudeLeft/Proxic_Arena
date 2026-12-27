@@ -5,12 +5,12 @@
 // invitations and rooms, red for problems, blue for the connection and new
 // versions (grey was the game's own messages, removed with spec 0124's
 // Q4; its tone went 2026-12-06). Newest on top, three at a
-// time, the rest waiting as "+N more"; nothing replaces anything. News
+// time, the rest named under them ("Waiting: A · B"); nothing replaces anything. News
 // fades; questions and problems stay until answered or closed.
 
 import type { ReactNode } from "react";
 import { goneTitle } from "./lobbyView";
-import { REQUEST_TAKEN_BACK, type LobbyState } from "./lobby";
+import type { LobbyNews, LobbyState } from "./lobby";
 
 type NoticeTone = "gold" | "red" | "blue";
 
@@ -89,27 +89,36 @@ export interface NewsItem {
 }
 
 /** "Pat declined your invitation" and the other endings the host or asker hears. */
-export function newsOf(text: string): NewsItem {
-  const title = asTitle(text);
-  if (/declined your invitation$/.test(title)) {
-    return {
-      label: "Invitation",
-      title: asSentence(text),
-      line: "Your room is still open. Invite someone else from Players.",
-    };
+export function newsOf({ kind, text }: LobbyNews): NewsItem {
+  const title = asSentence(text);
+  switch (kind) {
+    case "declined":
+      return {
+        label: "Invitation",
+        title,
+        line: "Your room is still open. Invite someone else from Players.",
+      };
+    case "requestEnded":
+      return {
+        label: "Request to join",
+        title,
+        line: "You can ask again, or open your own room.",
+      };
+    // Spec 0114 W2-156: told to the host, who did not ask -- nothing to ask again.
+    case "takenBack":
+      return { label: "Request to Join", title };
+    // Spec 0041 Amendment 3 — renamed by an administrator: the one sentence.
+    case "renamed":
+      return { label: "Account", title };
   }
-  // Spec 0041 Amendment 3 — renamed by an administrator: the one sentence.
-  if (/^An administrator changed your display name to /.test(text)) {
-    return { label: "Account", title: asSentence(text) };
-  }
-  // Spec 0114 W2-156: told to the host, who did not ask -- nothing to ask again.
-  if (text === REQUEST_TAKEN_BACK) return { label: "Request to Join", title: asSentence(text) };
-  return {
-    label: "Request to join",
-    title: asSentence(text),
-    line: "You can ask again, or open your own room.",
-  };
 }
+
+/** Sign Out did not work (Shell.tsx). */
+export const SIGN_OUT_FAILED: NonNullable<LobbyState["notice"]> = {
+  kind: "error",
+  errorCode: "SIGN_OUT_FAILED",
+  detail: "Try again in a moment.",
+};
 
 /** An invitation to you that ended without your answer. */
 export function goneOf(gone: LobbyState["invitationGone"][number]): NewsItem {
@@ -137,7 +146,12 @@ export function lobbyNoticeOf(
   if (notice.aboutMatch) {
     return { label: "Game", title: "The Game Did Not Start", line: notice.detail, problem: true };
   }
-  return { label: "Room", title: "That Didn't Work", line: notice.detail, problem: true };
+  return {
+    label: notice.errorCode === SIGN_OUT_FAILED.errorCode ? "Account" : "Room",
+    title: "That Didn't Work",
+    line: notice.detail,
+    problem: true,
+  };
 }
 
 /**

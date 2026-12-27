@@ -25,6 +25,11 @@ export const PICTURE_L = 80;
 /** XL 120 -- the Account profile picture and the open deck's header icon. */
 export const PICTURE_XL = 120;
 
+/** Spec 0019 F2 — the one size for pictures in lists, and deck icons in rooms. */
+export const ICON = PICTURE_S;
+/** Spec 0020 — the one size for featured pictures: lobby seats, the Hall's places and belt. */
+export const SEAT_AVATAR = PICTURE_M;
+
 /** The five, smallest first. */
 export const PICTURE_SIZES = [PICTURE_XS, PICTURE_S, PICTURE_M, PICTURE_L, PICTURE_XL] as const;
 

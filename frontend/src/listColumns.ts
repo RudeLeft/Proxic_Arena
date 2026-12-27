@@ -4,6 +4,8 @@
 
 import { apiFetch } from "./auth";
 import type { ColumnKey, HeadingFilter } from "./search/columns";
+import { capital } from "./words";
+import { asJson } from "./workingDecks";
 
 export interface ListColumn {
   column: ColumnKey;
@@ -64,11 +66,11 @@ export function valueWords(column: ColumnKey, value: string): string {
   if (!value) return column === "colors" ? "Colorless" : "None";
   if (column === "set") return value.toUpperCase();
   if (column === "cost") return value.replace(/[{}]/g, "");
-  if (column === "rarity") return value.charAt(0).toUpperCase() + value.slice(1);
+  if (column === "rarity") return capital(value);
   return value;
 }
 
-/** A heading's filter as its tag says it: "Mana value: 3 or less". */
+/** A heading's filter as its tag says it: "Mana Value: 3 or less". */
 export function filterWords(column: ColumnKey, f: HeadingFilter): string {
   const says =
     f.kind === "text"
@@ -97,18 +99,12 @@ export async function keptColumns(fetchFn: typeof fetch = fetch): Promise<ListCo
   }
 }
 
-const send = (method: string, sent: unknown): RequestInit => ({
-  method,
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify(sent),
-});
-
 /** One save after another, so the last change is the one kept. */
 let saving: Promise<unknown> = Promise.resolve();
 
 /** Keeps [columns] with the account; one that does not arrive is kept by the next. */
 export function keepColumns(columns: ListColumn[], fetchFn: typeof fetch = fetch): void {
-  const sent = send("PUT", { columns: columns === STARTING ? [] : columns });
+  const sent = asJson("PUT", { columns: columns === STARTING ? [] : columns });
   saving = saving
     .then(() => apiFetch("/api/working-decks/columns", sent, fetchFn))
     .catch(() => undefined);
@@ -122,7 +118,7 @@ export async function rulesTexts(
   try {
     const response = await apiFetch(
       "/api/working-decks/rules-texts",
-      send("POST", { ids }),
+      asJson("POST", { ids }),
       fetchFn,
     );
     return response.ok ? ((await response.json()) as { texts: Record<string, string> }).texts : {};

@@ -4,19 +4,23 @@
 
 const KEY = "proxic.sounds";
 
+/** The choice made on this page, for a browser that won't keep it (a private window). */
+let chosen = true;
+
 export function soundsOn(): boolean {
   try {
     return window.localStorage.getItem(KEY) !== "off";
   } catch {
-    return true;
+    return chosen;
   }
 }
 
 export function setSoundsOn(on: boolean): void {
+  chosen = on;
   try {
     window.localStorage.setItem(KEY, on ? "on" : "off");
   } catch {
-    // Storage refused (a private window): the switch lasts this page only.
+    // Not kept: the choice lasts this page only.
   }
 }
 

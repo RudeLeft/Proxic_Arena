@@ -11,9 +11,11 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Ask } from "./Ask";
 import { arrowKeys } from "./arrowKeys";
 import { LoadFailed, NotLoaded } from "./LoadState";
+import { Notice } from "./Notice";
 import { apiFetch } from "./auth";
 import { primedFetch } from "./early";
 import "./report.css";
+import "./adminReports.css";
 
 interface ReportListItem {
   number: number;
@@ -180,12 +182,7 @@ export function ReportsPanel({
           </div>
         )}
       </div>
-      {emailProblem && (
-        <p className="pa-notice pa-notice-bad">
-          <span className="pa-notice-mark" />
-          <span className="pa-notice-text">{emailProblem}</span>
-        </p>
-      )}
+      {emailProblem && <Notice className="pa-reports-problem" text={emailProblem} />}
       <div className="pa-reports-filters">
         {FILTERS.map((f) => (
           <button
@@ -297,6 +294,8 @@ function ReportView({
   /** The log read last and its tab, so one tab's lines are never shown under another. */
   const [log, setLog] = useState<{ tab: string; lines: string[] | null } | null>(null);
   const [confirming, setConfirming] = useState(false);
+  /** Under way: a second press would say "could not be deleted" of a report that is gone. */
+  const deleting = useRef(false);
   const deleteButton = useRef<HTMLButtonElement | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -334,8 +333,10 @@ function ReportView({
     if (report?.status === "NEW") void save({ status: "SEEN" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [report?.number]);
+  // Read for a tab the report has; not again when only its status or note changed.
+  const hasLog = report?.files.some((f) => f.name === logTab) === true;
   useEffect(() => {
-    if (!report || !report.files.some((f) => f.name === logTab)) return undefined;
+    if (!hasLog) return undefined;
     let alive = true;
     void logLines(number, logTab).then((got) => {
       if (alive) setLog({ tab: logTab, lines: got });
@@ -343,7 +344,7 @@ function ReportView({
     return () => {
       alive = false;
     };
-  }, [report, logTab, number]);
+  }, [hasLog, logTab, number]);
 
   const save = async (change: { status?: string; adminNote?: string }) => {
     const response = await apiFetch(`/api/admin/reports/${number}`, {
@@ -353,20 +354,25 @@ function ReportView({
     }).catch(() => null);
     if (response?.ok) {
       setReport((await response.json()) as ReportDetail);
-      if (change.adminNote !== undefined) setMessage("Note saved.");
+      setMessage(change.adminNote === undefined ? null : "Note saved.");
       await refresh();
     } else {
       setMessage("That could not be saved. Try again.");
     }
   };
   const remove = async () => {
+    if (deleting.current) return;
+    deleting.current = true;
     const response = await apiFetch(`/api/admin/reports/${number}`, {
       method: "DELETE",
     }).catch(() => null);
     if (response?.ok) {
       await refresh();
       onBack();
-    } else setMessage("That could not be deleted. Try again.");
+    } else {
+      deleting.current = false;
+      setMessage("That could not be deleted. Try again.");
+    }
   };
 
   if (missing) {

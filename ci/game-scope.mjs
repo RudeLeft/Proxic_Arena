@@ -60,13 +60,13 @@ export function gamePart(text) {
     return out + blank(t.slice(last));
 }
 
-/** Spec 0262 (C-14): the page sheets, whole -- shell/*.css, the Hall's, report.css, styles.css: [{ file, text }]. */
+/** Spec 0262 (C-14): the page sheets, whole -- shell/*.css, the Hall's, report.css, adminReports.css, styles.css: [{ file, text }]. */
 export function pageSheets(root) {
     const shell = readdirSync(join(root, "frontend", "src", "shell"))
         .filter((n) => n.endsWith(".css"))
         .sort()
         .map((n) => `frontend/src/shell/${n}`);
-    return [...shell, "frontend/src/hall/hall.css", "frontend/src/hallChips.css", "frontend/src/report.css", "frontend/src/styles.css"].map((file) => ({
+    return [...shell, "frontend/src/hall/hall.css", "frontend/src/hallChips.css", "frontend/src/report.css", "frontend/src/adminReports.css", "frontend/src/styles.css"].map((file) => ({
         file,
         text: readFileSync(join(root, file), "utf8"),
     }));

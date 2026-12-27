@@ -75,20 +75,6 @@ describe("login", () => {
     }
   });
 
-  it("surfaces how long to wait when throttled", async () => {
-    const result = await login(
-      "RudeLeft",
-      "wrong",
-      respondWith(
-        429,
-        { errorCode: "TOO_MANY_ATTEMPTS", detail: "Too many sign-in attempts." },
-        { "Retry-After": "420" },
-      ),
-    );
-    expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.failure.retryAfterSeconds).toBe(420);
-  });
-
   it("reports an unreachable server as a failure, not a crash", async () => {
     const dead = vi.fn(() => Promise.reject(new Error("down"))) as unknown as typeof fetch;
     const result = await login("RudeLeft", "x", dead);

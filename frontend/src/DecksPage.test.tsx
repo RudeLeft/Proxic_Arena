@@ -178,4 +178,45 @@ describe("the page (C1)", () => {
     expect(await screen.findByText("Your decks could not be loaded.")).toBeTruthy();
     expect(screen.queryByText("No decks yet.")).toBeNull();
   });
+
+  const summary = (deckId: string, displayName: string) => ({
+    deckId,
+    displayName,
+    totalCards: 1,
+    distinctCards: 1,
+    importedAt: "",
+    ownerDisplayName: "Pat",
+  });
+  const depot = (answer: (url: string) => Promise<Response>) => {
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) =>
+        url === "/api/decks"
+          ? json({
+              mine: [summary("red", "Red Rush"), summary("elf", "Elf Ball")],
+              sharedWithMe: [],
+            })
+          : url === "/api/decks/red"
+            ? json(detail("red", "Red Rush", [entry(1, "Goblin Guide", "CREATURE")]))
+            : answer(url),
+      ),
+    );
+    render(
+      <MemoryRouter>
+        <DecksPage />
+      </MemoryRouter>,
+    );
+  };
+
+  it("two presses on Edit ask for one deck, and one card is 1 card", async () => {
+    depot(() => new Promise<Response>(() => {}));
+    fireEvent.click(await screen.findByText("Red Rush"));
+    expect(screen.getAllByText("1 card").length).toBeGreaterThan(0);
+    const edit = await screen.findByRole("button", { name: "Edit" });
+    fireEvent.click(edit);
+    fireEvent.click(edit);
+    const edits = vi.mocked(fetch).mock.calls.filter(([url]) => url === "/api/decks/red/edit");
+    expect(edits).toHaveLength(1);
+  });
 });

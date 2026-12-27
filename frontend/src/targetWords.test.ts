@@ -112,6 +112,12 @@ describe("target window words", () => {
     ).toBe("Equip Bonesplitter");
   });
 
+  it("a verb in -es is an instruction too", () => {
+    expect(targetWords("Magnetic Theft attaches target Equipment.", "Magnetic Theft")?.title).toBe(
+      "Attach target Equipment",
+    );
+  });
+
   it("no words, or no target in them: nothing to add", () => {
     expect(targetWords(null, "X")).toBeNull();
     expect(targetWords("Draw a card.", "Opt")).toBeNull();

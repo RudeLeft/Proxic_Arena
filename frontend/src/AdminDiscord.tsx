@@ -11,13 +11,15 @@
 // Discord line (Connected / Not set up / Problem with Discord's reason),
 // which this box carries instead of a row of its own in the checks above.
 
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { Ask } from "./Ask";
-import { NotLoaded, useRead } from "./LoadState";
+import { NotLoaded, usePolled } from "./LoadState";
+import { Notice } from "./Notice";
 import {
   discordLine,
   fetchDiscordSettings,
   saveDiscordSettings,
+  toneClass,
   turnDiscordOff,
   type DiscordSettingsView,
 } from "./admin";
@@ -25,9 +27,6 @@ import {
 /** How often the box re-reads the Discord line: quickly while it connects, else now and then. */
 const CONNECTING_MS = 1_500;
 const IDLE_MS = 30_000;
-
-const toneClass = (tone: "ok" | "warn" | "bad" | "plain") =>
-  tone === "plain" ? "pa-status-word" : `pa-status-word pa-status-word-${tone}`;
 
 export function DiscordPanel() {
   const id = useId();
@@ -51,26 +50,12 @@ export function DiscordPanel() {
     setInviteUrl(next.inviteUrl);
   };
 
-  // The Discord line only: what is typed in the box stays as typed.
-  const reread = useCallback(async () => {
-    const next = await fetchDiscordSettings();
-    if (next) setView((was) => (was ? { ...was, status: next.status } : next));
-  }, []);
-
-  const { failed, again } = useRead(fetchDiscordSettings, adopt);
-
-  const connecting = view?.status.state === "CONNECTING";
-  const loaded = view !== null;
-  useEffect(() => {
-    if (!loaded) return;
-    const timer = window.setInterval(
-      () => {
-        if (!document.hidden) void reread();
-      },
-      connecting ? CONNECTING_MS : IDLE_MS,
-    );
-    return () => window.clearInterval(timer);
-  }, [reread, connecting, loaded]);
+  const { failed, again, drop } = usePolled(
+    () => fetchDiscordSettings(),
+    // Once it is open, the Discord line only: what is typed in the box stays as typed.
+    (next) => (view ? setView({ ...view, status: next.status }) : adopt(next)),
+    view?.status.state === "CONNECTING" ? CONNECTING_MS : IDLE_MS,
+  );
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
@@ -85,7 +70,8 @@ export function DiscordPanel() {
     });
     setBusy(false);
     if (outcome.ok) {
-      adopt(outcome.view);
+      drop();
+      adopt(outcome.value);
       setNotice({ ok: true, text: "Saved. Discord connects within a few seconds." });
     } else {
       setNotice({ ok: false, text: outcome.message });
@@ -98,7 +84,8 @@ export function DiscordPanel() {
     const outcome = await turnDiscordOff();
     setBusy(false);
     if (outcome.ok) {
-      adopt(outcome.view);
+      drop();
+      adopt(outcome.value);
       setNotice({ ok: true, text: "Discord is off. Voice is hidden everywhere." });
     } else {
       setNotice({ ok: false, text: outcome.message });
@@ -139,12 +126,7 @@ export function DiscordPanel() {
           </p>
         )}
 
-        {notice && (
-          <div className={`pa-notice ${notice.ok ? "pa-notice-ok" : "pa-notice-bad"}`}>
-            <span className="pa-notice-mark" />
-            <span className="pa-notice-text">{notice.text}</span>
-          </div>
-        )}
+        {notice && <Notice {...notice} />}
 
         {view && (
           <form className="pa-admin-email-form" onSubmit={(event) => void save(event)}>

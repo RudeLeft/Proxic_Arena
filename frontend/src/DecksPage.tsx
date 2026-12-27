@@ -45,13 +45,14 @@ import { DeckIcon, iconOf, suggestedIcon } from "./deckIcons";
 import deckDefault from "./assets/deck-default.webp";
 import { DeckIconPicker } from "./DeckIconPicker";
 import { Avatar } from "./avatars";
-import { ICON, PICTURE_M, PICTURE_XL, avatarOf } from "./lobbyView";
+import { avatarOf } from "./lobbyView";
+import { PICTURE_M, PICTURE_S, PICTURE_XL } from "./pictureSizes";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { useAuth } from "./AuthContext";
 import { PrintProxies } from "./PrintProxies";
 import { editDepotDeck, newWorkingDeck } from "./workingDecks";
 import { DECKS_KEY, useKept } from "./kept";
-import { andList, colourWord } from "./words";
+import { andList, colourWord, counted } from "./words";
 // The board's own mana symbol files (P11-E6: one built file each). A row
 // asks only for its deck's colors, when it is drawn.
 import { symbolUrl } from "./battlefield/manaPictures";
@@ -96,7 +97,7 @@ export function rowLine(
   deck: Pick<DeckSummary, "totalCards" | "ownerDisplayName">,
   owned: boolean,
 ): string {
-  const cards = `${deck.totalCards} cards`;
+  const cards = counted(deck.totalCards, "card");
   return owned ? cards : `${cards} · shared by ${deck.ownerDisplayName}`;
 }
 
@@ -124,9 +125,6 @@ function DeckGroup({
   onOpen: (deckId: string) => void;
 }) {
   return (
-    // A named region each, so "My Decks" is a landmark a screen
-    // reader can jump to (found by reading the page's own
-    // accessibility tree, AGENTS TEST-011).
     <section className="pa-deck-group">
       <h3 className="pa-group">
         {title}
@@ -265,7 +263,7 @@ function DeckStats({
     ...part,
     count: bands.find((band) => band.label === part.label)?.count ?? 0,
   })).filter((part) => part.count > 0);
-  const counted = parts.reduce((sum, part) => sum + part.count, 0);
+  const inStrip = parts.reduce((sum, part) => sum + part.count, 0);
   const wins = summary?.wins ?? 0;
   const losses = summary?.losses ?? 0;
   return (
@@ -285,7 +283,7 @@ function DeckStats({
             <i
               key={part.label}
               className={part.className}
-              style={{ width: `${(100 * part.count) / counted}%` }}
+              style={{ width: `${(100 * part.count) / inStrip}%` }}
             />
           ))}
         </dd>
@@ -349,14 +347,22 @@ function OpenDeck({
   // Spec 0272 (Decision 149 Q1) -- Edit / Edit a copy; every player since Gate A (spec 0282).
   const navigate = useNavigate();
   const [editFailed, setEditFailed] = useState(false);
+  const [editing, setEditing] = useState(false);
   const edit = async () => {
     setEditFailed(false);
+    setEditing(true);
     const working = await editDepotDeck(detail.deckId);
-    if (working) void navigate(`/deck-builder?deck=${working}`);
-    else setEditFailed(true);
+    if (working) return void navigate(`/deck-builder?deck=${working}`);
+    setEditing(false);
+    setEditFailed(true);
   };
   const editButton = (
-    <button type="button" className="pa-btn pa-btn-main" onClick={() => void edit()}>
+    <button
+      type="button"
+      className="pa-btn pa-btn-main"
+      disabled={editing}
+      onClick={() => void edit()}
+    >
       {owned ? "Edit" : "Edit a Copy"}
     </button>
   );
@@ -644,7 +650,7 @@ function ShareLine({ detail, onChanged }: { detail: DeckDetail; onChanged: () =>
         {list.shares.map((recipient) => (
           <span key={recipient.userId} className="pa-chip">
             {/* Their picture, as the lobby shows it (owner 2026-10-24). */}
-            <Avatar avatar={avatarOf(lobby, recipient.userId)} size={ICON} />
+            <Avatar avatar={avatarOf(lobby, recipient.userId)} size={PICTURE_S} />
             {recipient.displayName}
             <button
               type="button"

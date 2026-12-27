@@ -47,10 +47,9 @@ interface SystemStatus {
 /**
  * Map one backend check to a display state.
  *
- * "unconfigured" is NOT ready. During Phase 1 the database and worker
- * are legitimately unconfigured, and showing them green would be the
- * precise failure §1.69 prohibits — a status display that reports
- * health it never observed.
+ * "unconfigured" is NOT ready: a server can run without a database or a
+ * worker set up, and showing them green would be the failure §1.69
+ * prohibits, a status display that reports health it never observed.
  */
 export function checkState(value: string | undefined): ServiceState {
   switch (value) {
@@ -58,10 +57,8 @@ export function checkState(value: string | undefined): ServiceState {
       return "ready";
     case undefined:
       return "unavailable";
-    case "unconfigured":
-      return "degraded";
     default:
-      // "missing", "unwritable", anything else the server invents.
+      // "unconfigured", "missing", "unwritable", anything else the server invents.
       return "degraded";
   }
 }
@@ -110,28 +107,26 @@ export const INITIAL_SNAPSHOT: Snapshot = {
 
 /** Fetch the server's checks + version. Never throws; failure is a state. */
 export async function fetchStatus(fetchFn: typeof fetch = primedFetch): Promise<Snapshot> {
-  let version: VersionInfo | null = null;
-  let readiness: { checks: Record<string, string> } | null = null;
-
-  try {
-    const r = await fetchFn("/api/version");
-    if (r.ok) version = (await r.json()) as VersionInfo;
-  } catch {
-    version = null;
-  }
-  try {
-    // Not the health check: since 2026-10-24 that answers only inside
-    // the server's container (owner: a stranger is told nothing). The
-    // signed-in status is the same checks, and answers 200 when one is
-    // failing -- a degraded check is a real answer, not "unreachable".
-    const r = await fetchFn("/api/system/status");
-    if (r.ok) {
-      const status = (await r.json()) as SystemStatus;
-      readiness = { checks: { database: status.database, forgeWorker: status.forgeRuntime } };
+  const ask = async (path: string): Promise<unknown> => {
+    try {
+      const r = await fetchFn(path);
+      return r.ok ? await r.json() : null;
+    } catch {
+      return null;
     }
-  } catch {
-    readiness = null;
-  }
+  };
+  // Not the health check: since 2026-10-24 that answers only inside
+  // the server's container (owner: a stranger is told nothing). The
+  // signed-in status is the same checks, and answers 200 when one is
+  // failing -- a degraded check is a real answer, not "unreachable".
+  const [version, status] = (await Promise.all([
+    ask("/api/version"),
+    ask("/api/system/status"),
+  ])) as [VersionInfo | null, SystemStatus | null];
+  const checks: Record<string, string> | null = status && {
+    database: status.database,
+    forgeWorker: status.forgeRuntime,
+  };
 
   const vState = versionState(version);
   if (vState === "version-mismatch") {
@@ -140,10 +135,10 @@ export async function fetchStatus(fetchFn: typeof fetch = primedFetch): Promise<
       database: "version-mismatch",
       forgeRuntime: "version-mismatch",
       version,
-      checks: readiness?.checks ?? {},
+      checks: checks ?? {},
     };
   }
-  if (readiness === null) {
+  if (checks === null) {
     return {
       server: "unavailable",
       database: "unavailable",
@@ -154,9 +149,9 @@ export async function fetchStatus(fetchFn: typeof fetch = primedFetch): Promise<
   }
   return {
     server: "ready",
-    database: checkState(readiness.checks["database"]),
-    forgeRuntime: checkState(readiness.checks["forgeWorker"]),
+    database: checkState(checks["database"]),
+    forgeRuntime: checkState(checks["forgeWorker"]),
     version,
-    checks: readiness.checks,
+    checks,
   };
 }

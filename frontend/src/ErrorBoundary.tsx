@@ -16,8 +16,6 @@ import "./shell/base.css";
 
 interface Props {
   children: ReactNode;
-  /** Shown instead of the default panel, for a scoped boundary. */
-  fallback?: (error: Error, reset: () => void) => ReactNode;
 }
 
 interface State {
@@ -46,7 +44,6 @@ export class ErrorBoundary extends Component<Props, State> {
   override render() {
     const { error } = this.state;
     if (error === null) return this.props.children;
-    if (this.props.fallback) return this.props.fallback(error, this.reset);
 
     // Owner 2026-11-06: a player is told what happened in general words,
     // never the error itself or how the server is run (the page had shown

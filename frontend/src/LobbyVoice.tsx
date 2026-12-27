@@ -25,7 +25,7 @@ import type { LobbyState, VoiceInfo } from "./lobby";
 import { Avatar } from "./avatars";
 import { COLOUR } from "./battlefield/colours";
 import { discordClick } from "./discordApp";
-import { ICON } from "./lobbyView";
+import { ICON } from "./pictureSizes";
 import { useVoiceClick } from "./voiceClick";
 import {
   ownVoice,

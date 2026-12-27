@@ -6,23 +6,23 @@
 // logs; the page hands it over itself. Every dead or wrong link reads the
 // same, so a guesser learns nothing.
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "./AuthContext";
-import { apiFetch, type AuthUser } from "./auth";
+import { postJson, type AuthUser } from "./auth";
 import {
   CheckRule,
   CheckedInput,
   MAX_DISPLAY_NAME,
+  NewPassword,
   StillMissing,
-  againOk,
   displayNameMissing,
   displayNameOk,
   passwordMissing,
-  passwordOk,
-  passwordRule,
 } from "./fieldChecks";
-import { LinkNotChecked, notChecked, type NotChecked } from "./LinkNotChecked";
+import { LinkNotChecked } from "./LinkNotChecked";
+import { useLinkCheck } from "./linkCheck";
+import { Notice } from "./Notice";
 import logo from "./assets/logo-840.webp";
 import "./shell/base.css";
 
@@ -31,29 +31,10 @@ interface Peek {
   invitedBy: string;
 }
 
-type Stage =
-  | { kind: "checking" }
-  | { kind: "dead" }
-  | { kind: "unchecked"; why: NotChecked }
-  | { kind: "ready"; peek: Peek };
-
-async function post(path: string, body: unknown): Promise<Response | null> {
-  try {
-    return await apiFetch(path, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-  } catch {
-    return null;
-  }
-}
-
 export function JoinPage() {
-  const { state, setUser } = useAuth();
+  const { state, signedIn } = useAuth();
   const navigate = useNavigate();
-  const token = window.location.hash.replace(/^#/, "");
-  const [stage, setStage] = useState<Stage>({ kind: "checking" });
+  const { token, stage, dead, recheck } = useLinkCheck<Peek>("/api/auth/join/peek");
   const [displayName, setDisplayName] = useState("");
   /** Spec 0154 decision 1 — the name the server said someone already has. */
   const [takenName, setTakenName] = useState<string | null>(null);
@@ -61,25 +42,6 @@ export function JoinPage() {
   const [again, setAgain] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  /** Try again, after a check the server did not answer. */
-  const [tries, setTries] = useState(0);
-
-  useEffect(() => {
-    if (!token) {
-      setStage({ kind: "dead" });
-      return;
-    }
-    void post("/api/auth/join/peek", { token }).then(async (response) => {
-      if (!response?.ok) {
-        // Spec 0240: no answer is not a dead link.
-        const why = await notChecked(response);
-        setStage(why ? { kind: "unchecked", why } : { kind: "dead" });
-        return;
-      }
-      const peek = (await response.json()) as Peek;
-      setStage({ kind: "ready", peek });
-    });
-  }, [token, tries]);
 
   // Spec 0041: every box says whether it's right, and the button what's missing.
   const nameTaken = takenName !== null && takenName === displayName.trim().toLowerCase();
@@ -94,16 +56,16 @@ export function JoinPage() {
     if (missing.length > 0) return;
     setBusy(true);
     setProblem(null);
-    const response = await post("/api/auth/join", { token, displayName, password });
+    const response = await postJson("/api/auth/join", { token, displayName, password });
     setBusy(false);
     if (response?.status === 201) {
       const body = (await response.json()) as { user: AuthUser };
-      setUser(body.user);
+      signedIn(body.user);
       void navigate("/play", { replace: true });
       return;
     }
     if (response?.status === 410) {
-      setStage({ kind: "dead" });
+      dead();
       return;
     }
     const answer = (await response?.json().catch(() => null)) as {
@@ -137,13 +99,7 @@ export function JoinPage() {
             </span>
           </div>
         ) : stage.kind === "checking" ? null : stage.kind === "unchecked" ? (
-          <LinkNotChecked
-            why={stage.why}
-            onRetry={() => {
-              setStage({ kind: "checking" });
-              setTries((n) => n + 1);
-            }}
-          />
+          <LinkNotChecked why={stage.why} onRetry={recheck} />
         ) : stage.kind === "dead" ? (
           <section className="pa-signin-form">
             <h2 className="pa-page-title pa-signin-title">This Invitation Is No Longer Valid</h2>
@@ -162,12 +118,7 @@ export function JoinPage() {
           >
             <h2 className="pa-page-title pa-signin-title">Create Your Account</h2>
             <p className="pa-join-sub pa-signin-under">Invited by {stage.peek.invitedBy}</p>
-            {problem && (
-              <div className="pa-notice pa-notice-bad">
-                <span className="pa-notice-mark" />
-                <span className="pa-notice-text">{problem}</span>
-              </div>
-            )}
+            {problem && <Notice text={problem} />}
             {/* Spec 0154: the invited address, what they sign in with. Filled
                 in, not editable here; no Username box any more. */}
             <label className="pa-label" htmlFor="join-email">
@@ -201,39 +152,14 @@ export function JoinPage() {
                 : `What other players see, up to ${MAX_DISPLAY_NAME} characters. You can change it later.`}
             </CheckRule>
 
-            <label className="pa-label" htmlFor="join-password">
-              Password
-            </label>
-            <CheckedInput
-              ok={passwordOk(password)}
-              id="join-password"
-              type="password"
-              autoComplete="new-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              required
+            <NewPassword
+              id="join"
+              label="Password"
+              password={password}
+              again={again}
+              onPassword={setPassword}
+              onAgain={setAgain}
             />
-            <CheckRule ok={passwordOk(password)}>{passwordRule(password)}</CheckRule>
-
-            <label className="pa-label" htmlFor="join-again">
-              Confirm Password
-            </label>
-            <CheckedInput
-              ok={againOk(password, again)}
-              id="join-again"
-              type="password"
-              autoComplete="new-password"
-              value={again}
-              onChange={(event) => setAgain(event.target.value)}
-              required
-            />
-            <CheckRule ok={againOk(password, again)} wrong={again.length > 0}>
-              {again.length === 0
-                ? "The same password again"
-                : againOk(password, again)
-                  ? "Matches"
-                  : "Doesn't match yet"}
-            </CheckRule>
 
             <button
               type="submit"

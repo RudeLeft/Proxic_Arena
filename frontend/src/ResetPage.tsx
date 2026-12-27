@@ -6,71 +6,27 @@
 // Cloudflare's logs; the page hands it over itself. Every dead or wrong
 // link reads the same, so a guesser learns nothing.
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "./AuthContext";
-import { apiFetch, type AuthUser } from "./auth";
-import {
-  CheckRule,
-  CheckedInput,
-  StillMissing,
-  againOk,
-  passwordMissing,
-  passwordOk,
-  passwordRule,
-} from "./fieldChecks";
-import { LinkNotChecked, notChecked, type NotChecked } from "./LinkNotChecked";
+import { postJson, type AuthUser } from "./auth";
+import { NewPassword, StillMissing, passwordMissing } from "./fieldChecks";
+import { LinkNotChecked } from "./LinkNotChecked";
+import { useLinkCheck } from "./linkCheck";
+import { Notice } from "./Notice";
 import logo from "./assets/logo-840.webp";
 import "./shell/base.css";
 
-type Stage =
-  | { kind: "checking" }
-  | { kind: "dead" }
-  | { kind: "unchecked"; why: NotChecked }
-  | { kind: "ready"; email: string };
-
-async function post(path: string, body: unknown): Promise<Response | null> {
-  try {
-    return await apiFetch(path, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-  } catch {
-    return null;
-  }
-}
-
 export function ResetPage() {
-  const { setUser } = useAuth();
+  const { signedIn } = useAuth();
   const navigate = useNavigate();
-  const token = window.location.hash.replace(/^#/, "");
-  const [stage, setStage] = useState<Stage>({ kind: "checking" });
+  // Spec 0154: the link's account, by its email, shown above the boxes so
+  // they know whose password it is.
+  const { token, stage, dead, recheck } = useLinkCheck<{ email?: string }>("/api/auth/reset/peek");
   const [password, setPassword] = useState("");
   const [again, setAgain] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  /** Try again, after a check the server did not answer. */
-  const [tries, setTries] = useState(0);
-
-  useEffect(() => {
-    if (!token) {
-      setStage({ kind: "dead" });
-      return;
-    }
-    // Spec 0154: the link's account, by its email, shown above the boxes so
-    // they know whose password it is.
-    void post("/api/auth/reset/peek", { token }).then(async (response) => {
-      if (!response?.ok) {
-        // Spec 0240: no answer is not a dead link.
-        const why = await notChecked(response);
-        setStage(why ? { kind: "unchecked", why } : { kind: "dead" });
-        return;
-      }
-      const peek = (await response.json().catch(() => null)) as { email?: string } | null;
-      setStage({ kind: "ready", email: peek?.email ?? "" });
-    });
-  }, [token, tries]);
 
   const missing = passwordMissing(password, again);
 
@@ -79,16 +35,16 @@ export function ResetPage() {
     if (missing.length > 0) return;
     setBusy(true);
     setProblem(null);
-    const response = await post("/api/auth/reset", { token, password });
+    const response = await postJson("/api/auth/reset", { token, password });
     setBusy(false);
     if (response?.ok) {
       const body = (await response.json()) as { user: AuthUser };
-      setUser(body.user);
+      signedIn(body.user);
       void navigate("/play", { replace: true });
       return;
     }
     if (response?.status === 410) {
-      setStage({ kind: "dead" });
+      dead();
       return;
     }
     const answer = (await response?.json().catch(() => null)) as { detail?: string } | null;
@@ -103,13 +59,7 @@ export function ResetPage() {
         </h1>
 
         {stage.kind === "checking" ? null : stage.kind === "unchecked" ? (
-          <LinkNotChecked
-            why={stage.why}
-            onRetry={() => {
-              setStage({ kind: "checking" });
-              setTries((n) => n + 1);
-            }}
-          />
+          <LinkNotChecked why={stage.why} onRetry={recheck} />
         ) : stage.kind === "dead" ? (
           <section className="pa-signin-form">
             <h2 className="pa-page-title pa-signin-title">This Reset Link No Longer Works</h2>
@@ -127,48 +77,18 @@ export function ResetPage() {
             onSubmit={(event) => void submit(event)}
           >
             <h2 className="pa-page-title pa-signin-title">Choose a New Password</h2>
-            {stage.email && (
-              <p className="pa-join-sub pa-signin-under pa-reset-email">{stage.email}</p>
+            {stage.peek.email && (
+              <p className="pa-join-sub pa-signin-under pa-reset-email">{stage.peek.email}</p>
             )}
-            {problem && (
-              <div className="pa-notice pa-notice-bad">
-                <span className="pa-notice-mark" />
-                <span className="pa-notice-text">{problem}</span>
-              </div>
-            )}
-            <label className="pa-label" htmlFor="reset-password">
-              New Password
-            </label>
-            <CheckedInput
-              ok={passwordOk(password)}
-              id="reset-password"
-              type="password"
-              autoComplete="new-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              required
+            {problem && <Notice text={problem} />}
+            <NewPassword
+              id="reset"
+              label="New Password"
+              password={password}
+              again={again}
+              onPassword={setPassword}
+              onAgain={setAgain}
             />
-            <CheckRule ok={passwordOk(password)}>{passwordRule(password)}</CheckRule>
-
-            <label className="pa-label" htmlFor="reset-again">
-              Confirm Password
-            </label>
-            <CheckedInput
-              ok={againOk(password, again)}
-              id="reset-again"
-              type="password"
-              autoComplete="new-password"
-              value={again}
-              onChange={(event) => setAgain(event.target.value)}
-              required
-            />
-            <CheckRule ok={againOk(password, again)} wrong={again.length > 0}>
-              {again.length === 0
-                ? "The same password again"
-                : againOk(password, again)
-                  ? "Matches"
-                  : "Doesn't match yet"}
-            </CheckRule>
 
             <button
               type="submit"

@@ -7,8 +7,8 @@
 
 import { alertReading } from "./alertReading";
 import { gameDate, gameTime } from "./dates";
-import { apiFetch, heard } from "./auth";
-import type { Tone } from "./cardList";
+import type { Tone } from "./admin";
+import { adminAct, adminRead, num, str } from "./adminCall";
 import { counted, thousands } from "./words";
 
 export interface PictureCopyState {
@@ -44,7 +44,7 @@ export interface PictureCopyState {
 }
 
 /** What the panel draws. */
-export interface PictureLines {
+interface PictureLines {
   word: string;
   tone: Tone;
   /** The head's button; null for none. */
@@ -62,9 +62,6 @@ export interface PictureLines {
   /** Decision 147 q4 A: the top-up and on-demand lines. */
   extras: string[];
 }
-
-const str = (v: unknown) => (typeof v === "string" ? v : null);
-const num = (v: unknown) => (typeof v === "number" ? v : null);
 
 export function asPictureCopy(body: Record<string, unknown>): PictureCopyState {
   return {
@@ -103,36 +100,16 @@ function midnight(now: Date): string {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
 }
 
-export async function fetchPictureCopy(
-  fetchFn: typeof fetch = fetch,
-): Promise<PictureCopyState | null> {
-  try {
-    const since = encodeURIComponent(midnight(new Date()));
-    const response = heard(
-      await fetchFn(`/api/admin/pictures?since=${since}`, { credentials: "same-origin" }),
-    );
-    if (!response.ok) return null;
-    return asPictureCopy((await response.json()) as Record<string, unknown>);
-  } catch {
-    return null;
-  }
-}
+export const fetchPictureCopy = (fetchFn: typeof fetch = fetch) =>
+  adminRead(
+    `/api/admin/pictures?since=${encodeURIComponent(midnight(new Date()))}`,
+    asPictureCopy,
+    fetchFn,
+  );
 
 /** Stop or Resume: the state after, or why not. */
-export async function pressPictureCopy(
-  what: "stop" | "resume",
-  fetchFn: typeof fetch = fetch,
-): Promise<{ ok: true; state: PictureCopyState } | { ok: false; message: string }> {
-  let response: Response;
-  try {
-    response = await apiFetch(`/api/admin/pictures/${what}`, { method: "POST" }, fetchFn);
-  } catch {
-    return { ok: false, message: "The server could not be reached." };
-  }
-  const body = (await response.json().catch(() => null)) as Record<string, unknown> | null;
-  if (response.ok && body) return { ok: true, state: asPictureCopy(body) };
-  return { ok: false, message: str(body?.["detail"]) ?? "That did not work." };
-}
+export const pressPictureCopy = (what: "stop" | "resume", fetchFn: typeof fetch = fetch) =>
+  adminAct(`/api/admin/pictures/${what}`, "POST", undefined, asPictureCopy, fetchFn);
 
 /** "18.2 GB", "231 GB": a decimal under 100; under 1 GB in MB ("24 MB"), early in a fill. */
 export function gigabytes(bytes: number): string {

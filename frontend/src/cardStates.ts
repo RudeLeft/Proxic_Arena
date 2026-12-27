@@ -185,22 +185,17 @@ export function asStates(value: unknown): CardStates | undefined {
     out.borrowed = {
       ...(Array.isArray(bb["until"])
         ? {
-            until: (bb["until"] as unknown[]).filter((s): s is string => typeof s === "string"),
+            until: strings(bb["until"]),
           }
         : {}),
       ...(typeof bb["from"] === "string" ? { from: bb["from"] } : {}),
     };
   }
   if (typeof v["classLevel"] === "number") out.classLevel = v["classLevel"];
-  if (Array.isArray(v["chosenColors"]))
-    out.chosenColors = (v["chosenColors"] as unknown[]).filter(
-      (s): s is string => typeof s === "string",
-    );
+  if (Array.isArray(v["chosenColors"])) out.chosenColors = strings(v["chosenColors"]);
   if (typeof v["chosenType"] === "string") out.chosenType = v["chosenType"];
   if (Array.isArray(v["chosenNames"])) {
-    const names = (v["chosenNames"] as unknown[]).filter(
-      (s): s is string => typeof s === "string" && s.length > 0,
-    );
+    const names = strings(v["chosenNames"]);
     if (names.length > 0) out.chosenNames = names;
   }
   if (typeof v["protector"] === "number") out.protector = v["protector"];

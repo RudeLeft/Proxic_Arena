@@ -1266,8 +1266,8 @@ export function basicTags(q: Criteria, formats: [string, string][]): TagItem[] {
 }
 
 /**
- * Decision 150 Q6 A -- with Advanced filters closed, every pick made inside
- * still shows as a tag under the button, each one named.
+ * With Advanced closed, the picks made inside still show as tags under the
+ * button, each one named. The least number of mana symbols has no tag.
  */
 export function advancedTags(q: Criteria, vocabulary: Vocabulary | null): TagItem[] {
   const tags: TagItem[] = [];

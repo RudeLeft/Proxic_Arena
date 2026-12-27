@@ -29,7 +29,7 @@ import { CardBadges } from "./CardBadges";
 import { cardMarks, givenLine, keywordCounter } from "./marks";
 import { asGivenBy } from "../match";
 import { sizeOf } from "./sizeTicks";
-import { wordsOf } from "../test-renders";
+import { wordsOf } from "../test-screen";
 
 const size = { width: 1920, height: 1080 };
 beforeEach(() => {

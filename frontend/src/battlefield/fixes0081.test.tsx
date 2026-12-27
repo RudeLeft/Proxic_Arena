@@ -148,6 +148,7 @@ const memniteOn = (seat: number) => ({
   targets: [],
   description: "Memnite",
 });
+const BEARS_ART = "b".repeat(64);
 const bears = (seat: number) => ({
   id: "card:14",
   seat,
@@ -159,7 +160,7 @@ const bears = (seat: number) => ({
   power: 2,
   toughness: 2,
   manaCost: "{1}{G}",
-  art: "bears-art",
+  art: BEARS_ART,
 });
 const bearsOn = (seat: number) => ({
   id: "stack:10",
@@ -167,7 +168,7 @@ const bearsOn = (seat: number) => ({
   name: "Grizzly Bears",
   controller: seat,
   kind: "spell",
-  art: "bears-art",
+  art: BEARS_ART,
   manaCost: "{1}{G}",
   targets: [],
   description: "Grizzly Bears",
@@ -313,7 +314,7 @@ describe("F-0081-A · a free spell rises from where it was cast", () => {
     const card = castCard(c)!;
     expect(card).not.toBeNull();
     expect(card.querySelector(".gs-cast-back")).toBeNull();
-    expect(card.querySelector("img")!.getAttribute("src")).toContain("bears-art");
+    expect(card.querySelector("img")!.getAttribute("src")).toContain(BEARS_ART);
     const g = layoutGeometry(size);
     const pile = anchors(g)["opponent:exile"];
     const [rise] = glidesOf(card);

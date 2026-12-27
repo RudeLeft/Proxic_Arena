@@ -95,4 +95,29 @@ describe("a picture chosen for a report", () => {
     expect(await view.findByText(/Your picture is added/)).toBeTruthy();
     expect(view.queryByText(PICTURE_TOO_LARGE)).toBeNull();
   });
+
+  it("the same picture can be chosen again after Remove It", async () => {
+    const view = dialog();
+    const input = view.container.querySelector<HTMLInputElement>('input[type="file"]')!;
+    // As a browser has it: the box keeps the file's name, and only a new value is a change.
+    let value = "";
+    Object.defineProperty(input, "value", { get: () => value, set: (v: string) => (value = v) });
+    value = "screen.png";
+    fireEvent.change(input, { target: { files: [png(100)] } });
+    expect(await view.findByText(/Your picture is added/)).toBeTruthy();
+    expect(value).toBe("");
+  });
+});
+
+describe("the report window on a page", () => {
+  const open = () =>
+    render(
+      <MemoryRouter initialEntries={["/game"]}>
+        <ReportDialog picture={null} onClose={() => {}} />
+      </MemoryRouter>,
+    );
+
+  it("the x says Close, as every page window's does", () => {
+    expect(open().container.querySelector('button[title="Close"]')).not.toBeNull();
+  });
 });

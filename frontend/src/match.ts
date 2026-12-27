@@ -21,6 +21,7 @@
 
 import { logLine, summarise } from "./reportLog";
 import { onPageBack, pageIsLeaving } from "./pageLife";
+import { asText, asTexts } from "./read";
 import { otherProtocol } from "./protocol";
 import { serverIsNewer } from "./updateReload";
 import { asOutcome, type MatchOutcome } from "./lobby";
@@ -351,7 +352,7 @@ export interface DecisionArrange {
 }
 
 /** Spec 0218 -- a sticker sheet: its name and its ten stickers. */
-export interface StickerSheet {
+interface StickerSheet {
   name: string;
   stickers: StickerFacts[];
 }
@@ -388,7 +389,6 @@ interface TriggerSource {
   says: string | null;
 }
 
-/** Spec 0058, item 8 -- one card of a mutated creature (public). */
 /**
  * Spec 0182 (Decision 50 D3) -- one card that gives a permanent something,
  * as the game recorded it: its id, its name as the viewer may know it (none
@@ -1069,14 +1069,14 @@ export function asPlayerStates(value: unknown): PlayerState[] | undefined {
     const e = (typeof entry === "object" && entry !== null ? entry : {}) as Record<string, unknown>;
     const kind = STATE_KINDS.find((k) => k === e["kind"]);
     if (!kind) return [];
-    const what = asString(e["what"]) ?? undefined;
-    const from = asString(e["from"]) ?? undefined;
+    const what = asText(e["what"]) ?? undefined;
+    const from = asText(e["from"]) ?? undefined;
     const how = from ? STATE_HOWS.find((h) => h === e["how"]) : undefined;
     const until = how === "nextTurn" ? (asNumber(e["until"]) ?? undefined) : undefined;
     const n = asNumber(e["n"]) ?? undefined;
-    const says = from ? (asString(e["says"]) ?? undefined) : undefined;
+    const says = from ? (asText(e["says"]) ?? undefined) : undefined;
     if (COUNTED_STATES.includes(kind) && n === undefined) return [];
-    // Spec 0213: speed is 1 to 4.
+    // Spec 0213: speed starts at 1.
     if (kind === "speed" && n! < 1) return [];
     return [
       {
@@ -1574,7 +1574,7 @@ function asPlayLog(value: unknown): PlayLogLine[] {
       else if (typeof part === "object" && part !== null) {
         const p = part as Record<string, unknown>;
         const player = asNumber(p["player"]);
-        const name = asString(p["name"]);
+        const name = asText(p["name"]);
         if (player !== null) parts.push({ player });
         else if (name) {
           const card: PlayLogCard = {
@@ -1582,10 +1582,10 @@ function asPlayLog(value: unknown): PlayLogLine[] {
             owner: asNumber(p["owner"]) ?? 0,
             seat: asNumber(p["seat"]) ?? 0,
           };
-          const label = asString(p["label"]);
-          const id = asString(p["id"]);
-          const art = asString(p["art"]);
-          const crop = asString(p["crop"]);
+          const label = asText(p["label"]);
+          const id = asText(p["id"]);
+          const art = asHash(p["art"]);
+          const crop = asHash(p["crop"]);
           if (label) card.label = label;
           if (id) card.id = id;
           if (art) card.art = art;
@@ -1601,8 +1601,8 @@ function asPlayLog(value: unknown): PlayLogLine[] {
       rev,
       turn: asNumber(row["turn"]) ?? 0,
       active: asNumber(row["active"]) ?? 0,
-      step: asString(row["step"]) ?? "",
-      kind: asString(row["kind"]) ?? "other",
+      step: asText(row["step"]) ?? "",
+      kind: asText(row["kind"]) ?? "other",
       parts,
     };
     if (Array.isArray(row["life"])) {
@@ -1898,25 +1898,23 @@ export function reduceMatch(state: MatchState, message: Record<string, unknown>)
 
     // Spec 0047 -- how many people are watching this game; spec 0067 -- and who.
     case "WATCHING": {
-      const names = Array.isArray(message["names"])
-        ? (message["names"] as unknown[]).filter((n): n is string => typeof n === "string")
-        : [];
+      const names = asTexts(message["names"]);
       return { ...state, watching: asNumber(message["count"]) ?? 0, watchers: names };
     }
 
     // Spec 0067 -- the game is over (to a spectator): who won and why, by
     // seat. The socket is closed after it; nothing more is asked.
     case "MATCH_ENDED": {
-      const status = asString(message["status"]);
+      const status = asText(message["status"]);
       if (!status) return state;
       return {
         ...state,
         decision: null,
         awaiting: null,
         ended: {
-          matchId: asString(message["matchId"]),
+          matchId: asText(message["matchId"]),
           status,
-          failureCode: asString(message["failureCode"]),
+          failureCode: asText(message["failureCode"]),
           outcome: asOutcome(message),
         },
       };
@@ -1997,7 +1995,7 @@ export function reduceMatch(state: MatchState, message: Record<string, unknown>)
       const row = step as Record<string, unknown>;
       const epoch = asNumber(row["gameEpoch"]);
       if (epoch !== null && epoch !== state.board.gameEpoch) return state;
-      const phase = asString(row["phase"]);
+      const phase = asText(row["phase"]);
       return {
         ...state,
         board: {
@@ -2061,8 +2059,8 @@ export function reduceMatch(state: MatchState, message: Record<string, unknown>)
       const seat = message["seat"];
       if (seat === null) return { ...state, asking: { seat: null } };
       const asked = asNumber(seat);
-      const doing = asString(message["doing"]);
-      const subject = asString(message["subject"]);
+      const doing = asText(message["doing"]);
+      const subject = asText(message["subject"]);
       return asked === null
         ? state
         : {
@@ -2080,7 +2078,7 @@ export function reduceMatch(state: MatchState, message: Record<string, unknown>)
       // gone must not appear under the next.
       if (decisionId === null || decision?.decisionId !== decisionId) return state;
       const results: SearchResults = {
-        query: asString(message["query"]) ?? "",
+        query: asText(message["query"]) ?? "",
         options: asOptions(message["options"]),
         total: asNumber(message["total"]) ?? 0,
       };
@@ -2090,20 +2088,20 @@ export function reduceMatch(state: MatchState, message: Record<string, unknown>)
     case "DECISION_SEARCH_REFUSED": {
       const decisionId = asNumber(message["decisionId"]);
       if (decisionId === null || state.decision?.decisionId !== decisionId) return state;
-      return { ...state, notice: refusalText(asString(message["reason"])) };
+      return { ...state, notice: refusalText(asText(message["reason"])) };
     }
 
     case "CONCEDE_ACCEPTED":
       return { ...state, concession: "SENT" };
 
     case "CONCEDE_REFUSED":
-      return { ...state, concession: asString(message["reason"]) ?? "REFUSED" };
+      return { ...state, concession: asText(message["reason"]) ?? "REFUSED" };
 
     case "AWAY_END_ACCEPTED":
       return { ...state, awayEnd: "SENT" };
 
     case "AWAY_END_REFUSED":
-      return { ...state, awayEnd: asString(message["reason"]) ?? "REFUSED" };
+      return { ...state, awayEnd: asText(message["reason"]) ?? "REFUSED" };
 
     // Spec 0120 -- a player's game connection dropped (or is back and catching up).
     case "MATCH_PAUSED": {
@@ -2152,7 +2150,7 @@ export function reduceMatch(state: MatchState, message: Record<string, unknown>)
         ...state,
         awaiting: null,
         untaken,
-        notice: refusalText(asString(message["reason"])),
+        notice: refusalText(asText(message["reason"])),
       };
     }
 
@@ -2376,18 +2374,13 @@ export function asSkipped(value: unknown): SkippedStep[] | undefined {
   if (!Array.isArray(value)) return undefined;
   const out = value.flatMap((entry): SkippedStep[] => {
     const e = (typeof entry === "object" && entry !== null ? entry : {}) as Record<string, unknown>;
-    const step = asString(e["step"]);
+    const step = asText(e["step"]);
     if (!step) return [];
-    const from = asString(e["from"]) ?? undefined;
-    const card = from ? (asString(e["card"]) ?? undefined) : undefined;
+    const from = asText(e["from"]) ?? undefined;
+    const card = from ? (asText(e["card"]) ?? undefined) : undefined;
     return [{ step, ...(from ? { from } : {}), ...(card ? { card } : {}) }];
   });
   return out.length > 0 ? out : undefined;
-}
-
-function asNotices(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  return value.filter((entry): entry is string => typeof entry === "string");
 }
 
 function asSnapshot(value: unknown): Snapshot | null {
@@ -2404,15 +2397,15 @@ function asSnapshot(value: unknown): Snapshot | null {
     ...(spectator ? { spectator: true } : {}),
     // Absent means the first game: an older worker never restarts.
     gameEpoch: asNumber(row["gameEpoch"]) ?? 1,
-    dayTime: asString(row["dayTime"]),
+    dayTime: asText(row["dayTime"]),
     turn: asNumber(row["turn"]) ?? 0,
-    phase: asString(row["phase"]) ?? "",
+    phase: asText(row["phase"]) ?? "",
     ...(asSkipped(row["skipped"]) ? { skipped: asSkipped(row["skipped"]) } : {}),
     ...(asNumber(row["extraCombats"]) ? { extraCombats: asNumber(row["extraCombats"])! } : {}),
     activeSeat: asNumber(row["activeSeat"]) ?? 0,
     prioritySeat: asNumber(row["prioritySeat"]),
     players: asPlayers(row["players"]),
-    notices: asNotices(row["notices"]),
+    notices: asTexts(row["notices"]),
     passing: asPassing(row["passing"]),
     battlefield: keptCards(row["battlefield"]),
     rolls: asRolls(row["rolls"]),
@@ -2432,9 +2425,7 @@ function asSnapshot(value: unknown): Snapshot | null {
     phased: asPhased(row["phased"]),
     survived: asSurvived(row["survived"]),
     left: asLeft(row["left"]),
-    blockerCandidates: Array.isArray(row["blockerCandidates"])
-      ? (row["blockerCandidates"] as unknown[]).flatMap((v) => (typeof v === "string" ? [v] : []))
-      : [],
+    blockerCandidates: asTexts(row["blockerCandidates"]),
     blockRefused: asBlockRefused(row["blockRefused"]),
     shuffles: asSeats(row["shuffles"]),
     crewed: asCrewed(row["crewed"]),
@@ -2453,14 +2444,9 @@ function asSnapshot(value: unknown): Snapshot | null {
 function asPulse(value: unknown): { key: string; cards: string[] } | null {
   if (typeof value !== "object" || value === null) return null;
   const row = value as Record<string, unknown>;
-  const key = asString(row["key"]);
-  const cards = Array.isArray(row["cards"]) ? onlyStrings(row["cards"]) : [];
+  const key = asText(row["key"]);
+  const cards = asTexts(row["cards"]);
   return key && cards.length > 0 ? { key, cards } : null;
-}
-
-/** The strings of a list, in order. */
-function onlyStrings(value: unknown[]): string[] {
-  return value.filter((entry): entry is string => typeof entry === "string");
 }
 
 /** Spec 0080 -- the round's phase changes, keeping only well-formed ones. */
@@ -2468,7 +2454,7 @@ function asPhased(value: unknown): { card: string; out: boolean }[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((entry) => {
     const e = (typeof entry === "object" && entry !== null ? entry : {}) as Record<string, unknown>;
-    const card = asString(e["card"]);
+    const card = asText(e["card"]);
     return card && typeof e["out"] === "boolean" ? [{ card, out: e["out"] }] : [];
   });
 }
@@ -2481,9 +2467,9 @@ function asLeft(value: unknown): { stack: string; why: "countered" | "ended"; by
   if (!Array.isArray(value)) return [];
   return value.flatMap((entry) => {
     const e = (typeof entry === "object" && entry !== null ? entry : {}) as Record<string, unknown>;
-    const stack = asString(e["stack"]);
+    const stack = asText(e["stack"]);
     const why = e["why"];
-    const by = asString(e["by"]);
+    const by = asText(e["by"]);
     return stack && (why === "countered" || why === "ended")
       ? [{ stack, why, ...(by ? { by } : {}) }]
       : [];
@@ -2495,10 +2481,8 @@ function asBlockRefused(value: unknown): { attacker: string; blockers: string[];
   if (!Array.isArray(value)) return [];
   return value.flatMap((entry) => {
     const e = (typeof entry === "object" && entry !== null ? entry : {}) as Record<string, unknown>;
-    const attacker = asString(e["attacker"]);
-    const blockers = Array.isArray(e["blockers"])
-      ? (e["blockers"] as unknown[]).flatMap((v) => (typeof v === "string" ? [v] : []))
-      : [];
+    const attacker = asText(e["attacker"]);
+    const blockers = asTexts(e["blockers"]);
     return attacker && e["why"] === "menace"
       ? [{ attacker, blockers, why: "menace" as const }]
       : [];
@@ -2512,10 +2496,10 @@ function asSurvived(value: unknown): Survivor[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((entry): Survivor[] => {
     const e = (typeof entry === "object" && entry !== null ? entry : {}) as Record<string, unknown>;
-    const card = asString(e["card"]);
+    const card = asText(e["card"]);
     const how = e["how"];
     if (card && how === "umbra") {
-      const by = asString(e["by"]);
+      const by = asText(e["by"]);
       return [{ card, how, ...(by ? { by } : {}) }];
     }
     return card && (how === "regenerated" || how === "indestructible" || how === "shield")
@@ -2535,9 +2519,9 @@ function asCrewed(value: unknown): { card: string; by: string[] }[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((entry) => {
     const e = (typeof entry === "object" && entry !== null ? entry : {}) as Record<string, unknown>;
-    const card = asString(e["card"]);
+    const card = asText(e["card"]);
     const by = (Array.isArray(e["by"]) ? (e["by"] as unknown[]) : []).flatMap((b) => {
-      const id = asString(b);
+      const id = asText(b);
       return id ? [id] : [];
     });
     return card ? [{ card, by }] : [];
@@ -2547,16 +2531,16 @@ function asCrewed(value: unknown): { card: string; by: string[] }[] {
 function asReveal(value: unknown): SnapshotReveal | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const row = value as Record<string, unknown>;
-  const key = asString(row["key"]);
+  const key = asText(row["key"]);
   const cards = asCards(row["cards"]);
   if (!key || cards.length === 0) return null;
-  const said = asString(row["said"]);
-  const why = asString(row["why"]);
+  const said = asText(row["said"]);
+  const why = asText(row["why"]);
   // Spec 0207 (Decision 76) -- a card that specialized: the chosen colour's plate.
   const marks = asMarks(row["marks"]);
   return {
     key,
-    title: asString(row["title"]) ?? "Revealed:",
+    title: asText(row["title"]) ?? "Revealed:",
     cards,
     stamp: asNumber(row["stamp"]) ?? 0,
     // Spec 0057, item 7 -- a reveal paid as a cost: who, the card, why.
@@ -2564,7 +2548,7 @@ function asReveal(value: unknown): SnapshotReveal | null {
       ? {
           said,
           by: asNumber(row["by"]) ?? 0,
-          source: asString(row["source"]) ?? "",
+          source: asText(row["source"]) ?? "",
           ...(why ? { why } : {}),
           ...(marks.length ? { marks } : {}),
         }
@@ -2576,8 +2560,8 @@ function asReveal(value: unknown): SnapshotReveal | null {
 function asAction(value: unknown, nested = false): SnapshotReveal | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const row = value as Record<string, unknown>;
-  const key = asString(row["key"]);
-  const said = asString(row["said"]);
+  const key = asText(row["key"]);
+  const said = asText(row["said"]);
   if (!key || !said) return null;
   const marks = asMarks(row["marks"]);
   // Spec 0088 (Q3 C) -- the older reports gathered with it, one level deep.
@@ -2595,12 +2579,12 @@ function asAction(value: unknown, nested = false): SnapshotReveal | null {
     cards: asCards(row["cards"]),
     stamp: asNumber(row["stamp"]) ?? 0,
     by: asNumber(row["by"]) ?? 0,
-    source: asString(row["source"]) ?? "",
-    ...(asString(row["byWords"]) ? { byWords: asString(row["byWords"])! } : {}),
+    source: asText(row["source"]) ?? "",
+    ...(asText(row["byWords"]) ? { byWords: asText(row["byWords"])! } : {}),
     ...(marks.length ? { marks } : {}),
     ...(gathered.length ? { gathered } : {}),
     ...(!nested && Array.isArray(row["earlierCards"]) && row["earlierCards"].length > 0
-      ? { earlierCards: (row["earlierCards"] as unknown[]).map((n) => asString(n) ?? "") }
+      ? { earlierCards: (row["earlierCards"] as unknown[]).map((n) => asText(n) ?? "") }
       : {}),
   };
 }
@@ -2615,7 +2599,7 @@ function asMarks(value: unknown): ReportMark[] {
     if (row["kind"] === "coin") out.push({ kind: "coin", won: row["won"] === true });
     const color = COLOUR_WORDS.find((c) => c === row["color"]);
     if (row["kind"] === "color" && color) out.push({ kind: "color", color });
-    const dungeon = asString(row["dungeon"]);
+    const dungeon = asText(row["dungeon"]);
     if (row["kind"] === "dungeon" && dungeon) out.push({ kind: "dungeon", dungeon });
   }
   return out;
@@ -2627,8 +2611,8 @@ function asOrigins(value: unknown): CounterOrigin[] | undefined {
   for (const entry of value) {
     if (typeof entry !== "object" || entry === null) continue;
     const row = entry as Record<string, unknown>;
-    const counter = asString(row["counter"]);
-    const from = asString(row["from"]);
+    const counter = asText(row["counter"]);
+    const from = asText(row["from"]);
     if (!counter || !from) continue;
     origins.push({ counter, added: asNumber(row["added"]) ?? 1, from });
   }
@@ -2664,27 +2648,27 @@ function asPlayers(value: unknown): SnapshotPlayer[] {
     if (seat === null) continue;
     players.push({
       seat,
-      name: asString(row["name"]) ?? `Seat ${seat}`,
+      name: asText(row["name"]) ?? `Seat ${seat}`,
       life: asNumber(row["life"]) ?? 0,
       preventNext:
         (asNumber(row["preventNext"]) ?? 0) > 0 ? asNumber(row["preventNext"])! : undefined,
       controlledBy: asNumber(row["controlledBy"]) ?? undefined,
-      controlledFrom: asString(row["controlledFrom"]) ?? undefined,
+      controlledFrom: asText(row["controlledFrom"]) ?? undefined,
       thisTurn: asThisTurn(row["thisTurn"]),
       handCount: asNumber(row["handCount"]) ?? 0,
       libraryCount: asNumber(row["libraryCount"]) ?? 0,
       graveyardCount: asNumber(row["graveyardCount"]) ?? 0,
       mulligans: asNumber(row["mulligans"]) ?? 0,
       counters: asCounters(row["counters"]),
-      designations: asNotices(row["designations"]),
-      command: asNotices(row["command"]),
+      designations: asTexts(row["designations"]),
+      command: asTexts(row["command"]),
       commandWords: asCommandWords(row["commandWords"]),
       ringTempted: asNumber(row["ringTempted"]) ?? 0,
       coolness: asNumber(row["coolness"]) ?? undefined,
-      dungeonsCompleted: asNotices(row["dungeonsCompleted"]),
+      dungeonsCompleted: asTexts(row["dungeonsCompleted"]),
       manaPool: asManaPool(row["manaPool"]),
       manaFrom: asManaFrom(row["manaFrom"]),
-      commandIds: Array.isArray(row["commandIds"]) ? onlyStrings(row["commandIds"]) : undefined,
+      commandIds: Array.isArray(row["commandIds"]) ? asTexts(row["commandIds"]) : undefined,
       stickerSheets: asStickerSheets(row["stickerSheets"]),
       states: asPlayerStates(row["states"]),
     });
@@ -2697,10 +2681,10 @@ function asManaFrom(value: unknown): ManaRun[] | undefined {
   if (!Array.isArray(value)) return undefined;
   return value.flatMap((entry) => {
     const e = (typeof entry === "object" && entry !== null ? entry : {}) as Record<string, unknown>;
-    const colour = asString(e["colour"]);
+    const colour = asText(e["colour"]);
     const n = asNumber(e["n"]);
     if (!colour || n === null || n <= 0) return [];
-    const from = asString(e["from"]);
+    const from = asText(e["from"]);
     return [{ colour, n, ...(from ? { from } : {}) }];
   });
 }
@@ -2710,15 +2694,15 @@ function asEmblems(value: unknown): SnapshotEmblem[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((entry) => {
     const e = (typeof entry === "object" && entry !== null ? entry : {}) as Record<string, unknown>;
-    const id = asString(e["id"]);
+    const id = asText(e["id"]);
     const seat = asNumber(e["seat"]);
     if (!id || seat === null) return [];
     return [
       {
         id,
         seat,
-        from: asString(e["from"]) ?? undefined,
-        name: asString(e["name"]) ?? undefined,
+        from: asText(e["from"]) ?? undefined,
+        name: asText(e["name"]) ?? undefined,
         art: asHash(e["art"]),
         crop: asHash(e["crop"]),
       },
@@ -2728,7 +2712,7 @@ function asEmblems(value: unknown): SnapshotEmblem[] {
 
 /** A 64-character content hash, or nothing. */
 function asHash(value: unknown): string | null {
-  const text = asString(value);
+  const text = asText(value);
   return text && /^[0-9a-f]{64}$/.test(text) ? text : null;
 }
 
@@ -2813,9 +2797,9 @@ function asSeenHands(value: unknown[]): SeenHand[] {
         since: since.flatMap((row) => {
           if (typeof row !== "object" || row === null) return [];
           const one = row as Record<string, unknown>;
-          const what = asString(one["what"]);
-          const name = asString(one["name"]);
-          const then = asString(one["then"]);
+          const what = asText(one["what"]);
+          const name = asText(one["name"]);
+          const then = asText(one["then"]);
           return what
             ? [
                 {
@@ -2834,16 +2818,16 @@ function asSeenHands(value: unknown[]): SeenHand[] {
 
 /** One card row as the page reads it, or null when it is not one (no id or seat). */
 function asCard(row: Record<string, unknown>): SnapshotCard | null {
-  const id = asString(row["id"]);
+  const id = asText(row["id"]);
   const seat = asNumber(row["seat"]);
   if (!id || seat === null) return null;
   return {
     id,
     seat,
     owner: asNumber(row["owner"]) ?? undefined,
-    name: asString(row["name"]) ?? "Face-down",
-    ...(row["known"] === true && asString(row["printedName"])
-      ? { printedName: asString(row["printedName"])! }
+    name: asText(row["name"]) ?? "Face-down",
+    ...(row["known"] === true && asText(row["printedName"])
+      ? { printedName: asText(row["printedName"])! }
       : {}),
     ...(row["known"] === true && row["rebalanced"] === true ? { rebalanced: true as const } : {}),
     tapped: row["tapped"] === true,
@@ -2851,11 +2835,11 @@ function asCard(row: Record<string, unknown>): SnapshotCard | null {
     // Only an explicit true counts. Anything else is treated
     // as "not identified", which errs toward showing less.
     known: row["known"] === true,
-    kind: asString(row["kind"]) ?? "unknown",
-    types: asString(row["types"]) ?? "",
-    manaCost: asString(row["manaCost"]),
-    ...(row["known"] === true && asString(row["rulesText"])
-      ? { rulesText: asString(row["rulesText"])! }
+    kind: asText(row["kind"]) ?? "unknown",
+    types: asText(row["types"]) ?? "",
+    manaCost: asText(row["manaCost"]),
+    ...(row["known"] === true && asText(row["rulesText"])
+      ? { rulesText: asText(row["rulesText"])! }
       : {}),
     ...(row["known"] === true && row["flipped"] === true ? { flipped: true } : {}),
     power: asNumber(row["power"]),
@@ -2865,12 +2849,12 @@ function asCard(row: Record<string, unknown>): SnapshotCard | null {
     attacking: row["attacking"] === true,
     blocking: row["blocking"] === true,
     counters: asCounters(row["counters"]),
-    keywords: asNotices(row["keywords"]),
-    attachedTo: asString(row["attachedTo"]),
+    keywords: asTexts(row["keywords"]),
+    attachedTo: asText(row["attachedTo"]),
     attachedToPlayer: asNumber(row["attachedToPlayer"]),
     ringBearer: row["ringBearer"] === true,
-    pairedWith: asString(row["pairedWith"]) ?? undefined,
-    sector: asString(row["sector"]),
+    pairedWith: asText(row["pairedWith"]) ?? undefined,
+    sector: asText(row["sector"]),
     sprocket: typeof row["sprocket"] === "number" ? row["sprocket"] : null,
     // §6.123 — a content hash or nothing.
     //
@@ -2890,31 +2874,31 @@ function asCard(row: Record<string, unknown>): SnapshotCard | null {
           (s): s is string => typeof s === "string" && /^[WUBRGC]$/.test(s),
         )
       : undefined,
-    to: asString(row["to"]),
+    to: asText(row["to"]),
     basePower: asNumber(row["basePower"]) ?? undefined,
     baseToughness: asNumber(row["baseToughness"]) ?? undefined,
     dies: asDies(row["dies"]),
-    exiledBy: asString(row["exiledBy"]) ?? undefined,
+    exiledBy: asText(row["exiledBy"]) ?? undefined,
     playable: row["playable"] === true ? true : undefined,
     uses: asUses(row["uses"]),
     foretold: row["foretold"] === true ? true : undefined,
     plotted: row["plotted"] === true ? true : undefined,
-    costNow: asString(row["costNow"]) ?? undefined,
-    costWhy: asString(row["costWhy"]) ?? undefined,
+    costNow: asText(row["costNow"]) ?? undefined,
+    costWhy: asText(row["costWhy"]) ?? undefined,
     merged: asMerged(row["merged"]),
     seen: row["seen"] === true ? true : undefined,
     copy: row["copy"] === true ? true : undefined,
-    copyOf: asString(row["copyOf"]) ?? undefined,
-    prepared: asString(row["prepared"]) ?? undefined,
-    toSaid: asString(row["toSaid"]) ?? undefined,
-    table: /^card:\d+$/.test(asString(row["table"]) ?? "") ? asString(row["table"])! : undefined,
+    copyOf: asText(row["copyOf"]) ?? undefined,
+    prepared: asText(row["prepared"]) ?? undefined,
+    toSaid: asText(row["toSaid"]) ?? undefined,
+    table: /^card:\d+$/.test(asText(row["table"]) ?? "") ? asText(row["table"])! : undefined,
     phasedOut: row["phasedOut"] === true ? true : undefined,
     shields: (asNumber(row["shields"]) ?? 0) > 0 ? asNumber(row["shields"])! : undefined,
     indestructible: row["indestructible"] === true ? true : undefined,
     preventNext:
       (asNumber(row["preventNext"]) ?? 0) > 0 ? asNumber(row["preventNext"])! : undefined,
     // Spec 0085 -- gained keywords, given "can't be blocked", lost abilities, held cards.
-    gained: Array.isArray(row["gained"]) ? onlyStrings(row["gained"]) : undefined,
+    gained: Array.isArray(row["gained"]) ? asTexts(row["gained"]) : undefined,
     unblockable: row["unblockable"] === true ? true : undefined,
     hasty: row["hasty"] === true ? true : undefined,
     givenBy: asGivenBy(row["givenBy"]),
@@ -2923,11 +2907,11 @@ function asCard(row: Record<string, unknown>): SnapshotCard | null {
     states: asStates(row["states"]),
     lostAbilities: row["lostAbilities"] === true ? true : undefined,
     holds: Array.isArray(row["holds"])
-      ? onlyStrings(row["holds"]).filter((id) => /^card:\d+$/.test(id))
+      ? asTexts(row["holds"]).filter((id) => /^card:\d+$/.test(id))
       : undefined,
     // Spec 0083 (15 A) -- a Room: its faces, and its doors still locked.
-    faces: Array.isArray(row["faces"]) ? onlyStrings(row["faces"]) : undefined,
-    locked: Array.isArray(row["locked"]) ? onlyStrings(row["locked"]) : undefined,
+    faces: Array.isArray(row["faces"]) ? asTexts(row["faces"]) : undefined,
+    locked: Array.isArray(row["locked"]) ? asTexts(row["locked"]) : undefined,
   };
 }
 
@@ -2946,21 +2930,20 @@ function asUses(value: unknown): PileUse[] | undefined {
   return out.length > 0 ? out : undefined;
 }
 
-/** Spec 0058, item 8 -- a mutated creature's cards; undefined for anything else. */
 /** Spec 0182 -- `givenBy`: each entry with a card id; anything else left out. */
 export function asGivenBy(value: unknown): GivenBy[] | undefined {
   if (!Array.isArray(value)) return undefined;
   const out = value.flatMap((entry): GivenBy[] => {
     if (typeof entry !== "object" || entry === null) return [];
     const r = entry as Record<string, unknown>;
-    const id = asString(r["id"]);
+    const id = asText(r["id"]);
     if (!id || !/^card:\d+$/.test(id)) return [];
     const one: GivenBy = { id };
-    const name = asString(r["name"]);
+    const name = asText(r["name"]);
     if (name) one.name = name;
     if (r["attached"] === true) one.attached = true;
     if (Array.isArray(r["keywords"])) {
-      const kw = onlyStrings(r["keywords"]);
+      const kw = asTexts(r["keywords"]);
       if (kw.length) one.keywords = kw;
     }
     const p = asNumber(r["power"]);
@@ -3005,7 +2988,7 @@ export function asPtParts(value: unknown): PtParts | undefined {
     if (p !== null) set.power = p;
     if (t !== null) set.toughness = t;
     if (s["own"] === true) set.own = true;
-    const from = asString(s["from"]);
+    const from = asText(s["from"]);
     if (from) set.from = from;
     if (p !== null || t !== null) out.set = set;
   }
@@ -3020,11 +3003,11 @@ export function asPtParts(value: unknown): PtParts | undefined {
       if (p) one.power = p;
       if (t) one.toughness = t;
       if (Array.isArray(e["keywords"])) {
-        const kw = onlyStrings(e["keywords"]);
+        const kw = asTexts(e["keywords"]);
         if (kw.length) one.keywords = kw;
       }
-      const from = asString(e["from"]);
-      const until = asString(e["until"]);
+      const from = asText(e["from"]);
+      const until = asText(e["until"]);
       if (from) one.from = from;
       if (until) one.until = until;
       return one.power || one.toughness || one.keywords ? [one] : [];
@@ -3034,13 +3017,14 @@ export function asPtParts(value: unknown): PtParts | undefined {
   return Object.keys(out).length ? out : undefined;
 }
 
+/** Spec 0058, item 8 -- a mutated creature's cards; undefined for anything else. */
 function asMerged(value: unknown): MergedCard[] | undefined {
   if (!Array.isArray(value)) return undefined;
   const parts = value.flatMap((entry) => {
     if (typeof entry !== "object" || entry === null) return [];
     const r = entry as Record<string, unknown>;
-    const id = asString(r["id"]);
-    const name = asString(r["name"]);
+    const id = asText(r["id"]);
+    const name = asText(r["name"]);
     return id && name ? [{ id, name, art: asHash(r["art"]) }] : [];
   });
   return parts.length > 1 ? parts : undefined;
@@ -3053,10 +3037,10 @@ function asSources(value: unknown): Record<string, TriggerSource> | null {
   for (const [id, entry] of Object.entries(value as Record<string, unknown>)) {
     if (typeof entry !== "object" || entry === null) continue;
     const r = entry as Record<string, unknown>;
-    const card = asString(r["card"]);
-    const name = asString(r["name"]);
+    const card = asText(r["card"]);
+    const name = asText(r["name"]);
     const place = r["place"] === "top" ? "top" : r["place"] === "underneath" ? "underneath" : null;
-    if (card && name && place) out[id] = { card, name, place, says: asString(r["says"]) };
+    if (card && name && place) out[id] = { card, name, place, says: asText(r["says"]) };
   }
   return Object.keys(out).length > 0 ? out : null;
 }
@@ -3080,16 +3064,16 @@ function spellChoices(row: Record<string, unknown>): Partial<StackEntry> {
     const modes = row["modes"].flatMap((m) => {
       if (typeof m !== "object" || m === null) return [];
       const r = m as Record<string, unknown>;
-      const text = asString(r["text"]);
+      const text = asText(r["text"]);
       return text ? [{ text, chosen: r["chosen"] === true }] : [];
     });
     if (modes.length > 0) out.modes = modes;
   }
-  const extra = asNotices(row["extra"]);
+  const extra = asTexts(row["extra"]);
   if (extra.length > 0) out.extra = extra;
   const kicks = asNumber(row["kicks"]);
   if (kicks !== null && kicks > 0) out.kicks = kicks;
-  const hits = asNotices(row["hits"]).filter((id) => id.startsWith("card:"));
+  const hits = asTexts(row["hits"]).filter((id) => id.startsWith("card:"));
   if (hits.length > 0) out.hits = hits;
   if (Array.isArray(row["targets"])) {
     const shares: Record<string, number> = {};
@@ -3110,7 +3094,7 @@ function spellChoices(row: Record<string, unknown>): Partial<StackEntry> {
 function asTarget(value: unknown): TargetRef | null {
   if (typeof value !== "object" || value === null) return null;
   const row = value as Record<string, unknown>;
-  const object = asString(row["object"]);
+  const object = asText(row["object"]);
   if (object) return { object };
   const player = asNumber(row["player"]);
   return player === null ? null : { player };
@@ -3123,7 +3107,7 @@ function asCombat(value: unknown): CombatState | null {
   for (const entry of Array.isArray(row["attackers"]) ? (row["attackers"] as unknown[]) : []) {
     if (typeof entry !== "object" || entry === null) continue;
     const a = entry as Record<string, unknown>;
-    const id = asString(a["id"]);
+    const id = asText(a["id"]);
     const target = asTarget(a["target"]);
     if (id && target) attackers.push({ id, target });
   }
@@ -3131,8 +3115,8 @@ function asCombat(value: unknown): CombatState | null {
   for (const entry of Array.isArray(row["blocks"]) ? (row["blocks"] as unknown[]) : []) {
     if (typeof entry !== "object" || entry === null) continue;
     const b = entry as Record<string, unknown>;
-    const blocker = asString(b["blocker"]);
-    const attacker = asString(b["attacker"]);
+    const blocker = asText(b["blocker"]);
+    const attacker = asText(b["attacker"]);
     if (blocker && attacker) blocks.push({ blocker, attacker });
   }
   return { attackers, blocks };
@@ -3144,7 +3128,7 @@ const LIFE_KINDS = new Set(["damage", "loss", "gain", "poison"]);
 function asLife(value: unknown): LifeChanges | null {
   if (typeof value !== "object" || value === null) return null;
   const row = value as Record<string, unknown>;
-  const key = asString(row["key"]);
+  const key = asText(row["key"]);
   if (!key) return null;
   const changes: LifeChange[] = [];
   for (const entry of Array.isArray(row["changes"]) ? (row["changes"] as unknown[]) : []) {
@@ -3155,7 +3139,7 @@ function asLife(value: unknown): LifeChanges | null {
     const kind = c["kind"];
     if (player === null || amount === null || amount <= 0) continue;
     if (typeof kind !== "string" || !LIFE_KINDS.has(kind)) continue;
-    const source = asString(c["source"]);
+    const source = asText(c["source"]);
     changes.push({
       player,
       kind: kind as LifeChange["kind"],
@@ -3170,13 +3154,13 @@ function asLife(value: unknown): LifeChanges | null {
 function asDamage(value: unknown): DamageState | null {
   if (typeof value !== "object" || value === null) return null;
   const row = value as Record<string, unknown>;
-  const key = asString(row["key"]);
+  const key = asText(row["key"]);
   if (!key) return null;
   const hits: DamageState["hits"] = [];
   for (const entry of Array.isArray(row["hits"]) ? (row["hits"] as unknown[]) : []) {
     if (typeof entry !== "object" || entry === null) continue;
     const h = entry as Record<string, unknown>;
-    const source = asString(h["source"]);
+    const source = asText(h["source"]);
     const target = asTarget(h["target"]);
     const amount = asNumber(h["amount"]);
     if (source && target && amount !== null)
@@ -3199,12 +3183,12 @@ function asDamage(value: unknown): DamageState | null {
   for (const entry of Array.isArray(row["fights"]) ? (row["fights"] as unknown[]) : []) {
     if (typeof entry !== "object" || entry === null) continue;
     const f = entry as Record<string, unknown>;
-    const attacker = asString(f["attacker"]);
+    const attacker = asText(f["attacker"]);
     const defender = asTarget(f["defender"]);
     if (!attacker || !defender) continue;
     const blockers = (Array.isArray(f["blockers"]) ? (f["blockers"] as unknown[]) : []).flatMap(
       (b) => {
-        const id = asString(b);
+        const id = asText(b);
         return id ? [id] : [];
       },
     );
@@ -3216,7 +3200,7 @@ function asDamage(value: unknown): DamageState | null {
     const g = entry as Record<string, unknown>;
     const player = asNumber(g["player"]);
     const amount = asNumber(g["amount"]);
-    const source = asString(g["source"]);
+    const source = asText(g["source"]);
     if (player !== null && amount !== null)
       gains.push({ player, amount, ...(source ? { source } : {}) });
   }
@@ -3231,25 +3215,25 @@ function asCommandWords(value: unknown): CommandWords[] {
   for (const entry of value) {
     if (typeof entry !== "object" || entry === null) continue;
     const row = entry as Record<string, unknown>;
-    const name = asString(row["name"]);
+    const name = asText(row["name"]);
     if (!name) continue;
     const rooms = Array.isArray(row["rooms"])
       ? (row["rooms"] as unknown[]).flatMap((room) => {
           if (typeof room !== "object" || room === null) return [];
           const r = room as Record<string, unknown>;
-          const roomName = asString(r["name"]);
+          const roomName = asText(r["name"]);
           if (!roomName) return [];
           return [
             {
               name: roomName,
-              says: asString(r["says"]) ?? "",
-              next: asNotices(r["next"]),
+              says: asText(r["says"]) ?? "",
+              next: asTexts(r["next"]),
               here: r["here"] === true,
             },
           ];
         })
       : undefined;
-    words.push({ name, says: asString(row["says"]) ?? undefined, rooms });
+    words.push({ name, says: asText(row["says"]) ?? undefined, rooms });
   }
   return words;
 }
@@ -3260,7 +3244,7 @@ function asCounters(value: unknown): SnapshotCounter[] {
   for (const entry of value) {
     if (typeof entry !== "object" || entry === null) continue;
     const row = entry as Record<string, unknown>;
-    const name = asString(row["name"]);
+    const name = asText(row["name"]);
     const count = asNumber(row["count"]);
     if (!name || count === null) continue;
     counters.push({ name, count });
@@ -3274,28 +3258,28 @@ function asStack(value: unknown): StackEntry[] {
   for (const entry of value) {
     if (typeof entry !== "object" || entry === null) continue;
     const row = entry as Record<string, unknown>;
-    const id = asString(row["id"]);
+    const id = asText(row["id"]);
     if (!id) continue;
-    const description = asString(row["description"]) ?? "";
+    const description = asText(row["description"]) ?? "";
     items.push({
       id,
       description,
-      source: asString(row["source"]),
-      name: asString(row["name"]) ?? description,
+      source: asText(row["source"]),
+      name: asText(row["name"]) ?? description,
       ...(row["rebalanced"] === true ? { rebalanced: true as const } : {}),
       controller: asNumber(row["controller"]),
-      kind: asString(row["kind"]) ?? "spell",
-      art: asString(row["art"]),
+      kind: asText(row["kind"]) ?? "spell",
+      art: asHash(row["art"]),
       crop: asHash(row["crop"]),
-      manaCost: asString(row["manaCost"]),
+      manaCost: asText(row["manaCost"]),
       // Spec 0230 (Decision 100) -- a spell's words (none for a face-down one: the worker sends none).
-      rulesText: asString(row["rulesText"]) ?? undefined,
+      rulesText: asText(row["rulesText"]) ?? undefined,
       flipped: row["flipped"] === true ? true : undefined,
-      why: asString(row["why"]),
+      why: asText(row["why"]),
       copy: row["copy"] === true ? true : undefined,
-      copyOf: asString(row["copyOf"]) ?? undefined,
-      group: asString(row["group"]) ?? undefined,
-      copyingId: asString(row["copyingId"]) ?? undefined,
+      copyOf: asText(row["copyOf"]) ?? undefined,
+      group: asText(row["group"]) ?? undefined,
+      copyingId: asText(row["copyingId"]) ?? undefined,
       aiming: row["aiming"] === true ? true : undefined,
       // Spec 0083 (18 B) -- what the spell is.
       splitSecond: row["splitSecond"] === true ? true : undefined,
@@ -3324,21 +3308,21 @@ function asDecision(message: Record<string, unknown>): Decision | null {
     decisionId,
     actedForSeat,
     stateVersion,
-    kind: asString(message["kind"]) ?? "unknown",
+    kind: asText(message["kind"]) ?? "unknown",
     options: asOptions(message["options"]),
     // Absent means optional, matching the server: an older
     // server cannot accidentally make a decision unrefusable.
     mandatory: message["mandatory"] === true,
-    prompt: asString(message["prompt"]),
+    prompt: asText(message["prompt"]),
     searchable: message["searchable"] === true,
     optionCount: asNumber(message["optionCount"]) ?? 0,
     results: null,
     unavailable: asReasons(message["unavailable"]),
     notNow: asNotNow(message["notNow"]),
-    owing: asString(message["owing"]),
-    refused: asString(message["refused"]),
+    owing: asText(message["owing"]),
+    refused: asText(message["refused"]),
     about: asAbout(message["about"]),
-    resolving: asString(message["resolving"]),
+    resolving: asText(message["resolving"]),
     looking: asCards(message["looking"]),
     arrange: asArrange(message["arrange"]),
     window: message["window"] === true,
@@ -3358,8 +3342,8 @@ function asEarlier(value: unknown): DecisionEarlier[] {
       ? r["cards"].flatMap((one) => {
           if (typeof one !== "object" || one === null) return [];
           const c = one as Record<string, unknown>;
-          const id = asString(c["id"]);
-          return id ? [{ id, name: asString(c["name"]) ?? "" }] : [];
+          const id = asText(c["id"]);
+          return id ? [{ id, name: asText(c["name"]) ?? "" }] : [];
         })
       : [];
     return seat !== null && cards.length > 0 ? [{ seat, cards }] : [];
@@ -3370,23 +3354,23 @@ function asEarlier(value: unknown): DecisionEarlier[] {
 function asPicking(value: unknown): DecisionPicking | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const v = value as Record<string, unknown>;
-  const word = asString(v["word"]);
+  const word = asText(v["word"]);
   if (!word) return null;
   const picked = Array.isArray(v["picked"])
     ? v["picked"].flatMap((one) => {
         if (typeof one !== "object" || one === null) return [];
         const p = one as Record<string, unknown>;
-        const objectId = asString(p["objectId"]);
-        const actionId = asString(p["actionId"]);
+        const objectId = asText(p["objectId"]);
+        const actionId = asText(p["actionId"]);
         return objectId && actionId
-          ? [{ objectId, actionId, label: asString(p["label"]) ?? "" }]
+          ? [{ objectId, actionId, label: asText(p["label"]) ?? "" }]
           : [];
       })
     : [];
   const most = asNumber(v["most"]);
   return {
     word,
-    tone: asString(v["tone"]) ?? "other",
+    tone: asText(v["tone"]) ?? "other",
     lean: v["lean"] === true,
     picked,
     // Spec 0175 -- the count, when the game gives it.
@@ -3402,7 +3386,7 @@ function asFight(value: unknown): DamageFight | null {
   const blockers = v["blockers"].flatMap((b) => {
     if (typeof b !== "object" || b === null) return [];
     const one = b as Record<string, unknown>;
-    const card = asString(one["card"]);
+    const card = asText(one["card"]);
     return card ? [{ card, lethal: asNumber(one["lethal"]) ?? 0 }] : [];
   });
   const usual = v["usual"];
@@ -3412,7 +3396,7 @@ function asFight(value: unknown): DamageFight | null {
       : null;
   return {
     damage,
-    attacker: asString(v["attacker"]),
+    attacker: asText(v["attacker"]),
     blockers,
     trample: v["trample"] === true,
     divides: v["divides"] === true,
@@ -3436,10 +3420,10 @@ function asNumberLayout(value: unknown): NumberLayout | null {
   return {
     values,
     canMake: asNumber(v["canMake"]),
-    keyword: asString(v["keyword"]),
-    each: asString(v["each"]),
-    says: asString(v["says"]),
-    counts: asString(v["counts"]),
+    keyword: asText(v["keyword"]),
+    each: asText(v["each"]),
+    says: asText(v["says"]),
+    counts: asText(v["counts"]),
   };
 }
 
@@ -3450,11 +3434,11 @@ function asDivide(value: unknown): DivideLayout | null {
   if (!total || !Array.isArray(v["targets"])) return null;
   const targets = v["targets"].map((t) => {
     const one = (typeof t === "object" && t !== null ? t : {}) as Record<string, unknown>;
-    return { object: asString(one["object"]), lethal: asNumber(one["lethal"]) };
+    return { object: asText(one["object"]), lethal: asNumber(one["lethal"]) };
   });
   return {
     total,
-    what: asString(v["what"]) ?? "amount",
+    what: asText(v["what"]) ?? "amount",
     targets,
     at: asNumber(v["at"]) ?? 0,
     values: asNumbers(v["values"]),
@@ -3465,22 +3449,18 @@ function asTargets(value: unknown): TargetsLayout | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const v = value as Record<string, unknown>;
   return {
-    chosen: Array.isArray(v["chosen"])
-      ? v["chosen"].filter((id): id is string => typeof id === "string")
-      : [],
+    chosen: asTexts(v["chosen"]),
     enough: v["enough"] === true,
     more: asNumber(v["more"]) ?? 0,
-    cancel: asString(v["cancel"]),
+    cancel: asText(v["cancel"]),
     ...(asNumber(v["least"]) !== null ? { least: asNumber(v["least"])! } : {}),
     ...(asNumber(v["most"]) !== null ? { most: asNumber(v["most"])! } : {}),
-    ...(asString(v["perTarget"]) ? { perTarget: asString(v["perTarget"])! } : {}),
+    ...(asText(v["perTarget"]) ? { perTarget: asText(v["perTarget"])! } : {}),
     ...(v["mode"] === true ? { mode: true } : {}),
     ...((asNumber(v["damage"]) ?? 0) > 0 ? { damage: asNumber(v["damage"])! } : {}),
     ...(v["other"] === true ? { other: true } : {}),
     ...(v["may"] === true ? { may: true } : {}),
-    ...(Array.isArray(v["back"])
-      ? { back: v["back"].filter((id): id is string => typeof id === "string") }
-      : {}),
+    ...(Array.isArray(v["back"]) ? { back: asTexts(v["back"]) } : {}),
   };
 }
 
@@ -3488,11 +3468,9 @@ function asNameLayout(value: unknown): NameLayout | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const v = value as Record<string, unknown>;
   return {
-    title: asString(v["title"]) ?? "Name a card",
-    says: asString(v["says"]),
-    objects: Array.isArray(v["objects"])
-      ? v["objects"].filter((id): id is string => typeof id === "string")
-      : [],
+    title: asText(v["title"]) ?? "Name a card",
+    says: asText(v["says"]),
+    objects: asTexts(v["objects"]),
   };
 }
 
@@ -3513,21 +3491,17 @@ function asArrange(value: unknown): DecisionArrange | null {
     ? v["piles"].flatMap((pile) => {
         if (typeof pile !== "object" || pile === null) return [];
         const p = pile as Record<string, unknown>;
-        const cards = Array.isArray(p["cards"])
-          ? p["cards"].filter((id): id is string => typeof id === "string")
-          : [];
+        const cards = asTexts(p["cards"]);
         return [{ cards, count: asNumber(p["count"]) ?? cards.length }];
       })
     : null;
   return {
-    attack: Array.isArray(v["attack"])
-      ? v["attack"].filter((id): id is string => typeof id === "string")
-      : null,
-    says: asString(v["says"]),
-    to: asString(v["to"]),
-    first: asString(v["first"]),
+    attack: Array.isArray(v["attack"]) ? asTexts(v["attack"]) : null,
+    says: asText(v["says"]),
+    to: asText(v["to"]),
+    first: asText(v["first"]),
     shuffle: v["shuffle"] === true,
-    zone: asString(v["zone"]),
+    zone: asText(v["zone"]),
     owner: asNumber(v["owner"]),
     why: asWhy(v["why"]),
     split: typeof v["split"] === "string" || v["split"] === true,
@@ -3538,7 +3512,7 @@ function asArrange(value: unknown): DecisionArrange | null {
     name: asNameLayout(v["name"]),
     targets: asTargets(v["targets"]),
     dice: asDice(v["dice"]),
-    binary: asString(v["binary"]),
+    binary: asText(v["binary"]),
     crankNext: asNumber(v["crankNext"]),
     dungeons: asDungeons(v["dungeons"]),
     modes: asModes(v["modes"]),
@@ -3557,7 +3531,7 @@ function asStickerSheets(value: unknown): StickerSheet[] | undefined {
   const out = value.flatMap((sheet): StickerSheet[] => {
     if (!sheet || typeof sheet !== "object") return [];
     const r = sheet as Record<string, unknown>;
-    const name = asString(r["name"]);
+    const name = asText(r["name"]);
     if (!name || !Array.isArray(r["stickers"])) return [];
     const stickers = (r["stickers"] as unknown[]).flatMap((x) => {
       const one = asSticker(x);
@@ -3575,14 +3549,14 @@ function asStickerLayout(value: unknown): StickerLayout | null {
     ? (v["sheets"] as unknown[]).flatMap((sheet) => {
         if (!sheet || typeof sheet !== "object") return [];
         const r = sheet as Record<string, unknown>;
-        const name = asString(r["name"]);
+        const name = asText(r["name"]);
         if (!name || !Array.isArray(r["stickers"])) return [];
         const stickers = (r["stickers"] as unknown[]).flatMap((x): WindowSticker[] => {
           const one = asSticker(x);
           if (!one) return [];
           const row = x as Record<string, unknown>;
-          const option = asString(row["option"]);
-          const why = asString(row["why"]);
+          const option = asText(row["option"]);
+          const why = asText(row["why"]);
           return [{ ...one, ...(option ? { option } : {}), ...(why ? { why } : {}) }];
         });
         return [{ name, stickers }];
@@ -3591,8 +3565,8 @@ function asStickerLayout(value: unknown): StickerLayout | null {
   if (sheets.length === 0) return null;
   const only = asSticker({ kind: v["only"] })?.kind ?? null;
   return {
-    target: asString(v["target"]),
-    targetName: asString(v["targetName"]),
+    target: asText(v["target"]),
+    targetName: asText(v["targetName"]),
     tickets: asNumber(v["tickets"]) ?? 0,
     free: v["free"] === true,
     only,
@@ -3603,8 +3577,8 @@ function asStickerLayout(value: unknown): StickerLayout | null {
 function asStickerName(value: unknown): { word: string; target: string | null } | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const v = value as Record<string, unknown>;
-  const word = asString(v["word"]);
-  return word ? { word, target: asString(v["target"]) } : null;
+  const word = asText(v["word"]);
+  return word ? { word, target: asText(v["target"]) } : null;
 }
 
 function asModes(value: unknown): NonNullable<DecisionArrange["modes"]> | null {
@@ -3619,15 +3593,15 @@ function asModes(value: unknown): NonNullable<DecisionArrange["modes"]> | null {
     repeat: v["repeat"] === true,
     budget: asNumber(v["budget"]),
     spent: asNumber(v["spent"]),
-    chosen: asNotices(v["chosen"]),
+    chosen: asTexts(v["chosen"]),
     paws: nums(v["paws"]),
-    escalate: asString(v["escalate"]),
+    escalate: asText(v["escalate"]),
     cant: Array.isArray(v["cant"])
       ? (v["cant"] as unknown[]).flatMap((row) => {
           if (typeof row !== "object" || row === null) return [];
           const r = row as Record<string, unknown>;
-          const text = asString(r["text"]);
-          return text ? [{ at: asNumber(r["at"]) ?? 0, text, why: asString(r["why"]) ?? "" }] : [];
+          const text = asText(r["text"]);
+          return text ? [{ at: asNumber(r["at"]) ?? 0, text, why: asText(r["why"]) ?? "" }] : [];
         })
       : [],
   };
@@ -3638,14 +3612,14 @@ function asDungeons(value: unknown): NonNullable<DecisionArrange["dungeons"]> | 
   const out = value.flatMap((entry) => {
     if (typeof entry !== "object" || entry === null) return [];
     const e = entry as Record<string, unknown>;
-    const name = asString(e["name"]);
+    const name = asText(e["name"]);
     if (!name || !Array.isArray(e["rooms"])) return [];
     const rooms = (e["rooms"] as unknown[]).flatMap((room) => {
       if (typeof room !== "object" || room === null) return [];
       const r = room as Record<string, unknown>;
-      const roomName = asString(r["name"]);
+      const roomName = asText(r["name"]);
       return roomName
-        ? [{ name: roomName, says: asString(r["says"]) ?? "", next: asNotices(r["next"]) }]
+        ? [{ name: roomName, says: asText(r["says"]) ?? "", next: asTexts(r["next"]) }]
         : [];
     });
     return [{ name, rooms }];
@@ -3656,7 +3630,7 @@ function asDungeons(value: unknown): NonNullable<DecisionArrange["dungeons"]> | 
 function asDice(value: unknown): DiceLayout | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const v = value as Record<string, unknown>;
-  const how = asString(v["how"]);
+  const how = asText(v["how"]);
   if (!how) return null;
   const rolls = Array.isArray(v["rolls"])
     ? v["rolls"].map((r) => asNumber(r)).filter((r): r is number => r !== null)
@@ -3665,8 +3639,8 @@ function asDice(value: unknown): DiceLayout | null {
     ? v["by"].flatMap((entry) => {
         if (typeof entry !== "object" || entry === null) return [];
         const e = entry as Record<string, unknown>;
-        const id = asString(e["id"]);
-        const name = asString(e["name"]);
+        const id = asText(e["id"]);
+        const name = asText(e["name"]);
         return id && name ? [{ id, name }] : [];
       })
     : [];
@@ -3675,7 +3649,7 @@ function asDice(value: unknown): DiceLayout | null {
     sides: asNumber(v["sides"]) ?? 6,
     rolls,
     by,
-    price: asString(v["price"]),
+    price: asText(v["price"]),
     power: asNumber(v["power"]),
     toughness: asNumber(v["toughness"]),
   };
@@ -3755,20 +3729,20 @@ function asMoves(value: unknown): SnapshotMove[] {
   if (!Array.isArray(value)) return [];
   const place = (v: unknown) => {
     const p = (typeof v === "object" && v !== null ? v : {}) as Record<string, unknown>;
-    return { zone: asString(p["zone"]) ?? "other", seat: asNumber(p["seat"]) };
+    return { zone: asText(p["zone"]) ?? "other", seat: asNumber(p["seat"]) };
   };
   return value.flatMap((entry) => {
     if (typeof entry !== "object" || entry === null) return [];
     const e = entry as Record<string, unknown>;
-    const why = asString(e["why"]);
-    const where = asString(e["where"]);
+    const why = asText(e["why"]);
+    const where = asText(e["where"]);
     return [
       {
-        card: asString(e["card"]),
+        card: asText(e["card"]),
         from: place(e["from"]),
         to: place(e["to"]),
         why: MOVE_WHYS.has(why ?? "") ? (why as SnapshotMove["why"]) : null,
-        into: asString(e["into"]),
+        into: asText(e["into"]),
         where: where === "top" || where === "bottom" || where === "shuffled" ? where : null,
         last: asLast(e["last"]),
         via: e["via"] ? place(e["via"]) : null,
@@ -3800,10 +3774,10 @@ function asPayments(value: unknown): SnapshotPayment[] {
       ? e["mana"].flatMap((m): PaidMana[] => {
           if (typeof m !== "object" || m === null) return [];
           const r = m as Record<string, unknown>;
-          const colour = asString(r["colour"]);
-          const from = asString(r["from"]);
+          const colour = asText(r["colour"]);
+          const from = asText(r["from"]);
           if (!colour || !from) return [];
-          return [{ colour, shard: asString(r["shard"]), from }];
+          return [{ colour, shard: asText(r["shard"]), from }];
         })
       : [];
     return [
@@ -3811,10 +3785,10 @@ function asPayments(value: unknown): SnapshotPayment[] {
         n,
         seat,
         payment,
-        for: asString(e["for"]),
-        kind: asString(e["kind"]) ?? "ability",
-        cost: asString(e["cost"]),
-        owing: asString(e["owing"]),
+        for: asText(e["for"]),
+        kind: asText(e["kind"]) ?? "ability",
+        cost: asText(e["cost"]),
+        owing: asText(e["owing"]),
         mana,
         ...(asNumber(e["back"]) ? { back: asNumber(e["back"])! } : {}),
       },
@@ -3832,7 +3806,7 @@ function asPassing(value: unknown): SnapshotPassing | null {
   if (typeof value !== "object" || value === null) return null;
   const row = value as Record<string, unknown>;
   const turn = asNumber(row["turn"]);
-  const why = asString(row["why"]);
+  const why = asText(row["why"]);
   return turn === null || why === null ? null : { turn, why };
 }
 
@@ -3852,8 +3826,8 @@ function asRolls(value: unknown): SnapshotRoll[] {
       {
         n,
         seat,
-        source: asString(e["source"]),
-        name: asString(e["name"]),
+        source: asText(e["source"]),
+        name: asText(e["name"]),
         sides: asNumber(e["sides"]) ?? 6,
         results,
       },
@@ -3919,18 +3893,18 @@ function asOptions(value: unknown): DecisionOption[] {
   for (const entry of value) {
     if (typeof entry !== "object" || entry === null) continue;
     const row = entry as Record<string, unknown>;
-    const actionId = asString(row["actionId"]);
+    const actionId = asText(row["actionId"]);
     // An option with no id is one that cannot be chosen. Dropped
     // rather than shown as a button that does nothing.
     if (!actionId) continue;
     options.push({
       actionId,
-      label: asString(row["label"]),
-      objectId: asString(row["objectId"]),
+      label: asText(row["label"]),
+      objectId: asText(row["objectId"]),
       // Only an explicit false dims: absent means payable (§7.54).
       payable: row["payable"] !== false,
-      cost: asString(row["cost"]),
-      types: asString(row["types"]),
+      cost: asText(row["cost"]),
+      types: asText(row["types"]),
       use: asUse(row["use"]),
       fight: asFight(row["fight"]),
       ...(row["role"] === "yes" || row["role"] === "no" ? { role: row["role"] } : {}),
@@ -3942,10 +3916,10 @@ function asOptions(value: unknown): DecisionOption[] {
 function asUse(value: unknown): OptionUse | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const row = value as Record<string, unknown>;
-  const kind = asString(row["kind"]);
-  const title = asString(row["title"]);
+  const kind = asText(row["kind"]);
+  const title = asText(row["title"]);
   if (!kind || !title) return null;
-  return { kind, title, line: asString(row["line"]), cost: asString(row["cost"]) };
+  return { kind, title, line: asText(row["line"]), cost: asText(row["cost"]) };
 }
 
 function asNumber(value: unknown): number | null {
@@ -3957,10 +3931,6 @@ function asNumber(value: unknown): number | null {
     return Number(value);
   }
   return null;
-}
-
-function asString(value: unknown): string | null {
-  return typeof value === "string" ? value : null;
 }
 
 /**
@@ -4277,6 +4247,7 @@ export function connectMatch(
     if (timer !== null) clearTimeout(timer);
     timer = null;
     // Spec 0239 (G9) -- lost while it seemed to be leaving: nothing was said then.
+    for (const what of [...unheard]) notSent(what);
     onState(gone);
     open();
   });

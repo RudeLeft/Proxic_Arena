@@ -17,7 +17,7 @@ import { expect, test, type WebSocketRoute } from "@playwright/test";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import { clearEverything, matchPanel, sharedDeck, startAMatch } from "./match-helpers";
-import { WholeBoards } from "../src/delta";
+import { WholeBoards } from "../src/test-boards";
 import { until } from "./waits";
 import { still } from "./game-kit";
 

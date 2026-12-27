@@ -9,7 +9,8 @@
 import { Sign } from "./Sign";
 import { useEffect, useLayoutEffect, useState, type FormEvent } from "react";
 import { LoadFailed, useRead } from "./LoadState";
-import { apiFetch } from "./auth";
+import { Notice } from "./Notice";
+import { NETWORK_FAILURE, apiFetch, postJson } from "./auth";
 
 /** Spec 0244 (Decision 107 S5) — a change that waits for its link to be opened. */
 interface Waiting {
@@ -35,7 +36,11 @@ async function readEmail(): Promise<EmailAnswer | null> {
 export function AccountEmail() {
   const [email, setEmail] = useState<string | null | undefined>(undefined);
   const [draft, setDraft] = useState("");
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  /** With `sentTo`: a link was just sent there, and this says so in place of the waiting line. */
+  const [message, setMessage] = useState<{ ok: boolean; text: string; sentTo?: string } | null>(
+    null,
+  );
+  const [busy, setBusy] = useState(false);
   const [waiting, setWaiting] = useState<Waiting | null>(null);
 
   // The line goes when the link runs out.
@@ -49,30 +54,29 @@ export function AccountEmail() {
   const { failed, again } = useRead(readEmail, (body) => {
     setEmail(body.email ?? null);
     setWaiting(body.waiting ?? null);
+    // Opened, run out or replaced: "We sent a link" is said no more.
+    setMessage((said) => (said?.sentTo && said.sentTo !== body.waiting?.email ? null : said));
     // Not over what was typed; an address not touched follows a change confirmed elsewhere.
     setDraft((typed) => (!typed || typed === email ? (body.email ?? "") : typed));
   });
 
   // The link may have been opened in another tab: look again on coming back.
-  // A layout effect, so it listens from the moment the line is on the page.
+  // A layout effect, so it listens from the moment the words are on the page.
+  const linkOut = waiting !== null || message?.sentTo !== undefined;
   useLayoutEffect(() => {
-    if (!waiting) return undefined;
+    if (!linkOut) return undefined;
     const look = () => void again();
     window.addEventListener("focus", look);
     return () => window.removeEventListener("focus", look);
-  }, [waiting, again]);
+  }, [linkOut, again]);
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
-    let response: Response;
-    try {
-      response = await apiFetch("/api/auth/email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: draft }),
-      });
-    } catch {
-      setMessage({ ok: false, text: "The server could not be reached. Try again." });
+    setBusy(true);
+    const response = await postJson("/api/auth/email", { email: draft });
+    setBusy(false);
+    if (!response) {
+      setMessage({ ok: false, text: `${NETWORK_FAILURE.detail} Try again.` });
       return;
     }
     const body = (await response.json().catch(() => null)) as {
@@ -81,13 +85,13 @@ export function AccountEmail() {
       detail?: string;
     } | null;
     if (response.status === 202 && body?.sentTo) {
-      // Nothing changed yet: the box goes back to the address in use. The
-      // message says it now; the waiting line says it after a reload.
+      // Nothing changed yet: the box goes back to the address in use.
       setWaiting(null);
       setDraft(email ?? "");
       setMessage({
         ok: true,
         text: `We sent a link to ${body.sentTo}. Your email changes when you click it.`,
+        sentTo: body.sentTo,
       });
     } else if (response.ok && body?.email) {
       setEmail(body.email);
@@ -96,7 +100,7 @@ export function AccountEmail() {
     } else {
       setMessage({ ok: false, text: body?.detail ?? "That email address could not be saved." });
       // An earlier link may have ended with this try: say only what still waits.
-      if (waiting) void again();
+      if (linkOut) void again();
     }
   };
 
@@ -126,7 +130,7 @@ export function AccountEmail() {
           <button
             type="submit"
             className="pa-btn"
-            disabled={draft.trim().toLowerCase() === (email ?? "")}
+            disabled={busy || draft.trim().toLowerCase() === (email ?? "")}
           >
             Change
           </button>
@@ -139,7 +143,7 @@ export function AccountEmail() {
               ? "Password resets are sent here."
               : "You have no email address yet. Add one so a forgotten password can be reset."}
         </p>
-        {waiting && (
+        {waiting && !message?.sentTo && (
           <p className="pa-email-waiting">
             <Sign of="mail" /> Waiting for you to open the link we sent to{" "}
             <strong>{waiting.email}</strong>. Until then, you sign in with your old email.
@@ -148,14 +152,7 @@ export function AccountEmail() {
         {email === undefined && failed && (
           <LoadFailed text="Your email address could not be loaded." onRetry={again} />
         )}
-        {message && (
-          <div
-            className={`pa-notice ${message.ok ? "pa-notice-ok" : "pa-notice-bad"} pa-account-message`}
-          >
-            <span className="pa-notice-mark" />
-            <span className="pa-notice-text">{message.text}</span>
-          </div>
-        )}
+        {message && <Notice ok={message.ok} text={message.text} className="pa-account-message" />}
       </form>
     </section>
   );

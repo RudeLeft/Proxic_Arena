@@ -5,7 +5,7 @@ import beltArt from "../assets/trophies/belt.webp";
 import { Avatar } from "../avatars";
 import { FitName } from "../FitName";
 import type { Hall, HallPlace, HallSeason } from "../hall";
-import { ICON, SEAT_AVATAR } from "../lobbyView";
+import { ICON, SEAT_AVATAR } from "../pictureSizes";
 import type { People } from "../people";
 import { useMinute } from "../useMinute";
 import { timesWord } from "../words";

@@ -1,10 +1,8 @@
-// Decklists in and out -- spec 0278 (Phase 13 step 8, Decision 154, Canvas 80).
+// Decklists in and out.
 //
 // UI-free. The list is read on the server (POST /api/cards/lines, the one
-// reader, ported from the Windows app's mtgdb/deck/io.py deck_from_text); a
-// file's text is decoded here as its read_deck_text does; the download is
-// written here in the one style the deck sites, MTG Arena and the Windows app
-// all read: "4 Goblin Guide (ZEN) 126" under Deck and Sideboard headings.
+// reader); a file's text is decoded here; the download is written here in the
+// one style the deck sites and MTG Arena read: "4 Goblin Guide (ZEN) 126" under Deck and Sideboard headings.
 
 import { apiFetch } from "./auth";
 import { analyzeDeck } from "./deckStats";
@@ -124,9 +122,8 @@ export function deckLines(list: ReadList): WorkingLine[] {
 const startsWith = (bytes: Uint8Array, ...mark: number[]) => mark.every((b, i) => bytes[i] === b);
 
 /**
- * A decklist file's text (Windows read_deck_text): a byte-order mark says
- * UTF-8 or UTF-16; without one, UTF-8, else Windows-1252, which reads any
- * byte. A mark left over (a file marked twice) is removed too.
+ * A decklist file's text: a byte-order mark says UTF-8 or UTF-16; without
+ * one, UTF-8, else Windows-1252, which reads any byte. A mark left over (a file marked twice) is removed too.
  */
 export function listFileText(bytes: Uint8Array): string {
   let text: string;
@@ -250,7 +247,7 @@ export function deckToJson(
   return JSON.stringify(deck, null, 2) + "\n";
 }
 
-/** "Rakdos Goblins.txt", with the characters Windows refuses in a file name replaced (as the Windows app does). */
+/** "Rakdos Goblins.txt", with the characters Windows refuses in a file name replaced. */
 export function fileNameOf(name: string, kind = "txt"): string {
   const safe = name
     // eslint-disable-next-line no-control-regex

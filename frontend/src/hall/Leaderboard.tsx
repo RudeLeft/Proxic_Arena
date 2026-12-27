@@ -5,7 +5,7 @@ import { Avatar } from "../avatars";
 import { DeckIcon, iconOf } from "../deckIcons";
 import { RANKED_GAMES, type Hall, type HallQualifying, type HallRow } from "../hall";
 import { BadgeChips } from "../hallChips";
-import { ICON } from "../lobbyView";
+import { ICON } from "../pictureSizes";
 import type { People } from "../people";
 import { signed } from "../words";
 import { Ago } from "./clock";

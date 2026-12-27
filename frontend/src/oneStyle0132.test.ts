@@ -149,7 +149,13 @@ describe("spec 0132: one button family outside the game screen (F-0132-G)", () =
   }
 
   it("the page stylesheets have no old button styles left", () => {
-    for (const sheet of ["shell/base.css", "shell/app.css", "hall/hall.css", "report.css"]) {
+    for (const sheet of [
+      "shell/base.css",
+      "shell/app.css",
+      "hall/hall.css",
+      "report.css",
+      "adminReports.css",
+    ]) {
       const css = read(sheet);
       for (const gone of [
         "pa-small-button",

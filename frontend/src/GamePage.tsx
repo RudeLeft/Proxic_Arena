@@ -12,10 +12,14 @@ import { Navigate, useNavigate } from "react-router";
 import { useAuth } from "./AuthContext";
 import { GameScreen } from "./battlefield/GameScreen";
 import { LoadingRing } from "./battlefield/LoadingRing";
-import { fetchCurrentMatch } from "./lobby";
+import { currentMatchAnswer } from "./lobby";
 import { useLobbyConnection } from "./shell/LobbyConnection";
+import { everyWhileShown } from "./shownTimer";
 import { useSettled } from "./useSettled";
 import { endEarlyGame } from "./early";
+
+/** How often the page asks for your game again while the server does not answer. */
+const LOOK_MS = 3_000;
 
 export default function GamePage() {
   const { lobby, setLobby } = useLobbyConnection();
@@ -27,14 +31,20 @@ export default function GamePage() {
   useEffect(() => {
     if (match) return undefined;
     let cancelled = false;
-    void fetchCurrentMatch().then((current) => {
-      if (cancelled) return;
-      if (current)
-        setLobby((previous) => (previous.match ? previous : { ...previous, match: current }));
-      else setNone(true);
-    });
+    const look = () =>
+      void currentMatchAnswer().then((answer) => {
+        // No answer is not "no game": asked again.
+        if (cancelled || !answer.ok) return;
+        const current = answer.match;
+        if (current)
+          setLobby((previous) => (previous.match ? previous : { ...previous, match: current }));
+        else setNone(true);
+      });
+    look();
+    const stop = everyWhileShown(look, LOOK_MS);
     return () => {
       cancelled = true;
+      stop();
     };
   }, [match, setLobby]);
 

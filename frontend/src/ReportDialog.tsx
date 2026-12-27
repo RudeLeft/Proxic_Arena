@@ -339,7 +339,10 @@ export function ReportDialog({
   };
   const addCard = (name: string) => {
     const clean = name.trim();
-    if (clean && !cards.includes(clean) && cards.length < 12) setCards([...cards, clean]);
+    if (clean && !cards.includes(clean)) {
+      if (cards.length >= 12) return;
+      setCards([...cards, clean]);
+    }
     setCardText("");
   };
 
@@ -450,7 +453,7 @@ export function ReportDialog({
           <h2 className="pa-panel-title">
             {kind === "PROBLEM" ? "Report a Problem" : "Suggest an Idea"}
           </h2>
-          <WindowClose onClose={onClose} game={game !== null} />
+          <WindowClose onClose={onClose} game={Boolean(game)} />
         </div>
         <div className="pa-report-tabs" onKeyDown={arrowKeys("across")}>
           <button
@@ -656,7 +659,11 @@ export function ReportDialog({
               <input
                 type="file"
                 accept="image/png,image/jpeg"
-                onChange={(e) => addPicture(e.target.files?.[0])}
+                onChange={(e) => {
+                  addPicture(e.target.files?.[0]);
+                  // Emptied, so the same file chosen again is a change.
+                  e.target.value = "";
+                }}
               />
               or choose or paste a picture
             </label>

@@ -80,7 +80,10 @@ const ROUTES: Record<string, () => Promise<Response>> = {
             hostUserId: "u-pat",
             status: "IN_MATCH",
             desiredPlayerCount: 2,
-            seats: [{ userId: "u-pat", displayName: "Pat", ready: true }],
+            seats: [
+              { userId: "u-pat", displayName: "Pat", ready: true },
+              { userId: "u-ash", displayName: "Ash", ready: true },
+            ],
             clearsAt: new Date(NOW - 5_000).toISOString(),
             held: null,
           },

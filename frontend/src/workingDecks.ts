@@ -1,4 +1,4 @@
-// Working decks and Put in Deck Depot -- spec 0272 (Phase 13 step 3).
+// Working decks and Put in Deck Depot.
 //
 // UI-free, like decks.ts. A working deck is kept on the server and saved
 // whole; Put in Deck Depot runs the import's own checks there.
@@ -27,7 +27,7 @@ export interface WorkingSummary {
   changed?: number;
 }
 
-export interface WorkingOrigin {
+interface WorkingOrigin {
   deckId: string;
   displayName: string;
   wins: number;
@@ -54,12 +54,12 @@ export interface DeckFormat {
   name: string;
 }
 
-export type SaveOutcome =
+type SaveOutcome =
   | { kind: "saved"; revision: number; changed: number; waits: string[] }
   | { kind: "stale" }
   | { kind: "failed" };
 
-export type NameOutcome =
+type NameOutcome =
   | { kind: "named"; displayName: string }
   | { kind: "taken"; message: string; suggestion: string }
   | { kind: "refused"; message: string };
@@ -74,81 +74,75 @@ export type PutOutcome =
   | { kind: "taken"; message: string; suggestion: string }
   | { kind: "failed"; message: string };
 
-const JSON_HEADERS = { "Content-Type": "application/json" };
+/** A request that sends [body] as JSON. */
+export const asJson = (method: string, body: unknown): RequestInit => ({
+  method,
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
 
 async function body<T>(response: Response): Promise<T | null> {
   return (await response.json().catch(() => null)) as T | null;
 }
 
-export async function listWorkingDecks(
-  fetchFn: typeof fetch = fetch,
-): Promise<WorkingSummary[] | null> {
+/** The answer to a request; null when it was refused or did not arrive. */
+async function answerOf<T>(
+  path: string,
+  init: RequestInit,
+  fetchFn: typeof fetch,
+): Promise<T | null> {
   try {
-    const response = await apiFetch("/api/working-decks", {}, fetchFn);
-    if (!response.ok) return null;
-    return (await body<{ decks: WorkingSummary[] }>(response))?.decks ?? null;
+    const response = await apiFetch(path, init, fetchFn);
+    return response.ok ? await body<T>(response) : null;
   } catch {
     return null;
   }
 }
 
-export async function getWorkingDeck(
-  id: string,
-  fetchFn: typeof fetch = fetch,
-): Promise<WorkingDeck | null> {
+/** Whether a request was done. */
+async function done(path: string, init: RequestInit, fetchFn: typeof fetch): Promise<boolean> {
   try {
-    const response = await apiFetch(`/api/working-decks/${id}`, {}, fetchFn);
-    return response.ok ? await body<WorkingDeck>(response) : null;
-  } catch {
-    return null;
-  }
-}
-
-export async function newWorkingDeck(fetchFn: typeof fetch = fetch): Promise<WorkingDeck | null> {
-  try {
-    const response = await apiFetch("/api/working-decks", { method: "POST" }, fetchFn);
-    return response.ok ? await body<WorkingDeck>(response) : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Spec 0284 -- Make a copy: the new working deck. */
-export async function copyWorkingDeck(
-  id: string,
-  fetchFn: typeof fetch = fetch,
-): Promise<WorkingDeck | null> {
-  try {
-    const response = await apiFetch(`/api/working-decks/${id}/copy`, { method: "POST" }, fetchFn);
-    return response.ok ? await body<WorkingDeck>(response) : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Spec 0284 -- the open tabs, in order. A failure costs only the next visit's tabs. */
-export async function saveTabs(decks: string[], fetchFn: typeof fetch = fetch): Promise<void> {
-  try {
-    await apiFetch(
-      "/api/working-decks/tabs",
-      { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify({ decks }) },
-      fetchFn,
-    );
-  } catch {
-    // Nothing on this page depends on it.
-  }
-}
-
-export async function deleteWorkingDeck(
-  id: string,
-  fetchFn: typeof fetch = fetch,
-): Promise<boolean> {
-  try {
-    return (await apiFetch(`/api/working-decks/${id}`, { method: "DELETE" }, fetchFn)).ok;
+    return (await apiFetch(path, init, fetchFn)).ok;
   } catch {
     return false;
   }
 }
+
+export async function listWorkingDecks(
+  fetchFn: typeof fetch = fetch,
+): Promise<WorkingSummary[] | null> {
+  const answer = await answerOf<{ decks: WorkingSummary[] }>("/api/working-decks", {}, fetchFn);
+  return answer?.decks ?? null;
+}
+
+/** One deck; "gone" when there is no such deck, null when the server did not answer. */
+export async function getWorkingDeck(
+  id: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<WorkingDeck | "gone" | null> {
+  try {
+    const response = await apiFetch(`/api/working-decks/${id}`, {}, fetchFn);
+    if (response.status === 404) return "gone";
+    return response.ok ? await body<WorkingDeck>(response) : null;
+  } catch {
+    return null;
+  }
+}
+
+export const newWorkingDeck = (fetchFn: typeof fetch = fetch) =>
+  answerOf<WorkingDeck>("/api/working-decks", { method: "POST" }, fetchFn);
+
+/** Make a Copy: the new working deck. */
+export const copyWorkingDeck = (id: string, fetchFn: typeof fetch = fetch) =>
+  answerOf<WorkingDeck>(`/api/working-decks/${id}/copy`, { method: "POST" }, fetchFn);
+
+/** The open tabs, in order. A failure costs only the next visit's tabs. */
+export async function saveTabs(decks: string[], fetchFn: typeof fetch = fetch): Promise<void> {
+  await done("/api/working-decks/tabs", asJson("PUT", { decks }), fetchFn);
+}
+
+export const deleteWorkingDeck = (id: string, fetchFn: typeof fetch = fetch) =>
+  done(`/api/working-decks/${id}`, { method: "DELETE" }, fetchFn);
 
 /** Save the whole list. [keepalive] for the save made as the page goes. */
 export async function saveLines(
@@ -161,12 +155,7 @@ export async function saveLines(
   try {
     const response = await apiFetch(
       `/api/working-decks/${id}/lines`,
-      {
-        method: "PUT",
-        headers: JSON_HEADERS,
-        body: JSON.stringify({ revision, lines }),
-        keepalive,
-      },
+      { ...asJson("PUT", { revision, lines }), keepalive },
       fetchFn,
     );
     if (response.status === 409) return { kind: "stale" };
@@ -187,7 +176,7 @@ export async function renameWorkingDeck(
   try {
     const response = await apiFetch(
       `/api/working-decks/${id}/name`,
-      { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify({ displayName }) },
+      asJson("PUT", { displayName }),
       fetchFn,
     );
     const answer = await body<{ displayName?: string; detail?: string; suggestion?: string }>(
@@ -215,7 +204,7 @@ export async function putInDepot(
   try {
     const response = await apiFetch(
       `/api/working-decks/${id}/put`,
-      { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ update, displayName }) },
+      asJson("POST", { update, displayName }),
       fetchFn,
     );
     const answer = await body<{
@@ -244,19 +233,14 @@ export async function putInDepot(
   }
 }
 
-/** Edit (your own deck) or Edit a copy (one shared with you): the working deck to open. */
+/** Edit (your own deck) or Edit a Copy (one shared with you): the working deck to open. */
 export async function editDepotDeck(
   deckId: string,
   fetchFn: typeof fetch = fetch,
 ): Promise<string | null> {
-  try {
-    const response = await apiFetch(`/api/decks/${deckId}/edit`, { method: "POST" }, fetchFn);
-    return response.ok
-      ? ((await body<{ workingDeckId: string }>(response))?.workingDeckId ?? null)
-      : null;
-  } catch {
-    return null;
-  }
+  const path = `/api/decks/${deckId}/edit`;
+  const answer = await answerOf<{ workingDeckId: string }>(path, { method: "POST" }, fetchFn);
+  return answer?.workingDeckId ?? null;
 }
 
 /** "2 cards changed since it was put in Deck Depot"; null when nothing differs. */
@@ -270,7 +254,7 @@ export function changedLine(changed: number): string | null {
 // card (cost, group, picture), and what the deck brings. The server runs the
 // same check again on Put in Deck Depot, so its words are the refusal's.
 
-export interface CheckReason {
+interface CheckReason {
   text: string;
   stops: boolean;
   /** Indexes into the deck's lines. */
@@ -321,61 +305,27 @@ export interface FormatCheck {
 }
 
 /** The check of [lines] as they are now, of [format] (a key), its tokens in the pictures of [tokens]; null when the server did not answer. */
-export async function checkDeck(
+export const checkDeck = (
   lines: WorkingLine[],
   format: string | null = null,
   tokens: WorkingLine[] = [],
   fetchFn: typeof fetch = fetch,
-): Promise<DeckCheck | null> {
-  try {
-    const response = await apiFetch(
-      "/api/working-decks/check",
-      { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ lines, format, tokens }) },
-      fetchFn,
-    );
-    return response.ok ? await body<DeckCheck>(response) : null;
-  } catch {
-    return null;
-  }
-}
+) =>
+  answerOf<DeckCheck>(
+    "/api/working-decks/check",
+    asJson("POST", { lines, format, tokens }),
+    fetchFn,
+  );
 
-/** Spec 0287 -- the format a deck is built for; null for any. */
-export async function saveFormat(
-  id: string,
-  format: string | null,
-  fetchFn: typeof fetch = fetch,
-): Promise<boolean> {
-  try {
-    const response = await apiFetch(
-      `/api/working-decks/${id}/format`,
-      { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify({ format }) },
-      fetchFn,
-    );
-    return response.ok;
-  } catch {
-    return false;
-  }
-}
+/** The format a deck is built for; null for any. */
+export const saveFormat = (id: string, format: string | null, fetchFn: typeof fetch = fetch) =>
+  done(`/api/working-decks/${id}/format`, asJson("PUT", { format }), fetchFn);
 
-/** Spec 0294 -- the picture of a token the deck brings: a line naming it and its printing. */
-export async function saveToken(
-  id: string,
-  token: WorkingLine,
-  fetchFn: typeof fetch = fetch,
-): Promise<boolean> {
-  try {
-    const response = await apiFetch(
-      `/api/working-decks/${id}/token`,
-      { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify(token) },
-      fetchFn,
-    );
-    return response.ok;
-  } catch {
-    return false;
-  }
-}
+/** The picture of a token the deck brings: a line naming it and its printing. */
+export const saveToken = (id: string, token: WorkingLine, fetchFn: typeof fetch = fetch) =>
+  done(`/api/working-decks/${id}/token`, asJson("PUT", token), fetchFn);
 
-/** Spec 0287 -- everything the card list keeps of a card, by its columns. */
+/** Everything the card list keeps of a card, by its columns. */
 export type CardDetails = Record<string, unknown>;
 
 /** Each line's card in full (null: not in the card list), for the .json download. */
@@ -383,16 +333,11 @@ export async function cardDetails(
   lines: WorkingLine[],
   fetchFn: typeof fetch = fetch,
 ): Promise<(CardDetails | null)[] | null> {
-  try {
-    const response = await apiFetch(
-      "/api/working-decks/details",
-      { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ lines }) },
-      fetchFn,
-    );
-    return response.ok
-      ? ((await body<{ cards: (CardDetails | null)[] }>(response))?.cards ?? null)
-      : null;
-  } catch {
-    return null;
-  }
+  const path = "/api/working-decks/details";
+  const answer = await answerOf<{ cards: (CardDetails | null)[] }>(
+    path,
+    asJson("POST", { lines }),
+    fetchFn,
+  );
+  return answer?.cards ?? null;
 }

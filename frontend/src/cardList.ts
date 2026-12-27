@@ -10,7 +10,8 @@
 
 import { alertReading } from "./alertReading";
 import { gameDate, gameTime } from "./dates";
-import { apiFetch, heard } from "./auth";
+import type { Tone } from "./admin";
+import { adminAct, adminRead, num, str } from "./adminCall";
 import { andList, thousands } from "./words";
 
 export interface CardListState {
@@ -36,8 +37,6 @@ export interface CardListState {
   newDate: string | null;
 }
 
-export type Tone = "ok" | "warn" | "bad" | "plain";
-
 /** The card list part of "Cards and Pictures": its state word, and two lines. */
 export interface CardListLines {
   word: string;
@@ -53,9 +52,6 @@ export interface CardListLines {
 
 /** The red dot: this many failed days in a row (owner, Canvas 73 question 4). */
 export const ALERT_DAYS = 3;
-
-const str = (v: unknown) => (typeof v === "string" ? v : null);
-const num = (v: unknown) => (typeof v === "number" ? v : null);
 
 export function asCardList(body: Record<string, unknown>): CardListState {
   return {
@@ -75,30 +71,12 @@ export function asCardList(body: Record<string, unknown>): CardListState {
   };
 }
 
-export async function fetchCardList(fetchFn: typeof fetch = fetch): Promise<CardListState | null> {
-  try {
-    const response = heard(await fetchFn("/api/admin/card-list", { credentials: "same-origin" }));
-    if (!response.ok) return null;
-    return asCardList((await response.json()) as Record<string, unknown>);
-  } catch {
-    return null;
-  }
-}
+export const fetchCardList = (fetchFn: typeof fetch = fetch) =>
+  adminRead("/api/admin/card-list", asCardList, fetchFn);
 
 /** Check Now: the state with the check under way, or why not. */
-export async function checkCardListNow(
-  fetchFn: typeof fetch = fetch,
-): Promise<{ ok: true; state: CardListState } | { ok: false; message: string }> {
-  let response: Response;
-  try {
-    response = await apiFetch("/api/admin/card-list/check", { method: "POST" }, fetchFn);
-  } catch {
-    return { ok: false, message: "The server could not be reached." };
-  }
-  const body = (await response.json().catch(() => null)) as Record<string, unknown> | null;
-  if (response.ok && body) return { ok: true, state: asCardList(body) };
-  return { ok: false, message: str(body?.["detail"]) ?? "That did not work." };
-}
+export const checkCardListNow = (fetchFn: typeof fetch = fetch) =>
+  adminAct("/api/admin/card-list/check", "POST", undefined, asCardList, fetchFn);
 
 /** Whole days between two moments on the viewer's calendar. */
 function daysApart(from: Date, to: Date): number {

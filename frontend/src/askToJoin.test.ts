@@ -138,7 +138,9 @@ describe("Ask to join messages", () => {
       other: { userId: host.userId, displayName: "RudeLeft" },
     });
     expect(state.asking).toBeNull();
-    expect(state.news).toEqual(["RudeLeft declined your request to join"]);
+    expect(state.news).toEqual([
+      { kind: "requestEnded", text: "RudeLeft declined your request to join" },
+    ]);
   });
 
   it("taking your own request back says nothing", () => {
@@ -186,7 +188,7 @@ describe("Ask to join messages", () => {
       direction: "FROM_YOU",
       other: { userId: "u-pat", displayName: "Pat" },
     });
-    expect(state.news).toEqual(["Pat declined your invitation"]);
+    expect(state.news).toEqual([{ kind: "declined", text: "Pat declined your invitation" }]);
     expect(state.declinedBy).toBe("u-pat");
   });
 
@@ -199,7 +201,10 @@ describe("Ask to join messages", () => {
       other: { userId: `u-${name}`, displayName: name },
     });
     const state = reduceLobby(reduceLobby(EMPTY_LOBBY, ended("Pat")), ended("Ash"));
-    expect(state.news).toEqual(["Pat declined your invitation", "Ash declined your invitation"]);
+    expect(state.news).toEqual([
+      { kind: "declined", text: "Pat declined your invitation" },
+      { kind: "declined", text: "Ash declined your invitation" },
+    ]);
   });
 
   it("reads who a seat is held for from the room list", () => {

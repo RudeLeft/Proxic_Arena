@@ -12,7 +12,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DeltaStream, applyDelta, deltaOf, firstDifference, sameJson } from "./delta";
+import { applyDelta, firstDifference, sameJson } from "./delta";
+import { DeltaStream, deltaOf } from "./test-boards";
 import { withHistory } from "./history";
 import {
   EMPTY_MATCH,

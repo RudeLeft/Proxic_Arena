@@ -18,8 +18,9 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CHAT_FACE, ICON, SEAT_AVATAR } from "./lobbyView";
+import { CHAT_FACE } from "./lobbyView";
 import {
+  ICON,
   PICTURE_L,
   PICTURE_M,
   PICTURE_S,
@@ -27,6 +28,7 @@ import {
   PICTURE_XL,
   PICTURE_XS,
   RAIL_SCALE_AT_1080,
+  SEAT_AVATAR,
   inRail,
 } from "./pictureSizes";
 

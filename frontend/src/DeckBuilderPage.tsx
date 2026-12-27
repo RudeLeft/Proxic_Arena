@@ -32,6 +32,7 @@ import { statCardOf } from "./deckStats";
 import { hasBack, pictureOf, printingToAdd, printingsOf, startTurn } from "./printingPick";
 import { CardZoom } from "./CardZoom";
 import type { DeckEntryView } from "./decks";
+import { Problem } from "./BuilderDeckLines";
 import { LoadFailed } from "./LoadState";
 import { keepColumns, keptColumns, STARTING, type ListColumn } from "./listColumns";
 import type { ColumnKey, HeadingFilters } from "./search/columns";
@@ -56,7 +57,7 @@ export default function DeckBuilderPage() {
   const [decks, setDecks] = useState<WorkingSummary[] | null>(null);
   const [tabIds, setTabIds] = useState<string[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const adder = useRef<Adder>({ current: null, waiting: [], step: null }).current;
+  const adder = useRef<Adder>({ decks: new Map(), waiting: [] }).current;
 
   const refresh = useCallback(async () => {
     const list = await listWorkingDecks();
@@ -134,12 +135,17 @@ export default function DeckBuilderPage() {
     const at = now.indexOf(openId);
     open(now.slice(at + 1).find((id) => left.includes(id)) ?? left.at(-1) ?? null);
   };
+  /** The last deck asked for could not be started. */
+  const [notMade, setNotMade] = useState(false);
+  /** Opens the deck being [made]; its id, or null when it could not be. */
   const make = async (made: Promise<{ workingDeckId: string } | null>) => {
+    setNotMade(false);
     const deck = await made;
-    if (!deck) return false;
+    setNotMade(deck === null);
+    if (!deck) return null;
     await refresh();
     open(deck.workingDeckId);
-    return true;
+    return deck.workingDeckId;
   };
   const remove = async (id: string) => {
     const gone = await deleteWorkingDeck(id);
@@ -240,19 +246,26 @@ export default function DeckBuilderPage() {
   // -- adding to the open deck ---------------------------------------------------
   /** A deck is being made for the first card: a second press waits for that one. */
   const making = useRef(false);
+  /** The deck open now, for a card looked up since its press. */
+  const openNow = useRef(openId);
   useEffect(() => {
+    openNow.current = openId;
     if (openId) making.current = false;
   }, [openId]);
+  /** Adds to the deck open at the press, or with none open then, the one open now or a new one. */
   const add = async (line: WorkingLine) => {
-    if (adder.current) {
-      adder.current(line);
-      return;
-    }
-    // The deck is still opening, or none is open: it is added once one is.
-    adder.waiting.push(line);
-    if (openId || making.current) return;
+    const deckId = openId ?? openNow.current;
+    const column = deckId && adder.decks.get(deckId);
+    if (column) return column.add(line);
+    adder.waiting.push({ deckId, line });
+    if (deckId || making.current) return;
     making.current = true;
-    if (!(await make(newWorkingDeck()))) making.current = false;
+    const made = await make(newWorkingDeck());
+    if (made === null) making.current = false;
+    // The cards pressed meanwhile are for the deck just made; with none made, they go.
+    adder.waiting = adder.waiting.flatMap((w) =>
+      w.deckId !== null ? [w] : made === null ? [] : [{ ...w, deckId: made }],
+    );
   };
 
   /** The result's + and Side +: one copy of the printing on show (Decision 169 Q1 A, Q2 A). */
@@ -280,7 +293,7 @@ export default function DeckBuilderPage() {
   };
   const stepCompared = (card: Compared, sideboard: boolean, by: 1 | -1) => {
     const [has] = linesOf(openMain?.all ?? [], card, sideboard);
-    if (has) adder.step?.(has.line, by);
+    if (has && openId) adder.decks.get(openId)?.step(has.line, by);
     else if (by === 1) void add({ ...card.line, sideboard });
   };
 
@@ -371,6 +384,7 @@ export default function DeckBuilderPage() {
           onDelete={remove}
           onRetry={refresh}
         />
+        {notMade && <Problem>A new deck could not be started. Try again.</Problem>}
       </header>
       <div className="pa-db-layout">
         <BuilderFilters

@@ -18,7 +18,8 @@ import { AccountDiscord } from "./AccountDiscord";
 import { Ask } from "./Ask";
 import { AccountEmail } from "./AccountEmail";
 import { useAuth } from "./AuthContext";
-import { apiFetch } from "./auth";
+import { Notice } from "./Notice";
+import { NETWORK_FAILURE, postJson } from "./auth";
 import {
   CheckRule,
   CheckedInput,
@@ -39,26 +40,14 @@ import { BadgeChips } from "./hallChips";
 import { HallSymbols } from "./hallSymbols";
 import { LoadFailed } from "./LoadState";
 import { learnAvatars } from "./knownAvatars";
-import { PICTURE_L, PICTURE_XL, avatarOf } from "./lobbyView";
+import { avatarOf } from "./lobbyView";
+import { PICTURE_L, PICTURE_XL } from "./pictureSizes";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { playChime, setSoundsOn, soundsOn } from "./sounds";
 import { countWords, ordinalNumber } from "./words";
 
 /** Spec 0240 -- no reply at all: said in the words Email has always used. */
-const NOT_REACHED = "The server could not be reached. Try again.";
-
-/** A change sent to the server; null when it did not answer. */
-async function change(path: string, body: unknown): Promise<Response | null> {
-  try {
-    return await apiFetch(path, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-  } catch {
-    return null;
-  }
-}
+const NOT_REACHED = `${NETWORK_FAILURE.detail} Try again.`;
 
 /** The role in words (PHASE_07 §7.66), never the server's enum. */
 const roleWords = (role: string) => (role === "ADMIN" ? "Administrator" : "Player");
@@ -130,7 +119,7 @@ function ProfilePanel() {
     const before = chosen;
     setChosen(avatar);
     setAvatarMessage(null);
-    const response = await change("/api/auth/avatar", { avatar });
+    const response = await postJson("/api/auth/avatar", { avatar });
     if (response?.ok) {
       if (me) learnAvatars([[me, avatar]]);
       setOpen(false);
@@ -146,7 +135,7 @@ function ProfilePanel() {
 
   const saveDisplayName = async (event: FormEvent) => {
     event.preventDefault();
-    const response = await change("/api/auth/display-name", { displayName });
+    const response = await postJson("/api/auth/display-name", { displayName });
     if (!response) {
       setNameMessage({ ok: false, text: NOT_REACHED });
       return;
@@ -216,7 +205,7 @@ function ProfilePanel() {
               </button>
             ))}
         </div>
-        {avatarMessage && <Message {...avatarMessage} />}
+        {avatarMessage && <Notice className="pa-account-message" {...avatarMessage} />}
 
         <form className="pa-account-field" onSubmit={(event) => void saveDisplayName(event)}>
           <label className="pa-label" htmlFor="display-name">
@@ -237,7 +226,7 @@ function ProfilePanel() {
           </div>
           {/* Spec 0041: required, at most 12, so every place shows it whole. */}
           <p className="pa-account-hint">{DISPLAY_NAME_HINT}</p>
-          {nameMessage && <Message {...nameMessage} />}
+          {nameMessage && <Notice className="pa-account-message" {...nameMessage} />}
         </form>
       </div>
     </section>
@@ -401,13 +390,16 @@ function SoundsSection() {
 /** How long a "Signing you out" message shows before the sign-out. */
 const SIGN_OUT_AFTER_MS = 1200;
 
-/** Sign out once the message has shown; not once the page is left (spec 0260, D6). */
+/**
+ * Sign out once the message has shown; not once the page is left (spec 0260,
+ * D6). The server has ended the session already.
+ */
 function useSignOutSoon(): () => void {
   const { signOut } = useAuth();
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   return () => {
-    timer.current = window.setTimeout(() => void signOut(), SIGN_OUT_AFTER_MS);
+    timer.current = window.setTimeout(() => void signOut("ended"), SIGN_OUT_AFTER_MS);
   };
 }
 
@@ -419,10 +411,13 @@ function PasswordPanel() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [newAgain, setNewAgain] = useState("");
+  const [busy, setBusy] = useState(false);
 
   const changePassword = async (event: FormEvent) => {
     event.preventDefault();
-    const response = await change("/api/auth/password", { currentPassword, newPassword });
+    setBusy(true);
+    const response = await postJson("/api/auth/password", { currentPassword, newPassword });
+    setBusy(false);
     if (!response) {
       // What was typed stays: nothing was changed, and Change password tries again.
       setPasswordMessage({ ok: false, text: NOT_REACHED });
@@ -515,7 +510,9 @@ function PasswordPanel() {
           type="submit"
           className="pa-btn"
           disabled={
-            currentPassword.length === 0 || passwordMissing(newPassword, newAgain).length > 0
+            busy ||
+            currentPassword.length === 0 ||
+            passwordMissing(newPassword, newAgain).length > 0
           }
         >
           Change Password
@@ -530,7 +527,7 @@ function PasswordPanel() {
             ]}
           />
         )}
-        {passwordMessage && <Message {...passwordMessage} />}
+        {passwordMessage && <Notice className="pa-account-message" {...passwordMessage} />}
       </form>
     </section>
   );
@@ -596,17 +593,8 @@ function SignOutEverywhere() {
             }}
           />
         )}
-        {sessionMessage && <Message {...sessionMessage} />}
+        {sessionMessage && <Notice className="pa-account-message" {...sessionMessage} />}
       </div>
     </section>
-  );
-}
-
-function Message({ ok, text }: { ok: boolean; text: string }) {
-  return (
-    <div className={`pa-notice ${ok ? "pa-notice-ok" : "pa-notice-bad"} pa-account-message`}>
-      <span className="pa-notice-mark" />
-      <span className="pa-notice-text">{text}</span>
-    </div>
   );
 }

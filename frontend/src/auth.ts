@@ -30,7 +30,6 @@ export type AuthState =
 export interface LoginFailure {
   errorCode: string;
   detail: string;
-  retryAfterSeconds?: number;
 }
 
 /** A request that never reached the server, as every page says it (spec 0262, deep dive 6 C-13). */
@@ -65,6 +64,19 @@ export async function apiFetch(
     if (token) headers.set("X-CSRF-Token", token);
   }
   return heard(await fetchFn(input, { ...init, headers, credentials: "same-origin" }));
+}
+
+/** POST [body] as JSON; null when the server did not answer. */
+export async function postJson(path: string, body: unknown): Promise<Response | null> {
+  try {
+    return await apiFetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -156,27 +168,27 @@ export async function login(
         ? "The email or password you entered is incorrect."
         : "Signing in didn't work just now. Try again in a moment."),
   };
-  const retryAfter = response.headers.get("Retry-After");
-  if (retryAfter) failure.retryAfterSeconds = Number(retryAfter);
   return { ok: false, failure };
 }
 
-export async function logout(fetchFn: typeof fetch = fetch): Promise<void> {
+/**
+ * Sign out of this browser. True when nobody is signed in here any more (a
+ * 401 is that too); false when it did not work, and they still are.
+ */
+export async function logout(fetchFn: typeof fetch = fetch): Promise<boolean> {
   try {
-    await apiFetch("/api/auth/logout", { method: "POST" }, fetchFn);
+    const response = await apiFetch("/api/auth/logout", { method: "POST" }, fetchFn);
+    return response.ok || isSessionExpired(response);
   } catch {
-    // Logging out is best-effort from the page's point of view: the
-    // cookie is cleared by the server, and a failure here must not
-    // leave someone stuck on a page they are trying to leave.
+    return false;
   }
 }
 
 /**
  * §3.34 — end every session, on every device, including this one.
  *
- * Not best-effort, unlike `logout`: if this fails, sessions
- * elsewhere are still live and saying "signed out everywhere" would
- * be a lie. The caller is told so it can say something true.
+ * Null when it failed: the sessions elsewhere are still live, and the
+ * caller says so.
  */
 export async function logoutEverywhere(fetchFn: typeof fetch = fetch): Promise<number | null> {
   try {

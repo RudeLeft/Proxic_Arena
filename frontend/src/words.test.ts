@@ -42,6 +42,12 @@ describe("numbers in sentences (spec 0113)", () => {
     expect(withArticle("Elf Warrior token")).toBe("an Elf Warrior token");
     expect(article("one-eyed giant")).toBe("a");
     expect(article("8/8")).toBe("an");
+    expect(article("11/11")).toBe("an");
+    expect(article("110/110")).toBe("a");
+    expect(article("hourglass counter")).toBe("an");
+    expect(article("Urza's Saga")).toBe("an");
+    expect(article("urn")).toBe("an");
+    expect(article("Unicorn")).toBe("a");
     expect(plural("Elf")).toBe("Elves");
     expect(andList(["Ann", "Cal"])).toBe("Ann and Cal");
     expect(andList(["A", "B", "C"])).toBe("A, B and C");

@@ -13,8 +13,9 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { Avatar } from "./avatars";
-import { apiFetch } from "./auth";
-import { ICON } from "./lobbyView";
+import { Notice } from "./Notice";
+import { NETWORK_FAILURE, apiFetch } from "./auth";
+import { ICON } from "./pictureSizes";
 
 interface DiscordLinkView {
   available: boolean;
@@ -87,7 +88,7 @@ export function AccountDiscord({ fetchFn = fetch }: { fetchFn?: typeof fetch }) 
       }
       setMessage({ ok: false, text: body?.detail ?? "Discord could not be reached. Try again." });
     } catch {
-      setMessage({ ok: false, text: "The server could not be reached." });
+      setMessage({ ok: false, text: NETWORK_FAILURE.detail });
     }
     setBusy(false);
   };
@@ -105,7 +106,7 @@ export function AccountDiscord({ fetchFn = fetch }: { fetchFn?: typeof fetch }) 
         setMessage({ ok: false, text: "That did not work. Try again." });
       }
     } catch {
-      setMessage({ ok: false, text: "The server could not be reached." });
+      setMessage({ ok: false, text: NETWORK_FAILURE.detail });
     }
     setBusy(false);
   };
@@ -160,14 +161,7 @@ export function AccountDiscord({ fetchFn = fetch }: { fetchFn?: typeof fetch }) 
             Lobby when you leave. Only you see which Discord account is linked.
           </div>
         )}
-        {message && (
-          <div
-            className={`pa-notice ${message.ok ? "pa-notice-ok" : "pa-notice-bad"} pa-account-message`}
-          >
-            <span className="pa-notice-mark" />
-            <span className="pa-notice-text">{message.text}</span>
-          </div>
-        )}
+        {message && <Notice className="pa-account-message" {...message} />}
       </div>
     </section>
   );

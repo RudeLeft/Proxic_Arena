@@ -2,7 +2,7 @@
 //
 // A zoomed card used to fetch the original scan and the browser painted it
 // top to bottom as it arrived. Now: the table's small copy shows at once,
-// and the sharp copy (?size=full, a light JPEG since spec 0015) takes its
+// and the sharp copy (?size=full, a light copy of the scan) takes its
 // place only when it has arrived and been decoded. During a game the
 // close-ups of cards in view are fetched ahead, a few at a time, so most
 // zooms are sharp from the first frame.

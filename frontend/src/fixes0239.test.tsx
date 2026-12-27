@@ -12,7 +12,7 @@ vi.mock("./auth", async (real) => ({
   ...(await real<typeof import("./auth")>()),
   fetchAuthState: () => Promise.resolve({ status: "authenticated", user: { userId: "u-1" } }),
   login: () => Promise.resolve({ ok: true, user: { userId: "u-2" } }),
-  logout: () => Promise.resolve(),
+  logout: () => Promise.resolve(true),
 }));
 
 const { AuthProvider, useAuth } = await import("./AuthContext");

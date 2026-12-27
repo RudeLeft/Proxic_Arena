@@ -201,8 +201,13 @@ let pressed = false;
  * update. Resolves when every file is in, failed, or no longer wanted.
  */
 export function preloadGame(): Promise<void> {
+  gameAhead ??= fetchGame();
+  return gameAhead;
+}
+
+function fetchGame(): Promise<void> {
   const stop = () => pressed;
-  gameAhead ??= inTurn(aheadOf("/game"), stop)
+  return inTurn(aheadOf("/game"), stop)
     .then(async () => {
       if (pressed) return;
       const mana = await import("./battlefield/manaPictures");
@@ -212,12 +217,17 @@ export function preloadGame(): Promise<void> {
       );
     })
     .catch(() => undefined); // the pictures come with the game, as before
-  return gameAhead;
 }
 
 /** P11-E6 -- Start match pressed (LobbyPage): stop fetching the game ahead (`pressed`). */
 export function gameStarting(): void {
   pressed = true;
+}
+
+/** The game did not start after all (LobbyPage): what is not in yet is fetched ahead again. */
+export function gameNotStarted(): void {
+  pressed = false;
+  gameAhead &&= gameAhead.then(fetchGame);
 }
 
 /** Tests only: forget everything fetched ahead. */
@@ -235,7 +245,7 @@ function startStyles(): void {
   styles = [];
 }
 
-/** Every file this page has fetched ahead, its link since taken out (P11-E6): never asked twice. */
+/** Every file this page has fetched ahead, its link since taken out (P11-E6): asked again only if it failed. */
 const askedAhead = new Set<string>();
 
 function preload(href: string, rel: string, as?: string, drop = false, done?: () => void): void {
@@ -254,7 +264,16 @@ function preload(href: string, rel: string, as?: string, drop = false, done?: ()
       },
       { once: true },
     );
-    link.addEventListener("error", () => done?.(), { once: true });
+    // Failed: gone, so the file can be asked for again.
+    link.addEventListener(
+      "error",
+      () => {
+        link.remove();
+        askedAhead.delete(href);
+        done?.();
+      },
+      { once: true },
+    );
   }
   link.rel = rel;
   if (as) link.as = as;

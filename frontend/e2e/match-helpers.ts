@@ -31,7 +31,7 @@ import { motionOver, until } from "./waits";
 import { geometry } from "../src/battlefield/layout";
 import { castingStackBox } from "../src/battlefield/stepAside";
 import { STACK_READ_SCALE } from "../src/battlefield/effects";
-import { WholeBoards } from "../src/delta";
+import { WholeBoards } from "../src/test-boards";
 
 // --- the real mouse (P11-B7: one copy, for every spec) ---------------------
 //

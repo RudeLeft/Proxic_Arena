@@ -31,8 +31,7 @@ if (!host) {
 // a page with a message instead of a white screen.
 //
 // StrictMode is deliberate: it double-mounts every effect in
-// development, which is exactly the pressure §1.18's renderer
-// lifecycle must survive. Turning it off would hide the leak.
+// development, so an effect that does not clean up after itself shows.
 createRoot(host).render(
   <StrictMode>
     <ErrorBoundary>

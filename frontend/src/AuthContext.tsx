@@ -30,12 +30,22 @@ interface AuthContextValue {
   state: AuthState;
   /** null on success; the server's refusal otherwise (code AND its sentence). */
   signIn: (email: string, password: string) => Promise<LoginFailure | null>;
-  /** "expired" (spec 0240): the session had ended already, and Sign in says so. */
-  signOut: (reason?: "expired") => Promise<void>;
+  /**
+   * Whoever the server has just signed in, by a password, an invitation or a
+   * reset link: nothing kept for the last person stays, and the lobby starts.
+   */
+  signedIn: (user: AuthUser) => void;
+  /**
+   * False when it did not work: still signed in, and it can be tried again.
+   * With a reason the session has ended already, so it always finishes:
+   * "expired" (spec 0240) and Sign in says so, "ended" and it says nothing.
+   */
+  signOut: (reason?: "expired" | "ended") => Promise<boolean>;
   /** §3.34 — sign out everywhere. Returns the count, or null if it failed. */
   signOutEverywhere: () => Promise<number | null>;
   /** Called when any API answers 401 while the page is open (§3.74). */
   sessionExpired: () => void;
+  /** The signed-in player's own details changed (a new display name or email). */
   setUser: (user: AuthUser) => void;
 }
 
@@ -68,30 +78,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const signIn = useCallback(async (email: string, password: string) => {
-    const result = await loginRequest(email, password);
-    if (result.ok) {
-      // P11-E8 — whoever signs in starts with nothing kept.
-      forgetKept();
-      if (logOf.current !== null && logOf.current !== result.user.userId) clearLog();
-      // P11-E5 — signed in, everybody lands in the lobby: its code, data
-      // and connection start now, beside the shell's.
-      startEarly("/play", { certain: true });
-      setState({ status: "authenticated", user: result.user });
-      return null;
-    }
-    setState({ status: "anonymous" });
-    return result.failure;
+  const signedIn = useCallback((user: AuthUser) => {
+    // P11-E8 — whoever signs in starts with nothing kept.
+    forgetKept();
+    if (logOf.current !== null && logOf.current !== user.userId) clearLog();
+    // P11-E5 — signed in, everybody lands in the lobby: its code, data
+    // and connection start now, beside the shell's.
+    startEarly("/play", { certain: true });
+    setState({ status: "authenticated", user });
   }, []);
 
-  const signOut = useCallback(async (reason?: "expired") => {
-    await logoutRequest();
+  const signIn = useCallback(
+    async (email: string, password: string) => {
+      const result = await loginRequest(email, password);
+      if (result.ok) {
+        signedIn(result.user);
+        return null;
+      }
+      setState({ status: "anonymous" });
+      return result.failure;
+    },
+    [signedIn],
+  );
+
+  const signOut = useCallback(async (reason?: "expired" | "ended") => {
+    const worked = await logoutRequest();
+    if (!worked && !reason) return false;
     forgetAvatars();
     // P11-E7/E8 — the pages' kept data goes with the person.
     forgetKept();
     clearLog(); // spec 0239 (G21)
     endEarly();
-    setState({ status: "anonymous", ...(reason ? { reason } : {}) });
+    setState({ status: "anonymous", ...(reason === "expired" ? { reason } : {}) });
+    return true;
   }, []);
 
   const signOutEverywhere = useCallback(async () => {
@@ -146,8 +165,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ state, signIn, signOut, signOutEverywhere, sessionExpired, setUser }),
-    [state, signIn, signOut, signOutEverywhere, sessionExpired, setUser],
+    () => ({ state, signIn, signedIn, signOut, signOutEverywhere, sessionExpired, setUser }),
+    [state, signIn, signedIn, signOut, signOutEverywhere, sessionExpired, setUser],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

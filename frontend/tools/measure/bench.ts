@@ -8,7 +8,7 @@ import { expect, type Browser, type Page, type WebSocketRoute } from "@playwrigh
 import { secondPassword, secondUser, signIn, signInAs } from "../../e2e/helpers";
 import { clearEverything, sharedDeck, startAMatch } from "../../e2e/match-helpers";
 import { RECORDER } from "../../e2e/speed-kit";
-import { DeltaStream, WholeBoards } from "../../src/delta";
+import { DeltaStream, WholeBoards } from "../../src/test-boards";
 import { tap } from "./wire";
 
 /** Two players signed in, the deck shared, nothing left over. */

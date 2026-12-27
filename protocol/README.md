@@ -593,7 +593,7 @@ kept                      P11-D3 (2026-11-22), server -> browser only: the
                           the whole board before reading it (frontend
                           `history.ts` `withHistory`; server
                           `BoardHistory.kt`); browser tests that re-send a
-                          board use `WholeBoards` (`delta.ts` since P11-D4). Lab traces (the worker's
+                          board use `WholeBoards` (`test-boards.ts`). Lab traces (the worker's
                           output) carry the lists whole, as always
 playLog                   spec 0064: this round's play log lines for THIS
                           seat, written by the worker from Forge's events

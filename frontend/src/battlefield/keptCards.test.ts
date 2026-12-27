@@ -10,7 +10,7 @@
 // changed (combat, a prepared spell, a held card, a partner, a count used up).
 
 import { describe, expect, it } from "vitest";
-import { deltaOf } from "../delta";
+import { deltaOf } from "../test-boards";
 import { EMPTY_MATCH, reduceMatch, type MatchState, type Snapshot } from "../match";
 import { carryMoments } from "./carry";
 import { boardFromSnapshot, keepCards, tableCards, type BoardData } from "./fromSnapshot";

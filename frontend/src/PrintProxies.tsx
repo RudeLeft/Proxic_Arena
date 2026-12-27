@@ -36,6 +36,7 @@ import { andList, counted } from "./words";
 /** How often the window asks how the job is getting on. */
 const POLL_MS = 400;
 const PER_PAGE = 9;
+const NOT_MADE = "The PDF could not be made. Try again.";
 
 /** A picked printing, as the deck's line takes it. */
 export interface PickedPrinting {
@@ -64,7 +65,9 @@ export function PrintProxies({
   const [job, setJob] = useState<PrintJob | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [notes, setNotes] = useState<string[]>([]);
+  const [starting, setStarting] = useState(false);
   const running = useRef<string | null>(null);
+  const closed = useRef(false);
 
   const asked: PrintSource = "deckId" in source ? { deckId: source.deckId, swaps } : source;
   const key = JSON.stringify(asked);
@@ -88,11 +91,16 @@ export function PrintProxies({
     const timer = window.setInterval(() => {
       void printJob(jobId).then((now) => {
         if (!now || running.current !== jobId) return;
+        if (now === "gone") {
+          running.current = null;
+          setJob(null);
+          setProblem(NOT_MADE);
+          return;
+        }
         if (now.stage === "FAILED" || now.stage === "CANCELLED") {
           running.current = null;
           setJob(null);
-          if (now.stage === "FAILED")
-            setProblem(now.problem ?? "The PDF could not be made. Try again.");
+          if (now.stage === "FAILED") setProblem(now.problem ?? NOT_MADE);
           return;
         }
         if (now.stage === "READY") running.current = null;
@@ -102,13 +110,14 @@ export function PrintProxies({
     return () => window.clearInterval(timer);
   }, [jobId, busy]);
 
-  // Closing the window stops a job still running.
-  useEffect(
-    () => () => {
+  // Closing the window stops a job still running, or one only just asked for (make).
+  useEffect(() => {
+    closed.current = false;
+    return () => {
+      closed.current = true;
       if (running.current) void cancelPrint(running.current);
-    },
-    [],
-  );
+    };
+  }, []);
 
   const close = () => {
     if (running.current) void cancelPrint(running.current);
@@ -118,9 +127,15 @@ export function PrintProxies({
 
   const make = async () => {
     setProblem(null);
+    setStarting(true);
     const started = await startPrint(asked, ticks);
+    setStarting(false);
     if ("problem" in started) {
       setProblem(started.problem);
+      return;
+    }
+    if (closed.current) {
+      void cancelPrint(started.job.jobId);
       return;
     }
     running.current = started.job.jobId;
@@ -134,6 +149,7 @@ export function PrintProxies({
   };
 
   const pick = async (card: NoPicture, printing: WindowPrinting) => {
+    setProblem(null);
     const picked = { setCode: printing.set.toUpperCase(), collectorNumber: printing.number };
     if (!("deckId" in source)) {
       onReprint?.(card, picked);
@@ -181,6 +197,7 @@ export function PrintProxies({
           onPick={(card, printing) => void pick(card, printing)}
           notes={notes}
           problem={problem}
+          starting={starting}
           onCancel={close}
           onMake={() => void make()}
         />
@@ -196,6 +213,7 @@ function Choose({
   onPick,
   notes,
   problem,
+  starting,
   onCancel,
   onMake,
 }: {
@@ -205,6 +223,8 @@ function Choose({
   onPick: (card: NoPicture, printing: WindowPrinting) => void;
   notes: string[];
   problem: string | null;
+  /** The job is asked for and not answered yet. */
+  starting: boolean;
   onCancel: () => void;
   onMake: () => void;
 }) {
@@ -302,7 +322,7 @@ function Choose({
         <button
           type="button"
           className="pa-btn pa-btn-main"
-          disabled={blocked || nothing}
+          disabled={blocked || nothing || starting}
           onClick={onMake}
         >
           Make the PDF
@@ -415,16 +435,20 @@ function NoPictureBlock({
   onPick: (printing: WindowPrinting) => void;
 }) {
   const [printings, setPrintings] = useState<WindowPrinting[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!card.canPick) return;
     let current = true;
     void printingsOf(card.cardName).then((found) => {
-      if (current) setPrintings(found ? found.printings.filter((p) => p.hasPicture) : []);
+      if (!current) return;
+      setFailed(found === null);
+      if (found) setPrintings(found.printings.filter((p) => p.hasPicture));
     });
     return () => {
       current = false;
     };
-  }, [card]);
+  }, [card, attempt]);
   const printing = card.setCode
     ? ` (${card.setCode} ${card.collectorNumber ?? ""})`.replace(" )", ")")
     : "";
@@ -444,7 +468,15 @@ function NoPictureBlock({
       </p>
       {card.canPick && (
         <div className="pa-print-tiles">
-          {printings === null && <p className="pa-print-block-sub">Loading the printings…</p>}
+          {failed && (
+            <LoadFailed
+              text="The printings could not be loaded."
+              onRetry={() => setAttempt((n) => n + 1)}
+            />
+          )}
+          {!failed && printings === null && (
+            <p className="pa-print-block-sub">Loading the printings…</p>
+          )}
           {printings?.map((p) => (
             <button key={p.id} type="button" className="pa-print-tile" onClick={() => onPick(p)}>
               <span className="pa-print-tile-art">

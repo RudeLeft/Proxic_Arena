@@ -15,6 +15,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../AuthContext";
 import { preloadGame, preloadPages, startVisit } from "../early";
 import { NoticeStack } from "../NoticeStack";
+import { SIGN_OUT_FAILED } from "../notices";
 import type { ConnectionState } from "../lobby";
 import { useSettled } from "../useSettled";
 import { LobbyConnectionProvider, useLobbyConnection } from "./LobbyConnection";
@@ -149,6 +150,7 @@ function useBarScrolled(bar: RefObject<HTMLElement | null>, pathname: string): b
 
 function Header() {
   const { state, signOut } = useAuth();
+  const { setLobby } = useLobbyConnection();
   const navigate = useNavigate();
   const admin = state.status === "authenticated" && state.user.role === "ADMIN";
   const { pathname } = useLocation();
@@ -257,7 +259,10 @@ function Header() {
         type="button"
         className="pa-btn pa-btn-sm pa-sign-out"
         onClick={() => {
-          void signOut().then(() => navigate("/login", { replace: true }));
+          void signOut().then((worked) => {
+            if (worked) void navigate("/login", { replace: true });
+            else setLobby((previous) => ({ ...previous, notice: SIGN_OUT_FAILED }));
+          });
         }}
       >
         Sign Out

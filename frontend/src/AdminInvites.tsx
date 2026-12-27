@@ -36,7 +36,7 @@ import { agoText } from "./lobbyView";
 import { useAuth } from "./AuthContext";
 import { useKept } from "./kept";
 
-/** "in 46 h", "in 40 min". */
+/** "in 46 hours", "in 40 min". */
 function untilText(at: string, now: number): string {
   const minutes = Math.floor((Date.parse(at) - now) / 60_000);
   return minutes < 1 ? "in less than 1 minute" : `in ${shortTime(minutes)}`;
@@ -52,28 +52,32 @@ export function Invitations({
   now,
   open,
   onClosed,
+  onChanged,
 }: {
   now: number;
   open: boolean;
   onClosed: () => void;
+  /** After an invitation is sent or cancelled: the page's count of them is out of date. */
+  onChanged: () => Promise<void>;
 }) {
   // P11-E7 — kept for the tab, drawn at once on a revisit and read again.
   const { state } = useAuth();
   const user = state.status === "authenticated" ? state.user.userId : null;
   const { value, failed, refresh } = useKept(user, "admin/invites", fetchInvites);
   const list = value ?? null;
+  const readAgain = () => Promise.all([refresh(), onChanged()]);
   /** The link just made (by Invite or Send again), shown once. */
   const [sent, setSent] = useState<InviteSent | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
   const answered = async (outcome: InviteOutcome) => {
     if (outcome.ok) {
-      setSent(outcome.sent);
+      setSent(outcome.value);
       setProblem(null);
     } else {
       setProblem(outcome.message);
     }
-    await refresh();
+    await readAgain();
     return outcome.ok;
   };
 
@@ -90,7 +94,7 @@ export function Invitations({
               onSend={async (email, role) => answered(await sendInvite(email, role))}
             />
           )}
-          {sent && <SentDialog sent={sent} onClose={() => setSent(null)} />}
+          {sent && <SentDialog key={sent.link} sent={sent} onClose={() => setSent(null)} />}
         </>
       }
       invites={list ? shown : null}
@@ -104,7 +108,7 @@ export function Invitations({
       onCancel={async (invite) => {
         const outcome = await cancelInvite(invite.inviteId);
         setProblem(outcome.ok ? null : outcome.message);
-        await refresh();
+        await readAgain();
       }}
     />
   );

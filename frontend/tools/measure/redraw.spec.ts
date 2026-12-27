@@ -21,7 +21,7 @@
 //    - "tap-one-land-10", "tap-one-land-100" (P11-C2): the land tap again on
 //      a table of 10 and of 100 permanents a side, for how the work scales.
 //    The boards go as the server sends them (P11-C2: a whole board, then
-//    MATCH_DELTAs, delta.ts DeltaStream); PROXIC_MEASURE_WHOLE=1 sends each whole.
+//    MATCH_DELTAs, test-boards.ts DeltaStream); PROXIC_MEASURE_WHOLE=1 sends each whole.
 // 2. "game": match-speed's real game (speed-kit's bot, the mono-green deck)
 //    over its fixed moments (idle, hover, cast, combat, end), timed on the
 //    host's page; the test's own JavaScript is reported apart ("testMs").

@@ -17,6 +17,7 @@ import { CompareMark } from "./CompareMark";
 import { CardPicture } from "./cardPicture";
 import { bandsOf, type DeckEntryView } from "./decks";
 import { pictureOf } from "./printingPick";
+import { counted } from "./words";
 import type { BroughtCard, FormatCheck, LineCard, WorkingLine } from "./workingDecks";
 
 /** One line as the column shows it. */
@@ -302,10 +303,7 @@ function FormatReasons({ check }: { check: FormatCheck }) {
       </ul>
       {changers.length > 0 && (
         <ul className="pa-builder-reasons pa-builder-changers">
-          {reason(
-            `${changers.length} Game Changer${changers.length === 1 ? "" : "s"}: ${changers.join(", ")}.`,
-            false,
-          )}
+          {reason(`${counted(changers.length, "Game Changer")}: ${changers.join(", ")}.`, false)}
         </ul>
       )}
     </>

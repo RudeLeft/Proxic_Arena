@@ -23,10 +23,10 @@
 // too, each "every" shots after the one before, or at the shots in "at"
 // (spec 0062: a whole payment, the last boards a moment apart).
 // JUMPS_HISTORY_ONCE=1 (P11-D3) sends each board as the server now does,
-// its history lists trimmed to what the page holds (history.ts trimHistory),
+// its history lists trimmed to what the page holds (test-boards.ts trimHistory),
 // so the page's rebuild is what is drawn; unset, whole boards as before.
 // JUMPS_DELTAS=1 (P11-D4) sends each board as the server now sends it: the
-// first whole, then a MATCH_DELTA from the board before (delta.ts DeltaStream,
+// first whole, then a MATCH_DELTA from the board before (test-boards.ts DeltaStream,
 // the server's rule, with the turn checkpoint and D3's trimming), so the page
 // draws what it rebuilt through applyDelta. A page that asks for a whole board
 // (MATCH_RESYNC) fails the run. The clips always send whole boards.
@@ -35,8 +35,8 @@ import { appendFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } f
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "../../e2e/helpers";
 import { clearEverything, sharedDeck, startAMatch } from "../../e2e/match-helpers";
-import { trimHistory, type HeldHistory } from "../../src/history";
-import { DeltaStream } from "../../src/delta";
+import { type HeldHistory } from "../../src/history";
+import { trimHistory, DeltaStream } from "../../src/test-boards";
 
 const AUDIT = process.env.AUDIT_DIR!;
 const OUT = process.env.JUMPS_OUT!;

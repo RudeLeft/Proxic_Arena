@@ -2,7 +2,6 @@
 
 import { render, screen, fireEvent } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { useState } from "react";
 import { ErrorBoundary } from "./ErrorBoundary";
 
 /**
@@ -72,31 +71,19 @@ describe("ErrorBoundary", () => {
   it("recovers when the cause is gone", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
 
-    function Flaky() {
-      const [broken, setBroken] = useState(true);
-      return broken ? (
-        <ErrorBoundary
-          fallback={(_error, reset) => (
-            <button
-              type="button"
-              onClick={() => {
-                setBroken(false);
-                reset();
-              }}
-            >
-              retry
-            </button>
-          )}
-        >
-          <Boom />
-        </ErrorBoundary>
-      ) : (
-        <p>recovered</p>
-      );
-    }
+    let broken = true;
+    const Flaky = () => {
+      if (broken) throw new Error("exploded in render");
+      return <p>recovered</p>;
+    };
 
-    render(<Flaky />);
-    fireEvent.click(screen.getByRole("button", { name: "retry" }));
+    render(
+      <ErrorBoundary>
+        <Flaky />
+      </ErrorBoundary>,
+    );
+    broken = false;
+    fireEvent.click(screen.getByRole("button", { name: "Try Again" }));
     // Retrying must actually re-render, not leave the fallback up
     // forever -- a "Try again" button that does nothing is worse
     // than no button.

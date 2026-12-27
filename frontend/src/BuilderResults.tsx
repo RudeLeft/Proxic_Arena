@@ -181,10 +181,10 @@ export function BuilderResults({
   const fetchStretch = useCallback(
     (k: number) => {
       if (!client || !held || asked.current.has(k)) return;
-      asked.current.add(k);
-      const id = held.id;
-      void client.rows(id, k * STRETCH, STRETCH).then((got) => {
-        setStretches((was) => (asked.current.has(k) ? new Map(was).set(k, got) : was));
+      // Each results' own: an answer for the ones before is dropped.
+      const mine = asked.current.add(k);
+      void client.rows(held.id, k * STRETCH, STRETCH).then((got) => {
+        if (mine === asked.current) setStretches((was) => new Map(was).set(k, got));
       });
     },
     [client, held],

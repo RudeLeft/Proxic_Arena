@@ -36,7 +36,7 @@ const NOT_MADE = "The deck could not be made just now. Try again.";
 type Reading =
   | { kind: "empty" }
   | { kind: "reading" }
-  | { kind: "read"; list: ReadList }
+  | { kind: "read"; of: string; list: ReadList }
   | { kind: "too-long"; message: string }
   | { kind: "failed" };
 
@@ -74,7 +74,9 @@ export function BuilderFromList({
       () => {
         void readList(text).then((outcome) => {
           if (ask !== asked.current) return;
-          setReading(outcome.kind === "read" ? { kind: "read", list: outcome.list } : outcome);
+          setReading(
+            outcome.kind === "read" ? { kind: "read", of: text, list: outcome.list } : outcome,
+          );
         });
       },
       now ? 0 : READ_AFTER_MS,
@@ -83,6 +85,8 @@ export function BuilderFromList({
   }, [text, attempt, now]);
 
   const list = reading.kind === "read" ? reading.list : null;
+  /** The reading of the text on show; none while an earlier one still shows. */
+  const current = reading.kind === "read" && reading.of === text ? reading.list : null;
   useEffect(() => {
     if (!nameTyped && list) setName(list.name ?? PASTED_DECK);
   }, [list, nameTyped]);
@@ -106,7 +110,7 @@ export function BuilderFromList({
   const hasFiles = (event: DragEvent) => event.dataTransfer.types.includes("Files");
 
   const make = async () => {
-    if (!list) return;
+    if (!current) return;
     setMaking(true);
     setSaid(null);
     const made = await newWorkingDeck();
@@ -118,10 +122,12 @@ export function BuilderFromList({
     const named = await renameWorkingDeck(made.workingDeckId, name.trim());
     const saved =
       named.kind === "named"
-        ? await saveLines(made.workingDeckId, made.revision, deckLines(list))
+        ? await saveLines(made.workingDeckId, made.revision, deckLines(current))
         : null;
-    if (saved?.kind === "saved") {
-      if (list.format) await saveFormat(made.workingDeckId, list.format.key);
+    if (
+      saved?.kind === "saved" &&
+      (!current.format || (await saveFormat(made.workingDeckId, current.format.key)))
+    ) {
       await onMade(made.workingDeckId);
       return;
     }
@@ -143,7 +149,7 @@ export function BuilderFromList({
       title="New Deck from a List"
       look="pa-db-list-window"
       first={box}
-      onClose={onClose}
+      onClose={making ? undefined : onClose}
     >
       <div className="pa-db-list-body">
         <div className="pa-db-list-left">
@@ -332,13 +338,13 @@ export function BuilderFromList({
             "Lines starting with // are skipped, except a first line naming the deck."
           )}
         </div>
-        <button type="button" className="pa-btn" onClick={onClose}>
+        <button type="button" className="pa-btn" disabled={making} onClick={onClose}>
           Cancel
         </button>
         <button
           type="button"
           className="pa-btn pa-btn-main"
-          disabled={making || !list || list.lines.length === 0 || !name.trim()}
+          disabled={making || !current || current.lines.length === 0 || !name.trim()}
           onClick={() => void make()}
         >
           {making ? "Making the Deck…" : "Make the Deck"}

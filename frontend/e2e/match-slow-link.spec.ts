@@ -29,7 +29,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { WholeBoards, firstDifference } from "../src/delta";
+import { firstDifference } from "../src/delta";
+import { WholeBoards } from "../src/test-boards";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import { clearEverything, serverLog, sharedDeck, startAMatch } from "./match-helpers";
 import { POOR_LINK, serverBoard, slowLink, type LinkOptions } from "./slow-link";

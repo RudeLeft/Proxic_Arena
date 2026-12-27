@@ -109,13 +109,14 @@ function Numbers({
   const [min, setMin] = useState(filter?.min?.toString() ?? "");
   const [max, setMax] = useState(filter?.max?.toString() ?? "");
   const [turned, setTurned] = useState(false);
-  // "Clear this", or the tag's x: the boxes empty too.
+  // Clear This, or the tag's x: the boxes empty too, the wrong way round or not.
   const [had, setHad] = useState(filter);
   if (had !== filter) {
     setHad(filter);
-    if (!filter && !turned) {
+    if (!filter) {
       setMin("");
       setMax("");
+      setTurned(false);
     }
   }
   const change = (nextMin: string, nextMax: string) => {

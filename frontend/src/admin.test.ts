@@ -5,14 +5,14 @@ import {
   groupSignIns,
   idleText,
   outcomeText,
-  overview,
+  overviewNumbers,
   signInsByPerson,
   sizeText,
   setStatus,
   setDisplayName,
   versionParts,
   workerText,
-  type AdminAccount,
+  type AdminOverview,
   type AdminMatch,
   type SignInEvent,
   lastSeenText,
@@ -172,43 +172,20 @@ describe("the overview (spec 0010)", () => {
     expect(people[1]).toMatchObject({ signedIn: 2, failed: 0, last: "2026-10-24T21:42:00Z" });
   });
 
-  it("counts today's tiles", () => {
-    const account = (status: AdminAccount["status"]): AdminAccount => ({
-      userId: status + Math.random(),
-      displayName: "U",
-      role: "PLAYER",
-      status,
-      sessions: 0,
-      lastSignInAt: null,
-      lastAdmin: false,
-      email: "someone@example.com",
-    });
-    const today = Date.parse("2026-10-24T00:00:00Z");
-    const numbers = overview({
+  it("the five tiles say what the server counted; before it has answered, 0", () => {
+    const counted = { accounts: 2, disabled: 1, gamesToday: 2, didNotStart: 1 };
+    const server = { ...counted, signedInToday: 1, failedToday: 3 } as AdminOverview;
+    expect(overviewNumbers(server, 2, 1)).toMatchObject({
       online: 2,
       away: 1,
-      accounts: [account("ACTIVE"), account("ACTIVE"), account("DISABLED")],
-      rooms: [],
-      matches: [
-        match({ createdAt: "2026-10-24T09:00:00Z" }),
-        match({ createdAt: "2026-10-24T10:00:00Z", status: "FAILED_STARTUP" }),
-        match({ createdAt: "2026-10-23T23:00:00Z" }),
-      ],
-      signIns: [
-        event({ kind: "SIGNED_IN", at: "2026-10-24T08:00:00Z" }),
-        event({ kind: "FAILED", at: "2026-10-24T08:01:00Z" }),
-        event({ kind: "SIGNED_IN", at: "2026-10-23T22:00:00Z" }),
-      ],
-      today,
-    });
-    expect(numbers).toMatchObject({
       active: 2,
       disabled: 1,
       gamesToday: 2,
       didNotStart: 1,
       signedIn: 1,
-      failed: 1,
+      failed: 3,
     });
+    expect(overviewNumbers(undefined, 2, 0)).toMatchObject({ online: 2, active: 0, failed: 0 });
   });
 });
 

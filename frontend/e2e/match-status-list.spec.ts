@@ -15,7 +15,7 @@
 
 import { expect, test, type Locator, type Page, type WebSocketRoute } from "@playwright/test";
 import { join } from "node:path";
-import { WholeBoards } from "../src/delta";
+import { WholeBoards } from "../src/test-boards";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   clearEverything,

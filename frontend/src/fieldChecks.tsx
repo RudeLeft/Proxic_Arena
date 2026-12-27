@@ -94,6 +94,62 @@ export function CheckRule({
   );
 }
 
+/** A new password, typed twice so a slip can't lock anyone out: the two boxes and their rules. */
+export function NewPassword({
+  id,
+  label,
+  password,
+  again,
+  onPassword,
+  onAgain,
+}: {
+  /** The page's own prefix for the boxes' ids: "join" makes "join-password" and "join-again". */
+  id: string;
+  label: string;
+  password: string;
+  again: string;
+  onPassword: (password: string) => void;
+  onAgain: (again: string) => void;
+}) {
+  return (
+    <>
+      <label className="pa-label" htmlFor={`${id}-password`}>
+        {label}
+      </label>
+      <CheckedInput
+        ok={passwordOk(password)}
+        id={`${id}-password`}
+        type="password"
+        autoComplete="new-password"
+        value={password}
+        onChange={(event) => onPassword(event.target.value)}
+        required
+      />
+      <CheckRule ok={passwordOk(password)}>{passwordRule(password)}</CheckRule>
+
+      <label className="pa-label" htmlFor={`${id}-again`}>
+        Confirm Password
+      </label>
+      <CheckedInput
+        ok={againOk(password, again)}
+        id={`${id}-again`}
+        type="password"
+        autoComplete="new-password"
+        value={again}
+        onChange={(event) => onAgain(event.target.value)}
+        required
+      />
+      <CheckRule ok={againOk(password, again)} wrong={again.length > 0}>
+        {again.length === 0
+          ? "The same password again"
+          : againOk(password, again)
+            ? "Matches"
+            : "Doesn't match yet"}
+      </CheckRule>
+    </>
+  );
+}
+
 /** Under a button that is off: exactly what's still missing. Gone once nothing is. */
 export function StillMissing({ lead, items }: { lead: string; items: readonly string[] }) {
   if (items.length === 0) return null;

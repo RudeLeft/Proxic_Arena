@@ -147,8 +147,9 @@ export function ChatPanel({
   useLayoutEffect(() => {
     const log = logRef.current;
     if (log && atBottom) log.scrollTop = log.scrollHeight;
+    // The last line's id too: a full chat drops its oldest line for each new one.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- on new content only
-  }, [lines.length]);
+  }, [lines.length, lastId]);
 
   const scrolled = () => {
     const log = logRef.current;
@@ -173,11 +174,13 @@ export function ChatPanel({
     const input = inputRef.current;
     const start = input?.selectionStart ?? draft.length;
     const end = input?.selectionEnd ?? draft.length;
-    const next = (draft.slice(0, start) + emoji + draft.slice(end)).slice(0, MAX_CHAT_LENGTH);
+    const next = draft.slice(0, start) + emoji + draft.slice(end);
+    // One that does not fit is not added: cut, it would be half an emoji.
+    if (next.length > MAX_CHAT_LENGTH) return;
     setDraft(next);
     requestAnimationFrame(() => {
       input?.focus();
-      const at = Math.min(start + emoji.length, next.length);
+      const at = start + emoji.length;
       input?.setSelectionRange(at, at);
     });
   };
@@ -282,6 +285,8 @@ export function ChatPanel({
                     setRowFor(null);
                   }}
                   onSave={(text) => {
+                    // With the connection down it would be lost: the words stay to be saved after.
+                    if (lobby.connection !== "open") return;
                     setEditing(null);
                     if (text !== line.text) onEdit?.(line.id, text);
                   }}

@@ -30,4 +30,15 @@ describe("a page open across an update", () => {
     expect(reloadForUpdate(t + RELOAD_WINDOW_MS + 1)).toBe(true);
     expect(reload).toHaveBeenCalledTimes(2);
   });
+
+  it("never reloads where the browser keeps nothing to count by (never a loop)", () => {
+    vi.stubGlobal("sessionStorage", {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error("refused");
+      },
+    });
+    expect(reloadForUpdate()).toBe(false);
+    expect(reload).not.toHaveBeenCalled();
+  });
 });

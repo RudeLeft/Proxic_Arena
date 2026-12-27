@@ -144,9 +144,9 @@ export function allWord(n: number): string {
 export function article(word: string): "a" | "an" {
   const w = word.trim().toLowerCase();
   if (w === "") return "a";
-  if (/^(one|uni|use|eu|ur)/.test(w)) return "a";
-  if (/^\d/.test(w)) return /^(8|11|18)/.test(w) ? "an" : "a";
-  return /^[aeiou]/.test(w) ? "an" : "a";
+  if (/^(one|uni|use|eu)/.test(w)) return "a";
+  if (/^\d/.test(w)) return /^(8|1[18](?!\d))/.test(w) ? "an" : "a";
+  return /^([aeiou]|hour|heir|hon(est|or))/.test(w) ? "an" : "a";
 }
 
 /** "an Island", "a Forest". */

@@ -244,7 +244,7 @@ function readOf(text: string): ReadList {
   });
   return {
     name: null,
-    format: null,
+    format: text.includes("Format: Modern") ? { key: "modern", name: "Modern" } : null,
     lines,
     notFound,
     skipped: text.includes("Maybeboard") ? [{ line: 22, heading: "Maybeboard", lines: 2 }] : [],
@@ -468,5 +468,46 @@ describe("spec 0278: the From a list window", () => {
     named.mockImplementationOnce(() => reply({ ...readOf(LIST), name: "Rakdos Goblins" }));
     await paste(`// Rakdos Goblins\n${LIST}`);
     expect(screen.getByLabelText<HTMLInputElement>("Deck Name").value).toBe("Rakdos Goblins");
+  });
+
+  const makeButton = () =>
+    [...document.querySelectorAll<HTMLButtonElement>(".pa-db-list-foot button")].at(-1)!;
+
+  it("makes the deck only from the text on show", async () => {
+    render(<BuilderFromList onMade={() => {}} onClose={() => {}} />);
+    await paste("4 Goblin Guide (ZEN) 126");
+    expect(makeButton().disabled).toBe(false);
+    fireEvent.change(box(), { target: { value: "4 Goblin Guide (ZEN) 126\n4 Mogg Fanatic" } });
+    // What was read before still shows, but it is not the list any more.
+    expect(makeButton().disabled).toBe(true);
+    await wait(300);
+    expect(makeButton().disabled).toBe(false);
+  });
+
+  it("cannot be closed while it makes the deck", async () => {
+    const closed = vi.fn();
+    let answer = () => {};
+    const named = new Promise<void>((done) => (answer = done));
+    renameAnswer = () => named.then(() => reply({ displayName: "Pasted Deck" }));
+    render(<BuilderFromList onMade={() => {}} onClose={closed} />);
+    await paste("4 Goblin Guide (ZEN) 126");
+    fireEvent.click(makeButton());
+    await settle();
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(closed).not.toHaveBeenCalled();
+    answer();
+    await settle();
+  });
+
+  it("a deck whose format could not be kept is not made", async () => {
+    const made = vi.fn();
+    render(<BuilderFromList onMade={made} onClose={() => {}} />);
+    await paste("4 Goblin Guide (ZEN) 126\nFormat: Modern");
+    fireEvent.click(makeButton());
+    await settle();
+    expect(made).not.toHaveBeenCalled();
+    expect(screen.getByText("The deck could not be made just now. Try again.")).toBeTruthy();
+    expect(calls.at(-1)).toMatchObject({ method: "DELETE", url: "/api/working-decks/w9" });
   });
 });

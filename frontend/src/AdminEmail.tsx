@@ -10,6 +10,7 @@ import { useId, useRef, useState, type FormEvent } from "react";
 import { Ask } from "./Ask";
 import { arrowKeys } from "./arrowKeys";
 import { NotLoaded, useRead } from "./LoadState";
+import { Notice } from "./Notice";
 import {
   fetchMailSettings,
   removeMailSettings,
@@ -53,6 +54,8 @@ export function EmailPanel() {
     setUsername(next.username);
     setFrom(next.from);
     setPassword("");
+    // An earlier test was of the settings before these.
+    setTestResult(null);
   };
 
   const { failed, again } = useRead(fetchMailSettings, adopt);
@@ -71,7 +74,7 @@ export function EmailPanel() {
     });
     setBusy(false);
     if (outcome.ok) {
-      adopt(outcome.view);
+      adopt(outcome.value);
       setNotice({ ok: true, text: "Saved. Send a test email to check it." });
     } else {
       setNotice({ ok: false, text: outcome.message });
@@ -85,7 +88,7 @@ export function EmailPanel() {
   const remove = async () => {
     const outcome = await removeMailSettings();
     if (outcome.ok) {
-      adopt(outcome.view);
+      adopt(outcome.value);
       setNotice({ ok: true, text: "Removed." });
     } else {
       setNotice({ ok: false, text: outcome.message });
@@ -130,12 +133,7 @@ export function EmailPanel() {
           />
         )}
 
-        {notice && (
-          <div className={`pa-notice ${notice.ok ? "pa-notice-ok" : "pa-notice-bad"}`}>
-            <span className="pa-notice-mark" />
-            <span className="pa-notice-text">{notice.text}</span>
-          </div>
-        )}
+        {notice && <Notice {...notice} />}
 
         {view && (
           <>

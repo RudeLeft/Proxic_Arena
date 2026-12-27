@@ -64,17 +64,20 @@ export function NotLoaded({
 /**
  * Read once when the box opens, and again on `again`. [read] answers null
  * when it failed; [take] gets every answer. `failed` is the latest read's.
- * An answer that lands after the box has gone, or after a later read began,
- * is dropped.
+ * An answer that lands after the box has gone, after a later read began, or
+ * after `drop` (an action's own answer is newer) is dropped.
  */
 export function useRead<T>(
   read: () => Promise<T | null>,
   take: (value: T) => void,
-): { failed: boolean; again: () => Promise<void> } {
+): { failed: boolean; again: () => Promise<void>; drop: () => void } {
   const [failed, setFailed] = useState(false);
   const latest = useRef({ read, take });
   latest.current = { read, take };
   const number = useRef(0);
+  const drop = useCallback(() => {
+    number.current += 1;
+  }, []);
   const again = useCallback(async () => {
     const mine = (number.current += 1);
     const value = await latest.current.read();
@@ -84,9 +87,40 @@ export function useRead<T>(
   }, []);
   useEffect(() => {
     void again();
-    return () => {
-      number.current += 1;
+    return drop;
+  }, [again, drop]);
+  return { failed, again, drop };
+}
+
+/**
+ * `useRead`, and again every [everyMs] while the browser tab is seen, and at
+ * once on coming back to it. A read still under way is waited for.
+ */
+export function usePolled<T>(
+  read: () => Promise<T | null>,
+  take: (value: T) => void,
+  everyMs: number,
+): ReturnType<typeof useRead> {
+  const underWay = useRef(0);
+  const reading = useRead(async () => {
+    underWay.current += 1;
+    const value = await read();
+    underWay.current -= 1;
+    return value;
+  }, take);
+  const { again } = reading;
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (!document.hidden && underWay.current === 0) void again();
+    }, everyMs);
+    const shown = () => {
+      if (!document.hidden) void again();
     };
-  }, [again]);
-  return { failed, again };
+    document.addEventListener("visibilitychange", shown);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", shown);
+    };
+  }, [again, everyMs]);
+  return reading;
 }

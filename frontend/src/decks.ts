@@ -1,7 +1,5 @@
-// Deck Depot client — PHASE_02 §2.81–§2.86, spec 0022.
-//
-// Deliberately UI-free, like status.ts. Since spec 0022 decks arrive
-// from a linked Proxic Deck Builder, so there is no upload here.
+// Deck Depot client. UI-free, like status.ts. Decks are made in the Deck
+// Builder, which puts them here, so there is no upload.
 
 import { apiFetch, heard } from "./auth";
 import { primedFetch } from "./early";
@@ -95,14 +93,6 @@ const BANDS: { category: CardCategory; label: string }[] = [
   { category: "SPELL", label: "Spells" },
 ];
 
-/**
- * An open deck in the bands a player reads it in — PHASE_07
- * Amendment 10. Forge decided each card's category; this only
- * groups. A card with no category yet (a deck imported before the
- * column, waiting for the server's fill) goes in a band of its own
- * rather than being guessed into one. Empty bands are left out, and
- * each band keeps decklist order.
- */
 /** Spec 0215 -- the deck page's band for the sideboard, shown last. */
 export const SIDEBOARD_BAND = "Sideboard";
 
@@ -110,8 +100,11 @@ export const SIDEBOARD_BAND = "Sideboard";
 const DEPOT_ORDER: CardCategory[] = ["LAND", "CREATURE", "SPELL"];
 
 /**
- * Spec 0275 -- the Deck Builder's deck column uses these same bands, in its
- * own order (Decision 151 Q2: Creatures, Spells, Lands).
+ * An open deck in the bands a player reads it in. Forge decided each card's
+ * category; this only groups. A card with no category yet goes in a band of
+ * its own rather than being guessed into one. Empty bands are left out, and
+ * each band keeps decklist order. The Deck Builder's deck column uses the
+ * same bands in its own [order].
  */
 export function bandsOf(
   entries: DeckEntryView[],

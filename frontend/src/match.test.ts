@@ -631,6 +631,31 @@ describe("board detail", () => {
 });
 
 // Forge's own wording — PHASE_06 §6.90.
+describe("a card's picture", () => {
+  it("is a content hash wherever it comes, and nothing else", () => {
+    const hash = "a".repeat(64);
+    const card = (art: string) => ({ name: "Shock", owner: 1, seat: 1, art, crop: art });
+    const pictures = (art: string) => {
+      const board = apply([
+        {
+          type: "MATCH_SNAPSHOT",
+          state: {
+            stateRevision: 1,
+            seat: 1,
+            players: [],
+            stack: [{ id: "stack:1", name: "Shock", art }],
+            playLog: [{ n: 1, rev: 1, parts: [card(art)] }],
+          },
+        },
+      ]);
+      const logged = board.playLog![0]!.parts[0] as { art?: string; crop?: string };
+      return [board.board!.stack[0]!.art, logged.art, logged.crop];
+    };
+    expect(pictures(hash)).toEqual([hash, hash, hash]);
+    expect(pictures("../elsewhere")).toEqual([null, undefined, undefined]);
+  });
+});
+
 describe("a decision's prompt", () => {
   it("is carried when Forge supplies one", () => {
     const state = apply([

@@ -2,9 +2,7 @@
 //
 // Spec 0006 (owner 2026-10-24): players on the left, your room as the
 // main area with the other rooms under it, chat on the right; stacked on
-// a phone. While you are in a match, Phase 6's match view
-// takes the whole window instead (the game screen, PHASE_07 §7.60),
-// and the lobby comes back when the game ends.
+// a phone. While you are in a game, its own page (/game) is shown instead.
 //
 // Two rules from Phase 5 still shape every handler. The page does not
 // predict (§5.73): it sends a request and draws the room the server
@@ -31,20 +29,22 @@ import { Ask } from "./Ask";
 import { DropArrow } from "./DropArrow";
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "./AuthContext";
-import { gameStarting } from "./early";
+import { gameNotStarted, gameStarting } from "./early";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { EMPTY_LIBRARY, listDecks, type DeckLibrary } from "./decks";
 import { DECKS_KEY, useKept, type KeptData } from "./kept";
 import { BLANK, peopleOf } from "./people";
 import {
+  adoptRoom,
   cancelPreparation,
   closeRoom,
   closesIn,
+  currentMatchAnswer,
+  currentRoomAnswer,
   keepRoomOpen,
   createRoom,
-  fetchCurrentMatch,
-  fetchCurrentRoom,
   fetchMatchSetupId,
+  gameNews,
   launchMatch,
   leaveRoom,
   prepareMatch,
@@ -64,8 +64,6 @@ import {
   avatarOf,
   closesSoon,
   updateClosesFirst,
-  ICON,
-  SEAT_AVATAR,
   holdsBelt,
   lastHere,
   presenceOf,
@@ -79,6 +77,7 @@ import {
   type PlayerRow,
 } from "./lobbyView";
 import { Avatar } from "./avatars";
+import { ICON, SEAT_AVATAR } from "./pictureSizes";
 import { DeckIcon, iconOf } from "./deckIcons";
 import { ChatPanel } from "./LobbyChat";
 import { JoinVoice, LobbyVoice, OwnRoomVoice, useOwnVoice } from "./LobbyVoice";
@@ -86,7 +85,7 @@ import { tableVoiceUrl, voiceOn } from "./voice";
 import { BeltMark } from "./BeltMark";
 import { gameDay } from "./dates";
 import { remindHolder } from "./hall/beltWords";
-import { capital, timesWord } from "./words";
+import { capital, lowerFirst, timesWord } from "./words";
 import { LoadFailed } from "./LoadState";
 import { useMinute } from "./useMinute";
 import { Hourglass } from "./Hourglass";
@@ -135,13 +134,13 @@ export default function LobbyPage() {
   // because the socket only tells you once.
   useEffect(() => {
     let cancelled = false;
-    void fetchCurrentRoom().then((room) => {
+    void currentRoomAnswer().then((answer) => {
+      const room = answer.ok ? answer.room : null;
       if (cancelled || !room) return;
-      setLobby((previous) =>
-        previous.room && previous.room.revision >= room.revision ? previous : { ...previous, room },
-      );
+      setLobby((previous) => adoptRoom(previous, room));
     });
-    void fetchCurrentMatch().then((match) => {
+    void currentMatchAnswer().then((answer) => {
+      const match = answer.ok ? answer.match : null;
       if (cancelled || !match) return;
       setLobby((previous) => (previous.match ? previous : { ...previous, match }));
     });
@@ -189,12 +188,7 @@ export default function LobbyPage() {
       const result = await call();
       setBusy(false);
       if (result.ok) {
-        setLobby((previous) => ({
-          ...previous,
-          room: result.room,
-          setupProblem: null,
-          notice: null,
-        }));
+        setLobby((previous) => ({ ...adoptRoom(previous, result.room), setupProblem: null }));
       } else {
         refused(result.failure);
       }
@@ -229,7 +223,7 @@ export default function LobbyPage() {
               }
             : previous.left,
           setupProblem: null,
-          notice: null,
+          notice: gameNews(previous.notice),
           match: null,
         }));
       } else {
@@ -255,15 +249,14 @@ export default function LobbyPage() {
     gameStarting();
     setStarting(true);
     refused(null);
-    if (room.status !== "READY_FOR_MATCH") {
-      const prepared = await prepareMatch(room.roomId, room.revision);
-      if (!prepared.ok) {
-        setStarting(false);
-        refused(prepared.failure);
-        return;
-      }
-      setLobby((previous) => ({ ...previous, room: prepared.room }));
+    const prepared = await prepareMatch(room.roomId, room.revision);
+    if (!prepared.ok) {
+      gameNotStarted();
+      setStarting(false);
+      refused(prepared.failure);
+      return;
     }
+    setLobby((previous) => adoptRoom(previous, prepared.room));
     const setupId = await fetchMatchSetupId(room.roomId);
     const launched = setupId ? await launchMatch(setupId) : null;
     setStarting(false);
@@ -271,13 +264,14 @@ export default function LobbyPage() {
       setLobby((previous) => ({ ...previous, match: launched.match, notice: null }));
       return;
     }
+    gameNotStarted();
     refused(
       launched
         ? launched.failure
         : { errorCode: "NOT_STARTED", detail: "The game could not be started. Try again." },
     );
     const reopened = await cancelPreparation(room.roomId);
-    if (reopened.ok) setLobby((previous) => ({ ...previous, room: reopened.room }));
+    if (reopened.ok) setLobby((previous) => adoptRoom(previous, reopened.room));
   }, [room, setLobby, refused]);
 
   const invite = useCallback(
@@ -300,20 +294,25 @@ export default function LobbyPage() {
     if (result.ok && row) send({ type: "INVITE", userId: row.user.userId });
   }, [needRoomFor, run, send]);
 
+  // In a room the question is answered: gone, and not asked again after it.
+  const inRoom = room !== null;
+  useEffect(() => {
+    if (inRoom) setNeedRoomFor(null);
+  }, [inRoom]);
+
   if (!me) return null;
 
-  const openRoom = (event: FormEvent) => {
+  const openRoom = async (event: FormEvent) => {
     event.preventDefault();
-    const name = roomName;
-    setRoomName("");
-    void run(() => createRoom(fetch, name));
+    const result = await run(() => createRoom(fetch, roomName));
+    if (result.ok) setRoomName("");
   };
 
   // Amendment 9 -- rooms are opened on demand, and may be named. Spec 0159:
   // the form sits in the Open Rooms title row (it was beside "Lobby"),
   // hidden while you are in a room, as before.
   const openRoomForm = room ? null : (
-    <form className="pa-panel-actions pa-open-room" onSubmit={openRoom}>
+    <form className="pa-panel-actions pa-open-room" onSubmit={(event) => void openRoom(event)}>
       <input
         className="pa-input"
         value={roomName}
@@ -338,8 +337,7 @@ export default function LobbyPage() {
 
   return (
     <main className="pa-main pa-frame pa-lobby">
-      {/* Behind a game the lobby is out of reach -- of the mouse already, and
-          now of the keyboard too (2026-10-24 review). The game has its own chat. */}
+      {/* In a game you go to /game: nothing of the lobby is shown on the way. */}
       <div className="pa-lobby-page" hidden={!!lobby.match}>
         {/* Spec 0133 (1) -- one title row. Spec 0140 (1): the title
             stands alone -- no count line under it. Spec 0159: Open a room
@@ -462,7 +460,10 @@ function PlayersPanel({
   // offering to undo it at once reads as a mistake: it settles first.
   const [settled, setSettled] = useState<string | null>(null);
   useEffect(() => {
-    if (!outgoingTo) return undefined;
+    if (!outgoingTo) {
+      setSettled(null);
+      return undefined;
+    }
     const timer = window.setTimeout(() => setSettled(outgoingTo), SETTLE_MS);
     return () => window.clearTimeout(timer);
   }, [outgoingTo]);
@@ -899,7 +900,7 @@ function RoomCard({
         <InvitationTop
           roomId={room.roomId}
           roomName={room.name}
-          line={`${host} invited you · your seat is held for you${closes ? ` · ${closes.charAt(0).toLowerCase()}${closes.slice(1)}` : ""}`}
+          line={`${host} invited you · your seat is held for you${closes ? ` · ${lowerFirst(closes)}` : ""}`}
           onAccept={onAccept}
           onDecline={onDecline}
         />
@@ -1189,9 +1190,9 @@ function YourRoom({
   const playing = room.status === "IN_MATCH";
   const guest = room.members.find((m) => !m.isHost) ?? null;
   const other = room.members.find((m) => m.userId !== me) ?? null;
-  // A room left prepared but not started (a tab that died between the
-  // two steps) starts from here too: Start match then only launches.
-  // Spec 0056 — and not while an update waits: the room says why.
+  // Spec 0056 — not while an update waits: the room says why. A room left
+  // prepared but not started (a tab that died between the two steps) offers
+  // Cancel, which opens it again.
   const updating = updateReason(lobby, room);
   const canStart = iHost && room.everyoneReady && !busy && !starting && !updating;
   const decks = [

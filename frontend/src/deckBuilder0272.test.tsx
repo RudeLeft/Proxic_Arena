@@ -240,6 +240,7 @@ describe("spec 0272: the Update window", () => {
     await open();
     expect(text()).toContain("2 cards changed since it was put in Deck Depot");
     fireEvent.click(screen.getByText("Put in Deck Depot"));
+    await settle();
     expect(text()).toContain(
       "Red Burn is already in Deck Depot. 2 cards changed since it was put there.",
     );
@@ -259,6 +260,7 @@ describe("spec 0272: the Update window", () => {
     shown = deck({ origin: fromDepot, changed: 0 });
     await open();
     fireEvent.click(screen.getByText("Put in Deck Depot"));
+    await settle();
     expect(text()).toContain(
       "The cards are the same, so updating Red Burn keeps its record (12-4).",
     );

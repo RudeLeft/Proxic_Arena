@@ -18,8 +18,8 @@
 // same as before). Cleared at sign-out.
 
 const KEY = "proxic.avatars";
-/** Only a name of the owner's set; anything else is the default picture (as lobby.ts reads PLAYERS). */
-const NAME = /^avatar-\d{2,3}$/;
+/** Only a name of the owner's set ("avatar-07" to "avatar-132"); anything else is the default picture. */
+export const AVATAR_NAME = /^avatar-\d{2,3}$/;
 
 const known = new Map<string, string | null>(read());
 
@@ -28,7 +28,7 @@ function read(): [string, string | null][] {
     const kept = JSON.parse(sessionStorage.getItem(KEY) ?? "{}") as unknown;
     if (typeof kept !== "object" || kept === null) return [];
     return Object.entries(kept as Record<string, unknown>).flatMap(([userId, avatar]) =>
-      avatar === null || (typeof avatar === "string" && NAME.test(avatar))
+      avatar === null || (typeof avatar === "string" && AVATAR_NAME.test(avatar))
         ? [[userId, avatar] as [string, string | null]]
         : [],
     );
@@ -55,7 +55,7 @@ export function learnAvatars(
   let changed = false;
   for (const [userId, avatar] of entries) {
     if (!userId) continue;
-    const name = typeof avatar === "string" && NAME.test(avatar) ? avatar : null;
+    const name = typeof avatar === "string" && AVATAR_NAME.test(avatar) ? avatar : null;
     if (known.get(userId) === name && known.has(userId)) continue;
     known.set(userId, name);
     changed = true;

@@ -10,7 +10,7 @@ import { apiFetch, type AuthState } from "./auth";
 import { endEarly } from "./early";
 
 let seen: AuthState;
-let signOut: (reason?: "expired") => Promise<void>;
+let signOut: ReturnType<typeof useAuth>["signOut"];
 function See() {
   const auth = useAuth();
   seen = auth.state;
@@ -74,9 +74,9 @@ describe("a session ended from elsewhere", () => {
   });
 
   it("signing out yourself says nothing of the kind; the notice's button does", async () => {
-    await act(() => signOut());
+    await act(async () => void (await signOut()));
     expect(seen).toEqual({ status: "anonymous" });
-    await act(() => signOut("expired"));
+    await act(async () => void (await signOut("expired")));
     expect(seen).toEqual({ status: "anonymous", reason: "expired" });
   });
 });

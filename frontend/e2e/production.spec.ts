@@ -49,7 +49,7 @@ import {
   settlePregame,
   wordsOf,
 } from "./match-helpers";
-import { WholeBoards } from "../src/delta";
+import { WholeBoards } from "../src/test-boards";
 import { shooter } from "./game-kit";
 
 test.describe.configure({ timeout: 2_700_000 });

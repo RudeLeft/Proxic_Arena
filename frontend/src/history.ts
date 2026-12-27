@@ -50,33 +50,3 @@ export function withHistory(
   }
   return { state, history };
 }
-
-/**
- * The server's rule (`BoardHistory.kt` `trim`), for tools and tests that
- * play boards into a page as the server now sends them (the jumps check's
- * JUMPS_HISTORY_ONCE): [state] trimmed to what a page holding [held] lacks,
- * and what that page holds once it takes it. The page never calls it.
- */
-export function trimHistory(
-  held: HeldHistory | undefined,
-  state: Record<string, unknown>,
-): { sent: Record<string, unknown>; held: HeldHistory } {
-  const sent: Record<string, unknown> = { ...state };
-  const kept: Record<string, number> = {};
-  const holds: Record<string, readonly unknown[]> = {};
-  for (const key of HISTORY_KEYS) {
-    const now = Array.isArray(state[key]) ? (state[key] as unknown[]) : [];
-    holds[key] = now;
-    const had = held?.[key] ?? [];
-    let m = Math.min(had.length, now.length);
-    while (m > 0 && JSON.stringify(had.slice(had.length - m)) !== JSON.stringify(now.slice(0, m)))
-      m -= 1;
-    if (m === 0) continue;
-    kept[key] = m;
-    const rest = now.slice(m);
-    if (rest.length > 0) sent[key] = rest;
-    else delete sent[key];
-  }
-  if (Object.keys(kept).length > 0) sent["kept"] = kept;
-  return { sent, held: holds };
-}

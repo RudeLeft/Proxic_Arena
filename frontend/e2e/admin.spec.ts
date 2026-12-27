@@ -545,7 +545,7 @@ test("force close asks first, and the player in the room is told", async ({ brow
     await rooms.getByRole("button", { name: "Close Room" }).click();
     // Spec 0115 (F-0115-C, W3-009): the page's own sentence, really clicked.
     await expect(done(admin)).toContainText(
-      "Admin Closes This is closed. Both players were told an administrator closed it.",
+      /Admin Closes This is closed\. .+ was told an administrator closed it\./,
     );
     await expect(admin.locator(".pa-admin-message")).not.toContainText("Done.");
     await admin.screenshot({ path: "test-results/seen/0115-force-closed.png" });

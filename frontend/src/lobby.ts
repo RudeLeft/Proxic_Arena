@@ -16,7 +16,9 @@ import { NETWORK_FAILURE, apiFetch } from "./auth";
 import { primedFetch } from "./early";
 import { REACTIONS } from "./chatEmoji";
 import { onPageBack, pageIsLeaving } from "./pageLife";
+import { AVATAR_NAME } from "./knownAvatars";
 import { otherProtocol } from "./protocol";
+import { asFilled } from "./read";
 import { serverIsNewer } from "./updateReload";
 import { minutesLeft } from "./dates";
 import { countWords } from "./words";
@@ -330,6 +332,13 @@ export interface VoiceYou {
   roomId: string | null;
 }
 
+/** One piece of news: what kind it is, for how its card reads, and its sentence. */
+export interface LobbyNews {
+  /** An invitation declined; your request to join ended; a request to you taken back; renamed. */
+  kind: "declined" | "requestEnded" | "takenBack" | "renamed";
+  text: string;
+}
+
 export interface LobbyState {
   connection: ConnectionState;
   presence: PresenceUser[];
@@ -369,7 +378,7 @@ export interface LobbyState {
    * your request to join". Spec 0050 — queued oldest first, never replaced;
    * the page takes each off as it shows it as a card.
    */
-  news: string[];
+  news: LobbyNews[];
   setupProblem: SetupProblem | null;
   /**
    * Owner report 2026-10-21: a ROOM message sent just before you left
@@ -490,7 +499,7 @@ function asVoiceYou(raw: unknown): VoiceYou | null {
   return {
     linked: body["linked"] === true,
     where: where === "LOBBY" || where === "TABLE" || where === "OTHER" ? where : "NONE",
-    roomId: asString(body["roomId"]),
+    roomId: asFilled(body["roomId"]),
   };
 }
 
@@ -505,9 +514,9 @@ export function asVoice(raw: unknown): VoiceInfo | null {
   const people = (Array.isArray(body["people"]) ? body["people"] : [])
     .map((entry): VoicePerson | null => {
       const person = (entry ?? {}) as Record<string, unknown>;
-      const id = asString(person["id"]);
-      const name = asString(person["name"]);
-      const face = asString(person["face"]);
+      const id = asFilled(person["id"]);
+      const name = asFilled(person["name"]);
+      const face = asFilled(person["face"]);
       if (!id || !name || !face || !face.startsWith("/api/voice/faces/")) return null;
       return { id, name, face };
     })
@@ -515,7 +524,7 @@ export function asVoice(raw: unknown): VoiceInfo | null {
   const tables: Record<string, string> = {};
   for (const entry of Array.isArray(body["tables"]) ? body["tables"] : []) {
     const table = (entry ?? {}) as Record<string, unknown>;
-    const roomId = asString(table["roomId"]);
+    const roomId = asFilled(table["roomId"]);
     const url = discord(table["url"]);
     if (roomId && url) tables[roomId] = url;
   }
@@ -557,7 +566,7 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
     }
 
     case "PRESENCE_LEFT": {
-      const userId = asString(message["userId"]);
+      const userId = asFilled(message["userId"]);
       if (!userId) return state;
       // Spec 0009 — "last seen" starts from the moment they left.
       const lastSeenAt = asTime(message["lastSeenAt"]);
@@ -569,7 +578,7 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
 
     // Spec 0009 — a player went idle, or came back.
     case "PRESENCE_AWAY": {
-      const userId = asString(message["userId"]);
+      const userId = asFilled(message["userId"]);
       if (!userId) return state;
       const awaySince = asTime(message["awaySince"]);
       const presence = state.presence.map((p) => {
@@ -608,40 +617,12 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
 
     case "ROOM": {
       const room = asRoom(message["room"]);
-      if (!room) return state;
-      // A stale ROOM must not overwrite a newer one. Frames arrive
-      // in order on one socket, but a refresh fetches over HTTP at
-      // the same time, and those two can land either way round.
-      if (state.room && state.room.roomId === room.roomId && room.revision < state.room.revision) {
-        return state;
-      }
-      // News about a room you have since left, from before you left.
-      if (state.left && state.left.roomId === room.roomId && room.revision <= state.left.revision) {
-        return state;
-      }
-      // The notice goes too. Every notice here is about something
-      // that was ABOUT to change the room — "Invited Pat", a
-      // refusal — so once the room itself arrives, the notice is
-      // describing the past. Seen on screen: "Invited Pat." sat
-      // above a room Pat had already joined.
-      // Except why a match ended or failed: the room arrives BECAUSE
-      // of it, right after, and wiping it left both players looking
-      // at their room with no word of what happened to the game.
-      return {
-        ...state,
-        room,
-        invitation: null,
-        // Spec 0016 — seated: whatever you asked for is settled.
-        asking: null,
-        // Spec 0019 — a room that moved on (prepared, reopened) is not checking.
-        checking: null,
-        notice: state.notice?.aboutMatch ? state.notice : null,
-      };
+      return room ? adoptRoom(state, room) : state;
     }
 
     case "ROOM_CLOSED":
     case "ROOM_REMOVED": {
-      const roomId = asString(message["roomId"]);
+      const roomId = asFilled(message["roomId"]);
       // Only if it is the room we are actually in. A message about
       // some other room is not a reason to empty this page.
       if (!roomId || state.room?.roomId !== roomId) return state;
@@ -654,20 +635,20 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
         notice: {
           kind: "info",
           errorCode: type,
-          detail: closedBecause(asString(message["reason"])),
+          detail: closedBecause(asFilled(message["reason"])),
         },
       };
     }
 
     case "INVITED": {
-      const roomId = asString(message["roomId"]);
+      const roomId = asFilled(message["roomId"]);
       const from = asPresenceUser(message["from"]);
       if (!roomId || !from) return state;
       // Ignored while you are already in a room: §5.5 means you
       // would have to leave to accept, and a dialog you cannot say
       // yes to is a dialog that should not appear.
       if (state.room) return state;
-      const roomName = asString(message["roomName"]) ?? `${from.displayName}'s room`;
+      const roomName = asFilled(message["roomName"]) ?? `${from.displayName}'s room`;
       return { ...state, invitation: { roomId, roomName, from } };
     }
 
@@ -676,37 +657,41 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
       // so there is no notice; and a new invitation clears the last
       // decline, which is what that note was waiting for.
       const to = asPresenceUser(message["to"]);
-      const roomId = asString(message["roomId"]);
+      const roomId = asFilled(message["roomId"]);
       if (!to || !roomId) return state;
       return { ...state, outgoing: { roomId, to }, declinedBy: null };
     }
 
     case "JOIN_ASKED": {
-      const roomId = asString(message["roomId"]);
+      const roomId = asFilled(message["roomId"]);
       const from = asNamed(message["from"]);
       if (!roomId || !from) return state;
       return { ...state, askedBy: { roomId, from } };
     }
 
     case "JOIN_ASK_SENT": {
-      const roomId = asString(message["roomId"]);
+      const roomId = asFilled(message["roomId"]);
       const host = asNamed(message["host"]);
       if (!roomId || !host) return state;
-      const roomName = asString(message["roomName"]) ?? `${host.displayName}'s room`;
+      const roomName = asFilled(message["roomName"]) ?? `${host.displayName}'s room`;
       return { ...state, asking: { roomId, roomName, host } };
     }
 
     case "INVITATION_ENDED": {
-      const reason = asString(message["reason"]);
-      const direction = asString(message["direction"]);
+      const reason = asFilled(message["reason"]);
+      const direction = asFilled(message["direction"]);
       const other = message["other"] as Record<string, unknown> | undefined;
       if (!reason || !direction) return state;
-      const otherName = asString(other?.["displayName"]);
+      const otherName = asFilled(other?.["displayName"]);
       // Spec 0016 R3 — a request to join, from either side.
       if (message["asked"] === true) {
         if (direction === "FROM_YOU") {
           const ended = requestEnded(reason, otherName);
-          return { ...state, asking: null, news: ended ? [...state.news, ended] : state.news };
+          return {
+            ...state,
+            asking: null,
+            news: ended ? [...state.news, { kind: "requestEnded", text: ended }] : state.news,
+          };
         }
         return { ...state, askedBy: null };
       }
@@ -714,11 +699,14 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
         return {
           ...state,
           outgoing: null,
-          declinedBy: reason === "DECLINED" ? asString(other?.["userId"]) : state.declinedBy,
+          declinedBy: reason === "DECLINED" ? asFilled(other?.["userId"]) : state.declinedBy,
           // Spec 0016 (16) — the host hears a decline, not just a note on the row.
           news:
             reason === "DECLINED"
-              ? [...state.news, `${otherName ?? "They"} declined your invitation`]
+              ? [
+                  ...state.news,
+                  { kind: "declined", text: `${otherName ?? "They"} declined your invitation` },
+                ]
               : state.news,
         };
       }
@@ -731,7 +719,7 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
           ? state.invitationGone
           : [
               ...state.invitationGone,
-              { fromDisplayName: asString(other?.["displayName"]), reason },
+              { fromDisplayName: asFilled(other?.["displayName"]), reason },
             ],
       };
     }
@@ -751,8 +739,8 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
             .filter((s): s is Standing => s !== null)
             .slice(0, 3),
           last: asStanding(message["last"]),
-          belt: asString(message["belt"]),
-          beltDefendBy: asString(message["beltDefendBy"]),
+          belt: asFilled(message["belt"]),
+          beltDefendBy: asFilled(message["beltDefendBy"]),
           beltDefences: typeof message["beltDefences"] === "number" ? message["beltDefences"] : 0,
           results: (Array.isArray(message["results"]) ? message["results"] : [])
             .map(asGameResult)
@@ -763,25 +751,25 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
 
     case "ROOM_CHECKING": {
       // Spec 0019 — the host's Start is checking both decks; both players see it.
-      const roomId = asString(message["roomId"]);
+      const roomId = asFilled(message["roomId"]);
       if (!roomId || state.room?.roomId !== roomId) return state;
       return { ...state, checking: message["checking"] === true ? roomId : null };
     }
 
     case "SETUP_PROBLEM": {
-      const roomId = asString(message["roomId"]);
-      const errorCode = asString(message["errorCode"]);
-      const detail = asString(message["detail"]);
+      const roomId = asFilled(message["roomId"]);
+      const errorCode = asFilled(message["errorCode"]);
+      const detail = asFilled(message["detail"]);
       if (!roomId || !errorCode || !detail) return state;
       return { ...state, setupProblem: { roomId, errorCode, detail } };
     }
 
     case "MATCH": {
-      const matchId = asString(message["matchId"]);
-      const status = asString(message["status"]);
+      const matchId = asFilled(message["matchId"]);
+      const status = asFilled(message["status"]);
       if (!matchId || !status) return state;
       const participants = asMatchSeats(message["participants"]);
-      const failureCode = asString(message["failureCode"]);
+      const failureCode = asFilled(message["failureCode"]);
 
       if (status === "ENDED" || status === "FAILED_RUNTIME") {
         // §6.151 — the game is over. The match STAYS on screen,
@@ -860,12 +848,15 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
       return {
         ...state,
         renamedTo: name,
-        news: [...state.news, `An administrator changed your display name to ${name}.`],
+        news: [
+          ...state.news,
+          { kind: "renamed", text: `An administrator changed your display name to ${name}.` },
+        ],
       };
     }
 
     // Spec 0056 — "Update waiting" switched on or off, to every page; said
-    // again on connect while it is on.
+    // on every connect, on or off.
     case "UPDATE_WAITING":
       return typeof message["on"] === "boolean"
         ? { ...state, updateWaiting: message["on"] }
@@ -885,14 +876,18 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
       return { ...state, connection: "ended" };
 
     case "ERROR": {
-      const errorCode = asString(message["errorCode"]);
-      const detail = asString(message["detail"]);
+      const errorCode = asFilled(message["errorCode"]);
+      const detail = asFilled(message["detail"]);
       if (!errorCode || !detail) return state;
       // Spec 0016 — answering a request that has just ended.
       // Spec 0114 W2-156: the host did not ask, so the server's "That
       // request is no longer open." is the wrong reader's sentence.
       if (errorCode === "INVITATION_GONE" && state.askedBy && !state.invitation) {
-        return { ...state, askedBy: null, news: [...state.news, REQUEST_TAKEN_BACK] };
+        return {
+          ...state,
+          askedBy: null,
+          news: [...state.news, { kind: "takenBack", text: REQUEST_TAKEN_BACK }],
+        };
       }
       // Accepting a moment too late: said the way a withdrawal is,
       // because to the player it is one (canvas note on WITHDRAWN).
@@ -912,6 +907,36 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
     default:
       return state;
   }
+}
+
+/**
+ * Your room as the server sent it, on the socket or as the answer to a
+ * request: the one way a room reaches the page. The two can land either way
+ * round, so an older one never replaces a newer one, nor brings back a room
+ * this page has left since.
+ */
+export function adoptRoom(state: LobbyState, room: RoomView): LobbyState {
+  if (state.room?.roomId === room.roomId && room.revision < state.room.revision) return state;
+  if (state.left?.roomId === room.roomId && room.revision <= state.left.revision) return state;
+  return {
+    ...state,
+    room,
+    invitation: null,
+    // Spec 0016 — seated: whatever you asked for is settled.
+    asking: null,
+    // Spec 0019 — a room that moved on (prepared, reopened) is not checking.
+    checking: null,
+    notice: gameNews(state.notice),
+  };
+}
+
+/**
+ * What stays of [notice] once a room or a request has moved on: only why a
+ * game ended or did not start. The room comes back because of it, right
+ * after. Anything else was about something that has happened since.
+ */
+export function gameNews(notice: Notice | null): Notice | null {
+  return notice?.aboutMatch ? notice : null;
 }
 
 /** Spec 0114 W2-156 — what the host hears when a request ended before they answered it. */
@@ -939,8 +964,8 @@ function requestEnded(reason: string, host: string | null): string | null {
 function asNamed(value: unknown): { userId: string; displayName: string } | null {
   if (typeof value !== "object" || value === null) return null;
   const v = value as Record<string, unknown>;
-  const userId = asString(v["userId"]);
-  const displayName = asString(v["displayName"]);
+  const userId = asFilled(v["userId"]);
+  const displayName = asFilled(v["displayName"]);
   return userId && displayName ? { userId, displayName } : null;
 }
 
@@ -962,7 +987,7 @@ function matchFailed(code: string | null): string {
 
 /** A match message's result (MATCH, and spec 0067's MATCH_ENDED for spectators). */
 export function asOutcome(message: Record<string, unknown>): MatchOutcome | null {
-  const kind = asString(message["outcome"]);
+  const kind = asFilled(message["outcome"]);
   if (!kind) return null;
   const seat = message["winningSeat"];
   const turn = message["endedOnTurn"];
@@ -971,7 +996,7 @@ export function asOutcome(message: Record<string, unknown>): MatchOutcome | null
     // Absent for a draw and for a failure. Absent is not seat zero.
     winningSeat: typeof seat === "number" ? seat : null,
     endedOnTurn: typeof turn === "number" ? turn : 0,
-    reason: asString(message["reason"]),
+    reason: asFilled(message["reason"]),
     concededSeat: typeof message["concededSeat"] === "number" ? message["concededSeat"] : null,
     lossReason: typeof message["lossReason"] === "string" ? message["lossReason"] : null,
   };
@@ -983,10 +1008,10 @@ function asMatchSeats(value: unknown): MatchSeatView[] {
   for (const entry of value) {
     if (typeof entry !== "object" || entry === null) continue;
     const row = entry as Record<string, unknown>;
-    const userId = asString(row["userId"]);
+    const userId = asFilled(row["userId"]);
     const seatNumber = row["seatNumber"];
     if (!userId || typeof seatNumber !== "number") continue;
-    seats.push({ userId, seatNumber, deckName: asString(row["deckName"]) });
+    seats.push({ userId, seatNumber, deckName: asFilled(row["deckName"]) });
   }
   return seats;
 }
@@ -1031,25 +1056,20 @@ function closedBecause(reason: string | null): string {
 // showing a member with no name is harder to diagnose than a page
 // showing no member.
 
-function asString(value: unknown): string | null {
-  return typeof value === "string" && value.length > 0 ? value : null;
-}
-
 function asPresenceUser(value: unknown): PresenceUser | null {
   if (typeof value !== "object" || value === null) return null;
   const v = value as Record<string, unknown>;
-  const userId = asString(v["userId"]);
-  const displayName = asString(v["displayName"]);
+  const userId = asFilled(v["userId"]);
+  const displayName = asFilled(v["displayName"]);
   if (!userId || !displayName) return null;
-  const avatar = asString(v["avatar"]);
+  const avatar = asFilled(v["avatar"]);
   const awaySince = asTime(v["awaySince"]);
   const lastSeenAt = asTime(v["lastSeenAt"]);
   return {
     userId,
     displayName,
     // Only a name of the owner's set; anything else is the default picture.
-    // "avatar-07" .. "avatar-132" (owner 2026-10-28: three digits past 99).
-    ...(avatar && /^avatar-\d{2,3}$/.test(avatar) ? { avatar } : {}),
+    ...(avatar && AVATAR_NAME.test(avatar) ? { avatar } : {}),
     ...(awaySince ? { awaySince } : {}),
     ...(lastSeenAt ? { lastSeenAt } : {}),
   };
@@ -1057,14 +1077,14 @@ function asPresenceUser(value: unknown): PresenceUser | null {
 
 /** A moment the server named, or null when it is not one. */
 function asTime(value: unknown): string | null {
-  const text = asString(value);
+  const text = asFilled(value);
   return text && !Number.isNaN(Date.parse(text)) ? text : null;
 }
 
 function asStanding(value: unknown): Standing | null {
   if (typeof value !== "object" || value === null) return null;
   const row = value as Record<string, unknown>;
-  const userId = asString(row["userId"]);
+  const userId = asFilled(row["userId"]);
   const wins = row["wins"];
   const games = row["games"];
   if (!userId || typeof wins !== "number" || typeof games !== "number") return null;
@@ -1074,8 +1094,8 @@ function asStanding(value: unknown): Standing | null {
 function asGameResult(value: unknown): GameResult | null {
   if (typeof value !== "object" || value === null) return null;
   const row = value as Record<string, unknown>;
-  const winner = asString(row["winner"]);
-  const loser = asString(row["loser"]);
+  const winner = asFilled(row["winner"]);
+  const loser = asFilled(row["loser"]);
   if (!winner || !loser) return null;
   const turn = row["turn"];
   return {
@@ -1098,8 +1118,8 @@ function sortPresence(users: PresenceUser[]): PresenceUser[] {
 
 function asChatLine(message: Record<string, unknown>): ChatLine | null {
   const from = asPresenceUser(message["from"]);
-  const text = asString(message["text"]);
-  const id = asString(message["messageId"]);
+  const text = asFilled(message["text"]);
+  const id = asFilled(message["messageId"]);
   // Spec 0158 — a deleted line has no words, only its place.
   const deleted = message["deleted"] === true;
   if (!from || !id || (!text && !deleted)) return null;
@@ -1108,9 +1128,9 @@ function asChatLine(message: Record<string, unknown>): ChatLine | null {
     fromUserId: from.userId,
     displayName: from.displayName,
     text: deleted ? "" : (text ?? ""),
-    sentAt: asString(message["sentAt"]) ?? "",
+    sentAt: asFilled(message["sentAt"]) ?? "",
   };
-  const editedAt = asString(message["editedAt"]);
+  const editedAt = asFilled(message["editedAt"]);
   if (editedAt && !deleted) line.editedAt = editedAt;
   if (deleted) line.deleted = true;
   const reactions = asReactions(message["reactions"]);
@@ -1171,7 +1191,7 @@ function chatHistory(state: LobbyState, message: Record<string, unknown>): Lobby
 
 /** Spec 0158 — a line's new words, or its deletion, on the list the server names. */
 function chatChanged(state: LobbyState, message: Record<string, unknown>): LobbyState {
-  const lineId = asString(message["lineId"]);
+  const lineId = asFilled(message["lineId"]);
   if (!lineId) return state;
   const key = message["scope"] === "game" ? "gameChat" : "chat";
   const lines = state[key];
@@ -1184,12 +1204,12 @@ function chatChanged(state: LobbyState, message: Record<string, unknown>): Lobby
     delete changed.reactions;
     delete changed.editedAt;
   } else {
-    const text = asString(message["text"]);
+    const text = asFilled(message["text"]);
     if (!text || line.deleted) return state;
     changed = {
       ...line,
       text,
-      editedAt: asString(message["editedAt"]) ?? new Date().toISOString(),
+      editedAt: asFilled(message["editedAt"]) ?? new Date().toISOString(),
     };
   }
   const next = lines.slice();
@@ -1199,8 +1219,8 @@ function chatChanged(state: LobbyState, message: Record<string, unknown>): Lobby
 
 /** Spec 0007 — put a reaction on a line, or take it back. */
 function react(state: LobbyState, message: Record<string, unknown>): LobbyState {
-  const lineId = asString(message["lineId"]);
-  const emoji = asString(message["emoji"]);
+  const lineId = asFilled(message["lineId"]);
+  const emoji = asFilled(message["emoji"]);
   const from = asPresenceUser(message["from"]);
   if (!lineId || !emoji || !from || !REACTIONS.includes(emoji)) return state;
   const on = message["on"] !== false;
@@ -1226,15 +1246,15 @@ function asDirectory(value: unknown): DirectoryRoom[] {
   for (const entry of value) {
     if (typeof entry !== "object" || entry === null) continue;
     const v = entry as Record<string, unknown>;
-    const roomId = asString(v["roomId"]);
-    const hostUserId = asString(v["hostUserId"]);
+    const roomId = asFilled(v["roomId"]);
+    const hostUserId = asFilled(v["hostUserId"]);
     if (!roomId || !hostUserId) continue;
     const seats: DirectorySeat[] = [];
     for (const seat of Array.isArray(v["seats"]) ? (v["seats"] as unknown[]) : []) {
       if (typeof seat !== "object" || seat === null) continue;
       const s = seat as Record<string, unknown>;
-      const userId = asString(s["userId"]);
-      const displayName = asString(s["displayName"]);
+      const userId = asFilled(s["userId"]);
+      const displayName = asFilled(s["displayName"]);
       if (!userId || !displayName) continue;
       seats.push({
         seatNumber: typeof s["seatNumber"] === "number" ? s["seatNumber"] : 0,
@@ -1246,16 +1266,16 @@ function asDirectory(value: unknown): DirectoryRoom[] {
     }
     rooms.push({
       roomId,
-      name: asString(v["name"]) ?? "A room",
+      name: asFilled(v["name"]) ?? "A room",
       hostUserId,
-      status: asString(v["status"]) ?? "OPEN",
+      status: asFilled(v["status"]) ?? "OPEN",
       desiredPlayerCount: typeof v["desiredPlayerCount"] === "number" ? v["desiredPlayerCount"] : 2,
       seats: seats.sort((a, b) => a.seatNumber - b.seatNumber),
-      clearsAt: asString(v["clearsAt"]),
-      warnsAt: asString(v["warnsAt"]),
+      clearsAt: asFilled(v["clearsAt"]),
+      warnsAt: asFilled(v["warnsAt"]),
       held: asHold(v["held"]),
       spectatable: v["spectatable"] === true,
-      updateClosesAt: asString(v["updateClosesAt"]),
+      updateClosesAt: asFilled(v["updateClosesAt"]),
     });
   }
   return rooms;
@@ -1270,19 +1290,19 @@ function asHold(value: unknown): RoomHold | null {
 function asRoom(value: unknown): RoomView | null {
   if (typeof value !== "object" || value === null) return null;
   const v = value as Record<string, unknown>;
-  const roomId = asString(v["roomId"]);
-  const hostUserId = asString(v["hostUserId"]);
+  const roomId = asFilled(v["roomId"]);
+  const hostUserId = asFilled(v["hostUserId"]);
   if (!roomId || !hostUserId) return null;
   const members = Array.isArray(v["members"])
     ? (v["members"] as unknown[]).map(asMember).filter((m): m is RoomMemberView => m !== null)
     : [];
   return {
     roomId,
-    name: asString(v["name"]) ?? "Your room",
+    name: asFilled(v["name"]) ?? "Your room",
     hostUserId,
-    presetId: asString(v["presetId"]) ?? "",
+    presetId: asFilled(v["presetId"]) ?? "",
     desiredPlayerCount: typeof v["desiredPlayerCount"] === "number" ? v["desiredPlayerCount"] : 0,
-    status: asString(v["status"]) ?? "OPEN",
+    status: asFilled(v["status"]) ?? "OPEN",
     revision: typeof v["revision"] === "number" ? v["revision"] : 0,
     everyoneReady: v["everyoneReady"] === true,
     members: members.sort((a, b) => a.seatNumber - b.seatNumber),
@@ -1299,8 +1319,8 @@ function asMember(value: unknown): RoomMemberView | null {
     ready: v["ready"] === true,
     isHost: v["isHost"] === true,
     deckSelected: v["deckSelected"] === true,
-    selectedDeckId: asString(v["selectedDeckId"]),
-    selectedDeckName: asString(v["selectedDeckName"]),
+    selectedDeckId: asFilled(v["selectedDeckId"]),
+    selectedDeckName: asFilled(v["selectedDeckName"]),
     // P11-E5 -- said by the room data: a name of the set, or the default face.
     ...("avatar" in v ? { avatar: user.avatar ?? null } : {}),
   };
@@ -1324,6 +1344,7 @@ const RECONNECT_DELAYS: readonly number[] = [500, 1000, 2000, 4000, 8000, 15000]
  * "Connected" all that time. The server answers PING with PONG.
  */
 export const PING_MS = 20_000;
+const PING = JSON.stringify({ type: "PING" });
 export const QUIET_MS = 45_000;
 
 /**
@@ -1354,6 +1375,21 @@ const ASLEEP_MS = 90_000;
 
 /** The server's close for "not signed in" (§3.80): reconnecting cannot fix it. */
 const POLICY_CLOSE = 1008;
+
+/** What waits for an answer, and the message the server says each again with on every connection. */
+const WAITING = [
+  ["INVITED", "invitation"],
+  ["INVITATION_SENT", "outgoing"],
+  ["JOIN_ASK_SENT", "asking"],
+  ["JOIN_ASKED", "askedBy"],
+] as const;
+
+/** After a reconnect: what was not said again ([said], by message) ended while this page was away. */
+function onlyStanding(state: LobbyState, said: ReadonlySet<unknown>): LobbyState {
+  const next = { ...state };
+  for (const [type, key] of WAITING) if (!said.has(type)) next[key] = null;
+  return next;
+}
 
 /**
  * Open /ws/user and reduce it into lobby state -- and keep it open.
@@ -1406,6 +1442,10 @@ export function connectLobby(
     // P11-E13 — the first PING since anything was last heard, and the last beat.
     let asked: number | null = null;
     let beatAt = Date.now();
+    // On a reconnect, until the server has said all it says on connecting: the
+    // messages heard so far. It reads what this page sends only after that, so
+    // the answer to a PING sent at once marks the end of it.
+    let said: Set<unknown> | null = null;
 
     // Silence: lost, and the connection let go.
     const silent = () => {
@@ -1445,7 +1485,11 @@ export function connectLobby(
       heard = Date.now();
       beatAt = heard;
       onState((previous) => ({ ...previous, connection: "open" }));
-      if (again) options.onReopen?.();
+      if (again) {
+        said = new Set();
+        socket.send(PING);
+        options.onReopen?.();
+      }
       beat = setInterval(() => {
         if (closedByUs) {
           if (beat !== null) clearInterval(beat);
@@ -1461,7 +1505,7 @@ export function connectLobby(
           return;
         }
         try {
-          socket.send(JSON.stringify({ type: "PING" }));
+          socket.send(PING);
         } catch {
           // The silence check catches a socket that cannot send.
         }
@@ -1494,6 +1538,14 @@ export function connectLobby(
       if (otherProtocol(message)) return serverIsNewer();
       if (message["type"] === "SESSION_ENDED") ended = true;
       onState((previous) => reduceLobby(previous, message));
+      if (said === null) return;
+      if (message["type"] !== "PONG") {
+        said.add(message["type"]);
+        return;
+      }
+      const standing = said;
+      said = null;
+      onState((previous) => onlyStanding(previous, standing));
     });
 
     // A browser fires "close" after every failed or lost connection,
@@ -1558,7 +1610,8 @@ export async function catchUp(
   const room = await currentRoomAnswer(fetchFn);
   if (room.ok) apply((previous) => adoptCurrentRoom(previous, room.room));
 
-  const match = await matchAnswer("/api/matches/current", fetchFn);
+  const now = await matchAnswer("/api/matches/current", fetchFn);
+  const match = now.ok ? now.match : null;
   if (match) {
     apply((previous) => reduceLobby(previous, { ...match, type: "MATCH" }));
     return;
@@ -1566,17 +1619,13 @@ export async function catchUp(
   const shown = current().match;
   if (!shown || shown.status === "ENDED" || shown.status === "FAILED_RUNTIME") return;
   const ended = await matchAnswer(`/api/matches/${encodeURIComponent(shown.matchId)}`, fetchFn);
-  if (ended) apply((previous) => reduceLobby(previous, { ...ended, type: "MATCH" }));
+  const last = ended.ok ? ended.match : null;
+  if (last) apply((previous) => reduceLobby(previous, { ...last, type: "MATCH" }));
 }
 
 /** The room the server says you are in now; null when none. */
 export function adoptCurrentRoom(state: LobbyState, room: RoomView | null): LobbyState {
-  if (room) {
-    if (state.room && state.room.roomId === room.roomId && state.room.revision >= room.revision) {
-      return state;
-    }
-    return { ...state, room };
-  }
+  if (room) return adoptRoom(state, room);
   if (!state.room) return state;
   return {
     ...state,
@@ -1586,8 +1635,9 @@ export function adoptCurrentRoom(state: LobbyState, room: RoomView | null): Lobb
   };
 }
 
-async function currentRoomAnswer(
-  fetchFn: typeof fetch,
+/** §5.139 — the room you are in (null: none), or that the server did not say. */
+export async function currentRoomAnswer(
+  fetchFn: typeof fetch = primedFetch,
 ): Promise<{ ok: true; room: RoomView | null } | { ok: false }> {
   try {
     const response = await apiFetch("/api/rooms/current", {}, fetchFn);
@@ -1599,18 +1649,23 @@ async function currentRoomAnswer(
   }
 }
 
+/** The game at [path] as the server sent it (null: none), or that the server did not say. */
 async function matchAnswer(
   path: string,
   fetchFn: typeof fetch,
-): Promise<Record<string, unknown> | null> {
+): Promise<{ ok: true; match: Record<string, unknown> | null } | { ok: false }> {
   try {
     const response = await apiFetch(path, {}, fetchFn);
-    if (!response.ok) return null;
+    if (!response.ok) return { ok: false };
     const body = (await response.json()) as Record<string, unknown>;
     const match = body["match"];
-    return typeof match === "object" && match !== null ? (match as Record<string, unknown>) : null;
+    return {
+      ok: true,
+      match:
+        typeof match === "object" && match !== null ? (match as Record<string, unknown>) : null,
+    };
   } catch {
-    return null;
+    return { ok: false };
   }
 }
 
@@ -1630,43 +1685,46 @@ export interface RoomFailure {
 
 export type RoomResult = { ok: true; room: RoomView } | { ok: false; failure: RoomFailure };
 
-async function roomCall(
+/** Ask, and read the answer: its body, or why not ([fallback] when the server gave no words). */
+async function call(
   path: string,
   init: RequestInit,
-  fetchFn: typeof fetch = fetch,
-): Promise<RoomResult> {
-  let response: Response;
-  try {
-    response = await apiFetch(path, init, fetchFn);
-  } catch {
-    return {
-      ok: false,
-      failure: NETWORK_FAILURE,
-    };
-  }
-
+  fetchFn: typeof fetch,
+  fallback = "That did not work.",
+): Promise<{ ok: true; body: Record<string, unknown> } | { ok: false; failure: RoomFailure }> {
+  const response = await apiFetch(path, init, fetchFn).catch(() => null);
+  if (!response) return { ok: false, failure: NETWORK_FAILURE };
   const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
-  if (!response.ok) {
-    return {
-      ok: false,
-      failure: {
-        errorCode: asString(body["errorCode"]) ?? "REQUEST_FAILED",
-        detail: asString(body["detail"]) ?? "That did not work.",
-        ...(Array.isArray(body["seats"])
-          ? { seats: body["seats"] as { userId: string; needsAttention: boolean }[] }
-          : {}),
-      },
-    };
-  }
+  if (response.ok) return { ok: true, body };
+  return {
+    ok: false,
+    failure: {
+      errorCode: asFilled(body["errorCode"]) ?? "REQUEST_FAILED",
+      detail: asFilled(body["detail"]) ?? fallback,
+      ...(Array.isArray(body["seats"])
+        ? { seats: body["seats"] as { userId: string; needsAttention: boolean }[] }
+        : {}),
+    },
+  };
+}
 
-  const room = asRoom(body["room"]);
-  if (!room) {
-    return {
-      ok: false,
-      failure: { errorCode: "MALFORMED_RESPONSE", detail: "The server's answer made no sense." },
-    };
-  }
-  return { ok: true, room };
+const MALFORMED: RoomFailure = {
+  errorCode: "MALFORMED_RESPONSE",
+  detail: "The server's answer made no sense.",
+};
+
+async function roomCall(...asked: Parameters<typeof call>): Promise<RoomResult> {
+  const answer = await call(...asked);
+  if (!answer.ok) return answer;
+  const room = asRoom(answer.body["room"]);
+  return room ? { ok: true, room } : { ok: false, failure: MALFORMED };
+}
+
+async function matchCall(...asked: Parameters<typeof call>): Promise<MatchResult> {
+  const answer = await call(...asked);
+  if (!answer.ok) return answer;
+  const match = asMatch(answer.body["match"]);
+  return match ? { ok: true, match } : { ok: false, failure: MALFORMED };
 }
 
 const JSON_HEADERS = { "Content-Type": "application/json" };
@@ -1816,38 +1874,17 @@ export async function prepareMatch(
   // a request unanswered for 30 s. Asked again from the same revision, it joins
   // the check already running, so the room is never left locked with nobody
   // waiting for it.
-  let response: Response | null = null;
-  for (let asked = 0; asked < 3 && !response; asked += 1) {
-    response = await apiFetch(
+  const ask = () =>
+    roomCall(
       `/api/rooms/${roomId}/prepare-match?expectedRoomRevision=${revision}`,
       { method: "POST" },
       fetchFn,
-    ).catch(() => null);
-  }
-  if (!response) return { ok: false, failure: NETWORK_FAILURE };
-
-  const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
-  if (!response.ok) {
-    return {
-      ok: false,
-      failure: {
-        errorCode: asString(body["errorCode"]) ?? "REQUEST_FAILED",
-        detail: asString(body["detail"]) ?? "The game could not be prepared.",
-        ...(Array.isArray(body["seats"])
-          ? { seats: body["seats"] as { userId: string; needsAttention: boolean }[] }
-          : {}),
-      },
-    };
-  }
-
-  const room = asRoom(body["room"]);
-  if (!room) {
-    return {
-      ok: false,
-      failure: { errorCode: "MALFORMED_RESPONSE", detail: "The server's answer made no sense." },
-    };
-  }
-  return { ok: true, room };
+      "The game could not be prepared.",
+    );
+  let result = await ask();
+  for (let again = 0; again < 2 && !result.ok && result.failure === NETWORK_FAILURE; again += 1)
+    result = await ask();
+  return result;
 }
 
 /**
@@ -1868,7 +1905,7 @@ export async function fetchMatchSetupId(
     const body = (await response.json()) as Record<string, unknown>;
     const setup = body["setup"];
     if (typeof setup !== "object" || setup === null) return null;
-    return asString((setup as Record<string, unknown>)["setupId"]);
+    return asFilled((setup as Record<string, unknown>)["setupId"]);
   } catch {
     return null;
   }
@@ -1883,46 +1920,13 @@ type MatchResult = { ok: true; match: MatchView } | { ok: false; failure: RoomFa
  * the preset. §6.10 is explicit about it, and the reason is that a
  * client which can name its own seat can name somebody else's.
  */
-export async function launchMatch(
-  setupId: string,
-  fetchFn: typeof fetch = fetch,
-): Promise<MatchResult> {
-  let response: Response;
-  try {
-    response = await apiFetch(
-      "/api/matches",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ setupId }),
-      },
-      fetchFn,
-    );
-  } catch {
-    return {
-      ok: false,
-      failure: NETWORK_FAILURE,
-    };
-  }
-
-  const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
-  if (!response.ok) {
-    return {
-      ok: false,
-      failure: {
-        errorCode: asString(body["errorCode"]) ?? "REQUEST_FAILED",
-        detail: asString(body["detail"]) ?? "The game could not be started.",
-      },
-    };
-  }
-  const match = asMatch(body["match"]);
-  if (!match) {
-    return {
-      ok: false,
-      failure: { errorCode: "MALFORMED_RESPONSE", detail: "The server's answer made no sense." },
-    };
-  }
-  return { ok: true, match };
+export function launchMatch(setupId: string, fetchFn: typeof fetch = fetch): Promise<MatchResult> {
+  return matchCall(
+    "/api/matches",
+    { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ setupId }) },
+    fetchFn,
+    "The game could not be started.",
+  );
 }
 
 /**
@@ -1932,37 +1936,13 @@ export async function launchMatch(
  * forbids it controlling a worker, so there is no pid, path or
  * handle here and the server decides what ending it means.
  */
-export async function abandonMatch(
-  matchId: string,
-  fetchFn: typeof fetch = fetch,
-): Promise<MatchResult> {
-  let response: Response;
-  try {
-    response = await apiFetch(`/api/matches/${matchId}/abandon`, { method: "POST" }, fetchFn);
-  } catch {
-    return {
-      ok: false,
-      failure: NETWORK_FAILURE,
-    };
-  }
-
-  const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
-  if (!response.ok) {
-    return {
-      ok: false,
-      failure: {
-        errorCode: asString(body["errorCode"]) ?? "REQUEST_FAILED",
-        detail: asString(body["detail"]) ?? "The game could not be abandoned.",
-      },
-    };
-  }
-  const match = asMatch(body["match"]);
-  return match
-    ? { ok: true, match }
-    : {
-        ok: false,
-        failure: { errorCode: "MALFORMED_RESPONSE", detail: "The server's answer made no sense." },
-      };
+export function abandonMatch(matchId: string, fetchFn: typeof fetch = fetch): Promise<MatchResult> {
+  return matchCall(
+    `/api/matches/${matchId}/abandon`,
+    { method: "POST" },
+    fetchFn,
+    "The game could not be abandoned.",
+  );
 }
 
 /**
@@ -1971,55 +1951,32 @@ export async function abandonMatch(
  * asked (a network error: no conclusion).
  */
 export async function stillInGame(matchId: string): Promise<boolean | null> {
-  try {
-    const response = await apiFetch("/api/matches/current", {}, fetch);
-    if (!response.ok) return null;
-    const body = (await response.json()) as Record<string, unknown>;
-    return asMatch(body["match"])?.matchId === matchId;
-  } catch {
-    return null;
-  }
+  const now = await currentMatchAnswer(fetch);
+  return now.ok ? now.match?.matchId === matchId : null;
 }
 
-/** §6.114 — asked on load, so a refresh lands you back in the match. */
-export async function fetchCurrentMatch(
+/**
+ * §6.114 — the game you are in (null: none), or that the server did not say.
+ * Asked on load, so a refresh lands you back in it.
+ */
+export async function currentMatchAnswer(
   fetchFn: typeof fetch = primedFetch,
-): Promise<MatchView | null> {
-  try {
-    const response = await apiFetch("/api/matches/current", {}, fetchFn);
-    if (!response.ok) return null;
-    const body = (await response.json()) as Record<string, unknown>;
-    return asMatch(body["match"]);
-  } catch {
-    return null;
-  }
+): Promise<{ ok: true; match: MatchView | null } | { ok: false }> {
+  const now = await matchAnswer("/api/matches/current", fetchFn);
+  return now.ok ? { ok: true, match: asMatch(now.match) } : now;
 }
 
 function asMatch(value: unknown): MatchView | null {
   if (typeof value !== "object" || value === null) return null;
   const row = value as Record<string, unknown>;
-  const matchId = asString(row["matchId"]);
-  const status = asString(row["status"]);
+  const matchId = asFilled(row["matchId"]);
+  const status = asFilled(row["status"]);
   if (!matchId || !status) return null;
   return {
     matchId,
     status,
-    failureCode: asString(row["failureCode"]),
+    failureCode: asFilled(row["failureCode"]),
     participants: asMatchSeats(row["participants"]),
     outcome: asOutcome(row),
   };
-}
-
-/** §5.139 — asked on load, so a refresh lands you back in the room. */
-export async function fetchCurrentRoom(
-  fetchFn: typeof fetch = primedFetch,
-): Promise<RoomView | null> {
-  try {
-    const response = await apiFetch("/api/rooms/current", {}, fetchFn);
-    if (!response.ok) return null;
-    const body = (await response.json()) as Record<string, unknown>;
-    return asRoom(body["room"]);
-  } catch {
-    return null;
-  }
 }

@@ -13,6 +13,8 @@ import { isRebalanced, REBALANCED_LINE, realName, realWords } from "./cardNames"
 import { CardWords } from "./cardPicture";
 import { SharpCard, closeUpOf, fetchAhead } from "./closeUp";
 import type { DeckEntryView } from "./decks";
+import { usePageWindow } from "./pageWindow";
+import { counted } from "./words";
 
 export function CardZoom({
   cards,
@@ -42,8 +44,8 @@ export function CardZoom({
     onIndex((index + by + cards.length) % cards.length);
   };
 
+  usePageWindow(dialog, onClose, dialog);
   useEffect(() => {
-    dialog.current?.focus();
     // The page behind stays where it is while the close-up is open.
     const before = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -84,26 +86,8 @@ export function CardZoom({
         tabIndex={-1}
         ref={dialog}
         onKeyDown={(event) => {
-          if (event.key === "Escape") {
-            event.stopPropagation();
-            onClose();
-          } else if (event.key === "ArrowLeft") {
-            step(-1);
-          } else if (event.key === "ArrowRight") {
-            step(1);
-          } else if (event.key === "Tab") {
-            // Focus stays in the close-up while it is open.
-            const stops = [...(dialog.current?.querySelectorAll<HTMLElement>("button") ?? [])];
-            const first = stops[0];
-            const last = stops[stops.length - 1];
-            if (event.shiftKey && document.activeElement === first) {
-              event.preventDefault();
-              last?.focus();
-            } else if (!event.shiftKey && document.activeElement === last) {
-              event.preventDefault();
-              first?.focus();
-            }
-          }
+          if (event.key === "ArrowLeft") step(-1);
+          else if (event.key === "ArrowRight") step(1);
         }}
       >
         <button type="button" className="pa-zoom-close" onClick={onClose} title="Close">
@@ -162,7 +146,7 @@ export function CardZoom({
           <span className="pa-zoom-meta">
             {meta
               ? meta(card, index)
-              : `${card.quantity} ${card.quantity === 1 ? "copy" : "copies"} · ${index + 1} of ${cards.length}`}
+              : `${counted(card.quantity, "copy")} · ${index + 1} of ${cards.length}`}
           </span>
           {card.backArtUrl && (
             <button

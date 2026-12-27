@@ -32,7 +32,7 @@ import {
   SOON,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
-import { WholeBoards } from "../src/delta";
+import { WholeBoards } from "../src/test-boards";
 import { kindOf, stepOf } from "./game-kit";
 
 test.describe.configure({ timeout: 900_000 });

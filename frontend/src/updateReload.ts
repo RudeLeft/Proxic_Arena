@@ -5,8 +5,8 @@
 // which the new server no longer has: the owner saw "Unable to preload CSS
 // for /assets/CHD7CQ2m.css" on the live site after updating to 1.45.0.
 // Reloading picks up the new build. Once only: if it reloaded for this less
-// than RELOAD_WINDOW_MS ago, the error screen shows instead, so it can
-// never loop.
+// than RELOAD_WINDOW_MS ago, or this browser won't remember that it did, the
+// error screen shows instead (it has a Reload button), so it can never loop.
 
 const KEY = "proxic:reloaded-for-update";
 export const RELOAD_WINDOW_MS = 60_000;
@@ -19,19 +19,13 @@ export function looksLikeUpdate(error: unknown): boolean {
   );
 }
 
-/** Reload once for an update; false when it already did, just now. */
+/** Reload once for an update; false when it already did, just now, or can't tell. */
 export function reloadForUpdate(now = Date.now()): boolean {
-  let last = 0;
   try {
-    last = Number(sessionStorage.getItem(KEY) ?? 0);
-  } catch {
-    // Storage blocked: reload anyway, once per page load.
-  }
-  if (now - last < RELOAD_WINDOW_MS) return false;
-  try {
+    if (now - Number(sessionStorage.getItem(KEY) ?? 0) < RELOAD_WINDOW_MS) return false;
     sessionStorage.setItem(KEY, String(now));
   } catch {
-    // As above.
+    return false;
   }
   window.location.reload();
   return true;

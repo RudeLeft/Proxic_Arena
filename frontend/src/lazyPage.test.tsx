@@ -43,7 +43,7 @@ describe("a page fetched when first opened", () => {
       .mockResolvedValue({ default: Hall });
     const Page = lazyPage(load);
     render(
-      <ErrorBoundary fallback={(_, again) => <button onClick={again}>Try Again</button>}>
+      <ErrorBoundary>
         <Page />
       </ErrorBoundary>,
     );

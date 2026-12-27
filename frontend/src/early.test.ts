@@ -16,6 +16,7 @@ import {
   forgetAhead,
   lobbyUrl,
   preloadGame,
+  gameNotStarted,
   gameStarting,
   preloadPages,
   primedFetch,
@@ -248,6 +249,36 @@ describe("with the hint", () => {
       document.head.querySelector('link[href$=".png"]')!.dispatchEvent(new Event("load"));
     }
     await done;
+  });
+
+  it("a start the server refused: the rest is fetched ahead after all", async () => {
+    document.head.innerHTML = `<script type="application/json" id="pa-early">${JSON.stringify({
+      files: ["assets/game.js", "assets/more.js"],
+      pages: { "/game": [0, 1] },
+    })}</script>`;
+    const link = () => document.head.querySelector("link");
+    void preloadGame();
+    await vi.waitFor(() => expect(link()?.getAttribute("href")).toBe("/assets/game.js"));
+    gameStarting();
+    link()!.dispatchEvent(new Event("load"));
+    await new Promise((ok) => setTimeout(ok, 0));
+    expect(link()).toBeNull();
+    gameNotStarted();
+    await vi.waitFor(() => expect(link()?.getAttribute("href")).toBe("/assets/more.js"));
+  });
+
+  it("a page's file that failed is asked for again the next time", () => {
+    document.head.innerHTML = `<script type="application/json" id="pa-early">${JSON.stringify({
+      files: ["assets/hall.js"],
+      pages: { "/hall": [0] },
+    })}</script>`;
+    const links = () => document.head.querySelectorAll("link").length;
+    preloadPages(["/hall"]);
+    expect(links()).toBe(1);
+    document.head.querySelector("link")!.dispatchEvent(new Event("error"));
+    expect(links()).toBe(0);
+    preloadPages(["/hall"]);
+    expect(links()).toBe(1);
   });
 
   it("P11-E6: every common symbol has a picture file", () => {

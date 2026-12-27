@@ -7,6 +7,7 @@
 
 import type { DeckSummary } from "./decks";
 import type { PictureSize } from "./pictureSizes";
+import { capital } from "./words";
 
 const files = import.meta.glob<string>("./assets/deck-icons/*.webp", {
   eager: true,
@@ -203,8 +204,7 @@ export function iconOf(deck: Pick<DeckSummary, "icon" | "colors">): string {
 
 /** "storm-orb" -> "Storm orb", the icon's name as the picker shows it. */
 export function iconWords(name: string): string {
-  const words = name.replace(/-/g, " ");
-  return words.charAt(0).toUpperCase() + words.slice(1);
+  return capital(name.replace(/-/g, " "));
 }
 
 /**

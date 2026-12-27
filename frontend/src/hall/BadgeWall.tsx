@@ -12,7 +12,7 @@ import {
   type WallFilter,
 } from "../hallBadges";
 import { Glyph } from "../hallSymbols";
-import { ICON } from "../lobbyView";
+import { ICON } from "../pictureSizes";
 import type { People } from "../people";
 import { countWords } from "../words";
 

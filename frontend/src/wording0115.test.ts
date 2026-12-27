@@ -123,11 +123,18 @@ describe("spec 0115: the Admin page's words", () => {
     ).toBe("Stopped · the rules engine stopped");
   });
 
+  it("Force Close: only who was in the room was told", () => {
+    expect(forceClosedText("Pat's room", false, ["Pat"])).toBe(
+      "Pat's room is closed. Pat was told an administrator closed it.",
+    );
+    expect(forceClosedText("Pat's room", false, [])).toBe("Pat's room is closed.");
+  });
+
   it("W3-009 and W3-017 Force close's own sentence, the game said when there was one", () => {
-    expect(forceClosedText("Pat's room", false)).toBe(
+    expect(forceClosedText("Pat's room", false, ["Pat", "Ash"])).toBe(
       "Pat's room is closed. Both players were told an administrator closed it.",
     );
-    expect(forceClosedText("Pat's room", true)).toBe(
+    expect(forceClosedText("Pat's room", true, ["Pat", "Ash"])).toBe(
       "Pat's room is closed. The game in it ended with no winner. Both players were told an administrator closed it.",
     );
   });

@@ -12,12 +12,14 @@
 // for that release. The server decides who may switch it (administrators,
 // with the CSRF token).
 
-import { useCallback, useEffect, useState } from "react";
-import { LoadFailed } from "./LoadState";
+import { useState } from "react";
+import { LoadFailed, usePolled } from "./LoadState";
+import { Notice } from "./Notice";
 import {
   fetchUpdateWaiting,
   runningGameText,
   setUpdateWaiting,
+  toneClass,
   updateHeadline,
   waitingRoomText,
   type UpdateWaitingState,
@@ -30,40 +32,20 @@ const IDLE_MS = 30_000;
 export function UpdateWaitingPanel() {
   const [state, setState] = useState<UpdateWaitingState | null>(null);
   const [busy, setBusy] = useState(false);
-  /** Spec 0240 — the latest read failed. */
-  const [failed, setFailed] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   // When the panel last read the server: the rooms' "closes in" counts from it.
   const [now, setNow] = useState(0);
 
-  const read = useCallback(async () => {
-    const fresh = await fetchUpdateWaiting();
-    setFailed(fresh === null);
-    if (fresh) {
-      setState(fresh);
-      setNow(Date.now());
-    }
-  }, []);
-
+  const take = (fresh: UpdateWaitingState) => {
+    setState(fresh);
+    setNow(Date.now());
+  };
   const on = state?.on === true;
-  // P11-E7 — not while the browser tab is hidden; at once on coming back.
-  useEffect(() => {
-    void read();
-    const timer = window.setInterval(
-      () => {
-        if (!document.hidden) void read();
-      },
-      on ? WAITING_MS : IDLE_MS,
-    );
-    const shown = () => {
-      if (!document.hidden) void read();
-    };
-    document.addEventListener("visibilitychange", shown);
-    return () => {
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", shown);
-    };
-  }, [read, on]);
+  const {
+    failed,
+    again: read,
+    drop,
+  } = usePolled(() => fetchUpdateWaiting(), take, on ? WAITING_MS : IDLE_MS);
 
   const toggle = async () => {
     setBusy(true);
@@ -71,8 +53,8 @@ export function UpdateWaitingPanel() {
     const result = await setUpdateWaiting(!on);
     setBusy(false);
     if (result.ok) {
-      setState(result.state);
-      setNow(Date.now());
+      drop();
+      take(result.value);
     } else setProblem(result.message);
   };
 
@@ -107,12 +89,7 @@ export function UpdateWaitingPanel() {
             <span>{state === null ? "—" : on ? "On" : "Off"}</span>
           </label>
         </div>
-        {problem && (
-          <p className="pa-notice pa-notice-bad">
-            <span className="pa-notice-mark" />
-            <span className="pa-notice-text">{problem}</span>
-          </p>
-        )}
+        {problem && <Notice text={problem} />}
         {state === null &&
           (failed ? (
             <LoadFailed text="The games and rooms could not be loaded." onRetry={read} />
@@ -121,11 +98,7 @@ export function UpdateWaitingPanel() {
           ))}
         {headline && (
           <p className="pa-admin-update-state">
-            <span
-              className={`pa-status-word ${headline.safe ? "pa-status-word-ok" : "pa-status-word-warn"}`}
-            >
-              {headline.text}
-            </span>
+            <span className={toneClass(headline.safe ? "ok" : "warn")}>{headline.text}</span>
           </p>
         )}
         {state?.stopping && (

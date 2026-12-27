@@ -6,8 +6,10 @@
 // Each line stays on one line at 1920 x 1080 (owner: "make sure the lines
 // dont awkwardly cut to a second line"); admin-cards.spec.ts measures it.
 
-import { useCallback, useEffect, useState } from "react";
-import { LoadFailed } from "./LoadState";
+import { useState } from "react";
+import { LoadFailed, usePolled } from "./LoadState";
+import { Notice } from "./Notice";
+import { toneClass } from "./admin";
 import {
   cardListLines,
   checkCardListNow,
@@ -30,30 +32,18 @@ const IDLE_MS = 30_000;
 
 export function CardsPanel() {
   const [state, setState] = useState<CardListState | null>(null);
-  const [failed, setFailed] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const read = useCallback(async () => {
-    const fresh = await fetchCardList();
-    setFailed(fresh === null);
-    if (fresh) {
-      setState(fresh);
-      shareCardList(fresh);
-    }
-  }, []);
-
-  const checking = state?.updating === true;
-  useEffect(() => {
-    void read();
-    const timer = window.setInterval(
-      () => {
-        if (!document.hidden) void read();
-      },
-      checking ? CHECKING_MS : IDLE_MS,
-    );
-    return () => window.clearInterval(timer);
-  }, [read, checking]);
+  const take = (fresh: CardListState) => {
+    setState(fresh);
+    shareCardList(fresh);
+  };
+  const {
+    failed,
+    again: read,
+    drop,
+  } = usePolled(() => fetchCardList(), take, state?.updating ? CHECKING_MS : IDLE_MS);
 
   const checkNow = async () => {
     setBusy(true);
@@ -61,8 +51,8 @@ export function CardsPanel() {
     const result = await checkCardListNow();
     setBusy(false);
     if (result.ok) {
-      setState(result.state);
-      shareCardList(result.state);
+      drop();
+      take(result.value);
     } else {
       setProblem(result.message);
       void read();
@@ -74,17 +64,7 @@ export function CardsPanel() {
     <section className="pa-admin-panel pa-admin-cards">
       <div className="pa-panel-head">
         <h2 className="pa-panel-title">Card List</h2>
-        {lines && (
-          <span
-            className={
-              lines.tone === "plain"
-                ? "pa-status-word"
-                : `pa-status-word pa-status-word-${lines.tone}`
-            }
-          >
-            {lines.word}
-          </span>
-        )}
+        {lines && <span className={toneClass(lines.tone)}>{lines.word}</span>}
         <span className="pa-admin-cards-gap" />
         {state?.on !== false && (
           <button
@@ -106,26 +86,18 @@ export function CardsPanel() {
           ))}
         {lines &&
           (lines.failed ? (
-            <p className="pa-notice pa-notice-bad pa-admin-cards-line">
-              <span className="pa-notice-mark" />
-              <span className="pa-notice-text">{lines.line}</span>
-            </p>
+            <Notice className="pa-admin-cards-line" text={lines.line} />
           ) : (
             <p className="pa-admin-cards-line">{lines.line}</p>
           ))}
         {lines && <p className="pa-admin-cards-next">{lines.next}</p>}
-        {problem && (
-          <p className="pa-notice pa-notice-bad pa-admin-cards-line">
-            <span className="pa-notice-mark" />
-            <span className="pa-notice-text">{problem}</span>
-          </p>
-        )}
+        {problem && <Notice className="pa-admin-cards-line" text={problem} />}
       </div>
     </section>
   );
 }
 
-/** How often the pictures panel re-reads itself while the copy runs, and otherwise. */
+/** How often the pictures panel re-reads itself while the copy runs. */
 const COPYING_MS = 5_000;
 
 /**
@@ -135,32 +107,21 @@ const COPYING_MS = 5_000;
  */
 export function PicturesPanel() {
   const [state, setState] = useState<PictureCopyState | null>(null);
-  const [failed, setFailed] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const read = useCallback(async () => {
-    const fresh = await fetchPictureCopy();
-    setFailed(fresh === null);
-    if (fresh) {
-      setState(fresh);
-      sharePictureCopy(fresh);
-    }
-  }, []);
-
+  const take = (fresh: PictureCopyState) => {
+    setState(fresh);
+    sharePictureCopy(fresh);
+  };
   // Running, or about to (just resumed, or a retry due): read often.
   const copying =
     state?.running === true || (state?.on === true && !state.stoppedBy && state.done < state.total);
-  useEffect(() => {
-    void read();
-    const timer = window.setInterval(
-      () => {
-        if (!document.hidden) void read();
-      },
-      copying ? COPYING_MS : IDLE_MS,
-    );
-    return () => window.clearInterval(timer);
-  }, [read, copying]);
+  const {
+    failed,
+    again: read,
+    drop,
+  } = usePolled(() => fetchPictureCopy(), take, copying ? COPYING_MS : IDLE_MS);
 
   const press = async (what: "stop" | "resume") => {
     setBusy(true);
@@ -168,8 +129,8 @@ export function PicturesPanel() {
     const result = await pressPictureCopy(what);
     setBusy(false);
     if (result.ok) {
-      setState(result.state);
-      sharePictureCopy(result.state);
+      drop();
+      take(result.value);
     } else {
       setProblem(result.message);
       void read();
@@ -181,17 +142,7 @@ export function PicturesPanel() {
     <section className="pa-admin-panel pa-admin-pictures">
       <div className="pa-panel-head">
         <h2 className="pa-panel-title">Card Pictures</h2>
-        {lines && (
-          <span
-            className={
-              lines.tone === "plain"
-                ? "pa-status-word"
-                : `pa-status-word pa-status-word-${lines.tone}`
-            }
-          >
-            {lines.word}
-          </span>
-        )}
+        {lines && <span className={toneClass(lines.tone)}>{lines.word}</span>}
         <span className="pa-admin-pictures-gap" />
         {lines?.button && (
           <button
@@ -211,12 +162,7 @@ export function PicturesPanel() {
           ) : (
             <p className="pa-admin-pictures-next">Reading the picture copy…</p>
           ))}
-        {lines?.notice && (
-          <p className="pa-notice pa-notice-bad pa-admin-pictures-line">
-            <span className="pa-notice-mark" />
-            <span className="pa-notice-text">{lines.notice}</span>
-          </p>
-        )}
+        {lines?.notice && <Notice className="pa-admin-pictures-line" text={lines.notice} />}
         {lines && <p className="pa-admin-pictures-line">{lines.line}</p>}
         {lines?.bar && (
           <div className="pa-picture-progress">
@@ -237,12 +183,7 @@ export function PicturesPanel() {
             ))}
           </div>
         )}
-        {problem && (
-          <p className="pa-notice pa-notice-bad pa-admin-pictures-line">
-            <span className="pa-notice-mark" />
-            <span className="pa-notice-text">{problem}</span>
-          </p>
-        )}
+        {problem && <Notice className="pa-admin-pictures-line" text={problem} />}
       </div>
     </section>
   );

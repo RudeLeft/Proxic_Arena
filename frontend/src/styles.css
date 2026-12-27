@@ -1,4 +1,4 @@
-/* Foundation UI styling — PHASE_01 1.68. Diagnostic, not the game. */
+/* What every page stands on: the colour list, the faces, and the plain look of page elements. */
 
 /* Spec 0234 (Decision 102 S2 A) -- the one colour list on every page, so the page
    buttons wear the game's gold by the game's own names; since spec 0260 part 2c a
@@ -233,24 +233,6 @@ button:hover:not(:disabled, .gs-win-btn, .gs-win-tile) {
 input[type="file"] {
   color: var(--muted);
   font-size: var(--pa-size-base);
-}
-
-.card img {
-  width: 100%;
-  border-radius: var(--radius-8);
-  display: block;
-  background: var(--c-slate-4);
-}
-
-.card figcaption {
-  font-size: var(--pa-size-md);
-  color: var(--muted);
-  margin-top: var(--space-4);
-  line-height: 1.3;
-}
-
-.card {
-  margin: 0;
 }
 
 /* Authentication — PHASE_03 §3.65. */

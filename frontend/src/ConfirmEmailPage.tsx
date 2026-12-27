@@ -10,7 +10,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useAuth } from "./AuthContext";
-import { apiFetch } from "./auth";
+import { apiFetch, fetchAuthState } from "./auth";
 import { LinkNotChecked, type NotChecked } from "./LinkNotChecked";
 import logo from "./assets/logo-840.webp";
 import "./shell/base.css";
@@ -60,12 +60,20 @@ export function ConfirmEmailPage() {
       .catch(() => setStage({ kind: "unchecked", why: { reached: false } }));
   }, [token, tries]);
 
-  // Signed in here as the same player: the page's own copy of you changes too.
-  const me = state.status === "authenticated" ? state.user : null;
+  // Whoever is signed in here may be another player than the link's, so the
+  // page asks the server for their own address again.
+  const me = state.status === "authenticated";
+  const done = stage.kind === "done";
   useEffect(() => {
-    if (stage.kind === "done" && me && me.email !== stage.email)
-      setUser({ ...me, email: stage.email });
-  }, [stage, me, setUser]);
+    if (!done || !me) return undefined;
+    let left = false;
+    void fetchAuthState().then((now) => {
+      if (!left && now.status === "authenticated") setUser(now.user);
+    });
+    return () => {
+      left = true;
+    };
+  }, [done, me, setUser]);
 
   return (
     <main className="pa-signin pa-signin-steady">

@@ -138,7 +138,13 @@ const serve = () =>
     vi.fn((url: string) =>
       Promise.resolve(
         new Response(
-          JSON.stringify(url === "/api/decks" ? { mine: [], sharedWithMe: [] } : { room: null }),
+          JSON.stringify(
+            url === "/api/decks"
+              ? { mine: [], sharedWithMe: [] }
+              : {
+                  room: url === "/api/rooms" ? { roomId: "r-new", hostUserId: me.userId } : null,
+                },
+          ),
           { status: url === "/api/decks" || url.startsWith("/api/rooms") ? 200 : 404 },
         ),
       ),

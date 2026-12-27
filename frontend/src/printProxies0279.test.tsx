@@ -91,13 +91,18 @@ let calls: { url: string; method: string; body: unknown }[];
 let plan: PrintPlan;
 let jobs: PrintJob[];
 let reprintStatus: number;
+/** Until then the start of a job is not answered. */
+let starting: Promise<void>;
+let noPrintings: boolean;
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "setTimeout", "clearTimeout"] });
   calls = [];
   plan = rakdos();
   jobs = [];
-  reprintStatus = 204;
+  reprintStatus = 200;
+  starting = Promise.resolve();
+  noPrintings = false;
   vi.stubGlobal(
     "fetch",
     vi.fn((url: string, init?: RequestInit) => {
@@ -105,6 +110,7 @@ beforeEach(() => {
       const body = init?.body ? (JSON.parse(init.body as string) as unknown) : null;
       calls.push({ url, method, body });
       if (url === "/api/print/plan") return reply(plan);
+      if (url.startsWith("/api/cards/printings") && noPrintings) return reply({}, 500);
       if (url.startsWith("/api/cards/printings"))
         return reply({
           name: "Mogg Fanatic",
@@ -122,8 +128,10 @@ beforeEach(() => {
             ...p,
           })),
         });
-      if (url === "/api/print/jobs" && method === "POST") return reply(jobs.shift(), 202);
-      if (url === "/api/print/jobs/j1" && method === "GET") return reply(jobs.shift());
+      if (url === "/api/print/jobs" && method === "POST")
+        return starting.then(() => reply(jobs.shift(), 202));
+      if (url === "/api/print/jobs/j1" && method === "GET")
+        return jobs.length > 0 ? reply(jobs.shift()) : reply({}, 404);
       if (url.endsWith("/printing")) return reply({}, reprintStatus);
       if (method === "DELETE") return Promise.resolve(new Response(null, { status: 204 }));
       return reply({}, 404);
@@ -332,6 +340,68 @@ describe("spec 0279: the print window", () => {
         },
       ],
     });
+    expect(make().disabled).toBe(false);
+  });
+
+  it("a job the server no longer has ends, and says the PDF could not be made", async () => {
+    plan = rakdos([]);
+    jobs = [job("PICTURES", 3, 21, null)];
+    render(<PrintProxies source={working} deckName="Rakdos Goblins" onClose={() => {}} />);
+    await settle();
+    fireEvent.click(make());
+    await settle();
+    await wait(400);
+    expect(screen.getByText("The PDF could not be made. Try again.")).toBeTruthy();
+    expect(make().disabled).toBe(false);
+  });
+
+  it("two presses start one job, and closing before it has started stops it", async () => {
+    plan = rakdos([]);
+    jobs = [job("PICTURES", 0, 21, null)];
+    let answer = () => {};
+    starting = new Promise((done) => (answer = done));
+    const { unmount } = render(
+      <PrintProxies source={working} deckName="Rakdos Goblins" onClose={() => {}} />,
+    );
+    await settle();
+    fireEvent.click(make());
+    fireEvent.click(make());
+    await settle();
+    expect(calls.filter((c) => c.url === "/api/print/jobs")).toHaveLength(1);
+    unmount();
+    answer();
+    await settle();
+    expect(calls.at(-1)).toMatchObject({ method: "DELETE", url: "/api/print/jobs/j1" });
+  });
+
+  it("printings that could not be read say so, and are read again", async () => {
+    noPrintings = true;
+    render(<PrintProxies source={working} deckName="Rakdos Goblins" onClose={() => {}} />);
+    await settle();
+    expect(screen.getByText("The printings could not be loaded.")).toBeTruthy();
+    noPrintings = false;
+    fireEvent.click(screen.getByText("Try Again"));
+    await settle();
+    expect(document.querySelectorAll(".pa-print-tile")).toHaveLength(2);
+  });
+
+  it("an earlier refusal goes when another printing is picked", async () => {
+    reprintStatus = 500;
+    render(
+      <PrintProxies
+        source={{ deckId: "d1", swaps: [] }}
+        deckName="Rakdos Goblins"
+        onClose={() => {}}
+      />,
+    );
+    await settle();
+    plan = rakdos([]);
+    fireEvent.click(screen.getByRole("button", { name: /TMP 190/ }));
+    await settle();
+    reprintStatus = 200;
+    fireEvent.click(screen.getByRole("button", { name: /TPR 137/ }));
+    await settle();
+    expect(screen.queryByText("The server did not answer. Try again.")).toBeNull();
     expect(make().disabled).toBe(false);
   });
 });

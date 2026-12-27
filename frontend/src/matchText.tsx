@@ -5,7 +5,7 @@
 
 import type { Decision, DecisionAbout } from "./match";
 import type { MatchView } from "./lobby";
-import { article, capital, lowerFirst, numberWord, orList } from "./words";
+import { andList, article, capital, lowerFirst, numberWord, orList } from "./words";
 import { fitted } from "./battlefield/actFit";
 
 /**
@@ -30,14 +30,6 @@ export function serverWasUpdated(match: MatchView, stopping = false): boolean {
 }
 
 /**
- * §6.149 — FORGE decided this, and the page only reads it.
- *
- * Nothing here looks at life totals, connections or who left.
- * The winner is a SEAT the server sent; turning it into "you" or
- * a name is the only interpretation allowed, and it uses the
- * participant list the page already holds.
- */
-/**
  * Spec 0172 (Phase 12 Standard 3, Decision 33) -- a game that failed: the
  * Game over banner's sub-line and the result's sentence, word for word as
  * the owner chose them. The admins' record has the details.
@@ -45,6 +37,14 @@ export function serverWasUpdated(match: MatchView, stopping = false): boolean {
 export const FAILED_WORDS =
   "Something went wrong, so this game has no winner. The admins have the details.";
 
+/**
+ * FORGE decided this, and the page only reads it.
+ *
+ * Nothing here looks at life totals, connections or who left.
+ * The winner is a SEAT the server sent; turning it into "you" or
+ * a name is the only interpretation allowed, and it uses the
+ * participant list the page already holds.
+ */
 export function resultText(
   match: MatchView,
   mySeat: number | null,
@@ -72,7 +72,7 @@ export function resultText(
   // §7.55 — a concession, said as one: Forge's result, and who gave up.
   // Spec 0067 -- a spectator is nobody's "you": the players by name.
   const named = mySeat === null && nameOf ? nameOf : null;
-  if (named && outcome.winningSeat !== null) {
+  if (named) {
     // Spec 0113 (W1-132): never "Seat 2".
     const winner = named(outcome.winningSeat) ?? "A player";
     if (outcome.concededSeat !== null) {
@@ -568,8 +568,8 @@ export function cancelWords(about: DecisionAbout | null): {
     };
   }
   const spent = spentWords(about);
-  // Spec 0176 -- what was paid comes first: the act button shows one line
-  // (the whole sentence is its tooltip and its spoken name).
+  // What was paid comes first: the act button shows one line (the whole
+  // sentence is its hover note).
   const paid = about.untap || (about.kept ?? []).length > 0;
   // Spec 0203 (Decision 73) -- paying for an "unless": not paying is a
   // choice, and the line says what then happens ("Giant Growth is countered.").
@@ -658,14 +658,8 @@ export function spentWords(about: DecisionAbout): string {
   const stays =
     kept.length === 1
       ? `${kept[0]}'s mana stays in your pool.`
-      : `${about.untap ? "mana" : "Mana"} from ${andWords(kept)} stays in your pool.`;
+      : `${about.untap ? "mana" : "Mana"} from ${andList(kept)} stays in your pool.`;
   return about.untap ? `What you tapped untaps; ${stays}` : stays;
-}
-
-/** "A", "A and B", "A, B and C". */
-function andWords(names: readonly string[]): string {
-  if (names.length <= 1) return names[0] ?? "";
-  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
 /**
@@ -699,7 +693,7 @@ const TITLE_MOST = 40;
  * artifact, enchantment, or land" run on (`readNoun` decides).
  */
 const NOUN_END =
-  /\s(?:gets?|gains?|deals?|reveals?|loses?|until|to|and|can't|becomes?|has|have|with|that|this|from|on|in|for)\b|\s?\(|[.;]|$/;
+  /\s(?:gets?|gains?|deals?|reveals?|loses?|until|to|and(?!\/or (?!up ))|each|can't|becomes?|has|have|with|that|this|from|on|in|for)\b|\s?\(|[.;]|$/;
 const WORD = String.raw`[\w'-]+`;
 /** Spec 0245 -- "target player draw a card" ("may have target player draw ..."): the player, not what they do. */
 const PLAYER_ACTS =
@@ -739,9 +733,49 @@ export function readNoun(after: string, one: boolean): string | null {
   return phrase;
 }
 
-/** Spec 0113 (W1-023) -- a target count in our words: digits since spec 0232 ("up to 2"). */
+const COUNTS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+/** Each "target" of a sentence, with the count and the "other" said right before it. */
+const TARGET =
+  /(?:\b(any number of|one or more|one,? two,? or three|(?:one|two) or (?:two|three)|up to (?:twice |that )?\w+|X|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+)?(?:\b(an)?(other)\s+)?\btarget\b/gi;
+
+/** The fewest and the most a said count allows; null when only the game knows ("X", "any number of"). */
+function countRange(count: string | undefined): [number | null, number | null] {
+  if (!count) return [1, 1];
+  const said = count.toLowerCase();
+  const numbers = said.split(/[^a-z\d]+/).flatMap((word) => {
+    if (/^\d+$/.test(word)) return [Number(word)];
+    const at = COUNTS.indexOf(word);
+    return at < 0 ? [] : [at + 1];
+  });
+  if (/^(up to|any number)/.test(said)) return [0, numbers[0] ?? null];
+  return [numbers[0] ?? null, / more$/.test(said) ? null : (numbers.at(-1) ?? null)];
+}
+
+/** How many of this question's targets the game asks for. */
+interface TargetCounts {
+  least?: number;
+  most?: number;
+}
+
+/**
+ * The words of the target this question asks for: the first whose count is the
+ * game's own ("Target creature you control fights up to one target creature
+ * you don't control." has two), else the sentence's first.
+ */
+function askedTarget(sentence: string, { least, most }: TargetCounts) {
+  const said = [...sentence.matchAll(TARGET)];
+  const fits = said.find((m) => {
+    const [low, high] = countRange(m[1]);
+    return (low === null || low === least) && (high === null || high === most);
+  });
+  return (most !== undefined && fits) || said[0]!;
+}
+
+/** A target count: the card's own words, a figure in digits (spec 0232, "up to 2"). */
 function countWord(count: string): string {
-  return count.toLowerCase().replace(/\d+/, (n) => numberWord(Number(n)));
+  return lowerFirst(count)
+    .replace(/^x$/, "X")
+    .replace(/\d+/, (n) => numberWord(Number(n)));
 }
 
 /**
@@ -762,7 +796,7 @@ const VERBS =
 export function targetWords(
   prompt: string | null,
   name: string | null,
-  part: { damage?: number; other?: boolean } | null = null,
+  part: ({ damage?: number; other?: boolean } & TargetCounts) | null = null,
 ): TargetWords | null {
   if (!prompt) return null;
   let sentence = prompt.trim();
@@ -773,7 +807,7 @@ export function targetWords(
   if (name) sentence = sentence.replace(/^(It|it) /, `${name} `);
   if (!/\btarget\b/i.test(sentence)) return null;
 
-  // What to choose: the words after the first "target" (or "any target").
+  // What to choose: the words after this question's "target" (or "any target").
   let hint: string;
   let one: string | null = null;
   if (part?.other && /\bany (?:other )?target\b/i.test(sentence)) {
@@ -781,12 +815,16 @@ export function targetWords(
   } else if (/\bany target\b/i.test(sentence)) {
     hint = "Choose any target.";
   } else {
-    const at = sentence.search(/\btarget\b/i);
-    const after = sentence.slice(at + "target ".length);
-    const count = /\b(two|three|four|five|\d+|up to \w+) target\b/i.exec(sentence)?.[1];
+    const asked = askedTarget(sentence, part ?? {});
+    const after = sentence.slice(asked.index + asked[0].length).trimStart();
+    const count = asked[1];
     const other = /\banother target\b/i.test(sentence);
     const noun = readNoun(after, !count || /^(up to )?one$/i.test(count));
-    const lead = count ? `${countWord(count)} target` : other ? "another target" : "a target";
+    const lead = count
+      ? `${countWord(count)} ${asked[3] ? "other " : ""}target`
+      : other
+        ? "another target"
+        : "a target";
     if (!count && !other && noun) one = noun;
     hint =
       noun === null
@@ -809,10 +847,8 @@ export function targetWords(
       action = action.slice(4);
     }
     action = action.replace(/^(\w+?)(ies|e?s)\b/, (whole, stem: string, end: string) => {
-      if (end === "ies") return VERBS.test(`${stem}y`) ? `${stem}y` : whole;
-      return VERBS.test(stem + (end === "es" ? "e" : ""))
-        ? stem + (end === "es" && !/^(gain|get|deal|draw|put)/i.test(stem) ? "e" : "")
-        : whole;
+      const verbs = end === "ies" ? [`${stem}y`] : end === "es" ? [`${stem}e`, stem] : [stem];
+      return verbs.find((verb) => VERBS.test(verb)) ?? whole;
     });
   }
   optional ||= /\bmay\b/i.test(said);
@@ -1013,7 +1049,7 @@ export function shortQuestion(
     found.find((f) => f.may) ?? found.find((f) => f.verb === "choose") ?? found[0] ?? null;
   if (!pick) return null;
   const words = first.slice(pick.at, pick.stop);
-  const title = words.charAt(0).toUpperCase() + words.slice(1);
+  const title = capital(words);
   if (title.length >= ASKED_MOST) return null;
   let line = `${first.slice(0, pick.object)}one${first.slice(pick.stop)}`.trim();
   if (!/[.?!]$/.test(line)) line = `${line}.`;

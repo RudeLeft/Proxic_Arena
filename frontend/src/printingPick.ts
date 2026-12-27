@@ -116,7 +116,7 @@ export const hasBack = (layout: string | null) =>
     layout ?? "",
   );
 
-/** "Eternal Masters · 2016 · No. 138": where a printing is from. */
+/** "Eternal Masters · 2016": where a printing is from; its number stands beside it. */
 export function printingFacts(printing: WindowPrinting): string {
   return [printing.setName ?? printing.set.toUpperCase(), printing.released?.slice(0, 4)]
     .filter(Boolean)

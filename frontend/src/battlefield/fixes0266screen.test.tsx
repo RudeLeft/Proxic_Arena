@@ -19,7 +19,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { reduceMatch, type MatchState } from "../match";
 import { endLifeSteps } from "./lifeTicks";
-import { wordsOf } from "../test-renders";
+import { wordsOf } from "../test-screen";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 

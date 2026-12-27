@@ -5,7 +5,7 @@ import { arrowKeys } from "../arrowKeys";
 import { Avatar } from "../avatars";
 import type { Hall, HallLatest, HallRecord, HallRivalry, HallSeason } from "../hall";
 import { Glyph } from "../hallSymbols";
-import { ICON } from "../lobbyView";
+import { ICON } from "../pictureSizes";
 import { BLANK, type People } from "../people";
 import { countWords, signed } from "../words";
 import { Ago } from "./clock";

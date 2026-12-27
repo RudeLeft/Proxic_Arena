@@ -7,14 +7,14 @@
 // daily clean-up (server deck/ProxyRoutes.kt).
 
 import { apiFetch } from "./auth";
-import type { WorkingLine } from "./workingDecks";
+import { asJson, type WorkingLine } from "./workingDecks";
 
-export interface PrintCount {
+interface PrintCount {
   name: string;
   copies: number;
 }
 
-export interface PrintBrought {
+interface PrintBrought {
   name: string;
   /** The cards that make it, named: "Krenko, Mob Boss". */
   makers: string;
@@ -54,7 +54,7 @@ export interface PrintPlan {
   layouts: SheetLayout[];
 }
 
-export type PrintStage = "PICTURES" | "LAYOUT" | "READY" | "FAILED" | "CANCELLED";
+type PrintStage = "PICTURES" | "LAYOUT" | "READY" | "FAILED" | "CANCELLED";
 
 export interface PrintJob {
   jobId: string;
@@ -92,12 +92,6 @@ export interface Ticks {
   brought: boolean;
 }
 
-const json = (body: unknown): RequestInit => ({
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify(body),
-});
-
 const said = async (response: Response, fallback: string) => {
   try {
     return ((await response.json()) as { detail?: string }).detail ?? fallback;
@@ -112,7 +106,7 @@ export async function printPlan(
   fetchFn: typeof fetch = fetch,
 ): Promise<PrintPlan | null> {
   try {
-    const response = await apiFetch("/api/print/plan", json(source), fetchFn);
+    const response = await apiFetch("/api/print/plan", asJson("POST", source), fetchFn);
     return response.ok ? ((await response.json()) as PrintPlan) : null;
   } catch {
     return null;
@@ -135,7 +129,11 @@ export async function startPrint(
   fetchFn: typeof fetch = fetch,
 ): Promise<{ job: PrintJob } | { problem: string }> {
   try {
-    const response = await apiFetch("/api/print/jobs", json({ ...source, ...ticks }), fetchFn);
+    const response = await apiFetch(
+      "/api/print/jobs",
+      asJson("POST", { ...source, ...ticks }),
+      fetchFn,
+    );
     if (response.ok) return { job: (await response.json()) as PrintJob };
     return { problem: await said(response, LOST) };
   } catch {
@@ -143,13 +141,14 @@ export async function startPrint(
   }
 }
 
-/** How the job is getting on; null when the server did not answer. */
+/** How the job is getting on; "gone" when the server does not have it any more, null when it did not answer. */
 export async function printJob(
   id: string,
   fetchFn: typeof fetch = fetch,
-): Promise<PrintJob | null> {
+): Promise<PrintJob | "gone" | null> {
   try {
     const response = await apiFetch(`/api/print/jobs/${id}`, {}, fetchFn);
+    if (response.status === 404) return "gone";
     return response.ok ? ((await response.json()) as PrintJob) : null;
   } catch {
     return null;
@@ -161,7 +160,7 @@ export async function cancelPrint(id: string, fetchFn: typeof fetch = fetch): Pr
   try {
     await apiFetch(`/api/print/jobs/${id}`, { method: "DELETE" }, fetchFn);
   } catch {
-    // Closing the window stops it on the server's next look too.
+    // Not told, the server makes the PDF to its end; the daily clean-up takes it.
   }
 }
 
@@ -180,7 +179,7 @@ export async function saveDepotPrinting(
   fetchFn: typeof fetch = fetch,
 ): Promise<"saved" | "notOwner" | { problem: string }> {
   try {
-    const response = await apiFetch(`/api/decks/${deckId}/printing`, json(swap), fetchFn);
+    const response = await apiFetch(`/api/decks/${deckId}/printing`, asJson("POST", swap), fetchFn);
     if (response.ok) return "saved";
     if (response.status === 409) return "notOwner";
     return { problem: await said(response, LOST) };

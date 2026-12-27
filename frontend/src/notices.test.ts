@@ -66,16 +66,22 @@ describe("the words", () => {
   });
 
   it("each piece of news says what to do next", () => {
-    expect(newsOf("Pat declined your invitation")).toEqual({
+    expect(newsOf({ kind: "declined", text: "Pat declined your invitation" })).toEqual({
       label: "Invitation",
       title: "Pat declined your invitation.",
       line: "Your room is still open. Invite someone else from Players.",
     });
-    expect(newsOf("RudeLeft declined your request to join").line).toBe(
-      "You can ask again, or open your own room.",
-    );
+    expect(
+      newsOf({ kind: "requestEnded", text: "RudeLeft declined your request to join" }).line,
+    ).toBe("You can ask again, or open your own room.");
+    // Told to the host, who did not ask: nothing to ask again.
+    expect(
+      newsOf({ kind: "takenBack", text: "The player took back their request to join." }).line,
+    ).toBeUndefined();
     // Spec 0041 Amendment 3 — a rename is its own news, in one sentence.
-    expect(newsOf("An administrator changed your display name to Patty.")).toEqual({
+    expect(
+      newsOf({ kind: "renamed", text: "An administrator changed your display name to Patty." }),
+    ).toEqual({
       label: "Account",
       title: "An administrator changed your display name to Patty.",
     });

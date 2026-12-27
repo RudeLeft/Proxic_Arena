@@ -331,6 +331,62 @@ describe("catching up after a reconnect", () => {
   });
 });
 
+/**
+ * What waits for an answer, after a reconnect. The server sends again what
+ * still stands and says nothing of what ended while the line was down, so the
+ * page lets go of the rest once it has heard everything (its PING answered).
+ */
+describe("an invitation or a request, after the connection was lost", () => {
+  const pat = { userId: "u-pat", displayName: "Pat" };
+  const place = { roomId: "r-1", roomName: "Pat's room" };
+  const invited = { type: "INVITED", ...place, from: pat };
+  const waiting: [string, Record<string, unknown>, (state: LobbyState) => unknown][] = [
+    ["an invitation to you", invited, (s) => s.invitation],
+    ["your invitation", { type: "INVITATION_SENT", roomId: "r-1", to: pat }, (s) => s.outgoing],
+    ["your request to join", { type: "JOIN_ASK_SENT", ...place, host: pat }, (s) => s.asking],
+    ["a request to join your room", { type: "JOIN_ASKED", ...place, from: pat }, (s) => s.askedBy],
+  ];
+  const back = (message: Record<string, unknown>) => {
+    const { now } = lobby();
+    FakeSocket.made[0]!.opened();
+    FakeSocket.made[0]!.says(message);
+    FakeSocket.made[0]!.dropped();
+    vi.advanceTimersByTime(100);
+    const socket = FakeSocket.made[1]!;
+    socket.opened();
+    return { now, socket };
+  };
+
+  it.each(waiting)("%s that ended meanwhile is gone", (_, message, held) => {
+    const { now, socket } = back(message);
+    expect(held(now())).not.toBeNull();
+    socket.says({ type: "PRESENCE", users: [] });
+    socket.says({ type: "PONG" });
+    expect(held(now())).toBeNull();
+    expect(socket.sent).toContain(PING);
+  });
+
+  it.each(waiting)("%s that still stands never leaves the page", (_, message, held) => {
+    const { now, socket } = back(message);
+    expect(held(now())).not.toBeNull();
+    socket.says(message);
+    expect(held(now())).not.toBeNull();
+    socket.says({ type: "PONG" });
+    expect(held(now())).not.toBeNull();
+    // A later answer to a PING is only that.
+    socket.says({ type: "PONG" });
+    expect(held(now())).not.toBeNull();
+  });
+
+  it("one that came after the reconnect stays", () => {
+    const { now, socket } = back({ type: "PRESENCE", users: [] });
+    socket.says({ type: "PONG" });
+    socket.says(invited);
+    socket.says({ type: "PONG" });
+    expect(now().invitation?.roomId).toBe("r-1");
+  });
+});
+
 describe("the game connection", () => {
   function game() {
     let state: MatchState = { ...EMPTY_MATCH };
@@ -402,6 +458,28 @@ describe("the game connection", () => {
     expect(FakeSocket.made).toHaveLength(2);
     FakeSocket.made[1]!.says({ type: "MATCH_HELLO", seat: 0, spectator: true });
     expect(now().connection).toBe("open");
+  });
+
+  it("a concession sent as the page was leaving says so when the page comes back", () => {
+    let state: MatchState = { ...EMPTY_MATCH };
+    vi.stubGlobal("WebSocket", FakeSocket);
+    const socket = connectMatch(
+      "ws://x/ws/matches/m",
+      (apply) => {
+        state = apply(state);
+      },
+      (url) => new FakeSocket(url) as unknown as WebSocket,
+      [100],
+    );
+    opened.push(socket);
+    FakeSocket.made[0]!.opened();
+    socket.concede();
+    window.dispatchEvent(new Event("pagehide"));
+    FakeSocket.made[0]!.dropped();
+    window.dispatchEvent(new Event("pageshow"));
+    vi.unstubAllGlobals();
+    expect(FakeSocket.made).toHaveLength(2);
+    expect(state.concession).toBe("UNREACHABLE");
   });
 
   it("does not retry when it is not your match", () => {

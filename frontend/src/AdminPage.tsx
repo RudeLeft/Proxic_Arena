@@ -7,8 +7,8 @@
 //
 // Showing this page only to administrators is the courtesy; the server
 // refusing every admin route to anybody else is the protection (§7.62,
-// §3.19). A player who types /admin gets a page that says so, and an
-// API that answers 403 whatever they try.
+// §3.19). A player who types /admin is sent to the Lobby (AdminOnly.tsx),
+// and the API answers 403 whatever they try.
 //
 // Owner decision 15 is visible here on purpose: no password is asked
 // for again before these actions. A browser left signed in as an
@@ -20,6 +20,7 @@ import { andList, counted } from "./words";
 import { arrowKeys } from "./arrowKeys";
 import { Ask } from "./Ask";
 import { LoadFailed, NotLoaded } from "./LoadState";
+import { Notice } from "./Notice";
 import { ReportsPanel, fetchReports } from "./AdminReports";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router";
@@ -48,6 +49,7 @@ import {
   signInsByPerson,
   signOutEverywhere,
   sizeText,
+  toneClass,
   upText,
   versionParts,
   workerText,
@@ -57,6 +59,7 @@ import {
   type AdminRoom,
   type ServerState,
   type SignInEvent,
+  type Tone,
 } from "./admin";
 import { CardsPanel, PicturesPanel } from "./AdminCards";
 import { alertWords, usePictureAlert } from "./pictureCopy";
@@ -66,7 +69,8 @@ import { EmailPanel } from "./AdminEmail";
 import { BeltRecordsPanel } from "./AdminRecords";
 import { Invitations } from "./AdminInvites";
 import { UpdateWaitingPanel } from "./AdminUpdate";
-import { ICON, avatarOf, presenceOf, roomStatus, statusOf } from "./lobbyView";
+import { ICON } from "./pictureSizes";
+import { avatarOf, presenceOf, roomStatus, statusOf } from "./lobbyView";
 import { Avatar } from "./avatars";
 import { CheckRule, CheckedInput, MAX_DISPLAY_NAME, displayNameOk } from "./fieldChecks";
 import { useLobbyConnection } from "./shell/LobbyConnection";
@@ -106,8 +110,7 @@ const GROUPS = [
     label: "Server",
     tabs: [
       { id: "server", label: "Server and Checks" },
-      // Spec 0268 (Canvas 73 q1 A) — Arena's card list (and, with Phase 13
-      // step 2, its picture copy).
+      // Spec 0268 (Canvas 73 q1 A) — Arena's card list and its picture copy.
       { id: "cards", label: "Cards and Pictures" },
       // Spec 0014 amendment 1 — the account invitations are emailed from.
       { id: "email", label: "Email Account" },
@@ -217,28 +220,32 @@ export default function AdminPage() {
   openKeys.current = new Set([KEY.overview, ...[...needs].map((list) => KEY[list])]);
 
   /**
+   * After an action: every other section's kept list is forgotten (an action
+   * can change any of them: closing a room ends its game) and is read afresh,
+   * and the open section's list and the numbers are read again now.
+   */
+  const changed = useCallback(async () => {
+    forgetKept((key) => pageKeys.includes(key) && !openKeys.current.has(key));
+    await refresh();
+  }, [refresh]);
+
+  /**
    * Run one admin action, re-read, and say how it went. Reads already under
-   * way are dropped (they may have started before the action); the open
-   * section's list and the numbers are read again before the outcome is
-   * said, so the list never shows what was there before the action as if it
-   * were now. Every other section's kept list is forgotten (an action can
-   * change any of them: closing a room ends its game) and is read afresh
-   * when opened.
+   * way are dropped (they may have started before the action), and the lists
+   * are read again before the outcome is said, so the page never shows what
+   * was there before the action as if it were now.
    */
   const run = useCallback(
     async (what: () => Promise<AdminOutcome>, done: (detail: string) => string) => {
       supersede(pageKeys);
       const outcome = await what();
-      forgetKept((key) => pageKeys.includes(key) && !openKeys.current.has(key));
-      await refresh();
+      await changed();
       setMessage(
-        outcome.ok
-          ? { ok: true, text: done(outcome.detail) }
-          : { ok: false, text: outcome.message },
+        outcome.ok ? { ok: true, text: done(outcome.value) } : { ok: false, text: outcome.message },
       );
       return outcome.ok;
     },
-    [refresh],
+    [changed],
   );
 
   if (!me) return null;
@@ -325,15 +332,11 @@ export default function AdminPage() {
         </header>
 
         {message && (
-          <div
-            className={`pa-notice ${message.ok ? "pa-notice-ok" : "pa-notice-bad"} pa-admin-message`}
-          >
-            <span className="pa-notice-mark" />
-            <span className="pa-notice-text">{message.text}</span>
+          <Notice {...message} className="pa-admin-message">
             <button type="button" className="pa-btn pa-btn-sm" onClick={() => setMessage(null)}>
               Dismiss
             </button>
-          </div>
+          </Notice>
         )}
 
         {overviewData.failed && (
@@ -449,7 +452,7 @@ export default function AdminPage() {
                 accounts={accounts}
                 failed={accountsData.failed}
                 refresh={refresh}
-                onChanged={() => void refresh()}
+                onChanged={() => void changed()}
               />
             )}
             {tab === "server" && (
@@ -621,7 +624,12 @@ function AccountsPanel({
       </section>
       {/* Spec 0014 — its own panel under the accounts. */}
       <section className="pa-admin-panel">
-        <Invitations now={now} open={creating} onClosed={() => setCreating(false)} />
+        <Invitations
+          now={now}
+          open={creating}
+          onClosed={() => setCreating(false)}
+          onChanged={refresh}
+        />
       </section>
     </div>
   );
@@ -1028,11 +1036,6 @@ function RenameForm({
 
 // --- server and checks (spec 0139, review #7) ---------------------------------------
 
-type Tone = "ok" | "warn" | "bad" | "plain";
-
-const toneClass = (tone: Tone) =>
-  tone === "plain" ? "pa-status-word" : `pa-status-word pa-status-word-${tone}`;
-
 /** A check's state in words, and its tone. */
 const CHECK_WORDS: Record<ServiceState, [string, Tone]> = {
   loading: ["Checking…", "plain"],
@@ -1147,6 +1150,12 @@ function ServerPanel({
 
 // --- rooms ------------------------------------------------------------------------
 
+/** Green in a game, plain while a seat is free, amber on the way to a game. */
+function roomTone(room: AdminRoom["room"]): Tone {
+  if (room.status === "IN_MATCH") return "ok";
+  return room.status === "OPEN" && room.seats.length < room.desiredPlayerCount ? "plain" : "warn";
+}
+
 function RoomsPanel({
   rooms: list,
   failed,
@@ -1188,7 +1197,6 @@ function RoomsPanel({
         )}
         {rooms.map(({ room, lastActivityAt }) => {
           const playing = room.status === "IN_MATCH";
-          const words = roomStatus(room);
           return (
             <li key={room.roomId} className="pa-admin-room">
               <span className="pa-admin-room-name">{room.name}</span>
@@ -1196,12 +1204,8 @@ function RoomsPanel({
                 {room.seats.map((seat) => seat.displayName).join(" vs ") || "Nobody seated"}
               </span>
               {/* Spec 0139 (review #12): a dot and a word, never boxed like a button. */}
-              <span
-                className={`pa-admin-room-state ${toneClass(
-                  playing ? "ok" : words === "Waiting for a player" ? "plain" : "warn",
-                )}`}
-              >
-                {words}
+              <span className={`pa-admin-room-state ${toneClass(roomTone(room))}`}>
+                {roomStatus(room)}
               </span>
               <span className="pa-admin-account-meta">
                 {idleText(lastActivityAt, now)}
@@ -1230,7 +1234,12 @@ function RoomsPanel({
                     heading.current?.focus();
                     void run(
                       () => forceClose(room.roomId),
-                      () => forceClosedText(room.name, playing),
+                      () =>
+                        forceClosedText(
+                          room.name,
+                          playing,
+                          room.seats.map((seat) => seat.displayName),
+                        ),
                     );
                   }}
                 />
@@ -1412,11 +1421,7 @@ function SignInsPanel({ events, failed, refresh }: Loading & { events: SignInEve
           // Red only for a name that never got in; a typo now and then on a
           // real account is said in the line, in red, not as its result.
           const trouble = person.signedIn === 0;
-          const parts = [
-            person.signedIn
-              ? `${person.signedIn} sign-in${person.signedIn === 1 ? "" : "s"}`
-              : null,
-          ].filter(Boolean);
+          const good = person.signedIn ? counted(person.signedIn, "sign-in") : "";
           const bad = [
             person.failed ? `${person.failed} failed` : null,
             person.throttled ? `${person.throttled} made to wait (too many tries)` : null,
@@ -1450,8 +1455,8 @@ function SignInsPanel({ events, failed, refresh }: Loading & { events: SignInEve
                   <span className={toneClass(trouble ? "bad" : "ok")}>{result}</span>
                 </span>
                 <span className="pa-admin-signin-detail">
-                  {parts.join(" · ")}
-                  {parts.length > 0 && bad.length > 0 && " · "}
+                  {good}
+                  {good && bad.length > 0 && " · "}
                   {bad.length > 0 && <span className="pa-admin-signin-bad">{bad.join(" · ")}</span>}
                 </span>
                 <span className="pa-admin-account-meta">{clock(person.last)}</span>

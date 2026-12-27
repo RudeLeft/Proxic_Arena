@@ -40,6 +40,7 @@ import {
   type BroughtCard,
   type DeckCheck,
   type DeckFormat,
+  type PutOutcome,
   putInDepot,
   renameWorkingDeck,
   saveLines,
@@ -58,31 +59,32 @@ const RETRY_MS = 3000;
 /** A closed tab's last changes are tried this often in all: a minute's lost connection. */
 const LEAVE_TRIES = 20;
 
+const NOT_CHECKED = "The deck could not be checked just now. Try again.";
+
 type SaveState = "saved" | "saving" | "offline";
 
 /**
- * Spec 0284 -- decks whose tab closed with changes still being saved: opened
- * again, a deck waits for them, so it never shows the list before them.
+ * Decks whose tab closed with changes still being saved: opened again, a deck
+ * waits for them, so it never shows the list before them.
  */
 const leaving = new Map<string, Promise<void>>();
 
-async function saveAway(id: string, revision: number, lines: WorkingLine[]) {
-  for (let i = 0; i < LEAVE_TRIES; i++) {
-    if ((await saveLines(id, revision, lines, true)).kind !== "failed") return;
-    await new Promise((done) => window.setTimeout(done, RETRY_MS));
-  }
-}
-
 /**
- * Spec 0274 -- how the page adds to the open deck: [current] is the open
- * deck's own "add one copy" once it has loaded; lines added before that
- * wait in [waiting] and go in as it loads.
+ * How the page adds to its decks. Each deck on the page that has loaded is in
+ * [decks] by its id; a line for one that has not waits in [waiting] and goes
+ * in as that deck loads. A line with no deck id is for the deck being made.
  */
 export interface Adder {
-  current: ((line: WorkingLine) => void) | null;
-  waiting: WorkingLine[];
-  /** Spec 0283 -- one copy more or fewer of a line the deck has. */
-  step: ((line: WorkingLine, by: number) => void) | null;
+  decks: Map<
+    string,
+    {
+      /** One copy more of [line]. */
+      add: (line: WorkingLine) => void;
+      /** Copies more or fewer of a line the deck has. */
+      step: (line: WorkingLine, by: number) => void;
+    }
+  >;
+  waiting: { deckId: string | null; line: WorkingLine }[];
 }
 
 /** Spec 0284 -- the player's decks as rows: a click opens one, its x asks, then deletes it. */
@@ -97,6 +99,9 @@ export function DeckRows({
 }) {
   const [asking, setAsking] = useState<string | null>(null);
   const [deleteFailed, setDeleteFailed] = useState(false);
+  // The x that asked last: it has the keyboard again after Keep Deck.
+  const [asked, setAsked] = useState<string | null>(null);
+  const back = useRef<HTMLButtonElement | null>(null);
   return (
     <>
       {deleteFailed && (
@@ -113,6 +118,7 @@ export function DeckRows({
                 why="This can't be undone. A deck in Deck Depot stays."
                 no="Keep Deck"
                 yes="Delete Deck"
+                back={back}
                 onNo={() => setAsking(null)}
                 onYes={() => {
                   setAsking(null);
@@ -134,7 +140,11 @@ export function DeckRows({
                   type="button"
                   className="pa-builder-deck-x"
                   title="Delete Deck"
-                  onClick={() => setAsking(deck.workingDeckId)}
+                  ref={asked === deck.workingDeckId ? back : undefined}
+                  onClick={() => {
+                    setAsking(deck.workingDeckId);
+                    setAsked(deck.workingDeckId);
+                  }}
                 >
                   <CloseMark />
                 </button>
@@ -191,11 +201,19 @@ export function DeckList({
 }
 
 /** Same card, same printing, same part of the deck. */
-const sameLine = (a: WorkingLine, b: WorkingLine) =>
-  a.cardName.toLowerCase() === b.cardName.toLowerCase() &&
-  (a.setCode ?? "").toLowerCase() === (b.setCode ?? "").toLowerCase() &&
-  (a.collectorNumber ?? "") === (b.collectorNumber ?? "") &&
-  Boolean(a.sideboard) === Boolean(b.sideboard);
+const keyOf = (l: WorkingLine) =>
+  [
+    l.cardName.toLowerCase(),
+    (l.setCode ?? "").toLowerCase(),
+    l.collectorNumber ?? "",
+    l.sideboard ? "s" : "m",
+  ].join("|");
+const sameLine = (a: WorkingLine, b: WorkingLine) => keyOf(a) === keyOf(b);
+const sameList = (a: WorkingLine[], b: WorkingLine[]) =>
+  a.length === b.length && a.every((l, i) => sameLine(l, b[i]!) && l.quantity === b[i]!.quantity);
+
+/** One change to the deck's lines. */
+type Edit = (lines: WorkingLine[]) => WorkingLine[];
 
 type PutShown =
   | { kind: "idle" }
@@ -203,6 +221,9 @@ type PutShown =
   | { kind: "done"; deckId: string }
   | { kind: "refused"; name: string; problems: string[] }
   | { kind: "failed"; message: string };
+
+/** The server's answer to Put in Deck Depot, and whether the cards it took differ from Deck Depot's. */
+type Sent = PutOutcome & { cardsChanged?: boolean };
 
 export function DeckColumn({
   id,
@@ -233,126 +254,170 @@ export function DeckColumn({
   const [save, setSave] = useState<SaveState>("saved");
   const [put, setPut] = useState<PutShown>({ kind: "idle" });
   const [choosing, setChoosing] = useState(false);
-  // The list as the server last took it, and whether the page holds a newer one.
-  const revision = useRef(0);
+  /** The latest read of the deck failed; a deck on screen stays there. */
+  const [unread, setUnread] = useState(false);
+
+  // The saving. There is one list, [lines], always the newest; the server's
+  // copy of it is at [revision]. One save runs at a time ([inFlight]).
+  const revision = useRef(-1);
   const lines = useRef<WorkingLine[]>([]);
   const dirty = useRef(false);
-  const inFlight = useRef<Promise<void> | null>(null);
+  const inFlight = useRef<Promise<boolean> | null>(null);
+  /** The lists sent since the server last answered a save: any of them may have landed. */
+  const unanswered = useRef<WorkingLine[][]>([]);
   const gone = useRef(false);
   const timer = useRef<number | null>(null);
 
+  /** Read the deck again. Its lines are taken only when they are newer than the page's. */
+  const read = useCallback(async (): Promise<WorkingDeck | "gone" | null> => {
+    const found = await getWorkingDeck(id);
+    if (found === "gone") setMissing(true);
+    if (found === "gone" || found === null) return found;
+    setUnread(false);
+    if (found.revision > revision.current && !dirty.current && !inFlight.current) {
+      revision.current = found.revision;
+      lines.current = found.lines;
+      setDeck(found);
+      return found;
+    }
+    const counts = found.revision === revision.current && {
+      changed: found.changed,
+      waits: found.waits,
+    };
+    setDeck((d) => d && { ...d, displayName: found.displayName, origin: found.origin, ...counts });
+    return found;
+  }, [id]);
+
   const load = useCallback(async () => {
     await leaving.get(id);
-    const found = await getWorkingDeck(id);
-    setMissing(found === null);
-    if (!found) return;
-    revision.current = found.revision;
-    lines.current = found.lines;
-    dirty.current = false;
-    setDeck(found);
-    setSave("saved");
-  }, [id]);
+    if ((await read()) === null) setUnread(true);
+  }, [id, read]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  /** Send the newest list; again after a failure, until it is taken. */
-  const flush = useCallback(async (): Promise<void> => {
-    if (timer.current !== null) window.clearTimeout(timer.current);
-    timer.current = null;
-    if (inFlight.current) await inFlight.current;
-    if (!dirty.current) return;
-    const sent = lines.current;
-    dirty.current = false;
-    setSave("saving");
-    const run = (async () => {
-      const outcome = await saveLines(id, revision.current, sent);
+  /**
+   * The server has a later list than the one a save was made on. One of this
+   * page's own, whose answer was lost: the page's list stays. Another tab's:
+   * it wins, with no merge.
+   * False when it could not be read.
+   */
+  const adopt = useCallback(async (): Promise<boolean> => {
+    const found = await getWorkingDeck(id);
+    if (found === "gone") {
+      setMissing(true);
+      return true;
+    }
+    if (!found) return false;
+    if (!unanswered.current.some((sent) => sameList(sent, found.lines)))
+      lines.current = found.lines;
+    revision.current = found.revision;
+    unanswered.current = [];
+    dirty.current = !sameList(lines.current, found.lines);
+    setDeck({ ...found, lines: lines.current });
+    return true;
+  }, [id]);
+
+  /** One save of the newest list, or the one under way. False when it did not arrive. */
+  const saveOnce = useCallback((): Promise<boolean> => {
+    inFlight.current ??= (async () => {
+      const sent = lines.current;
+      dirty.current = false;
+      unanswered.current.push(sent);
+      setSave("saving");
+      const outcome = await saveLines(id, revision.current, sent, gone.current);
       if (outcome.kind === "saved") {
-        revision.current = outcome.revision;
-        setDeck((d) =>
-          d
-            ? { ...d, revision: outcome.revision, changed: outcome.changed, waits: outcome.waits }
-            : d,
-        );
-        if (!dirty.current) setSave("saved");
+        const { revision: now, changed, waits } = outcome;
+        revision.current = now;
+        unanswered.current = [];
+        setDeck((d) => d && { ...d, revision: now, changed, waits });
         // The list beside it shows the new card count.
         void onChanged();
-      } else if (outcome.kind === "stale") {
-        // Another tab saved later: its list wins, and is shown here.
-        await load();
-      } else {
+      } else if (outcome.kind === "failed" || !(await adopt())) {
         dirty.current = true;
         setSave("offline");
-        if (gone.current) return;
-        timer.current = window.setTimeout(() => void flush(), RETRY_MS);
+        return false;
       }
-    })();
-    inFlight.current = run;
-    await run;
-    inFlight.current = null;
-    if (dirty.current && timer.current === null && !gone.current)
-      timer.current = window.setTimeout(() => void flush(), SAVE_AFTER_MS);
-  }, [id, load, onChanged]);
+      if (!dirty.current) setSave("saved");
+      return true;
+    })().finally(() => {
+      inFlight.current = null;
+    });
+    return inFlight.current;
+  }, [id, adopt, onChanged]);
+
+  /** Save until the server has the newest list. False when a save failed: it is tried again by itself. */
+  const flush = useCallback(async (): Promise<boolean> => {
+    while (dirty.current || inFlight.current) {
+      if (await saveOnce()) continue;
+      if (timer.current !== null) window.clearTimeout(timer.current);
+      if (!gone.current) timer.current = window.setTimeout(() => void flush(), RETRY_MS);
+      return false;
+    }
+    return true;
+  }, [saveOnce]);
 
   // Leaving the page, or closing the deck's tab, saves what is not saved yet.
   useEffect(() => {
     gone.current = false;
     const leave = () => {
-      if (dirty.current) void saveLines(id, revision.current, lines.current, true);
+      if (!dirty.current) return;
+      const sent = lines.current;
+      unanswered.current.push(sent);
+      // A save under way may land first or not at all: one of the two follows it.
+      void saveLines(id, revision.current, sent, true);
+      if (inFlight.current) void saveLines(id, revision.current + 1, sent, true);
     };
     window.addEventListener("pagehide", leave);
     return () => {
-      window.removeEventListener("pagehide", leave);
       gone.current = true;
       if (timer.current !== null) window.clearTimeout(timer.current);
-      if (!dirty.current && !inFlight.current) return;
       const away = (async () => {
-        await inFlight.current;
-        if (!dirty.current) return;
-        dirty.current = false;
-        await saveAway(id, revision.current, lines.current);
-        await onChanged();
+        for (let i = 0; i < LEAVE_TRIES && !(await flush()); i++)
+          await new Promise((done) => window.setTimeout(done, RETRY_MS));
       })().finally(() => {
+        window.removeEventListener("pagehide", leave);
         if (leaving.get(id) === away) leaving.delete(id);
       });
       leaving.set(id, away);
     };
-  }, [id, onChanged]);
+  }, [id, flush]);
 
-  const change = (next: WorkingLine[]) => {
-    lines.current = next;
+  const change = (edit: Edit) => {
+    lines.current = edit(lines.current);
     dirty.current = true;
-    setDeck((d) => (d ? { ...d, lines: next } : d));
-    setPut({ kind: "idle" });
-    if (save !== "offline") setSave("saving");
+    setDeck((d) => d && { ...d, lines: lines.current });
+    // A deck being checked goes on being checked.
+    setPut((now) => (now.kind === "checking" ? now : { kind: "idle" }));
+    setSave((now) => (now === "offline" ? now : "saving"));
     if (timer.current !== null) window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => void flush(), SAVE_AFTER_MS);
   };
 
   const step = (line: WorkingLine, by: number) =>
-    change(
-      lines.current
+    change((now) =>
+      now
         .map((l) => (sameLine(l, line) ? { ...l, quantity: l.quantity + by } : l))
         .filter((l) => l.quantity > 0),
     );
 
   const add = (line: WorkingLine) =>
-    change(
-      lines.current.some((l) => sameLine(l, line))
-        ? lines.current.map((l) => (sameLine(l, line) ? { ...l, quantity: l.quantity + 1 } : l))
-        : [...lines.current, { ...line, quantity: 1, sideboard: Boolean(line.sideboard) }],
+    change((now) =>
+      now.some((l) => sameLine(l, line))
+        ? now.map((l) => (sameLine(l, line) ? { ...l, quantity: l.quantity + 1 } : l))
+        : [...now, { ...line, quantity: 1, sideboard: Boolean(line.sideboard) }],
     );
 
-  // Spec 0274 -- the results and the printings window add through this deck's own save.
+  // The results and the printings window add through this deck's own save.
   useEffect(() => {
-    if (!deck || !active) return;
-    adder.current = add;
-    adder.step = step;
-    for (const line of adder.waiting.splice(0)) add(line);
+    if (!deck || missing) return;
+    adder.decks.set(id, { add, step });
+    const mine = adder.waiting.filter((w) => w.deckId === id);
+    adder.waiting = adder.waiting.filter((w) => w.deckId !== id);
+    for (const { line } of mine) add(line);
     return () => {
-      adder.current = null;
-      adder.step = null;
+      adder.decks.delete(id);
     };
   });
 
@@ -365,14 +430,14 @@ export function DeckColumn({
       return out;
     }, []);
   const move = (line: WorkingLine) =>
-    change(
-      merged(lines.current.map((l) => (sameLine(l, line) ? { ...l, sideboard: !l.sideboard } : l))),
+    change((now) =>
+      merged(now.map((l) => (sameLine(l, line) ? { ...l, sideboard: !l.sideboard } : l))),
     );
-  const remove = (line: WorkingLine) => change(lines.current.filter((l) => !sameLine(l, line)));
+  const remove = (line: WorkingLine) => change((now) => now.filter((l) => !sameLine(l, line)));
   const reprint = (line: WorkingLine, picked: WorkingLine) =>
-    change(
+    change((now) =>
       merged(
-        lines.current.map((l) =>
+        now.map((l) =>
           sameLine(l, line)
             ? {
                 ...l,
@@ -465,10 +530,20 @@ export function DeckColumn({
     else setProblem("The file could not be made. Try again.");
   };
 
-  const send = async (update: boolean, name: string | null) => {
+  /** The newest list saved, and the deck read again; or the words when either failed. */
+  const settled = async (): Promise<WorkingDeck | string> => {
+    if (!(await flush())) return NOT_CHECKED;
+    const found = await read();
+    return found === null || found === "gone" ? NOT_CHECKED : found;
+  };
+
+  const send = async (update: boolean, name: string | null): Promise<Sent> => {
     setPut({ kind: "checking" });
-    await flush();
-    const outcome = await putInDepot(id, update, name);
+    const ready = await settled();
+    const outcome: Sent =
+      typeof ready === "string"
+        ? { kind: "failed", message: ready }
+        : { ...(await putInDepot(id, update, name)), cardsChanged: ready.changed > 0 };
     if (outcome.kind === "put") {
       setPut({ kind: "done", deckId: outcome.deckId });
       await load();
@@ -487,6 +562,16 @@ export function DeckColumn({
     return outcome;
   };
 
+  const putPressed = async () => {
+    setPut({ kind: "checking" });
+    const ready = await settled();
+    if (typeof ready === "string") setPut({ kind: "failed", message: ready });
+    else if (ready.origin) {
+      setPut({ kind: "idle" });
+      setChoosing(true);
+    } else await send(false, null);
+  };
+
   if (missing)
     return (
       <section className="pa-section pa-panel pa-builder-deck" hidden={!active}>
@@ -495,7 +580,12 @@ export function DeckColumn({
         </div>
       </section>
     );
-  if (!deck) return <section className="pa-section pa-panel pa-builder-deck" hidden={!active} />;
+  if (!deck)
+    return (
+      <section className="pa-section pa-panel pa-builder-deck" hidden={!active}>
+        {unread && <LoadFailed text="That deck could not be opened." onRetry={load} />}
+      </section>
+    );
 
   const changed = changedLine(deck.changed);
   const waiting = deck.waits.length > 0;
@@ -519,7 +609,7 @@ export function DeckColumn({
         <DeckName
           deck={deck}
           onNamed={(displayName) => {
-            setDeck({ ...deck, displayName });
+            setDeck((d) => d && { ...d, displayName });
             void onChanged();
           }}
         />
@@ -557,10 +647,7 @@ export function DeckColumn({
             type="button"
             className="pa-btn pa-btn-main pa-btn-wide"
             disabled={waiting || put.kind === "checking"}
-            onClick={() => {
-              if (deck.origin) setChoosing(true);
-              else void send(false, null);
-            }}
+            onClick={() => void putPressed()}
           >
             {put.kind === "checking" && !choosing ? "Checking…" : "Put in Deck Depot"}
           </button>
@@ -671,9 +758,9 @@ export function DeckColumn({
           deckName={deck.displayName}
           onReprint={(card, picked) =>
             // Every copy of it, in the main deck and the sideboard.
-            change(
+            change((now) =>
               merged(
-                lines.current.map((l) =>
+                now.map((l) =>
                   sameLine({ ...l, sideboard: false }, { ...card, quantity: 0, sideboard: false })
                     ? { ...l, ...picked }
                     : l,
@@ -700,14 +787,6 @@ export function DeckColumn({
     </section>
   );
 }
-
-const keyOf = (l: WorkingLine) =>
-  [
-    l.cardName.toLowerCase(),
-    (l.setCode ?? "").toLowerCase(),
-    l.collectorNumber ?? "",
-    l.sideboard ? "s" : "m",
-  ].join("|");
 
 /** The main deck: not the sideboard, not a side deck. */
 const mainOf = (view: Shown[]) => view.filter((s) => !s.line.sideboard && !s.card?.section);
@@ -868,7 +947,7 @@ function PutChoice({
   onCancel: () => void;
   /** Closes it, keeping what the check said under the button. */
   onClose: () => void;
-  onSend: (update: boolean, name: string | null) => Promise<Awaited<ReturnType<typeof putInDepot>>>;
+  onSend: (update: boolean, name: string | null) => Promise<Sent>;
 }) {
   const origin = deck.origin!;
   const depotName = origin.displayName;
@@ -885,7 +964,7 @@ function PutChoice({
     if (outcome.kind === "put") {
       setResult(
         update
-          ? cardsChanged
+          ? outcome.cardsChanged
             ? `${outcome.displayName} is updated in Deck Depot. Its record starts again at 0-0. Rooms that have it picked now have the new list.`
             : `${outcome.displayName} is updated in Deck Depot. Its record stays.`
           : `${outcome.displayName} is in Deck Depot, beside ${depotName}.`,

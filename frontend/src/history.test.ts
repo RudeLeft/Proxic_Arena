@@ -5,12 +5,12 @@
 
 import { describe, expect, it } from "vitest";
 import { EMPTY_MATCH, reduceMatch, type MatchState } from "./match";
-import { trimHistory, withHistory, type HeldHistory } from "./history";
-import { WholeBoards } from "./delta";
+import { withHistory, type HeldHistory } from "./history";
+import { trimHistory, WholeBoards } from "./test-boards";
 
 type Raw = Record<string, unknown>;
 
-/** The server's rule (BoardHistory.kt `trim`), as history.ts copies it for tools. */
+/** The server's rule (BoardHistory.kt `trim`), as test-boards.ts copies it. */
 const trim = (state: Raw, held: HeldHistory) => trimHistory(held, state);
 
 const pay = (n: number, from = `card:${100 + n}`) => ({
