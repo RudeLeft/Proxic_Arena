@@ -867,6 +867,8 @@ test("the Hall's badge wall: below the first screen, every medallion drawn in th
   // already had (trophies, Belt).
   await signIn(page);
   await page.setViewportSize({ width: 1920, height: 1080 });
+  // The Lobby is left first: its faces, asked for late, would count as the Hall's.
+  await page.goto("about:blank");
   const pictures: string[] = [];
   page.on("request", (r) => {
     if (r.resourceType() === "image") pictures.push(new URL(r.url()).pathname);

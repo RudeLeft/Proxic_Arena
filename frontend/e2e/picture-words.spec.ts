@@ -103,7 +103,9 @@ test("F-0233-E words when the Deck Depot's pictures fail, none while they load, 
   await expect(zoom.locator("[data-cut]")).toHaveCount(0);
   await page.keyboard.press("Escape");
 
-  // The Lobby with the deck chosen: no card picture is asked for or drawn there.
+  // The Lobby with the deck chosen: no card picture is asked for or drawn there. The deck's page
+  // is left first: its cards, asked for late, would count as the Lobby's.
+  await page.goto("about:blank");
   const asked: string[] = [];
   page.on("request", (request) => {
     if (request.url().includes("/api/pictures/")) asked.push(request.url());
