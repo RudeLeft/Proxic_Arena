@@ -1,4 +1,4 @@
-package net.barnflix.proxic.admin
+package net.barnflix.proxic.admin.update
 
 import net.barnflix.proxic.auth.mail.AccountEmails
 import net.barnflix.proxic.auth.mail.Delivery

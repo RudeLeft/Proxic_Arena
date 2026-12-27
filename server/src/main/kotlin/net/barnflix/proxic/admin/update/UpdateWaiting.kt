@@ -1,4 +1,4 @@
-package net.barnflix.proxic.admin
+package net.barnflix.proxic.admin.update
 
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.base.warnCoded

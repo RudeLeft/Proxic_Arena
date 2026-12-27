@@ -1,4 +1,4 @@
-package net.barnflix.proxic.admin
+package net.barnflix.proxic.admin.update
 
 import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
 import io.ktor.client.plugins.websocket.webSocket

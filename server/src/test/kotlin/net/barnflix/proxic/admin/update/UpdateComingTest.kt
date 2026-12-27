@@ -1,4 +1,4 @@
-package net.barnflix.proxic.admin
+package net.barnflix.proxic.admin.update
 
 import com.sun.net.httpserver.HttpServer
 import kotlinx.coroutines.runBlocking

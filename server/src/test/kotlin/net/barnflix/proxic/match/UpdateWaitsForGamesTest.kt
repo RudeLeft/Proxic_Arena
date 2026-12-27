@@ -2,6 +2,7 @@ package net.barnflix.proxic.match
 
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.admin.update.UpdateWaiting
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.base.Database
@@ -465,8 +466,7 @@ class UpdateWaitsForGamesTest {
                 rooms = RoomService(source(), DeckAuthorization(source())),
             )
         val hold =
-            net.barnflix.proxic.admin
-                .UpdateWaiting()
+            UpdateWaiting()
         try {
             assertIs<WorkerStart.Running>(runtime.beginBlocking(launched.match))
             val up = System.currentTimeMillis() + 30_000

@@ -1,5 +1,7 @@
 package net.barnflix.proxic.start
 
+import net.barnflix.proxic.admin.update.RELEASES_LATEST_URL
+import net.barnflix.proxic.admin.update.ReleaseCheck
 import net.barnflix.proxic.web.Limits
 
 /**
@@ -122,13 +124,13 @@ data class ServerConfig(
     val testDeltaCheck: Boolean = false,
     /**
      * Spec 0146 -- PROXIC_RELEASE_CHECK_MINUTES: how often the server asks
-     * GitHub for the newest published release (admin/ReleaseCheck.kt). 0 is
+     * GitHub for the newest published release (admin/update/ReleaseCheck.kt). 0 is
      * never: the default here, so tests never ask; [fromEnvironment] makes it
      * 10, and the local and CI compose overrides set 0.
      */
     val releaseCheckMinutes: Long = 0,
     /** Spec 0146 -- PROXIC_RELEASE_CHECK_URL: where it asks (GitHub's latest release). */
-    val releaseCheckUrl: String = net.barnflix.proxic.admin.RELEASES_LATEST_URL,
+    val releaseCheckUrl: String = RELEASES_LATEST_URL,
     /**
      * Spec 0146 -- PROXIC_STOP_WAIT_MINUTES: told to stop while games run,
      * the server holds and waits up to this long for them to end before
@@ -278,10 +280,10 @@ data class ServerConfig(
             ) = getenv(name)?.toLongOrNull()?.takeIf { it >= 0 } ?: otherwise
             return copy(
                 releaseCheckMinutes =
-                    minutes("PROXIC_RELEASE_CHECK_MINUTES", net.barnflix.proxic.admin.ReleaseCheck.DEFAULT_MINUTES),
+                    minutes("PROXIC_RELEASE_CHECK_MINUTES", ReleaseCheck.DEFAULT_MINUTES),
                 releaseCheckUrl =
                     getenv("PROXIC_RELEASE_CHECK_URL")?.takeIf { it.isNotBlank() }
-                        ?: net.barnflix.proxic.admin.RELEASES_LATEST_URL,
+                        ?: RELEASES_LATEST_URL,
                 stopWaitMinutes = minutes("PROXIC_STOP_WAIT_MINUTES", DEFAULT_STOP_WAIT_MINUTES),
                 // Spec 0268 -- the card list's daily check, and (test only) a stand-in Scryfall.
                 cardListHours =

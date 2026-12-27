@@ -1,5 +1,7 @@
 package net.barnflix.proxic.admin
 
+import net.barnflix.proxic.admin.update.UpdateDesk
+import net.barnflix.proxic.admin.update.UpdateWaiting
 import net.barnflix.proxic.auth.accounts.Renames
 import net.barnflix.proxic.auth.links.InviteDesk
 import net.barnflix.proxic.auth.links.ResetDesk

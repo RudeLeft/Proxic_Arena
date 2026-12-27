@@ -4,6 +4,7 @@ import io.ktor.server.application.ApplicationStopped
 import io.ktor.server.application.log
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.application
+import net.barnflix.proxic.admin.update.UpdateWaiting
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.base.warnCoded
 
@@ -22,7 +23,7 @@ internal fun Route.startRoomMaintenance(
     lobby: net.barnflix.proxic.lobby.LobbyService,
     presence: net.barnflix.proxic.room.Presence,
     /** Spec 0146 — rooms with no game close 10 minutes into an update hold. */
-    hold: net.barnflix.proxic.admin.UpdateWaiting? = null,
+    hold: UpdateWaiting? = null,
     /** Whether a game is being played on this server now: its files stay (spec 0246). */
     played: (java.util.UUID) -> Boolean,
 ) {

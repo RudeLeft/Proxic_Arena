@@ -2,7 +2,7 @@ package net.barnflix.proxic.room
 
 // Spec 0146 — "Update coming": whether a new room or a new game may begin.
 //
-// The hold itself is admin/UpdateWaiting.kt. This is the door the room and
+// The hold itself is admin/update/UpdateWaiting.kt. This is the door the room and
 // match code ask, so neither needs to know about updates. Race-safe the way
 // the start check always was, and now for rooms too: [admitting] runs the
 // whole create (or launch) while the hold cannot switch on, and [held] is

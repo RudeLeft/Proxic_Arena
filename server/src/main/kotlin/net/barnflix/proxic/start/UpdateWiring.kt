@@ -4,6 +4,11 @@ import io.ktor.server.application.ApplicationStopped
 import io.ktor.server.application.log
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.application
+import net.barnflix.proxic.admin.update.GitHubReleases
+import net.barnflix.proxic.admin.update.ReleaseCheck
+import net.barnflix.proxic.admin.update.RunningGameView
+import net.barnflix.proxic.admin.update.UpdateDesk
+import net.barnflix.proxic.admin.update.UpdateWaiting
 import net.barnflix.proxic.auth.accounts.EmailAddresses
 import net.barnflix.proxic.auth.mail.MailSettings
 import net.barnflix.proxic.auth.mail.mailerFor
@@ -18,10 +23,10 @@ import net.barnflix.proxic.base.Database
 private fun updateDesk(
     config: ServerConfig,
     database: Database,
-    hold: net.barnflix.proxic.admin.UpdateWaiting,
+    hold: UpdateWaiting,
     runtime: net.barnflix.proxic.match.MatchRuntime,
     mail: MailSettings,
-): net.barnflix.proxic.admin.UpdateDesk {
+): UpdateDesk {
     val rooms =
         net.barnflix.proxic.room.RoomService(
             database.dataSource(),
@@ -29,11 +34,11 @@ private fun updateDesk(
                 .DeckAuthorization(database.dataSource()),
         )
     val log = org.slf4j.LoggerFactory.getLogger("net.barnflix.proxic.updates")
-    return net.barnflix.proxic.admin.UpdateDesk(
+    return UpdateDesk(
         hold = hold,
         runningGames = {
             runtime.games.map { game ->
-                net.barnflix.proxic.admin.RunningGameView(
+                RunningGameView(
                     matchId = game.match.matchId.toString(),
                     players =
                         game.match.participants
@@ -63,10 +68,10 @@ private fun updateDesk(
 internal fun Route.startUpdateWatch(
     config: ServerConfig,
     database: Database,
-    hold: net.barnflix.proxic.admin.UpdateWaiting,
+    hold: UpdateWaiting,
     runtime: net.barnflix.proxic.match.MatchRuntime,
     hub: net.barnflix.proxic.match.MatchHub,
-): net.barnflix.proxic.admin.UpdateDesk {
+): UpdateDesk {
     net.barnflix.proxic.match.stopMatchesWithServer(
         this,
         runtime,
@@ -86,19 +91,18 @@ internal fun Route.startUpdateWatch(
  */
 private fun Route.startReleaseCheck(
     config: ServerConfig,
-    desk: net.barnflix.proxic.admin.UpdateDesk,
+    desk: UpdateDesk,
 ) {
     if (config.releaseCheckMinutes <= 0) {
         application.log.info("release check: off (PROXIC_RELEASE_CHECK_MINUTES=0)")
         return
     }
     val check =
-        net.barnflix.proxic.admin.ReleaseCheck(
+        ReleaseCheck(
             ownVersion = BuildInfo.PROXIC_VERSION,
             hold = desk.hold,
             ask =
-                net.barnflix.proxic.admin
-                    .GitHubReleases(config.releaseCheckUrl)::ask,
+                GitHubReleases(config.releaseCheckUrl)::ask,
             every = java.time.Duration.ofMinutes(config.releaseCheckMinutes),
             desk = desk,
         )

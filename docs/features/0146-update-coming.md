@@ -56,7 +56,7 @@ stop-time wait (with a short cap in tests); CI change proven on a throwaway bran
   (Actions, Release) with a tag, dry run by default. `scripts/release.py` accepts the job
   under either name. Unraid's compose still pulls `:latest`. **Not run here:** the
   workflows themselves (a real release); to be proven on a throwaway branch. *(2026-12-06, a documentation check: `release.yml` has since run green on every release from 1.83.0 to 1.87.1, e.g. run 47695103510 for v1.87.1.)*
-- **The release check** (`admin/ReleaseCheck.kt`). Every 10 minutes
+- **The release check** (`admin/update/ReleaseCheck.kt`). Every 10 minutes
   (`PROXIC_RELEASE_CHECK_MINUTES`; 0 = never; the first ask 30 s after start) the server
   asks `https://api.github.com/repos/RudeLeft/Proxic_Arena/releases/latest`
   (`PROXIC_RELEASE_CHECK_URL`) with a fixed User-Agent and the last ETag (a 304 does not
@@ -65,7 +65,7 @@ stop-time wait (with a short cap in tests); CI change proven on a throwaway bran
   0; only `fromEnvironment` makes it 10) and in the local and CI stacks (their overrides
   set 0). A newer version (by number) than `BuildInfo.PROXIC_VERSION` turns the
   automatic hold on; the same or older turns it off.
-- **The hold** (`admin/UpdateWaiting.kt`, spec 0056's switch, extended). On when the
+- **The hold** (`admin/update/UpdateWaiting.kt`, spec 0056's switch, extended). On when the
   administrator holds by hand, OR a newer release was found and not cancelled, OR the
   server is stopping with games running. Switching it off on the Admin page cancels the
   automatic hold for that release only. In memory, as before.
@@ -86,7 +86,7 @@ stop-time wait (with a short cap in tests); CI change proven on a throwaway bran
   ("The room closed for an update. New games start again in a few minutes."). Open a
   room is switched off in the lobby with the reason under it. Joining an existing room
   is still allowed (it cannot start a game and closes with its room).
-- **Safe and the Admin panel** (`admin/UpdateDesk.kt`). Safe = no running games AND no
+- **Safe and the Admin panel** (`admin/update/UpdateDesk.kt`). Safe = no running games AND no
   open rooms (any room open, starting or in a game). `GET /api/admin/update-waiting`
   adds `manual`, `release`, `cancelled`, `stopping`, `rooms` (with `closesAt`),
   `roomsOpen`, `safe`, `releaseCheck`. The panel: "Update 1.83.0 is ready — safe to

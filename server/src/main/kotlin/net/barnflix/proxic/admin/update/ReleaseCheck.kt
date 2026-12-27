@@ -1,4 +1,4 @@
-package net.barnflix.proxic.admin
+package net.barnflix.proxic.admin.update
 
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json

@@ -7,6 +7,7 @@ import io.ktor.server.routing.application
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import net.barnflix.proxic.admin.update.UpdateWaiting
 import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.start.BuildInfo
 import org.slf4j.LoggerFactory
@@ -97,7 +98,7 @@ fun waitForGames(
 fun prepareStop(
     matchRuntime: MatchRuntime,
     hub: MatchHub,
-    hold: net.barnflix.proxic.admin.UpdateWaiting? = null,
+    hold: UpdateWaiting? = null,
     stopWait: java.time.Duration = java.time.Duration.ZERO,
 ): Int {
     // Spec 0146 — the safety net. Told to stop while games run (an
@@ -144,7 +145,7 @@ fun stopMatchesWithServer(
     matchRuntime: MatchRuntime,
     hub: MatchHub,
     /** Spec 0146 — the hold, switched on while the server waits for its games. */
-    hold: net.barnflix.proxic.admin.UpdateWaiting? = null,
+    hold: UpdateWaiting? = null,
     /** Spec 0146 — how long to wait for games to end first (the owner's "Up to 2 hours"); zero: no wait. */
     stopWait: java.time.Duration = java.time.Duration.ZERO,
 ) {

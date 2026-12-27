@@ -2,8 +2,8 @@ package net.barnflix.proxic.start
 
 import io.ktor.server.application.*
 import io.ktor.server.routing.*
-import net.barnflix.proxic.admin.UpdateWaiting
 import net.barnflix.proxic.admin.adminRoutes
+import net.barnflix.proxic.admin.update.UpdateWaiting
 import net.barnflix.proxic.auth.accounts.AccountChanges
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Principal

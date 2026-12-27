@@ -1,5 +1,7 @@
 package net.barnflix.proxic.start
 
+import net.barnflix.proxic.admin.update.UpdateDesk
+import net.barnflix.proxic.admin.update.UpdateWaiting
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.auth.signin.SignInLog
@@ -15,10 +17,9 @@ internal class AdminParts(
     val runtime: net.barnflix.proxic.match.MatchRuntime,
     val lobby: net.barnflix.proxic.lobby.LobbyService,
     /** Spec 0056, 0146 — the hold the lobby, the rooms and the launcher also read, and what it waits for. */
-    val updates: net.barnflix.proxic.admin.UpdateDesk =
-        net.barnflix.proxic.admin.UpdateDesk(
-            net.barnflix.proxic.admin
-                .UpdateWaiting(),
+    val updates: UpdateDesk =
+        UpdateDesk(
+            UpdateWaiting(),
         ),
     /** Spec 0155 — Discord's tables: the Server and Checks line, and (Amendment 1) the Discord box. */
     val discord: net.barnflix.proxic.discord.DiscordSwitch? = null,

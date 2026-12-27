@@ -15,6 +15,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonPrimitive
+import net.barnflix.proxic.admin.update.UpdateWaiting
 import net.barnflix.proxic.auth.accounts.AccountChanges
 import net.barnflix.proxic.auth.accounts.User
 import net.barnflix.proxic.base.warnCoded
@@ -68,7 +69,7 @@ class LobbyService(
      */
     private val renameNotice: (UUID) -> String? = { null },
     /** Spec 0056 — "Update waiting": everybody hears it change; a newcomer hears it is on. */
-    private val updateWaiting: net.barnflix.proxic.admin.UpdateWaiting? = null,
+    private val updateWaiting: UpdateWaiting? = null,
     /** Spec 0158 — where the chat is kept (the database; in memory without one). */
     chatStore: ChatStore = MemoryChat(),
     /** Spec 0158 — an administrator deleted somebody else's chat line: the Admin records. */

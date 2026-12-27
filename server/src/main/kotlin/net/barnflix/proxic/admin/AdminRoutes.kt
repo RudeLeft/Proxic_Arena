@@ -9,6 +9,7 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.put
 import io.ktor.server.routing.route
 import kotlinx.serialization.Serializable
+import net.barnflix.proxic.admin.update.adminUpdateRoutes
 import net.barnflix.proxic.auth.signin.SignInView
 import net.barnflix.proxic.report.adminReportRoutes
 import net.barnflix.proxic.web.ErrorWords

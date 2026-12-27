@@ -1,4 +1,4 @@
-package net.barnflix.proxic.admin
+package net.barnflix.proxic.admin.update
 
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call
@@ -7,6 +7,9 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
+import net.barnflix.proxic.admin.AdminAction
+import net.barnflix.proxic.admin.AdminServices
+import net.barnflix.proxic.admin.asAdmin
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
 

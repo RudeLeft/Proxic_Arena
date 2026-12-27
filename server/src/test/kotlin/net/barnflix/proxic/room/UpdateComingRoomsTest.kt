@@ -3,7 +3,7 @@ package net.barnflix.proxic.room
 import kotlinx.coroutines.runBlocking
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
-import net.barnflix.proxic.admin.UpdateWaiting
+import net.barnflix.proxic.admin.update.UpdateWaiting
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.EmailAddresses
 import net.barnflix.proxic.auth.accounts.Role

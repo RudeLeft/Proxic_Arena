@@ -169,8 +169,8 @@ worker stopped. The page says "The server is being updated...", never a
 result. `MatchRecovery` still cleans up whatever a hard kill leaves.
 
 *(2026-12-06, a documentation check:)* **Spec 0146 — "Update coming".**
-The hold (`admin/UpdateWaiting.kt`) is on when an administrator holds by
-hand (Admin, Server and Checks), when the release check (`admin/ReleaseCheck.kt`)
+The hold (`admin/update/UpdateWaiting.kt`) is on when an administrator holds by
+hand (Admin, Server and Checks), when the release check (`admin/update/ReleaseCheck.kt`)
 finds a published release newer than this server, or when the server is
 told to stop while games run. While it is on no new room opens and no new
 game starts (`409 UPDATE_WAITING` from `RoomService.create` and

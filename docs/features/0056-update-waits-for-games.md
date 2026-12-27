@@ -78,7 +78,7 @@ loss is recorded for it (as today's SERVER_RESTARTED).
 
 ### As built (2026-11-06) -- what was built, not a change to the spec
 
-- **The switch.** `admin/UpdateWaiting.kt` holds it in memory, off at every
+- **The switch.** `admin/update/UpdateWaiting.kt` holds it in memory, off at every
   start. `GET /api/admin/update-waiting` -> `{on, games: [{matchId,
   players, turn?}]}`; `POST /api/admin/update-waiting {on}` switches it
   (administrators only, CSRF-checked like every admin change; recorded as
