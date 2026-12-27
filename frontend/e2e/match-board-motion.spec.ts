@@ -28,6 +28,7 @@ import {
   discardIfAsked,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
+import { still } from "./game-kit";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "landing-deck.zip");
 const CREATURES =
@@ -62,7 +63,6 @@ test("flyers hover, tapped ones rest; a creature that just came in shows its z's
   browser,
 }) => {
   test.skip(!existsSync(pkg), "no landing deck package (CI builds it)");
-  test.setTimeout(900_000);
   const viewport = { width: 1920, height: 1080 };
   const host = await (await browser.newContext({ viewport })).newPage();
   await signIn(host);
@@ -85,7 +85,7 @@ test("flyers hover, tapped ones rest; a creature that just came in shows its z's
     /** Creatures seen with their z's, by id: they must lose them next turn. */
     const sickOn = new Map<string, { page: Page; turn: string }>();
     const done = () => ["fly", "rest", "zz", "zz-gone"].every((k) => seen.has(k));
-    const watch = driveGame([host, guest], { budgetMs: 780_000, stepMs: 600_000 });
+    const watch = driveGame([host, guest], { budgetMs: 240_000, everyMs: 100, stepMs: 120_000 });
     while (!done() && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
@@ -131,7 +131,7 @@ test("flyers hover, tapped ones rest; a creature that just came in shows its z's
             ).toBe(true);
             if (!seen.has("fly")) {
               seen.add("fly");
-              await page.waitForTimeout(800);
+              await still(page, 1_500, 200);
               await page.screenshot({ path: "test-results/seen/motion-flying.png" });
             }
           }
@@ -144,7 +144,7 @@ test("flyers hover, tapped ones rest; a creature that just came in shows its z's
             if (!sickOn.has(c.id)) sickOn.set(c.id, { page, turn });
             if (!seen.has("zz")) {
               seen.add("zz");
-              await page.waitForTimeout(600);
+              await still(page, 1_500, 200);
               await page.screenshot({ path: "test-results/seen/motion-sick.png" });
             }
           }
@@ -210,7 +210,6 @@ test("flyers hover, tapped ones rest; a creature that just came in shows its z's
           );
         }
       }
-      await host.waitForTimeout(120);
     }
     expect([...seen].sort(), "flying, resting, sick and recovered were all seen").toEqual(
       ["fly", "rest", "zz", "zz-gone"].sort(),

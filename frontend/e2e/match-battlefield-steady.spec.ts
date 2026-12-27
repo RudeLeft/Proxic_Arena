@@ -17,7 +17,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { deckZip, shooter } from "./game-kit";
+import { deckZip, shooter, still } from "./game-kit";
 import {
   freshDeck,
   groupPregame,
@@ -28,8 +28,7 @@ import {
 } from "./groups-driver";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import { cardsAtRest, clearEverything, sharedDeck, startAMatch, tableCards } from "./match-helpers";
-
-test.describe.configure({ timeout: 420_000 });
+import { until } from "./waits";
 
 const SHOTS = join(process.env.PROXIC_SHOTS ?? "test-results/seen", "0256");
 const FULL = { width: 1920, height: 1080 };
@@ -219,7 +218,9 @@ const STEPS: Record<string, StepHandler> = {
       if (!before || before.left < 0.2) continue;
       const pressed = Date.now();
       await page.mouse.click(700, 780); // bare table
-      await page.waitForTimeout(200);
+      // A fifth of a second later by the ring's own clock (a hurried ring is there at once).
+      const gone = 1 - before.left + 200 / before.whole;
+      await until(async () => 1 - ((await ringLeft(page))?.left ?? 0) >= gone, 3_000, 50);
       const after = await ringLeft(page);
       const share = (Date.now() - pressed) / before.whole;
       // Spec 0260 item 7 (C-17 c): a hurried ring is over a tenth of a second later,
@@ -305,9 +306,15 @@ const STEPS: Record<string, StepHandler> = {
       expect(attacking === 0 || moving > 0, "no attacker was caught stepping forward").toBe(true);
       return false;
     }
-    await page.waitForTimeout(400);
+    // On its way: 0.4 s drawn since it set off, then half a second drawn at the new size.
+    const drawnFor = async (width?: number) => {
+      const seen = (await frames(page)).filter((frame) => !width || frame.width === width);
+      return seen.length < 3 ? 0 : seen.at(-1)!.ms - seen[0]!.ms;
+    };
+    const setOff = await drawnFor();
+    await until(async () => (await drawnFor()) >= setOff + 400, 5_000, 20);
     await page.setViewportSize({ width: 1600, height: 900 });
-    await page.waitForTimeout(500);
+    await until(async () => (await drawnFor(1600)) >= 500, 5_000, 20);
     const all = await frames(page);
     // Just before the change, and half a second after it.
     const at = all.findIndex((frame) => frame.width === 1600);
@@ -385,7 +392,7 @@ const STEPS: Record<string, StepHandler> = {
     // C-17 a: Change split is drawn for the doubly blocked Giant, or this step fails.
     const split = page.locator(".bf-split");
     await expect(split, "Change split is drawn").toHaveCount(1, { timeout: 10_000 });
-    await page.waitForTimeout(900);
+    await still(page);
     const over = await split.evaluate((button) => {
       const b = button.getBoundingClientRect();
       return [...document.querySelectorAll(".bf-cards :is(.bf-name, .bf-tag-name)")]

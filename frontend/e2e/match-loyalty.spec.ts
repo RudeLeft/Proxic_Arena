@@ -35,6 +35,8 @@ import {
   answer,
   askedWords,
   choices,
+  everyChoice,
+  orLookAgain,
   clearEverything,
   gameResult,
   isAsked,
@@ -44,8 +46,6 @@ import {
   wordsOf,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
-
-test.describe.configure({ timeout: 900_000 });
 
 // Built by scripts/make-ci-deck.mjs from
 // protocol/fixtures/planeswalker-deck/. Skipped rather than failed
@@ -133,19 +133,23 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
     // Elspeth in 36 turns and nothing under test was ever asked
     // (TEST-013.4, ROADMAP's flakes, 2026-11-16); a mulligan for her
     // made that rarer, not impossible. Now both seats open with her, a
-    // creature for her +1 and the modal spell, and draw the Top and the
-    // X spell next -- whoever goes first, every question is reachable.
+    // creature for her +1, the modal spell, the Top and the X spell --
+    // whoever goes first, every question is reachable.
     const dealt = {
+      // The Top and the X spell too: Elspeth's -3 puts the top seven on the bottom, so a card
+      // waiting there to be drawn is lost once she is used.
       hand: [
         "Elspeth Resplendent",
         "Perimeter Captain",
         "Alley Evasion",
-        "Plains",
-        "Plains",
+        "Sensei's Divining Top",
+        "Secure the Wastes",
         "Plains",
         "Plains",
       ],
-      top: ["Plains", "Sensei's Divining Top", "Secure the Wastes", "Plains", "Plains"],
+      // Three in play from the start: she comes down on the second land, not after five turns.
+      battlefield: ["Plains", "Plains", "Plains"],
+      top: ["Plains", "Plains", "Plains", "Plains", "Plains"],
     };
     await startAMatch(host, guest, deckName, {
       settle: false,
@@ -348,8 +352,9 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
     let digAt: number | null = null;
 
     const watch = driveGame([host, guest], {
-      budgetMs: 600_000,
-      stepMs: 150_000,
+      budgetMs: 240_000,
+      everyMs: 100,
+      stepMs: 120_000,
       seen: () => [...seen],
     });
     while (watch.running() && seen.size < questions.length) {
@@ -453,10 +458,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
 
       // Nobody holds priority this instant. Normal between
       // decisions; waiting is the correct response, not clicking.
-      if (!live) {
-        await host.waitForTimeout(100);
-        continue;
-      }
+      if (!live) continue;
 
       const options = await choices(live);
       const labels = await wordsOf(options);
@@ -464,8 +466,16 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
       // --- the pregame: keep the dealt hand, never put her back --
       const heading = await askedWords(live);
       // As a player reads them: a mana picture as its symbol ("Pay {1} for ..."), not nothing.
-      for (const title of await wordsOf(matchPanel(live).getByRole("heading"))) {
-        if (title.trim()) titles.add(title.trim());
+      const shown = (await wordsOf(matchPanel(live).getByRole("heading"))).map((t) => t.trim());
+      for (const title of shown) if (title) titles.add(title);
+      // A question under test that came since the look above is checked there, not answered here.
+      // The list opened above lies over its card pictures: closed first, by its cross.
+      if (questions.some((q) => !seen.has(q.name) && shown.some((t) => q.heading.test(t)))) {
+        if ((await everyChoice(live).count()) > 0) {
+          const cross = everyChoice(live).locator("> .gs-ztray-close");
+          await orLookAgain(() => cross.click({ timeout: 2_000 }));
+        }
+        continue;
       }
       if (digAt !== null && !seen.has("the library dig") && Date.now() - digAt > 90_000) {
         throw new Error(
@@ -497,12 +507,8 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
           // Never put her back.
           pregame = labels.findIndex((label) => !label.includes("Elspeth"));
         }
-        if (labels.length === 0) {
-          await live.waitForTimeout(100);
-          continue;
-        }
+        if (labels.length === 0) continue;
         if (await answer(options.nth(Math.max(pregame, 0)))) answered += 1;
-        await live.waitForTimeout(60);
         continue;
       }
 
@@ -532,14 +538,18 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
       const worth = (label: string) =>
         !label.includes("(not enough mana right now)") &&
         !(seen.has("the library ordering") && label.trim().startsWith("Sensei's Divining Top"));
-      const dig = labels.findIndex((label) => /Look at the top/i.test(label) && worth(label));
+      // "The top seven": the Top's "the top three" also started her clock (digAt), and on a slow
+      // machine it ran out before she was ever cast.
+      const dig = labels.findIndex((label) => /Look at the top seven/i.test(label) && worth(label));
       const elspeth =
         dig >= 0 ? dig : labels.findIndex((label) => label.includes("Elspeth") && worth(label));
       const land = labels.findIndex((label) => label.includes("Play land"));
       const action = labels.findIndex(
         (label) => !label.includes("Play land") && !label.includes("Add {") && worth(label),
       );
-      const pick = elspeth >= 0 ? elspeth : land >= 0 ? land : action;
+      // The guest only passes: the host's cards reach all five questions, and a second copy of
+      // the same turns was a third of this game.
+      const pick = live === guest ? -1 : elspeth >= 0 ? elspeth : land >= 0 ? land : action;
 
       if (pick >= 0) {
         if (await answer(options.nth(pick))) {
@@ -555,14 +565,10 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
           // 51157187797 ended the game here, 30 decisions in, while the host's own
           // Sensei's Divining Top abilities were about to resolve. driveGame's step
           // bound still fails a game that stops asking.
-          if (labels.length === 0) {
-            await live.waitForTimeout(100);
-            continue;
-          }
+          if (labels.length === 0) continue;
           if (await answer(options.first())) answered += 1;
         } else if (await answer(pass)) answered += 1;
       }
-      await live.waitForTimeout(40);
     }
 
     // The whole reason this file exists. A planeswalker ability was

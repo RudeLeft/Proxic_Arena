@@ -57,9 +57,8 @@ import {
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 import { WholeBoards } from "../src/delta";
-import { choosableOn, lit, onBoard, priorityHere, stackCount, stepOf } from "./game-kit";
-
-test.describe.configure({ timeout: 1_200_000 });
+import { choosableOn, lit, onBoard, priorityHere, stackCount, stepOf, still } from "./game-kit";
+import { until } from "./waits";
 
 type Frame = Record<string, unknown>;
 const pkg =
@@ -232,7 +231,12 @@ test("0230: a card half wears its whole card's picture, a flipped card is upside
     let castFor = "";
     const done = () =>
       st.flipped.host && st.flipped.guest && st.songOnStack.host && st.songOnStack.guest;
-    const watch = driveGame([host, guest], { budgetMs: 900_000, stepMs: 90_000, seen: () => st });
+    const watch = driveGame([host, guest], {
+      budgetMs: 240_000,
+      everyMs: 100,
+      stepMs: 90_000,
+      seen: () => st,
+    });
 
     type Seat = "host" | "guest";
     const seats = [
@@ -253,9 +257,8 @@ test("0230: a card half wears its whole card's picture, a flipped card is upside
     ) => {
       if (seen.host && seen.guest) return;
       if (!named(h, "stack", name) && !named(g, "stack", name)) return;
-      const until = Date.now() + 8_000;
       const now: Seat[] = [];
-      while (Date.now() < until && now.length + Number(seen.host) + Number(seen.guest) < 2) {
+      const bothSeen = async () => {
         for (const [page, r, who] of seats) {
           if (seen[who] || now.includes(who)) continue;
           const entry = named(r, "stack", name);
@@ -272,8 +275,9 @@ test("0230: a card half wears its whole card's picture, a flipped card is upside
           }
           now.push(who);
         }
-        if (now.length + Number(seen.host) + Number(seen.guest) < 2) await host.waitForTimeout(150);
-      }
+        return now.length + Number(seen.host) + Number(seen.guest) >= 2;
+      };
+      await until(bothSeen, 8_000);
       // The guest's first: its view of the host's cast turns over and glides on
       // (spec 0179); each shot once that card has landed on the stack.
       for (const who of (["guest", "host"] as const).filter((w) => now.includes(w))) {
@@ -284,7 +288,7 @@ test("0230: a card half wears its whole card's picture, a flipped card is upside
           .poll(() => page.locator(".gs-cast").count(), { timeout: 4_000 })
           .toBe(0)
           .catch(() => undefined);
-        await page.waitForTimeout(300);
+        await still(page, 1_500, 200);
         await page.screenshot({ path: join(SHOTS, `${shot}-${who}.png`) });
       }
     };
@@ -492,8 +496,12 @@ test("0230: a card half wears its whole card's picture, a flipped card is upside
               }
             }
             if (clicked) {
-              await host.waitForTimeout(800);
-              if ((await stackCount(host)) > 0 || (await paying(host).count()) > 0)
+              if (
+                await until(
+                  async () => (await stackCount(host)) > 0 || (await paying(host).count()) > 0,
+                  2_000,
+                )
+              )
                 st.songClicked = true;
               else if ((await listed(host, /Seething Song/).count()) === 0) {
                 console.log(

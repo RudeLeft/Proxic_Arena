@@ -67,7 +67,6 @@ test("a sacrifice is answered by clicking your own creature, and cannot be cance
   browser,
 }) => {
   test.skip(!existsSync(pkg), "no sacrifice deck package (CI builds it)");
-  test.setTimeout(900_000);
   const host = await (await browser.newContext()).newPage();
   await signIn(host);
   await clearEverything(host);
@@ -95,8 +94,9 @@ test("a sacrifice is answered by clicking your own creature, and cannot be cance
     let sacrificed = 0;
     // Bounded by the clock, as every match loop here is.
     const watch = driveGame([host, guest], {
-      budgetMs: 600_000,
-      stepMs: 540_000,
+      budgetMs: 240_000,
+      everyMs: 100,
+      stepMs: 120_000,
       seen: () => ({ sacrificed }),
     });
     while (sacrificed < 2 && watch.running()) {
@@ -213,7 +213,6 @@ test("a sacrifice is answered by clicking your own creature, and cannot be cance
           ),
         );
       }
-      await host.waitForTimeout(100);
     }
     expect(sacrificed, "sacrifices answered by clicking the board").toBeGreaterThanOrEqual(2);
   } finally {
@@ -317,7 +316,6 @@ test("Barter in Blood: the waiting player is told they choose next, then what wa
   browser,
 }) => {
   test.skip(!existsSync(barterPkg), "no barter deck package (CI builds it)");
-  test.setTimeout(1_200_000);
   mkdirSync(SHOTS, { recursive: true });
   const context = barterContexts(browser);
   const host = await (await context("host")).newPage();
@@ -363,7 +361,8 @@ test("Barter in Blood: the waiting player is told they choose next, then what wa
       landsClicked: 0,
     };
     const watch = driveGame([host, guest], {
-      budgetMs: 1_000_000,
+      budgetMs: 240_000,
+      everyMs: 100,
       stepMs: 90_000,
       seen: () => ({ ...st, guestWhileHost: undefined }),
     });

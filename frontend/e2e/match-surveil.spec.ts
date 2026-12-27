@@ -47,7 +47,6 @@ test("surveil and scry show their cards to the player looking, and are answered 
   browser,
 }) => {
   test.skip(!existsSync(pkg), "no surveil deck package (CI builds it)");
-  test.setTimeout(900_000);
   const host = await (await browser.newContext()).newPage();
   await signIn(host);
   await clearEverything(host);
@@ -75,7 +74,7 @@ test("surveil and scry show their cards to the player looking, and are answered 
       ) &&
       [...seen].some((s) => s.startsWith("arrangeForScry") || s.startsWith("willPutCardOnTop"));
 
-    const watch = driveGame([host, guest], { budgetMs: 600_000, stepMs: 480_000 });
+    const watch = driveGame([host, guest], { budgetMs: 240_000, everyMs: 100, stepMs: 120_000 });
     while (!done() && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
@@ -181,7 +180,6 @@ test("surveil and scry show their cards to the player looking, and are answered 
           ),
         );
       }
-      await host.waitForTimeout(100);
     }
     expect([...seen].sort(), "every look was seen and answered").toEqual(
       expect.arrayContaining([

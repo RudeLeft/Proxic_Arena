@@ -31,8 +31,6 @@ import {
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
-test.describe.configure({ timeout: 1_200_000 });
-
 const attachmentPackage = join(process.cwd(), "..", "Test Deck", "attachment-deck.zip");
 
 test("attachments are drawn with what they modify, on either side of the table", async ({
@@ -112,14 +110,11 @@ test("attachments are drawn with what they modify, on either side of the table",
 
     let intent: "pacifism" | "goblin" | null = null;
     let answered = 0;
-    const watch = driveGame([host, guest], { budgetMs: 1_000_000, stepMs: 330_000 });
+    const watch = driveGame([host, guest], { budgetMs: 240_000, everyMs: 100, stepMs: 120_000 });
     while (watch.running() && !(await everything())) {
       await watch.check();
       const live = (await asking(host)) ? host : (await asking(guest)) ? guest : null;
-      if (!live) {
-        await host.waitForTimeout(100);
-        continue;
-      }
+      if (!live) continue;
       const panel = matchPanel(live);
       // Nobody fights, so the board stays readable. Combat is the act
       // button (owner 2026-10-22), which with nothing chosen declares no
@@ -134,7 +129,6 @@ test("attachments are drawn with what they modify, on either side of the table",
           .click({ timeout: 10_000 })
           .catch(() => undefined);
         answered += 1;
-        await live.waitForTimeout(40);
         continue;
       }
       const heading = await askedWords(live);
@@ -222,7 +216,6 @@ test("attachments are drawn with what they modify, on either side of the table",
         await answer(passes(live));
       }
       answered += 1;
-      await live.waitForTimeout(40);
     }
 
     // As the host sees it: its equipment and its reconfigured Rabbit

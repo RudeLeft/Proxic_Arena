@@ -41,8 +41,7 @@ import {
   wordsOf,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
-
-test.describe.configure({ timeout: 1_200_000 });
+import { until } from "./waits";
 
 const slaverPackage = join(process.cwd(), "..", "Test Deck", "mindslaver-deck.zip");
 
@@ -102,8 +101,9 @@ test("under Mindslaver the controller answers for the other player and sees thei
     let used = false;
     let mulligans = 0;
     const watch = driveGame([host, guest], {
-      budgetMs: 1_000_000,
-      stepMs: 150_000,
+      budgetMs: 240_000,
+      everyMs: 100,
+      stepMs: 120_000,
       seen: () => ({ sawHandBefore, used }),
     });
     while (watch.running()) {
@@ -117,10 +117,7 @@ test("under Mindslaver the controller answers for the other player and sees thei
       if (await handWithoutChain()) sawHandBefore = true;
 
       const live = (await asking(host)) ? host : (await asking(guest)) ? guest : null;
-      if (!live) {
-        await host.waitForTimeout(100);
-        continue;
-      }
+      if (!live) continue;
       const panel = matchPanel(live);
       const heading = await askedWords(live);
       const options = await choices(live);
@@ -167,7 +164,6 @@ test("under Mindslaver the controller answers for the other player and sees thei
       } else {
         await answer(passes(live));
       }
-      await live.waitForTimeout(40);
     }
 
     // Routed to the controller, withheld from the controlled.
@@ -216,10 +212,10 @@ test("under Mindslaver the controller answers for the other player and sees thei
       );
     const before = await theirLands(host, "opponent");
     let played = false;
-    const until = Date.now() + 120_000;
+    const end = Date.now() + 120_000;
     // While the guest's turn is played by the host (the chain on its plate).
     const chained = matchPanel(guest).locator(".gs-seat-viewer .gs-control");
-    while (!played && Date.now() < until && (await chained.count()) > 0) {
+    while (!played && Date.now() < end && (await chained.count()) > 0) {
       // Played: the land is on the guest's side (a click on a list the game
       // had already moved past is refused, and is clicked again).
       if ((await theirLands(host, "opponent")) > before) {
@@ -230,11 +226,16 @@ test("under Mindslaver the controller answers for the other player and sees thei
       const labels = await wordsOf(options);
       const land = labels.findIndex((label) => /Play land/i.test(label));
       if (land >= 0) {
-        if (await answer(options.nth(land))) await host.waitForTimeout(1_500);
+        if (await answer(options.nth(land)))
+          await until(async () => (await theirLands(host, "opponent")) > before, 1_500);
       } else if ((await passes(host).count()) > 0) {
         await answer(passes(host));
       } else {
-        await host.waitForTimeout(100);
+        await until(
+          async () =>
+            (await choices(host).then((c) => c.count())) > 0 || (await passes(host).count()) > 0,
+          1_000,
+        );
       }
     }
     expect(played, "the host was never offered a land to play for the guest").toBe(true);

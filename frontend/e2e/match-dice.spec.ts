@@ -18,13 +18,14 @@ import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import { clearEverything, matchPanel, sharedDeck, startAMatch } from "./match-helpers";
 import { WholeBoards } from "../src/delta";
+import { until } from "./waits";
+import { still } from "./game-kit";
 
 type Frame = Record<string, unknown>;
 
 test("dice tumble on the stack; the roll, sector, sprocket and crank windows say what they are", async ({
   browser,
 }) => {
-  test.setTimeout(400_000);
   const hostContext = await browser.newContext();
   const host = await hostContext.newPage();
   await signIn(host);
@@ -82,7 +83,13 @@ test("dice tumble on the stack; the roll, sector, sprocket and crank windows say
         { timeout: 200_000, intervals: [1_500] },
       )
       .toBe(true);
-    await guest.waitForTimeout(1_000);
+    // The board said last is whole: nothing new for 0.4 s.
+    let said = "";
+    let since = Date.now();
+    await until(() => {
+      if (said !== lastSnap) [said, since] = [lastSnap, Date.now()];
+      return Date.now() - since >= 400;
+    }, 10_000);
 
     const real = JSON.parse(lastSnap) as {
       state: {
@@ -209,7 +216,7 @@ test("dice tumble on the stack; the roll, sector, sprocket and crank windows say
     ).toBeLessThan(90);
     expect(dieBox.y).toBeGreaterThan(card.y);
     expect(dieBox.y).toBeLessThan(card.y + card.height);
-    await guest.waitForTimeout(1_300);
+    await still(guest);
     await guest.screenshot({ path: "test-results/seen/w17-roll.png" });
 
     // 2. The reroll question: a 3D die, the card and its price, Keep the 4.
@@ -237,7 +244,7 @@ test("dice tumble on the stack; the roll, sector, sprocket and crank windows say
     await expect(reroll.getByRole("button", { name: /^Reroll for/ })).toBeVisible();
     await expect(reroll.locator('[data-hover-note="Peek"]')).toBeVisible();
     await expect(reroll).not.toContainText("These are the actions you can take");
-    await guest.waitForTimeout(1_300);
+    await still(guest);
     await guest.screenshot({ path: "test-results/seen/w17-reroll.png" });
 
     // 3. Raise or lower: not a coin.
@@ -269,7 +276,7 @@ test("dice tumble on the stack; the roll, sector, sprocket and crank windows say
     });
     const ignore = window(/^Ignore which roll\?$/i);
     await expect(ignore.locator(".gs-dice-pick")).toHaveCount(2);
-    await guest.waitForTimeout(1_300);
+    await still(guest);
     await guest.screenshot({ path: "test-results/seen/w17-ignore.png" });
 
     // 5. A sector: who is in each, lit when pointed at.

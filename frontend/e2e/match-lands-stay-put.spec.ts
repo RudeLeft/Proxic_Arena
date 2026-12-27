@@ -98,7 +98,6 @@ test("tapping Swamps by clicking the same spot: each click taps an untapped one,
   browser,
 }) => {
   test.skip(!existsSync(pkg), "no sacrifice deck package (CI builds it)");
-  test.setTimeout(900_000);
   const viewport = { width: 1920, height: 1080 };
   if (CLIPS) mkdirSync(CLIPS, { recursive: true });
   const context = () =>
@@ -134,8 +133,9 @@ test("tapping Swamps by clicking the same spot: each click taps an untapped one,
     let paying: { x: number; y: number } | null = null;
     let paidAt = 0;
     const watch = driveGame([host, guest], {
-      budgetMs: 780_000,
-      stepMs: 390_000,
+      budgetMs: 240_000,
+      everyMs: 100,
+      stepMs: 120_000,
       seen: () => ({ done: tidied }),
     });
     while (!tidied && watch.running()) {
@@ -291,7 +291,6 @@ test("tapping Swamps by clicking the same spot: each click taps an untapped one,
           ),
         );
       }
-      await host.waitForTimeout(120);
     }
     expect(clicks, "Swamps tapped by clicking the same spot").toBeGreaterThanOrEqual(3);
     expect(tidied, "the payer's next untap step came").toBe(true);

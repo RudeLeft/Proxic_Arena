@@ -71,7 +71,6 @@ test("0264: a foretold counterspell, Brainstorm's put-back and order, the search
   browser,
 }) => {
   test.skip(!existsSync(pkg), "no deep dive 7 deck package (CI builds it)");
-  test.setTimeout(900_000);
   mkdirSync(SHOTS, { recursive: true });
   const viewport = { width: 1920, height: 1080 };
   const host = await (await browser.newContext({ viewport })).newPage();
@@ -152,7 +151,8 @@ test("0264: a foretold counterspell, Brainstorm's put-back and order, the search
     let lastTurn = "";
 
     const watch = driveGame([host, guest], {
-      budgetMs: 780_000,
+      budgetMs: 240_000,
+      everyMs: 100,
       stepMs: 90_000,
       seen: () => [...seen].filter((k) => !k.startsWith("shot-")),
     });
@@ -407,7 +407,6 @@ test("0264: a foretold counterspell, Brainstorm's put-back and order, the search
         }
         await clickNow(panel.locator(LIVE_ACT));
       }
-      await host.waitForTimeout(100);
     }
     expect(
       [...seen].filter((k) => required.includes(k)).sort(),

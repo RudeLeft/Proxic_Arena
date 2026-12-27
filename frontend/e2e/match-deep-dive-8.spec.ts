@@ -38,6 +38,7 @@ import {
   SOON,
 } from "./match-helpers";
 import { shooter, still } from "./game-kit";
+import { driveGame } from "./game-driver";
 
 type Frame = Record<string, unknown>;
 const SHOTS = process.env.PROXIC_SHOTS ?? join(process.cwd(), "test-results", "seen");
@@ -60,7 +61,6 @@ test("0267 item 5: Fireball's chosen targets and what each extra one costs, by r
 }) => {
   const pkg = join(process.cwd(), "..", "Test Deck", "numbers-deck.zip");
   test.skip(!existsSync(pkg), "no numbers deck package (CI builds it)");
-  test.setTimeout(600_000);
   mkdirSync(SHOTS, { recursive: true });
   const { host, guest } = await twoPlayers(browser);
   try {
@@ -79,10 +79,11 @@ test("0267 item 5: Fireball's chosen targets and what each extra one costs, by r
     const panel = matchPanel(host);
     const targets = panel.locator('.gs-win[data-kind="chooseTargetsFor"]');
     const dial = panel.locator('.gs-win[data-kind="announceRequirements"]:has(.gs-dial)');
-    const deadline = Date.now() + 420_000;
     let seen = false;
     let told = 0;
-    while (!seen && Date.now() < deadline) {
+    const watch = driveGame([host, guest], { budgetMs: 240_000, stepMs: 120_000, everyMs: 300 });
+    while (!seen && watch.running()) {
+      await watch.check();
       await host.mouse.move(0, 0);
       if (Date.now() - told > 20_000) {
         // Where the game stands, should it never get there.
@@ -157,7 +158,6 @@ test("0267 item 5: Fireball's chosen targets and what each extra one costs, by r
         const act = passOrAct(page).first();
         if ((await act.count()) > 0) await clickUnless(act, '[data-kind="chooseTargetsFor"]');
       }
-      await host.waitForTimeout(300);
     }
     expect(seen, "Fireball's target window with two targets chosen").toBe(true);
   } finally {
@@ -170,7 +170,6 @@ test("0267 item 5: Fireball's chosen targets and what each extra one costs, by r
 test("0267: the stack strips, the gold button, one count, whole names and the rows, said again", async ({
   browser,
 }) => {
-  test.setTimeout(300_000);
   mkdirSync(SHOTS, { recursive: true });
   const { host, guest } = await twoPlayers(browser);
   const g = await relay(guest);

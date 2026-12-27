@@ -28,8 +28,6 @@ import {
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
-test.describe.configure({ timeout: 1_200_000 });
-
 const morphPackage = join(process.cwd(), "..", "Test Deck", "morph-deck.zip");
 const MORPHS = ["Willbender", "Echo Tracer", "Fathom Seer", "Stratus Dancer"];
 
@@ -60,14 +58,11 @@ test("a face-down creature is named for its controller and hidden from the oppon
     const asking = async (page: Page) => (await isAsked(page)) || (await passes(page).count()) > 0;
 
     let answered = 0;
-    const watch = driveGame([host, guest], { budgetMs: 1_000_000, stepMs: 510_000 });
+    const watch = driveGame([host, guest], { budgetMs: 240_000, everyMs: 100, stepMs: 120_000 });
     while (watch.running() && (await faceDownMine.count()) === 0) {
       await watch.check();
       const live = (await asking(host)) ? host : (await asking(guest)) ? guest : null;
-      if (!live) {
-        await host.waitForTimeout(100);
-        continue;
-      }
+      if (!live) continue;
       const heading = await askedWords(live);
       const options = await choices(live);
       const labels = await wordsOf(options);
@@ -88,7 +83,6 @@ test("a face-down creature is named for its controller and hidden from the oppon
         await answer(passes(live));
       }
       answered += 1;
-      await live.waitForTimeout(40);
     }
 
     // The controller: its own card, by name, marked face down.

@@ -36,8 +36,6 @@ import {
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
-test.describe.configure({ timeout: 1_200_000 });
-
 const delverPackage = join(process.cwd(), "..", "Test Deck", "delver-deck.zip");
 
 test("a two-faced card turns over: same card, Forge's other face, no borrowed picture", async ({
@@ -79,7 +77,7 @@ test("a two-faced card turns over: same card, Forge's other face, no borrowed pi
 ---
 guest: ${(await matchPanel(guest).innerText()).slice(0, 600)}`;
     let quietSince = Date.now();
-    const watch = driveGame([host, guest], { budgetMs: 1_000_000, stepMs: 90_000 });
+    const watch = driveGame([host, guest], { budgetMs: 240_000, everyMs: 100, stepMs: 90_000 });
     while (watch.running()) {
       if ((await back.count()) > 0) break;
       await watch.check();
@@ -100,7 +98,6 @@ guest: ${(await matchPanel(guest).innerText()).slice(0, 600)}`;
           throw new Error(`nobody was asked anything for a minute:
 ${await screens()}`);
         }
-        await host.waitForTimeout(100);
         continue;
       }
       quietSince = Date.now();
@@ -145,7 +142,6 @@ ${await screens()}`);
       } else {
         await answer(passes(live));
       }
-      await live.waitForTimeout(40);
     }
 
     const said = (await back.count()) > 0 ? "" : await screens();

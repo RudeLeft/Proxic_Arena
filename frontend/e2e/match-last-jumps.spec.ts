@@ -44,8 +44,6 @@ import {
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
-test.describe.configure({ timeout: 1_200_000 });
-
 const pkg = join(process.cwd(), "..", "Test Deck", "last-jumps-deck-2.zip");
 const WURM = "Panglacial Wurm";
 
@@ -459,8 +457,9 @@ test("a card cast out of your library rises from your Library tile; a sacrificed
     let q3 = false;
     let elvesTurn = Infinity;
     const watch = driveGame([host, guest], {
-      budgetMs: 1_000_000,
-      stepMs: 150_000,
+      budgetMs: 240_000,
+      everyMs: 100,
+      stepMs: 120_000,
       seen: async () => ({
         wurmCast,
         q1,
@@ -649,7 +648,6 @@ test("a card cast out of your library rises from your Library tile; a sacrificed
             ),
           );
       }
-      await host.waitForTimeout(120);
     }
     expect(wurmCast, "the host was offered the Wurm in the search and said Yes").toBe(true);
     expect(q1, "the Wurm reached the stack (or the table)").toBe(true);

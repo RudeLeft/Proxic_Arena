@@ -42,7 +42,6 @@ const QUICK = { timeout: 5_000 };
 test("0186: states as sigils with their notes; 0188: the blue block tether; 0196: a chosen name; 0197: five statuses", async ({
   browser,
 }) => {
-  test.setTimeout(420_000);
   const hostContext = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
   const host = await hostContext.newPage();
   await signIn(host);
@@ -388,12 +387,13 @@ test("0186: states as sigils with their notes; 0188: the blue block tether; 0196
     await guest.mouse.move(5, 5);
     await host.mouse.move(5, 5);
 
+    // Each page has its own mouse and windows, so both are read at the same time.
+    const onBoth = (look: (page: Page, who: string) => Promise<void>) =>
+      Promise.all([look(guest, "guest"), look(host, "host")]);
+
     // Spec 0196: the name the Needle named, pointed at on both pages, then
     // in each page's close-up (a real right-click), under "Sigils on this card".
-    for (const [page, who] of [
-      [guest, "guest"],
-      [host, "host"],
-    ] as const) {
+    await onBoth(async (page, who) => {
       await point(page, NEEDLE, "chosen");
       await expect(note(page)).toContainText("Chosen: Grim Lavamancer", QUICK);
       await expect(note(page)).toContainText("The choice made for it.");
@@ -413,17 +413,14 @@ test("0186: states as sigils with their notes; 0188: the blue block tether; 0196
       await page.screenshot({ path: join(SHOTS_0196, `2-${who}-chosen-name-closeup.png`) });
       await page.keyboard.press("Escape");
       await expect(closeUp).toHaveCount(0, QUICK);
-    }
+    });
 
     // Spec 0197: each of the five pointed at on both pages, and in the close-up.
     const theirsColour = (page: Page) =>
       note(page)
         .locator(".bf-said-theirs")
         .evaluateAll((els) => els.map((e) => getComputedStyle(e).color));
-    for (const [page, who] of [
-      [guest, "guest"],
-      [host, "host"],
-    ] as const) {
+    await onBoth(async (page, who) => {
       const said: [string, string, string[]][] = [
         [
           CASE,
@@ -468,7 +465,7 @@ test("0186: states as sigils with their notes; 0188: the blue block tether; 0196
         await page.keyboard.press("Escape");
         await expect(closeUp).toHaveCount(0, QUICK);
       }
-    }
+    });
 
     // After combat (spec 0188): the tethers fade and the fight glides back
     // together -- the gap is the table's own again.

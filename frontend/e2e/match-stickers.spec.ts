@@ -32,12 +32,10 @@ import {
   settlePregame,
   sharedDeck,
   startAMatch,
-  watchGame,
 } from "./match-helpers";
 import { freshDeck } from "./groups-driver";
-import { reportText, shooter } from "./game-kit";
-
-test.describe.configure({ timeout: 900_000 });
+import { reportText, shooter, still } from "./game-kit";
+import { driveGame } from "./game-driver";
 
 const DECKS = process.env.PROXIC_STICKER_DECKS ?? join(process.cwd(), "..", "Test Deck");
 const pkg = join(DECKS, "stickers-deck.zip");
@@ -87,9 +85,13 @@ test("stickers: _____ Goblin gets a name sticker from the sheets, and the other 
     let stuck = false;
     let reported = false;
     let word = "";
-    const watch = watchGame([host, guest], () => ({ stuck, reported }));
-    const until = Date.now() + 400_000;
-    while (!stuck && Date.now() < until) {
+    const watch = driveGame([host, guest], {
+      budgetMs: 240_000,
+      stepMs: 120_000,
+      everyMs: 200,
+      seen: () => ({ stuck, reported }),
+    });
+    while (!stuck && watch.running()) {
       await watch.check();
       if (await discardIfAsked(guest)) continue;
       const guestPass = passButton(guest);
@@ -112,7 +114,7 @@ test("stickers: _____ Goblin gets a name sticker from the sheets, and the other 
         if ((await dimmed.count()) > 0) {
           await dimmed.hover();
           await expect(window.locator("[data-sticker-why]")).toContainText("only a name sticker");
-          await host.waitForTimeout(300);
+          await still(host, 2_000);
           await host.screenshot({ path: join(SHOTS, "02b-sticker-window-why-host-1920.png") });
         }
         // The other seat is not shown the sheets.
@@ -125,7 +127,7 @@ test("stickers: _____ Goblin gets a name sticker from the sheets, and the other 
           { width: 1920, height: 1080 },
         ]) {
           await host.setViewportSize(size);
-          await host.waitForTimeout(1_000);
+          await still(host);
           await expect(window).toBeInViewport({ ratio: 1 });
           await expect(window.locator("[data-sticker-sheets]")).toBeInViewport({ ratio: 1 });
           // Every sticker's words whole (the first build cut "Squishy" to "S..."):
@@ -199,7 +201,6 @@ test("stickers: _____ Goblin gets a name sticker from the sheets, and the other 
       const pass = passButton(host);
       if ((await pass.count()) > 0 && (await pass.isEnabled().catch(() => false)))
         await clickNow(pass);
-      else await host.waitForTimeout(200);
     }
     expect(stuck).toBe(true);
 
@@ -220,7 +221,8 @@ test("stickers: _____ Goblin gets a name sticker from the sheets, and the other 
         timeout: 30_000,
       });
     }
-    await host.waitForTimeout(1_500);
+    await still(host);
+    await still(guest);
     await snap(host, "05-goblin-stickered-host");
     await snap(guest, "05-goblin-stickered-guest");
   } finally {

@@ -38,8 +38,7 @@ import {
   wordsOf,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
-
-test.describe.configure({ timeout: 1_200_000 });
+import { until } from "./waits";
 
 const karnPackage = join(process.cwd(), "..", "Test Deck", "karn-deck.zip");
 
@@ -60,7 +59,19 @@ async function theWindowHolds(guest: Page, host: Page) {
   await expect(panel.locator(".gs-reveal-drain")).toHaveCount(1);
   await expect(land).toBeVisible();
   const at = await land.boundingBox();
-  await guest.waitForTimeout(600);
+  // Over 0.6 s of the window's own bar: its time goes on.
+  const drained = () =>
+    panel
+      .locator(".gs-reveal-drain")
+      .evaluate((bar) =>
+        Math.max(
+          0,
+          ...bar.getAnimations({ subtree: true }).map((run) => Number(run.currentTime ?? 0)),
+        ),
+      )
+      .catch(() => Infinity);
+  const from = await drained();
+  await until(async () => (await drained()) >= from + 600, 3_000, 50);
   expect(await sweeping.count(), "a card swept before the window was closed").toBe(0);
   // (In place: the restarting ability's own resolve pulse may breathe on it.)
   const now = await land.boundingBox();
@@ -139,8 +150,9 @@ test("Karn's ultimate restarts the game, and both players see game 2 begin", asy
     // needs three of its own turns with Karn out.
     let answered = 0;
     const watch = driveGame([host, guest], {
-      budgetMs: 1_000_000,
-      stepMs: 510_000,
+      budgetMs: 240_000,
+      everyMs: 100,
+      stepMs: 120_000,
       allowEnd: true,
     });
     let held = false;
@@ -157,10 +169,7 @@ test("Karn's ultimate restarts the game, and both players see game 2 begin", asy
       await watch.check();
 
       const live = (await asking(host)) ? host : (await asking(guest)) ? guest : null;
-      if (!live) {
-        await host.waitForTimeout(100);
-        continue;
-      }
+      if (!live) continue;
       const panel = matchPanel(live);
       const heading = await askedWords(live);
       const options = await choices(live);
@@ -202,7 +211,6 @@ test("Karn's ultimate restarts the game, and both players see game 2 begin", asy
         await answer(passes(live));
       }
       answered += 1;
-      await live.waitForTimeout(40);
     }
 
     // Game 2, as each player sees it.

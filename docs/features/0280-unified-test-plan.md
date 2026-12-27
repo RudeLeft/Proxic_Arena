@@ -246,3 +246,16 @@ with a change to that page. `match-speed`'s 5 were timings; it is on the daily r
 - No tests were joined into one game in this part.
 - A better wait showed a real fault: Esc did nothing at an optional cost's "No" (Archon's Glory's Bargain), and
   `match-casting-dock` had waited it out. The owner chose that Esc presses every window's "no" (2026-12-26).
+
+**Part 8, board and special cards** (22 test files, 20 changed):
+
+- 50 fixed pauses became real waits. Every file keeps the normal 5 minutes; most had 15 or 20.
+- `match-loyalty` starts with three Plains in play, and holds the Top and the X spell from the start: Elspeth's -3 puts
+  the top seven on the bottom, and a card waiting there was lost. The guest keeps its dealt hand (checked) and then only
+  passes. Its 90 s clock for the -3 starts at "the top seven", not at the Top's "the top three". A question that comes
+  while the loop is reading is checked, not answered.
+- `match-quiet-redraws-0225` reads the attack on the guest's page from the watch that sees every frame: with nobody to
+  block, the combat was over before the page was looked at.
+- `match-states` reads both players' pages at the same time: about 300 s became 53 to 59 s at GitHub's speed.
+- The plate-glow check of `match-speed` follows the plate's round corners; `noteOf` points again when its control moved.
+- No tests were joined into one game in this part.

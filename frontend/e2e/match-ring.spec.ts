@@ -30,8 +30,6 @@ import {
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
-test.describe.configure({ timeout: 1_200_000 });
-
 const ringPackage = join(process.cwd(), "..", "Test Deck", "ring-deck.zip");
 
 // What each spell costs, so nothing unaffordable is clicked: Forge
@@ -108,15 +106,12 @@ test("the Ring-bearer, the Ring and the dungeon room show on the board", async (
         ...(await guest.locator(".gs-over-title, .gs-over-why").allTextContents()),
       ].join(" ");
 
-    const watch = driveGame([host, guest], { budgetMs: 1_000_000, stepMs: 180_000 });
+    const watch = driveGame([host, guest], { budgetMs: 240_000, everyMs: 100, stepMs: 120_000 });
     while (watch.running() && !(await everything())) {
       if (await ended()) break;
       await watch.check();
       const live = (await asking(host)) ? host : (await asking(guest)) ? guest : null;
-      if (!live) {
-        await host.waitForTimeout(100);
-        continue;
-      }
+      if (!live) continue;
       const panel = matchPanel(live);
       const heading = await askedWords(live);
       const prompt = (await panel.locator(".decision-prompt").allTextContents()).join(" ");
@@ -170,7 +165,6 @@ test("the Ring-bearer, the Ring and the dungeon room show on the board", async (
       } else {
         await answer(passes(live));
       }
-      await live.waitForTimeout(40);
     }
 
     const why = (await ended()) ? ` (the game ended: ${await ended()})` : "";

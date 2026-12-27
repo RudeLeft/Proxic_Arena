@@ -35,9 +35,8 @@ import {
   startAMatch,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
-import { kindOf, lit, stepOf } from "./game-kit";
-
-test.describe.configure({ timeout: 900_000 });
+import { kindOf, lit, stepOf, still } from "./game-kit";
+import { until } from "./waits";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "green-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? join("test-results", "seen", "0225");
@@ -152,7 +151,12 @@ test("0225: the tap mark comes and turns with its land; the attack strip comes w
         guestSeen: string;
       },
     };
-    const watch = driveGame([host, guest], { budgetMs: 720_000, stepMs: 90_000, seen: () => st });
+    const watch = driveGame([host, guest], {
+      budgetMs: 240_000,
+      everyMs: 100,
+      stepMs: 90_000,
+      seen: () => st,
+    });
 
     while (!st.attacked && watch.running()) {
       await watch.check();
@@ -166,10 +170,7 @@ test("0225: the tap mark comes and turns with its land; the attack strip comes w
         // 1. Paying for the Elves: a real click on the Forest; its tap mark comes and turns.
         if (isHost && (await panel.locator('[data-kind="applyManaToCost"]').count()) > 0) {
           const forest = mine(page, /^Forest/);
-          if ((await forest.count()) === 0) {
-            await page.waitForTimeout(200);
-            continue;
-          }
+          if ((await forest.count()) === 0) continue;
           const id = (await forest.first().getAttribute("data-object-id"))!;
           await watchCard(host, id);
           await watchCard(guest, id);
@@ -183,7 +184,7 @@ test("0225: the tap mark comes and turns with its land; the attack strip comes w
             await expect
               .poll(async () => (await seenOn(host, id)).turning, { timeout: 5_000 })
               .toBe(true);
-            await page.waitForTimeout(600);
+            await still(page);
             await host.screenshot({ path: join(SHOTS, "0225-1-forest-tap-mark-host.png") });
             await guest.screenshot({ path: join(SHOTS, "0225-1-forest-tap-mark-guest.png") });
             st.tapped = {
@@ -199,10 +200,7 @@ test("0225: the tap mark comes and turns with its land; the attack strip comes w
         if (kind === "declareAttackers") {
           if (isHost && st.tapped) {
             const bears = mine(page, /^Grizzly Bears/);
-            if ((await bears.count()) === 0) {
-              await page.waitForTimeout(200);
-              continue;
-            }
+            if ((await bears.count()) === 0) continue;
             const id = (await bears.first().getAttribute("data-object-id"))!;
             st.bears = id;
             await watchCard(host, id);
@@ -216,11 +214,20 @@ test("0225: the tap mark comes and turns with its land; the attack strip comes w
             await expect(cardById(host, id)).toHaveAttribute("data-attacking", "true", {
               timeout: 30_000,
             });
-            await expect(cardById(guest, id)).toHaveAttribute("data-attacking", "true", {
-              timeout: 30_000,
-            });
+            // By the guest's watch, which reads every frame: with nobody to block or answer, the
+            // whole combat can be over before its page is looked at.
+            await expect
+              .poll(async () => (await seenOn(guest, id)).attackStrip, { timeout: 30_000 })
+              .toBe("attacking");
             await expect(tapOf(host, id)).toHaveCount(1, { timeout: 15_000 });
-            await page.waitForTimeout(600);
+            // Each page's watch notes the strip as it draws: until both have.
+            await until(
+              async () =>
+                (await seenOn(host, id)).attackStrip !== null &&
+                (await seenOn(guest, id)).attackStrip !== null,
+              10_000,
+            );
+            await still(page);
             await host.screenshot({ path: join(SHOTS, "0225-2-bears-attack-host.png") });
             await guest.screenshot({ path: join(SHOTS, "0225-2-bears-attack-guest.png") });
             st.attacked = {
@@ -257,7 +264,6 @@ test("0225: the tap mark comes and turns with its land; the attack strip comes w
         }
         if ((await passButton(page).count()) > 0) await clickNow(passButton(page));
       }
-      await host.waitForTimeout(100);
     }
 
     console.log(`0225: ${JSON.stringify(st)}`);
