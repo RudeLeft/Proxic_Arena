@@ -13,7 +13,6 @@
   "match-card-words.spec.ts",
   "match-deltas.spec.ts",
   "match-game-choices.spec.ts",
-  "match-history.spec.ts",
   "match-interaction.spec.ts",
   "match-own-printing.spec.ts",
   "match-picture-reuse.spec.ts",

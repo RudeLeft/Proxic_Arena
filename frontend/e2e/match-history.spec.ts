@@ -23,9 +23,9 @@ import { join } from "node:path";
 import { WholeBoards } from "../src/testing/test-boards";
 import { HISTORY_KEYS } from "../src/match/history";
 import { extraPlayers, secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { clearEverything, sharedDeck, startAMatch, watchGame } from "./match-helpers";
+import { clearEverything, sharedDeck, startAMatch } from "./match-helpers";
+import { driveGame } from "./game-driver";
 import { step } from "./speed-kit";
-import { until } from "./waits";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "green-deck.zip");
 
@@ -143,14 +143,13 @@ test("history sent once: reload, a cut connection, a spectator and a second tab 
   await signInAs(viewer, extraPlayers[0]!.name, extraPlayers[0]!.password);
   await clearEverything(viewer);
 
-  const game = watchGame([host, guest]);
-  /** Both players play on (lands and creatures, paid for), for a while. */
-  const playOn = async (ms: number) => {
-    await until(async () => {
+  /** Both players play on (lands and creatures, paid for) until [enough]; what is missing is checked after. */
+  const playUntil = async (enough: () => boolean, budgetMs: number) => {
+    const game = driveGame([host, guest], { budgetMs, stepMs: 90_000, everyMs: 100 });
+    while (!enough() && game.running()) {
       await game.check();
       for (const p of [host, guest]) await step(p, true);
-      return false;
-    }, ms);
+    }
   };
   /**
    * Nothing new on any socket for 7 s (longer than a spell's rest on the
@@ -193,10 +192,7 @@ test("history sent once: reload, a cut connection, a spectator and a second tab 
     thisGame(hostSockets);
     thisGame(guestSockets);
     // Play until the host's page has been sent payments it keeps.
-    const deadline = Date.now() + 120_000;
-    while (Date.now() < deadline && (hostSockets.opened[0]?.whole.trimmed["payments"] ?? 0) < 5) {
-      await playOn(3_000);
-    }
+    await playUntil(() => (hostSockets.opened[0]?.whole.trimmed["payments"] ?? 0) >= 5, 120_000);
     expect(
       hostSockets.opened[0]!.whole.trimmed["payments"] ?? 0,
       `the host was sent boards that keep its payments (${JSON.stringify(
@@ -222,10 +218,7 @@ test("history sent once: reload, a cut connection, a spectator and a second tab 
     // Played until it has happened, as above (P11 test sweep, habit 1).
     const trimmedOn = (o: { whole: { trimmed: Record<string, number> } } | undefined) =>
       Object.values(o?.whole.trimmed ?? {}).reduce((a, b) => a + b, 0);
-    await until(async () => {
-      await playOn(3_000);
-      return trimmedOn(viewerSockets.opened[0]) > 0;
-    }, 90_000);
+    await playUntil(() => trimmedOn(viewerSockets.opened[0]) > 0, 90_000);
     expect(
       Object.values(viewerSockets.opened[0]!.whole.trimmed).reduce((a, b) => a + b, 0),
       "the spectator was sent trimmed boards too",
@@ -255,10 +248,7 @@ test("history sent once: reload, a cut connection, a spectator and a second tab 
     sameAcrossConnections("spectator, reloaded", viewerSockets, 1);
 
     // The game goes on over the new connections, trimmed again...
-    await until(async () => {
-      await playOn(3_000);
-      return trimmedOn(hostSockets.opened[1]) > 0;
-    }, 90_000);
+    await playUntil(() => trimmedOn(hostSockets.opened[1]) > 0, 90_000);
     expect(
       Object.values(hostSockets.opened[1]!.whole.trimmed).reduce((a, b) => a + b, 0),
       "the host's new connection is trimmed too",
