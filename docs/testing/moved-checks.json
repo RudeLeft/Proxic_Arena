@@ -1,18 +1,10 @@
 [
   {
-    "was": "expect(Date.now(), \"RudeLeft was never asked an opening question\").toBeLessThan(until)",
-    "now": "match-away-before-start.spec.ts: expect(reached, \"RudeLeft was never asked an opening question\").toBe(true), the same 120 s"
+    "was": "expect(belt).toContainText(\"Nobody holds the belt. The next game's winner takes it.\")",
+    "now": "belt-records.spec.ts: the same two facts, each on its own line as the Hall draws them since spec 0299: \"Nobody holds the Belt\", then \"The next game's winner takes it.\""
   },
   {
-    "was": "expect .poll(() => asked(pair).then((page) => page !== null), { timeout: 600000 }) .toBe(true)",
-    "now": "match-concurrency.spec.ts, stricter: the same question within 120 s, not 600 s"
-  },
-  {
-    "was": "expect .poll(async () => (await matchPanel(host).locator(\".gs-opening-title\", { hasText: pregame }).count()) + (await matchPanel(guest).locator(\".gs-opening-title\", { hasText: pregame }).count()), { timeout: 300000 }) .toBeGreaterThan(0)",
-    "now": "match-session.spec.ts, stricter: the same question within 120 s, not 300 s"
-  },
-  {
-    "was": "expect(gameRunning(host)).toBeVisible({ timeout: 600000 })",
-    "now": "match-sideboard.spec.ts, stricter: the game runs within 120 s, not 600 s"
+    "was": "expect(side.locator(\".pa-hp-rival .pa-hp-h2h\")).toHaveText(/You\\s*6 to 16\\s*A player/i)",
+    "now": "lobby.spec.ts: the same line and numbers; a rival whose account is gone is \"A former player\" since spec 0299"
   }
 ]

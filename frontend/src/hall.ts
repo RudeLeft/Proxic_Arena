@@ -175,6 +175,3 @@ export async function fetchHall(fetchFn: typeof fetch = primedFetch): Promise<Ha
     return null;
   }
 }
-
-// The one test that reads these here (wording0114.test.ts).
-export { defendText, everyDays, heldFor, timeLeft } from "./hall/beltWords";

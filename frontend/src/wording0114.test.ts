@@ -9,7 +9,7 @@ import { ICON_SHEETS } from "./deckIcons";
 import { displayNameMissing, MAX_DISPLAY_NAME, passwordMissing, passwordRule } from "./fieldChecks";
 import { badgeName, badgeTip } from "./hallBadges";
 import { gameDay } from "./dates";
-import { defendText, everyDays, heldFor, timeLeft } from "./hall";
+import { defendText, everyDays, heldFor, timeLeft } from "./hall/beltWords";
 import {
   EMPTY_LOBBY,
   idleWords,
@@ -340,11 +340,11 @@ describe("W2-058, W2-063, W2-066..W2-076, W2-155: the Hall's words", () => {
     expect(badgeTip({ key: "on-fire", label: "On Fire: 5 wins in a row" })).toBe(
       "5 wins in a row (a loss or a draw ends the run).",
     );
-    expect(badgeTip({ key: "speed-demon", label: "" })).toBe("Won a game by turn 5 this season.");
+    expect(badgeTip({ key: "speed-demon", label: "" })).toBe("Won by turn 5 this season.");
     expect(badgeTip({ key: "never-conceded", label: "" })).toBe(
-      "Played 10 or more games and never conceded one.",
+      "Played 10 games and never conceded one.",
     );
-    expect(badgeTip({ key: "deck-master", label: "" })).toBe("Won with 5 or more different decks.");
+    expect(badgeTip({ key: "deck-master", label: "" })).toBe("Won with 5 different decks.");
   });
 
   it("W2-155: the American date order", () => {

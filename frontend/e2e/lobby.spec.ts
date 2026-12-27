@@ -1150,7 +1150,9 @@ test("spec 0149: the leaderboard the whole width, five rows showing; the Records
       beside: Math.abs(label.top + label.height / 2 - (pill.top + pill.height / 2)),
     };
   });
-  await expect(side.locator(".pa-hp-rival .pa-hp-h2h")).toHaveText(/You\s*6 to 16\s*A player/i);
+  await expect(side.locator(".pa-hp-rival .pa-hp-h2h")).toHaveText(
+    /You\s*6 to 16\s*A former player/i,
+  );
   expect(rival.pill.width).toBeLessThanOrEqual(420);
   expect(rival.pill.height).toBeLessThanOrEqual(64);
   expect(Math.abs(rival.centre)).toBeLessThanOrEqual(2);
