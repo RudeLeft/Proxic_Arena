@@ -257,4 +257,32 @@ class InviteApiTest {
             val removed = asAdmin(admin, io.ktor.http.HttpMethod.Delete, "/api/admin/email")
             assertTrue(removed.bodyAsText().contains("\"source\":\"NONE\""), removed.bodyAsText())
         }
+
+    @Test
+    fun `an invitation whose address is an account's by now is not sent again`() =
+        testApplication {
+            application { module(config()) }
+            val admin = signIn("RudeLeft")
+
+            suspend fun resend(address: String): HttpStatusCode {
+                assertEquals(HttpStatusCode.Created, invite(admin, address).status)
+                val id =
+                    Database.connect(config())!!.use { database ->
+                        val accounts = Accounts(database.dataSource())
+                        if (address == emailOf("Sam")) accounts.createUser("Sam", password, Role.PLAYER)
+                        accounts
+                            .invites()
+                            .recent()
+                            .first { it.email == address }
+                            .inviteId
+                    }
+                return client
+                    .post("/api/admin/invites/$id/resend") {
+                        header(HttpHeaders.Cookie, "$SESSION_COOKIE=${admin.token}; $CSRF_COOKIE=${admin.csrf}")
+                        header(CSRF_HEADER, admin.csrf)
+                    }.status
+            }
+            assertEquals(HttpStatusCode.OK, resend("kim@example.test"))
+            assertEquals(HttpStatusCode.Conflict, resend(emailOf("Sam")))
+        }
 }

@@ -13,6 +13,7 @@ import javax.sql.DataSource
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
@@ -126,5 +127,31 @@ class OneJobTest {
         val first = invites.create("finn@example.test", Role.PLAYER, pat.userId)!!
         breaking("INSERT INTO account_invite") { accounts(it).invites().resend(first.inviteId, pat.userId) }
         assertNotNull(invites.peek(first.token))
+    }
+
+    @Test
+    fun `an invitation whose sign-in fails makes no account, and its link still works`() {
+        val invite = accounts().invites().create("finn@example.test", Role.PLAYER, pat.userId)!!
+        breaking("INSERT INTO user_session") { accounts(it).invites().join(invite.token, "Finn", new) }
+        assertNull(accounts().findByEmail("finn@example.test"), "no account was left half made")
+        assertIs<JoinResult.Joined>(accounts().invites().join(invite.token, "Finn", new), "the link still works")
+    }
+
+    @Test
+    fun `an email change that cannot be saved leaves its link working`() {
+        val token = EmailChanges(source()).create(pat.userId, "pat.new@example.test")
+        breaking("UPDATE app_user SET email") { EmailChanges(it).confirm(token) }
+        assertIs<EmailConfirm.Done>(EmailChanges(source()).confirm(token), "the link still works")
+        assertEquals("pat.new@example.test", EmailAddresses(source()).of(pat.userId))
+    }
+
+    @Test
+    fun `an address taken at the last moment is refused, and the link is spent`() {
+        val token = EmailChanges(source()).create(pat.userId, "sam@example.test")
+        val beaten =
+            FailingDataSource(source(), "UPDATE app_user SET email") { accounts().createUser("Sam", old, Role.PLAYER) }
+        assertIs<EmailConfirm.Refused>(EmailChanges(beaten).confirm(token))
+        assertIs<EmailConfirm.Invalid>(EmailChanges(source()).confirm(token))
+        assertEquals(emailOf("Pat"), EmailAddresses(source()).of(pat.userId))
     }
 }

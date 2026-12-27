@@ -59,6 +59,9 @@ new reset or address link in place of the old one, sending an invitation again, 
 Left as they were: `Invites.join` and `EmailChanges.confirm`. Each already gives its link back when the
 next step is refused, and what can be lost is who used an invitation or a first sign-in, not the account.
 
+2026-12-27: both are now one job as well. A failure that was not a refusal could spend the link, or make an
+account whose owner was told it had failed.
+
 A start-up clean-up (`RoomRecovery`, `MatchRecovery`) that can't reach the database is now logged like its
 other failures; it used to stop the server from starting. The migrations before it still do.
 

@@ -1,17 +1,23 @@
 package net.barnflix.proxic.auth
 
 import net.barnflix.proxic.Database
+import net.barnflix.proxic.FailingDataSource
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.admin.AdminAccounts
+import net.barnflix.proxic.admin.AdminChange
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -397,5 +403,27 @@ class AdminToolTest {
             assertEquals(1, result.exitCode, "$args")
             assertTrue(result.message.contains("No account with the email"), result.message)
         }
+    }
+
+    @Test
+    fun `the tool and the Admin page at once cannot disable the last two administrators`() {
+        tool.run(listOf("create", emailOf("RudeLeft"), "--name", "RudeLeft", "--admin"))
+        tool.run(listOf("create", emailOf("Second"), "--name", "Second", "--admin"))
+        val source = database!!.dataSource()
+        val second = accounts.findByName("Second")!!.userId
+        val page = AdminAccounts(source, accounts, sessions)
+        var other: CompletableFuture<AdminChange>? = null
+        // The page's change arrives when the tool has checked and is about to save.
+        val meeting =
+            FailingDataSource(source, "UPDATE app_user SET status") {
+                other = CompletableFuture.supplyAsync { page.setStatus(second, AccountStatus.DISABLED) }
+                runCatching { other!!.get(2, TimeUnit.SECONDS) }
+            }
+        val result =
+            AdminTool(Accounts(meeting, Sessions(meeting)), sessions, meeting, FixedPrompt(goodPassword))
+                .run(listOf("disable", emailOf("RudeLeft")))
+        assertEquals(0, result.exitCode, result.message)
+        assertIs<AdminChange.Refused>(other!!.get(30, TimeUnit.SECONDS))
+        assertEquals(AccountStatus.ACTIVE, accounts.findByName("Second")?.status)
     }
 }

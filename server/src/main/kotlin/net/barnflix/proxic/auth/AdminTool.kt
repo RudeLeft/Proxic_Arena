@@ -3,6 +3,8 @@ package net.barnflix.proxic.auth
 import net.barnflix.proxic.Database
 import net.barnflix.proxic.PlayerWords
 import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.admin.AdminAccounts
+import net.barnflix.proxic.admin.AdminChange
 import net.barnflix.proxic.warnCoded
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -199,17 +201,13 @@ class AdminTool(
         // §3.110 — refuse to leave the installation with no usable
         // administrator. An operator who locks themselves out has no
         // second tool to recover with: this IS the recovery tool.
-        if (status == AccountStatus.DISABLED &&
-            user.role == Role.ADMIN &&
-            activeAdminCount(dataSource) <= 1
-        ) {
+        // The Admin page's own rule, so the two at once cannot leave none.
+        if (AdminAccounts(dataSource, accounts, sessions).setStatus(user.userId, status) is AdminChange.Refused) {
             return AdminResult.failure(
                 "Refusing: ${user.displayName} is the only active administrator.\n" +
                     "Create another admin first, or this installation would have none.",
             )
         }
-
-        accounts.setStatus(user.userId, status)
         // Spec 0115 (W3-031): words, not the enum; disabling signs them out everywhere.
         return AdminResult.ok(
             if (status == AccountStatus.DISABLED) {
@@ -392,18 +390,6 @@ private fun Accounts.named(
             ?: return null to AdminResult.failure("No account with the email \"$named\".")
     return user to null
 }
-
-private fun activeAdminCount(dataSource: DataSource): Int =
-    dataSource.connection.use { connection ->
-        connection
-            .createStatement()
-            .executeQuery(
-                "SELECT count(*) FROM app_user WHERE role = 'ADMIN' AND status = 'ACTIVE'",
-            ).use {
-                it.next()
-                it.getInt(1)
-            }
-    }
 
 /** A password to set, or the words that refuse it. */
 internal sealed interface PasswordChoice {

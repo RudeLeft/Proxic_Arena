@@ -92,6 +92,9 @@ fun Route.adminInviteRoutes(admin: AdminServices) {
     post("/invites/{inviteId}/resend") {
         val by = call.asAdmin(admin) ?: return@post
         val id = call.parameters["inviteId"]?.let { runCatching { UUID.fromString(it) }.getOrNull() }
+        if (id != null && desk.invites.answered(id)) {
+            return@post call.respondError(HttpStatusCode.Conflict, "EMAIL_TAKEN", EmailAddresses.TAKEN)
+        }
         val invite =
             id?.let { desk.invites.resend(it, by.user.userId) }
                 ?: return@post call.respondError(

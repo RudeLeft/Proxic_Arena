@@ -1,5 +1,6 @@
 package net.barnflix.proxic.auth
 
+import net.barnflix.proxic.inTransaction
 import java.sql.Connection
 import java.util.UUID
 import javax.sql.DataSource
@@ -31,23 +32,7 @@ class EmailAddresses(
     fun set(
         userId: UUID,
         email: String,
-    ): Boolean =
-        dataSource.connection.use { connection ->
-            if (taken(connection, email, except = userId)) return false
-            try {
-                connection.prepareStatement("UPDATE app_user SET email = ? WHERE user_id = ?").use {
-                    it.setString(1, email)
-                    it.setObject(2, userId)
-                    it.executeUpdate()
-                }
-            } catch (e: java.sql.SQLException) {
-                // Taken between the check and the update (V045's unique index).
-                if (e.sqlState == UNIQUE_VIOLATION) return false
-                throw e
-            }
-            EmailChanges.cancelWaiting(connection, userId)
-            true
-        }
+    ): Boolean = dataSource.inTransaction { set(it, userId, email) }
 
     /** Spec 0154 — whether an account other than [except] signs in with [email] (normalised). */
     fun usedByAnother(
@@ -73,8 +58,17 @@ class EmailAddresses(
             }.filterNot(NoEmailYet::isOne)
 
     /** The account, by id: the Admin page and a reset link know the id. */
-    fun user(userId: UUID): User? =
-        dataSource.connection.use { connection ->
+    fun user(userId: UUID): User? = dataSource.connection.use { user(it, userId) }
+
+    companion object {
+        /** Spec 0154 — an address is one account's only. */
+        const val TAKEN = "Another account already uses that email."
+
+        /** [EmailAddresses.user] on the caller's connection. */
+        fun user(
+            connection: Connection,
+            userId: UUID,
+        ): User? =
             connection
                 .prepareStatement(
                     "SELECT email, display_name, role, status FROM app_user WHERE user_id = ?",
@@ -91,11 +85,30 @@ class EmailAddresses(
                         )
                     }
                 }
-        }
 
-    companion object {
-        /** Spec 0154 — an address is one account's only. */
-        const val TAKEN = "Another account already uses that email."
+        /** [EmailAddresses.set] in the caller's transaction, which goes on when it answers false. */
+        fun set(
+            connection: Connection,
+            userId: UUID,
+            email: String,
+        ): Boolean {
+            if (taken(connection, email, except = userId)) return false
+            val before = connection.setSavepoint()
+            try {
+                connection.prepareStatement("UPDATE app_user SET email = ? WHERE user_id = ?").use {
+                    it.setString(1, email)
+                    it.setObject(2, userId)
+                    it.executeUpdate()
+                }
+            } catch (e: java.sql.SQLException) {
+                // Taken between the check and the update (V045's unique index).
+                if (e.sqlState != UNIQUE_VIOLATION) throw e
+                connection.rollback(before)
+                return false
+            }
+            EmailChanges.cancelWaiting(connection, userId)
+            return true
+        }
 
         /**
          * Whether an account other than [except] has [email] (normalised),

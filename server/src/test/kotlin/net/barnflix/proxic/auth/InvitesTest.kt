@@ -155,4 +155,15 @@ class InvitesTest {
         assertNull(Emails.normalize("a@b"))
         assertEquals("sam@example.com", Emails.normalize("  Sam@Example.COM "))
     }
+
+    @Test
+    fun `an account made ends the other invitations waiting for its address`() {
+        val first = invites().create("e@example.com", Role.PLAYER, admin())!!
+        val second = invites().create("e@example.com", Role.PLAYER, admin())!!
+        val other = invites().create("f@example.com", Role.PLAYER, admin())!!
+        assertIs<JoinResult.Joined>(invites().join(second.token, "Eve", password))
+        assertNull(invites().peek(first.token), "it could never make an account")
+        assertEquals(0, invites().recent().count { it.email == "e@example.com" && it.state == "WAITING" })
+        assertNotNull(invites().peek(other.token), "another address's still waits")
+    }
 }

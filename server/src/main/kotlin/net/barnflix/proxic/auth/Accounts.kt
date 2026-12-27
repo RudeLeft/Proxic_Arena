@@ -183,52 +183,11 @@ class Accounts(
         role: Role,
         displayName: String,
     ): User {
-        // Empty when it is not an address: refused first, below.
-        val address = Emails.normalize(email).orEmpty()
-        val name = displayName.trim()
-        val refused =
-            when {
-                address.isEmpty() -> AccountRefused("INVALID_EMAIL", ErrorWords.NOT_AN_EMAIL)
-                else -> newAccountRefusal(name, password) ?: dataSource.connection.use { taken(it, address, name) }
-            }
-        if (refused != null) throw refused
-
-        val user =
-            User(
-                userId = UUID.randomUUID(),
-                email = address,
-                displayName = name,
-                role = role,
-                status = AccountStatus.ACTIVE,
-            )
+        val address = Emails.normalize(email) ?: throw AccountRefused("INVALID_EMAIL", ErrorWords.NOT_AN_EMAIL)
+        newAccountRefusal(displayName.trim(), password)?.let { throw it }
         val hash = PasswordHasher.hash(password)
-        try {
-            dataSource.connection.use { connection ->
-                connection
-                    .prepareStatement(
-                        "INSERT INTO app_user (user_id, email, display_name, password_hash, role, status) " +
-                            "VALUES (?, ?, ?, ?, ?, ?)",
-                    ).use { statement ->
-                        statement.setObject(1, user.userId)
-                        statement.setString(2, address)
-                        statement.setString(3, name)
-                        statement.setString(4, hash)
-                        statement.setString(5, user.role.name)
-                        statement.setString(6, user.status.name)
-                        statement.executeUpdate()
-                    }
-            }
-        } catch (e: java.sql.SQLException) {
-            // The unique email or name (V045), taken between the check and the insert.
-            throw uniqueRefusal(e)
-        }
-        log.authEvent(
-            AuthEvent.USER_CREATED,
-            AuthResult.SUCCESS,
-            account = user.email,
-            userId = user.userId,
-            detail = "role=${user.role}",
-        )
+        val user = dataSource.connection.use { saveNewUser(it, address, displayName, role, hash) }
+        userCreated(user)
         return user
     }
 
@@ -430,6 +389,16 @@ internal fun Accounts.passwordChanged(
     detail = "sessionsRevoked=$sessionsRevoked",
 )
 
+/** The one USER_CREATED for every way an account is made, once it is saved. */
+internal fun Accounts.userCreated(user: User) =
+    log.authEvent(
+        AuthEvent.USER_CREATED,
+        AuthResult.SUCCESS,
+        account = user.email,
+        userId = user.userId,
+        detail = "role=${user.role}",
+    )
+
 /**
  * §3.105 -- the same password stored again at today's cost, only while
  * [old] is still what is stored: changed meanwhile, the new one stands.
@@ -443,8 +412,7 @@ private fun Accounts.rehash(
     dataSource.connection.use { connection ->
         connection
             .prepareStatement(
-                "UPDATE app_user SET password_hash = ?, password_changed_at = now() " +
-                    "WHERE user_id = ? AND password_hash = ?",
+                "UPDATE app_user SET password_hash = ? WHERE user_id = ? AND password_hash = ?",
             ).use {
                 it.setString(1, hash)
                 it.setObject(2, userId)
@@ -470,6 +438,42 @@ private fun newAccountRefusal(
     DisplayNames.rejectionReason(name)?.let { AccountRefused("INVALID_DISPLAY_NAME", it) }
         ?: PasswordHasher.rejectionReason(password)?.let { AccountRefused("WEAK_PASSWORD", it) }
 
+/** A new account, on the caller's connection: [address] normalised, [hash] worked out before. Refused when taken. */
+internal fun saveNewUser(
+    connection: Connection,
+    address: String,
+    displayName: String,
+    role: Role,
+    hash: String,
+): User {
+    val user = User(UUID.randomUUID(), address, displayName.trim(), role, AccountStatus.ACTIVE)
+    val refused = taken(connection, address, user.displayName)
+    if (refused != null) throw refused
+    try {
+        connection
+            .prepareStatement(
+                "INSERT INTO app_user (user_id, email, display_name, password_hash, role, status) " +
+                    "VALUES (?, ?, ?, ?, ?, ?)",
+            ).use { statement ->
+                statement.setObject(1, user.userId)
+                statement.setString(2, user.email)
+                statement.setString(3, user.displayName)
+                statement.setString(4, hash)
+                statement.setString(5, user.role.name)
+                statement.setString(6, user.status.name)
+                statement.executeUpdate()
+            }
+    } catch (e: java.sql.SQLException) {
+        // The unique email or name (V045), taken between the check and the insert.
+        throw when {
+            e.sqlState != UNIQUE_VIOLATION -> e
+            e.message.orEmpty().contains("app_user_email_key") -> AccountRefused("EMAIL_TAKEN", EmailAddresses.TAKEN)
+            else -> AccountRefused("DISPLAY_NAME_TAKEN", DisplayNames.TAKEN)
+        }
+    }
+    return user
+}
+
 /** Spec 0154 — the email or the display name another account already has; null when neither. */
 private fun taken(
     connection: Connection,
@@ -480,14 +484,6 @@ private fun taken(
         EmailAddresses.taken(connection, address) -> AccountRefused("EMAIL_TAKEN", EmailAddresses.TAKEN)
         DisplayNames.taken(connection, name) -> AccountRefused("DISPLAY_NAME_TAKEN", DisplayNames.TAKEN)
         else -> null
-    }
-
-/** A unique index's refusal (V045), in words; any other failure as it was. */
-private fun uniqueRefusal(e: java.sql.SQLException): Exception =
-    when {
-        e.sqlState != UNIQUE_VIOLATION -> e
-        e.message.orEmpty().contains("app_user_email_key") -> AccountRefused("EMAIL_TAKEN", EmailAddresses.TAKEN)
-        else -> AccountRefused("DISPLAY_NAME_TAKEN", DisplayNames.TAKEN)
     }
 
 // Plain queries on a connection the caller holds; outside [Accounts]

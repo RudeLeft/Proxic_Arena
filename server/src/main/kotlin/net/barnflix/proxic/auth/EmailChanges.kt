@@ -60,8 +60,6 @@ class EmailChanges(
     private val dataSource: DataSource,
     private val clock: () -> Instant = Instant::now,
 ) {
-    private val addresses = EmailAddresses(dataSource)
-
     /** How many links this account was sent since [since]. */
     fun sentSince(
         userId: UUID,
@@ -128,49 +126,60 @@ class EmailChanges(
         return token
     }
 
-    /** Forgets a link that was never delivered, so it does not count against the limit. */
-    fun discard(token: String) {
-        dataSource.connection.use { connection ->
-            connection.prepareStatement("DELETE FROM email_change WHERE token_hash = ?").use {
-                it.setString(1, SessionTokens.hash(token))
-                it.executeUpdate()
-            }
-        }
-    }
+    /** Forgets a link that was never delivered, so it does not count against the limit; the one before it works on. */
+    fun discard(token: String) = dataSource.connection.use { forgetUndelivered(it, "email_change", token) }
 
     /**
      * Spends the link and changes the address. Claimed in one statement, so
      * two tabs cannot both win. Refused, with the link spent, when another
-     * account took the address meanwhile.
+     * account took the address meanwhile. The claim and the address are one
+     * job, so a failure part way leaves the link good.
      */
     fun confirm(token: String): EmailConfirm {
         if (token.isBlank()) return EmailConfirm.Invalid
-        val (userId, newEmail) = claim(token) ?: return EmailConfirm.Invalid
-        val user =
-            addresses.user(userId)?.takeIf { it.status == AccountStatus.ACTIVE }
-                ?: return EmailConfirm.Invalid
-        if (!addresses.set(userId, newEmail)) {
-            return EmailConfirm.Refused("EMAIL_TAKEN", EmailAddresses.TAKEN)
+        return dataSource.inTransaction { connection ->
+            lockAccount(connection, token)
+            val (userId, newEmail) = claim(connection, token) ?: return@inTransaction EmailConfirm.Invalid
+            val user =
+                EmailAddresses.user(connection, userId)?.takeIf { it.status == AccountStatus.ACTIVE }
+                    ?: return@inTransaction EmailConfirm.Invalid
+            if (EmailAddresses.set(connection, userId, newEmail)) {
+                EmailConfirm.Done(user.copy(email = newEmail), user.email, newEmail)
+            } else {
+                EmailConfirm.Refused("EMAIL_TAKEN", EmailAddresses.TAKEN)
+            }
         }
-        return EmailConfirm.Done(user.copy(email = newEmail), user.email, newEmail)
     }
 
-    private fun claim(token: String): Pair<UUID, String>? =
-        dataSource.connection.use { connection ->
-            connection
-                .prepareStatement(
-                    "UPDATE email_change SET used_at = ? " +
-                        "WHERE token_hash = ? AND used_at IS NULL AND cancelled_at IS NULL AND expires_at > ? " +
-                        "RETURNING user_id, new_email",
-                ).use {
-                    it.setTimestamp(1, Timestamp.from(clock()))
-                    it.setString(2, SessionTokens.hash(token))
-                    it.setTimestamp(3, Timestamp.from(clock()))
-                    it.executeQuery().use { rows ->
-                        if (rows.next()) rows.getObject(1, UUID::class.java) to rows.getString(2) else null
-                    }
-                }
+    /** The link's account held first, as every other change of an address takes them: two never wait on each other. */
+    private fun lockAccount(
+        connection: Connection,
+        token: String,
+    ) = connection
+        .prepareStatement(
+            "SELECT 1 FROM app_user WHERE user_id = (SELECT user_id FROM email_change WHERE token_hash = ?) FOR UPDATE",
+        ).use {
+            it.setString(1, SessionTokens.hash(token))
+            it.execute()
         }
+
+    private fun claim(
+        connection: Connection,
+        token: String,
+    ): Pair<UUID, String>? =
+        connection
+            .prepareStatement(
+                "UPDATE email_change SET used_at = ? " +
+                    "WHERE token_hash = ? AND used_at IS NULL AND cancelled_at IS NULL AND expires_at > ? " +
+                    "RETURNING user_id, new_email",
+            ).use {
+                it.setTimestamp(1, Timestamp.from(clock()))
+                it.setString(2, SessionTokens.hash(token))
+                it.setTimestamp(3, Timestamp.from(clock()))
+                it.executeQuery().use { rows ->
+                    if (rows.next()) rows.getObject(1, UUID::class.java) to rows.getString(2) else null
+                }
+            }
 
     companion object {
         /** How long a link works (decision 3: one hour). */

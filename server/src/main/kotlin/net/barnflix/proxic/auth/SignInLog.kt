@@ -70,8 +70,7 @@ class SignInLog(
                     .prepareStatement(
                         """
                         INSERT INTO sign_in_event (kind, username, user_id, address)
-                        VALUES (?, ?, coalesce(?::uuid, (SELECT min(user_id::text)::uuid FROM app_user
-                                                          WHERE lower(trim(email)) = ? HAVING count(*) = 1)), ?)
+                        VALUES (?, ?, coalesce(?::uuid, (SELECT user_id FROM app_user WHERE email = ?)), ?)
                         """.trimIndent(),
                     ).use {
                         val normalized = SignInNames.normalize(typed)

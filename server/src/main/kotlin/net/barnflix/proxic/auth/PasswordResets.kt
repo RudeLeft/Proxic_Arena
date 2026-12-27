@@ -115,15 +115,8 @@ class PasswordResets(
         return token to expiresAt
     }
 
-    /** Forgets a link that was never delivered. */
-    fun discard(token: String) {
-        dataSource.connection.use { connection ->
-            connection.prepareStatement("DELETE FROM password_reset WHERE token_hash = ?").use {
-                it.setString(1, SessionTokens.hash(token))
-                it.executeUpdate()
-            }
-        }
-    }
+    /** Forgets a link that was never delivered; the one before it works on. */
+    fun discard(token: String) = dataSource.connection.use { forgetUndelivered(it, "password_reset", token) }
 
     /**
      * Whether a link works: the account's email, which the page shows above
@@ -228,6 +221,30 @@ class PasswordResets(
             return "${local.take(1)}•••@${email.substringAfter('@')}"
         }
     }
+}
+
+/**
+ * [table]'s link [token], which was never delivered, is deleted, and the link
+ * it replaced is waiting again: that one ended at the moment this one was
+ * made. Not when this one has ended too, by a change made meanwhile.
+ */
+internal fun forgetUndelivered(
+    connection: Connection,
+    table: String,
+    token: String,
+) {
+    connection
+        .prepareStatement(
+            """
+            WITH gone AS (DELETE FROM $table WHERE token_hash = ? RETURNING user_id, created_at, cancelled_at)
+            UPDATE $table earlier SET cancelled_at = NULL FROM gone
+             WHERE earlier.user_id = gone.user_id AND earlier.cancelled_at = gone.created_at
+               AND earlier.used_at IS NULL AND gone.cancelled_at IS NULL
+            """.trimIndent(),
+        ).use {
+            it.setString(1, SessionTokens.hash(token))
+            it.executeUpdate()
+        }
 }
 
 /** Spec 0115 (W3-025, W3-026) -- "5 minutes", "5 resets": counts in digits (spec 0232). */

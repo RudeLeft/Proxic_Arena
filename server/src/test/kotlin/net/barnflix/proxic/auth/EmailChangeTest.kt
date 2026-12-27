@@ -53,9 +53,14 @@ class EmailChangeTest {
     private val outbox = mutableListOf<Sent>()
     private val mailer =
         Mailer { to, subject, text, _, _ ->
-            outbox += Sent(to, subject, text)
-            Delivery.Sent
+            if (mailWorks) {
+                outbox += Sent(to, subject, text)
+                Delivery.Sent
+            } else {
+                Delivery.Failed("The email server refused the message.")
+            }
         }
+    private var mailWorks = true
     private var now = Instant.now()
 
     @BeforeTest
@@ -258,5 +263,19 @@ class EmailChangeTest {
                 assertFalse(read(path, token).contains("pat.waiting"), path)
             }
             assertEquals(HttpStatusCode.Unauthorized, client.get("/api/auth/email").status)
+        }
+
+    @Test
+    fun `a link that cannot be sent leaves the earlier one working`() =
+        withDesk { desk, accounts, addresses ->
+            val pat = accounts.findByName("Pat")!!
+            assertIs<EmailChangeSend.Sent>(desk.requestEmailChange(pat, "first@example.com"))
+            now = now.plusSeconds(60)
+            mailWorks = false
+            assertFalse(desk.requestEmailChange(pat, "second@example.com") is EmailChangeSend.Sent)
+            Database.connect(config())!!.use {
+                assertIs<EmailConfirm.Done>(EmailChanges(it.dataSource()) { now }.confirm(lastCode()))
+            }
+            assertEquals("first@example.com", addresses.of(pat.userId))
         }
 }

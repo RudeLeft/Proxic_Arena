@@ -392,4 +392,17 @@ class PasswordResetTest {
         assertTrue(confirm.text.contains("This link works once and expires in one hour. Until then, nothing changes."))
         assertTrue(confirm.html.contains("Confirm this email"))
     }
+
+    @Test
+    fun `a reset email that cannot be sent leaves the earlier link working`() =
+        withAccounts { database, accounts ->
+            val desk = desk(database, accounts)
+            assertIs<ResetSend.Sent>(desk.send(pat(accounts), null))
+            now = now.plusSeconds(600)
+            mailWorks = false
+            val refused = assertIs<ResetSend.Refused>(desk.send(pat(accounts), null))
+            assertEquals("EMAIL_FAILED", refused.code)
+            assertIs<ResetResult.Done>(desk.resets.redeem(lastCode(), newPassword))
+            Unit
+        }
 }

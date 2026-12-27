@@ -100,6 +100,10 @@ class Invites(
         }
     }
 
+    /** Whether this invitation's address is an account's by now: sent again, it could never make one. */
+    fun answered(inviteId: UUID): Boolean =
+        find(inviteId)?.let { it.state != "JOINED" && hasAccount(it.email) } ?: false
+
     /** The latest invitations, newest first (the Admin page). */
     fun recent(): List<InviteView> = views("ORDER BY i.created_at DESC LIMIT $RECENT") {}
 
@@ -181,7 +185,8 @@ class Invites(
      * the person can fix (a taken display name, a short password). Spec
      * 0154: the account signs in with the invited address; there is no
      * username. The link is claimed in one statement, so two tabs racing
-     * for it cannot both win; a refusal after the claim gives it back.
+     * for it cannot both win. The claim, the account and its first session
+     * are one job: a refusal or a failure after the claim gives the link back.
      */
     fun join(
         token: String,
@@ -190,69 +195,52 @@ class Invites(
     ): JoinResult {
         DisplayNames.rejectionReason(displayName)?.let { return JoinResult.Refused("INVALID_DISPLAY_NAME", it) }
         PasswordHasher.rejectionReason(password)?.let { return JoinResult.Refused("WEAK_PASSWORD", it) }
-        val claimed = claim(token) ?: return JoinResult.Invalid
-        val user =
+        // A dead link is turned away before the slow part: the password is worked out with no connection held.
+        if (peek(token) == null) return JoinResult.Invalid
+        val hash = PasswordHasher.hash(password)
+        val joined =
             try {
-                accounts.createUser(claimed.email, password, claimed.role, displayName.trim())
-            } catch (e: java.sql.SQLException) {
-                release(claimed.inviteId)
-                throw e
+                dataSource.inTransaction { connection ->
+                    val claimed = claim(connection, token) ?: return@inTransaction null
+                    val user = saveNewUser(connection, claimed.email, displayName, claimed.role, hash)
+                    spent(connection, claimed, user.userId, clock())
+                    val (sessionId, sessionToken) = sessions.open(connection, user.userId)
+                    JoinResult.Joined(user, sessionId, sessionToken)
+                }
             } catch (e: AccountRefused) {
-                release(claimed.inviteId)
                 // An address that became an account after the invitation was
                 // sent: this link can never make one, so it says so plainly.
                 return JoinResult.Refused(e.code, e.message ?: "That account can't be created.")
-            }
-        dataSource.connection.use { connection ->
-            connection.prepareStatement("UPDATE account_invite SET used_by = ? WHERE invite_id = ?").use {
-                it.setObject(1, user.userId)
-                it.setObject(2, claimed.inviteId)
-                it.executeUpdate()
-            }
-        }
-        val (sessionId, sessionToken) = sessions.open(user.userId)
-        return JoinResult.Joined(user, sessionId, sessionToken)
+            } ?: return JoinResult.Invalid
+        accounts.userCreated(joined.user)
+        return joined
     }
 
-    private data class Claimed(
-        val inviteId: UUID,
-        val role: Role,
-        val email: String,
-    )
-
-    private fun claim(token: String): Claimed? =
-        dataSource.connection.use { connection ->
-            connection
-                .prepareStatement(
-                    "UPDATE account_invite SET used_at = ? " +
-                        "WHERE token_hash = ? AND used_at IS NULL AND cancelled_at IS NULL AND expires_at > ? " +
-                        "RETURNING invite_id, role, email",
-                ).use {
-                    it.setTimestamp(1, Timestamp.from(clock()))
-                    it.setString(2, SessionTokens.hash(token))
-                    it.setTimestamp(3, Timestamp.from(clock()))
-                    it.executeQuery().use { rows ->
-                        if (rows.next()) {
-                            Claimed(
-                                rows.getObject(1, UUID::class.java),
-                                Role.valueOf(rows.getString(2)),
-                                rows.getString(3),
-                            )
-                        } else {
-                            null
-                        }
+    private fun claim(
+        connection: Connection,
+        token: String,
+    ): Claimed? =
+        connection
+            .prepareStatement(
+                "UPDATE account_invite SET used_at = ? " +
+                    "WHERE token_hash = ? AND used_at IS NULL AND cancelled_at IS NULL AND expires_at > ? " +
+                    "RETURNING invite_id, role, email",
+            ).use {
+                it.setTimestamp(1, Timestamp.from(clock()))
+                it.setString(2, SessionTokens.hash(token))
+                it.setTimestamp(3, Timestamp.from(clock()))
+                it.executeQuery().use { rows ->
+                    if (rows.next()) {
+                        Claimed(
+                            rows.getObject(1, UUID::class.java),
+                            Role.valueOf(rows.getString(2)),
+                            rows.getString(3),
+                        )
+                    } else {
+                        null
                     }
                 }
-        }
-
-    private fun release(inviteId: UUID) {
-        dataSource.connection.use { connection ->
-            connection.prepareStatement("UPDATE account_invite SET used_at = NULL WHERE invite_id = ?").use {
-                it.setObject(1, inviteId)
-                it.executeUpdate()
             }
-        }
-    }
 
     companion object {
         /** G2 — how long a link works. */
@@ -279,7 +267,37 @@ object Emails {
     }
 }
 
+/** An invitation somebody is joining by. */
+private data class Claimed(
+    val inviteId: UUID,
+    val role: Role,
+    val email: String,
+)
+
 // Outside [Invites] because detekt counts its functions; each runs on a connection the caller holds.
+
+/** [claimed] made [userId]'s account: any other invitation waiting for that address can make none, and ends. */
+private fun spent(
+    connection: Connection,
+    claimed: Claimed,
+    userId: UUID,
+    now: Instant,
+) {
+    connection.prepareStatement("UPDATE account_invite SET used_by = ? WHERE invite_id = ?").use {
+        it.setObject(1, userId)
+        it.setObject(2, claimed.inviteId)
+        it.executeUpdate()
+    }
+    connection
+        .prepareStatement(
+            "UPDATE account_invite SET cancelled_at = ? " +
+                "WHERE email = ? AND used_at IS NULL AND cancelled_at IS NULL",
+        ).use {
+            it.setTimestamp(1, Timestamp.from(now))
+            it.setString(2, claimed.email)
+            it.executeUpdate()
+        }
+}
 
 private fun insert(
     connection: Connection,
