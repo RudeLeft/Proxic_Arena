@@ -11,7 +11,7 @@
 // 28 px pictures, name, belt and time on one line with the words under it,
 // your own lines with a thin gold edge.
 
-import { Sign } from "./Sign";
+import { Sign } from "./ui/Sign";
 import { gameTime } from "./base/dates";
 import {
   useEffect,
@@ -33,9 +33,9 @@ import {
   unreadAfter,
 } from "./lobbyView";
 import { BeltMark } from "./BeltMark";
-import { useMinute } from "./useMinute";
+import { useMinute } from "./ui/useMinute";
 import { PICKER, REACTIONS } from "./chatEmoji";
-import { Avatar } from "./avatars";
+import { Avatar } from "./ui/avatars";
 import { setTitleCount } from "./tabTitle";
 import { andList, capitalNumber } from "./base/words";
 import { ChatBubbleIcon } from "./LobbyVoice";

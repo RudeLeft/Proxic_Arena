@@ -6,7 +6,7 @@
 // happens to redraw it.
 
 import { useEffect, useState } from "react";
-import { everyWhileShown } from "./base/shownTimer";
+import { everyWhileShown } from "../base/shownTimer";
 
 /** The time now, as of the last 15 s tick (and the moment the tab is shown again). */
 export function useMinute(): number {

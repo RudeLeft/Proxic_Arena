@@ -9,28 +9,28 @@
 import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fetchAccounts } from "./admin";
-import { fetchAuthState } from "./auth";
+import { fetchAccounts } from "../admin";
+import { fetchAuthState } from "../auth";
 import { avatarUrl } from "./avatars";
-import { listShares } from "./decks";
-import { fetchHall, type Hall } from "./hall";
+import { listShares } from "../decks";
+import { fetchHall, type Hall } from "../hall";
 import { forgetAvatars, knownAvatar, learnAvatars } from "./knownAvatars";
-import { forgetKept } from "./kept";
-import { EMPTY_LOBBY, type LobbyState } from "./lobby";
-import { avatarOf } from "./lobbyView";
+import { forgetKept } from "../kept";
+import { EMPTY_LOBBY, type LobbyState } from "../lobby";
+import { avatarOf } from "../lobbyView";
 
 const held = vi.hoisted(() => ({ lobby: {} as LobbyState }));
 
-vi.mock("./AuthContext", () => ({
+vi.mock("../AuthContext", () => ({
   useAuth: () => ({
     state: { status: "authenticated", user: { userId: "u-me", displayName: "Me" } },
   }),
 }));
-vi.mock("./shell/LobbyConnection", () => ({
+vi.mock("../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: held.lobby, setLobby: () => {}, send: () => {} }),
 }));
 
-import HallPage from "./hall/HallPage";
+import HallPage from "../hall/HallPage";
 
 const json = (body: unknown) =>
   Promise.resolve(

@@ -14,13 +14,13 @@
 // for again before these actions. A browser left signed in as an
 // administrator can change accounts; that was decided, not missed.
 
-import { Sign } from "./Sign";
+import { Sign } from "./ui/Sign";
 import { gameDateTime, gameTime } from "./base/dates";
 import { andList, counted } from "./base/words";
-import { arrowKeys } from "./arrowKeys";
-import { Ask } from "./Ask";
-import { LoadFailed, NotLoaded } from "./LoadState";
-import { Notice } from "./Notice";
+import { arrowKeys } from "./ui/arrowKeys";
+import { Ask } from "./ui/Ask";
+import { LoadFailed, NotLoaded } from "./ui/LoadState";
+import { Notice } from "./ui/Notice";
 import { ReportsPanel, fetchReports } from "./AdminReports";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router";
@@ -69,9 +69,9 @@ import { EmailPanel } from "./AdminEmail";
 import { BeltRecordsPanel } from "./AdminRecords";
 import { Invitations } from "./AdminInvites";
 import { UpdateWaitingPanel } from "./AdminUpdate";
-import { ICON } from "./pictureSizes";
+import { ICON } from "./ui/pictureSizes";
 import { avatarOf, presenceOf, roomStatus, statusOf } from "./lobbyView";
-import { Avatar } from "./avatars";
+import { Avatar } from "./ui/avatars";
 import { CheckRule, CheckedInput, MAX_DISPLAY_NAME, displayNameOk } from "./fieldChecks";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { ADMIN_TAB_LISTS, type AdminList } from "./earlyPages";

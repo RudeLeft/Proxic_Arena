@@ -18,7 +18,7 @@ import { BigCard } from "./QuestionWindows";
 import { ManaText, symbolUrl } from "./ManaCost";
 import { PeekFoot, WindowButton, WindowShell } from "./GameWindow";
 import { DungeonPicture } from "./playerMarks";
-import { PICTURE_XS, type PictureSize } from "../pictureSizes";
+import { PICTURE_XS, type PictureSize } from "../ui/pictureSizes";
 import { COLOUR } from "./colours";
 import { noteAttrs } from "./ControlNote";
 import { EASE, SPACE } from "./lookValues";

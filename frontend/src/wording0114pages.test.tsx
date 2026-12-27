@@ -52,7 +52,7 @@ vi.mock("html-to-image", () => ({
 }));
 
 import { AccountPage, DISPLAY_NAME_HINT } from "./AccountPage";
-import { Avatar } from "./avatars";
+import { Avatar } from "./ui/avatars";
 import DecksPage from "./DecksPage";
 import { shareDeck } from "./decks";
 import HallPage from "./hall/HallPage";

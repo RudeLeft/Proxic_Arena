@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Ask } from "./Ask";
-import { AccountEmail } from "./AccountEmail";
+import { AccountEmail } from "../AccountEmail";
 
 /** Spec 0244 (Decision 107 S1) -- "Are you sure?": one look, one order, "no" first. */
 function Button({ onYes, risky }: { onYes: () => void; risky?: boolean }) {

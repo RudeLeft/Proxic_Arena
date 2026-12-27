@@ -3,7 +3,7 @@
 
 import { apiFetch, heard } from "./auth";
 import { primedFetch } from "./early";
-import { learnAvatars } from "./knownAvatars";
+import { learnAvatars } from "./ui/knownAvatars";
 
 export interface DeckSummary {
   deckId: string;

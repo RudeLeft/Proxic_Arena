@@ -39,12 +39,12 @@ import libraryArt from "../assets/zones/library.webp";
 import graveyardArt from "../assets/zones/graveyard.webp";
 import exileArt from "../assets/zones/exile.webp";
 import { useLobbyConnection } from "../shell/LobbyConnection";
-import { Avatar, avatarUrl } from "../avatars";
+import { Avatar, avatarUrl } from "../ui/avatars";
 import { GameChat, type AwayMark } from "./GameChat";
 import { avatarOf, rankOf, roomOf } from "../lobbyView";
-import { PICTURE_M, type PictureSize } from "../pictureSizes";
+import { PICTURE_M, type PictureSize } from "../ui/pictureSizes";
 import { ownVoice, type OwnVoiceMode } from "../voice";
-import { FitName, useFit } from "../FitName";
+import { FitName, useFit } from "../ui/FitName";
 import { TargetPointer } from "./TargetPointer";
 import { extraWords } from "./SpellMarks";
 import { ControlNotes, MessageNote, cardNoteAttrs, countNote, noteAttrs } from "./ControlNote";
@@ -299,7 +299,7 @@ import {
   type Copies,
 } from "./triggers";
 import { holdActive } from "../activity";
-import { useSettled } from "../useSettled";
+import { useSettled } from "../ui/useSettled";
 import { NoticeStack } from "../NoticeStack";
 import { inArrival, type Notice } from "../notices";
 import { usePageNotices } from "../shell/PageNotices";
@@ -328,7 +328,7 @@ import { useBiggerText } from "./biggerText";
 import { screenZoom, uiScaleStyle, unzoomRect, useUiScale } from "./uiScale";
 import { ThisTurnButton } from "./thisTurn";
 import { KnownTop } from "./knownTop";
-import { arrowKeys } from "../arrowKeys";
+import { arrowKeys } from "../ui/arrowKeys";
 import { ReplayLayer, replayPairOf, type ReplayPair } from "./replay";
 import {
   DECLARE_KINDS,

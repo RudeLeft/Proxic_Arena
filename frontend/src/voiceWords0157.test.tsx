@@ -14,7 +14,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { EMPTY_LOBBY, type VoiceInfo } from "./lobby";
 import { JoinVoice, LobbyVoice } from "./LobbyVoice";
 import { ChatPanel } from "./LobbyChat";
-import { Hourglass } from "./Hourglass";
+import { Hourglass } from "./ui/Hourglass";
 
 afterEach(cleanup);
 

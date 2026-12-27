@@ -56,7 +56,7 @@ const SRC = join(root, "frontend", "src");
 const BATTLEFIELD = join(SRC, "battlefield");
 const LIST = join(BATTLEFIELD, "colours.ts");
 const LIST_CSS = join(BATTLEFIELD, "colours.css");
-const EXTRA = [...new Set(["ReportDialog.tsx", "Hourglass.tsx", ...sharedPieces(SRC)])].map((f) =>
+const EXTRA = [...new Set(["ReportDialog.tsx", "ui/Hourglass.tsx", ...sharedPieces(SRC)])].map((f) =>
     join(SRC, f),
 );
 /** Spec 0260 part 2 (spec 0259 item 2's leftover): the page sheets, whole (game-scope.mjs pageSheets). */

@@ -13,7 +13,7 @@ import { isRebalanced, REBALANCED_LINE, realName, realWords } from "./cardNames"
 import { CardWords } from "./cardPicture";
 import { SharpCard, closeUpOf, fetchAhead } from "./closeUp";
 import type { DeckEntryView } from "./decks";
-import { usePageWindow } from "./pageWindow";
+import { usePageWindow } from "./ui/pageWindow";
 import { counted } from "./base/words";
 
 export function CardZoom({

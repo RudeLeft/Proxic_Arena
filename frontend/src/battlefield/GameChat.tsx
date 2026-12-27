@@ -11,8 +11,8 @@
 // with this game's lines, as before. Spectators have no game chat; spec
 // 0067 gives them the public play log alone, read-only (`logOnly`).
 
-import { Sign } from "../Sign";
-import { arrowKeys } from "../arrowKeys";
+import { Sign } from "../ui/Sign";
+import { arrowKeys } from "../ui/arrowKeys";
 import {
   Fragment,
   useCallback,

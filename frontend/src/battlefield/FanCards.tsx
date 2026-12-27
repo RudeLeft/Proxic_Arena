@@ -15,7 +15,7 @@ import type { Box } from "./layout";
 import { type FanCard, type FanMore, type FanZone } from "./pileFan";
 import { noteAttrs } from "./ControlNote";
 import { paced } from "./motion";
-import { Hourglass } from "../Hourglass";
+import { Hourglass } from "../ui/Hourglass";
 import { COLOUR } from "./colours";
 import { FanMark, sigilH } from "./SigilParts";
 import { O, T } from "./lookValues";

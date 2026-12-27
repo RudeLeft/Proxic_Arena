@@ -48,7 +48,7 @@ const here = join(dirname(fileURLToPath(import.meta.url)), "..");
 /** The game screen's own code, and the page components it draws (relative to frontend/src). */
 export const SCOPE = Object.freeze({
     dirs: ["battlefield"],
-    files: ["matchText.tsx", "LobbyChat.tsx", "FitName.tsx", "BeltMark.tsx", "avatars.tsx", "Hourglass.tsx"],
+    files: ["matchText.tsx", "LobbyChat.tsx", "ui/FitName.tsx", "BeltMark.tsx", "ui/avatars.tsx", "ui/Hourglass.tsx"],
 });
 
 /** Components that pass `title` on to their own element. */
@@ -60,7 +60,7 @@ export const FORWARDS = Object.freeze(["WindowButton"]);
  */
 export const ALLOW = [
     [
-        "frontend/src/FitName.tsx",
+        "frontend/src/ui/FitName.tsx",
         /\{ title: name \}/,
         "a name on the pages (the Hall, the lobby) keeps the browser's box; the game's plate passes `note` (spec 0234)",
     ],
@@ -70,7 +70,7 @@ export const ALLOW = [
         "the Belt beside a name on the pages; in the game only inside a note, which the pointer never reaches (spec 0250)",
     ],
     [
-        "frontend/src/avatars.tsx",
+        "frontend/src/ui/avatars.tsx",
         /\{ title: RANK_WORDS\[rank\] \}/,
         "a Hall medal on the pages; the game's faces are `noted` (spec 0234)",
     ],
@@ -80,7 +80,7 @@ export const ALLOW = [
         "the avatar picker's pictures are the choice itself; no title was asked for (spec 0262 reported it to the owner)",
     ],
     [
-        "frontend/src/avatars.tsx",
+        "frontend/src/ui/avatars.tsx",
         /title=\{statusLabel \?\? status\}/,
         "the presence dot, drawn only on the pages (the game never gives a face a status)",
     ],

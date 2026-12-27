@@ -2,7 +2,7 @@
 
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { Avatar } from "./avatars";
+import { Avatar } from "./ui/avatars";
 import { EMPTY_LOBBY, reduceLobby, type LobbyState } from "./lobby";
 import { rankOf } from "./lobbyView";
 

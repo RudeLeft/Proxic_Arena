@@ -11,14 +11,14 @@
 // code a stranger receives with the sign-in screen, avatar pictures and
 // all. Now it loads only after signing in (routes.tsx, lazily).
 
-import { Sign } from "./Sign";
+import { Sign } from "./ui/Sign";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { AccountDiscord } from "./AccountDiscord";
-import { Ask } from "./Ask";
+import { Ask } from "./ui/Ask";
 import { AccountEmail } from "./AccountEmail";
 import { useAuth } from "./AuthContext";
-import { Notice } from "./Notice";
+import { Notice } from "./ui/Notice";
 import { NETWORK_FAILURE, postJson } from "./auth";
 import {
   CheckRule,
@@ -31,17 +31,17 @@ import {
   passwordOk,
   passwordRule,
 } from "./fieldChecks";
-import { AVATARS, Avatar } from "./avatars";
+import { AVATARS, Avatar } from "./ui/avatars";
 import { RANKED_GAMES } from "./hall";
 import { ratingText } from "./hall/recordWords";
 import { seasonFacts, type SeasonFacts } from "./hall/seasonFacts";
 import { useHall } from "./hall/useHall";
 import { BadgeChips } from "./hallChips";
 import { HallSymbols } from "./hallSymbols";
-import { LoadFailed } from "./LoadState";
-import { learnAvatars } from "./knownAvatars";
+import { LoadFailed } from "./ui/LoadState";
+import { learnAvatars } from "./ui/knownAvatars";
 import { avatarOf } from "./lobbyView";
-import { PICTURE_L, PICTURE_XL } from "./pictureSizes";
+import { PICTURE_L, PICTURE_XL } from "./ui/pictureSizes";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { playChime, setSoundsOn, soundsOn } from "./base/sounds";
 import { countWords, ordinalNumber } from "./base/words";

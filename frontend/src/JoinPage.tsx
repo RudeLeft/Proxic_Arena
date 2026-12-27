@@ -22,7 +22,7 @@ import {
 } from "./fieldChecks";
 import { LinkNotChecked } from "./LinkNotChecked";
 import { useLinkCheck } from "./linkCheck";
-import { Notice } from "./Notice";
+import { Notice } from "./ui/Notice";
 import logo from "./assets/logo-840.webp";
 import "./shell/base.css";
 

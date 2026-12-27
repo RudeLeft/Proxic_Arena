@@ -8,7 +8,7 @@ import { gameDate, minutesLeft } from "./base/dates";
 import { adminAct, adminRead, str, type Answer } from "./adminCall";
 import { primedFetch } from "./early";
 import { adminOverviewAddress, dayStart } from "./earlyPages";
-import { learnAvatars } from "./knownAvatars";
+import { learnAvatars } from "./ui/knownAvatars";
 import type { DirectoryRoom } from "./lobby";
 import { agoText } from "./lobbyView";
 import { andList, counted, countWords, lowerFirst, shortTime } from "./base/words";

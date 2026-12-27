@@ -159,7 +159,7 @@ export function scopeSelfTest() {
         if (!sheets.includes(need)) bad(`the page sheet ${need} is not read`);
     if (gameSheets(here).some((s) => !s.file.startsWith("frontend/src/shell/"))) bad("gameSheets reads past shell/");
     const shared = sharedPieces(join(here, "frontend", "src"));
-    for (const need of ["LobbyChat.tsx", "BeltMark.tsx", "matchText.tsx", "FitName.tsx"])
+    for (const need of ["LobbyChat.tsx", "BeltMark.tsx", "matchText.tsx", "ui/FitName.tsx"])
         if (!shared.includes(need)) bad(`${need} is drawn by the game but not read`);
     return 13;
 }

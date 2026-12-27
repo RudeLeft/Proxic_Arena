@@ -22,7 +22,7 @@ import {
 import { CardPicture } from "./cardPicture";
 import { COMPARE_FULL, type Compared } from "./compare";
 import { CompareMark } from "./CompareMark";
-import { LoadFailed } from "./LoadState";
+import { LoadFailed } from "./ui/LoadState";
 import { canFlip, PrintingArt } from "./PrintingArt";
 import { counted } from "./base/words";
 import type { WorkingLine } from "./workingDecks";

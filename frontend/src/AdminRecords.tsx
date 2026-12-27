@@ -7,10 +7,10 @@
 // the admin has typed the word (RESET for the Belt, PURGE for a purge).
 
 import { useEffect, useId, useState, type FormEvent } from "react";
-import { DropArrow } from "./DropArrow";
-import { arrowKeys } from "./arrowKeys";
-import { LoadFailed, NotLoaded, useRead } from "./LoadState";
-import { Notice } from "./Notice";
+import { DropArrow } from "./ui/DropArrow";
+import { arrowKeys } from "./ui/arrowKeys";
+import { LoadFailed, NotLoaded, useRead } from "./ui/LoadState";
+import { Notice } from "./ui/Notice";
 import {
   fetchAdminBelt,
   previewPurge,

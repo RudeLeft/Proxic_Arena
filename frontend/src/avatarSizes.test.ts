@@ -30,7 +30,7 @@ import {
   RAIL_SCALE_AT_1080,
   SEAT_AVATAR,
   inRail,
-} from "./pictureSizes";
+} from "./ui/pictureSizes";
 
 const SRC = __dirname;
 
@@ -109,7 +109,7 @@ function pictureClasses(): Set<string> {
     for (const m of (cls ?? "").matchAll(/(?:^|[\s"`{])((?:pa|gs|bf)-[\w-]+)/g)) found.add(m[1]!);
   };
   for (const file of CODE) {
-    if (file.name === "avatars.tsx" || file.name === "deckIcons.tsx") {
+    if (file.name === "ui/avatars.tsx" || file.name === "deckIcons.tsx") {
       // Each element's own class; a badge on the picture (rank medal, presence dot) sits outside it.
       for (const m of file.text.matchAll(/className=\{?["`](pa-[\w-]+)/g)) {
         if (!BADGES.includes(m[1]!)) found.add(m[1]!);
@@ -174,7 +174,7 @@ describe("the five picture sizes (spec 0168, AGENTS UI-008)", () => {
   });
 
   it("Avatar and DeckIcon accept only a standard size (TypeScript holds every call)", () => {
-    const avatars = readFileSync(join(SRC, "avatars.tsx"), "utf8");
+    const avatars = readFileSync(join(SRC, "ui/avatars.tsx"), "utf8");
     expect(avatars).toMatch(/\n\s+size: PictureSize \| RailSize;\n/);
     const icons = readFileSync(join(SRC, "deckIcons.tsx"), "utf8");
     expect(icons).toMatch(/\bsize: PictureSize \}/);
@@ -231,7 +231,7 @@ describe("the five picture sizes (spec 0168, AGENTS UI-008)", () => {
     const css = SHEETS.map((f) => f.text).join("\n");
     const off: string[] = [];
     for (const file of CODE) {
-      if (file.name === "avatars.tsx" || file.name === "deckIcons.tsx") continue;
+      if (file.name === "ui/avatars.tsx" || file.name === "deckIcons.tsx") continue;
       for (const tag of tags(file.text, "img")) {
         const src = attribute(tag, "src") ?? "";
         const cls = attribute(tag, "className") ?? "";

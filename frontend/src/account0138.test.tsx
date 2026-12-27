@@ -30,7 +30,7 @@ vi.mock("./shell/LobbyConnection", () => ({
 }));
 
 import { AccountPage, DISPLAY_NAME_HINT } from "./AccountPage";
-import { AVATARS } from "./avatars";
+import { AVATARS } from "./ui/avatars";
 import { earlyPageFor } from "./earlyPages";
 import type { Hall } from "./hall";
 

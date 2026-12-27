@@ -8,10 +8,10 @@
 import { gameDateTime, gameTime } from "./base/dates";
 import { andList } from "./base/words";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { Ask } from "./Ask";
-import { arrowKeys } from "./arrowKeys";
-import { LoadFailed, NotLoaded } from "./LoadState";
-import { Notice } from "./Notice";
+import { Ask } from "./ui/Ask";
+import { arrowKeys } from "./ui/arrowKeys";
+import { LoadFailed, NotLoaded } from "./ui/LoadState";
+import { Notice } from "./ui/Notice";
 import { apiFetch } from "./auth";
 import { primedFetch } from "./early";
 import "./report.css";

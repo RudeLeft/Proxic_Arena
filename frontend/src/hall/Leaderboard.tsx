@@ -1,11 +1,11 @@
 // The leaderboard: this season's or all time's, then the players still playing their way in.
 
 import { memo, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { Avatar } from "../avatars";
+import { Avatar } from "../ui/avatars";
 import { DeckIcon, iconOf } from "../deckIcons";
 import { RANKED_GAMES, type Hall, type HallQualifying, type HallRow } from "../hall";
 import { BadgeChips } from "../hallChips";
-import { ICON } from "../pictureSizes";
+import { ICON } from "../ui/pictureSizes";
 import type { People } from "../base/people";
 import { signed } from "../base/words";
 import { Ago } from "./clock";

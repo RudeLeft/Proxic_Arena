@@ -628,7 +628,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   the outside"). On the
   game screen, which scales with the screen's height, a face is its
   standard size at 1920×1080 and grows with the table above that. The
-  sizes are named once, in `frontend/src/pictureSizes.ts` (`PICTURE_XS` ...
+  sizes are named once, in `frontend/src/ui/pictureSizes.ts` (`PICTURE_XS` ...
   `PICTURE_XL`, `inRail()` for the game column) and as `--pa-picture-*` in
   `styles.css`; code and stylesheets use those names, never a number. A
   new size needs the owner's approval and a spec. **Gate:**

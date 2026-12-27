@@ -46,7 +46,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
-import { useFit } from "../FitName";
+import { useFit } from "../ui/FitName";
 import "./battlefield.css";
 import { COLOUR, tint } from "./colours";
 import { cardNoteAttrs, noteAttrs } from "./ControlNote";

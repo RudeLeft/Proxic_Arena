@@ -19,7 +19,7 @@ const { AuthProvider, useAuth } = await import("./AuthContext");
 const { clearLog, logLine, recentLines } = await import("./reportLog");
 const { EMPTY_LOBBY, reduceLobby } = await import("./lobby");
 const { useSigilPointing } = await import("./battlefield/SigilParts");
-const { arrowKeys } = await import("./arrowKeys");
+const { arrowKeys } = await import("./ui/arrowKeys");
 
 describe("F-0239-V · G20: the last game's chat goes with its game", () => {
   const line = { id: "l-1", from: { userId: "u-2", displayName: "Bob" }, text: "gg", sentAt: "" };

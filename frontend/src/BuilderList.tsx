@@ -14,7 +14,7 @@ import {
 } from "react";
 import { ManaCost } from "./battlefield/ManaCost";
 import { CompareMark } from "./CompareMark";
-import { DropArrow } from "./DropArrow";
+import { DropArrow } from "./ui/DropArrow";
 import { HeadingFilter } from "./HeadingFilter";
 import {
   HEADINGS,

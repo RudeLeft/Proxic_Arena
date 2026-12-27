@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { Mark, Problem } from "./BuilderDeckLines";
 import { BuilderWindow } from "./BuilderWindow";
-import { LoadFailed } from "./LoadState";
+import { LoadFailed } from "./ui/LoadState";
 import { counted } from "./base/words";
 import {
   PASTED_DECK,

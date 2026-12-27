@@ -42,5 +42,5 @@ Canvas 94 (spec 0298), checked by `deck-builder-looks.spec.ts`.
 | Regular 400 and Semibold 600; Bold 700 for the life totals alone | `typeScale.test.ts` |
 | Capitals are only the 12 px labels, spaced one way (`--pa-track-label`) | `typeScale.test.ts` |
 | Digits have equal widths, so a changing number doesn't shake | by eye |
-| A sign neither font has is drawn (`frontend/src/Sign.tsx`), never typed. Emoji in the chat stay | by eye |
+| A sign neither font has is drawn (`frontend/src/ui/Sign.tsx`), never typed. Emoji in the chat stay | by eye |
 | Emails ask for Inter and use 12, 14, 16 and 22; a mail program may show its own font | by eye |

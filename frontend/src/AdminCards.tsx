@@ -7,8 +7,8 @@
 // dont awkwardly cut to a second line"); admin-cards.spec.ts measures it.
 
 import { useState } from "react";
-import { LoadFailed, usePolled } from "./LoadState";
-import { Notice } from "./Notice";
+import { LoadFailed, usePolled } from "./ui/LoadState";
+import { Notice } from "./ui/Notice";
 import { toneClass } from "./admin";
 import {
   cardListLines,

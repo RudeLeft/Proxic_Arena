@@ -12,9 +12,9 @@
 // which this box carries instead of a row of its own in the checks above.
 
 import { useId, useRef, useState, type FormEvent } from "react";
-import { Ask } from "./Ask";
-import { NotLoaded, usePolled } from "./LoadState";
-import { Notice } from "./Notice";
+import { Ask } from "./ui/Ask";
+import { NotLoaded, usePolled } from "./ui/LoadState";
+import { Notice } from "./ui/Notice";
 import {
   discordLine,
   fetchDiscordSettings,

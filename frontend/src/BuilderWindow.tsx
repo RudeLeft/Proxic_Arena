@@ -4,8 +4,8 @@
 // (wherever the focus is) and a click outside close it too (pageWindow.ts).
 
 import { useRef, type ReactNode, type RefObject } from "react";
-import { usePageWindow } from "./pageWindow";
-import { WindowClose } from "./WindowClose";
+import { usePageWindow } from "./ui/pageWindow";
+import { WindowClose } from "./ui/WindowClose";
 
 export function BuilderWindow({
   title,

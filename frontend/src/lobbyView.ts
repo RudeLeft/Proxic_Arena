@@ -10,9 +10,9 @@
 // button say so before anybody presses it.
 
 import { minutesLeft } from "./base/dates";
-import { knownAvatar } from "./knownAvatars";
+import { knownAvatar } from "./ui/knownAvatars";
 import type { Names } from "./base/people";
-import { PICTURE_XS } from "./pictureSizes";
+import { PICTURE_XS } from "./ui/pictureSizes";
 import type { ChatLine, DirectoryRoom, GameResult, LobbyState, PresenceUser } from "./lobby";
 import { capital, countWords, lowerFirst, shortTime } from "./base/words";
 

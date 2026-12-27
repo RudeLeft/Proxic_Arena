@@ -4,11 +4,11 @@
 // they have them.
 
 import type { ReactNode } from "react";
-import { Avatar } from "../avatars";
+import { Avatar } from "../ui/avatars";
 import { BeltMark } from "../BeltMark";
 import type { LobbyState } from "../lobby";
 import { avatarOf, holdsBelt, rankOf, type Rank } from "../lobbyView";
-import { PICTURE_L, PICTURE_M, inRail } from "../pictureSizes";
+import { PICTURE_L, PICTURE_M, inRail } from "../ui/pictureSizes";
 import { PlateNote, usePointing } from "./PlateRows";
 
 const PLACES: Record<Rank, string> = { 1: "1st", 2: "2nd", 3: "3rd", last: "Last" };

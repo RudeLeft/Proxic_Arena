@@ -17,7 +17,7 @@ import type { Anchor } from "../GameWindow";
 import type { Geometry } from "../layout";
 import type { Common } from "../QuestionWindows";
 import { syntheticScan } from "../fixture";
-import { avatarUrl } from "../../avatars";
+import { avatarUrl } from "../../ui/avatars";
 
 /** A table card ([seat] 1 is yours when the seat switch is off). */
 export function tableCard(

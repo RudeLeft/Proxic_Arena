@@ -10,7 +10,7 @@
 // would leave the fill empty).
 
 import { useId } from "react";
-import { COLOUR } from "./battlefield/colours";
+import { COLOUR } from "../battlefield/colours";
 
 export function Hourglass({ size }: { size?: number }) {
   // useId's characters (colons, guillemets, underscores) are not all safe

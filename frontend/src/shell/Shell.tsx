@@ -17,7 +17,7 @@ import { preloadGame, preloadPages, startVisit } from "../early";
 import { NoticeStack } from "../NoticeStack";
 import { SIGN_OUT_FAILED } from "../notices";
 import type { ConnectionState } from "../lobby";
-import { useSettled } from "../useSettled";
+import { useSettled } from "../ui/useSettled";
 import { LobbyConnectionProvider, useLobbyConnection } from "./LobbyConnection";
 import { PageNoticesProvider, isGameRoute, usePageNotices } from "./PageNotices";
 import { useCardListAlert } from "../cardList";

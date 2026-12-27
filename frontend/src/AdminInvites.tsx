@@ -19,10 +19,10 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { arrowKeys } from "./arrowKeys";
-import { NotLoaded } from "./LoadState";
-import { usePageWindow } from "./pageWindow";
-import { WindowClose } from "./WindowClose";
+import { arrowKeys } from "./ui/arrowKeys";
+import { NotLoaded } from "./ui/LoadState";
+import { usePageWindow } from "./ui/pageWindow";
+import { WindowClose } from "./ui/WindowClose";
 import {
   cancelInvite,
   fetchInvites,

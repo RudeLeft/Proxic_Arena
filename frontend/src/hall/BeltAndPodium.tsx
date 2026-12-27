@@ -2,12 +2,12 @@
 
 import { memo } from "react";
 import beltArt from "../assets/trophies/belt.webp";
-import { Avatar } from "../avatars";
-import { FitName } from "../FitName";
+import { Avatar } from "../ui/avatars";
+import { FitName } from "../ui/FitName";
 import type { Hall, HallPlace, HallSeason } from "../hall";
-import { ICON, SEAT_AVATAR } from "../pictureSizes";
+import { ICON, SEAT_AVATAR } from "../ui/pictureSizes";
 import type { People } from "../base/people";
-import { useMinute } from "../useMinute";
+import { useMinute } from "../ui/useMinute";
 import { timesWord } from "../base/words";
 import { defendParts, defendShare, everyDays, heldFor } from "./beltWords";
 import { TimeLeft } from "./clock";

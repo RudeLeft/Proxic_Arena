@@ -1,11 +1,11 @@
 // The box under the leaderboard: Records, Rivalries, Latest and Past Seasons.
 
 import { memo, useState, type ReactNode } from "react";
-import { arrowKeys } from "../arrowKeys";
-import { Avatar } from "../avatars";
+import { arrowKeys } from "../ui/arrowKeys";
+import { Avatar } from "../ui/avatars";
 import type { Hall, HallLatest, HallRecord, HallRivalry, HallSeason } from "../hall";
 import { Glyph } from "../hallSymbols";
-import { ICON } from "../pictureSizes";
+import { ICON } from "../ui/pictureSizes";
 import { BLANK, type People } from "../base/people";
 import { countWords, signed } from "../base/words";
 import { Ago } from "./clock";

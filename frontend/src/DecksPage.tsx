@@ -14,11 +14,11 @@
 // Rename, Delete and Share on a deck lent to you is the courtesy, the
 // refusal is the protection (§4.71, §4.80).
 
-import { LoadFailed } from "./LoadState";
-import { DropArrow } from "./DropArrow";
+import { LoadFailed } from "./ui/LoadState";
+import { DropArrow } from "./ui/DropArrow";
 import { gameDate } from "./base/dates";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { Ask } from "./Ask";
+import { Ask } from "./ui/Ask";
 import { useNavigate, useSearchParams } from "react-router";
 import {
   bandsOf,
@@ -44,9 +44,9 @@ import { CardPicture } from "./cardPicture";
 import { DeckIcon, iconOf, suggestedIcon } from "./deckIcons";
 import deckDefault from "./assets/deck-default.webp";
 import { DeckIconPicker } from "./DeckIconPicker";
-import { Avatar } from "./avatars";
+import { Avatar } from "./ui/avatars";
 import { avatarOf } from "./lobbyView";
-import { PICTURE_M, PICTURE_S, PICTURE_XL } from "./pictureSizes";
+import { PICTURE_M, PICTURE_S, PICTURE_XL } from "./ui/pictureSizes";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { useAuth } from "./AuthContext";
 import { PrintProxies } from "./PrintProxies";

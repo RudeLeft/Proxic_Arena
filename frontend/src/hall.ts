@@ -2,7 +2,7 @@
 // names come from the lobby's player list, and each one's picture comes with
 // the answer (`avatars`), so the faces don't wait for that list.
 
-import { learnAvatars } from "./knownAvatars";
+import { learnAvatars } from "./ui/knownAvatars";
 import { primedFetch } from "./early";
 
 /** Games a player finishes in a season to be ranked: the server's Seasons.RANKED. */

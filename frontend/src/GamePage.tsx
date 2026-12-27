@@ -15,7 +15,7 @@ import { LoadingRing } from "./battlefield/LoadingRing";
 import { currentMatchAnswer } from "./lobby";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { everyWhileShown } from "./base/shownTimer";
-import { useSettled } from "./useSettled";
+import { useSettled } from "./ui/useSettled";
 import { endEarlyGame } from "./early";
 
 /** How often the page asks for your game again while the server does not answer. */

@@ -25,7 +25,7 @@ describe("F-0267-F · item 7: one close mark and one drop-down arrow on the page
 
   it("no page draws its own drop-down arrow", () => {
     const own = pages.filter(
-      ({ name, text }) => name !== "DropArrow.tsx" && text.includes('viewBox="0 0 11 7"'),
+      ({ name, text }) => name !== "ui/DropArrow.tsx" && text.includes('viewBox="0 0 11 7"'),
     );
     expect(own.map((p) => p.name)).toEqual([]);
   });

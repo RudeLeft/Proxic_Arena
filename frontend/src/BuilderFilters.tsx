@@ -11,7 +11,7 @@
 // Clear stay at the bottom of the column. Spec 0292: Search says how many fit,
 // and at none which pick to take off; a note says what each filter does.
 
-import { Sign } from "./Sign";
+import { Sign } from "./ui/Sign";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   COLOR_NOTES,

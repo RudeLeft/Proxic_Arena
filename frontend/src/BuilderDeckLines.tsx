@@ -9,7 +9,7 @@
 // "Brought with the deck" are folded bars pinned at the bottom; a click opens
 // one over the lower part of the list (Q3 C, Q5 C).
 
-import { Sign } from "./Sign";
+import { Sign } from "./ui/Sign";
 import { useState, type ReactNode } from "react";
 import { ManaCost } from "./battlefield/ManaCost";
 import { CloseMark } from "./battlefield/CloseMark";

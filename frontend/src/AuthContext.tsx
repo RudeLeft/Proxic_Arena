@@ -21,7 +21,7 @@ import {
   type AuthUser,
   type LoginFailure,
 } from "./auth";
-import { forgetAvatars } from "./knownAvatars";
+import { forgetAvatars } from "./ui/knownAvatars";
 import { forgetKept } from "./kept";
 import { clearLog } from "./reportLog";
 import { endEarly, primedFetch, startEarly, whoAnswered } from "./early";

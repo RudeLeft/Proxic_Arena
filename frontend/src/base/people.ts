@@ -1,6 +1,6 @@
 // Who a player's id is, as the pages that read results by id say it: the Hall and the Lobby.
 
-import { knownAvatar } from "../knownAvatars";
+import { knownAvatar } from "../ui/knownAvatars";
 import type { PresenceUser } from "../lobby";
 
 /** Keeps a name's place until the player list arrives. */

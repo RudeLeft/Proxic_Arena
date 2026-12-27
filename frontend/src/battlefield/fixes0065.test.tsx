@@ -8,7 +8,7 @@ import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { reduceMatch, type MatchState } from "../match";
-import { useSettled } from "../useSettled";
+import { useSettled } from "../ui/useSettled";
 import { BURST_MS, LoadingRing, useVortexHandover } from "./LoadingRing";
 
 // The real game screen, with its socket replaced: the test hands it the

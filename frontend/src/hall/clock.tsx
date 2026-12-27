@@ -1,5 +1,5 @@
 import { agoText } from "../lobbyView";
-import { useMinute } from "../useMinute";
+import { useMinute } from "../ui/useMinute";
 import { timeLeft } from "./beltWords";
 
 /** "12 min ago", kept true by the clock. */

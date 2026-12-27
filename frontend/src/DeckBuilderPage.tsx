@@ -33,7 +33,7 @@ import { hasBack, pictureOf, printingToAdd, printingsOf, startTurn } from "./pri
 import { CardZoom } from "./CardZoom";
 import type { DeckEntryView } from "./decks";
 import { Problem } from "./BuilderDeckLines";
-import { LoadFailed } from "./LoadState";
+import { LoadFailed } from "./ui/LoadState";
 import { keepColumns, keptColumns, STARTING, type ListColumn } from "./listColumns";
 import type { ColumnKey, HeadingFilters } from "./search/columns";
 import { SearchClient, type Answer, type PagePrinting, type Sort } from "./search/client";

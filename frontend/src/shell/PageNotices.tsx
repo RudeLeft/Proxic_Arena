@@ -21,7 +21,7 @@ import { useLocation, useNavigate } from "react-router";
 import { useAuth } from "../AuthContext";
 import { NETWORK_FAILURE } from "../auth";
 import { buildTagOf, isNewBuild } from "../status";
-import { useSettled } from "../useSettled";
+import { useSettled } from "../ui/useSettled";
 import { useLobbyConnection } from "./LobbyConnection";
 import type { LobbyState } from "../lobby";
 import {

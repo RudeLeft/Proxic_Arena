@@ -16,7 +16,7 @@ import { NETWORK_FAILURE, apiFetch } from "./auth";
 import { primedFetch } from "./early";
 import { REACTIONS } from "./chatEmoji";
 import { onPageBack, pageIsLeaving } from "./pageLife";
-import { AVATAR_NAME } from "./knownAvatars";
+import { AVATAR_NAME } from "./ui/knownAvatars";
 import { otherProtocol } from "./base/protocol";
 import { asFilled } from "./base/read";
 import { serverIsNewer } from "./updateReload";

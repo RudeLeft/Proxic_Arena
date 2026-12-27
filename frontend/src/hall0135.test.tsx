@@ -39,7 +39,7 @@ import HallPage from "./hall/HallPage";
 import type { Hall } from "./hall";
 import { recordDetail, recordValue } from "./hall/recordWords";
 import { BADGES, rowBadges } from "./hallBadges";
-import { avatarUrl } from "./avatars";
+import { avatarUrl } from "./ui/avatars";
 import { peopleOf } from "./base/people";
 
 const NOW = Date.parse("2026-12-15T12:00:00Z");

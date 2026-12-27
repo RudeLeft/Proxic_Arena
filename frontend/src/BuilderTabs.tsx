@@ -7,12 +7,12 @@
 // the decks that are not open. Names get shorter first; when even short tabs
 // do not fit, the rest wait behind a button that lists every open deck.
 
-import { Sign } from "./Sign";
+import { Sign } from "./ui/Sign";
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { CloseMark } from "./battlefield/CloseMark";
 import { DeckRows } from "./BuilderDeck";
-import { DropArrow } from "./DropArrow";
-import { LoadFailed } from "./LoadState";
+import { DropArrow } from "./ui/DropArrow";
+import { LoadFailed } from "./ui/LoadState";
 import { Under } from "./Under";
 import { usePutAway } from "./usePutAway";
 import { counted } from "./base/words";

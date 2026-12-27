@@ -25,7 +25,7 @@ import { useSearchParams } from "react-router";
 import { Board } from "./Board";
 import { applyChanges, combatScript, syntheticBoard, syntheticFans } from "./fixture";
 import { scenarioBoard, scenarioLabel } from "./scenarios";
-import { avatarUrl } from "../avatars";
+import { avatarUrl } from "../ui/avatars";
 
 function number(params: URLSearchParams, key: string, fallback: number, max: number): number {
   const raw = params.get(key);

@@ -23,7 +23,7 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
-import { useFit } from "../FitName";
+import { useFit } from "../ui/FitName";
 import type { SnapshotPlayer } from "../match";
 import { WUBRG } from "../base/words";
 import { PREVENT_STEP_MS, PREVENT_TICK_AT_MS } from "./CardBadges";

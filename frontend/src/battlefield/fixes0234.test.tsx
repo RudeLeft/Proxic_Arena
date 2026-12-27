@@ -24,9 +24,9 @@ import { PeekButton } from "./GameWindow";
 import { pileNote } from "./GameScreen";
 import { ChatPanel } from "../LobbyChat";
 import { EMPTY_LOBBY } from "../lobby";
-import { FitName } from "../FitName";
+import { FitName } from "../ui/FitName";
 import { BeltMark } from "../BeltMark";
-import { Avatar } from "../avatars";
+import { Avatar } from "../ui/avatars";
 
 const read = (path: string) =>
   readFileSync(join(process.cwd(), "src", path), "utf8").replace(/\r\n/g, "\n");
