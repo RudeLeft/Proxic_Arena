@@ -10,10 +10,8 @@ import io.ktor.server.routing.route
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.PRINCIPAL_KEY
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.respondError
 import net.barnflix.proxic.warnCoded
-import java.io.File
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
@@ -277,20 +275,3 @@ internal fun TestDeals?.dealTo(
     )
     return seats.map { seat -> seat.copy(deal = accountOf[seat.seatNumber]?.let { deals[it] }) }
 }
-
-/**
- * The worker's command line: `java -jar <jar> [res]`, and -- only with
- * spec 0098's test switch on -- `--lab-deal`, without which the worker
- * refuses any deal (LAB_DEAL_REFUSED).
- */
-internal fun workerCommand(
-    config: ServerConfig,
-    jar: File,
-): List<String> =
-    buildList {
-        add(javaExecutable())
-        add("-jar")
-        add(jar.absolutePath)
-        config.forgeResRoot?.let { add(it) }
-        if (config.testDeals) add("--lab-deal")
-    }
