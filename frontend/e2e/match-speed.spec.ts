@@ -408,7 +408,8 @@ async function plateGlowMatches(guest: Page) {
     ),
   );
   // The plate's border box in the picture: its 2 px ring lies along it.
-  const edge = { x: box.x - clip.x, y: box.y - clip.y, w: box.width, h: box.height };
+  const radius = await plate.evaluate((el) => parseFloat(getComputedStyle(el).borderRadius));
+  const edge = { x: box.x - clip.x, y: box.y - clip.y, w: box.width, h: box.height, radius };
   const diffs = await guest.evaluate(
     async ([a, b, r]) => {
       const pixels = async (png: string) => {
@@ -422,11 +423,14 @@ async function plateGlowMatches(guest: Page) {
         ctx.drawImage(img, 0, 0);
         return { data: ctx.getImageData(0, 0, c.width, c.height).data, w: c.width };
       };
-      // Within 4 px of the plate's edge (the 2 px ring, outside it), or not (the glow).
+      // Within 4 px of the plate's edge (the 2 px ring, outside it), or not (the glow). The edge
+      // turns with the plate's round corners: measured as if square, the ring's own corners
+      // counted as glow (the daily speed run, 2026-12-25 and 26: 37 against 24).
       const onRing = (x: number, y: number) => {
-        const inside = x > r.x - 4 && x < r.x + r.w + 4 && y > r.y - 4 && y < r.y + r.h + 4;
-        const deep = x > r.x + 4 && x < r.x + r.w - 4 && y > r.y + 4 && y < r.y + r.h - 4;
-        return inside && !deep;
+        const dx = Math.abs(x - (r.x + r.w / 2)) - (r.w / 2 - r.radius);
+        const dy = Math.abs(y - (r.y + r.h / 2)) - (r.h / 2 - r.radius);
+        const out = Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0);
+        return Math.abs(out - r.radius) < 4;
       };
       const out: {
         glow: { mean: number; worst: number };
