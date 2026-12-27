@@ -120,6 +120,9 @@ class MatchWorker(
     /** The game started: a failure from here on ends a game, not a start. */
     @Volatile private var begun = false
 
+    /** The worker is being read; the reading closes [record] when it ends. */
+    private var pumping = false
+
     /**
      * Spawn, handshake, and start the game.
      *
@@ -129,20 +132,19 @@ class MatchWorker(
      * "running" match whose game throws a second later.
      */
     fun start(seats: List<WorkerSeat>): WorkerStart {
-        val jarPath = config.forgeWorkerJar
-        if (jarPath.isNullOrBlank()) {
-            // §6.15 — a server with no worker cannot run matches,
-            // and must say so rather than appear to start one.
-            return WorkerStart.Failed("WORKER_UNCONFIGURED", "No Forge worker is configured.")
-        }
-        val jar = File(jarPath)
-        if (!jar.isFile) {
-            return WorkerStart.Failed("WORKER_MISSING", "The Forge worker jar is not there.")
-        }
-
-        val command = workerCommand(config, jar)
-
         return try {
+            val jarPath = config.forgeWorkerJar
+            if (jarPath.isNullOrBlank()) {
+                // §6.15 — a server with no worker cannot run matches,
+                // and must say so rather than appear to start one.
+                return WorkerStart.Failed("WORKER_UNCONFIGURED", "No Forge worker is configured.")
+            }
+            val jar = File(jarPath)
+            if (!jar.isFile) {
+                return WorkerStart.Failed("WORKER_MISSING", "The Forge worker jar is not there.")
+            }
+
+            val command = workerCommand(config, jar)
             val started =
                 ProcessBuilder(command)
                     .redirectError(stderrTarget(config.dataRoot, matchId, log))
@@ -156,6 +158,8 @@ class MatchWorker(
             // a route.
             log.warnCoded("WORKER_NOT_SPAWNED", "match $matchId: worker could not be spawned", e, match = matchId)
             WorkerStart.Failed("WORKER_UNREACHABLE", e.javaClass.simpleName)
+        } finally {
+            if (!pumping) record.close()
         }
     }
 
@@ -259,6 +263,7 @@ class MatchWorker(
             }, "proxic-match-pump-$matchId")
         thread.isDaemon = true
         thread.start()
+        pumping = true
     }
 
     private fun dispatch(line: String) {

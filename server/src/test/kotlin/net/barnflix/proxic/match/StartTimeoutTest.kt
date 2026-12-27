@@ -6,6 +6,7 @@ import net.barnflix.proxic.deck.DeckEntry
 import java.io.File
 import java.nio.file.Files
 import java.util.UUID
+import java.util.zip.GZIPInputStream
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -62,21 +63,37 @@ class StartTimeoutTest {
         assertTrue(seconds < 10, "took $seconds s to notice the silence")
     }
 
+    /** A file still open has no gzip ending, and reading it to its end throws. */
+    @Test
+    fun `a start that fails before the game begins closes its record`() {
+        val other = ImpostorWorker.jar(scratch, "{\"protocolVersion\":-1,\"type\":\"WORKER_READY\"}")
+        for ((code, jar) in listOf("WORKER_UNCONFIGURED" to null, "WORKER_INCOMPATIBLE" to other)) {
+            val matchId = UUID.randomUUID()
+            assertEquals(code, assertIs<WorkerStart.Failed>(start(config(jar), matchId)).code)
+            GZIPInputStream(config(jar).gameRecords().fileFor(matchId).inputStream()).use { it.readBytes() }
+        }
+    }
+
     private fun start(
         afterStart: List<String>,
         pauseMillis: Long,
+    ): WorkerStart = start(config(ImpostorWorker.jar(scratch, greeting, afterStart, pauseMillis)))
+
+    private fun config(jar: File?) =
+        ServerConfig(
+            host = "0.0.0.0",
+            port = 0,
+            databaseUrl = null,
+            forgeWorkerJar = jar?.path,
+            dataRoot = File(scratch, "data").path,
+            forgeResRoot = File(scratch, "heard-${UUID.randomUUID()}.txt").path,
+        )
+
+    private fun start(
+        config: ServerConfig,
+        matchId: UUID = UUID.randomUUID(),
     ): WorkerStart {
-        val jar = ImpostorWorker.jar(scratch, greeting, afterStart, pauseMillis)
-        val config =
-            ServerConfig(
-                host = "0.0.0.0",
-                port = 0,
-                databaseUrl = null,
-                forgeWorkerJar = jar.path,
-                dataRoot = File(scratch, "data").path,
-                forgeResRoot = File(scratch, "heard-${UUID.randomUUID()}.txt").path,
-            )
-        val worker = MatchWorker(config, UUID.randomUUID(), startSilenceSeconds = 1)
+        val worker = MatchWorker(config, matchId, startSilenceSeconds = 1)
         workers += worker
         return worker.start(
             listOf(WorkerSeat("Alice", 1, listOf(DeckEntry(60, "Mountain", null, null, "60 Mountain", 1)))),
