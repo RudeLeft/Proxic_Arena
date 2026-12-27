@@ -91,8 +91,8 @@ class RecordCounts {
         for (seat in game.seats) {
             val n = seat.numbers ?: continue
             val who = seat.userId
-            // One look-up per player and game (the walk reads every game's numbers
-            // on each view: Phase 11 limits); the opponent's id and the deck's name
+            // One look-up per player and game (the walk reads every
+            // game's numbers); the opponent's id and the deck's name
             // are made only for a new best.
             val mine = numberBests.getOrPut(who) { arrayOfNulls(NUMBER_KEYS.size) }
             val opponent = {

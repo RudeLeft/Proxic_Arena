@@ -24,14 +24,6 @@ import java.util.UUID
 // a conceded loss is still a loss and ends it. Never Conceded is about
 // the player's own concessions, so it reads every game, as before.
 
-/** A badge on the leaderboard: a key the page styles, its words, and its tier ("rare"). */
-data class Badge(
-    val key: String,
-    val label: String,
-    val tier: Tier = Tier.COMMON,
-    val level: Int = 0,
-)
-
 /** A record: what, who, the figure, a line of detail, and when (spec 0134: the card's date). */
 data class HallRecord(
     val key: String,
@@ -76,9 +68,6 @@ class Highlights(
             counts.seasonal[userId]?.forEach { (kind, at) -> add(Earned(kind, at)) }
             counts.neverConceded(userId)?.let { add(Earned(BadgeKind.NEVER_CONCEDED, it)) }
         }.sortedWith(BEST_FIRST)
-
-    /** The leaderboard's badges for [userId], best first. */
-    fun badges(userId: UUID): List<Badge> = earned(userId).map { it.toBadge() }
 
     /** Who has each badge, newest first: for the badge wall (only players still on the boards). */
     fun wall(counted: (UUID) -> Boolean): Map<BadgeKind, List<Pair<UUID, Earned>>> {
@@ -163,13 +152,10 @@ class Highlights(
     }
 }
 
-/** A badge in the leaderboard's words: "On Fire: 4 wins in a row", "Veteran", "Usurper". */
-fun Earned.toBadge(): Badge {
-    val label =
-        when (kind) {
-            BadgeKind.ON_FIRE -> "On Fire: ${PlayerWords.number(run)} wins in a row"
-            BadgeKind.GAMES -> BadgeKind.gamesName(level)
-            else -> kind.title
-        }
-    return Badge(kind.key, label, tier, level)
-}
+/** A badge's name on the leaderboard: "On Fire: 4 wins in a row", "Veteran", "Usurper". */
+fun Earned.label(): String =
+    when (kind) {
+        BadgeKind.ON_FIRE -> "On Fire: ${PlayerWords.number(run)} wins in a row"
+        BadgeKind.GAMES -> BadgeKind.gamesName(level)
+        else -> kind.title
+    }

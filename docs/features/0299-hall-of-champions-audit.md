@@ -21,8 +21,8 @@ The findings, with file and line, are in the owner's private audit notes. This p
 5. **Ties:** the date a player "got there first" moves only when their rating changes. A draw moves nothing.
 6. **Giant Slayer's leader** is the leader the board shows (disabled accounts left out).
 7. **Badges keep their deck (Q4 A).** Migration V063: each player of a finished game keeps the deck's id and colors as
-   played, without a link that a deleted deck empties. Deck counts and color badges read them. Games already played keep
-   today's behavior. Generous stays a rule of its own (a share taken back takes it), read at once.
+   played, without a link that a deleted deck empties. Deck counts and color badges read them. Games already
+   played keep their deck's id where the deck still exists; their colors were never saved, so those follow the deck, as today. Generous stays a rule of its own (a share taken back takes it), read at once.
 8. **Refreshing.** The kept Hall is dropped right after a result is saved, before anybody is told; after a share is taken
    back; and when an account is switched by `arena-admin` (noticed within a minute). One timer re-sends STANDINGS when a
    season ends or the Belt falls due. A name or picture change no longer reads every game again. One load at a time.

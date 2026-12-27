@@ -11,6 +11,7 @@
 
 import { minutesLeft } from "./dates";
 import { knownAvatar } from "./knownAvatars";
+import type { Names } from "./people";
 import { PICTURE_M, PICTURE_S, PICTURE_XS } from "./pictureSizes";
 import type { ChatLine, DirectoryRoom, GameResult, LobbyState, PresenceUser } from "./lobby";
 import { capital, countWords, shortTime } from "./words";
@@ -299,24 +300,21 @@ export function lastHere(lobby: LobbyState, userId: string, now: number): string
 }
 
 /**
- * Spec 0133 — one finished game in words, for "Around the Arena": the
- * winner (in bold on the page) and the rest of the line. "Pat" + "beat
- * RudeLeft on turn 12"; "Dana" + "and Bree drew on turn 15". Names are the
- * PLAYERS list's; a player no longer on it is "a former player".
+ * One finished game in words, for "Around the Arena": the winner (in bold on
+ * the page) and the rest of the line. "Pat" + "beat RudeLeft on turn 12";
+ * "Dana" + "and Bree drew on turn 15".
  */
 export function resultWords(
   result: GameResult,
-  nameOf: (userId: string) => string | null,
+  { name, start }: Names,
 ): { first: string; rest: string } {
-  const name = (userId: string) => nameOf(userId) ?? "a former player";
-  // Spec 0259 item 10 (B-N2): a no-break space, so "turn" and its number never part.
+  // A no-break space, so "turn" and its number never part.
   const turn = result.turn !== null ? ` on turn\u00a0${result.turn}` : "";
-  const first = capital(name(result.winner));
-  if (result.draw) return { first, rest: `and ${name(result.loser)} drew${turn}` };
-  return {
-    first,
-    rest: `beat ${name(result.loser)}${turn}${result.conceded ? ` · ${name(result.loser)} conceded` : ""}`,
-  };
+  const loser = name(result.loser);
+  const rest = result.draw
+    ? `and ${loser} drew${turn}`
+    : `beat ${loser}${turn}${result.conceded ? ` · ${loser} conceded` : ""}`;
+  return { first: start(result.winner), rest };
 }
 
 /** The badge an avatar wears, and its words for its hover title: "Dana, away for 7 minutes". */

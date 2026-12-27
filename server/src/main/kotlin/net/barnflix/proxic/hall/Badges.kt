@@ -12,13 +12,16 @@ import java.util.UUID
 // (owner decision 3, "drawn medallions"), and says in words.
 //
 // Belt Holder and On Fire are "right now" badges, and Giant Slayer and Speed
-// Demon are this season's, as they always were; Never Conceded is lost by a
-// concession. Every other badge, once earned, is kept for ever with the date
-// it was earned. None is earned by a game ended by a concession (spec 0134).
+// Demon are this season's; Never Conceded is lost by a concession, and
+// Generous when the only share is taken back. Every other badge, once earned,
+// is kept for ever with the date it was earned. (Games from before each kept
+// its deck read their deck as it is now, so deleting or updating that deck
+// can still change what they earned.) A game ended by a concession earns no
+// badge of its own; the season's badges come from its table, which counts it.
 
 enum class Tier { COMMON, RARE, EPIC, LEGENDARY }
 
-/** One badge: its key on the wire, its name, and its tier ([GAMES] levels up: see [gamesTier]). */
+/** One badge: its key on the wire, its name, and its tier ([GAMES] levels up and keeps its tier). */
 enum class BadgeKind(
     val key: String,
     val title: String,
@@ -90,12 +93,7 @@ enum class BadgeKind(
         val GAME_LEVELS = listOf(10, 25, 100)
         private val LEVEL_NAMES = listOf("Regular", "Veteran", "Centurion")
 
-        // Spec 0141: the badge sits in Common at every level ("each medallion's ring matches its section").
-        private val LEVEL_TIERS = listOf(Tier.COMMON, Tier.COMMON, Tier.COMMON)
-
         fun gamesName(level: Int): String = LEVEL_NAMES[level - 1]
-
-        fun gamesTier(level: Int): Tier = LEVEL_TIERS[level - 1]
     }
 }
 
@@ -106,9 +104,7 @@ data class Earned(
     val level: Int = 0,
     /** On Fire's run, for its words ("On Fire: 4 wins in a row"). */
     val run: Int = 0,
-) {
-    val tier: Tier get() = if (kind == BadgeKind.GAMES) BadgeKind.gamesTier(level) else kind.tier
-}
+)
 
 /** How far a player is towards a badge they do not have yet ("31 / 100"). */
 data class Progress(
@@ -118,7 +114,7 @@ data class Progress(
 )
 
 /** The leaderboard's order: the best tier first, then the newest. */
-val BEST_FIRST: Comparator<Earned> = compareByDescending<Earned> { it.tier }.thenByDescending { it.at }
+val BEST_FIRST: Comparator<Earned> = compareByDescending<Earned> { it.kind.tier }.thenByDescending { it.at }
 
 /**
  * Badges kept for ever, as the walk earns them: the first time only, so the

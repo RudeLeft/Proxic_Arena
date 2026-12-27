@@ -1,0 +1,149 @@
+/* A player's row of mini medallions, and what every medallion shares: loaded
+ * with hallChips.tsx, so by the Hall and by Account's "Your Season". */
+
+/* The page's symbols, drawn once and used by name (hallSymbols.tsx). */
+.pa-hp-symbols {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* Every badge, slightly overlapped, wrapping to a second line when there are many. */
+.pa-hp-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: var(--space-3);
+  padding-left: var(--space-5);
+}
+/* A badge is a medallion: a symbol in a ring, bronze for Common, silver for
+ * Rare, violet for Epic, glowing gold for Legendary. The symbol is drawn from
+ * the page's own set (hallSymbols.tsx). The tier is also in words. */
+.pa-tier-common {
+  --pa-ring: conic-gradient(
+    from 200deg,
+    var(--c-orange-34),
+    var(--c-orange-63b),
+    var(--c-orange-34),
+    var(--c-orange-50),
+    var(--c-orange-34)
+  );
+  --pa-ring-ink: var(--c-sand-76);
+  --pa-tier-word: var(--c-orange-63b);
+}
+.pa-tier-rare {
+  --pa-ring: conic-gradient(
+    from 200deg,
+    var(--c-grey-48),
+    var(--c-slate-92),
+    var(--c-grey-48),
+    var(--c-slate-76),
+    var(--c-grey-48)
+  );
+  --pa-ring-ink: var(--c-slate-92);
+  --pa-tier-word: var(--c-slate-84);
+}
+.pa-tier-epic {
+  --pa-ring: conic-gradient(
+    from 200deg,
+    var(--c-blue-32),
+    var(--c-blue-69),
+    var(--c-blue-32),
+    var(--c-blue-59b),
+    var(--c-blue-32)
+  );
+  --pa-ring-ink: var(--c-violet-83);
+  --pa-tier-word: var(--c-blue-69);
+}
+.pa-tier-legendary {
+  --pa-ring: conic-gradient(
+    from 200deg,
+    var(--c-gold-42),
+    var(--c-gold-88c),
+    var(--c-gold-42),
+    var(--c-gold-77c),
+    var(--c-gold-42)
+  );
+  --pa-ring-ink: var(--c-gold-91);
+  --pa-tier-word: var(--c-gold-81e);
+  --pa-ring-glow: 0 0 22px rgb(var(--c-gold-77c-rgb) / 35%);
+}
+.pa-hp-chip,
+.pa-hp-medal {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-round);
+  background: var(--pa-ring);
+  color: var(--pa-ring-ink);
+  box-shadow: var(--pa-ring-glow, none);
+}
+.pa-hp-chip::before,
+.pa-hp-medal::before {
+  content: "";
+  position: absolute;
+  border-radius: var(--radius-round);
+  background: radial-gradient(circle at 35% 30%, var(--c-blue-20b), var(--c-slate-7));
+}
+.pa-hp-chip svg,
+.pa-hp-medal svg {
+  position: relative;
+  fill: currentColor;
+}
+.pa-hp-chip {
+  width: 22px;
+  height: 22px;
+  margin-left: var(--space-n5);
+  border: 2px solid var(--c-slate-7);
+  cursor: help;
+  outline: none;
+}
+.pa-hp-chip::before {
+  inset: 2px;
+}
+.pa-hp-chip:hover,
+.pa-hp-chip:focus-visible {
+  z-index: 3;
+  border-color: var(--pa-brass);
+}
+.pa-hp-chip.pa-tier-legendary {
+  box-shadow: 0 0 6px rgb(var(--c-gold-77c-rgb) / 35%);
+}
+.pa-hp-chip svg {
+  width: 16px;
+  height: 16px;
+}
+/* Hover or focus names it (and its tier, in words). */
+.pa-hp-chip-tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 4;
+  display: none;
+  width: max-content;
+  max-width: 260px;
+  padding: var(--space-6) var(--space-10);
+  border: 1px solid var(--pa-line);
+  border-radius: var(--radius-8);
+  background: var(--c-slate-4);
+  font-size: var(--pa-size-md);
+  line-height: 1.35;
+  white-space: normal;
+  text-align: left;
+  color: var(--pa-ink);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+/* Only the badge under the mouse names itself. A click leaves
+ * focus behind, so the tip follows :focus-visible (a badge reached by
+ * keyboard), never plain :focus; and while the mouse is over the row, a
+ * focused badge it is not over stays quiet, so two tips never overlap. */
+.pa-hp-chip:hover .pa-hp-chip-tip,
+.pa-hp-chip:focus-visible .pa-hp-chip-tip {
+  display: block;
+}
+.pa-hp-badges:hover .pa-hp-chip:not(:hover) .pa-hp-chip-tip {
+  display: none;
+}

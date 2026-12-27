@@ -63,6 +63,7 @@ import { AccountEmail } from "./AccountEmail";
 import { NoticeStack } from "./NoticeStack";
 import { PageNoticesProvider, usePageNotices } from "./shell/PageNotices";
 import { resultWords } from "./lobbyView";
+import { peopleOf } from "./people";
 
 const json = (body: unknown, status = 200) =>
   Promise.resolve(
@@ -315,7 +316,10 @@ describe("item 10: 'turn' and its number never part", () => {
   it("joins them with a no-break space", () => {
     const words = resultWords(
       { winner: "u-a", loser: "u-b", draw: false, turn: 41, conceded: false },
-      (id) => (id === "u-a" ? "RudeLeft" : "Pat"),
+      peopleOf([
+        { userId: "u-a", displayName: "RudeLeft" },
+        { userId: "u-b", displayName: "Pat" },
+      ]),
     );
     expect(words.rest).toBe("beat Pat on turn\u00a041");
   });

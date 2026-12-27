@@ -240,6 +240,12 @@ fun interface MatchAnnouncer {
         outcome: GameOutcome?,
     ) = matchChanged(match, failureCode, outcome, null)
 
+    /**
+     * A game's result was just saved, and nobody has been told yet: what is
+     * counted from the results is read again, whatever fails after this.
+     */
+    val resultSaved: () -> Unit get() = {}
+
     companion object {
         val NONE = MatchAnnouncer { _, _, _, _ -> }
     }

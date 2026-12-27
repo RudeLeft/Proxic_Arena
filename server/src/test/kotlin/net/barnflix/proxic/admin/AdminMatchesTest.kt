@@ -31,6 +31,10 @@ class AdminMatchesTest {
             "Pat won on turn 9 · Laboratory Maniac",
             ended("winner:seat 2 on turn 9 (has won due to effect of 'Laboratory Maniac')"),
         )
+        assertEquals(
+            "Pat won on turn 9 · Thassa's Oracle",
+            ended("winner:seat 2 on turn 9 (has won due to effect of 'Thassa's Oracle')"),
+        )
         assertEquals("Draw on turn 17", ended("draw on turn 17"))
         assertNull(ended("seat 2 won"), "a record it cannot read: the page says Finished alone")
         assertEquals(

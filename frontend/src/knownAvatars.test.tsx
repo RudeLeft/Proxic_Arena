@@ -30,7 +30,7 @@ vi.mock("./shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: held.lobby, setLobby: () => {}, send: () => {} }),
 }));
 
-import HallPage from "./HallPage";
+import HallPage from "./hall/HallPage";
 
 const json = (body: unknown) =>
   Promise.resolve(
@@ -48,7 +48,8 @@ const hall = (avatars: Record<string, string | null>): Hall => ({
     number: 1,
     month: "2026-11",
     endsAt: new Date(Date.now() + 86_400_000).toISOString(),
-    places: [{ place: 1, userId: "u-pat", rating: 1100, wins: 3, games: 4 }],
+    places: [{ place: 1, userId: "u-pat", rating: 1100 }],
+    games: 4,
   },
   belt: { holder: "u-pat", since: null, defences: 0, defendBy: null, idleDays: 3 },
   board: [],
@@ -60,6 +61,8 @@ const hall = (avatars: Record<string, string | null>): Hall => ({
   latest: [],
   past: [],
   avatars,
+  badges: [],
+  progress: [],
 });
 
 beforeEach(() => {

@@ -36,7 +36,7 @@ vi.mock("html-to-image", () => ({ toJpeg: () => Promise.resolve("data:image/jpeg
 import { AccountPage } from "./AccountPage";
 import AdminPage from "./AdminPage";
 import { ConfirmEmailPage } from "./ConfirmEmailPage";
-import HallPage from "./HallPage";
+import HallPage from "./hall/HallPage";
 import { JoinPage } from "./JoinPage";
 import LobbyPage from "./LobbyPage";
 import { ReportButton } from "./ReportDialog";

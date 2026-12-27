@@ -64,6 +64,7 @@ fun Route.adminPurgeRoutes(admin: AdminServices) {
         if (request.confirm != "RESET") return@post call.refuse("TYPE_TO_CONFIRM", "Type RESET to reset the Belt.")
         val at = desk.belt.reset(by.user.userId)
         admin.records.actions.record(by.user.userId, by.user.email, AdminAction.BELT_RESET, "belt", "at=$at")
+        desk.hall.invalidate()
         admin.accountsChanged()
         call.respond(beltView(desk))
     }
@@ -92,6 +93,7 @@ fun Route.adminPurgeRoutes(admin: AdminServices) {
             "userId=${request.userId}; before=${request.before}; games=${done.games}; decks=${done.decks}; " +
                 "rooms=${done.rooms}; reports=${done.reports}; signIns=${done.signIns}",
         )
+        desk.hall.invalidate()
         admin.accountsChanged()
         call.respond(done)
     }

@@ -36,7 +36,7 @@ describe("badge tooltips (9)", () => {
       "4 wins in a row (a loss or a draw ends the run).",
     );
     expect(badgeTip({ key: "giant-slayer", label: "Giant Slayer" })).toBe(
-      "Beat the player leading the season, this season.",
+      "Beat the season's leader, this season.",
     );
     for (const key of ["belt", "speed-demon", "never-conceded", "deck-master"]) {
       expect(badgeTip({ key, label: "x" })).not.toBe("x");

@@ -35,10 +35,12 @@ vi.mock("./shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: held.lobby, setLobby: () => {}, send: () => {} }),
 }));
 
-import HallPage from "./HallPage";
-import { recordDetail, recordValue, type Hall } from "./hall";
-import { BADGES, rowBadges, wallEntries } from "./hallBadges";
+import HallPage from "./hall/HallPage";
+import type { Hall } from "./hall";
+import { recordDetail, recordValue } from "./hall/recordWords";
+import { BADGES, rowBadges } from "./hallBadges";
 import { avatarUrl } from "./avatars";
+import { peopleOf } from "./people";
 
 const NOW = Date.parse("2026-12-15T12:00:00Z");
 const pat = { userId: "u-pat", displayName: "Pat", role: "PLAYER" };
@@ -47,8 +49,8 @@ const old = { userId: "u-old", displayName: "Old" };
 
 function hall(over: Partial<Hall> = {}): Hall {
   return {
-    season: { number: 2, month: "2026-12", endsAt: "2027-01-01T00:00:00Z", places: [] },
-    belt: { holder: null, since: null, defences: 0 },
+    season: { number: 2, month: "2026-12", endsAt: "2027-01-01T00:00:00Z", places: [], games: 0 },
+    belt: { holder: null, since: null, defences: 0, defendBy: null, idleDays: 3 },
     board: [],
     allTime: [],
     qualifying: [],
@@ -216,12 +218,19 @@ describe("spec 0135 · the badge wall", () => {
   it("the first screen's faces are asked for ahead of the fonts and trophies; the wall's are not (Phase 11 fix)", async () => {
     await open(
       hall({
-        belt: { holder: pat.userId, since: "2026-12-10T10:00:00Z", defences: 0 },
+        belt: {
+          holder: pat.userId,
+          since: "2026-12-10T10:00:00Z",
+          defences: 0,
+          defendBy: null,
+          idleDays: 3,
+        },
         season: {
           number: 2,
           month: "2026-12",
           endsAt: "2027-01-01T00:00:00Z",
-          places: [{ place: 1, userId: pat.userId, rating: 1086, wins: 9, games: 12 }],
+          places: [{ place: 1, userId: pat.userId, rating: 1086 }],
+          games: 0,
         },
       }),
     );
@@ -242,11 +251,8 @@ describe("spec 0135 · the badge wall", () => {
     }
   });
 
-  it("an older server with no badges still draws the wall, every badge locked", async () => {
-    const older = hall();
-    delete older.badges;
-    delete older.progress;
-    await open(older);
+  it("nobody has a badge: the wall is still drawn, every badge locked", async () => {
+    await open(hall({ badges: [], progress: [] }));
     expect(screen.queryByTestId("badge-count")).toBeNull();
     expect(document.querySelectorAll(".pa-hp-locked")).toHaveLength(48);
   });
@@ -256,16 +262,16 @@ describe("spec 0135 · the leaderboard's medallions", () => {
   // Spec 0141 (3A) supersedes "the best three, then +N": every badge, by tier.
   it("lists every badge, Legendary first, no +N", () => {
     const shown = rowBadges([
-      { key: "first-blood", label: "First Blood", tier: "common" as const },
-      { key: "belt", label: "Belt Holder", tier: "legendary" as const },
-      { key: "marathon", label: "Marathon", tier: "rare" as const },
-      { key: "nemesis", label: "Nemesis", tier: "epic" as const },
-      { key: "night-owl", label: "Night Owl", tier: "common" as const },
+      { key: "first-blood", label: "First Blood" },
+      { key: "belt", label: "Belt Holder" },
+      { key: "hat-trick", label: "Hat-trick" },
+      { key: "nemesis", label: "Nemesis" },
+      { key: "night-owl", label: "Night Owl" },
     ]);
     expect(shown.map((b) => b.key)).toEqual([
       "belt",
       "nemesis",
-      "marathon",
+      "hat-trick",
       "first-blood",
       "night-owl",
     ]);
@@ -273,10 +279,10 @@ describe("spec 0135 · the leaderboard's medallions", () => {
 
   it("draws them all on the row, each named on hover or focus", async () => {
     const badges = [
-      { key: "belt", label: "Belt Holder", tier: "legendary" as const },
-      { key: "nemesis", label: "Nemesis", tier: "epic" as const },
-      { key: "marathon", label: "Marathon", tier: "rare" as const },
-      { key: "night-owl", label: "Night Owl", tier: "common" as const },
+      { key: "belt", label: "Belt Holder" },
+      { key: "nemesis", label: "Nemesis" },
+      { key: "marathon", label: "Marathon" },
+      { key: "night-owl", label: "Night Owl" },
     ];
     await open(
       hall({
@@ -307,20 +313,18 @@ describe("spec 0135 · the leaderboard's medallions", () => {
       "Night Owl, Common: Finished a game after midnight.",
     );
   });
-
-  it("wallEntries reads an older Hall with no badges", () => {
-    expect(wallEntries({}, "u-pat").every((e) => !e.mine)).toBe(true);
-  });
 });
 
 describe("spec 0135 · the 7 new records as cards", () => {
-  const name = (id: string) => ({ "u-ash": "Ash" })[id] ?? "A player";
+  const people = peopleOf([ash]);
   const rec = (key: string, value: number, over: Record<string, string> = {}) => ({
     key,
     label: key,
     userId: "u-pat",
     value,
     detail: "",
+    at: null,
+    from: null,
     ...over,
   });
   it.each([
@@ -345,6 +349,6 @@ describe("spec 0135 · the 7 new records as cards", () => {
     ],
   ])("%o", (record, value, detail) => {
     expect(recordValue(record)).toBe(value);
-    expect(recordDetail(record, name)).toBe(detail);
+    expect(recordDetail(record, people)).toBe(detail);
   });
 });

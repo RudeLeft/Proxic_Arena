@@ -58,7 +58,7 @@ vi.mock("./lobby", async (original) => ({
 }));
 
 import { ChatPanel } from "./LobbyChat";
-import HallPage from "./HallPage";
+import HallPage from "./hall/HallPage";
 import type { Hall } from "./hall";
 import { Shell } from "./shell/Shell";
 import WatchPage from "./WatchPage";
@@ -138,6 +138,7 @@ describe("F-0131-I · the Hall's countdown moves with the clock", () => {
         // Two hours and a minute left: "three hours" (rounded up); then two.
         endsAt: new Date(now + 2 * 3_600_000 + 60_000).toISOString(),
         places: [],
+        games: 0,
       },
       belt: { holder: null, since: null, defences: 0, defendBy: null, idleDays: 3 },
       board: [],
@@ -148,6 +149,9 @@ describe("F-0131-I · the Hall's countdown moves with the clock", () => {
       rival: null,
       latest: [],
       past: [],
+      avatars: {},
+      badges: [],
+      progress: [],
     };
     vi.stubGlobal(
       "fetch",

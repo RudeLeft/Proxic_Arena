@@ -23,12 +23,14 @@ const NOT_A_PAGE: Record<string, string> = {
   "matchText.tsx": "the game screen's own words and its name search",
 };
 
-/** Every page file: .tsx under src/ and src/shell/, tests and the game screen left out. */
+/** Every page file: .tsx under src/, src/shell/ and src/hall/, tests and the game screen left out. */
 const PAGE_FILES = [
   ...readdirSync(here).filter((f) => f.endsWith(".tsx")),
-  ...readdirSync(`${here}shell`)
-    .filter((f) => f.endsWith(".tsx"))
-    .map((f) => `shell/${f}`),
+  ...["shell", "hall"].flatMap((folder) =>
+    readdirSync(`${here}${folder}`)
+      .filter((f) => f.endsWith(".tsx"))
+      .map((f) => `${folder}/${f}`),
+  ),
 ].filter((f) => !/\.test\.tsx$/.test(f) && !(f in NOT_A_PAGE));
 
 /** The controls that are not a button kind, and why. */
@@ -147,7 +149,7 @@ describe("spec 0132: one button family outside the game screen (F-0132-G)", () =
   }
 
   it("the page stylesheets have no old button styles left", () => {
-    for (const sheet of ["shell/base.css", "shell/app.css", "report.css"]) {
+    for (const sheet of ["shell/base.css", "shell/app.css", "hall/hall.css", "report.css"]) {
       const css = read(sheet);
       for (const gone of [
         "pa-small-button",

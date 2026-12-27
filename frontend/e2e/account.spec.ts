@@ -192,6 +192,16 @@ test("F-0138-C: Your season reads the Hall once, never after a Hall visit, and m
   page.on("request", (request) => {
     if (new URL(request.url()).pathname === "/api/hall") hallReads.push(request.url());
   });
+  // Another test's game ending here sends new standings, which rightly make the
+  // page read the Hall again: only each connection's first standings pass.
+  await page.routeWebSocket("**/ws/user", (socket) => {
+    const server = socket.connectToServer();
+    let standings = 0;
+    server.onMessage((message) => {
+      const { type } = JSON.parse(String(message)) as { type?: string };
+      if (type !== "STANDINGS" || standings++ === 0) socket.send(message);
+    });
+  });
   await signInAs(page, secondUser, secondPassword);
 
   // The Hall's answer held back, so the page is drawn without it first.

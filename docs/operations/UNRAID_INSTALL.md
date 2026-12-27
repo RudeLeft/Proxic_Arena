@@ -356,6 +356,25 @@ The tab's password is encrypted with a key made from
 `PROXIC_SESSION_SECRET`: if that secret is ever changed, type the email
 password into the tab again.
 
+## Your time zone (optional, but choose it before the first game)
+
+`TZ` decides whose midnight the server uses. It sets when a Hall of
+Champions season ends, which day a game counts for (Hat-trick, Iron Man,
+Night Owl), and where a day starts when Admin deletes the games before a
+date. Without it the server uses UTC, so a season ends in the late
+afternoon or evening in America. To set it, add it to the compose file's
+`arena-server` `environment` list, then Compose Up:
+
+```yaml
+      TZ: America/Denver
+```
+
+**Do not change it later.** The Hall is worked out from the finished games
+each time, so a new time zone moves old games across midnight: a game near a
+season's end can land in the other season, and trophies and badges already
+earned can change. The daily card list check has a zone of its own
+(`PROXIC_CARD_LIST_ZONE`) and does not follow `TZ`.
+
 ## Discord voice for the tables (optional, spec 0155)
 
 A Discord bot can make a voice channel for every room, move everyone to a

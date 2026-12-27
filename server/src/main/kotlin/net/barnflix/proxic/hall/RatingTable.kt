@@ -42,7 +42,7 @@ class RatingLine(
     /** The last change, + or -; 0 after a draw. */
     var lastChange = 0
 
-    /** When the line last changed: the tie-break goes to whoever got there first. */
+    /** When the rating last changed (never by a draw): the tie-break goes to whoever got there first. */
     var lastAt: Instant = Instant.MIN
 
     /** W, L or D, oldest first. */
@@ -72,7 +72,7 @@ class RatingLine(
         form.append(mark)
         lastChange = change
         rating += change
-        lastAt = at
+        if (change != 0) lastAt = at
         val before = deckPlays.remove(deck.key)?.second ?: 0
         deckPlays[deck.key] = deck to before + 1
     }
@@ -111,14 +111,18 @@ class RatingTable {
     ): List<RatingLine> =
         lines.values
             .filter { it.games >= minGames && counted(it.userId) }
-            .sortedWith(
-                compareByDescending<RatingLine> { it.rating }
-                    .thenByDescending { it.wins }
-                    .thenBy { it.lastAt }
-                    .thenBy { it.userId },
-            )
+            .sortedWith(BEST_FIRST)
+
+    /** The first of the players [eligible], in the same order; null when there are none. */
+    fun best(eligible: (RatingLine) -> Boolean): RatingLine? = lines.values.filter(eligible).minWithOrNull(BEST_FIRST)
 
     companion object {
+        private val BEST_FIRST =
+            compareByDescending<RatingLine> { it.rating }
+                .thenByDescending { it.wins }
+                .thenBy { it.lastAt }
+                .thenBy { it.userId }
+
         /** A table from [games], in order. */
         fun of(games: List<HallGame>): RatingTable = RatingTable().also { table -> games.forEach { table.play(it) } }
     }

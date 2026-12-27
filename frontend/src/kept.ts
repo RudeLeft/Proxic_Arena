@@ -113,9 +113,9 @@ export interface KeptData<T> {
  * from what [user] was kept until the answer lands. [key] or [user] null:
  * nothing to read (not signed in, or the data is not needed now).
  *
- * Spec 0138 -- [onlyIfMissing]: read on a visit only when nothing is kept for
- * [user] at [key] (Account's "Your Season" borrows the Hall's entry: a player
- * who has been to the Hall this tab reads nothing new). `refresh` still reads.
+ * [onlyIfMissing]: read on a visit only when nothing is kept for [user] at
+ * [key] (Account's "Your Season" borrows the Hall's entry while no newer
+ * standings have come: hall/useHall.ts). `refresh` still reads.
  */
 export function useKept<T>(
   user: string | null,

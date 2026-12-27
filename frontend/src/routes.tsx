@@ -27,7 +27,7 @@ const AdminPage = lazyPage(() => import("./AdminPage"));
 const DecksPage = lazyPage(() => import("./DecksPage"));
 const DeckBuilderPage = lazyPage(() => import("./DeckBuilderPage"));
 const LobbyPage = lazyPage(() => import("./LobbyPage"));
-const HallPage = lazyPage(() => import("./HallPage"));
+const HallPage = lazyPage(() => import("./hall/HallPage"));
 const GamePage = lazyPage(() => import("./GamePage"));
 const WatchPage = lazyPage(() => import("./WatchPage"));
 const AccountPage = lazyPage(() =>

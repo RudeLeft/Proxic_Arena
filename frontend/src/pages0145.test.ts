@@ -9,10 +9,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { rowLine, savedSize } from "./DecksPage";
-import { seasonFacts } from "./hall";
+import { seasonFacts } from "./hall/seasonFacts";
 import { ordinalNumber, ordinalWord } from "./words";
 
-const css = readFileSync(join(__dirname, "shell", "app.css"), "utf-8").replace(
+const css = readFileSync(join(__dirname, "hallChips.css"), "utf-8").replace(
   /\/\*[\s\S]*?\*\//g,
   "",
 );
@@ -112,7 +112,7 @@ describe("spec 0145 (7): the season's facts and its places", () => {
       of: 4,
       rating: 1073,
       behind: { points: 23, place: 2 },
-      badges: 1,
+      held: [{ key: "first-win" }],
     });
     expect(seasonFacts({ board, qualifying: [], badges: [] }, "a")).toMatchObject({
       behind: null,

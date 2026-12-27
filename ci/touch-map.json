@@ -96,10 +96,12 @@
     {
       "why": "the Hall's own page (a game spec visits it: match-game-ahead)",
       "paths": [
-        "frontend/src/HallPage.tsx",
+        "frontend/src/hall/**",
         "frontend/src/hallBadges.ts",
+        "frontend/src/hallChips.css",
         "frontend/src/hallChips.tsx",
         "frontend/src/hallSymbols.tsx",
+        "frontend/src/people.ts",
         "frontend/src/assets/trophies/**"
       ],
       "specs": ["match-game-ahead.spec.ts"],

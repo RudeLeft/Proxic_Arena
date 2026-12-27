@@ -305,9 +305,8 @@ class HallBadgesTest {
     fun `every badge has its tier, and the leaderboard lists the best first`() {
         val games = wins(5, turn = 4) + game("Pat", "Ash", null)
         val pat = view(games).board.first { name(it.userId) == "Pat" }
-        // Spec 0141: a row's badge carries its tier only where it is not the badge's own.
         val tierOf = { badge: BadgeView ->
-            badge.tier ?: BadgeKind.entries
+            BadgeKind.entries
                 .first { it.key == badge.key }
                 .tier.name
                 .lowercase()
@@ -316,7 +315,7 @@ class HallBadgesTest {
         assertEquals(tiers.sortedByDescending { listOf("common", "rare", "epic", "legendary").indexOf(it) }, tiers)
         assertEquals("legendary", tierOf(pat.badges.first()))
         assertTrue(pat.badges.any { it.key == "belt" && tierOf(it) == "legendary" })
-        assertTrue(pat.badges.all { it.tier == null && it.label == null }, "nothing the catalogue already says")
+        assertTrue(pat.badges.all { it.label == null }, "nothing the catalogue already says")
         assertEquals(
             mapOf(
                 "first-blood" to Tier.COMMON,

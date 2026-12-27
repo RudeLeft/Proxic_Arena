@@ -203,6 +203,15 @@ class HallTest {
                 .first { it.key == "on-fire" }
                 .label,
         )
+        assertEquals(
+            6,
+            view.badges
+                .first { it.key == "on-fire" }
+                .holders
+                .first { name(it.userId) == "Bree" }
+                .run,
+            "the badge wall has the run too",
+        )
         assertTrue("giant-slayer" in badges("Bree"), "beat the leader")
         assertTrue("never-conceded" !in badges("Pat"), "fewer than ten games")
 

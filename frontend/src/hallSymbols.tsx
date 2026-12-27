@@ -5,6 +5,8 @@
 // file, so no request (Phase 11 limits). Most shapes are canvas 2's own (the
 // spoon has a fuller bowl).
 
+import { memo } from "react";
+
 const SYMBOLS: Record<string, string> = {
   flame:
     "M12 2c1 4 6 6.5 6 12a6 6 0 0 1-12 0c0-3 1.6-4.6 2.6-6.6.6 1.6 1.6 2.6 2.4 3.1C11.6 8 12.2 5 12 2z",
@@ -100,7 +102,7 @@ const HOLES = new Set([
 const symbolId = (name: string) => `pa-sym-${name}`;
 
 /** Every symbol, once, for the page to <use>. */
-export function HallSymbols() {
+export const HallSymbols = memo(function HallSymbols() {
   return (
     <svg className="pa-hp-symbols" width="0" height="0">
       <defs>
@@ -112,7 +114,7 @@ export function HallSymbols() {
       </defs>
     </svg>
   );
-}
+});
 
 /** One symbol, drawn from the page's set. */
 export function Glyph({ name, className }: { name: string; className?: string }) {

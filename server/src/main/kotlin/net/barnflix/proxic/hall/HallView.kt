@@ -22,8 +22,6 @@ data class PlaceView(
     val place: Int,
     val userId: String,
     val rating: Int,
-    val wins: Int,
-    val games: Int,
 )
 
 @OptIn(ExperimentalSerializationApi::class)
@@ -52,20 +50,16 @@ data class BeltView(
 )
 
 /**
- * A leaderboard row's badge. Spec 0141: a row now carries every badge its
- * player has (3A), so a badge says only what the page's catalogue does not:
- * [label] only when it differs from the badge's name (On Fire's run,
- * Veteran), [tier] only when it differs from the badge's own. Left out, not
- * null, on the wire (the Hall's answer at 10,000 games grew 40% with the 17
- * new badges, and its per-request time with it: HallMeasure, spec 0141).
+ * A leaderboard row's badge. A row carries every badge its player has, so a
+ * badge says only what the page's catalogue does not: [label] only when it
+ * differs from the badge's name (On Fire's run, Veteran). Left out, not null,
+ * on the wire, which keeps the answer small.
  */
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class BadgeView(
     val key: String,
     @EncodeDefault(EncodeDefault.Mode.NEVER) val label: String? = null,
-    /** Spec 0135 -- "common", "rare", "epic" or "legendary": the medallion's ring. */
-    @EncodeDefault(EncodeDefault.Mode.NEVER) val tier: String? = null,
 )
 
 /** Spec 0135 -- a player who has a badge, and when they earned it (Regular/Veteran/Centurion: [level] 1-3). */
@@ -76,6 +70,8 @@ data class BadgeHolderView(
     val at: String,
     /** Left out when there is none (spec 0141: every holder is sent, 48 badges). */
     @EncodeDefault(EncodeDefault.Mode.NEVER) val level: Int? = null,
+    /** On Fire only: the wins in a row. */
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val run: Int? = null,
 )
 
 /** Spec 0135 -- one badge on the wall: who has it, newest first. */
@@ -140,7 +136,10 @@ data class RecordView(
     val label: String,
     val userId: String,
     val value: Int,
-    /** A deck's name, or for "longest game" the beaten player's id. */
+    /**
+     * What the record's card adds: the other player's id, a deck's name, a
+     * season's months, or "now" for a reign still going; empty for none.
+     */
     val detail: String,
     /** Spec 0134 -- when it was set (a run: its last game). */
     val at: String? = null,
@@ -198,8 +197,8 @@ data class HallView(
     val avatars: Map<String, String?> = emptyMap(),
     /**
      * Spec 0135 -- the badge wall: each badge somebody has, with who and when.
-     * Its players are not added to [named] (no new faces): the page draws a
-     * face only for a player [avatars] already has, and counts the rest.
+     * Its players are not added to [named]: the page draws a holder the
+     * answer names nowhere else with the default face.
      */
     val badges: List<BadgeWallView> = emptyList(),
     /** Spec 0135 -- the viewer's progress towards the badges that count. */

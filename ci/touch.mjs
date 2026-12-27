@@ -269,7 +269,7 @@ function selfTest() {
   expect("unmapped: every board measure", board.every((m) => m in un.measures));
 
   // 4. A page no game visits but one: that game spec alone, no measures.
-  const hall = select(["frontend/src/HallPage.tsx"]);
+  const hall = select(["frontend/src/hall/HallPage.tsx"]);
   expect("Hall page: match-game-ahead only", JSON.stringify(Object.keys(hall.specs)) === '["match-game-ahead.spec.ts"]');
   expect("Hall page: no measures", Object.keys(hall.measures).length === 0);
 

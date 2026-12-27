@@ -28,12 +28,6 @@ class Seasons(
     /** Season 1 is the first season with a finished game. */
     fun number(season: YearMonth): Int = first?.let { (ordinal(season) - ordinal(it) + 1).toInt() } ?: 1
 
-    /** The seasons before [current] that had a game, oldest first. */
-    fun pastSeasons(current: YearMonth): List<YearMonth> {
-        val seasons = games.map { seasonOf(it.endedAt) }.distinct()
-        return seasons.filter { it < current }
-    }
-
     /** When [season] ends: the first moment of the month after its last. */
     fun endsAt(season: YearMonth): Instant =
         lastMonth(season)

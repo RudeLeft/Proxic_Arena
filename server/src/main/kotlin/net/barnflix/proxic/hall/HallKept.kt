@@ -16,7 +16,8 @@ import java.util.concurrent.atomic.AtomicReference
 // the Belt holder's defend-by date passes, or an open reign gains a day (the
 // "Longest Belt reign" record counts whole days). The Hall is read again at
 // each game end (HallCache), so this is worked out by the first view after a
-// game end, never per request: a request only puts the views together.
+// game end, never per request: a request puts the views together, and works out
+// the season's table of a day ago for the leaderboard's marks.
 
 /** The part of the Hall worked out from the finished games, valid from [holds]' first moment until its second. */
 class Walked(
@@ -82,11 +83,11 @@ class HallKept(
                 it.count == count && !now.isBefore(it.holds.first) && now.isBefore(it.holds.second)
             }?.let { return it }
         val upToNow = games.subList(0, count)
-        val belt = Belt(upToNow, seasons, counted, resets).at(now)
+        val belt = Belt(upToNow, seasons, resets).at(now)
         // Spec 0135 -- the one walk: the season's and all time's tables, the
         // finished seasons, Latest's gains, and every badge's and record's counts.
-        val walk = HallWalk(upToNow, seasons, season, zone)
-        walk.seasonBadges(counted)
+        val walk = HallWalk(upToNow, seasons, season, zone, counted)
+        walk.seasonBadges()
         walk.beltBadges(belt.reigns)
         walk.shareBadges(shares.filterValues { !it.isAfter(now) })
         walk.records.belt(belt.reigns, now)

@@ -84,9 +84,9 @@ class LobbyService(
     /** Spec 0011 — the Hall of Champions; none without a database. */
     private val standings: () -> Standings? = { null },
     /**
-     * P11-E10 — the server's kept Hall (the Hall page and the Belt tab read
-     * it too). When something it is counted from changes here (a game ended,
-     * an account changed) it is dropped before [standings] is asked again.
+     * The server's kept Hall (the Hall page and the Belt tab read it too).
+     * When something it is counted from changes here (a game ended, an
+     * account was switched) it is dropped before [standings] is asked again.
      */
     val hall: net.barnflix.proxic.hall.HallCache? = null,
     /** Spec 0013 — a player's game and its players, for the game chat; none without a database. */
@@ -224,15 +224,18 @@ class LobbyService(
 
     private val presenceOf = PresenceTurns()
 
+    private val standingsDesk = StandingsDesk(hub, hall, standings) { playersMessage(accounts()) }
+
+    /** Starts the one timer that tells the standings when only time or `arena-admin` changed them. */
+    val watchStandings: () -> Unit = { scope.launch { standingsDesk.watch() } }
+
+    override val resultSaved: () -> Unit = { hall?.invalidate() }
+
     init {
         // A name or avatar changed, or an administrator created, disabled
         // or enabled an account: the Players list, and the Hall (spec 0011
         // leaves disabled accounts out), change for everybody.
-        accountChanges?.onChange {
-            hall?.invalidate()
-            hub.broadcast(playersMessage(accounts()))
-            standings()?.let { hub.broadcast(standingsMessage(it)) }
-        }
+        accountChanges?.onChange(standingsDesk::accountsChanged)
         // Spec 0041 Amendment 3 — renamed by an administrator while here:
         // told at once. Not here: the notice waits for their next connect.
         accountChanges?.onRenamed { userId ->
@@ -330,10 +333,11 @@ class LobbyService(
         }
         // A match starting or ending changes a room's line in the list.
         publishRooms()
-        // Spec 0011 — a result moves the Hall of Champions.
+        // A result moves the Hall of Champions: dropped when it was saved
+        // ([resultSaved]), and here for an ending told any other way.
         if (match.status == net.barnflix.proxic.match.MatchStatus.ENDED) {
             hall?.invalidate()
-            standings()?.let { hub.broadcast(standingsMessage(it)) }
+            standingsDesk.tell()
         }
     }
 

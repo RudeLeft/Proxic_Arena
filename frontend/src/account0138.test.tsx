@@ -51,8 +51,8 @@ const row = (userId: string, rank: number, rating: number, badges: number) => ({
 });
 
 const hall = (board: ReturnType<typeof row>[], qualifying: Hall["qualifying"] = []): Hall => ({
-  season: { number: 1, month: "2026-12", endsAt: "2027-01-01T00:00:00Z", places: [] },
-  belt: { holder: null, since: null, defences: 0 },
+  season: { number: 1, month: "2026-12", endsAt: "2027-01-01T00:00:00Z", places: [], games: 0 },
+  belt: { holder: null, since: null, defences: 0, defendBy: null, idleDays: 3 },
   board,
   allTime: [],
   qualifying,
@@ -61,6 +61,8 @@ const hall = (board: ReturnType<typeof row>[], qualifying: Hall["qualifying"] = 
   rival: null,
   latest: [],
   past: [],
+  avatars: {},
+  progress: [],
   badges: [
     { key: "first-win", holders: [{ userId: "u-pat", at: "2026-12-01T00:00:00Z" }] },
     { key: "regular", holders: [{ userId: "u-sam", at: "2026-12-01T00:00:00Z" }] },
@@ -208,7 +210,12 @@ describe("Account, spec 0138", () => {
   });
 
   it('a player still playing their way in ("your", spec 0145): the games of 5, and the badges they hold', async () => {
-    serve(hall([row("u-sam", 1, 1200, 2)], [{ userId: "u-pat", games: 3, wins: 1 }]));
+    serve(
+      hall(
+        [row("u-sam", 1, 1200, 2)],
+        [{ userId: "u-pat", games: 3, wins: 1, losses: 2, draws: 0, form: "LWL", last: null }],
+      ),
+    );
     page();
     await settle();
     // Spec 0145 (7): "your", not "their"; the same two rows as a ranked

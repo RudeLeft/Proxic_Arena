@@ -1,0 +1,1058 @@
+/* The Hall of Champions' page: loaded with it, after the shell's sheets and
+ * hallChips.css. The Belt beside the podium, the leaderboard, the Records box
+ * and the badge wall. The app scrolls here, not the window; a list longer than
+ * its box scrolls inside it with no visible bar. */
+@media (min-width: 1100px) {
+  /* The app scrolls, the scrollbar's place kept down its whole height, exactly
+   * where the window's is on every other page, so the header and the page are
+   * as wide as theirs; the window keeps none. The header stays put (base.css). */
+  .pa-app:has(.pa-hall-page) {
+    height: 100vh;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    /* What is scrolled to stops below the header, not under it. */
+    scroll-padding-top: var(--pa-bar-height, 0px);
+  }
+  html:has(main.pa-hall-page) {
+    scrollbar-gutter: auto;
+  }
+  .pa-hall-page {
+    /* The containing block of anything placed absolutely inside it, so it
+     * scrolls and is clipped with the page instead of making the window scroll. */
+    position: relative;
+    flex: 1 0 auto;
+    overflow-x: clip;
+    /* The shared page frame's top and sides (base.css). */
+    padding-bottom: var(--space-24);
+  }
+  .pa-hp-screen {
+    display: grid;
+    gap: var(--space-20);
+  }
+  /* The Records box: a fixed height, about two rows of
+   * record cards, its list scrolling inside it. */
+  .pa-hall-page .pa-hp-side {
+    height: 470px;
+  }
+  /* With the grid's 20 px gap, the shared 24 px to the first box. */
+  .pa-hp-screen > .pa-page-head {
+    margin-bottom: var(--space-4);
+  }
+}
+.pa-hall-page {
+  --pa-hp-win: var(--c-green-67);
+  --pa-hp-win-ink: var(--c-green-74);
+  --pa-hp-loss: var(--c-red-56);
+  --pa-hp-loss-ink: var(--c-red-63);
+}
+.pa-hall-page .pa-panel {
+  min-height: 0;
+}
+.pa-hall-page .pa-group {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* The season's countdown, centred under the podium; the days in gold. */
+.pa-hp-left {
+  flex: none;
+  margin: 0;
+  padding: 0 var(--space-22) var(--space-16);
+  text-align: center;
+  font-size: var(--pa-size-md);
+  line-height: 1.4;
+  color: var(--pa-muted);
+}
+.pa-hp-left b {
+  font-weight: 600;
+  color: var(--pa-brass-hi);
+}
+/* 1 · Title row: your own place on the right. */
+.pa-hp-you {
+  gap: var(--space-8);
+  align-items: baseline;
+}
+.pa-hp-you .pa-name {
+  color: var(--pa-ink-hi);
+  font-variant-numeric: tabular-nums;
+  font-family: var(--pa-text);
+}
+.pa-hp-you-sub {
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+}
+
+/* 2 · The Belt, the gold hero. */
+.pa-hp-hero-row {
+  display: grid;
+  grid-template-columns: 620px minmax(0, 1fr);
+  gap: var(--space-24);
+}
+.pa-hall-page .pa-hp-belt {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-20);
+  padding: var(--space-20) var(--space-24);
+}
+.pa-hp-belt-art {
+  width: 250px;
+  max-width: 100%;
+  height: auto;
+  filter: drop-shadow(0 8px 24px rgb(var(--c-gold-71-rgb) / 35%));
+}
+.pa-hp-belt-text {
+  min-width: 0;
+}
+.pa-hp-belt-label {
+  color: var(--pa-brass-hi);
+}
+.pa-hp-holder {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  margin: var(--space-10) 0 var(--space-6);
+}
+.pa-hp-holder .pa-avatar,
+.pa-hp-holder img {
+  flex: none;
+}
+.pa-hp-holder-name,
+.pa-hp-holder-none {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--pa-card);
+  font-weight: 600;
+  font-size: var(--pa-size-2xl);
+  line-height: var(--lh-1-1);
+  color: var(--pa-ink-hi);
+}
+.pa-hp-holder-none {
+  margin: var(--space-10) 0 var(--space-6);
+  font-size: var(--pa-size-xl);
+}
+.pa-hp-held {
+  font-size: var(--pa-size-base);
+  color: var(--pa-ink);
+}
+.pa-hp-held b {
+  font-weight: 600;
+}
+.pa-hp-defend {
+  margin-top: var(--space-4);
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+}
+.pa-hp-defend b {
+  font-weight: 600;
+  color: var(--pa-brass-hi);
+}
+/* The bar that empties toward the date. */
+.pa-hp-defend-bar {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  height: 3px;
+  margin-top: var(--space-6);
+  border-radius: var(--radius-2);
+  background: var(--pa-line);
+  overflow: hidden;
+}
+.pa-hp-defend-bar i {
+  display: block;
+  height: 100%;
+  background: var(--pa-brass);
+}
+.pa-hp-rule {
+  margin: var(--space-10) 0 0;
+  font-size: var(--pa-size-md);
+  line-height: 1.4;
+  color: var(--pa-muted);
+}
+
+/* 3 · The podium: Second, First (centred, tallest), Third, then Last. */
+.pa-hp-podium-panel {
+  display: flex;
+  flex-direction: column;
+}
+.pa-hp-places {
+  flex: 1;
+  margin: 0;
+  padding: var(--space-16) var(--space-22) var(--space-18);
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr 0.85fr;
+  align-items: end;
+  gap: var(--space-14);
+}
+.pa-hp-place {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-12) var(--space-10) var(--space-14);
+  border: 1px solid var(--pa-line-soft);
+  border-radius: var(--radius-12);
+  background: linear-gradient(180deg, rgb(var(--c-white-rgb) / 3%), transparent);
+  text-align: center;
+}
+.pa-hp-p1 {
+  border-color: var(--c-gold-37);
+  background: linear-gradient(180deg, rgb(var(--c-gold-71-rgb) / 12%), transparent 70%);
+}
+.pa-hp-cup {
+  width: auto;
+  height: 120px;
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgb(var(--c-black-rgb) / 60%));
+}
+.pa-hp-p1 .pa-hp-cup {
+  height: 150px;
+}
+.pa-hp-p4 .pa-hp-cup {
+  height: 96px;
+}
+.pa-hp-place-empty .pa-hp-cup {
+  opacity: 0.4;
+  filter: grayscale(0.7);
+}
+.pa-hp-p1 .pa-hp-place-label {
+  color: var(--pa-brass-hi);
+}
+.pa-hp-who {
+  max-width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+}
+.pa-hp-who .pa-avatar-wrap,
+.pa-hp-who img {
+  flex: none;
+}
+/* One line, whole: a name too wide for the place gets smaller
+   (FitName) instead of a second line split mid-word. */
+.pa-hp-who b {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--pa-card);
+  font-weight: 600;
+  font-size: var(--pa-size-lg);
+  line-height: 1.2;
+  color: var(--pa-ink);
+}
+.pa-hp-p1 .pa-hp-who b {
+  font-size: var(--pa-size-xl);
+}
+.pa-hp-stat {
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 4 · The leaderboard, then the Records box below it. */
+.pa-hp-board,
+.pa-hp-side {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.pa-hp-side {
+  margin-top: var(--space-24);
+}
+.pa-hp-board > .pa-panel-head,
+.pa-hp-podium-panel > .pa-panel-head {
+  flex: none;
+}
+.pa-hp-seg {
+  display: flex;
+  gap: var(--space-8);
+}
+.pa-hp-empty {
+  padding: var(--space-16) var(--space-20);
+}
+/* Lists that could outgrow their box scroll inside it, with no bar. */
+.pa-hp-table-wrap,
+.pa-hp-tab-body {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.pa-hp-table-wrap::-webkit-scrollbar,
+.pa-hp-tab-body::-webkit-scrollbar {
+  display: none;
+}
+.pa-hp-tab-body {
+  flex: 1;
+}
+/* As tall as its header and five players (Leaderboard.tsx sets the max-height);
+ * the rest scroll under the header, which stays put. */
+.pa-hp-table-wrap {
+  flex: none;
+  box-sizing: border-box;
+  padding: 0 var(--space-10) var(--space-12);
+}
+/* The columns size to their content, so
+ * a deck name shows whole; the badges wrap before anything is pushed out. */
+.pa-hp-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: auto;
+  font-variant-numeric: tabular-nums;
+}
+.pa-hp-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--pa-panel);
+  padding: var(--space-12) var(--space-10);
+  text-align: left;
+  font-family: var(--pa-text);
+  font-weight: 600;
+  font-size: var(--pa-size-xs);
+  letter-spacing: var(--pa-track-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--pa-muted);
+  border-bottom: 1px solid var(--pa-line-soft);
+}
+.pa-hp-table th.pa-hp-th-rec {
+  white-space: normal;
+}
+.pa-hp-table td {
+  padding: var(--space-10);
+  border-bottom: 1px solid var(--pa-line-soft);
+  vertical-align: middle;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pa-hp-me td {
+  background: rgb(var(--c-gold-71-rgb) / 6%);
+}
+.pa-hp-rank {
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--pa-size-xl);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--pa-ink-hi);
+}
+.pa-hp-r1 .pa-hp-rank {
+  color: var(--pa-brass-hi);
+}
+.pa-hp-rank span {
+  margin-left: var(--space-4);
+  font-size: var(--pa-size-xs);
+}
+.pa-hp-up {
+  color: var(--pa-hp-win-ink);
+}
+.pa-hp-down {
+  color: var(--pa-hp-loss-ink);
+}
+.pa-hp-player {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+}
+.pa-hp-player b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  color: var(--pa-ink-bright);
+  font-size: var(--pa-size-lg);
+  font-family: var(--pa-card);
+}
+/* The cell lets the badges' notes out. */
+.pa-hp-table td.pa-hp-badge-cell {
+  overflow: visible;
+  white-space: normal;
+}
+/* Wide enough for 2 lines at most: a third would be cut off above the first row. */
+.pa-hp-badge-cell .pa-hp-chip-tip {
+  max-width: 320px;
+}
+.pa-hp-rating {
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--pa-size-xl);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--pa-ink-hi);
+}
+.pa-hp-rating small {
+  margin-left: var(--space-6);
+  font-size: var(--pa-size-md);
+}
+/* Won · Lost · Drawn. */
+.pa-hp-rec {
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.pa-hp-rec b {
+  font-weight: 600;
+  color: var(--pa-hp-win-ink);
+}
+.pa-hp-rec i {
+  font-style: normal;
+  color: var(--pa-hp-loss-ink);
+}
+.pa-hp-form {
+  display: flex;
+  gap: var(--space-3);
+}
+.pa-hp-form span {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-4);
+  display: grid;
+  place-items: center;
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--pa-size-xs);
+  font-weight: 600;
+  color: var(--c-slate-4);
+}
+.pa-hp-form-W {
+  background: var(--pa-hp-win);
+}
+.pa-hp-form-L {
+  background: var(--pa-hp-loss);
+}
+.pa-hp-form-D {
+  background: var(--c-slate-67);
+}
+.pa-hp-deck {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+/* Whole, unless very long: then it ends in "…". */
+.pa-hp-deck .pa-name {
+  max-width: 340px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--pa-size-base);
+}
+/* Players still playing their way in: full rows, quieter. */
+.pa-hp-table .pa-hp-qual-head td {
+  padding: var(--space-18) var(--space-10) var(--space-6);
+  border-bottom: 0;
+}
+.pa-hp-q td {
+  color: var(--pa-label);
+}
+.pa-hp-q .pa-hp-player b {
+  color: var(--pa-label);
+}
+.pa-hp-progress {
+  font-size: var(--pa-size-md);
+}
+.pa-hp-bar {
+  display: inline-block;
+  width: 120px;
+  height: 6px;
+  margin-right: var(--space-8);
+  border-radius: var(--radius-4);
+  background: var(--c-slate-18);
+  overflow: hidden;
+  vertical-align: middle;
+}
+.pa-hp-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--c-orange-53), var(--pa-brass));
+}
+.pa-hp-last {
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+}
+.pa-hp-table td.pa-hp-last {
+  color: var(--pa-muted);
+}
+
+/* "How Rating Works": a quiet button opening the words. */
+.pa-hp-help {
+  position: relative;
+  display: inline-flex;
+}
+.pa-hp-help-i {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid currentcolor;
+  border-radius: var(--radius-round);
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-xs);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* Drawn on top of the whole page (a portal into <body>), placed by
+   RatingHelp under or above the button, so no box can cut it off. */
+.pa-hp-help-tip {
+  position: fixed;
+  z-index: 1000;
+  width: 340px;
+  padding: var(--space-10) var(--space-12);
+  border: 1px solid var(--pa-line-strong);
+  border-radius: var(--radius-8);
+  background: var(--c-slate-10c);
+  box-shadow: 0 10px 28px rgb(var(--c-black-rgb) / 55%);
+  font-size: var(--pa-size-md);
+  line-height: var(--lh-1-45);
+  color: var(--pa-sub);
+}
+
+/* 5 · The tabs and the record cards. */
+.pa-hp-tabs {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  padding: var(--space-10) var(--space-12);
+  border-bottom: 1px solid var(--pa-line-soft);
+}
+/* Record cards stay narrow: six to a row at 1920. */
+.pa-hp-rec-cards {
+  margin: 0;
+  padding: var(--space-16);
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: var(--space-12);
+}
+.pa-hp-rec-card {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-14) var(--space-14) var(--space-12);
+  border: 1px solid var(--pa-line-soft);
+  border-radius: var(--radius-12);
+  background: var(--c-slate-10c);
+}
+.pa-hp-rec-mark {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
+  fill: var(--c-sand-39b);
+}
+.pa-hp-rec-label {
+  padding-right: var(--space-34);
+}
+.pa-hp-rec-value {
+  margin: var(--space-10) 0 var(--space-8);
+  font-family: var(--pa-text);
+  font-weight: 600;
+  font-size: var(--pa-size-2xl);
+  line-height: 1;
+  color: var(--pa-ink-hi);
+  font-variant-numeric: tabular-nums;
+}
+.pa-hp-rec-holder {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.pa-hp-rec-holder .pa-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--pa-size-base);
+}
+.pa-hp-rec-detail {
+  margin-top: var(--space-6);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+}
+/* Rivalries, Latest and Past Seasons, in the record cards' style: as many to a
+ * row as fit at 360px or more (four at 1920). */
+.pa-hp-cards {
+  margin: 0;
+  padding: var(--space-16);
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: var(--space-12);
+}
+.pa-hp-card {
+  min-width: 0;
+  padding: var(--space-12) var(--space-14);
+  border: 1px solid var(--pa-line-soft);
+  border-radius: var(--radius-12);
+  background: var(--c-slate-10c);
+}
+.pa-hp-rv {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-8);
+  text-align: center;
+}
+.pa-hp-rv-side {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+.pa-hp-rv-side .pa-name,
+.pa-hp-ps-place .pa-name {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--pa-size-md);
+}
+.pa-hp-rv-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.pa-hp-rv-score {
+  font-family: var(--pa-text);
+  font-weight: 600;
+  font-size: var(--pa-size-2xl);
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--pa-ink-hi);
+}
+.pa-hp-rv-dash {
+  font-size: var(--pa-size-lg);
+  color: var(--pa-muted);
+}
+.pa-hp-rv-games,
+.pa-hp-ps-games {
+  font-size: var(--pa-size-xs);
+  color: var(--pa-muted);
+}
+.pa-hp-rv-last {
+  grid-column: 1 / -1;
+  font-size: var(--pa-size-xs);
+  color: var(--pa-muted);
+}
+.pa-hp-lt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.pa-hp-lt-mark {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-8);
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: var(--pa-size-md);
+  line-height: 1;
+  background: rgb(var(--c-green-67-rgb) / 18%);
+  color: var(--pa-hp-win-ink);
+}
+.pa-hp-lt-draw .pa-hp-lt-mark {
+  background: var(--c-slate-15);
+  color: var(--c-slate-81);
+}
+.pa-hp-lt-belt .pa-hp-lt-mark {
+  background: rgb(var(--c-gold-71-rgb) / 16%);
+  color: var(--pa-brass-hi);
+}
+.pa-hp-lt-mark svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+.pa-hp-lt-what {
+  flex: 1;
+  min-width: 0;
+}
+.pa-hp-lt-what b {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  color: var(--pa-ink-bright);
+}
+.pa-hp-lt-what small {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--pa-size-xs);
+  color: var(--pa-muted);
+}
+/* A number in a fixed-width spot. */
+.pa-hp-lt-change {
+  flex: none;
+  min-width: 44px;
+  text-align: right;
+  font-family: var(--pa-text);
+  font-weight: 600;
+  font-size: var(--pa-size-lg);
+  font-variant-numeric: tabular-nums;
+  color: var(--pa-muted);
+}
+.pa-hp-lt-change.pa-hp-up {
+  color: var(--pa-hp-win-ink);
+}
+.pa-hp-ps-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-8);
+}
+.pa-hp-ps-month {
+  font-size: var(--pa-size-lg);
+  color: var(--pa-ink-hi);
+}
+.pa-hp-ps-none {
+  display: block;
+  margin-top: var(--space-8);
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+}
+.pa-hp-ps-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-18);
+  margin-top: var(--space-10);
+}
+.pa-hp-ps-place {
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.pa-hp-ps-cup {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+.pa-hp-list {
+  margin: 0;
+  padding: var(--space-4) 0;
+  list-style: none;
+}
+.pa-hp-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  padding: var(--space-10) var(--space-18);
+}
+.pa-hp-val {
+  flex: none;
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--pa-size-xl);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--pa-ink-hi);
+}
+.pa-hp-h2h-side {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  white-space: nowrap;
+}
+/* Your rival: one compact pill, centred, its label beside it. */
+.pa-hp-rival {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-18);
+  padding: var(--space-10) var(--space-18) var(--space-12);
+  border-top: 1px solid var(--pa-line-soft);
+}
+.pa-hp-h2h {
+  display: flex;
+  align-items: center;
+  gap: var(--space-22);
+  padding: var(--space-8) var(--space-22);
+  border: 1px solid var(--pa-line);
+  border-radius: var(--radius-999);
+  background: var(--c-slate-10c);
+  font-size: var(--pa-size-md);
+}
+
+/* A browser window at 1920x947 or a shorter screen: smaller trophies and Belt. */
+@media (max-height: 1000px) and (min-width: 1100px) {
+  .pa-hp-cup {
+    height: 92px;
+  }
+  .pa-hp-p1 .pa-hp-cup {
+    height: 116px;
+  }
+  .pa-hp-p4 .pa-hp-cup {
+    height: 76px;
+  }
+  .pa-hp-places {
+    padding: var(--space-12) var(--space-22) var(--space-14);
+  }
+  .pa-hp-place {
+    padding: var(--space-8) var(--space-10) var(--space-10);
+  }
+  .pa-hall-page .pa-hp-belt {
+    padding: var(--space-16) var(--space-22);
+  }
+  .pa-hp-rule {
+    margin-top: var(--space-6);
+  }
+}
+/* A bigger screen: the trophies as the canvas draws them, a little larger. */
+@media (min-width: 2400px) and (min-height: 1300px) {
+  .pa-hp-cup {
+    height: 140px;
+  }
+  .pa-hp-p1 .pa-hp-cup {
+    height: 176px;
+  }
+  .pa-hp-p4 .pa-hp-cup {
+    height: 112px;
+  }
+}
+/* Laptop widths (best effort, UI-006): a narrower Belt. */
+@media (max-width: 1600px) and (min-width: 1100px) {
+  .pa-hp-hero-row {
+    grid-template-columns: 520px minmax(0, 1fr);
+  }
+  .pa-hall-page .pa-hp-belt {
+    grid-template-columns: 180px minmax(0, 1fr);
+  }
+}
+/* 6 · The badge wall. */
+.pa-hp-wall {
+  margin-top: var(--space-24);
+}
+/* Four tier sections: a title and the count, then two rows of six. */
+.pa-hp-tiers {
+  padding: var(--space-18) var(--space-20) var(--space-4);
+}
+.pa-hp-tier-sec {
+  margin-bottom: var(--space-26);
+}
+.pa-hp-tier-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-4) var(--space-12);
+  margin-bottom: var(--space-12);
+}
+.pa-hp-tier-dot {
+  align-self: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-round);
+  background: var(--pa-ring);
+  box-shadow: var(--pa-ring-glow, none);
+}
+.pa-hp-tier-name {
+  margin: 0;
+  font-family: var(--pa-card);
+  font-weight: 600;
+  font-size: var(--pa-size-xl);
+  line-height: 1;
+  color: var(--pa-tier-word);
+}
+.pa-hp-wall-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pa-hp-medal-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-16) var(--space-10) var(--space-14);
+  border: 1px solid var(--pa-line-soft);
+  border-radius: var(--radius-12);
+  background: var(--c-slate-12);
+  text-align: center;
+}
+.pa-hp-medal {
+  width: 76px;
+  height: 76px;
+  margin-bottom: var(--space-10);
+}
+.pa-hp-medal::before {
+  inset: 6px;
+}
+.pa-hp-medal svg {
+  width: 40px;
+  height: 40px;
+}
+.pa-hp-medal-name {
+  font-size: var(--pa-size-base);
+  color: var(--pa-ink-hi);
+}
+.pa-hp-medal-how {
+  min-height: 36px;
+  margin: var(--space-4) 0 var(--space-8);
+  font-size: var(--pa-size-md);
+  line-height: 1.35;
+  color: var(--pa-muted);
+}
+.pa-hp-tier {
+  color: var(--pa-tier-word);
+}
+/* Every holder's face in one row, overlapping more as they
+ * grow so they always fit the card: each face (40 px and its 2 px edge) steps
+ * by the card's width shared out, always at least 8 px of overlap. --n is the
+ * number of holders (the page sets it). */
+.pa-hp-medal-by {
+  align-self: stretch;
+  container-type: inline-size;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  margin-top: var(--space-10);
+}
+.pa-hp-face {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  margin-left: min(
+    var(--space-n8),
+    (100cqw - var(--n, 1) * var(--space-44)) / max(var(--n, 1) - 1, 1)
+  );
+  border: 2px solid var(--c-slate-12);
+  border-radius: var(--radius-round);
+  outline: none;
+}
+.pa-hp-face:hover,
+.pa-hp-face:focus-visible {
+  z-index: 3;
+}
+.pa-hp-face:first-child {
+  margin-left: 0;
+}
+.pa-hp-face:focus-visible {
+  border-color: var(--pa-brass);
+}
+.pa-hp-face-tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 2;
+  display: none;
+  padding: var(--space-6) var(--space-10);
+  border: 1px solid var(--pa-line);
+  border-radius: var(--radius-8);
+  background: var(--c-slate-4);
+  font-size: var(--pa-size-md);
+  white-space: nowrap;
+  color: var(--pa-ink);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.pa-hp-face:hover .pa-hp-face-tip,
+.pa-hp-face:focus-visible .pa-hp-face-tip {
+  display: block;
+}
+.pa-hp-medal-none {
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+}
+.pa-hp-medal-prog {
+  margin-top: var(--space-8);
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: var(--pa-size-xs);
+  color: var(--pa-muted);
+}
+.pa-hp-medal-prog .pa-hp-bar {
+  width: 90px;
+}
+/* Not earned yet: greyed (the words say it too). Grey ring colours, never a
+   CSS filter: WebKit on Linux draws a filter for each medallion in software,
+   which took the page about 20 seconds (hallNoFilter.test.ts). */
+.pa-hp-locked .pa-hp-medal {
+  --pa-ring: conic-gradient(
+    from 200deg,
+    var(--c-slate-23),
+    var(--c-slate-40),
+    var(--c-slate-23),
+    var(--c-slate-34),
+    var(--c-slate-23)
+  );
+  --pa-ring-ink: var(--c-grey-48);
+  box-shadow: none;
+}
+.pa-hp-locked .pa-hp-medal-name {
+  color: var(--c-slate-66);
+}
+
+/* A phone or a narrow window: stack, and let the page scroll. */
+@media (max-width: 1099px) {
+  .pa-hall-page,
+  .pa-hp-screen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+  }
+  .pa-hp-wall-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .pa-hp-hero-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pa-hall-page .pa-hp-belt {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .pa-hp-places {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pa-hp-table-wrap {
+    overflow-x: auto;
+  }
+  .pa-hp-table {
+    min-width: 1000px;
+  }
+}
+@media (max-width: 560px) {
+  .pa-hp-places,
+  .pa-hp-rec-cards,
+  .pa-hp-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

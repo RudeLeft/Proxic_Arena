@@ -199,7 +199,6 @@ class AdminMatches(
                 }.toMap()
 
         private val REASON = Regex("""\(([^)]*)\)""")
-        private val QUOTED = Regex("""'([^']+)'""")
 
         /**
          * Spec 0019 (11) — a finished game in words, by name: "RudeLeft won
@@ -216,11 +215,12 @@ class AdminMatches(
             // Spec 0115 (W3-023): never "Seat 2", a code word, when a name is missing.
             val name = names[winner] ?: "Someone"
             val reason =
-                REASON.findAll(summary!!).map { it.groupValues[1] }.firstOrNull { !it.endsWith("conceded") }
+                HallGame.alternateWinCard(summary)
+                    ?: REASON.findAll(summary!!).map { it.groupValues[1] }.firstOrNull { !it.endsWith("conceded") }
             return buildString {
                 append("$name won on turn $turn")
                 conceded?.let { append(" · ${names[it] ?: "Someone"} conceded") }
-                reason?.let { append(" · ${QUOTED.find(it)?.groupValues?.get(1) ?: it}") }
+                reason?.let { append(" · $it") }
             }
         }
     }

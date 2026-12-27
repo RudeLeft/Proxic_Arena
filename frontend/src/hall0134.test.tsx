@@ -35,8 +35,12 @@ vi.mock("./shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: held.lobby, setLobby: () => {}, send: () => {} }),
 }));
 
-import HallPage, { placeTip } from "./HallPage";
-import { lastGameText, recordDetail, standingText, type Hall, type HallRecord } from "./hall";
+import HallPage from "./hall/HallPage";
+import { placeTip } from "./hall/RatingHelp";
+import type { Hall, HallRecord } from "./hall";
+import { lastGameText, recordDetail } from "./hall/recordWords";
+import { standingText } from "./hall/seasonFacts";
+import { peopleOf } from "./people";
 
 const DAY = 86_400_000;
 const NOW = Date.parse("2026-12-15T12:00:00Z");
@@ -68,6 +72,8 @@ const record = (key: string, over: Partial<HallRecord> = {}): HallRecord => ({
   userId: pat.userId,
   value: 4,
   detail: "",
+  at: null,
+  from: null,
   ...over,
 });
 
@@ -77,9 +83,10 @@ function hall(over: Partial<Hall> = {}): Hall {
       number: 1,
       month: "2026-12",
       endsAt: "2027-01-01T00:00:00Z",
+      games: 0,
       places: [
-        { place: 1, userId: pat.userId, rating: 1086, wins: 9, games: 12 },
-        { place: 2, userId: rude.userId, rating: 1051, wins: 8, games: 13 },
+        { place: 1, userId: pat.userId, rating: 1086 },
+        { place: 2, userId: rude.userId, rating: 1051 },
       ],
     },
     belt: { holder: pat.userId, since: at(9), defences: 4, defendBy: at(-6), idleDays: 3 },
@@ -119,6 +126,8 @@ function hall(over: Partial<Hall> = {}): Hall {
     latest: [],
     past: [],
     avatars: {},
+    badges: [],
+    progress: [],
     ...over,
   };
 }
@@ -240,7 +249,7 @@ describe("spec 0134 · the leaderboard", () => {
     expect(chips).toEqual([
       "Belt Holder, Legendary: Holds the Champion's Belt right now.",
       // Spec 0141's tiers: Giant Slayer up to Epic, On Fire down to Rare.
-      "Giant Slayer, Epic: Beat the player leading the season, this season.",
+      "Giant Slayer, Epic: Beat the season's leader, this season.",
       "On Fire, Rare: 3 wins in a row (a loss or a draw ends the run).",
     ]);
     expect(first.querySelector(".pa-hp-badge-more")).toBeNull();
@@ -265,13 +274,12 @@ describe("spec 0134 · the leaderboard", () => {
   });
 
   it("the last line says a loss, a draw and a player who has gone", () => {
-    const name = (id: string) => (id === pat.userId ? "Pat" : "?");
-    const ago = () => "3 days ago";
+    const people = peopleOf([pat]);
     expect(
-      lastGameText({ result: "loss", opponent: pat.userId, turn: 14, at: at(3) }, name, ago),
-    ).toBe("Last: lost to Pat on turn 14 · 3 days ago");
-    expect(lastGameText({ result: "draw", opponent: null, turn: null, at: at(3) }, name, ago)).toBe(
-      "Last: drew with a former player · 3 days ago",
+      lastGameText({ result: "loss", opponent: pat.userId, turn: 14, at: at(3) }, people),
+    ).toBe("Last: lost to Pat on turn 14");
+    expect(lastGameText({ result: "draw", opponent: null, turn: null, at: at(3) }, people)).toBe(
+      "Last: drew with a former player",
     );
   });
 
@@ -351,9 +359,9 @@ describe("spec 0134 · records as cards", () => {
     expect(document.querySelector('[data-testid="hall-tab-body"] .pa-hp-rec-cards')).toBeTruthy();
   });
 
-  it("an older server's record (no date) still reads", () => {
-    expect(recordDetail(record("fastest-win", { detail: "Boros" }), () => "")).toBe("Boros");
-    expect(recordDetail(record("win-streak"), () => "")).toBe("");
+  it("a record with no date still reads", () => {
+    expect(recordDetail(record("fastest-win", { detail: "Boros" }), peopleOf([]))).toBe("Boros");
+    expect(recordDetail(record("win-streak"), peopleOf([]))).toBe("");
   });
 });
 
@@ -365,7 +373,8 @@ describe("spec 0142 · the Belt's 3 days and 2-month seasons (F-0142-B, F-0142-E
         month: "2026-12",
         lastMonth: "2027-01",
         endsAt: "2027-02-01T00:00:00Z",
-        places: [{ place: 1, userId: pat.userId, rating: 1086, wins: 9, games: 12 }],
+        games: 0,
+        places: [{ place: 1, userId: pat.userId, rating: 1086 }],
       },
       belt: { holder: pat.userId, since: at(1), defences: 0, defendBy: at(-2), idleDays: 3 },
       past: [{ number: 1, month: "2026-11", endsAt: "2026-12-01T00:00:00Z", places: [], games: 4 }],
@@ -410,7 +419,7 @@ describe("spec 0142 · the Belt's 3 days and 2-month seasons (F-0142-B, F-0142-E
     await open(served);
     fireEvent.click(screen.getByRole("button", { name: "Past Seasons" }));
     const months = [...document.querySelectorAll(".pa-hp-ps-month")].map((m) => m.textContent);
-    expect(months).toEqual(["December and January", "November"]);
+    expect(months).toEqual(["December 2026 and January 2027", "November 2026"]);
   });
 
   it("Most wins in a season names both months of a 2-month season", () => {
@@ -418,7 +427,7 @@ describe("spec 0142 · the Belt's 3 days and 2-month seasons (F-0142-B, F-0142-E
       label: "Most wins in a season",
       detail: "2026-12/2027-01",
     });
-    expect(recordDetail(most, () => "")).toBe("December 2026 and January 2027");
-    expect(recordDetail({ ...most, detail: "2026-11" }, () => "")).toBe("November 2026");
+    expect(recordDetail(most, peopleOf([]))).toBe("December 2026 and January 2027");
+    expect(recordDetail({ ...most, detail: "2026-11" }, peopleOf([]))).toBe("November 2026");
   });
 });

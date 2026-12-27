@@ -399,8 +399,6 @@ class HallBadges0141Test {
             ),
             byTier[Tier.COMMON],
         )
-        // Regular is Common at every level.
-        assertEquals(listOf(Tier.COMMON, Tier.COMMON, Tier.COMMON), (1..3).map { BadgeKind.gamesTier(it) })
     }
 
     @Test

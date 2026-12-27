@@ -662,27 +662,27 @@ function selfTest() {
   const stacks = ["b", "c", "d", "e"].map(stackOf);
   const plan = (changed, o = {}) => browserPlan({ selection: select(changed), changed, stacks, ...o });
   expect("quick, documentation only: no browser run", plan(["docs/features/0152-faster-testing.md"]).runs.length === 0);
-  expect("quick, a page change with no spec edited: no browser run (GitHub runs them)", plan(["frontend/src/HallPage.tsx"]).runs.length === 0);
-  const own = plan(["frontend/src/HallPage.tsx", "frontend/e2e/lobby.spec.ts", "frontend/e2e/match-concede.spec.ts"]);
+  expect("quick, a page change with no spec edited: no browser run (GitHub runs them)", plan(["frontend/src/hall/HallPage.tsx"]).runs.length === 0);
+  const own = plan(["frontend/src/hall/HallPage.tsx", "frontend/e2e/lobby.spec.ts", "frontend/e2e/match-concede.spec.ts"]);
   expect("quick: the edited specs, on stack b alone", own.runs.length === 1 && own.runs[0].stack.letter === "b" && own.files.join() === "lobby.spec.ts,match-concede.spec.ts");
   expect("quick: no speed spec", own.speed.length === 0);
   expect("quick: a deleted spec is not run", plan(["frontend/e2e/no-such-file.spec.ts"]).runs.length === 0);
   const edited = plan(["frontend/e2e/match-speed.spec.ts"]);
   expect("quick: an edited speed spec runs alone", edited.speed.join() === "match-speed.spec.ts" && edited.files.length === 0 && edited.runs.length === 1);
-  expect("quick --speed: both speed specs", plan(["frontend/src/HallPage.tsx"], { speed: true }).speed.join() === "match-speed.spec.ts,bench-scenes.spec.ts");
+  expect("quick --speed: both speed specs", plan(["frontend/src/hall/HallPage.tsx"], { speed: true }).speed.join() === "match-speed.spec.ts,bench-scenes.spec.ts");
   // --full: the old replay -- every 'other' spec and the selected ones, each once; speed specs apart.
-  const hall = plan(["frontend/src/HallPage.tsx"], { full: true });
+  const hall = plan(["frontend/src/hall/HallPage.tsx"], { full: true });
   const dealt = hall.runs.flatMap((r) => r.files);
   const other = all.filter((f) => !game.includes(f));
   expect("--full page change: every other spec but the speed ones", other.filter((f) => !hall.speed.includes(f)).every((f) => dealt.includes(f)));
   expect("--full page change: match-game-ahead and no other game spec", dealt.filter((f) => game.includes(f)).join() === "match-game-ahead.spec.ts");
   expect("--full page change: bench-scenes alone, last", hall.speed.join() === "bench-scenes.spec.ts" && !dealt.includes("bench-scenes.spec.ts"));
   expect("--full: each spec dealt once", new Set(dealt).size === dealt.length);
-  const full = plan(["frontend/src/HallPage.tsx"], { all: true });
+  const full = plan(["frontend/src/hall/HallPage.tsx"], { all: true });
   const fullDealt = full.runs.flatMap((r) => r.files);
   expect("--all: every game spec but the speed ones", game.filter((f) => !["match-speed.spec.ts", "bench-scenes.spec.ts"].includes(f)).every((f) => fullDealt.includes(f)));
   expect("--all: match-speed not run (daily on GitHub)", !full.speed.includes("match-speed.spec.ts") && !fullDealt.includes("match-speed.spec.ts"));
-  expect("--all --speed: match-speed alone", plan(["frontend/src/HallPage.tsx"], { all: true, speed: true }).speed.includes("match-speed.spec.ts"));
+  expect("--all --speed: match-speed alone", plan(["frontend/src/hall/HallPage.tsx"], { all: true, speed: true }).speed.includes("match-speed.spec.ts"));
   expect("--all: four stacks used", full.runs.every((r) => r.files.length > 0));
   expect("the daily speed run holds match-speed back from the push machines", DAILY.includes("match-speed.spec.ts") && !allMatchSpecs().every((f) => DAILY.includes(f)));
   // The decks: every one CI builds.

@@ -35,7 +35,7 @@ vi.mock("./shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: held.lobby, setLobby: () => {}, send: () => {} }),
 }));
 
-import HallPage from "./HallPage";
+import HallPage from "./hall/HallPage";
 import type { Hall } from "./hall";
 import { BADGES } from "./hallBadges";
 
@@ -46,8 +46,8 @@ const old = { userId: "u-old", displayName: "Old" };
 
 function hall(over: Partial<Hall> = {}): Hall {
   return {
-    season: { number: 2, month: "2026-12", endsAt: "2027-01-01T00:00:00Z", places: [] },
-    belt: { holder: null, since: null, defences: 0 },
+    season: { number: 2, month: "2026-12", endsAt: "2027-01-01T00:00:00Z", places: [], games: 0 },
+    belt: { holder: null, since: null, defences: 0, defendBy: null, idleDays: 3 },
     board: [],
     allTime: [],
     qualifying: [],
@@ -393,10 +393,10 @@ describe("spec 0141 · F-0141-E the side panel's tabs as cards", () => {
           endsAt: "2026-12-01T00:00:00Z",
           games: 42,
           places: [
-            { place: 2, userId: ash.userId, rating: 1040, wins: 6, games: 10 },
-            { place: 1, userId: pat.userId, rating: 1090, wins: 8, games: 10 },
-            { place: 3, userId: cole.userId, rating: 1010, wins: 5, games: 10 },
-            { place: 4, userId: "u-old", rating: 950, wins: 2, games: 10 },
+            { place: 2, userId: ash.userId, rating: 1040 },
+            { place: 1, userId: pat.userId, rating: 1090 },
+            { place: 3, userId: cole.userId, rating: 1010 },
+            { place: 4, userId: "u-old", rating: 950 },
           ],
         },
       ],
@@ -441,7 +441,7 @@ describe("spec 0141 · F-0141-E the side panel's tabs as cards", () => {
     await open(served());
     fireEvent.click(screen.getByRole("button", { name: "Past Seasons" }));
     const card = document.querySelector<HTMLElement>(".pa-hp-ps")!;
-    expect(card.querySelector(".pa-hp-ps-month")!.textContent).toBe("November");
+    expect(card.querySelector(".pa-hp-ps-month")!.textContent).toBe("November 2026");
     expect(card.querySelector(".pa-hp-ps-games")!.textContent).toBe("42 games");
     const places = [...card.querySelectorAll(".pa-hp-ps-place")];
     expect(places.map((p) => p.textContent)).toEqual(["Pat", "Ash", "Cole"]);
@@ -458,6 +458,8 @@ describe("spec 0141 · F-0141-E the side panel's tabs as cards", () => {
       userId: pat.userId,
       value: i,
       detail: "",
+      at: null,
+      from: null,
     }));
     await open({ ...served(), records });
     expect(document.querySelectorAll('[data-testid="hall-tab-body"] .pa-hp-rec-card')).toHaveLength(

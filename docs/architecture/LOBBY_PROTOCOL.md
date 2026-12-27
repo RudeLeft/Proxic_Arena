@@ -230,7 +230,7 @@ Anything else is answered `ERROR` / `UNKNOWN_TYPE`.
 | `ROOMS` | on connect (every tab of that user), and on any room change | everyone |
 | `MATCH` | your match moved (`matchId`, `status`, `failureCode?`, `participants` -- `userId`, `seatNumber`, and `deckName` on your own seat only -- and the result at the end; PHASE_06 §6.17). Spec 0128: a game "End the game" ended before its first turn is `TERMINATED` with `failureCode` `AWAY_BEFORE_START` (to the player left waiting) or `ENDED_WHILE_AWAY` (to the away player) and `awaySeat`; a player with no connection then is sent it on their next connect, once | each participant, **individually** |
 | `PLAYERS` | on connect; again when an account's name or picture changes, or an administrator creates, disables or enables one | every tab of that user; everybody when it changes |
-| `STANDINGS` | on connect; again when a game finishes with a result, or an account changes (spec 0011) | every tab of that user; everybody when it changes |
+| `STANDINGS` | on connect; again when a game finishes with a result, an account changes, a season ends or the Belt falls due (the last two, and an account switched by `arena-admin`, within a minute) | every tab of that user; everybody when it changes |
 | `SETUP_PROBLEM` | your deck blocked preparation | **that player only** |
 | `CHAT` | somebody said something | everybody |
 | `PRESENCE_AWAY` | a player became away (`awaySince`) or came back (no `awaySince`); away only when every tab of theirs is (spec 0009). `PRESENCE` entries carry `awaySince`, `PLAYERS` entries `lastSeenAt`, `PRESENCE_LEFT` `lastSeenAt` | everybody |
@@ -367,9 +367,7 @@ each badge somebody on the boards has, its `key` and its `holders`, newest
 first, each `userId`, `at` when it was earned and, for the `games` badge,
 `level` 1 to 3: Regular, Veteran, Centurion) and `progress` (the viewer's
 own `key`, `have`, `need` for each badge that counts towards something);
-each row's `badges` gain a `tier` (`common`, `rare`, `epic`, `legendary`)
-and come best first. The wall's players are not added to `avatars`: the page
-draws a face only for a player that map already has, and counts the rest.
+each row's `badges` come best first.
 There are seven more records (`most-games`, `season-wins`, `peak-rating`,
 `biggest-upset`, `belt-reign`, `belt-defences`, `longest-time`). All of it
 is worked out in the Hall's one walk over the games (`hall/HallWalk.kt`).
@@ -391,9 +389,12 @@ Since spec 0141 there are 17 more badge keys, 48 in all, 12 in each tier
 counts kept with each game's numbers since V041, so they start empty), and
 some badges moved tier. A row's `badges` carry every badge the player has;
 each is its `key`, with `label` only where it is not the badge's name (On
-Fire's run, Veteran) and `tier` only where it is not the badge's own: the
-page's catalogue has the rest. A wall holder's `level` is left out when it
-has none. Each rivalry gains `lastWinner` (absent: a draw), `lastTurn` and
+Fire's run, Veteran): the page's catalogue has the rest. A wall holder's
+`level` is left out when it has none, and `run` (the wins in a row) is there
+for On Fire only. A season's `places` are each `place`, `userId` and
+`rating`. A disabled account can be named as the Belt's holder, in `latest`,
+in a record's `detail` and in a past season's `places`; `PLAYERS` does not
+list it, and the page says "a former player". Each rivalry gains `lastWinner` (absent: a draw), `lastTurn` and
 `lastAt`, its last game; each season (current and past) gains `games`, its
 finished games. The wall's holders are still not added to `avatars`: the page
 draws a holder the answer names nowhere else with the default face.
@@ -401,12 +402,12 @@ draws a holder the answer names nowhere else with the default face.
 **P11-E10 (kept in memory):** the server reads the finished games once
 and keeps them (`hall/HallCache.kt` `HallCache`), for `STANDINGS` and
 `GET /api/hall` alike, until something they are counted from changes: a
-game ends (`LobbyService.matchChanged`), an account changes
-(`AccountChanges`: names, avatars, accounts created, disabled or
-enabled; the Belt reset and the record purge say so too) or a deck the
-Hall shows changes its icon, colours or is deleted
-(`DeckAccessListener.deckShown`), or (spec 0141, Generous) a deck is shared
-for the first time with somebody (`DeckShareRoutes`). Every answer is still worked out for
+game's result is saved (`MatchAnnouncer.resultSaved`, before anybody is
+told), an account is created, disabled or enabled (`HallCache.accountsMoved`;
+a new name or picture drops nothing), the Belt is reset or records are purged
+(`AdminPurgeRoutes`), a deck the Hall shows changes its icon, colours or is
+deleted (`DeckAccessListener.deckShown`), or a share is given or taken back
+(Generous, `DeckShareRoutes`). Every answer is still worked out for
 the moment it is asked; the places a join is handed are reused only
 until the season ends or the Belt holder's defend-by date passes
 (`Hall.steadyUntil`). Since spec 0136 (spec 0135's fallback) the part of
@@ -414,7 +415,7 @@ until the season ends or the Belt holder's defend-by date passes
 every badge and record, the Belt, the badge wall and the rivalries -- is
 worked out by the first view of a Hall just read and kept with it
 (`hall/HallKept.kt` `HallKept`), until the season ends, the holder's
-defend-by date passes or an open reign gains a day; a request only puts the
+defend-by date passes or an open reign gains a day; a request puts the
 views together (the viewer's own progress and rival included). The messages
 are unchanged.
 

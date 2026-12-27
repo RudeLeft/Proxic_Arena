@@ -74,6 +74,7 @@ internal class MatchEndings(
         val failed = outcome.kind == GameOutcome.FAILED
 
         records.recordEnded(match.matchId, outcome, clock(), if (failed) emptyList() else numbersOf(live))
+        announcer.resultSaved()
         if (failed) {
             // §6.106 — "record exact evidence for future
             // implementation". This line IS that record, and it

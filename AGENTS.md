@@ -134,6 +134,7 @@ you were asked to do, stop and say so.
 | `docs/architecture/AUTHENTICATION.md` | How identity works: hashing, sessions, cookies, CSRF, the admin tool. Read before touching anything in `auth/`. |
 | `docs/architecture/AUTHORIZATION.md` | What an identity may do at the HTTP level. |
 | `docs/architecture/DECK_DEPOT.md` | Deck ownership, private libraries and sharing. |
+| `docs/architecture/HALL_OF_CHAMPIONS.md` | The Hall's rules: rating, seasons, the Belt, badges, records and the page. |
 | `docs/architecture/DECK_AUTHORIZATION.md` | **The deck access rules.** The reference the lobby and match phases are told to use — `canUseDeck`, not a client's claim. |
 | `docs/architecture/MATCH_RUNTIME.md` | How a match launches, runs, ends and fails; restarts; cleanup. |
 | `docs/architecture/MATCH_PROTOCOL.md` | The browser ↔ server match wire. Field detail in `protocol/README.md`. |

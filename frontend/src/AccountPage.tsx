@@ -31,11 +31,13 @@ import {
   passwordRule,
 } from "./fieldChecks";
 import { AVATARS, Avatar } from "./avatars";
-import { fetchHall, ratingText, seasonFacts, type SeasonFacts } from "./hall";
+import { RANKED_GAMES } from "./hall";
+import { ratingText } from "./hall/recordWords";
+import { seasonFacts, type SeasonFacts } from "./hall/seasonFacts";
+import { useHall } from "./hall/useHall";
 import { BadgeChips } from "./hallChips";
 import { HallSymbols } from "./hallSymbols";
 import { LoadFailed } from "./LoadState";
-import { HALL_KEY, useKept } from "./kept";
 import { learnAvatars } from "./knownAvatars";
 import { PICTURE_L, PICTURE_XL, avatarOf } from "./lobbyView";
 import { useLobbyConnection } from "./shell/LobbyConnection";
@@ -243,22 +245,16 @@ function ProfilePanel() {
 }
 
 /**
- * Spec 0138 (pin 3) — Your season: place, rating and badges, from the Hall.
- *
- * Read through the Hall's own kept entry (`HALL_KEY`), and only when nothing
- * is kept: a player who has been to the Hall this tab reads nothing new. Not
- * one of Account's early reads (earlyPages.ts), so it never delays the page
- * being usable; drawn when it lands, in a space kept for it (the tiles keep
- * their height empty), so nothing below moves.
+ * Your Season: place, rating and badges, from the Hall kept for this tab. It
+ * reads again only when a game has changed the standings since. Not one of
+ * Account's early reads (earlyPages.ts), so it never delays the page being
+ * usable; drawn when it lands, in a space kept for it (the tiles keep their
+ * height empty), so nothing below moves.
  */
 function SeasonPanel() {
   const { state } = useAuth();
   const me = state.status === "authenticated" ? state.user.userId : null;
-  const {
-    value: hall,
-    failed,
-    refresh,
-  } = useKept(me, HALL_KEY, fetchHall, { onlyIfMissing: true });
+  const { value: hall, failed, refresh } = useHall(me, { onlyIfNew: true });
   const facts = hall ? seasonFacts(hall, me) : null;
   return (
     <section className="pa-panel">
@@ -304,43 +300,55 @@ function SeasonStanding({ facts, loading }: { facts: SeasonFacts | null; loading
       <div className="pa-season-tile pa-season-place">
         <div className={`pa-season-ring pa-season-ring-${ring}`}>
           {ranked && <span className="pa-number">{ordinalNumber(ranked.place)}</span>}
-          {qualifying && <span className="pa-number">{qualifying.games}/5</span>}
+          {qualifying && (
+            <span className="pa-number">
+              {qualifying.games}/{RANKED_GAMES}
+            </span>
+          )}
         </div>
         <div className="pa-season-place-text">
-          <div className="pa-season-label">Your place</div>
+          <div className="pa-small-label pa-season-label">Your place</div>
           <div className="pa-season-value pa-season-of">
             {ranked && (
               <span className="pa-number">
                 {ordinalNumber(ranked.place)} of {ranked.of}
               </span>
             )}
-            {qualifying && <span className="pa-number">{qualifying.games} of 5 games</span>}
+            {qualifying && (
+              <span className="pa-number">
+                {qualifying.games} of {RANKED_GAMES} games
+              </span>
+            )}
             {/* Spec 0259 item 8: said while the Hall is read, not empty boxes. */}
             {loading && "Loading…"}
           </div>
           <div className="pa-season-sub">
             {ranked &&
-              (ranked.behind
-                ? `${countWords(ranked.behind.points, "point")} behind ${ordinalNumber(ranked.behind.place)}`
-                : "Top of the leaderboard")}
+              (!ranked.behind
+                ? "Top of the leaderboard"
+                : ranked.behind.points === 0
+                  ? `Level with ${ordinalNumber(ranked.behind.place)}`
+                  : `${countWords(ranked.behind.points, "point")} behind ${ordinalNumber(ranked.behind.place)}`)}
             {/* Spec 0145 (7): "your", and nothing cut (the tails of y and g). */}
             {qualifying && "Playing your way in"}
           </div>
         </div>
       </div>
       <div className="pa-season-tile">
-        <div className="pa-season-label">Rating</div>
+        <div className="pa-small-label pa-season-label">Rating</div>
         <div className="pa-season-value pa-season-rating">
           {ranked && <span className="pa-number">{ratingText(ranked.rating)}</span>}
           {qualifying && <span className="pa-number">—</span>}
         </div>
         <div className="pa-season-sub">
           {ranked && "Everyone starts at 1,000"}
-          {qualifying && "Shown after 5 games"}
+          {qualifying && `Shown after ${RANKED_GAMES} games`}
         </div>
       </div>
       <div className="pa-season-tile pa-season-tile-full">
-        <div className="pa-season-label">{facts ? `Badges · ${facts.badges}` : "Badges"}</div>
+        <div className="pa-small-label pa-season-label">
+          {facts ? `Badges · ${facts.held.length}` : "Badges"}
+        </div>
         <div className="pa-season-badges">
           {facts && facts.held.length > 0 && (
             <>

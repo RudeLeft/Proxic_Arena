@@ -116,7 +116,7 @@ export const EARLY_PAGES: readonly EarlyPage[] = [
     // in (§5.119, §6.114), and the deck list.
     data: () => ["/api/rooms/current", "/api/matches/current", "/api/decks"],
   },
-  { path: "/hall", modules: [SHELL, "HallPage.tsx"], shell: true, data: () => ["/api/hall"] },
+  { path: "/hall", modules: [SHELL, "hall/HallPage.tsx"], shell: true, data: () => ["/api/hall"] },
   { path: "/decks", modules: [SHELL, "DecksPage.tsx"], shell: true, data: () => ["/api/decks"] },
   { path: "/account", modules: [SHELL, "AccountPage.tsx"], shell: true, data: none },
   {

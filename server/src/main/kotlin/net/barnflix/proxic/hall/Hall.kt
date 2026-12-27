@@ -11,7 +11,9 @@ import java.util.UUID
 // season (its tables now and a day ago, for the ▲/▼), all time, the
 // Belt, badges, records, rivalries, the latest results and the past
 // seasons' places. Disabled accounts ([counted] false) are left off the
-// boards; their games still count for the players they played.
+// current boards, the badge wall, the records and the rivalries; their games
+// still count for the players they played. What is finished is kept as it
+// was: a past season's places and the Belt's history count every account.
 
 class Hall(
     games: List<HallGame>,
@@ -36,9 +38,8 @@ class Hall(
      * P11-E10 -- the first moment after [now] at which [places] or [belt] can
      * give a different answer with no new game, reset or account change: the
      * season's end, or the holder's defend-by date if that is still to come.
-     * (A defend-by date already past with nobody to hand the Belt to changes
-     * nothing until the season does: the leader is looked for in the season
-     * as it stands.)
+     * (A defend-by date already past changes nothing by itself: the Belt
+     * waits for the next game.)
      */
     fun steadyUntil(now: Instant): Instant {
         val seasonEnds = seasons.endsAt(seasons.seasonOf(now))
@@ -49,7 +50,7 @@ class Hall(
     /** Spec 0048 -- the Belt as it stands: holder, since, defend-by. */
     fun belt(now: Instant): BeltState {
         val played = games.filter { !it.endedAt.isAfter(now) }
-        return Belt(played, seasons, counted, resets).at(now)
+        return Belt(played, seasons, resets).at(now)
     }
 
     /** Spec 0136 -- the part worked out from the finished games alone, kept with this Hall ([HallKept]). */
@@ -70,7 +71,7 @@ class Hall(
         val dayAgo = seasons.table(season, now.minus(DAY))
         val rivalries = kept.rivalries
         return HallView(
-            season = seasonView(season, table),
+            season = seasonView(season, table, counted),
             belt =
                 BeltView(
                     belt.holder?.toString(),
@@ -96,7 +97,7 @@ class Hall(
                     ?.let { if (it.a == viewer) it else Rivalry(it.b, it.a, it.bWins, it.aWins, it.draws, it.last) }
                     ?.toView(),
             latest = latest(upToNow, belt, walk.gains),
-            past = seasons.pastSeasons(season).map { seasonView(it, walk.finished[it] ?: RatingTable()) },
+            past = walk.finished.map { (past, itsTable) -> seasonView(past, itsTable) { true } },
             badges = kept.wall,
             progress = highlights.progress(viewer).map { BadgeProgressView(it.kind.key, it.have, it.need) },
         )
@@ -105,6 +106,7 @@ class Hall(
     private fun seasonView(
         season: java.time.YearMonth,
         table: RatingTable,
+        counted: (UUID) -> Boolean,
     ): SeasonView {
         val places = Places.of(table, counted)
         val views =
@@ -157,28 +159,35 @@ class Hall(
                 .toSet()
         val results =
             upToNow.takeLast(LATEST).map { game ->
+                val at = game.endedAt.toString()
                 val winner = game.winner
-                if (winner == null) {
-                    LatestView(game.endedAt.toString(), "draw", game.seats.map { it.userId.toString() }, game.turn)
-                } else {
-                    LatestView(
-                        at = game.endedAt.toString(),
-                        kind = "win",
-                        players = listOf(winner.userId.toString(), game.loser!!.userId.toString()),
-                        turn = game.turn,
-                        change = gains[game.matchId],
-                        beltTaken = (game.endedAt to winner.userId) in taken,
-                    )
-                }
+                game.endedAt to
+                    if (winner == null) {
+                        LatestView(at, "draw", game.seats.map { it.userId.toString() }, game.turn)
+                    } else {
+                        LatestView(
+                            at = at,
+                            kind = "win",
+                            players = listOf(winner.userId.toString(), game.loser!!.userId.toString()),
+                            turn = game.turn,
+                            change = gains[game.matchId],
+                            beltTaken = (game.endedAt to winner.userId) in taken,
+                        )
+                    }
             }
         val handed =
             belt.events.filter { it.change == BeltChange.VACATED }.map {
-                LatestView(it.at.toString(), "belt", listOfNotNull(it.to?.toString(), it.from?.toString()))
+                it.at to LatestView(it.at.toString(), "belt", listOfNotNull(it.to?.toString(), it.from?.toString()))
             }
-        return (results + handed).sortedByDescending { it.at }.take(LATEST)
+        // By the moments themselves; in the same moment the Belt passed on after the game.
+        return (results + handed)
+            .sortedBy { (at, _) -> at }
+            .asReversed()
+            .take(LATEST)
+            .map { (_, line) -> line }
     }
 
-    private fun RatingLine.toPlace(place: Int) = PlaceView(place, userId.toString(), rating, wins, games)
+    private fun RatingLine.toPlace(place: Int) = PlaceView(place, userId.toString(), rating)
 
     private fun Rivalry.toView() =
         RivalryView(
@@ -201,15 +210,8 @@ class Hall(
     }
 }
 
-/** Spec 0141 -- a row's badge: its label and tier only where they are not the badge's own. */
-internal fun Earned.toView(): BadgeView {
-    val badge = toBadge()
-    return BadgeView(
-        badge.key,
-        badge.label.takeIf { it != kind.title },
-        tier.takeIf { it != kind.tier }?.name?.lowercase(),
-    )
-}
+/** A row's badge: its label only where it is not the badge's name. */
+internal fun Earned.toView() = BadgeView(kind.key, label().takeIf { it != kind.title })
 
 /** Spec 0134 -- players still playing their way in, as full rows (one pass over the season for the last games). */
 internal fun qualifyingRows(
@@ -263,7 +265,12 @@ internal fun wallView(
             BadgeWallView(
                 kind.key,
                 holders.map { (who, earned) ->
-                    BadgeHolderView(who.toString(), earned.at.toString(), earned.level.takeIf { it > 0 })
+                    BadgeHolderView(
+                        who.toString(),
+                        earned.at.toString(),
+                        earned.level.takeIf { it > 0 },
+                        earned.run.takeIf { it > 0 },
+                    )
                 },
             )
         }

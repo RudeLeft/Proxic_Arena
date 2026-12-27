@@ -47,6 +47,8 @@ data class Standings(
     val beltDefences: Int = 0,
     /** Spec 0133 — the newest finished games, newest first (at most [LATEST_RESULTS]). */
     val results: List<GameResult> = emptyList(),
+    /** Until when all this holds with no new game (Hall.steadyUntil); not sent. */
+    val until: Instant? = null,
 ) {
     companion object {
         /** Spec 0133 — "Around the Arena" shows the last three results. */
@@ -116,6 +118,7 @@ class StandingsSource(
                 .mapNotNull(::resultOf)
                 .toList()
         built.incrementAndGet()
+        val until = hall.steadyUntil(now)
         val standings =
             Standings(
                 places.podium.map(::record),
@@ -124,8 +127,9 @@ class StandingsSource(
                 belt.defendBy,
                 if (belt.holder != null) belt.defences else 0,
                 results,
+                until,
             )
-        kept.set(Kept(generation, hall.steadyUntil(now), standings))
+        kept.set(Kept(generation, until, standings))
         return standings
     }
 }

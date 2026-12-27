@@ -34,9 +34,11 @@ vi.mock("./shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: held.lobby, setLobby: () => {}, send: () => {} }),
 }));
 
-import HallPage from "./HallPage";
-import { recordDetail, recordValue, type Hall } from "./hall";
+import HallPage from "./hall/HallPage";
+import type { Hall } from "./hall";
+import { recordDetail, recordValue } from "./hall/recordWords";
 import { BADGES } from "./hallBadges";
+import { peopleOf } from "./people";
 
 const NOW = Date.parse("2026-12-15T12:00:00Z");
 const pat = { userId: "u-pat", displayName: "Pat", role: "PLAYER" };
@@ -59,8 +61,8 @@ const NEW = [
 
 function hall(over: Partial<Hall> = {}): Hall {
   return {
-    season: { number: 2, month: "2026-12", endsAt: "2027-01-01T00:00:00Z", places: [] },
-    belt: { holder: null, since: null, defences: 0 },
+    season: { number: 2, month: "2026-12", endsAt: "2027-01-01T00:00:00Z", places: [], games: 0 },
+    belt: { holder: null, since: null, defences: 0, defendBy: null, idleDays: 3 },
     board: [],
     allTime: [],
     qualifying: [],
@@ -143,7 +145,7 @@ describe("spec 0136 · the ten badges from each game's numbers", () => {
 });
 
 describe("spec 0136 · the seven records from each game's numbers", () => {
-  const name = (id: string) => ({ "u-ash": "Ash", "u-dana": "Dana" })[id] ?? "A player";
+  const people = peopleOf([ash, { userId: "u-dana", displayName: "Dana" }]);
   const at = "2026-12-12T21:00:00Z";
   const rec = (key: string, value: number, detail = "") => ({
     key,
@@ -152,6 +154,7 @@ describe("spec 0136 · the seven records from each game's numbers", () => {
     value,
     detail,
     at,
+    from: null,
   });
   it.each([
     [rec("damage-game", 47, "u-ash"), "47", "vs Ash · Dec 12"],
@@ -163,7 +166,7 @@ describe("spec 0136 · the seven records from each game's numbers", () => {
     [rec("biggest-army", 31, "Goblins"), "31 tokens", "Goblins · Dec 12"],
   ])("%o", (record, value, detail) => {
     expect(recordValue(record)).toBe(value);
-    expect(recordDetail(record, name)).toBe(detail);
+    expect(recordDetail(record, people)).toBe(detail);
   });
 
   it("each draws its mark from the page's symbols", async () => {

@@ -701,6 +701,7 @@ private fun Route.databaseRoutes(
             .recover()
 
         startCategoryFill(config, database, lobby.hall)
+        lobby.watchStandings()
 
         startRoomMaintenance(config, database, lobby, lobbyHub.offline, updateWaiting, matchRuntime::isLive)
         val discord = startDiscord(roomService, lobby, config, database) // spec 0155
@@ -808,9 +809,7 @@ private fun lobbyService(
     hub: LobbyHub,
     accountChanges: AccountChanges,
     updateWaiting: UpdateWaiting,
-    // P11-E10 — the Hall's finished games, kept; dropped on a game end, an
-    // account change (the Belt reset and the purge say so too) and a deck
-    // the Hall shows changing (the deck routes are told it in databaseRoutes).
+    // The Hall's finished games, kept (HallCache lists what drops them).
     hallCache: HallCache =
         HallCache
             .of(HallGameSource(database.dataSource())),

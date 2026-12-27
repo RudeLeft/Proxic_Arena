@@ -680,6 +680,17 @@ html:has(main.pa-frame) {
   background: var(--pa-line-soft);
 }
 
+/* The 12 px label above or beside something. */
+.pa-small-label {
+  font-family: var(--pa-text);
+  font-weight: 600;
+  font-size: var(--pa-size-xs);
+  line-height: 1;
+  letter-spacing: var(--pa-track-label);
+  text-transform: uppercase;
+  color: var(--pa-muted);
+}
+
 /* The names of things: rooms, decks, records, badges. */
 .pa-name {
   font-family: var(--pa-card);

@@ -6,10 +6,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const css = readFileSync(new URL("./shell/app.css", import.meta.url), "utf-8").replace(
-  /\/\*[\s\S]*?\*\//g,
-  "",
-);
+const css = ["./hallChips.css", "./hall/hall.css"]
+  .map((sheet) => readFileSync(new URL(sheet, import.meta.url), "utf-8"))
+  .join("\n")
+  .replace(/\/\*[\s\S]*?\*\//g, "");
 
 /**
  * Every rule whose selector names a medallion, with its body: the wall's and

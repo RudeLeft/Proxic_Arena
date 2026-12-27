@@ -7,14 +7,16 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { BELT_DAYS, REMIND_MS, everyDays, latestCard } from "./hall";
+import { REMIND_MS, everyDays } from "./hall/beltWords";
+import { latestCard } from "./hall/recordWords";
+import { peopleOf } from "./people";
 
 const src = __dirname;
 const hallServer = join(__dirname, "../../server/src/main/kotlin/net/barnflix/proxic/hall");
 
 /** The page code (not its tests) and the server's Hall code, with their names. */
 function sources(): { name: string; text: string }[] {
-  const pages = readdirSync(src)
+  const pages = [...readdirSync(src), ...readdirSync(join(src, "hall")).map((f) => `hall/${f}`)]
     .filter((name) => /\.tsx?$/.test(name) && !/\.test\./.test(name))
     .map((name) => ({ name, text: readFileSync(join(src, name), "utf8") }));
   const server = readdirSync(hallServer)
@@ -34,7 +36,8 @@ describe("spec 0142 · the Belt's 3 days, in every word (F-0142-B)", () => {
         .filter(({ line, where }) => {
           // A line about the Belt, or within the Belt's own files.
           return (
-            /belt|defend|idle|hadn't played/i.test(line) || /^(Belt\.kt|hall\.ts):/.test(where)
+            /belt|defend|idle|hadn't played/i.test(line) ||
+            /^(Belt\.kt|hall\/beltWords\.ts):/.test(where)
           );
         })
         // The history of the rule ("it was 7, spec 0048") is not a player's word.
@@ -51,15 +54,18 @@ describe("spec 0142 · the Belt's 3 days, in every word (F-0142-B)", () => {
   });
 
   it("the numbers the words come from: 3 days, reminded one day before", () => {
-    expect(BELT_DAYS).toBe(3);
     expect(REMIND_MS).toBe(86_400_000);
-    expect(everyDays(BELT_DAYS)).toBe("3 days");
+    expect(everyDays(3)).toBe("3 days");
     const belt = readFileSync(join(hallServer, "Belt.kt"), "utf8");
     expect(belt).toMatch(/val IDLE: Duration = Duration\.ofDays\(3\)/);
     expect(
       latestCard(
         { at: "", kind: "belt", players: ["a", "b"], turn: null, change: null, beltTaken: false },
-        (id) => ({ a: "Ash", b: "Pat" })[id]!,
+        peopleOf([
+          { userId: "a", displayName: "Ash" },
+          { userId: "b", displayName: "Pat" },
+        ]),
+        3,
       ).line,
     ).toEqual(["Pat hadn't played for 3 days"]);
   });

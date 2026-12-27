@@ -16,12 +16,14 @@ import { describe, expect, it } from "vitest";
 const here = fileURLToPath(new URL(".", import.meta.url));
 const read = (path: string) => readFileSync(`${here}${path}`, "utf8");
 
-/** Every page file: .tsx under src/ and src/shell/, tests left out (battlefield/ is the game). */
+/** Every page file: .tsx under src/, src/shell/ and src/hall/, tests left out (battlefield/ is the game). */
 const PAGE_FILES = [
   ...readdirSync(here).filter((f) => f.endsWith(".tsx")),
-  ...readdirSync(`${here}shell`)
-    .filter((f) => f.endsWith(".tsx"))
-    .map((f) => `shell/${f}`),
+  ...["shell", "hall"].flatMap((folder) =>
+    readdirSync(`${here}${folder}`)
+      .filter((f) => f.endsWith(".tsx"))
+      .map((f) => `${folder}/${f}`),
+  ),
 ].filter((f) => !/\.test\.tsx$/.test(f));
 
 /** The one panel note allowed, and why: a notice, not explanation. */
@@ -32,7 +34,7 @@ describe("F-0140-A: titles stand alone on every page outside the game", () => {
     for (const page of [
       "LobbyPage.tsx",
       "LobbyChat.tsx",
-      "HallPage.tsx",
+      "hall/HallPage.tsx",
       "DecksPage.tsx",
       "AccountPage.tsx",
       "AccountEmail.tsx",

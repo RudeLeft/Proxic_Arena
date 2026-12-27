@@ -22,7 +22,7 @@ import {
   type PurgeScope,
 } from "./admin";
 import { timesWord } from "./words";
-import { defendText, heldFor } from "./hall";
+import { defendText, heldFor } from "./hall/beltWords";
 
 type Kind = PurgeScope["scope"];
 

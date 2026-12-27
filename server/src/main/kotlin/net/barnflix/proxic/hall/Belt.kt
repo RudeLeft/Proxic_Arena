@@ -7,16 +7,21 @@ import java.util.UUID
 // The Champion's Belt — spec 0018 H4, H7.
 //
 // One title that changes hands in a single game, so a player who seldom
-// plays can still hold something. From BELT_START it belongs to spec
-// 0011's champion (the most wins before then). Whoever beats the holder
-// in a finished game takes it; a win by the holder is a defence. A
-// holder who plays no finished game for 3 days (spec 0142, owner
-// 2026-12-03; spec 0048 made it 7, and it was 14) hands it to the season
-// leader at that moment, so it never sits with somebody who has gone. The
-// three days count from THREE_DAYS_FROM (spec 0142 Amendment 1): what fell
-// due before then fell due after seven days, as it did. An
-// admin reset (spec 0048) leaves it with nobody; the next game's winner
-// takes it.
+// plays can still hold something. From BELT_START it belongs to the player
+// with the most wins before then. Whoever beats the holder in a finished
+// game takes it; a win by the holder is a defence.
+//
+// The holder must finish a game every 3 days (7 days before
+// THREE_DAYS_FROM). When they have not, the Belt passes to the best rated
+// other player of the season who finished a game in the 3 days before. If
+// nobody did, the holder keeps it, still due, until others finish a game;
+// the holder's own next game counts first, as a defence or a loss. Before
+// PLAYING_FROM the Belt went to the season's best rated other player,
+// however long ago they had played.
+//
+// An administrator's reset leaves it with nobody; the next game's winner
+// takes it. Every account counts here, disabled or not: disabling a player
+// never changes who held the Belt.
 
 enum class BeltChange { TAKEN, VACATED, RESET }
 
@@ -56,8 +61,7 @@ data class BeltState(
 class Belt(
     private val games: List<HallGame>,
     private val seasons: Seasons,
-    private val counted: (UUID) -> Boolean,
-    /** Spec 0048 -- when an admin reset it, oldest first. */
+    /** When an admin reset it, oldest first. */
     private val resets: List<Instant> = emptyList(),
     /** When a holder last active then must play by ([dueAt]; a test may give another rule). */
     private val due: (Instant) -> Instant = ::dueAt,
@@ -79,13 +83,15 @@ class Belt(
         val pending = ArrayDeque(resets.filter { !it.isAfter(now) }.sorted())
         for (game in games.filter { !it.endedAt.isBefore(START) && !it.endedAt.isAfter(now) }) {
             resetUpTo(game.endedAt, pending)
-            vacateIfIdle(game.endedAt)
+            passOn { it.isBefore(game.endedAt) }
             play(game)
+            // Overdue with nobody to pass it to: this game's players are there now.
+            if (defendBy()?.isAfter(game.endedAt) == false) passOnAt(game.endedAt)
         }
         resetUpTo(now, pending)
-        vacateIfIdle(now)
+        passOn { !it.isAfter(now) }
         val current = holder
-        val defendBy = current?.let { listOfNotNull(since, lastPlayed[it]).maxOrNull()?.let(due) }
+        val defendBy = defendBy()
         val open = current?.let { listOf(Reign(it, since ?: START, null, reignDefences.toList(), usurped)) }.orEmpty()
         return BeltState(current, since, defences, events.toList(), defendBy, reigns.toList() + open)
     }
@@ -97,7 +103,7 @@ class Belt(
     ) {
         while (pending.isNotEmpty() && pending.first().isBefore(at)) {
             val reset = pending.removeFirst()
-            vacateIfIdle(reset)
+            passOn { !it.isAfter(reset) }
             events += BeltEvent(reset, BeltChange.RESET, holder, null)
             closeReign(reset)
             holder = null
@@ -106,14 +112,13 @@ class Belt(
         }
     }
 
-    /** Spec 0011's champion before the Belt began: most wins, then fewer games, then first there. */
+    /** The champion before the Belt began: most wins, then fewer games, then first there. */
     private fun firstHolder(): UUID? {
         val before = games.filter { it.endedAt.isBefore(START) }
         val wins = before.mapNotNull { it.winner?.userId }.groupingBy { it }.eachCount()
         val played = before.flatMap { game -> game.seats.map { it.userId } }.groupingBy { it }.eachCount()
         val lastWin = before.mapNotNull { game -> game.winner?.let { it.userId to game.endedAt } }.toMap()
         return wins.keys
-            .filter(counted)
             .sortedWith(
                 compareByDescending<UUID> { wins.getValue(it) }
                     .thenBy { played.getValue(it) }
@@ -143,33 +148,34 @@ class Belt(
         }
     }
 
-    /** Hands an idle holder's Belt to the season leader, as often as idleness says (nobody may be ranked). */
-    private fun vacateIfIdle(now: Instant) {
-        while (true) {
-            val current = holder ?: return
-            val active = listOfNotNull(since, lastPlayed[current]).maxOrNull() ?: return
-            val fell = due(active)
-            if (fell.isAfter(now)) return
-            // The leader when it fell due; if nobody had played that season
-            // yet, the leader now. With nobody at all, it stays for now.
-            val (leader, at) =
-                leaderAt(fell, current)?.let { it to fell }
-                    ?: leaderAt(now, current)?.let { it to now }
-                    ?: return
-            take(leader, at, BeltChange.VACATED)
-        }
+    /** When the holder must have finished a game by; null with no holder. */
+    private fun defendBy(): Instant? = holder?.let { listOfNotNull(since, lastPlayed[it]).maxOrNull() }?.let(due)
+
+    /** While the Belt [fell] due, passes it on at the moment it did, as often as that says. */
+    private fun passOn(fell: (Instant) -> Boolean) {
+        do {
+            val at = defendBy()?.takeIf(fell) ?: return
+        } while (passOnAt(at))
     }
 
-    /** The season's leader at [at], other than [holder]: the best rating among those who have played. */
-    private fun leaderAt(
+    /** Passes the Belt on at [at] to the best rated other player it may go to; false when there is nobody. */
+    private fun passOnAt(at: Instant): Boolean {
+        val to =
+            seasons.table(seasons.seasonOf(at), at).best { it.userId != holder && mayReceive(it.userId, at) }
+                ?: return false
+        take(to.userId, at, BeltChange.VACATED)
+        return true
+    }
+
+    /**
+     * Whether [userId] played recently enough to be passed the Belt at [at].
+     * A game exactly three days before is too long ago: the holder's last
+     * opponent played then, and need not have played since.
+     */
+    private fun mayReceive(
+        userId: UUID,
         at: Instant,
-        holder: UUID,
-    ): UUID? =
-        seasons
-            .table(seasons.seasonOf(at), at)
-            .ranked(1, counted)
-            .firstOrNull { it.userId != holder }
-            ?.userId
+    ): Boolean = at.isBefore(PLAYING_FROM) || lastPlayed[userId]?.isAfter(at.minus(IDLE)) == true
 
     private fun take(
         to: UUID,
@@ -199,6 +205,13 @@ class Belt(
 
         /** The rule before [THREE_DAYS_FROM]: seven days (spec 0048; it was 14). */
         val IDLE_BEFORE: Duration = Duration.ofDays(7)
+
+        /**
+         * From this moment the Belt passes on only to somebody who is playing;
+         * hand-overs before it stay as they were made. Set at release: never
+         * earlier than the release itself.
+         */
+        val PLAYING_FROM: Instant = Instant.parse("2026-12-28T07:00:00Z")
 
         /**
          * Spec 0142 Amendment 1 (owner 2026-12-03, "Keep history, 3 days from

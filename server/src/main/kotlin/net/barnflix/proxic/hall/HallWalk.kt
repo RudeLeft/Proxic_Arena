@@ -21,6 +21,8 @@ class HallWalk(
     private val seasons: Seasons,
     private val current: YearMonth,
     private val zone: ZoneId,
+    /** Who is on the boards: a disabled account is not. */
+    private val counted: (UUID) -> Boolean,
 ) {
     /** This season's table, as it stands. */
     var season = RatingTable()
@@ -51,7 +53,7 @@ class HallWalk(
         var label = ""
         var table = RatingTable()
         for (game in games) {
-            // Spec 0142 -- the game's season (one month, or two from December 2026).
+            // The game's season: one month up to November 2026, two months from December 2026.
             val at = seasons.seasonOf(game.endedAt)
             if (at != month) {
                 month?.let { finish(it, table) }
@@ -74,9 +76,15 @@ class HallWalk(
     ) {
         val winner = game.winner?.userId
         val loser = game.loser?.userId
-        // Before the game: the ratings it was played at, and this season's leader (Giant Slayer).
+        // Before the game: the ratings it was played at, and this season's
+        // leader as the board shows them (Giant Slayer).
         val gap = if (winner != null && loser != null) table.line(loser).rating - table.line(winner).rating else 0
-        val leader = if (thisSeason && winner != null) table.ranked(Seasons.RANKED).firstOrNull()?.userId else null
+        val leader =
+            if (thisSeason && winner != null) {
+                table.best { it.games >= Seasons.RANKED && counted(it.userId) }?.userId
+            } else {
+                null
+            }
         gains[game.matchId] = table.play(game)
         allTime.play(game)
         if (thisSeason) seasonGames += game
@@ -109,16 +117,17 @@ class HallWalk(
     val seasonsWon = HashMap<UUID, Int>()
 
     /**
-     * Season badges, for the finished seasons only, at each season's end:
+     * Season badges, for the finished seasons only, at each season's end.
+     * Every account counts, disabled or not: a finished season is kept for good.
      * Season Champion (first), Podium (top three), Wooden Spoon (Last, with
-     * four or more ranked). Spec 0141: Dynasty (a second season won), Perfect
+     * four or more ranked), Dynasty (a second season won), Perfect
      * Season (five games or more and none lost, as the season's table counts
      * them) and Clean Sweep (a played-out win over every other player ranked
      * in that season).
      */
-    fun seasonBadges(counted: (UUID) -> Boolean) {
+    fun seasonBadges() {
         for ((month, table) in finished) {
-            val places = Places.of(table, counted)
+            val places = Places.of(table) { true }
             val ended = seasons.endsAt(month)
             places.podium.firstOrNull()?.let { champion ->
                 counts.ledger.earn(champion.userId, BadgeKind.SEASON_CHAMPION, ended)
@@ -129,9 +138,9 @@ class HallWalk(
             places.podium.forEach { counts.ledger.earn(it.userId, BadgeKind.PODIUM, ended) }
             places.last?.let { counts.ledger.earn(it.userId, BadgeKind.WOODEN_SPOON, ended) }
             table.all
-                .filter { counted(it.userId) && it.games >= Seasons.RANKED && it.losses == 0 }
+                .filter { it.games >= Seasons.RANKED && it.losses == 0 }
                 .forEach { counts.ledger.earn(it.userId, BadgeKind.PERFECT_SEASON, ended) }
-            val ranked = table.ranked(Seasons.RANKED, counted).map { it.userId }
+            val ranked = table.ranked(Seasons.RANKED).map { it.userId }
             val beat = beatenIn[month].orEmpty()
             for (who in ranked) {
                 val others = ranked.filter { it != who }
@@ -302,9 +311,8 @@ class PlayerCounts(
         val wins = winDay[who]?.takeIf { it.first == date }?.second?.plus(1) ?: 1
         winDay[who] = date to wins
         if (wins == HAT_TRICK) ledger.earn(who, BadgeKind.HAT_TRICK, at)
-        // Spec 0141 -- Mono Mage and Grand Slam: the deck's colours, from the
-        // Deck Depot (a deck deleted since has none, and does not count).
-        val colours = winner.deck.colors
+        // Mono Mage and Grand Slam: the deck's colours as it was played.
+        val colours = winner.deck.playedColors
         if (colours != null && colours.length == 1) {
             ledger.earn(who, BadgeKind.MONO_MAGE, at)
             val won = monoColours.getOrPut(who) { HashSet() }

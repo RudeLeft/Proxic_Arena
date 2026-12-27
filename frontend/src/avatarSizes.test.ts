@@ -181,7 +181,7 @@ describe("the five picture sizes (spec 0168, AGENTS UI-008)", () => {
   it("reads every source file, not a list of pages", () => {
     // The pages the old check named are among them, and many more.
     const names = CODE.map((f) => f.name);
-    for (const page of ["LobbyPage.tsx", "HallPage.tsx", "DecksPage.tsx", "AccountPage.tsx"]) {
+    for (const page of ["LobbyPage.tsx", "hall/HallPage.tsx", "DecksPage.tsx", "AccountPage.tsx"]) {
       expect(names).toContain(page);
     }
     expect(names).toContain("battlefield/GameScreen.tsx");
@@ -371,7 +371,7 @@ describe("the five picture sizes (spec 0168, AGENTS UI-008)", () => {
   );
 
   it("the leaderboard's deck icon is the size of the player's picture (owner 2026-10-28)", () => {
-    const source = readFileSync(join(SRC, "HallPage.tsx"), "utf8");
+    const source = readFileSync(join(SRC, "hall", "Leaderboard.tsx"), "utf8");
     const sizes = tags(source, "DeckIcon").map((tag) => attribute(tag, "size"));
     expect(sizes).toEqual(["ICON"]);
   });

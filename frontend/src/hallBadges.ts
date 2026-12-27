@@ -1,46 +1,30 @@
-// The Hall's badges on the page -- spec 0019 (their tooltips), spec 0135 (the
-// badge wall, tiers, and the leaderboard's medallions). Its own module, used
-// by the Hall page and, through hallChips.tsx, Account's "Your Season" (spec
-// 0145): the Lobby and Admin share hall.ts's chunk, and the
-// catalogue is not theirs to download.
+// The Hall's badges on the page: the catalogue, a badge's words, and the wall's
+// order. Its own module, so the Lobby and Admin, which use the Belt's words,
+// don't download the catalogue.
 
 import { gameDate } from "./dates";
-import { type HallBadgeHolder, type HallProgress, type HallWallBadge, type Tier } from "./hall";
-import { capital, numberWord } from "./words";
+import {
+  type HallBadgeHolder,
+  type HallProgress,
+  type HallRowBadge,
+  type HallWallBadge,
+  type Tier,
+} from "./hall";
 
-/**
- * Spec 0114 (W2-151) -- a badge's name on its chip: "On Fire", never the run
- * the server writes after it ("On Fire: 6 wins in a row"), which the
- * tooltip says ({@link badgeTip}). Keeps the chip as short as it was.
- */
-export function badgeName(badge: { key?: string; label?: string | null }): string {
-  // Spec 0141: the server leaves the label out where it is the badge's name.
+/** A badge's name: "On Fire", without the run the server's label adds ("On Fire: 6 wins in a row"). */
+export function badgeName(badge: { key?: string; label?: string | null | undefined }): string {
   const label = badge.label ?? (badge.key ? badgeInfo(badge.key)?.name : undefined) ?? "";
   return label.split(/:| · /)[0]!.trim();
 }
 
-/** Spec 0019 — what a badge means, for its tooltip. */
-export function badgeTip(badge: { key: string; label?: string | null }): string {
-  switch (badge.key) {
-    case "belt":
-      return "Holds the Champion's Belt right now.";
-    case "on-fire": {
-      return `${capital(numberWord(runOf(badge.label ?? "")))} wins in a row (a loss or a draw ends the run).`;
-    }
-    case "giant-slayer":
-      return "Beat the player leading the season, this season.";
-    case "speed-demon":
-      return "Won a game by turn 5 this season.";
-    case "never-conceded":
-      return "Played 10 or more games and never conceded one.";
-    case "deck-master":
-      return "Won with 5 or more different decks.";
-    default:
-      return badgeInfo(badge.key)?.how ?? badge.label ?? badge.key;
-  }
+/** What a badge means, for its note: the catalogue's words, or how long an On Fire run is. */
+export function badgeTip({ key, label, run }: HallRowBadge): string {
+  const wins = key === "on-fire" ? (run ?? label?.match(/\d+/)?.[0]) : undefined;
+  if (wins) return `${wins} wins in a row (a loss or a draw ends the run).`;
+  return badgeInfo(key)?.how ?? label ?? key;
 }
 
-/** Spec 0135 — the tier in words, never colour alone (owner decision 3). */
+/** Owner's choice: a badge's tier is always said in words as well as shown by its ring. */
 export const TIER_WORDS: Record<Tier, string> = {
   common: "Common",
   rare: "Rare",
@@ -50,10 +34,10 @@ export const TIER_WORDS: Record<Tier, string> = {
 
 const TIER_RANK: Record<Tier, number> = { common: 1, rare: 2, epic: 3, legendary: 4 };
 
-/** Spec 0141 — the wall's sections, hardest first. */
+/** The wall's sections, hardest first. */
 const TIER_ORDER: readonly Tier[] = ["legendary", "epic", "rare", "common"];
 
-/** Spec 0135 — one badge: its name, how it is earned, its tier and its symbol (drawn in the page). */
+/** One badge: its name, how it is earned, its tier and its symbol (drawn in the page). */
 interface BadgeInfo {
   key: string;
   name: string;
@@ -63,10 +47,8 @@ interface BadgeInfo {
 }
 
 /**
- * Spec 0141 — all 48 badges, 12 in each tier, in the canvas's order
- * (redesign-1203-8-badges48): Legendary, Epic, Rare, Common, each with its
- * words. "games" levels up: Regular, Veteran, Centurion ({@link GAME_LEVELS}),
- * all Common.
+ * All 48 badges, 12 in each tier, in the wall's order. "games" levels up:
+ * Regular, Veteran, Centurion ({@link GAME_LEVELS}).
  */
 export const BADGES: readonly BadgeInfo[] = [
   // Legendary.
@@ -411,32 +393,32 @@ export const BADGES: readonly BadgeInfo[] = [
   },
 ];
 
-/** Spec 0135 — the "games" badge's levels: games played, name and tier. */
-const GAME_LEVELS: readonly { games: number; name: string; tier: Tier }[] = [
-  { games: 10, name: "Regular", tier: "common" },
-  // Spec 0141: Common at every level (the ring matches its section).
-  { games: 25, name: "Veteran", tier: "common" },
-  { games: 100, name: "Centurion", tier: "common" },
+/** The "games" badge's levels. */
+const GAME_LEVELS: readonly { games: number; name: string }[] = [
+  { games: 10, name: "Regular" },
+  { games: 25, name: "Veteran" },
+  { games: 100, name: "Centurion" },
 ];
+
+/** The level a holder of the "games" badge has reached; undefined for any other badge. */
+export const gamesLevel = (holder: HallBadgeHolder) => GAME_LEVELS[(holder.level ?? 0) - 1];
 
 export function badgeInfo(key: string): BadgeInfo | undefined {
   return BADGES.find((b) => b.key === key);
 }
 
-/** A row badge's tier: the server's, else the catalogue's. */
-export function tierOf(badge: { key: string; tier?: Tier | null | undefined }): Tier {
-  return badge.tier ?? badgeInfo(badge.key)?.tier ?? "common";
+export function tierOf(key: string): Tier {
+  return badgeInfo(key)?.tier ?? "common";
 }
 
-/** Spec 0135 — the badge filters on the wall. */
+/** The wall's filters: Everyone's (all), Mine, Still to Earn. */
 export type WallFilter = "everyone" | "mine" | "todo";
 
-/** Spec 0135 — one medallion on the wall, as the viewer sees it. */
+/** One medallion on the wall, as the viewer sees it. */
 export interface WallEntry {
   info: BadgeInfo;
   /** The name shown: a level's for "games" ("Veteran"). */
   name: string;
-  tier: Tier;
   holders: HallBadgeHolder[];
   /** The viewer's own, if they have it. */
   mine: HallBadgeHolder | null;
@@ -445,31 +427,28 @@ export interface WallEntry {
 }
 
 /**
- * Spec 0135 — the wall, in its order: the viewer's badges first (newest
- * first), then the ones they are closest to, then the rest as listed.
+ * The wall, in its order: the viewer's badges first (newest first), then the
+ * ones they are closest to, then the rest as listed.
  */
 export function wallEntries(
-  hall: { badges?: HallWallBadge[] | undefined; progress?: HallProgress[] | undefined },
+  hall: { badges: HallWallBadge[]; progress: HallProgress[] },
   me: string | null,
 ): WallEntry[] {
-  const holdersOf = new Map((hall.badges ?? []).map((b) => [b.key, b.holders]));
-  const progressOf = new Map((hall.progress ?? []).map((p) => [p.key, p]));
+  const holdersOf = new Map(hall.badges.map((b) => [b.key, b.holders]));
+  const progressOf = new Map(hall.progress.map((p) => [p.key, p]));
   const entries = BADGES.map((info): WallEntry => {
     const holders = holdersOf.get(info.key) ?? [];
     const mine = (me && holders.find((h) => h.userId === me)) || null;
     const raw = progressOf.get(info.key);
     let name = info.name;
-    let tier = info.tier;
-    let progress: WallEntry["progress"] = raw ? { have: raw.have, need: raw.need } : null;
-    if (info.key === "games") {
-      // The level the viewer has; otherwise the first, with the next level's count.
-      const level = GAME_LEVELS[(mine?.level ?? 1) - 1]!;
-      name = level.name;
-      tier = level.tier;
+    const progress: WallEntry["progress"] = raw ? { have: raw.have, need: raw.need } : null;
+    if (info.key === "games" && mine) {
+      // The level the viewer has, and the way to the next.
+      name = gamesLevel(mine)?.name ?? name;
       const next = raw && GAME_LEVELS.find((l) => l.games === raw.need);
-      if (raw && next && mine) progress = { have: raw.have, need: raw.need, next: next.name };
+      if (progress && next) progress.next = next.name;
     }
-    return { info, name, tier, holders, mine, progress };
+    return { info, name, holders, mine, progress };
   });
   const share = (e: WallEntry) =>
     e.progress && e.progress.need > 0 ? e.progress.have / e.progress.need : 0;
@@ -481,52 +460,40 @@ export function wallEntries(
   return [...mine, ...close, ...rest];
 }
 
-/** Spec 0135 — the wall's filters: Everyone's (all), Mine, Still to earn. */
 function filterWall(entries: WallEntry[], filter: WallFilter): WallEntry[] {
   if (filter === "mine") return entries.filter((e) => e.mine);
   if (filter === "todo") return entries.filter((e) => !e.mine);
   return entries;
 }
 
-/** Spec 0135 — "31 of 100", "4 of 5" (digits, as everywhere: spec 0232). */
+/** "4 of 5", "31 of 100 to Centurion". */
 export function progressText(progress: { have: number; need: number; next?: string }): string {
   const count = `${progress.have} of ${progress.need}`;
   return progress.next ? `${count} to ${progress.next}` : count;
 }
 
-/** Spec 0135 — when a player earned a badge, for the hover: "Pat earned it on Nov 3", "Pat: Veteran since Nov 3". */
+/** When a player earned a badge, for the hover: "Pat earned it on Nov 3", "Pat: Veteran since Nov 3". */
 export function earnedText(holder: HallBadgeHolder, name: string): string {
-  const level = holder.level ? GAME_LEVELS[holder.level - 1] : undefined;
+  const level = gamesLevel(holder);
   return level
     ? `${name}: ${level.name} since ${gameDate(holder.at)}`
     : `${name} earned it on ${gameDate(holder.at)}`;
 }
 
-/**
- * Spec 0141 (3A) — the leaderboard's badges: every one, Legendary first, then
- * Epic, Rare, Common (the server's order kept inside a tier: the newest
- * first). No "+N".
- */
-export function rowBadges<T extends { key: string; tier?: Tier | null | undefined }>(
-  badges: T[],
-): T[] {
-  return [...badges].sort((a, b) => TIER_RANK[tierOf(b)] - TIER_RANK[tierOf(a)]);
+/** A player's badges, Legendary first, then Epic, Rare, Common; the order given is kept inside a tier. */
+export function rowBadges<T extends { key: string }>(badges: T[]): T[] {
+  return [...badges].sort((a, b) => TIER_RANK[tierOf(b.key)] - TIER_RANK[tierOf(a.key)]);
 }
 
-/** Spec 0141 — one tier's section of the wall: its badges, in the wall's order, after the filter. */
+/** One tier's section of the wall. */
 interface WallSection {
   tier: Tier;
-  /** How many badges the tier has in all (12). */
+  /** How many badges the tier has in all. */
   count: number;
   entries: WallEntry[];
 }
 
-/**
- * Spec 0141 — the wall in four sections, Legendary to Common, each its
- * badges in the wall's order (earned newest first, then closest, then the
- * rest); the filter works within each section, and a section it leaves
- * empty is not shown.
- */
+/** The wall in sections, Legendary to Common, each in the wall's order; one the filter empties is left out. */
 export function wallSections(entries: WallEntry[], filter: WallFilter): WallSection[] {
   const shown = filterWall(entries, filter);
   return TIER_ORDER.map((tier) => ({
@@ -534,17 +501,4 @@ export function wallSections(entries: WallEntry[], filter: WallFilter): WallSect
     count: BADGES.filter((b) => b.tier === tier).length,
     entries: shown.filter((e) => e.info.tier === tier),
   })).filter((section) => section.entries.length > 0);
-}
-
-/**
- * The run in an On Fire badge's label, whether the server writes it in
- * digits ("On Fire · 5") or words ("On Fire: five wins in a row"); three,
- * the badge's least, when it says neither.
- */
-function runOf(label: string): number {
-  const digits = label.match(/\d+/)?.[0];
-  if (digits) return Number(digits);
-  const words = label.toLowerCase().split(/[^a-z]+/);
-  for (let n = 10; n >= 0; n--) if (words.includes(numberWord(n))) return n;
-  return 3;
 }

@@ -55,7 +55,7 @@ import { AccountPage, DISPLAY_NAME_HINT } from "./AccountPage";
 import { Avatar } from "./avatars";
 import DecksPage from "./DecksPage";
 import { shareDeck } from "./decks";
-import HallPage from "./HallPage";
+import HallPage from "./hall/HallPage";
 import type { Hall } from "./hall";
 import { JoinPage } from "./JoinPage";
 import { ChatPanel } from "./LobbyChat";
@@ -506,10 +506,11 @@ describe("the Hall (W2-055..W2-067, W2-154)", () => {
       number: 3,
       month: "2026-11",
       endsAt: new Date(NOW + 5 * 86_400_000).toISOString(),
+      games: 6,
       places: [
-        { place: 1, userId: pat.userId, rating: 1200, wins: 5, games: 6 },
-        { place: 2, userId: sam.userId, rating: 1100, wins: 4, games: 6 },
-        { place: 3, userId: me.userId, rating: 1000, wins: 3, games: 6 },
+        { place: 1, userId: pat.userId, rating: 1200 },
+        { place: 2, userId: sam.userId, rating: 1100 },
+        { place: 3, userId: me.userId, rating: 1000 },
       ],
     },
     belt: {
@@ -521,12 +522,28 @@ describe("the Hall (W2-055..W2-067, W2-154)", () => {
     },
     board: [row(pat.userId, 1, 2), row(sam.userId, 2, -1)],
     allTime: [],
-    qualifying: [{ userId: me.userId, games: 2, wins: 1 }],
+    qualifying: [
+      { userId: me.userId, games: 2, wins: 1, losses: 1, draws: 0, form: "WL", last: null },
+    ],
     records: [],
-    rivalries: [{ a: pat.userId, b: sam.userId, aWins: 3, bWins: 1, draws: 0 }],
+    rivalries: [
+      {
+        a: pat.userId,
+        b: sam.userId,
+        aWins: 3,
+        bWins: 1,
+        draws: 0,
+        lastWinner: null,
+        lastTurn: null,
+        lastAt: null,
+      },
+    ],
     rival: null,
     latest: [],
     past: [],
+    avatars: {},
+    badges: [],
+    progress: [],
     ...over,
   });
 

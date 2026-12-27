@@ -171,14 +171,14 @@ class HallSeasons0142Test {
         val games = history()
         val seasons = Seasons(games, ZoneOffset.UTC)
         val now = Instant.parse("2026-12-03T23:00:00Z")
-        val sevenDays = Belt(games, seasons, { true }) { it.plus(Duration.ofDays(7)) }.at(now)
-        val asBuilt = Belt(games, seasons, { true }).at(now)
+        val sevenDays = Belt(games, seasons) { it.plus(Duration.ofDays(7)) }.at(now)
+        val asBuilt = Belt(games, seasons).at(now)
         assertEquals(sevenDays.holder, asBuilt.holder)
         assertEquals(sevenDays.events, asBuilt.events)
         assertEquals(sevenDays.reigns, asBuilt.reigns, "reigns: defences, Usurper, Iron Wall, the Belt records")
         assertEquals(sevenDays.defences, asBuilt.defences)
         // The fixture means something: three days all along would have changed it.
-        val threeDays = Belt(games, seasons, { true }) { it.plus(Duration.ofDays(3)) }.at(now)
+        val threeDays = Belt(games, seasons) { it.plus(Duration.ofDays(3)) }.at(now)
         assertTrue(threeDays.events != asBuilt.events, "a pure three-day replay differs")
         // The Hall's Belt records and badges come from those reigns: the same.
         val view = Hall(games, ZoneOffset.UTC) { true }.view(now, id("Pat"))
@@ -252,7 +252,6 @@ class HallSeasons0142Test {
         assertEquals(13, twoMonths.games)
         // Pat won six of the season's 13, Ash seven: Ash first, over both months.
         assertEquals(listOf("Ash", "Pat"), twoMonths.places.map { name(it.userId) })
-        assertEquals(listOf(7, 6), twoMonths.places.map { it.wins })
     }
 
     @Test

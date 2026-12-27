@@ -7,19 +7,25 @@ import javax.sql.DataSource
 // The finished games the Hall of Champions is counted from — spec 0018.
 //
 // Everything the Hall shows is worked out from the record of finished
-// games that is already kept: no table of its own, so the first season
-// counts the games played before the page existed, and nothing can
-// drift out of step with the games themselves. A game counts when it
-// ENDED with Forge's result (spec 0011's rule); an abandoned, failed or
+// games that is already kept (its one table of its own holds the Belt's
+// resets), so the first season counts the games played before the page
+// existed, and nothing can drift out of step with the games themselves. A
+// game counts when it ENDED with Forge's result (spec 0011's rule); an abandoned, failed or
 // administrator-closed game counts for nobody.
 
 /** The deck a player used, as the Hall may show it (spec 0018 H8: name and icon, never cards). */
 data class HallDeck(
-    /** Stable for counting "decks": the deck's id, or its name when the deck has gone. */
+    /**
+     * What counts as one deck: the deck's id, kept with the game; its name
+     * for a game whose deck was deleted before ids were kept.
+     */
     val key: String,
     val name: String,
     val icon: String?,
+    /** The deck's colors now, for its picture; null when it has gone. */
     val colors: String?,
+    /** Its colors as played, for the color badges; [colors] for a game from before they were kept. */
+    val playedColors: String? = colors,
 )
 
 data class HallSeat(
@@ -156,13 +162,14 @@ class HallGameSource(
                 .prepareStatement(
                     """
                     SELECT m.match_id, m.ended_at, m.result_summary, m.started_at,
-                           p.user_id, p.seat_number, p.deck_id, p.deck_name_snapshot, d.icon, d.colors,
+                           p.user_id, p.seat_number, coalesce(p.played_deck_id, p.deck_id), p.deck_name_snapshot, d.icon, d.colors,
                            m.loss_reason,
                            concat_ws(',', n.damage_dealt, n.most_damage_in_turn, n.highest_life, n.lowest_life,
                                      n.life_lost, n.life_gained, n.most_spells_in_turn, n.tokens_created,
                                      n.mulligans, n.life_at_end, n.opponent_life_at_end),
                            concat_ws(',', n.attack_turns, n.most_died_at_once, n.lands_at_end, n.most_basic_types),
-                           d.version IS NULL OR d.version = p.deck_version
+                           d.version IS NULL OR d.version = p.deck_version,
+                           coalesce(p.played_colors, d.colors)
                       FROM match m
                       JOIN match_participant p ON p.match_id = m.match_id
                       LEFT JOIN imported_deck d ON d.deck_id = p.deck_id
@@ -195,6 +202,7 @@ class HallGameSource(
                                             name = name,
                                             icon = rows.getString(9),
                                             colors = rows.getString(10),
+                                            playedColors = rows.getString(PLAYED_COLORS_AT),
                                         ),
                                     numbers = HallNumbers.parse(rows.getString(NUMBERS_AT), rows.getString(BOARD_AT)),
                                     currentDeck = rows.getBoolean(CURRENT_DECK_AT),
@@ -320,3 +328,6 @@ private const val BOARD_AT = 13
 
 /** Spec 0272 -- the column saying the seat played its deck's current version. */
 private const val CURRENT_DECK_AT = 14
+
+/** The deck's colors as played. */
+private const val PLAYED_COLORS_AT = 15

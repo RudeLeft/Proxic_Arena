@@ -25,7 +25,7 @@ vi.mock("./shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: held.lobby, setLobby: () => {}, send: () => {} }),
 }));
 
-import HallPage from "./HallPage";
+import HallPage from "./hall/HallPage";
 
 const hall = (season: number): Hall => ({
   season: {
@@ -35,6 +35,7 @@ const hall = (season: number): Hall => ({
     month: season === 1 ? "2026-11" : "2026-12",
     endsAt: new Date(Date.now() + 86_400_000).toISOString(),
     places: [],
+    games: 0,
   },
   belt: { holder: null, since: null, defences: 0, defendBy: null, idleDays: 3 },
   board: [],
@@ -45,6 +46,9 @@ const hall = (season: number): Hall => ({
   rival: null,
   latest: [],
   past: [],
+  avatars: {},
+  badges: [],
+  progress: [],
 });
 
 const standings = (belt: string | null): Standings => ({ podium: [], last: null, belt });

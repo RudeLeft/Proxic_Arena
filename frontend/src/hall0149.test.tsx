@@ -35,7 +35,8 @@ vi.mock("./shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: held.lobby, setLobby: () => {}, send: () => {} }),
 }));
 
-import HallPage, { BOARD_ROWS } from "./HallPage";
+import HallPage from "./hall/HallPage";
+import { BOARD_PLAYERS } from "./hall/Leaderboard";
 import type { Hall, HallRow } from "./hall";
 
 const NOW = Date.parse("2026-12-15T12:00:00Z");
@@ -64,8 +65,9 @@ function hall(over: Partial<Hall> = {}): Hall {
       lastMonth: "2027-01",
       endsAt: "2027-02-01T00:00:00Z",
       places: [],
+      games: 0,
     },
-    belt: { holder: null, since: null, defences: 0 },
+    belt: { holder: null, since: null, defences: 0, defendBy: null, idleDays: 3 },
     board: [],
     allTime: [],
     qualifying: [],
@@ -159,20 +161,26 @@ describe("spec 0149 (6) · the standings by the season's number", () => {
   it("the number is the server's, whatever the month", async () => {
     await open(
       hall({
-        season: { number: 12, month: "2028-04", endsAt: "2028-06-01T00:00:00Z", places: [] },
+        season: {
+          number: 12,
+          month: "2028-04",
+          endsAt: "2028-06-01T00:00:00Z",
+          places: [],
+          games: 0,
+        },
       }),
     );
     expect(screen.getByRole("heading", { name: "Season 12 Standings" })).toBeTruthy();
   });
 });
 
-describe("spec 0149 (4) · the leaderboard shows five rows, the rest scroll", () => {
+describe("spec 0149 (4) · the leaderboard shows five players, the rest scroll", () => {
   it("eight players: the list ends at the fifth row's foot", async () => {
     drawRows();
     await open(hall({ board: [1, 2, 3, 4, 5, 6, 7, 8].map(row) }));
     const list = screen.getByTestId("hall-board-rows");
     expect(list.querySelectorAll("tbody tr")).toHaveLength(8);
-    expect(BOARD_ROWS).toBe(5);
+    expect(BOARD_PLAYERS).toBe(5);
     // Header 40 + five rows of 60.
     expect(list.style.maxHeight).toBe("340px");
   });
@@ -183,7 +191,7 @@ describe("spec 0149 (4) · the leaderboard shows five rows, the rest scroll", ()
     expect(screen.getByTestId("hall-board-rows").style.maxHeight).toBe("");
   });
 
-  it("players still playing their way in count as rows too", async () => {
+  it("counts players only: a heading row among them is one row more", async () => {
     drawRows();
     await open(
       hall({
@@ -195,22 +203,59 @@ describe("spec 0149 (4) · the leaderboard shows five rows, the rest scroll", ()
           losses: 1,
           draws: 0,
           form: "WL",
+          last: null,
         })),
       }),
     );
     // Three ranked, the "Playing Their Way In" heading row, then three: seven rows.
     const list = screen.getByTestId("hall-board-rows");
     expect(list.querySelectorAll("tbody tr")).toHaveLength(7);
-    expect(list.style.maxHeight).toBe("340px");
+    // Down to the second player under the heading: header 40, six rows of 60.
+    expect(list.style.maxHeight).toBe("400px");
+  });
+
+  it("nobody ranked: the empty line and the heading are not counted as players either", async () => {
+    drawRows();
+    await open(
+      hall({
+        qualifying: [1, 2, 3, 4, 5, 6].map((n) => ({
+          userId: `u-q${n}`,
+          games: 2,
+          wins: 1,
+          losses: 1,
+          draws: 0,
+          form: "WL",
+          last: null,
+        })),
+      }),
+    );
+    // The line, the heading, then five players: header 40, seven rows of 60.
+    expect(screen.getByTestId("hall-board-rows").style.maxHeight).toBe("460px");
   });
 });
 
 describe("spec 0149 (3) · Your rival, one compact pill", () => {
   it("the label beside one pill: You, the score, the rival", async () => {
-    await open(hall({ rival: { a: me.userId, b: pat.userId, aWins: 6, bWins: 16, draws: 0 } }));
+    await open(
+      hall({
+        rival: {
+          a: me.userId,
+          b: pat.userId,
+          aWins: 6,
+          bWins: 16,
+          draws: 0,
+          lastWinner: null,
+          lastTurn: null,
+          lastAt: null,
+        },
+      }),
+    );
     const strip = document.querySelector(".pa-hp-side .pa-hp-rival")!;
     const parts = [...strip.children];
-    expect(parts.map((p) => p.className)).toEqual(["pa-hp-rival-label", "pa-hp-h2h"]);
+    expect(parts.map((p) => p.className)).toEqual([
+      "pa-small-label pa-hp-rival-label",
+      "pa-hp-h2h",
+    ]);
     expect(parts[0]!.textContent).toBe("Your rival");
     const pill = parts[1]!;
     expect([...pill.children].map((c) => c.textContent)).toEqual(["You", "6 to 16", "Pat"]);

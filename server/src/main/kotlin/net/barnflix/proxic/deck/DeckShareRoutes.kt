@@ -26,7 +26,7 @@ fun Route.shareRoutes(
     authorization: DeckAuthorization,
     sharing: DeckSharing,
     deckAccess: DeckAccessListener = DeckAccessListener.NONE,
-    // Spec 0141 (Generous) -- a first share earns a badge: the Hall is read again.
+    // A first share earns Generous, and the last one taken back takes it: the Hall is read again.
     hall: net.barnflix.proxic.hall.HallCache? = null,
 ) {
     // §4.32 — share with a named user.
@@ -129,6 +129,7 @@ fun Route.shareRoutes(
         if (refusal is ShareResult.Rejected) {
             return@delete call.respondError(HttpStatusCode.Forbidden, refusal.code, refusal.detail)
         }
+        hall?.invalidate()
         // §5.51 — AFTER the revocation, because until it lands
         // `canUseDeck` still says yes. A recipient sitting in a
         // lobby, ready, with this deck selected loses both.

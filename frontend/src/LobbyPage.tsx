@@ -35,6 +35,7 @@ import { gameStarting } from "./early";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { EMPTY_LIBRARY, listDecks, type DeckLibrary } from "./decks";
 import { DECKS_KEY, useKept, type KeptData } from "./kept";
+import { BLANK, peopleOf } from "./people";
 import {
   cancelPreparation,
   closeRoom,
@@ -84,7 +85,7 @@ import { JoinVoice, LobbyVoice, OwnRoomVoice, useOwnVoice } from "./LobbyVoice";
 import { tableVoiceUrl, voiceOn } from "./voice";
 import { BeltMark } from "./BeltMark";
 import { gameDay } from "./dates";
-import { remindHolder } from "./hall";
+import { remindHolder } from "./hall/beltWords";
 import { capital, timesWord } from "./words";
 import { LoadFailed } from "./LoadState";
 import { useMinute } from "./useMinute";
@@ -673,7 +674,7 @@ function RoomsColumn({
     ? (lobby.rooms.find((r) => r.roomId === mine.roomId) ?? asListed(mine))
     : null;
 
-  // Spec 0048 — the holder, one day or less before the Belt is due (spec 0142; it was two).
+  // The holder, one day or less before the Belt is due.
   const defendBy = lobby.standings?.beltDefendBy ?? null;
   const remind = holdsBelt(lobby, me) && remindHolder(defendBy, now);
 
@@ -1049,22 +1050,17 @@ export function GameRow({
 }
 
 /**
- * Spec 0133 (5) -- "Around the Arena": the Belt holder, their defences and
- * defend-by date, and the last three finished games, all from STANDINGS
- * (no read of its own, P11-E10), with faces only of players already on the
- * page (P11-E2). A quiet way to the Hall.
+ * "Around the Arena": the Belt holder, their defences and defend-by date, and
+ * the last three finished games, all from STANDINGS. Until it arrives, only the
+ * labels stand: "nobody" and "none" are said only of an answer that came.
  */
 function AroundTheArena({ lobby }: { lobby: LobbyState }) {
   const standings = lobby.standings;
+  const people = peopleOf(lobby.players);
   const holder = standings?.belt ?? null;
-  const nameOf = (userId: string) =>
-    lobby.players.find((p) => p.userId === userId)?.displayName ??
-    lobby.presence.find((p) => p.userId === userId)?.displayName ??
-    null;
-  const holderName = holder ? nameOf(holder) : null;
   const defences = standings?.beltDefences ?? 0;
   const defendBy = standings?.beltDefendBy ?? null;
-  const results = standings?.results ?? [];
+  const results = people.ready ? standings?.results : undefined;
   return (
     <section className="pa-panel pa-around">
       <div className="pa-panel-head">
@@ -1079,7 +1075,7 @@ function AroundTheArena({ lobby }: { lobby: LobbyState }) {
       </div>
       <div className="pa-around-body">
         <div className="pa-around-belt">
-          {holder && holderName ? (
+          {holder ? (
             <>
               <Avatar
                 avatar={avatarOf(lobby, holder)}
@@ -1087,9 +1083,9 @@ function AroundTheArena({ lobby }: { lobby: LobbyState }) {
                 rank={rankOf(lobby, holder)}
               />
               <div>
-                <div className="pa-around-label">Belt holder</div>
+                <div className="pa-small-label">Belt holder</div>
                 <div className="pa-name pa-name-lg pa-around-holder">
-                  {holderName}
+                  {people.start(holder)}
                   <BeltMark />
                 </div>
                 <div className="pa-around-sub">
@@ -1100,19 +1096,19 @@ function AroundTheArena({ lobby }: { lobby: LobbyState }) {
             </>
           ) : (
             <div>
-              <div className="pa-around-label">Belt holder</div>
-              <div className="pa-around-sub">Nobody holds the Belt yet.</div>
+              <div className="pa-small-label">Belt holder</div>
+              <div className="pa-around-sub">{standings ? "Nobody holds the Belt." : BLANK}</div>
             </div>
           )}
         </div>
         <div className="pa-around-latest">
-          <div className="pa-around-label">Latest Games</div>
-          {results.length === 0 ? (
-            <div className="pa-around-sub">No games have finished yet.</div>
+          <div className="pa-small-label">Latest Games</div>
+          {!results?.length ? (
+            <div className="pa-around-sub">{results ? "No games have finished yet." : BLANK}</div>
           ) : (
             <ul className="pa-around-results">
               {results.map((result, index) => {
-                const words = resultWords(result, nameOf);
+                const words = resultWords(result, people);
                 return (
                   <li
                     key={`${result.winner}-${result.loser}-${index}`}
