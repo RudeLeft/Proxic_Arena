@@ -70,6 +70,9 @@ class DeckRules(
         }
     }
 
+    /** The rules when they can be read at once; null while only a worker, in its minutes, could answer. */
+    fun ready(): Document? = built ?: if (poolFile().isFile) document() else null
+
     /** Where this Forge's pool is kept. A new worker revision asks again. */
     private fun poolFile() = File(folder, "pool-r$POOL_REVISION-$forgeCommit.json")
 

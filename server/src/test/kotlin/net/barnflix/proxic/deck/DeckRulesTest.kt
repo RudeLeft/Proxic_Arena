@@ -123,6 +123,24 @@ class DeckRulesTest {
     }
 
     @Test
+    fun `rules wanted at once come from the kept pool, and never wait for the worker`() {
+        val root = folder()
+        var asked = 0
+        val rules =
+            DeckRules(root, {
+                asked++
+                pool
+            }, forgeCommit = "abab")
+        assertNull(rules.ready())
+        assertEquals(0, asked)
+
+        val version = rules.document()!!.version
+        assertEquals(version, rules.ready()!!.version)
+        val restarted = DeckRules(root, { error("the worker was asked") }, forgeCommit = "abab")
+        assertEquals(version, restarted.ready()!!.version)
+    }
+
+    @Test
     fun `no worker means no document, and nothing half-written is kept`() {
         val root = folder()
         assertNull(DeckRules(root, { null }, forgeCommit = "eeee").document())

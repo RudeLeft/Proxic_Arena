@@ -1,5 +1,6 @@
 package net.barnflix.proxic.room
 
+import net.barnflix.proxic.auth.UNIQUE_VIOLATION
 import net.barnflix.proxic.inTransaction
 import java.sql.Connection
 import java.util.UUID
@@ -98,7 +99,7 @@ internal class RoomStore(
         } catch (e: java.sql.SQLException) {
             // §5.5 (V036) — two tabs raced past activeRoomOf: the
             // database's one-room index is the guard.
-            if (e.sqlState == "23505" && e.message.orEmpty().contains("room_member_one_room")) {
+            if (e.sqlState == UNIQUE_VIOLATION && e.message.orEmpty().contains("room_member_one_room")) {
                 throw AlreadySeated()
             }
             throw e

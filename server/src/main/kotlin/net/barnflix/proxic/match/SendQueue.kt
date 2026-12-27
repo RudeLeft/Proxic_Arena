@@ -201,8 +201,8 @@ internal class SendQueue<T : Any>(
 
     companion object {
         /**
-         * Where a queue made without a socket's own scope is emptied (the hub's
-         * tests): Unconfined, so it is written straight away on the offering
+         * Where a queue made without a socket's own scope is emptied:
+         * Unconfined, so it is written straight away on the offering
          * thread while the channel takes it, as before the queue.
          */
         val DIRECT: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)

@@ -78,6 +78,8 @@ data class DeckStops(
 class WorkingDeckCheck(
     dataSource: DataSource,
     private val rules: () -> DeckRules.Document?,
+    /** The rules without a wait ([DeckRules.ready]). */
+    private val ready: () -> DeckRules.Document? = rules,
 ) {
     private val cards = CheckCards(dataSource)
 
@@ -133,10 +135,10 @@ class WorkingDeckCheck(
         tokens: List<WorkingLine>,
     ): List<Brought> = BroughtCards.of(cards.forLines(lines).filterNotNull(), cards, tokens)
 
-    /** [lines] as Put in Deck Depot would keep them: without a sideboard nothing uses. All, when nothing can say. */
+    /** [lines] as Put in Deck Depot would keep them: without a sideboard nothing uses. All, when nothing can say yet. */
     fun kept(lines: List<WorkingLine>): List<WorkingLine> {
         if (lines.none { it.sideboard }) return lines
-        val pool = rules()?.let(DeckPool::of) ?: return lines
+        val pool = ready()?.let(DeckPool::of) ?: return lines
         return if (sideboardUnused(WorkingDeckPut.parsed(lines), pool)) lines.filter { !it.sideboard } else lines
     }
 
