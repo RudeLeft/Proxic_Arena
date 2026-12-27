@@ -23,7 +23,7 @@ import { catchUp, connectLobby, type LobbySocket } from "../lobby/connection";
 import { watchActivity } from "../lobby/activity";
 import { PAGE_RECONNECTED } from "../ui/avatars";
 import { learnAvatars } from "../ui/knownAvatars";
-import { lobbyUrl, takeEarlySocket } from "../early/early";
+import { lobbyUrl, takeEarlySocket } from "../early/lobbySocket";
 
 interface LobbyConnectionValue {
   lobby: LobbyState;

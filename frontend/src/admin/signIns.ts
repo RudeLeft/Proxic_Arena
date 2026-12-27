@@ -1,6 +1,6 @@
 // The Admin page's sign-ins: the attempts read, and grouped by person.
 
-import { primedFetch } from "../early/early";
+import { primedFetch } from "../early/firstReads";
 import { adminRead } from "./adminCall";
 
 export interface SignInEvent {

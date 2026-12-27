@@ -6,7 +6,8 @@
 // to another app (Discord) is seen and mended.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { endEarlyGame, startEarly, takeEarlyGame } from "./early";
+import { startEarly } from "./early";
+import { endEarlyGame, takeEarlyGame } from "./gameSocket";
 import { EMPTY_MATCH, type MatchState } from "../match/state";
 import { MATCH_RESYNC_WAIT_MS, connectMatch } from "../match/connection";
 import { STAYED_MS, pageIsLeaving } from "../shell/pageLife";

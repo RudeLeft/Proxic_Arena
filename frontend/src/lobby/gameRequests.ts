@@ -2,7 +2,7 @@
 // is playing, starting one and abandoning one.
 
 import { apiFetch } from "../account/auth";
-import { primedFetch } from "../early/early";
+import { primedFetch } from "../early/firstReads";
 import { asMatch } from "./readMessages";
 import { call, MALFORMED, JSON_HEADERS, type RoomFailure } from "./request";
 import type { MatchView } from "./state";

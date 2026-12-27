@@ -1,6 +1,6 @@
 // The Admin page's invitations (spec 0014): the list, and sending, sending again and cancelling one.
 
-import { primedFetch } from "../early/early";
+import { primedFetch } from "../early/firstReads";
 import { act } from "./adminAction";
 import { adminAct, adminRead, type Answer } from "./adminCall";
 

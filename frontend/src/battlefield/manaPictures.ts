@@ -10,7 +10,7 @@
 // and only those a game draws. The same bytes, so the same picture.
 //
 // A module of its own, so a page that is not the game (the lobby, while a
-// player sits in a room) can ask for the common ones ahead (early.ts
+// player sits in a room) can ask for the common ones ahead (filesAhead.ts
 // `preloadGame`) without the board's code.
 
 const PICTURES = import.meta.glob<string>("../assets/mana/*.png", {

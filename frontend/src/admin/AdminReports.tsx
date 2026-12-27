@@ -13,7 +13,7 @@ import { arrowKeys } from "../ui/arrowKeys";
 import { LoadFailed, NotLoaded } from "../ui/LoadState";
 import { Notice } from "../ui/Notice";
 import { apiFetch } from "../account/auth";
-import { primedFetch } from "../early/early";
+import { primedFetch } from "../early/firstReads";
 import "../report/report.css";
 import "./adminReports.css";
 

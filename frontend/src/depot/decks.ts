@@ -2,7 +2,7 @@
 // Builder, which puts them here, so there is no upload.
 
 import { apiFetch, heard } from "../account/auth";
-import { primedFetch } from "../early/early";
+import { primedFetch } from "../early/firstReads";
 import { learnAvatars } from "../ui/knownAvatars";
 
 export interface DeckSummary {

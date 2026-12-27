@@ -10,7 +10,7 @@ import { logLine, summarise } from "../report/reportLog";
 import { pageIsLeaving, onPageBack } from "../shell/pageLife";
 import { otherProtocol } from "../base/protocol";
 import { serverIsNewer } from "../shell/updateReload";
-import { arrivedAt } from "../early/early";
+import { arrivedAt } from "../early/gameSocket";
 import type { MatchState } from "./state";
 import { type Arrival, arrive } from "./catchUpQueue";
 
@@ -109,7 +109,7 @@ export function connectMatch(
   options: {
     /**
      * Spec 0122 (P11-E12) -- a connection already opened for this game
-     * (early.ts `takeEarlyGame`), used as the FIRST instead of a new one;
+     * (gameSocket.ts `takeEarlyGame`), used as the FIRST instead of a new one;
      * never for a reconnect. [own] opens the page's own, as [factory] would.
      */
     first?: (url: string, own: () => WebSocket) => WebSocket | null;

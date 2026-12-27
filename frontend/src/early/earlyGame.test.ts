@@ -14,14 +14,9 @@
 // TAKE_WITHIN_MS.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  EARLY_GAME_MARK,
-  TAKE_WITHIN_MS,
-  endEarly,
-  endEarlyGame,
-  startEarly,
-  takeEarlyGame,
-} from "./early";
+import { endEarly, startEarly } from "./early";
+import { EARLY_GAME_MARK, endEarlyGame, takeEarlyGame } from "./gameSocket";
+import { TAKE_WITHIN_MS } from "./replay";
 import { EMPTY_MATCH, type MatchState } from "../match/state";
 import { LATE_MS, SILENCE_MS, connectMatch } from "../match/connection";
 

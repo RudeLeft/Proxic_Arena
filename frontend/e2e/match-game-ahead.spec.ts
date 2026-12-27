@@ -1,7 +1,7 @@
 // PHASE_11 P11-E6 -- the game's code before the game.
 //
 // While a player sits in a room, the game's code and the common mana
-// pictures are fetched ahead (early.ts `preloadGame`, shell/Shell.tsx
+// pictures are fetched ahead (filesAhead.ts `preloadGame`, shell/Shell.tsx
 // `useGameAhead`), so "Start game" opens the game on what the browser
 // already has. A player not in a room fetches none of it. The mana pictures
 // are files of their own (manaPictures.ts, tools/bundle/manaFiles.test.ts),

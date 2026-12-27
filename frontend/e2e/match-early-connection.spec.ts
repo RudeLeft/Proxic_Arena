@@ -78,7 +78,7 @@ function pausesHeard(page: Page): number[] {
   return at;
 }
 
-/** The page says its game came by the early connection (early.ts EARLY_GAME_MARK). */
+/** The page says its game came by the early connection (gameSocket.ts EARLY_GAME_MARK). */
 const tookEarly = (page: Page) =>
   page.evaluate(() => performance.getEntriesByName("pa-game-early").length).catch(() => -1);
 

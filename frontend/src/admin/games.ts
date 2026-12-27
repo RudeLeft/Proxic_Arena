@@ -1,7 +1,7 @@
 // The Admin page's games: the list, their records to download, and how each ended, in words.
 
 import { counted, shortTime } from "../base/words";
-import { primedFetch } from "../early/early";
+import { primedFetch } from "../early/firstReads";
 import { adminRead } from "./adminCall";
 import type { Tone } from "./tone";
 

@@ -24,7 +24,8 @@ import {
 import { forgetAvatars } from "../ui/knownAvatars";
 import { forgetKept } from "../early/kept";
 import { clearLog } from "../report/reportLog";
-import { endEarly, primedFetch, startEarly, whoAnswered } from "../early/early";
+import { endEarly, startEarly, whoAnswered } from "../early/early";
+import { primedFetch } from "../early/firstReads";
 
 interface AuthContextValue {
   state: AuthState;

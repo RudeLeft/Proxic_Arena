@@ -1,6 +1,6 @@
 // The Admin page's numbers: the five tiles and the counts beside the sections.
 
-import { primedFetch } from "../early/early";
+import { primedFetch } from "../early/firstReads";
 import { adminOverviewAddress, dayStart } from "../early/earlyPages";
 import { adminRead } from "./adminCall";
 import type { ServerState } from "./serverState";

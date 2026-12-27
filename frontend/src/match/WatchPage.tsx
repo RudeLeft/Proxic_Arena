@@ -20,7 +20,7 @@ import { watchRoomAnswer } from "../lobby/gameRequests";
 import type { MatchView } from "../lobby/state";
 import { useLobbyConnection } from "../shell/LobbyConnection";
 import { everyWhileShown } from "../base/shownTimer";
-import { endEarlyGame } from "../early/early";
+import { endEarlyGame } from "../early/gameSocket";
 
 /**
  * How often the page asks which game the room is playing: to follow the

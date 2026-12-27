@@ -1,6 +1,6 @@
 // The Admin page's accounts: the list, what can be done to one, and its Last seen words.
 
-import { primedFetch } from "../early/early";
+import { primedFetch } from "../early/firstReads";
 import { agoText } from "../lobby/lobbyView";
 import { learnAvatars } from "../ui/knownAvatars";
 import { act } from "./adminAction";

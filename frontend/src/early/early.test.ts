@@ -8,23 +8,11 @@
 import { readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  FRESH_MS,
-  TAKE_WITHIN_MS,
-  WHO_AM_I,
-  endEarly,
-  forgetAhead,
-  lobbyUrl,
-  preloadGame,
-  gameNotStarted,
-  gameStarting,
-  preloadPages,
-  primedFetch,
-  startEarly,
-  startVisit,
-  takeEarlySocket,
-  whoAnswered,
-} from "./early";
+import { endEarly, startEarly, startVisit, whoAnswered } from "./early";
+import { forgetAhead, preloadGame, gameNotStarted, gameStarting, preloadPages } from "./filesAhead";
+import { FRESH_MS, WHO_AM_I, primedFetch } from "./firstReads";
+import { lobbyUrl, takeEarlySocket } from "./lobbySocket";
+import { TAKE_WITHIN_MS } from "./replay";
 import {
   EARLY_PAGES,
   adminOverviewAddress,

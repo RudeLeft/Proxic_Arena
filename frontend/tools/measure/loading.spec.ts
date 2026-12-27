@@ -196,7 +196,7 @@ interface SocketSeen {
  * early one, `/ws/matches/current` or `/ws/matches/watch/...`, or the page's
  * own `/ws/matches/<id>`), when it was made, opened, and its first board;
  * `gameEarly` 1 when the page says its game came by the early connection
- * (early.ts marks `pa-game-early`, EARLY_GAME_MARK), else 0; and the lobby
+ * (gameSocket.ts marks `pa-game-early`, EARLY_GAME_MARK), else 0; and the lobby
  * connection's made, open and list of players (E2's avatars wait on it).
  */
 async function socketTimes(page: Page, from = 0): Promise<Record<string, number | null>> {

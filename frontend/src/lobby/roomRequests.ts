@@ -6,7 +6,7 @@
 // overwriting a change this page never saw.
 
 import { apiFetch, NETWORK_FAILURE } from "../account/auth";
-import { primedFetch } from "../early/early";
+import { primedFetch } from "../early/firstReads";
 import { asFilled } from "../base/read";
 import { asRoom } from "./readMessages";
 import { call, MALFORMED, JSON_HEADERS, type RoomFailure } from "./request";

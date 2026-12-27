@@ -96,7 +96,7 @@ export function connectLobby(
     onReopen?: () => void;
     delays?: readonly number[];
     /**
-     * P11-E5 -- a connection already opened for [url] (early.ts
+     * P11-E5 -- a connection already opened for [url] (lobbySocket.ts
      * `takeEarlySocket`), used as the first instead of a new one; its
      * earlier events arrive once the listeners are on. Never for a reconnect.
      */

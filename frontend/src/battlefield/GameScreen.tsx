@@ -73,7 +73,7 @@ import { settleCatchUp } from "../match/catchUpQueue";
 import { connectMatch, type MatchSocket, matchUrl } from "../match/connection";
 import { abandonMatch, stillInGame } from "../lobby/gameRequests";
 import type { MatchView } from "../lobby/state";
-import { endEarlyGame, takeEarlyGame } from "../early/early";
+import { endEarlyGame, takeEarlyGame } from "../early/gameSocket";
 import {
   resultText,
   SERVER_UPDATE_LINE,

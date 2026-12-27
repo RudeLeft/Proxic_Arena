@@ -3,7 +3,7 @@
 // who needs a room first are here too.
 
 import { useCallback, useEffect, useState } from "react";
-import { gameNotStarted, gameStarting } from "../early/early";
+import { gameNotStarted, gameStarting } from "../early/filesAhead";
 import { adoptRoom, gameNews } from "./reduce";
 import {
   cancelPreparation,

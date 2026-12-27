@@ -13,7 +13,8 @@ import { logLine } from "../report/reportLog";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../account/AuthContext";
-import { preloadGame, preloadPages, startVisit } from "../early/early";
+import { startVisit } from "../early/early";
+import { preloadGame, preloadPages } from "../early/filesAhead";
 import { NoticeStack } from "./NoticeStack";
 import { SIGN_OUT_FAILED } from "./notices";
 import type { ConnectionState } from "../lobby/state";
@@ -35,7 +36,7 @@ const PRELOAD_AFTER_MS = 1_000;
  * (measured: with one second, a slow-4G reload of the room 1-2 s after
  * arriving took 384 -> 751 ms in Chromium, 609 -> 1,451 in WebKit). Players
  * sit in a room far longer while they choose decks; once Start match is
- * pressed nothing more is fetched ahead (early.ts `gameStarting`).
+ * pressed nothing more is fetched ahead (filesAhead.ts `gameStarting`).
  */
 const GAME_AHEAD_AFTER_MS = 3_000;
 
@@ -82,7 +83,7 @@ function PageStack() {
  * P11-E6 -- while the player sits in a room (on any page), the game's code
  * and the common mana pictures are fetched ahead, one file at a time, a few
  * seconds after the page's load, so "Start match" opens the game on what
- * the browser already has. Once per page (early.ts `preloadGame`).
+ * the browser already has. Once per page (filesAhead.ts `preloadGame`).
  */
 export function useGameAhead(inRoom: boolean): void {
   useEffect(() => {

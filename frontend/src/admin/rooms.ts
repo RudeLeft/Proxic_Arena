@@ -2,7 +2,7 @@
 
 import { minutesLeft } from "../base/dates";
 import { shortTime } from "../base/words";
-import { primedFetch } from "../early/early";
+import { primedFetch } from "../early/firstReads";
 import type { DirectoryRoom } from "../lobby/state";
 import { act } from "./adminAction";
 import { adminRead } from "./adminCall";

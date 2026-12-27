@@ -160,6 +160,11 @@
         "frontend/src/match/delta.ts",
         "frontend/src/base/protocol.ts",
         "frontend/src/early/early.ts",
+        "frontend/src/early/filesAhead.ts",
+        "frontend/src/early/firstReads.ts",
+        "frontend/src/early/gameSocket.ts",
+        "frontend/src/early/lobbySocket.ts",
+        "frontend/src/early/replay.ts",
         "frontend/src/early/earlyPages.ts",
         "frontend/src/match/GamePage.tsx",
         "frontend/src/match/WatchPage.tsx"
