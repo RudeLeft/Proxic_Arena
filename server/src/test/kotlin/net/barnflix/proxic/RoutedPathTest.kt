@@ -36,7 +36,7 @@ class RoutedPathTest {
     fun `nothing decides by the address as it was sent`() {
         // The body limit reads it as sent on purpose: an address written
         // another way gets the smaller limit, never the larger one.
-        val mayRead = setOf("RoutedPath.kt", "Limits.kt", "DeckUpload.kt")
+        val mayRead = setOf("RoutedPath.kt", "BodySizeLimit.kt", "DeckUpload.kt")
         val others =
             File("src/main/kotlin")
                 .walkTopDown()
