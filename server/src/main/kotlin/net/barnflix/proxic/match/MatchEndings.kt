@@ -153,6 +153,24 @@ internal class MatchEndings(
     }
 
     /**
+     * [abandoned], then its worker stopped, in that order. Stopping it fails a
+     * start still waiting for the first turn, and the first ending written is
+     * the one the players are told: they read "The Game Did Not Start" for a
+     * game somebody had just ended.
+     */
+    fun endedOnPurpose(
+        match: Match,
+        running: LiveMatch?,
+        awaySeat: Int? = null,
+    ) {
+        try {
+            abandoned(match, awaySeat)
+        } finally {
+            running?.worker?.stop()
+        }
+    }
+
+    /**
      * Spec 0056 — the server is stopping under a game (an update, a
      * restart). NOT a result: FAILED_RUNTIME with SERVER_RESTARTED and no
      * summary, exactly as MatchRecovery writes at the next start, and the

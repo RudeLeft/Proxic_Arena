@@ -28,22 +28,24 @@ private const val FIRST_NUMBER = 3
 internal class MatchRecords(
     private val dataSource: DataSource,
 ) {
-    /** §6.17 — Forge reached the running milestone. */
+    /**
+     * §6.17 — Forge reached the running milestone. False: the match was ended
+     * while it started, and stays ended.
+     */
     fun recordRunning(
         matchId: UUID,
         at: Instant,
-    ) {
+    ): Boolean =
         dataSource.connection.use { connection ->
             connection
                 .prepareStatement(
-                    "UPDATE match SET status = 'RUNNING', started_at = ? WHERE match_id = ?",
+                    "UPDATE match SET status = 'RUNNING', started_at = ? WHERE match_id = ? AND status = 'LAUNCHING'",
                 ).use {
                     it.setTimestamp(1, java.sql.Timestamp.from(at))
                     it.setObject(2, matchId)
-                    it.executeUpdate()
+                    it.executeUpdate() == 1
                 }
         }
-    }
 
     /** §6.15 — it did not start, and the reason is kept. */
     fun recordFailure(

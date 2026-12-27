@@ -69,8 +69,7 @@ class MatchRuntime(
                 {
                     LogContext.withFields(LogContext.MATCH_ID to id.toString()) {
                         runCatching {
-                            live.remove(id)?.worker?.stop()
-                            endings.abandoned(game.match, awaySeat)
+                            endings.endedOnPurpose(game.match, live.remove(id), awaySeat)
                         }.onFailure {
                             log.errorCoded(
                                 "GAME_NOT_ENDED",
@@ -178,7 +177,14 @@ class MatchRuntime(
         val result = worker.start(seats)
         when (result) {
             is WorkerStart.Running -> {
-                records.recordRunning(match.matchId, clock())
+                if (!records.recordRunning(match.matchId, clock())) {
+                    // Ended while it started, perhaps before there was a worker to stop. Off the
+                    // list first: a listed game's worker that stops is a second ending.
+                    live.remove(match.matchId)
+                    worker.stop()
+                    log.info("match ${match.matchId}: the worker started; the match had already ended")
+                    return WorkerStart.Failed("MATCH_ENDED", "The match ended while it started.")
+                }
                 log.info("match ${match.matchId}: RUNNING at turn ${result.turn}")
                 // Spec 0067 — before the lobby hears it: its room's card
                 // then offers Spectate rather than "Starting...".
@@ -333,8 +339,7 @@ class MatchRuntime(
      * and the room are put right either way.
      */
     override fun abandon(match: Match) {
-        live.remove(match.matchId)?.worker?.stop()
-        endings.abandoned(match)
+        endings.endedOnPurpose(match, live.remove(match.matchId))
     }
 
     /** Its worker is alive: being played on this server now (spec 0047: may be watched). */

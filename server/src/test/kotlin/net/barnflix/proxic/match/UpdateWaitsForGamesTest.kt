@@ -287,6 +287,140 @@ class UpdateWaitsForGamesTest {
     }
 
     /**
+     * A game ended on purpose while it still starts (no first turn yet) is
+     * told as that, never as a start that failed. The end is written while
+     * the worker still runs: stopping it is what fails the waiting start.
+     */
+    @Test
+    fun `a game ended while it starts is not a failed start`() {
+        val (room, setupId) = preparedRoom()
+        source().connection.use { connection ->
+            connection
+                .prepareStatement(
+                    "INSERT INTO deck_entry (deck_id, line_number, quantity, card_name, source_text, " +
+                        "resolution_status) SELECT deck_id, 1, 60, 'Mountain', '60 Mountain', 'RESOLVED' " +
+                        "FROM imported_deck",
+                ).use { it.executeUpdate() }
+        }
+        val launched = assertIs<LaunchResult.Launched>(launcher().launch(setupId, room.hostUserId))
+        val matchId = launched.match.matchId
+        val scratch =
+            java.nio.file.Files
+                .createTempDirectory("proxic-end-early")
+                .toFile()
+        val heard = java.io.File(scratch, "heard.txt")
+        // It greets, and then never says the game has started.
+        val jar =
+            ImpostorWorker.jar(
+                scratch,
+                greeting =
+                    "{\"protocolVersion\":${net.barnflix.proxic.BuildInfo.PROTOCOL_VERSION}," +
+                        "\"type\":\"WORKER_READY\"," +
+                        "\"forgeCommit\":\"${net.barnflix.proxic.BuildInfo.FORGE_COMMIT}\"}",
+            )
+        val rooms = RoomService(source(), DeckAuthorization(source()))
+        val announced = java.util.concurrent.CopyOnWriteArrayList<String>()
+        val workerUpWhenTold = java.util.concurrent.CopyOnWriteArrayList<Boolean>()
+
+        fun workerUp() =
+            ImpostorWorker.pidOf(heard)?.let { pid -> ProcessHandle.of(pid).map { it.isAlive }.orElse(false) } ?: false
+        val runtime =
+            MatchRuntime(
+                source(),
+                config().copy(
+                    forgeWorkerJar = jar.path,
+                    forgeResRoot = heard.path,
+                    dataRoot = java.io.File(scratch, "data").path,
+                ),
+                announcer = { match, code, _, _ ->
+                    announced += "${match.status} $code"
+                    workerUpWhenTold += workerUp()
+                },
+                rooms = rooms,
+            )
+        val starting = Thread { runtime.beginBlocking(launched.match) }
+        try {
+            starting.start()
+            val deadline = System.currentTimeMillis() + 30_000
+            while (System.currentTimeMillis() < deadline && ImpostorWorker.linesHeard(heard).isEmpty()) Thread.sleep(50)
+            assertTrue(workerUp(), "the impostor never started")
+
+            runtime.abandon(launched.match)
+            starting.join(30_000)
+
+            assertEquals(false, starting.isAlive, "the start still waits")
+            assertEquals(Triple("TERMINATED", null, null), matchRow(matchId))
+            assertEquals(listOf("TERMINATED null"), announced.toList(), "the players were told something else")
+            assertEquals(listOf(true), workerUpWhenTold.toList(), "the worker was stopped before the end was written")
+            assertEquals(RoomStatus.OPEN, rooms.find(room.roomId)!!.status)
+            assertEquals(false, workerUp(), "the worker outlived the end")
+        } finally {
+            runtime.stopAll()
+            starting.join(10_000)
+            scratch.deleteRecursively()
+        }
+    }
+
+    /**
+     * Ended before its worker exists, so there is none to stop: the worker
+     * that starts afterwards is stopped, and the match stays ended.
+     */
+    @Test
+    fun `a game ended before its worker exists does not start after all`() {
+        val (room, setupId) = preparedRoom()
+        source().connection.use { connection ->
+            connection
+                .prepareStatement(
+                    "INSERT INTO deck_entry (deck_id, line_number, quantity, card_name, source_text, " +
+                        "resolution_status) SELECT deck_id, 1, 60, 'Mountain', '60 Mountain', 'RESOLVED' " +
+                        "FROM imported_deck",
+                ).use { it.executeUpdate() }
+        }
+        val launched = assertIs<LaunchResult.Launched>(launcher().launch(setupId, room.hostUserId))
+        val scratch =
+            java.nio.file.Files
+                .createTempDirectory("proxic-end-first")
+                .toFile()
+        val heard = java.io.File(scratch, "heard.txt")
+        val version = net.barnflix.proxic.BuildInfo.PROTOCOL_VERSION
+        val jar =
+            ImpostorWorker.jar(
+                scratch,
+                greeting =
+                    "{\"protocolVersion\":$version,\"type\":\"WORKER_READY\"," +
+                        "\"forgeCommit\":\"${net.barnflix.proxic.BuildInfo.FORGE_COMMIT}\"}",
+                afterStart = listOf("{\"protocolVersion\":$version,\"type\":\"GAME_STARTED\",\"turn\":1}"),
+            )
+        val rooms = RoomService(source(), DeckAuthorization(source()))
+        val announced = java.util.concurrent.CopyOnWriteArrayList<String>()
+        val runtime =
+            MatchRuntime(
+                source(),
+                config().copy(
+                    forgeWorkerJar = jar.path,
+                    forgeResRoot = heard.path,
+                    dataRoot = java.io.File(scratch, "data").path,
+                ),
+                announcer = { match, code, _, _ -> announced += "${match.status} $code" },
+                rooms = rooms,
+            )
+        try {
+            runtime.abandon(launched.match)
+            assertIs<WorkerStart.Failed>(runtime.beginBlocking(launched.match))
+
+            val pid = kotlin.test.assertNotNull(ImpostorWorker.pidOf(heard), "the impostor never started")
+            assertEquals(false, ProcessHandle.of(pid).map { it.isAlive }.orElse(false), "a worker with no game")
+            assertEquals(Triple("TERMINATED", null, null), matchRow(launched.match.matchId))
+            assertEquals(listOf("TERMINATED null"), announced.toList())
+            assertEquals(0, runtime.runningCount)
+            assertEquals(RoomStatus.OPEN, rooms.find(room.roomId)!!.status)
+        } finally {
+            runtime.stopAll()
+            scratch.deleteRecursively()
+        }
+    }
+
+    /**
      * Spec 0146 — the safety net, through the real runtime and a real
      * process: told to stop while a game runs, the server switches the
      * hold on and waits (here a 1-second cap; 2 hours in production) before
