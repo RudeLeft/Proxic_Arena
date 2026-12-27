@@ -526,7 +526,7 @@ chooses their own password. The Admin page has no way to set a password
   `docker-compose.local.yml` names it, empty unless the shell sets it;
   `scripts/check-test-switch.py` keeps it out of production), every email
   is written to that folder as a text file instead of being sent
-  (`TestMailer`, `auth/Mailer.kt`), once an email account is set up, so a
+  (`TestMailer`, `auth/TestMailer.kt`), once an email account is set up, so a
   real-click run can follow a confirmation or reset link.
 
 ---
