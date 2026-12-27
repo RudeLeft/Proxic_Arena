@@ -16,15 +16,11 @@ import { describe, expect, it } from "vitest";
 const here = fileURLToPath(new URL(".", import.meta.url));
 const read = (path: string) => readFileSync(`${here}${path}`, "utf8");
 
-/** Every page file: .tsx under src/, src/shell/ and src/hall/, tests left out (battlefield/ is the game). */
-const PAGE_FILES = [
-  ...readdirSync(here).filter((f) => f.endsWith(".tsx")),
-  ...["shell", "hall"].flatMap((folder) =>
-    readdirSync(`${here}${folder}`)
-      .filter((f) => f.endsWith(".tsx"))
-      .map((f) => `${folder}/${f}`),
-  ),
-].filter((f) => !/\.test\.tsx$/.test(f));
+/** Every page file: .tsx in any folder under src/, tests and search/ left out (battlefield/ is the game). */
+const PAGE_FILES = readdirSync(here, { recursive: true, encoding: "utf8" })
+  .map((f) => f.replace(/\\/g, "/"))
+  .filter((f) => f.endsWith(".tsx") && !/^(battlefield|search)\//.test(f))
+  .filter((f) => !/\.test\.tsx$/.test(f));
 
 /** The one panel note allowed, and why: a notice, not explanation. */
 const ALLOWED_NOTE = `<span className="pa-panel-note pa-chat-unread">`;

@@ -45,7 +45,7 @@ import {
   type Vocabulary,
 } from "./search/types";
 import { usePutAway } from "./usePutAway";
-import { capital, COLOUR_NAMES, counted, thousands, WUBRG } from "./words";
+import { capital, COLOUR_NAMES, counted, thousands, WUBRG } from "./base/words";
 
 /** A Scryfall word ("modal_dfc", "draft_innovation") as the Windows app shows it. */
 const words = (s: string) => s.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());

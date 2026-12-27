@@ -14,7 +14,7 @@ import { CardWords } from "./cardPicture";
 import { SharpCard, closeUpOf, fetchAhead } from "./closeUp";
 import type { DeckEntryView } from "./decks";
 import { usePageWindow } from "./pageWindow";
-import { counted } from "./words";
+import { counted } from "./base/words";
 
 export function CardZoom({
   cards,

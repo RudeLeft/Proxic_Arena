@@ -5,8 +5,8 @@
 // to hand to Claude, and Delete. Administrators only (the game record in a
 // report holds both players' hidden cards).
 
-import { gameDateTime, gameTime } from "./dates";
-import { andList } from "./words";
+import { gameDateTime, gameTime } from "./base/dates";
+import { andList } from "./base/words";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Ask } from "./Ask";
 import { arrowKeys } from "./arrowKeys";

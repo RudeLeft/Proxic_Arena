@@ -5,7 +5,7 @@
 
 import type { Decision, DecisionAbout } from "./match";
 import type { MatchView } from "./lobby";
-import { andList, article, capital, lowerFirst, numberWord, orList } from "./words";
+import { andList, article, capital, lowerFirst, numberWord, orList } from "./base/words";
 import { fitted } from "./battlefield/actFit";
 
 /**

@@ -21,7 +21,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { paced } from "./motion";
 import { COLOUR } from "./colours";
 import { T } from "./lookValues";
-import { signed } from "../words";
+import { signed } from "../base/words";
 
 /** What a card's number says: power, the toughness it has left, loyalty. */
 export interface Size {

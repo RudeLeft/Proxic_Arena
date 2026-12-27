@@ -17,11 +17,11 @@ import { primedFetch } from "./early";
 import { REACTIONS } from "./chatEmoji";
 import { onPageBack, pageIsLeaving } from "./pageLife";
 import { AVATAR_NAME } from "./knownAvatars";
-import { otherProtocol } from "./protocol";
-import { asFilled } from "./read";
+import { otherProtocol } from "./base/protocol";
+import { asFilled } from "./base/read";
 import { serverIsNewer } from "./updateReload";
-import { minutesLeft } from "./dates";
-import { countWords } from "./words";
+import { minutesLeft } from "./base/dates";
+import { countWords } from "./base/words";
 
 /** A game's chat in the page (and, spec 0158, the most of it a page is sent again). */
 const MAX_CHAT_LINES = 200;

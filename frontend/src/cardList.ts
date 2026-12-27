@@ -9,10 +9,10 @@
 // goes fine.
 
 import { alertReading } from "./alertReading";
-import { gameDate, gameTime } from "./dates";
+import { gameDate, gameTime } from "./base/dates";
 import type { Tone } from "./admin";
 import { adminAct, adminRead, num, str } from "./adminCall";
-import { andList, thousands } from "./words";
+import { andList, thousands } from "./base/words";
 
 export interface CardListState {
   /** The server checks Scryfall at all. */

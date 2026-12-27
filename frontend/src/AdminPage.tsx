@@ -15,8 +15,8 @@
 // administrator can change accounts; that was decided, not missed.
 
 import { Sign } from "./Sign";
-import { gameDateTime, gameTime } from "./dates";
-import { andList, counted } from "./words";
+import { gameDateTime, gameTime } from "./base/dates";
+import { andList, counted } from "./base/words";
 import { arrowKeys } from "./arrowKeys";
 import { Ask } from "./Ask";
 import { LoadFailed, NotLoaded } from "./LoadState";

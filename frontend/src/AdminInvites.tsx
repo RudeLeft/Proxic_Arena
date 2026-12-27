@@ -8,8 +8,8 @@
 // person is in Accounts now); only Waiting and Expired are shown. The
 // database keeps every invitation.
 
-import { gameDay, gameTime } from "./dates";
-import { shortTime } from "./words";
+import { gameDay, gameTime } from "./base/dates";
+import { shortTime } from "./base/words";
 import {
   useEffect,
   useId,

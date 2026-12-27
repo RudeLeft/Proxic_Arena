@@ -11,7 +11,7 @@
 import { sameProps } from "./sameProps";
 import { memo } from "react";
 import type { CSSProperties } from "react";
-import { manaTextParts } from "../words";
+import { manaTextParts } from "../base/words";
 import { symbolUrl } from "./manaPictures";
 
 export { symbolUrl };

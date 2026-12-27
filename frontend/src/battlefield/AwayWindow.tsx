@@ -6,7 +6,7 @@
 
 import type { ReactNode } from "react";
 import { WindowActions, WindowButton, WindowHead, WindowShell } from "./GameWindow";
-import { countWords } from "../words";
+import { countWords } from "../base/words";
 
 export function AwayWindow({
   name,

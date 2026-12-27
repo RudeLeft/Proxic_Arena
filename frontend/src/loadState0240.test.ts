@@ -6,11 +6,11 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const pages = [".", "shell"].flatMap((folder) =>
-  readdirSync(join("src", folder))
-    .filter((name) => /\.tsx$/.test(name) && !name.includes(".test."))
-    .map((name) => ({ name, text: readFileSync(join("src", folder, name), "utf8") })),
-);
+const pages = readdirSync("src", { recursive: true, encoding: "utf8" })
+  .map((name) => name.replace(/\\/g, "/"))
+  .filter((name) => !/^(battlefield|search)\//.test(name))
+  .filter((name) => /\.tsx$/.test(name) && !name.includes(".test."))
+  .map((name) => ({ name, text: readFileSync(join("src", name), "utf8") }));
 
 /** What is wrong with a page's words for a failed read. */
 export function ownFailures(text: string): string[] {

@@ -17,7 +17,7 @@ import { CompareMark } from "./CompareMark";
 import { CardPicture } from "./cardPicture";
 import { bandsOf, type DeckEntryView } from "./decks";
 import { pictureOf } from "./printingPick";
-import { counted } from "./words";
+import { counted } from "./base/words";
 import type { BroughtCard, FormatCheck, LineCard, WorkingLine } from "./workingDecks";
 
 /** One line as the column shows it. */

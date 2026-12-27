@@ -8,7 +8,7 @@ import { login } from "./auth";
 import { ICON_SHEETS } from "./deckIcons";
 import { displayNameMissing, MAX_DISPLAY_NAME, passwordMissing, passwordRule } from "./fieldChecks";
 import { badgeName, badgeTip } from "./hallBadges";
-import { gameDay } from "./dates";
+import { gameDay } from "./base/dates";
 import { defendText, everyDays, heldFor, timeLeft } from "./hall/beltWords";
 import {
   EMPTY_LOBBY,

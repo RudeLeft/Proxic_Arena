@@ -24,7 +24,7 @@ import { COMPARE_FULL, type Compared } from "./compare";
 import { CompareMark } from "./CompareMark";
 import { LoadFailed } from "./LoadState";
 import { canFlip, PrintingArt } from "./PrintingArt";
-import { counted } from "./words";
+import { counted } from "./base/words";
 import type { WorkingLine } from "./workingDecks";
 
 /** Decision 141 Q1's words; check-wording.py has a colon where the paper had a dash. */

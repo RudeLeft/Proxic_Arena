@@ -3,7 +3,7 @@
 
 import type { SeenHand, SeenSince, SnapshotCard } from "../match";
 import { counterName } from "./Board";
-import { capital, someWords } from "../words";
+import { capital, someWords } from "../base/words";
 
 /** Spec 0215 -- "sideboard": your own, from the Sideboard tile (nothing to choose). */
 export type ZoneName = "graveyard" | "exile" | "hand" | "sideboard";

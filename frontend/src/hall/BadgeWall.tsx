@@ -1,6 +1,6 @@
 import { memo, useState, type CSSProperties } from "react";
 import { Avatar } from "../avatars";
-import { gameDate } from "../dates";
+import { gameDate } from "../base/dates";
 import type { Hall } from "../hall";
 import {
   TIER_WORDS,
@@ -13,8 +13,8 @@ import {
 } from "../hallBadges";
 import { Glyph } from "../hallSymbols";
 import { ICON } from "../pictureSizes";
-import type { People } from "../people";
-import { countWords } from "../words";
+import type { People } from "../base/people";
+import { countWords } from "../base/words";
 
 const FILTERS: { value: WallFilter; label: string }[] = [
   { value: "everyone", label: "Everyone's" },

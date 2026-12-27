@@ -10,7 +10,7 @@
 // W-06's rule: nothing is answered without the player's click).
 
 import type { Decision, Snapshot, SnapshotCard } from "../match";
-import { capital, ordinalWord } from "../words";
+import { capital, ordinalWord } from "../base/words";
 
 /** One answer to a question still to come. */
 export type PlanStep =

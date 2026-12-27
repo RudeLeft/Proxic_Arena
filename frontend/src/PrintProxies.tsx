@@ -31,7 +31,7 @@ import {
   type SheetLayout,
   type Ticks,
 } from "./proxyPrint";
-import { andList, counted } from "./words";
+import { andList, counted } from "./base/words";
 
 /** How often the window asks how the job is getting on. */
 const POLL_MS = 400;

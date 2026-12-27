@@ -2,7 +2,7 @@
 
 import { RANKED_GAMES, type Hall, type HallRowBadge } from "../hall";
 import { gamesLevel } from "../hallBadges";
-import { countWords } from "../words";
+import { countWords } from "../base/words";
 import { ratingText } from "./recordWords";
 
 export type SeasonFacts =

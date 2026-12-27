@@ -6,10 +6,10 @@
 // (Decision 144 q4 B), beside the card list's.
 
 import { alertReading } from "./alertReading";
-import { gameDate, gameTime } from "./dates";
+import { gameDate, gameTime } from "./base/dates";
 import type { Tone } from "./admin";
 import { adminAct, adminRead, num, str } from "./adminCall";
-import { counted, thousands } from "./words";
+import { counted, thousands } from "./base/words";
 
 export interface PictureCopyState {
   on: boolean;

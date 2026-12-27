@@ -25,7 +25,7 @@
 
 import { overlaps, type Rect } from "./chatPlace";
 import type { Decision, DecisionOption, Snapshot } from "../match";
-import { countWords } from "../words";
+import { countWords } from "../base/words";
 import type { Question } from "./interaction";
 import { T } from "./lookValues";
 

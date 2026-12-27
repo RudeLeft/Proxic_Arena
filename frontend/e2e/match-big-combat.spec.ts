@@ -11,7 +11,7 @@
 
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
-import { capitalNumber } from "../src/words";
+import { capitalNumber } from "../src/base/words";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {

@@ -1,7 +1,7 @@
 // The Champion's Belt in words: the Hall's, the Lobby's and Admin's.
 
-import { gameDay } from "../dates";
-import { countWords } from "../words";
+import { gameDay } from "../base/dates";
+import { countWords } from "../base/words";
 
 /** "12 days", "one day", "5 hours": how long is left. */
 export function timeLeft(endsAt: string, now: number): string {

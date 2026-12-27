@@ -14,7 +14,7 @@ import { GameScreen } from "./battlefield/GameScreen";
 import { LoadingRing } from "./battlefield/LoadingRing";
 import { currentMatchAnswer } from "./lobby";
 import { useLobbyConnection } from "./shell/LobbyConnection";
-import { everyWhileShown } from "./shownTimer";
+import { everyWhileShown } from "./base/shownTimer";
 import { useSettled } from "./useSettled";
 import { endEarlyGame } from "./early";
 

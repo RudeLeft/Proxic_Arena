@@ -19,7 +19,7 @@ import {
   type RoomView,
 } from "./lobby";
 import { EMPTY_MATCH, connectMatch, type MatchState } from "./match";
-import { PROTOCOL_VERSION } from "./protocol";
+import { PROTOCOL_VERSION } from "./base/protocol";
 import { onServerNewer } from "./updateReload";
 
 const PING = JSON.stringify({ type: "PING" });

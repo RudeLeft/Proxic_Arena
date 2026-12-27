@@ -40,9 +40,9 @@ import {
   type NewsItem,
   type Notice,
 } from "../notices";
-import { playChime, soundsOn } from "../sounds";
+import { playChime, soundsOn } from "../base/sounds";
 import { setTitleCount } from "../tabTitle";
-import { everyWhileShown } from "../shownTimer";
+import { everyWhileShown } from "../base/shownTimer";
 import { onServerNewer } from "../updateReload";
 
 /** How often an open page asks whether the server has been updated. */

@@ -7,7 +7,7 @@
 
 import type { DeckSummary } from "./decks";
 import type { PictureSize } from "./pictureSizes";
-import { capital } from "./words";
+import { capital } from "./base/words";
 
 const files = import.meta.glob<string>("./assets/deck-icons/*.webp", {
   eager: true,

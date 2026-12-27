@@ -5,7 +5,7 @@
 
 import { Children, cloneElement, createContext, Fragment, isValidElement, useContext } from "react";
 import type { ReactNode } from "react";
-import { mainWords } from "../words";
+import { mainWords } from "../base/words";
 import { ManaText } from "./ManaCost";
 
 /** The players' and cards' names in this game, which stay as they are written. */

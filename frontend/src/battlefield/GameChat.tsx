@@ -28,7 +28,7 @@ import { createPortal } from "react-dom";
 import { useLobbyConnection } from "../shell/LobbyConnection";
 import { ChatPanel } from "../LobbyChat";
 import { SharpCard, closeUpOf, pictureUrl } from "../closeUp";
-import { everyWhileShown } from "../shownTimer";
+import { everyWhileShown } from "../base/shownTimer";
 import type { PlayLogCard, PlayLogLine, SnapshotPlayer } from "../match";
 import {
   clampTo,
@@ -44,7 +44,7 @@ import { CloseMark } from "./CloseMark";
 import { ControlNotes, noteAttrs } from "./ControlNote";
 import { WindowButton } from "./GameWindow";
 import { screenZoom } from "./uiScale";
-import { countWords } from "../words";
+import { countWords } from "../base/words";
 
 type Tab = "chat" | "log";
 

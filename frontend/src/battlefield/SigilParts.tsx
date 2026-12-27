@@ -39,7 +39,7 @@ import { SIGILS } from "./sigils";
 import { SigilTile } from "./SigilTile";
 import { popOutHolder } from "./PopOut";
 import { screenZoom, uiScaleFor, unzoomRect } from "./uiScale";
-import { andList } from "../words";
+import { andList } from "../base/words";
 
 /** A sigil's share of its card's height (spec 0085's square: 23 px on a Normal card at 1080). */
 export const SIGIL_H = 0.17;

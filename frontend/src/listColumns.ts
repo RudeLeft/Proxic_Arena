@@ -4,7 +4,7 @@
 
 import { apiFetch } from "./auth";
 import type { ColumnKey, HeadingFilter } from "./search/columns";
-import { capital } from "./words";
+import { capital } from "./base/words";
 import { asJson } from "./workingDecks";
 
 export interface ListColumn {

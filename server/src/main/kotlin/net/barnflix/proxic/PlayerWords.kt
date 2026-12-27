@@ -9,7 +9,7 @@ import kotlin.math.roundToLong
  * (docs/architecture/PLAYER_WORDS.md): every count in our own words is
  * a digit (spec 0232, Phase 12 Decision 102 S1 A); no "(s)", no code words,
  * no dashes, never the engine's name. The page's twin is
- * `frontend/src/words.ts`; the worker's is `PlainWords`.
+ * `frontend/src/base/words.ts`; the worker's is `PlainWords`.
  *
  * Every sentence a page shows word for word (an error's `detail`, a
  * refusal, an email line) that holds a count or a wait uses these, so no

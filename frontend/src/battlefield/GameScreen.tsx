@@ -56,7 +56,7 @@ import {
   mainWords,
   numberWord,
   ordinalWord,
-} from "../words";
+} from "../base/words";
 import {
   EMPTY_MATCH,
   settleCatchUp,

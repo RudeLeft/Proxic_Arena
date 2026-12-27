@@ -1,9 +1,9 @@
 // The words of records, results and seasons.
 
-import { gameDate } from "../dates";
+import { gameDate } from "../base/dates";
 import type { HallLastGame, HallLatest, HallRecord, HallRivalry, HallRow } from "../hall";
-import type { Names } from "../people";
-import { andList, counted, countWords, thousands } from "../words";
+import type { Names } from "../base/people";
+import { andList, counted, countWords, thousands } from "../base/words";
 
 /** A season by its months: "November 2026", "December 2026 and January 2027". */
 export function seasonName(months: readonly string[]): string {

@@ -4,7 +4,7 @@
  * 126: the stack card's own line of words, "Pat's → Hill Giant", is gone.)
  */
 import type { TargetRef } from "./effects";
-import { capital } from "../words";
+import { capital } from "../base/words";
 import { chosenModes } from "./SpellMarks";
 
 /** Whose a part of the words is: it takes its owner's colour (yours gold, theirs red). */

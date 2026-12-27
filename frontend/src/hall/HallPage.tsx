@@ -6,7 +6,7 @@ import { useMemo } from "react";
 import { useAuth } from "../AuthContext";
 import { HallSymbols } from "../hallSymbols";
 import { NotLoaded } from "../LoadState";
-import { peopleOf } from "../people";
+import { peopleOf } from "../base/people";
 import { useLobbyConnection } from "../shell/LobbyConnection";
 import { BadgeWall } from "./BadgeWall";
 import { BeltPanel, Podium } from "./BeltAndPodium";

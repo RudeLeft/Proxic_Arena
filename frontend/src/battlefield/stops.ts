@@ -7,7 +7,7 @@
 
 import type { MatchOutcome } from "../lobby";
 import type { Snapshot } from "../match";
-import { andList, capital, numberWord, timesWord } from "../words";
+import { andList, capital, numberWord, timesWord } from "../base/words";
 import { FAILED_WORDS, winWords } from "../matchText";
 import { fitted } from "./actFit";
 

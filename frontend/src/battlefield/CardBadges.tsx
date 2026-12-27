@@ -35,7 +35,7 @@ import {
 } from "./sizeTicks";
 import { paced } from "./motion";
 import { onLifeClocks, preventedBlowIn } from "./lifeTicks";
-import { capital } from "../words";
+import { capital } from "../base/words";
 import { Hourglass } from "../Hourglass";
 import { COLOUR } from "./colours";
 import { SHADOW, T } from "./lookValues";

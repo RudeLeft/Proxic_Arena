@@ -12,7 +12,7 @@
 // your own lines with a thin gold edge.
 
 import { Sign } from "./Sign";
-import { gameTime } from "./dates";
+import { gameTime } from "./base/dates";
 import {
   useEffect,
   useLayoutEffect,
@@ -37,7 +37,7 @@ import { useMinute } from "./useMinute";
 import { PICKER, REACTIONS } from "./chatEmoji";
 import { Avatar } from "./avatars";
 import { setTitleCount } from "./tabTitle";
-import { andList, capitalNumber } from "./words";
+import { andList, capitalNumber } from "./base/words";
 import { ChatBubbleIcon } from "./LobbyVoice";
 
 /** Within this many pixels of the bottom counts as reading the latest line. */

@@ -28,7 +28,7 @@ import {
   type StatCard,
 } from "./deckStats";
 import { pictureOf } from "./printingPick";
-import { andList, COLOUR_NAMES, counted, WUBRG } from "./words";
+import { andList, COLOUR_NAMES, counted, WUBRG } from "./base/words";
 
 /** One main-deck line: its numbers, and the printing its picture comes from. */
 export interface StatLine {

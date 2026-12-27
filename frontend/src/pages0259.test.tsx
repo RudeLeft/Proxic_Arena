@@ -63,7 +63,7 @@ import { AccountEmail } from "./AccountEmail";
 import { NoticeStack } from "./NoticeStack";
 import { PageNoticesProvider, usePageNotices } from "./shell/PageNotices";
 import { resultWords } from "./lobbyView";
-import { peopleOf } from "./people";
+import { peopleOf } from "./base/people";
 
 const json = (body: unknown, status = 200) =>
   Promise.resolve(

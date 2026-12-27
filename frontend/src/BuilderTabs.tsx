@@ -15,7 +15,7 @@ import { DropArrow } from "./DropArrow";
 import { LoadFailed } from "./LoadState";
 import { Under } from "./Under";
 import { usePutAway } from "./usePutAway";
-import { counted } from "./words";
+import { counted } from "./base/words";
 import type { WorkingSummary } from "./workingDecks";
 
 /** The narrowest a tab gets with the gap after it; the room the two buttons keep; and

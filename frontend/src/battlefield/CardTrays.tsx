@@ -28,7 +28,7 @@
 import { useMemo, useRef, useState, type CSSProperties } from "react";
 import type { Decision, Snapshot, SnapshotCard } from "../match";
 import { Tray, WindowButton, type TrayBeside } from "./GameWindow";
-import { capital, countWords, numberWord } from "../words";
+import { capital, countWords, numberWord } from "../base/words";
 import type { Geometry } from "./layout";
 import { BigCard, PickedTile } from "./QuestionWindows";
 import { payMarks } from "./payPicks";

@@ -49,7 +49,7 @@ import {
   type WorkingLine,
   type WorkingSummary,
 } from "./workingDecks";
-import { counted } from "./words";
+import { counted } from "./base/words";
 
 /** Saved about 2 s after the last change (Decision 149 Q2). */
 const SAVE_AFTER_MS = 2000;

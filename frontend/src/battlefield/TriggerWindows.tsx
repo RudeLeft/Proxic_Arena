@@ -12,7 +12,7 @@ import { BigCard, Picture, cardOf, targetName } from "./windowParts";
 import { labelOf } from "./noLabel";
 import { doneOf, doneWords } from "./choosing";
 import { splitQuestion, targetWords } from "../matchText";
-import { allWord, andList, capitalNumber, timesWord } from "../words";
+import { allWord, andList, capitalNumber, timesWord } from "../base/words";
 import {
   abilityWords,
   copiesOnStack,

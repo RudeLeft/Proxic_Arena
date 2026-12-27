@@ -40,7 +40,7 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
   same: month first, short, "Dec 17", the year only when it is not this
   year ("Nov 28, 2025"); a deadline keeps its weekday the same way ("Sun,
   Dec 20"); the 12-hour clock with no leading zero, "4:07 PM", "7:14 AM";
-  together "Dec 17, 4:07 PM". One formatter: `frontend/src/dates.ts`
+  together "Dec 17, 4:07 PM". One formatter: `frontend/src/base/dates.ts`
   (`gameDate`, `gameDay`, `gameTime`, `gameDateTime`), in the viewer's own
   time zone; the server's emails write the same style in UTC
   (`EmailFrame.until`: "Thu, Dec 17 at 8:19 PM UTC").
@@ -91,7 +91,7 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
   (`forge-worker/.../game/PlainWords.java`, on Forge's
   `forge.util.Lang`). Page: `numberWord`, `countWords`, `someWords`,
   `ordinalWord`, `timesWord`, `andList`, `symbolWords` in
-  `frontend/src/words.ts` (`manaWords` and `manaTextWords`, which only
+  `frontend/src/base/words.ts` (`manaWords` and `manaTextWords`, which only
   made screen-reader words, went with spec 0260 item 4). Every sentence
   builder uses them; none keeps its own number table.
 - **Safety net 2, the worker cleanup.** `PlainWords.tidy` runs on every

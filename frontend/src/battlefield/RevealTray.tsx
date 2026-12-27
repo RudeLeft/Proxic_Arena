@@ -22,7 +22,7 @@ import { PICTURE_XS, type PictureSize } from "../pictureSizes";
 import { COLOUR } from "./colours";
 import { noteAttrs } from "./ControlNote";
 import { EASE, SPACE } from "./lookValues";
-import { andList, capital, colourLetter } from "../words";
+import { andList, capital, colourLetter } from "../base/words";
 import { reducedMotion } from "./reducedMotion";
 import { Titled } from "./Titled";
 

@@ -65,7 +65,7 @@ const here = join(dirname(fileURLToPath(import.meta.url)), "..");
 const root = rootOf();
 const SRC = join(root, "frontend", "src");
 const BATTLEFIELD = join(SRC, "battlefield");
-const EXTRA = [...sharedPieces(SRC), "words.ts", "dates.ts"].map((f) => join(SRC, f));
+const EXTRA = [...sharedPieces(SRC), "base/words.ts", "base/dates.ts"].map((f) => join(SRC, f));
 // Spec 0198: the component catalog (battlefield/catalog/) is a dev page like
 // /dev/board and /dev/bench: its describing lines and made-up cards are not
 // player text (the pieces it draws are the game's own, checked where they live).

@@ -35,7 +35,7 @@ messageId         identity; duplicate/stale rejection depends on it
 
 The browser's lobby and match frames carry only `type` and their
 fields. The pages check `protocolVersion` on `/api/version` and, since
-spec 0260 item 9, every lobby and match frame (`frontend/src/protocol.ts`
+spec 0260 item 9, every lobby and match frame (`frontend/src/base/protocol.ts`
 `otherProtocol`); no page has opened the foundation socket since spec 0244.
 
 The infrastructure messages put the rest under `payload`. Lobby and

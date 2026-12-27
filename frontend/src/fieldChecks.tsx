@@ -8,7 +8,7 @@
 // decides.
 
 import type { InputHTMLAttributes, ReactNode } from "react";
-import { countWords, numberWord } from "./words";
+import { countWords, numberWord } from "./base/words";
 
 /** The server's password rule: at least 12 characters, not only spaces. */
 const MIN_PASSWORD = 12;

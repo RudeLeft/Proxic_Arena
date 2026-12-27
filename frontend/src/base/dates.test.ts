@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { dayText as purgeDay } from "./admin";
+import { dayText as purgeDay } from "../admin";
 import { gameDate, gameDateTime, gameDay, gameTime } from "./dates";
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -48,9 +48,11 @@ describe("the game's one date style (spec 0232)", () => {
   });
 
   it("is what every page calls, with no page keeping its own name for it (spec 0267 B-17)", () => {
-    const here = dirname(fileURLToPath(import.meta.url));
-    const own = readdirSync(here)
-      .filter((n) => /\.tsx?$/.test(n) && !n.includes(".test.") && n !== "dates.ts")
+    const here = join(dirname(fileURLToPath(import.meta.url)), "..");
+    const own = readdirSync(here, { recursive: true, encoding: "utf8" })
+      .map((n) => n.replace(/\\/g, "/"))
+      .filter((n) => !/^(battlefield|search)\//.test(n))
+      .filter((n) => /\.tsx?$/.test(n) && !n.includes(".test.") && n !== "base/dates.ts")
       .filter((n) =>
         /\{\s*return game(Date|Day|Time|DateTime)\([^)]*\);\s*\}/.test(
           readFileSync(join(here, n), "utf8"),
@@ -64,13 +66,7 @@ describe("the game's one date style (spec 0232)", () => {
     // Read with this file, not inside the test: every source file one by one is over its 5 s limit
     // on a busy machine.
     const files = import.meta.glob<string>(
-      [
-        "./*.{ts,tsx}",
-        "./battlefield/**/*.{ts,tsx}",
-        "!./**/*.test.{ts,tsx}",
-        "!./dates.ts",
-        "!./test-setup.ts",
-      ],
+      ["../**/*.{ts,tsx}", "!../**/*.test.{ts,tsx}", "!../base/dates.ts", "!../test-setup.ts"],
       { query: "?raw", import: "default", eager: true },
     );
     const offenders: string[] = [];

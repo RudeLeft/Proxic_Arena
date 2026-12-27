@@ -101,7 +101,7 @@
         "frontend/src/hallChips.css",
         "frontend/src/hallChips.tsx",
         "frontend/src/hallSymbols.tsx",
-        "frontend/src/people.ts",
+        "frontend/src/base/people.ts",
         "frontend/src/assets/trophies/**"
       ],
       "specs": ["match-game-ahead.spec.ts"],
@@ -130,7 +130,7 @@
       "paths": [
         "frontend/src/match.ts",
         "frontend/src/delta.ts",
-        "frontend/src/protocol.ts",
+        "frontend/src/base/protocol.ts",
         "frontend/src/early.ts",
         "frontend/src/earlyPages.ts",
         "frontend/src/GamePage.tsx",

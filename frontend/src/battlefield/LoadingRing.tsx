@@ -15,7 +15,7 @@ import { COLOUR, tint } from "./colours";
 import { EASE, T } from "./lookValues";
 import { curveOf } from "./motion";
 import { reducedMotion } from "./reducedMotion";
-import { WUBRG, type ColourLetter } from "../words";
+import { WUBRG, type ColourLetter } from "../base/words";
 
 /** The colour pie, clockwise from the top, as on the back of a card. */
 /** Each symbol's light (the canvas's colours). */

@@ -16,7 +16,7 @@
 
 import { LoadFailed } from "./LoadState";
 import { DropArrow } from "./DropArrow";
-import { gameDate } from "./dates";
+import { gameDate } from "./base/dates";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Ask } from "./Ask";
 import { useNavigate, useSearchParams } from "react-router";
@@ -52,7 +52,7 @@ import { useAuth } from "./AuthContext";
 import { PrintProxies } from "./PrintProxies";
 import { editDepotDeck, newWorkingDeck } from "./workingDecks";
 import { DECKS_KEY, useKept } from "./kept";
-import { andList, colourWord, counted } from "./words";
+import { andList, colourWord, counted } from "./base/words";
 // The board's own mana symbol files (P11-E6: one built file each). A row
 // asks only for its deck's colors, when it is drawn.
 import { symbolUrl } from "./battlefield/manaPictures";

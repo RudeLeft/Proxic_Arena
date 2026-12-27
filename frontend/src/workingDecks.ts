@@ -4,7 +4,7 @@
 // whole; Put in Deck Depot runs the import's own checks there.
 
 import { apiFetch } from "./auth";
-import { counted } from "./words";
+import { counted } from "./base/words";
 
 export interface WorkingLine {
   quantity: number;

@@ -25,7 +25,7 @@ import {
 import { createPortal } from "react-dom";
 import { useFit } from "../FitName";
 import type { SnapshotPlayer } from "../match";
-import { WUBRG } from "../words";
+import { WUBRG } from "../base/words";
 import { PREVENT_STEP_MS, PREVENT_TICK_AT_MS } from "./CardBadges";
 import { focusByKey, plateNotePlace } from "./ControlNote";
 import { PeekFoot, WindowButton, WindowShell } from "./GameWindow";

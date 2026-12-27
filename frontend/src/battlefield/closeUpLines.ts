@@ -18,7 +18,7 @@ import {
 } from "./marks";
 import { HASTE_MARK } from "./SigilParts";
 import { stateCards } from "./stateCards";
-import { andList, capital, colourLetter, signed, someWords, withArticle } from "../words";
+import { andList, capital, colourLetter, signed, someWords, withArticle } from "../base/words";
 
 /** One line of the "Power and toughness" table. */
 interface PtRow {

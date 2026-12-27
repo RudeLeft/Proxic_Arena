@@ -16,7 +16,7 @@ import { TestPlate, plainPlayer, thisTurn } from "./testPlate";
 import { ThisTurnButton } from "./thisTurn";
 import { zoneNotes } from "./zoneTray";
 import { symbolUrl } from "./ManaCost";
-import { manaTextParts, pictureSymbol } from "../words";
+import { manaTextParts, pictureSymbol } from "../base/words";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),

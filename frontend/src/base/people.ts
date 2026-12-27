@@ -1,7 +1,7 @@
 // Who a player's id is, as the pages that read results by id say it: the Hall and the Lobby.
 
-import { knownAvatar } from "./knownAvatars";
-import type { PresenceUser } from "./lobby";
+import { knownAvatar } from "../knownAvatars";
+import type { PresenceUser } from "../lobby";
 
 /** Keeps a name's place until the player list arrives. */
 export const BLANK = "\u00a0";

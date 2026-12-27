@@ -2,7 +2,7 @@
 // large (a loyalty +1 or -3, or mana), then what it does. The game's own
 // words are only split, never changed; a line with no cost stays whole.
 
-import { lowerFirst } from "../words";
+import { lowerFirst } from "../base/words";
 
 type CostKind = "up" | "down" | "loyalty" | "mana";
 

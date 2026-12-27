@@ -43,8 +43,8 @@ import { learnAvatars } from "./knownAvatars";
 import { avatarOf } from "./lobbyView";
 import { PICTURE_L, PICTURE_XL } from "./pictureSizes";
 import { useLobbyConnection } from "./shell/LobbyConnection";
-import { playChime, setSoundsOn, soundsOn } from "./sounds";
-import { countWords, ordinalNumber } from "./words";
+import { playChime, setSoundsOn, soundsOn } from "./base/sounds";
+import { countWords, ordinalNumber } from "./base/words";
 
 /** Spec 0240 -- no reply at all: said in the words Email has always used. */
 const NOT_REACHED = `${NETWORK_FAILURE.detail} Try again.`;

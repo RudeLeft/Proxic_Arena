@@ -23,15 +23,11 @@ const NOT_A_PAGE: Record<string, string> = {
   "matchText.tsx": "the game screen's own words and its name search",
 };
 
-/** Every page file: .tsx under src/, src/shell/ and src/hall/, tests and the game screen left out. */
-const PAGE_FILES = [
-  ...readdirSync(here).filter((f) => f.endsWith(".tsx")),
-  ...["shell", "hall"].flatMap((folder) =>
-    readdirSync(`${here}${folder}`)
-      .filter((f) => f.endsWith(".tsx"))
-      .map((f) => `${folder}/${f}`),
-  ),
-].filter((f) => !/\.test\.tsx$/.test(f) && !(f in NOT_A_PAGE));
+/** Every page file: .tsx in any folder under src/, tests, the game screen and search/ left out. */
+const PAGE_FILES = readdirSync(here, { recursive: true, encoding: "utf8" })
+  .map((f) => f.replace(/\\/g, "/"))
+  .filter((f) => f.endsWith(".tsx") && !/^(battlefield|search)\//.test(f))
+  .filter((f) => !/\.test\.tsx$/.test(f) && !(f in NOT_A_PAGE));
 
 /** The controls that are not a button kind, and why. */
 const NOT_A_BUTTON_KIND: Record<string, string> = {

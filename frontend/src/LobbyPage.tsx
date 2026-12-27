@@ -33,7 +33,7 @@ import { gameNotStarted, gameStarting } from "./early";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { EMPTY_LIBRARY, listDecks, type DeckLibrary } from "./decks";
 import { DECKS_KEY, useKept, type KeptData } from "./kept";
-import { BLANK, peopleOf } from "./people";
+import { BLANK, peopleOf } from "./base/people";
 import {
   adoptRoom,
   cancelPreparation,
@@ -83,9 +83,9 @@ import { ChatPanel } from "./LobbyChat";
 import { JoinVoice, LobbyVoice, OwnRoomVoice, useOwnVoice } from "./LobbyVoice";
 import { tableVoiceUrl, voiceOn } from "./voice";
 import { BeltMark } from "./BeltMark";
-import { gameDay } from "./dates";
+import { gameDay } from "./base/dates";
 import { remindHolder } from "./hall/beltWords";
-import { capital, lowerFirst, timesWord } from "./words";
+import { capital, lowerFirst, timesWord } from "./base/words";
 import { LoadFailed } from "./LoadState";
 import { useMinute } from "./useMinute";
 import { Hourglass } from "./Hourglass";

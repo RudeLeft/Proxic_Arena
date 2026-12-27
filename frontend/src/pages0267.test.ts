@@ -7,7 +7,9 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const pages = readdirSync(here)
+const pages = readdirSync(here, { recursive: true, encoding: "utf8" })
+  .map((n) => n.replace(/\\/g, "/"))
+  .filter((n) => !/^(battlefield|search)\//.test(n))
   .filter((n) => n.endsWith(".tsx") && !n.includes(".test."))
   .map((name) => ({ name, text: readFileSync(join(here, name), "utf8") }));
 

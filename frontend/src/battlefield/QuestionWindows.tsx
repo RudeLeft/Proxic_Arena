@@ -33,7 +33,7 @@ import {
   countWords,
   numberWord,
   timesWord,
-} from "../words";
+} from "../base/words";
 import { Bubble, Tray, WindowButton, type Anchor } from "./GameWindow";
 import type { Question } from "./interaction";
 import type { Geometry } from "./layout";

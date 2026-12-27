@@ -29,7 +29,7 @@ import {
   printedAbilities,
   ptRows,
 } from "./closeUpLines";
-import { signed } from "../words";
+import { signed } from "../base/words";
 import { Inspect } from "./GameScreen";
 
 function card(over: Partial<SnapshotCard>): SnapshotCard {

@@ -16,7 +16,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import type { Decision, DecisionOption, Snapshot, SnapshotCard, SnapshotRoll } from "../match";
 import { cardOf } from "./windowParts";
-import { andList, capital, capitalNumber, countWords, numberWord, plural } from "../words";
+import { andList, capital, capitalNumber, countWords, numberWord, plural } from "../base/words";
 import { modesHeading } from "../matchText";
 import { Die3D } from "./Die3D";
 import { Bubble, WindowButton } from "./GameWindow";

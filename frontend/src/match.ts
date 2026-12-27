@@ -21,11 +21,11 @@
 
 import { logLine, summarise } from "./reportLog";
 import { onPageBack, pageIsLeaving } from "./pageLife";
-import { asText, asTexts } from "./read";
-import { otherProtocol } from "./protocol";
+import { asText, asTexts } from "./base/read";
+import { otherProtocol } from "./base/protocol";
 import { serverIsNewer } from "./updateReload";
 import { asOutcome, type MatchOutcome } from "./lobby";
-import { COLOUR_WORDS, countWords } from "./words";
+import { COLOUR_WORDS, countWords } from "./base/words";
 import { withHistory, type HeldHistory } from "./history";
 import { applyDelta, DeltaError, firstDifference } from "./delta";
 import { arrivedAt } from "./early";

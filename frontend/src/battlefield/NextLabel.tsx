@@ -12,7 +12,7 @@
 // colour (yours gold, theirs red); a copy "a copy of your Grapeshot".
 
 import { Fragment, useLayoutEffect, useRef, useState } from "react";
-import { andList } from "../words";
+import { andList } from "../base/words";
 import { noteAttrs } from "./ControlNote";
 import { targetText, type NextSaid, type TargetSaid } from "./stackRead";
 

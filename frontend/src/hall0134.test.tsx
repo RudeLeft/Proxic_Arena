@@ -40,7 +40,7 @@ import { placeTip } from "./hall/RatingHelp";
 import type { Hall, HallRecord } from "./hall";
 import { lastGameText, recordDetail } from "./hall/recordWords";
 import { standingText } from "./hall/seasonFacts";
-import { peopleOf } from "./people";
+import { peopleOf } from "./base/people";
 
 const DAY = 86_400_000;
 const NOW = Date.parse("2026-12-15T12:00:00Z");

@@ -22,7 +22,7 @@
 // `ci/check-notes.mjs` (AGENTS UI-017) fails a `title` on a game-screen control.
 
 import { overlaps } from "./chatPlace";
-import { capital, countWords } from "../words";
+import { capital, countWords } from "../base/words";
 import {
   useEffect,
   useLayoutEffect,

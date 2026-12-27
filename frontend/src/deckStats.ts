@@ -7,7 +7,7 @@
 // UI-free: the stats window (BuilderStats.tsx) draws these.
 
 import { COLOR_BITS } from "./search/semantics";
-import { WUBRG, type ColourLetter } from "./words";
+import { WUBRG, type ColourLetter } from "./base/words";
 
 /** One main-deck line as the stats read it, from the card file. */
 export interface StatCard {

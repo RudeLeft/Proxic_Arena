@@ -39,7 +39,7 @@ import {
   someWords,
   withArticle,
   WUBRG,
-} from "../words";
+} from "../base/words";
 import type { GivenBy } from "../match";
 import { stateMarks, type CardStates, type StatePeople } from "./states";
 

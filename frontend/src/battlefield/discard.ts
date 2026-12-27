@@ -11,7 +11,7 @@
 // Pure, so it is tested without a board.
 
 import type { Decision } from "../match";
-import { capitalNumber, countWords, numberWord } from "../words";
+import { capitalNumber, countWords, numberWord } from "../base/words";
 import { fitted } from "./actFit";
 
 /** Forge's question: discard down to the maximum hand size. */

@@ -38,7 +38,7 @@ import { pictureOf } from "./printingPick";
 import { CardPicture } from "./cardPicture";
 import type { PagePrinting, SearchClient } from "./search/client";
 import type { ColumnKey } from "./search/columns";
-import { counted, thousands } from "./words";
+import { counted, thousands } from "./base/words";
 
 export type View = "pictures" | "list";
 
