@@ -15,6 +15,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../account/AuthContext";
 import { startVisit } from "../early/early";
 import { preloadGame, preloadPages } from "../early/filesAhead";
+import { pageAddress } from "./address";
 import { NoticeStack } from "./NoticeStack";
 import { SIGN_OUT_FAILED } from "./notices";
 import type { ConnectionState } from "../lobby/state";
@@ -176,7 +177,8 @@ function Header() {
   // P11-E7/E8 — a header link starts its page's data with the click, beside
   // its code (early.ts `startVisit`); not for the page already open.
   const visit = (to: string) => () => {
-    if (state.status === "authenticated" && to !== pathname) startVisit(to, "", state.user);
+    if (state.status === "authenticated" && to !== pageAddress(pathname))
+      startVisit(to, "", state.user);
   };
   // P11-E7/E8 — once this page has loaded, the header pages' code is
   // fetched ahead (a second after the browser's load event), so a first

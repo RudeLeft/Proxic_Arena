@@ -20,5 +20,5 @@
     "resolveJsonModule": true,
     "noEmit": true
   },
-  "include": ["src", "scripts"]
+  "include": ["src"]
 }

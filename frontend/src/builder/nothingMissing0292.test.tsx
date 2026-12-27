@@ -154,6 +154,22 @@ describe("spec 0292: the filters", () => {
     expect(fitting(emblems, index.vocabulary(emblems))).toEqual({ ...emblems, subtypes: [] });
   });
 
+  it("drops a Set Type the new Search Scope does not have", () => {
+    const cards = { ...DEFAULT_CRITERIA, lang: "" };
+    const tokens = { ...cards, contentTypes: ["token"] };
+    const types = (q: Criteria) => index.vocabulary(q).setTypes.map(([t]) => t);
+    const tokensOnly = types(tokens).find((t) => !types(cards).includes(t))!;
+    const both = types(tokens).find((t) => types(cards).includes(t))!;
+    const picked = { ...tokens, setTypes: [both, tokensOnly] };
+    expect(fitting(picked, index.vocabulary(picked))).toBe(picked);
+    const back = { ...picked, contentTypes: ["card"] };
+    expect(fitting(back, index.vocabulary(back))).toEqual({ ...back, setTypes: [both] });
+    const alone = { ...back, setTypes: [tokensOnly] };
+    const left = fitting(alone, index.vocabulary(alone));
+    expect(left).toEqual(cards);
+    expect(index.count(left, true)).toBeGreaterThan(0);
+  });
+
   it("explains the filter pointed at, and stops at a press", async () => {
     const c = show();
     const within = button(c, "Within");

@@ -3,6 +3,8 @@
 // is waiting in front: unread lobby chat (spec 0013) and questions (spec
 // 0050). Each source sets its own count; the title shows the sum.
 
+import { pageAddress } from "./address";
+
 const APP = "Proxic Arena";
 const counts = new Map<string, number>();
 let page: string | null = null;
@@ -24,7 +26,7 @@ const PAGES: Record<string, string> = {
 
 /** The name of the page at [pathname]; null for one that has none. */
 export function pageTitleOf(pathname: string): string | null {
-  const at = pathname.replace(/\/+$/, "");
+  const at = pageAddress(pathname);
   return PAGES[at] ?? (at.startsWith("/watch/") ? "Watching a Game" : null);
 }
 

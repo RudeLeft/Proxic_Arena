@@ -22,6 +22,7 @@ import { useAuth } from "../account/AuthContext";
 import { NETWORK_FAILURE } from "../account/auth";
 import { buildTagOf, isNewBuild } from "../lobby/status";
 import { useSettled } from "../ui/useSettled";
+import { pageAddress } from "./address";
 import { useLobbyConnection } from "./LobbyConnection";
 import type { LobbyState } from "../lobby/state";
 import {
@@ -122,7 +123,7 @@ export function usePageNotices(): Notice[] {
 
 /** Is this the game screen, where a game is being played or watched? */
 export function isGameRoute(pathname: string): boolean {
-  return pathname === "/game" || pathname.startsWith("/watch/");
+  return pageAddress(pathname) === "/game" || pathname.startsWith("/watch/");
 }
 
 export function PageNoticesProvider({ children }: { children: ReactNode }) {
@@ -189,7 +190,7 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
   }, [lobby.connection, setLobby]);
 
   const toLobby = useCallback(() => {
-    if (pathname !== LOBBY_PATH) void navigate(LOBBY_PATH);
+    if (pageAddress(pathname) !== LOBBY_PATH) void navigate(LOBBY_PATH);
   }, [navigate, pathname]);
 
   const inGame = versionWaits(pathname, lobby.match?.status ?? null);

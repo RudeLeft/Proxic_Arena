@@ -11,6 +11,7 @@
 import type { ReactNode } from "react";
 import { goneTitle } from "../lobby/lobbyView";
 import type { LobbyNews, LobbyState } from "../lobby/state";
+import { pageAddress } from "./address";
 
 type NoticeTone = "gold" | "red" | "blue";
 
@@ -100,7 +101,7 @@ export function newsOf({ kind, text }: LobbyNews): NewsItem {
       };
     case "requestEnded":
       return {
-        label: "Request to join",
+        label: "Request to Join",
         title,
         line: "You can ask again, or open your own room.",
       };
@@ -185,13 +186,13 @@ export const LOBBY_PATH = "/play";
  * from anywhere else (UI-004), and its Accept goes to the Lobby.
  */
 export function invitationPopUpOn(pathname: string): boolean {
-  return pathname !== LOBBY_PATH;
+  return pageAddress(pathname) !== LOBBY_PATH;
 }
 
 /** Spec 0050 — a new version during a game waits until the game is over. */
 export function versionWaits(pathname: string, matchStatus: string | null): boolean {
   return (
-    pathname === "/game" &&
+    pageAddress(pathname) === "/game" &&
     matchStatus !== null &&
     !["ENDED", "FAILED_RUNTIME", "TERMINATED"].includes(matchStatus)
   );

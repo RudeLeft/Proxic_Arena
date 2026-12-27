@@ -72,7 +72,8 @@ export type WorkerAnswer =
   | { type: "suggestions"; id: number; names: string[] }
   | { type: "counts"; id: number; counts: number[] }
   | { type: "widest"; id: number; context: Context }
-  | { type: "failed"; status: number }
+  /** The card file could not be loaded; with an [id], that ask could not be worked out. */
+  | { type: "failed"; status: number; id?: number }
   /** The card file arriving: bytes so far, of [total] (the gzipped size, as the server sends it). */
   | { type: "progress"; received: number; total: number }
   /** A Search's results are held under its [id] (a newer Search replaces them). */

@@ -4,7 +4,7 @@
 // a part of the text, the others ticked values. The filters work on the
 // results already found, after Search (the Windows app's table filters).
 
-import { castReal, foldSearchText } from "./semantics";
+import { castReal, foldSearchText, normalizeRulesText } from "./semantics";
 import type { PagePrinting } from "./engine";
 
 export type ColumnKey =
@@ -74,6 +74,10 @@ export function valuesOf(row: PagePrinting, column: ColumnKey): string[] {
   }
 }
 
+/** What is typed, folded as its column's text is. */
+const foldTyped = (column: ColumnKey, text: string): string =>
+  column === "rules" ? normalizeRulesText(text) : foldSearchText(text.trim());
+
 function textOf(row: PagePrinting, column: ColumnKey): string {
   if (column === "rules") return row.foldedRules;
   return foldSearchText(column === "type" ? row.typeLine : row.name);
@@ -83,7 +87,7 @@ function textOf(row: PagePrinting, column: ColumnKey): string {
 export function passes(row: PagePrinting, filters: HeadingFilters, skip?: ColumnKey): boolean {
   return (Object.entries(filters) as [ColumnKey, HeadingFilter][]).every(([column, f]) => {
     if (column === skip) return true;
-    if (f.kind === "text") return textOf(row, column).includes(foldSearchText(f.text.trim()));
+    if (f.kind === "text") return textOf(row, column).includes(foldTyped(column, f.text));
     if (f.kind === "values") return valuesOf(row, column).some((v) => f.values.includes(v));
     const n = numberOf(row, column);
     return n !== null && (f.min === null || n >= f.min) && (f.max === null || n <= f.max);

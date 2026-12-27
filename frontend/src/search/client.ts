@@ -16,6 +16,15 @@ import type { Context, Criteria } from "./types";
 
 export type { Answer, CardFacts, PagePrinting, Ready, Sort };
 
+/** The status of a search a newer one replaced. */
+const REPLACED = -1;
+
+/** A search that went wrong is an error, never "none found". */
+function refuseFailed(answer: WorkerAnswer): void {
+  if (answer.type === "failed" && answer.status !== REPLACED)
+    throw new Error("the card search could not answer");
+}
+
 export class SearchClient {
   private readonly worker: Worker;
   private nextId = 0;
@@ -29,13 +38,16 @@ export class SearchClient {
   constructor() {
     this.worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
     this.ready = new Promise<Ready>((resolve, reject) => {
+      // Its script did not load, or it stopped before it was ready.
+      this.worker.onerror = this.worker.onmessageerror = () =>
+        reject(new Error("the card search could not be started"));
       this.worker.onmessage = (event: MessageEvent<WorkerAnswer>) => {
         const answer = event.data;
         if (answer.type === "ready") resolve(answer);
-        else if (answer.type === "failed")
+        else if (answer.type === "failed" && answer.id === undefined)
           reject(new Error(`the card search could not be loaded (${answer.status})`));
         else if (answer.type === "progress") this.onProgress?.(answer.received, answer.total);
-        else {
+        else if (answer.id !== undefined) {
           this.waiting.get(answer.id)?.(answer);
           this.waiting.delete(answer.id);
         }
@@ -64,7 +76,7 @@ export class SearchClient {
     // A search the worker skips for a newer one is answered by that one, so drop older waits now.
     for (const [waitingId, resolve] of this.waiting) {
       if (waitingId < id && this.isSearch.has(waitingId)) {
-        resolve({ type: "failed", status: -1 });
+        resolve({ type: "failed", status: REPLACED });
         this.waiting.delete(waitingId);
       }
     }
@@ -81,6 +93,7 @@ export class SearchClient {
       });
     });
     this.isSearch.delete(id);
+    refuseFailed(answer);
     return answer.type === "answer" && id === this.newestSearch ? answer : null;
   }
 
@@ -128,6 +141,7 @@ export class SearchClient {
     await this.ready;
     const id = ++this.nextId;
     const answer = await this.ask(id, { type: "results", id, criteria, cards, sort, filters });
+    refuseFailed(answer);
     return answer.type === "results"
       ? { id, total: answer.total, of: answer.of }
       : { id, total: 0, of: 0 };

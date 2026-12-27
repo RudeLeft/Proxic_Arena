@@ -29,6 +29,7 @@ export function fitting(q: Criteria, vocabulary: Vocabulary): Criteria {
     const left = picked.filter((v) => offered.includes(v));
     return left.length === picked.length ? picked : left;
   };
+  const setTypes = q.setTypes && kept(q.setTypes, names(vocabulary.setTypes));
   const sets = q.setCodes && kept(q.setCodes, names(vocabulary.sets));
   const next = {
     supertypes: kept(q.supertypes, vocabulary.supertypes),
@@ -37,6 +38,7 @@ export function fitting(q: Criteria, vocabulary: Vocabulary): Criteria {
     keywords: kept(q.keywords, names(vocabulary.keywords)),
     layouts: kept(q.layouts, names(vocabulary.layouts)),
     rarities: kept(q.rarities, vocabulary.rarities),
+    setTypes: setTypes && orNull(setTypes),
     setCodes: sets && orNull(sets),
   };
   const same = (Object.keys(next) as (keyof typeof next)[]).every((key) => next[key] === q[key]);

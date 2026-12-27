@@ -223,12 +223,15 @@ export default function DeckBuilderPage() {
   // The live counts: every change, the newest answer only (the client drops older ones).
   useEffect(() => {
     if (!client || !ready) return;
-    void client.search(criteria, { cards: view === "pictures", limit: 0 }).then((a) => {
-      if (!a) return;
-      setAnswer(a);
-      // Another Search Scope or set type can take a pick off its list: it goes.
-      setCriteria((q) => (q === criteria ? fitting(q, a.vocabulary) : q));
-    });
+    client.search(criteria, { cards: view === "pictures", limit: 0 }).then(
+      (a) => {
+        if (!a) return;
+        setAnswer(a);
+        // Another Search Scope or set type can take a pick off its list: it goes.
+        setCriteria((q) => (q === criteria ? fitting(q, a.vocabulary) : q));
+      },
+      () => setLoadFailed(true),
+    );
   }, [client, ready, criteria, view]);
 
   // The results: on Search, and again for the switch or a heading.
@@ -236,9 +239,10 @@ export default function DeckBuilderPage() {
     if (!client || !ready || !searched) return;
     let current = true;
     const cards = view === "pictures";
-    void client.results(searched, cards, cards ? null : sort, filters).then((r) => {
-      if (current) setHeld({ ...r, view });
-    });
+    client.results(searched, cards, cards ? null : sort, filters).then(
+      (r) => current && setHeld({ ...r, view }),
+      () => current && setLoadFailed(true),
+    );
     return () => {
       current = false;
     };

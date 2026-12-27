@@ -102,11 +102,24 @@ async function readAll(
 /** Spec 0274 -- the last Search's results, read a stretch at a time. */
 let held: { id: number; results: Int32Array } | null = null;
 
+/** Answers [ask] by [work]; one that goes wrong is answered as failed, so nothing waits for ever. */
+function answering(ask: WorkerAsk, work: () => void): void {
+  try {
+    work();
+  } catch {
+    post({ type: "failed", status: 0, ...("id" in ask ? { id: ask.id } : {}) });
+  }
+}
+
 function answerLatest(): void {
   scheduled = false;
   const ask = latest;
   latest = null;
-  if (ask === null || index === null) return;
+  if (ask !== null) answering(ask, () => search(ask));
+}
+
+function search(ask: Extract<WorkerAsk, { type: "search" }>): void {
+  if (index === null) return;
   const started = performance.now();
   const context = index.context(ask.criteria, ask.cards);
   const vocabulary = index.vocabulary(ask.criteria);
@@ -126,7 +139,10 @@ function answerLatest(): void {
 }
 
 self.onmessage = (event: MessageEvent<WorkerAsk>) => {
-  const ask = event.data;
+  answering(event.data, () => answer(event.data));
+};
+
+function answer(ask: WorkerAsk): void {
   if (ask.type === "open") {
     void open();
   } else if (ask.type === "search") {
@@ -172,4 +188,4 @@ self.onmessage = (event: MessageEvent<WorkerAsk>) => {
   } else if (ask.type === "facts" && index !== null) {
     post({ type: "facts", id: ask.id, facts: index.facts(ask.names) });
   }
-};
+}

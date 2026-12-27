@@ -18,7 +18,7 @@ const card = (over: Partial<PagePrinting>): PagePrinting => ({
   playable: true,
   manaCost: "{1}{R}",
   typeLine: "Creature — Goblin",
-  foldedRules: "haste, trample",
+  foldedRules: "haste trample",
   cmc: 2,
   colors: "R",
   keywords: ["Haste", "Trample"],
@@ -65,6 +65,18 @@ describe("spec 0286: a heading's filter", () => {
     expect(keeps({ name: { kind: "text", text: "SEANCE" } })).toBe(true);
     expect(keeps({ type: { kind: "text", text: "elf" } })).toBe(false);
     expect(keeps({ rules: { kind: "text", text: "Trample" } })).toBe(true);
+  });
+
+  it("finds Rules Text words typed as the card shows them, as the Rules Text filter does", () => {
+    // The file's text: sentence marks as spaces, accents kept (server CardText.kt).
+    const rules = (text: string, foldedRules: string) =>
+      keeps({ rules: { kind: "text", text } }, { foldedRules });
+    expect(rules("Haste, trample", "haste trample")).toBe(true);
+    expect(rules("Draw a card.", "when this creature enters draw a card")).toBe(true);
+    expect(rules("{T}: Add", "{t} add {g}")).toBe(true);
+    expect(rules("Séance", "return a card named séance")).toBe(true);
+    expect(rules("your opponent’s", "your opponent's turn")).toBe(true);
+    expect(rules("discard a card.", "draw a card")).toBe(false);
   });
 
   it("reads numbers as Search does: a printed * or +1 is none", () => {
