@@ -15,15 +15,9 @@ import {
 import { badgeName, badgeTip } from "./hall/hallBadges";
 import { gameDay } from "./base/dates";
 import { defendText, everyDays, heldFor, timeLeft } from "./hall/beltWords";
-import {
-  EMPTY_LOBBY,
-  idleWords,
-  reduceLobby,
-  REQUEST_TAKEN_BACK,
-  type DirectoryRoom,
-  type LobbyState,
-  type RoomView,
-} from "./lobby/lobby";
+import { EMPTY_LOBBY, type DirectoryRoom, type LobbyState, type RoomView } from "./lobby/state";
+import { idleWords, REQUEST_TAKEN_BACK } from "./lobby/words";
+import { reduceLobby } from "./lobby/reduce";
 import { agoText, closesSoon, playerRows, roomLine, statusOf } from "./lobby/lobbyView";
 import { lobbyNoticeOf, newsOf, setupProblemLine } from "./shell/notices";
 

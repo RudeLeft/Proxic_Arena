@@ -12,7 +12,9 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { discordLine } from "../admin/discordSettings";
-import { EMPTY_LOBBY, asVoice, reduceLobby, type VoiceInfo } from "./lobby";
+import { EMPTY_LOBBY, type VoiceInfo } from "./state";
+import { asVoice } from "./readMessages";
+import { reduceLobby } from "./reduce";
 import { ICON } from "../ui/pictureSizes";
 import { JoinVoice, LobbyVoice } from "./LobbyVoice";
 import { SHOWN, tableVoiceUrl, voiceCount, voiceFold } from "./voice";

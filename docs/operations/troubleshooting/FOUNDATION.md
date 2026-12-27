@@ -173,7 +173,7 @@ fallback serves `index.html` for them. If one 404s:
 - Admin's **Live connection** row (Server and Checks) reads
   `Reconnecting…` while the page retries a dropped socket by itself, and
   `Disconnected` only when the session is over and no retry can help
-  (`lobby.ts`, `ConnectionState`; *2026-12-21, a documentation check:* the
+  (`lobby/state.ts`, `ConnectionState`; *2026-12-21, a documentation check:* the
   old indicator's `Unavailable` is gone). The browser's network panel
   shows what the upgrade answered.
 - A proxy in front must forward the `Upgrade` and `Connection`

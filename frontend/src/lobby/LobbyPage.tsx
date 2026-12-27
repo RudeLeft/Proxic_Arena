@@ -34,32 +34,25 @@ import { useLobbyConnection } from "../shell/LobbyConnection";
 import { EMPTY_LIBRARY, listDecks, type DeckLibrary } from "../depot/decks";
 import { DECKS_KEY, useKept, type KeptData } from "../early/kept";
 import { BLANK, peopleOf } from "../base/people";
+import { adoptRoom, gameNews } from "./reduce";
 import {
-  adoptRoom,
   cancelPreparation,
   closeRoom,
-  closesIn,
-  currentMatchAnswer,
   currentRoomAnswer,
   keepRoomOpen,
   createRoom,
   fetchMatchSetupId,
-  gameNews,
-  launchMatch,
   leaveRoom,
   prepareMatch,
   removeMember,
   selectDeck,
   setReady,
-  type DirectoryRoom,
-  type DirectorySeat,
-  type LobbyState,
-  type RoomFailure,
   type RoomResult,
-  type RoomView,
-  updateClosesText,
-  updateReason,
-} from "./lobby";
+} from "./roomRequests";
+import { closesIn, updateClosesText, updateReason } from "./words";
+import { currentMatchAnswer, launchMatch } from "./gameRequests";
+import type { DirectoryRoom, DirectorySeat, LobbyState, RoomView } from "./state";
+import type { RoomFailure } from "./request";
 import {
   avatarOf,
   closesSoon,

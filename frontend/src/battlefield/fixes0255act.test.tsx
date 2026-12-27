@@ -20,7 +20,7 @@ import { act, fireEvent, render } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_LOBBY, type MatchView } from "../lobby/lobby";
+import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
 import type { Snapshot } from "../match/board";
 import { EMPTY_MATCH, reduceMatch, type MatchState } from "../match/state";
 import { headingFor } from "../match/questionWords";

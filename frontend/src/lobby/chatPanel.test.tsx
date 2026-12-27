@@ -6,13 +6,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ChatPanel } from "./LobbyChat";
-import {
-  EMPTY_LOBBY,
-  LOBBY_CHAT_LINES,
-  MAX_CHAT_LENGTH,
-  reduceLobby,
-  type LobbyState,
-} from "./lobby";
+import { EMPTY_LOBBY, type LobbyState } from "./state";
+import { LOBBY_CHAT_LINES, MAX_CHAT_LENGTH } from "./chat";
+import { reduceLobby } from "./reduce";
 
 const line = (n: number) => ({
   type: "CHAT",

@@ -23,7 +23,7 @@ import DevCatalogPage from "./catalog/DevCatalogPage";
 import { PeekButton } from "./GameWindow";
 import { pileNote } from "./GameScreen";
 import { ChatPanel } from "../lobby/LobbyChat";
-import { EMPTY_LOBBY } from "../lobby/lobby";
+import { EMPTY_LOBBY } from "../lobby/state";
 import { FitName } from "../ui/FitName";
 import { BeltMark } from "../hall/BeltMark";
 import { Avatar } from "../ui/avatars";

@@ -5,7 +5,8 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { IDLE_MS, holdActive, isAway, watchActivity } from "./activity";
-import { EMPTY_LOBBY, reduceLobby, type LobbyState } from "./lobby";
+import { EMPTY_LOBBY, type LobbyState } from "./state";
+import { reduceLobby } from "./reduce";
 import { agoText, playerRows, statusOf } from "./lobbyView";
 
 const pat = { userId: "u-pat", displayName: "Pat" };

@@ -1,7 +1,7 @@
 // How a game ended, in words: the result line, a game the server stopped
 // under, and one that failed.
 
-import type { MatchView } from "../lobby/lobby";
+import type { MatchView } from "../lobby/state";
 
 /**
  * Spec 0056 — a game the server stopped under (an update, a restart): told

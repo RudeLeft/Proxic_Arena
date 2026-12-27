@@ -2,7 +2,8 @@
 // messages of Ask to join (R3) and of a declined invitation (16).
 
 import { describe, expect, it } from "vitest";
-import { EMPTY_LOBBY, reduceLobby, type DirectoryRoom, type LobbyState } from "./lobby";
+import { EMPTY_LOBBY, type DirectoryRoom, type LobbyState } from "./state";
+import { reduceLobby } from "./reduce";
 import { roomAction, roomLine, sortRooms } from "./lobbyView";
 
 const host = {

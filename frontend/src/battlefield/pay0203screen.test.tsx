@@ -17,7 +17,7 @@
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_LOBBY, type MatchView } from "../lobby/lobby";
+import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
 import type { Decision, DecisionAbout } from "../match/decision";
 import { reduceMatch, type MatchState } from "../match/state";
 import { cancelWords } from "../match/cancelWords";

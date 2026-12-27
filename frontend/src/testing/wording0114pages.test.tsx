@@ -10,7 +10,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "../account/auth";
-import { EMPTY_LOBBY, type LobbyState, type RoomView } from "../lobby/lobby";
+import { EMPTY_LOBBY, type LobbyState, type RoomView } from "../lobby/state";
 import { forgetKept } from "../early/kept";
 
 interface Held {

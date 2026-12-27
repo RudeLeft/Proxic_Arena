@@ -422,7 +422,7 @@ SERVER_CODE_HOLDERS = re.compile(
     r"|prepareStatement|executeQuery|executeUpdate|sql|jsonPrimitive|getString|getInt"
     r"|getLong|getBoolean|getTimestamp|getObject|setString|containsKey|MDC\.put|withLoggingContext"
     # Logged only, never sent: a worker's failed start (MatchRuntime.start logs the detail and
-    # sends the room the code, which the page words itself, lobby.ts matchFailed) and the
+    # sends the room the code, which the page words itself, lobby/words.ts matchFailed) and the
     # worker probe's reason (ForgeWorker.probe, the server log and the admin's Server tab).
     r"|WorkerStart\.Failed|Result\.Incompatible)$")
 # Not words: CSS values and SQL.

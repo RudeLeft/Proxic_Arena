@@ -3,7 +3,8 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { Avatar } from "../ui/avatars";
-import { EMPTY_LOBBY, reduceLobby, type LobbyState } from "../lobby/lobby";
+import { EMPTY_LOBBY, type LobbyState } from "../lobby/state";
+import { reduceLobby } from "../lobby/reduce";
 import { rankOf } from "../lobby/lobbyView";
 
 /** Spec 0011 STANDINGS (since spec 0018 the season's places), and the rings they hand out. */

@@ -71,7 +71,8 @@ import { concessionText, awayEndText, awayEndReport } from "../match/words";
 import { EMPTY_MATCH, type MatchState } from "../match/state";
 import { settleCatchUp } from "../match/catchUpQueue";
 import { connectMatch, type MatchSocket, matchUrl } from "../match/connection";
-import { abandonMatch, stillInGame, type MatchView } from "../lobby/lobby";
+import { abandonMatch, stillInGame } from "../lobby/gameRequests";
+import type { MatchView } from "../lobby/state";
 import { endEarlyGame, takeEarlyGame } from "../early/early";
 import {
   resultText,

@@ -169,7 +169,7 @@ no per-room socket, so §5.215's "direct room socket attack" has
 nothing to connect to. A page holds one: since spec 0260 item 10 coming Back to
 the Lobby clears a waiting retry and opens nothing while a socket is
 opening or open, and an older socket's close and messages are ignored
-(`lobby.ts` `connectLobby`, the guards `connectMatch` has).
+(`lobby/connection.ts` `connectLobby`, the guards `connectMatch` has).
 
 Every frame the server sends is a Phase 1 envelope:
 
@@ -193,7 +193,7 @@ version notice (spec 0050).
 
 | Type | Body | Notes |
 | --- | --- | --- |
-| `PING` | — | answered `PONG`; the page sends one every 20 s and counts the connection lost only when one goes unanswered while its own timers run on time (`lobby.ts` `connectLobby`, P11-E13: a hidden or frozen tab keeps its connection) |
+| `PING` | — | answered `PONG`; the page sends one every 20 s and counts the connection lost only when one goes unanswered while its own timers run on time (`lobby/connection.ts` `connectLobby`, P11-E13: a hidden or frozen tab keeps its connection) |
 | `INVITE` | `userId` | host only, into your own room |
 | `INVITE_ACCEPT` | `roomId` | spends the invitation |
 | `INVITE_DECLINE` | — | the host is told (`INVITATION_ENDED`) |

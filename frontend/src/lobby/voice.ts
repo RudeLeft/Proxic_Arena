@@ -3,7 +3,7 @@
 // Pure, so the box and the buttons are tested without a page.
 
 import { apiFetch } from "../account/auth";
-import type { LobbyState, VoiceInfo, VoicePerson } from "./lobby";
+import type { LobbyState, VoiceInfo, VoicePerson } from "./state";
 
 /** People listed in the box before the faces strip takes the rest. */
 export const SHOWN = 3;

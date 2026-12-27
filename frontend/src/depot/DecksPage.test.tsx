@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import DecksPage from "./DecksPage";
 import { CardZoom } from "../cards/CardZoom";
 import type { DeckDetail, DeckEntryView } from "./decks";
-import { EMPTY_LOBBY } from "../lobby/lobby";
+import { EMPTY_LOBBY } from "../lobby/state";
 import { forgetKept } from "../early/kept";
 
 // The page reads avatars from the shell's lobby connection; no socket here.

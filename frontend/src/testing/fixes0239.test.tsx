@@ -17,7 +17,8 @@ vi.mock("../account/auth", async (real) => ({
 
 const { AuthProvider, useAuth } = await import("../account/AuthContext");
 const { clearLog, logLine, recentLines } = await import("../report/reportLog");
-const { EMPTY_LOBBY, reduceLobby } = await import("../lobby/lobby");
+const { EMPTY_LOBBY } = await import("../lobby/state");
+const { reduceLobby } = await import("../lobby/reduce");
 const { useSigilPointing } = await import("../battlefield/SigilParts");
 const { arrowKeys } = await import("../ui/arrowKeys");
 

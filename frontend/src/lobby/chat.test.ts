@@ -2,7 +2,8 @@
 // runs of lines and the unread count.
 
 import { describe, expect, it } from "vitest";
-import { EMPTY_LOBBY, reduceLobby, type ChatLine, type LobbyState } from "./lobby";
+import { EMPTY_LOBBY, type ChatLine, type LobbyState } from "./state";
+import { reduceLobby } from "./reduce";
 import { chatItems, unreadAfter } from "./lobbyView";
 
 const pat = { userId: "u-pat", displayName: "Pat" };

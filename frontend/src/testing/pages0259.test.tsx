@@ -11,7 +11,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useSyncExternalStore } from "react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_LOBBY, type LobbyState, type RoomView } from "../lobby/lobby";
+import { EMPTY_LOBBY, type LobbyState, type RoomView } from "../lobby/state";
 import { forgetKept } from "../early/kept";
 import { wordsOf } from "./test-screen";
 

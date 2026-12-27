@@ -22,7 +22,8 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
-import { MAX_CHAT_LENGTH, type ChatLine, type LobbyState } from "./lobby";
+import { MAX_CHAT_LENGTH } from "./chat";
+import type { ChatLine, LobbyState } from "./state";
 import {
   CHAT_FACE,
   avatarOf,

@@ -9,7 +9,8 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { endEarly } from "../early/early";
 import { forgetKept } from "../early/kept";
-import { EMPTY_LOBBY, reduceLobby, type LobbyState } from "./lobby";
+import { EMPTY_LOBBY, type LobbyState } from "./state";
+import { reduceLobby } from "./reduce";
 
 const held = vi.hoisted(() => ({ use: (): unknown => null }));
 vi.mock("../account/AuthContext", () => ({

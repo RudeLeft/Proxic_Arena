@@ -15,7 +15,8 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ChatPanel } from "./LobbyChat";
-import { EMPTY_LOBBY, reduceLobby, type LobbyState } from "./lobby";
+import { EMPTY_LOBBY, type LobbyState } from "./state";
+import { reduceLobby } from "./reduce";
 import { unreadAfter } from "./lobbyView";
 
 const me = { userId: "u-me", displayName: "RudeLeft" };

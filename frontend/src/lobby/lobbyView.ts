@@ -1,6 +1,6 @@
 // What the Lobby page decides — PHASE_07 §7.64, Amendments 9 and 11.
 //
-// UI-free, like lobby.ts: the rules about who may be invited, how a
+// UI-free, like state.ts: the rules about who may be invited, how a
 // room's state reads and which room comes first are where a lobby is
 // wrong, and none of them needs a browser to check. The page only
 // draws what these say.
@@ -13,7 +13,7 @@ import { minutesLeft } from "../base/dates";
 import { knownAvatar } from "../ui/knownAvatars";
 import type { Names } from "../base/people";
 import { PICTURE_XS } from "../ui/pictureSizes";
-import type { ChatLine, DirectoryRoom, GameResult, LobbyState, PresenceUser } from "./lobby";
+import type { ChatLine, DirectoryRoom, GameResult, LobbyState, PresenceUser } from "./state";
 import { capital, countWords, lowerFirst, shortTime } from "../base/words";
 
 /** What the Invite control on one player's row is. */

@@ -12,7 +12,7 @@ import { Navigate, useNavigate } from "react-router";
 import { useAuth } from "../account/AuthContext";
 import { GameScreen } from "../battlefield/GameScreen";
 import { LoadingRing } from "../battlefield/LoadingRing";
-import { currentMatchAnswer } from "../lobby/lobby";
+import { currentMatchAnswer } from "../lobby/gameRequests";
 import { useLobbyConnection } from "../shell/LobbyConnection";
 import { everyWhileShown } from "../base/shownTimer";
 import { useSettled } from "../ui/useSettled";

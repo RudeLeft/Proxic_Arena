@@ -30,7 +30,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { expectNearPx } from "../testing/test-css";
-import { EMPTY_LOBBY, type MatchView } from "../lobby/lobby";
+import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
 import { reduceMatch, type MatchState } from "../match/state";
 import { FLIP_MS, HOLD_MS } from "./CastingCard";
 import { geometry as layoutGeometry, type Box } from "./layout";

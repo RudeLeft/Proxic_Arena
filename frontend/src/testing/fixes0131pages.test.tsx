@@ -14,7 +14,7 @@ import { Profiler, useLayoutEffect } from "react";
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "../account/auth";
-import { EMPTY_LOBBY, type LobbyState, type MatchView } from "../lobby/lobby";
+import { EMPTY_LOBBY, type LobbyState, type MatchView } from "../lobby/state";
 import { forgetKept } from "../early/kept";
 
 interface Held {
@@ -48,8 +48,8 @@ vi.mock("../battlefield/GameScreen", () => ({
   SPECTATE_LOADING_WORDS: ["Loading"],
   GameScreen: ({ match }: { match: MatchView }) => <div data-watching={match.matchId} />,
 }));
-vi.mock("../lobby/lobby", async (original) => ({
-  ...(await original<typeof import("../lobby/lobby")>()),
+vi.mock("../lobby/gameRequests", async (original) => ({
+  ...(await original<typeof import("../lobby/gameRequests")>()),
   watchRoomAnswer: (roomId: string) =>
     Promise.resolve({
       kind: "match",

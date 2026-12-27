@@ -15,7 +15,9 @@ import {
   waitingRoomText,
   type UpdateWaitingState,
 } from "./updateWaiting";
-import { EMPTY_LOBBY, UPDATE_WAITING_ROOM, reduceLobby, updateClosesText } from "../lobby/lobby";
+import { EMPTY_LOBBY } from "../lobby/state";
+import { UPDATE_WAITING_ROOM, updateClosesText } from "../lobby/words";
+import { reduceLobby } from "../lobby/reduce";
 import { updateWaitingNotice } from "../shell/notices";
 
 const state = (more: Partial<UpdateWaitingState> = {}): UpdateWaitingState => ({

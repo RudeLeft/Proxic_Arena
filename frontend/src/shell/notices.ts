@@ -10,7 +10,7 @@
 
 import type { ReactNode } from "react";
 import { goneTitle } from "../lobby/lobbyView";
-import type { LobbyNews, LobbyState } from "../lobby/lobby";
+import type { LobbyNews, LobbyState } from "../lobby/state";
 
 type NoticeTone = "gold" | "red" | "blue";
 

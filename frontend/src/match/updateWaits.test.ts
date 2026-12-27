@@ -4,13 +4,9 @@
 // never as a result (F-0056-D).
 
 import { describe, expect, it } from "vitest";
-import {
-  EMPTY_LOBBY,
-  reduceLobby,
-  updateReason,
-  type MatchView,
-  type RoomView,
-} from "../lobby/lobby";
+import { EMPTY_LOBBY, type MatchView, type RoomView } from "../lobby/state";
+import { reduceLobby } from "../lobby/reduce";
+import { updateReason } from "../lobby/words";
 import type { Snapshot } from "./board";
 import { EMPTY_MATCH, reduceMatch } from "./state";
 import { SERVER_UPDATE_WORDS, resultText, serverWasUpdated } from "./resultWords";

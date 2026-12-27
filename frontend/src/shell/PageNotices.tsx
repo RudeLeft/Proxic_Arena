@@ -23,7 +23,7 @@ import { NETWORK_FAILURE } from "../account/auth";
 import { buildTagOf, isNewBuild } from "../lobby/status";
 import { useSettled } from "../ui/useSettled";
 import { useLobbyConnection } from "./LobbyConnection";
-import type { LobbyState } from "../lobby/lobby";
+import type { LobbyState } from "../lobby/state";
 import {
   LOBBY_PATH,
   NEWS_MS,

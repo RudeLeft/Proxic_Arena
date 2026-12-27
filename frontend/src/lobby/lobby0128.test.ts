@@ -6,7 +6,8 @@
 
 import { describe, expect, it } from "vitest";
 import { lobbyNoticeOf } from "../shell/notices";
-import { EMPTY_LOBBY, reduceLobby, type LobbyState } from "./lobby";
+import { EMPTY_LOBBY, type LobbyState } from "./state";
+import { reduceLobby } from "./reduce";
 
 const seats = [
   { userId: "u-rude", seatNumber: 1, deckName: "Mono Red" },

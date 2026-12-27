@@ -21,7 +21,7 @@
 
 import { Sign } from "../ui/Sign";
 import { useState } from "react";
-import type { LobbyState, VoiceInfo } from "./lobby";
+import type { LobbyState, VoiceInfo } from "./state";
 import { Avatar } from "../ui/avatars";
 import { COLOUR } from "../battlefield/colours";
 import { discordClick } from "../account/discordApp";

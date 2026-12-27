@@ -13,7 +13,8 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "../account/auth";
-import { EMPTY_LOBBY, reduceLobby, type DirectoryRoom, type LobbyState } from "./lobby";
+import { EMPTY_LOBBY, type DirectoryRoom, type LobbyState } from "./state";
+import { reduceLobby } from "./reduce";
 import { forgetKept } from "../early/kept";
 import { invitationPopUpOn } from "../shell/notices";
 

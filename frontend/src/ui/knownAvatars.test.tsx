@@ -16,7 +16,7 @@ import { listShares } from "../depot/decks";
 import { fetchHall, type Hall } from "../hall/hall";
 import { forgetAvatars, knownAvatar, learnAvatars } from "./knownAvatars";
 import { forgetKept } from "../early/kept";
-import { EMPTY_LOBBY, type LobbyState } from "../lobby/lobby";
+import { EMPTY_LOBBY, type LobbyState } from "../lobby/state";
 import { avatarOf } from "../lobby/lobbyView";
 
 const held = vi.hoisted(() => ({ lobby: {} as LobbyState }));

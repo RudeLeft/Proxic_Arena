@@ -1,7 +1,7 @@
 // The match, as DATA — PHASE_06 §6.99–§6.104, §6.110–§6.113: what the page
 // holds of a game, and how each server message changes it.
 //
-// UI-free, like lobby.ts and decks.ts, and for the same reason:
+// UI-free, like lobby/state.ts and decks.ts, and for the same reason:
 // everything that could be WRONG about a match in a browser lives
 // here and in the readers beside it, and none of it should need a
 // browser to test.
@@ -17,7 +17,8 @@
 // disagreement waiting to happen.
 
 import { asTexts, asText } from "../base/read";
-import { type MatchOutcome, asOutcome } from "../lobby/lobby";
+import type { MatchOutcome } from "../lobby/state";
+import { asOutcome } from "../lobby/readMessages";
 import { type HeldHistory, withHistory } from "./history";
 import { applyDelta, DeltaError, firstDifference } from "./delta";
 import type { Snapshot } from "./board";

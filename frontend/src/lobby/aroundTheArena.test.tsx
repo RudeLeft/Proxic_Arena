@@ -6,7 +6,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { EMPTY_LOBBY, type LobbyState, type Standings } from "./lobby";
+import { EMPTY_LOBBY, type LobbyState, type Standings } from "./state";
 
 const held: { lobby: LobbyState } = vi.hoisted(() => ({ lobby: {} as LobbyState }));
 vi.mock("../account/AuthContext", () => ({

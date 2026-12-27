@@ -1,7 +1,7 @@
 // The Pass button's words — PHASE_07 §7.53, specs 0034 and 0035.
 
 import { describe, expect, it } from "vitest";
-import type { MatchOutcome } from "../lobby/lobby";
+import type { MatchOutcome } from "../lobby/state";
 import type { Snapshot } from "../match/board";
 import { combatPart, gameOverWords, passWords, waitingLine } from "./stops";
 

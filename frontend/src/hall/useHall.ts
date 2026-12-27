@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { fetchHall } from "./hall";
 import { HALL_KEY, useKept } from "../early/kept";
-import type { LobbyState } from "../lobby/lobby";
+import type { LobbyState } from "../lobby/state";
 import { useLobbyConnection } from "../shell/LobbyConnection";
 
 /** The standings that stood when the kept Hall was read: later ones mean it is out of date. */

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_LOBBY, reduceLobby } from "../lobby/lobby";
+import { EMPTY_LOBBY } from "../lobby/state";
+import { reduceLobby } from "../lobby/reduce";
 
 /** Spec 0013, F-0013-B — the game's chat and the lobby's never mix. */
 

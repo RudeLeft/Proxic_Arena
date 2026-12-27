@@ -2,13 +2,8 @@
 // tested without a browser.
 
 import { describe, expect, it } from "vitest";
-import {
-  EMPTY_LOBBY,
-  reduceLobby,
-  type DirectoryRoom,
-  type LobbyState,
-  type RoomView,
-} from "./lobby";
+import { EMPTY_LOBBY, type DirectoryRoom, type LobbyState, type RoomView } from "./state";
+import { reduceLobby } from "./reduce";
 import { closesSoon, playerRows, roomStatus } from "./lobbyView";
 
 const me = { userId: "u-me", displayName: "Me" };

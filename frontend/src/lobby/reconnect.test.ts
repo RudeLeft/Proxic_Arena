@@ -7,17 +7,9 @@
 // that says it has ended, and a room you have left that stays left.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  EMPTY_LOBBY,
-  PING_MS,
-  QUIET_MS,
-  WAKE_REPLY_MS,
-  adoptCurrentRoom,
-  connectLobby,
-  reduceLobby,
-  type LobbyState,
-  type RoomView,
-} from "./lobby";
+import { EMPTY_LOBBY, type LobbyState, type RoomView } from "./state";
+import { PING_MS, QUIET_MS, WAKE_REPLY_MS, adoptCurrentRoom, connectLobby } from "./connection";
+import { reduceLobby } from "./reduce";
 import { EMPTY_MATCH, type MatchState } from "../match/state";
 import { connectMatch } from "../match/connection";
 import { PROTOCOL_VERSION } from "../base/protocol";

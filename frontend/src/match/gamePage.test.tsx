@@ -7,7 +7,7 @@ import { useState } from "react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { endEarly } from "../early/early";
-import { EMPTY_LOBBY, type LobbyState } from "../lobby/lobby";
+import { EMPTY_LOBBY, type LobbyState } from "../lobby/state";
 
 const held = vi.hoisted(() => ({ use: (): unknown => null }));
 vi.mock("../account/AuthContext", () => ({

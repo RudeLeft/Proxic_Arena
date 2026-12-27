@@ -11,7 +11,7 @@
 
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { EMPTY_LOBBY, type VoiceInfo } from "./lobby";
+import { EMPTY_LOBBY, type VoiceInfo } from "./state";
 import { JoinVoice, LobbyVoice } from "./LobbyVoice";
 import { ChatPanel } from "./LobbyChat";
 import { Hourglass } from "../ui/Hourglass";

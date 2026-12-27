@@ -17,7 +17,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import DecksPage, { FIND_FROM } from "./DecksPage";
 import { shownBands } from "./DeckCards";
 import type { DeckDetail, DeckEntryView, DeckSummary } from "./decks";
-import { EMPTY_LOBBY } from "../lobby/lobby";
+import { EMPTY_LOBBY } from "../lobby/state";
 import { forgetKept } from "../early/kept";
 import { symbolUrl } from "../battlefield/manaPictures";
 

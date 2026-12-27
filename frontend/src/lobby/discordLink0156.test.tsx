@@ -17,7 +17,8 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AccountDiscord } from "../account/AccountDiscord";
 import { DiscordPanel } from "../admin/AdminDiscord";
-import { EMPTY_LOBBY, reduceLobby, type LobbyState, type VoiceYou } from "./lobby";
+import { EMPTY_LOBBY, type LobbyState, type VoiceYou } from "./state";
+import { reduceLobby } from "./reduce";
 import { OwnRoomVoice, useOwnVoice } from "./LobbyVoice";
 import { ownVoice, ownVoiceLine } from "./voice";
 

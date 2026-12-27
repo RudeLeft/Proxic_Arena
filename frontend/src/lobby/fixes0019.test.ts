@@ -3,7 +3,8 @@
 
 import { describe, expect, it } from "vitest";
 import { badgeTip } from "../hall/hallBadges";
-import { EMPTY_LOBBY, reduceLobby, type LobbyState, type RoomView } from "./lobby";
+import { EMPTY_LOBBY, type LobbyState, type RoomView } from "./state";
+import { reduceLobby } from "./reduce";
 import { holdsBelt } from "./lobbyView";
 
 const inRoom = { ...EMPTY_LOBBY, room: { roomId: "r-1", revision: 3 } as RoomView } as LobbyState;

@@ -33,13 +33,9 @@ import {
   type BuiltChunk,
 } from "./earlyPages";
 import { COMMON_SYMBOLS, commonPictures, symbolUrl } from "../battlefield/manaPictures";
-import {
-  EMPTY_LOBBY,
-  connectLobby,
-  reduceLobby,
-  type LobbyState,
-  type RoomView,
-} from "../lobby/lobby";
+import { EMPTY_LOBBY, type LobbyState, type RoomView } from "../lobby/state";
+import { connectLobby } from "../lobby/connection";
+import { reduceLobby } from "../lobby/reduce";
 import { avatarOf } from "../lobby/lobbyView";
 import type { AuthUser } from "../account/auth";
 

@@ -6,14 +6,10 @@
 // be allowed to overwrite something newer.
 
 import { describe, expect, it } from "vitest";
-import {
-  EMPTY_LOBBY,
-  LOBBY_CHAT_LINES,
-  prepareMatch,
-  reduceLobby,
-  type LobbyState,
-  type RoomView,
-} from "./lobby";
+import { EMPTY_LOBBY, type LobbyState, type RoomView } from "./state";
+import { LOBBY_CHAT_LINES } from "./chat";
+import { prepareMatch } from "./roomRequests";
+import { reduceLobby } from "./reduce";
 import { resultText } from "../match/resultWords";
 
 const pat = { userId: "u-pat", displayName: "Pat" };

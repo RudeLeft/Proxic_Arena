@@ -91,7 +91,7 @@ import { AwayWindow } from "../AwayWindow";
 import { ControlNote, noteAttrs } from "../ControlNote";
 import { popOutHolder } from "../PopOut";
 import { ChatPanel } from "../../lobby/LobbyChat";
-import { EMPTY_LOBBY } from "../../lobby/lobby";
+import { EMPTY_LOBBY } from "../../lobby/state";
 import { PauseWindow } from "../pause";
 import { OpeningHand } from "../OpeningHand";
 import { Avatar } from "../../ui/avatars";

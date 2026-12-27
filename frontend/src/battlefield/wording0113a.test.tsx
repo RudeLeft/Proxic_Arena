@@ -7,7 +7,7 @@
 
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { MatchOutcome, MatchView } from "../lobby/lobby";
+import type { MatchOutcome, MatchView } from "../lobby/state";
 import type { Snapshot, SnapshotCard } from "../match/board";
 import type { Decision, DecisionOption } from "../match/decision";
 import { awayEndText } from "../match/words";
