@@ -1,4 +1,4 @@
-package net.barnflix.proxic
+package net.barnflix.proxic.web
 
 import java.io.File
 import kotlin.test.Test

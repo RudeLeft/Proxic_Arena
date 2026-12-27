@@ -1,4 +1,4 @@
-package net.barnflix.proxic
+package net.barnflix.proxic.web
 
 import io.ktor.server.application.ApplicationCallPipeline
 import io.ktor.server.routing.Route

@@ -20,7 +20,7 @@ import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
-import net.barnflix.proxic.withoutRequestId
+import net.barnflix.proxic.web.withoutRequestId
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.io.File

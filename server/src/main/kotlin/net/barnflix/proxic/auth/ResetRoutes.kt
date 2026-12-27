@@ -10,9 +10,9 @@ import io.ktor.server.routing.route
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.Refusal
 import net.barnflix.proxic.ServerConfig
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.Refusal
+import net.barnflix.proxic.web.respondError
 
 // The page behind a password reset link — spec 0026. Mounted under
 // /api/auth beside the join page's routes, and guarded the same way: a

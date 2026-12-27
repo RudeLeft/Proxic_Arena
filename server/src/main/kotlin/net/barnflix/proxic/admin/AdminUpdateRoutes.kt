@@ -7,8 +7,8 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
-import net.barnflix.proxic.ErrorWords
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.ErrorWords
+import net.barnflix.proxic.web.respondError
 
 // Spec 0056 — "Update waiting", from the Admin page's Server tab; spec 0146
 // — "Update coming": the same switch also cancels the automatic hold for

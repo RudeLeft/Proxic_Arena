@@ -1,6 +1,6 @@
 package net.barnflix.proxic.room
 
-import net.barnflix.proxic.ErrorWords
+import net.barnflix.proxic.web.ErrorWords
 import java.util.UUID
 
 // Room vocabulary — PHASE_05 §5.7, §5.24–§5.27, §5.86.

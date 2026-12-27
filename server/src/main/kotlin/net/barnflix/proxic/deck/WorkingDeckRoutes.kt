@@ -13,10 +13,10 @@ import io.ktor.server.routing.put
 import io.ktor.server.routing.route
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.cards.Formats
 import net.barnflix.proxic.hall.HallCache
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.ErrorWords
+import net.barnflix.proxic.web.respondError
 import java.util.UUID
 import javax.sql.DataSource
 

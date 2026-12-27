@@ -10,7 +10,6 @@ import io.ktor.server.routing.post
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.auth.Delivery
 import net.barnflix.proxic.auth.EmailAddresses
 import net.barnflix.proxic.auth.InviteDesk
@@ -18,7 +17,8 @@ import net.barnflix.proxic.auth.InviteView
 import net.barnflix.proxic.auth.NewInvite
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.hasAccount
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.ErrorWords
+import net.barnflix.proxic.web.respondError
 import java.util.UUID
 
 // Inviting someone — spec 0014 (owner 2026-10-25). Administrators only.

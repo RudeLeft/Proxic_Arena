@@ -10,7 +10,7 @@ import io.ktor.server.routing.post
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.barnflix.proxic.ServerConfig
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.respondError
 
 // The routes that change an account — PHASE_03 §3.35–§3.38.
 //

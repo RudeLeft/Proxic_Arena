@@ -1,4 +1,4 @@
-package net.barnflix.proxic
+package net.barnflix.proxic.web
 
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.header
@@ -15,12 +15,18 @@ import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.CSRF_COOKIE
 import net.barnflix.proxic.auth.CSRF_HEADER
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.emailOf
+import net.barnflix.proxic.module
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.io.File

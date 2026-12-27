@@ -3,7 +3,7 @@ package net.barnflix.proxic.cards
 import kotlinx.coroutines.future.asDeferred
 import kotlinx.coroutines.withTimeout
 import net.barnflix.proxic.base.warnCoded
-import net.barnflix.proxic.slowWork
+import net.barnflix.proxic.web.slowWork
 import org.slf4j.LoggerFactory
 import java.util.UUID
 import java.util.concurrent.CompletableFuture

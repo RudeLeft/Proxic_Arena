@@ -1,10 +1,12 @@
-package net.barnflix.proxic
+package net.barnflix.proxic.web
 
 import io.ktor.server.application.*
 import io.ktor.server.routing.*
 import io.ktor.server.websocket.*
 import io.ktor.websocket.*
 import kotlinx.serialization.json.Json
+import net.barnflix.proxic.BuildInfo
+import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.base.LogContext
 import net.barnflix.proxic.base.warnCoded
 import java.util.UUID

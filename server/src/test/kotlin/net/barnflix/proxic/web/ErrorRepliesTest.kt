@@ -1,4 +1,4 @@
-package net.barnflix.proxic
+package net.barnflix.proxic.web
 
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -10,6 +10,8 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.module
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -158,8 +160,8 @@ class ErrorRepliesTest {
     private fun errorStatus(name: String): Boolean = STATUS_BY_NAME[name]?.let { it.value >= ERROR_FLOOR } ?: false
 
     private companion object {
-        const val HELPER = "net/barnflix/proxic/ErrorReplies.kt"
-        const val PROTOCOL = "net/barnflix/proxic/Protocol.kt"
+        const val HELPER = "net/barnflix/proxic/web/ErrorReplies.kt"
+        const val PROTOCOL = "net/barnflix/proxic/web/Protocol.kt"
         const val LOG_HELPER = "net/barnflix/proxic/base/LogContext.kt"
         const val MIN_PAIRS = 100
         const val ERROR_FLOOR = 400

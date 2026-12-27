@@ -14,9 +14,9 @@ import io.ktor.server.routing.post
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.PRINCIPAL_KEY
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.ErrorWords
+import net.barnflix.proxic.web.respondError
 import java.util.UUID
 
 // Spec 0156 — Link Discord (the Account page's Discord panel) and the move a

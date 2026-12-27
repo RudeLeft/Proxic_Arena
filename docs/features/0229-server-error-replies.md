@@ -17,7 +17,7 @@ error log lines with no error code.
 
 ## What changed
 
-1. **One helper** (`server/.../proxic/ErrorReplies.kt`). Every error reply is
+1. **One helper** (`server/.../proxic/web/ErrorReplies.kt`). Every error reply is
    `call.respondError(status, code, words)` (or `errorReply(code, words)` where the answer is
    written by hand, the 413 of `BodySizeLimit`), with a kept `Refusal(code, words)` for a route's
    reused answer, and `respondError(status) { id -> ... }` for the two replies with more fields (a

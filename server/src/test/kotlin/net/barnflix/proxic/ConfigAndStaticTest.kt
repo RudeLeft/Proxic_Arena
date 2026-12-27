@@ -6,6 +6,7 @@ import io.ktor.http.*
 import io.ktor.server.testing.*
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.base.PlayerWords
+import net.barnflix.proxic.web.resolveStaticFile
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals

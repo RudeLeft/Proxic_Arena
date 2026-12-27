@@ -3,8 +3,8 @@ package net.barnflix.proxic.deck
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call
 import io.ktor.server.routing.RoutingContext
-import net.barnflix.proxic.ErrorWords
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.ErrorWords
+import net.barnflix.proxic.web.respondError
 import java.sql.Connection
 import java.util.UUID
 import javax.sql.DataSource

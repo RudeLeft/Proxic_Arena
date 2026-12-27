@@ -8,7 +8,7 @@ import io.ktor.server.routing.get
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.auth.waiting
 import net.barnflix.proxic.report.counts
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.respondError
 import java.time.Instant
 
 // The Admin page's numbers in one small answer -- PHASE_11 P11-E7.

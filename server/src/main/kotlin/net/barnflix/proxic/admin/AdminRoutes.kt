@@ -9,10 +9,10 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.put
 import io.ktor.server.routing.route
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.auth.SignInView
 import net.barnflix.proxic.report.adminReportRoutes
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.ErrorWords
+import net.barnflix.proxic.web.respondError
 import java.util.UUID
 
 // The Admin page's API — PHASE_07 §7.67, Amendment 9.

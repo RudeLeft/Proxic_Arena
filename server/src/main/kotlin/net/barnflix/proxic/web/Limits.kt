@@ -1,4 +1,4 @@
-package net.barnflix.proxic
+package net.barnflix.proxic.web
 
 import io.ktor.server.request.path
 import java.io.IOException

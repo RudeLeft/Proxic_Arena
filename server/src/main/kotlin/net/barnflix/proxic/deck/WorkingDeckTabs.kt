@@ -11,7 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.base.inTransaction
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.respondError
 import java.util.UUID
 import javax.sql.DataSource
 

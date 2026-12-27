@@ -51,7 +51,7 @@ class MatchSetupService(
     /**
      * The checks running now, by room and the revision each started from. A
      * browser sends a request again when its connection is dropped, and an
-     * unanswered one is dropped after [net.barnflix.proxic.Limits.REQUEST_READ_TIMEOUT_SECONDS]:
+     * unanswered one is dropped after [net.barnflix.proxic.web.Limits.REQUEST_READ_TIMEOUT_SECONDS]:
      * the same Start joins the check it already began.
      */
     private val running = SharedRuns<Pair<UUID, Long>, PrepareResult>()

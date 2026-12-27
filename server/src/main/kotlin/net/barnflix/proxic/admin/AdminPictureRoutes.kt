@@ -9,7 +9,7 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import net.barnflix.proxic.cards.PictureCopy
 import net.barnflix.proxic.cards.PictureCopyView
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.respondError
 import java.time.Instant
 import java.time.format.DateTimeParseException
 

@@ -1,7 +1,7 @@
 package net.barnflix.proxic.auth
 
-import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.base.inTransaction
+import net.barnflix.proxic.web.ErrorWords
 import java.sql.Connection
 import java.util.UUID
 import javax.sql.DataSource

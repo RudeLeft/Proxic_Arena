@@ -8,7 +8,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.put
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.respondError
 import java.sql.Connection
 import java.sql.ResultSet
 import java.util.UUID

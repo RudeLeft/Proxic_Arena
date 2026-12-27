@@ -11,8 +11,8 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.put
 import io.ktor.server.routing.route
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorWords
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.ErrorWords
+import net.barnflix.proxic.web.respondError
 
 // Room routes — PHASE_05 §5.14, §5.58, §5.76–§5.81, §5.138, §5.139.
 //

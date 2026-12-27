@@ -11,7 +11,7 @@ import io.ktor.server.routing.post
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.hall.HallCache
 import net.barnflix.proxic.hall.HallGameSource
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.respondError
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId

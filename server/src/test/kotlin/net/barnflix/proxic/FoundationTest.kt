@@ -5,6 +5,11 @@ import io.ktor.client.statement.*
 import io.ktor.http.*
 import io.ktor.server.testing.*
 import kotlinx.serialization.json.Json
+import net.barnflix.proxic.web.Envelope
+import net.barnflix.proxic.web.ErrorResponse
+import net.barnflix.proxic.web.Liveness
+import net.barnflix.proxic.web.Readiness
+import net.barnflix.proxic.web.VersionInfo
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals

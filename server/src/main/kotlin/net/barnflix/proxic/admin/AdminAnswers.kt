@@ -3,11 +3,11 @@ package net.barnflix.proxic.admin
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.response.respond
-import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.auth.Principal
 import net.barnflix.proxic.auth.csrfOk
 import net.barnflix.proxic.auth.requireAdmin
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.ErrorWords
+import net.barnflix.proxic.web.respondError
 import java.util.UUID
 
 // What every Admin route does the same way: ask who is calling, act, record it, answer.

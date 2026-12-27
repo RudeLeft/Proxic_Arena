@@ -1,4 +1,4 @@
-package net.barnflix.proxic
+package net.barnflix.proxic.web
 
 import io.ktor.util.AttributeKey
 import io.ktor.websocket.Frame

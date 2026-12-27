@@ -18,14 +18,14 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.put
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.PRINCIPAL_KEY
-import net.barnflix.proxic.Refusal
 import net.barnflix.proxic.admin.AdminAction
 import net.barnflix.proxic.admin.AdminServices
 import net.barnflix.proxic.admin.asAdmin
 import net.barnflix.proxic.base.warnCoded
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.ErrorWords
+import net.barnflix.proxic.web.Refusal
+import net.barnflix.proxic.web.respondError
 
 // Spec 0039 — sending a report (any signed-in player, behind the /api
 // gate), and reading them (administrators only).

@@ -12,12 +12,12 @@ import io.ktor.server.routing.put
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.auth.Delivery
 import net.barnflix.proxic.auth.Emails
 import net.barnflix.proxic.auth.MailSave
 import net.barnflix.proxic.auth.MailSettingsInput
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.ErrorWords
+import net.barnflix.proxic.web.respondError
 
 // The Email tab — spec 0014 amendment 1 (owner 2026-10-25). Administrators
 // only. The password goes one way: saved or replaced here, never sent back

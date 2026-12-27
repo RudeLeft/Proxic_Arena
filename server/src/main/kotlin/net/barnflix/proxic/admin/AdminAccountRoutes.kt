@@ -9,7 +9,7 @@ import net.barnflix.proxic.auth.AccountRefused
 import net.barnflix.proxic.auth.AccountStatus
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.signedOutWords
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.respondError
 
 // Admin's changes to one account: made, switched on or off, its role, signed out.
 

@@ -1,5 +1,7 @@
 package net.barnflix.proxic
 
+import net.barnflix.proxic.web.Limits
+
 /**
  * Configuration from the environment (PHASE_01 §1.45).
  *

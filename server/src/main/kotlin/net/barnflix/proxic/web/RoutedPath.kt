@@ -1,4 +1,4 @@
-package net.barnflix.proxic
+package net.barnflix.proxic.web
 
 import io.ktor.http.URLDecodeException
 import io.ktor.http.decodeURLPart

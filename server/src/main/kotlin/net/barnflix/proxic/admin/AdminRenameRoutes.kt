@@ -7,14 +7,14 @@ import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.put
-import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.auth.AuthEvent
 import net.barnflix.proxic.auth.AuthResult
 import net.barnflix.proxic.auth.DisplayNameRequest
 import net.barnflix.proxic.auth.DisplayNames
 import net.barnflix.proxic.auth.Renames
 import net.barnflix.proxic.auth.authEvent
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.ErrorWords
+import net.barnflix.proxic.web.respondError
 
 // Spec 0041 Amendment 3 — an administrator renames a player (owner
 // 2026-11-04, canvas choices A/A).

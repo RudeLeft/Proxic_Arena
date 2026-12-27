@@ -10,9 +10,9 @@ import io.ktor.websocket.CloseReason
 import io.ktor.websocket.close
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.ServerConfig
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.ErrorWords
+import net.barnflix.proxic.web.respondError
 
 // The gates — PHASE_03 §3.38, §3.43, §3.19, §3.50–§3.53.
 //

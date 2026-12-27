@@ -56,6 +56,7 @@ import net.barnflix.proxic.room.RoomService
 import net.barnflix.proxic.room.matchPresetRoutes
 import net.barnflix.proxic.room.matchSetupRoutes
 import net.barnflix.proxic.room.roomRoutes
+import net.barnflix.proxic.web.routedPath
 import java.io.File
 
 // The routes, timers and dependencies that need PostgreSQL, in the order they start.

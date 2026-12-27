@@ -4,9 +4,9 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
-import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.deck.respondPicture
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.ErrorWords
+import net.barnflix.proxic.web.respondError
 import java.util.UUID
 
 // The route of a game's pictures.

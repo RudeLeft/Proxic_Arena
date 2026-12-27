@@ -8,7 +8,7 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import net.barnflix.proxic.cards.CardList
 import net.barnflix.proxic.cards.CardListView
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.respondError
 
 // Spec 0268 (P13-01; Canvas 73, Decision 144) -- the Admin page's card list
 // line: the live list's Scryfall date and counts, the last check, the next,

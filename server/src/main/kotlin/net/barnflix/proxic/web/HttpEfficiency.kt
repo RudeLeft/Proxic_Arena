@@ -1,4 +1,4 @@
-package net.barnflix.proxic
+package net.barnflix.proxic.web
 
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
@@ -19,6 +19,7 @@ import io.ktor.server.request.httpMethod
 import io.ktor.server.response.ApplicationSendPipeline
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondBytes
+import net.barnflix.proxic.BuildInfo
 import java.io.File
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap

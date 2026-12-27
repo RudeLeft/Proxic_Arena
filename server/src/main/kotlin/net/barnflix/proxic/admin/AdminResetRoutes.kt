@@ -11,15 +11,15 @@ import io.ktor.server.routing.put
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import net.barnflix.proxic.ErrorWords
-import net.barnflix.proxic.Refusal
 import net.barnflix.proxic.auth.AuthEvent
 import net.barnflix.proxic.auth.AuthResult
 import net.barnflix.proxic.auth.EmailAddresses
 import net.barnflix.proxic.auth.Emails
 import net.barnflix.proxic.auth.ResetSend
 import net.barnflix.proxic.auth.authEvent
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.ErrorWords
+import net.barnflix.proxic.web.Refusal
+import net.barnflix.proxic.web.respondError
 
 // Spec 0026 — password resets and email addresses, from the Admin page.
 //

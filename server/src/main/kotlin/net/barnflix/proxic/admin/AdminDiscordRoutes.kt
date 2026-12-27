@@ -12,7 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.barnflix.proxic.discord.DiscordSave
 import net.barnflix.proxic.discord.DiscordSettingsInput
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.respondError
 
 // Spec 0155 Amendment 1 (owner, by prompt, 2026-12-06) — Admin → Server and
 // Checks, the Discord box. Administrators only. The bot's key goes one way:

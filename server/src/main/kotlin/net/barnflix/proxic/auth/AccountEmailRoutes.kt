@@ -12,10 +12,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorWords
-import net.barnflix.proxic.Refusal
 import net.barnflix.proxic.ServerConfig
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.ErrorWords
+import net.barnflix.proxic.web.Refusal
+import net.barnflix.proxic.web.respondError
 
 // The routes that change an account's email address.
 

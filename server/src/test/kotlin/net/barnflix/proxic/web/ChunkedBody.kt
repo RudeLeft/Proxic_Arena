@@ -1,4 +1,4 @@
-package net.barnflix.proxic
+package net.barnflix.proxic.web
 
 import io.ktor.http.ContentType
 import io.ktor.http.content.OutgoingContent

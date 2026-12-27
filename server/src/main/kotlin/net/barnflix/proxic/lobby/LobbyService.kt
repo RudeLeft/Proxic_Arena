@@ -22,7 +22,7 @@ import net.barnflix.proxic.room.RoomAnnouncer
 import net.barnflix.proxic.room.RoomService
 import net.barnflix.proxic.room.RoomStatus
 import net.barnflix.proxic.room.directoryEntry
-import net.barnflix.proxic.slowWork
+import net.barnflix.proxic.web.slowWork
 import org.slf4j.LoggerFactory
 import java.time.Duration
 import java.util.UUID

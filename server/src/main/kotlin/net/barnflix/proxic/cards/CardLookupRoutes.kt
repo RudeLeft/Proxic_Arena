@@ -9,7 +9,7 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.respondError
 
 // The routes of the exact look-ups.
 

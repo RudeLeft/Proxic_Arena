@@ -6,6 +6,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import net.barnflix.proxic.base.LogContext
 import net.barnflix.proxic.base.MatchLogContext
+import net.barnflix.proxic.web.Limits
 import java.util.UUID
 
 // A player's game connection -- PHASE_06 §6.110-§6.112, specs 0119 and 0120.
@@ -43,8 +44,8 @@ internal suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.play
     val resumeFrom = open.resumeFrom
     // Spec 0120 (Q7 B) -- a player's connection: pinged every 2 s, closed
     // 5 s after an unanswered ping (Ktor's own pinger; the browser answers).
-    pingIntervalMillis = net.barnflix.proxic.Limits.MATCH_PING_MS
-    timeoutMillis = net.barnflix.proxic.Limits.MATCH_PONG_WAIT_MS
+    pingIntervalMillis = Limits.MATCH_PING_MS
+    timeoutMillis = Limits.MATCH_PONG_WAIT_MS
 
     val connectionId = "mconn-${connectionSequence.incrementAndGet()}"
     val live = runtime.liveMatch(matchId)

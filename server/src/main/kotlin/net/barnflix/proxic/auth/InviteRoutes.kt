@@ -9,10 +9,10 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorWords
-import net.barnflix.proxic.Refusal
 import net.barnflix.proxic.ServerConfig
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.ErrorWords
+import net.barnflix.proxic.web.Refusal
+import net.barnflix.proxic.web.respondError
 
 // The sign-up page's two questions — spec 0014 (owner 2026-10-25).
 //

@@ -1,4 +1,4 @@
-package net.barnflix.proxic
+package net.barnflix.proxic.web
 
 import io.ktor.websocket.Frame
 import io.ktor.websocket.FrameTooBigException

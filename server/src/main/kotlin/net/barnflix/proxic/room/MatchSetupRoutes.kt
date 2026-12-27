@@ -9,7 +9,7 @@ import io.ktor.server.routing.post
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.respondError
 
 // Preparing a match — PHASE_05 §5.91, §5.100, §5.101, §5.117.
 //

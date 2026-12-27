@@ -20,7 +20,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.PRINCIPAL_KEY
 import net.barnflix.proxic.auth.Role
-import net.barnflix.proxic.respondError
+import net.barnflix.proxic.web.respondError
 import java.util.UUID
 import javax.sql.DataSource
 

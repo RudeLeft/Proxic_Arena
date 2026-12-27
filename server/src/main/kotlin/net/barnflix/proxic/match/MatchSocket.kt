@@ -7,7 +7,7 @@ import io.ktor.websocket.close
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.auth.Sessions
 import net.barnflix.proxic.auth.socketPrincipal
-import net.barnflix.proxic.slowWork
+import net.barnflix.proxic.web.slowWork
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
 
