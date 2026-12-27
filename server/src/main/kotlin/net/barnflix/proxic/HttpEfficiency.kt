@@ -64,7 +64,7 @@ fun Application.installHttpEfficiency() {
     install(Compression) {
         // Answers only. Ktor 3's Compression also unpacks gzipped REQUEST
         // bodies by default (Mode.All); Ktor 2's never did, and BodySizeLimit
-        // (Limits.kt) counts the bytes a route reads as the bytes sent, so a
+        // (BodySizeLimit.kt) counts the bytes a route reads as the bytes sent, so a
         // small gzipped body must not become a large one (spec 0130 step 4).
         mode = CompressionConfig.Mode.CompressResponse
         gzip {

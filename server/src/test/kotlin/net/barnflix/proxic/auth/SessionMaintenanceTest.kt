@@ -147,7 +147,7 @@ class SessionMaintenanceTest {
 
         // Expired yesterday: unusable, but kept. The row is the only
         // record that the session existed, and the §3.90 cleanup
-        // (`PURGEABLE` in Accounts.kt) deletes rows 30 days past
+        // (`PURGEABLE` in Sessions.kt) deletes rows 30 days past
         // expiry, not at expiry.
         expireLongAgo(database, days = 1)
         assertEquals(0, maintenance.sweep(), "a recently expired session was swept too early")

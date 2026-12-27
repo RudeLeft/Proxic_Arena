@@ -2,7 +2,7 @@
 // the Deck Builder's printings window, and which one is picked.
 //
 // UI-free. GET /api/cards/printings names every printing of a card, newest
-// first (server cards/CardLookup.kt). The printing a card gets when added
+// first (server cards/CardsByName.kt). The printing a card gets when added
 // without choosing (the result's + and the window's first pick) is the
 // newest English paper printing that has a picture (Decision 141 Q2): the
 // same order as the server's own default (deck/BuilderCards.kt

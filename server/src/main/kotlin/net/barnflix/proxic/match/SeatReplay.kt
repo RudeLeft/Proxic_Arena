@@ -74,7 +74,7 @@ sealed interface Resume {
  * Each seat's last [kept] boards and the steps between them, as sent (see the
  * file comment). Guarded by itself: the pump keeps and sends under this lock
  * (MatchDecisions), and a resuming connection registers and reads under it
- * (PlayerOpen.kt; a spectator's in MatchSocket.kt), so no live message can fall between what a resume reads and
+ * (PlayerOpen.kt; a spectator's in SpectatorSocket.kt), so no live message can fall between what a resume reads and
  * what reaches the new connection afterwards.
  */
 class SeatReplay(

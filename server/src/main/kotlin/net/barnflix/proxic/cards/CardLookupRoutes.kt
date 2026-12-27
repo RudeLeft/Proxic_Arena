@@ -16,7 +16,7 @@ import net.barnflix.proxic.respondError
 /** Largest pasted list read at once (a 100-card deck with a sideboard is ~120 lines). */
 private const val MAX_LIST_CHARS = 20_000
 
-/** For any signed-in player: the gate over /api/cards has asked (Application.kt). */
+/** For any signed-in player: the gate over /api/cards has asked (DatabaseRoutes.kt). */
 fun Route.cardLookupRoutes(lookup: CardLookup) {
     // Spec 0274 -- the printings window.
     get("/cards/printings") {

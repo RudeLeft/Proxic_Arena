@@ -226,7 +226,7 @@ private const val GZIP_TRAILER = 4
 private const val BYTE = 0xFFL
 private const val BITS = 8
 
-/** For any signed-in player: the gate over /api/cards has asked (Application.kt). */
+/** For any signed-in player: the gate over /api/cards has asked (DatabaseRoutes.kt). */
 fun Route.cardSearchRoutes(search: CardSearch) {
     get("/cards/search") {
         val result = withContext(Dispatchers.IO) { search.current() }

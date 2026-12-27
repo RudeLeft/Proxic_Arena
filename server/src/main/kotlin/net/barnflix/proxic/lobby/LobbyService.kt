@@ -160,7 +160,7 @@ class LobbyService(
     /**
      * The lobby's timers (an invitation's offline grace, [departed]),
      * cancelled when the server stops, before the database closes
-     * (Application.kt). A timer that fails (its database gone mid-query)
+     * (DatabaseRoutes.kt). A timer that fails (its database gone mid-query)
      * is logged here rather than left to the thread's default handler.
      * Found at spec 0130 step 4: a grace timer outliving its server read
      * the closed pool, and Ktor 3's test host reports any such uncaught

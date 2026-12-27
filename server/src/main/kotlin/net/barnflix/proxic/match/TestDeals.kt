@@ -202,7 +202,7 @@ private fun isDie(text: String): Boolean {
 
 /**
  * POST /api/matches/test-deal -- mounted ONLY when the switch is on
- * (Application.kt). Signed in and CSRF-checked like every /api/matches
+ * (DatabaseRoutes.kt). Signed in and CSRF-checked like every /api/matches
  * route; the caller must be one of the two players named.
  */
 fun Route.testDealRoute(

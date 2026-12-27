@@ -280,7 +280,7 @@ class HttpEfficiencyTest {
     /**
      * Spec 0130 step 4: Ktor 3's Compression also unpacks a gzipped REQUEST
      * by default (Mode.All); ours answers only, as Ktor 2's did, so the body
-     * limit (Limits.kt) counts the bytes a route reads. A route reading the
+     * limit (BodySizeLimit.kt) counts the bytes a route reads. A route reading the
      * raw body gets the gzip bytes as sent. Without `mode = CompressResponse`
      * in installHttpEfficiency it gets the unpacked text (RUN 2026-12-01).
      * (A typed `receive<T>()` is not reached by the unpacking either way:
