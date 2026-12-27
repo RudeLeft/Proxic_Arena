@@ -36,7 +36,8 @@ const chromium = {
 // run by hand; spec 0259's header and room-name checks, pages-0259-browsers), as projects named for the engines in PROXIC_E2E_ENGINES
 // ("firefox,webkit": CI's engines job), Playwright's bundled ones. Without it, none: a plain run here never starts Firefox (it
 // doesn't start on the owner's PC, PHASE_11 decision 11). Chromium runs them
-// in "other", or "match" for a game spec.
+// in "other", or "match" for a game spec. Here a test gets the page limit
+// (45 s), so a game spec on this list sets its own.
 const ENGINE_SPEC =
   /(^|[\\/])(hidden-tab|match-webp-pictures|match-early-connection|match-game-numbers|match-screens|pages-0259-browsers)\.spec\.ts$/;
 const ENGINES: Record<string, string> = { firefox: "Desktop Firefox", webkit: "Desktop Safari" };

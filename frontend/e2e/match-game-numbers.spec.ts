@@ -39,12 +39,19 @@ import {
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
+// Firefox and WebKit run this game too, where a test gets a page's 45 s unless it says otherwise.
+test.describe.configure({ timeout: 300_000 });
+
 const pkg = join(process.cwd(), "..", "Test Deck", "menace-prevention-deck.zip");
 const LANDS = /^(Mountain|Forest|Plains)/;
 
 test("a game played to its end by life: Bolts and a Brute until the guest is at 0", async ({
   browser,
+  browserName,
 }) => {
+  const webkit = browserName === "webkit";
+  // limit: WebKit on GitHub's machines plays this same game in 6.3 minutes (Firefox: 3.0).
+  if (webkit) test.setTimeout(600_000);
   test.skip(!existsSync(pkg), "no menace-prevention deck package (CI builds it)");
   const viewport = { width: 1920, height: 1080 };
   const host = await (await browser.newContext({ viewport })).newPage();
@@ -88,7 +95,7 @@ test("a game played to its end by life: Bolts and a Brute until the guest is at 
     let axes = 0;
     let attacks = 0;
     const watch = driveGame([host, guest], {
-      budgetMs: 240_000,
+      budgetMs: webkit ? 540_000 : 240_000,
       stepMs: 120_000,
       everyMs: 100,
       seen: () => ({ bolts, axes, attacks }),

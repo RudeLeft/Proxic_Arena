@@ -278,4 +278,7 @@ with a change to that page. `match-speed`'s 5 were timings; it is on the daily r
   (`art_asset.unused_since`), which the server sets again ten minutes after every start, whatever game is on.
 - `match-away-before-start` still runs only where the server's away time is one minute (`PROXIC_AWAY_MINUTES=1`), so
   not on GitHub; it is on the list of allowed skips.
+- `match-game-numbers` and `match-early-connection` say their 5 minutes themselves: in Firefox and WebKit a test gets a
+  page's 45 s. GitHub's run found it. In WebKit `match-game-numbers` gets 10 minutes (it had 20 everywhere): the same
+  game took 6.3 there, and 3.0 in Firefox.
 - No tests were joined into one game in this part.

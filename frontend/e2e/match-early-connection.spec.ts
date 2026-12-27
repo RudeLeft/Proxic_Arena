@@ -39,6 +39,9 @@ import { clearEverything, csrfOf, sharedDeck, startAMatch, watchDeltas } from ".
 import { drive } from "./speed-kit";
 import { LINKS, relay, type Relay } from "../tools/measure/link";
 
+// Firefox and WebKit can run it too, where a test gets a page's 45 s unless it says otherwise.
+test.describe.configure({ timeout: 300_000 });
+
 const pkg = join(process.cwd(), "..", "Test Deck", "green-deck.zip");
 const TARGET = new URL(process.env.PROXIC_E2E_URL ?? "http://127.0.0.1:8080");
 const viewport = { width: 1920, height: 1080 };
