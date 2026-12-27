@@ -50,8 +50,6 @@ import {
 } from "./match-helpers";
 import { ciFixture, realExport } from "./game-kit";
 
-test.describe.configure({ timeout: 600_000 });
-
 const pkg = existsSync(realExport) ? realExport : existsSync(ciFixture) ? ciFixture : null;
 const base = process.env.PROXIC_E2E_URL ?? "http://127.0.0.1:8080";
 const shots = process.env.PROXIC_VOICE_SHOTS ?? null;
@@ -226,6 +224,7 @@ test("Link Discord, then Join voice in your room moves you in with no Discord wi
     // In a music channel: still opens Discord; the bot never pulls you out of it.
     const music = standIn.named("Music")[0] ?? standIn.addVoice("Music");
     standIn.join(me.id, me.name, music.id);
+    // still: the bot must leave a player in a music channel alone; a move, or its offer, shows by now
     await host.waitForTimeout(2_000);
     await expect(join).toHaveAttribute("data-voice", "open");
     await expect(room.getByText(/voice\./)).toHaveCount(0);
@@ -234,6 +233,7 @@ test("Link Discord, then Join voice in your room moves you in with no Discord wi
     standIn.join(me.id, me.name, lobby.id);
     await expect(join).toHaveAttribute("data-voice", "move", { timeout: 15_000 });
     await expect(room.getByText("You're still in Lobby voice.")).toBeVisible();
+    // still: nobody is moved before the click
     await host.waitForTimeout(1_000);
     expect(standIn.voice.get(me.id)).toBe(lobby.id);
     await voiceShot(host, "room-join-voice", room);
@@ -245,6 +245,7 @@ test("Link Discord, then Join voice in your room moves you in with no Discord wi
     await expect.poll(() => standIn.voice.get(me.id)).toBe(table.id);
     await expect(room.getByRole("link", { name: "In Voice", exact: true })).toBeVisible();
     await expect(room.getByText("You're in the voice chat for Rude's Table.")).toBeVisible();
+    // still: no Discord tab opens; the page's own fall-back to one comes within this time
     await host.waitForTimeout(2_500);
     expect(tabs).toBe(0);
     expect(host.url()).toMatch(/\/play$/);
