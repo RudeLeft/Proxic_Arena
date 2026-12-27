@@ -118,7 +118,7 @@ export const EARLY_PAGES: readonly EarlyPage[] = [
   },
   { path: "/hall", modules: [SHELL, "hall/HallPage.tsx"], shell: true, data: () => ["/api/hall"] },
   { path: "/decks", modules: [SHELL, "DecksPage.tsx"], shell: true, data: () => ["/api/decks"] },
-  { path: "/account", modules: [SHELL, "AccountPage.tsx"], shell: true, data: none },
+  { path: "/account", modules: [SHELL, "account/AccountPage.tsx"], shell: true, data: none },
   {
     path: "/admin",
     modules: [SHELL, "AdminPage.tsx"],

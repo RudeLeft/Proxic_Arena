@@ -28,7 +28,7 @@ import {
 import { Ask } from "./ui/Ask";
 import { DropArrow } from "./ui/DropArrow";
 import { Link, useNavigate } from "react-router";
-import { useAuth } from "./AuthContext";
+import { useAuth } from "./account/AuthContext";
 import { gameNotStarted, gameStarting } from "./early/early";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { EMPTY_LIBRARY, listDecks, type DeckLibrary } from "./decks";

@@ -114,7 +114,7 @@ function buttonTags(source: string): string[] {
 
 describe("spec 0132: one button family outside the game screen (F-0132-G)", () => {
   it("finds the page files and their buttons", () => {
-    expect(PAGE_FILES).toContain("LoginPage.tsx");
+    expect(PAGE_FILES).toContain("account/LoginPage.tsx");
     expect(PAGE_FILES).toContain("shell/Shell.tsx");
     expect(PAGE_FILES.some((f) => f.startsWith("battlefield/"))).toBe(false);
     const all = PAGE_FILES.flatMap((f) => buttonTags(read(f)));

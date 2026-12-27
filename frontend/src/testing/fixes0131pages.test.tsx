@@ -13,7 +13,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Profiler, useLayoutEffect } from "react";
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AuthState } from "../auth";
+import type { AuthState } from "../account/auth";
 import { EMPTY_LOBBY, type LobbyState, type MatchView } from "../lobby";
 import { forgetKept } from "../early/kept";
 
@@ -28,7 +28,7 @@ const held: Held = vi.hoisted(() => ({
   rooms: {},
 }));
 
-vi.mock("../AuthContext", () => ({
+vi.mock("../account/AuthContext", () => ({
   useAuth: () => ({
     state: held.auth,
     signIn: () => Promise.resolve(null),

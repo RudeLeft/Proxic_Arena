@@ -12,7 +12,7 @@ import { forgetKept } from "./early/kept";
 import { EMPTY_LOBBY, reduceLobby, type LobbyState } from "./lobby";
 
 const held = vi.hoisted(() => ({ use: (): unknown => null }));
-vi.mock("./AuthContext", () => ({
+vi.mock("./account/AuthContext", () => ({
   useAuth: () => ({
     state: {
       status: "authenticated",

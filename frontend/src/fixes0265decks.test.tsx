@@ -20,7 +20,7 @@ import { wordsOf } from "./testing/test-screen";
 vi.mock("./shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: EMPTY_LOBBY, setLobby: () => {}, send: () => {} }),
 }));
-vi.mock("./AuthContext", () => ({
+vi.mock("./account/AuthContext", () => ({
   useAuth: () => ({
     state: { status: "authenticated", user: { userId: "u-me", displayName: "Me" } },
     signOut: () => Promise.resolve(),

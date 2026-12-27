@@ -15,7 +15,7 @@ vi.mock("./LobbyConnection", () => ({
   useLobbyConnection: () => held.use(),
 }));
 
-import { AuthProvider } from "../AuthContext";
+import { AuthProvider } from "../account/AuthContext";
 import { Shell } from "./Shell";
 
 let signOutWorks = false;

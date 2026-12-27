@@ -21,10 +21,10 @@ import {
   type AuthUser,
   type LoginFailure,
 } from "./auth";
-import { forgetAvatars } from "./ui/knownAvatars";
-import { forgetKept } from "./early/kept";
-import { clearLog } from "./report/reportLog";
-import { endEarly, primedFetch, startEarly, whoAnswered } from "./early/early";
+import { forgetAvatars } from "../ui/knownAvatars";
+import { forgetKept } from "../early/kept";
+import { clearLog } from "../report/reportLog";
+import { endEarly, primedFetch, startEarly, whoAnswered } from "../early/early";
 
 interface AuthContextValue {
   state: AuthState;

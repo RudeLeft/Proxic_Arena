@@ -12,7 +12,7 @@
 // ROOM message that comes back. Optimistic local updates are how a
 // lobby ends up showing two different truths to two players.
 
-import { NETWORK_FAILURE, apiFetch } from "./auth";
+import { NETWORK_FAILURE, apiFetch } from "./account/auth";
 import { primedFetch } from "./early/early";
 import { REACTIONS } from "./chatEmoji";
 import { onPageBack, pageIsLeaving } from "./shell/pageLife";

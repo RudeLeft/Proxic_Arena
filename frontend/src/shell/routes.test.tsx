@@ -4,7 +4,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { AppRoutes } from "./routes";
-import { AuthProvider } from "../AuthContext";
+import { AuthProvider } from "../account/AuthContext";
 
 /**
  * Client-side routing — PHASE_01 §1.109, and the client half of

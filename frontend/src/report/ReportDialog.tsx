@@ -10,7 +10,7 @@ import { createPortal } from "react-dom";
 import { useLocation } from "react-router";
 import { toJpeg } from "html-to-image";
 import { arrowKeys } from "../ui/arrowKeys";
-import { apiFetch } from "../auth";
+import { apiFetch } from "../account/auth";
 import { usePageWindow } from "../ui/pageWindow";
 import { WindowClose } from "../ui/WindowClose";
 import { logLine, recentLog } from "./reportLog";

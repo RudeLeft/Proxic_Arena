@@ -11,7 +11,7 @@ import { EMPTY_LOBBY, type LobbyState } from "../lobby";
 import { hallOf, qualifyingRow, rankedRow } from "../testing/test-hall";
 
 const held: { lobby: LobbyState } = vi.hoisted(() => ({ lobby: {} as LobbyState }));
-vi.mock("../AuthContext", () => ({
+vi.mock("../account/AuthContext", () => ({
   useAuth: () => ({
     state: {
       status: "authenticated",
@@ -23,7 +23,7 @@ vi.mock("../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: held.lobby, setLobby: () => {}, send: () => {} }),
 }));
 
-import { AccountPage } from "../AccountPage";
+import { AccountPage } from "../account/AccountPage";
 import HallPage from "./HallPage";
 
 let hall: Hall;

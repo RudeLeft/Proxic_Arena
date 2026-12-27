@@ -4,9 +4,14 @@
 // rendering it, in wording0114pages.test.tsx.
 
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import { login } from "./auth";
+import { login } from "./account/auth";
 import { ICON_SHEETS } from "./deckIcons";
-import { displayNameMissing, MAX_DISPLAY_NAME, passwordMissing, passwordRule } from "./fieldChecks";
+import {
+  displayNameMissing,
+  MAX_DISPLAY_NAME,
+  passwordMissing,
+  passwordRule,
+} from "./account/fieldChecks";
 import { badgeName, badgeTip } from "./hall/hallBadges";
 import { gameDay } from "./base/dates";
 import { defendText, everyDays, heldFor, timeLeft } from "./hall/beltWords";

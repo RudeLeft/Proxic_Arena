@@ -16,7 +16,7 @@ import { forgetKept } from "../early/kept";
 
 const held = vi.hoisted(() => ({ lobby: {} as LobbyState }));
 
-vi.mock("../AuthContext", () => ({
+vi.mock("../account/AuthContext", () => ({
   useAuth: () => ({
     state: { status: "authenticated", user: { userId: "u-me", displayName: "Me" } },
   }),

@@ -24,7 +24,7 @@ import { Notice } from "./ui/Notice";
 import { ReportsPanel, fetchReports } from "./AdminReports";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router";
-import { useAuth } from "./AuthContext";
+import { useAuth } from "./account/AuthContext";
 import {
   closesText,
   fetchAccounts,
@@ -72,7 +72,7 @@ import { UpdateWaitingPanel } from "./AdminUpdate";
 import { ICON } from "./ui/pictureSizes";
 import { avatarOf, presenceOf, roomStatus, statusOf } from "./lobbyView";
 import { Avatar } from "./ui/avatars";
-import { CheckRule, CheckedInput, MAX_DISPLAY_NAME, displayNameOk } from "./fieldChecks";
+import { CheckRule, CheckedInput, MAX_DISPLAY_NAME, displayNameOk } from "./account/fieldChecks";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { ADMIN_TAB_LISTS, type AdminList } from "./early/earlyPages";
 import { forgetKept, keptFor, readAhead, supersede, useKept } from "./early/kept";

@@ -11,8 +11,8 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "./auth";
-import { EMPTY_LOBBY } from "./lobby";
-import { HALL_KEY, forgetKept, keepFor } from "./early/kept";
+import { EMPTY_LOBBY } from "../lobby";
+import { HALL_KEY, forgetKept, keepFor } from "../early/kept";
 
 const held: { auth: AuthState } = vi.hoisted(() => ({ auth: { status: "loading" } }));
 
@@ -25,14 +25,14 @@ vi.mock("./AuthContext", () => ({
   }),
 }));
 const lobby: { value: unknown } = vi.hoisted(() => ({ value: null }));
-vi.mock("./shell/LobbyConnection", () => ({
+vi.mock("../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: lobby.value, setLobby: () => {}, send: () => {} }),
 }));
 
 import { AccountPage, DISPLAY_NAME_HINT } from "./AccountPage";
-import { AVATARS } from "./ui/avatars";
-import { earlyPageFor } from "./early/earlyPages";
-import type { Hall } from "./hall/hall";
+import { AVATARS } from "../ui/avatars";
+import { earlyPageFor } from "../early/earlyPages";
+import type { Hall } from "../hall/hall";
 
 const me = { userId: "u-pat", email: "pat@example.com", displayName: "Pat", role: "PLAYER" };
 

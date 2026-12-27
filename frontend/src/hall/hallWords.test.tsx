@@ -10,7 +10,7 @@ import { EMPTY_LOBBY, type LobbyState } from "../lobby";
 import { hallOf, qualifyingRow, rankedRow, recordOf } from "../testing/test-hall";
 
 const held: { lobby: LobbyState } = vi.hoisted(() => ({ lobby: {} as LobbyState }));
-vi.mock("../AuthContext", () => ({
+vi.mock("../account/AuthContext", () => ({
   useAuth: () => ({
     state: { status: "authenticated", user: { userId: "u-pat", displayName: "Pat" } },
   }),

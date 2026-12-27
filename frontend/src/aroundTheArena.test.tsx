@@ -9,7 +9,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type LobbyState, type Standings } from "./lobby";
 
 const held: { lobby: LobbyState } = vi.hoisted(() => ({ lobby: {} as LobbyState }));
-vi.mock("./AuthContext", () => ({
+vi.mock("./account/AuthContext", () => ({
   useAuth: () => ({
     state: { status: "authenticated", user: { userId: "u-pat", displayName: "Pat" } },
   }),

@@ -8,11 +8,11 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Link, MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthProvider, useAuth } from "./AuthContext";
-import { endEarly } from "./early/early";
+import { endEarly } from "../early/early";
 import { JoinPage } from "./JoinPage";
-import { keepFor, keptFor } from "./early/kept";
+import { keepFor, keptFor } from "../early/kept";
 import { LoginPage } from "./LoginPage";
-import { clearLog, logLine, recentLines } from "./report/reportLog";
+import { clearLog, logLine, recentLines } from "../report/reportLog";
 import { ResetPage } from "./ResetPage";
 
 const json = (body: unknown, status = 200) =>

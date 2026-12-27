@@ -9,7 +9,7 @@
 
 import { useEffect, useState } from "react";
 import { Navigate, useNavigate } from "react-router";
-import { useAuth } from "./AuthContext";
+import { useAuth } from "./account/AuthContext";
 import { GameScreen } from "./battlefield/GameScreen";
 import { LoadingRing } from "./battlefield/LoadingRing";
 import { currentMatchAnswer } from "./lobby";

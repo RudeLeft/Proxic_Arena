@@ -11,8 +11,8 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "./auth";
-import { EMPTY_LOBBY, type LobbyState } from "./lobby";
-import { forgetKept } from "./early/kept";
+import { EMPTY_LOBBY, type LobbyState } from "../lobby";
+import { forgetKept } from "../early/kept";
 
 const held: { auth: AuthState; lobby: LobbyState; signIn: () => Promise<unknown> } = vi.hoisted(
   () => ({
@@ -33,12 +33,12 @@ vi.mock("./AuthContext", () => ({
   }),
   RequireAuth: ({ children }: { children: unknown }) => children,
 }));
-vi.mock("./shell/LobbyConnection", () => ({
+vi.mock("../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: held.lobby, setLobby: () => {}, send: () => {} }),
 }));
 
 import { AccountPage } from "./AccountPage";
-import AdminPage from "./AdminPage";
+import AdminPage from "../AdminPage";
 import { ConfirmEmailPage } from "./ConfirmEmailPage";
 import { JoinPage } from "./JoinPage";
 import { LoginPage } from "./LoginPage";

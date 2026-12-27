@@ -48,7 +48,7 @@ import { Avatar } from "./ui/avatars";
 import { avatarOf } from "./lobbyView";
 import { PICTURE_M, PICTURE_S, PICTURE_XL } from "./ui/pictureSizes";
 import { useLobbyConnection } from "./shell/LobbyConnection";
-import { useAuth } from "./AuthContext";
+import { useAuth } from "./account/AuthContext";
 import { PrintProxies } from "./PrintProxies";
 import { editDepotDeck, newWorkingDeck } from "./workingDecks";
 import { DECKS_KEY, useKept } from "./early/kept";

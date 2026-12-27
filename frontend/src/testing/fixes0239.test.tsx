@@ -8,14 +8,14 @@ import { act, fireEvent, render } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../auth", async (real) => ({
-  ...(await real<typeof import("../auth")>()),
+vi.mock("../account/auth", async (real) => ({
+  ...(await real<typeof import("../account/auth")>()),
   fetchAuthState: () => Promise.resolve({ status: "authenticated", user: { userId: "u-1" } }),
   login: () => Promise.resolve({ ok: true, user: { userId: "u-2" } }),
   logout: () => Promise.resolve(true),
 }));
 
-const { AuthProvider, useAuth } = await import("../AuthContext");
+const { AuthProvider, useAuth } = await import("../account/AuthContext");
 const { clearLog, logLine, recentLines } = await import("../report/reportLog");
 const { EMPTY_LOBBY, reduceLobby } = await import("../lobby");
 const { useSigilPointing } = await import("../battlefield/SigilParts");

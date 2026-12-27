@@ -3,7 +3,7 @@
 // that count time move on their own (clock.tsx, the Belt's panel).
 
 import { useMemo } from "react";
-import { useAuth } from "../AuthContext";
+import { useAuth } from "../account/AuthContext";
 import { HallSymbols } from "./hallSymbols";
 import { NotLoaded } from "../ui/LoadState";
 import { peopleOf } from "../base/people";

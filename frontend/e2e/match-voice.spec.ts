@@ -34,7 +34,7 @@ import { test, expect, type BrowserContext, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { DiscordStandIn, GUILD } from "./discord-stand-in";
-import { FALLBACK_MS } from "../src/discordApp";
+import { FALLBACK_MS } from "../src/account/discordApp";
 import { extraPlayers, secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import { expectOneLine } from "./oneLine";
 import {

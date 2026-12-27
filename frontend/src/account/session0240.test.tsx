@@ -7,7 +7,7 @@ import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthProvider, useAuth } from "./AuthContext";
 import { apiFetch, type AuthState } from "./auth";
-import { endEarly } from "./early/early";
+import { endEarly } from "../early/early";
 
 let seen: AuthState;
 let signOut: ReturnType<typeof useAuth>["signOut"];

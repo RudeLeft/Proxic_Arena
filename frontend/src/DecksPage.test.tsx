@@ -15,7 +15,7 @@ import { forgetKept } from "./early/kept";
 // The page reads avatars from the shell's lobby connection; no socket here.
 vi.mock("./shell/LobbyConnection", () => ({ useLobbyConnection: () => ({ lobby: EMPTY_LOBBY }) }));
 // P11-E8: the library is kept per person.
-vi.mock("./AuthContext", () => ({
+vi.mock("./account/AuthContext", () => ({
   useAuth: () => ({
     state: {
       status: "authenticated",

@@ -12,7 +12,7 @@ import { Ask } from "./ui/Ask";
 import { arrowKeys } from "./ui/arrowKeys";
 import { LoadFailed, NotLoaded } from "./ui/LoadState";
 import { Notice } from "./ui/Notice";
-import { apiFetch } from "./auth";
+import { apiFetch } from "./account/auth";
 import { primedFetch } from "./early/early";
 import "./report/report.css";
 import "./adminReports.css";

@@ -8,14 +8,14 @@
 
 import { useLayoutEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router";
-import { LoginPage } from "../LoginPage";
+import { LoginPage } from "../account/LoginPage";
 // Spec 0014 — loaded with Sign in: a stranger with an invitation link must
 // be able to open it, and the build serves strangers only Sign in's files.
-import { JoinPage } from "../JoinPage";
+import { JoinPage } from "../account/JoinPage";
 // Spec 0026 — the same, for a password reset link.
-import { ResetPage } from "../ResetPage";
-import { ConfirmEmailPage } from "../ConfirmEmailPage";
-import { RequireAuth, useAuth } from "../AuthContext";
+import { ResetPage } from "../account/ResetPage";
+import { ConfirmEmailPage } from "../account/ConfirmEmailPage";
+import { RequireAuth, useAuth } from "../account/AuthContext";
 import { RequireAdmin } from "../AdminOnly";
 import { lazyPage } from "../early/lazyPage";
 import { pageTitleOf, setTitlePage } from "./tabTitle";
@@ -31,7 +31,7 @@ const HallPage = lazyPage(() => import("../hall/HallPage"));
 const GamePage = lazyPage(() => import("../GamePage"));
 const WatchPage = lazyPage(() => import("../WatchPage"));
 const AccountPage = lazyPage(() =>
-  import("../AccountPage").then((m) => ({ default: m.AccountPage })),
+  import("../account/AccountPage").then((m) => ({ default: m.AccountPage })),
 );
 const Shell = lazyPage(() => import("./Shell").then((m) => ({ default: m.Shell })));
 

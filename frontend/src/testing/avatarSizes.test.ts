@@ -183,7 +183,12 @@ describe("the five picture sizes (spec 0168, AGENTS UI-008)", () => {
   it("reads every source file, not a list of pages", () => {
     // The pages the old check named are among them, and many more.
     const names = CODE.map((f) => f.name);
-    for (const page of ["LobbyPage.tsx", "hall/HallPage.tsx", "DecksPage.tsx", "AccountPage.tsx"]) {
+    for (const page of [
+      "LobbyPage.tsx",
+      "hall/HallPage.tsx",
+      "DecksPage.tsx",
+      "account/AccountPage.tsx",
+    ]) {
       expect(names).toContain(page);
     }
     expect(names).toContain("battlefield/GameScreen.tsx");

@@ -2,7 +2,7 @@
 // list and fold (owner's "A: Faces strip"), and each room's Join voice link.
 // Pure, so the box and the buttons are tested without a page.
 
-import { apiFetch } from "./auth";
+import { apiFetch } from "./account/auth";
 import type { LobbyState, VoiceInfo, VoicePerson } from "./lobby";
 
 /** People listed in the box before the faces strip takes the rest. */

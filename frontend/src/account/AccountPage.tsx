@@ -11,14 +11,14 @@
 // code a stranger receives with the sign-in screen, avatar pictures and
 // all. Now it loads only after signing in (routes.tsx, lazily).
 
-import { Sign } from "./ui/Sign";
+import { Sign } from "../ui/Sign";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { AccountDiscord } from "./AccountDiscord";
-import { Ask } from "./ui/Ask";
+import { Ask } from "../ui/Ask";
 import { AccountEmail } from "./AccountEmail";
 import { useAuth } from "./AuthContext";
-import { Notice } from "./ui/Notice";
+import { Notice } from "../ui/Notice";
 import { NETWORK_FAILURE, postJson } from "./auth";
 import {
   CheckRule,
@@ -31,20 +31,20 @@ import {
   passwordOk,
   passwordRule,
 } from "./fieldChecks";
-import { AVATARS, Avatar } from "./ui/avatars";
-import { RANKED_GAMES } from "./hall/hall";
-import { ratingText } from "./hall/recordWords";
-import { seasonFacts, type SeasonFacts } from "./hall/seasonFacts";
-import { useHall } from "./hall/useHall";
-import { BadgeChips } from "./hall/hallChips";
-import { HallSymbols } from "./hall/hallSymbols";
-import { LoadFailed } from "./ui/LoadState";
-import { learnAvatars } from "./ui/knownAvatars";
-import { avatarOf } from "./lobbyView";
-import { PICTURE_L, PICTURE_XL } from "./ui/pictureSizes";
-import { useLobbyConnection } from "./shell/LobbyConnection";
-import { playChime, setSoundsOn, soundsOn } from "./base/sounds";
-import { countWords, ordinalNumber } from "./base/words";
+import { AVATARS, Avatar } from "../ui/avatars";
+import { RANKED_GAMES } from "../hall/hall";
+import { ratingText } from "../hall/recordWords";
+import { seasonFacts, type SeasonFacts } from "../hall/seasonFacts";
+import { useHall } from "../hall/useHall";
+import { BadgeChips } from "../hall/hallChips";
+import { HallSymbols } from "../hall/hallSymbols";
+import { LoadFailed } from "../ui/LoadState";
+import { learnAvatars } from "../ui/knownAvatars";
+import { avatarOf } from "../lobbyView";
+import { PICTURE_L, PICTURE_XL } from "../ui/pictureSizes";
+import { useLobbyConnection } from "../shell/LobbyConnection";
+import { playChime, setSoundsOn, soundsOn } from "../base/sounds";
+import { countWords, ordinalNumber } from "../base/words";
 
 /** Spec 0240 -- no reply at all: said in the words Email has always used. */
 const NOT_REACHED = `${NETWORK_FAILURE.detail} Try again.`;

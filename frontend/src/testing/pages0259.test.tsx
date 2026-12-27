@@ -44,7 +44,7 @@ vi.mock("../shell/LobbyConnection", () => ({
     };
   },
 }));
-vi.mock("../AuthContext", () => ({
+vi.mock("../account/AuthContext", () => ({
   useAuth: () => ({
     state: { status: "authenticated", user: { userId: "u-me", displayName: "Me" } },
     signOut: () => Promise.resolve(),
@@ -59,7 +59,7 @@ vi.mock("../battlefield/GameScreen", () => ({
 
 import DecksPage from "../DecksPage";
 import WatchPage from "../WatchPage";
-import { AccountEmail } from "../AccountEmail";
+import { AccountEmail } from "../account/AccountEmail";
 import { NoticeStack } from "../shell/NoticeStack";
 import { PageNoticesProvider, usePageNotices } from "../shell/PageNotices";
 import { resultWords } from "../lobbyView";

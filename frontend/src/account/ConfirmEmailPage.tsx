@@ -12,8 +12,8 @@ import { Link } from "react-router";
 import { useAuth } from "./AuthContext";
 import { apiFetch, fetchAuthState } from "./auth";
 import { LinkNotChecked, type NotChecked } from "./LinkNotChecked";
-import logo from "./assets/logo-840.webp";
-import "./shell/base.css";
+import logo from "../assets/logo-840.webp";
+import "../shell/base.css";
 
 type Stage =
   | { kind: "checking" }

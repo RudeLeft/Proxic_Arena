@@ -8,7 +8,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AuthState } from "../auth";
+import type { AuthState } from "../account/auth";
 import { EMPTY_LOBBY, type LobbyState, type RoomView } from "../lobby";
 import { forgetKept } from "../early/kept";
 
@@ -17,7 +17,7 @@ const held: { auth: AuthState; lobby: LobbyState } = vi.hoisted(() => ({
   lobby: {} as LobbyState,
 }));
 
-vi.mock("../AuthContext", () => ({
+vi.mock("../account/AuthContext", () => ({
   useAuth: () => ({
     state: held.auth,
     signIn: () => Promise.resolve(null),
@@ -33,14 +33,14 @@ vi.mock("../shell/LobbyConnection", () => ({
 }));
 vi.mock("html-to-image", () => ({ toJpeg: () => Promise.resolve("data:image/jpeg;base64,AA") }));
 
-import { AccountPage } from "../AccountPage";
+import { AccountPage } from "../account/AccountPage";
 import AdminPage from "../AdminPage";
-import { ConfirmEmailPage } from "../ConfirmEmailPage";
+import { ConfirmEmailPage } from "../account/ConfirmEmailPage";
 import HallPage from "../hall/HallPage";
-import { JoinPage } from "../JoinPage";
+import { JoinPage } from "../account/JoinPage";
 import LobbyPage from "../LobbyPage";
 import { ReportButton } from "../report/ReportDialog";
-import { ResetPage } from "../ResetPage";
+import { ResetPage } from "../account/ResetPage";
 
 const me = { userId: "u-me", displayName: "RudeLeft", role: "ADMIN" };
 const NOW = Date.now();

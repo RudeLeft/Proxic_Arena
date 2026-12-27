@@ -2,7 +2,7 @@
 // small file because the header's red dot (cardList.ts, pictureCopy.ts) reads
 // on every page, where admin.ts is not loaded.
 
-import { NETWORK_FAILURE, apiFetch, heard } from "./auth";
+import { NETWORK_FAILURE, apiFetch, heard } from "./account/auth";
 
 type Body = Record<string, unknown>;
 

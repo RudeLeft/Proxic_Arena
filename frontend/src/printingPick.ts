@@ -8,7 +8,7 @@
 // same order as the server's own default (deck/BuilderCards.kt
 // defaultPrinting).
 
-import { apiFetch } from "./auth";
+import { apiFetch } from "./account/auth";
 import type { WorkingLine } from "./workingDecks";
 
 export interface WindowPrinting {

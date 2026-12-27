@@ -10,7 +10,7 @@ import { endEarly } from "./early/early";
 import { EMPTY_LOBBY, type LobbyState } from "./lobby";
 
 const held = vi.hoisted(() => ({ use: (): unknown => null }));
-vi.mock("./AuthContext", () => ({
+vi.mock("./account/AuthContext", () => ({
   useAuth: () => ({ state: { status: "authenticated", user: { userId: "u-pat" } } }),
 }));
 vi.mock("./shell/LobbyConnection", () => ({ useLobbyConnection: () => held.use() }));

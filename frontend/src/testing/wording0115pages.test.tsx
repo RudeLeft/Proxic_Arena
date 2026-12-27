@@ -8,7 +8,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AuthState } from "../auth";
+import type { AuthState } from "../account/auth";
 import { EMPTY_LOBBY, type LobbyState } from "../lobby";
 import { forgetKept } from "../early/kept";
 
@@ -20,7 +20,7 @@ const held: { auth: AuthState; lobby: LobbyState; setLobby: () => void; send: ()
     send: () => {},
   }));
 
-vi.mock("../AuthContext", () => ({
+vi.mock("../account/AuthContext", () => ({
   useAuth: () => ({
     state: held.auth,
     signIn: () => Promise.resolve(null),

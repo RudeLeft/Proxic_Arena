@@ -10,7 +10,7 @@ import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fetchAccounts } from "../admin";
-import { fetchAuthState } from "../auth";
+import { fetchAuthState } from "../account/auth";
 import { avatarUrl } from "./avatars";
 import { listShares } from "../decks";
 import { fetchHall, type Hall } from "../hall/hall";
@@ -21,7 +21,7 @@ import { avatarOf } from "../lobbyView";
 
 const held = vi.hoisted(() => ({ lobby: {} as LobbyState }));
 
-vi.mock("../AuthContext", () => ({
+vi.mock("../account/AuthContext", () => ({
   useAuth: () => ({
     state: { status: "authenticated", user: { userId: "u-me", displayName: "Me" } },
   }),

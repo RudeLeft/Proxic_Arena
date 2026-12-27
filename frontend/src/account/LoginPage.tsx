@@ -6,8 +6,8 @@ import { useState, type FormEvent } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { useAuth } from "./AuthContext";
 import type { LoginFailure } from "./auth";
-import logo from "./assets/logo-840.webp";
-import "./shell/base.css";
+import logo from "../assets/logo-840.webp";
+import "../shell/base.css";
 
 /**
  * The notice, in its own slot inside the form, above Sign in (spec 0132,

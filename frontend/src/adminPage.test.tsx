@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY } from "./lobby";
 import { forgetKept, keptFor } from "./early/kept";
 
-vi.mock("./AuthContext", () => ({
+vi.mock("./account/AuthContext", () => ({
   useAuth: () => ({
     state: {
       status: "authenticated",

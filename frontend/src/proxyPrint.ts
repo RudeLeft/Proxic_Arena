@@ -6,7 +6,7 @@
 // counts what each set of ticks prints, makes the PDF and keeps it until the
 // daily clean-up (server deck/ProxyRoutes.kt).
 
-import { apiFetch } from "./auth";
+import { apiFetch } from "./account/auth";
 import { asJson, type WorkingLine } from "./workingDecks";
 
 interface PrintCount {

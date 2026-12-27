@@ -111,7 +111,7 @@
     },
     {
       "why": "the Account page (a game spec visits it: match-game-ahead)",
-      "paths": ["frontend/src/AccountPage.tsx", "frontend/src/AccountEmail.tsx"],
+      "paths": ["frontend/src/account/AccountPage.tsx", "frontend/src/account/AccountEmail.tsx"],
       "specs": ["match-game-ahead.spec.ts"],
       "measures": []
     },
@@ -123,7 +123,7 @@
     },
     {
       "why": "pages no game visits (password reset, invitations)",
-      "paths": ["frontend/src/ResetPage.tsx", "frontend/src/JoinPage.tsx"],
+      "paths": ["frontend/src/account/ResetPage.tsx", "frontend/src/account/JoinPage.tsx"],
       "specs": [],
       "measures": []
     },

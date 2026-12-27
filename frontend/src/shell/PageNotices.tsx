@@ -18,8 +18,8 @@ import {
   type ReactNode,
 } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { useAuth } from "../AuthContext";
-import { NETWORK_FAILURE } from "../auth";
+import { useAuth } from "../account/AuthContext";
+import { NETWORK_FAILURE } from "../account/auth";
 import { buildTagOf, isNewBuild } from "../status";
 import { useSettled } from "../ui/useSettled";
 import { useLobbyConnection } from "./LobbyConnection";

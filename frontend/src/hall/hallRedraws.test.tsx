@@ -13,7 +13,7 @@ import { LobbyConnectionContext } from "../shell/LobbyConnection";
 import { hallOf, qualifyingRow, rankedRow, recordOf } from "../testing/test-hall";
 import { countRenders } from "../testing/test-renders";
 
-vi.mock("../AuthContext", () => ({
+vi.mock("../account/AuthContext", () => ({
   useAuth: () => ({
     state: { status: "authenticated", user: { userId: "u-pat", displayName: "Pat" } },
   }),

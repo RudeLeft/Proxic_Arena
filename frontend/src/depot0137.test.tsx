@@ -21,7 +21,7 @@ import { forgetKept } from "./early/kept";
 import { symbolUrl } from "./battlefield/manaPictures";
 
 vi.mock("./shell/LobbyConnection", () => ({ useLobbyConnection: () => ({ lobby: EMPTY_LOBBY }) }));
-vi.mock("./AuthContext", () => ({
+vi.mock("./account/AuthContext", () => ({
   useAuth: () => ({
     state: {
       status: "authenticated",

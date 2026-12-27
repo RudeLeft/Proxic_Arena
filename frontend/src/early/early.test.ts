@@ -35,7 +35,7 @@ import {
 import { COMMON_SYMBOLS, commonPictures, symbolUrl } from "../battlefield/manaPictures";
 import { EMPTY_LOBBY, connectLobby, reduceLobby, type LobbyState, type RoomView } from "../lobby";
 import { avatarOf } from "../lobbyView";
-import type { AuthUser } from "../auth";
+import type { AuthUser } from "../account/auth";
 
 class FakeSocket extends EventTarget {
   static made: FakeSocket[] = [];

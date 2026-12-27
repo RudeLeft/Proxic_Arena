@@ -75,7 +75,7 @@ export const ALLOW = [
         "a Hall medal on the pages; the game's faces are `noted` (spec 0234)",
     ],
     [
-        "frontend/src/AccountPage.tsx",
+        "frontend/src/account/AccountPage.tsx",
         /pa-avatar-choice/,
         "the avatar picker's pictures are the choice itself; no title was asked for (spec 0262 reported it to the owner)",
     ],

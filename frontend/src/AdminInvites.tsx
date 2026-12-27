@@ -33,7 +33,7 @@ import {
   type InviteSent,
 } from "./admin";
 import { agoText } from "./lobbyView";
-import { useAuth } from "./AuthContext";
+import { useAuth } from "./account/AuthContext";
 import { useKept } from "./early/kept";
 
 /** "in 46 hours", "in 40 min". */

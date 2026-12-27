@@ -4,7 +4,7 @@
 // Lobby or a table's channel; anything else opens Discord as before.
 
 import { useState, type MouseEvent } from "react";
-import { discordClick } from "./discordApp";
+import { discordClick } from "./account/discordApp";
 import { moveIntoTable, type OwnVoiceMode } from "./voice";
 
 /**

@@ -9,7 +9,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AuthState } from "../auth";
+import type { AuthState } from "../account/auth";
 import { EMPTY_LOBBY, type LobbyState, type RoomView } from "../lobby";
 import { forgetKept } from "../early/kept";
 
@@ -32,7 +32,7 @@ const held: Held = vi.hoisted(() => ({
   send: () => {},
 }));
 
-vi.mock("../AuthContext", () => ({
+vi.mock("../account/AuthContext", () => ({
   useAuth: () => ({
     state: held.auth,
     signIn: held.signIn,
@@ -51,18 +51,18 @@ vi.mock("html-to-image", () => ({
   toPng: () => Promise.resolve("data:image/png;base64,iVBORw0KGgo"),
 }));
 
-import { AccountPage, DISPLAY_NAME_HINT } from "../AccountPage";
+import { AccountPage, DISPLAY_NAME_HINT } from "../account/AccountPage";
 import { Avatar } from "../ui/avatars";
 import DecksPage from "../DecksPage";
 import { shareDeck } from "../decks";
 import HallPage from "../hall/HallPage";
 import type { Hall } from "../hall/hall";
-import { JoinPage } from "../JoinPage";
+import { JoinPage } from "../account/JoinPage";
 import { ChatPanel } from "../LobbyChat";
 import LobbyPage from "../LobbyPage";
-import { LoginPage } from "../LoginPage";
+import { LoginPage } from "../account/LoginPage";
 import { ReportDialog, whoseTurnWords } from "../report/ReportDialog";
-import { ResetPage } from "../ResetPage";
+import { ResetPage } from "../account/ResetPage";
 
 const NOW = Date.now();
 const me = { userId: "u-me", displayName: "Me", role: "PLAYER" };

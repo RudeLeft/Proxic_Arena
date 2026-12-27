@@ -13,7 +13,7 @@
 
 import { useEffect, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
-import { useAuth } from "./AuthContext";
+import { useAuth } from "./account/AuthContext";
 import { GameScreen, SPECTATE_LOADING_WORDS } from "./battlefield/GameScreen";
 import { LoadingRing } from "./battlefield/LoadingRing";
 import { watchRoomAnswer, type MatchView } from "./lobby";

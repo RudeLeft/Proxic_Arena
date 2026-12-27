@@ -9,7 +9,7 @@
 // state the app holds is "who the server says I am", refetched from
 // the server rather than remembered.
 
-import { learnAvatars } from "./ui/knownAvatars";
+import { learnAvatars } from "../ui/knownAvatars";
 
 export interface AuthUser {
   userId: string;

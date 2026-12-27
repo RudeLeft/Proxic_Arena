@@ -13,9 +13,9 @@ import { postJson, type AuthUser } from "./auth";
 import { NewPassword, StillMissing, passwordMissing } from "./fieldChecks";
 import { LinkNotChecked } from "./LinkNotChecked";
 import { useLinkCheck } from "./linkCheck";
-import { Notice } from "./ui/Notice";
-import logo from "./assets/logo-840.webp";
-import "./shell/base.css";
+import { Notice } from "../ui/Notice";
+import logo from "../assets/logo-840.webp";
+import "../shell/base.css";
 
 export function ResetPage() {
   const { signedIn } = useAuth();

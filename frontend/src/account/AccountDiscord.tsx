@@ -12,10 +12,10 @@
 
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
-import { Avatar } from "./ui/avatars";
-import { Notice } from "./ui/Notice";
+import { Avatar } from "../ui/avatars";
+import { Notice } from "../ui/Notice";
 import { NETWORK_FAILURE, apiFetch } from "./auth";
-import { ICON } from "./ui/pictureSizes";
+import { ICON } from "../ui/pictureSizes";
 
 interface DiscordLinkView {
   available: boolean;

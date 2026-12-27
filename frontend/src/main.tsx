@@ -3,7 +3,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
-import { AuthProvider } from "./AuthContext";
+import { AuthProvider } from "./account/AuthContext";
 import { ErrorBoundary } from "./shell/ErrorBoundary";
 import { AppRoutes } from "./shell/routes";
 import { installReportLog } from "./report/reportLog";

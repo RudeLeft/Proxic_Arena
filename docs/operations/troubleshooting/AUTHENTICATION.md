@@ -238,7 +238,7 @@ there); tell the two apart by `errorCode`, and find the request in the
 log by the reply's `requestId` (`req=`).
 
 In the browser this means the call bypassed `apiFetch` in
-`frontend/src/auth.ts` — every mutating call must go through it. This
+`frontend/src/account/auth.ts` — every mutating call must go through it. This
 exact fault shipped once: the deck client posted directly, and every
 import answered 403.
 

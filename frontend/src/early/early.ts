@@ -41,7 +41,7 @@
 //   (`takeEarlyGame`), and applied only once its hello names the page's game;
 //   otherwise the page opens its own connection, as before.
 
-import { csrfToken, heard, type AuthUser } from "../auth";
+import { csrfToken, heard, type AuthUser } from "../account/auth";
 import { earlyPageFor, type EarlyFiles } from "./earlyPages";
 
 /** How long a primed answer may wait for its reader. */

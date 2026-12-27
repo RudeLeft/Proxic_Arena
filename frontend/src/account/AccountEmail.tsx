@@ -6,10 +6,10 @@
 // old address is told when it changes (no password asked since owner
 // 2026-10-28).
 
-import { Sign } from "./ui/Sign";
+import { Sign } from "../ui/Sign";
 import { useEffect, useLayoutEffect, useState, type FormEvent } from "react";
-import { LoadFailed, useRead } from "./ui/LoadState";
-import { Notice } from "./ui/Notice";
+import { LoadFailed, useRead } from "../ui/LoadState";
+import { Notice } from "../ui/Notice";
 import { NETWORK_FAILURE, apiFetch, postJson } from "./auth";
 
 /** Spec 0244 (Decision 107 S5) — a change that waits for its link to be opened. */

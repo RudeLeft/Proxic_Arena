@@ -12,7 +12,7 @@ import { ReportButton } from "../report/ReportDialog";
 import { logLine } from "../report/reportLog";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
-import { useAuth } from "../AuthContext";
+import { useAuth } from "../account/AuthContext";
 import { preloadGame, preloadPages, startVisit } from "../early/early";
 import { NoticeStack } from "./NoticeStack";
 import { SIGN_OUT_FAILED } from "./notices";
