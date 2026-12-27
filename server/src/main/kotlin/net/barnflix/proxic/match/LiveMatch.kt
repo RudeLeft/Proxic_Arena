@@ -145,14 +145,22 @@ class LiveMatch(
      */
     val replay = SeatReplay()
 
-    /** Spec 0056 — the turn the game is on, from the latest board any seat was sent; null before one. */
+    /**
+     * The turn the game is on, from the newest board any seat was sent; null
+     * before one. The public view's may be old (it is built only while
+     * somebody watches), and a restarted game (`gameEpoch`) counts from 1 again.
+     */
     val turn: Int?
         get() =
-            snapshots.values.firstNotNullOfOrNull { state ->
-                (state as? kotlinx.serialization.json.JsonObject)
-                    ?.get("turn")
-                    ?.let { runCatching { it.jsonPrimitive.intOrNull }.getOrNull() }
-            }
+            snapshots.values
+                .mapNotNull { state ->
+                    val board = state as? kotlinx.serialization.json.JsonObject
+                    val number = { key: String ->
+                        (board?.get(key) as? kotlinx.serialization.json.JsonPrimitive)?.intOrNull
+                    }
+                    number("turn")?.let { (number("gameEpoch") ?: 0) to it }
+                }.maxWithOrNull(compareBy({ it.first }, { it.second }))
+                ?.second
 
     /** Spec 0047 — the latest public view, for a spectator who just arrived. */
     val publicSnapshot: kotlinx.serialization.json.JsonObject?

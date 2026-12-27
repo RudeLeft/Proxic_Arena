@@ -1,5 +1,7 @@
 package net.barnflix.proxic.match
 
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -439,6 +441,26 @@ class LiveMatchTest {
         )
         assertEquals(listOf(2 to 41L), closed)
         assertEquals("UNREACHABLE", match.reportsClosed(alice, 3) { _, _ -> false })
+    }
+
+    /** The public view stops being refreshed once nobody watches, and Karn's restart begins the turns again. */
+    @Test
+    fun `the turn is the newest board's`() {
+        fun board(
+            turn: Int,
+            epoch: Int = 1,
+        ) = buildJsonObject {
+            put("turn", turn)
+            put("gameEpoch", epoch)
+        }
+        val game = live()
+        assertNull(game.turn)
+        game.snapshotTaken(PUBLIC_SEAT, board(3))
+        game.snapshotTaken(1, board(9))
+        game.snapshotTaken(2, board(8))
+        assertEquals(9, game.turn)
+        game.snapshotTaken(2, board(1, epoch = 2))
+        assertEquals(1, game.turn)
     }
 
     /**
