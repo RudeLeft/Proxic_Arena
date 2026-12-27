@@ -1,6 +1,8 @@
 package net.barnflix.proxic.start
 
 import io.ktor.server.application.log
+import net.barnflix.proxic.auth.accounts.Accounts
+import net.barnflix.proxic.auth.accounts.EmailAddresses
 import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.base.Database
 
@@ -29,7 +31,7 @@ internal fun inviteDesk(
 internal fun accountReach(
     config: ServerConfig,
     database: Database,
-    accounts: net.barnflix.proxic.auth.Accounts,
+    accounts: Accounts,
     sessions: Sessions,
 ): AccountReach {
     val settings = mailSettings(config, database)
@@ -40,8 +42,7 @@ internal fun accountReach(
                 net.barnflix.proxic.auth
                     .PasswordResets(database.dataSource(), accounts, sessions),
             addresses =
-                net.barnflix.proxic.auth
-                    .EmailAddresses(database.dataSource()),
+                EmailAddresses(database.dataSource()),
             mailer =
                 net.barnflix.proxic.auth
                     .mailerFor(config.testMailDir, settings::current, log),
@@ -74,8 +75,7 @@ internal fun reportMail(
                 .ReportEmailSwitch(database.dataSource())::on,
         mailReady = { settings.current().configured },
         addresses =
-            net.barnflix.proxic.auth
-                .EmailAddresses(database.dataSource())::administrators,
+            EmailAddresses(database.dataSource())::administrators,
         mailer =
             net.barnflix.proxic.auth
                 .mailerFor(config.testMailDir, settings::current, log),

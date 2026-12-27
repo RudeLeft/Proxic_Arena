@@ -1,7 +1,7 @@
 package net.barnflix.proxic.lobby
 
 import kotlinx.serialization.json.JsonObject
-import net.barnflix.proxic.auth.User
+import net.barnflix.proxic.auth.accounts.User
 import net.barnflix.proxic.room.Room
 import net.barnflix.proxic.room.RoomResult
 import net.barnflix.proxic.room.RoomService

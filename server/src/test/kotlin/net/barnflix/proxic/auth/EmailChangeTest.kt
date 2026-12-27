@@ -14,6 +14,10 @@ import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.auth.accounts.Accounts
+import net.barnflix.proxic.auth.accounts.EmailAddresses
+import net.barnflix.proxic.auth.accounts.LoginResult
+import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.base.Database

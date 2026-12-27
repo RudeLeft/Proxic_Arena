@@ -2,6 +2,12 @@ package net.barnflix.proxic.auth
 
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.auth.accounts.AccountStatus
+import net.barnflix.proxic.auth.accounts.Accounts
+import net.barnflix.proxic.auth.accounts.EmailAddresses
+import net.barnflix.proxic.auth.accounts.LoginResult
+import net.barnflix.proxic.auth.accounts.Role
+import net.barnflix.proxic.auth.accounts.User
 import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.base.FailingDataSource

@@ -10,8 +10,8 @@ import io.ktor.websocket.CloseReason
 import io.ktor.websocket.close
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import net.barnflix.proxic.auth.Principal
-import net.barnflix.proxic.auth.Role
+import net.barnflix.proxic.auth.accounts.Principal
+import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.start.ServerConfig
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError

@@ -16,10 +16,10 @@ import io.ktor.server.routing.routing
 import io.ktor.server.testing.testApplication
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
-import net.barnflix.proxic.auth.Accounts
-import net.barnflix.proxic.auth.Renames
-import net.barnflix.proxic.auth.Role
-import net.barnflix.proxic.auth.User
+import net.barnflix.proxic.auth.accounts.Accounts
+import net.barnflix.proxic.auth.accounts.Renames
+import net.barnflix.proxic.auth.accounts.Role
+import net.barnflix.proxic.auth.accounts.User
 import net.barnflix.proxic.auth.signin.CSRF_COOKIE
 import net.barnflix.proxic.auth.signin.CSRF_HEADER
 import net.barnflix.proxic.auth.signin.SESSION_COOKIE

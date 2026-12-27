@@ -15,7 +15,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonPrimitive
-import net.barnflix.proxic.auth.User
+import net.barnflix.proxic.auth.accounts.AccountChanges
+import net.barnflix.proxic.auth.accounts.User
 import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.room.Room
 import net.barnflix.proxic.room.RoomAnnouncer
@@ -45,7 +46,7 @@ class LobbyService(
      */
     private val offlineGrace: Duration = Duration.ofSeconds(60),
     /** Spec 0006 — a name or an avatar changed: everybody's Players list again. */
-    val accountChanges: net.barnflix.proxic.auth.AccountChanges? = null,
+    val accountChanges: AccountChanges? = null,
     /** Spec 0011 — the Hall of Champions; none without a database. */
     private val standings: () -> Standings? = { null },
     /**

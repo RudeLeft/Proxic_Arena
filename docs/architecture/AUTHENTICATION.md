@@ -50,7 +50,7 @@ an address that is already an account's is refused (`Invites.hasAccount`).
 
 ### Email normalization
 
-`SignInNames.normalize` (`auth/AccountRules.kt`) trims and lowercases with
+`SignInNames.normalize` (`auth/accounts/AccountRules.kt`) trims and lowercases with
 `Locale.ROOT` what is typed at sign-in; `Emails.normalize`
 (`auth/Invites.kt`) does the same and checks the address's shape. The
 stored, normalized email carries the UNIQUE index, so
@@ -75,7 +75,7 @@ owner's server has long been past it, and spec 0246 removed that.
 What is left is a fail-safe, for a database from before V045 (an old
 backup, say). `Database.migrate` stops at V044, gives each account
 without an email a stand-in, `no-email-<user id>@proxic.invalid`
-(`auth/NoEmailYet.kt`), warns in the log how many
+(`auth/accounts/NoEmailYet.kt`), warns in the log how many
 (`err=ACCOUNT_WITHOUT_EMAIL`), and goes on. Nobody else is affected and
 the server starts. That person cannot sign in: they read the same "The
 email or password you entered is incorrect." as anybody, until an

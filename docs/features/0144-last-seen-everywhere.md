@@ -35,7 +35,7 @@ Admin → Computers: **Last used three hours ago**.
 
 - Migration `V042__app_user_last_seen.sql` (new): `app_user.last_seen_at`, filled from what is on
   record today.
-- `auth/LastSeen.kt`: one SQL expression, the latest of `app_user.last_seen_at`, session activity
+- `auth/accounts/LastSeen.kt`: one SQL expression, the latest of `app_user.last_seen_at`, session activity
   and last sign-in, read by both the Lobby (`AccountNames.active`) and Admin
   (`AdminAccounts.list`); and the fold that keeps the latest time into `app_user.last_seen_at`
   before `Sessions.purgeExpiredSessions`, `SignInLog.purge` and Admin's fresh start delete rows

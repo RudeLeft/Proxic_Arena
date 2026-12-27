@@ -5,7 +5,7 @@ import kotlinx.coroutines.channels.SendChannel
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonObject
-import net.barnflix.proxic.auth.User
+import net.barnflix.proxic.auth.accounts.User
 import net.barnflix.proxic.match.SendQueue
 import net.barnflix.proxic.room.Presence
 import java.time.Instant

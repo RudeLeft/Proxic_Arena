@@ -1,5 +1,6 @@
 package net.barnflix.proxic.admin
 
+import net.barnflix.proxic.auth.accounts.Renames
 import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.auth.signin.SignInLog
 import net.barnflix.proxic.start.ServerConfig
@@ -41,7 +42,7 @@ class AdminServices(
     /** Spec 0048 — the Belt and records tab; none without a database. */
     val recordsDesk: AdminRecordsDesk? = null,
     /** Spec 0041 Amendment 3 — renaming a player; none without a database. */
-    val renames: net.barnflix.proxic.auth.Renames? = null,
+    val renames: Renames? = null,
     /** Spec 0041 Amendment 3 — a renamed player who is here is told at once. */
     val renamed: suspend (UUID) -> Unit = {},
     /**

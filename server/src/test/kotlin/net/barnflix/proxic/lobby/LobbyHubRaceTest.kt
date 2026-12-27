@@ -2,9 +2,9 @@ package net.barnflix.proxic.lobby
 
 import io.ktor.websocket.Frame
 import kotlinx.coroutines.channels.Channel
-import net.barnflix.proxic.auth.AccountStatus
-import net.barnflix.proxic.auth.Role
-import net.barnflix.proxic.auth.User
+import net.barnflix.proxic.auth.accounts.AccountStatus
+import net.barnflix.proxic.auth.accounts.Role
+import net.barnflix.proxic.auth.accounts.User
 import java.util.UUID
 import java.util.concurrent.CyclicBarrier
 import kotlin.concurrent.thread

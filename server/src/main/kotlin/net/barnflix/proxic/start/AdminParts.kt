@@ -1,5 +1,6 @@
 package net.barnflix.proxic.start
 
+import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.auth.signin.SignInLog
 
@@ -8,7 +9,7 @@ import net.barnflix.proxic.auth.signin.SignInLog
 /** What databaseRoutes already built, that the Admin API also needs. */
 internal class AdminParts(
     val sessions: Sessions,
-    val accounts: net.barnflix.proxic.auth.Accounts,
+    val accounts: Accounts,
     val signIns: SignInLog,
     val rooms: net.barnflix.proxic.room.RoomService,
     val runtime: net.barnflix.proxic.match.MatchRuntime,

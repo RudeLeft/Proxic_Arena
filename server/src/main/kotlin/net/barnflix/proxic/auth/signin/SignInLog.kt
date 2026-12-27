@@ -1,8 +1,8 @@
 package net.barnflix.proxic.auth.signin
 
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.auth.LastSeen
-import net.barnflix.proxic.auth.SignInNames
+import net.barnflix.proxic.auth.accounts.LastSeen
+import net.barnflix.proxic.auth.accounts.SignInNames
 import net.barnflix.proxic.base.inTransaction
 import net.barnflix.proxic.base.warnCoded
 import org.slf4j.LoggerFactory

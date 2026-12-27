@@ -1,7 +1,7 @@
 package net.barnflix.proxic.discord
 
 import kotlinx.serialization.json.JsonObject
-import net.barnflix.proxic.auth.Principal
+import net.barnflix.proxic.auth.accounts.Principal
 import net.barnflix.proxic.base.warnCoded
 import org.slf4j.LoggerFactory
 import java.io.IOException

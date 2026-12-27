@@ -1,7 +1,7 @@
 package net.barnflix.proxic.lobby
 
-import net.barnflix.proxic.auth.Role
-import net.barnflix.proxic.auth.User
+import net.barnflix.proxic.auth.accounts.Role
+import net.barnflix.proxic.auth.accounts.User
 import java.time.Instant
 import java.util.UUID
 

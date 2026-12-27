@@ -1,5 +1,6 @@
 package net.barnflix.proxic.start
 
+import net.barnflix.proxic.auth.accounts.Renames
 import net.barnflix.proxic.base.Database
 
 // Wiring for PHASE_07 §7.67's Admin API and the sign-in records it
@@ -41,8 +42,7 @@ internal fun adminServices(
         rooms = adminRooms,
         accountsChanged = { parts.lobby.accountChanges?.changed() },
         renames =
-            net.barnflix.proxic.auth
-                .Renames(database.dataSource()),
+            Renames(database.dataSource()),
         renamed = { userId -> parts.lobby.accountChanges?.renamed(userId) },
         // Spec 0056, 0146 — the hold, and the games and rooms it waits for.
         updates = parts.updates,

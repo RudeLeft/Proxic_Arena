@@ -4,7 +4,7 @@ import io.ktor.websocket.Frame
 import kotlinx.coroutines.channels.SendChannel
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import net.barnflix.proxic.auth.User
+import net.barnflix.proxic.auth.accounts.User
 import java.util.UUID
 
 // The lobby's half of the authenticated socket.

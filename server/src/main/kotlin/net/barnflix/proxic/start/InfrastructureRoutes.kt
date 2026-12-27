@@ -6,7 +6,7 @@ import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import net.barnflix.proxic.Dependencies
-import net.barnflix.proxic.auth.Role
+import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.auth.signin.SIGNED_IN
 import net.barnflix.proxic.auth.signin.installSignedInGate
 import net.barnflix.proxic.base.PlayerWords

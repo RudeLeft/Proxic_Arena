@@ -1,4 +1,4 @@
-package net.barnflix.proxic.auth
+package net.barnflix.proxic.auth.accounts
 
 import ch.qos.logback.classic.Level
 import ch.qos.logback.classic.LoggerContext

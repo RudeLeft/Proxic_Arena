@@ -1,6 +1,6 @@
 package net.barnflix.proxic.admin
 
-import net.barnflix.proxic.auth.User
+import net.barnflix.proxic.auth.accounts.User
 import net.barnflix.proxic.lobby.StoredLine
 import javax.sql.DataSource
 

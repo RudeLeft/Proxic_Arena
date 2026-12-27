@@ -45,7 +45,7 @@ account now keeps an email address (an invited account takes its
 invitation's), the player or an administrator can change it, and a
 password is reset by an emailed link (code:
 server/src/main/resources/db/migration/V026__password_reset.sql, `app_user.email`;
-server/src/main/kotlin/net/barnflix/proxic/auth/AccountRoutes.kt, `accountEmailRoutes`).
+server/src/main/kotlin/net/barnflix/proxic/auth/accounts/AccountRoutes.kt, `accountEmailRoutes`).
 
 ## Rules and boundaries
 

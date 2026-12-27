@@ -1,4 +1,4 @@
-package net.barnflix.proxic.auth
+package net.barnflix.proxic.auth.accounts
 
 import kotlinx.coroutines.CancellationException
 import net.barnflix.proxic.base.warnCoded

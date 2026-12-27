@@ -1,6 +1,6 @@
 package net.barnflix.proxic.lobby
 
-import net.barnflix.proxic.auth.User
+import net.barnflix.proxic.auth.accounts.User
 import net.barnflix.proxic.base.inTransaction
 import java.sql.Connection
 import java.sql.ResultSet

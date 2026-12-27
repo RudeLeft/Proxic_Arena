@@ -1,9 +1,10 @@
 package net.barnflix.proxic.admin
 
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.auth.AccountStatus
-import net.barnflix.proxic.auth.Accounts
-import net.barnflix.proxic.auth.Role
+import net.barnflix.proxic.auth.accounts.AccountStatus
+import net.barnflix.proxic.auth.accounts.Accounts
+import net.barnflix.proxic.auth.accounts.LastSeen
+import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.auth.signin.AuthEvent
 import net.barnflix.proxic.auth.signin.AuthResult
 import net.barnflix.proxic.auth.signin.Sessions
@@ -95,7 +96,7 @@ class AdminAccounts(
                            (SELECT max(e.at) FROM sign_in_event e
                              WHERE e.user_id = u.user_id AND e.kind = 'SIGNED_IN'),
                            CASE WHEN u.status = 'ACTIVE' THEN u.avatar END,
-                           ${net.barnflix.proxic.auth.LastSeen.OF_U}
+                           ${LastSeen.OF_U}
                       FROM app_user u
                      ORDER BY u.status = 'ACTIVE' DESC, u.role = 'ADMIN' DESC, lower(u.display_name)
                     """.trimIndent(),

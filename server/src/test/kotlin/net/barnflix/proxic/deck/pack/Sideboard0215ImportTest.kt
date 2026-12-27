@@ -2,6 +2,8 @@ package net.barnflix.proxic.deck.pack
 
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.auth.accounts.Accounts
+import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.check.CardResolver
@@ -67,9 +69,8 @@ class Sideboard0215ImportTest {
         database = Database.connect(config)!!.also { it.migrate() }
         importer = DeckImporter(config, database!!.dataSource(), CardResolver(config))
         val accounts =
-            net.barnflix.proxic.auth
-                .Accounts(database!!.dataSource())
-        accounts.createUser("RudeLeft", "a perfectly fine passphrase", net.barnflix.proxic.auth.Role.PLAYER)
+            Accounts(database!!.dataSource())
+        accounts.createUser("RudeLeft", "a perfectly fine passphrase", Role.PLAYER)
         owner = accounts.findByName("RudeLeft")!!.userId
     }
 

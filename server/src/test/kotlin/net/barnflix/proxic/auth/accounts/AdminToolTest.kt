@@ -1,4 +1,4 @@
-package net.barnflix.proxic.auth
+package net.barnflix.proxic.auth.accounts
 
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres

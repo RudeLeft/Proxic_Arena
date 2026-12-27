@@ -13,8 +13,8 @@ import io.ktor.server.testing.testApplication
 import io.ktor.websocket.Frame
 import io.ktor.websocket.readText
 import net.barnflix.proxic.TestPostgres
-import net.barnflix.proxic.auth.Accounts
-import net.barnflix.proxic.auth.Role
+import net.barnflix.proxic.auth.accounts.Accounts
+import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser

@@ -5,10 +5,10 @@ import io.ktor.server.application.call
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.auth.AccountRefused
-import net.barnflix.proxic.auth.AccountStatus
-import net.barnflix.proxic.auth.Role
-import net.barnflix.proxic.auth.signedOutWords
+import net.barnflix.proxic.auth.accounts.AccountRefused
+import net.barnflix.proxic.auth.accounts.AccountStatus
+import net.barnflix.proxic.auth.accounts.Role
+import net.barnflix.proxic.auth.accounts.signedOutWords
 import net.barnflix.proxic.web.respondError
 
 // Admin's changes to one account: made, switched on or off, its role, signed out.

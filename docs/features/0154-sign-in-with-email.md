@@ -134,7 +134,7 @@ the hold below is unchanged, since a held V045 is not a failure.)* So `Database.
 everything up to V044, reads `EmailSwitch.blockers`, and while the list has a row logs one line
 ("email sign-in is not switched on yet: six accounts to fix on the Admin page first: Ash (no
 email); ...", display names only, never an email) and starts normally. While held, nobody is locked
-out: `findForLogin` (`auth/Accounts.kt`) matches a typed email only when exactly one account has it,
+out: `findForLogin` (`auth/accounts/Accounts.kt`) matches a typed email only when exactly one account has it,
 and a name with no "@" as the username it was; `EmailSwitch.switched` asks the database on each
 sign-in until it has seen the switch. Admin's Accounts tab shows the list ("Before Email Sign-In",
 carried in `GET /api/admin/accounts` as `beforeEmailSignIn`, so the page reads nothing more). Each
@@ -172,16 +172,16 @@ display names. The Deck Builder's device-link reply (`auth/DeviceRoutes.kt` `Dev
 missing one is "Proxic Arena sent an answer this version cannot read"; `ui/arena_connection.py`
 shows it when there is no display name). Dropping it is the Deck Builder chat's half (ISO-002).
 
-**Files.** Server: `auth/Accounts.kt` (`User.email`, `SignInNames`, `DisplayNames.taken` and
+**Files.** Server: `auth/accounts/Accounts.kt` (`User.email`, `SignInNames`, `DisplayNames.taken` and
 `TAKEN`, `AccountRefused`, `createUser(email, password, role, displayName)`, `findByEmail`,
 `passwordMatches`, `findForLogin`), `auth/EmailSwitch.kt`, `auth/EmailChanges.kt`,
-`auth/EmailAddresses.kt` (`set` refuses a used address, `taken`, `usedByAnother`),
+`auth/accounts/EmailAddresses.kt` (`set` refuses a used address, `taken`, `usedByAnother`),
 `auth/signin/AuthRoutes.kt` (`LoginRequest.email`, the new error), `auth/signin/LoginThrottle.kt`,
 `auth/signin/SignInLog.kt`, `auth/Invites.kt` / `InviteRoutes.kt` (join without a username;
 `Invites.hasAccount`), `auth/PasswordResets.kt` (`ResetDesk.requestEmailChange`, `emailChanged`,
-`confirmLinkFor`; reset peek returns the email), `auth/ResetRoutes.kt`, `auth/AccountRoutes.kt`
+`confirmLinkFor`; reset peek returns the email), `auth/ResetRoutes.kt`, `auth/accounts/AccountRoutes.kt`
 (`POST /api/auth/email` sends a link, `POST /api/auth/email/confirm`), `auth/signin/SignedInGate.kt`,
-`auth/AccountEmails.kt` (approved wording; `confirmEmail`), `auth/Renames.kt`, `auth/AdminTool.kt`
+`auth/AccountEmails.kt` (approved wording; `confirmEmail`), `auth/accounts/Renames.kt`, `auth/accounts/AdminTool.kt`
 (`create <email> --name`, `set-email`), `auth/signin/AuthEvents.kt` (`account=`, `EMAIL_CHANGED`),
 `auth/Mailer.kt` (`TestMailer`, `mailerFor`), `Database.kt`, `ServerConfig.kt` (`testMailDir`),
 `admin/AdminEmailSwitch.kt`, `admin/AdminAccounts.kt`, `AdminRoutes.kt`, `AdminResetRoutes.kt`,
@@ -196,7 +196,7 @@ shows it when there is no display name). Dropping it is the Deck Builder chat's 
 *(2026-12-22, a documentation check: spec 0246 (Decision 108) removed `auth/EmailSwitch.kt`,
 `admin/AdminEmailSwitch.kt`, the start-up hold, the `beforeEmailSignIn` answer and Admin's "Before
 Email Sign-In" box; an account still without an email is given an unusable address before V045 by
-`auth/NoEmailYet.kt`. `scripts/phase5-acceptance.mjs` was deleted 2026-12-19 by the owner's
+`auth/accounts/NoEmailYet.kt`. `scripts/phase5-acceptance.mjs` was deleted 2026-12-19 by the owner's
 Decision 111 list, in 1.111.0.)*
 
 **A TEST ONLY switch, added for the real-click run:** `PROXIC_TEST_MAIL_DIR` (in

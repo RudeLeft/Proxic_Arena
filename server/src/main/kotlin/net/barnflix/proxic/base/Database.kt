@@ -2,7 +2,7 @@ package net.barnflix.proxic.base
 
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
-import net.barnflix.proxic.auth.NoEmailYet
+import net.barnflix.proxic.auth.accounts.NoEmailYet
 import net.barnflix.proxic.start.ServerConfig
 import org.flywaydb.core.Flyway
 import org.flywaydb.core.api.MigrationVersion

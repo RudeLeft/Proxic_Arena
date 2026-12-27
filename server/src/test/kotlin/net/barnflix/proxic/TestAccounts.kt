@@ -1,8 +1,8 @@
 package net.barnflix.proxic
 
-import net.barnflix.proxic.auth.Accounts
-import net.barnflix.proxic.auth.Role
-import net.barnflix.proxic.auth.User
+import net.barnflix.proxic.auth.accounts.Accounts
+import net.barnflix.proxic.auth.accounts.Role
+import net.barnflix.proxic.auth.accounts.User
 import java.util.Locale
 
 // Spec 0154 — every account signs in with an email and has a display name

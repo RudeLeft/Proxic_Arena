@@ -12,9 +12,9 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import net.barnflix.proxic.auth.AccountStatus
-import net.barnflix.proxic.auth.Role
-import net.barnflix.proxic.auth.User
+import net.barnflix.proxic.auth.accounts.AccountStatus
+import net.barnflix.proxic.auth.accounts.Role
+import net.barnflix.proxic.auth.accounts.User
 import net.barnflix.proxic.match.StuckSocketWireTest
 import java.io.DataInputStream
 import java.util.UUID

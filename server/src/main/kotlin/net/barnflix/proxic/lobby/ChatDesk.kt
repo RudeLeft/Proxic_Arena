@@ -5,7 +5,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonPrimitive
-import net.barnflix.proxic.auth.User
+import net.barnflix.proxic.auth.accounts.User
 import net.barnflix.proxic.base.warnCoded
 import org.slf4j.LoggerFactory
 import java.time.Instant

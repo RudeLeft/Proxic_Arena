@@ -1,5 +1,6 @@
 package net.barnflix.proxic.lobby
 
+import net.barnflix.proxic.auth.accounts.LastSeen
 import java.util.UUID
 import javax.sql.DataSource
 
@@ -21,12 +22,12 @@ class AccountNames(
 ) {
     fun active(): List<PresenceEntry> =
         dataSource.connection.use { connection ->
-            // Spec 0009, 0144 — when they were last here (auth/LastSeen.kt).
+            // Spec 0009, 0144 — when they were last here (auth/accounts/LastSeen.kt).
             connection
                 .prepareStatement(
                     """
                     SELECT u.user_id, u.display_name, u.avatar,
-                           ${net.barnflix.proxic.auth.LastSeen.OF_U}
+                           ${LastSeen.OF_U}
                       FROM app_user u
                      WHERE u.status = 'ACTIVE'
                      ORDER BY lower(u.display_name), u.user_id

@@ -3,6 +3,7 @@ package net.barnflix.proxic.match
 import io.ktor.websocket.Frame
 import io.ktor.websocket.close
 import io.ktor.websocket.readText
+import net.barnflix.proxic.auth.accounts.User
 import net.barnflix.proxic.base.LogContext
 import java.util.UUID
 
@@ -15,7 +16,7 @@ import java.util.UUID
  */
 internal suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.spectate(
     matchId: UUID,
-    user: net.barnflix.proxic.auth.User,
+    user: User,
     runtime: MatchRuntime,
     hub: MatchHub,
     deltas: Boolean,

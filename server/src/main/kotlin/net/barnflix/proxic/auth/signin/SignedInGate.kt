@@ -18,7 +18,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import net.barnflix.proxic.auth.Principal
+import net.barnflix.proxic.auth.accounts.Principal
 import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError

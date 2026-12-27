@@ -7,6 +7,7 @@ import io.ktor.websocket.CloseReason
 import io.ktor.websocket.close
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import net.barnflix.proxic.auth.accounts.User
 import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.auth.signin.socketPrincipal
 import net.barnflix.proxic.start.ServerConfig
@@ -82,7 +83,7 @@ private suspend fun roomsGame(
 private suspend fun DefaultWebSocketServerSession.watchEarly(
     roomId: UUID?,
     match: Match?,
-    user: net.barnflix.proxic.auth.User,
+    user: User,
     runtime: MatchRuntime,
     hub: MatchHub,
 ) {

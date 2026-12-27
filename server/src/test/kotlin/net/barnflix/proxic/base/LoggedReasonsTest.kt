@@ -5,11 +5,11 @@ import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
-import net.barnflix.proxic.auth.AccountChanges
-import net.barnflix.proxic.auth.AccountStatus
-import net.barnflix.proxic.auth.Principal
-import net.barnflix.proxic.auth.Role
-import net.barnflix.proxic.auth.User
+import net.barnflix.proxic.auth.accounts.AccountChanges
+import net.barnflix.proxic.auth.accounts.AccountStatus
+import net.barnflix.proxic.auth.accounts.Principal
+import net.barnflix.proxic.auth.accounts.Role
+import net.barnflix.proxic.auth.accounts.User
 import net.barnflix.proxic.discord.DiscordConfig
 import net.barnflix.proxic.discord.DiscordLinking
 import net.barnflix.proxic.discord.DiscordLinks

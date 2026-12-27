@@ -1,6 +1,6 @@
 package net.barnflix.proxic.discord
 
-import net.barnflix.proxic.auth.UNIQUE_VIOLATION
+import net.barnflix.proxic.auth.accounts.UNIQUE_VIOLATION
 import java.sql.SQLException
 import java.util.UUID
 import javax.sql.DataSource

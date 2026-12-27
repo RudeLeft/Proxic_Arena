@@ -1,10 +1,10 @@
 package net.barnflix.proxic.auth.signin
 
-import net.barnflix.proxic.auth.AccountStatus
-import net.barnflix.proxic.auth.LastSeen
-import net.barnflix.proxic.auth.Principal
-import net.barnflix.proxic.auth.Role
-import net.barnflix.proxic.auth.User
+import net.barnflix.proxic.auth.accounts.AccountStatus
+import net.barnflix.proxic.auth.accounts.LastSeen
+import net.barnflix.proxic.auth.accounts.Principal
+import net.barnflix.proxic.auth.accounts.Role
+import net.barnflix.proxic.auth.accounts.User
 import net.barnflix.proxic.base.inTransaction
 import java.security.MessageDigest
 import java.security.SecureRandom

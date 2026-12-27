@@ -1,4 +1,4 @@
-package net.barnflix.proxic.auth
+package net.barnflix.proxic.auth.accounts
 
 import net.barnflix.proxic.auth.signin.Sessions
 import java.io.ByteArrayInputStream

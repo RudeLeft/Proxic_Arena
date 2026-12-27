@@ -4,6 +4,7 @@ import io.ktor.server.application.ApplicationStopped
 import io.ktor.server.application.log
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.application
+import net.barnflix.proxic.auth.accounts.EmailAddresses
 import net.barnflix.proxic.base.Database
 
 // "Update coming" and the watch for a new release.
@@ -43,8 +44,7 @@ private fun updateDesk(
         gameRooms = { runtime.games.map { it.match.roomId }.toSet() },
         activeRooms = { rooms.list.active() },
         adminAddresses =
-            net.barnflix.proxic.auth
-                .EmailAddresses(database.dataSource())::administrators,
+            EmailAddresses(database.dataSource())::administrators,
         mailer =
             net.barnflix.proxic.auth
                 .mailerFor(config.testMailDir, mail::current, log),

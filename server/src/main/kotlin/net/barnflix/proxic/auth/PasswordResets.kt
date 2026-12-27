@@ -1,5 +1,11 @@
 package net.barnflix.proxic.auth
 
+import net.barnflix.proxic.auth.accounts.AccountStatus
+import net.barnflix.proxic.auth.accounts.Accounts
+import net.barnflix.proxic.auth.accounts.EmailAddresses
+import net.barnflix.proxic.auth.accounts.User
+import net.barnflix.proxic.auth.accounts.passwordChanged
+import net.barnflix.proxic.auth.accounts.savePassword
 import net.barnflix.proxic.auth.signin.PasswordHasher
 import net.barnflix.proxic.auth.signin.SessionTokens
 import net.barnflix.proxic.auth.signin.Sessions

@@ -18,6 +18,8 @@ import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.auth.accounts.Accounts
+import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.auth.signin.CSRF_COOKIE
 import net.barnflix.proxic.auth.signin.CSRF_HEADER
 import net.barnflix.proxic.auth.signin.SESSION_COOKIE
@@ -102,9 +104,8 @@ class DeckApiTest {
     private fun seedUser() {
         Database.connect(config())!!.use { database ->
             database.migrate()
-            net.barnflix.proxic.auth
-                .Accounts(database.dataSource())
-                .createUser("RudeLeft", testPassword, net.barnflix.proxic.auth.Role.ADMIN)
+            Accounts(database.dataSource())
+                .createUser("RudeLeft", testPassword, Role.ADMIN)
         }
     }
 

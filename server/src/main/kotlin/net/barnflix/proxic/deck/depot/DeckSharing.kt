@@ -1,6 +1,6 @@
 package net.barnflix.proxic.deck.depot
 
-import net.barnflix.proxic.auth.AccountStatus
+import net.barnflix.proxic.auth.accounts.AccountStatus
 import net.barnflix.proxic.deck.DeckAuthorization
 import java.util.UUID
 import javax.sql.DataSource

@@ -1,5 +1,9 @@
 package net.barnflix.proxic.auth
 
+import net.barnflix.proxic.auth.accounts.AccountStatus
+import net.barnflix.proxic.auth.accounts.EmailAddresses
+import net.barnflix.proxic.auth.accounts.NoEmailYet
+import net.barnflix.proxic.auth.accounts.User
 import net.barnflix.proxic.base.PlayerWords
 import net.barnflix.proxic.base.warnCoded
 import java.time.Duration

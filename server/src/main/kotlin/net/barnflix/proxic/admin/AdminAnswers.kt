@@ -3,7 +3,7 @@ package net.barnflix.proxic.admin
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.response.respond
-import net.barnflix.proxic.auth.Principal
+import net.barnflix.proxic.auth.accounts.Principal
 import net.barnflix.proxic.auth.signin.csrfOk
 import net.barnflix.proxic.auth.signin.requireAdmin
 import net.barnflix.proxic.web.ErrorWords

@@ -5,6 +5,11 @@ import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.auth.accounts.Accounts
+import net.barnflix.proxic.auth.accounts.AdminTool
+import net.barnflix.proxic.auth.accounts.EmailAddresses
+import net.barnflix.proxic.auth.accounts.LoginResult
+import net.barnflix.proxic.auth.accounts.NoEmailYet
 import net.barnflix.proxic.auth.signin.PasswordHasher
 import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.base.Database

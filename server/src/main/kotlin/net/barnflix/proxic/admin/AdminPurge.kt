@@ -1,6 +1,7 @@
 package net.barnflix.proxic.admin
 
 import kotlinx.serialization.Serializable
+import net.barnflix.proxic.auth.accounts.LastSeen
 import net.barnflix.proxic.base.inTransaction
 import net.barnflix.proxic.match.GameRecords
 import java.io.File
@@ -201,7 +202,7 @@ class AdminPurge(
                 }
             }
         // Spec 0144 -- a fresh start keeps the accounts, so it keeps when each was last here.
-        net.barnflix.proxic.auth.LastSeen
+        LastSeen
             .keepSignIns(connection, "TRUE")
         connection.createStatement().use { statement ->
             for (sql in FRESH_START) statement.executeUpdate(sql)

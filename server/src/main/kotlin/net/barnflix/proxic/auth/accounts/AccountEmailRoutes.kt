@@ -1,4 +1,4 @@
-package net.barnflix.proxic.auth
+package net.barnflix.proxic.auth.accounts
 
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call
@@ -12,6 +12,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+import net.barnflix.proxic.auth.EmailChangeSend
+import net.barnflix.proxic.auth.EmailConfirm
+import net.barnflix.proxic.auth.EmailWaiting
+import net.barnflix.proxic.auth.Emails
+import net.barnflix.proxic.auth.ResetDesk
+import net.barnflix.proxic.auth.joinAllowed
 import net.barnflix.proxic.auth.signin.AuthEvent
 import net.barnflix.proxic.auth.signin.AuthResult
 import net.barnflix.proxic.auth.signin.LoginThrottle

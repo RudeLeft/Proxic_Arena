@@ -145,7 +145,7 @@ application {
 // Its own start script rather than a flag on the server, so running
 // it cannot accidentally start an HTTP listener.
 val arenaAdmin = tasks.register<CreateStartScripts>("arenaAdmin") {
-    mainClass.set("net.barnflix.proxic.auth.AdminToolKt")
+    mainClass.set("net.barnflix.proxic.auth.accounts.AdminToolKt")
     applicationName = "arena-admin"
     outputDir = layout.buildDirectory.dir("scripts").get().asFile
     classpath = tasks.named<Jar>("jar").get().outputs.files + configurations.runtimeClasspath.get()

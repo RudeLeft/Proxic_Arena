@@ -1,6 +1,6 @@
 package net.barnflix.proxic.auth.signin
 
-import net.barnflix.proxic.auth.SignInNames
+import net.barnflix.proxic.auth.accounts.SignInNames
 import java.time.Duration
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap

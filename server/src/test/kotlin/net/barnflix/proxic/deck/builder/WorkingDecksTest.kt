@@ -3,8 +3,8 @@ package net.barnflix.proxic.deck.builder
 import kotlinx.coroutines.runBlocking
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
-import net.barnflix.proxic.auth.Accounts
-import net.barnflix.proxic.auth.Role
+import net.barnflix.proxic.auth.accounts.Accounts
+import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.base.inTransaction
 import net.barnflix.proxic.cards.CardFixtures
 import net.barnflix.proxic.cards.CardListStore

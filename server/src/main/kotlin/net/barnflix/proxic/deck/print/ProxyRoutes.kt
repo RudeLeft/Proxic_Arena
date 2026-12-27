@@ -18,7 +18,7 @@ import io.ktor.server.routing.route
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.auth.Role
+import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.deck.DeckAccess
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.builder.WorkingDecks
