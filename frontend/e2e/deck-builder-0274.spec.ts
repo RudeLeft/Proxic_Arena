@@ -850,7 +850,8 @@ test("a deck built for Commander: Search follows it, its check says what to fix,
   const format = filters(page).locator(".pa-db-format .pa-db-picker-open");
   await expect(format).toContainText("Commander, as this deck");
   await filters(page).getByPlaceholder("Part of a name").fill("zzyzx");
-  await expect(chip(page, "Format", "Can Be Played").locator(".pa-db-count")).toHaveText("4");
+  // Cards, not printings: the Chieftain's three printings are one (spec 0298).
+  await expect(chip(page, "Format", "Can Be Played").locator(".pa-db-count")).toHaveText("2");
   await expect(chip(page, "Format", "Banned").locator(".pa-db-count")).toHaveText("1");
   await expect(chip(page, "Format", "Only One Allowed")).toBeDisabled();
 
