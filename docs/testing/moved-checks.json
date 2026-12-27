@@ -2,5 +2,9 @@
   {
     "was": "expect(cardById(guest, id)).toHaveAttribute(\"data-attacking\", \"true\", { timeout: 30000 })",
     "now": "match-quiet-redraws-0225.spec.ts: the guest's watch, which reads every frame, saw the Bears drawn attacking (attackStrip is \"attacking\"), for the same 30 s; the combat can be over before the page itself is looked at"
+  },
+  {
+    "was": "expect(page).not.toHaveURL(wasAt)",
+    "now": "helpers.ts openNewDeck, stricter: the address holds the id of the deck the server just made, not merely another address"
   }
 ]

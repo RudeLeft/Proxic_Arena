@@ -68,6 +68,19 @@ export async function fromPlus(page: Page, name: string | RegExp): Promise<void>
 }
 
 /**
+ * A new deck from the +, and that deck open. By the id the server gave it: the page may already
+ * have an older "New Deck N" open, and its name and its tab look like the new one's.
+ */
+export async function openNewDeck(page: Page): Promise<void> {
+  const made = page.waitForResponse(
+    (r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/api/working-decks",
+  );
+  await fromPlus(page, "New Deck");
+  const { workingDeckId } = (await (await made).json()) as { workingDeckId: string };
+  await expect(page).toHaveURL(new RegExp(workingDeckId));
+}
+
+/**
  * Four more players, for tests that need more than one match at
  * once (P6-AX, P6-AY, P6-AZ). Read from match-accounts.json, which
  * CI also reads to create them, so the passwords live in one place.

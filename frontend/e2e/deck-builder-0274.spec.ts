@@ -28,7 +28,7 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   emailOf,
-  fromPlus,
+  openNewDeck,
   secondPassword,
   secondUser,
   signIn,
@@ -308,9 +308,7 @@ for (const [width, height] of [
     expect(labels.indexOf("Deck Builder")).toBe(labels.indexOf("Deck Depot") + 1);
     await nav.filter({ hasText: "Deck Builder" }).click();
     await expect(page).toHaveURL(/\/deck-builder/);
-    const wasAt = page.url();
-    await fromPlus(page, "New Deck");
-    await expect(page).not.toHaveURL(wasAt);
+    await openNewDeck(page);
     await expect(deck(page).locator(".pa-builder-name")).toHaveText(/^New Deck/);
     await deck(page).getByRole("button", { name: "Rename" }).click();
     await deck(page).locator(".pa-builder-rename input").fill(name);

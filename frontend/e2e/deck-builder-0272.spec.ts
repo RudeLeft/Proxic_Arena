@@ -25,7 +25,7 @@ import {
   signInAs,
   testUser,
   uploadPackage,
-  fromPlus,
+  openNewDeck,
 } from "./helpers";
 
 const container = process.env.PROXIC_E2E_CONTAINER;
@@ -220,7 +220,7 @@ test("checks 1, 2 and 6: a new deck is kept, saved through a lost connection, re
   test.setTimeout(300_000);
   await signIn(page);
   await page.goto("/deck-builder");
-  await fromPlus(page, "New Deck");
+  await openNewDeck(page);
   await expect(builder(page).locator(".pa-builder-name")).toHaveText(/^New Deck/);
   await builder(page).getByRole("button", { name: "Rename" }).click();
   await builder(page).locator(".pa-builder-rename input").fill("Forty-one");
