@@ -2009,6 +2009,7 @@
 }
 .pa-lobby .pa-open-room .pa-btn {
   flex: none;
+  align-self: center;
   white-space: nowrap;
 }
 .pa-lobby .pa-lobby-layout {
@@ -6182,17 +6183,13 @@ main.pa-main.pa-account {
 
 /* Spec 0272 (Phase 13 step 3, Canvas 76) -- the deck column's parts; spec
    0274 (Decision 150, Canvas 77) put them in the page's right column. */
-.pa-builder-list {
-  padding-bottom: var(--space-8);
-  border-bottom: 1px solid var(--pa-line);
-}
 .pa-builder-deck {
   position: relative;
   padding: var(--space-20) var(--space-22);
 }
 .pa-builder-decks {
   margin: 0;
-  padding: var(--space-8) var(--space-14) var(--space-14);
+  padding: 0 var(--space-8) var(--space-14);
   list-style: none;
 }
 .pa-builder-decks li {
@@ -6222,7 +6219,7 @@ main.pa-main.pa-account {
   white-space: nowrap;
   cursor: pointer;
 }
-.pa-builder-deck-name:hover {
+.pa-builder-decks .pa-builder-deck-name:hover {
   background: var(--c-slate-15);
 }
 .pa-builder-deck-name span {
@@ -6253,7 +6250,7 @@ main.pa-main.pa-account {
   width: 16px;
   height: 16px;
 }
-.pa-builder-deck-x:hover {
+.pa-builder-decks .pa-builder-deck-x:hover {
   background: rgb(var(--c-red-56-rgb) / 18%);
   color: var(--pa-bad);
 }
@@ -6307,6 +6304,7 @@ main.pa-main.pa-account {
   color: var(--pa-sub);
 }
 .pa-builder-not-saved {
+  gap: var(--space-4);
   color: var(--pa-bad);
   white-space: nowrap;
 }
@@ -6454,8 +6452,10 @@ main.pa-main.pa-db {
   display: flex;
   flex-direction: column;
 }
+/* The column is the box. */
 .pa-db-deck > .pa-builder-list {
   flex: none;
+  border: 0;
   max-height: 100%;
   overflow-y: auto;
   scrollbar-width: thin;
@@ -6729,13 +6729,14 @@ main.pa-main.pa-db {
    Download on the open deck's Saved line. */
 .pa-builder-list-buttons {
   display: flex;
+  margin-left: auto;
   gap: var(--space-8);
 }
 .pa-builder-saved-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-10);
+  gap: var(--space-4);
 }
 /* Spec 0279 (Q1 A) -- Print proxies beside Download, 8 apart. */
 .pa-builder-saved-buttons {
@@ -6929,6 +6930,9 @@ main.pa-main.pa-db {
   min-width: 0;
   font-size: var(--pa-size-md);
   color: var(--pa-muted);
+}
+.pa-db-list-hint .pa-builder-reason {
+  margin: 0;
 }
 
 /* The filters: they scroll; Search and Clear stay at the column's foot. */

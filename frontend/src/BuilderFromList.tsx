@@ -6,7 +6,7 @@
 // marked red on its line in the box, each swapped printing gold.
 
 import { useEffect, useRef, useState, type DragEvent } from "react";
-import { Mark } from "./BuilderDeckLines";
+import { Mark, Problem } from "./BuilderDeckLines";
 import { BuilderWindow } from "./BuilderWindow";
 import { LoadFailed } from "./LoadState";
 import { counted } from "./words";
@@ -68,10 +68,10 @@ export function BuilderFromList({
       setReading({ kind: "empty" });
       return;
     }
+    // What was read stays until the new answer.
+    setReading((was) => (was.kind === "read" ? was : { kind: "reading" }));
     const timer = setTimeout(
       () => {
-        // What was read stays until the new answer.
-        setReading((was) => (was.kind === "read" ? was : { kind: "reading" }));
         void readList(text).then((outcome) => {
           if (ask !== asked.current) return;
           setReading(outcome.kind === "read" ? { kind: "read", list: outcome.list } : outcome);
@@ -218,7 +218,7 @@ export function BuilderFromList({
             </p>
           )}
           {reading.kind === "reading" && <p className="pa-db-list-quiet">Reading the list…</p>}
-          {reading.kind === "too-long" && <p className="pa-builder-reason">{reading.message}</p>}
+          {reading.kind === "too-long" && <Problem>{reading.message}</Problem>}
           {reading.kind === "failed" && (
             <LoadFailed
               text="The list could not be read just now."
@@ -325,9 +325,13 @@ export function BuilderFromList({
             event.target.value = "";
           }}
         />
-        <span className={`pa-db-list-hint${said ? " pa-builder-reason" : ""}`}>
-          {said ?? "Lines starting with // are skipped, except a first line naming the deck."}
-        </span>
+        <div className="pa-db-list-hint">
+          {said ? (
+            <Problem>{said}</Problem>
+          ) : (
+            "Lines starting with // are skipped, except a first line naming the deck."
+          )}
+        </div>
         <button type="button" className="pa-btn" onClick={onClose}>
           Cancel
         </button>
