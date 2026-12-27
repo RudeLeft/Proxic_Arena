@@ -42,12 +42,7 @@ private val log = LoggerFactory.getLogger("net.barnflix.proxic.match.ServerStopp
  * words: the page has them, in plain English ("The server is being
  * updated..."), and nothing about the server is sent.
  */
-fun serverStoppingMessage(): JsonObject =
-    buildJsonObject {
-        put("protocolVersion", BuildInfo.PROTOCOL_VERSION)
-        put("type", "SERVER_STOPPING")
-        put("messageId", UUID.randomUUID().toString())
-    }
+fun serverStoppingMessage(): JsonObject = envelope("SERVER_STOPPING") {}
 
 /** Spec 0056 — every player of [match] and everybody watching it, told the server is stopping. */
 suspend fun tellServerStopping(

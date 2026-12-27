@@ -11,6 +11,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import net.barnflix.proxic.ServerConfig
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -116,6 +117,45 @@ class SpectatingTest {
         assertEquals(2, message["count"]!!.jsonPrimitive.content.toInt())
         assertEquals(listOf("Carol", "dave"), message["names"]!!.jsonArray.map { it.jsonPrimitive.content })
         assertFalse(message.toString().contains(carol.toString()), "names only, never an account id")
+    }
+
+    /** One leaves as another arrives, or as their own next page opens, and is noted last. */
+    @Test
+    fun `the public view is built and its pictures given while anybody watches, in any order`() {
+        val hub = MatchHub()
+        val config =
+            ServerConfig(
+                host = "0.0.0.0",
+                port = 0,
+                databaseUrl = null,
+                forgeWorkerJar = null,
+                dataRoot = "build/test-spectating",
+            )
+        val live = LiveMatch(match, MatchWorker(config, match.matchId))
+        val told = mutableListOf<Boolean>()
+        val carol = UUID.randomUUID()
+        val dave = UUID.randomUUID()
+        val note = { who: UUID -> watching(live, hub, who) { told += it } }
+
+        hub.spectators.open(match.matchId, carol, "c1", Channel(Channel.UNLIMITED))
+        note(carol)
+        hub.spectators.close(match.matchId, carol, "c1")
+        hub.spectators.open(match.matchId, dave, "d1", Channel(Channel.UNLIMITED))
+        note(dave)
+        note(carol)
+        assertEquals(listOf(true, true, true), told)
+        assertEquals(setOf(dave), live.spectators)
+
+        hub.spectators.close(match.matchId, dave, "d1")
+        hub.spectators.open(match.matchId, dave, "d2", Channel(Channel.UNLIMITED))
+        note(dave)
+        note(dave)
+        assertEquals(setOf(dave), live.spectators)
+
+        hub.spectators.close(match.matchId, dave, "d2")
+        note(dave)
+        assertFalse(told.last())
+        assertTrue(live.spectators.isEmpty())
     }
 
     @Test

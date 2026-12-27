@@ -95,10 +95,7 @@ fun matchEndedMessage(
     failureCode: String?,
     outcome: GameOutcome?,
 ): JsonObject =
-    buildJsonObject {
-        put("protocolVersion", BuildInfo.PROTOCOL_VERSION)
-        put("type", "MATCH_ENDED")
-        put("messageId", UUID.randomUUID().toString())
+    envelope("MATCH_ENDED") {
         put("matchId", match.matchId.toString())
         put("status", match.status.name)
         failureCode?.let { put("failureCode", it) }
@@ -169,14 +166,32 @@ class SpectatorEndings(
         kept[match.matchId] = message
         lastInRoom[match.roomId] = match.matchId
         val text = lazy { message.toString() }
-        spectators.all(match.matchId).forEach { connection ->
-            // P11-D6 -- through the connection's queue, after the boards before it.
-            val queued =
-                connection.offer(Outgoing.Message(message, text)) &&
-                    // Closed cleanly, so the page does not report a lost connection.
-                    connection.offer(Outgoing.Close(gameOverClose()))
-            if (!queued) log.debug("match ${match.matchId}: a spectator connection would not take the ending")
-        }
+        spectators.all(match.matchId).forEach { tell(it, match.matchId, Outgoing.Message(message, text)) }
+    }
+
+    /**
+     * [connection], just put on [matchId]'s list, told how it ended if it
+     * already has: the ending may have been told before it was on the list.
+     * One told twice hears it once, as its queue ends with the close.
+     */
+    internal fun ifEnded(
+        matchId: UUID,
+        connection: Connection,
+    ) {
+        kept[matchId]?.let { tell(connection, matchId, Outgoing.Message(it)) }
+    }
+
+    private fun tell(
+        connection: Connection,
+        matchId: UUID,
+        ending: Outgoing.Message,
+    ) {
+        // P11-D6 -- through the connection's queue, after the boards before it.
+        val queued =
+            connection.offer(ending) &&
+                // Closed cleanly, so the page does not report a lost connection.
+                connection.offer(Outgoing.Close(gameOverClose()))
+        if (!queued) log.debug("match $matchId: a spectator connection would not take the ending")
     }
 }
 

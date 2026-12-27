@@ -32,10 +32,7 @@ fun pausedMessage(
     back: Boolean,
     now: Long = System.currentTimeMillis(),
 ): JsonObject =
-    buildJsonObject {
-        put("protocolVersion", BuildInfo.PROTOCOL_VERSION)
-        put("type", "MATCH_PAUSED")
-        put("messageId", UUID.randomUUID().toString())
+    envelope("MATCH_PAUSED") {
         put("seat", seat)
         put("since", since)
         put("awayAt", awayAt)
@@ -47,20 +44,12 @@ fun pausedMessage(
 
 /** Spec 0120 -- MATCH_RESUMED: [seat] is back and the game goes on. */
 fun resumedMessage(seat: Int): JsonObject =
-    buildJsonObject {
-        put("protocolVersion", BuildInfo.PROTOCOL_VERSION)
-        put("type", "MATCH_RESUMED")
-        put("messageId", UUID.randomUUID().toString())
+    envelope("MATCH_RESUMED") {
         put("seat", seat)
     }
 
 /** Spec 0120 -- HOLD or GO to the worker: no seat named. */
-fun holdFrame(hold: Boolean): JsonObject =
-    buildJsonObject {
-        put("protocolVersion", BuildInfo.PROTOCOL_VERSION)
-        put("type", if (hold) "HOLD" else "GO")
-        put("messageId", UUID.randomUUID().toString())
-    }
+fun holdFrame(hold: Boolean): JsonObject = envelope(if (hold) "HOLD" else "GO") {}
 
 /**
  * Spec 0120 -- the game is paused (HOLD) or goes on (GO). Not sent to a worker
@@ -133,7 +122,7 @@ class MatchPauses internal constructor(
         seat: Int,
         connectionId: String,
         hold: (Boolean) -> Boolean = { live.worker.hold(it) },
-    ) = apply(live, live.links.opened(seat, connectionId), hold)
+    ) = apply(live, hold) { live.links.opened(seat, connectionId) }
 
     /** A player's connection closed (any way: closed, refreshed, timed out). */
     internal fun closed(
@@ -143,7 +132,7 @@ class MatchPauses internal constructor(
         hold: (Boolean) -> Boolean = { live.worker.hold(it) },
         /** The seat's other connections still open (the hub's): a seat with one is not dropped. */
         stillOpen: Collection<String> = emptyList(),
-    ) = apply(live, live.links.closed(seat, connectionId, stillOpen), hold)
+    ) = apply(live, hold) { live.links.closed(seat, connectionId, stillOpen) }
 
     /** Every paused match's resume rule, now. */
     fun look() {
@@ -155,9 +144,9 @@ class MatchPauses internal constructor(
                 // Spec 0241 -- each game on its own: one whose look failed
                 // kept every game after it paused, and said nothing.
                 runCatching {
-                    apply(p.live, p.live.links.tick(), p.hold)
+                    apply(p.live, p.hold) { p.live.links.tick() }
                     // A HOLD the worker could not take yet (still starting): again.
-                    synchronized(p) { tellWorker(p) }
+                    synchronized(p.live) { tellWorker(p) }
                 }.onSuccess { p.failing = false }
                     .onFailure {
                         if (!p.failing) {
@@ -177,16 +166,18 @@ class MatchPauses internal constructor(
             .orEmpty()
             .map { pausedMessage(it.seat, it.since, it.awayAt, it.back, clock()) }
 
+    /** One [change] to a match's links, and everyone told: one at a time, so they hear them in order. */
     private fun apply(
         live: LiveMatch,
-        events: List<LinkEvent>,
         hold: (Boolean) -> Boolean,
+        change: () -> List<LinkEvent>,
     ) {
-        if (events.isEmpty()) return
-        val matchId = live.match.matchId
-        val entry = paused.computeIfAbsent(matchId) { PausedMatch(live, hold) }
-        events.forEach { event -> tell(matchId, event) }
-        synchronized(entry) {
+        synchronized(live) {
+            val events = change()
+            if (events.isEmpty()) return
+            val matchId = live.match.matchId
+            val entry = paused.computeIfAbsent(matchId) { PausedMatch(live, hold) }
+            events.forEach { event -> tell(matchId, event) }
             val now = live.links.paused
             if (now != entry.held) {
                 entry.held = now

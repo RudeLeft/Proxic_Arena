@@ -21,10 +21,7 @@ fun catchupMessage(
     from: ResumePoint,
     count: Int,
 ): JsonObject =
-    buildJsonObject {
-        put("protocolVersion", BuildInfo.PROTOCOL_VERSION)
-        put("type", "MATCH_CATCHUP")
-        put("messageId", UUID.randomUUID().toString())
+    envelope("MATCH_CATCHUP") {
         putJsonObject("from") {
             put("gameEpoch", from.gameEpoch)
             put("stateRevision", from.stateRevision)
@@ -38,10 +35,7 @@ fun catchupMessage(
  * page's own; a page behind it asks for the whole board). No card, no seat.
  */
 fun beatMessage(sent: ResumePoint?): JsonObject =
-    buildJsonObject {
-        put("protocolVersion", BuildInfo.PROTOCOL_VERSION)
-        put("type", "MATCH_BEAT")
-        put("messageId", UUID.randomUUID().toString())
+    envelope("MATCH_BEAT") {
         sent?.let {
             put("gameEpoch", it.gameEpoch)
             put("stateRevision", it.stateRevision)

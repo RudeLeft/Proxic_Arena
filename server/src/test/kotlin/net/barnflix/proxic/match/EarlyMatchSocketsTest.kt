@@ -119,8 +119,11 @@ class EarlyMatchSocketsTest {
         val port: Int,
     )
 
-    /** RudeLeft (seat 1) and Pat (seat 2) in a RUNNING game, served on a real port. */
-    private fun <T> withGame(body: (Game) -> T): T {
+    /** RudeLeft (seat 1) and Pat (seat 2) in a RUNNING game, served on a real port; [launching]: before it starts. */
+    private fun <T> withGame(
+        launching: (port: Int) -> Unit = {},
+        body: (Game) -> T,
+    ): T {
         val rooms = RoomService(source(), DeckAuthorization(source()))
         val (room, setupId) = preparedRoom(rooms)
         val launched =
@@ -170,6 +173,14 @@ class EarlyMatchSocketsTest {
                 routing { matchSocket(sessions, MatchStore(source()), runtime, hub, config, rooms) }
             }.start(wait = false)
         try {
+            val port =
+                runBlocking {
+                    server.engine
+                        .resolvedConnectors()
+                        .first()
+                        .port
+                }
+            launching(port)
             assertIs<WorkerStart.Running>(runtime.beginBlocking(launched.match))
             assertNotNull(ImpostorWorker.pidOf(heard), "the impostor never started")
             val live = runtime.liveMatch(launched.match.matchId)!!
@@ -178,13 +189,6 @@ class EarlyMatchSocketsTest {
                 Thread.sleep(50)
             }
             assertNotNull(live.pending(), "the impostor's question never arrived")
-            val port =
-                runBlocking {
-                    server.engine
-                        .resolvedConnectors()
-                        .first()
-                        .port
-                }
             val match = MatchStore(source()).find(launched.match.matchId)!!
             assertEquals(MatchStatus.RUNNING, match.status)
             return body(Game(runtime, hub, match, room, port))
@@ -380,6 +384,43 @@ class EarlyMatchSocketsTest {
                 assertEquals(4003, it.closeCode)
             }
         }
+
+    /** The spectators are told the end just before this one is on their list: still told, and closed. */
+    @Test
+    fun `a spectator let in as the game ends is told its end`() =
+        withGame { game ->
+            runBlocking { game.hub.endings.ended(game.match, null, GameOutcome(GameOutcome.WINNER, 1, 9)) }
+            openSocket(game.port, "/ws/matches/watch/${game.room.roomId}?deltas=1", token("Sam")).use {
+                it.readFor(3_000)
+                assertEquals("MATCH_ENDED", it.texts().last().type(), "${it.texts()}")
+                assertEquals(1, it.texts().count { t -> t.type() == "MATCH_ENDED" })
+                assertEquals(1000, it.closeCode, "closed normally (game over)")
+            }
+        }
+
+    /** A page open since before the start is the seat's link once its table is live. */
+    @Test
+    fun `a page opened while the game was starting pauses it when it goes`() {
+        lateinit var early: Seen
+        withGame(
+            launching = { port ->
+                early = openSocket(port, "/ws/matches/current?deltas=1", token("RudeLeft"))
+                early.readFor(1_000)
+                assertEquals("MATCH_HELLO", early.texts().first().type(), "connected before the game is here")
+            },
+        ) { game ->
+            early.sendText("""{"type":"CAUGHT_UP"}""")
+            early.close()
+            assertTrue(
+                waitFor {
+                    game.runtime
+                        .liveMatch(game.match.matchId)!!
+                        .links.paused
+                },
+                "the close was no drop",
+            )
+        }
+    }
 
     // --- the game number in the log (owner 2026-12-06) -------------------------
 

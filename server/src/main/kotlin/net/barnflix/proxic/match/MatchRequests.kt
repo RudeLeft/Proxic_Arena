@@ -39,10 +39,7 @@ fun MatchRuntime.concede(
  * resolved from the session, never the browser's.
  */
 fun concedeFrame(seat: Int): JsonObject =
-    buildJsonObject {
-        put("protocolVersion", BuildInfo.PROTOCOL_VERSION)
-        put("type", "CONCEDE")
-        put("messageId", UUID.randomUUID().toString())
+    envelope("CONCEDE") {
         put("seat", seat)
     }
 
@@ -51,10 +48,7 @@ const val PUBLIC_SEAT = 0
 
 /** Spec 0047 — build the public view (spectators are watching), or stop. */
 fun watchedFrame(on: Boolean): JsonObject =
-    buildJsonObject {
-        put("protocolVersion", BuildInfo.PROTOCOL_VERSION)
-        put("type", "WATCHED")
-        put("messageId", UUID.randomUUID().toString())
+    envelope("WATCHED") {
         put("on", on)
     }
 
@@ -67,10 +61,7 @@ fun watchingMessage(
     count: Int,
     names: List<String> = emptyList(),
 ): JsonObject =
-    buildJsonObject {
-        put("protocolVersion", BuildInfo.PROTOCOL_VERSION)
-        put("type", "WATCHING")
-        put("messageId", UUID.randomUUID().toString())
+    envelope("WATCHING") {
         put("count", count)
         put("names", namesOf(names))
     }
@@ -98,10 +89,7 @@ private fun concedeMessage(
     type: String,
     reason: String?,
 ): JsonObject =
-    buildJsonObject {
-        put("protocolVersion", BuildInfo.PROTOCOL_VERSION)
-        put("type", type)
-        put("messageId", UUID.randomUUID().toString())
+    envelope(type) {
         reason?.let { put("reason", it) }
     }
 
@@ -114,10 +102,7 @@ fun stepMessage(
     state: JsonObject,
     sentAt: Long? = null,
 ): JsonObject =
-    buildJsonObject {
-        put("protocolVersion", BuildInfo.PROTOCOL_VERSION)
-        put("type", STEP_TYPE)
-        put("messageId", UUID.randomUUID().toString())
+    envelope(STEP_TYPE) {
         sentAt?.let { put("sentAt", it) }
         put("state", state)
     }

@@ -108,7 +108,10 @@ internal suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.play
         // screen does not guess it from priority.
         askingFor(runtime, matchId, userId)?.let { asking -> connection.offer(Outgoing.Message(asking)) }
 
-        listen(connection, runtime, matchId, userId) { live?.links?.caughtUp(seat, connectionId) }
+        listen(connection, runtime, matchId, userId) {
+            // The match as it is now: it may have become live since this connection opened.
+            runtime.liveMatch(matchId)?.links?.caughtUp(seat, connectionId)
+        }
     } finally {
         beating.cancel()
         connection.queue.stop()
@@ -146,7 +149,6 @@ private suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.liste
         val read = MatchTiming.now()
         // P11-D6 (spec 0119) -- the page's table is live again: noted, nothing else.
         if (caughtUp(text)) {
-            connection.caughtUpAt = System.currentTimeMillis()
             caughtUpNow()
             continue
         }

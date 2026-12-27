@@ -29,10 +29,7 @@ fun reportsClosedFrame(
     seat: Int,
     upTo: Long,
 ): JsonObject =
-    buildJsonObject {
-        put("protocolVersion", BuildInfo.PROTOCOL_VERSION)
-        put("type", "REPORTS_CLOSED")
-        put("messageId", UUID.randomUUID().toString())
+    envelope("REPORTS_CLOSED") {
         put("seat", seat)
         put("upTo", upTo)
     }

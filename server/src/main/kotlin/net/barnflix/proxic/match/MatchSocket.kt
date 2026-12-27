@@ -66,13 +66,10 @@ fun Route.matchSocket(
         val userId = principal.user.userId
         val seat = match?.participants?.firstOrNull { it.userId == userId }?.seatNumber
 
-        // §6.108 — knowing a match id is NOT sufficient, and there
-        // is no spectator access in Phase 6. A match you are not
-        // in and a match that does not exist close the same way:
-        // §4.65's lesson, for the sixth phase running.
-        // Spec 0047 — not a player: a spectator, if the game is on here
-        // (spec 0067: every game may be watched). Sent the public view,
-        // never asked.
+        // Knowing a match id is not enough. A player gets their own seat's
+        // view; anyone else signed in gets the public view while the game is
+        // on. A match that doesn't exist and one you may not see close the
+        // same way.
         // P11-D4 -- the page takes deltas (`?deltas=1`): a format choice, nothing else.
         val asks = hub.deltas.asked(call.request.queryParameters["deltas"])
         if (match != null && seat == null && mayWatch(match, runtime)) {
@@ -251,10 +248,11 @@ internal suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.spec
             // back (the switch on), the public boards missed: the public view's
             // own kept list, never a seat's.
             firstBoards(opened, spectatorResume(live, resumeFrom)) { live?.publicSnapshotWithLog() }
+            hub.endings.ifEnded(matchId, opened)
             opened
         }
     val resyncs = Resyncs(matchId, connectionId)
-    watching(runtime, matchId, userId, on = true, anyoneLeft = true)
+    runtime.liveMatch(matchId)?.let { watching(it, hub, userId) }
     tellPlayers(matchId, runtime, hub)
     try {
         askingFor(runtime, matchId)?.let { asking -> connection.offer(Outgoing.Message(asking)) }
@@ -271,27 +269,28 @@ internal suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.spec
         connection.queue.stop()
         hub.spectators.close(matchId, userId, connectionId)
         boardsSent(matchId, connection)
-        val stillWatching = hub.spectators.of(matchId, userId).isNotEmpty()
-        watching(runtime, matchId, userId, on = stillWatching, anyoneLeft = hub.spectators.people(matchId) > 0)
+        runtime.liveMatch(matchId)?.let { watching(it, hub, userId) }
         tellPlayers(matchId, runtime, hub)
     }
 }
 
 /**
- * Spec 0047 — somebody started (or the last one stopped) watching: they
- * may fetch the public view's pictures, and the worker builds the public
- * view only while it is wanted.
+ * [userId] started or stopped watching: while they watch they may fetch the
+ * public view's pictures, and the worker builds that view only while
+ * somebody does. Read from the hub and told one at a time, so what is told
+ * last is what is so.
  */
-private fun watching(
-    runtime: MatchRuntime,
-    matchId: UUID,
+internal fun watching(
+    live: LiveMatch,
+    hub: MatchHub,
     userId: UUID,
-    on: Boolean,
-    anyoneLeft: Boolean,
+    tell: (Boolean) -> Unit = { live.worker.watched(it) },
 ) {
-    val running = runtime.liveMatch(matchId) ?: return
-    if (on) running.spectators.add(userId) else running.spectators.remove(userId)
-    running.worker?.watched(on || anyoneLeft)
+    synchronized(live.spectators) {
+        val here = hub.spectators.users(live.match.matchId)
+        if (userId in here) live.spectators.add(userId) else live.spectators.remove(userId)
+        tell(here.isNotEmpty())
+    }
 }
 
 private suspend fun tellPlayers(

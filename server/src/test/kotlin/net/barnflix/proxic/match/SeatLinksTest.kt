@@ -279,6 +279,48 @@ class SeatLinksTest {
         page.told.forEach { m -> assertTrue(m.keys.all { it in allowed }, "$m") }
     }
 
+    /** Dropped again while the pages are being told the game goes on: the last word is the pause. */
+    @Test
+    fun `a drop as the game goes on is told after it`() {
+        val live = liveMatch()
+        val page = Page()
+        lateinit var pauses: MatchPauses
+        var drop: Thread? = null
+        pauses =
+            MatchPauses(
+                {
+                    // Told of the resume now: the seat drops from another thread, which
+                    // either finishes here or waits its turn.
+                    if (!live.links.paused && drop == null) {
+                        drop = Thread { pauses.closed(live, 2, "b2", { true }) }.also { it.start() }
+                        val settled = setOf(Thread.State.BLOCKED, Thread.State.TERMINATED)
+                        while (drop!!.state !in settled) Thread.onSpinWait()
+                    }
+                    listOf(page.connection)
+                },
+                { now },
+                ticker = null,
+                gone = { false },
+            )
+        pauses.opened(live, 2, "b", { true })
+        pauses.closed(live, 2, "b", { true })
+        pauses.opened(live, 2, "b2", { true })
+        live.links.caughtUp(2, "b2")
+        now += 2_000
+        pauses.look()
+        drop!!.join()
+
+        page.last("MATCH_PAUSED")
+        assertTrue(live.links.paused)
+        assertEquals(
+            "MATCH_PAUSED",
+            page.told
+                .last()["type"]!!
+                .jsonPrimitive.content,
+            "${page.told}",
+        )
+    }
+
     // ---- CI run 46054823866: a pause while the match is still being launched
 
     @Test

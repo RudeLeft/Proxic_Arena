@@ -66,17 +66,13 @@ internal class Connection(
         }
         return true
     }
-
-    /**
-     * P11-D6 (spec 0119) -- this connection's page said its table is live
-     * again (CAUGHT_UP), at this time (ms); null before it said so. Spec
-     * 0120's resume rule keeps its own, per seat (SeatLinks.caughtUp).
-     */
-    @Volatile
-    var caughtUpAt: Long? = null
 }
 
-/** The connections watching each match, by user. */
+/**
+ * The connections watching each match, by user. Opening and closing change
+ * a match's list in one step ([ConcurrentHashMap.compute]), so a list found
+ * empty is never dropped with a connection just added to it.
+ */
 class MatchWatchers {
     private val watchers =
         ConcurrentHashMap<UUID, ConcurrentHashMap<UUID, MutableSet<Connection>>>()
@@ -96,12 +92,11 @@ class MatchWatchers {
     ): Connection {
         val connection = Connection(connectionId, outgoing, deltas, check, limits)
         connection.queue.start(scope) { waiting, oldest -> behind(connection, waiting, oldest) }
-        watchers
-            .computeIfAbsent(matchId) { ConcurrentHashMap() }
-            .computeIfAbsent(userId) {
-                java.util.concurrent.ConcurrentHashMap
-                    .newKeySet()
-            }.add(connection)
+        watchers.compute(matchId) { _, known ->
+            val users = known ?: ConcurrentHashMap()
+            users.computeIfAbsent(userId) { ConcurrentHashMap.newKeySet() }.add(connection)
+            users
+        }
         return connection
     }
 
@@ -110,10 +105,13 @@ class MatchWatchers {
         userId: UUID,
         connectionId: String,
     ) {
-        val forMatch = watchers[matchId] ?: return
-        forMatch[userId]?.removeIf { it.connectionId == connectionId }
-        if (forMatch[userId]?.isEmpty() == true) forMatch.remove(userId)
-        if (forMatch.isEmpty()) watchers.remove(matchId)
+        watchers.computeIfPresent(matchId) { _, users ->
+            users.computeIfPresent(userId) { _, connections ->
+                connections.removeIf { it.connectionId == connectionId }
+                connections.takeIf { it.isNotEmpty() }
+            }
+            users.takeIf { it.isNotEmpty() }
+        }
     }
 
     internal fun of(
@@ -276,7 +274,8 @@ class MatchHub(
     }
 }
 
-private fun envelope(
+/** A message's head: the protocol's version, its type and its own id. Then its [body]. */
+internal fun envelope(
     type: String,
     body: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit,
 ): JsonObject =

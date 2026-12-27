@@ -107,13 +107,17 @@ class SeatLinks(
         return listOf(LinkEvent.Dropped(seat, since, awayAt(s, since)))
     }
 
-    /** The connection's page said its table is live (CAUGHT_UP). */
+    /**
+     * The connection's page said its table is live (CAUGHT_UP). One opened
+     * before the match was live here is counted from now.
+     */
     @Synchronized
     fun caughtUp(
         seat: Int,
         connectionId: String,
     ) {
-        seats[seat]?.links?.get(connectionId)?.let { it.caughtUpAt = it.caughtUpAt ?: clock() }
+        val link = seat(seat).links.getOrPut(connectionId) { Link(clock()) }
+        link.caughtUpAt = link.caughtUpAt ?: clock()
     }
 
     /** The resume rule, looked at now: Resumed when every dropped seat is back and steady. */
