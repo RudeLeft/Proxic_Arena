@@ -211,6 +211,21 @@ changed test passes 5 of 5 at GitHub's speed (CPU 4x) before its part is sent.
   `docs/testing/moved-checks.json`: six only name a renamed helper, eight moved into `takeOver`.
 - `ci/check-testing.mjs`: `const x = (await ...)` is a value, no longer counted as a copy of a helper.
 
+**The order after part 2** (owner, 2026-12-26: "Worst parts first"): the parts whose tests failed most, then stop and
+report; the rest wait until they cause trouble. Counted from GitHub's logs, 2026-12-14 to 27: the browser jobs of 88
+runs that failed or were run again, and of 45 that passed first time. One count is one test file failing in one run, a
+pass on the retry too.
+
+1. **Part 8, board and special cards**: the most. `match-battlefield-steady` 8 (repaired, on this branch),
+   `match-multiface` 5 and `match-face-down` 5 (mostly one fault through several pushes), `match-given`,
+   `match-states` and `match-quiet-redraws-0225` 2 each.
+2. **Part 10, start, end and connection**: `match-concede` 4 in three days, always the same line and not explained yet;
+   `match-catchup` 4 (repaired, on this branch); `match-sideboard` 2.
+3. **Part 9, players, chat and reports**: `match-reports-comfort` 2, both rows still open.
+
+The stack (part 3) and combat (part 4) had none in those logs. The pages (part 12) had several, one or two each, mostly
+with a change to that page. `match-speed`'s 5 were timings; it is on the daily run now.
+
 **Part 2, casting and paying** (14 test files):
 
 - 38 fixed pauses became real waits; one stays, on purpose, in `match-cast-from-pile`. A game loop's pace is now the
