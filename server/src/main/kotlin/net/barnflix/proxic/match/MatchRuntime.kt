@@ -84,6 +84,8 @@ class MatchRuntime(
             ).apply { isDaemon = true }.start()
         })
 
+    private val starts = MatchStarting(config, records, endings, routing, live, testDeals)
+
     /** Spec 0052 — the pictures the games this process is running may show. */
     val picturesInPlay: Set<String>
         get() = live.values.flatMapTo(mutableSetOf()) { it.art.pictures() }
@@ -119,141 +121,10 @@ class MatchRuntime(
      * call this directly: an HTTP request that waits a minute for a
      * JVM is a request that times out at Cloudflare's 100 seconds.
      */
-    fun beginBlocking(match: Match): WorkerStart {
-        val seats = records.seatsFor(match)?.let { testDeals.dealTo(match, it, log) }
-        if (seats == null) {
-            records.recordFailure(match.matchId, "DECK_UNAVAILABLE", clock())
-            endings.failedStart(match, "DECK_UNAVAILABLE")
-            return WorkerStart.Failed("DECK_UNAVAILABLE", "A deck could not be read.")
-        }
+    fun beginBlocking(match: Match): WorkerStart = starts.beginBlocking(match)
 
-        // The worker is built with its event sink already
-        // attached, because a DECISION_REQUEST can arrive before
-        // `start` returns: Forge publishes the first one the
-        // moment a priority window opens, which is the same
-        // instant that makes the game RUNNING.
-        lateinit var running: LiveMatch
-        val worker =
-            MatchWorker(config, match.matchId) { event ->
-                when (event) {
-                    // §6.151 — the match lifecycle is the
-                    // runtime's: the database row, the room and
-                    // the process. Decisions are routing's.
-                    is WorkerEvent.Ended -> {
-                        endings.finish(
-                            running,
-                            event.outcome,
-                            alreadyGone = live.remove(match.matchId) == null,
-                        )
-                    }
-
-                    // §6.154 — a pipe that closed is not a result.
-                    // A RUNNING match whose process is gone is
-                    // FAILED_RUNTIME, and never a win for whoever
-                    // happened to still be connected.
-                    WorkerEvent.Stopped -> {
-                        endings.finish(
-                            running,
-                            GameOutcome(GameOutcome.FAILED, null, 0),
-                            alreadyGone = live.remove(match.matchId) == null,
-                        )
-                    }
-
-                    else -> {
-                        routing.handle(running, event)
-                    }
-                }
-            }
-        // §6.126 — the art each seat brought, read once. A deck
-        // cannot change mid-match (§6.33 froze the printing at
-        // setup), so there is nothing to re-read.
-        val art = records.artFor(match)
-        // Worth a line: artwork silently not appearing looks like a
-        // rendering problem and is usually a deck that carried none.
-        log.info("match ${match.matchId}: art for ${art.map { it.key to it.value.size }}")
-        running = LiveMatch(match, worker, MatchArt(art))
-        live[match.matchId] = running
-
-        val result = worker.start(seats)
-        when (result) {
-            is WorkerStart.Running -> {
-                if (!records.recordRunning(match.matchId, clock())) {
-                    // Ended while it started, perhaps before there was a worker to stop. Off the
-                    // list first: a listed game's worker that stops is a second ending.
-                    live.remove(match.matchId)
-                    worker.stop()
-                    log.info("match ${match.matchId}: the worker started; the match had already ended")
-                    return WorkerStart.Failed("MATCH_ENDED", "The match ended while it started.")
-                }
-                log.info("match ${match.matchId}: RUNNING at turn ${result.turn}")
-                // Spec 0067 — before the lobby hears it: its room's card
-                // then offers Spectate rather than "Starting...".
-                running.running = true
-                endings.running(match.copy(status = MatchStatus.RUNNING))
-            }
-
-            is WorkerStart.Failed -> {
-                // §6.15 — a failed start is recorded and the
-                // process cleaned up. A worker left running for a
-                // match nobody can join is 611 MB of nothing.
-                worker.stop()
-                live.remove(match.matchId)
-                if (!records.recordFailure(match.matchId, result.code, clock())) {
-                    // Spec 0128 -- ended while it started (its worker was
-                    // stopped for that): already told, and not a failure.
-                    log.info("match ${match.matchId}: the start stopped; the match had already ended")
-                    return result
-                }
-                log.warnCoded(
-                    "FAILED_STARTUP",
-                    "match ${match.matchId}: FAILED_STARTUP ${result.code} ${result.detail}",
-                    match = match.matchId,
-                )
-
-                // GIVE THE ROOM BACK. Without this a failed start
-                // BRICKS it: the room stays IN_MATCH holding a setup
-                // the claim already consumed, so the players cannot
-                // prepare again and nothing frees it short of the
-                // 24-hour sweep. Found by the audit rather than by
-                // anything going wrong, which is the point -- it
-                // only goes wrong when Forge fails to start, which
-                // is exactly when the players least want to be
-                // stuck.
-                endings.failedStart(match, result.code)
-            }
-        }
-        return result
-    }
-
-    /**
-     * [MatchStarter] — start Forge without making the caller wait.
-     *
-     * One thread per launch, named so a thread dump says which
-     * match. Not a pool: §6.159's target is three concurrent
-     * matches, and a pool sized for that would queue the fourth
-     * launch behind a game rather than refusing it honestly.
-     */
-    override fun begin(match: Match) {
-        val thread =
-            Thread(
-                {
-                    LogContext.withFields(LogContext.MATCH_ID to match.matchId.toString()) {
-                        runCatching { beginBlocking(match) }
-                            .onFailure {
-                                log.errorCoded(
-                                    "FAILED_STARTUP",
-                                    "match ${match.matchId}: start threw",
-                                    it,
-                                    match = match.matchId,
-                                )
-                            }
-                    }
-                },
-                "proxic-match-start-${match.matchId}",
-            )
-        thread.isDaemon = true
-        thread.start()
-    }
+    /** [MatchStarter] — start Forge without making the caller wait. */
+    override fun begin(match: Match) = starts.begin(match)
 
     /**
      * Answer a decision on a user's behalf — §6.101, §6.102.

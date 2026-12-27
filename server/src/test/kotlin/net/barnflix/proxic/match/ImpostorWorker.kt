@@ -25,7 +25,8 @@ import kotlin.test.assertNotNull
  *    not land while the start it follows is still being recorded,
  *    which real Forge -- with a game in between -- never does;
  *  - never exits on its own, even when its stdin closes -- so if it
- *    is gone, the server stopped it.
+ *    is gone, the server stopped it (unless [dies]: it then exits
+ *    after the last of [afterStart], as a crash does).
  *
  * Frames are JSON text; [frame] escapes one for the Java source.
  */
@@ -37,6 +38,7 @@ object ImpostorWorker {
         greeting: String,
         afterStart: List<String> = emptyList(),
         pauseMillis: Long = 0,
+        dies: Boolean = false,
     ): File {
         val replies =
             afterStart.joinToString(" Thread.sleep(${pauseMillis}L); ") {
@@ -64,6 +66,7 @@ object ImpostorWorker {
                         if (line.contains("START_GAME")) {
                             $replies
                             System.out.flush();
+                            ${if (dies) "System.exit(1);" else ""}
                         }
                     }
                     // stdin closed: stay anyway. Only the server may end this.

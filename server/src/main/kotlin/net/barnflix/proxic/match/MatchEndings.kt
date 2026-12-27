@@ -1,6 +1,7 @@
 package net.barnflix.proxic.match
 
 import kotlinx.coroutines.runBlocking
+import net.barnflix.proxic.errorCoded
 import net.barnflix.proxic.room.RoomAnnouncer
 import net.barnflix.proxic.room.RoomService
 import net.barnflix.proxic.room.SilentAnnouncer
@@ -25,6 +26,9 @@ import java.time.Instant
 // the owner's D4 amendment to §6.151: OPEN with both players
 // still seated and readiness reset, not CLOSED.
 
+/** The waits between tries of one write (8 seconds in all): a database that restarts is back by then. */
+private val WRITE_AGAIN_MS = listOf(500L, 2_500L, 5_000L)
+
 internal class MatchEndings(
     private val records: MatchRecords,
     private val announcer: MatchAnnouncer,
@@ -43,9 +47,17 @@ internal class MatchEndings(
      * every "the match moved, tell the participants" message.
      * Having one of them somewhere else is how the launch
      * announcement came to be missing in the first place.
+     *
+     * False: the match was ended while it started, and stays ended.
      */
-    fun running(match: Match) {
-        tell("match") { announcer.matchChanged(match, null, null) }
+    fun running(live: LiveMatch): Boolean {
+        val match = live.match
+        if (!records.recordRunning(match.matchId, clock())) return false
+        // Spec 0067 — before the lobby hears it: its room's card
+        // then offers Spectate rather than "Starting...".
+        live.running = true
+        tell("match") { announcer.matchChanged(match.copy(status = MatchStatus.RUNNING), null, null) }
+        return true
     }
 
     /**
@@ -55,7 +67,7 @@ internal class MatchEndings(
      * worker down, tell both players. Order matters: the record
      * is written FIRST, so a server that dies halfway through
      * still knows the game is over. The announcements are
-     * best-effort; the row is not.
+     * best-effort; the row is not, so it is tried again ([written]).
      *
      * [alreadyGone] is how a SECOND ending is recognised, and
      * there will often be one: GAME_ENDED followed by the pipe
@@ -73,8 +85,11 @@ internal class MatchEndings(
         val match = live.match
         val failed = outcome.kind == GameOutcome.FAILED
 
-        records.recordEnded(match.matchId, outcome, clock(), if (failed) emptyList() else numbersOf(live))
-        announcer.resultSaved()
+        // Its worker stops and the players are told whatever becomes of the row.
+        written(match) {
+            records.recordEnded(match.matchId, outcome, clock(), if (failed) emptyList() else numbersOf(live))
+        }
+        tell("result") { announcer.resultSaved() }
         if (failed) {
             // §6.106 — "record exact evidence for future
             // implementation". This line IS that record, and it
@@ -211,13 +226,16 @@ internal class MatchEndings(
      * Without this a failed start BRICKS the room: the claim
      * consumed the setup and locked the room, so the players
      * could neither start nor prepare again, and only the 24-hour
-     * expiry sweep ever freed it.
+     * expiry sweep ever freed it. False: it had already ended, and
+     * its players were told that instead.
      */
     fun failedStart(
         match: Match,
         failureCode: String,
-    ) {
+    ): Boolean {
+        if (written(match) { records.recordFailure(match.matchId, failureCode, clock()) } == false) return false
         giveTheRoomBack(match.copy(status = MatchStatus.FAILED_STARTUP), failureCode, null)
+        return true
     }
 
     /**
@@ -241,14 +259,37 @@ internal class MatchEndings(
         // CLOSED; the owner decision in the same document
         // supersedes it, because two people who have just
         // finished a game are the likeliest to want another.
-        records.releaseRoom(match.roomId)
+        written(match) { records.releaseRoom(match.roomId) }
 
         tell("match") { announcer.matchChanged(match, failureCode, outcome, awaySeat) }
         // Spec 0067 — and whoever is watching: the result, then a clean close.
         tell("spectator") { spectators.ended(match, failureCode, outcome) }
-        rooms?.find(match.roomId)?.let { room ->
-            tell("room") { roomAnnouncer.roomChanged(room) }
+        tell("room") { rooms?.find(match.roomId)?.let { room -> roomAnnouncer.roomChanged(room) } }
+    }
+
+    /**
+     * One write of an ending, tried again while the database does not
+     * answer: nothing else would ever write it. Null when it never was.
+     * Every write here changes only a row still waiting for it, so a second
+     * try after a lost answer changes nothing.
+     */
+    private fun <T> written(
+        match: Match,
+        write: () -> T,
+    ): T? {
+        for (pause in WRITE_AGAIN_MS) {
+            runCatching(write).onSuccess { return it }
+            Thread.sleep(pause)
         }
+        return runCatching(write)
+            .onFailure {
+                log.errorCoded(
+                    "RECORD_NOT_WRITTEN",
+                    "match ${match.matchId}: its ending was not written",
+                    it,
+                    match = match.matchId,
+                )
+            }.getOrNull()
     }
 
     /**
