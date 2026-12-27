@@ -20,29 +20,6 @@ import kotlinx.serialization.Serializable
 // Readiness IS here: it is on Phase 5's safe list (§5.141), and the
 // canvas's seat dots carry it so a stalled table explains itself.
 
-/** Optional room names — PHASE_07 Amendment 9. */
-object RoomNames {
-    /**
-     * Spec 0259 item 7 (owner 2026-12-21, Decision 125): the most letters that
-     * stay on one line in the Lobby's Players box, measured with the widest
-     * letter (W) at 1920 x 1080 in Chrome, Edge and Firefox: 17 in all three,
-     * set by the narrowest row, a room member's as a third player sees it with
-     * its button beside it (22 in a member's own row; was Amendment 9's 40,
-     * which ran out of the box). A room already open
-     * keeps its name; the limit holds for a new one.
-     */
-    const val MAX_LENGTH = 17
-
-    /**
-     * A name the host typed, cleaned; null for "no name" (blank).
-     * Throws nothing: [valid] says whether a non-blank name can be one.
-     */
-    fun typed(raw: String?): String? = raw?.trim()?.takeIf { it.isNotEmpty() }
-
-    /** One line, 1 to [MAX_LENGTH] characters, once trimmed. */
-    fun valid(name: String): Boolean = name.length <= MAX_LENGTH && name.none { it.isISOControl() }
-}
-
 @Serializable
 data class DirectorySeat(
     val seatNumber: Int,
@@ -117,24 +94,6 @@ class RoomList internal constructor(
                         }
                     }
             ids.mapNotNull { store.load(connection, it) }
-        }
-}
-
-/**
- * PHASE_07 §7.67 — an administrator's force close: any room, no host
- * check. Refused while a match is still recorded as running, so the
- * caller ends the match first (with no winner) rather than orphaning
- * a worker and a game (§6.152's reason).
- */
-class RoomAdmin internal constructor(
-    private val store: RoomStore,
-) {
-    fun forceClose(roomId: java.util.UUID): Boolean =
-        store.inTransaction { connection ->
-            val room = store.lockedRoom(connection, roomId) ?: return@inTransaction false
-            if (room.status !in setOf(RoomStatus.OPEN, RoomStatus.READY_FOR_MATCH)) return@inTransaction false
-            store.close(connection, roomId)
-            true
         }
 }
 
