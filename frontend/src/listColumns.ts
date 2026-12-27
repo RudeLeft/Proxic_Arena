@@ -14,14 +14,14 @@ export interface ListColumn {
 export const HEADINGS: Record<ColumnKey, { label: string; width: number }> = {
   cost: { label: "Cost", width: 92 },
   name: { label: "Name", width: 182 },
-  type: { label: "Type", width: 186 },
+  type: { label: "Type", width: 170 },
   set: { label: "Set", width: 80 },
   year: { label: "Year", width: 86 },
   ability: { label: "Ability", width: 150 },
-  rarity: { label: "Rarity", width: 112 },
+  rarity: { label: "Rarity", width: 108 },
   cmc: { label: "Mana Value", width: 132 },
-  power: { label: "Power", width: 86 },
-  toughness: { label: "Toughness", width: 126 },
+  power: { label: "Power", width: 106 },
+  toughness: { label: "Toughness", width: 140 },
   colors: { label: "Colors", width: 104 },
   rules: { label: "Rules Text", width: 360 },
 };

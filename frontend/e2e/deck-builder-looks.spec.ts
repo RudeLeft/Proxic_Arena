@@ -133,18 +133,27 @@ test("F-0298-A, F-0298-D: a filter's number is Search's, in Pictures and the Lis
   const row = page.locator(".pa-db-row").first();
   await expect(row).toContainText("Uncommon");
   await seen(page, "looks-list");
-  // A long name or type may be shortened in its column; every column, and all of Rarity, shows.
-  const cut = await page.locator(".pa-db-results").evaluate((results) => {
-    const heads = [...results.querySelectorAll(".pa-db-heading")];
-    const rarity = results.querySelector(".pa-db-row")!.lastElementChild!;
-    const list = results.querySelector(".pa-db-results-scroll")!;
-    const edge = list.getBoundingClientRect().left + list.clientWidth;
-    return [...heads, rarity]
-      .filter((c) => c.getBoundingClientRect().right > edge + 1 || c.scrollWidth > c.clientWidth)
-      .map((c) => c.textContent);
-  });
-  expect(await page.locator(".pa-db-heading").count()).toBe(6);
-  expect(cut).toEqual([]);
+  // A long name or type may be shortened in its column; every column, and all of Rarity, shows,
+  // the sorted heading's arrow included.
+  const cut = () =>
+    page.locator(".pa-db-results").evaluate((results) => {
+      const heads = [...results.querySelectorAll(".pa-db-heading")];
+      const rarity = results.querySelector(".pa-db-row")!.lastElementChild!;
+      const list = results.querySelector(".pa-db-results-scroll")!;
+      const edge = list.getBoundingClientRect().left + list.clientWidth;
+      return [...heads, rarity]
+        .filter((c) => c.getBoundingClientRect().right > edge + 1 || c.scrollWidth > c.clientWidth)
+        .map((c) => c.textContent);
+    });
+  const headings = page.locator(".pa-db-heading");
+  await expect(headings).toHaveCount(6);
+  expect(await cut()).toEqual([]);
+  for (const name of ["Cost", "Name", "Type", "Power", "Toughness", "Rarity"]) {
+    await headings.filter({ hasText: name }).click();
+    await expect(headings.filter({ hasText: name })).toHaveText(`${name} ▲`);
+    await expect(row).toBeVisible();
+    expect(await cut()).toEqual([]);
+  }
 });
 
 test("F-0298-B: Put in Deck Depot's window, for a deck that has not changed, closes three ways", async ({
