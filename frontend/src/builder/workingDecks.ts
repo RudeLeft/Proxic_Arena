@@ -3,8 +3,8 @@
 // UI-free, like decks.ts. A working deck is kept on the server and saved
 // whole; Put in Deck Depot runs the import's own checks there.
 
-import { apiFetch } from "./account/auth";
-import { counted } from "./base/words";
+import { apiFetch } from "../account/auth";
+import { counted } from "../base/words";
 
 export interface WorkingLine {
   quantity: number;

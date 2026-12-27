@@ -134,7 +134,12 @@ export const EARLY_PAGES: readonly EarlyPage[] = [
     adminData: adminOpening,
   },
   // Spec 0272 -- the Deck Builder; it reads its list itself.
-  { path: "/deck-builder", modules: [SHELL, "DeckBuilderPage.tsx"], shell: true, data: none },
+  {
+    path: "/deck-builder",
+    modules: [SHELL, "builder/DeckBuilderPage.tsx"],
+    shell: true,
+    data: none,
+  },
   {
     path: "/game",
     modules: [SHELL, "match/GamePage.tsx"],

@@ -11,12 +11,12 @@ import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { BuilderFilters } from "./BuilderFilters";
 import { CompareBar } from "./BuilderCompare";
-import { CardZoom } from "./cards/CardZoom";
+import { CardZoom } from "../cards/CardZoom";
 import { printingToAdd, type WindowPrinting } from "./printingPick";
-import type { SearchClient } from "./search/client";
-import { fitting, keepSearch, keptSearch, withContent } from "./search/picks";
-import { testIndex } from "./search/testdata";
-import { DEFAULT_CRITERIA, type Criteria } from "./search/types";
+import type { SearchClient } from "../search/client";
+import { fitting, keepSearch, keptSearch, withContent } from "../search/picks";
+import { testIndex } from "../search/testdata";
+import { DEFAULT_CRITERIA, type Criteria } from "../search/types";
 
 const index = testIndex();
 const client = {

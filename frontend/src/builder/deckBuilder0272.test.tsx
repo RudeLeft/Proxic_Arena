@@ -14,7 +14,7 @@ import DeckBuilderPage from "./DeckBuilderPage";
 
 // Spec 0274 -- the page's search runs in a worker the test browser does not
 // have; these checks are about the deck column, so the card list stays loading.
-vi.mock("./search/client", () => ({
+vi.mock("../search/client", () => ({
   SearchClient: class {
     onProgress = null;
     opened = () => new Promise(() => {});

@@ -11,7 +11,7 @@
 // Clear stay at the bottom of the column. Spec 0292: Search says how many fit,
 // and at none which pick to take off; a note says what each filter does.
 
-import { Sign } from "./ui/Sign";
+import { Sign } from "../ui/Sign";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   COLOR_NOTES,
@@ -22,9 +22,9 @@ import {
   SCOPE_NOTES,
 } from "./filterNotes";
 import { FilterNote, noted } from "./FilterNote";
-import { CloseMark } from "./battlefield/CloseMark";
-import { ManaCost } from "./battlefield/ManaCost";
-import type { SearchClient } from "./search/client";
+import { CloseMark } from "../battlefield/CloseMark";
+import { ManaCost } from "../battlefield/ManaCost";
+import type { SearchClient } from "../search/client";
 import {
   NUMBER_KEYS,
   numberOf,
@@ -32,7 +32,7 @@ import {
   toggled,
   withColor,
   withContent,
-} from "./search/picks";
+} from "../search/picks";
 import {
   inFormat,
   type ColorMatch,
@@ -43,9 +43,9 @@ import {
   type Match,
   type NumberField,
   type Vocabulary,
-} from "./search/types";
+} from "../search/types";
 import { usePutAway } from "./usePutAway";
-import { capital, COLOUR_NAMES, counted, thousands, WUBRG } from "./base/words";
+import { capital, COLOUR_NAMES, counted, thousands, WUBRG } from "../base/words";
 
 /** A Scryfall word ("modal_dfc", "draft_innovation") as the Windows app shows it. */
 const words = (s: string) => s.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());

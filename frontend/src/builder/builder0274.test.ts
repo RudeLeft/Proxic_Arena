@@ -3,11 +3,11 @@
 // and List sorted by a heading as the Windows app's table sorts
 // (mtgdb/search/results.py table_sort_key), on the test card file.
 
-import { rarityRank } from "./search/columns";
+import { rarityRank } from "../search/columns";
 import { describe, expect, it } from "vitest";
 import { defaultPrinting, firstPick, lineOf, startTurn, type WindowPrinting } from "./printingPick";
-import { searchFile, testIndex } from "./search/testdata";
-import { DEFAULT_CRITERIA } from "./search/types";
+import { searchFile, testIndex } from "../search/testdata";
+import { DEFAULT_CRITERIA } from "../search/types";
 
 const printing = (more: Partial<WindowPrinting>): WindowPrinting => ({
   id: "x",

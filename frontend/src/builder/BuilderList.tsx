@@ -12,9 +12,9 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { ManaCost } from "./battlefield/ManaCost";
+import { ManaCost } from "../battlefield/ManaCost";
 import { CompareMark } from "./CompareMark";
-import { DropArrow } from "./ui/DropArrow";
+import { DropArrow } from "../ui/DropArrow";
 import { HeadingFilter } from "./HeadingFilter";
 import {
   HEADINGS,
@@ -25,13 +25,13 @@ import {
   WIDEST,
   type ListColumn,
 } from "./listColumns";
-import type { PagePrinting, Sort } from "./search/client";
+import type { PagePrinting, Sort } from "../search/client";
 import type {
   ColumnKey,
   HeadingFilter as Filter,
   HeadingFilters,
   ValueCount,
-} from "./search/columns";
+} from "../search/columns";
 import { usePutAway } from "./usePutAway";
 
 /** A row's and the headings' height (Canvas 77 q4), and the list's sides. */

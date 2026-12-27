@@ -9,15 +9,15 @@
 // "Brought with the deck" are folded bars pinned at the bottom; a click opens
 // one over the lower part of the list (Q3 C, Q5 C).
 
-import { Sign } from "./ui/Sign";
+import { Sign } from "../ui/Sign";
 import { useState, type ReactNode } from "react";
-import { ManaCost } from "./battlefield/ManaCost";
-import { CloseMark } from "./battlefield/CloseMark";
+import { ManaCost } from "../battlefield/ManaCost";
+import { CloseMark } from "../battlefield/CloseMark";
 import { CompareMark } from "./CompareMark";
-import { CardPicture } from "./cards/cardPicture";
-import { bandsOf, type DeckEntryView } from "./depot/decks";
+import { CardPicture } from "../cards/cardPicture";
+import { bandsOf, type DeckEntryView } from "../depot/decks";
 import { pictureOf } from "./printingPick";
-import { counted } from "./base/words";
+import { counted } from "../base/words";
 import type { BroughtCard, FormatCheck, LineCard, WorkingLine } from "./workingDecks";
 
 /** One line as the column shows it. */

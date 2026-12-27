@@ -49,8 +49,8 @@ import { avatarOf } from "../lobbyView";
 import { PICTURE_M, PICTURE_S, PICTURE_XL } from "../ui/pictureSizes";
 import { useLobbyConnection } from "../shell/LobbyConnection";
 import { useAuth } from "../account/AuthContext";
-import { PrintProxies } from "../PrintProxies";
-import { editDepotDeck, newWorkingDeck } from "../workingDecks";
+import { PrintProxies } from "../builder/PrintProxies";
+import { editDepotDeck, newWorkingDeck } from "../builder/workingDecks";
 import { DECKS_KEY, useKept } from "../early/kept";
 import { andList, colourWord, counted } from "../base/words";
 // The board's own mana symbol files (P11-E6: one built file each). A row

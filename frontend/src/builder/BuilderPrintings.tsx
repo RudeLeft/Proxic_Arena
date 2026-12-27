@@ -19,12 +19,12 @@ import {
   type CardPrintings,
   type WindowPrinting,
 } from "./printingPick";
-import { CardPicture } from "./cards/cardPicture";
+import { CardPicture } from "../cards/cardPicture";
 import { COMPARE_FULL, type Compared } from "./compare";
 import { CompareMark } from "./CompareMark";
-import { LoadFailed } from "./ui/LoadState";
-import { canFlip, PrintingArt } from "./cards/PrintingArt";
-import { counted } from "./base/words";
+import { LoadFailed } from "../ui/LoadState";
+import { canFlip, PrintingArt } from "../cards/PrintingArt";
+import { counted } from "../base/words";
 import type { WorkingLine } from "./workingDecks";
 
 /** Decision 141 Q1's words; check-wording.py has a colon where the paper had a dash. */

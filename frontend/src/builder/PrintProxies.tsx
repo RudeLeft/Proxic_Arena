@@ -12,8 +12,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Mark } from "./BuilderDeckLines";
 import { BuilderWindow } from "./BuilderWindow";
-import { CardPicture } from "./cards/cardPicture";
-import { LoadFailed } from "./ui/LoadState";
+import { CardPicture } from "../cards/cardPicture";
+import { LoadFailed } from "../ui/LoadState";
 import { pictureOf, printingsOf, type WindowPrinting } from "./printingPick";
 import {
   cancelPrint,
@@ -31,7 +31,7 @@ import {
   type SheetLayout,
   type Ticks,
 } from "./proxyPrint";
-import { andList, counted } from "./base/words";
+import { andList, counted } from "../base/words";
 
 /** How often the window asks how the job is getting on. */
 const POLL_MS = 400;

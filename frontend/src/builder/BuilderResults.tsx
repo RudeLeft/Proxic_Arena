@@ -19,7 +19,7 @@
 // Spec 0292: Side + beside the +, for the sideboard; both add the printing on show.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { reducedMotion } from "./battlefield/reducedMotion";
+import { reducedMotion } from "../battlefield/reducedMotion";
 import { Tag } from "./BuilderFilters";
 import { BuilderList, HEAD, ROW, type ListProps } from "./BuilderList";
 import {
@@ -30,15 +30,15 @@ import {
   savedPerRow,
   savePerRow,
   scrollTo,
-} from "./cards/cardSize";
+} from "../cards/cardSize";
 import { ColumnsMenu } from "./ColumnsMenu";
 import { CompareMark } from "./CompareMark";
 import { filterWords } from "./listColumns";
 import { pictureOf } from "./printingPick";
-import { CardPicture } from "./cards/cardPicture";
-import type { PagePrinting, SearchClient } from "./search/client";
-import type { ColumnKey } from "./search/columns";
-import { counted, thousands } from "./base/words";
+import { CardPicture } from "../cards/cardPicture";
+import type { PagePrinting, SearchClient } from "../search/client";
+import type { ColumnKey } from "../search/columns";
+import { counted, thousands } from "../base/words";
 
 export type View = "pictures" | "list";
 

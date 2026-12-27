@@ -2,9 +2,9 @@
 // Decision 163, Canvas 86). UI-free: the headings, the starting columns, a
 // move, a tag's words, and keeping them with the account.
 
-import { apiFetch } from "./account/auth";
-import type { ColumnKey, HeadingFilter } from "./search/columns";
-import { capital } from "./base/words";
+import { apiFetch } from "../account/auth";
+import type { ColumnKey, HeadingFilter } from "../search/columns";
+import { capital } from "../base/words";
 import { asJson } from "./workingDecks";
 
 export interface ListColumn {

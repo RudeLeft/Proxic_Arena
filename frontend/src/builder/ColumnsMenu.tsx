@@ -4,7 +4,7 @@
 
 import { useCallback, useState } from "react";
 import { HEADINGS, moved, notShown, STARTING, ticked, type ListColumn } from "./listColumns";
-import type { ColumnKey } from "./search/columns";
+import type { ColumnKey } from "../search/columns";
 import { TickMark } from "./TickMark";
 import { Under } from "./Under";
 import { usePutAway } from "./usePutAway";

@@ -9,7 +9,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import DeckBuilderPage from "./DeckBuilderPage";
-import { DEFAULT_CRITERIA } from "./search/types";
+import { DEFAULT_CRITERIA } from "../search/types";
 import type { WorkingDeck, WorkingLine } from "./workingDecks";
 
 const GUIDE = {
@@ -24,7 +24,7 @@ const GUIDE = {
   layout: "normal",
   playable: true,
 };
-vi.mock("./search/client", () => ({
+vi.mock("../search/client", () => ({
   SearchClient: class {
     onProgress = null;
     opened = () => Promise.resolve({ formats: [] });

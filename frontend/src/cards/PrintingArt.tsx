@@ -5,7 +5,7 @@
 import { useState } from "react";
 import { CardWords } from "./cardPicture";
 import { SharpCard } from "./closeUp";
-import { pictureOf, startTurn } from "../printingPick";
+import { pictureOf, startTurn } from "../builder/printingPick";
 
 /** What Flip needs to know of a printing. */
 export interface Faces {

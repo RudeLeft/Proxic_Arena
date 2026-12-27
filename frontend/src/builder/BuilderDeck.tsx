@@ -11,12 +11,12 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
-import { Ask } from "./ui/Ask";
-import { CloseMark } from "./battlefield/CloseMark";
+import { Ask } from "../ui/Ask";
+import { CloseMark } from "../battlefield/CloseMark";
 import { deckToJson, deckToText, download, fileNameOf } from "./decklists";
 import { DownloadMenu, FormatMenu } from "./BuilderDeckMenus";
 import type { Compared } from "./compare";
-import { LoadFailed } from "./ui/LoadState";
+import { LoadFailed } from "../ui/LoadState";
 import { BuilderPrintings } from "./BuilderPrintings";
 import { BuilderWindow } from "./BuilderWindow";
 import { PrintProxies } from "./PrintProxies";
@@ -49,7 +49,7 @@ import {
   type WorkingLine,
   type WorkingSummary,
 } from "./workingDecks";
-import { counted } from "./base/words";
+import { counted } from "../base/words";
 
 /** Saved about 2 s after the last change (Decision 149 Q2). */
 const SAVE_AFTER_MS = 2000;

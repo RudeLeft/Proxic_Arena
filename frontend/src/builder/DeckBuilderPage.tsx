@@ -30,15 +30,15 @@ import { BuilderStats, type StatLine } from "./BuilderStats";
 import { linesOf, toggled, type Compared } from "./compare";
 import { statCardOf } from "./deckStats";
 import { hasBack, pictureOf, printingToAdd, printingsOf, startTurn } from "./printingPick";
-import { CardZoom } from "./cards/CardZoom";
-import type { DeckEntryView } from "./depot/decks";
+import { CardZoom } from "../cards/CardZoom";
+import type { DeckEntryView } from "../depot/decks";
 import { Problem } from "./BuilderDeckLines";
-import { LoadFailed } from "./ui/LoadState";
+import { LoadFailed } from "../ui/LoadState";
 import { keepColumns, keptColumns, STARTING, type ListColumn } from "./listColumns";
-import type { ColumnKey, HeadingFilters } from "./search/columns";
-import { SearchClient, type Answer, type PagePrinting, type Sort } from "./search/client";
-import { fitting, keepSearch, keptSearch } from "./search/picks";
-import { DEFAULT_CRITERIA, inFormat, type Context, type Criteria } from "./search/types";
+import type { ColumnKey, HeadingFilters } from "../search/columns";
+import { SearchClient, type Answer, type PagePrinting, type Sort } from "../search/client";
+import { fitting, keepSearch, keptSearch } from "../search/picks";
+import { DEFAULT_CRITERIA, inFormat, type Context, type Criteria } from "../search/types";
 import {
   copyWorkingDeck,
   deleteWorkingDeck,

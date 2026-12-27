@@ -9,8 +9,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { BuilderResults, type Held } from "./BuilderResults";
 import { HeadingFilter } from "./HeadingFilter";
 import { STARTING } from "./listColumns";
-import type { PagePrinting, SearchClient } from "./search/client";
-import type { HeadingFilter as Filter } from "./search/columns";
+import type { PagePrinting, SearchClient } from "../search/client";
+import type { HeadingFilter as Filter } from "../search/columns";
 
 afterEach(() => {
   document.body.innerHTML = "";

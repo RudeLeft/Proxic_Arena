@@ -3,8 +3,8 @@
 
 import { describe, expect, it } from "vitest";
 import { filterWords, moved, notShown, STARTING, ticked } from "./listColumns";
-import type { PagePrinting } from "./search/client";
-import { countValues, passes, type HeadingFilters } from "./search/columns";
+import type { PagePrinting } from "../search/client";
+import { countValues, passes, type HeadingFilters } from "../search/columns";
 
 const names = (columns: { column: string }[]) => columns.map((c) => c.column);
 

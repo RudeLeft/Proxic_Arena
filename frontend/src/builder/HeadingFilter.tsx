@@ -4,18 +4,18 @@
 // the rest. It works as it is changed; "Clear this" takes the filter away.
 
 import { useEffect, useState } from "react";
-import { ManaCost } from "./battlefield/ManaCost";
+import { ManaCost } from "../battlefield/ManaCost";
 import { HEADINGS, valueWords } from "./listColumns";
 import {
   FILTER_KIND,
   type ColumnKey,
   type HeadingFilter as Filter,
   type ValueCount,
-} from "./search/columns";
-import type { Sort } from "./search/client";
+} from "../search/columns";
+import type { Sort } from "../search/client";
 import { TickMark } from "./TickMark";
 import { Under } from "./Under";
-import { thousands } from "./base/words";
+import { thousands } from "../base/words";
 
 const typed = (text: string): number | null =>
   text.trim() === "" || Number.isNaN(Number(text)) ? null : Number(text);

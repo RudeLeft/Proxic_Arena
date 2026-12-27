@@ -4,7 +4,7 @@
 // reader); a file's text is decoded here; the download is written here in the
 // one style the deck sites and MTG Arena read: "4 Goblin Guide (ZEN) 126" under Deck and Sideboard headings.
 
-import { apiFetch } from "./account/auth";
+import { apiFetch } from "../account/auth";
 import { analyzeDeck } from "./deckStats";
 import type { CardDetails, DeckFormat, WorkingLine } from "./workingDecks";
 

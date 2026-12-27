@@ -3,7 +3,7 @@
 // and Download's two files (Q5 A).
 
 import { useCallback, useState, type ReactNode } from "react";
-import { DropArrow } from "./ui/DropArrow";
+import { DropArrow } from "../ui/DropArrow";
 import { Under } from "./Under";
 import { usePutAway } from "./usePutAway";
 import type { DeckFormat } from "./workingDecks";

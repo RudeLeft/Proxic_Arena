@@ -204,7 +204,7 @@ unpacked size (`unpacked`), so the page can say how much has arrived. All
 of `/api/cards` is for any signed-in player (spec 0282).
 
 **The Deck Builder page (spec 0274, Decision 150).** `/deck-builder`
-(`frontend/src/DeckBuilderPage.tsx`), reached from the header's "Deck Builder" button, shown to every
+(`frontend/src/builder/DeckBuilderPage.tsx`), reached from the header's "Deck Builder" button, shown to every
 signed-in player since Gate A (`shell/Shell.tsx`, spec 0282). Open decks are tabs above the columns
 (`BuilderTabs.tsx`, spec 0284). Three columns: the filters (`BuilderFilters.tsx`, spec 0273's criteria
 and live counts), the results (`BuilderResults.tsx`: Pictures and List, drawing only what is on screen

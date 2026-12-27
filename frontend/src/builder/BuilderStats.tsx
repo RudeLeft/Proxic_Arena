@@ -10,11 +10,11 @@
 // when the window opened, main deck only.
 
 import { useMemo, useState } from "react";
-import { ManaCost } from "./battlefield/ManaCost";
-import { COLOUR } from "./battlefield/colours";
+import { ManaCost } from "../battlefield/ManaCost";
+import { COLOUR } from "../battlefield/colours";
 import { Mark } from "./BuilderDeckLines";
 import { BuilderWindow } from "./BuilderWindow";
-import { CardPicture, CardWords } from "./cards/cardPicture";
+import { CardPicture, CardWords } from "../cards/cardPicture";
 import {
   analyzeDeck,
   cardDrawOdds,
@@ -28,7 +28,7 @@ import {
   type StatCard,
 } from "./deckStats";
 import { pictureOf } from "./printingPick";
-import { andList, COLOUR_NAMES, counted, WUBRG } from "./base/words";
+import { andList, COLOUR_NAMES, counted, WUBRG } from "../base/words";
 
 /** One main-deck line: its numbers, and the printing its picture comes from. */
 export interface StatLine {
