@@ -15,7 +15,7 @@ import {
   type Snapshot,
   type SnapshotCard,
 } from "../match/match";
-import { SIDEBOARD_BAND, bandsOf, type DeckEntryView } from "../decks";
+import { SIDEBOARD_BAND, bandsOf, type DeckEntryView } from "../depot/decks";
 import { HiddenZoneTray } from "./CardTrays";
 import type { Geometry } from "./layout";
 import { symbolUrl } from "./ManaCost";

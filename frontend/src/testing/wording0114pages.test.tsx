@@ -53,8 +53,8 @@ vi.mock("html-to-image", () => ({
 
 import { AccountPage, DISPLAY_NAME_HINT } from "../account/AccountPage";
 import { Avatar } from "../ui/avatars";
-import DecksPage from "../DecksPage";
-import { shareDeck } from "../decks";
+import DecksPage from "../depot/DecksPage";
+import { shareDeck } from "../depot/decks";
 import HallPage from "../hall/HallPage";
 import type { Hall } from "../hall/hall";
 import { JoinPage } from "../account/JoinPage";

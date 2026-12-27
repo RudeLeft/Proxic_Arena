@@ -5,9 +5,9 @@
 // deck view, not a pop-up: it opens under the deck's name.
 
 import { useState } from "react";
-import { arrowKeys } from "./ui/arrowKeys";
+import { arrowKeys } from "../ui/arrowKeys";
 import { DeckIcon, ICON_SHEETS, iconWords } from "./deckIcons";
-import { PICTURE_L } from "./ui/pictureSizes";
+import { PICTURE_L } from "../ui/pictureSizes";
 
 export function DeckIconPicker({
   title,

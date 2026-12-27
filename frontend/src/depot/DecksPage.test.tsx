@@ -7,15 +7,15 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import DecksPage from "./DecksPage";
-import { CardZoom } from "./cards/CardZoom";
+import { CardZoom } from "../cards/CardZoom";
 import type { DeckDetail, DeckEntryView } from "./decks";
-import { EMPTY_LOBBY } from "./lobby";
-import { forgetKept } from "./early/kept";
+import { EMPTY_LOBBY } from "../lobby";
+import { forgetKept } from "../early/kept";
 
 // The page reads avatars from the shell's lobby connection; no socket here.
-vi.mock("./shell/LobbyConnection", () => ({ useLobbyConnection: () => ({ lobby: EMPTY_LOBBY }) }));
+vi.mock("../shell/LobbyConnection", () => ({ useLobbyConnection: () => ({ lobby: EMPTY_LOBBY }) }));
 // P11-E8: the library is kept per person.
-vi.mock("./account/AuthContext", () => ({
+vi.mock("../account/AuthContext", () => ({
   useAuth: () => ({
     state: {
       status: "authenticated",

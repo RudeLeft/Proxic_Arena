@@ -24,7 +24,7 @@ import { pageTitleOf, setTitlePage } from "./tabTitle";
 // and refused by the server to anybody without a session (owner
 // 2026-10-24: a stranger gets the sign-in screen and nothing else).
 const AdminPage = lazyPage(() => import("../admin/AdminPage"));
-const DecksPage = lazyPage(() => import("../DecksPage"));
+const DecksPage = lazyPage(() => import("../depot/DecksPage"));
 const DeckBuilderPage = lazyPage(() => import("../DeckBuilderPage"));
 const LobbyPage = lazyPage(() => import("../LobbyPage"));
 const HallPage = lazyPage(() => import("../hall/HallPage"));

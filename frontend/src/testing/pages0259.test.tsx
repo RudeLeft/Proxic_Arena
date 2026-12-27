@@ -57,7 +57,7 @@ vi.mock("../battlefield/GameScreen", () => ({
   GameScreen: () => <div>a game</div>,
 }));
 
-import DecksPage from "../DecksPage";
+import DecksPage from "../depot/DecksPage";
 import WatchPage from "../match/WatchPage";
 import { AccountEmail } from "../account/AccountEmail";
 import { NoticeStack } from "../shell/NoticeStack";

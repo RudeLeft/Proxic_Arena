@@ -5,7 +5,7 @@
 
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { login } from "./account/auth";
-import { ICON_SHEETS } from "./deckIcons";
+import { ICON_SHEETS } from "./depot/deckIcons";
 import {
   displayNameMissing,
   MAX_DISPLAY_NAME,

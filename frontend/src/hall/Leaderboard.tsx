@@ -2,7 +2,7 @@
 
 import { memo, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { Avatar } from "../ui/avatars";
-import { DeckIcon, iconOf } from "../deckIcons";
+import { DeckIcon, iconOf } from "../depot/deckIcons";
 import { RANKED_GAMES, type Hall, type HallQualifying, type HallRow } from "./hall";
 import { BadgeChips } from "./hallChips";
 import { ICON } from "../ui/pictureSizes";

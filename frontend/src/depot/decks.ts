@@ -1,9 +1,9 @@
 // Deck Depot client. UI-free, like status.ts. Decks are made in the Deck
 // Builder, which puts them here, so there is no upload.
 
-import { apiFetch, heard } from "./account/auth";
-import { primedFetch } from "./early/early";
-import { learnAvatars } from "./ui/knownAvatars";
+import { apiFetch, heard } from "../account/auth";
+import { primedFetch } from "../early/early";
+import { learnAvatars } from "../ui/knownAvatars";
 
 export interface DeckSummary {
   deckId: string;

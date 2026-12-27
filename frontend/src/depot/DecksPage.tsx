@@ -14,11 +14,11 @@
 // Rename, Delete and Share on a deck lent to you is the courtesy, the
 // refusal is the protection (§4.71, §4.80).
 
-import { LoadFailed } from "./ui/LoadState";
-import { DropArrow } from "./ui/DropArrow";
-import { gameDate } from "./base/dates";
+import { LoadFailed } from "../ui/LoadState";
+import { DropArrow } from "../ui/DropArrow";
+import { gameDate } from "../base/dates";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { Ask } from "./ui/Ask";
+import { Ask } from "../ui/Ask";
 import { useNavigate, useSearchParams } from "react-router";
 import {
   bandsOf,
@@ -38,24 +38,24 @@ import {
   type DeckSummary,
   type ShareList,
 } from "./decks";
-import { CardZoom } from "./cards/CardZoom";
-import { realName, realWords } from "./cards/cardNames";
-import { CardPicture } from "./cards/cardPicture";
+import { CardZoom } from "../cards/CardZoom";
+import { realName, realWords } from "../cards/cardNames";
+import { CardPicture } from "../cards/cardPicture";
 import { DeckIcon, iconOf, suggestedIcon } from "./deckIcons";
-import deckDefault from "./assets/deck-default.webp";
+import deckDefault from "../assets/deck-default.webp";
 import { DeckIconPicker } from "./DeckIconPicker";
-import { Avatar } from "./ui/avatars";
-import { avatarOf } from "./lobbyView";
-import { PICTURE_M, PICTURE_S, PICTURE_XL } from "./ui/pictureSizes";
-import { useLobbyConnection } from "./shell/LobbyConnection";
-import { useAuth } from "./account/AuthContext";
-import { PrintProxies } from "./PrintProxies";
-import { editDepotDeck, newWorkingDeck } from "./workingDecks";
-import { DECKS_KEY, useKept } from "./early/kept";
-import { andList, colourWord, counted } from "./base/words";
+import { Avatar } from "../ui/avatars";
+import { avatarOf } from "../lobbyView";
+import { PICTURE_M, PICTURE_S, PICTURE_XL } from "../ui/pictureSizes";
+import { useLobbyConnection } from "../shell/LobbyConnection";
+import { useAuth } from "../account/AuthContext";
+import { PrintProxies } from "../PrintProxies";
+import { editDepotDeck, newWorkingDeck } from "../workingDecks";
+import { DECKS_KEY, useKept } from "../early/kept";
+import { andList, colourWord, counted } from "../base/words";
 // The board's own mana symbol files (P11-E6: one built file each). A row
 // asks only for its deck's colors, when it is drawn.
-import { symbolUrl } from "./battlefield/manaPictures";
+import { symbolUrl } from "../battlefield/manaPictures";
 
 /** Spec 0008 — the narrow layout, where the open deck sits below the library. */
 const PHONE = "(max-width: 720px)";

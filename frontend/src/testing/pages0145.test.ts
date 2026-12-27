@@ -8,7 +8,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { rowLine, savedSize } from "../DecksPage";
+import { rowLine, savedSize } from "../depot/DecksPage";
 import { seasonFacts } from "../hall/seasonFacts";
 import { ordinalNumber, ordinalWord } from "../base/words";
 

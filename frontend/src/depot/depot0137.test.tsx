@@ -16,12 +16,12 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import DecksPage, { FIND_FROM, shownBands } from "./DecksPage";
 import type { DeckDetail, DeckEntryView, DeckSummary } from "./decks";
-import { EMPTY_LOBBY } from "./lobby";
-import { forgetKept } from "./early/kept";
-import { symbolUrl } from "./battlefield/manaPictures";
+import { EMPTY_LOBBY } from "../lobby";
+import { forgetKept } from "../early/kept";
+import { symbolUrl } from "../battlefield/manaPictures";
 
-vi.mock("./shell/LobbyConnection", () => ({ useLobbyConnection: () => ({ lobby: EMPTY_LOBBY }) }));
-vi.mock("./account/AuthContext", () => ({
+vi.mock("../shell/LobbyConnection", () => ({ useLobbyConnection: () => ({ lobby: EMPTY_LOBBY }) }));
+vi.mock("../account/AuthContext", () => ({
   useAuth: () => ({
     state: {
       status: "authenticated",

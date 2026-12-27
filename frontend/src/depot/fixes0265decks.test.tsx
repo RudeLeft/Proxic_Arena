@@ -13,14 +13,14 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_LOBBY } from "./lobby";
-import { forgetKept } from "./early/kept";
-import { wordsOf } from "./testing/test-screen";
+import { EMPTY_LOBBY } from "../lobby";
+import { forgetKept } from "../early/kept";
+import { wordsOf } from "../testing/test-screen";
 
-vi.mock("./shell/LobbyConnection", () => ({
+vi.mock("../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: EMPTY_LOBBY, setLobby: () => {}, send: () => {} }),
 }));
-vi.mock("./account/AuthContext", () => ({
+vi.mock("../account/AuthContext", () => ({
   useAuth: () => ({
     state: { status: "authenticated", user: { userId: "u-me", displayName: "Me" } },
     signOut: () => Promise.resolve(),
@@ -40,7 +40,7 @@ const settle = () =>
   });
 
 /** The page's own colours and sheet, as the browser has them. */
-const sheet = (file: string) => readFileSync(join(__dirname, file), "utf8");
+const sheet = (file: string) => readFileSync(join(__dirname, "..", file), "utf8");
 
 beforeEach(() => {
   forgetKept();

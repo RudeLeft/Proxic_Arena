@@ -31,7 +31,7 @@ import { Link, useNavigate } from "react-router";
 import { useAuth } from "./account/AuthContext";
 import { gameNotStarted, gameStarting } from "./early/early";
 import { useLobbyConnection } from "./shell/LobbyConnection";
-import { EMPTY_LIBRARY, listDecks, type DeckLibrary } from "./decks";
+import { EMPTY_LIBRARY, listDecks, type DeckLibrary } from "./depot/decks";
 import { DECKS_KEY, useKept, type KeptData } from "./early/kept";
 import { BLANK, peopleOf } from "./base/people";
 import {
@@ -78,7 +78,7 @@ import {
 } from "./lobbyView";
 import { Avatar } from "./ui/avatars";
 import { ICON, SEAT_AVATAR } from "./ui/pictureSizes";
-import { DeckIcon, iconOf } from "./deckIcons";
+import { DeckIcon, iconOf } from "./depot/deckIcons";
 import { ChatPanel } from "./LobbyChat";
 import { JoinVoice, LobbyVoice, OwnRoomVoice, useOwnVoice } from "./LobbyVoice";
 import { tableVoiceUrl, voiceOn } from "./voice";

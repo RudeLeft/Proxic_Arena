@@ -6,10 +6,10 @@
 // suggestion from its colours, which Forge reported at import.
 
 import type { DeckSummary } from "./decks";
-import type { PictureSize } from "./ui/pictureSizes";
-import { capital } from "./base/words";
+import type { PictureSize } from "../ui/pictureSizes";
+import { capital } from "../base/words";
 
-const files = import.meta.glob<string>("./assets/deck-icons/*.webp", {
+const files = import.meta.glob<string>("../assets/deck-icons/*.webp", {
   eager: true,
   import: "default",
 });

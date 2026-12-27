@@ -15,7 +15,7 @@ import { ManaCost } from "./battlefield/ManaCost";
 import { CloseMark } from "./battlefield/CloseMark";
 import { CompareMark } from "./CompareMark";
 import { CardPicture } from "./cards/cardPicture";
-import { bandsOf, type DeckEntryView } from "./decks";
+import { bandsOf, type DeckEntryView } from "./depot/decks";
 import { pictureOf } from "./printingPick";
 import { counted } from "./base/words";
 import type { BroughtCard, FormatCheck, LineCard, WorkingLine } from "./workingDecks";

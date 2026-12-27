@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fetchAccounts } from "../admin/admin";
 import { fetchAuthState } from "../account/auth";
 import { avatarUrl } from "./avatars";
-import { listShares } from "../decks";
+import { listShares } from "../depot/decks";
 import { fetchHall, type Hall } from "../hall/hall";
 import { forgetAvatars, knownAvatar, learnAvatars } from "./knownAvatars";
 import { forgetKept } from "../early/kept";

@@ -12,7 +12,7 @@ import { usePictureFailed } from "../battlefield/artFailures";
 import { isRebalanced, REBALANCED_LINE, realName, realWords } from "./cardNames";
 import { CardWords } from "./cardPicture";
 import { SharpCard, closeUpOf, fetchAhead } from "./closeUp";
-import type { DeckEntryView } from "../decks";
+import type { DeckEntryView } from "../depot/decks";
 import { usePageWindow } from "../ui/pageWindow";
 import { counted } from "../base/words";
 

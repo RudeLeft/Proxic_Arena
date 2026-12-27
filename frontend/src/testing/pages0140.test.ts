@@ -31,7 +31,7 @@ describe("F-0140-A: titles stand alone on every page outside the game", () => {
       "LobbyPage.tsx",
       "LobbyChat.tsx",
       "hall/HallPage.tsx",
-      "DecksPage.tsx",
+      "depot/DecksPage.tsx",
       "account/AccountPage.tsx",
       "account/AccountEmail.tsx",
       "admin/AdminPage.tsx",
