@@ -6,7 +6,8 @@ page files directly in `frontend/src`.
 **Rules:** Presentation only -- saving, words and state of the pages; no Magic rule changes.
 
 This spec fixes clear faults, dead code, duplicates and false comments. Splitting the large files comes after it, on its
-own. What changes a rule, a look or an earlier choice waits for the owner's answers (Canvas 96).
+own. Where a finding had more than one answer, the rule already made
+elsewhere is followed (section D); nothing here needed a new choice.
 
 ## A. Deck Builder and Deck Depot
 
@@ -35,6 +36,16 @@ own. What changes a rule, a look or an earlier choice waits for the owner's answ
 2. An older answer never replaces a newer state in Admin; counts and colors agree with what they count.
 3. Notices know their kind; they do not guess it from their words. Target hints follow the card's own count.
 4. The page never reloads for ever, and the Sounds switch works, when the browser keeps nothing.
+
+## D. Settled by earlier choices
+
+| What | Follows |
+|---|---|
+| Lobby and chat buttons are off while reconnecting; an edited message keeps its words | the act button (spec 0120) and the chat's Send |
+| In Deck Depot, a deck that will not open leaves the open one on screen and says so | spec 0137's message for the same failure |
+| A deck line's buttons show on keyboard focus too | TEST-014 |
+| "Choose", not "Pick"; counts as digits in target hints | the word standard, spec 0232 |
+| "Stopped by an administrator" for a stopped picture copy | said to every administrator, so never "You" |
 
 ## What proves it
 
