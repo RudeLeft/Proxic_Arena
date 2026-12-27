@@ -7,9 +7,12 @@ import ch.qos.logback.core.read.ListAppender
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.slf4j.LoggerFactory
 import java.io.File
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
+import javax.tools.ToolProvider
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -217,5 +220,27 @@ class ForgeWorkerTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun `a worker that stops half way through a line is given up in time`() {
+        // Compiled here with the JDK's own compiler; it ends by itself, so nothing is left running.
+        val dir = File("build/half-a-line").apply { mkdirs() }
+        val source = File(dir, "Half.java")
+        source.writeText(
+            "public class Half { public static void main(String[] a) throws Exception { " +
+                "System.out.print(1); System.out.flush(); Thread.sleep(20000); } }",
+        )
+        assertEquals(0, ToolProvider.getSystemJavaCompiler().run(null, null, null, "-d", dir.path, source.path))
+        val jar = File(dir, "half.jar")
+        ZipOutputStream(jar.outputStream()).use {
+            it.putNextEntry(ZipEntry("META-INF/MANIFEST.MF"))
+            it.write("Manifest-Version: 1.0\nMain-Class: Half\n".toByteArray())
+            it.putNextEntry(ZipEntry("Half.class"))
+            it.write(File(dir, "Half.class").readBytes())
+        }
+        val probe = CompletableFuture.supplyAsync { ForgeWorker(config(jar.path, null)).probe(timeoutSeconds = 3) }
+        val result = probe.get(15, TimeUnit.SECONDS)
+        assertEquals(ForgeWorker.Result.Unreachable("no WORKER_READY within 3s"), result)
     }
 }

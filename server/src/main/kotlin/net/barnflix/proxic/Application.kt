@@ -652,9 +652,8 @@ private fun Route.databaseRoutes(
         // which existed only because there was no
         // authentication to require.
         //
-        // Decks remain UNOWNED (§3.86): any signed-in user
-        // sees all of them, and none belong to anybody
-        // until Phase 4.
+        // Each deck belongs to one player. Others see it
+        // only when it is shared with them.
         //
         // PHASE_05 carry-forward C4: /api/rooms is gated the
         // same way rather than growing its own copy. Two
@@ -737,9 +736,9 @@ private fun Route.databaseRoutes(
         )
 
         // PHASE_06 §6.10, §6.11, §6.114 — launch a match from a
-        // prepared setup, and find the one you are in. No Forge is
-        // started yet: the record exists in LAUNCHING so a worker
-        // that fails has somewhere to say so.
+        // prepared setup, and find the one you are in. The record
+        // exists in LAUNCHING before a worker starts, so one that
+        // fails has somewhere to say so.
         matchRoutes(
             MatchLauncher(
                 database.dataSource(),
@@ -788,9 +787,6 @@ private fun Route.databaseRoutes(
             // call it was missing.
             deckAccess = deckAccess,
             importer = importer,
-            // PHASE 2 AMENDMENT 1: on by default, by owner
-            // decision, with the switch kept because the
-            // endpoint is unauthenticated until Phase 3.
             importEnabled = config.deckImportEnabled,
             // Spec 0137 — each deck's record, from the Hall's kept games.
             hall = lobby.hall,
@@ -887,28 +883,14 @@ private fun Route.systemWebSocket(config: ServerConfig) {
         // set across a suspension point can resume on another
         // thread and attach itself to an unrelated connection's
         // lines (§1.41).
-        LogContext.withFields(LogContext.CONNECTION_ID to connectionId) {
-            application.log.info("ws open")
-        }
-
-        send(
-            Frame.Text(
-                wireJson.encodeToString(
-                    Envelope.serializer(),
-                    Envelope(
-                        type = "HELLO",
-                        messageId = UUID.randomUUID().toString(),
-                        payload =
-                            mapOf(
-                                "serverVersion" to BuildInfo.PROXIC_VERSION,
-                                "connectionId" to connectionId,
-                            ),
-                    ),
-                ),
-            ),
-        )
-
         try {
+            LogContext.withFields(LogContext.CONNECTION_ID to connectionId) {
+                application.log.info("ws open")
+            }
+            sendEnvelope(
+                "HELLO",
+                mapOf("serverVersion" to BuildInfo.PROXIC_VERSION, "connectionId" to connectionId),
+            )
             for (frame in incoming) {
                 if (frame !is Frame.Text) continue
                 val text = frame.readText()

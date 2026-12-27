@@ -1,5 +1,10 @@
 package net.barnflix.proxic
 
+import ch.qos.logback.classic.Level
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.LoggerContext
+import ch.qos.logback.classic.turbo.TurboFilter
+import ch.qos.logback.core.spi.FilterReply
 import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.get
 import io.ktor.client.request.post
@@ -16,6 +21,8 @@ import io.ktor.server.testing.testApplication
 import io.ktor.websocket.Frame
 import io.ktor.websocket.readText
 import kotlinx.coroutines.withTimeoutOrNull
+import org.slf4j.LoggerFactory
+import org.slf4j.Marker
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -269,6 +276,45 @@ class LimitsTest {
                 }
             }
         }
+
+    /** Every connection fails after it is counted and before its first message; the next one is still served. */
+    @Test
+    fun `a connection that fails before its first message gives its place back`() {
+        val context = LoggerFactory.getILoggerFactory() as LoggerContext
+        val breaks =
+            object : TurboFilter() {
+                override fun decide(
+                    marker: Marker?,
+                    logger: Logger,
+                    level: Level,
+                    format: String?,
+                    params: Array<out Any?>?,
+                    t: Throwable?,
+                ): FilterReply {
+                    check(format != "ws open") { "this connection fails, on purpose" }
+                    return FilterReply.NEUTRAL
+                }
+            }
+        testApplication {
+            application { module(config().copy(maxSystemConnections = 2)) }
+            val client = createClient { install(ClientWebSockets) }
+            startApplication()
+            context.addTurboFilter(breaks)
+            try {
+                repeat(3) {
+                    client.webSocket("/ws/system") {
+                        runCatching { withTimeoutOrNull(5_000) { incoming.receive() } }
+                    }
+                }
+            } finally {
+                context.turboFilterList.remove(breaks)
+            }
+            client.webSocket("/ws/system") {
+                val first = runCatching { withTimeoutOrNull(5_000) { incoming.receive() } }.getOrNull()
+                assertTrue(first is Frame.Text && "HELLO" in first.readText(), "a place was never given back")
+            }
+        }
+    }
 
     @Test
     fun `the connection ceiling is sized for the stated workload`() {

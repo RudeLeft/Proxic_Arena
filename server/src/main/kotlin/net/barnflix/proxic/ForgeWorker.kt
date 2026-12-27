@@ -8,7 +8,10 @@ import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.deck.StderrTail
 import org.slf4j.LoggerFactory
 import java.io.File
+import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
+import kotlin.concurrent.thread
 
 /**
  * Forge worker lifecycle and handshake — PHASE_01 §1.65, §1.66.
@@ -36,7 +39,7 @@ class ForgeWorker(
     private val json = Json { ignoreUnknownKeys = true }
 
     sealed interface Result {
-        /** No worker jar configured. Expected during Phase 1. */
+        /** No worker jar configured: games cannot start. */
         data object Unconfigured : Result
 
         data class Ready(
@@ -217,13 +220,15 @@ class ForgeWorker(
         process: Process,
         seconds: Long,
     ): String? {
-        val deadline = System.currentTimeMillis() + seconds * 1000
-        while (System.currentTimeMillis() < deadline) {
-            if (reader.ready()) return reader.readLine()
-            if (!process.isAlive && !reader.ready()) return null
-            Thread.sleep(50)
+        // On a thread of its own: a worker can stop half way through a line.
+        val line = FutureTask { reader.readLine() }
+        thread(isDaemon = true, name = "forge-worker-hello") { line.run() }
+        return try {
+            // Its output ends a moment before the worker itself does.
+            line.get(seconds, TimeUnit.SECONDS).also { if (it == null) process.waitFor(1, TimeUnit.SECONDS) }
+        } catch (_: TimeoutException) {
+            null
         }
-        return null
     }
 
     private fun javaExecutable(): String {
