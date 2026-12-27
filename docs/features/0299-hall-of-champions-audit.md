@@ -1,6 +1,6 @@
 # 0299 — The Hall of Champions: faults, five choices and a tidy-up
 
-**Status: APPROVED** (owner, 2026-12-26, by prompt, Canvas 95, every question as recommended; Decision 176). Phase 15's pilot.
+**Status:** Built, released in 1.139.0 (2026-12-27). Approved by the owner 2026-12-26, by prompt, Canvas 95, every question as recommended (Decision 176). Phase 15's pilot.
 
 **Rules:** Presentation only -- standings, badges and the Belt; no Magic rule changes.
 

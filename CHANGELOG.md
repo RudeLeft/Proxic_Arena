@@ -4,6 +4,18 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.139.0 — 2026-12-27
+
+- **The Belt goes only to someone who is playing.** If the holder doesn't defend it in time, it passes to the best rated player who finished a game in the last 3 days. If nobody did, the holder keeps it until others play.
+- **A late holder gets their game.** If the Belt is overdue and the holder plays, that game decides it: win and it counts as a defense, lose and the Belt is taken.
+- **Badges you earned stay yours** when you rename, update or delete the deck you earned them with.
+- **Finished seasons don't change any more.** Their places, badges and Belt history stay, even if a player's account is turned off later. That player is shown as "a former player".
+- **The leaderboard always shows 5 players.** Headings and empty lines no longer take up a place.
+- **A draw no longer costs you a tie** on the leaderboard.
+- **Your result is always counted.** The Hall reads a finished game as soon as it is saved, and your season on the Account page updates after each game.
+- **Clearer words and numbers:** "Level with 1st", "Held for less than a day", years on past seasons, and 100% only when you won every game.
+- **Ending a game before its first turn** now says the game was ended. It could say that the game did not start.
+
 ## 1.138.0 — 2026-12-26
 
 - **Filter numbers match your search.** With pictures showing, each number counts cards, like the Search button. In the List both count printings.

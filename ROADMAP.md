@@ -18,7 +18,7 @@ From here the project grows **one feature at a time** (owner decision,
 2026-11-06 with **1.45.0**, Phase 10 (animation: nothing on the
 battlefield jumps) closed 2026-11-19 with **1.73.0**, and Phase 11
 (efficiency) was accepted 2026-11-29 and **1.77.0** released 2026-11-29;
-the specs since then shipped in 1.78.0-1.138.0 (the latest, 2026-12-26).
+the specs since then shipped in 1.78.0-1.139.0 (the latest, 2026-12-27).
 Phase 12 (Battlefield Standardization) ran 2026-12-08 to 2026-12-22 and was
 accepted on 2026-12-22 with **1.119.0** (`docs/history/phases/phase-12/`).
 Phase 13 (the Deck Builder in Arena) ran 2026-12-23 to 2026-12-26 and was
@@ -345,7 +345,7 @@ accepted on 2026-12-26 with **1.138.0** (`docs/history/phases/phase-13/`).
 | 0296 | Phase 13 exit gate, pages open faster: smaller first font files, and no 300 ms wait before a page is drawn | **Built**, released in 1.137.0 (2026-12-26) | `docs/features/0296-pages-open-faster.md` |
 | 0297 | Phase 13, wider filters and deck columns on the Deck Builder (Decision 172) | **Built**, released in 1.137.0 (2026-12-26) | `docs/features/0297-wider-columns.md` |
 | 0298 | Phase 13, tidy-up and standards check 9 (Decision 173, Canvas 94) | **Built**, released in 1.138.0 (2026-12-26) | `docs/features/0298-tidy-up-9.md` |
-| 0299 | Phase 15 pilot, the Hall of Champions (Decision 176, Canvas 95) | **Approved**, being built | `docs/features/0299-hall-of-champions-audit.md` |
+| 0299 | Phase 15 pilot, the Hall of Champions (Decision 176, Canvas 95) | **Built**, released in 1.139.0 (2026-12-27) | `docs/features/0299-hall-of-champions-audit.md` |
 | Phase 14 | **Sound effects** -- the owner's sound-effects phase (sound effects only, no music), moved from 13 by Decision 136; its own paper when it starts. After Phase 15 (Decision 174) | Not started | — |
 | Phase 15 | **The full audit, refactor and security review** -- moved from 14 by Decision 136; it also takes Gate 10 (the owner's play-through) and the jump check by hand, the two items Phase 12 carried out (Decisions 96, 97, 129 and 136). The automatic jump tests keep running on every change. It takes the second tidy-up too, repeated until everything is covered (Decision 174) | **LOCKED and ACTIVE** 2026-12-26 (owner: "i approve Draft 4, start the pilot"; Decision 175); the pilot, on the Hall of Champions, is running | `PHASE_15_FULL_AUDIT_LOCKED.md` |
 | Phase 12 | **Battlefield Standardization** -- one standard for the game screen's layers and input, look, words, clicks and choices, casting and the stack, card information, and (Decision 129) the pages; every card and ability accounted for (400 behaviour groups, 385 checked by machine and by eye, 15 settled by the owner). From the owner's master prompt | **Done** -- accepted 2026-12-22 (Decision 129), in 1.119.0; Gates 1-9 passed, Gate 10 and the hand jump check moved to Phase 15 (Decision 136) | `docs/history/phases/phase-12/` |
