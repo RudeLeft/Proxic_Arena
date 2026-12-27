@@ -1,5 +1,9 @@
-package net.barnflix.proxic.auth
+package net.barnflix.proxic.auth.links
 
+import net.barnflix.proxic.auth.AccountEmail
+import net.barnflix.proxic.auth.AccountEmails
+import net.barnflix.proxic.auth.Delivery
+import net.barnflix.proxic.auth.Mailer
 import net.barnflix.proxic.auth.accounts.AccountStatus
 import net.barnflix.proxic.auth.accounts.EmailAddresses
 import net.barnflix.proxic.auth.accounts.NoEmailYet

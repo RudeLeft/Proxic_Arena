@@ -9,7 +9,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.post
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import net.barnflix.proxic.auth.ResetDesk
+import net.barnflix.proxic.auth.links.ResetDesk
 import net.barnflix.proxic.auth.signin.AuthEvent
 import net.barnflix.proxic.auth.signin.AuthResult
 import net.barnflix.proxic.auth.signin.AvatarRequest

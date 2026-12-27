@@ -158,7 +158,7 @@ gone; `hall.ts badgeTip` (W2-070 to W2-073) is `hallBadges.ts`
 | W2-113 | List 2 §2e | `auth/signin/PasswordHasher.kt` rejectionReason (blank) | A password cannot be only whitespace. | "A password can't be only spaces." | "whitespace" is a code word |
 | W2-114 | List 2 §2e | `auth/signin/AuthRoutes.kt` respondThrottled | Too many sign-in attempts. Try again in $seconds seconds. | "Too many sign-in attempts. Try again in {about N minutes / a minute / a few seconds}." | Shows up to 900 seconds; "1 seconds" possible |
 | W2-115 | List 2 §2e | `auth/DeviceRoutes.kt` (TOO_MANY_ATTEMPTS) | Too many tries. Try again in $wait seconds. | "Too many tries. Try again in {about N minutes / a minute}." | Raw seconds (can be large or "1 seconds") |
-| W2-116 | List 2 §2e | `auth/InviteRoutes.kt` (TOO_MANY_ATTEMPTS) | Too many tries. Try again in $wait seconds. | "Too many tries. Try again in {about N minutes / a minute}." | Raw seconds (can be large or "1 seconds") |
+| W2-116 | List 2 §2e | `auth/links/InviteRoutes.kt` (TOO_MANY_ATTEMPTS) | Too many tries. Try again in $wait seconds. | "Too many tries. Try again in {about N minutes / a minute}." | Raw seconds (can be large or "1 seconds") |
 | W2-117 | List 2 §2e | `lobby/InvitationDesk.kt` invite (CANNOT_INVITE_YOURSELF) | You are already here. | "You can't invite yourself." | Doesn't say what went wrong |
 | W2-118 | List 2 §2e | `room/Rooms.kt` Room.displayName | ${host ?: "A"}'s room  →  "A's room" | Fallback "A room" (or "Open room") | Fallback with no host reads "A's room" |
 | W2-119 | List 2 §2e | `room/RoomService.kt` player-count change (seat in use) | Someone is sitting in a seat that change would remove. | "Someone is sitting in a seat this change would remove." | Missing article; reads awkwardly |

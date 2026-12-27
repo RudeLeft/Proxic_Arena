@@ -6,7 +6,7 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.auth.waiting
+import net.barnflix.proxic.auth.links.waiting
 import net.barnflix.proxic.report.counts
 import net.barnflix.proxic.web.respondError
 import java.time.Instant

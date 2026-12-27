@@ -1,5 +1,7 @@
 package net.barnflix.proxic.start
 
+import net.barnflix.proxic.auth.links.ResetDesk
+
 // What reaches a player by email, built together.
 
 /**
@@ -8,5 +10,5 @@ package net.barnflix.proxic.start
  */
 internal class AccountReach(
     val mail: net.barnflix.proxic.auth.MailSettings,
-    val resets: net.barnflix.proxic.auth.ResetDesk,
+    val resets: ResetDesk,
 )

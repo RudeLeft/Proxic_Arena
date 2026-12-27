@@ -1,4 +1,9 @@
-package net.barnflix.proxic.auth
+package net.barnflix.proxic.auth.links
+
+import net.barnflix.proxic.auth.AccountEmails
+import net.barnflix.proxic.auth.Delivery
+import net.barnflix.proxic.auth.InviteEmail
+import net.barnflix.proxic.auth.Mailer
 
 // What the routes of invitations work with.
 

@@ -1,6 +1,6 @@
 package net.barnflix.proxic.auth.accounts
 
-import net.barnflix.proxic.auth.EmailChanges
+import net.barnflix.proxic.auth.links.EmailChanges
 import net.barnflix.proxic.base.inTransaction
 import java.sql.Connection
 import java.util.UUID

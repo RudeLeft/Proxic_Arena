@@ -4,6 +4,7 @@ import io.ktor.server.application.ApplicationStopped
 import io.ktor.server.application.log
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.application
+import net.barnflix.proxic.auth.links.OldLinks
 import net.barnflix.proxic.auth.signin.LoginThrottle
 import net.barnflix.proxic.auth.signin.SessionMaintenance
 import net.barnflix.proxic.auth.signin.Sessions
@@ -16,7 +17,7 @@ internal fun Route.startSessionMaintenance(
     sessions: Sessions,
     throttle: LoginThrottle,
     signIns: SignInLog,
-    oldLinks: net.barnflix.proxic.auth.OldLinks,
+    oldLinks: OldLinks,
 ) {
     val maintenance =
         SessionMaintenance(

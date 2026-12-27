@@ -3,6 +3,9 @@ package net.barnflix.proxic.start
 import io.ktor.server.application.log
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.EmailAddresses
+import net.barnflix.proxic.auth.links.InviteDesk
+import net.barnflix.proxic.auth.links.PasswordResets
+import net.barnflix.proxic.auth.links.ResetDesk
 import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.base.Database
 
@@ -13,11 +16,11 @@ internal fun inviteDesk(
     config: ServerConfig,
     parts: AdminParts,
     settings: net.barnflix.proxic.auth.MailSettings,
-): net.barnflix.proxic.auth.InviteDesk {
+): InviteDesk {
     val log = org.slf4j.LoggerFactory.getLogger("net.barnflix.proxic.invites")
     val state = settings.view().source
     log.info("invitation email: {}", if (state == "NONE") "not set up; links are copied by hand" else "set up ($state)")
-    return net.barnflix.proxic.auth.InviteDesk(
+    return InviteDesk(
         invites = parts.accounts.invites(),
         mailer =
             net.barnflix.proxic.auth
@@ -37,10 +40,9 @@ internal fun accountReach(
     val settings = mailSettings(config, database)
     val log = org.slf4j.LoggerFactory.getLogger("net.barnflix.proxic.resets")
     val desk =
-        net.barnflix.proxic.auth.ResetDesk(
+        ResetDesk(
             resets =
-                net.barnflix.proxic.auth
-                    .PasswordResets(database.dataSource(), accounts, sessions),
+                PasswordResets(database.dataSource(), accounts, sessions),
             addresses =
                 EmailAddresses(database.dataSource()),
             mailer =

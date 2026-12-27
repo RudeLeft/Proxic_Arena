@@ -71,7 +71,7 @@ private const val HOST = "[\\p{L}\\p{N}][\\p{L}\\p{N}._-]*\\.[\\p{L}\\p{N}][\\p{
 private val DOMAIN = Regex(HOST)
 
 /**
- * What an address may have before the "@" ([net.barnflix.proxic.auth.Emails]
+ * What an address may have before the "@" ([net.barnflix.proxic.auth.links.Emails]
  * refuses only spaces and a second "@"), less the "=", "/", ":", "," and ";"
  * the log puts in front of one. Looked for from where the run starts, so a
  * long line costs one pass, and with nothing in it that Java's regex does

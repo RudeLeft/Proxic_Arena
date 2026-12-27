@@ -8,6 +8,11 @@ import net.barnflix.proxic.auth.accounts.EmailAddresses
 import net.barnflix.proxic.auth.accounts.LoginResult
 import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.auth.accounts.User
+import net.barnflix.proxic.auth.links.EmailChanges
+import net.barnflix.proxic.auth.links.EmailConfirm
+import net.barnflix.proxic.auth.links.JoinResult
+import net.barnflix.proxic.auth.links.PasswordResets
+import net.barnflix.proxic.auth.links.ResetResult
 import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.base.FailingDataSource

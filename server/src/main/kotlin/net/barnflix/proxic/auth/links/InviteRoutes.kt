@@ -1,4 +1,4 @@
-package net.barnflix.proxic.auth
+package net.barnflix.proxic.auth.links
 
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall

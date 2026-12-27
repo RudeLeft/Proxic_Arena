@@ -11,9 +11,9 @@ import io.ktor.server.routing.put
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import net.barnflix.proxic.auth.Emails
-import net.barnflix.proxic.auth.ResetSend
 import net.barnflix.proxic.auth.accounts.EmailAddresses
+import net.barnflix.proxic.auth.links.Emails
+import net.barnflix.proxic.auth.links.ResetSend
 import net.barnflix.proxic.auth.signin.AuthEvent
 import net.barnflix.proxic.auth.signin.AuthResult
 import net.barnflix.proxic.auth.signin.authEvent

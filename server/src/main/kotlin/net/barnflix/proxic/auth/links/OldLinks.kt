@@ -1,4 +1,4 @@
-package net.barnflix.proxic.auth
+package net.barnflix.proxic.auth.links
 
 import net.barnflix.proxic.base.inTransaction
 import java.sql.Timestamp

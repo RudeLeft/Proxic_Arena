@@ -52,7 +52,7 @@ an address that is already an account's is refused (`Invites.hasAccount`).
 
 `SignInNames.normalize` (`auth/accounts/AccountRules.kt`) trims and lowercases with
 `Locale.ROOT` what is typed at sign-in; `Emails.normalize`
-(`auth/Invites.kt`) does the same and checks the address's shape. The
+(`auth/links/Invites.kt`) does the same and checks the address's shape. The
 stored, normalized email carries the UNIQUE index, so
 `Pat@Example.com` and `pat@example.com` are one account, and the
 database — not application code — is what guarantees it.

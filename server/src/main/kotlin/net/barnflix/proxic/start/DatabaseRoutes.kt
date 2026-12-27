@@ -4,11 +4,11 @@ import io.ktor.server.application.*
 import io.ktor.server.routing.*
 import net.barnflix.proxic.admin.UpdateWaiting
 import net.barnflix.proxic.admin.adminRoutes
-import net.barnflix.proxic.auth.OldLinks
 import net.barnflix.proxic.auth.accounts.AccountChanges
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Principal
 import net.barnflix.proxic.auth.accounts.Renames
+import net.barnflix.proxic.auth.links.OldLinks
 import net.barnflix.proxic.auth.signin.LoginThrottle
 import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.auth.signin.SignInLog

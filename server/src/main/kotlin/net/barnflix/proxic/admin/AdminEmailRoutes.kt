@@ -13,9 +13,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.auth.Delivery
-import net.barnflix.proxic.auth.Emails
 import net.barnflix.proxic.auth.MailSave
 import net.barnflix.proxic.auth.MailSettingsInput
+import net.barnflix.proxic.auth.links.Emails
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
 

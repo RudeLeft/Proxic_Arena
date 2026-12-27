@@ -174,12 +174,12 @@ shows it when there is no display name). Dropping it is the Deck Builder chat's 
 
 **Files.** Server: `auth/accounts/Accounts.kt` (`User.email`, `SignInNames`, `DisplayNames.taken` and
 `TAKEN`, `AccountRefused`, `createUser(email, password, role, displayName)`, `findByEmail`,
-`passwordMatches`, `findForLogin`), `auth/EmailSwitch.kt`, `auth/EmailChanges.kt`,
+`passwordMatches`, `findForLogin`), `auth/EmailSwitch.kt`, `auth/links/EmailChanges.kt`,
 `auth/accounts/EmailAddresses.kt` (`set` refuses a used address, `taken`, `usedByAnother`),
 `auth/signin/AuthRoutes.kt` (`LoginRequest.email`, the new error), `auth/signin/LoginThrottle.kt`,
-`auth/signin/SignInLog.kt`, `auth/Invites.kt` / `InviteRoutes.kt` (join without a username;
-`Invites.hasAccount`), `auth/PasswordResets.kt` (`ResetDesk.requestEmailChange`, `emailChanged`,
-`confirmLinkFor`; reset peek returns the email), `auth/ResetRoutes.kt`, `auth/accounts/AccountRoutes.kt`
+`auth/signin/SignInLog.kt`, `auth/links/Invites.kt` / `InviteRoutes.kt` (join without a username;
+`Invites.hasAccount`), `auth/links/PasswordResets.kt` (`ResetDesk.requestEmailChange`, `emailChanged`,
+`confirmLinkFor`; reset peek returns the email), `auth/links/ResetRoutes.kt`, `auth/accounts/AccountRoutes.kt`
 (`POST /api/auth/email` sends a link, `POST /api/auth/email/confirm`), `auth/signin/SignedInGate.kt`,
 `auth/AccountEmails.kt` (approved wording; `confirmEmail`), `auth/accounts/Renames.kt`, `auth/accounts/AdminTool.kt`
 (`create <email> --name`, `set-email`), `auth/signin/AuthEvents.kt` (`account=`, `EMAIL_CHANGED`),
@@ -209,7 +209,7 @@ instead of being sent, so a run can follow a confirmation link.
   `auth/EmailSwitchTest.kt` (4 refusal cases leaving the database unchanged, the hold through
   `Database.migrate` with the log line and Admin's list, sign-in while held, the live switch on the
   last fix; a clean database switching, rewriting the old rows and dropping the usernames),
-  `auth/EmailChangeTest.kt` (link to the new address, nothing changes until clicked, one use, one
+  `auth/links/EmailChangeTest.kt` (link to the new address, nothing changes until clicked, one use, one
   hour, replaced by a newer one, ended by an administrator's change, refused when in use, the old
   address told, limits), `admin/AdminEmailSignInTest.kt` (the hold and the switch through the real
   server, an administrator's change at once, names and emails unique on Admin), and

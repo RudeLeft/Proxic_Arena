@@ -1,6 +1,8 @@
 package net.barnflix.proxic.admin
 
 import net.barnflix.proxic.auth.accounts.Renames
+import net.barnflix.proxic.auth.links.InviteDesk
+import net.barnflix.proxic.auth.links.ResetDesk
 import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.auth.signin.SignInLog
 import net.barnflix.proxic.start.ServerConfig
@@ -30,11 +32,11 @@ class AdminServices(
      */
     val accountsChanged: suspend () -> Unit = {},
     /** Spec 0014 — invitations; none without a database. */
-    val inviteDesk: net.barnflix.proxic.auth.InviteDesk? = null,
+    val inviteDesk: InviteDesk? = null,
     /** Spec 0014 amendment 1 — the Email tab's settings. */
     val mailSettings: net.barnflix.proxic.auth.MailSettings? = null,
     /** Spec 0026 — password resets by email; none without a database. */
-    val resetDesk: net.barnflix.proxic.auth.ResetDesk? = null,
+    val resetDesk: ResetDesk? = null,
     /** Spec 0039 — players' reports of problems and ideas; none without a database. */
     val reports: net.barnflix.proxic.report.Reports? = null,
     /** Spec 0148 — Admin → Reports, "Email new reports"; none without a database. */

@@ -1,4 +1,4 @@
-package net.barnflix.proxic.auth
+package net.barnflix.proxic.auth.links
 
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.auth.accounts.AccountStatus

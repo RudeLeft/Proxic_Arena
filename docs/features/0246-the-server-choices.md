@@ -34,7 +34,7 @@ part is tried on its own, and the log says how many went, with no names.
 - **Logs:** `GameRecords.sweepLogs`, called after `sweep` by `sweepGameFiles` (`RoomWiring.kt`, hourly).
   Kept while the game is being played (`MatchRuntime.isLive`) or its record exists; otherwise by the
   log's own age.
-- **Links:** `auth/OldLinks.kt`, with the sessions' clean-up (`SessionMaintenance`). A row goes 30 days
+- **Links:** `auth/links/OldLinks.kt`, with the sessions' clean-up (`SessionMaintenance`). A row goes 30 days
   after the earliest of used, cancelled and expired. No other table points at these four, so nothing
   else goes with them. Admin's invitation list reads the newest ones and simply ends earlier; the limits
   on how many resets and changes may be asked for look back a day at most; and a link whose row is gone
