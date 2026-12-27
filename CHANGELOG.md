@@ -4,6 +4,21 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.138.0 — 2026-12-26
+
+- **Filter numbers match your search.** With pictures showing, each number counts cards, like the Search button. In the List both count printings.
+- **The List shows Rarity whole**, "Uncommon" included, unless you set your own column widths.
+- **Every Deck Builder window works the same:** the same ×, and Escape or a click outside closes it. That now includes Put in Deck Depot.
+- **8 more formats are checked** when you build a deck for them: Premodern, Old School, Penny Dreadful, Future Standard, Gladiator, Pauper Commander, PreDH and Standard Brawl.
+- **Deck Stats fits its window.** A long card name no longer pushes the last column out of sight.
+- **A Rename button** beside the deck's name in the Deck Builder, and a small × to delete a deck in the + menu. It still asks first.
+- **Nothing jumps while you search or load a deck.** The filters keep their places as the numbers change, and the buttons above the results stay put.
+- **One look on every page:** text boxes are the same height with round corners, Cancel comes first and the gold button last.
+- **Report a Problem knows the Deck Builder** as a place.
+- **Clearer words:** "Turn Over" for a card's other side, "Added" instead of "Sent" in Deck Depot, and "Not saved, trying again" on one line.
+- **Start Game no longer sticks on "Checking both decks…"** when the check takes longer than usual.
+- **Esc answers No in every window of a game.** It did nothing when a card asked about an extra cost you may pay, such as Bargain.
+
 ## 1.137.0 — 2026-12-26
 
 - **More room in the Deck Builder.** The filters and your deck are both wider, so more choices fit on a line and long card names have space. The cards in the middle fit themselves to the room that is left.

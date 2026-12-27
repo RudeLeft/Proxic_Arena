@@ -1,6 +1,6 @@
 # 0298 — Tidy-up and standards check 9 (Phase 13)
 
-**Status:** Approved (Decision 173, 2026-12-26), under the locked Phase 13 paper (Decision 143). Being built.
+**Status:** Built, released in 1.138.0 (2026-12-26). Decision 173, under the locked Phase 13 paper (Decision 143).
 The canvas is `local/notes/canvases/canvas-94-tidy-up/index.html`; the evidence is `local/notes/deep-dive-9/` (A-live, B-tidy).
 
 A check of everything new since 1.121.0: the Deck Builder, Deck Depot, Account, Admin and the code behind them.

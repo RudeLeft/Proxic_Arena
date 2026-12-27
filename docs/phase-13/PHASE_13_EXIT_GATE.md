@@ -1,16 +1,16 @@
 # Phase 13 Exit Gate
 
-**Status: OPEN (2026-12-26).** 5 of the 13 lines hold, and 2 more do when 1.137.0 is out. What is left is under "Still needed".
+**Status: OPEN (2026-12-26).** 7 of the 13 lines hold. What is left is under "Still needed".
 
 Phase 13 (`PHASE_13_DECK_BUILDER_LOCKED.md`, locked 2026-12-23, Decision 143): the Windows Deck Builder rebuilt as
-Arena's own Deck Builder page. Its work shipped in 1.123.0 to 1.137.0, specs 0268 to 0297 (`ROADMAP.md` has each one;
+Arena's own Deck Builder page. Its work shipped in 1.123.0 to 1.138.0, specs 0268 to 0298 (`ROADMAP.md` has each one;
 0269, 0271, 0276 and 0280 are the test work's).
 
 ## The gate, line by line
 
 | # | Line | Result | Evidence |
 |---|---|---|---|
-| 1 | Every step built and released | **Holds when 1.137.0 is out** | Steps 0 to 16: `PHASE_13_PLAN.md`, the ROADMAP rows, each spec's As built or Status line. None dropped |
+| 1 | Every step built and released | **Holds** | Steps 0 to 16: `PHASE_13_PLAN.md`, the ROADMAP rows, each spec's As built or Status line. None dropped |
 | 2 | Card data | **Needs the owner's look** | A broken, cut-off or short file leaves the old list in place: `CardListUpdateTest` (spec 0268, F-0268-D). The live check ran on 2026-12-25 once 1.125.1 could read Scryfall's changed answer. Not yet seen: a newer list that arrived by itself |
 | 3 | The mirror | **Needs the owner's look** | The owner, 2026-12-25: "All 119,587 card images copied". Not yet recorded: the space it takes on the server (41 to 42 GB expected, spec 0270), and a new set's cards arriving by themselves. A printing with no picture is refused, in a deck and on a print sheet: `deck-builder-0272.spec.ts` check 6, `deck-builder-0279.spec.ts`, `WorkingDecksTest` |
 | 3a | The rebuild | **Holds** | Spec 0289 (1.133.0): the report before the run, record, shares and room picks kept. The owner, 2026-12-26: "i upgraded all of the deck pictures"; the backup was deleted at the owner's word (Decision 170, spec 0293) |
@@ -20,7 +20,7 @@ Arena's own Deck Builder page. Its work shipped in 1.123.0 to 1.137.0, specs 026
 | 7 | Gate A, open to every player, each extra seen by the owner | **Holds** | Decision 158, spec 0282 (1.126.0). The extras: comparing (Decision 160), deck tabs (161), card size (162), List columns (163), formats (164), each picked by the owner on its canvas and released on the owner's word |
 | 8 | Loading | **Holds in part** | Below |
 | 9 | Nothing missing | **Holds** | `NOTHING_MISSING.md`, signed 2026-12-26 (Decision 171): 366 rules, 25 differences, each settled |
-| 10 | Retired | **Holds when 1.137.0 is out** | Specs 0291 and 0295: the link removed, ISO-002 retired, the papers say decks are made on the Deck Builder page |
+| 10 | Retired | **Holds** | Specs 0291 and 0295: the link removed, ISO-002 retired, the papers say decks are made on the Deck Builder page |
 | 11 | CI green on main for the closing release, no re-runs | **Not yet** | The closing release's run |
 | 12 | The owner accepts | **Not yet** | |
 
@@ -36,7 +36,7 @@ Arena's own Deck Builder page. Its work shipped in 1.123.0 to 1.137.0, specs 026
 
 ## Still needed
 
-1. 1.137.0 on the live server.
+1. 1.138.0 on the live server.
 2. From the owner: one proxy sheet printed at 100% and held against a real card.
 3. From the owner: what Admin's Cards and Pictures says -- how many pictures are copied, the space used, the card list's
    date, and whether a newer list came by itself.
