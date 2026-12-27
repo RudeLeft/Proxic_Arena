@@ -7,7 +7,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 177; Canvas 96 (`docs/decisions/CANVAS_INDEX.md`); spec 0300 (`ROADMAP.md`).
+**Next free numbers:** Decision 178; Canvas 96 (`docs/decisions/CANVAS_INDEX.md`); spec 0300 (`ROADMAP.md`).
 
 ---
 
@@ -838,3 +838,14 @@ Phase 15 is not approved or started: its plan is a draft the owner is reading.
 - **Q6 the code:** A, tidied in the same release.
 
 Spec 0299.
+
+## Decision 177 — Phase 15: the full audit goes ahead, with fewer questions
+
+**Owner, 2026-12-27, by prompt**, after the pilot's results (time, usage and the estimate for the rest):
+
+- **The full read starts:** "Start, fewer questions". Clear faults are fixed without asking and listed for the owner after
+  each area. The owner is still asked before a rule, a look, saved data or an earlier decision changes, and before every
+  release.
+- **The Hall's release** (spec 0299) goes without comparing the live site's Belt history first: "No, release without it".
+  Past hand-overs may therefore read differently after it. This replaces Decision 176's line that the owner is shown any
+  change first.
