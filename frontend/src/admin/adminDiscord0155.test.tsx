@@ -9,7 +9,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DiscordPanel } from "./AdminDiscord";
-import type { DiscordSettingsView } from "./admin";
+import type { DiscordSettingsView } from "./discordSettings";
 
 const OFF: DiscordSettingsView = {
   keySaved: false,

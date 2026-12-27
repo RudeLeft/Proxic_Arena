@@ -117,7 +117,23 @@
     },
     {
       "why": "the Admin page (game specs visit it: match-game-ahead, match-record, match-report)",
-      "paths": ["frontend/src/admin/Admin*.tsx", "frontend/src/admin/admin.ts"],
+      "paths": [
+        "frontend/src/admin/Admin*.tsx",
+        "frontend/src/admin/accounts.ts",
+        "frontend/src/admin/adminAction.ts",
+        "frontend/src/admin/adminPanel.ts",
+        "frontend/src/admin/beltRecords.ts",
+        "frontend/src/admin/discordSettings.ts",
+        "frontend/src/admin/games.ts",
+        "frontend/src/admin/invites.ts",
+        "frontend/src/admin/mailSettings.ts",
+        "frontend/src/admin/overview.ts",
+        "frontend/src/admin/rooms.ts",
+        "frontend/src/admin/serverState.ts",
+        "frontend/src/admin/signIns.ts",
+        "frontend/src/admin/tone.ts",
+        "frontend/src/admin/updateWaiting.ts"
+      ],
       "specs": ["match-game-ahead.spec.ts", "match-record.spec.ts", "match-report.spec.ts"],
       "measures": []
     },

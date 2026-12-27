@@ -11,17 +11,17 @@ import { DropArrow } from "../ui/DropArrow";
 import { arrowKeys } from "../ui/arrowKeys";
 import { LoadFailed, NotLoaded, useRead } from "../ui/LoadState";
 import { Notice } from "../ui/Notice";
+import type { AdminAccount } from "./accounts";
 import {
   fetchAdminBelt,
   previewPurge,
   purge,
   purgeText,
   resetBelt,
-  type AdminAccount,
   type AdminBelt,
   type PurgeCounts,
   type PurgeScope,
-} from "./admin";
+} from "./beltRecords";
 import { timesWord } from "../base/words";
 import { defendText, heldFor } from "../hall/beltWords";
 

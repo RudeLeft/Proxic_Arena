@@ -31,7 +31,7 @@ import {
   type Invite,
   type InviteOutcome,
   type InviteSent,
-} from "./admin";
+} from "./invites";
 import { agoText } from "../lobby/lobbyView";
 import { useAuth } from "../account/AuthContext";
 import { useKept } from "../early/kept";

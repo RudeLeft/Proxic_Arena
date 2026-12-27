@@ -17,7 +17,7 @@ import {
   saveMailSettings,
   testMail,
   type MailSettingsView,
-} from "./admin";
+} from "./mailSettings";
 
 /** Where the settings in use come from, in words. */
 function sourceText(view: MailSettingsView): string {

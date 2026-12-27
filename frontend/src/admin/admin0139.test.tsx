@@ -11,15 +11,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "../account/auth";
 import { EMPTY_LOBBY, type LobbyState } from "../lobby/lobby";
 import { forgetKept } from "../early/kept";
-import {
-  SAFE_TO_UPDATE,
-  gameResult,
-  lastedText,
-  signInsByPerson,
-  upText,
-  type AdminMatch,
-  type Invite,
-} from "./admin";
+import { gameResult, lastedText, type AdminMatch } from "./games";
+import type { Invite } from "./invites";
+import { upText } from "./serverState";
+import { signInsByPerson } from "./signIns";
+import { SAFE_TO_UPDATE } from "./updateWaiting";
 import { shownInvites } from "./AdminInvites";
 import { adminOpening } from "../early/earlyPages";
 

@@ -15,15 +15,15 @@
 import { useState } from "react";
 import { LoadFailed, usePolled } from "../ui/LoadState";
 import { Notice } from "../ui/Notice";
+import { toneClass } from "./tone";
 import {
   fetchUpdateWaiting,
   runningGameText,
   setUpdateWaiting,
-  toneClass,
   updateHeadline,
   waitingRoomText,
   type UpdateWaitingState,
-} from "./admin";
+} from "./updateWaiting";
 
 /** How often the list re-reads itself while the switch is on (games end) and while it is off. */
 const WAITING_MS = 5_000;

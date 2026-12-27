@@ -1,6 +1,8 @@
-// Asking the server for the Admin page: one read, and one action. Its own
-// small file because the header's red dot (cardList.ts, pictureCopy.ts) reads
-// on every page, where admin.ts is not loaded.
+// Asking the server for the Admin page (PHASE_07 §7.67, Amendment 9): one
+// read, and one action. The server decides who may do any of this, every time
+// (§3.19). Its own small file because the header's red dot (cardList.ts,
+// pictureCopy.ts) reads on every page, where the Admin page's other files are
+// not loaded.
 
 import { NETWORK_FAILURE, apiFetch, heard } from "../account/auth";
 

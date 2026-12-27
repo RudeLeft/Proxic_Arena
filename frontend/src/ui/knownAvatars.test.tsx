@@ -9,7 +9,7 @@
 import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fetchAccounts } from "../admin/admin";
+import { fetchAccounts } from "../admin/accounts";
 import { fetchAuthState } from "../account/auth";
 import { avatarUrl } from "./avatars";
 import { listShares } from "../depot/decks";

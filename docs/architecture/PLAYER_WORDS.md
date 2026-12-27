@@ -152,7 +152,7 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
   (1.111.0), and spec 0262 for a game's length, Admin writes the same time words as the player pages:
   "5 minutes ago", "up 3 days", "closes in 2 hours", "1 hour 5 min". "Pat vs Sam" stays.)* No enum or exception class names, no "(s)", no server
   `detail` glued into the page's own sentence. A stored failure code is
-  sent as the code and worded by the page (`admin.ts` `REASON_WORDS`,
+  sent as the code and worded by the page (`games.ts` `REASON_WORDS`,
   "Problem (CODE)" in the tooltip as the last resort); the worker's own
   failure detail stays in the server log. The admin pages stay outside the
   CI source sweep (`PAGE_EXEMPT`, `SERVER_EXEMPT`).

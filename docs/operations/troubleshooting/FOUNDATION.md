@@ -22,7 +22,7 @@ and shows the database and the Forge worker in its own words --
 the Rules engine row "Ready", "Not configured", "Missing", "Unreachable",
 "Version mismatch", "Data files missing" (the readiness words `ok`,
 `unconfigured`, `missing`, `unreachable`, `incompatible`,
-`resources-missing`; `admin.ts`, `workerText`), the Database row
+`resources-missing`; `serverState.ts`, `workerText`), the Database row
 "Ready", "Not configured" or "Unavailable". It has **no data-folder indicator**: readiness
 also checks `dataRoot`, so a 503 while it shows Database
 and Rules engine "Ready" means `/data` is not writable (see

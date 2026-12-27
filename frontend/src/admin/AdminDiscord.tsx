@@ -19,10 +19,10 @@ import {
   discordLine,
   fetchDiscordSettings,
   saveDiscordSettings,
-  toneClass,
   turnDiscordOff,
   type DiscordSettingsView,
-} from "./admin";
+} from "./discordSettings";
+import { toneClass } from "./tone";
 
 /** How often the box re-reads the Discord line: quickly while it connects, else now and then. */
 const CONNECTING_MS = 1_500;

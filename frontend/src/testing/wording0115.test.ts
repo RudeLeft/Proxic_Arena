@@ -3,16 +3,10 @@
 // off the rendered page are in wording0115pages.test.tsx.
 
 import { describe, expect, it } from "vitest";
-import {
-  REASON_WORDS,
-  closesText,
-  forceClosedText,
-  outcomeText,
-  purgeText,
-  workerText,
-  type AdminMatch,
-  type PurgeCounts,
-} from "../admin/admin";
+import { purgeText, type PurgeCounts } from "../admin/beltRecords";
+import { REASON_WORDS, outcomeText, type AdminMatch } from "../admin/games";
+import { closesText, forceClosedText } from "../admin/rooms";
+import { workerText } from "../admin/serverState";
 
 const counts = (over: Partial<PurgeCounts> = {}): PurgeCounts => ({
   games: 0,

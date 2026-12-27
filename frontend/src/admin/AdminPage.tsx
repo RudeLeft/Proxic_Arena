@@ -26,41 +26,38 @@ import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 
 import { useSearchParams } from "react-router";
 import { useAuth } from "../account/AuthContext";
 import {
-  closesText,
   fetchAccounts,
-  fetchAdminMatches,
-  fetchAdminRooms,
-  fetchSignIns,
-  forceClose,
-  forceClosedText,
-  gameResult,
-  idleText,
   lastSeenText,
-  lastedText,
-  fetchInvites,
-  fetchOverview,
-  overviewNumbers,
-  recordUrl,
   sendPasswordReset,
   setAccountEmail,
   setDisplayName,
   setRole,
   setStatus,
-  signInsByPerson,
   signOutEverywhere,
-  sizeText,
-  toneClass,
-  upText,
-  versionParts,
-  workerText,
   type AdminAccount,
+} from "./accounts";
+import type { AdminOutcome } from "./adminAction";
+import {
+  fetchAdminMatches,
+  gameResult,
+  lastedText,
+  recordUrl,
+  sizeText,
   type AdminMatches,
-  type AdminOutcome,
+} from "./games";
+import { fetchInvites } from "./invites";
+import { fetchOverview, overviewNumbers } from "./overview";
+import {
+  closesText,
+  fetchAdminRooms,
+  forceClose,
+  forceClosedText,
+  idleText,
   type AdminRoom,
-  type ServerState,
-  type SignInEvent,
-  type Tone,
-} from "./admin";
+} from "./rooms";
+import { upText, versionParts, workerText, type ServerState } from "./serverState";
+import { fetchSignIns, signInsByPerson, type SignInEvent } from "./signIns";
+import { toneClass, type Tone } from "./tone";
 import { CardsPanel, PicturesPanel } from "./AdminCards";
 import { alertWords, usePictureAlert } from "./pictureCopy";
 import { useCardListAlert } from "./cardList";

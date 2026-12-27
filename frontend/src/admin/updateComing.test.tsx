@@ -9,7 +9,12 @@
 import { act, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { UpdateWaitingPanel } from "./AdminUpdate";
-import { SAFE_TO_UPDATE, updateHeadline, waitingRoomText, type UpdateWaitingState } from "./admin";
+import {
+  SAFE_TO_UPDATE,
+  updateHeadline,
+  waitingRoomText,
+  type UpdateWaitingState,
+} from "./updateWaiting";
 import { EMPTY_LOBBY, UPDATE_WAITING_ROOM, reduceLobby, updateClosesText } from "../lobby/lobby";
 import { updateWaitingNotice } from "../shell/notices";
 

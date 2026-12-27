@@ -393,7 +393,9 @@ def self_test():
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Admin pages (spec 0115) and development pages: no player reads them.
-PAGE_EXEMPT = re.compile(r"(^|/)(Admin(?!Only)[A-Za-z]*\.tsx|admin\.ts|Dev[A-Za-z]*Page\.tsx|bench[A-Za-z]*\.ts"
+ADMIN_NAMES = (r"Admin(?!Only)[A-Za-z]*\.tsx|admin/(accounts|adminAction|adminPanel|beltRecords|discordSettings|games|invites"
+               r"|mailSettings|overview|rooms|serverState|signIns|tone|updateWaiting)\.ts")
+PAGE_EXEMPT = re.compile(r"(^|/)(" + ADMIN_NAMES + r"|Dev[A-Za-z]*Page\.tsx|bench[A-Za-z]*\.ts"
                          r"|battlefield/fixture\.ts|battlefield/scenarios\.ts"
                          # Spec 0198: the component catalog, /dev/catalog, a development page.
                          r"|battlefield/catalog/[^/]+"
@@ -531,7 +533,7 @@ MATCH_NOUN = re.compile(r"(?<!n't )(?<!not )(?<!to )\bmatch(?:es)?\b(?!=)", re.I
 CANNOT = re.compile(r"\bcannot\b", re.I)
 CURLY = re.compile(r"\w[\u2018\u2019]\w")
 ADMIN_WORDS = ("match", "cannot", "apostrophe")
-ADMIN_FILE = re.compile(r"(^|/)(Admin(?!Only)[A-Za-z]*\.tsx|admin\.ts)$")
+ADMIN_FILE = re.compile(r"(^|/)(" + ADMIN_NAMES + r")$")
 
 
 def source_rules(text):

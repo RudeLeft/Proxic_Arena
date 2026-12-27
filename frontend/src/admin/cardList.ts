@@ -10,7 +10,7 @@
 
 import { alertReading } from "../lobby/alertReading";
 import { gameDate, gameTime } from "../base/dates";
-import type { Tone } from "./admin";
+import type { Tone } from "./tone";
 import { adminAct, adminRead, num, str } from "./adminCall";
 import { andList, thousands } from "../base/words";
 

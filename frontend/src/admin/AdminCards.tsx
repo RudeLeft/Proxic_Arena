@@ -9,7 +9,7 @@
 import { useState } from "react";
 import { LoadFailed, usePolled } from "../ui/LoadState";
 import { Notice } from "../ui/Notice";
-import { toneClass } from "./admin";
+import { toneClass } from "./tone";
 import {
   cardListLines,
   checkCardListNow,
