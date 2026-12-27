@@ -78,6 +78,20 @@ class CardCheckerSilenceTest {
         assertTrue(line.contains("stderr tail: (none)"), line)
     }
 
+    @Test
+    fun `a checker slow to start has only what is left of the time to answer`() {
+        assertFalse(resolver("slow").buildDeck(deck, timeoutSeconds = 3).checked)
+        val after = Regex("after=(\\d+)ms").find(silences().single())!!.groupValues[1].toInt()
+        assertTrue(after < 4_500, "three seconds for the whole exchange, not three a step: $after ms")
+    }
+
+    @Test
+    fun `a checker that begins a line and never ends it is given up on time`() {
+        assertFalse(resolver("half").buildDeck(deck, timeoutSeconds = 3).checked)
+        val line = silences().single()
+        assertTrue(line.contains("step=reply") && line.contains("still running after 3s"), line)
+    }
+
     /** F-0241-F (C5) -- a deck import asks its own way, and its silent checker used to say nothing. */
     @Test
     fun `a checker that dies while a deck is imported is logged the same`() {

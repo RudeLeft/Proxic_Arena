@@ -15,11 +15,15 @@ import java.io.File
  *   answer belongs, and exit with code 134 (spec 0248).
  * - `loud`: write ~100 KB to stderr, then exit with code 4 (the tail is kept, not all of it).
  * - `hang`: say WORKER_READY, read the request, then say nothing (a silent checker).
+ * - `slow`: say WORKER_READY only after 2 seconds, then as `hang`.
+ * - `half`: say WORKER_READY, read the request, then begin a line and never end it.
  * - `built`: answer DECK_BUILT with nothing unresolved.
  * - `refuse`: answer DECK_BUILT naming the first card as not found (a real refusal).
  * - `words`: answer CARDS_RESOLVED for every card asked, each a creature with
  *   a type line and two lines of rules text (spec 0233).
  * - `notfound`: as `words`, but the first card asked is NOT_FOUND (spec 0272).
+ * - `nogroup`: as `words`, but no card has a category.
+ * - `firstred`: as `words`, but every card after the first is blue.
  */
 object FakeChecker {
     @JvmStatic
@@ -41,7 +45,7 @@ object FakeChecker {
             }
 
             "crash" -> {
-                say("""{"type":"WORKER_READY"}""")
+                say(READY)
                 readlnOrNull()
                 say("#\n# A fatal error has been detected by the Java Runtime Environment:")
                 kotlin.system.exitProcess(134)
@@ -55,8 +59,22 @@ object FakeChecker {
             }
 
             "hang" -> {
-                say("""{"type":"WORKER_READY"}""")
+                say(READY)
                 readlnOrNull()
+                Thread.sleep(60_000)
+            }
+
+            "slow" -> {
+                Thread.sleep(2_000)
+                say(READY)
+                Thread.sleep(60_000)
+            }
+
+            "half" -> {
+                say(READY)
+                readlnOrNull()
+                print("{")
+                System.out.flush()
                 Thread.sleep(60_000)
             }
 
@@ -75,11 +93,21 @@ object FakeChecker {
             "notfound" -> {
                 words(firstNotFound = true)
             }
+
+            "nogroup" -> {
+                words(category = "NONE")
+            }
+
+            "firstred" -> {
+                words(othersColor = "U")
+            }
         }
     }
 
+    private const val READY = """{"type":"WORKER_READY"}"""
+
     private fun answer(refuse: Boolean) {
-        say("""{"type":"WORKER_READY"}""")
+        say(READY)
         val request = readlnOrNull().orEmpty()
         val first = Regex("\"name\":\"([^\"]+)\"").find(request)?.groupValues?.get(1) ?: "?"
         val unresolved = if (refuse) "[\"$first (NOT_FOUND)\"]" else "[]"
@@ -88,14 +116,19 @@ object FakeChecker {
     }
 
     /** Spec 0233 -- every card asked resolves, with Forge's words for it. */
-    private fun words(firstNotFound: Boolean = false) {
-        say("""{"type":"WORKER_READY"}""")
+    private fun words(
+        firstNotFound: Boolean = false,
+        category: String = "CREATURE",
+        othersColor: String = "R",
+    ) {
+        say(READY)
         val request = readlnOrNull().orEmpty()
         val cards =
             Regex("\"name\":\"([^\"]+)\"").findAll(request).withIndex().joinToString(",") { (i, it) ->
                 val name = it.groupValues[1]
                 val status = if (firstNotFound && i == 0) "NOT_FOUND" else "RESOLVED"
-                """{"name":"$name","status":"$status","category":"CREATURE","colors":"R",""" +
+                val color = if (i == 0) "R" else othersColor
+                """{"name":"$name","status":"$status","category":"$category","colors":"$color",""" +
                     """"typeLine":"Creature - Giant","rulesText":"$name's first line.\nIts second line."}"""
             }
         say("""{"type":"CARDS_RESOLVED","cards":[$cards]}""")

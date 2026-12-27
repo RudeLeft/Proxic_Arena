@@ -2,7 +2,10 @@ package net.barnflix.proxic.deck
 
 import java.io.File
 import java.io.InputStream
+import java.util.Optional
+import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 
 // Spec 0126 -- why a card checker gave no answer, for the log only.
 //
@@ -14,6 +17,8 @@ import java.util.concurrent.TimeUnit
 
 /** How much of the checker's stderr is kept: the tail only, never all of it. */
 internal const val STDERR_TAIL_BYTES = 4096
+
+private const val EXIT_MILLIS = 500L
 
 /** The default card-checker command: this JVM's java, the worker jar, and Forge's res folder. */
 internal fun workerCommand(
@@ -94,6 +99,29 @@ internal class StderrTail(
 }
 
 /**
+ * What a checker says, a line at a time, read on a thread of its own: a line
+ * begun and never ended holds up that thread, not whoever waits for it. The
+ * thread ends with the process.
+ */
+internal class CheckerLines(
+    stream: InputStream,
+) {
+    /** Each line whole; the empty one last, when the checker says no more. */
+    private val lines = LinkedBlockingQueue<Optional<String>>()
+
+    init {
+        thread(isDaemon = true, name = "card-checker-stdout") {
+            runCatching { stream.bufferedReader().forEachLine { lines.put(Optional.of(it)) } }
+            lines.put(Optional.empty())
+        }
+    }
+
+    /** The next line, waited for until [deadlineNanos]; null when there is none by then or ever. */
+    fun next(deadlineNanos: Long): String? =
+        lines.poll(deadlineNanos - System.nanoTime(), TimeUnit.NANOSECONDS)?.orElse(null)
+}
+
+/**
  * Spec 0126 -- one started checker, watched: when it started and the
  * tail of its stderr, so a silent exchange can say how it ended.
  */
@@ -113,7 +141,8 @@ internal class CheckerRun(
      */
     fun silence(step: String): String {
         val millis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedNanos)
-        val alive = process.isAlive
+        // One that closed its output is about to exit: a moment, so it is not called still running.
+        val alive = !process.waitFor(EXIT_MILLIS, TimeUnit.MILLISECONDS)
         val ending =
             if (alive) {
                 "still running after ${timeoutSeconds}s (timed out)"

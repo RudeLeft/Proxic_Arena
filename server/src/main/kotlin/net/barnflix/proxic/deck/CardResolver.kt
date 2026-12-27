@@ -339,7 +339,7 @@ class CardResolver(
      *
      * One process per exchange. Forge costs ~2.8 s and ~611 MB to
      * load, so the caller asks for a whole deck at once rather than
-     * a card at a time.
+     * a card at a time. [timeoutSeconds] is for the whole of it, the start included.
      */
     private fun exchange(
         request: JsonObject,
@@ -355,18 +355,19 @@ class CardResolver(
                 timeoutSeconds = timeoutSeconds,
             )
         val process = run.process
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(timeoutSeconds)
         try {
-            val reader = process.inputStream.bufferedReader()
+            val said = CheckerLines(process.inputStream)
             val writer = process.outputStream.bufferedWriter()
             // The worker announces WORKER_READY unprompted.
-            if (readLine(reader, process, timeoutSeconds) == null) {
+            if (said.next(deadline) == null) {
                 log.warnCoded("CARD_CHECKER_SILENT", run.silence("WORKER_READY"))
                 return null
             }
             writer.write(json.encodeToString(JsonObject.serializer(), request))
             writer.write("\n")
             writer.flush()
-            val reply = readLine(reader, process, timeoutSeconds)
+            val reply = said.next(deadline)
             val frame = reply?.let { runCatching { json.parseToJsonElement(it).jsonObject }.getOrNull() }
             if (frame == null) {
                 val step = if (reply == null) "reply" else "unreadable reply"
@@ -431,20 +432,6 @@ class CardResolver(
                 rulesText = (card["rulesText"] as? JsonPrimitive)?.content?.take(WORDS_MAX),
             )
         }
-    }
-
-    private fun readLine(
-        reader: java.io.BufferedReader,
-        process: Process,
-        seconds: Long,
-    ): String? {
-        val deadline = System.currentTimeMillis() + seconds * 1000
-        while (System.currentTimeMillis() < deadline) {
-            if (reader.ready()) return reader.readLine()
-            if (!process.isAlive && !reader.ready()) return null
-            Thread.sleep(50)
-        }
-        return null
     }
 
     private fun shutdown(process: Process) {
