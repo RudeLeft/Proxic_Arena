@@ -355,7 +355,7 @@ class MatchSetupServiceTest {
     fun `the same start sent again while the decks are checked joins that check`() {
         val room = readyRoom()
         val checks = AtomicInteger()
-        val checking = CountDownLatch(1)
+        val checking = CountDownLatch(2) // one start checks both decks, side by side
         val finish = CountDownLatch(1)
         val service =
             setups(
@@ -370,11 +370,10 @@ class MatchSetupServiceTest {
         try {
             val start = { service.prepare(room.roomId, room.hostUserId, room.revision) }
             val first = pool.submit<PrepareResult>(start)
-            assertTrue(checking.await(20, TimeUnit.SECONDS), "the first check began")
-            val begun = checks.get()
+            assertTrue(checking.await(20, TimeUnit.SECONDS), "both decks are being checked")
             val again = pool.submit<PrepareResult>(start)
             Thread.sleep(500) // the second is given time to begin a check of its own
-            assertEquals(begun, checks.get(), "no second check of the same decks")
+            assertEquals(2, checks.get(), "no second check of the same decks")
             finish.countDown()
 
             val one = assertIs<PrepareResult.Prepared>(first.get(20, TimeUnit.SECONDS))
