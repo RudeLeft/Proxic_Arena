@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CardPicture } from "./cardPicture";
 
-const sheet = (name: string) => readFileSync(join(__dirname, "shell", name), "utf8");
+const sheet = (name: string) => readFileSync(join(__dirname, "..", "shell", name), "utf8");
 const rule = (css: string, selector: string) => {
   const at = css.indexOf(`\n${selector} {`);
   expect(at, selector).toBeGreaterThan(-1);

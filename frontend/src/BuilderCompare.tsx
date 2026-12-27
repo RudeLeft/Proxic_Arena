@@ -9,9 +9,9 @@ import { useEffect, useState } from "react";
 import { CloseMark } from "./battlefield/CloseMark";
 import type { Shown } from "./BuilderDeckLines";
 import { BuilderWindow } from "./BuilderWindow";
-import { CardPicture } from "./cardPicture";
+import { CardPicture } from "./cards/cardPicture";
 import { COMPARE_FULL, COMPARE_MAX, COMPARE_MIN, linesOf, type Compared } from "./compare";
-import { canFlip, PrintingArt, type Faces } from "./PrintingArt";
+import { canFlip, PrintingArt, type Faces } from "./cards/PrintingArt";
 import { pictureOf, printingsOf } from "./printingPick";
 
 export function CompareBar({

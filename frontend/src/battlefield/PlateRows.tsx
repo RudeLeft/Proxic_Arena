@@ -57,7 +57,7 @@ import {
 import { heldPool, poolKey, usePoolHeld } from "./poolHeld";
 import { PLATE_LEFT } from "./plate";
 import { PopOut, popOutHolder } from "./PopOut";
-import { pictureUrl } from "../closeUp";
+import { pictureUrl } from "../cards/closeUp";
 import { paced } from "./motion";
 import { useGoneAfter } from "./goneAfter";
 import { reducedMotion } from "./reducedMotion";

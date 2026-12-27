@@ -8,7 +8,7 @@
 // zooms are sharp from the first frame.
 
 import { useEffect, useState } from "react";
-import type { NoteAttrs } from "./battlefield/ControlNote";
+import type { NoteAttrs } from "../battlefield/ControlNote";
 
 /** Close-ups already asked for in this tab: each is fetched once. */
 const asked = new Set<string>();

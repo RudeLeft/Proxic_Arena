@@ -37,7 +37,7 @@ import { Rolling, TurnSweep, turnBecameYours, turnBeganFor, usePlateLight } from
 import { ReportMarkPicture } from "./RevealTray";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { layout } from "./layout";
-import { pictureUrl } from "../closeUp";
+import { pictureUrl } from "../cards/closeUp";
 import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match";
 import { useRef } from "react";
 

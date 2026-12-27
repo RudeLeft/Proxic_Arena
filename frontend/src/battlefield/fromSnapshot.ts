@@ -12,7 +12,7 @@
 // direction, never a wrong board, because the board is the snapshot.
 
 import type { LifeChanges, Snapshot, SnapshotCard, StackEntry, SurviveHow } from "../match";
-import type { StatePeople } from "../cardStates";
+import type { StatePeople } from "../cards/cardStates";
 import { stateCards } from "./stateCards";
 import { sameContent } from "./sameProps";
 import { sizeChanges, type SizeChanges } from "./sizeTicks";

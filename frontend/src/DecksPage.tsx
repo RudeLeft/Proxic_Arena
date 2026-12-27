@@ -38,9 +38,9 @@ import {
   type DeckSummary,
   type ShareList,
 } from "./decks";
-import { CardZoom } from "./CardZoom";
-import { realName, realWords } from "./cardNames";
-import { CardPicture } from "./cardPicture";
+import { CardZoom } from "./cards/CardZoom";
+import { realName, realWords } from "./cards/cardNames";
+import { CardPicture } from "./cards/cardPicture";
 import { DeckIcon, iconOf, suggestedIcon } from "./deckIcons";
 import deckDefault from "./assets/deck-default.webp";
 import { DeckIconPicker } from "./DeckIconPicker";

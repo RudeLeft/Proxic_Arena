@@ -30,7 +30,7 @@ import { BuilderStats, type StatLine } from "./BuilderStats";
 import { linesOf, toggled, type Compared } from "./compare";
 import { statCardOf } from "./deckStats";
 import { hasBack, pictureOf, printingToAdd, printingsOf, startTurn } from "./printingPick";
-import { CardZoom } from "./CardZoom";
+import { CardZoom } from "./cards/CardZoom";
 import type { DeckEntryView } from "./decks";
 import { Problem } from "./BuilderDeckLines";
 import { LoadFailed } from "./ui/LoadState";

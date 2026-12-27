@@ -39,7 +39,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { SnapshotCard } from "../match";
-import { SharpCard, closeUpOf } from "../closeUp";
+import { SharpCard, closeUpOf } from "../cards/closeUp";
 import { figure } from "./Board";
 import { TWIN } from "./CardBadges";
 import type { Box, Geometry } from "./layout";

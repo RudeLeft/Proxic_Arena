@@ -217,7 +217,7 @@ import {
   sweepDone,
 } from "./restart";
 import { LibraryTop, libraryTopBox } from "./LibraryTop";
-import { listedName, REBALANCED_LINE } from "../cardNames";
+import { listedName, REBALANCED_LINE } from "../cards/cardNames";
 import { PlateFace } from "./PlateFace";
 import {
   PlateList,
@@ -303,7 +303,7 @@ import { useSettled } from "../ui/useSettled";
 import { NoticeStack } from "../NoticeStack";
 import { inArrival, type Notice } from "../notices";
 import { usePageNotices } from "../shell/PageNotices";
-import { SharpCard, closeUpOf, fetchAhead, pictureUrl } from "../closeUp";
+import { SharpCard, closeUpOf, fetchAhead, pictureUrl } from "../cards/closeUp";
 import { CloseUpSections } from "./CloseUpSections";
 import { ManaCost, ManaText, costChange, manaSymbols } from "./ManaCost";
 import { RulesWords } from "./RulesWords";

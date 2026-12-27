@@ -30,12 +30,12 @@ import {
   savedPerRow,
   savePerRow,
   scrollTo,
-} from "./cardSize";
+} from "./cards/cardSize";
 import { ColumnsMenu } from "./ColumnsMenu";
 import { CompareMark } from "./CompareMark";
 import { filterWords } from "./listColumns";
 import { pictureOf } from "./printingPick";
-import { CardPicture } from "./cardPicture";
+import { CardPicture } from "./cards/cardPicture";
 import type { PagePrinting, SearchClient } from "./search/client";
 import type { ColumnKey } from "./search/columns";
 import { counted, thousands } from "./base/words";

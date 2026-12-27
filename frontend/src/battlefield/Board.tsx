@@ -96,7 +96,7 @@ import {
   covers,
 } from "./stepAside";
 import { nextSaid, type Named, type Speaker } from "./stackRead";
-import { SharpCard, closeUpOf } from "../closeUp";
+import { SharpCard, closeUpOf } from "../cards/closeUp";
 import { AbilityPaying } from "./AbilityPaying";
 import { PAY_LINGER_MS, PAY_RISE_FRESH_MS, liftFrames } from "./leaving";
 import {

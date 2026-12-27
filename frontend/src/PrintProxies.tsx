@@ -12,7 +12,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Mark } from "./BuilderDeckLines";
 import { BuilderWindow } from "./BuilderWindow";
-import { CardPicture } from "./cardPicture";
+import { CardPicture } from "./cards/cardPicture";
 import { LoadFailed } from "./ui/LoadState";
 import { pictureOf, printingsOf, type WindowPrinting } from "./printingPick";
 import {

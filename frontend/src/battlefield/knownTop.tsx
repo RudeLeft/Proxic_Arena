@@ -15,7 +15,7 @@
 
 import { useState } from "react";
 import type { SnapshotCard } from "../match";
-import { pictureUrl } from "../closeUp";
+import { pictureUrl } from "../cards/closeUp";
 import { PopOut } from "./PopOut";
 
 export function KnownTop({ cards }: { cards: readonly SnapshotCard[] }) {

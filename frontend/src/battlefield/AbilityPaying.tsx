@@ -13,7 +13,7 @@
 // Triggers are already on the stack: their pips sit under their own card.
 
 import type { ReactNode } from "react";
-import { SharpCard, closeUpOf } from "../closeUp";
+import { SharpCard, closeUpOf } from "../cards/closeUp";
 import { Embers, emberColour } from "./CastingCard";
 
 /** The ability being paid for: its card (the source), drawn clean (spec 0265). */

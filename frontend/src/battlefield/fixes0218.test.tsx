@@ -20,7 +20,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { asStates } from "../cardStates";
+import { asStates } from "../cards/cardStates";
 import type { Decision, Snapshot, SnapshotCard, StickerLayout } from "../match";
 import { reduceMatch, EMPTY_MATCH } from "../match";
 import { NameWords } from "./Board";

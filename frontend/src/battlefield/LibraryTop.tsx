@@ -22,7 +22,7 @@ import type { SnapshotCard } from "../match";
 import type { Box, Geometry } from "./layout";
 import { paced, anchors } from "./motion";
 import { PILE_H, pileW } from "./plate";
-import { pictureUrl } from "../closeUp";
+import { pictureUrl } from "../cards/closeUp";
 import { besideTile, SHOW_SCALE } from "./graves";
 import { COLOUR, tint } from "./colours";
 import { O, T } from "./lookValues";

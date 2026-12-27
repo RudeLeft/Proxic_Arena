@@ -5,7 +5,7 @@
 // and copies drift apart.
 
 import type { Snapshot, SnapshotCard, TargetRef } from "../match";
-import { SharpCard, closeUpOf } from "../closeUp";
+import { SharpCard, closeUpOf } from "../cards/closeUp";
 import { CardFace, figure, lookOf } from "./Board";
 import { ManaText } from "./ManaCost";
 import { RulesWords } from "./RulesWords";

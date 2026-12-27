@@ -16,17 +16,17 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { failedPictures, forgetFailures } from "./battlefield/artFailures";
+import { failedPictures, forgetFailures } from "../battlefield/artFailures";
 import { CardPicture, CardWords } from "./cardPicture";
 import { CardZoom } from "./CardZoom";
-import DecksPage from "./DecksPage";
-import type { DeckDetail, DeckEntryView } from "./decks";
-import { EMPTY_LOBBY } from "./lobby";
-import { forgetKept } from "./kept";
-import { symbolUrl } from "./battlefield/manaPictures";
+import DecksPage from "../DecksPage";
+import type { DeckDetail, DeckEntryView } from "../decks";
+import { EMPTY_LOBBY } from "../lobby";
+import { forgetKept } from "../kept";
+import { symbolUrl } from "../battlefield/manaPictures";
 
-vi.mock("./shell/LobbyConnection", () => ({ useLobbyConnection: () => ({ lobby: EMPTY_LOBBY }) }));
-vi.mock("./AuthContext", () => ({
+vi.mock("../shell/LobbyConnection", () => ({ useLobbyConnection: () => ({ lobby: EMPTY_LOBBY }) }));
+vi.mock("../AuthContext", () => ({
   useAuth: () => ({
     state: { status: "authenticated", user: { userId: "u-pat", displayName: "Pat" } },
   }),

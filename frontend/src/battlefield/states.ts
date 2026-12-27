@@ -23,7 +23,7 @@
 import { andList, capital, signed } from "../base/words";
 import { SIGILS, type SigilId } from "./sigils";
 import type { CardMark } from "./marks";
-import type { CardStates, PerpetualChange, StatePeople, StickerFacts } from "../cardStates";
+import type { CardStates, PerpetualChange, StatePeople, StickerFacts } from "../cards/cardStates";
 export { stateCards } from "./stateCards";
 
 export type { CardStates, PerpetualChange, StatePeople };

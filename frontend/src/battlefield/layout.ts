@@ -49,7 +49,7 @@ import {
 } from "./companion";
 import { LAYER } from "./layers";
 import type { GivenBy } from "../match";
-import type { CardStates, StatePeople } from "../cardStates";
+import type { CardStates, StatePeople } from "../cards/cardStates";
 
 const HALF_TOP = 0.0964;
 const HALF_BOTTOM = 0.3642 + 0.1333;

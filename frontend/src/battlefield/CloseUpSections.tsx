@@ -3,7 +3,7 @@
 // Printed abilities, Given abilities, Changed (spec 0213), Counters,
 // Attached, Paired, Sigils on this card, and Owner. The words are closeUpLines'; this only draws them.
 
-import type { StickerFacts } from "../cardStates";
+import type { StickerFacts } from "../cards/cardStates";
 import type { Snapshot, SnapshotCard } from "../match";
 import {
   cardSigils,

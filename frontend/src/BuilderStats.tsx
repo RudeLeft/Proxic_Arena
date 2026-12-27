@@ -14,7 +14,7 @@ import { ManaCost } from "./battlefield/ManaCost";
 import { COLOUR } from "./battlefield/colours";
 import { Mark } from "./BuilderDeckLines";
 import { BuilderWindow } from "./BuilderWindow";
-import { CardPicture, CardWords } from "./cardPicture";
+import { CardPicture, CardWords } from "./cards/cardPicture";
 import {
   analyzeDeck,
   cardDrawOdds,

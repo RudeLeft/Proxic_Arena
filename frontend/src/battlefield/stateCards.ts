@@ -4,7 +4,7 @@
  * browser tests that import it -- never loads the picture glob.
  */
 
-import type { CardStates } from "../cardStates";
+import type { CardStates } from "../cards/cardStates";
 
 /**
  * Spec 0213 -- the names of the battlefield cards [card]'s states point at

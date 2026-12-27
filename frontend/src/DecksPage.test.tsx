@@ -7,7 +7,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import DecksPage from "./DecksPage";
-import { CardZoom } from "./CardZoom";
+import { CardZoom } from "./cards/CardZoom";
 import type { DeckDetail, DeckEntryView } from "./decks";
 import { EMPTY_LOBBY } from "./lobby";
 import { forgetKept } from "./kept";

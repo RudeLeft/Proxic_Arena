@@ -27,7 +27,7 @@ import { withLookTokens } from "./lookTokens";
 import { join } from "node:path";
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { asStates } from "../cardStates";
+import { asStates } from "../cards/cardStates";
 import { asPlayerStates, asSkipped, EMPTY_MATCH, reduceMatch, type Snapshot } from "../match";
 import { Board } from "./Board";
 import { NoLobby } from "./catalog/stage";

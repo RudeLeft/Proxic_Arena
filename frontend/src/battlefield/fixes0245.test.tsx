@@ -10,7 +10,7 @@
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { isRebalanced, listedName, realName, realWords } from "../cardNames";
+import { isRebalanced, listedName, realName, realWords } from "../cards/cardNames";
 import type { Decision, SeenHand } from "../match";
 import { readNoun, targetWords } from "../matchText";
 import { Board, type StackView } from "./Board";

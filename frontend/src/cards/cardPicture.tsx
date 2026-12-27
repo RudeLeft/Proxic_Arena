@@ -11,8 +11,8 @@
 // (`typeLine`, `rulesText` on the deck's lines), never rewritten (UI-011).
 
 import { useReducer, useState } from "react";
-import { notePictureError, usePictureFailed } from "./battlefield/artFailures";
-import { RulesWords } from "./battlefield/RulesWords";
+import { notePictureError, usePictureFailed } from "../battlefield/artFailures";
+import { RulesWords } from "../battlefield/RulesWords";
 
 interface CardWordsProps {
   name: string;

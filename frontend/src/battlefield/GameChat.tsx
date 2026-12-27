@@ -27,7 +27,7 @@ import {
 import { createPortal } from "react-dom";
 import { useLobbyConnection } from "../shell/LobbyConnection";
 import { ChatPanel } from "../LobbyChat";
-import { SharpCard, closeUpOf, pictureUrl } from "../closeUp";
+import { SharpCard, closeUpOf, pictureUrl } from "../cards/closeUp";
 import { everyWhileShown } from "../base/shownTimer";
 import type { PlayLogCard, PlayLogLine, SnapshotPlayer } from "../match";
 import {

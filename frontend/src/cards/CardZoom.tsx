@@ -7,14 +7,14 @@
 // which shows the face Forge names as its back.
 
 import { useEffect, useRef, useState } from "react";
-import { CloseMark } from "./battlefield/CloseMark";
-import { usePictureFailed } from "./battlefield/artFailures";
+import { CloseMark } from "../battlefield/CloseMark";
+import { usePictureFailed } from "../battlefield/artFailures";
 import { isRebalanced, REBALANCED_LINE, realName, realWords } from "./cardNames";
 import { CardWords } from "./cardPicture";
 import { SharpCard, closeUpOf, fetchAhead } from "./closeUp";
-import type { DeckEntryView } from "./decks";
-import { usePageWindow } from "./ui/pageWindow";
-import { counted } from "./base/words";
+import type { DeckEntryView } from "../decks";
+import { usePageWindow } from "../ui/pageWindow";
+import { counted } from "../base/words";
 
 export function CardZoom({
   cards,
