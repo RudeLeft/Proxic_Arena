@@ -37,7 +37,17 @@ describe("what could not be loaded", () => {
     expect(users.length).toBeGreaterThan(3);
     // `kept.failed`, or `failed` taken from what useKept returns.
     const readsFailed = /\.failed\b|\bfailed\b[^;=]*\}\s*=\s*useKept\(/;
+    // Or the whole read is handed to a part that does: `part={kept}`, then `part.failed` there.
+    const partReads = (text: string) =>
+      [...text.matchAll(/const (\w+) = useKept\(/g)].some(([, kept]) =>
+        [...text.matchAll(new RegExp(`\\b(\\w+)=\\{${kept}\\}`, "g"))].some(([, part]) =>
+          pages.some((other) => new RegExp(`\\b${part}\\.failed\\b`).test(other.text)),
+        ),
+      );
     for (const page of users)
-      expect([page.name, readsFailed.test(page.text)]).toEqual([page.name, true]);
+      expect([page.name, readsFailed.test(page.text) || partReads(page.text)]).toEqual([
+        page.name,
+        true,
+      ]);
   });
 });

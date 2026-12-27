@@ -23,7 +23,7 @@ import type { Snapshot } from "../match/board";
 import { EMPTY_MATCH, reduceMatch } from "../match/state";
 import { EMPTY_LOBBY } from "../lobby/state";
 import { reduceLobby } from "../lobby/reduce";
-import { GameRow } from "../lobby/LobbyPage";
+import { GameRow } from "../lobby/RoomCards";
 
 const box = (x: number, y: number): Box => ({ x, y, w: 100, h: 140, scale: 1, rotation: 0, z: 1 });
 

@@ -58,7 +58,7 @@ If the host cannot see your name, see the next entry.
 
 **Players** lists every active account (a disabled one is not listed),
 in two titled groups that are always open, **Online** and **Offline**,
-each with its count (spec 0133; `LobbyPage.tsx`). Online is **connection state** (§5.120), not account
+each with its count (spec 0133; `lobby/PlayersPanel.tsx`). Online is **connection state** (§5.120), not account
 state: a player is online while they have an open `/ws/user` socket.
 
 Check, in order:
