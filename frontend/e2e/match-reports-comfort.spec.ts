@@ -51,8 +51,7 @@ import {
   SOON,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
-
-test.describe.configure({ timeout: 1_200_000 });
+import { motionOver, until } from "./waits";
 
 /** Brainstorm's put back (cards from the hand to the top) and its order: the host's steps. */
 const BRAINSTORM = '[data-kind="chooseEntitiesForEffect"], [data-kind="orderMoveToZoneList"]';
@@ -94,6 +93,20 @@ const replayNow = (page: Page) =>
       ring: document.querySelector(".gs-reveal-replaying") !== null,
     };
   });
+
+/** [replayNow] once the replay's cards are on its layer and moving. */
+async function replaying(page: Page) {
+  let now: Awaited<ReturnType<typeof replayNow>> = null;
+  await until(
+    async () => {
+      now = (await replayNow(page)) ?? now;
+      return !!now && now.cards > 0 && now.rates.length > 0;
+    },
+    3_000,
+    50,
+  );
+  return now as Awaited<ReturnType<typeof replayNow>>;
+}
 
 /** Every known-top card in the page's DOM, and any id a known card is sent under. */
 const knownInDom = (page: Page) =>
@@ -232,8 +245,9 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
     let bigger: Record<string, unknown> | null = null;
     let guestPlate: Record<string, unknown> | null = null;
     const watch = driveGame([host, guest], {
-      budgetMs: 1_000_000,
+      budgetMs: 240_000,
       stepMs: 90_000,
+      everyMs: 100,
       seen: () => ({
         cracked,
         replayed: !!replayed,
@@ -267,34 +281,28 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
           // The pointer over the table first (a hand card under it would rise).
           await page.mouse.move(700, 480, { steps: 4 });
           // The live table once it has settled (the fetched Island lands).
-          let before = await liveTable(page);
-          for (let i = 0; i < 20; i++) {
-            await page.waitForTimeout(300);
-            const again = await liveTable(page);
-            if (JSON.stringify(again) === JSON.stringify(before)) break;
-            before = again;
-          }
+          await motionOver(page);
+          const before = await liveTable(page);
           // R, the pointer over the table (never in a text field).
           moment(`host presses R (replay, item 3)`);
           await page.keyboard.press("r");
           await expect(page.locator('.gs-replay[data-replay-stage="1"]')).toBeAttached({
             timeout: 5_000,
           });
-          await page.waitForTimeout(250);
-          const during = await replayNow(page);
+          const during = await replaying(page);
           await page.screenshot({ path: join(SHOTS, "reports-comfort-replay-midway.png") });
           // It ends on its own, the live table back as it was.
           await expect(page.locator(".gs-replay")).toHaveCount(0, { timeout: 20_000 });
           const after = await liveTable(page);
-          // Again, by the medallion.
-          await page.waitForTimeout(500);
+          // Again, by the medallion, once it is offered again.
+          await expect(offered).toBeAttached({ timeout: 5_000 });
+          await motionOver(page);
           moment(`host clicks the medallion (replay, item 3)`);
           const clicked = await realClick(page, page.locator(".gs-reveal-replay"));
           await expect(page.locator('.gs-replay[data-replay-stage="1"]')).toBeAttached({
             timeout: 5_000,
           });
-          await page.waitForTimeout(250);
-          const during2 = await replayNow(page);
+          const during2 = await replaying(page);
           await expect(page.locator(".gs-replay")).toHaveCount(0, { timeout: 20_000 });
           const after2 = await liveTable(page);
           replayed = { foot, said, during, before, after, clicked, during2, after2 };
@@ -335,7 +343,7 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
           // it covers now and what it covered at spec 0172's 340, no ×, no
           // corner picture; a shot of the page.
           await page.mouse.move(960, 700);
-          await page.waitForTimeout(400);
+          await motionOver(page);
           column0191 = await page.evaluate(() => {
             const rect = (el: Element | null) => {
               if (!el) return null;
@@ -377,6 +385,7 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
             page.locator("li.gs-reveal-card").first(),
           ]) {
             await pointAt(page, part, 8);
+            // still: pointing must dim nothing, now or a moment later (every frame is watched)
             await page.waitForTimeout(400);
           }
           await page.screenshot({ path: join(SHOTS, "reports-comfort-pointing-no-dim.png") });
@@ -454,13 +463,14 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
             const hostPlate = await page.locator(".gs-thisturn-row").allTextContents();
             await page.screenshot({ path: join(SHOTS, "reports-comfort-plate-counts.png") });
             await page.keyboard.press("Escape");
-            await page.waitForTimeout(800);
+            await expect(list).toHaveCount(0);
+            await motionOver(page);
             moment(`host points at its Library (known top, item 4)`);
             await pointAt(page, page.locator('[data-zone-tile="viewer:library"]'), 8);
             console.log(`host's last knownTop on the wire: [${wire.hostKnown}]`);
             await page.screenshot({ path: join(SHOTS, "reports-comfort-known-pointing.png") });
             await expect(page.locator(".gs-known-card")).toHaveCount(2, { timeout: 5_000 });
-            await page.waitForTimeout(400);
+            await motionOver(page);
             await page.screenshot({ path: join(SHOTS, "reports-comfort-known-top.png") });
             const numbers = await page.locator(".gs-known-n").allTextContents();
             await page.mouse.move(0, 0);
@@ -474,6 +484,7 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
             // The guest's page: nothing, at rest or pointing at the host's Library.
             const guestRest = await knownInDom(guest);
             await pointAt(guest, guest.locator('[data-zone-tile="opponent:library"]'), 8);
+            // still: the guest must see nothing, however long the host's own cards take to slide out
             await guest.waitForTimeout(500);
             const guestPointing = await knownInDom(guest);
             await guest.screenshot({ path: join(SHOTS, "reports-comfort-guest-library.png") });
@@ -505,7 +516,8 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
             await realClick(page, sw);
             await expect(sw.locator(".gs-dock-switch")).toHaveClass(/gs-dock-switch-on/);
             await page.keyboard.press("Escape");
-            await page.waitForTimeout(400);
+            await expect(sw).toHaveCount(0);
+            await motionOver(page);
             const on = await size();
             await page.screenshot({ path: join(SHOTS, "reports-comfort-bigger-on.png") });
             const stored = await page.evaluate(() =>
@@ -658,7 +670,6 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
         if (!isHost && ((cracked && !replayed) || (deltaCracked && !pointed)) && stackEmpty) {
           // The guest holds its priority while the host replays: any new board
           // would end the replay's offer (Decided 5).
-          await page.waitForTimeout(200);
           continue;
         }
         const hand = page.locator(
