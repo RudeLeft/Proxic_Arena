@@ -104,7 +104,7 @@ class TokenPictures(
 
 internal fun Route.tokenPictureRoute(desk: WorkingDesk) {
     put("/{id}/token") {
-        val owner = player()
+        val owner = callerId()
         val id = pathId() ?: return@put notFound()
         val pick = runCatching { call.receive<WorkingLine>() }.getOrNull()?.takeIf { valid(listOf(it)) }
         if (pick?.setCode == null || pick.collectorNumber == null) {

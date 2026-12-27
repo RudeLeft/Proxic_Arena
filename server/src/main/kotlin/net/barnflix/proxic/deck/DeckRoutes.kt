@@ -367,31 +367,7 @@ fun Route.deckRoutes(
                 deckIdOrNull()
                     ?: return@delete call.respondError(HttpStatusCode.BadRequest, "INVALID_DECK_ID", ErrorWords.NO_DECK)
 
-            // §4.76, §4.80. Three outcomes, and the difference
-            // between the last two is deliberate:
-            //
-            //   owner      -> delete it
-            //   recipient  -> 403, because they CAN see the deck and
-            //                 telling them "no such deck" would be a
-            //                 lie they can disprove (§4.66)
-            //   stranger   -> 404, because they cannot (§4.65)
-            when (authorization.accessFor(callerId(), deckId)) {
-                DeckAccess.NO_ACCESS -> {
-                    return@delete call.respondError(HttpStatusCode.NotFound, "DECK_NOT_FOUND", ErrorWords.NO_DECK)
-                }
-
-                DeckAccess.SHARED -> {
-                    return@delete call.respondError(
-                        HttpStatusCode.Forbidden,
-                        "DECK_OWNER_REQUIRED",
-                        ErrorWords.DECK_OWNER_ONLY,
-                    )
-                }
-
-                DeckAccess.OWNER -> {
-                    Unit
-                }
-            }
+            if (!ownsOrRefused(authorization, deckId)) return@delete
 
             // §5.50 — BEFORE the row goes. Afterwards the foreign
             // key has already nulled every selection and there is
@@ -423,12 +399,8 @@ internal fun ShareRecipient.view(): ShareRecipientView =
     )
 
 /**
- * The caller, from the session the Phase 3 intercept resolved.
- *
- * `/api/decks` is behind that intercept, so a request without a
- * principal cannot reach any of these routes — but this reads the
- * attribute rather than taking a user id from anywhere a client can
- * influence (§4.6).
+ * The signed-in player making this request: from their session, never from
+ * anything a client can send. The /api gate refuses anybody signed out.
  */
 internal fun RoutingContext.callerId(): UUID = call.attributes[PRINCIPAL_KEY].user.userId
 

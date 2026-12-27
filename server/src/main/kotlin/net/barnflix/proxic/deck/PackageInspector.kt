@@ -114,13 +114,6 @@ object PackageInspector {
 
             if (entry.isDirectory) continue
 
-            if (entry.size > PackageLimits.MAX_ENTRY_BYTES) {
-                return PackageResult.Rejected(
-                    "ENTRY_TOO_LARGE",
-                    entryTooLarge(entry.size),
-                )
-            }
-
             compressed += entry.compressedSize.coerceAtLeast(0)
             uncompressed += entry.size.coerceAtLeast(0)
 

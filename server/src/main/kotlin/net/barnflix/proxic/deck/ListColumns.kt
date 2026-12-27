@@ -115,12 +115,12 @@ private fun fits(columns: List<ListColumn>): Boolean {
 
 internal fun Route.listColumnRoutes(desk: WorkingDesk) {
     get("/columns") {
-        val owner = player()
+        val owner = callerId()
         call.respond(ListColumnsView(withContext(Dispatchers.IO) { desk.columns.of(owner) }))
     }
 
     put("/columns") {
-        val owner = player()
+        val owner = callerId()
         val columns =
             runCatching { call.receive<ListColumnsView>().columns }.getOrNull()?.takeIf(::fits)
                 ?: return@put call.respondError(

@@ -1,5 +1,10 @@
 package net.barnflix.proxic.deck
 
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.application.call
+import io.ktor.server.routing.RoutingContext
+import net.barnflix.proxic.ErrorWords
+import net.barnflix.proxic.respondError
 import java.util.UUID
 import javax.sql.DataSource
 
@@ -39,6 +44,32 @@ enum class DeckAccess {
 
     /** §4.23, §4.80 — share, revoke, delete. Owner only. */
     fun mayManage(): Boolean = this == OWNER
+}
+
+/**
+ * Whether the caller owns [deckId]; when not, the refusal is sent here. A
+ * stranger is told there is no such deck (§4.65). Somebody it is shared with
+ * can see it, so they are told it is not theirs to change (§4.66).
+ */
+internal suspend fun RoutingContext.ownsOrRefused(
+    authorization: DeckAuthorization,
+    deckId: UUID,
+): Boolean {
+    val access = authorization.accessFor(callerId(), deckId)
+    when (access) {
+        DeckAccess.OWNER -> {
+            Unit
+        }
+
+        DeckAccess.SHARED -> {
+            call.respondError(HttpStatusCode.Forbidden, "DECK_OWNER_REQUIRED", ErrorWords.DECK_OWNER_ONLY)
+        }
+
+        DeckAccess.NO_ACCESS -> {
+            call.respondError(HttpStatusCode.NotFound, "DECK_NOT_FOUND", ErrorWords.NO_DECK)
+        }
+    }
+    return access == DeckAccess.OWNER
 }
 
 /**

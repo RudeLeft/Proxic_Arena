@@ -53,10 +53,9 @@ data class DeckEntry(
     /**
      * The face the artwork is filed under.
      *
-     * The exporter files one image per distinct FRONT face name, so
-     * `Reckless Stormseeker // Storm-Charged Slasher` arrives as
-     * `Reckless Stormseeker [MID].png`. The back face has no image
-     * at all (inspection finding 3).
+     * Pictures go by the FRONT face's name: that of
+     * `Reckless Stormseeker // Storm-Charged Slasher` is `Reckless Stormseeker`.
+     * The face it turns over to has a picture of its own, by its own name.
      */
     val frontFaceName: String get() = frontFaceOf(name)
 }
@@ -113,10 +112,7 @@ object DeckListParser {
     /**
      * `<quantity> <card name> [<SET>:<COLLECTOR>]`
      *
-     * The bracketed part is optional because the exporter omits the
-     * set code when a card has none — it writes `<Name>.png` rather
-     * than `<Name> [SET].png` in exactly that case, so the deck line
-     * can lack it too.
+     * The bracketed part is optional: a line may name no printing.
      *
      * The name is non-greedy up to the final bracket, because a card
      * name may itself contain brackets in principle and the LAST

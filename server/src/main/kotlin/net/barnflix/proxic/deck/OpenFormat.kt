@@ -172,7 +172,7 @@ object OpenFormat {
                 )
         }
 
-        // Spec 0215 (Decision 90 R1) -- the sideboard's size, a companion included (R3).
+        // The sideboard's size; a companion counts in it.
         val sideboardTotal = deck.sideboardCards
         if (sideboardTotal > MAX_SIDEBOARD) {
             violations +=

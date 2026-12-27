@@ -19,8 +19,7 @@ import java.util.UUID
 //
 // Every route here answers the same way to someone with no access:
 // 404, never 403 (§4.65). The one deliberate exception is a share
-// RECIPIENT asking who else holds the deck — they can see the deck,
-// so a 404 would be a lie they could disprove (§4.71).
+// RECIPIENT asking who else holds the deck ([ownsOrRefused]).
 
 fun Route.shareRoutes(
     authorization: DeckAuthorization,
@@ -87,25 +86,7 @@ fun Route.shareRoutes(
             deckIdOrNull()
                 ?: return@get call.respondError(HttpStatusCode.BadRequest, "INVALID_DECK_ID", ErrorWords.NO_DECK)
 
-        when (authorization.accessFor(callerId(), deckId)) {
-            DeckAccess.NO_ACCESS -> {
-                return@get call.respondError(HttpStatusCode.NotFound, "DECK_NOT_FOUND", ErrorWords.NO_DECK)
-            }
-
-            // §4.71 — the recipient can see the deck, so 403
-            // rather than a 404 that they could disprove.
-            DeckAccess.SHARED -> {
-                return@get call.respondError(
-                    HttpStatusCode.Forbidden,
-                    "DECK_OWNER_REQUIRED",
-                    ErrorWords.DECK_OWNER_ONLY,
-                )
-            }
-
-            DeckAccess.OWNER -> {
-                Unit
-            }
-        }
+        if (!ownsOrRefused(authorization, deckId)) return@get
 
         val recipients = sharing.recipientsOf(deckId).map { it.view() }
         call.respond(ShareListResponse(recipients, recipients.size, sharing.candidatesFor(deckId, callerId())))

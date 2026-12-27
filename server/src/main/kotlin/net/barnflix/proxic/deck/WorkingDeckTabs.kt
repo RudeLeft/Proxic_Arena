@@ -79,7 +79,7 @@ private const val MAX_TABS = 500
 /** Spec 0284 -- the deck tabs. */
 internal fun Route.tabRoutes(desk: WorkingDesk) {
     put("/tabs") {
-        val owner = player()
+        val owner = callerId()
         val ids =
             runCatching { call.receive<TabsRequest>().decks.map(UUID::fromString) }
                 .getOrNull()
@@ -94,7 +94,7 @@ internal fun Route.tabRoutes(desk: WorkingDesk) {
     }
 
     post("/{id}/copy") {
-        val owner = player()
+        val owner = callerId()
         val made =
             pathId()?.let { withContext(Dispatchers.IO) { desk.tabs.copy(owner, it) } }
                 ?: return@post notFound()

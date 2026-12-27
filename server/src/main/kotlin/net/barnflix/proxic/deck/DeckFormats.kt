@@ -58,7 +58,7 @@ internal fun Route.formatRoutes(
     check: WorkingDeckCheck,
 ) {
     put("/{id}/format") {
-        val owner = player()
+        val owner = callerId()
         val id = pathId() ?: return@put notFound()
         val body = runCatching { call.receive<FormatRequest>() }.getOrNull()
         if (body == null || body.format?.let(Formats::isKey) == false) {

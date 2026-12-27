@@ -137,7 +137,7 @@ private class PrintDesk(
 
 private fun Route.planRoute(desk: PrintDesk) {
     post("/plan") {
-        val user = player()
+        val user = callerId()
         val request = runCatching { call.receive<PrintRequest>() }.getOrNull() ?: return@post notFound()
         val view =
             withContext(Dispatchers.IO) {
@@ -152,7 +152,7 @@ private fun Route.jobRoutes(
     prints: ProxyPrints,
 ) {
     post("/jobs") {
-        val user = player()
+        val user = callerId()
         val request = runCatching { call.receive<PrintRequest>() }.getOrNull() ?: return@post notFound()
         val found =
             withContext(Dispatchers.IO) {
@@ -182,13 +182,13 @@ private fun Route.jobRoutes(
     }
 
     get("/jobs/{id}") {
-        val user = player()
+        val user = callerId()
         val view = pathId()?.let { prints.view(user, it) } ?: return@get noJob()
         call.respond(view)
     }
 
     delete("/jobs/{id}") {
-        val user = player()
+        val user = callerId()
         if (pathId()?.let { prints.cancel(user, it) } != true) return@delete noJob()
         call.respond(HttpStatusCode.NoContent)
     }
@@ -198,7 +198,7 @@ private fun Route.jobRoutes(
 
 private fun Route.pdfRoute(prints: ProxyPrints) {
     get("/jobs/{id}/pdf") {
-        val user = player()
+        val user = callerId()
         val (file, name) =
             pathId()?.let { prints.pdf(user, it) } ?: return@get call.respondError(
                 HttpStatusCode.NotFound,
@@ -231,7 +231,7 @@ private fun Route.reprintRoute(
 ) {
     post("/decks/{deckId}/printing") {
         val principal = call.attributes[PRINCIPAL_KEY].user
-        val user = player()
+        val user = callerId()
         val deckId = deckIdOrNull() ?: return@post notFound()
         val body = runCatching { call.receive<ReprintRequest>() }.getOrNull() ?: return@post notFound()
         if (authorization.accessFor(user, deckId) == DeckAccess.NO_ACCESS) return@post notFound()

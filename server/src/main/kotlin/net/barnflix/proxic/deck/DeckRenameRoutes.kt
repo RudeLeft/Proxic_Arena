@@ -50,26 +50,8 @@ fun Route.renameRoute(
             deckIdOrNull()
                 ?: return@patch call.respondError(HttpStatusCode.BadRequest, "INVALID_DECK_ID", ErrorWords.NO_DECK)
 
-        // The same three answers as delete (§4.65, §4.66): a stranger
-        // learns nothing, a recipient is told it is not theirs.
         val owner = callerId()
-        when (authorization.accessFor(owner, deckId)) {
-            DeckAccess.NO_ACCESS -> {
-                return@patch call.respondError(HttpStatusCode.NotFound, "DECK_NOT_FOUND", ErrorWords.NO_DECK)
-            }
-
-            DeckAccess.SHARED -> {
-                return@patch call.respondError(
-                    HttpStatusCode.Forbidden,
-                    "DECK_OWNER_REQUIRED",
-                    ErrorWords.DECK_OWNER_ONLY,
-                )
-            }
-
-            DeckAccess.OWNER -> {
-                Unit
-            }
-        }
+        if (!ownsOrRefused(authorization, deckId)) return@patch
 
         val body =
             runCatching { call.receive<RenameRequest>() }.getOrNull()
@@ -130,7 +112,7 @@ private fun rename(
                 }
         if (updated == 0) return@inTransaction RenameResult.Gone
         // Spec 0272 -- and its working deck in the Deck Builder, which is the same
-        // deck to the player: an Update later never puts the old name back.
+        // deck to the player: a Put in Deck Depot under way takes the new name too.
         if (working != null) {
             connection.prepareStatement("UPDATE working_deck SET display_name = ? WHERE working_deck_id = ?").use {
                 it.setString(1, name)
