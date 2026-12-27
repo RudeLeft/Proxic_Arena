@@ -44,10 +44,10 @@ import {
   SOON,
   startAMatch,
   watchDeltas,
-  watchGame,
   gameMenu,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
+import { motionOver } from "./waits";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "ci-deck.zip");
 const goblins = join(process.cwd(), "..", "Test Deck", "goblin-deck.zip");
@@ -66,10 +66,22 @@ const turnOf = async (page: Page) =>
       .catch(() => "0")) ?? 0,
   );
 
-/** Both players pass whatever they are asked, for a while: the game goes on. */
-async function playOn(host: Page, guest: Page, ms: number) {
-  const end = Date.now() + ms;
-  while (Date.now() < end) {
+/** Both players pass whatever they are asked until [enough]: the game goes on. [each]: after every pass. */
+async function playOn(
+  host: Page,
+  guest: Page,
+  enough: () => Promise<boolean>,
+  budgetMs: number,
+  each: () => Promise<void> = () => Promise.resolve(),
+) {
+  const watch = driveGame([host, guest], {
+    budgetMs,
+    stepMs: 120_000,
+    everyMs: 250,
+    seen: () => turnOf(host),
+  });
+  while (!(await enough()) && watch.running()) {
+    await watch.check();
     for (const page of [host, guest]) {
       const list = matchPanel(page).locator(
         ".gs-question li button, .gs-win li button, button.gs-win-tile:not(:disabled), .gs-win button.gs-win-btn-main",
@@ -79,7 +91,7 @@ async function playOn(host: Page, guest: Page, ms: number) {
       if ((await passButton(page).count()) > 0) await clickNow(passButton(page));
       else if ((await list.count()) > 0) await clickNow(list.first());
     }
-    await host.waitForTimeout(250);
+    await each();
   }
 }
 
@@ -107,7 +119,6 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
   browser,
 }) => {
   test.skip(!existsSync(pkg) || extraPlayers.length === 0, "no deck package or no third account");
-  test.setTimeout(900_000);
   const viewport = { width: 1920, height: 1080 };
   const host = await (await browser.newContext({ viewport })).newPage();
   await signIn(host);
@@ -188,12 +199,8 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     // The game goes on; the spectator's table follows it, and they are
     // never shown a hand or asked anything.
     const before = await turnOf(viewer);
-    const end = Date.now() + 180_000;
     let asked = 0;
-    const game = watchGame([host, guest]);
-    while (Date.now() < end && (await turnOf(viewer)) < before + 2) {
-      await game.check();
-      await playOn(host, guest, 3_000);
+    const onlyBacks = async () => {
       asked += await viewer.locator(".gs-win, .gs-question, button.gs-act").count();
       expect(await viewer.locator('[data-zone="viewer:hand"]').count()).toBe(0);
       // Spec 0260 item 5 (C-19): either seat's hand is backs only -- the card
@@ -213,7 +220,9 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
         "a hand card's face",
       ).toEqual([]);
       expect((await hands.allInnerTexts()).join("").trim(), "a hand card's words").toBe("");
-    }
+    };
+    const followed = async () => (await turnOf(viewer)) >= before + 2;
+    await playOn(host, guest, followed, 120_000, onlyBacks);
     expect(await turnOf(viewer), "the spectator's table followed the game").toBeGreaterThanOrEqual(
       before + 2,
     );
@@ -235,7 +244,7 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     await expect(log.locator(".gs-log-lines")).toContainText(/drew/, { timeout: 30_000 });
     await expect(log.getByRole("textbox")).toHaveCount(0);
     await expect(log.locator(".gs-cw-tabs button", { hasText: /^Chat/ })).toBeHidden();
-    await viewer.waitForTimeout(600); // the drawer slides in
+    await motionOver(viewer); // the drawer has slid in
     await viewer.screenshot({ path: picturePath("05-spectator-play-log.png") });
     await log.locator('[data-hover-note="Close the play log"]').click();
 
@@ -245,20 +254,22 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     const was = await bottom();
     await viewer.screenshot({ path: picturePath("06-switch-sides-before.png") });
     await viewer.getByRole("button", { name: "Switch Sides" }).click();
-    await viewer.waitForTimeout(150);
     await viewer.screenshot({ path: picturePath("07a-switch-sides-fading.png") });
-    await viewer.waitForTimeout(350);
-    await viewer.screenshot({ path: picturePath("07b-switch-sides-turned-plates-gliding.png") });
     await expect.poll(bottom).not.toBe(was);
-    await viewer.waitForTimeout(900);
+    await viewer.screenshot({ path: picturePath("07b-switch-sides-turned-plates-gliding.png") });
+    await motionOver(viewer);
     await viewer.screenshot({ path: picturePath("08-switch-sides-after.png") });
     expect(await viewer.locator('[data-zone="viewer:hand"]').count(), "still no hand").toBe(0);
 
     // F-0067-D: a hiccup is ridden out -- never "game over".
+    // The game goes on a turn without them; back on the line, their table catches up with it.
     await viewerContext.setOffline(true);
-    await playOn(host, guest, 4_000);
+    const cutAt = await turnOf(host);
+    await playOn(host, guest, async () => (await turnOf(host)) > cutAt, 60_000);
     await viewerContext.setOffline(false);
-    await playOn(host, guest, 6_000);
+    const backAt = await turnOf(host);
+    await playOn(host, guest, async () => (await turnOf(viewer)) >= backAt, 60_000);
+    expect(await turnOf(viewer), "the spectator's table caught up").toBeGreaterThanOrEqual(backAt);
     await expect(viewer.getByTestId("spectator-over")).toHaveCount(0);
     await expect(viewer.getByTestId("spectating-chip")).toBeVisible({ timeout: 60_000 });
     expect(viewer.url()).toMatch(/\/watch\//);
@@ -279,6 +290,7 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     await expect(over.getByRole("button", { name: "Back to the Lobby" })).toBeVisible();
     await viewer.screenshot({ path: picturePath("09-spectator-game-over.png") });
     // F-0067-D: closed cleanly -- no red "no longer connected", still.
+    // still: the page must not say the line is lost, at once or when it would try to come back
     await viewer.waitForTimeout(6_000);
     await expect(viewer.getByText("You're no longer connected to the game")).toHaveCount(0);
     await expect(viewer.getByText("Reconnecting to the game")).toHaveCount(0);
@@ -322,7 +334,6 @@ test("life steps down at each hit, and a life below zero shows on the shield and
     !existsSync(goblins) || extraPlayers.length === 0,
     "no goblin deck or no third account",
   );
-  test.setTimeout(1_500_000);
   const viewport = { width: 1920, height: 1080 };
   const host = await (await browser.newContext({ viewport })).newPage();
   await signIn(host);
@@ -347,8 +358,8 @@ test("life steps down at each hit, and a life below zero shows on the shield and
   }, SLOW);
   try {
     const deck = await sharedDeck(host, guest, goblins);
-    // Spec 0271 -- the host lands and casts a one-drop every turn, so by its
-    // second turn two or more goblins attack together: a fight of several blows.
+    // Spec 0271 -- the host begins with four goblins in play, so its first
+    // attack is a fight of several blows; it lands and casts one more each turn.
     await startAMatch(host, guest, deck, {
       deal: {
         host: {
@@ -371,6 +382,7 @@ test("life steps down at each hit, and a life below zero shows on the shield and
             "Mountain",
             "Jackal Pup",
           ],
+          battlefield: ["Goblin Guide", "Raging Goblin", "Monastery Swiftspear", "Jackal Pup"],
         },
       },
     });
@@ -390,9 +402,14 @@ test("life steps down at each hit, and a life below zero shows on the shield and
     let runs = 0;
     let hits = 0;
     const watch = driveGame([host, guest], {
-      budgetMs: 1_350_000,
-      stepMs: 690_000,
-      seen: () => ({ filmed, hits }),
+      budgetMs: 240_000,
+      stepMs: 120_000,
+      everyMs: 120,
+      seen: async () => ({
+        filmed,
+        hits,
+        life: await guestLife.textContent(SOON).catch(() => null),
+      }),
       allowEnd: true,
     });
     while (watch.running()) {
@@ -424,7 +441,6 @@ test("life steps down at each hit, and a life below zero shows on the shield and
           );
           await viewer.screenshot({ path: file });
           frames.push({ run: runs, at: Date.now() - start, life, file });
-          await viewer.waitForTimeout(200);
         }
         hits = Math.max(hits, seen.size - 1);
         filmed += seen.size > 2 ? 1 : 0;
@@ -493,7 +509,6 @@ test("life steps down at each hit, and a life below zero shows on the shield and
           );
         }
       }
-      await host.waitForTimeout(120);
     }
     // F-0067-A: a fight was filmed in which the plate stepped at least twice.
     expect(
