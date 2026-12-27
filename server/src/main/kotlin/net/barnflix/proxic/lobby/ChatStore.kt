@@ -153,8 +153,8 @@ class DatabaseChat(
 ) : ChatStore {
     private val read = ChatReader(dataSource)
 
-    override fun add(line: StoredLine) {
-        dataSource.connection.use { connection ->
+    override fun add(line: StoredLine) =
+        dataSource.inTransaction { connection ->
             connection
                 .prepareStatement(
                     "INSERT INTO chat_message (message_id, match_id, user_id, text, sent_at) VALUES (?, ?, ?, ?, ?)",
@@ -182,7 +182,6 @@ class DatabaseChat(
                     }
             }
         }
-    }
 
     override fun lobby(): List<StoredLine> = read.lines("c.match_id IS NULL", ChatStore.LOBBY_KEPT) {}
 

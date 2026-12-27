@@ -31,18 +31,16 @@ class ChatLimiter(
     /** True when this message may be sent; consumes a token. */
     fun allow(userId: UUID): Boolean {
         val now = clock()
-        val bucket = buckets[userId] ?: Bucket(burst, now)
-
-        val refills = Duration.between(bucket.lastRefill, now).dividedBy(refillEvery).toInt()
-        val tokens = (bucket.tokens + refills).coerceAtMost(burst)
-        val lastRefill = if (refills > 0) now else bucket.lastRefill
-
-        if (tokens <= 0) {
-            buckets[userId] = Bucket(0, lastRefill)
-            return false
+        var allowed = false
+        // One step: two of a player's tabs never spend the same token.
+        buckets.compute(userId) { _, kept ->
+            val bucket = kept ?: Bucket(burst, now)
+            val refills = Duration.between(bucket.lastRefill, now).dividedBy(refillEvery).toInt()
+            val tokens = (bucket.tokens + refills).coerceAtMost(burst)
+            allowed = tokens > 0
+            Bucket((tokens - 1).coerceAtLeast(0), if (refills > 0) now else bucket.lastRefill)
         }
-        buckets[userId] = Bucket(tokens - 1, lastRefill)
-        return true
+        return allowed
     }
 
     /** Drop idle buckets; called by LobbyService.sweep, on the room sweep's tick (RoomMaintenance). */

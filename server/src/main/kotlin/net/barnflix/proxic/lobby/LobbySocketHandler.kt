@@ -5,11 +5,13 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.SendChannel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonPrimitive
@@ -328,8 +330,11 @@ class LobbyService(
                     matchFor(match, viewer.userId, code, null) +
                         ("awaySeat" to kotlinx.serialization.json.JsonPrimitive(awaySeat)),
                 )
-            if (hub.entryFor(viewer.userId) == null) untold[viewer.userId] = message
-            hub.sendTo(viewer.userId, message)
+            // In the player's turn: one who connects just now is told here or on that connect, never both.
+            presenceOf.take(viewer.userId) {
+                if (hub.entryFor(viewer.userId) == null) untold[viewer.userId] = message
+                hub.sendTo(viewer.userId, message)
+            }
         }
         // A match starting or ending changes a room's line in the list.
         publishRooms()
@@ -440,7 +445,8 @@ class LobbyService(
         user: User,
     ) {
         val connection = live.remove(connectionId) ?: return
-        presenceOf.take(user.userId) { departed(connection, user) }
+        // Also when the socket was cancelled, or a player who left would show as online until a restart.
+        withContext(NonCancellable) { presenceOf.take(user.userId) { departed(connection, user) } }
     }
 
     private suspend fun departed(
