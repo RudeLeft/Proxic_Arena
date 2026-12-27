@@ -85,7 +85,6 @@ test("a colour tapped for is no window for anyone; no priority dot on either pla
   browser,
 }) => {
   test.skip(!existsSync(pkg), "no mana colours deck package (CI builds it)");
-  test.setTimeout(900_000);
   const viewport = { width: 1920, height: 1080 };
   const host = await (await browser.newContext({ viewport })).newPage();
   await signIn(host);
@@ -110,8 +109,8 @@ test("a colour tapped for is no window for anyone; no priority dot on either pla
     ]);
     const cast = async () => ({ host: await spellsOut(host), guest: await spellsOut(guest) });
     const game = driveGame([host, guest], {
-      budgetMs: 780_000,
-      stepMs: 390_000,
+      budgetMs: 240_000,
+      stepMs: 120_000,
       seen: async () => ({
         ...(await cast()),
         taps: [taps.get(host), taps.get(guest)],

@@ -631,6 +631,11 @@ async function failedAtStartup(host: Page, since: { gone: number | null }, goneM
     since.gone = null;
     return;
   }
+  // Not started yet: the server is still checking the decks (26 s once, on a busy machine).
+  if ((await host.getByText("Checking both decks…").count()) > 0) {
+    since.gone = null;
+    return;
+  }
   since.gone ??= Date.now();
   if (Date.now() - since.gone > goneMs)
     throw new Error("startup: no match is running (it failed at startup: see the server log)");

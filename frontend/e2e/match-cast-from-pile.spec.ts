@@ -40,8 +40,7 @@ import {
   wordsOf,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
-
-test.describe.configure({ timeout: 1_200_000 });
+import { still } from "./game-kit";
 
 const delverPackage = join(process.cwd(), "..", "Test Deck", "delver-deck.zip");
 const CLIP = process.env.PROXIC_E2E_CLIP ?? "";
@@ -106,8 +105,9 @@ test("a card you may cast from your graveyard: no window, and a click on it cast
     let sawDim = false;
     let mulligans = 0;
     const watch = driveGame([host, guest], {
-      budgetMs: 1_000_000,
+      budgetMs: 240_000,
       stepMs: 120_000,
+      everyMs: 100,
       seen: () => ({ clicked, castSeen }),
     });
 
@@ -123,10 +123,7 @@ test("a card you may cast from your graveyard: no window, and a click on it cast
       if (castSeen && gone && (await exiled.innerText(SOON).catch(() => "0")) !== "0") break;
 
       const live = (await asking(host)) ? host : (await asking(guest)) ? guest : null;
-      if (!live) {
-        await host.waitForTimeout(100);
-        continue;
-      }
+      if (!live) continue;
       if (await discardIfAsked(live)) continue;
       if (await answerCardTray(live)) continue;
       if ((await matchPanel(live).locator("button.gs-act-combat").count()) > 0) {
@@ -139,6 +136,7 @@ test("a card you may cast from your graveyard: no window, and a click on it cast
       if (live === host && !clicked && /Your move/i.test(asked)) {
         if ((await castable.count()) > 0) {
           if (CLIP) await film(host, CLIP);
+          // still: a Your move window, had there been one, would be up by now
           await host.waitForTimeout(1_200);
           // No window: the fan card is the cue (Amendment 3) ...
           await expect(yourMoveWindow(host), "no Your move window for a fan card").toHaveCount(0);
@@ -216,7 +214,6 @@ test("a card you may cast from your graveyard: no window, and a click on it cast
       }
       if (pick >= 0) await answer(options.nth(pick));
       else await answer(passButton(live));
-      await live.waitForTimeout(40);
     }
 
     expect(clicked, "Think Twice was castable from the fan on the host's move").not.toBeNull();
@@ -225,7 +222,7 @@ test("a card you may cast from your graveyard: no window, and a click on it cast
       fan.and(panel.locator(`[data-object-id="${clicked}"]`)),
       "the card cast left the fan",
     ).toHaveCount(0);
-    await host.waitForTimeout(2_500);
+    await still(host);
     await host.screenshot({ path: "test-results/seen/cast-from-pile-after.png" });
     await stopFilming();
   } finally {

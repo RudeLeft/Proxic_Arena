@@ -35,6 +35,8 @@ interface Frame {
   /** A question's box is on the screen. */
   box: boolean;
   orb: Spot | null;
+  /** Where that orb's flight begins and ends, whichever frames of it are drawn. */
+  flight: [Spot, Spot] | null;
   /** The circle the orb pays. */
   circle: Spot | null;
 }
@@ -61,6 +63,22 @@ const watch = (page: Page, name: string) =>
       return frames;
     };
     let id: string | undefined;
+    const flights = new Map<Element, [Spot, Spot]>();
+    const flightOf = (el: Element): [Spot, Spot] | null => {
+      const known = flights.get(el);
+      const run = el.getAnimations()[0];
+      if (known || !run) return known ?? null;
+      const now = run.currentTime;
+      const { delay, endTime } = run.effect!.getComputedTiming();
+      const at = (time: number) => {
+        run.currentTime = time;
+        return spot(el);
+      };
+      const ends: [Spot, Spot] = [at(Number(delay)), at(Number(endTime) - 1)];
+      run.currentTime = now;
+      flights.set(el, ends);
+      return ends;
+    };
     const tick = () => {
       if (!on) return;
       const big = document.querySelector<HTMLElement>(".gs-cast");
@@ -89,6 +107,7 @@ const watch = (page: Page, name: string) =>
         big: big && !big.dataset.journey ? spot(big) : null,
         box: document.querySelector(".gs-win") !== null,
         orb: orbs[0] ? spot(orbs[0]) : null,
+        flight: orbs[0] ? flightOf(orbs[0]) : null,
         circle: circle ? spot(circle) : null,
       });
       requestAnimationFrame(tick);
@@ -121,23 +140,18 @@ const centreOf = async (card: Locator): Promise<Spot> => {
   return { x: b.x + b.width / 2, y: b.y + b.height / 2, w: b.width };
 };
 
-/** The orb's first and last drawn places: at [land], and on its circle. */
+/** The orb is seen flying, from [land] to its circle. */
 function orbFrom(frames: Frame[], land: Spot) {
   const orb = frames.filter((f) => f.orb);
   expect(orb.length, "the orb flies").toBeGreaterThan(5);
-  // It is seen once a frame: first up to a frame after it left, last up to a frame before it lands.
-  const gap = (i: number) => apart(orb.at(i)!.orb!, orb.at(i + 1)!.orb!);
-  expect(apart(orb[0]!.orb!, land), "it leaves the land that was clicked").toBeLessThan(
-    40 + gap(0),
-  );
-  const end = orb.at(-1)!;
-  expect(apart(end.orb!, end.circle!), "it lands on its circle").toBeLessThan(12 + gap(-2));
+  const [first, end] = [orb[0]!, orb.at(-1)!];
+  expect(apart(first.flight![0], land), "it leaves the land that was clicked").toBeLessThan(40);
+  expect(apart(end.flight![1], end.circle!), "it lands on its circle").toBeLessThan(12);
 }
 
 for (const height of [1080, 1440])
   test(`a cast, a cancel and a payment move as one card, at ${height}`, async ({ browser }) => {
     test.skip(!existsSync(pkg), "no stack hand-off deck package (CI builds it)");
-    test.setTimeout(420_000);
     const viewport = { width: (height * 16) / 9, height };
     const host = await (await browser.newContext({ viewport })).newPage();
     const guest = await (await browser.newContext({ viewport })).newPage();
@@ -168,11 +182,11 @@ for (const height of [1080, 1440])
       await watch(host, "Shock");
       expect(await realClick(host, shock)).toBe(true);
       await expect(matchPanel(host).locator('.gs-win[data-kind="chooseTargetsFor"]')).toBeVisible();
-      await host.waitForTimeout(900);
+      await still(host);
       expect(await realClick(host, cancel)).toBe(true);
       await expect(host.locator(".gs-cast")).toHaveCount(0);
       await expect(shock).toBeVisible();
-      await host.waitForTimeout(300);
+      await still(host);
       const cancelled = await stop(host);
       expect(twice(cancelled), "Shock is drawn once").toEqual([]);
       boxAfterCard(cancelled);
@@ -184,11 +198,11 @@ for (const height of [1080, 1440])
       await watch(host, "Raging Goblin");
       expect(await realClick(host, lit(host, /^Raging Goblin/))).toBe(true);
       await expect(matchPanel(host).locator('.gs-win[data-kind="applyManaToCost"]')).toBeVisible();
-      await host.waitForTimeout(900);
+      await still(host);
       const land = await centreOf(mountain.first());
       await host.mouse.click(land.x, land.y);
       await expect.poll(() => stackCount(host)).toBe(1);
-      await host.waitForTimeout(1000);
+      await still(host);
       const paid = await stop(host);
       expect(twice(paid), "Raging Goblin is drawn once").toEqual([]);
       boxAfterCard(paid);
@@ -204,7 +218,7 @@ for (const height of [1080, 1440])
       await expect(cancel).toBeVisible();
       await host.mouse.click(next.x, next.y);
       await expect.poll(() => stackCount(host)).toBe(1);
-      await host.waitForTimeout(1000);
+      await still(host);
       const quick = await stop(host);
       expect(twice(quick), "Raging Goblin is drawn once").toEqual([]);
       orbFrom(quick, next);

@@ -21,15 +21,13 @@ import {
   clickNow,
   matchPanel,
   PAYING,
-  passButton,
   realClick,
   sharedDeck,
   startAMatch,
 } from "./match-helpers";
 import { groupPregame } from "./groups-driver";
-import { deckZip, lit, onBoard, priorityHere, shooter, stackCount } from "./game-kit";
-
-test.describe.configure({ timeout: 900_000 });
+import { deckZip, lit, onBoard, priorityHere, resolveNow, shooter, stackCount } from "./game-kit";
+import { until } from "./waits";
 
 const pkg = deckZip("one-move-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
@@ -78,9 +76,8 @@ const clickOn = async (page: Page, target: Locator) => {
 
 /** Pass for whoever may act, and pay what is owed, until [done]. */
 async function onTo(pages: Page[], done: () => Promise<boolean>) {
-  const until = Date.now() + 120_000;
-  while (!(await done())) {
-    if (Date.now() > until) throw new Error("never got there");
+  const there = await until(async () => {
+    if (await done()) return true;
     for (const page of pages) {
       if ((await matchPanel(page).locator(PAYING).count()) > 0) {
         const lands = page
@@ -94,11 +91,11 @@ async function onTo(pages: Page[], done: () => Promise<boolean>) {
       }
       const close = page.locator(".gs-reveal .gs-reveal-close");
       if ((await close.count()) > 0) await clickNow(close);
-      else if ((await priorityHere(page)) && (await stackCount(page)) > 0)
-        await clickNow(passButton(page));
+      else if ((await stackCount(page)) > 0) await resolveNow(page);
     }
-    await pages[0]!.waitForTimeout(200);
-  }
+    return false;
+  }, 120_000);
+  if (!there) throw new Error("never got there");
 }
 const asked = (page: Page, words: RegExp) => async () =>
   (await win(page).count()) > 0 && words.test((await win(page).textContent()) ?? "");
@@ -240,9 +237,10 @@ test("0243: whose vote it is, and how many extra", async ({ browser }) => {
       await onTo(pages, asked(page, /vote for one/));
       await expect(title(page)).toHaveText(whose);
       await snap(page, name);
+      // The next vote may look just the same, but its window is a new one: wait for this one to go.
+      const answered = await win(page).elementHandle();
       await press(page, "Knowledge");
-      // The next vote may look just the same: let this answer land first.
-      await page.waitForTimeout(1_500);
+      await expect.poll(() => answered.evaluate((el) => el.isConnected), WAIT).toBe(false);
     };
     // One Ballot Broker: a yes or no.
     await clickOn(host, lit(host, /^Plea for Power/));

@@ -43,6 +43,7 @@ import {
   startAMatch,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
+import { until } from "./waits";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "landing-deck.zip");
 const CREATURES =
@@ -117,7 +118,6 @@ async function watch(page: Page, ms: number, startMs: number): Promise<Frame[]> 
 
 test("a creature nobody can answer goes by the stack, drawn once", async ({ browser }) => {
   test.skip(!existsSync(pkg), "no landing deck package (CI builds it)");
-  test.setTimeout(900_000);
   const viewport = { width: 1920, height: 1080 };
   const host = await (await browser.newContext({ viewport })).newPage();
   await signIn(host);
@@ -135,8 +135,9 @@ test("a creature nobody can answer goes by the stack, drawn once", async ({ brow
     await startAMatch(host, guest, deck, { deal: { host: seat, guest: seat } });
     let landed = 0;
     const game = driveGame([host, guest], {
-      budgetMs: 780_000,
-      stepMs: 390_000,
+      budgetMs: 240_000,
+      stepMs: 120_000,
+      everyMs: 100,
       seen: () => ({ landed }),
     });
     while (landed < 2 && game.running()) {
@@ -207,15 +208,13 @@ test("a creature nobody can answer goes by the stack, drawn once", async ({ brow
           .waitFor({ state: "attached", timeout: 5_000 })
           .catch(() => undefined);
         let frames: Frame[] = [];
-        const payDeadline = Date.now() + 20_000;
-        while (Date.now() < payDeadline && (await page.locator(".gs-cast").count()) > 0) {
+        // Until it is paid: its card has flown, or is gone.
+        await until(async () => {
+          if ((await page.locator(".gs-cast").count()) === 0) return true;
           const owing = page.locator(
             '.bf-cards button[data-choosable="true"]:not([data-zone="viewer:hand"])',
           );
-          if ((await owing.count()) === 0) {
-            await page.waitForTimeout(100);
-            continue;
-          }
+          if ((await owing.count()) === 0) return false;
           // Spec 0105: the card flies to the stack and rests there (5.9 s
           // from the board that says so) before the creature comes out.
           const watching = watch(page, 15_000, 2_600);
@@ -224,8 +223,8 @@ test("a creature nobody can answer goes by the stack, drawn once", async ({ brow
           // makes mana instead of paying.
           await clickIf(owing, PAYING);
           frames = await watching;
-          if (frames.some((f) => f.flight)) break;
-        }
+          return frames.some((f) => f.flight);
+        }, 20_000);
         const first = frames.findIndex((f) => f.flight);
         if (first < 0) continue;
         const card = frames[first]!.flight!;
@@ -276,7 +275,6 @@ test("a creature nobody can answer goes by the stack, drawn once", async ({ brow
         landed += 1;
         await page.screenshot({ path: `test-results/seen/cast-landed-${landed}.png` });
       }
-      await host.waitForTimeout(100);
     }
     expect(landed, "creatures were cast and landed").toBeGreaterThanOrEqual(2);
   } finally {

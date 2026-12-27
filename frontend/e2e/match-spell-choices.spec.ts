@@ -57,8 +57,8 @@ import {
   TARGETING,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
-
-test.describe.configure({ timeout: 1_200_000 });
+import { still } from "./game-kit";
+import { until } from "./waits";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "spell-choices-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
@@ -190,7 +190,7 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
     let reanimate: Record<string, unknown> | null = null;
     let hostOgre = "";
     const watch = driveGame([host, guest], {
-      budgetMs: 1_000_000,
+      budgetMs: 240_000,
       stepMs: 90_000,
       seen: async () => ({
         hostSaid: await saidOf(host).catch(() => []),
@@ -271,11 +271,10 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
             .poll(() => page.locator(".gs-cast-leaving").count(), { timeout: 10_000 })
             .toBe(0)
             .catch(() => undefined);
-          await page.waitForTimeout(600);
+          await still(page);
           const box = await arcOnStack.first().boundingBox();
           if (box) {
             await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 8 });
-            await page.waitForTimeout(700);
             const id = await idOf(arcOnStack);
             // Spec 0190: both targets wear the pointer, each with its share.
             await expect
@@ -327,21 +326,20 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
         // Step 3 -- the host sees Reanimate aiming at its Ogre in its graveyard.
         const reOnStack = onStack(page, "Reanimate");
         if (isHost && reanimateCast && !reanimate && (await reOnStack.count()) > 0) {
-          await page.waitForTimeout(900);
           const id = await idOf(reOnStack);
           // Spec 0190: no beam; what it aims at is the card peeking out
           // wearing the pointer. Polled, not read once: the other player's
           // spell lands later since spec 0106's pace (CI 2026-11-20 read
           // before it had its target), so wait for the aim itself.
-          let to: string | null = null;
-          for (let i = 0; i < 40 && !to; i++) {
+          let to = null as string | null;
+          await until(async () => {
             to = await page
               .locator("[data-peek-of]")
               .first()
               .getAttribute("data-peek-of", { timeout: 250 })
               .catch(() => null);
-            if (!to) await page.waitForTimeout(150);
-          }
+            return to !== null;
+          }, 16_000);
           // Once it has risen out of the tile (its rise is 450 ms, paced to
           // about 560). Everything is read in one go, before the picture: the
           // spell can resolve at the end of its rest, and a screenshot can

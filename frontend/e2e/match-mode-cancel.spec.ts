@@ -54,8 +54,6 @@ import {
   untapped,
 } from "./game-kit";
 
-test.describe.configure({ timeout: 900_000 });
-
 const pkg = join(process.cwd(), "..", "Test Deck", "stack-hand-off-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 
@@ -122,7 +120,12 @@ test("Cancel at Abrade's Choose one: back in the hand, nothing tapped, cast agai
       },
     });
 
-    const watch = driveGame([host, guest], { budgetMs: 800_000, stepMs: 90_000, seen: () => st });
+    const watch = driveGame([host, guest], {
+      budgetMs: 240_000,
+      stepMs: 90_000,
+      everyMs: 200,
+      seen: () => st,
+    });
 
     while (!st.done && watch.running()) {
       await watch.check();
@@ -185,7 +188,7 @@ test("Cancel at Abrade's Choose one: back in the hand, nothing tapped, cast agai
           if ((await mode.count()) > 0) {
             await clickNow(mode.first());
             st.modePicked = true;
-          } else await host.waitForTimeout(200);
+          }
           continue;
         }
 
@@ -194,7 +197,6 @@ test("Cancel at Abrade's Choose one: back in the hand, nothing tapped, cast agai
         if (isHost && (await targeting.count()) > 0) {
           const pick = choosableOn(host, "opponent", /Raging Goblin/);
           if ((await pick.count()) > 0 && (await realClick(host, pick.first()))) st.aimed = true;
-          else await host.waitForTimeout(200);
           continue;
         }
 

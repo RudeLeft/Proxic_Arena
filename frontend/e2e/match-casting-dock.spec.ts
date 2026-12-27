@@ -36,8 +36,10 @@ import {
   sharedDeck,
   shootWithPointer,
   startAMatch,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
+import { still } from "./game-kit";
+import { until } from "./waits";
 
 const castingPackage = join(process.cwd(), "..", "Test Deck", "casting-deck.zip");
 
@@ -67,7 +69,6 @@ test("the card being cast stays at its stack spot, hides from the opponent, then
   browser,
 }) => {
   test.skip(!existsSync(castingPackage), "no casting deck package built");
-  test.setTimeout(600_000);
   const viewport = { width: 1920, height: 1080 };
   const host = await (await browser.newContext({ viewport })).newPage();
   await signIn(host);
@@ -88,9 +89,13 @@ test("the card being cast stays at its stack spot, hides from the opponent, then
       hand: ["Swords to Plowshares", "Archon's Glory"],
     };
     await startAMatch(host, guest, deck, { deal: { host: seat, guest: seat } });
-    const end = Date.now() + 420_000;
-    const watch = watchGame([host, guest], () => ({ docked, optional }));
-    while (Date.now() < end && !(docked && optional)) {
+    const watch = driveGame([host, guest], {
+      budgetMs: 240_000,
+      stepMs: 120_000,
+      everyMs: 150,
+      seen: () => ({ docked, optional }),
+    });
+    while (watch.running() && !(docked && optional)) {
       await watch.check();
       for (const page of [host, guest]) {
         const other = page === host ? guest : host;
@@ -104,7 +109,8 @@ test("the card being cast stays at its stack spot, hides from the opponent, then
           if ((await land.count()) > 0 && landTurn.get(page) !== turn) {
             landTurn.set(page, turn);
             await clickNow(land.first());
-            await page.waitForTimeout(500);
+            // Played: no other land may follow it this turn.
+            await until(async () => (await land.count()) === 0, 5_000);
             continue;
           }
           const slivers =
@@ -174,7 +180,7 @@ test("the card being cast stays at its stack spot, hides from the opponent, then
             if (covered) {
               await expect.poll(async () => (await castCentre(page))?.seeThrough).toBe(true);
             }
-            await page.waitForTimeout(300);
+            await still(page);
             await shootWithPointer(page, "0068-3-target-question.png", [[x, y]]);
             // Once cast, the opponent's back turns over to the face.
             const turned = other.waitForSelector(
@@ -201,15 +207,16 @@ test("the card being cast stays at its stack spot, hides from the opponent, then
               await shootWithPointer(other, "0068-5-opponent-reveal-held.png", []);
               return centre;
             })();
-            for (let i = 0; i < 6 && (await kind(page)) !== "chooseSpellAbilityToPlay"; i++) {
-              if ((await kind(page)) === "applyManaToCost") {
+            await until(async () => {
+              const now = await kind(page);
+              if (now === "applyManaToCost") {
                 await clickIf(
                   page.locator('.bf-cards button[data-choosable="true"]', { hasText: "Plains" }),
                   PAYING,
                 );
               }
-              await page.waitForTimeout(300);
-            }
+              return now === "chooseSpellAbilityToPlay";
+            }, 5_000);
             await turned;
             const reveal = await held;
             expect(reveal, "the reveal was seen").not.toBeNull();
@@ -248,14 +255,17 @@ test("the card being cast stays at its stack spot, hides from the opponent, then
             // F-0044-C: the card is drawn for its optional cost (at its stack spot, spec 0110).
             await expect.poll(async () => (await castCard(page))?.back).toBe(false);
             await page.keyboard.press("Escape");
-            await page.waitForTimeout(800);
+            await expect
+              .poll(() => kind(page), { timeout: 15_000 })
+              .not.toBe("chooseOptionalCosts");
             optional = true;
             continue;
           }
           const sliver = playable(page, "Sliver");
           if ((await sliver.count()) > 0) {
             await clickNow(sliver.first());
-            await page.waitForTimeout(500);
+            // Being cast: the move is no longer asked for (asked again if the click missed).
+            await until(async () => (await kind(page)) !== "chooseSpellAbilityToPlay", 5_000);
             continue;
           }
           await clickNow(passButton(page));
@@ -271,7 +281,6 @@ test("the card being cast stays at its stack spot, hides from the opponent, then
           if ((await list.count()) > 0) await clickUnlessCombat(list.first());
           else await clickNow(passButton(page));
         }
-        await page.waitForTimeout(150);
       }
     }
     expect(docked, "Swords to Plowshares was cast at a creature").toBe(true);

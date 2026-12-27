@@ -51,8 +51,10 @@ describe("the game's one date style (spec 0232)", () => {
     expect(gameTime(new Date(2026, 11, 17, 20, 21))).toBe("8:21 PM");
   });
 
-  it("never asks the viewer's computer for its language", async () => {
-    const files = import.meta.glob(
+  it("never asks the viewer's computer for its language", () => {
+    // Read with this file, not inside the test: every source file one by one is over its 5 s limit
+    // on a busy machine.
+    const files = import.meta.glob<string>(
       [
         "./*.{ts,tsx}",
         "./battlefield/**/*.{ts,tsx}",
@@ -60,11 +62,11 @@ describe("the game's one date style (spec 0232)", () => {
         "!./dates.ts",
         "!./test-setup.ts",
       ],
-      { query: "?raw", import: "default" },
+      { query: "?raw", import: "default", eager: true },
     );
     const offenders: string[] = [];
-    for (const [file, load] of Object.entries(files)) {
-      const text = await load();
+    expect(Object.keys(files).length).toBeGreaterThan(100);
+    for (const [file, text] of Object.entries(files)) {
       if (/toLocale(?:Date|Time)String\(|\.toLocaleString\(\s*(?:\[\]|undefined)/.test(text))
         offenders.push(file);
     }

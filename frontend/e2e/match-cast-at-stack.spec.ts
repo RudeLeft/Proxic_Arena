@@ -54,8 +54,6 @@ import {
 import { driveGame } from "./game-driver";
 import { choosableOn, lit, onBoard, priorityHere, stackCount, stepOf } from "./game-kit";
 
-test.describe.configure({ timeout: 1_200_000 });
-
 const pkg = join(process.cwd(), "..", "Test Deck", "cast-at-stack-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 const CLIPS = process.env.PROXIC_CLIPS;
@@ -218,7 +216,7 @@ test("the card being cast waits big at its stack spot through target and payment
     };
     const done = () => st.resolved;
     const watch = driveGame([host, guest], {
-      budgetMs: 1_000_000,
+      budgetMs: 240_000,
       stepMs: 120_000,
       seen: () => st,
     });

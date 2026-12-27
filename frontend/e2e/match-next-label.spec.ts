@@ -40,8 +40,7 @@ import {
   stepOf,
   still,
 } from "./game-kit";
-
-test.describe.configure({ timeout: 600_000 });
+import { until } from "./waits";
 
 const pkg = deckZip("next-label-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
@@ -110,17 +109,21 @@ const contrast = (l: Locator) =>
 
 /** Until [ready], with every question in between answered: nothing cast, no attack. */
 async function playOn(pages: Page[], ready: () => Promise<boolean>) {
-  const until = Date.now() + 120_000;
-  while (!(await ready())) {
-    expect(Date.now(), "the game went on").toBeLessThan(until);
+  const there = await until(async () => {
+    if (await ready()) return true;
     for (const page of pages) {
       if (await discardIfAsked(page)) continue;
       if ((await matchPanel(page).locator("button.gs-act-combat").count()) > 0)
         await passCombat(page);
-      else if (await priorityHere(page)) await clickNow(passButton(page));
+      else if (await priorityHere(page)) {
+        // Asked again once the move is here: it may be the very one waited for.
+        if (await ready()) return true;
+        await clickNow(passButton(page));
+      }
     }
-    await pages[0]!.waitForTimeout(100);
-  }
+    return false;
+  }, 120_000);
+  expect(there, "the game went on").toBe(true);
 }
 
 /** The label is up: every stack card landed, no casting card in the air. */
@@ -183,6 +186,9 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
         (await frost.count()) > 0,
     );
     const before = await lookAt(host);
+    // The host's own countdown resolves its spell; only the guest is pressed for. A press for the
+    // host, a moment after the spell resolved, would end the host's main phase instead.
+    const resolved = () => playOn([guest], async () => (await stackCount(host)) === 0);
 
     /** Early Frost at [targets], paid with the Sol Ring (one mana too many) while it can be. */
     const castFrost = async (targets: Locator[]) => {
@@ -223,12 +229,17 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
       onBoard(host, "opponent", /^Shinka/),
       onBoard(host, "viewer", /^Minamo/),
     ]);
+    // Spec 0261 (Decision 126): the stack card says nothing of its targets; they wear the pointer.
+    // First of all: the spell resolves by itself 5 s after it lands, and the pictures take a while.
+    const stackWords = await host.locator(".bf-stack-slot").allInnerTexts();
+    expect.soft(stackWords.join(" "), "no line of words on the stack card").not.toContain("→");
+    await expect.soft(host.locator(".bf-slot:not(.bf-stack-slot) [data-pointer]")).toHaveCount(3);
     await expect(host.locator(".gs-seat-viewer .gs-mana")).toBeVisible();
     await expect.poll(() => landed(guest)).toBe(true);
     const several = { host: await lookAt(host), guest: await lookAt(guest) };
     await snap(host, "several-1920");
     await host.setViewportSize(LARGE);
-    await host.waitForTimeout(500);
+    await still(host);
     const severalLarge = await look(host);
     await snap(host, "several-2560");
     await host.setViewportSize(SMALL);
@@ -251,19 +262,15 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
       expect.soft(gap, "under the act button").toBeLessThan(20);
     }
     expect.soft(several.host.act, "the act button never moves").toEqual(before.act);
-    // Spec 0261 (Decision 126): the stack card says nothing of its targets; they wear the pointer.
-    const stackWords = await host.locator(".bf-stack-slot").allInnerTexts();
-    expect.soft(stackWords.join(" "), "no line of words on the stack card").not.toContain("→");
-    await expect.soft(host.locator(".bf-slot:not(.bf-stack-slot) [data-pointer]")).toHaveCount(3);
 
     // --- 2: one target.
-    await playOn([host, guest], async () => (await stackCount(host)) === 0);
+    await resolved();
     await expect(frost).toHaveCount(1);
     await castFrost([onBoard(host, "opponent", /^Shinka/)]);
     const one = await lookAt(host);
     await snap(host, "one-1920");
     await host.setViewportSize(LARGE);
-    await host.waitForTimeout(500);
+    await still(host);
     await snap(host, "one-2560");
     await host.setViewportSize(SMALL);
     // Spec 0266 item 10 (Decision 134 Q10): the guest's land, named with whose it is.
@@ -277,7 +284,7 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
     expect.soft(one.over).toEqual([]);
 
     // --- 3: Faerie Macabre's cast can't be paid for: words you can read, not the ready gold.
-    await playOn([host, guest], async () => (await stackCount(host)) === 0);
+    await resolved();
     await expect.poll(() => priorityHere(host)).toBe(true);
     await still(host);
     expect.soft((await lookAt(host)).lines, "nothing on the stack, no label").toEqual([]);
@@ -324,7 +331,6 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
     );
     for (const [i, id] of picks.entries()) {
       await realClick(host, matchPanel(host).locator(`.gs-win [data-tile-of="${id}"]`));
-      await host.waitForTimeout(300);
       await still(host);
       expect.soft(await places(), `the cards after pick ${i + 1}`).toEqual(first);
       if (i === 0) await snap(host, "graveyard-one-chosen-1920");
@@ -340,6 +346,9 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
     expect
       .soft(ability.lines)
       .toEqual(["Next", "Your Faerie Macabre's ability", "→ 2 of your Early Frost"]);
+    // Its countdown would resolve it, and take the label away, while the plates are looked at.
+    await clickNow(host.locator("button.gs-act-pause"));
+    await expect(host.locator("button.gs-act-pause")).toHaveCount(0);
     // A plate grown by rows of marks, up to the act button. Spec 0258 item 4
     // (Decision 125): the label never gives way and never counts: it shrinks
     // to its smallest words, still naming the first target, and lies clear of
@@ -353,13 +362,21 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
         grown.style.height = `${rows}px`;
         plate.prepend(grown);
       }, h);
+    /** The label once the page has laid it out: the same on two looks in a row. */
+    const settledLook = async () => {
+      let seen = await look(host);
+      await until(async () => {
+        const before = JSON.stringify(seen);
+        seen = await look(host);
+        return JSON.stringify(seen) === before;
+      }, 5_000);
+      return seen;
+    };
     await grow(180);
-    await host.waitForTimeout(100);
-    const least = (await look(host)).box!.h;
+    const least = (await settledLook()).box!.h;
     for (const rows of [60, 90, 120, 150, 180]) {
       await grow(rows);
-      await host.waitForTimeout(100);
-      const seen = await look(host);
+      const seen = await settledLook();
       expect.soft(seen.box, `a plate ${rows} taller: the label drawn`).toBeTruthy();
       expect.soft(seen.lines.join(" "), `a plate ${rows} taller`).toContain("Early Frost");
       expect.soft(seen.lines.join(" "), `a plate ${rows} taller`).not.toMatch(/\d+ targets/);

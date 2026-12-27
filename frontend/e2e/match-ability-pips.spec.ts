@@ -39,8 +39,6 @@ import {
   type StepHandler,
 } from "./groups-driver";
 
-test.describe.configure({ timeout: 900_000 });
-
 // As match-groups.spec.ts: PROXIC_GROUP_DECKS, a folder holding groups-4-pictures.zip (the
 // batch's deck with real pictures, local only); else the CI-built package.
 const pkg = process.env.PROXIC_GROUP_DECKS
@@ -118,7 +116,7 @@ const watchPips: StepHandler = async (ctx) => {
   ctx.mark["shot"] = page
     .locator(sel)
     .first()
-    .waitFor({ state: "attached", timeout: 240_000 })
+    .waitFor({ state: "attached", timeout: 60_000 })
     .then(() =>
       page.screenshot({ path: join(SHOTS, `0184d-${ctx.recipe.group}--pips--seat1.png`) }),
     )

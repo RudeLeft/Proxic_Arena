@@ -7,9 +7,9 @@
 // slot now, not the middle, so only the right-hand end of a line is under
 // it -- and identical cards stack, so a line reaches it only with many
 // different cards. The game is dealt (spec 0098, the step-aside deck,
-// protocol/fixtures/step-aside-deck): the host lays out thirteen different
-// cheap green creatures, Llanowar Elves last (the line's right-hand end),
-// then casts Craw Wurm. At a payment step where an Elf is under the big
+// protocol/fixtures/step-aside-deck): the host begins with thirteen different
+// cheap green creatures in play, Llanowar Elves last (the line's right-hand end),
+// and five Forests, and casts Craw Wurm on the first turn. At a payment step where an Elf is under the big
 // casting card, the payer clicks it with the REAL mouse, through the card
 // (spec 0068's see-through). Both screens record where the casting card is
 // drawn on every frame from just before the click: the payer's card (with
@@ -27,7 +27,6 @@ import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answerCardTray,
-  boardCards,
   castCentre,
   castRisen,
   clearEverything,
@@ -45,7 +44,7 @@ import { driveGame } from "./game-driver";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "step-aside-deck.zip");
 const ELVES = /^(Llanowar Elves|Elvish Mystic|Fyndhorn Elves)/;
-/** The line, in the order the host lays it out: Llanowar Elves last, at its right-hand end. */
+/** The line, in the order it is dealt into play: Llanowar Elves last, at its right-hand end. */
 const LINE = [
   "Elvish Mystic",
   "Fyndhorn Elves",
@@ -97,8 +96,10 @@ async function record(page: Page) {
   await page.evaluate(() => {
     const w = window as unknown as {
       __steps: { t: number; dx: number; dy: number; aside: string | null }[];
+      __stepsDone: boolean;
     };
     w.__steps = [];
+    w.__stepsDone = false;
     const start = performance.now();
     let base: { x: number; y: number } | null = null;
     const tick = () => {
@@ -115,6 +116,7 @@ async function record(page: Page) {
         });
       }
       if (performance.now() - start < 4000) requestAnimationFrame(tick);
+      else w.__stepsDone = true;
     };
     requestAnimationFrame(tick);
   });
@@ -133,7 +135,6 @@ test("paying with an Elf under the casting card: it steps aside, the Elf taps in
   browser,
 }) => {
   test.skip(!existsSync(pkg), "no step-aside deck package (CI builds it)");
-  test.setTimeout(900_000);
   const viewport = { width: 1920, height: 1080 };
   const host = await (await browser.newContext({ viewport })).newPage();
   await signIn(host);
@@ -148,39 +149,18 @@ test("paying with an Elf under the casting card: it steps aside, the Elf taps in
     await startAMatch(host, guest, deck, {
       deal: {
         host: {
-          hand: [
-            "Forest",
-            "Elvish Mystic",
-            "Forest",
-            "Fyndhorn Elves",
-            "Boreal Druid",
-            "Young Wolf",
-            "Forest",
-          ],
-          top: [
-            "Jungle Lion",
-            "Forest",
-            "Bear Cub",
-            "Balduvian Bears",
-            "Runeclaw Bear",
-            "Elvish Visionary",
-            "Scryb Sprites",
-            "Grizzly Bears",
-            "Birds of Paradise",
-            "Llanowar Elves",
-            "Craw Wurm",
-            ...of("Forest", 6),
-          ],
+          battlefield: [...LINE, ...of("Forest", 5)],
+          hand: ["Craw Wurm", ...of("Forest", 6)],
+          top: of("Forest", 6),
         },
         guest: { hand: of("Forest", 7), top: of("Forest", 12) },
       },
     });
     let done = false;
-    // The turn Llanowar Elves came down: Craw Wurm waits for a later one (it can tap then).
-    let elvesTurn: string | null = null;
     const watch = driveGame([host, guest], {
-      budgetMs: 780_000,
-      stepMs: 480_000,
+      budgetMs: 240_000,
+      stepMs: 120_000,
+      everyMs: 120,
       seen: () => ({ done }),
     });
     while (!done && watch.running()) {
@@ -231,7 +211,10 @@ test("paying with an Elf under the casting card: it steps aside, the Elf taps in
               ),
               "the Elf under the card takes the click",
             ).toBe(true);
-            await page.waitForTimeout(4200);
+            for (const p of [page, other])
+              await p.waitForFunction(
+                () => (window as unknown as { __stepsDone: boolean }).__stepsDone,
+              );
             const mine = await recorded(page);
             const theirs = await recorded(other);
             const asideMine = mine.filter((s) => s.aside === "aside");
@@ -313,30 +296,9 @@ test("paying with an Elf under the casting card: it steps aside, the Elf taps in
         const hand = page.locator(
           '[data-zone="viewer:hand"][data-choosable="true"]:not([data-unpayable="true"])',
         );
-        const turn = (await page.locator(".gs-turn-value").first().textContent()) ?? "";
-        // On the battlefield (not the hand's buttons).
-        const mine = boardCards(page, "viewer");
-        const laid = async (name: string) => (await mine.filter({ hasText: name }).count()) > 0;
-        // A land, then the line in its order (Llanowar Elves last), then --
-        // on a later turn, the whole line down -- Craw Wurm. (A hand card's
-        // text starts with its cost's digits: no ^ on the names.)
+        // A land, then Craw Wurm. (A hand card's text starts with its cost's digits: no ^ on it.)
         const order = [hand.filter({ hasText: /^Forest/ })];
-        if (page === host) {
-          for (const name of LINE) {
-            if (await laid(name)) continue;
-            // Last: only once every other card of the line is down.
-            if (name === "Llanowar Elves") {
-              let all = true;
-              for (const other of LINE.slice(0, -1)) all &&= await laid(other);
-              if (!all) break;
-            }
-            order.push(hand.filter({ hasText: new RegExp(name) }));
-          }
-          if (elvesTurn === null && (await laid("Llanowar Elves"))) elvesTurn = turn;
-          if (elvesTurn !== null && elvesTurn !== turn) {
-            order.push(hand.filter({ hasText: /Craw Wurm/ }));
-          }
-        }
+        if (page === host) order.push(hand.filter({ hasText: /Craw Wurm/ }));
         let acted = false;
         for (const pick of order) {
           if ((await pick.count()) > 0) {
@@ -353,7 +315,6 @@ test("paying with an Elf under the casting card: it steps aside, the Elf taps in
           );
         }
       }
-      await host.waitForTimeout(120);
     }
     expect(done, "paid with an Elf under the casting card").toBe(true);
   } finally {

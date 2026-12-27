@@ -38,6 +38,8 @@ import {
   shootWithPointer,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
+import { still } from "./game-kit";
+import { until } from "./waits";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "landing-deck.zip");
 const ELVES = /^(Llanowar Elves|Elvish Mystic)/;
@@ -89,7 +91,6 @@ test("paying for a spell, the card being cast stays at its stack spot and every 
   browser,
 }) => {
   test.skip(!existsSync(pkg), "no landing deck package (CI builds it)");
-  test.setTimeout(900_000);
   const viewport = { width: 1920, height: 1080 };
   const host = await (await browser.newContext({ viewport })).newPage();
   await signIn(host);
@@ -113,8 +114,9 @@ test("paying for a spell, the card being cast stays at its stack spot and every 
     let shot = false;
     let coveredSeen = 0;
     const watch = driveGame([host, guest], {
-      budgetMs: 780_000,
-      stepMs: 390_000,
+      budgetMs: 240_000,
+      stepMs: 120_000,
+      everyMs: 120,
       seen: () => ({ withElves }),
     });
     while (withElves < 2 && watch.running()) {
@@ -176,7 +178,7 @@ test("paying for a spell, the card being cast stays at its stack spot and every 
                 await expect.poll(async () => (await castCentre(page))?.seeThrough).toBe(false);
                 await shootWithPointer(page, "0068-1-paying-elf-under.png", []);
                 await page.mouse.move(...point);
-                await page.waitForTimeout(300);
+                await still(page);
                 await shootWithPointer(page, "0068-2-pointer-on-elf.png", [point]);
                 // A bigger window: the card glides to its new place (polled
                 // until it is there: the glide is a CSS transition).
@@ -211,7 +213,12 @@ test("paying for a spell, the card being cast stays at its stack spot and every 
               const elfButton = page.locator(`.bf-cards button[data-object-id="${elf.id ?? ""}"]`);
               if (elf.under?.hit) await clickAt(page, { x: point[0], y: point[1] }, elfButton);
               else await realClick(page, elfButton);
-              await page.waitForTimeout(300);
+              // The Elf has paid: it is no longer offered (asked again if the click missed).
+              await until(
+                async () =>
+                  (await elfButton.and(page.locator('[data-choosable="true"]')).count()) === 0,
+                5_000,
+              );
               continue;
             }
             const any = page.locator(
@@ -258,7 +265,6 @@ test("paying for a spell, the card being cast stays at its stack spot and every 
           );
         }
       }
-      await host.waitForTimeout(120);
     }
     expect(
       withElves,

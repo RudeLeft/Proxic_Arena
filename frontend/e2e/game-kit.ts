@@ -68,6 +68,26 @@ export const priorityHere = async (page: Page) =>
     .locator("button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)")
     .count()) > 0;
 
+/**
+ * Resolve what is on the stack, and nothing else: pressed only while the act button's own words
+ * say so ("Resolve", "Resolves in 3"), read in the page at the press. A Pass sent a moment after
+ * the last of the stack resolved would leave the step instead.
+ */
+export const resolveNow = (page: Page) =>
+  matchPanel(page)
+    .locator("button.gs-act")
+    .filter({ has: page.locator(".gs-act-word", { hasText: /^Resolve/ }) })
+    .first()
+    .evaluate(
+      (e) => {
+        const word = e.querySelector(".gs-act-word")?.textContent.trim() ?? "";
+        if (word.startsWith("Resolve")) (e as HTMLElement).click();
+      },
+      undefined,
+      { timeout: 500 },
+    )
+    .catch(() => undefined);
+
 // --- combat and reports ----------------------------------------------------
 
 /** The window that asks how combat damage is dealt. */

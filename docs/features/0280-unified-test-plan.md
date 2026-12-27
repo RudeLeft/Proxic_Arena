@@ -210,3 +210,24 @@ changed test passes 5 of 5 at GitHub's speed (CPU 4x) before its part is sent.
 - `ci/check-moves.mjs` reads every check with TypeScript, before and after. Any that is gone is explained in
   `docs/testing/moved-checks.json`: six only name a renamed helper, eight moved into `takeOver`.
 - `ci/check-testing.mjs`: `const x = (await ...)` is a value, no longer counted as a copy of a helper.
+
+**Part 2, casting and paying** (14 test files):
+
+- 38 fixed pauses became real waits; one stays, on purpose, in `match-cast-from-pile`. A game loop's pace is now the
+  driver's (`everyMs` in `game-driver.ts`), not a pause in each test.
+- Every one of the 14 keeps the normal 5 minutes; they had 7 to 20. A game may take 4 minutes and one step 2.
+- `match-cast-step-aside` starts with its thirteen creatures and five Forests in play instead of laying them out over
+  many turns: 307 s became 94 to 123 s at GitHub's speed. Its checks are the same.
+- `match-cast-moves` reads where the orb's flight begins and ends from its animation, not from the frames that happened
+  to be drawn: a late frame had it 2 px too far from its land.
+- `match-next-label` pauses the ability's countdown while it looks at the label beside taller plates; it had resolved.
+- `dates.test.ts` reads the source files with the test file, not inside the test's 5 s.
+- `match-next-label` looks at a spell's targets as soon as it lands (it resolves by itself after 5 s), and no longer
+  presses for the host while its spell resolves: a press a moment late ended the host's main phase. Its `playOn` asks again once the move is
+  there: it had checked a moment too soon, and passed the host's main phase, turn after turn for two minutes.
+- `resolveNow` in `game-kit.ts` presses the act button only while its words say it resolves the stack; `match-one-move`
+  had passed out of its main phase the same way.
+- `groupPregame` gave a start 20 s and called it failed; it no longer counts while the lobby says "Checking both decks…".
+- No tests were joined into one game in this part.
+- A better wait showed a real fault: Esc did nothing at an optional cost's "No" (Archon's Glory's Bargain), and
+  `match-casting-dock` had waited it out. The owner chose that Esc presses every window's "no" (2026-12-26).

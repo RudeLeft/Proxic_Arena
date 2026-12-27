@@ -34,6 +34,7 @@
 // step"), so the headroom is visible in any report. It never clicks anything:
 // a passing run is unchanged.
 
+import { setTimeout as beat } from "node:timers/promises";
 import { test, type Page } from "@playwright/test";
 import { watchGame } from "./match-helpers";
 
@@ -57,6 +58,8 @@ export type DriveOptions = {
   allowEnd?: boolean;
   /** watchGame's: the table may stand still this long (default 120 s). */
   stuckMs?: number;
+  /** The loop looks at the table at most this often, ms: check() waits out the rest. */
+  everyMs?: number;
 };
 
 /** How much slower ci/ci-speed.mjs made the pages (PROXIC_E2E_CPU), so how much longer a step may take. */
@@ -78,6 +81,7 @@ export function driveGame(pages: Page[], options: DriveOptions): GameDriver {
   let since = started;
   let readAt = 0;
   let longest = 0;
+  let lookedAt = 0;
   const annotation = { type: "longest step", description: "" };
   test.info().annotations.push(annotation);
   const note = (ms: number) => {
@@ -93,6 +97,9 @@ export function driveGame(pages: Page[], options: DriveOptions): GameDriver {
     running: () => Date.now() < started + options.budgetMs,
     elapsed: () => Date.now() - started,
     async check() {
+      const early = lookedAt + (options.everyMs ?? 0) - Date.now();
+      if (early > 0) await beat(early);
+      lookedAt = Date.now();
       await watch.check();
       const now = Date.now();
       if (now - readAt >= READ_EVERY_MS) {
