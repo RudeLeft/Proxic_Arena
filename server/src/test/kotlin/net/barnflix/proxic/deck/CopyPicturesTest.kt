@@ -1,6 +1,8 @@
 package net.barnflix.proxic.deck
 
 import net.barnflix.proxic.cards.PictureCopyStore.PrintingPicture
+import net.barnflix.proxic.deck.depot.DeckDetail
+import net.barnflix.proxic.deck.depot.DeckEntryView
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals

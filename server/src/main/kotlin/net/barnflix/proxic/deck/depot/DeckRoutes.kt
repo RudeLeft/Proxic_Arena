@@ -1,4 +1,4 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.depot
 
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call
@@ -11,6 +11,14 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import net.barnflix.proxic.cards.PictureCopy
 import net.barnflix.proxic.cards.cardPictureRoutes
+import net.barnflix.proxic.deck.ArtStore
+import net.barnflix.proxic.deck.DeckAccessListener
+import net.barnflix.proxic.deck.DeckAuthorization
+import net.barnflix.proxic.deck.DeckImporter
+import net.barnflix.proxic.deck.copyPictures
+import net.barnflix.proxic.deck.ownsOrRefused
+import net.barnflix.proxic.deck.pictureRoutes
+import net.barnflix.proxic.deck.respondPicture
 import net.barnflix.proxic.hall.HallCache
 import net.barnflix.proxic.start.PRINCIPAL_KEY
 import net.barnflix.proxic.start.ServerConfig

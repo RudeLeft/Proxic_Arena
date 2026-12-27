@@ -1,8 +1,8 @@
 package net.barnflix.proxic.hall
 
-import net.barnflix.proxic.deck.DeckLibrary
-import net.barnflix.proxic.deck.DeckSummary
-import net.barnflix.proxic.deck.withRecords
+import net.barnflix.proxic.deck.depot.DeckLibrary
+import net.barnflix.proxic.deck.depot.DeckSummary
+import net.barnflix.proxic.deck.depot.withRecords
 import java.time.Instant
 import java.time.ZoneOffset
 import java.util.UUID

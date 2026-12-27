@@ -94,7 +94,7 @@ are in the owner's git-ignored `local/notes/p0137/`.
 **Server (the record).** `hall/DeckRecords.kt` `DeckRecords.of(games, userId)`: one pass over the Hall's
 kept games (`HallCache.hall().games`, already read for the Hall and the lobby's standings), counting the
 asking player's wins and losses per deck id (`HallDeck.key`); a concession counts as the game it was, a
-draw is neither, another player's games with a deck shared with them are theirs. `deck/DeckRoutes.kt`
+draw is neither, another player's games with a deck shared with them are theirs. `deck/depot/DeckRoutes.kt`
 `withRecords` puts them on each `DeckSummary` (`wins`, `losses`, 0 by default) in `GET /api/decks`;
 `deckRoutes(hall = lobby.hall)` in `Application.kt`. No new read, no query per deck; an empty library
 does not touch the games. `docs/architecture/DECK_DEPOT.md` says so.

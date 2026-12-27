@@ -7,7 +7,7 @@ import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
-import net.barnflix.proxic.deck.DeckSharing
+import net.barnflix.proxic.deck.depot.DeckSharing
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.room.DeckCheck
 import net.barnflix.proxic.room.DeckVerdict

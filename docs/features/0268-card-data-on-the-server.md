@@ -137,7 +137,7 @@ The rule changes this spec makes, each in the same commit as its gate (the paper
 
 - **R3**, `docs/architecture/DECK_IMPORT_PIPELINE.md`: "The server owns no card database and never will" becomes the
   paper's wording ("Whether a card is playable, and what it does, is never answered from the server's own data …").
-  The three code comments that said the same (`deck/CardResolver.kt`, `deck/DeckCategoryFill.kt`,
+  The three code comments that said the same (`deck/CardResolver.kt`, `deck/depot/DeckCategoryFill.kt`,
   `Words0233Test`) now say the engine decides what is playable and the card list is for search only (CARD-001).
 - **R4**, AGENTS gains the **CARD** section with **CARD-001** (gate: `CardListUpdateTest`, `CardRowTest`) and
   **CARD-002** (gate: `ScryfallTest`, `CardListUpdateTest`, `scripts/scryfall-weekly.py --self-test`,

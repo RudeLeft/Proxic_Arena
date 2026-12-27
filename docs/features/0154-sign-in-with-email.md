@@ -162,8 +162,8 @@ share an email or a display name, case and spaces ignored).
 `PRESENCE_JOINED` / `PRESENCE_LEFT`, `INVITED.from`, `CHAT.from`; `lobby/DirectoryMessages.kt`
 `PLAYERS`; `lobby/AccountNames.kt`; `lobby/InvitationDesk.kt` (invitation and ask-to-join senders);
 `room/Rooms.kt` `RoomMember`, `room/RoomView.kt` `RoomMemberView`, `room/RoomStore.kt`;
-`deck/DeckSharing.kt` `ShareCandidate` (now `userId` + `displayName`) and `ShareRecipient`,
-`deck/DeckRoutes.kt` `ShareRecipientView` / `ShareRequest` (sharing by `userId`); and the account's
+`deck/depot/DeckSharing.kt` `ShareCandidate` (now `userId` + `displayName`) and `ShareRecipient`,
+`deck/depot/DeckRoutes.kt` `ShareRecipientView` / `ShareRequest` (sharing by `userId`); and the account's
 own `HELLO` frame (`auth/UserSocket.kt`). Admin sees emails where it saw usernames
 (`AdminAccountView`, `AdminComputerView`, `SignInView.email`, reports' `email`); its sentences use
 display names. The Deck Builder's device-link reply (`auth/DeviceRoutes.kt` `DeviceUserView`) keeps a

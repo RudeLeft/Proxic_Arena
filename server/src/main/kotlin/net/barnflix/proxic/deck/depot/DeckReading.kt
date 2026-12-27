@@ -1,5 +1,6 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.depot
 
+import net.barnflix.proxic.deck.DeckAccess
 import net.barnflix.proxic.hall.DeckRecords
 import net.barnflix.proxic.hall.HallCache
 import java.util.UUID

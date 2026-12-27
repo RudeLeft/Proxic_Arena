@@ -1,4 +1,4 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.depot
 
 import kotlinx.serialization.Serializable
 

@@ -1,6 +1,11 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.depot
 
 import net.barnflix.proxic.base.warnCoded
+import net.barnflix.proxic.deck.CardResolution
+import net.barnflix.proxic.deck.CardResolver
+import net.barnflix.proxic.deck.DeckEntry
+import net.barnflix.proxic.deck.DeckIcons
+import net.barnflix.proxic.deck.resolutionKey
 import org.slf4j.Logger
 import java.util.UUID
 import javax.sql.DataSource

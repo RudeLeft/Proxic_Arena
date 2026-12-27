@@ -1,6 +1,7 @@
 package net.barnflix.proxic.deck
 
 import net.barnflix.proxic.cards.PictureCopyStore
+import net.barnflix.proxic.deck.depot.DeckDetail
 
 /**
  * Spec 0270 -- a line with no picture of its own whose printing (set and

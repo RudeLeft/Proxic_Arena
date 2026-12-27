@@ -1,4 +1,4 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.depot
 
 import io.ktor.client.request.get
 import io.ktor.client.request.header

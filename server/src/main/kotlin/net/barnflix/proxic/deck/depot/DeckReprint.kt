@@ -1,7 +1,22 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.depot
 
 import net.barnflix.proxic.base.inTransaction
 import net.barnflix.proxic.cards.PictureCopy
+import net.barnflix.proxic.deck.BuilderCards
+import net.barnflix.proxic.deck.BuiltPictures
+import net.barnflix.proxic.deck.CardResolution
+import net.barnflix.proxic.deck.CardResolver
+import net.barnflix.proxic.deck.DeckEntry
+import net.barnflix.proxic.deck.ParsedDeck
+import net.barnflix.proxic.deck.StoredArt
+import net.barnflix.proxic.deck.WorkingDeckPut
+import net.barnflix.proxic.deck.WorkingDecks
+import net.barnflix.proxic.deck.WorkingLine
+import net.barnflix.proxic.deck.cardsRefused
+import net.barnflix.proxic.deck.isPrintingKey
+import net.barnflix.proxic.deck.pictureFor
+import net.barnflix.proxic.deck.resolutionKey
+import net.barnflix.proxic.deck.saveArtRows
 import java.sql.Connection
 import java.util.Locale
 import java.util.UUID

@@ -13,11 +13,11 @@ import net.barnflix.proxic.deck.ArtStore
 import net.barnflix.proxic.deck.CardResolver
 import net.barnflix.proxic.deck.DeckAccessListener
 import net.barnflix.proxic.deck.DeckRules
-import net.barnflix.proxic.deck.DepotReprint
 import net.barnflix.proxic.deck.ProxyPrints
 import net.barnflix.proxic.deck.TurnedPicture
 import net.barnflix.proxic.deck.WorkingDeckCheck
 import net.barnflix.proxic.deck.WorkingDeckPut
+import net.barnflix.proxic.deck.depot.DepotReprint
 import net.barnflix.proxic.deck.proxyRoutes
 import net.barnflix.proxic.deck.workingDeckRoutes
 import net.barnflix.proxic.hall.HallCache

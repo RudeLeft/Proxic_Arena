@@ -10,6 +10,9 @@ import net.barnflix.proxic.cards.CardFixtures
 import net.barnflix.proxic.cards.CardListStore
 import net.barnflix.proxic.cards.CardRow
 import net.barnflix.proxic.createUser
+import net.barnflix.proxic.deck.depot.DepotReprint
+import net.barnflix.proxic.deck.depot.Reprint
+import net.barnflix.proxic.deck.depot.ReprintResult
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.hall.DeckRecords
 import net.barnflix.proxic.hall.HallGameSource

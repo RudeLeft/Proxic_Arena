@@ -1,4 +1,4 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.depot
 
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
@@ -6,6 +6,8 @@ import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
+import net.barnflix.proxic.deck.DeckAccess
+import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue

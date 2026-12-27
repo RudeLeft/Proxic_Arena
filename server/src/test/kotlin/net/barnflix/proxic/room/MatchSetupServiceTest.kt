@@ -27,6 +27,7 @@ import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
+import net.barnflix.proxic.deck.depot.DeckSharing
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.match.LaunchResult
 import net.barnflix.proxic.match.MatchLauncher
@@ -587,8 +588,7 @@ class MatchSetupServiceTest {
         val guest = room.members.first { !it.isHost }.userId
         val lent = insertDeck(host, "lent")
         val sharing =
-            net.barnflix.proxic.deck
-                .DeckSharing(database!!.dataSource(), DeckAuthorization(database!!.dataSource()))
+            DeckSharing(database!!.dataSource(), DeckAuthorization(database!!.dataSource()))
         sharing.share(lent, host, guest)
         check(rooms().selectDeck(room.roomId, guest, lent) is RoomResult.Ok)
         check(rooms().setReady(room.roomId, guest, true) is RoomResult.Ok)

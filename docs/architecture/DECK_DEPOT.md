@@ -69,7 +69,7 @@ games already saved (a concession counts as the game it was; a draw is
 neither; another player's games with a deck shared with them are
 theirs). They are worked out from the Hall's kept game list
 (`hall/HallCache.kt`, `hall/DeckRecords.kt` `DeckRecords.of`, applied by
-`deck/DeckReading.kt` `withRecords`): no read of their own and no query
+`deck/depot/DeckReading.kt` `withRecords`): no read of their own and no query
 per deck. A deck never played, and every deck when the routes are
 mounted without the Hall (tests), reads 0 and 0.
 

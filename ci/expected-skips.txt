@@ -24,7 +24,7 @@
 # skip could lose all of its tests otherwise. DeckApiTest, DeckImportTest and
 # Words0114ImportTest skip whole. Anything else is a comment.
 
-net.barnflix.proxic.deck.DeckApiTest 7
+net.barnflix.proxic.deck.depot.DeckApiTest 7
 net.barnflix.proxic.deck.DeckImportTest 16
 net.barnflix.proxic.deck.CardResolverTest 1
 net.barnflix.proxic.deck.PackageInspectorTest 1

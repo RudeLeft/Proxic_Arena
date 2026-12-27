@@ -1,4 +1,4 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.depot
 
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call
@@ -8,6 +8,11 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.patch
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.base.inTransaction
+import net.barnflix.proxic.deck.DeckAccessListener
+import net.barnflix.proxic.deck.DeckAuthorization
+import net.barnflix.proxic.deck.DeckNames
+import net.barnflix.proxic.deck.WorkingDecks
+import net.barnflix.proxic.deck.ownsOrRefused
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
 import java.util.UUID
