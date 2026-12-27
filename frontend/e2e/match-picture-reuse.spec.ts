@@ -36,20 +36,24 @@ test.describe.configure({ timeout: 900_000 });
 
 const cropDeck = join(process.cwd(), "..", "Test Deck", "crop-deck.zip");
 
-/** Picture requests the browser sent to the server (not answered from its own cache). */
+/**
+ * Pictures the browser downloaded: any byte that came over the network for one, a "not changed"
+ * answer too. A picture from the browser's own cache brings none. (Chrome's `fromDiskCache` is not
+ * asked: it was false once for a picture the server was never asked for, CI run 52037806148.)
+ */
 async function pictureTraffic(page: Page) {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Network.enable");
   const fromServer: string[] = [];
   const oldAddresses: string[] = [];
-  cdp.on("Network.responseReceived", (event) => {
-    const url = event.response.url;
+  const pictures = new Map<string, string>();
+  cdp.on("Network.requestWillBeSent", ({ requestId, request: { url } }) => {
     if (/\/api\/(matches|decks)\/[^/]+\/assets\//.test(url)) oldAddresses.push(url);
-    const cached =
-      event.response.fromDiskCache === true ||
-      event.response.fromPrefetchCache === true ||
-      event.response.fromServiceWorker === true;
-    if (url.includes("/api/pictures/") && !cached) fromServer.push(url);
+    if (url.includes("/api/pictures/")) pictures.set(requestId, url);
+  });
+  cdp.on("Network.loadingFinished", ({ requestId, encodedDataLength }) => {
+    const url = pictures.get(requestId);
+    if (url && encodedDataLength > 0) fromServer.push(url);
   });
   return { fromServer, oldAddresses };
 }
