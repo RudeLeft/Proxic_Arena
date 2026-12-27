@@ -219,7 +219,7 @@ pass on the retry too.
 1. **Part 8, board and special cards**: the most. `match-battlefield-steady` 8 (repaired, on this branch),
    `match-multiface` 5 and `match-face-down` 5 (mostly one fault through several pushes), `match-given`,
    `match-states` and `match-quiet-redraws-0225` 2 each.
-2. **Part 10, start, end and connection**: `match-concede` 4 in three days, always the same line and not explained yet;
+2. **Part 10, start, end and connection**: `match-concede` 4 in three days, always the same line (repaired, on this branch);
    `match-catchup` 4 (repaired, on this branch); `match-sideboard` 2.
 3. **Part 9, players, chat and reports**: `match-reports-comfort` 2, both rows still open.
 

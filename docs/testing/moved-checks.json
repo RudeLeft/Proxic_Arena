@@ -10,5 +10,17 @@
   {
     "was": "expect(Date.now(), \"the game went on\").toBeLessThan(until)",
     "now": "expect(there, \"the game went on\").toBe(true) in match-next-label.spec.ts, with the same 120 s"
+  },
+  {
+    "was": "expect(at, \"it was seen leaving\").toBeGreaterThan(0)",
+    "now": "match-battlefield-steady.spec.ts: the same check, looked for again for up to 10 s (`leftAt`), since the other page may draw the death a moment later"
+  },
+  {
+    "was": "expect .poll(() => shadow(tableCard(page, \"Raging Goblin\")), { message: \"the attacking Goblin wears the attack ring\" }) .not.toBe(\"none\")",
+    "now": "match-battlefield-steady.spec.ts: the same check, the card named `goblin`"
+  },
+  {
+    "was": "expect .poll(() => shadow(giant), { message: \"the equipped Giant wears the attack ring\" }) .toContain(await shadow(tableCard(page, \"Raging Goblin\")))",
+    "now": "match-battlefield-steady.spec.ts: the same check for as long (15 s), with both rings read each time instead of the Goblin's once"
   }
 ]

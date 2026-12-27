@@ -744,6 +744,14 @@ export async function noteOf(
     .first()
     .scrollIntoViewIfNeeded({ timeout: 2_000 })
     .catch(() => undefined);
+  // A window sliding in (the chat opening) carries its controls along: on a busy machine it can
+  // stand for a moment on the way, and the button beside [target] then stops under the mouse.
+  const underMouse = ({ x, y }: Point) =>
+    target
+      .first()
+      .evaluate((el, at) => el.contains(el.ownerDocument.elementFromPoint(at.x, at.y)), { x, y })
+      .catch(() => false);
+  let moved = 0;
   for (let tries = 0; tries < 2; tries += 1) {
     // Again from off it: after a press on a control its note waits for the pointer to leave.
     if (tries > 0) await page.mouse.move(1, 1);
@@ -766,12 +774,16 @@ export async function noteOf(
     );
     if (!shown) continue;
     // Spec 0265 -- a note about a card: its name line and its words (one line per mode).
-    return note.evaluate((el) => ({
+    const said = await note.evaluate((el) => ({
       title: el.querySelector("b, .gs-card-note-name")?.textContent ?? "",
       line:
         el.querySelector(".bf-sigil-note-words > span")?.textContent ??
         [...el.querySelectorAll(".gs-card-note-said")].map((w) => w.textContent).join("\n"),
     }));
+    if ((await underMouse(at)) || moved === 5) return said;
+    // It went from under the mouse: that note is another control's. Pointed at again.
+    moved += 1;
+    tries -= 1;
   }
   return null;
 }
