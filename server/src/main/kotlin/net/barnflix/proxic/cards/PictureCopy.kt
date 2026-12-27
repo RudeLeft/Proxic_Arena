@@ -1,7 +1,11 @@
 package net.barnflix.proxic.cards
 
+import kotlinx.coroutines.future.asDeferred
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import net.barnflix.proxic.deck.ArtStore
 import net.barnflix.proxic.deck.placed
+import net.barnflix.proxic.slowWork
 import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.io.File
@@ -32,10 +36,11 @@ import java.util.concurrent.atomic.AtomicBoolean
 // Resume carries on at the next printing (a copied one is never fetched
 // again). Free space under [floorBytes] stops the job by itself. A failed
 // printing is skipped and tried again an hour later; ten in a row pause the
-// run for ten minutes. Scryfall's 429 pauses every request (ScryfallGate).
+// run for ten minutes, and so does a failure of the run itself (the database
+// not answering). Scryfall's 429 pauses every request (ScryfallGate).
 //
 // A printing someone opens before the job reaches it is copied there and then
-// ([look]); two looks at once copy it once.
+// ([opened]); two looks at once copy it once.
 
 /** What the copy is made with. */
 class PictureParts(
@@ -87,14 +92,7 @@ class PictureCopy(
      */
     fun start(delaySeconds: Long = FIRST_RUN_SECONDS) {
         runCatching {
-            scheduler.schedule(
-                {
-                    runCatching { runOnce() }
-                        .onFailure { log.warnCoded("PICTURE_COPY_FAILED", "picture copy run failed", it) }
-                },
-                delaySeconds.coerceAtLeast(0),
-                TimeUnit.SECONDS,
-            )
+            scheduler.schedule({ runOnce() }, delaySeconds.coerceAtLeast(0), TimeUnit.SECONDS)
         }
     }
 
@@ -118,7 +116,8 @@ class PictureCopy(
 
     /**
      * One run, here and now: every printing still to copy, until done,
-     * stopped, under the floor or paused. Null when one is already running.
+     * stopped, under the floor or paused. One that breaks off is said and
+     * tried again as a paused one is. Null when one is already running.
      */
     fun runOnce(): PictureRunEnd? {
         if (!running.compareAndSet(false, true)) {
@@ -127,36 +126,63 @@ class PictureCopy(
         }
         try {
             return run().also { lastRun = it }
+        } catch (e: Exception) {
+            log.warnCoded("PICTURE_COPY_FAILED", "picture copy run failed", e)
+            return brokeOff().also { lastRun = it }
         } finally {
             progress = null
             running.set(false)
         }
     }
 
-    /**
-     * First look (Decision 140 Q4): the face's copied pictures, fetched and
-     * made now when the copy has none yet; or that the list does not know the
-     * printing, Scryfall has no picture for it, or it could not be copied.
-     */
+    /** A run that threw: the printing it was at could not be copied, and the copy tries again after a pause. */
+    private fun brokeOff(): PictureRunEnd {
+        val run = progress
+        val stopped = halt.get()
+        val retry = if (stopped) null else clock().plus(PAUSE).also { start(PAUSE.seconds) }
+        return PictureRunEnd(
+            stopped = stopped,
+            failed = (run?.failures ?: 0) + 1,
+            problem = "the copy broke off",
+            retryAt = retry,
+            copiedNew = run?.copiedNew ?: 0,
+            replaced = run?.replaced ?: 0,
+        )
+    }
+
+    /** [opened], for a caller that has a thread of its own to wait on. */
     fun look(
         printingId: UUID,
         face: Int,
+    ): LookResult = runBlocking { opened(printingId, face) }
+
+    /**
+     * First look (Decision 140 Q4): the face's copied pictures, fetched and
+     * made now when the copy has none yet; or that the list does not know the
+     * printing, Scryfall has no picture for it (or for that face), or it could
+     * not be copied. Holds no thread while it waits for the pictures.
+     */
+    suspend fun opened(
+        printingId: UUID,
+        face: Int,
     ): LookResult {
-        store.copied(printingId, face)?.let { return LookResult.Copied(it) }
+        slowWork { store.copied(printingId, face) }?.let { return LookResult.Copied(it) }
         val work =
-            when (val found = store.printing(printingId)) {
+            when (val found = slowWork { store.printing(printingId) }) {
                 PictureCopyStore.NotInList -> return LookResult.NotInList
                 PictureCopyStore.NoPicture -> return LookResult.NoPicture
                 is PictureCopyStore.ToCopy -> found.work
             }
+        if (work.faces.none { it.face == face }) return LookResult.NoPicture
         val future =
             inFlight.computeIfAbsent(printingId) {
                 CompletableFuture.supplyAsync({ copier.copy(work, LOOK) }, looks).whenComplete { _, _ ->
                     inFlight.remove(printingId)
                 }
             }
+        // Through a Deferred: a page that leaves stops waiting, and the copy goes on for the others.
         val failure =
-            runCatching { future.get(LOOK_SECONDS, TimeUnit.SECONDS) }.exceptionOrNull()
+            runCatching { withTimeout(LOOK_MILLIS) { future.asDeferred().await() } }.exceptionOrNull()
         failure?.let {
             log.warnCoded(
                 "PICTURE_COPY_FAILED",
@@ -165,7 +191,7 @@ class PictureCopy(
                 it.toString(),
             )
         }
-        return store.copied(printingId, face)?.let { LookResult.Copied(it) } ?: LookResult.Failed
+        return slowWork { store.copied(printingId, face) }?.let { LookResult.Copied(it) } ?: LookResult.Failed
     }
 
     /** The Admin page's panel (Canvas 73 q3 A, Canvas 75 q4 A); first looks counted since [since]. */
@@ -223,7 +249,6 @@ class PictureCopy(
     private fun run(): PictureRunEnd {
         val record = store.record.read()
         if (record.stoppedBy != null) return PictureRunEnd(stopped = true)
-        halt.set(false)
         val topUp = record.fillDoneAt != null
         val listDate = store.listDate() ?: return PictureRunEnd()
         val run = PictureRun(topUp = topUp, total = store.remaining(), startedAt = clock(), listDate = listDate)
@@ -337,7 +362,7 @@ class PictureCopy(
         private val COUNTS_FOR: Duration = Duration.ofSeconds(5)
         private const val BURST = 10
         private const val FIRST_RUN_SECONDS = 30L
-        private const val LOOK_SECONDS = 60L
+        private const val LOOK_MILLIS = 60_000L
         val PAUSE: Duration = Duration.ofMinutes(10)
         val RETRY: Duration = Duration.ofHours(1)
 
@@ -402,6 +427,7 @@ class PictureRun(
         looked: Boolean,
     ) = topUp && (copiedNew + replaced > 0 || (looked && listDate != known))
 
+    @Synchronized
     fun failed(problem: String) {
         failures++
         lastProblem = problem

@@ -1,9 +1,16 @@
 package net.barnflix.proxic.cards
 
 import com.sun.net.httpserver.HttpServer
+import io.ktor.server.response.respondText
+import io.ktor.server.routing.get
+import io.ktor.server.routing.route
+import io.ktor.server.routing.routing
+import net.barnflix.proxic.FailingDataSource
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.RawServer
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.deck.ArtStore
+import net.barnflix.proxic.onSlowThreads
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.postgresql.ds.PGSimpleDataSource
 import org.testcontainers.DockerClientFactory
@@ -97,9 +104,10 @@ class PictureCopyTest {
     private fun copy(
         downloads: Int = 4,
         floor: Long = 50_000_000_000L,
+        from: PictureCopyStore = store,
     ) = PictureCopy(
         PictureParts(
-            store = store,
+            store = from,
             scryfall =
                 Scryfall(
                     api = pictures.url,
@@ -412,7 +420,81 @@ class PictureCopyTest {
         assertEquals(listOf(FaceSource(0, "f.png", "fc.jpg"), FaceSource(1, "b.png", null)), two)
     }
 
+    @Test
+    fun `asking for a face a printing does not have fetches nothing`() {
+        val id = ids().first()
+        repeat(2) { assertIs<PictureCopy.LookResult.NoPicture>(copy().look(id, 1)) }
+        assertEquals(0, pictures.requests("/"))
+    }
+
+    @Test
+    fun `a run the database breaks off is said, and comes back`() {
+        val broken = FailingDataSource(dataSource, "ORDER BY p.id LIMIT")
+        val job = copy(from = PictureCopyStore(broken))
+        val end = assertNotNull(job.runOnce())
+        assertEquals(1, end.failed)
+        assertEquals("the copy broke off", end.problem)
+        assertEquals(now.plus(PictureCopy.PAUSE), end.retryAt)
+        assertEquals("the copy broke off", job.view(now).problem, "Admin is told")
+        broken.failing = false
+        assertEquals(PRINTINGS, job.runOnce()!!.copiedNew)
+        job.close()
+    }
+
+    @Test
+    fun `a run starting while Stop is being saved copies nothing`() {
+        var end: PictureRunEnd? = null
+        lateinit var job: PictureCopy
+        val saving = FailingDataSource(dataSource, "SET stopped_by = ?") { end = job.runOnce() }
+        job = copy(from = PictureCopyStore(saving))
+        job.stop()
+        assertTrue(assertNotNull(end).stopped)
+        assertEquals(0, pictures.requests("/"))
+    }
+
+    @Test
+    fun `pictures being fetched hold up no other request`() {
+        val job = copy()
+        val fetched = CountDownLatch(1)
+        whileMaking = { fetched.await(60, TimeUnit.SECONDS) }
+        val server =
+            RawServer {
+                routing {
+                    route("/api") {
+                        onSlowThreads()
+                        cardPictureRoutes(job)
+                        get("/other") { call.respondText("here") }
+                    }
+                }
+            }
+        val pool = Executors.newFixedThreadPool(LOOKERS)
+        server.use {
+            val id = ids().first()
+            val looks =
+                List(LOOKERS) {
+                    pool.submit<Int> { server.ask("/api/card-pictures/$id", waitMs = 60_000).status }
+                }
+            val until = System.nanoTime() + Duration.ofSeconds(20).toNanos()
+            while (pictures.requests("/png/") == 0) check(System.nanoTime() < until) { "nobody looked" }
+            Thread.sleep(500)
+            assertEquals("here", server.ask("/api/other", waitMs = 10_000).body.lines().first { it == "here" })
+            fetched.countDown()
+            assertEquals(setOf(302), looks.map { it.get(60, TimeUnit.SECONDS) }.toSet())
+        }
+        pool.shutdownNow()
+        assertEquals(1, pictures.requests("/png/"))
+    }
+
+    @Test
+    fun `failures counted by several fetchers at once are all counted`() {
+        val run = PictureRun(topUp = false, total = 1, startedAt = now, listDate = "")
+        List(8) { kotlin.concurrent.thread { repeat(50_000) { run.failed("no") } } }.forEach { it.join() }
+        assertEquals(400_000, run.failures)
+    }
+
     companion object {
+        /** More than the server's threads for slow work. */
+        private const val LOOKERS = 80
         private const val PRINTINGS = 24
         private val WEBP = "RIFF\u0000\u0000\u0000\u0000WEBP".toByteArray()
     }
