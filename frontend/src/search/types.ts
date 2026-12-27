@@ -254,11 +254,3 @@ export interface Vocabulary {
   /** [key, name] of every format with a card that can be played in it */
   formats: [string, string][];
 }
-
-/** One printing in a result list. */
-export interface ResultPrinting {
-  id: string;
-  name: string;
-  set: string;
-  number: string;
-}

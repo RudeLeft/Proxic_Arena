@@ -5,8 +5,8 @@
 // count and suggestion off the page's thread. A search that a newer one
 // replaces before it starts is never run: only the latest is answered.
 
-import { SearchIndex } from "./engine";
-import { SEARCH_FILE_FORMAT, type SearchFile } from "./types";
+import { CONTENT_KEYS, SearchIndex } from "./engine";
+import { DEFAULT_CRITERIA, SEARCH_FILE_FORMAT, type SearchFile } from "./types";
 import { countValues, passes } from "./columns";
 import type { PagePrinting, WorkerAnswer, WorkerAsk } from "./protocol";
 
@@ -108,7 +108,7 @@ function answerLatest(): void {
   latest = null;
   if (ask === null || index === null) return;
   const started = performance.now();
-  const context = index.context(ask.criteria);
+  const context = index.context(ask.criteria, ask.cards);
   const vocabulary = index.vocabulary(ask.criteria);
   const results = index.results(ask.criteria, ask.cards);
   const page: PagePrinting[] = [];
@@ -138,6 +138,9 @@ self.onmessage = (event: MessageEvent<WorkerAsk>) => {
     }
   } else if (ask.type === "suggest" && index !== null) {
     post({ type: "suggestions", id: ask.id, names: index.suggestions(ask.text) });
+  } else if (ask.type === "widest" && index !== null) {
+    const everything = { ...DEFAULT_CRITERIA, lang: "", contentTypes: [...CONTENT_KEYS] };
+    post({ type: "widest", id: ask.id, context: index.context(everything) });
   } else if (ask.type === "counts" && index !== null) {
     const counts = ask.criteria.map((q) => index!.count(q, ask.cards));
     post({ type: "counts", id: ask.id, counts });

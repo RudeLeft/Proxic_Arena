@@ -45,7 +45,7 @@ export const FILTER_KIND: Record<ColumnKey, HeadingFilter["kind"]> = {
 };
 
 /** Common first, as the owner's canvas sorts it. */
-const RARITIES = ["common", "uncommon", "rare", "mythic", "special", "bonus"];
+export const RARITIES = ["common", "uncommon", "rare", "mythic", "special", "bonus"];
 export const rarityRank = (rarity: string | null) => {
   const at = RARITIES.indexOf(rarity ?? "");
   return at < 0 ? RARITIES.length : at;

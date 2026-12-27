@@ -12,7 +12,7 @@ import type {
   WorkerAsk,
 } from "./protocol";
 import type { ColumnKey, HeadingFilters, ValueCount } from "./columns";
-import type { Criteria } from "./types";
+import type { Context, Criteria } from "./types";
 
 export type { Answer, CardFacts, PagePrinting, Ready, Sort };
 
@@ -95,6 +95,14 @@ export class SearchClient {
       this.send({ type: "suggest", id, text });
     });
     return answer.type === "suggestions" ? answer.names : [];
+  }
+
+  /** Spec 0298 -- every filter's count at its widest: nothing picked, every language and kind. */
+  async widest(): Promise<Context | null> {
+    await this.ready;
+    const id = ++this.nextId;
+    const answer = await this.ask(id, { type: "widest", id });
+    return answer.type === "widest" ? answer.context : null;
   }
 
   /** Spec 0292 -- how many cards, or printings, each of [criteria] finds. */

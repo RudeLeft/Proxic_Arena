@@ -21,7 +21,7 @@
 //    had them among the Product / status choices), and there is one more,
 //    "Only cards Arena can play".
 
-import { rarityRank, type ColumnKey } from "./columns";
+import { RARITIES, rarityRank, type ColumnKey } from "./columns";
 import {
   castInteger,
   caseFold,
@@ -37,6 +37,7 @@ import {
   typeKey,
   typeLineFaces,
   typeLineSearchParts,
+  COLOR_BITS,
 } from "./semantics";
 import type { Context, Criteria, FormatStatus, NumberField, SearchFile, Vocabulary } from "./types";
 
@@ -85,10 +86,10 @@ function forEachBit(bits: Bits, each: (p: number) => void): void {
 // -- the Windows app's fixed keys ---------------------------------------------
 
 const COLOR_CHOICES = ["W", "U", "B", "R", "G", "C"] as const;
-const BIT: Record<string, number> = { W: 1, U: 2, B: 4, R: 8, G: 16, C: 32 };
-const WUBRG = 31;
-const WUBRGC = 63;
-const CONTENT_KEYS = ["card", "token", "emblem", "art"] as const;
+/** The five colours, and with Colorless, as COLOR_BITS. */
+const FIVE_COLOURS = 31;
+const EVERY_COLOUR = 63;
+export const CONTENT_KEYS = ["card", "token", "emblem", "art"] as const;
 const GAME_KEYS = ["paper", "arena", "mtgo"] as const;
 /** The file's games bits (server SearchFile.kt GAMES). */
 const GAME_BIT: Record<string, number> = { paper: 1, arena: 2, mtgo: 4 };
@@ -134,7 +135,6 @@ const STATUS_LETTERS: Record<FormatStatus, string> = {
   banned: "b",
   restricted: "r",
 };
-const RARITIES = ["common", "uncommon", "rare", "mythic", "special", "bonus"];
 const NUMBER_FIELDS: NumberField[] = ["cmc", "power", "toughness", "loyalty", "defense"];
 const TEXT_QUOTES = new Set(['"', "\u201c", "\u201d"]);
 /** Scryfall's subtype catalogs and the category each names (Windows authorities.py). */
@@ -395,9 +395,9 @@ export class SearchIndex {
       if (traits & TRAIT.topHeavy) keys |= PROPERTY_BIT.top_heavy!;
       this.properties[p] = keys;
       // A two-faced card's own colours are every face's together (NULL: no back).
-      this.colorsMask[p] = (cards.colors[c]! | (cards.backColors[c] ?? 0)) & WUBRG;
-      this.identityMask[p] = cards.identity[c]! & WUBRG;
-      this.producedMask[p] = cards.produced[c]! & WUBRGC;
+      this.colorsMask[p] = (cards.colors[c]! | (cards.backColors[c] ?? 0)) & FIVE_COLOURS;
+      this.identityMask[p] = cards.identity[c]! & FIVE_COLOURS;
+      this.producedMask[p] = cards.produced[c]! & EVERY_COLOUR;
     }
 
     const stat = (values: (string | null)[]) =>
@@ -519,6 +519,102 @@ export class SearchIndex {
     return n;
   }
 
+  // -- counting cards or printings (spec 0298: Pictures counts cards, the List printings) --
+
+  private units: { keys: Int32Array; own: Int32Array; apart: Int32Array; together: Bits } | null =
+    null;
+
+  /**
+   * What each printing counts as: its card's key, or itself. In the file's order a card's
+   * printings stand together, but for the few [apart] (cards of one name), kept by card.
+   */
+  private unitsOf() {
+    if (this.units) return this.units;
+    const cardKeys = this.keys();
+    const keys = this.cardOf.map((c) => cardKeys[c]!);
+    const runs = new Uint8Array(cardKeys.length);
+    for (let p = 0; p < this.n; p += 1)
+      if (p === 0 || keys[p] !== keys[p - 1]) runs[keys[p]!]! += 1;
+    const together = this.bitsWhere((p) => runs[keys[p]!] === 1);
+    const apart: number[] = [];
+    forEachBit(this.not(together), (p) => apart.push(p));
+    this.units = {
+      keys,
+      own: Int32Array.from({ length: this.n }, (_, p) => p),
+      apart: Int32Array.from(apart.sort((a, b) => keys[a]! - keys[b]! || a - b)),
+      together,
+    };
+    return this.units;
+  }
+
+  /** Call [each] with every printing in [bits] and what it counts as; one card's come together. */
+  private visit(bits: Bits, cards: boolean, each: (p: number, unit: number) => void): void {
+    const { keys, own, apart, together } = this.unitsOf();
+    if (!cards) {
+      forEachBit(bits, (p) => each(p, own[p]!));
+      return;
+    }
+    forEachBit(and(bits, together), (p) => each(p, keys[p]!));
+    for (const p of apart) if (bits[p >>> 5]! & (1 << (p & 31))) each(p, keys[p]!);
+  }
+
+  private readonly thinned = new WeakMap<Bits, Bits>();
+
+  /** [bits] with one printing of each of the file's cards: enough for what its printings share. */
+  private onePrinting(bits: Bits): Bits {
+    const known = this.thinned.get(bits);
+    if (known) return known;
+    const seen = new Uint8Array(this.file.cards.name.length);
+    const one = new Uint32Array(this.words);
+    const { cardOf } = this;
+    forEachBit(bits, (p) => {
+      const c = cardOf[p]!;
+      if (seen[c] === 1) return;
+      seen[c] = 1;
+      one[p >>> 5]! |= 1 << (p & 31);
+    });
+    this.thinned.set(bits, one);
+    return one;
+  }
+
+  /** How many cards, or printings, are in [bits]. */
+  private size(bits: Bits, cards: boolean): number {
+    if (!cards) return popcount(bits);
+    let n = 0;
+    let last = -1;
+    this.visit(this.onePrinting(bits), true, (_, unit) => {
+      if (unit !== last) n += 1;
+      last = unit;
+    });
+    return n;
+  }
+
+  /** How many have each of a few choices (12 at most): [has] gives a printing's as bits. */
+  private choiceCounts(
+    bits: Bits,
+    cards: boolean,
+    choices: number,
+    has: (p: number) => number,
+  ): number[] {
+    const sets = new Int32Array(1 << choices);
+    let last = -1;
+    let held = 0;
+    this.visit(bits, cards, (p, unit) => {
+      if (unit !== last) {
+        sets[held]! += 1;
+        last = unit;
+        held = 0;
+      }
+      held |= has(p);
+    });
+    sets[held]! += 1;
+    const counts = new Array<number>(choices).fill(0);
+    for (let set = 1; set < sets.length; set += 1)
+      if (sets[set])
+        for (let i = 0; i < choices; i += 1) if (set & (1 << i)) counts[i]! += sets[set]!;
+    return counts;
+  }
+
   // -- the filters (Windows _fragments) ------------------------------------------
 
   private fragment(facet: Facet, q: Criteria): Bits {
@@ -549,23 +645,23 @@ export class SearchIndex {
         return this.terms(q.keywords, q.keywordMode, "keyword");
       case "colors": {
         const masks = q.colorScope === "colors" ? this.colorsMask : this.identityMask;
-        const requested = q.colors.filter((c) => c in BIT);
+        const requested = q.colors.filter((c) => c in COLOR_BITS);
         const selected = requested.filter((c) => c !== "C");
         if (selected.length > 0) {
           const want = maskOf(selected);
-          return this.bitsWhere((p) => colorSet(masks[p]!, want, q.colorMode, WUBRG));
+          return this.bitsWhere((p) => colorSet(masks[p]!, want, q.colorMode, FIVE_COLOURS));
         }
         if (requested.includes("C")) return this.bitsWhere((p) => masks[p] === 0);
         return this.universe;
       }
       case "produces": {
-        const selected = q.produces.filter((c) => c in BIT);
+        const selected = q.produces.filter((c) => c in COLOR_BITS);
         if (selected.length === 0) return this.universe;
         const want = maskOf(selected);
         const exact = q.producesMode === "exact";
         return this.bitsWhere((p) => {
           const mask = this.producedMask[p]!;
-          return colorSet(mask, want, q.producesMode, WUBRGC) && (exact || mask !== 0);
+          return colorSet(mask, want, q.producesMode, EVERY_COLOUR) && (exact || mask !== 0);
         });
       }
       case "mana_features":
@@ -623,7 +719,7 @@ export class SearchIndex {
         return this.bitsWhere((p) => this.lang.codes[p] === id);
       }
       case "pips": {
-        const selected = q.pips.map((c) => c.trim().toUpperCase()).filter((c) => c in BIT);
+        const selected = q.pips.map((c) => c.trim().toUpperCase()).filter((c) => c in COLOR_BITS);
         if (selected.length === 0) return this.universe;
         const want = maskOf(selected);
         const threshold = pipThreshold(q.pipMin);
@@ -667,12 +763,20 @@ export class SearchIndex {
     );
   }
 
-  /** How many of [bits] have each of the file's sets of statuses. */
-  private legalityCounts(bits: Bits): Int32Array {
-    const counts = new Int32Array(this.file.legalities.length);
-    forEachBit(bits, (p) => {
-      counts[this.file.printings.legality[p]!]! += 1;
-    });
+  /** How many of [bits] have each of these statuses. */
+  private statusCounts(bits: Bits, cards: boolean, asked: [string, FormatStatus][]): number[] {
+    const legality = this.file.printings.legality;
+    const counts: number[] = [];
+    for (let from = 0; from < asked.length; from += 12) {
+      const some = asked.slice(from, from + 12);
+      const has = new Int32Array(this.file.legalities.length);
+      some.forEach(([format, status], i) =>
+        this.legalitiesWith(format, status).forEach((yes, id) => {
+          if (yes) has[id]! |= 1 << i;
+        }),
+      );
+      counts.push(...this.choiceCounts(bits, cards, some.length, (p) => has[legality[p]!]!));
+    }
     return counts;
   }
 
@@ -833,27 +937,13 @@ export class SearchIndex {
     return this.cardKeys;
   }
 
-  /** How many cards [bits]' printings are of. */
-  private cardsIn(bits: Bits): number {
-    const keys = this.keys();
-    const seen = new Uint8Array(keys.length);
-    let n = 0;
-    forEachBit(bits, (p) => {
-      const key = keys[this.cardOf[p]!]!;
-      if (seen[key] === 0) n += 1;
-      seen[key] = 1;
-    });
-    return n;
-  }
-
   /** Spec 0292 -- how many cards, or printings, [q] finds. */
   count(q: Criteria, cards: boolean): number {
-    const bits = this.filter(q);
-    return cards ? this.cardsIn(bits) : popcount(bits);
+    return this.size(this.filter(q), cards);
   }
 
-  /** The live counts (Windows FacetIndex.context_counts). */
-  context(q: Criteria): Context {
+  /** The live counts (Windows FacetIndex.context_counts): of cards, or of printings. */
+  context(q: Criteria, cards = false): Context {
     const vocabulary = this.vocabulary(q);
     const fragments = this.fragments(q);
     const k = fragments.length;
@@ -866,7 +956,7 @@ export class SearchIndex {
     const relaxed = (facet: Facet, also?: Facet): Bits => {
       if (also === undefined) {
         const i = FACETS.indexOf(facet);
-        return and(prefix[i]!, suffix[i + 1]!);
+        return fragments[i] === this.universe ? base : and(prefix[i]!, suffix[i + 1]!);
       }
       const out = this.universe.slice();
       FACETS.forEach((f, i) => {
@@ -874,6 +964,9 @@ export class SearchIndex {
       });
       return out;
     };
+    /** For what a card's printings share. */
+    const ofCards = (facet: Facet): Bits =>
+      cards ? this.onePrinting(relaxed(facet)) : relaxed(facet);
 
     const typeCounts = (
       facet: Facet,
@@ -881,12 +974,12 @@ export class SearchIndex {
       selected: string[],
       mode: Match,
       kind: "type" | "subtype" | "keyword",
-    ) => this.predictive(relaxed(facet), values, selected, mode, (v) => this.value(kind, v));
+    ) => this.predictive(relaxed(facet), cards, values, selected, mode, (v) => this.value(kind, v));
 
     const setTypeVocab = vocabulary.setTypes.map(([t]) => t).sort(byCaseFold);
     const out: Context = {
       resultCount: popcount(base),
-      cardCount: this.cardsIn(base),
+      cardCount: this.size(base, true),
       cardTypeCounts: typeCounts(
         "card_types",
         vocabulary.cardTypes,
@@ -916,21 +1009,24 @@ export class SearchIndex {
         "keyword",
       ),
       colorCounts: this.colorCounts(
-        relaxed("colors"),
+        ofCards("colors"),
+        cards,
         q.colorScope === "colors" ? this.colorsMask : this.identityMask,
         q.colors,
         q.colorMode,
         false,
       ),
       producesCounts: this.colorCounts(
-        relaxed("produces"),
+        ofCards("produces"),
+        cards,
         this.producedMask,
         q.produces,
         q.producesMode,
         true,
       ),
       layoutCounts: this.codePredictive(
-        relaxed("layouts"),
+        ofCards("layouts"),
+        cards,
         this.layout,
         vocabulary.layouts.map(([l]) => l),
         q.layouts,
@@ -938,6 +1034,7 @@ export class SearchIndex {
       ),
       rarityCounts: this.codePredictive(
         relaxed("rarities"),
+        cards,
         this.rarity,
         vocabulary.rarities,
         q.rarities,
@@ -945,6 +1042,7 @@ export class SearchIndex {
       ),
       setTypeCounts: this.codePredictive(
         relaxed("set_types"),
+        cards,
         this.setType,
         setTypeVocab,
         q.setTypes ?? [],
@@ -952,35 +1050,41 @@ export class SearchIndex {
       ),
       setCounts: this.codePredictive(
         relaxed("set_codes"),
+        cards,
         this.setCode,
         vocabulary.sets.map(([code]) => code),
         q.setCodes ?? [],
         "any",
       ),
       manaFeatureCounts: this.propertyCounts(
-        relaxed("mana_features"),
+        ofCards("mana_features"),
+        cards,
         MANA_FEATURE_KEYS,
         q.manaFeatures,
         q.manaFeatureMode,
       ),
       specialPropertyCounts: this.propertyCounts(
-        relaxed("special_properties"),
+        ofCards("special_properties"),
+        cards,
         SPECIAL_PROPERTY_KEYS,
         q.specialProperties,
         q.specialPropertyMode,
       ),
       statusPropertyCounts: this.propertyCounts(
         relaxed("status_properties"),
+        cards,
         STATUS_PROPERTY_KEYS,
         q.statusProperties,
         q.statusPropertyMode,
       ),
-      contentCounts: this.codeCounts(relaxed("content"), this.content, CONTENT_KEYS),
-      gameCounts: this.gameCounts(relaxed("games", "paper")),
-      releaseYearCounts: nonZero(this.codeCounts(relaxed("released"), this.year, this.year.values)),
+      contentCounts: this.codeCounts(ofCards("content"), cards, this.content, CONTENT_KEYS),
+      gameCounts: this.gameCounts(relaxed("games", "paper"), cards),
+      releaseYearCounts: nonZero(
+        this.codeCounts(relaxed("released"), cards, this.year, this.year.values),
+      ),
       numericRanges: { cmc: null, power: null, toughness: null, loyalty: null, defense: null },
       numericApplicability: { cmc: 0, power: 0, toughness: 0, loyalty: 0, defense: 0 },
-      pipCounts: this.pipCounts(relaxed("pips"), q.pips, q.pipMin, q.pipMode),
+      pipCounts: this.pipCounts(ofCards("pips"), cards, q.pips, q.pipMin, q.pipMode),
       englishCount: 0,
       allLanguageCount: 0,
       playableCount: 0,
@@ -988,35 +1092,42 @@ export class SearchIndex {
       formatStatusCounts: { playable: 0, banned: 0, restricted: 0 },
       gameChangerCounts: { any: 0, none: 0, only: 0 },
     };
-    const legality = this.legalityCounts(relaxed("format"));
-    const inFormat = (format: string, status: FormatStatus) =>
-      this.legalitiesWith(format, status).reduce((n, has, i) => (has ? n + legality[i]! : n), 0);
-    for (const [key] of vocabulary.formats) out.formatCounts[key] = inFormat(key, q.fmtStatus);
+    const inFormat = this.statusCounts(relaxed("format"), cards, [
+      ...vocabulary.formats.map(([key]): [string, FormatStatus] => [key, q.fmtStatus]),
+      ...(q.fmt === null
+        ? []
+        : FORMAT_STATUSES.map((status): [string, FormatStatus] => [q.fmt!, status])),
+    ]);
+    vocabulary.formats.forEach(([key], i) => (out.formatCounts[key] = inFormat[i]!));
     if (q.fmt !== null)
-      for (const status of FORMAT_STATUSES)
-        out.formatStatusCounts[status] = inFormat(q.fmt, status);
+      FORMAT_STATUSES.forEach(
+        (status, i) => (out.formatStatusCounts[status] = inFormat[vocabulary.formats.length + i]!),
+      );
     const anyChanger = relaxed("game_changers");
     this.gameChangers ??= this.makeFragment("game_changers", { ...q, gameChangers: "only" });
-    const any = popcount(anyChanger);
-    const only = popcount(and(anyChanger, this.gameChangers));
-    out.gameChangerCounts = { any, none: any - only, only };
+    out.gameChangerCounts = {
+      any: this.size(anyChanger, cards),
+      none: this.size(and(anyChanger, this.not(this.gameChangers)), cards),
+      only: this.size(and(anyChanger, this.gameChangers), cards),
+    };
     for (const field of NUMBER_FIELDS) {
-      const [bounds, applicable] = this.numeric(relaxed(field), field);
+      const [bounds, applicable] = this.numeric(ofCards(field), cards, field);
       out.numericRanges[field] = bounds;
       out.numericApplicability[field] = applicable;
     }
     const languages = relaxed("lang");
-    out.allLanguageCount = popcount(languages);
+    out.allLanguageCount = this.size(languages, cards);
     this.english ??= this.makeFragment("lang", { ...q, lang: "en" });
-    out.englishCount = popcount(and(languages, this.english));
+    out.englishCount = this.size(and(languages, this.english), cards);
     this.playable ??= this.makeFragment("playable", { ...q, onlyPlayable: true });
-    out.playableCount = popcount(and(relaxed("playable"), this.playable));
+    out.playableCount = this.size(and(relaxed("playable"), this.playable), cards);
     return out;
   }
 
   /** Windows _predictive for a type, subtype or mechanic list. */
   private predictive(
     relaxed: Bits,
+    cards: boolean,
     vocabulary: string[],
     selected: string[],
     mode: Match,
@@ -1024,202 +1135,259 @@ export class SearchIndex {
   ): Record<string, number> {
     const keys = [...new Set(vocabulary.filter(Boolean))];
     const allowed = new Set(keys);
-    const sel = selected.filter((v) => allowed.has(v));
-    const result: Record<string, number> = {};
-    if (mode === "all") {
-      const base = relaxed.slice();
-      for (const v of sel) andInto(base, value(v).bits);
-      for (const key of keys) result[key] = this.countCards(base, value(key).cards);
-    } else if (mode === "none") {
-      const noSel = relaxed.slice();
-      for (const v of sel) andInto(noSel, this.not(value(v).bits));
-      const total = popcount(noSel);
-      for (const key of keys) result[key] = total - this.countCards(noSel, value(key).cards);
-    } else {
-      for (const key of keys) result[key] = this.countCards(relaxed, value(key).cards);
-    }
-    return result;
+    let base = relaxed;
+    if (mode !== "any")
+      for (const v of selected)
+        if (allowed.has(v))
+          base = and(base, mode === "all" ? value(v).bits : this.not(value(v).bits));
+    const total = this.size(base, cards);
+    const count = cards
+      ? this.cardCounter(base, mode === "none")
+      : (of: Int32Array) => this.countCards(base, of);
+    return Object.fromEntries(
+      keys.map((key) => {
+        const n = count(value(key).cards);
+        return [key, mode === "none" ? total - n : n];
+      }),
+    );
+  }
+
+  /**
+   * How many cards of a value's list are in [bits]. [whole]: only the ones with nothing else
+   * there, as taking the value away leaves a card by any other printing of it.
+   */
+  private cardCounter(bits: Bits, whole: boolean): (of: Int32Array) => number {
+    const keys = this.keys();
+    const there = new Uint8Array(keys.length);
+    forEachBit(this.onePrinting(bits), (p) => {
+      there[this.cardOf[p]!] = 1;
+    });
+    // The file's cards that Scryfall has as one share a key.
+    const sharing = new Uint8Array(keys.length);
+    for (let c = 0; c < keys.length; c += 1) if (there[c]) sharing[keys[c]!]! += 1;
+    const seen = new Int32Array(keys.length);
+    const had = new Uint8Array(keys.length);
+    let asked = 0;
+    return (of) => {
+      asked += 1;
+      let n = 0;
+      for (const c of of) {
+        if (there[c] === 0) continue;
+        const key = keys[c]!;
+        if (seen[key] !== asked) {
+          seen[key] = asked;
+          had[key] = 0;
+        }
+        had[key]! += 1;
+        if (had[key] === (whole ? sharing[key] : 1)) n += 1;
+      }
+      return n;
+    };
   }
 
   /** Windows _predictive for a value each printing has one of (layout, rarity, set type, set). */
   private codePredictive(
     relaxed: Bits,
+    cards: boolean,
     codes: Codes,
     vocabulary: string[],
     selected: string[],
     mode: string,
   ): Record<string, number> {
     const keys = [...new Set(vocabulary.filter(Boolean))];
+    // Any: each value's own printings (Layout offers Any and None only; the rest are Any).
+    if (mode !== "none") return this.codeCounts(relaxed, cards, codes, keys);
     const allowed = new Set(keys);
     const sel = new Set(selected.filter((v) => allowed.has(v)).map((v) => codes.id(v) ?? -2));
-    const result: Record<string, number> = {};
-    if (mode === "none") {
-      const counts = new Int32Array(codes.values.length);
-      let total = 0;
-      forEachBit(relaxed, (p) => {
-        const code = codes.codes[p]!;
-        if (sel.has(code)) return;
-        total += 1;
-        if (code >= 0) counts[code]! += 1;
-      });
-      for (const key of keys) {
-        const id = codes.id(key);
-        result[key] = total - (id === undefined ? 0 : counts[id]!);
+    // How many have nothing but each value: the rest are left without it.
+    const only = new Int32Array(codes.values.length);
+    let total = 0;
+    let last = -1;
+    let code = -1;
+    const done = () => {
+      if (code >= 0) only[code]! += 1;
+    };
+    this.visit(relaxed, cards, (p, unit) => {
+      const own = codes.codes[p]!;
+      if (sel.has(own)) return;
+      if (unit === last) {
+        if (own !== code) code = -1;
+        return;
       }
-      return result;
-    }
-    // Any: each value's own printings (Layout offers Any and None only; the rest are Any).
-    const counts = this.codeCounts(relaxed, codes, keys);
-    for (const key of keys) result[key] = counts[key]!;
-    return result;
+      done();
+      total += 1;
+      last = unit;
+      code = own;
+    });
+    done();
+    return Object.fromEntries(
+      keys.map((key) => {
+        const id = codes.id(key);
+        return [key, total - (id === undefined ? 0 : only[id]!)];
+      }),
+    );
   }
 
-  private codeCounts(bits: Bits, codes: Codes, keys: readonly string[]): Record<string, number> {
+  private codeCounts(
+    bits: Bits,
+    cards: boolean,
+    codes: Codes,
+    keys: readonly string[],
+  ): Record<string, number> {
     const counts = new Int32Array(codes.values.length);
-    forEachBit(bits, (p) => {
+    const last = new Int32Array(codes.values.length).fill(-1);
+    this.visit(bits, cards, (p, unit) => {
       const code = codes.codes[p]!;
-      if (code >= 0) counts[code]! += 1;
+      if (code < 0 || last[code] === unit) return;
+      last[code] = unit;
+      counts[code]! += 1;
     });
-    const result: Record<string, number> = {};
-    for (const key of keys) {
-      const id = codes.id(key);
-      result[key] = id === undefined ? 0 : counts[id]!;
-    }
-    return result;
+    return Object.fromEntries(
+      keys.map((key) => {
+        const id = codes.id(key);
+        return [key, id === undefined ? 0 : counts[id]!];
+      }),
+    );
   }
 
-  private gameCounts(bits: Bits): Record<string, number> {
-    const counts = [0, 0, 0];
-    forEachBit(bits, (p) => {
-      const g = this.games[p]!;
-      if (g & 1) counts[0]! += 1;
-      if (g & 2) counts[1]! += 1;
-      if (g & 4) counts[2]! += 1;
-    });
-    return { paper: counts[0]!, arena: counts[1]!, mtgo: counts[2]! };
+  private gameCounts(bits: Bits, cards: boolean): Record<string, number> {
+    const counts = this.choiceCounts(bits, cards, GAME_KEYS.length, (p) => this.games[p]!);
+    return Object.fromEntries(GAME_KEYS.map((key, i) => [key, counts[i]!]));
   }
 
   private propertyCounts(
     relaxed: Bits,
+    cards: boolean,
     keys: readonly string[],
     selected: string[],
     mode: Match,
   ): Record<string, number> {
-    const masks = keys.map((key) => PROPERTY_BIT[key]!);
-    const sel = selected.filter((v) => keys.includes(v)).map((key) => PROPERTY_BIT[key]!);
-    const counts = new Int32Array(keys.length);
-    let total = 0;
-    forEachBit(relaxed, (p) => {
-      const has = this.properties[p]!;
-      if (mode === "all" && !sel.every((m) => has & m)) return;
-      if (mode === "none" && sel.some((m) => has & m)) return;
-      total += 1;
-      masks.forEach((m, i) => {
-        if (has & m) counts[i]! += 1;
-      });
+    const sel = selected
+      .filter((v) => keys.includes(v))
+      .reduce((mask, key) => mask | PROPERTY_BIT[key]!, 0);
+    // A printing's own properties give its choices.
+    const has = Uint8Array.from({ length: PROPERTY_BIT.top_heavy! * 2 }, (_, own) => {
+      if (mode === "all" && (own & sel) !== sel) return 0;
+      if (mode === "none" && (own & sel) !== 0) return 0;
+      return keys.reduce(
+        (choices, key, i) =>
+          ((own & PROPERTY_BIT[key]!) !== 0) !== (mode === "none") ? choices | (1 << i) : choices,
+        0,
+      );
     });
-    const result: Record<string, number> = {};
-    keys.forEach((key, i) => {
-      result[key] = mode === "none" ? total - counts[i]! : counts[i]!;
-    });
-    return result;
+    const { properties } = this;
+    const counts = this.choiceCounts(relaxed, cards, keys.length, (p) => has[properties[p]!]!);
+    return Object.fromEntries(keys.map((key, i) => [key, counts[i]!]));
   }
 
   /** Windows _color_counts: each colour added to what is picked. */
   private colorCounts(
     relaxed: Bits,
+    cards: boolean,
     masks: Uint8Array,
     selected: string[],
     mode: ColorMode,
     produced: boolean,
   ): Record<string, number> {
-    const picked = selected.filter((c) => c in BIT);
-    const counts = [0, 0, 0, 0, 0, 0];
-    const members = produced ? WUBRGC : WUBRG;
+    const picked = selected.filter((c) => c in COLOR_BITS);
+    const members = produced ? EVERY_COLOUR : FIVE_COLOURS;
     const targets = COLOR_CHOICES.map((candidate) => {
       const target = new Set([...picked, candidate]);
       const onlyC = !produced && target.size === 1 && target.has("C");
       const real = maskOf([...target].filter((c) => c !== "C" || produced));
-      return { onlyC, real, has: candidate === "C" && !produced ? 0 : BIT[candidate]! };
+      return { onlyC, real, has: candidate === "C" && !produced ? 0 : COLOR_BITS[candidate]! };
     });
-    forEachBit(relaxed, (p) => {
-      const mask = masks[p]!;
-      targets.forEach((t, i) => {
-        let match: boolean;
-        if (t.onlyC) match = mask === 0;
-        else if (mode === "includes") match = (mask & t.real) === t.real;
-        else if (mode === "exact") match = (mask & members) === (t.real & members);
-        else match = (mask & members & ~t.real) === 0 && (!produced || mask !== 0);
-        if (match && mode === "within") match = t.has === 0 ? mask === 0 : (mask & t.has) !== 0;
-        if (match) counts[i]! += 1;
-      });
-    });
-    return Object.fromEntries(COLOR_CHOICES.map((c, i) => [c, counts[i]!]));
+    const matches = (t: (typeof targets)[number], mask: number): boolean => {
+      if (t.onlyC) return mask === 0;
+      if (mode === "includes") return (mask & t.real) === t.real;
+      if (mode === "exact") return (mask & members) === (t.real & members);
+      return (
+        (mask & members & ~t.real) === 0 &&
+        (!produced || mask !== 0) &&
+        (t.has === 0 ? mask === 0 : (mask & t.has) !== 0)
+      );
+    };
+    // A printing's colours give its choices.
+    const has = Uint8Array.from({ length: EVERY_COLOUR + 1 }, (_, mask) =>
+      targets.reduce((choices, t, i) => (matches(t, mask) ? choices | (1 << i) : choices), 0),
+    );
+    return byColour(
+      this.choiceCounts(relaxed, cards, COLOR_CHOICES.length, (p) => has[masks[p]!]!),
+    );
   }
 
   /** Windows _predict_pips: each colour added to what is picked, at the Minimum. */
   private pipCounts(
     relaxed: Bits,
+    cards: boolean,
     selected: string[],
     minimum: number | null,
     mode: Match,
   ): Record<string, number> {
-    const picked = maskOf(selected.map((c) => c.toUpperCase()).filter((c) => c in BIT));
+    const picked = maskOf(selected.map((c) => c.toUpperCase()).filter((c) => c in COLOR_BITS));
     const threshold = pipThreshold(minimum);
-    const counts = [0, 0, 0, 0, 0, 0];
-    forEachBit(relaxed, (p) => {
-      const c = this.cardOf[p]!;
-      const shown = this.pipShown[c]!;
-      COLOR_CHOICES.forEach((candidate, i) => {
-        const bit = BIT[candidate]!;
-        const wanted = picked | bit;
-        if (mode === "none") {
-          if ((wanted & shown) === 0) counts[i]! += 1;
-          return;
-        }
-        let counted: number;
-        if (mode === "any") {
-          // Measured alone: a picked colour's symbols cannot help the candidate reach the Minimum.
-          if ((shown & bit) === 0) return;
-          counted = bit;
-        } else {
-          if ((wanted & shown) !== wanted) return;
-          counted = wanted;
-        }
-        if (threshold > 1) {
-          let n = 0;
-          for (let k = this.symbolStart[c]!; k < this.symbolStart[c + 1]!; k += 1)
-            if (this.symbols[k]! & counted) n += 1;
-          if (n < threshold) return;
-        }
-        counts[i]! += 1;
-      });
-    });
-    return Object.fromEntries(COLOR_CHOICES.map((c, i) => [c, counts[i]!]));
+    // A cost's colours give its choices, but for the Minimum. Under Any a colour is measured
+    // alone: a picked colour's symbols cannot help it reach the Minimum.
+    const wanted = COLOR_CHOICES.map((c) =>
+      mode === "any" ? COLOR_BITS[c]! : picked | COLOR_BITS[c]!,
+    );
+    const has = Uint8Array.from({ length: EVERY_COLOUR + 1 }, (_, shown) =>
+      wanted.reduce(
+        (choices, want, i) =>
+          (mode === "none" ? (want & shown) === 0 : (want & shown) === want)
+            ? choices | (1 << i)
+            : choices,
+        0,
+      ),
+    );
+    const enough = (c: number, choices: number): number => {
+      let left = choices;
+      for (let i = 0; i < wanted.length; i += 1) {
+        if (!(choices & (1 << i))) continue;
+        let n = 0;
+        for (let k = this.symbolStart[c]!; k < this.symbolStart[c + 1]!; k += 1)
+          if (this.symbols[k]! & wanted[i]!) n += 1;
+        if (n < threshold) left &= ~(1 << i);
+      }
+      return left;
+    };
+    const { cardOf, pipShown } = this;
+    const counted = mode !== "none" && threshold > 1;
+    return byColour(
+      this.choiceCounts(relaxed, cards, COLOR_CHOICES.length, (p) => {
+        const c = cardOf[p]!;
+        const choices = has[pipShown[c]!]!;
+        return counted && choices ? enough(c, choices) : choices;
+      }),
+    );
   }
 
-  /** The range a number filter can still find, and how many printings have the number. */
-  private numeric(relaxed: Bits, field: NumberField): [[number, number] | null, number] {
-    const cards = this.file.cards;
+  /** The range a number filter can still find, and how many have the number. */
+  private numeric(
+    relaxed: Bits,
+    cards: boolean,
+    field: NumberField,
+  ): [[number, number] | null, number] {
+    const { hasManaCost } = this.file.cards;
     const front = this.stats[field];
     const back = field === "cmc" ? null : this.backStats[field];
     let low = Infinity;
     let high = -Infinity;
     let applicable = 0;
-    forEachBit(relaxed, (p) => {
+    let last = -1;
+    this.visit(relaxed, cards, (p, unit) => {
       const c = this.cardOf[p]!;
       const a = front[c]!;
       const b = back === null ? NaN : back[c]!;
-      if (!Number.isNaN(a)) {
-        low = Math.min(low, a);
-        high = Math.max(high, a);
-      }
-      if (!Number.isNaN(b)) {
-        low = Math.min(low, b);
-        high = Math.max(high, b);
-      }
-      if (field === "cmc" ? cards.hasManaCost[c] === 1 : !Number.isNaN(a) || !Number.isNaN(b))
+      if (a < low) low = a;
+      if (a > high) high = a;
+      if (b < low) low = b;
+      if (b > high) high = b;
+      if (unit === last) return;
+      if (field === "cmc" ? hasManaCost[c] === 1 : !Number.isNaN(a) || !Number.isNaN(b)) {
         applicable += 1;
+        last = unit;
+      }
     });
     return [low === Infinity ? null : [low, high], applicable];
   }
@@ -1388,10 +1556,12 @@ export class SearchIndex {
   }
 
   private formatsIn(inScope: Bits): [string, string][] {
-    const counts = this.legalityCounts(inScope);
-    return this.formats.filter(([key]) =>
-      this.legalitiesWith(key, "playable").some((has, i) => has && counts[i]! > 0),
+    const counts = this.statusCounts(
+      inScope,
+      false,
+      this.formats.map(([key]) => [key, "playable"]),
     );
+    return this.formats.filter((_, i) => counts[i]! > 0);
   }
 
   /** Every subtype catalog value by its key, with the categories that name it. */
@@ -1674,7 +1844,7 @@ export interface PagePrinting {
   /** The rules text as the file holds it: folded for searching, never shown. */
   foldedRules: string;
   cmc: number;
-  /** Of either face, as letters in WUBRG order. */
+  /** Of either face, as letters in FIVE_COLOURS order. */
   colors: string;
   keywords: string[];
   power: string | null;
@@ -1716,7 +1886,7 @@ function observedLeftPhrase(typeLine: string, candidate: string): string | null 
 }
 
 function maskOf(colors: readonly string[]): number {
-  return colors.reduce((mask, c) => mask | (BIT[c] ?? 0), 0);
+  return colors.reduce((mask, c) => mask | (COLOR_BITS[c] ?? 0), 0);
 }
 
 /** Windows _color_set: includes / exact / within over a colour mask. */
@@ -1725,6 +1895,9 @@ function colorSet(mask: number, want: number, mode: ColorMode, members: number):
   if (mode === "exact") return (mask & members) === (want & members);
   return (mask & members & ~want) === 0;
 }
+
+const byColour = (counts: number[]): Record<string, number> =>
+  Object.fromEntries(COLOR_CHOICES.map((c, i) => [c, counts[i]!]));
 
 function pad4(year: number): string {
   return String(year).padStart(4, "0");

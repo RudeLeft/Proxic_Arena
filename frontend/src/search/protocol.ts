@@ -25,6 +25,8 @@ export type WorkerAsk =
       limit: number;
     }
   | { type: "suggest"; id: number; text: string }
+  /** Spec 0298 -- every filter's count with nothing picked, in every language and kind. */
+  | { type: "widest"; id: number }
   /** Spec 0292 -- how many cards, or printings, each of these searches finds. */
   | { type: "counts"; id: number; criteria: Criteria[]; cards: boolean }
   | {
@@ -69,6 +71,7 @@ export type WorkerAnswer =
   | Answer
   | { type: "suggestions"; id: number; names: string[] }
   | { type: "counts"; id: number; counts: number[] }
+  | { type: "widest"; id: number; context: Context }
   | { type: "failed"; status: number }
   /** The card file arriving: bytes so far, of [total] (the gzipped size, as the server sends it). */
   | { type: "progress"; received: number; total: number }

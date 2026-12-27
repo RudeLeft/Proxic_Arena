@@ -1,14 +1,14 @@
 // Spec 0273 -- every live count is what picking the choice returns
 // (differential: the count is checked against the search the pick makes),
 // from the Search's real opening settings and from 40 of the Windows
-// searches; and the either-face and word traps by name.
+// searches, in printings (the List) and in cards (Pictures, spec 0298); and
+// the either-face and word traps by name.
 
 import { describe, expect, it } from "vitest";
 import { searchFile, testIndex, windowsExpected } from "./testdata";
 import { DEFAULT_CRITERIA, type Criteria, type Match } from "./types";
 
 const index = testIndex();
-const count = (q: Criteria) => index.results(q).length;
 const camel = (key: string) => key.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
 const BIT: Record<string, number> = { W: 1, U: 2, B: 4, R: 8, G: 16, C: 32 };
 
@@ -45,12 +45,16 @@ function pick(q: Criteria, key: ListKey, mode: Match, value: string): Criteria {
   return { ...q, [key]: mode === "any" ? [value] : [...picked.filter((v) => v !== value), value] };
 }
 
-describe("every count is what picking it returns", () => {
+describe.each([
+  ["printings", false],
+  ["cards", true],
+] as const)("every count is what picking it returns, in %s", (_, cards) => {
+  const count = (q: Criteria) => index.results(q, cards).length;
   starts.forEach(([name, q]) => {
     it(name, () => {
-      const context = index.context(q);
+      const context = index.context(q, cards);
       const vocabulary = index.vocabulary(q);
-      expect(context.resultCount).toBe(count(q));
+      expect(context.resultCount).toBe(index.results(q).length);
       expect(context.cardCount).toBe(index.results(q, true).length);
 
       const lists: [ListKey, Match, Record<string, number>][] = [
@@ -77,7 +81,7 @@ describe("every count is what picking it returns", () => {
       }
       for (const format of ["commander", "vintage"]) {
         const inFormat = { ...q, fmt: format };
-        const counts = index.context(inFormat);
+        const counts = index.context(inFormat, cards);
         for (const [key, n] of Object.entries(counts.formatCounts))
           expect(n, key).toBe(count({ ...q, fmt: key }));
         for (const status of ["playable", "banned", "restricted"] as const)
@@ -120,13 +124,14 @@ describe("every count is what picking it returns", () => {
         const mode = key === "colors" ? q.colorMode : q.producesMode;
         const picked = q[key] as string[];
         for (const [colour, n] of Object.entries(counts)) {
-          const found = [...index.results({ ...q, [key]: [...new Set([...picked, colour])] })];
+          const found = index.results({ ...q, [key]: [...new Set([...picked, colour])] });
           const has = (p: number) =>
             colour === "C" && kind !== "produced"
               ? maskOf(p, kind) === 0
               : (maskOf(p, kind) & BIT[colour]!) !== 0;
           expect(n, `${key} ${colour}`).toBe(
-            mode === "within" ? found.filter(has).length : found.length,
+            (cards ? index.onePerCard(found) : found).filter((p) => mode !== "within" || has(p))
+              .length,
           );
         }
       }
