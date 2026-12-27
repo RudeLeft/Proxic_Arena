@@ -48,3 +48,38 @@ internal fun pictureFor(
     val own = if (set != null && number != null) art[printingKey(entry.frontFaceName, set, number)] else null
     return own ?: art[entry.frontFaceName.lowercase()]
 }
+
+/** A picture's extension, as frontNameOf drops it. */
+internal val PICTURE_EXTENSION = Regex("\\.(png|jpe?g|webp)$", RegexOption.IGNORE_CASE)
+
+/**
+ * `real_cards/Reckless Stormseeker [MID].png` -> `reckless stormseeker`
+ *
+ * The art is filed under the FRONT face name with the set
+ * stripped, which is how the exporter writes it and how a deck
+ * entry finds its image.
+ *
+ * Internal rather than private so the Mechanics Lab corpus check
+ * (P6-AS) maps art by THIS rule, not by a copy of it that could
+ * drift.
+ */
+internal fun frontNameOf(member: String): String =
+    member
+        .substringAfterLast('/')
+        // Spec 0051: a JPEG, and an art crop (art_crops/), are named alike.
+        .replace(PICTURE_EXTENSION, "")
+        .substringBeforeLast(" [")
+        .trim()
+        .lowercase(Locale.ROOT)
+
+/**
+ * Spec 0114 -- the card a picture is for, as the player wrote it:
+ * `real_cards/Reckless Stormseeker [MID].png` -> `Reckless Stormseeker`.
+ * A problem names the card, never the file inside the deck file.
+ */
+internal fun pictureName(member: String): String =
+    member
+        .substringAfterLast('/')
+        .replace(PICTURE_EXTENSION, "")
+        .substringBeforeLast(" [")
+        .trim()
