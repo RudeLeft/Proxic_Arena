@@ -11,21 +11,21 @@ import { StrictMode } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Hall } from "./hall";
-import { EMPTY_LOBBY, type LobbyState, type Standings } from "./lobby";
-import { forgetKept } from "./early/kept";
+import { EMPTY_LOBBY, type LobbyState, type Standings } from "../lobby";
+import { forgetKept } from "../early/kept";
 
 const held = vi.hoisted(() => ({ lobby: {} as LobbyState }));
 
-vi.mock("./AuthContext", () => ({
+vi.mock("../AuthContext", () => ({
   useAuth: () => ({
     state: { status: "authenticated", user: { userId: "u-me", displayName: "Me" } },
   }),
 }));
-vi.mock("./shell/LobbyConnection", () => ({
+vi.mock("../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: held.lobby, setLobby: () => {}, send: () => {} }),
 }));
 
-import HallPage from "./hall/HallPage";
+import HallPage from "./HallPage";
 
 const hall = (season: number): Hall => ({
   season: {

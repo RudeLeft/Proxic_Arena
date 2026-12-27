@@ -12,7 +12,7 @@ import { rowLine, savedSize } from "../DecksPage";
 import { seasonFacts } from "../hall/seasonFacts";
 import { ordinalNumber, ordinalWord } from "../base/words";
 
-const css = readFileSync(join(__dirname, "..", "hallChips.css"), "utf-8").replace(
+const css = readFileSync(join(__dirname, "..", "hall/hallChips.css"), "utf-8").replace(
   /\/\*[\s\S]*?\*\//g,
   "",
 );

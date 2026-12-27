@@ -3,8 +3,8 @@
 import { memo, useState, type ReactNode } from "react";
 import { arrowKeys } from "../ui/arrowKeys";
 import { Avatar } from "../ui/avatars";
-import type { Hall, HallLatest, HallRecord, HallRivalry, HallSeason } from "../hall";
-import { Glyph } from "../hallSymbols";
+import type { Hall, HallLatest, HallRecord, HallRivalry, HallSeason } from "./hall";
+import { Glyph } from "./hallSymbols";
 import { ICON } from "../ui/pictureSizes";
 import { BLANK, type People } from "../base/people";
 import { countWords, signed } from "../base/words";

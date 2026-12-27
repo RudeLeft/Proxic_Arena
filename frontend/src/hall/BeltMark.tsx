@@ -4,7 +4,7 @@
 
 // Spec 0031 — the owner's own belt drawing, its line thickened and its
 // plates filled so it reads at this size (the Hall keeps the big belt).
-import belt from "./assets/trophies/belt-mark.webp";
+import belt from "../assets/trophies/belt-mark.webp";
 
 export function BeltMark() {
   return (

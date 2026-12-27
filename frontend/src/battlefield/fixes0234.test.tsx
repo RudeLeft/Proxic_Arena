@@ -25,7 +25,7 @@ import { pileNote } from "./GameScreen";
 import { ChatPanel } from "../LobbyChat";
 import { EMPTY_LOBBY } from "../lobby";
 import { FitName } from "../ui/FitName";
-import { BeltMark } from "../BeltMark";
+import { BeltMark } from "../hall/BeltMark";
 import { Avatar } from "../ui/avatars";
 
 const read = (path: string) =>

@@ -12,7 +12,7 @@
 // administrator, the Discord panel (spec 0156) shown too.
 
 import { test, expect, type Page } from "@playwright/test";
-import { BADGES } from "../src/hallBadges";
+import { BADGES } from "../src/hall/hallBadges";
 import { section, secondPassword, secondUser, signIn, signInAs } from "./helpers";
 
 /** The page fits its window: nothing to scroll, across or down. */

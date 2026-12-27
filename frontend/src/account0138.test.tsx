@@ -32,7 +32,7 @@ vi.mock("./shell/LobbyConnection", () => ({
 import { AccountPage, DISPLAY_NAME_HINT } from "./AccountPage";
 import { AVATARS } from "./ui/avatars";
 import { earlyPageFor } from "./early/earlyPages";
-import type { Hall } from "./hall";
+import type { Hall } from "./hall/hall";
 
 const me = { userId: "u-pat", email: "pat@example.com", displayName: "Pat", role: "PLAYER" };
 

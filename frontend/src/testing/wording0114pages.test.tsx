@@ -56,7 +56,7 @@ import { Avatar } from "../ui/avatars";
 import DecksPage from "../DecksPage";
 import { shareDeck } from "../decks";
 import HallPage from "../hall/HallPage";
-import type { Hall } from "../hall";
+import type { Hall } from "../hall/hall";
 import { JoinPage } from "../JoinPage";
 import { ChatPanel } from "../LobbyChat";
 import LobbyPage from "../LobbyPage";

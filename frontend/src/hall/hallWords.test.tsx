@@ -5,21 +5,21 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Hall } from "./hall";
-import { forgetKept } from "./early/kept";
-import { EMPTY_LOBBY, type LobbyState } from "./lobby";
-import { hallOf, qualifyingRow, rankedRow, recordOf } from "./testing/test-hall";
+import { forgetKept } from "../early/kept";
+import { EMPTY_LOBBY, type LobbyState } from "../lobby";
+import { hallOf, qualifyingRow, rankedRow, recordOf } from "../testing/test-hall";
 
 const held: { lobby: LobbyState } = vi.hoisted(() => ({ lobby: {} as LobbyState }));
-vi.mock("./AuthContext", () => ({
+vi.mock("../AuthContext", () => ({
   useAuth: () => ({
     state: { status: "authenticated", user: { userId: "u-pat", displayName: "Pat" } },
   }),
 }));
-vi.mock("./shell/LobbyConnection", () => ({
+vi.mock("../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: held.lobby, setLobby: () => {}, send: () => {} }),
 }));
 
-import HallPage from "./hall/HallPage";
+import HallPage from "./HallPage";
 
 const NOW = Date.parse("2026-12-15T12:00:00Z");
 const pat = { userId: "u-pat", displayName: "Pat" };

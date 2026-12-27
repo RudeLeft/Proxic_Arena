@@ -2,7 +2,7 @@
 // order. Its own module, so the Lobby and Admin, which use the Belt's words,
 // don't download the catalogue.
 
-import { gameDate } from "./base/dates";
+import { gameDate } from "../base/dates";
 import {
   type HallBadgeHolder,
   type HallProgress,

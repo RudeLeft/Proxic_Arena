@@ -10,16 +10,16 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AuthState } from "./auth";
-import { EMPTY_LOBBY, type LobbyState } from "./lobby";
-import { forgetKept } from "./early/kept";
+import type { AuthState } from "../auth";
+import { EMPTY_LOBBY, type LobbyState } from "../lobby";
+import { forgetKept } from "../early/kept";
 
 const held: { auth: AuthState; lobby: LobbyState } = vi.hoisted(() => ({
   auth: { status: "loading" },
   lobby: {} as LobbyState,
 }));
 
-vi.mock("./AuthContext", () => ({
+vi.mock("../AuthContext", () => ({
   useAuth: () => ({
     state: held.auth,
     signIn: () => Promise.resolve(null),
@@ -30,17 +30,17 @@ vi.mock("./AuthContext", () => ({
   }),
   RequireAuth: ({ children }: { children: unknown }) => children,
 }));
-vi.mock("./shell/LobbyConnection", () => ({
+vi.mock("../shell/LobbyConnection", () => ({
   LobbyConnectionProvider: ({ children }: { children: unknown }) => children,
   useLobbyConnection: () => ({ lobby: held.lobby, setLobby: () => {}, send: () => {} }),
 }));
 
-import HallPage from "./hall/HallPage";
-import { placeTip } from "./hall/RatingHelp";
+import HallPage from "./HallPage";
+import { placeTip } from "./RatingHelp";
 import type { Hall, HallRecord } from "./hall";
-import { lastGameText, recordDetail } from "./hall/recordWords";
-import { standingText } from "./hall/seasonFacts";
-import { peopleOf } from "./base/people";
+import { lastGameText, recordDetail } from "./recordWords";
+import { standingText } from "./seasonFacts";
+import { peopleOf } from "../base/people";
 
 const DAY = 86_400_000;
 const NOW = Date.parse("2026-12-15T12:00:00Z");

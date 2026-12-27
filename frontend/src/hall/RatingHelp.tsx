@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { RANKED_GAMES } from "../hall";
+import { RANKED_GAMES } from "./hall";
 
 /**
  * How the points work: a quiet button whose words show while the mouse is over

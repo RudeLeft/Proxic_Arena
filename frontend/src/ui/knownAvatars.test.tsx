@@ -13,7 +13,7 @@ import { fetchAccounts } from "../admin";
 import { fetchAuthState } from "../auth";
 import { avatarUrl } from "./avatars";
 import { listShares } from "../decks";
-import { fetchHall, type Hall } from "../hall";
+import { fetchHall, type Hall } from "../hall/hall";
 import { forgetAvatars, knownAvatar, learnAvatars } from "./knownAvatars";
 import { forgetKept } from "../early/kept";
 import { EMPTY_LOBBY, type LobbyState } from "../lobby";

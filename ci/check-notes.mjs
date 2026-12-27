@@ -48,7 +48,7 @@ const here = join(dirname(fileURLToPath(import.meta.url)), "..");
 /** The game screen's own code, and the page components it draws (relative to frontend/src). */
 export const SCOPE = Object.freeze({
     dirs: ["battlefield"],
-    files: ["matchText.tsx", "LobbyChat.tsx", "ui/FitName.tsx", "BeltMark.tsx", "ui/avatars.tsx", "ui/Hourglass.tsx"],
+    files: ["matchText.tsx", "LobbyChat.tsx", "ui/FitName.tsx", "hall/BeltMark.tsx", "ui/avatars.tsx", "ui/Hourglass.tsx"],
 });
 
 /** Components that pass `title` on to their own element. */
@@ -65,7 +65,7 @@ export const ALLOW = [
         "a name on the pages (the Hall, the lobby) keeps the browser's box; the game's plate passes `note` (spec 0234)",
     ],
     [
-        "frontend/src/BeltMark.tsx",
+        "frontend/src/hall/BeltMark.tsx",
         /title=/,
         "the Belt beside a name on the pages; in the game only inside a note, which the pointer never reaches (spec 0250)",
     ],

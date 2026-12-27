@@ -7,12 +7,12 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { REMIND_MS, everyDays } from "./hall/beltWords";
-import { latestCard } from "./hall/recordWords";
-import { peopleOf } from "./base/people";
+import { REMIND_MS, everyDays } from "./beltWords";
+import { latestCard } from "./recordWords";
+import { peopleOf } from "../base/people";
 
-const src = __dirname;
-const hallServer = join(__dirname, "../../server/src/main/kotlin/net/barnflix/proxic/hall");
+const src = join(__dirname, "..");
+const hallServer = join(__dirname, "../../../server/src/main/kotlin/net/barnflix/proxic/hall");
 
 /** The page code (not its tests) and the server's Hall code, with their names. */
 function sources(): { name: string; text: string }[] {

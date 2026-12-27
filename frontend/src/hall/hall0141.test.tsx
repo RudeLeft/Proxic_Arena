@@ -10,16 +10,16 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AuthState } from "./auth";
-import { EMPTY_LOBBY, type LobbyState } from "./lobby";
-import { forgetKept } from "./early/kept";
+import type { AuthState } from "../auth";
+import { EMPTY_LOBBY, type LobbyState } from "../lobby";
+import { forgetKept } from "../early/kept";
 
 const held: { auth: AuthState; lobby: LobbyState } = vi.hoisted(() => ({
   auth: { status: "loading" },
   lobby: {} as LobbyState,
 }));
 
-vi.mock("./AuthContext", () => ({
+vi.mock("../AuthContext", () => ({
   useAuth: () => ({
     state: held.auth,
     signIn: () => Promise.resolve(null),
@@ -30,12 +30,12 @@ vi.mock("./AuthContext", () => ({
   }),
   RequireAuth: ({ children }: { children: unknown }) => children,
 }));
-vi.mock("./shell/LobbyConnection", () => ({
+vi.mock("../shell/LobbyConnection", () => ({
   LobbyConnectionProvider: ({ children }: { children: unknown }) => children,
   useLobbyConnection: () => ({ lobby: held.lobby, setLobby: () => {}, send: () => {} }),
 }));
 
-import HallPage from "./hall/HallPage";
+import HallPage from "./HallPage";
 import type { Hall } from "./hall";
 import { BADGES } from "./hallBadges";
 

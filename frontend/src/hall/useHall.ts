@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { fetchHall } from "../hall";
+import { fetchHall } from "./hall";
 import { HALL_KEY, useKept } from "../early/kept";
 import type { LobbyState } from "../lobby";
 import { useLobbyConnection } from "../shell/LobbyConnection";

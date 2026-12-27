@@ -32,7 +32,7 @@ import {
   rankOf,
   unreadAfter,
 } from "./lobbyView";
-import { BeltMark } from "./BeltMark";
+import { BeltMark } from "./hall/BeltMark";
 import { useMinute } from "./ui/useMinute";
 import { PICKER, REACTIONS } from "./chatEmoji";
 import { Avatar } from "./ui/avatars";

@@ -59,7 +59,7 @@ vi.mock("../lobby", async (original) => ({
 
 import { ChatPanel } from "../LobbyChat";
 import HallPage from "../hall/HallPage";
-import type { Hall } from "../hall";
+import type { Hall } from "../hall/hall";
 import { Shell } from "../shell/Shell";
 import WatchPage from "../WatchPage";
 

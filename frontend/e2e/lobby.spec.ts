@@ -26,7 +26,7 @@ import {
   testUser,
 } from "./helpers";
 import { chooseDeck, invitationCard, inviteIn, openRoom, seatOf, yourRoom } from "./match-helpers";
-import { BADGES } from "../src/hallBadges";
+import { BADGES } from "../src/hall/hallBadges";
 import { expectOneLine } from "./oneLine";
 
 /**

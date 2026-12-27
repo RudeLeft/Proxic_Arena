@@ -4,8 +4,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RANKED_GAMES } from "./hall";
-import { defendShare, defendText, heldFor, remindHolder, timeLeft } from "./hall/beltWords";
-import { seasonName, winPercent } from "./hall/recordWords";
+import { defendShare, defendText, heldFor, remindHolder, timeLeft } from "./beltWords";
+import { seasonName, winPercent } from "./recordWords";
 
 // "This year" is the year of the dates below, whatever year the tests run in.
 beforeEach(() => {
@@ -38,7 +38,7 @@ describe("the Hall's words", () => {
 
   it("asks for as many games to be ranked as the server does", () => {
     const seasons = readFileSync(
-      join(__dirname, "../../server/src/main/kotlin/net/barnflix/proxic/hall/Seasons.kt"),
+      join(__dirname, "../../../server/src/main/kotlin/net/barnflix/proxic/hall/Seasons.kt"),
       "utf8",
     );
     expect(seasons).toContain(`const val RANKED = ${RANKED_GAMES}\n`);

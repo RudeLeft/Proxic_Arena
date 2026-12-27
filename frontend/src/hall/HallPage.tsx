@@ -4,7 +4,7 @@
 
 import { useMemo } from "react";
 import { useAuth } from "../AuthContext";
-import { HallSymbols } from "../hallSymbols";
+import { HallSymbols } from "./hallSymbols";
 import { NotLoaded } from "../ui/LoadState";
 import { peopleOf } from "../base/people";
 import { useLobbyConnection } from "../shell/LobbyConnection";

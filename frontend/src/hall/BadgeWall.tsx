@@ -1,7 +1,7 @@
 import { memo, useState, type CSSProperties } from "react";
 import { Avatar } from "../ui/avatars";
 import { gameDate } from "../base/dates";
-import type { Hall } from "../hall";
+import type { Hall } from "./hall";
 import {
   TIER_WORDS,
   earnedText,
@@ -10,8 +10,8 @@ import {
   wallSections,
   type WallEntry,
   type WallFilter,
-} from "../hallBadges";
-import { Glyph } from "../hallSymbols";
+} from "./hallBadges";
+import { Glyph } from "./hallSymbols";
 import { ICON } from "../ui/pictureSizes";
 import type { People } from "../base/people";
 import { countWords } from "../base/words";

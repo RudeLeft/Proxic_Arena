@@ -7,19 +7,19 @@ import { act, cleanup, render } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { BADGES } from "./hallBadges";
-import { forgetKept } from "./early/kept";
-import { EMPTY_LOBBY, type LobbyState } from "./lobby";
-import { LobbyConnectionContext } from "./shell/LobbyConnection";
-import { hallOf, qualifyingRow, rankedRow, recordOf } from "./testing/test-hall";
-import { countRenders } from "./testing/test-renders";
+import { forgetKept } from "../early/kept";
+import { EMPTY_LOBBY, type LobbyState } from "../lobby";
+import { LobbyConnectionContext } from "../shell/LobbyConnection";
+import { hallOf, qualifyingRow, rankedRow, recordOf } from "../testing/test-hall";
+import { countRenders } from "../testing/test-renders";
 
-vi.mock("./AuthContext", () => ({
+vi.mock("../AuthContext", () => ({
   useAuth: () => ({
     state: { status: "authenticated", user: { userId: "u-pat", displayName: "Pat" } },
   }),
 }));
 
-import HallPage from "./hall/HallPage";
+import HallPage from "./HallPage";
 
 const pat = { userId: "u-pat", displayName: "Pat" };
 const at = "2026-12-15T11:59:00Z";

@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const css = ["./hallChips.css", "./hall/hall.css"]
+const css = ["./hallChips.css", "./hall.css"]
   .map((sheet) => readFileSync(new URL(sheet, import.meta.url), "utf-8"))
   .join("\n")
   .replace(/\/\*[\s\S]*?\*\//g, "");

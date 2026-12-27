@@ -32,12 +32,12 @@ import {
   passwordRule,
 } from "./fieldChecks";
 import { AVATARS, Avatar } from "./ui/avatars";
-import { RANKED_GAMES } from "./hall";
+import { RANKED_GAMES } from "./hall/hall";
 import { ratingText } from "./hall/recordWords";
 import { seasonFacts, type SeasonFacts } from "./hall/seasonFacts";
 import { useHall } from "./hall/useHall";
-import { BadgeChips } from "./hallChips";
-import { HallSymbols } from "./hallSymbols";
+import { BadgeChips } from "./hall/hallChips";
+import { HallSymbols } from "./hall/hallSymbols";
 import { LoadFailed } from "./ui/LoadState";
 import { learnAvatars } from "./ui/knownAvatars";
 import { avatarOf } from "./lobbyView";

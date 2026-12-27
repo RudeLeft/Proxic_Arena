@@ -1,7 +1,7 @@
 // The words of records, results and seasons.
 
 import { gameDate } from "../base/dates";
-import type { HallLastGame, HallLatest, HallRecord, HallRivalry, HallRow } from "../hall";
+import type { HallLastGame, HallLatest, HallRecord, HallRivalry, HallRow } from "./hall";
 import type { Names } from "../base/people";
 import { andList, counted, countWords, thousands } from "../base/words";
 

@@ -94,13 +94,15 @@
       "measures": ["@board"]
     },
     {
+      "why": "the Hall's parts other pages and the game draw: every game spec",
+      "paths": ["frontend/src/hall/hall.ts", "frontend/src/hall/BeltMark.tsx"],
+      "specs": ["@game"],
+      "measures": []
+    },
+    {
       "why": "the Hall's own page (a game spec visits it: match-game-ahead)",
       "paths": [
         "frontend/src/hall/**",
-        "frontend/src/hallBadges.ts",
-        "frontend/src/hallChips.css",
-        "frontend/src/hallChips.tsx",
-        "frontend/src/hallSymbols.tsx",
         "frontend/src/base/people.ts",
         "frontend/src/assets/trophies/**"
       ],

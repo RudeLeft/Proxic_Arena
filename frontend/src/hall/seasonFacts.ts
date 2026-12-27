@@ -1,7 +1,7 @@
 // One player's own season: the Hall's title row and Account's "Your Season".
 
-import { RANKED_GAMES, type Hall, type HallRowBadge } from "../hall";
-import { gamesLevel } from "../hallBadges";
+import { RANKED_GAMES, type Hall, type HallRowBadge } from "./hall";
+import { gamesLevel } from "./hallBadges";
 import { countWords } from "../base/words";
 import { ratingText } from "./recordWords";
 

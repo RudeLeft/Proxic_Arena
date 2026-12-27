@@ -66,7 +66,7 @@ export function pageSheets(root) {
         .filter((n) => n.endsWith(".css"))
         .sort()
         .map((n) => `frontend/src/shell/${n}`);
-    return [...shell, "frontend/src/hall/hall.css", "frontend/src/hallChips.css", "frontend/src/report/report.css", "frontend/src/adminReports.css", "frontend/src/styles.css"].map((file) => ({
+    return [...shell, "frontend/src/hall/hall.css", "frontend/src/hall/hallChips.css", "frontend/src/report/report.css", "frontend/src/adminReports.css", "frontend/src/styles.css"].map((file) => ({
         file,
         text: readFileSync(join(root, file), "utf8"),
     }));
@@ -159,7 +159,7 @@ export function scopeSelfTest() {
         if (!sheets.includes(need)) bad(`the page sheet ${need} is not read`);
     if (gameSheets(here).some((s) => !s.file.startsWith("frontend/src/shell/"))) bad("gameSheets reads past shell/");
     const shared = sharedPieces(join(here, "frontend", "src"));
-    for (const need of ["LobbyChat.tsx", "BeltMark.tsx", "matchText.tsx", "ui/FitName.tsx"])
+    for (const need of ["LobbyChat.tsx", "hall/BeltMark.tsx", "matchText.tsx", "ui/FitName.tsx"])
         if (!shared.includes(need)) bad(`${need} is drawn by the game but not read`);
     return 13;
 }
