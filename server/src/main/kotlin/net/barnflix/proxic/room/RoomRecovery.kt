@@ -1,15 +1,12 @@
 package net.barnflix.proxic.room
 
-import net.barnflix.proxic.deck.DeckAccessListener
 import net.barnflix.proxic.inTransaction
 import net.barnflix.proxic.warnCoded
 import org.slf4j.Logger
 import java.util.UUID
 import javax.sql.DataSource
 
-// Two things the room must react to that are not somebody clicking
-// in it: the server restarting, and deck access changing elsewhere.
-// PHASE_05 §5.50, §5.51, §5.120, §5.122, §5.198, §5.213.
+// What a room must react to when the server restarts. PHASE_05 §5.120, §5.122, §5.198, §5.213.
 
 /**
  * What a restart has to put right — §5.120, §5.122, §5.198, §5.213.
@@ -103,69 +100,4 @@ class RoomRecovery(
                    AND room_id IN (SELECT room_id FROM room WHERE status IN ('OPEN', 'READY_FOR_MATCH'))
                 """.trimIndent(),
             ).use { it.executeUpdate() }
-}
-
-/**
- * The Deck Depot telling rooms that access changed — §5.50, §5.51.
- *
- * Implements the `deck` package's listener, so the Deck Depot never
- * learns what a room is. The two cases are opposite in time and the
- * interface says why; this is where that difference turns into two
- * different calls.
- */
-class RoomDeckAccess(
-    private val watch: RoomDeckWatch,
-    private val announcer: RoomAnnouncer,
-    private val sharing: DeckRecipients,
-    /** P11-E10 — the Hall shows a deck's icon and keeps its games: told when either changes. */
-    private val hallChanged: () -> Unit = {},
-) : DeckAccessListener {
-    override suspend fun deckAccessChanged(
-        deckId: UUID,
-        beingDeleted: Boolean,
-    ) {
-        val changed =
-            if (beingDeleted) {
-                // By deck id, before the row goes.
-                watch.releaseDeck(deckId)
-            } else {
-                // By user, after the revocation: `canUseDeck` now
-                // answers no for exactly the people who lost it.
-                sharing.possibleHolders(deckId).mapNotNull { watch.revalidateUser(it) }
-            }
-
-        // §5.51 — and they find out, rather than discovering it when
-        // the host cannot start the match.
-        for (room in changed) announcer.roomChanged(room)
-    }
-
-    override suspend fun deckShown(deckId: UUID) = hallChanged()
-
-    // PHASE_07 §7.65 — re-sent at the same revision: a rename is not
-    // a change to the room, and bumping the revision would turn away
-    // a host's Start match that was already on its way.
-    override suspend fun deckRenamed(deckId: UUID) {
-        for (room in watch.roomsHolding(deckId)) announcer.roomChanged(room)
-    }
-}
-
-/**
- * Who might have been using a deck.
- *
- * Narrow on purpose: after a revocation the share row is already
- * gone, so "who lost access" cannot be read from the shares. Every
- * member of an active room with this deck selected is the set that
- * matters, and re-checking each of them against `canUseDeck` sorts
- * the ones who still may from the ones who no longer do.
- */
-class DeckRecipients(
-    private val dataSource: DataSource,
-) {
-    fun possibleHolders(deckId: UUID): List<UUID> =
-        dataSource.connection.use { connection ->
-            seatsHolding(connection, deckId)
-                .values
-                .flatten()
-                .distinct()
-        }
 }
