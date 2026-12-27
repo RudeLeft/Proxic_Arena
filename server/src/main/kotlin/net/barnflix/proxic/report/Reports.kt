@@ -7,8 +7,11 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import net.barnflix.proxic.match.GameRecords
+import net.barnflix.proxic.warnCoded
+import org.slf4j.LoggerFactory
 import java.io.File
 import java.io.OutputStream
+import java.sql.Connection
 import java.util.Base64
 import java.util.UUID
 import java.util.zip.ZipEntry
@@ -131,13 +134,35 @@ internal data class NewReport(
     val answers: JsonObject,
     val context: JsonObject,
     val matchId: UUID?,
+    /** What came with it: "picture", "log", "record". */
+    val attached: List<String>,
 )
 
+/** Every report kept, and those not yet looked at. */
+data class ReportCounts(
+    val all: Int,
+    val new: Int,
+)
+
+/** The counts of every report; [Reports.list] stops at the newest 200. */
+fun Reports.counts(): ReportCounts = dataSource.connection.use(::countsOn)
+
+private fun countsOn(connection: Connection): ReportCounts =
+    connection
+        .prepareStatement("SELECT count(*), count(*) FILTER (WHERE status = 'NEW') FROM bug_report")
+        .use {
+            it.executeQuery().use { rows ->
+                rows.next()
+                ReportCounts(rows.getInt(1), rows.getInt(2))
+            }
+        }
+
 class Reports(
-    private val dataSource: DataSource,
+    internal val dataSource: DataSource,
     dataRoot: String,
     private val records: GameRecords,
 ) {
+    private val log = LoggerFactory.getLogger(Reports::class.java)
     private val rows = ReportRows(dataSource)
     private val folder = File(dataRoot, "bug-reports")
     private val engineLogs = File(dataRoot, "match-logs")
@@ -162,9 +187,11 @@ class Reports(
                 ?.let { runCatching { UUID.fromString(it) }.getOrNull() }
         // Only a game the reporter played in: anything else is not theirs to point at.
         val game = matchId?.takeIf { rows.playedIn(userId, it) }
-        val number = rows.insert(NewReport(userId, valid.kind, valid.summary, valid.answers, context, game))
+        // Its files first, then its row with what came with it: a report Admin lists is whole.
+        val number = rows.nextNumber()
+        val dir = folderOf(number)
         try {
-            val dir = folderOf(number).apply { mkdirs() }
+            dir.mkdirs()
             val attached = mutableListOf<String>()
             valid.picture?.let {
                 // Spec 0086, Amendment 2 -- the screen is sent as a JPEG: kept
@@ -184,10 +211,14 @@ class Reports(
                     RecentLogLines.about(game?.toString(), userId.toString(), now - SERVER_WINDOW_MS)
                 }
             if (lines.isNotEmpty()) File(dir, SERVER_LOG).writeText(lines.joinToString("\n", postfix = "\n"))
-            rows.setAttached(number, attached)
+            rows.insert(
+                number,
+                NewReport(userId, valid.kind, valid.summary, valid.answers, context, game, attached),
+            )
             return number
-        } catch (e: java.io.IOException) {
-            delete(number)
+        } catch (e: Exception) {
+            dir.deleteRecursively()
+            log.warnCoded("RECORD_NOT_WRITTEN", "report #{} not saved", number, e)
             throw ReportRefused("Your report could not be saved. Try again.").also { it.initCause(e) }
         }
     }
@@ -202,7 +233,15 @@ class Reports(
         if (engine.isFile && engine.length() > 0) File(dir, ENGINE_ERRORS).writeText(tail(engine))
         val record = records.fileFor(matchId)
         if (!includeRecord || !record.isFile) return emptyList()
-        copyRecordSealed(record, File(dir, GAME_RECORD))
+        val copy = File(dir, GAME_RECORD)
+        try {
+            copyRecordSealed(record, copy)
+        } catch (e: java.io.IOException) {
+            // A damaged record is no use to anybody: the report goes without it.
+            log.warnCoded("RECORD_NOT_WRITTEN", "game {}'s record not copied to a report: {}", matchId, e.toString())
+            copy.delete()
+            return emptyList()
+        }
         return listOf("record")
     }
 
@@ -237,7 +276,7 @@ class Reports(
                                     )
                                 }
                             }
-                        ReportsResponse(items, items.count { it.status == "NEW" })
+                        ReportsResponse(items, countsOn(connection).new)
                     }
                 }
         }
@@ -304,13 +343,15 @@ class Reports(
 
     /** The row and its folder; false when there was none. */
     fun delete(number: Int): Boolean {
-        folderOf(number).deleteRecursively()
-        return dataSource.connection.use { connection ->
-            connection.prepareStatement("DELETE FROM bug_report WHERE number = ?").use {
-                it.setInt(1, number)
-                it.executeUpdate() == 1
+        val gone =
+            dataSource.connection.use { connection ->
+                connection.prepareStatement("DELETE FROM bug_report WHERE number = ?").use {
+                    it.setInt(1, number)
+                    it.executeUpdate() == 1
+                }
             }
-        }
+        folderOf(number).deleteRecursively()
+        return gone
     }
 
     /** One of the report's files, by its known name only. */
@@ -470,13 +511,27 @@ class Reports(
 private class ReportRows(
     private val dataSource: DataSource,
 ) {
-    fun insert(report: NewReport): Int =
+    /** The next report's number, taken: a report that is not saved leaves a gap. */
+    fun nextNumber(): Int =
+        dataSource.connection.use { connection ->
+            connection.prepareStatement("SELECT nextval(pg_get_serial_sequence('bug_report', 'number'))").use {
+                it.executeQuery().use { row ->
+                    row.next()
+                    row.getInt(1)
+                }
+            }
+        }
+
+    fun insert(
+        number: Int,
+        report: NewReport,
+    ) {
         dataSource.connection.use { connection ->
             connection
                 .prepareStatement(
                     """
-                    INSERT INTO bug_report (user_id, kind, summary, answers, context, match_id)
-                    VALUES (?, ?, ?, ?::jsonb, ?::jsonb, ?) RETURNING number
+                    INSERT INTO bug_report (user_id, kind, summary, answers, context, match_id, attached, number)
+                    VALUES (?, ?, ?, ?::jsonb, ?::jsonb, ?, ?, ?)
                     """.trimIndent(),
                 ).use {
                     it.setObject(1, report.userId)
@@ -485,21 +540,10 @@ private class ReportRows(
                     it.setString(4, report.answers.toString())
                     it.setString(5, report.context.toString())
                     it.setObject(6, report.matchId)
-                    it.executeQuery().use { row ->
-                        row.next()
-                        row.getInt(1)
-                    }
+                    it.setString(7, report.attached.joinToString(","))
+                    it.setInt(8, number)
+                    it.executeUpdate()
                 }
-        }
-
-    fun setAttached(
-        number: Int,
-        attached: List<String>,
-    ) = dataSource.connection.use { connection ->
-        connection.prepareStatement("UPDATE bug_report SET attached = ? WHERE number = ?").use {
-            it.setString(1, attached.joinToString(","))
-            it.setInt(2, number)
-            it.executeUpdate()
         }
     }
 

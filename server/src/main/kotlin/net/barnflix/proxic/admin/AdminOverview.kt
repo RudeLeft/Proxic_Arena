@@ -7,6 +7,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.auth.waiting
+import net.barnflix.proxic.report.counts
 import net.barnflix.proxic.respondError
 import java.time.Instant
 
@@ -61,7 +62,7 @@ fun adminOverview(
     val matches = admin.records.matches.list()
     val today = admin.records.matches.countSince(since)
     val signIns = admin.records.signIns.countSince(since)
-    val reports = admin.reports?.list()
+    val reports = admin.reports?.counts()
     return AdminOverview(
         accounts = accounts.count { it.status == "ACTIVE" },
         disabled = accounts.count { it.status == "DISABLED" },
@@ -73,8 +74,8 @@ fun adminOverview(
         signInNames = signIns.names,
         signedInToday = signIns.signedIn,
         failedToday = signIns.failed,
-        reports = reports?.reports?.size ?: 0,
-        newReports = reports?.newCount ?: 0,
+        reports = reports?.all ?: 0,
+        newReports = reports?.new ?: 0,
         keepDays = admin.records.matches.keepDays,
         server = admin.serverState(),
         gamesStarted = matches.count { it.status != "FAILED_STARTUP" },

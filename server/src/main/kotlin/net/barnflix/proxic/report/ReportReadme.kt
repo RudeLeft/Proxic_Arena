@@ -5,7 +5,6 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.PlayerWords
 
 /**
@@ -137,7 +136,7 @@ internal object ReportReadme {
     ): String? {
         val text =
             when (value) {
-                is JsonArray -> PlayerWords.andList(value.map { it.jsonPrimitive.content })
+                is JsonArray -> PlayerWords.andList(value.mapNotNull { (it as? JsonPrimitive)?.content })
                 is JsonPrimitive -> value.contentOrNull
                 else -> null
             }?.trim()
