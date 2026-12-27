@@ -1,6 +1,6 @@
 // The capitals standard (spec 0290, Decision 166, docs/standards/CAPITALS.md):
-// a button, a title, a heading, a menu choice, a setting's name and a box's
-// label have their main words capitalized. Notes, statuses and sentences are
+// a button, a title, a heading, a column, a menu choice, a setting's name and
+// a box's label have their main words capitalized. Notes, statuses and sentences are
 // read, not named, and are left to the eye.
 //
 //   node ci/check-capitals.mjs              over the page's source
@@ -22,6 +22,8 @@ const ts = createRequire(join(ROOT, "frontend", "package.json"))("typescript");
 const JOINING = new Set(
     "a an the and or of in on at to for with from by".split(" "),
 );
+/** The properties that name a thing or a button. */
+const NAMING = /^(label|title|heading|ask|action)$/;
 /** Drawn through Titled, or a page only the developers open. */
 const TITLED =
     /^(WindowButton|Bubble|Tray|WindowHead|PlateWindow|Titled|Section)$/;
@@ -105,6 +107,8 @@ export function faults(path, text) {
         }
         ts.forEachChild(node, (child) => drawn(child, what));
     };
+    /** The properties whose words a button puts in `Choose ${noun}`. */
+    const put = new Set();
     const visit = (node) => {
         if (ts.isJsxElement(node)) {
             const tag = node.openingElement.tagName.getText(file);
@@ -114,14 +118,12 @@ export function faults(path, text) {
                 h1: "title",
                 h2: "title",
                 h3: "title",
+                th: "column",
             }[tag];
             if (what) node.children.forEach((child) => drawn(child, what));
         }
         // A plain element's `title` is its hover note, which is read.
-        if (
-            ts.isJsxAttribute(node) &&
-            /^(label|title|heading|ask)$/.test(node.name.getText(file))
-        ) {
+        if (ts.isJsxAttribute(node) && NAMING.test(node.name.getText(file))) {
             const tag = node.parent.parent.tagName.getText(file);
             if (/^[A-Z]/.test(tag) && !TITLED.test(tag) && node.initializer)
                 drawn(node.initializer, node.name.getText(file));
@@ -133,9 +135,49 @@ export function faults(path, text) {
             ts.isStringLiteralLike(node.initializer)
         )
             add(node.initializer, "label");
+        // A component's own words when it is given none: ({ action = "Add It" }).
+        if (
+            ts.isBindingElement(node) &&
+            NAMING.test(node.name.getText(file)) &&
+            node.initializer &&
+            ts.isStringLiteralLike(node.initializer)
+        )
+            add(node.initializer, node.name.getText(file));
+        // A menu's choices made by a function: item("Close Deck", onClose).
+        if (
+            ts.isCallExpression(node) &&
+            node.expression.getText(file) === "item"
+        ) {
+            const first = node.arguments[0];
+            const either =
+                first && ts.isConditionalExpression(first)
+                    ? [first.whenTrue, first.whenFalse]
+                    : [first];
+            for (const one of either)
+                if (
+                    one &&
+                    (ts.isStringLiteralLike(one) ||
+                        ts.isTemplateExpression(one))
+                )
+                    add(one, "choice");
+        }
+        if (ts.isTemplateExpression(node) && node.head.text === "Choose ")
+            for (const { expression } of node.templateSpans)
+                if (ts.isIdentifier(expression)) put.add(expression.text);
         ts.forEachChild(node, visit);
     };
     visit(file);
+    const visitPut = (node) => {
+        if (
+            ts.isJsxAttribute(node) &&
+            put.has(node.name.getText(file)) &&
+            node.initializer &&
+            ts.isStringLiteralLike(node.initializer)
+        )
+            add(node.initializer, "word in a button");
+        ts.forEachChild(node, visitPut);
+    };
+    if (put.size > 0) visitPut(file);
     return found;
 }
 
@@ -175,6 +217,12 @@ if (process.argv.includes("--self-test")) {
         "<option>Not fixed yet</option>",
         'const LIST = [{ value: "todo", label: "Still to earn" }];',
         "<button>{`Undo ${what} now`}</button>",
+        "<th>By turn 3</th>",
+        '<Printings action="Use this printing" />',
+        'function Printings({ action = "Add 1 to the deck" }) {}',
+        '<div>{item("Close deck", onClose)}</div>',
+        '<div>{item(all ? "Close all" : "Close Other Decks", onClose)}</div>',
+        '<div><button><span>{`Choose ${noun}`}</span></button><Picker noun="card forms" /></div>',
     ];
     const good = [
         "<button>Send to Deck Depot</button>",
@@ -187,6 +235,12 @@ if (process.argv.includes("--self-test")) {
         '<button>{kind === "a thing" ? "Yes" : "No"}</button>',
         '<Tray title="Choose a creature" />',
         "<p>Nobody away</p>",
+        '<th scope="col">Win %</th>',
+        "<th>Wins <small>of all games</small></th>",
+        'function Mark({ tone = "mine", title = "Chat" }) {}',
+        '<div>{item({ key: "any", name })}</div>',
+        '<div>{item("Plain List", ".txt", onList)}</div>',
+        '<div><button>{`Choose ${mainWords(noun)}`}</button><Picker noun="card forms" /></div>',
     ];
     const wrong = [
         ...bad

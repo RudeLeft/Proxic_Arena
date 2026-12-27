@@ -105,7 +105,7 @@ class TokenPictures(
 internal fun Route.tokenPictureRoute(desk: WorkingDesk) {
     put("/{id}/token") {
         val owner = player()
-        val id = workingId() ?: return@put notFound()
+        val id = pathId() ?: return@put notFound()
         val pick = runCatching { call.receive<WorkingLine>() }.getOrNull()?.takeIf { valid(listOf(it)) }
         if (pick?.setCode == null || pick.collectorNumber == null) {
             return@put call.respondError(HttpStatusCode.BadRequest, "INVALID_REQUEST", "That picture can't be used.")

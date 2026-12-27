@@ -11,7 +11,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import net.barnflix.proxic.room.directoryEntry
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals

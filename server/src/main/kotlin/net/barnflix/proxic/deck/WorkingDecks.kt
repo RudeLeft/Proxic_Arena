@@ -33,7 +33,6 @@ data class WorkingDeck(
     val displayName: String,
     val icon: String?,
     val originDeckId: UUID?,
-    val originVersion: Int?,
     val revision: Long,
     val lines: List<WorkingLine>,
     /** Spec 0287 -- the format it is built for, by Scryfall's key; null for any format. */
@@ -332,7 +331,7 @@ class WorkingDecks(
                 c
                     .prepareStatement(
                         """
-                        SELECT display_name, icon, origin_deck_id, origin_version, revision, format
+                        SELECT display_name, icon, origin_deck_id, revision, format
                           FROM working_deck WHERE working_deck_id = ? AND owner_user_id = ?
                         """.trimIndent(),
                     ).use { s ->
@@ -346,10 +345,9 @@ class WorkingDecks(
                                 r.getString(1),
                                 r.getString(2),
                                 r.getObject(3) as UUID?,
-                                (r.getObject(4) as Number?)?.toInt(),
-                                r.getLong(5),
+                                r.getLong(4),
                                 emptyList(),
-                                r.getString(6),
+                                r.getString(5),
                             )
                         }
                     }

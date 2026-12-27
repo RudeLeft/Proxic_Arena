@@ -29,7 +29,8 @@ data class FormatLine(
 )
 
 object FormatCheck {
-    private class Rule(
+    /** What a format asks of a deck: [size] cards ([exact], or at least), and how many copies of a card. */
+    internal class Rule(
         val size: Int,
         val exact: Boolean,
         val sideboard: Int,
@@ -37,15 +38,25 @@ object FormatCheck {
         val included: String = "",
     )
 
-    private val COMMANDER = Rule(100, true, 0, 1, ", your commander included")
+    private const val WITH_COMMANDER = ", your commander included"
+    private val COMMANDER = Rule(100, true, 0, 1, WITH_COMMANDER)
     private val CONSTRUCTED = Rule(60, false, 15, 4)
 
-    /** The formats whose deck rules are known; any other has only its cards checked. */
-    private val RULES =
-        listOf("commander", "duel", "brawl", "competitivebrawl").associateWith { COMMANDER } +
-            ("oathbreaker" to Rule(60, true, 0, 1, ", your Oathbreaker and Signature Spell included")) +
+    /**
+     * The formats whose deck rules are known, for the deck's check and the
+     * card's window (CardFormats.kt); any other has only its cards checked.
+     */
+    internal val RULES =
+        listOf("commander", "duel", "brawl", "competitivebrawl", "paupercommander", "predh")
+            .associateWith { COMMANDER } +
+            mapOf(
+                "standardbrawl" to Rule(60, true, 0, 1, WITH_COMMANDER),
+                "oathbreaker" to Rule(60, true, 0, 1, ", your Oathbreaker and Signature Spell included"),
+                "gladiator" to Rule(100, false, 0, 1),
+            ) +
             listOf(
                 "standard",
+                "future",
                 "pioneer",
                 "modern",
                 "legacy",
@@ -54,6 +65,9 @@ object FormatCheck {
                 "historic",
                 "timeless",
                 "alchemy",
+                "penny",
+                "oldschool",
+                "premodern",
             ).associateWith { CONSTRUCTED }
 
     fun of(

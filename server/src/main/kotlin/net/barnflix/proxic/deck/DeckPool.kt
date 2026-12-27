@@ -1,20 +1,19 @@
 package net.barnflix.proxic.deck
 
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import net.barnflix.proxic.cards.cardKey
 import java.util.Locale
 
-// Spec 0275 (Phase 13 step 6) -- the engine's deck rules document (spec 0021,
+// Spec 0275 (Phase 13 step 6) -- the engine's deck rules (spec 0021,
 // DeckRules) read once per version for the deck column's check: which
 // cards the engine plays, the side deck each goes to, whether its printing
 // matters (and which printings it has), and how it uses a sideboard. The
-// same document the import's own check and the search file's "playable" come
-// from, so the page and Put in Deck Depot read one source.
+// same rules the search file's "playable" comes from, so the page and Put in
+// Deck Depot read one source.
 
-/** One card the engine plays, as the deck rules document lists it. */
+/** One card the engine plays, as the deck rules list it. */
 data class PoolCard(
     val name: String,
     /** CONTRAPTIONS or ATTRACTIONS, as the engine reads it; null for the main deck. */
@@ -26,7 +25,7 @@ data class PoolCard(
     val printings: Set<String>,
 )
 
-/** The document's cards by the engine's name key, and the set codes its lookup accepts. */
+/** The rules' cards by the engine's name key, and the set codes its lookup accepts. */
 class DeckPool(
     private val cards: Map<String, PoolCard>,
     /** A set code (upper case) to the engine's edition code. */
@@ -51,22 +50,20 @@ class DeckPool(
     }
 
     companion object {
-        private val JSON = Json { ignoreUnknownKeys = true }
-
         @Volatile
         private var kept: Pair<String, DeckPool>? = null
 
         /** The pool of [document], read once per version. */
         fun of(document: DeckRules.Document): DeckPool {
             kept?.takeIf { it.first == document.version }?.let { return it.second }
-            val parsed = parse(JSON.parseToJsonElement(String(document.json, Charsets.UTF_8)) as JsonObject)
+            val parsed = parse(document)
             kept = document.version to parsed
             return parsed
         }
 
-        internal fun parse(document: JsonObject): DeckPool {
+        private fun parse(document: DeckRules.Document): DeckPool {
             val cards = HashMap<String, PoolCard>()
-            for (element in document["cards"] as? JsonArray ?: JsonArray(emptyList())) {
+            for (element in document.cards) {
                 val one = element as? JsonObject ?: continue
                 val name = one.text("name") ?: continue
                 val card =
@@ -88,10 +85,9 @@ class DeckPool(
             }
             cards.remove("")
             val codes =
-                (document["setCodes"] as? JsonObject)
-                    ?.mapNotNull { (code, edition) -> (edition as? JsonPrimitive)?.content?.let { code to it } }
-                    ?.toMap()
-                    .orEmpty()
+                document.setCodes
+                    .mapNotNull { (code, edition) -> (edition as? JsonPrimitive)?.content?.let { code to it } }
+                    .toMap()
             return DeckPool(cards, codes)
         }
 

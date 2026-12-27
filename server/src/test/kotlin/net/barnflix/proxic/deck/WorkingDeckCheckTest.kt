@@ -1,14 +1,13 @@
 package net.barnflix.proxic.deck
 
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import kotlinx.serialization.json.putJsonArray
-import kotlinx.serialization.json.putJsonObject
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
@@ -135,23 +134,20 @@ class WorkingDeckCheckTest {
         names: List<String>,
         uses: String? = null,
     ): DeckRules.Document {
-        val json =
-            buildJsonObject {
-                putJsonArray("cards") {
-                    names.distinct().forEach { name ->
-                        add(
-                            buildJsonObject {
-                                put("name", name)
-                                put("faces", buildJsonArray { add(name) })
-                                if (name == uses) put("sideboard", CardResolution.USES_SIDEBOARD)
-                                put("printings", buildJsonArray {})
-                            },
-                        )
-                    }
+        val cards =
+            buildJsonArray {
+                names.distinct().forEach { name ->
+                    add(
+                        buildJsonObject {
+                            put("name", name)
+                            put("faces", buildJsonArray { add(name) })
+                            if (name == uses) put("sideboard", CardResolution.USES_SIDEBOARD)
+                            put("printings", buildJsonArray {})
+                        },
+                    )
                 }
-                putJsonObject("setCodes") {}
             }
-        return DeckRules.Document("test-${names.hashCode()}-$uses", json.toString().toByteArray())
+        return DeckRules.Document("test-${names.hashCode()}-$uses", cards, JsonObject(emptyMap()))
     }
 
     private fun checker(script: String) =
@@ -223,6 +219,11 @@ class WorkingDeckCheckTest {
         }
         val shown = check.check(decks.getValue("101 cards")).reasons.map { it.text }
         assertEquals(listOf("Open Format allows at most 100 cards. This deck has 101."), shown)
+        // Spec 0298 (F-0298-H): the size it missed comes with the reason, and with no other.
+        val limits = decks.mapValues { (_, lines) -> check.check(lines).reasons.map { it.limit } }
+        assertEquals(listOf(60, null), limits["41 cards and five copies"])
+        assertEquals(listOf(100), limits["101 cards"]!!.filterNotNull())
+        assertEquals(listOf(null), limits["a card the engine does not play"])
         val engine = check.check(decks.getValue("a card the engine does not play")).reasons.map { it.text }
         assertEquals(listOf("Line 1, ${cards[0].first}: Arena doesn't know this card yet."), engine)
     }
@@ -289,7 +290,7 @@ class WorkingDeckCheckTest {
         val seen = WorkingDeckCheck(dataSource) { rules }.check(lines)
         assertEquals(
             listOf(
-                CheckReason("Open Format requires at least 60 cards. This deck has 53.", true),
+                CheckReason("Open Format requires at least 60 cards. This deck has 53.", true, limit = 60),
                 CheckReason(
                     "Krenko, Mob Boss: 2 copies. Allowed, but it's legendary: you can control only one at a time, " +
                         "so Arena asks you to discard the other.",
@@ -466,15 +467,15 @@ class WorkingDeckCheckTest {
 
     @Test
     fun `spec 0287 -- what the format check can't know, it says`() {
-        val penny = formatOf("penny", named(1, "Mountain"), WorkingLine(1, "No Such Card"))
-        assertEquals(emptyList(), penny.problems)
+        val limited = formatOf("tlr", named(1, "Mountain"), WorkingLine(1, "No Such Card"))
+        assertEquals(emptyList(), limited.problems)
         assertEquals(
             listOf(
-                "Arena doesn't know Penny Dreadful's deck rules. Only its card lists were checked, " +
+                "Arena doesn't know Tarkir Dragonstorm Limited's deck rules. Only its card lists were checked, " +
                     "not the deck's size or copies.",
-                "Scryfall doesn't say whether these can be played in Penny Dreadful: No Such Card.",
+                "Scryfall doesn't say whether these can be played in Tarkir Dragonstorm Limited: No Such Card.",
             ),
-            penny.notes,
+            limited.notes,
         )
         // The .json download's cards: everything the list keeps, none for a card it does not hold.
         val (ring, none) =

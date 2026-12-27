@@ -27,17 +27,13 @@ sealed interface PutResult {
         val deckId: UUID,
         val displayName: String,
         val updated: Boolean,
-        /** An Update that changed cards: the deck's record starts again at 0-0. */
-        val recordRestarted: Boolean,
-        val notes: List<String>,
     ) : PutResult
 
-    /** Refused, in the import's words; [waits] names the cards whose picture it waits for. */
+    /** Refused, in the import's words. */
     data class Refused(
         val code: String,
         val detail: String,
         val problems: List<String>,
-        val waits: List<String> = emptyList(),
     ) : PutResult
 
     data class NameTaken(
@@ -74,7 +70,7 @@ class WorkingDeckPut(
     fun waits(lines: List<WorkingLine>): List<String> {
         val known = cards.pictureOnAnyPrinting(lines.map { it.cardName })
         return lines
-            .map { it.cardName.substringBefore(" // ").trim() }
+            .map { frontFaceOf(it.cardName) }
             .distinctBy { it.lowercase(Locale.ROOT) }
             .filter { known[BuilderCards.front(it)] == false }
     }
@@ -119,7 +115,7 @@ class WorkingDeckPut(
 
         val waiting = waits(working.lines)
         if (waiting.isNotEmpty()) {
-            return PutResult.Refused("PICTURE_WAITING", "", waiting.map { "Waits for the picture of $it" }, waiting)
+            return PutResult.Refused("PICTURE_WAITING", "", waiting.map { "Waits for the picture of $it" })
         }
         val stops = deckCheck?.stops(working.lines)
         if (stops != null) {
@@ -168,7 +164,6 @@ class WorkingDeckPut(
                 resolutions = resolutions,
                 art = art,
                 crops = crops,
-                notes = sideboard.notes,
             )
         return if (target == null) addNew(prepared, working) else replace(prepared, working)
     }
@@ -206,13 +201,7 @@ class WorkingDeckPut(
                 }
             }
             relink(c, working.id, prepared.deckId, prepared.displayName, 1)
-            PutResult.Put(
-                prepared.deckId,
-                prepared.displayName,
-                updated = false,
-                recordRestarted = false,
-                prepared.notes,
-            )
+            PutResult.Put(prepared.deckId, prepared.displayName, updated = false)
         }
 
     /** Update: the Depot deck's cards and pictures replaced in place; its icon and shares stay. */
@@ -276,7 +265,7 @@ class WorkingDeckPut(
                     it.executeUpdate()
                 }
             relink(c, working.id, deckId, prepared.displayName, next)
-            PutResult.Put(deckId, prepared.displayName, updated = true, recordRestarted = cardChange, prepared.notes)
+            PutResult.Put(deckId, prepared.displayName, updated = true)
         }
 
     private fun nameTakenNow(

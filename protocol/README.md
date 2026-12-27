@@ -1918,17 +1918,14 @@ decklist                  a `// Sideboard` line, then card lines: the sideboard.
                           `// Sideboard` and `// Tokens` each end the other's
                           section (DeckListParser)
 deck rules (DeckRules.kt; the address /api/deck-rules went with spec 0291)
-                          format.sideboard was false; now {maxCards 15,
-                          copiesCountWithMain true, companionCounts true,
-                          marker "// Sideboard", onlyWhenUsed true, leftOutNote
-                          "Sideboard left out: nothing in this deck uses it."};
                           since pool revision 4 (now 5): a card that uses a sideboard carries
                           sideboard "USES" (it reaches outside the game or puts
                           a card there) or "COMPANION" (worker CardPool,
                           ForgeRuntime.Resolution.sideboardUse)
 import answer             (POST /api/decks/import)
                           gains sideboardCards (kept, 0 when left out) and notes
-                          (today only leftOutNote)
+                          (today only "Sideboard left out: nothing in this
+                          deck uses it.")
 GET /api/decks/{id}       entries[i].sideboard true on a sideboard line
 worker RESOLVE_CARDS      each card may carry section "SIDEBOARD"; each answer
                           carries sideboard "USES" | "COMPANION" when it uses one

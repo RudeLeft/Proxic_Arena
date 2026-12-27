@@ -1,6 +1,5 @@
 package net.barnflix.proxic.room
 
-import net.barnflix.proxic.deck.CardResolution
 import net.barnflix.proxic.deck.CardResolver
 import net.barnflix.proxic.deck.DeckEntry
 import net.barnflix.proxic.deck.DeckViolation

@@ -96,7 +96,7 @@ internal fun Route.tabRoutes(desk: WorkingDesk) {
     post("/{id}/copy") {
         val owner = player()
         val made =
-            workingId()?.let { withContext(Dispatchers.IO) { desk.tabs.copy(owner, it) } }
+            pathId()?.let { withContext(Dispatchers.IO) { desk.tabs.copy(owner, it) } }
                 ?: return@post notFound()
         call.respond(desk.view(owner, made)!!)
     }

@@ -12,7 +12,7 @@ import net.barnflix.proxic.respondError
 
 // Spec 0268 (P13-01; Canvas 73, Decision 144) -- the Admin page's card list
 // line: the live list's Scryfall date and counts, the last check, the next,
-// any failure in plain words, and Check now. Administrators only.
+// any failure in plain words, and Check Now. Administrators only.
 
 internal fun Route.adminCardListRoutes(admin: AdminServices) {
     get("/card-list") {

@@ -79,12 +79,13 @@ in one transaction, or for an **Update** replaces the Depot deck's lines, back f
 place (same id; tokens kept, except one the player picked another picture for).
 
 **The deck column's check (spec 0275, Decision 151).** Since spec 0275 the stop list comes from
-`WorkingDeckCheck` (`deck/WorkingDeckCheck.kt`): the engine's deck rules document (`DeckPool`, the
-document `DeckRules` makes) for each card's section and whether its printing matters, then
+`WorkingDeckCheck` (`deck/WorkingDeckCheck.kt`): the engine's deck rules (`DeckPool`, read
+from `DeckRules`) for each card's section and whether its printing matters, then
 `OpenFormat.validate` and the import's own words (`CardResolution.wordsFor`, `SideboardUse`). The
 page asks it at once as the deck changes (`POST /api/working-decks/check`, any signed-in player
-since spec 0282): the reasons (each stops the deck or only warns, with the lines it is about), each
-line's card (`CheckCards`: cost, group, picture), "Sideboard left out", and what the deck brings.
+since spec 0282): the reasons (each stops the deck or only warns, with the lines it is
+about and, for a deck size missed, that size as `limit`, spec 0298), each line's card (`CheckCards`:
+cost, group, picture), "Sideboard left out", and what the deck brings.
 Put in Deck Depot runs the same `stops` first, so its refusal has the page's words; it falls back
 to `certainViolations` only when the rules document is not there, and still asks the engine
 (`legalityByForge`) when the stops pass. More than one copy of a legendary permanent only warns.
@@ -189,12 +190,11 @@ deck rules version) the server makes one compact search file
 whole list): `GET /api/cards/search` names it, `GET /api/cards/search/{id}`
 serves it once gzipped with a year-long immutable cache, and an old id answers
 404. Its "Arena can play" mark per card is read from the engine's deck rules
-document (`DeckRules`, the same source Deck Depot's checks use), never
+(`DeckRules`, the same source Deck Depot's checks use), never
 from the card list. The browser builds the Windows Deck Builder's bitset
 index from it in a Web Worker (`frontend/src/search/worker.ts`,
 `engine.ts`, `client.ts`). Exact look-ups stay on the server, from the
-same card list (`cards/CardLookup.kt`): `GET /api/cards/named?name=`
-(every printing of one exact name), `POST /api/cards/lines` (a pasted
+same card list (`cards/CardLookup.kt`): `POST /api/cards/lines` (a pasted
 list's lines) and, since spec 0274, `GET /api/cards/printings?name=` (the
 printings window's list: every printing of one exact name, newest first,
 with its set name, artist, whether it has a picture, and the formats the
@@ -212,8 +212,8 @@ and asking the worker for 60 rows at a time), and the deck (`BuilderDeck.tsx`, s
 decks; since spec 0275 the deck column of `BuilderDeckLines.tsx`: a top that stays, Deck Depot's groups
 scrolling under it, folded bars for the sideboard, side decks and "Brought with the Deck"). A card's
 printings window is `BuilderPrintings.tsx`; a quick add takes the printing on show, or the default when
-that one has no picture (`printingPick.ts` `printingToAdd`, spec 0292; the default is the server's own
-order, `BuilderCards.defaultPrinting`). The page's code and the card file load only on this page. Since
+that one has no picture (`printingPick.ts` `printingToAdd`, spec 0292; the default is `defaultPrinting`
+there, the newest English paper printing with a picture). The page's code and the card file load only on this page. Since
 spec 0277 (Decision 153) a Deck Stats button in the results header opens the deck stats window
 (`BuilderStats.tsx`): the numbers are the Windows app's `analysis.py`, ported to `deckStats.ts`, worked
 out in the browser over the open deck's main deck (the deck column's lines in its own order) with each

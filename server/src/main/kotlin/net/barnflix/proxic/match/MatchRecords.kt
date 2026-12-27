@@ -1,6 +1,7 @@
 package net.barnflix.proxic.match
 
 import net.barnflix.proxic.deck.DeckEntry
+import net.barnflix.proxic.deck.frontFaceOf
 import net.barnflix.proxic.deck.printingKey
 import java.sql.Connection
 import java.time.Instant
@@ -401,7 +402,7 @@ private fun printingCropsOf(
             statement.executeQuery().use { rows ->
                 buildMap {
                     while (rows.next()) {
-                        val front = rows.getString(1).substringBefore(" // ").trim()
+                        val front = frontFaceOf(rows.getString(1))
                         val crop = crops[MatchArt.CROP + printingKey(front, rows.getString(2), rows.getString(3))]
                         if (crop != null) {
                             val printing = "${rows.getString(4)}/${rows.getString(5)}"
@@ -447,12 +448,7 @@ private fun tokenArtOf(
             statement.executeQuery().use { rows ->
                 buildMap {
                     while (rows.next()) {
-                        val name =
-                            rows
-                                .getString(1)
-                                .substringBefore(" // ")
-                                .trim()
-                                .lowercase()
+                        val name = frontFaceOf(rows.getString(1)).lowercase()
                         // The first line of a name wins, as a deck lists it.
                         putIfAbsent(MatchArt.TOKEN + name, rows.getString(2))
                     }

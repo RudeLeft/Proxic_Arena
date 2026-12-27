@@ -211,7 +211,7 @@ internal class PrintCards(
         val leftOut = mutableListOf<LeftOutView>()
         lines.forEachIndexed { i, line ->
             val row = rows[i]
-            val name = line.cardName.substringBefore(" // ").trim()
+            val name = frontFaceOf(line.cardName)
             when {
                 row == null -> {
                     leftOut += LeftOutView(name, "Arena's card list doesn't have it")

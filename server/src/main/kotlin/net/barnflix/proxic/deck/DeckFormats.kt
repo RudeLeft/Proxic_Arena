@@ -59,7 +59,7 @@ internal fun Route.formatRoutes(
 ) {
     put("/{id}/format") {
         val owner = player()
-        val id = workingId() ?: return@put notFound()
+        val id = pathId() ?: return@put notFound()
         val body = runCatching { call.receive<FormatRequest>() }.getOrNull()
         if (body == null || body.format?.let(Formats::isKey) == false) {
             return@put call.respondError(HttpStatusCode.BadRequest, "INVALID_REQUEST", "There is no such format.")

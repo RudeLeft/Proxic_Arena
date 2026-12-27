@@ -60,7 +60,12 @@ class CardSearchTest {
     /** The slice as the list keeps it, with the set-wide crossover mark the load adds. */
     private val printings: List<SearchPrinting> by lazy {
         val rows = CardFixtures.cards.map(CardRow::from)
-        val crossover = rows.filter { it.crossoverMark }.map { it.setCode }.toSet()
+        val crossover =
+            rows
+                .filter {
+                    it.securityStamp == "triangle" || "\"universesbeyond\"" in it.promoTypes
+                }.map { it.setCode }
+                .toSet()
         rows.map { SearchPrinting.of(it, it.setCode in crossover) }
     }
 
@@ -70,7 +75,7 @@ class CardSearchTest {
             (CardListStore.SUPERTYPES to ComprehensiveRules.supertypes(CardFixtures.text("rules.txt")).values)
     }
 
-    private fun names() = playableNames(Json.parseToJsonElement(pool).jsonObject)
+    private fun names() = playableNames(Json.parseToJsonElement(pool).jsonObject["cards"]!!.jsonArray)
 
     private fun unzip(bytes: ByteArray) = GZIPInputStream(bytes.inputStream()).use { it.readBytes() }.decodeToString()
 
@@ -253,15 +258,6 @@ class CardSearchTest {
             header(HttpHeaders.AcceptEncoding, "gzip")
         }
 
-    private suspend fun ApplicationTestBuilder.named(
-        cookies: String,
-        name: String,
-    ): HttpResponse =
-        client.get("/api/cards/named") {
-            url.parameters.append("name", name)
-            header(HttpHeaders.Cookie, cookies)
-        }
-
     private suspend fun ApplicationTestBuilder.printings(
         cookies: String,
         name: String,
@@ -350,23 +346,6 @@ class CardSearchTest {
             loadList(database, "2026-10-02", Instant.parse("2026-12-24T04:00:00Z"))
             val ada = signIn("Ada")
             val pat = signIn("Pat")
-            assertEquals(HttpStatusCode.OK, named(pat, "Island").status)
-            val islands = Json.parseToJsonElement(named(ada, "island").bodyAsText()).jsonArray
-            // A-Z case ignored; every language and set.
-            assertEquals(12, islands.size)
-            assertEquals(
-                "hbg",
-                islands
-                    .first()
-                    .jsonObject["set"]!!
-                    .jsonPrimitive.content,
-                "newest first",
-            )
-            val named = Json.parseToJsonElement(named(ada, "AZORIUS CHARM").bodyAsText()).jsonArray
-            assertEquals(listOf("pio"), named.map { it.jsonObject["set"]!!.jsonPrimitive.content })
-            // Accents are not folded in an exact name (SQLite's NOCASE folds A-Z only).
-            assertEquals("[]", named(ada, "Anduril, Flame of the West").bodyAsText())
-
             assertEquals(HttpStatusCode.OK, paste(pat, "1 Island").status)
             val read =
                 paste(
@@ -424,8 +403,11 @@ class CardSearchTest {
             val window = Json.parseToJsonElement(printings(ada, "island").bodyAsText()).jsonObject
             assertEquals("Island", window["name"]!!.jsonPrimitive.content)
             val shown = window["printings"]!!.jsonArray.map { it.jsonObject }
-            val ids = { list: List<JsonObject> -> list.map { it["id"]!!.jsonPrimitive.content }.sorted() }
-            assertEquals(ids(islands.map { it.jsonObject }), ids(shown), "the same printings")
+            // A-Z case ignored; every language and set.
+            assertEquals(12, shown.size)
+            assertEquals("hbg", shown.first()["set"]!!.jsonPrimitive.content, "newest first")
+            // Accents are not folded in an exact name (SQLite's NOCASE folds A-Z only).
+            assertEquals(HttpStatusCode.NotFound, printings(ada, "Anduril, Flame of the West").status)
             val released = shown.mapNotNull { it["released"]?.jsonPrimitive?.contentOrNull }
             assertEquals(released.sortedDescending(), released)
             assertTrue(shown.all { it["artist"]!!.jsonPrimitive.content.isNotEmpty() && "hasPicture" in it })

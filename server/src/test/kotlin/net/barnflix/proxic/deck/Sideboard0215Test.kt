@@ -1,9 +1,5 @@
 package net.barnflix.proxic.deck
 
-import kotlinx.serialization.json.boolean
-import kotlinx.serialization.json.int
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -14,8 +10,8 @@ import kotlin.test.assertTrue
  * Spec 0215 (Phase 12 Decision 90) -- the optional sideboard, as the server
  * reads a deck: the `// Sideboard` section, the official set's rules (R1 up
  * to 15, R2 four copies across deck and sideboard, R3 a companion is one of
- * the 15), `/api/deck-rules`' sideboard object, and "Leave them out": a
- * sideboard nothing in the deck uses is dropped, never refused.
+ * the 15), and "Leave them out": a sideboard nothing in the deck
+ * uses is dropped, never refused.
  */
 class Sideboard0215Test {
     private fun parse(text: String): ParsedDeck = assertIs<DeckParseResult.Ok>(DeckListParser.parse(text)).deck
@@ -136,17 +132,5 @@ class Sideboard0215Test {
         val plain = parse("60 Mountain\n")
         assertFalse(sideboardUnused(plain, answers(plain, emptyMap())))
         assertEquals("Sideboard left out: nothing in this deck uses it.", SIDEBOARD_LEFT_OUT)
-    }
-
-    @Test
-    fun `F-0215-L deck-rules sideboard is an object of the rules`() {
-        val sideboard = DeckRules.formatPart()["sideboard"]!!.jsonObject
-        assertEquals(15, sideboard["maxCards"]!!.jsonPrimitive.int)
-        assertTrue(sideboard["copiesCountWithMain"]!!.jsonPrimitive.boolean)
-        assertTrue(sideboard["companionCounts"]!!.jsonPrimitive.boolean)
-        assertTrue(sideboard["onlyWhenUsed"]!!.jsonPrimitive.boolean)
-        assertEquals("// Sideboard", sideboard["marker"]!!.jsonPrimitive.content)
-        assertEquals(SIDEBOARD_LEFT_OUT, sideboard["leftOutNote"]!!.jsonPrimitive.content)
-        assertTrue(DeckRules.POOL_REVISION >= 4, "the pool now carries each card's sideboard word")
     }
 }

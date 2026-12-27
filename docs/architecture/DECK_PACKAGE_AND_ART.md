@@ -86,7 +86,7 @@ Forge will play (`resolved_set`, `resolved_number`,
 both send Forge's. The exception is a card whose printing changes what it
 does (Forge's functional variants: Attractions, Everythingamajig, Garbage
 Elemental, Sly Spy): that one must be a printing Forge has. The deck rules
-say so (`format.anyPrinting`, `printingMatters` on those cards).
+say so (`printingMatters` on those cards).
 
 ### 2.2 Sideboard cards are excluded at source
 

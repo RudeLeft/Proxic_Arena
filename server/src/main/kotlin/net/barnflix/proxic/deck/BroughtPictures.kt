@@ -62,12 +62,7 @@ internal class BroughtPictures(
                 }
 
                 BroughtKind.MELD, BroughtKind.SPECIALIZE -> {
-                    val key =
-                        item.name
-                            .substringBefore(" // ")
-                            .trim()
-                            .lowercase(Locale.ROOT)
-                    picture?.let { art.putIfAbsent(key, it) }
+                    picture?.let { art.putIfAbsent(frontFaceOf(item.name).lowercase(Locale.ROOT), it) }
                 }
             }
         }
@@ -77,13 +72,11 @@ internal class BroughtPictures(
     /** The close-up of each printing's front, fetched first when it has a picture not copied yet. */
     private fun pictures(printings: List<CheckRow>): Map<Pair<String, String>, StoredArt> {
         val places = printings.map { it.setCode.lowercase(Locale.ROOT) to it.number }.toSet()
-        var found = cards.printingsAt(places)
-        val fetch = found.values.filter { it.hasPicture && it.faces.isEmpty() }
-        if (copy != null && fetch.isNotEmpty()) {
-            fetch.forEach { copy.look(it.printingId, 0) }
-            found = cards.printingsAt(places)
-        }
-        return found.mapNotNull { (place, p) -> p.faces[0]?.let { place to it.full } }.toMap()
+        return cards
+            .withPictures(places, copy)
+            .mapNotNull { (place, p) ->
+                p.faces[0]?.let { place to it.full }
+            }.toMap()
     }
 }
 
@@ -111,21 +104,12 @@ class TurnedPicture(
                 val made = maker.make(png, null, java.io.File(folder, "made"))
                 val sha = ArtStore.sha256Of(made.closeUp)
                 val size = made.closeUp.length()
-                keep(made.closeUp, store.originalPath(sha))
-                keep(made.table, store.displayPath(sha))
+                placed(made.closeUp, store.originalPath(sha))
+                placed(made.table, store.displayPath(sha))
                 StoredArt(sha, size, image.width, image.height)
             }.getOrNull()
         } finally {
             folder.deleteRecursively()
         }
-    }
-
-    private fun keep(
-        file: java.io.File,
-        target: java.io.File,
-    ) {
-        if (target.isFile) return
-        target.parentFile.mkdirs()
-        check(movedInto(file, target) || file.copyTo(target, overwrite = true).isFile) { "could not keep $target" }
     }
 }

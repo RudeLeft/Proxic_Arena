@@ -345,10 +345,6 @@ class WorkingDeckApiTest {
                     "/api/working-decks/$edited",
                 ).bodyAsText().contains("\"displayName\":\"Goblins Mk II\""),
             )
-            assertEquals(
-                HttpStatusCode.NotFound,
-                call(me, "GET", "/api/working-decks/printing?name=No+Such+Card").status,
-            )
         }
 
     @Test
@@ -379,6 +375,16 @@ class WorkingDeckApiTest {
                 HttpStatusCode.OK,
                 call(me, "POST", "/api/print/plan", """{"workingDeckId":"$working"}""").status,
             )
+
+            // Spec 0298: the lines the page sends are held to a working deck's own check, or the saved ones print.
+            suspend fun printed(set: String): Boolean {
+                val lines = """[{"quantity":1,"cardName":"No Such Card","setCode":"$set"}]"""
+                val body = """{"workingDeckId":"$working","lines":$lines}"""
+                return "No Such Card" in call(me, "POST", "/api/print/plan", body).bodyAsText()
+            }
+            assertTrue(printed("M10"))
+            assertFalse(printed("M".repeat(17)), "a set code too long")
+            assertFalse(printed("M\\u0007"), "a control character")
 
             // Sam: the deck lent to them prints; RudeLeft's own deck and working deck do not.
             val sam = signIn("Sam")

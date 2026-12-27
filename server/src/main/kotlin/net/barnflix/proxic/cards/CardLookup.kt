@@ -119,19 +119,6 @@ data class PastedList(
 class CardLookup(
     private val dataSource: DataSource,
 ) {
-    /** Every printing under exactly [name] (A-Z case ignored), tokens and art cards left out. */
-    fun named(name: String): List<FoundPrinting> =
-        dataSource.connection.use { c ->
-            c
-                .prepareStatement(
-                    "SELECT $COLUMNS FROM card_printing p WHERE $LIVE AND $NAME_IS AND $NOT_TOKEN ORDER BY $UNRANKED",
-                ).use { s ->
-                    s.setString(1, name)
-                    s.setString(2, name)
-                    s.executeQuery().use { r -> buildList { while (r.next()) add(r.found()) } }
-                }
-        }
-
     /**
      * Spec 0274 -- every printing of the card named exactly [name] (A-Z case
      * ignored), newest first, for the printings window; null when there is
@@ -338,7 +325,7 @@ class CardLookup(
     /**
      * Decision 141 Q3 -- the printing a picture-less one is swapped for: that
      * set's best with a picture, else the newest English paper one with a
-     * picture (Decision 141 Q2, as BuilderCards.defaultPrinting); null when no
+     * picture (Decision 141 Q2, as the page picks it: printingPick.ts); null when no
      * printing of the card has one yet (the deck then waits for it).
      */
     private fun Connection.withPicture(printing: FoundPrinting): FoundPrinting? {
@@ -429,7 +416,6 @@ class CardLookup(
         private const val FRONT_FACE = "$FOLDED_NAME LIKE translate(?, '$ASCII_UPPER', '$ASCII_LOWER')"
         private const val NOT_TOKEN =
             "(layout IS NULL OR layout NOT IN ('art_series', 'front_card', 'token', 'double_faced_token', 'emblem'))"
-        private const val UNRANKED = "released_at DESC NULLS LAST, set_code, collector_number, id"
 
         private const val PRIMARY = "'core', 'expansion', 'masters', 'draft_innovation'"
         private const val SUPPLEMENTAL =
@@ -546,15 +532,6 @@ fun Route.cardLookupRoutes(
     lookup: CardLookup,
     sessions: Sessions,
 ) {
-    get("/cards/named") {
-        call.requireAuth(sessions) ?: return@get
-        val name =
-            call.request.queryParameters["name"]
-                ?.trim()
-                .orEmpty()
-        if (name.isEmpty()) return@get call.respondError(HttpStatusCode.BadRequest, "NO_NAME", "Type a card's name.")
-        call.respond(withContext(Dispatchers.IO) { lookup.named(name) })
-    }
     // Spec 0274 -- the printings window.
     get("/cards/printings") {
         call.requireAuth(sessions) ?: return@get

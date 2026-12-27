@@ -18,7 +18,6 @@ import io.ktor.server.routing.route
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.PRINCIPAL_KEY
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.respondError
@@ -107,7 +106,7 @@ private class PrintDesk(
         request.workingDeckId?.let { raw ->
             val id = runCatching { UUID.fromString(raw) }.getOrNull() ?: return null
             val deck = decks.get(user, id) ?: return null
-            return deck.displayName to (request.lines?.takeIf { printable(it) } ?: deck.lines)
+            return deck.displayName to (request.lines?.takeIf(::valid) ?: deck.lines)
         }
         val id = request.deckId?.let { runCatching { UUID.fromString(it) }.getOrNull() } ?: return null
         if (authorization.accessFor(user, id) == DeckAccess.NO_ACCESS) return null
@@ -133,25 +132,17 @@ private class PrintDesk(
             } else {
                 line
             }
-
-        /** A list the page may send: as bounded as a working deck's. */
-        fun printable(lines: List<WorkingLine>): Boolean =
-            lines.size <= WorkingDecks.MAX_LINES &&
-                lines.all {
-                    it.quantity in 1..WorkingDecks.MAX_QUANTITY && it.cardName.isNotBlank() &&
-                        it.cardName.length <= MAX_NAME
-                }
     }
 }
 
 private fun Route.planRoute(desk: PrintDesk) {
     post("/plan") {
         val user = player()
-        val request = runCatching { call.receive<PrintRequest>() }.getOrNull() ?: return@post noDeck()
+        val request = runCatching { call.receive<PrintRequest>() }.getOrNull() ?: return@post notFound()
         val view =
             withContext(Dispatchers.IO) {
                 desk.deckOf(user, request)?.let { (name, lines) -> desk.sheets.plan(lines).view(name) }
-            } ?: return@post noDeck()
+            } ?: return@post notFound()
         call.respond(view)
     }
 }
@@ -162,12 +153,12 @@ private fun Route.jobRoutes(
 ) {
     post("/jobs") {
         val user = player()
-        val request = runCatching { call.receive<PrintRequest>() }.getOrNull() ?: return@post noDeck()
+        val request = runCatching { call.receive<PrintRequest>() }.getOrNull() ?: return@post notFound()
         val found =
             withContext(Dispatchers.IO) {
                 desk.deckOf(user, request)?.let { (name, lines) -> name to desk.sheets.plan(lines) }
             }
-                ?: return@post noDeck()
+                ?: return@post notFound()
         val (name, plan) = found
         if (plan.waitsForPick) {
             return@post call.respondError(
@@ -192,13 +183,13 @@ private fun Route.jobRoutes(
 
     get("/jobs/{id}") {
         val user = player()
-        val view = jobId()?.let { prints.view(user, it) } ?: return@get noJob()
+        val view = pathId()?.let { prints.view(user, it) } ?: return@get noJob()
         call.respond(view)
     }
 
     delete("/jobs/{id}") {
         val user = player()
-        if (jobId()?.let { prints.cancel(user, it) } != true) return@delete noJob()
+        if (pathId()?.let { prints.cancel(user, it) } != true) return@delete noJob()
         call.respond(HttpStatusCode.NoContent)
     }
 
@@ -209,7 +200,7 @@ private fun Route.pdfRoute(prints: ProxyPrints) {
     get("/jobs/{id}/pdf") {
         val user = player()
         val (file, name) =
-            jobId()?.let { prints.pdf(user, it) } ?: return@get call.respondError(
+            pathId()?.let { prints.pdf(user, it) } ?: return@get call.respondError(
                 HttpStatusCode.NotFound,
                 "NO_PDF",
                 "That PDF is gone: the daily clean-up removed it. Make it again.",
@@ -241,9 +232,9 @@ private fun Route.reprintRoute(
     post("/decks/{deckId}/printing") {
         val principal = call.attributes[PRINCIPAL_KEY].user
         val user = player()
-        val deckId = deckIdOrNull() ?: return@post noDeck()
-        val body = runCatching { call.receive<ReprintRequest>() }.getOrNull() ?: return@post noDeck()
-        if (authorization.accessFor(user, deckId) == DeckAccess.NO_ACCESS) return@post noDeck()
+        val deckId = deckIdOrNull() ?: return@post notFound()
+        val body = runCatching { call.receive<ReprintRequest>() }.getOrNull() ?: return@post notFound()
+        if (authorization.accessFor(user, deckId) == DeckAccess.NO_ACCESS) return@post notFound()
         val was = WorkingLine(1, body.cardName, body.fromSet, body.fromNumber)
         val result =
             withContext(Dispatchers.IO) {
@@ -259,7 +250,7 @@ private fun Route.reprintRoute(
             }
 
             ReprintResult.Gone -> {
-                noDeck()
+                notFound()
             }
 
             ReprintResult.NotOwner -> {
@@ -281,20 +272,10 @@ private fun Route.reprintRoute(
 
 private const val NOTHING = "Nothing is ticked to print."
 
-private const val MAX_NAME = 200
-
 private fun encoded(name: String): String =
     java.net.URLEncoder
         .encode(name, Charsets.UTF_8)
         .replace("+", "%20")
-
-private fun RoutingContext.jobId(): UUID? =
-    call.parameters["id"]?.let {
-        runCatching { UUID.fromString(it) }.getOrNull()
-    }
-
-private suspend fun RoutingContext.noDeck() =
-    call.respondError(HttpStatusCode.NotFound, "DECK_NOT_FOUND", ErrorWords.NO_DECK)
 
 private suspend fun RoutingContext.noJob() =
     call.respondError(HttpStatusCode.NotFound, "NO_PRINT_JOB", "That PDF is not being made any more.")

@@ -38,7 +38,6 @@ import javax.sql.DataSource
 //   PUT    /api/working-decks/{id}/format     spec 0287: the format it is built for, {format} (none: any)
 //   PUT    /api/working-decks/{id}/token      spec 0294: the picture of one token it brings
 //   POST   /api/working-decks/details         spec 0287: the cards of {lines} in full, for the .json download
-//   GET    /api/working-decks/printing?name=  a card's default printing (Decision 141 Q2)
 //   GET    /api/working-decks/{id}            one, with its "changed since" count and the pictures it waits for
 //   PUT    /api/working-decks/{id}/lines      autosave: the whole list, with the revision the page saw
 //   PUT    /api/working-decks/{id}/name       rename; a taken name is refused with the next free one offered
@@ -116,17 +115,14 @@ data class PutView(
     val deckId: String,
     val displayName: String,
     val updated: Boolean,
-    val recordRestarted: Boolean,
-    val notes: List<String>,
 )
 
-/** A refusal with what the page needs to say it: each reason, the cards it waits for, a free name. */
+/** A refusal with what the page needs to say it: each reason, a free name. */
 @Serializable
 data class WorkingRefusal(
     val errorCode: String,
     val detail: String,
     val problems: List<String> = emptyList(),
-    val waits: List<String> = emptyList(),
     val suggestion: String? = null,
     val requestId: String? = null,
 )
@@ -175,7 +171,6 @@ internal class WorkingDesk(
     val columns = ListColumns(dataSource)
     val formats = DeckFormats(dataSource)
     val tokens = TokenPictures(dataSource)
-    val cards = BuilderCards(dataSource)
 
     suspend fun view(
         owner: UUID,
@@ -228,27 +223,15 @@ private fun Route.listRoutes(desk: WorkingDesk) {
         call.respond(desk.view(owner, id)!!)
     }
 
-    get("/printing") {
-        val name =
-            call.request.queryParameters["name"]
-                .orEmpty()
-                .trim()
-        val found = if (name.isEmpty()) null else withContext(Dispatchers.IO) { desk.cards.defaultPrinting(name) }
-        if (found == null) {
-            return@get call.respondError(HttpStatusCode.NotFound, "CARD_NOT_FOUND", "No card has that exact name.")
-        }
-        call.respond(found)
-    }
-
     get("/{id}") {
         val owner = player()
-        val found = workingId()?.let { desk.view(owner, it) } ?: return@get notFound()
+        val found = pathId()?.let { desk.view(owner, it) } ?: return@get notFound()
         call.respond(found)
     }
 
     delete("/{id}") {
         val owner = player()
-        val gone = workingId()?.let { withContext(Dispatchers.IO) { decks.delete(owner, it) } } ?: false
+        val gone = pathId()?.let { withContext(Dispatchers.IO) { decks.delete(owner, it) } } ?: false
         if (!gone) return@delete notFound()
         call.respond(HttpStatusCode.NoContent)
     }
@@ -259,7 +242,7 @@ private fun Route.saveRoutes(desk: WorkingDesk) {
 
     put("/{id}/lines") {
         val owner = player()
-        val id = workingId() ?: return@put notFound()
+        val id = pathId() ?: return@put notFound()
         val body = runCatching { call.receive<SaveLinesRequest>() }.getOrNull()
         val lines = body?.lines?.takeIf { valid(it) }
         if (body == null || lines == null) {
@@ -291,7 +274,7 @@ private fun Route.saveRoutes(desk: WorkingDesk) {
 
     put("/{id}/name") {
         val owner = player()
-        val id = workingId() ?: return@put notFound()
+        val id = pathId() ?: return@put notFound()
         val name =
             runCatching { call.receive<WorkingNameRequest>() }.getOrNull()?.let { DeckNames.typed(it.displayName) }
                 ?: return@put call.respondError(
@@ -310,7 +293,7 @@ private fun Route.saveRoutes(desk: WorkingDesk) {
 private fun Route.putRoute(desk: WorkingDesk) {
     post("/{id}/put") {
         val owner = player()
-        val id = workingId() ?: return@post notFound()
+        val id = pathId() ?: return@post notFound()
         val body = runCatching { call.receive<PutRequest>() }.getOrNull() ?: PutRequest()
         val name =
             body.displayName?.let {
@@ -339,20 +322,12 @@ private fun Route.putRoute(desk: WorkingDesk) {
 
             is PutResult.Refused -> {
                 call.respondError(HttpStatusCode.UnprocessableEntity) { requestId ->
-                    WorkingRefusal(result.code, result.detail, result.problems, result.waits, requestId = requestId)
+                    WorkingRefusal(result.code, result.detail, result.problems, requestId = requestId)
                 }
             }
 
             is PutResult.Put -> {
-                call.respond(
-                    PutView(
-                        result.deckId.toString(),
-                        result.displayName,
-                        result.updated,
-                        result.recordRestarted,
-                        result.notes,
-                    ),
-                )
+                call.respond(PutView(result.deckId.toString(), result.displayName, result.updated))
             }
         }
     }
@@ -388,7 +363,8 @@ private fun Route.editRoute(desk: WorkingDesk) {
 /** The signed-in caller: every player since Gate A (Decision 158); the /api gate refuses anybody signed out. */
 internal fun RoutingContext.player(): UUID = call.attributes[PRINCIPAL_KEY].user.userId
 
-internal fun RoutingContext.workingId(): UUID? =
+/** The {id} in the address; null when it is no id. */
+internal fun RoutingContext.pathId(): UUID? =
     call.parameters["id"]?.let {
         runCatching { UUID.fromString(it) }.getOrNull()
     }

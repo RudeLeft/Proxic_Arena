@@ -26,7 +26,7 @@ internal class BuiltPictures(
         crops: MutableMap<String, StoredArt>,
     ): List<String> {
         val entries = deck.allEntries.distinctBy { it.resolutionKey }
-        val printings = printings(entries)
+        val printings = cards.withPictures(entries.mapNotNull { placeOf(it) }.toSet(), copy)
         val held = origin?.let { originPictures(it) }.orEmpty()
         val problems = mutableListOf<String>()
         for (entry in entries) {
@@ -49,16 +49,6 @@ internal class BuiltPictures(
             }
         }
         return problems
-    }
-
-    /** The lines' printings in the card list, each fetched first if it has a picture not copied yet. */
-    private fun printings(entries: List<DeckEntry>): Map<Pair<String, String>, BuilderPrinting> {
-        val places = entries.mapNotNull { placeOf(it) }.toSet()
-        val found = cards.printingsAt(places)
-        val fetch = found.values.filter { it.hasPicture && it.faces.isEmpty() }
-        if (copy == null || fetch.isEmpty()) return found
-        fetch.forEach { copy.look(it.printingId, 0) }
-        return cards.printingsAt(places)
     }
 
     /** Why a line has no picture: a printing without one is refused by name; one still to come is waited for. */
@@ -113,7 +103,7 @@ internal class BuiltPictures(
                     s.setObject(2, deckId)
                     s.executeQuery().use { r ->
                         while (r.next()) {
-                            val front = r.getString(1).substringBefore(" // ").trim()
+                            val front = frontFaceOf(r.getString(1))
                             val key = keyOf(front, r.getString(2), r.getString(3))
                             val crop = crops[key] ?: crops[front.lowercase(Locale.ROOT)]
                             out.putIfAbsent(key, CopiedPicture(StoredArt(r.getString(4), r.getLong(5), 0, 0), crop))
@@ -136,4 +126,16 @@ internal class BuiltPictures(
             number: String?,
         ): String = if (set != null && number != null) printingKey(front, set, number) else front.lowercase(Locale.ROOT)
     }
+}
+
+/** The printings at [places], each fetched first if it has a picture not copied yet. */
+internal fun BuilderCards.withPictures(
+    places: Set<Pair<String, String>>,
+    copy: PictureCopy?,
+): Map<Pair<String, String>, BuilderPrinting> {
+    val found = printingsAt(places)
+    val fetch = found.values.filter { it.hasPicture && it.faces.isEmpty() }
+    if (copy == null || fetch.isEmpty()) return found
+    fetch.forEach { copy.look(it.printingId, 0) }
+    return printingsAt(places)
 }

@@ -24,7 +24,7 @@ class CardList(
 ) {
     fun view(): CardListView = update?.view() ?: store.record.view()
 
-    /** The Admin page's Check now: started, already running, or checks are off. */
+    /** The Admin page's Check Now: started, already running, or checks are off. */
     fun checkNow(): CheckNow =
         when {
             update == null -> CheckNow.OFF

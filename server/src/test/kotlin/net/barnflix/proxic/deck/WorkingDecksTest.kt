@@ -244,7 +244,6 @@ class WorkingDecksTest {
         assertEquals(listOf(name), put.waits(decks.get(rude, id)!!.lines))
         val result = runBlocking { put.put(rude, id, update = false, name = null) }
         assertIs<PutResult.Refused>(result)
-        assertEquals(listOf(name), result.waits)
         assertEquals(listOf("Waits for the picture of $name"), result.problems)
     }
 
@@ -305,7 +304,7 @@ class WorkingDecksTest {
         assertEquals(WorkingRename.Renamed, decks.rename(rude, id, "Red Burn Mk II"))
         val renamed = runBlocking { put().put(rude, id, update = true, name = null) }
         assertEquals(
-            PutResult.Put(deck, "Red Burn Mk II", updated = true, recordRestarted = false, notes = emptyList()),
+            PutResult.Put(deck, "Red Burn Mk II", updated = true),
             renamed,
         )
         assertEquals(1, int("SELECT version FROM imported_deck WHERE deck_id = '$deck'"))
@@ -316,7 +315,7 @@ class WorkingDecksTest {
         assertIs<SaveResult.Saved>(decks.save(rude, id, decks.get(rude, id)!!.revision, swapped))
         val updated = runBlocking { put().put(rude, id, update = true, name = null) }
         assertEquals(
-            PutResult.Put(deck, "Red Burn Mk II", updated = true, recordRestarted = true, notes = emptyList()),
+            PutResult.Put(deck, "Red Burn Mk II", updated = true),
             updated,
         )
         assertEquals(

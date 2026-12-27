@@ -6,7 +6,7 @@ import java.util.UUID
 import javax.sql.DataSource
 
 // Spec 0272 -- what the Deck Builder reads from the card list and the picture
-// copy (V052, V053): a card's default printing, which cards have a picture on
+// copy (V052, V053): which cards have a picture on
 // some printing yet, and the copied pictures of the printings a deck holds.
 // Search and deck building only (AGENTS CARD-001): no deck check reads it;
 // what is playable is the engine's answer, asked by WorkingDeckPut.
@@ -30,35 +30,6 @@ data class CopiedPicture(
 class BuilderCards(
     private val dataSource: DataSource,
 ) {
-    /**
-     * Decision 141 Q2 -- the printing a card added by name gets: the newest
-     * English paper printing that has a picture. Null when the list has no
-     * card by that exact name (either face's name for a two-faced card).
-     */
-    fun defaultPrinting(name: String): WorkingLine? =
-        dataSource.connection.use { c ->
-            c
-                .prepareStatement(
-                    """
-                    SELECT p.name, upper(p.set_code), p.collector_number
-                      FROM card_printing p JOIN card_list_state s ON s.live_slot = p.slot
-                     WHERE lower(split_part(p.name, ' // ', 1)) = lower(split_part(?, ' // ', 1))
-                       AND (lower(p.name) = lower(?) OR lower(split_part(p.name, ' // ', 1)) = lower(?))
-                       AND p.content_kind = 'card' AND p.paper AND ($HAS_PICTURE)
-                     ORDER BY (p.lang = 'en') DESC, p.released_at DESC NULLS LAST, p.set_code, p.collector_number
-                     LIMIT 1
-                    """.trimIndent(),
-                ).use { s ->
-                    val typed = name.trim()
-                    s.setString(1, typed)
-                    s.setString(2, typed)
-                    s.setString(3, typed)
-                    s.executeQuery().use { r ->
-                        if (r.next()) WorkingLine(1, r.getString(1), r.getString(2), r.getString(3)) else null
-                    }
-                }
-        }
-
     /**
      * Of the cards named (front faces), the ones the card list knows and
      * whether any of their printings has a picture: name (lowercase front
@@ -150,6 +121,6 @@ class BuilderCards(
 
     companion object {
         /** A card's front face, lowercase: how a card is matched by name here. */
-        fun front(name: String): String = name.substringBefore(" // ").trim().lowercase(Locale.ROOT)
+        fun front(name: String): String = frontFaceOf(name).lowercase(Locale.ROOT)
     }
 }

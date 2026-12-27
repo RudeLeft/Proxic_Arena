@@ -26,6 +26,8 @@ data class CheckReason(
     val stops: Boolean,
     /** Indexes into the deck's lines. */
     val lines: List<Int> = emptyList(),
+    /** Spec 0298 -- the deck size it missed (60 or 100); null for any other reason. */
+    val limit: Int? = null,
 )
 
 /** A line's card as the column shows it: its printing's picture, cost and group. */
@@ -153,7 +155,7 @@ class WorkingDeckCheck(
                         } else {
                             emptyList()
                         }
-                    CheckReason(v.detail, true, about)
+                    CheckReason(v.detail, true, about, v.limit)
                 }
             val refused =
                 deck.allEntries.mapNotNull { e ->
@@ -195,15 +197,11 @@ class WorkingDeckCheck(
             lines.indices
                 .filter { !lines[it].sideboard && rows[it]?.let { r -> legendaryPermanent(r.typeLine) } == true }
                 .groupBy {
-                    lines[it]
-                        .cardName
-                        .substringBefore(" // ")
-                        .trim()
-                        .lowercase(Locale.ROOT)
+                    frontFaceOf(lines[it].cardName).lowercase(Locale.ROOT)
                 }.mapNotNull { (_, at) ->
                     val copies = at.sumOf { lines[it].quantity }
                     if (copies < 2) return@mapNotNull null
-                    val name = lines[at.first()].cardName.substringBefore(" // ").trim()
+                    val name = frontFaceOf(lines[at.first()].cardName)
                     CheckReason(
                         "$name: $copies copies. Allowed, but it's legendary: you can control only one at a time, " +
                             "so Arena asks you to discard the other.",

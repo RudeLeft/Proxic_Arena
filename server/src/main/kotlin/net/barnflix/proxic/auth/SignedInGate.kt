@@ -12,7 +12,6 @@ import io.ktor.server.application.call
 import io.ktor.server.application.log
 import io.ktor.server.request.httpMethod
 import io.ktor.server.response.ApplicationSendPipeline
-import io.ktor.server.response.respond
 import io.ktor.util.AttributeKey
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject

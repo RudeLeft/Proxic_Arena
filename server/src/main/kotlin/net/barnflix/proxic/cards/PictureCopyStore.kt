@@ -70,7 +70,6 @@ data class PictureCopyRecord(
     val freeAtStop: Long? = null,
     val fillDoneAt: Instant? = null,
     val topUpListDate: String? = null,
-    val topUpAt: Instant? = null,
     val topUpNew: Int? = null,
     val topUpReplaced: Int? = null,
 )
@@ -366,7 +365,6 @@ class PictureCopyState(
                         freeAtStop = (r.getObject("free_at_stop") as? Number)?.toLong(),
                         fillDoneAt = at("fill_done_at"),
                         topUpListDate = r.getString("topup_list_date"),
-                        topUpAt = at("topup_at"),
                         topUpNew = int("topup_new"),
                         topUpReplaced = int("topup_replaced"),
                     )

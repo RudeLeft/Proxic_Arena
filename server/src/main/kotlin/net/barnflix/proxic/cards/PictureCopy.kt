@@ -1,7 +1,7 @@
 package net.barnflix.proxic.cards
 
 import net.barnflix.proxic.deck.ArtStore
-import net.barnflix.proxic.deck.movedInto
+import net.barnflix.proxic.deck.placed
 import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.io.File
@@ -135,8 +135,8 @@ class PictureCopy(
 
     /**
      * First look (Decision 140 Q4): the face's copied pictures, fetched and
-     * made now when the copy has none yet; null when the list does not know
-     * the printing, Scryfall has no picture for it, or it could not be copied.
+     * made now when the copy has none yet; or that the list does not know the
+     * printing, Scryfall has no picture for it, or it could not be copied.
      */
     fun look(
         printingId: UUID,
@@ -532,18 +532,10 @@ internal class PictureCopier(
     ): StoredFace {
         val fullSha = ArtStore.sha256Of(pictures.closeUp)
         val sizes = Triple(pictures.closeUp.length(), pictures.table.length(), pictures.crop?.length() ?: 0L)
-        into(pictures.closeUp, artStore.originalPath(fullSha))
-        into(pictures.table, artStore.displayPath(fullSha))
+        placed(pictures.closeUp, artStore.originalPath(fullSha))
+        placed(pictures.table, artStore.displayPath(fullSha))
         val cropSha =
-            pictures.crop?.let { crop -> ArtStore.sha256Of(crop).also { into(crop, artStore.originalPath(it)) } }
+            pictures.crop?.let { crop -> ArtStore.sha256Of(crop).also { placed(crop, artStore.originalPath(it)) } }
         return StoredFace(face, fullSha, cropSha, sizes.first, sizes.second, sizes.third)
-    }
-
-    private fun into(
-        file: File,
-        target: File,
-    ) {
-        target.parentFile.mkdirs()
-        check(movedInto(file, target) || file.copyTo(target, overwrite = true).isFile) { "could not keep $target" }
     }
 }

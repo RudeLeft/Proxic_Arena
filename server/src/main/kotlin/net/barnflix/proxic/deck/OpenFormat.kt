@@ -44,6 +44,8 @@ data class DeckViolation(
     val detail: String,
     /** 1-based line in the decklist, or 0 for a whole-deck rule. */
     val line: Int = 0,
+    /** Spec 0298 -- the deck size it missed; null for any other rule. */
+    val limit: Int? = null,
 )
 
 object OpenFormat {
@@ -90,7 +92,7 @@ object OpenFormat {
             "snow-covered wastes",
         )
 
-    fun isBasicLand(name: String): Boolean = name.substringBefore(" // ").trim().lowercase() in BASIC_LAND_NAMES
+    fun isBasicLand(name: String): Boolean = frontFaceOf(name).lowercase() in BASIC_LAND_NAMES
 
     /**
      * The violations that hold whatever Forge says about the cards, so a
@@ -158,6 +160,7 @@ object OpenFormat {
                 DeckViolation(
                     "DECK_TOO_SMALL",
                     "Open Format requires at least $MIN_CARDS cards. This deck has ${PlayerWords.number(total)}.",
+                    limit = MIN_CARDS,
                 )
         }
         if (total > MAX_CARDS) {
@@ -165,6 +168,7 @@ object OpenFormat {
                 DeckViolation(
                     "DECK_TOO_LARGE",
                     "Open Format allows at most $MAX_CARDS cards. This deck has ${PlayerWords.number(total)}.",
+                    limit = MAX_CARDS,
                 )
         }
 

@@ -43,7 +43,7 @@ class DeckListTest {
 
         // The multi-face line carries BOTH faces, and the artwork is
         // filed under the front only.
-        val dfc = deck.entries.single { it.isMultiFace }
+        val dfc = deck.entries.single { " // " in it.name }
         assertEquals("Reckless Stormseeker // Storm-Charged Slasher", dfc.name)
         assertEquals("Reckless Stormseeker", dfc.frontFaceName)
 

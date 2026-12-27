@@ -1,8 +1,6 @@
 package net.barnflix.proxic.deck
 
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -14,7 +12,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Spec 0021 — the deck rules document: built once per Forge, from OpenFormat and the worker. */
+/** Spec 0021 — the deck rules: read once per Forge, from the worker. */
 class DeckRulesTest {
     private val pool =
         Json
@@ -25,34 +23,29 @@ class DeckRulesTest {
 
     private fun folder(): File = Files.createTempDirectory("deck-rules").toFile().also { it.deleteOnExit() }
 
-    private fun parse(document: DeckRules.Document): JsonObject {
-        val text = document.json.decodeToString()
-        return Json.parseToJsonElement(text).jsonObject
+    private fun printings(document: DeckRules.Document) =
+        document.cards.map { it.jsonObject["printings"]!!.jsonArray.map { p -> p.jsonPrimitive.content } }
+
+    /** Browsers keep the search file by this version, so it must change with whatever the file or the check reads. */
+    @Test
+    fun `changing Forge or a format rule changes the version, and nothing else does`() {
+        val document = DeckRules(folder(), { pool }, forgeCommit = "aaaa").document()!!
+        assertEquals(listOf(listOf("M10 146")), printings(document))
+        assertEquals("M10", document.setCodes["M10"]!!.jsonPrimitive.content)
+        assertEquals(document.version, DeckRules(folder(), { pool }, forgeCommit = "aaaa").document()!!.version)
+        assertNotEquals(document.version, DeckRules(folder(), { pool }, forgeCommit = "bbbb").document()!!.version)
+        val other = DeckRules(folder(), { pool }, forgeCommit = "aaaa", format = "61 cards").document()!!
+        assertNotEquals(document.version, other.version)
     }
 
+    /** What the version is made of: every number and name of Open Format's rules. */
     @Test
-    fun `the format is OpenFormat's own, and changing Forge changes the version`() {
-        val root = folder()
-        val document = parse(DeckRules(root, { pool }, forgeCommit = "aaaa").document()!!)
-        val format = document["format"]!!.jsonObject
-        // F-0021-C: the numbers import enforces, not a second copy of them.
-        assertEquals(OpenFormat.MIN_CARDS, format["minCards"]!!.jsonPrimitive.int)
-        assertEquals(OpenFormat.MAX_CARDS, format["maxCards"]!!.jsonPrimitive.int)
-        assertEquals(OpenFormat.MAX_COPIES, format["maxCopies"]!!.jsonPrimitive.int)
-        val unlimited = format["unlimitedCopies"]!!.jsonArray.map { it.jsonPrimitive.content }
-        assertEquals(OpenFormat.BASIC_LAND_NAMES.sorted(), unlimited)
-        // FMT-004: "any number" cards are not exempt.
-        assertTrue("relentless rats" !in unlimited)
-        val sides = format["sideDecks"]!!.jsonObject
-        assertEquals(15, sides["CONTRAPTIONS"]!!.jsonObject["minCards"]!!.jsonPrimitive.int)
-        assertEquals(1, sides["ATTRACTIONS"]!!.jsonObject["maxCopies"]!!.jsonPrimitive.int)
-        // The worker's answer, minus its frame.
-        val printing = document["cards"]!!.jsonArray[0].jsonObject["printings"]!!.jsonArray[0]
-        assertEquals("M10 146", printing.jsonPrimitive.content)
-        assertNull(document["type"])
-
-        val other = parse(DeckRules(folder(), { pool }, forgeCommit = "bbbb").document()!!)
-        assertNotEquals(document["rulesVersion"], other["rulesVersion"])
+    fun `the version reads all of Open Format's rules`() {
+        val rules = DeckRules.OPEN_FORMAT.lines()
+        assertEquals(
+            listOf("60", "100", "4", "15", "{CONTRAPTIONS=15, ATTRACTIONS=10}", "1", "${OpenFormat.BASIC_LAND_NAMES}"),
+            rules,
+        )
     }
 
     @Test
@@ -71,7 +64,8 @@ class DeckRulesTest {
         val restarted = DeckRules(root, counting, forgeCommit = "cccc")
         val again = restarted.document()!!
         assertEquals(1, asked, "a restart reads the kept file, not a worker")
-        assertEquals(parse(first.document()!!), parse(again))
+        assertEquals(first.document()!!.version, again.version)
+        assertEquals(first.document()!!.cards, again.cards)
 
         DeckRules(root, counting, forgeCommit = "dddd").document()
         assertEquals(2, asked, "a new Forge commit is asked again")
@@ -80,11 +74,10 @@ class DeckRulesTest {
     /**
      * Specs 0023 and 0024 (F-0023-E, F-0024-E) — neither changes the Forge
      * commit, so the pool revision is what makes a server holding the
-     * revision-2 pool ask its worker again: the kept file is not read, and
-     * the format says any printing of a listed card is accepted.
+     * revision-2 pool ask its worker again: the kept file is not read.
      */
     @Test
-    fun `a pool kept by revision 2 is asked again, and any printing is accepted`() {
+    fun `a pool kept by revision 2 is asked again`() {
         val root = folder()
         File(root, "deck-rules").mkdirs()
         File(root, "deck-rules/pool-r2-ffff.json").writeText(
@@ -93,19 +86,15 @@ class DeckRulesTest {
         )
         var asked = 0
         val document =
-            parse(
-                DeckRules(root, {
-                    asked++
-                    pool
-                }, forgeCommit = "ffff").document()!!,
-            )
+            DeckRules(root, {
+                asked++
+                pool
+            }, forgeCommit = "ffff").document()!!
         // Spec 0218: revision 5 (sticker cards in the pool); revision 2 is still never served.
         assertEquals(5, DeckRules.POOL_REVISION)
         assertEquals(1, asked, "the revision-2 pool is not served")
-        val printing = document["cards"]!!.jsonArray[0].jsonObject["printings"]!!.jsonArray[0]
-        assertEquals("M10 146", printing.jsonPrimitive.content)
+        assertEquals(listOf(listOf("M10 146")), printings(document))
         assertTrue(File(root, "deck-rules/pool-r${DeckRules.POOL_REVISION}-ffff.json").isFile)
-        assertEquals("true", document["format"]!!.jsonObject["anyPrinting"]!!.jsonPrimitive.content)
     }
 
     @Test

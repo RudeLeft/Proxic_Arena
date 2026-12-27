@@ -68,7 +68,7 @@ internal object BroughtCards {
                 found.getOrPut(picture?.id?.toString() ?: part.name.lowercase(Locale.ROOT)) {
                     Triple(part.name, picture, mutableListOf())
                 }
-            front(row.name).let { if (it !in held.third) held.third += it }
+            frontFaceOf(row.name).let { if (it !in held.third) held.third += it }
         }
         val tokens =
             found.values.map { (name, picture, makers) ->
@@ -101,10 +101,8 @@ internal object BroughtCards {
             )
         }
 
-    private fun front(name: String) = name.substringBefore(" // ").trim()
-
     /** "Bruna" of "Bruna, the Fading Light": how "Meld result of" and "Specialize face of" name a card. */
-    private fun short(name: String) = front(name).substringBefore(",").trim()
+    private fun short(name: String) = frontFaceOf(name).substringBefore(",").trim()
 
     /** Ordinary tokens, one line per name, naming every card that makes it, in the picture [picked] or Arena's. */
     private fun tokens(
@@ -117,7 +115,7 @@ internal object BroughtCards {
             for (part in list.filter { it.component == "token" && " // " !in it.name && it.name.isNotEmpty() }) {
                 val held =
                     found.getOrPut(part.name.lowercase(Locale.ROOT)) { Triple(part, mutableListOf(), mutableListOf()) }
-                front(row.name).let { if (it !in held.second) held.second += it }
+                frontFaceOf(row.name).let { if (it !in held.second) held.second += it }
                 part.id?.let { held.third += it }
             }
         }
@@ -151,7 +149,13 @@ internal object BroughtCards {
                 val id = part.id ?: continue
                 val sheet = linked[id] ?: continue
                 if (!sheet.typeLine.split("//").all { it.trim().lowercase(Locale.ROOT).startsWith("token") }) continue
-                found.getOrPut(id) { mutableListOf() }.let { if (front(row.name) !in it) it += front(row.name) }
+                found.getOrPut(id) { mutableListOf() }.let {
+                    if (frontFaceOf(row.name) !in
+                        it
+                    ) {
+                        it += frontFaceOf(row.name)
+                    }
+                }
             }
         }
         return found.map { (id, makers) ->
@@ -171,7 +175,7 @@ internal object BroughtCards {
             val row = result.id?.let { linked[it] } ?: continue
             val pieces = list.filter { it.component == "meld_part" }.map { short(it.name) }.distinct()
             val why = "Meld result of ${pieces.joinToString(" and ")}"
-            val name = front(row.name)
+            val name = frontFaceOf(row.name)
             found.putIfAbsent(name.lowercase(Locale.ROOT), Brought(BroughtKind.MELD, name, why, row))
         }
         return found.values.toList()

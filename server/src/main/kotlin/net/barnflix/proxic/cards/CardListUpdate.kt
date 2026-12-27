@@ -25,7 +25,7 @@ import java.util.zip.GZIPInputStream
 // Every day at 04:00 in PROXIC_CARD_LIST_ZONE, America/Denver (Decision 145;
 // PROXIC_CARD_LIST_HOURS, 24, counted from 04:00; 0 = never, the default for
 // the Kotlin tests and the test stacks), a minute after the server starts,
-// and when an administrator presses Check now, the server asks Scryfall for
+// and when an administrator presses Check Now, the server asks Scryfall for
 // the date of its `default_cards` file. The same date as the live list's:
 // nothing is downloaded. A new date: the file is downloaded to
 // <data>/temp/card-list/ (never /tmp, which is memory in the container), at
@@ -104,7 +104,7 @@ class CardListUpdate(
         planNext()
     }
 
-    /** Check now (the Admin page's button), on the job's thread; false when a check is already running. */
+    /** Check Now (the Admin page's button), on the job's thread; false when a check is already running. */
     fun checkSoon(): Boolean {
         if (!running.compareAndSet(false, true)) return false
         progress = Progress(ASKING)
@@ -232,7 +232,7 @@ class CardListUpdate(
     )
 
     private fun checkQuietly() {
-        // scheduleWithFixedDelay stops for good if the task throws.
+        // A check that throws must not stop the next one from being planned.
         runCatching { checkOnce() }
             .onFailure { log.warnCoded("CARD_LIST_FAILED", "card list check failed; will try again", it) }
     }

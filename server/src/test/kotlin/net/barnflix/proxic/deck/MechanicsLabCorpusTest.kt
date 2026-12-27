@@ -83,7 +83,7 @@ class MechanicsLabCorpusTest {
         val unprinted = deck.entries.filter { it.setCode == null || it.collectorNumber == null }
         assertTrue(unprinted.isEmpty(), "entries without a printing: $unprinted")
         // Multiface names as exported, "A // B", kept whole.
-        assertEquals(14, deck.entries.count { it.isMultiFace }, "multiface entries")
+        assertEquals(14, deck.entries.count { " // " in it.name }, "multiface entries")
     }
 
     /**

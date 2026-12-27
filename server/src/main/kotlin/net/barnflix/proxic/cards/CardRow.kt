@@ -89,10 +89,6 @@ data class CardRow(
     val backColors: String?,
     val backColorsMask: Int?,
 ) {
-    /** Scryfall marks this printing's set as a crossover (read set-wide after the load). */
-    val crossoverMark: Boolean
-        get() = securityStamp == "triangle" || promoTypes.contains("\"universesbeyond\"")
-
     companion object {
         /** The printing in one of Scryfall's card objects; [BadCardRecord] when it lacks what is required. */
         fun from(card: JsonObject): CardRow {

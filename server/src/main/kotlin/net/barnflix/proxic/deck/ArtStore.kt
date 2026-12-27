@@ -310,3 +310,12 @@ internal fun movedInto(
     partial: File,
     target: File,
 ): Boolean = partial.renameTo(target) || target.isFile
+
+/** [file] kept as [target], copied when it can't be moved there. */
+internal fun placed(
+    file: File,
+    target: File,
+) {
+    target.parentFile.mkdirs()
+    check(movedInto(file, target) || file.copyTo(target, overwrite = true).isFile) { "could not keep $target" }
+}

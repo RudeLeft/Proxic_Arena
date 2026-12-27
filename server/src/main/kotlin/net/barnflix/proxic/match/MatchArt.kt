@@ -8,6 +8,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import net.barnflix.proxic.deck.frontFaceOf
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -324,7 +325,7 @@ class MatchArt(
         val controller = entry["seat"]?.jsonPrimitive?.content?.toIntOrNull() ?: return entry
         val keys =
             listOf(name, name.removeSuffix(TOKEN_SUFFIX))
-                .map { TOKEN + it.substringBefore(" // ").trim().lowercase() }
+                .map { TOKEN + frontFaceOf(it).lowercase() }
                 .distinct()
         val seats = listOf(controller) + bySeat.keys.filter { it != controller }.sorted()
         val (art, key) =
@@ -412,8 +413,6 @@ class MatchArt(
         /** How Forge ends most token names: "Ape Token". */
         private const val TOKEN_SUFFIX = " Token"
 
-        private fun frontFaceOf(name: String): String = name.substringBefore(" // ").trim()
-
         /**
          * Spec 0187 -- the picture of the other face of a card with exactly
          * two faces (the worker's `faces`: a transforming or modal two-faced
@@ -468,7 +467,7 @@ private fun wholeIn(
     printing: String?,
 ): String? {
     if (whole == null) return null
-    val front = whole.substringBefore(" // ").trim()
+    val front = frontFaceOf(whole)
     return printing?.let { art["${MatchArt.PRINTING}$it|$front"] } ?: art[whole] ?: art[front]
 }
 

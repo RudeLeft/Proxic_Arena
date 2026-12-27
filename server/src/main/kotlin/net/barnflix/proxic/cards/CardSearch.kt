@@ -12,9 +12,6 @@ import io.ktor.server.routing.get
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonObject
 import net.barnflix.proxic.auth.Sessions
 import net.barnflix.proxic.auth.requireAuth
 import net.barnflix.proxic.deck.DeckRules
@@ -68,7 +65,7 @@ class CardSearch(
         synchronized(lock) {
             built?.takeIf { it.id == id }?.let { return Result(it) }
             val started = System.nanoTime()
-            val names = playableNames(Json.parseToJsonElement(String(document.json, Charsets.UTF_8)) as JsonObject)
+            val names = playableNames(document.cards)
             val file =
                 read(live) { printings, catalogs -> searchFile(id, live.date, printings, catalogs, names::contains) }
                     // The list switched while it was read: the next ask makes the new one.
@@ -208,10 +205,6 @@ class CardSearch(
         }
     }
 }
-
-/** The playable names in a deck rules document (its `cards`). */
-internal fun playableNames(document: JsonObject): Set<String> =
-    playableNames(document["cards"] as? JsonArray ?: JsonArray(emptyList()))
 
 @Serializable
 data class SearchFileAddress(

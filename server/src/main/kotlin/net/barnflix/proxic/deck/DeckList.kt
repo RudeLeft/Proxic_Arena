@@ -58,10 +58,11 @@ data class DeckEntry(
      * `Reckless Stormseeker [MID].png`. The back face has no image
      * at all (inspection finding 3).
      */
-    val frontFaceName: String get() = name.substringBefore(" // ").trim()
-
-    val isMultiFace: Boolean get() = name.contains(" // ")
+    val frontFaceName: String get() = frontFaceOf(name)
 }
+
+/** A card's front face, or its whole name when it has one face. */
+internal fun frontFaceOf(name: String): String = name.substringBefore(" // ").trim()
 
 data class ParsedDeck(
     val declaredName: String?,
