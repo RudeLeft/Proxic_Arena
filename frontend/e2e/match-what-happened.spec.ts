@@ -25,14 +25,16 @@ import {
   clickNow,
   clickUnlessCombat,
   discardIfAsked,
+  handCards,
   matchPanel,
   passButton,
   PAYING,
   sharedDeck,
   SOON,
   startAMatch,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
+import { until } from "./waits";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "what-happened-deck.zip");
 
@@ -45,7 +47,6 @@ const playable = (page: Page, name: string) =>
 
 test("counters, triggers and reveals say what happened", async ({ browser }) => {
   test.skip(!existsSync(pkg), "no what-happened deck package built");
-  test.setTimeout(900_000);
   const viewport = { width: 1920, height: 1080 };
   const host = await (await browser.newContext({ viewport })).newPage();
   await signIn(host);
@@ -80,12 +81,16 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
       top: ["Mountain", "Goblin Ringleader", "Plains", "Mountain", "Ajani's Pridemate", "Plains"],
     };
     await startAMatch(host, guest, deck, { deal: { host: dealt, guest: dealt } });
-    const end = Date.now() + 720_000;
-    const watch = watchGame([host, guest], () => ({ counter, revealed, closeUp, sawWords }));
+    const watch = driveGame([host, guest], {
+      budgetMs: 240_000,
+      stepMs: 120_000,
+      everyMs: 100,
+      seen: () => ({ counter, revealed, closeUp, sawWords }),
+    });
     // CI run 45925233990: the loop once ended on the close-up alone, before
     // the trigger's words had been read on a page with nothing asked, and the
     // check after the loop failed. The words are waited for like the rest.
-    while (Date.now() < end && !(counter && revealed && closeUp && sawWords)) {
+    while (!(counter && revealed && closeUp && sawWords) && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         const other = page === host ? guest : host;
@@ -294,8 +299,10 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
             // Plains first, until there are two of them.
             const plains = await boardCards(page, "viewer").filter({ hasText: "Plains" }).count();
             const pick = land.filter({ hasText: plains < 2 ? "Plains" : "Mountain" });
+            const held = await handCards(page).count();
             await clickNow((await pick.count()) > 0 ? pick.first() : land.first());
-            await page.waitForTimeout(400);
+            // The land has left the hand: the next look is at the table with it.
+            await until(async () => (await handCards(page).count()) < held, 2_000);
             continue;
           }
           const warden = await boardCards(page, "viewer")
@@ -316,7 +323,13 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
                 : null;
           if (next && (await playable(page, next).count()) > 0) {
             await clickNow(playable(page, next).first());
-            await page.waitForTimeout(600);
+            // The page took the click: its cost is asked, or the card is no longer in hand to cast.
+            await until(
+              async () =>
+                (await kind(page)) !== "chooseSpellAbilityToPlay" ||
+                (await playable(page, next).count()) === 0,
+              2_000,
+            );
             continue;
           }
           await clickNow(passButton(page));
@@ -344,7 +357,6 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
           else if ((await done.count()) > 0) await clickUnlessCombat(done.first());
           else await clickNow(passButton(page));
         }
-        await page.waitForTimeout(120);
       }
     }
     expect(counter, "Pridemate got its counter with Soul Warden out").toBe(true);

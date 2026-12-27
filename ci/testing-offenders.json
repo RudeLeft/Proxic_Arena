@@ -19,8 +19,7 @@
   "match-printing-pictures.spec.ts",
   "match-screens.spec.ts",
   "match-speed.spec.ts",
-  "match-webp-pictures.spec.ts",
-  "match-what-happened.spec.ts"
+  "match-webp-pictures.spec.ts"
  ],
  "T2pauses": {
   "auth.spec.ts": 3,
@@ -73,7 +72,6 @@
   "match-trample-walkers.spec.ts": 1,
   "match-trample.spec.ts": 1,
   "match-webp-pictures.spec.ts": 3,
-  "match-what-happened.spec.ts": 3,
   "match-window.spec.ts": 3,
   "match-words-0221.spec.ts": 3,
   "notices.spec.ts": 3,
@@ -145,7 +143,6 @@
   "match-trample-walkers.spec.ts": 1200000,
   "match-trample.spec.ts": 1200000,
   "match-webp-pictures.spec.ts": 600000,
-  "match-what-happened.spec.ts": 900000,
   "match-window.spec.ts": 900000,
   "match-wording-pages.spec.ts": 600000,
   "match-wording.spec.ts": 1200000,
