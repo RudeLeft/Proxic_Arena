@@ -21,9 +21,9 @@ import kotlin.concurrent.thread
 // filled the same way.
 //
 // Once every entry has a category and every deck its faces this finds
-// nothing and costs one query per start. A deck Forge cannot answer for (a worker that will
-// not start) is left as it is: the page shows those cards in an
-// unsorted band, and the next start tries again.
+// nothing and costs one query per start. A deck Forge cannot sort is left as it is:
+// the page shows those cards in an unsorted band, and the next start tries
+// again.
 
 class DeckCategoryFill(
     private val dataSource: DataSource,
@@ -51,9 +51,10 @@ class DeckCategoryFill(
         var filled = 0
         for (deckId in decksNeedingIt()) {
             if (stopping) break
-            if (!fill(deckId)) {
-                // Forge did not answer: no point asking for the next
-                // deck either. The next start tries again.
+            // Null: Forge did not answer, so there is no point asking for
+            // the next deck either. The next start tries again.
+            val sorted = fill(deckId)
+            if (sorted == null) {
                 log.warnCoded(
                     "CATEGORY_FILL_STOPPED",
                     "deck category fill: Forge did not answer for deck {}; stopping",
@@ -61,7 +62,7 @@ class DeckCategoryFill(
                 )
                 break
             }
-            filled++
+            if (sorted) filled++
         }
         if (filled > 0) {
             log.info("deck category fill: {} deck(s) sorted", filled)
@@ -87,14 +88,14 @@ class DeckCategoryFill(
                 }
         }
 
-    /** True when Forge answered for at least one card of [deckId]. */
-    private fun fill(deckId: UUID): Boolean {
+    /** Whether Forge sorted at least one card of [deckId]; null when it did not answer. */
+    private fun fill(deckId: UUID): Boolean? {
         val entries =
             dataSource.connection.use { connection ->
                 connection
                     .prepareStatement(
                         """
-                        SELECT line_number, quantity, card_name, set_code, collector_number, source_text
+                        SELECT line_number, quantity, card_name, set_code, collector_number, source_text, section
                           FROM deck_entry
                          WHERE deck_id = ?
                          ORDER BY line_number
@@ -112,6 +113,7 @@ class DeckCategoryFill(
                                             collectorNumber = rows.getString(5),
                                             sourceText = rows.getString(6),
                                             lineNumber = rows.getInt(1),
+                                            sideboard = rows.getString(7) == "SIDEBOARD",
                                         ),
                                     )
                                 }
@@ -122,6 +124,7 @@ class DeckCategoryFill(
         if (entries.isEmpty()) return true
 
         val resolved = resolver.resolve(entries)
+        if (resolved.all { it.status == CardResolution.Status.UNAVAILABLE }) return null
         val answers =
             resolved
                 .filter { it.category != null }
@@ -152,8 +155,9 @@ class DeckCategoryFill(
                     "UPDATE imported_deck SET faces_checked = TRUE, words_checked = TRUE, " +
                         "colors = COALESCE(colors, ?) WHERE deck_id = ?",
                 ).use {
-                    // Spec 0012 — the deck's colours, for its suggested icon.
-                    it.setString(1, DeckIcons.deckColors(resolved))
+                    // The deck's own colours, for its suggested icon: a sideboard's do not count.
+                    val own = entries.filterNot { e -> e.sideboard }.map { e -> e.resolutionKey }.toSet()
+                    it.setString(1, DeckIcons.deckColors(resolved.filter { r -> r.key in own }))
                     it.setObject(2, deckId)
                     it.executeUpdate()
                 }

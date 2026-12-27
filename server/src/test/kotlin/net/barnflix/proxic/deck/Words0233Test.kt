@@ -146,9 +146,9 @@ class Words0233Test {
         }
     }
 
-    private fun fill() {
+    private fun fill(script: String = "words") {
         val jar = File(work, "worker.jar").apply { writeText("not a jar: the stand-in checker is started instead") }
-        val resolver = CardResolver(config().copy(forgeWorkerJar = jar.path), fakeChecker(File(work, "state"), "words"))
+        val resolver = CardResolver(config().copy(forgeWorkerJar = jar.path), fakeChecker(File(work, "state"), script))
         DeckCategoryFill(database!!.dataSource(), resolver, LoggerFactory.getLogger("test")).fillAll()
     }
 
@@ -170,6 +170,41 @@ class Words0233Test {
                     }
                 }
         }
+
+    private fun sql(statement: String) =
+        database!!.dataSource().connection.use { c -> c.createStatement().use { it.execute(statement) } }
+
+    private fun colors(): List<String?> =
+        database!!.dataSource().connection.use { c ->
+            c.createStatement().use { s ->
+                s.executeQuery("SELECT colors FROM imported_deck ORDER BY colors").use { rows ->
+                    buildList { while (rows.next()) add(rows.getString(1)) }
+                }
+            }
+        }
+
+    @Test
+    fun `an old deck whose cards have no group does not keep the next one from being sorted`() {
+        val decks = listOf(oldDeck("RudeLeft"), oldDeck("Pat"))
+        fill("nogroup,words")
+        assertEquals(1, decks.count { wordsChecked(it) }, "one could not be sorted, the other was")
+    }
+
+    @Test
+    fun `an engine that does not answer is not asked about the next deck`() {
+        repeat(2) { oldDeck("RudeLeft") }
+        fill("exit,exit,words")
+        assertEquals("2", File(work, "state").readText(), "the first deck, and once more")
+    }
+
+    @Test
+    fun `an old deck's sideboard does not colour it`() {
+        oldDeck("RudeLeft")
+        sql("UPDATE deck_entry SET section = 'SIDEBOARD' WHERE line_number = 2")
+        sql("UPDATE imported_deck SET colors = NULL")
+        fill("firstred")
+        assertEquals(listOf<String?>("R"), colors())
+    }
 
     private fun wordsChecked(deckId: UUID): Boolean =
         database!!.dataSource().connection.use { connection ->
