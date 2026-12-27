@@ -7,7 +7,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 180; Canvas 98 (`docs/decisions/CANVAS_INDEX.md`); spec 0302 (`ROADMAP.md`).
+**Next free numbers:** Decision 181; Canvas 99 (`docs/decisions/CANVAS_INDEX.md`); spec 0305 (`ROADMAP.md`).
 
 ---
 
@@ -865,3 +865,9 @@ shouldn't change standards or how the app works since we have already done most 
 
 **Owner, 2026-12-27, by prompt (Canvas 97):** "Approve the layout". Spec 0301. Moving and splitting only: players see no
 change. One folder at a time, with the full page tests after each. The game screen and the server get their own plan.
+
+## Decision 180 — The server's files go into folders by job, and the largest are split
+
+**Owner, 2026-12-27, by prompt (Canvas 98):** "Approve the layout". Spec 0304. Moving and splitting only: players see no
+change and no saved data is touched. The faults of spec 0303 come first; then one file or folder at a time, with all server
+tests after each. The files that start and end a game come last.

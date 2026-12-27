@@ -122,8 +122,9 @@ they are in `local/notes/canvases/`.
 | Canvas 95 | v1 | `canvas-95-hall-pilot/index.html` | The Hall of Champions, Phase 15 pilot: 16 faults, trophies, a quiet Belt, badges, leaderboard, code (spec 0299) | Decision 176 |
 | Canvas 96 | v1 | `canvas-96-shared-pages/index.html` | The shared pages, Phase 15: buttons while reconnecting, a deck that will not open (spec 0300) | Withdrawn: Phase 15 changes neither (Decision 178) |
 | Canvas 97 | v1 | `canvas-97-page-folders/index.html` | Where the page files live, before and after (spec 0301) | Approved, Decision 179 |
+| Canvas 98 | v1 | `canvas-98-server-folders/index.html` | Where the server files live, before and after (spec 0304) | Approved, Decision 180 |
 
 *(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
 stopped at Canvas 49.)*
 
-Next free number: Canvas 98. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.
+Next free number: Canvas 99. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.
