@@ -390,7 +390,7 @@ import time           ~4 s, dominated by Forge's first load
 
 | | |
 | --- | --- |
-| `DeckRoutes.kt` | HTTP surface (the Deck Depot page) |
+| `DeckRoutes.kt`, `DeckUpload.kt` | HTTP surface (the Deck Depot page); taking in the sent file |
 | `PackageInspector.kt` | archive safety |
 | `OldPictures.kt` | spec 0165: a deck with PNG or JPEG pictures, refused whole |
 | `PackageLimits.kt` | the numbers, with their reasons |

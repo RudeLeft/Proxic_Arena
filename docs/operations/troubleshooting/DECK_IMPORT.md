@@ -44,7 +44,7 @@ Usually the wrong file; a renamed decklist is not a package.
 ## `NO_FILE` — "No deck file arrived. Try sending it again."
 
 The send arrived with no file in it, or with an empty one
-(`DeckRoutes.kt` `handleImport`).
+(`DeckUpload.kt` `handleImport`).
 
 Usually a send cut off before the package was attached, or a package
 file that is 0 bytes on disk.
@@ -285,7 +285,7 @@ You already have a deck with that name (PHASE_07 §7.65: a player's
 deck names are unique to that player; capitals and surrounding spaces
 do not count, so "Burn" and " burn" clash). Sent for a deck whose name
 you already use, and for a rename on the Decks page to such a name
-(`DeckRoutes.kt` `importAndRespond`, `DeckRenameRoutes.kt`). Another
+(`DeckUpload.kt` `importAndRespond`, `DeckRenameRoutes.kt`). Another
 player's deck of the same name does not count.
 
 Choose another name, or rename or delete your existing deck first.
