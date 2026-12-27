@@ -126,7 +126,6 @@
   "match-pace-fan.spec.ts": 1200000,
   "match-passing.spec.ts": 1200000,
   "match-picture-reuse.spec.ts": 900000,
-  "match-plate-rules.spec.ts": 900000,
   "match-printing-pictures.spec.ts": 600000,
   "match-private-attack.spec.ts": 900000,
   "match-quiet-windows.spec.ts": 1200000,

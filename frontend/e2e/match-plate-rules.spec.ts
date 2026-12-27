@@ -30,9 +30,7 @@ import {
   TARGETING,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
-import { deckZip, lit, priorityHere, stackCount, stepOf } from "./game-kit";
-
-test.describe.configure({ timeout: 900_000 });
+import { deckZip, lit, priorityHere, resolveNow, stackCount, stepOf } from "./game-kit";
 
 const pkg = deckZip("plate-rules-deck.zip");
 const SHOTS = join(process.env.PROXIC_SHOTS ?? "test-results/seen", "0252");
@@ -233,7 +231,7 @@ test("the rules on a player, the extra combat, the turn in words and a Curse's l
     };
     const lights: Promise<void>[] = [];
     const all = [START, ...PLAYS].filter((p) => p.row);
-    const watch = driveGame([host, guest], { budgetMs: 700_000, stepMs: 120_000, seen: () => st });
+    const watch = driveGame([host, guest], { budgetMs: 240_000, stepMs: 120_000, seen: () => st });
 
     while (st.gone.length < all.length - 1 && watch.running()) {
       await watch.check();
@@ -294,7 +292,7 @@ test("the rules on a player, the extra combat, the turn in words and a Curse's l
           await passCombat(page);
           continue;
         }
-        // Its spell resolves on its own; its turn waits for that row to be read, or gone.
+        // Its spell is resolved at once; its turn then waits for that row to be read, or gone.
         const last = PLAYS[st.played - 1];
         const waits =
           who === "host" &&
@@ -336,7 +334,10 @@ test("the rules on a player, the extra combat, the turn in words and a Curse's l
             continue;
           }
         }
-        if (waits) continue;
+        if (waits) {
+          await resolveNow(page);
+          continue;
+        }
         await clickNow(passButton(page));
       }
     }
