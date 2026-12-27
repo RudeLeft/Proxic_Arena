@@ -1,6 +1,7 @@
 package net.barnflix.proxic.deck
 
 import net.barnflix.proxic.deck.check.resolutionKey
+import net.barnflix.proxic.deck.pack.PreparedImport
 import java.util.UUID
 
 // A deck's rows in Deck Depot, on the caller's transaction: the import's

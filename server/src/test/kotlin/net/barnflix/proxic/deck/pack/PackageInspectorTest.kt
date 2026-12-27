@@ -1,4 +1,4 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.pack
 
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.io.File

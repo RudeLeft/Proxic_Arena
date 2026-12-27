@@ -21,11 +21,11 @@ import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.deck.ArtStore
 import net.barnflix.proxic.deck.DeckAuthorization
-import net.barnflix.proxic.deck.DeckImporter
 import net.barnflix.proxic.deck.check.CardResolver
 import net.barnflix.proxic.deck.check.deckRulesOf
 import net.barnflix.proxic.deck.depot.DeckCategoryFill
 import net.barnflix.proxic.deck.depot.deckRoutes
+import net.barnflix.proxic.deck.pack.DeckImporter
 import net.barnflix.proxic.deck.startPictureCleanup
 import net.barnflix.proxic.hall.HallCache
 import net.barnflix.proxic.hall.HallGameSource

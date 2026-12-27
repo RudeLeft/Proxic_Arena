@@ -1,4 +1,4 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.pack
 
 /**
  * Deck package resource limits — PHASE_02 §2.30, §2.31.

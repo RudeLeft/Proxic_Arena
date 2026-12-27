@@ -1,4 +1,4 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.pack
 
 import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData
@@ -26,6 +26,9 @@ import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
+import net.barnflix.proxic.deck.CwebpEncoder
+import net.barnflix.proxic.deck.DwebpDecoder
+import net.barnflix.proxic.deck.TestWebp
 import net.barnflix.proxic.deck.depot.DeckDetail
 import net.barnflix.proxic.deck.depot.ImportAcceptedResponse
 import net.barnflix.proxic.deck.depot.ImportRejectedResponse

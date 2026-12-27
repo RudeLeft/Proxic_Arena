@@ -25,9 +25,9 @@
 # Words0114ImportTest skip whole. Anything else is a comment.
 
 net.barnflix.proxic.deck.depot.DeckApiTest 7
-net.barnflix.proxic.deck.DeckImportTest 16
+net.barnflix.proxic.deck.pack.DeckImportTest 16
 net.barnflix.proxic.deck.check.CardResolverTest 1
-net.barnflix.proxic.deck.PackageInspectorTest 1
+net.barnflix.proxic.deck.pack.PackageInspectorTest 1
 
 # Added after the first gate run named it. I had counted the
 # export-dependent classes by hand and got 18; the real number is 19,
@@ -45,7 +45,7 @@ net.barnflix.proxic.deck.MechanicsLabArtTest 1
 # words (unknown card, bad picture) on a genuine package. On CI the same
 # words are proven through the real route by match-wording-pages.spec.ts
 # (pages-deck fixture) and by Words0114DeckTest, which runs everywhere.
-net.barnflix.proxic.deck.Words0114ImportTest 10
+net.barnflix.proxic.deck.pack.Words0114ImportTest 10
 
 # P11-E10: a measure, not a check (it asserts nothing). It runs only when
 # asked, with -PmeasureHall=<numbers of games>; its numbers are in

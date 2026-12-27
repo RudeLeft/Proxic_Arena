@@ -1,5 +1,7 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.pack
 
+import net.barnflix.proxic.deck.DeckEntry
+import net.barnflix.proxic.deck.ParsedDeck
 import net.barnflix.proxic.deck.builder.WorkingDeckCheck
 import net.barnflix.proxic.deck.check.CardResolution
 import net.barnflix.proxic.deck.check.DeckViolation

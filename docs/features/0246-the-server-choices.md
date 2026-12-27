@@ -39,7 +39,7 @@ part is tried on its own, and the log says how many went, with no names.
   else goes with them. Admin's invitation list reads the newest ones and simply ends earlier; the limits
   on how many resets and changes may be asked for look back a day at most; and a link whose row is gone
   is refused in the same words as one that never was (only the SHA-256 of a link was ever kept).
-- **Half-sent decks:** `deck/UploadCleanup.kt`: `temp/uploads`, `temp/deck-imports` and
+- **Half-sent decks:** `deck/pack/UploadCleanup.kt`: `temp/uploads`, `temp/deck-imports` and
   `<hash>….part` under `art/original`, `display` and `zoom`. A folder is as old as the newest thing in
   it. It counts from the server's start (7 minutes, then every 24 hours), so a server that was off at
   some hour misses nothing.

@@ -12,11 +12,11 @@ import io.ktor.utils.io.readAvailable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.barnflix.proxic.base.PlayerWords
-import net.barnflix.proxic.deck.DeckImporter
 import net.barnflix.proxic.deck.DeckNames
-import net.barnflix.proxic.deck.ImportResult
-import net.barnflix.proxic.deck.PackageInspector
-import net.barnflix.proxic.deck.PackageLimits
+import net.barnflix.proxic.deck.pack.DeckImporter
+import net.barnflix.proxic.deck.pack.ImportResult
+import net.barnflix.proxic.deck.pack.PackageInspector
+import net.barnflix.proxic.deck.pack.PackageLimits
 import net.barnflix.proxic.start.ServerConfig
 import net.barnflix.proxic.web.Limits
 import net.barnflix.proxic.web.respondError

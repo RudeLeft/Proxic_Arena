@@ -44,7 +44,7 @@ In:
 
    (was `"formats": ["png", "jpeg", "webp"]`, `"cropFormats": ["jpeg", "webp"]`). The rules' version (the
    ETag) changes with it, so every Deck Builder fetches the new rules.
-2. **The refusal** (`deck/OldPictures.kt`, code `OLD_PICTURE_FORMAT`): a `real_cards/` or `art_crops/`
+2. **The refusal** (`deck/pack/OldPictures.kt`, code `OLD_PICTURE_FORMAT`): a `real_cards/` or `art_crops/`
    member ending `.png`, `.jpg` or `.jpeg` (any case), or such a name in `pictures.json` (spec 0022's
    "pictures already sent", as Deck Builder 1.4.8 names its held JPEG crops). Read off the names alone,
    first, before any other package check and before anything is unpacked, so an old Deck Builder's player
@@ -141,7 +141,7 @@ base64 JPEG crop.
 
 Built from `14ba8813` (1.89.1). Labels as EVID-001: RUN = run here on this tree, SOURCE = read in the code.
 
-**Where** (SOURCE): `deck/OldPictures.kt` (new: `refusal`, `named`, `CODE`, `WORDS`), called first by
+**Where** (SOURCE): `deck/pack/OldPictures.kt` (new: `refusal`, `named`, `CODE`, `WORDS`), called first by
 `PackageInspector.inspect`; `PackageInspector.IMAGE_EXTENSIONS` and `CROP_EXTENSIONS` are `[".webp"]`;
 `PackageLimits.PICTURE_FORMATS` and `CROP_FORMATS` `["webp"]`; `ArtStore.store` (WebP magic bytes,
 `webpSize`, `decode` by `dwebp` only, `keep` as sent), `originalPath`, `displayPath`, `fileFor`;

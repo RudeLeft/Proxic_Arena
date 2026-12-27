@@ -26,6 +26,8 @@ import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.check.CardResolver
 import net.barnflix.proxic.deck.check.fakeChecker
 import net.barnflix.proxic.deck.depot.DeckCategoryFill
+import net.barnflix.proxic.deck.pack.DeckImporter
+import net.barnflix.proxic.deck.pack.ImportResult
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module

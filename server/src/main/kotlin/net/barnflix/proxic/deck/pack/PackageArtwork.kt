@@ -1,9 +1,14 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.pack
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import net.barnflix.proxic.base.PlayerWords
+import net.barnflix.proxic.deck.ArtResult
+import net.barnflix.proxic.deck.StoredArt
+import net.barnflix.proxic.deck.frontNameOf
+import net.barnflix.proxic.deck.pictureKeyOf
+import net.barnflix.proxic.deck.pictureName
 import java.io.File
 import java.util.UUID
 import java.util.zip.ZipFile

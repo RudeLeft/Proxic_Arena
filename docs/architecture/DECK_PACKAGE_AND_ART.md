@@ -177,7 +177,7 @@ and art crops only: the deck rules listed `webp` alone (until spec
 0291) in `format.pictures.formats` and `cropFormats`, and a deck
 carrying (or naming in `pictures.json`) a PNG or JPEG card picture or
 art crop is refused whole, with one sentence asking for Deck Builder
-1.4.9 or later (`OLD_PICTURE_FORMAT`, `deck/OldPictures.kt`). Nothing
+1.4.9 or later (`OLD_PICTURE_FORMAT`, `deck/pack/OldPictures.kt`). Nothing
 is converted any more: each WebP is kept as it came. See
 `docs/features/0165-card-pictures-webp-only-step-2.md`.
 

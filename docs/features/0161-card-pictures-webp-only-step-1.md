@@ -178,7 +178,7 @@ SOURCE = read in the code.
   function count).
 - `deck/WebpEncoder.kt`: `WebpEncoder.encodeAt` (a quality), `CwebpEncoder.ORIGINAL_QUALITY` (90).
 - `deck/PictureCleanup.kt`: `deleteRetired`, `PictureCleanupReport.retiredFiles`, in its log line.
-- `deck/PackageInspector.kt` `CROP_EXTENSIONS` takes `.webp`; `deck/PackageLimits.kt` `CROP_FORMATS`;
+- `deck/pack/PackageInspector.kt` `CROP_EXTENSIONS` takes `.webp`; `deck/pack/PackageLimits.kt` `CROP_FORMATS`;
   `deck/check/DeckRules.kt` `formatPart` puts `pictures.cropFormats`.
 - `Application.kt` `startCategoryFill`: `WebpOnly.forServer(...).runInBackground { ZoomCopy.fill(...) }`
   (the job, then spec 0121's pass, on one `picture-webp-only` thread at `MIN_PRIORITY`).

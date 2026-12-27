@@ -4,7 +4,7 @@ import io.ktor.server.routing.Route
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.cards.CardList
 import net.barnflix.proxic.cards.startCardList
-import net.barnflix.proxic.deck.startUploadCleanup
+import net.barnflix.proxic.deck.pack.startUploadCleanup
 import java.io.File
 
 // Background keeping of the data folder and the card list, split from

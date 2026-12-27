@@ -1,5 +1,7 @@
 package net.barnflix.proxic.deck
 
+import net.barnflix.proxic.deck.pack.PackageInspector
+import net.barnflix.proxic.deck.pack.PackageResult
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.awt.Color
 import java.awt.image.BufferedImage

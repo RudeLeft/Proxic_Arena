@@ -27,7 +27,7 @@ import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
-import net.barnflix.proxic.deck.PackageLimits
+import net.barnflix.proxic.deck.pack.PackageLimits
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
 import net.barnflix.proxic.start.ServerConfig

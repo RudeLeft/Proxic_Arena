@@ -1,4 +1,4 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.pack
 
 import net.barnflix.proxic.base.PlayerWords
 import java.io.File
