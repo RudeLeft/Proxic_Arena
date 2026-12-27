@@ -122,6 +122,9 @@ test("under Mindslaver the controller answers for the other player and sees thei
       const heading = await askedWords(live);
       const options = await choices(live);
       const labels = await wordsOf(options);
+      // The question may have become the guest's while it was read: their one land
+      // is for the part below, not for this loop. The list stays open: it says so.
+      if ((await controlling.count()) > 0) break;
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
 
       let pick = -1;
@@ -174,6 +177,10 @@ test("under Mindslaver the controller answers for the other player and sees thei
     // Seen by the controller, as the guest's, and not before.
     expect(sawHandBefore, "the host saw the guest's hand before controlling them").toBe(false);
     await expect(theirHand).toBeVisible();
+    // The list of choices, if it is open: a click beside it only puts it away.
+    const list = matchPanel(host).locator(".gs-win.gs-tray > .gs-ztray-close");
+    if ((await list.count()) > 0) await list.click();
+    await expect(list).toHaveCount(0);
     await theirHand.click();
     // Found by its title, its words read (PROTO-006, spec 0113).
     const viewer = host.locator("[data-window]:has(.gs-viewer-title)");
