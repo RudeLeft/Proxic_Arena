@@ -1,5 +1,6 @@
 package net.barnflix.proxic.deck
 
+import net.barnflix.proxic.deck.check.CardResolution
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals

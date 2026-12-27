@@ -1,5 +1,6 @@
 package net.barnflix.proxic.deck
 
+import net.barnflix.proxic.deck.check.OpenFormat
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.io.File
 import java.util.zip.ZipFile

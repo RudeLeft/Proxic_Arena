@@ -1,13 +1,13 @@
 package net.barnflix.proxic.deck.builder
 
 import net.barnflix.proxic.cards.PictureCopy
-import net.barnflix.proxic.deck.CardResolution
 import net.barnflix.proxic.deck.DeckEntry
 import net.barnflix.proxic.deck.ParsedDeck
 import net.barnflix.proxic.deck.StoredArt
+import net.barnflix.proxic.deck.check.CardResolution
+import net.barnflix.proxic.deck.check.resolutionKey
 import net.barnflix.proxic.deck.frontFaceOf
 import net.barnflix.proxic.deck.printingKey
-import net.barnflix.proxic.deck.resolutionKey
 import java.util.Locale
 import java.util.UUID
 import javax.sql.DataSource

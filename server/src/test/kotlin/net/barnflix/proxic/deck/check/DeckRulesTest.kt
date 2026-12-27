@@ -1,4 +1,4 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.check
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject

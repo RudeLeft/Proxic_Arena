@@ -493,8 +493,8 @@ A worker's stdout is the protocol channel, and its stderr never reaches
 the server's log: a match worker's goes to
 `<dataRoot>/match-logs/<matchId>.log` (kept 30 days, as the game's
 record is); the deck-check worker (name lookups and deck checks alike,
-`deck/CardResolver.kt`) keeps the last few KB of it and logs them only
-when it gives no answer (spec 0126, `deck/CheckerProcess.kt`,
+`deck/check/CardResolver.kt`) keeps the last few KB of it and logs them only
+when it gives no answer (spec 0126, `deck/check/CheckerProcess.kt`,
 `StderrTail`); the startup probe keeps a tail too and logs it on
 `WORKER_PROBE_FAILED` when the probe fails (spec 0241, `ForgeWorker.kt`). `docker compose logs arena-server` shows no
 worker output.

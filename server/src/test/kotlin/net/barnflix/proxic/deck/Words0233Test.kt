@@ -23,6 +23,8 @@ import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
+import net.barnflix.proxic.deck.check.CardResolver
+import net.barnflix.proxic.deck.check.fakeChecker
 import net.barnflix.proxic.deck.depot.DeckCategoryFill
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName

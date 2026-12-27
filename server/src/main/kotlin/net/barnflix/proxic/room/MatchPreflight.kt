@@ -1,12 +1,12 @@
 package net.barnflix.proxic.room
 
 import net.barnflix.proxic.base.warnCoded
-import net.barnflix.proxic.deck.CardResolver
 import net.barnflix.proxic.deck.DeckEntry
-import net.barnflix.proxic.deck.DeckViolation
-import net.barnflix.proxic.deck.ForgeDeckBuild
-import net.barnflix.proxic.deck.OpenFormat
 import net.barnflix.proxic.deck.ParsedDeck
+import net.barnflix.proxic.deck.check.CardResolver
+import net.barnflix.proxic.deck.check.DeckViolation
+import net.barnflix.proxic.deck.check.ForgeDeckBuild
+import net.barnflix.proxic.deck.check.OpenFormat
 import net.barnflix.proxic.deck.linesAsPlayed
 import org.slf4j.LoggerFactory
 import java.util.UUID

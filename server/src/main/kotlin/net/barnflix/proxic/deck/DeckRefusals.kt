@@ -1,6 +1,10 @@
 package net.barnflix.proxic.deck
 
 import net.barnflix.proxic.deck.builder.WorkingDeckCheck
+import net.barnflix.proxic.deck.check.CardResolution
+import net.barnflix.proxic.deck.check.DeckViolation
+import net.barnflix.proxic.deck.check.OpenFormat
+import net.barnflix.proxic.deck.check.resolutionKey
 
 // Why a deck is refused: the format's rules, and cards that cannot be played.
 

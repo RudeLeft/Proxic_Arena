@@ -166,4 +166,4 @@ the printing order is Forge's core, expansion and reprint first (code:
 forge-worker/src/main/java/net/barnflix/proxic/worker/ForgeRuntime.java, `ensureLoaded`'s custom editions folder).
 Token lines are not counted toward the deck size, which is 60-100 since
 spec 0051
-(server/src/main/kotlin/net/barnflix/proxic/deck/OpenFormat.kt, `MIN_CARDS`/`MAX_CARDS`).
+(server/src/main/kotlin/net/barnflix/proxic/deck/check/OpenFormat.kt, `MIN_CARDS`/`MAX_CARDS`).

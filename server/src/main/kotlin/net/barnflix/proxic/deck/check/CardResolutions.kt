@@ -1,5 +1,6 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.check
 
+import net.barnflix.proxic.deck.DeckEntry
 import java.util.Locale
 
 // What the rules engine answered about each card, and the key each answer is filed under.

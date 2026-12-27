@@ -6,7 +6,7 @@ import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.base.warnCoded
-import net.barnflix.proxic.deck.StderrTail
+import net.barnflix.proxic.deck.check.StderrTail
 import net.barnflix.proxic.start.BuildInfo
 import net.barnflix.proxic.start.ServerConfig
 import org.slf4j.LoggerFactory

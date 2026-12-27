@@ -1,8 +1,9 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.check
 
 import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
+import net.barnflix.proxic.deck.DeckEntry
 import net.barnflix.proxic.start.ServerConfig
 import org.slf4j.LoggerFactory
 import java.io.File

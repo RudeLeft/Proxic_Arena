@@ -1,6 +1,9 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.check
 
 import net.barnflix.proxic.base.PlayerWords
+import net.barnflix.proxic.deck.DeckEntry
+import net.barnflix.proxic.deck.ParsedDeck
+import net.barnflix.proxic.deck.frontFaceOf
 
 /**
  * Open Format legality — PHASE_02 §2.44, §2.45.

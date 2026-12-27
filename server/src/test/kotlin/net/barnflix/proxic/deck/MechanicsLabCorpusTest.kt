@@ -1,5 +1,8 @@
 package net.barnflix.proxic.deck
 
+import net.barnflix.proxic.deck.check.CardResolution
+import net.barnflix.proxic.deck.check.CardResolver
+import net.barnflix.proxic.deck.check.OpenFormat
 import net.barnflix.proxic.match.MatchWorker
 import net.barnflix.proxic.match.WorkerEvent
 import net.barnflix.proxic.match.WorkerSeat

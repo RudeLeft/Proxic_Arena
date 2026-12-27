@@ -13,7 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.base.inTransaction
-import net.barnflix.proxic.deck.DeckRules
+import net.barnflix.proxic.deck.check.DeckRules
 import net.barnflix.proxic.web.respondError
 import org.slf4j.LoggerFactory
 import java.security.MessageDigest

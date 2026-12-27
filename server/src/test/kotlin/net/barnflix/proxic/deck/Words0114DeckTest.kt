@@ -1,5 +1,7 @@
 package net.barnflix.proxic.deck
 
+import net.barnflix.proxic.deck.check.CardResolution
+import net.barnflix.proxic.deck.check.OpenFormat
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder

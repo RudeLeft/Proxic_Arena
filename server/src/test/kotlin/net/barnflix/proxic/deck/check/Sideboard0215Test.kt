@@ -1,5 +1,9 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.check
 
+import net.barnflix.proxic.deck.DeckEntry
+import net.barnflix.proxic.deck.DeckListParser
+import net.barnflix.proxic.deck.DeckParseResult
+import net.barnflix.proxic.deck.ParsedDeck
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

@@ -1,5 +1,8 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.check
 
+import net.barnflix.proxic.deck.DeckEntry
+import net.barnflix.proxic.deck.DeckListParser
+import net.barnflix.proxic.deck.DeckParseResult
 import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.io.File

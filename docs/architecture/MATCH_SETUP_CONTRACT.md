@@ -280,7 +280,7 @@ two; with two decks, for the slower of the two, not their sum.
 checker died, stayed silent or threw) is asked once more by itself; a
 real answer, refusal or not, is never asked again, and both tries are
 logged (`MatchPreflight.buildWithOneRetry`; why the checker was silent,
-`deck/CheckerProcess.kt`).
+`deck/check/CheckerProcess.kt`).
 
 ---
 

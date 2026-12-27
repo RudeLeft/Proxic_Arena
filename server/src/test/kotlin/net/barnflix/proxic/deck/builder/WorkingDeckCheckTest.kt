@@ -16,10 +16,10 @@ import net.barnflix.proxic.cards.CardFixtures
 import net.barnflix.proxic.cards.CardListStore
 import net.barnflix.proxic.cards.CardRow
 import net.barnflix.proxic.createUser
-import net.barnflix.proxic.deck.CardResolution
-import net.barnflix.proxic.deck.CardResolver
-import net.barnflix.proxic.deck.DeckRules
-import net.barnflix.proxic.deck.fakeChecker
+import net.barnflix.proxic.deck.check.CardResolution
+import net.barnflix.proxic.deck.check.CardResolver
+import net.barnflix.proxic.deck.check.DeckRules
+import net.barnflix.proxic.deck.check.fakeChecker
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue

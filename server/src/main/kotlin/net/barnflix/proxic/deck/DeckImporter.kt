@@ -2,6 +2,10 @@ package net.barnflix.proxic.deck
 
 import net.barnflix.proxic.base.errorCoded
 import net.barnflix.proxic.base.inTransaction
+import net.barnflix.proxic.deck.check.CardResolution
+import net.barnflix.proxic.deck.check.CardResolver
+import net.barnflix.proxic.deck.check.OpenFormat
+import net.barnflix.proxic.deck.check.SideboardUse
 import net.barnflix.proxic.start.ServerConfig
 import org.slf4j.LoggerFactory
 import java.io.File
