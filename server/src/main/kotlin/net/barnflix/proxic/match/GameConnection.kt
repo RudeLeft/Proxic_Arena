@@ -1,0 +1,210 @@
+package net.barnflix.proxic.match
+
+import io.ktor.websocket.CloseReason
+import io.ktor.websocket.close
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.long
+import net.barnflix.proxic.warnCoded
+import java.util.UUID
+
+// One open game connection: what the page sends on it, and its end when it falls behind or closes.
+
+/**
+ * P11-D6 -- [connection]'s queue fell behind (SendQueue.kt, QueueLimits):
+ * nothing more is queued for it. Closed with 4002 "behind" if the close can
+ * still be written within [BEHIND_CLOSE_MS], and the session ended either way,
+ * so a page that stopped reading cannot hold it open. The page reconnects as
+ * from any lost connection and is sent the whole board.
+ */
+internal fun io.ktor.server.websocket.DefaultWebSocketServerSession.fellBehind(
+    matchId: UUID,
+    connection: Connection,
+    waiting: Int,
+    oldestMillis: Long,
+) {
+    connection.queue.stop()
+    fellBehind("match $matchId: connection ${connection.connectionId}", waiting, oldestMillis, matchId)
+}
+
+/** The same for any of the player's sockets ([who]: which, for the log); spec 0236 gives the lobby's its own queue. */
+internal fun io.ktor.server.websocket.DefaultWebSocketServerSession.fellBehind(
+    who: String,
+    waiting: Int,
+    oldestMillis: Long,
+    matchId: UUID? = null,
+) {
+    socketLog.warnCoded(
+        "CONNECTION_BEHIND",
+        "$who fell behind ($waiting waiting, the oldest for $oldestMillis ms): closed",
+        match = matchId,
+    )
+    val session = this
+    launch {
+        withTimeoutOrNull(BEHIND_CLOSE_MS) {
+            session.close(CloseReason(BEHIND_CODE, "behind"))
+            session.closeReason.await()
+        }
+        session.cancel()
+    }
+}
+
+/** P11-D6 -- the close code of a connection that fell behind (protocol/README.md). */
+const val BEHIND_CODE: Short = 4002
+
+/** P11-D6 -- how long the close of a connection that fell behind may take to be written and answered. */
+private const val BEHIND_CLOSE_MS = 2_000L
+
+/**
+ * P11-D4 -- MATCH_RESYNC on one connection. Nothing in it is acted on (§6.100):
+ * `have` is written to the log line only, as numbers. At most one a second is
+ * answered; more are logged and ignored.
+ */
+internal class Resyncs(
+    private val matchId: UUID,
+    private val connectionId: String,
+) {
+    private var last = 0L
+
+    /** True when [text] is a MATCH_RESYNC to answer now (it is logged either way). */
+    fun asked(
+        text: String,
+        connection: Connection,
+    ): Boolean {
+        if (!text.contains("\"MATCH_RESYNC\"")) return false
+        val message = runCatching { json.parseToJsonElement(text) as JsonObject }.getOrNull() ?: return false
+        if (message["type"]?.jsonPrimitive?.contentOrNullSafe() != "MATCH_RESYNC") return false
+        val have = message["have"] as? JsonObject
+
+        fun number(key: String) = runCatching { have?.get(key)?.jsonPrimitive?.long }.getOrNull()?.toString() ?: "?"
+        val had = "${number("gameEpoch")}/${number("stateRevision")}"
+        val now = System.currentTimeMillis()
+        if (now - last < RESYNC_GAP_MS) {
+            socketLog.warnCoded(
+                "BOARD_ASKED_AGAIN",
+                "match $matchId: connection $connectionId asked for a full board again at once: ignored",
+                match = matchId,
+            )
+            return false
+        }
+        last = now
+        socketLog.warnCoded(
+            "BOARD_ASKED_AGAIN",
+            "match $matchId: connection $connectionId asked for a full board " +
+                "(had $had, sent ${connection.board.sent()})",
+            match = matchId,
+        )
+        return true
+    }
+}
+
+private const val RESYNC_GAP_MS = 1_000L
+
+/**
+ * P11-D4 -- one line per connection as it closes: its boards, as deltas and
+ * whole by why (the measure counts them). P11-D6 -- and its queue: the most
+ * messages waiting at once and the longest one waited (spec 0119's numbers).
+ */
+internal fun boardsSent(
+    matchId: UUID,
+    connection: Connection,
+) {
+    val queue = connection.queue.summary()
+    socketLog.info(
+        "match $matchId: connection ${connection.connectionId} queue: most waiting ${queue.most}, " +
+            "longest wait ${queue.longestMillis} ms${if (queue.behind) ", fell behind" else ""}",
+    )
+    val counts = connection.board.counts.toSortedMap()
+    if (counts.isEmpty()) return
+    val told = counts.entries.joinToString { "${it.key} ${it.value}" }
+    socketLog.info("match $matchId: connection ${connection.connectionId} boards sent: $told")
+}
+
+private val json = Json { ignoreUnknownKeys = true }
+
+/**
+ * One message from a browser.
+ *
+ * §6.100 — the ONLY things read from it are the decision id and
+ * the chosen action. Not `seat`, not `userId`, not a Forge player
+ * id, not a state version: those are the server's to know, and a
+ * client that could supply them could answer for somebody else or
+ * defeat the staleness check by naming the current version.
+ */
+internal fun handle(
+    text: String,
+    matchId: UUID,
+    userId: UUID,
+    runtime: MatchRuntime,
+): JsonObject? {
+    val message =
+        runCatching { json.parseToJsonElement(text) as JsonObject }.getOrNull() ?: return null
+
+    return when (message["type"]?.jsonPrimitive?.content) {
+        "DECISION_RESPONSE" -> {
+            val decisionId =
+                runCatching { message.getValue("decisionId").jsonPrimitive.long }.getOrNull()
+                    ?: return refusalMessage(0, DecisionRefusal.STALE_DECISION)
+            // A missing actionId is a PASS, which is an answer and
+            // not an absence of one.
+            val actionId = message["actionId"]?.jsonPrimitive?.contentOrNullSafe()
+
+            when (val refusal = runtime.answer(matchId, userId, decisionId, actionId)) {
+                null -> decisionAcceptedMessage(decisionId)
+                else -> refusalMessage(decisionId, refusal)
+            }
+        }
+
+        // P6-AG — search a question's options. Only the decision id
+        // and the text are read; who is searching is the session's.
+        // Results come back later, as DECISION_OPTIONS.
+        "DECISION_SEARCH" -> {
+            val decisionId =
+                runCatching { message.getValue("decisionId").jsonPrimitive.long }.getOrNull()
+                    ?: return searchRefusedMessage(0, DecisionRefusal.STALE_DECISION)
+            val query = message["query"]?.jsonPrimitive?.contentOrNullSafe().orEmpty()
+            runtime.search(matchId, userId, decisionId, query)?.let { searchRefusedMessage(decisionId, it) }
+        }
+
+        // PHASE_07 §7.55 — nothing is read from it at all: who
+        // concedes is the session's, and for their own seat only.
+        "CONCEDE" -> {
+            when (val refusal = runtime.concede(matchId, userId)) {
+                null -> concedeAcceptedMessage()
+                else -> concedeRefusedMessage(refusal)
+            }
+        }
+
+        // Spec 0088 (Q3 C) — the player closed their report window, which
+        // showed reports up to `upTo` (a stamp the worker gave). Only that
+        // is read: whose window it was is the session's. No reply.
+        "REPORTS_CLOSED" -> {
+            val upTo = runCatching { message.getValue("upTo").jsonPrimitive.long }.getOrNull() ?: return null
+            runtime.reportsClosed(matchId, userId, upTo)
+            null
+        }
+
+        // Spec 0054 — the other player has been offline long enough:
+        // the player still here ends the game, as the other's
+        // concession, so the game names the winner. Nothing but the
+        // type is read: who is away, and for how long, is the server's.
+        // Spec 0120 (D8) -- "away" is the GAME connection's drop.
+        "END_FOR_AWAY" -> {
+            val live = runtime.liveMatch(matchId) ?: return awayEndMessage("UNREACHABLE")
+            awayEndMessage(live.endForAway(userId))
+        }
+
+        // A newer client saying something this server has not
+        // heard of is ignored rather than disconnected.
+        else -> {
+            null
+        }
+    }
+}
+
+private fun kotlinx.serialization.json.JsonPrimitive.contentOrNullSafe(): String? =
+    if (this is kotlinx.serialization.json.JsonNull) null else content

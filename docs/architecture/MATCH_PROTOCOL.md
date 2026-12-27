@@ -106,7 +106,7 @@ state has `spectator: true` and `viewFrom`: no hand, nothing face down)
 carrying the **public play log** so far (spec 0067: only what every
 player may see, `MATCH_STATE_VISIBILITY.md`) and `MATCH_ASKING`, and
 after that the public view, `MATCH_STEP` and `MATCH_ASKING` as they
-change (`spectate` in `MatchSocket.kt`). It is never asked anything, and whatever it sends is
+change (`spectate` in `SpectatorSocket.kt`). It is never asked anything, and whatever it sends is
 dropped. The players get `WATCHING` (`count`, people watching, and spec
 0067's `names`: their display names, each person once) as it changes.
 The worker builds the public view only while somebody is watching
