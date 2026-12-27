@@ -1,6 +1,6 @@
 [
   {
-    "was": "expect(done(admin)).toContainText(\"Admin Closes This is closed. Both players were told an administrator closed it.\")",
-    "now": "admin.spec.ts: the same words but for who was told: since spec 0300 the page says who was really in the room, here one player"
+    "was": "expect .poll(async () => { await l.page().waitForTimeout(100); const now = await rect(l); const still = Math.abs(now.x - last.x) < 0.5 && Math.abs(now.y - last.y) < 0.5 && Math.abs(now.width - last.width) < 0.5; last = now; return still; }, { timeout: 10000, message: \"the window came to rest\" }) .toBe(true)",
+    "now": "match-play-log.spec.ts, restingRect: the same two reads 100 ms apart within 10 s, by until() from waits.ts, then expect(rested, \"the window came to rest\").toBe(true)"
   }
 ]

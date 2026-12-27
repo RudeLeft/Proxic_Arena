@@ -33,12 +33,11 @@ import {
   passes,
   sharedDeck,
   startAMatch,
-  watchGame,
   wordsOf,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 import { ciFixture, realExport } from "./game-kit";
-
-test.describe.configure({ timeout: 900_000 });
+import { until } from "./waits";
 
 const pkg = existsSync(realExport) ? realExport : existsSync(ciFixture) ? ciFixture : null;
 // Where the pictures for the owner go (PROXIC_E2E_SHOTS), else test-results.
@@ -50,16 +49,12 @@ const chatOf = (page: Page) => gameChat(page);
 async function playLands(host: Page, guest: Page, lands: number, enough?: () => Promise<boolean>) {
   // Lands of a name pile into one button: count the cards in each.
   const mine = (page: Page) => cardCount(boardCards(page, "viewer"));
-  const deadline = Date.now() + 420_000;
-  const watch = watchGame([host, guest]);
   const done = enough ?? (async () => (await mine(host)) >= lands && (await mine(guest)) >= lands);
-  while (Date.now() < deadline && !(await done())) {
+  const watch = driveGame([host, guest], { budgetMs: 240_000, stepMs: 120_000, everyMs: 50 });
+  while (!(await done()) && watch.running()) {
     await watch.check();
     const live = (await isAsked(host)) ? host : (await isAsked(guest)) ? guest : null;
-    if (!live) {
-      await host.waitForTimeout(100);
-      continue;
-    }
+    if (!live) continue;
     if (await discardIfAsked(live)) continue;
     // A yes-or-no window ("Do you want to play Fiery Temper?", madness) has
     // its own buttons: no -- only lands are played here.
@@ -70,7 +65,6 @@ async function playLands(host: Page, guest: Page, lands: number, enough?: () => 
         .first()
         .click({ timeout: 5_000 })
         .catch(() => undefined);
-      await live.waitForTimeout(40);
       continue;
     }
     const options = await choices(live);
@@ -89,7 +83,6 @@ async function playLands(host: Page, guest: Page, lands: number, enough?: () => 
       // A window with no Pass (a yes/no): its first answer.
       if (labels.length > 0) await answer(options.first());
     }
-    await live.waitForTimeout(40);
   }
 }
 
@@ -112,25 +105,22 @@ const rect = async (l: Locator) => (await l.boundingBox())!;
 /**
  * Where a window is once it has stopped moving (P11 test sweep, habit 3): it
  * slides clear on release and is placed again after a reload, so a box read
- * at once can be mid-slide. Two reads 100 ms apart that agree.
+ * at once can be mid-slide. Two reads 100 ms apart that agree (the first look
+ * only starts the count).
  */
 async function restingRect(l: Locator) {
   let last = await rect(l);
-  await expect
-    .poll(
-      async () => {
-        await l.page().waitForTimeout(100);
-        const now = await rect(l);
-        const still =
-          Math.abs(now.x - last.x) < 0.5 &&
-          Math.abs(now.y - last.y) < 0.5 &&
-          Math.abs(now.width - last.width) < 0.5;
-        last = now;
-        return still;
-      },
-      { timeout: 10_000, message: "the window came to rest" },
-    )
-    .toBe(true);
+  let looks = 0;
+  const rested = await until(async () => {
+    const now = await rect(l);
+    const same =
+      Math.abs(now.x - last.x) < 0.5 &&
+      Math.abs(now.y - last.y) < 0.5 &&
+      Math.abs(now.width - last.width) < 0.5;
+    last = now;
+    return ++looks > 1 && same;
+  }, 10_000);
+  expect(rested, "the window came to rest").toBe(true);
   return last;
 }
 const overlap = (
