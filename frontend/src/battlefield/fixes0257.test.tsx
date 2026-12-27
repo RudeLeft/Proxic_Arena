@@ -17,8 +17,8 @@
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { CardBadges } from "./CardBadges";
-import { NoticeStack } from "../NoticeStack";
-import type { Notice } from "../notices";
+import { NoticeStack } from "../shell/NoticeStack";
+import type { Notice } from "../shell/notices";
 
 const room = { pile: false, mana: false, state: false, zzz: false };
 

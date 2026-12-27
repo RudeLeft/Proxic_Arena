@@ -39,11 +39,11 @@ import {
   versionWaits,
   type NewsItem,
   type Notice,
-} from "../notices";
+} from "./notices";
 import { playChime, soundsOn } from "../base/sounds";
-import { setTitleCount } from "../tabTitle";
+import { setTitleCount } from "./tabTitle";
 import { everyWhileShown } from "../base/shownTimer";
-import { onServerNewer } from "../updateReload";
+import { onServerNewer } from "./updateReload";
 
 /** How often an open page asks whether the server has been updated. */
 const VERSION_CHECK_MS = 60_000;

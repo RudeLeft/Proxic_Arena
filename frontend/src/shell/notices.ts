@@ -9,8 +9,8 @@
 // fades; questions and problems stay until answered or closed.
 
 import type { ReactNode } from "react";
-import { goneTitle } from "./lobbyView";
-import type { LobbyNews, LobbyState } from "./lobby";
+import { goneTitle } from "../lobbyView";
+import type { LobbyNews, LobbyState } from "../lobby";
 
 type NoticeTone = "gold" | "red" | "blue";
 

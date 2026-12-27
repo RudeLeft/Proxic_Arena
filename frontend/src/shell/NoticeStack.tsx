@@ -9,7 +9,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { arrange, asTitle, type Notice } from "./notices";
-import { CloseMark } from "./battlefield/CloseMark";
+import { CloseMark } from "../battlefield/CloseMark";
 
 /** Runs `done` after `ms` of not being paused. */
 function useFade(ms: number | undefined, paused: boolean, done: (() => void) | undefined) {

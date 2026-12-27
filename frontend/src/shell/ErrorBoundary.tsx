@@ -11,8 +11,8 @@
 
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { looksLikeUpdate, reloadForUpdate } from "./updateReload";
-import logo from "./assets/logo-840.webp";
-import "./shell/base.css";
+import logo from "../assets/logo-840.webp";
+import "./base.css";
 
 interface Props {
   children: ReactNode;

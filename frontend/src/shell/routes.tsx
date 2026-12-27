@@ -8,41 +8,41 @@
 
 import { useLayoutEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router";
-import { LoginPage } from "./LoginPage";
+import { LoginPage } from "../LoginPage";
 // Spec 0014 — loaded with Sign in: a stranger with an invitation link must
 // be able to open it, and the build serves strangers only Sign in's files.
-import { JoinPage } from "./JoinPage";
+import { JoinPage } from "../JoinPage";
 // Spec 0026 — the same, for a password reset link.
-import { ResetPage } from "./ResetPage";
-import { ConfirmEmailPage } from "./ConfirmEmailPage";
-import { RequireAuth, useAuth } from "./AuthContext";
-import { RequireAdmin } from "./AdminOnly";
-import { lazyPage } from "./early/lazyPage";
+import { ResetPage } from "../ResetPage";
+import { ConfirmEmailPage } from "../ConfirmEmailPage";
+import { RequireAuth, useAuth } from "../AuthContext";
+import { RequireAdmin } from "../AdminOnly";
+import { lazyPage } from "../early/lazyPage";
 import { pageTitleOf, setTitlePage } from "./tabTitle";
 
 // Every signed-in page is its own download, fetched after signing in
 // and refused by the server to anybody without a session (owner
 // 2026-10-24: a stranger gets the sign-in screen and nothing else).
-const AdminPage = lazyPage(() => import("./AdminPage"));
-const DecksPage = lazyPage(() => import("./DecksPage"));
-const DeckBuilderPage = lazyPage(() => import("./DeckBuilderPage"));
-const LobbyPage = lazyPage(() => import("./LobbyPage"));
-const HallPage = lazyPage(() => import("./hall/HallPage"));
-const GamePage = lazyPage(() => import("./GamePage"));
-const WatchPage = lazyPage(() => import("./WatchPage"));
+const AdminPage = lazyPage(() => import("../AdminPage"));
+const DecksPage = lazyPage(() => import("../DecksPage"));
+const DeckBuilderPage = lazyPage(() => import("../DeckBuilderPage"));
+const LobbyPage = lazyPage(() => import("../LobbyPage"));
+const HallPage = lazyPage(() => import("../hall/HallPage"));
+const GamePage = lazyPage(() => import("../GamePage"));
+const WatchPage = lazyPage(() => import("../WatchPage"));
 const AccountPage = lazyPage(() =>
-  import("./AccountPage").then((m) => ({ default: m.AccountPage })),
+  import("../AccountPage").then((m) => ({ default: m.AccountPage })),
 );
-const Shell = lazyPage(() => import("./shell/Shell").then((m) => ({ default: m.Shell })));
+const Shell = lazyPage(() => import("./Shell").then((m) => ({ default: m.Shell })));
 
 // BATTLEFIELD_RENDERING.md §6: a synthetic board for development. Loaded
 // on demand so the board's code and fonts are not in every page's bundle.
-const DevBoardPage = lazyPage(() => import("./battlefield/DevBoardPage"));
-const DevBenchPage = lazyPage(() => import("./battlefield/DevBenchPage"));
+const DevBoardPage = lazyPage(() => import("../battlefield/DevBoardPage"));
+const DevBenchPage = lazyPage(() => import("../battlefield/DevBenchPage"));
 // Spec 0198 -- the component catalog: every battlefield piece, drawn by the game's own code.
-const DevCatalogPage = lazyPage(() => import("./battlefield/catalog/DevCatalogPage"));
+const DevCatalogPage = lazyPage(() => import("../battlefield/catalog/DevCatalogPage"));
 // Spec 0273 -- the card search, measured (a developer page: administrators only).
-const DevSearchPage = lazyPage(() => import("./search/DevSearchPage"));
+const DevSearchPage = lazyPage(() => import("../search/DevSearchPage"));
 
 /**
  * The address everyone types (the canvas's note f1): the Lobby when

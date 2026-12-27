@@ -20,10 +20,10 @@
 // action. Everything else is the server's to know.
 
 import { logLine, summarise } from "./report/reportLog";
-import { onPageBack, pageIsLeaving } from "./pageLife";
+import { onPageBack, pageIsLeaving } from "./shell/pageLife";
 import { asText, asTexts } from "./base/read";
 import { otherProtocol } from "./base/protocol";
-import { serverIsNewer } from "./updateReload";
+import { serverIsNewer } from "./shell/updateReload";
 import { asOutcome, type MatchOutcome } from "./lobby";
 import { COLOUR_WORDS, countWords } from "./base/words";
 import { withHistory, type HeldHistory } from "./history";

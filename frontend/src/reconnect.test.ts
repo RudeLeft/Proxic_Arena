@@ -20,7 +20,7 @@ import {
 } from "./lobby";
 import { EMPTY_MATCH, connectMatch, type MatchState } from "./match";
 import { PROTOCOL_VERSION } from "./base/protocol";
-import { onServerNewer } from "./updateReload";
+import { onServerNewer } from "./shell/updateReload";
 
 const PING = JSON.stringify({ type: "PING" });
 

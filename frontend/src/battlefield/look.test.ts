@@ -277,7 +277,7 @@ describe("F-0171-F common fixes", () => {
     for (const f of [
       "./GameChat.tsx",
       "./GameScreen.tsx",
-      "../NoticeStack.tsx",
+      "../shell/NoticeStack.tsx",
       "../report/ReportDialog.tsx",
     ]) {
       expect(read(f), f).not.toMatch(/>\s*[×✕]\s*<\/button>/);

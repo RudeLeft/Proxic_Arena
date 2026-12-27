@@ -60,7 +60,7 @@ vi.mock("../battlefield/GameScreen", () => ({
 import DecksPage from "../DecksPage";
 import WatchPage from "../WatchPage";
 import { AccountEmail } from "../AccountEmail";
-import { NoticeStack } from "../NoticeStack";
+import { NoticeStack } from "../shell/NoticeStack";
 import { PageNoticesProvider, usePageNotices } from "../shell/PageNotices";
 import { resultWords } from "../lobbyView";
 import { peopleOf } from "../base/people";

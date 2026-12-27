@@ -300,8 +300,8 @@ import {
 } from "./triggers";
 import { holdActive } from "../activity";
 import { useSettled } from "../ui/useSettled";
-import { NoticeStack } from "../NoticeStack";
-import { inArrival, type Notice } from "../notices";
+import { NoticeStack } from "../shell/NoticeStack";
+import { inArrival, type Notice } from "../shell/notices";
 import { usePageNotices } from "../shell/PageNotices";
 import { SharpCard, closeUpOf, fetchAhead, pictureUrl } from "../cards/closeUp";
 import { CloseUpSections } from "./CloseUpSections";

@@ -36,7 +36,7 @@ import { BeltMark } from "./BeltMark";
 import { useMinute } from "./ui/useMinute";
 import { PICKER, REACTIONS } from "./chatEmoji";
 import { Avatar } from "./ui/avatars";
-import { setTitleCount } from "./tabTitle";
+import { setTitleCount } from "./shell/tabTitle";
 import { andList, capitalNumber } from "./base/words";
 import { ChatBubbleIcon } from "./LobbyVoice";
 

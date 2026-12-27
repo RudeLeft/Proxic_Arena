@@ -20,7 +20,7 @@ import {
   type RoomView,
 } from "./lobby";
 import { agoText, closesSoon, playerRows, roomLine, statusOf } from "./lobbyView";
-import { lobbyNoticeOf, newsOf, setupProblemLine } from "./notices";
+import { lobbyNoticeOf, newsOf, setupProblemLine } from "./shell/notices";
 
 const NOW = Date.parse("2026-11-20T12:00:00Z");
 const minutesAgo = (m: number) => new Date(NOW - m * 60_000).toISOString();

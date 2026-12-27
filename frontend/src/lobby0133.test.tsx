@@ -15,7 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "./auth";
 import { EMPTY_LOBBY, reduceLobby, type DirectoryRoom, type LobbyState } from "./lobby";
 import { forgetKept } from "./early/kept";
-import { invitationPopUpOn } from "./notices";
+import { invitationPopUpOn } from "./shell/notices";
 
 interface Held {
   auth: AuthState;
@@ -49,7 +49,7 @@ vi.mock("./shell/LobbyConnection", () => ({
 
 import LobbyPage from "./LobbyPage";
 import { PageNoticesProvider, usePageNotices } from "./shell/PageNotices";
-import { NoticeStack } from "./NoticeStack";
+import { NoticeStack } from "./shell/NoticeStack";
 
 const NOW = Date.now();
 const me = { userId: "u-pat", displayName: "Pat", role: "PLAYER" };

@@ -149,7 +149,7 @@
       "why": "what every page loads first",
       "paths": [
         "frontend/src/main.tsx",
-        "frontend/src/routes.tsx",
+        "frontend/src/shell/routes.tsx",
         "frontend/index.html",
         "frontend/vite.config.ts",
         "frontend/package.json",

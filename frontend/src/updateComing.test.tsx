@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { UpdateWaitingPanel } from "./AdminUpdate";
 import { SAFE_TO_UPDATE, updateHeadline, waitingRoomText, type UpdateWaitingState } from "./admin";
 import { EMPTY_LOBBY, UPDATE_WAITING_ROOM, reduceLobby, updateClosesText } from "./lobby";
-import { updateWaitingNotice } from "./notices";
+import { updateWaitingNotice } from "./shell/notices";
 
 const state = (more: Partial<UpdateWaitingState> = {}): UpdateWaitingState => ({
   on: true,

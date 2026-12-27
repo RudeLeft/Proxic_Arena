@@ -11,8 +11,8 @@ import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { reduceMatch, type MatchState } from "../match";
-import { NoticeStack } from "../NoticeStack";
-import { type Notice } from "../notices";
+import { NoticeStack } from "../shell/NoticeStack";
+import { type Notice } from "../shell/notices";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),

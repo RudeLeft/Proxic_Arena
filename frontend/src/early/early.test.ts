@@ -6,7 +6,7 @@
 // stranger gets the sign-in files and nothing else).
 
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, posix } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   FRESH_MS,
@@ -472,9 +472,9 @@ describe("the build's list of each page's files", () => {
   });
 
   it("covers every page routes.tsx loads lazily", () => {
-    const routes = readFileSync(join(__dirname, "..", "routes.tsx"), "utf8");
-    const lazy = [...routes.matchAll(/lazyPage\(\(\) => import\("\.\/([\w/]+)"\)/g)]
-      .map((m) => `${m[1]}.tsx`)
+    const routes = readFileSync(join(__dirname, "..", "shell/routes.tsx"), "utf8");
+    const lazy = [...routes.matchAll(/lazyPage\(\(\) => import\("(\.\.?\/[\w/]+)"\)/g)]
+      .map((m) => `${posix.join("shell", m[1]!)}.tsx`)
       // The dev pages (/dev/board, /dev/bench, spec 0198's /dev/catalog, spec 0273's /dev/search) load nothing early.
       .filter(
         (m) =>

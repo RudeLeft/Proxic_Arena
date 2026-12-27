@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { EMPTY_LOBBY, reduceLobby, updateReason, type MatchView, type RoomView } from "./lobby";
 import { EMPTY_MATCH, reduceMatch, type Snapshot } from "./match";
 import { SERVER_UPDATE_WORDS, resultText, serverWasUpdated } from "./matchText";
-import { updateNoticeFor, updateWaitingNotice } from "./notices";
+import { updateNoticeFor, updateWaitingNotice } from "./shell/notices";
 import { SAFE_TO_UPDATE, runningGameText } from "./admin";
 import { endingWords } from "./battlefield/GameScreen";
 

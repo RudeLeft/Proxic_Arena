@@ -198,7 +198,7 @@ export const ALLOW = [
         'Decision 122\'s countdown line, "Resolves in 5 / Click to resolve now", as Canvas 53 section 5 has it (owner-approved)',
     ],
     [
-        "frontend/src/NoticeStack.tsx",
+        "frontend/src/shell/NoticeStack.tsx",
         "middle dot",
         /^·$/,
         'Decision 124\'s waiting line, "Waiting: Update coming · Pat has the slow connection", as Canvas 56 section 5 has it (owner-approved, spec 0257)',
