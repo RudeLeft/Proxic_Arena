@@ -311,11 +311,19 @@ internal fun movedInto(
     target: File,
 ): Boolean = partial.renameTo(target) || target.isFile
 
-/** [file] kept as [target], copied when it can't be moved there. */
+/** [file] kept as [target], copied when it can't be moved there: whole, or not at all. */
 internal fun placed(
     file: File,
     target: File,
+    copy: (File, File) -> Unit = { from, to -> from.copyTo(to) },
 ) {
     target.parentFile.mkdirs()
-    check(movedInto(file, target) || file.copyTo(target, overwrite = true).isFile) { "could not keep $target" }
+    if (movedInto(file, target)) return
+    val partial = partialOf(target)
+    try {
+        copy(file, partial)
+        check(movedInto(partial, target)) { "could not keep $target" }
+    } finally {
+        partial.delete()
+    }
 }

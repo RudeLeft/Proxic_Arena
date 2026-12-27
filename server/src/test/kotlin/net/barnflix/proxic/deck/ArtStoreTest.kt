@@ -1,14 +1,17 @@
 package net.barnflix.proxic.deck
 
 import java.io.File
+import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.nio.file.Files
 import java.util.concurrent.CyclicBarrier
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 
 /**
@@ -21,6 +24,29 @@ import kotlin.test.assertIs
  * sized picture still stores.
  */
 class ArtStoreTest {
+    @Test
+    fun `a picture kept from another disk is whole or not there at all`() {
+        val dir = Files.createTempDirectory("placed").toFile()
+        val made = File(dir, "made.webp").apply { writeText("a whole picture") }
+        // Renaming it fails, as from one disk to another.
+        val elsewhere =
+            object : File(made.path) {
+                override fun renameTo(dest: File) = false
+            }
+        val target = File(dir, "art/ab/kept.webp")
+        assertFailsWith<IOException> {
+            placed(elsewhere, target) { from, to ->
+                to.writeText(from.readText().take(3))
+                throw IOException("the disk is full")
+            }
+        }
+        assertEquals(emptyList(), target.parentFile.list()!!.toList())
+        placed(elsewhere, target)
+        assertEquals("a whole picture", target.readText())
+        assertEquals(listOf("kept.webp"), target.parentFile.list()!!.toList())
+        dir.deleteRecursively()
+    }
+
     private val root = File("build/test-art-store").apply { mkdirs() }
 
     // Spec 0165: WebP only; read by a stand-in where `dwebp` is missing (this PC).
