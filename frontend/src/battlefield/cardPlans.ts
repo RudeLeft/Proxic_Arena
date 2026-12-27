@@ -9,7 +9,7 @@
 // only if the game asks exactly what it expects, never a guess (PHASE_09
 // W-06's rule: nothing is answered without the player's click).
 
-import type { Decision, Snapshot, SnapshotCard } from "../match";
+import type { Decision, Snapshot, SnapshotCard } from "../match/match";
 import { capital, ordinalWord } from "../base/words";
 
 /** One answer to a question still to come. */

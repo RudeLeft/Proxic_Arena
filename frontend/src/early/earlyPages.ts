@@ -132,7 +132,7 @@ export const EARLY_PAGES: readonly EarlyPage[] = [
   { path: "/deck-builder", modules: [SHELL, "DeckBuilderPage.tsx"], shell: true, data: none },
   {
     path: "/game",
-    modules: [SHELL, "GamePage.tsx"],
+    modules: [SHELL, "match/GamePage.tsx"],
     shell: true,
     data: () => ["/api/matches/current"],
     game: () => ({ path: "/ws/matches/current?deltas=1", watching: false }),
@@ -140,7 +140,7 @@ export const EARLY_PAGES: readonly EarlyPage[] = [
   {
     path: "/watch/",
     prefix: true,
-    modules: [SHELL, "WatchPage.tsx"],
+    modules: [SHELL, "match/WatchPage.tsx"],
     shell: true,
     data: (path) => {
       const room = path.slice("/watch/".length);

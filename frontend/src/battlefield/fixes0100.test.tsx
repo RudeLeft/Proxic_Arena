@@ -19,7 +19,7 @@ import { fireEvent, render } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match";
+import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match/match";
 import { Board, type PiledCard, type StackView } from "./Board";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { withSpellBoxes } from "./effects";

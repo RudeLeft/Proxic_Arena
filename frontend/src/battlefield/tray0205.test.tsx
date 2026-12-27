@@ -15,7 +15,7 @@ import { render } from "@testing-library/react";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { DecisionOption } from "../match";
+import type { DecisionOption } from "../match/match";
 import { TRAY_EDGE, Tray, liftedStyle, trayLift } from "./GameWindow";
 import { geometry as layoutGeometry } from "./layout";
 import { sortedChoices } from "./QuestionWindows";

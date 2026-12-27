@@ -40,7 +40,7 @@ import {
   withArticle,
   WUBRG,
 } from "../base/words";
-import type { GivenBy } from "../match";
+import type { GivenBy } from "../match/match";
 import { stateMarks, type CardStates, type StatePeople } from "./states";
 
 /** One sigil on a card: its key (stable across boards), its kind, and what pointing at it says. */

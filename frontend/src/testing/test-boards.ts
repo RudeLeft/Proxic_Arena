@@ -2,8 +2,8 @@
 // sending a board (what it trims and what it sends as a delta), and a page's
 // own rebuild for a browser test that reads boards off the socket.
 
-import { NOT_PATCHED, applyDelta, canon, keyedBy, sameJson, type Board } from "../delta";
-import { HISTORY_KEYS, withHistory, type HeldHistory } from "../history";
+import { NOT_PATCHED, applyDelta, canon, keyedBy, sameJson, type Board } from "../match/delta";
+import { HISTORY_KEYS, withHistory, type HeldHistory } from "../match/history";
 
 type Json = unknown;
 type Patch = { put?: Json[]; drop?: Json[]; order?: Json[] };

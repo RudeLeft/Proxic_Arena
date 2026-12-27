@@ -29,7 +29,7 @@
 import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { firstDifference } from "../src/delta";
+import { firstDifference } from "../src/match/delta";
 import { extraPlayers, secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import { clearEverything, sharedDeck, startAMatch } from "./match-helpers";
 import { serverBoard, slowLink, type Link, type LinkOptions } from "./slow-link";

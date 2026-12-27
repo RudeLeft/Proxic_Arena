@@ -1,4 +1,4 @@
-import type { Snapshot } from "../match";
+import type { Snapshot } from "../match/match";
 
 /**
  * Spec 0189 (Phase 12 Decision 57, Canvas 15 A) -- the ring on the waiting

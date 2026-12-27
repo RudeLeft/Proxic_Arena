@@ -13,13 +13,13 @@
 
 import { useEffect, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
-import { useAuth } from "./account/AuthContext";
-import { GameScreen, SPECTATE_LOADING_WORDS } from "./battlefield/GameScreen";
-import { LoadingRing } from "./battlefield/LoadingRing";
-import { watchRoomAnswer, type MatchView } from "./lobby";
-import { useLobbyConnection } from "./shell/LobbyConnection";
-import { everyWhileShown } from "./base/shownTimer";
-import { endEarlyGame } from "./early/early";
+import { useAuth } from "../account/AuthContext";
+import { GameScreen, SPECTATE_LOADING_WORDS } from "../battlefield/GameScreen";
+import { LoadingRing } from "../battlefield/LoadingRing";
+import { watchRoomAnswer, type MatchView } from "../lobby";
+import { useLobbyConnection } from "../shell/LobbyConnection";
+import { everyWhileShown } from "../base/shownTimer";
+import { endEarlyGame } from "../early/early";
 
 /**
  * How often the page asks which game the room is playing: to follow the

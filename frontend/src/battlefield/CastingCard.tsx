@@ -38,7 +38,7 @@
 // going home (a cancelled cast seen as a back).
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { SnapshotCard } from "../match";
+import type { SnapshotCard } from "../match/match";
 import { SharpCard, closeUpOf } from "../cards/closeUp";
 import { figure } from "./Board";
 import { TWIN } from "./CardBadges";

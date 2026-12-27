@@ -100,7 +100,7 @@ import { RESTING_WORDS } from "../stops";
 import { NOTHING_NOW, WAIT_YOUR_TURN } from "../choosing";
 import { NO_LABEL } from "../QuestionWindows";
 import type { BoardCard, BoardHandCard, CombatView, StackView } from "../Board";
-import type { Snapshot, SnapshotCard, SnapshotPlayer } from "../../match";
+import type { Snapshot, SnapshotCard, SnapshotPlayer } from "../../match/match";
 import {
   BoardStage,
   Felt,

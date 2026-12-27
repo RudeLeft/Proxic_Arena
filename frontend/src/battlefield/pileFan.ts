@@ -10,7 +10,7 @@
 // `uses`, PileUses.java), never read off a card's name, type or text
 // (UI-001); a card hidden from this viewer is a back with no name.
 
-import type { Snapshot, SnapshotCard } from "../match";
+import type { Snapshot, SnapshotCard } from "../match/match";
 import { BAND_EDGE, type Box, type Geometry, type Side } from "./layout";
 import { exilePile } from "./fromSnapshot";
 import { LAYER } from "./layers";

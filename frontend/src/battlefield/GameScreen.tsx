@@ -76,7 +76,7 @@ import {
   type SnapshotPlayer,
   type SnapshotReveal,
   targetKey,
-} from "../match";
+} from "../match/match";
 import { abandonMatch, stillInGame, type MatchView } from "../lobby";
 import { endEarlyGame, takeEarlyGame } from "../early/early";
 import {
@@ -93,7 +93,7 @@ import {
   SERVER_UPDATE_WORDS,
   serverWasUpdated,
   targetTitle,
-} from "../matchText";
+} from "../match/matchText";
 import { Board, type PiledCard } from "./Board";
 import {
   boardFromSnapshot,

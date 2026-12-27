@@ -33,7 +33,7 @@ import {
   topBackFrames,
   topShowFrames,
 } from "./LibraryTop";
-import { EMPTY_MATCH, reduceMatch, type Snapshot, type SnapshotReveal } from "../match";
+import { EMPTY_MATCH, reduceMatch, type Snapshot, type SnapshotReveal } from "../match/match";
 
 type Call = {
   element: Element;

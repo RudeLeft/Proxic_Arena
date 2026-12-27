@@ -32,7 +32,7 @@ import kotlinx.serialization.json.put
 // board the connection was or would be sent whole. Every id a delta names
 // is in `put` (so in the new board), in `drop` (so in the base) or in
 // `order` (so in the new board). Kept in step with the page
-// (frontend/src/delta.ts) and the Lab gate (scripts/check-deltas.py) by the
+// (frontend/src/match/delta.ts) and the Lab gate (scripts/check-deltas.py) by the
 // shared fixtures in protocol/fixtures/delta/.
 
 object BoardDelta {

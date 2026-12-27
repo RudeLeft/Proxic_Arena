@@ -9,7 +9,7 @@ import { render } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import type { Decision, DiceLayout, Snapshot, SnapshotCard } from "../match";
+import type { Decision, DiceLayout, Snapshot, SnapshotCard } from "../match/match";
 import { DiceWindow, DungeonWindow } from "./DiceWindows";
 import type { Question } from "./interaction";
 import type { Geometry } from "./layout";

@@ -13,7 +13,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { applyDelta, firstDifference, sameJson } from "./delta";
-import { DeltaStream, deltaOf } from "./testing/test-boards";
+import { DeltaStream, deltaOf } from "../testing/test-boards";
 import { withHistory } from "./history";
 import {
   EMPTY_MATCH,
@@ -31,7 +31,7 @@ type Fixture = {
   reasons: Record<string, number>;
 };
 
-const FIXTURES = join(__dirname, "..", "..", "protocol", "fixtures", "delta");
+const FIXTURES = join(__dirname, "..", "..", "..", "protocol", "fixtures", "delta");
 const NAMES = ["big-combat", "karn-restart", "hand-bounce"];
 const fixture = (name: string) =>
   JSON.parse(readFileSync(join(FIXTURES, `${name}.json`), "utf8")) as Fixture;

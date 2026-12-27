@@ -31,7 +31,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { expectNearPx } from "../testing/test-css";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
-import { reduceMatch, type MatchState } from "../match";
+import { reduceMatch, type MatchState } from "../match/match";
 import { FLIP_MS, HOLD_MS } from "./CastingCard";
 import { geometry as layoutGeometry, type Box } from "./layout";
 import { STACK_READ_SCALE } from "./effects";
@@ -42,8 +42,8 @@ const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
   answered: [] as (string | null)[],
 }));
-vi.mock("../match", async (original) => ({
-  ...(await original<typeof import("../match")>()),
+vi.mock("../match/match", async (original) => ({
+  ...(await original<typeof import("../match/match")>()),
   connectMatch: (_url: string, onState: (apply: (previous: MatchState) => MatchState) => void) => {
     socket.onState = onState;
     return {

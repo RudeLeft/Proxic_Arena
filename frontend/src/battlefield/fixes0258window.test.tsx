@@ -8,7 +8,7 @@
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Decision, Snapshot } from "../match";
+import type { Decision, Snapshot } from "../match/match";
 import type { Question } from "./interaction";
 import type { Geometry } from "./layout";
 import { geometry as tableGeometryOf } from "./layout";

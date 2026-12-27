@@ -4,7 +4,7 @@ PHASE_06 §6.177. The public contract between a browser and the Arena
 server during a match. Field-level detail of the snapshot and the
 question kinds lives in `protocol/README.md`; this file is the shape
 and the rules. Written from `MatchSocket.kt`, `MatchHub.kt`,
-`MatchRoutes.kt` and `frontend/src/match.ts`.
+`MatchRoutes.kt` and `frontend/src/match/match.ts`.
 
 The browser never talks to Forge. The worker's own protocol is
 internal (`FORGE_WORKER_RUNTIME.md`).

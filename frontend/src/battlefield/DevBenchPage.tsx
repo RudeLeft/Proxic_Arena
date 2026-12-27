@@ -41,7 +41,7 @@ import { RevealTray } from "./RevealTray";
 import { syntheticBoard } from "./fixture";
 import { geometry } from "./layout";
 import { MOVE_MS } from "./motion";
-import type { SnapshotReveal } from "../match";
+import type { SnapshotReveal } from "../match/match";
 
 function number(params: URLSearchParams, key: string, fallback: number, max: number): number {
   const raw = params.get(key);

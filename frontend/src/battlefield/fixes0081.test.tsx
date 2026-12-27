@@ -14,7 +14,7 @@
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
-import { reduceMatch, type MatchState, type Snapshot } from "../match";
+import { reduceMatch, type MatchState, type Snapshot } from "../match/match";
 import { AT_ZONE_SCALE, MOVE_MS, anchors, paced } from "./motion";
 import { geometry as layoutGeometry } from "./layout";
 import { Board, type BoardHandCard } from "./Board";
@@ -25,8 +25,8 @@ import { DISCARD_BEAT_MS, DISCARD_MS, MILL_BEAT_MS, MILL_MS } from "./graves";
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
 }));
-vi.mock("../match", async (original) => ({
-  ...(await original<typeof import("../match")>()),
+vi.mock("../match/match", async (original) => ({
+  ...(await original<typeof import("../match/match")>()),
   connectMatch: (_url: string, onState: (apply: (previous: MatchState) => MatchState) => void) => {
     socket.onState = onState;
     return {

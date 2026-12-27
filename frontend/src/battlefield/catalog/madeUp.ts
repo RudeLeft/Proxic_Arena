@@ -10,7 +10,7 @@ import type {
   SnapshotCard,
   SnapshotPlayer,
   StackEntry,
-} from "../../match";
+} from "../../match/match";
 import type { BoardCard, StackView } from "../Board";
 import type { Question } from "../interaction";
 import type { Anchor } from "../GameWindow";

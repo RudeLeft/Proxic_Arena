@@ -30,7 +30,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { firstDifference } from "../src/delta";
+import { firstDifference } from "../src/match/delta";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import { clearEverything, sharedDeck, startAMatch } from "./match-helpers";
 import { newestSent, serverBoard, slowLink, type Link } from "./slow-link";

@@ -10,14 +10,14 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
-import { reduceMatch, type MatchState } from "../match";
+import { reduceMatch, type MatchState } from "../match/match";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
   answers: [] as (string | null)[],
 }));
-vi.mock("../match", async (original) => ({
-  ...(await original<typeof import("../match")>()),
+vi.mock("../match/match", async (original) => ({
+  ...(await original<typeof import("../match/match")>()),
   connectMatch: (_url: string, onState: (apply: (previous: MatchState) => MatchState) => void) => {
     socket.onState = onState;
     return {

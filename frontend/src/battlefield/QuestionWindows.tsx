@@ -21,9 +21,9 @@ import type {
   Snapshot,
   SnapshotCard,
   StackEntry,
-} from "../match";
+} from "../match/match";
 import { entryCard } from "./theirCast";
-import { costLine, hintFor, promptOf, targetWords } from "../matchText";
+import { costLine, hintFor, promptOf, targetWords } from "../match/matchText";
 import { PICTURE_XS, type PictureSize } from "../ui/pictureSizes";
 import {
   andList,

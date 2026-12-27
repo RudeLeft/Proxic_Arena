@@ -9,7 +9,7 @@
 // asking if it refuses). Pure, so the rules can be tested without a board;
 // the answers are the trays' own (cardPlans.ts damageSteps / divideSteps).
 
-import type { Decision, Snapshot } from "../match";
+import type { Decision, Snapshot } from "../match/match";
 import { DAMAGE_TO_PLAYER, damageSteps, divideSteps, type PlanStep } from "./cardPlans";
 
 /** One thing that can take a point: a blocker, a target, or the player. */

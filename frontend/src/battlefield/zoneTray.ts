@@ -1,7 +1,7 @@
 // Phase 9 W-18 and W-19 -- the graveyard and exile tray, and the close-up's
 // "what has changed": the words and the grouping, apart from the drawing.
 
-import type { SeenHand, SeenSince, SnapshotCard } from "../match";
+import type { SeenHand, SeenSince, SnapshotCard } from "../match/match";
 import { counterName } from "./Board";
 import { capital, someWords } from "../base/words";
 

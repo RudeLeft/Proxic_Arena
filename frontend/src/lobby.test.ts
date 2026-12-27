@@ -14,7 +14,7 @@ import {
   type LobbyState,
   type RoomView,
 } from "./lobby";
-import { resultText } from "./matchText";
+import { resultText } from "./match/matchText";
 
 const pat = { userId: "u-pat", displayName: "Pat" };
 const sam = { userId: "u-sam", displayName: "Sam" };

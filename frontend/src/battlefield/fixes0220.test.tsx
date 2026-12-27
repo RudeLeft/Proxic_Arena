@@ -18,7 +18,7 @@
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
-import { reduceMatch, type MatchState, type Snapshot, type SnapshotCard } from "../match";
+import { reduceMatch, type MatchState, type Snapshot, type SnapshotCard } from "../match/match";
 import { endLifeSteps } from "./lifeTicks";
 import { cardMarks, columnSigils, holdsOf, protectionColours } from "./marks";
 import { BigCard } from "./windowParts";
@@ -28,8 +28,8 @@ import { SigilTile } from "./SigilTile";
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
 }));
-vi.mock("../match", async (original) => ({
-  ...(await original<typeof import("../match")>()),
+vi.mock("../match/match", async (original) => ({
+  ...(await original<typeof import("../match/match")>()),
   connectMatch: (_url: string, onState: (apply: (previous: MatchState) => MatchState) => void) => {
     socket.onState = onState;
     return {

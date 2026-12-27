@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Decision, DecisionOption, Snapshot } from "../match";
+import type { Decision, DecisionOption, Snapshot } from "../match/match";
 import {
   BUBBLE_MOST,
   colourSymbol,

@@ -9,7 +9,7 @@
 
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match";
+import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match/match";
 import { Board } from "./Board";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { geometry } from "./layout";

@@ -138,7 +138,7 @@ The worker's stdout ending or the process dying raises
 `WorkerEvent.Stopped`; a match that can no longer be answered ends with
 the worker's own `GAME_ENDED` result `FAILED`. Either way:
 `FAILED_RUNTIME`, no winner, room released, both players told "Something went wrong, so this game has no winner.
-The admins have the details." (`FAILED_WORDS`, `frontend/src/matchText.tsx`; spec 0172) Other matches are untouched -- one match per
+The admins have the details." (`FAILED_WORDS`, `frontend/src/match/matchText.tsx`; spec 0172) Other matches are untouched -- one match per
 process (P6-AW, P6-AX: a worker killed with SIGKILL among three).
 
 A start that fails records `FAILED_STARTUP` with a code

@@ -14,10 +14,16 @@
 // binary); the answers are always the game's own options.
 
 import { useRef, useState, type ReactNode } from "react";
-import type { Decision, DecisionOption, Snapshot, SnapshotCard, SnapshotRoll } from "../match";
+import type {
+  Decision,
+  DecisionOption,
+  Snapshot,
+  SnapshotCard,
+  SnapshotRoll,
+} from "../match/match";
 import { cardOf } from "./windowParts";
 import { andList, capital, capitalNumber, countWords, numberWord, plural } from "../base/words";
-import { modesHeading } from "../matchText";
+import { modesHeading } from "../match/matchText";
 import { Die3D } from "./Die3D";
 import { Bubble, WindowButton } from "./GameWindow";
 import { ManaText } from "./ManaCost";

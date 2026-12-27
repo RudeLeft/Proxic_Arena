@@ -867,7 +867,7 @@ describe("player and global state", () => {
 
   it("the coolness the game really sent each seat, still there once Rainbow Dash is gone (spec 0242)", () => {
     const { snapshots } = JSON.parse(
-      readFileSync(join(__dirname, "../../protocol/fixtures/numbers/coolness.json"), "utf8"),
+      readFileSync(join(__dirname, "../../../protocol/fixtures/numbers/coolness.json"), "utf8"),
     ) as { snapshots: Record<string, unknown>[] };
     expect(snapshots).toHaveLength(4);
     const boards = snapshots.map((s) => apply([s]).board!);

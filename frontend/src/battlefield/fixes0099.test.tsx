@@ -11,7 +11,7 @@
 
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match";
+import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match/match";
 import { Board, type BoardCard, type StackView } from "./Board";
 import { FAN_RISE_MS } from "./FanCards";
 import { boardFromSnapshot } from "./fromSnapshot";

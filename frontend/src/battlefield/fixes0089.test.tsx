@@ -43,7 +43,7 @@ import {
   sweptAt,
   turnDownFrames,
 } from "./opening";
-import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match";
+import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match/match";
 import type { CombatWave } from "./fights";
 
 const size = { width: 1920, height: 1080 };

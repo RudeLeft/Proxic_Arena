@@ -15,7 +15,7 @@ import { combatScript } from "./fixture";
 import { inCombat, layout } from "./layout";
 import { STACK_READ_SCALE } from "./effects";
 import { boardFromSnapshot } from "./fromSnapshot";
-import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match";
+import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match/match";
 import type { PayPip } from "./manaBalls";
 
 const size = { width: 1920, height: 1080 };

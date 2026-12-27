@@ -21,8 +21,8 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
-import { EMPTY_MATCH, reduceMatch, type MatchState, type Snapshot } from "../match";
-import { cancelWords, headingFor } from "../matchText";
+import { EMPTY_MATCH, reduceMatch, type MatchState, type Snapshot } from "../match/match";
+import { cancelWords, headingFor } from "../match/matchText";
 import { ACT_ROOM, actWidth, fitsAct, type ActFace } from "./actFit";
 import { discardWords } from "./discard";
 import { endLifeSteps } from "./lifeTicks";
@@ -34,8 +34,8 @@ const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
   answers: [] as (string | null)[],
 }));
-vi.mock("../match", async (original) => ({
-  ...(await original<typeof import("../match")>()),
+vi.mock("../match/match", async (original) => ({
+  ...(await original<typeof import("../match/match")>()),
   connectMatch: (_url: string, onState: (apply: (previous: MatchState) => MatchState) => void) => {
     socket.onState = onState;
     return {
@@ -735,7 +735,7 @@ describe("F-0255-B · every line the button can show fits its one line", () => {
   });
 
   it("Your move: what every kind of window asks, or its short form", () => {
-    const kinds = [...read("../matchText.tsx").matchAll(/case "(\w+)":/g)].map((m) => m[1]!);
+    const kinds = [...read("../match/matchText.tsx").matchAll(/case "(\w+)":/g)].map((m) => m[1]!);
     expect(kinds).toContain("mulliganKeepHand");
     const titles = [
       ...kinds.map(headingFor),

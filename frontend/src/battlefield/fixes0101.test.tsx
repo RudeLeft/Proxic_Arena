@@ -16,7 +16,7 @@ import { cardMarks } from "./marks";
 import { SHAPE_IN_MS, SHIELD_UP_MS, WARD_MS } from "./survive";
 import { SHIELD_LEAD_MS, UNFOLD_MS, umbraTimes } from "./umbra";
 import { PREVENT_STEP_MS, PREVENT_TICK_AT_MS } from "./CardBadges";
-import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match";
+import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match/match";
 
 const size = { width: 1920, height: 1080 };
 type Call = { element: Element; frames: Keyframe[]; options: KeyframeAnimationOptions };

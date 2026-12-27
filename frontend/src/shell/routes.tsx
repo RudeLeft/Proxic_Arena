@@ -28,8 +28,8 @@ const DecksPage = lazyPage(() => import("../DecksPage"));
 const DeckBuilderPage = lazyPage(() => import("../DeckBuilderPage"));
 const LobbyPage = lazyPage(() => import("../LobbyPage"));
 const HallPage = lazyPage(() => import("../hall/HallPage"));
-const GamePage = lazyPage(() => import("../GamePage"));
-const WatchPage = lazyPage(() => import("../WatchPage"));
+const GamePage = lazyPage(() => import("../match/GamePage"));
+const WatchPage = lazyPage(() => import("../match/WatchPage"));
 const AccountPage = lazyPage(() =>
   import("../account/AccountPage").then((m) => ({ default: m.AccountPage })),
 );

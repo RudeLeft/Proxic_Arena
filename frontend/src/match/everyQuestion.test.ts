@@ -14,6 +14,7 @@ const RECORD = join(
   __dirname,
   "..",
   "..",
+  "..",
   "forge-worker",
   "src",
   "test",

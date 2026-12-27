@@ -28,7 +28,7 @@ import { columnSigils } from "./marks";
 import { RIM_COLOUR, SIGILS } from "./sigils";
 import { borrowedFor, stateMarks, type StatePeople } from "./states";
 import { asStates } from "../cards/cardStates";
-import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match";
+import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match/match";
 import { tableCards } from "./fromSnapshot";
 
 const size = { width: 1920, height: 1080 };

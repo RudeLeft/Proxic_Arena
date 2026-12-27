@@ -210,7 +210,7 @@
       "tests": [
         "ci/check-words.mjs",
         "frontend/src/battlefield/wording0113a.test.tsx",
-        "frontend/src/targetWords.test.ts"
+        "frontend/src/match/targetWords.test.ts"
       ],
       "standard": "Standard 3 items 1-2, 6",
       "decisions": "Decision 29",
@@ -3467,7 +3467,7 @@
       "checked": "2026-12-13",
       "tests": [
         "ci/check-words.mjs",
-        "frontend/src/targetWords.test.ts",
+        "frontend/src/match/targetWords.test.ts",
         "frontend/src/battlefield/wording0113a.test.tsx"
       ],
       "standard": "Standard 3 items 1-2, 6",

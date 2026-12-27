@@ -23,7 +23,7 @@ import {
   type SizeChanges,
 } from "./sizeTicks";
 import { boardFromSnapshot } from "./fromSnapshot";
-import type { Snapshot, SnapshotCard } from "../match";
+import type { Snapshot, SnapshotCard } from "../match/match";
 
 const RESOLVE_MS = paced(380);
 const GREEN = "#7be08a";

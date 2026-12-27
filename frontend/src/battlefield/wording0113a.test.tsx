@@ -8,9 +8,16 @@
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { MatchOutcome, MatchView } from "../lobby";
-import type { Decision, DecisionOption, Snapshot, SnapshotCard } from "../match";
-import { awayEndText } from "../match";
-import { cancelWords, headingFor, hintFor, resultText, targetWords, winWords } from "../matchText";
+import type { Decision, DecisionOption, Snapshot, SnapshotCard } from "../match/match";
+import { awayEndText } from "../match/match";
+import {
+  cancelWords,
+  headingFor,
+  hintFor,
+  resultText,
+  targetWords,
+  winWords,
+} from "../match/matchText";
 import { AwayWindow } from "./AwayWindow";
 import { dealLine, dealTitle, dealWhy, dealingOf } from "./dealing";
 import { HiddenZoneTray, OrderCardsTray, PilesTray, RowsTray, SplitTray } from "./CardTrays";

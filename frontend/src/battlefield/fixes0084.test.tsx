@@ -14,7 +14,7 @@ import { COIN_MS, RIFFLE_MS, SPENT_BEAT_MS, SPENT_FLAT, fateMs, paced } from "./
 import { ALIVE_MOTE_COUNT, ALIVE_MOTES_MS, ALIVE_PULSE_MS } from "./alive";
 import { boardFromSnapshot, type Moments } from "./fromSnapshot";
 import { PEEL_MS } from "./piles";
-import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match";
+import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match/match";
 
 const size = { width: 1920, height: 1080 };
 type Call = {

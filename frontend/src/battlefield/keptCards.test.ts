@@ -11,7 +11,7 @@
 
 import { describe, expect, it } from "vitest";
 import { deltaOf } from "../testing/test-boards";
-import { EMPTY_MATCH, reduceMatch, type MatchState, type Snapshot } from "../match";
+import { EMPTY_MATCH, reduceMatch, type MatchState, type Snapshot } from "../match/match";
 import { carryMoments } from "./carry";
 import { boardFromSnapshot, keepCards, tableCards, type BoardData } from "./fromSnapshot";
 import { sizeChanges } from "./sizeTicks";

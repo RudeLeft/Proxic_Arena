@@ -28,7 +28,7 @@ import { join } from "node:path";
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { asStates } from "../cards/cardStates";
-import { asPlayerStates, asSkipped, EMPTY_MATCH, reduceMatch, type Snapshot } from "../match";
+import { asPlayerStates, asSkipped, EMPTY_MATCH, reduceMatch, type Snapshot } from "../match/match";
 import { Board } from "./Board";
 import { NoLobby } from "./catalog/stage";
 import { changedLines } from "./closeUpLines";

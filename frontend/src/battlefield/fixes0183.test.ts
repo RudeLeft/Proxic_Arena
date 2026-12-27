@@ -7,7 +7,7 @@
 // F-0183-D  a spell's modes are always listed, even one.
 
 import { describe, expect, it } from "vitest";
-import { EMPTY_MATCH, reduceMatch, type Decision, type SnapshotPayment } from "../match";
+import { EMPTY_MATCH, reduceMatch, type Decision, type SnapshotPayment } from "../match/match";
 import { costPips } from "./CastingCard";
 import { doneOf, pickGems } from "./choosing";
 import { questionOf } from "./interaction";

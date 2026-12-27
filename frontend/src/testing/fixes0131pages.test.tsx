@@ -61,7 +61,7 @@ import { ChatPanel } from "../LobbyChat";
 import HallPage from "../hall/HallPage";
 import type { Hall } from "../hall/hall";
 import { Shell } from "../shell/Shell";
-import WatchPage from "../WatchPage";
+import WatchPage from "../match/WatchPage";
 
 const me = { userId: "u-me", displayName: "Me", role: "PLAYER" };
 const pat = { userId: "u-pat", displayName: "Pat" };

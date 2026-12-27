@@ -6,9 +6,9 @@
 // says what the Pass button will do.
 
 import type { MatchOutcome } from "../lobby";
-import type { Snapshot } from "../match";
+import type { Snapshot } from "../match/match";
 import { andList, capital, numberWord, timesWord } from "../base/words";
-import { FAILED_WORDS, winWords } from "../matchText";
+import { FAILED_WORDS, winWords } from "../match/matchText";
 import { fitted } from "./actFit";
 
 type BoardCard = Snapshot["battlefield"][number];

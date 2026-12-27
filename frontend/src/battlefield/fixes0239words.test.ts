@@ -1,7 +1,7 @@
 // Spec 0239 (Phase 12 Decision 103), G17 and G18 -- words and facts worked out
 // wrongly, at their own functions.
 import { describe, expect, it } from "vitest";
-import type { Decision, Snapshot, SnapshotCard } from "../match";
+import type { Decision, Snapshot, SnapshotCard } from "../match/match";
 import { givenAbilities } from "./closeUpLines";
 import { dealingOf } from "./dealing";
 import { cardMarks, counterLine } from "./marks";

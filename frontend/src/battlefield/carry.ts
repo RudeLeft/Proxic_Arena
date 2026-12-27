@@ -16,7 +16,7 @@
 // is one this seat was sent (nothing new is shown, HID-001); only boards
 // never drawn are carried, so nothing plays twice.
 
-import type { Snapshot } from "../match";
+import type { Snapshot } from "../match/match";
 
 /** The skipped boards' one-time moments, carried onto [board] (the same object when there are none). */
 export function carryMoments(board: Snapshot, skipped: readonly Snapshot[]): Snapshot {

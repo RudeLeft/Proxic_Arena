@@ -3,7 +3,7 @@
 // 2026-10-30), in the W-00 frame (GameWindow.tsx).
 
 import { useState } from "react";
-import type { Decision, DecisionOption, Snapshot, SnapshotCard } from "../match";
+import type { Decision, DecisionOption, Snapshot, SnapshotCard } from "../match/match";
 import { Bubble, Tray, WindowButton, type Anchor } from "./GameWindow";
 import type { Geometry } from "./layout";
 import { ManaText } from "./ManaCost";
@@ -11,7 +11,7 @@ import { PickGem } from "./PickGem";
 import { BigCard, Picture, cardOf, targetName } from "./windowParts";
 import { labelOf } from "./noLabel";
 import { doneOf, doneWords } from "./choosing";
-import { splitQuestion, targetWords } from "../matchText";
+import { splitQuestion, targetWords } from "../match/matchText";
 import { allWord, andList, capitalNumber, timesWord } from "../base/words";
 import {
   abilityWords,

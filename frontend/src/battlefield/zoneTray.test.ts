@@ -2,7 +2,7 @@
 // printed power and toughness.
 
 import { describe, expect, it } from "vitest";
-import type { SnapshotCard } from "../match";
+import type { SnapshotCard } from "../match/match";
 import { groupCopies, zoneNotes } from "./zoneTray";
 
 const card = (id: string, name: string, more: Partial<SnapshotCard> = {}) =>

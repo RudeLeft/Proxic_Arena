@@ -6,7 +6,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { Snapshot, SnapshotCard } from "../match";
+import type { Snapshot, SnapshotCard } from "../match/match";
 import { lookTokens, withLookTokens } from "./lookTokens";
 import { cardOf, targetName } from "./windowParts";
 

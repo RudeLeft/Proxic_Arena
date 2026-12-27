@@ -7,7 +7,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { endEarlyGame, startEarly, takeEarlyGame } from "./early";
-import { EMPTY_MATCH, MATCH_RESYNC_WAIT_MS, connectMatch, type MatchState } from "../match";
+import { EMPTY_MATCH, MATCH_RESYNC_WAIT_MS, connectMatch, type MatchState } from "../match/match";
 import { STAYED_MS, pageIsLeaving } from "../shell/pageLife";
 
 class FakeSocket extends EventTarget {

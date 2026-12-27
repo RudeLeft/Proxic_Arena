@@ -21,7 +21,7 @@ import { columnSigils } from "./marks";
 import { RIM_COLOUR, SIGILS } from "./sigils";
 import { stateMarks } from "./states";
 import { asStates } from "../cards/cardStates";
-import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match";
+import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match/match";
 import { tableCards } from "./fromSnapshot";
 import { Inspect } from "./GameScreen";
 

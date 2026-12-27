@@ -18,7 +18,7 @@
 // clock for the page); the table's cards are.
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { Snapshot } from "../match";
+import type { Snapshot } from "../match/match";
 import { Board } from "./Board";
 import { boardFromSnapshot, exilePile } from "./fromSnapshot";
 import type { PiledCard } from "./Board";

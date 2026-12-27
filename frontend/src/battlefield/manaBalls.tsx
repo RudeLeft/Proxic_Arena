@@ -15,7 +15,7 @@
 // movement; with reduced motion there is no ball, the symbol just lights.
 
 import { useEffect, useLayoutEffect, useRef } from "react";
-import type { SnapshotPayment } from "../match";
+import type { SnapshotPayment } from "../match/match";
 import type { Box, Geometry } from "./layout";
 import { curveOf, paced, hurry } from "./motion";
 import { offsetAt, type AsideRun } from "./stepAside";

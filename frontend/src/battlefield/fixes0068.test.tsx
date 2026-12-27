@@ -13,20 +13,20 @@ import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { expectNearPx } from "../testing/test-css";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
-import { reduceMatch, type MatchState } from "../match";
+import { reduceMatch, type MatchState } from "../match/match";
 import { FLIP_MS, HOLD_MS, castingStackBox } from "./CastingCard";
 import { stackSpotBoxes } from "./effects";
 import { placeWindow, tableFor, windowAsk } from "./pointing";
 import type { Question } from "./interaction";
 import { geometry as layoutGeometry, type Box } from "./layout";
-import type { Snapshot } from "../match";
+import type { Snapshot } from "../match/match";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
   answers: [] as unknown[],
 }));
-vi.mock("../match", async (original) => ({
-  ...(await original<typeof import("../match")>()),
+vi.mock("../match/match", async (original) => ({
+  ...(await original<typeof import("../match/match")>()),
   connectMatch: (_url: string, onState: (apply: (previous: MatchState) => MatchState) => void) => {
     socket.onState = onState;
     return {

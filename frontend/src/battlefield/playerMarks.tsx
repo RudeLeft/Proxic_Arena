@@ -8,7 +8,7 @@
 // it (A-00); with reduce motion nothing moves, it simply changes.
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import type { CommandWords } from "../match";
+import type { CommandWords } from "../match/match";
 import { paced, hurry } from "./motion";
 import { PopOut } from "./PopOut";
 import { COLOUR } from "./colours";

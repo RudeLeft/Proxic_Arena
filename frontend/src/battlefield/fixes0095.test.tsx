@@ -19,7 +19,7 @@ import { CardFace } from "./Board";
 import { CardBadges } from "./CardBadges";
 import { SizeFigure } from "./SizeFigure";
 import { ManaCost } from "./ManaCost";
-import type { Snapshot, SnapshotCard, SnapshotPlayer } from "../match";
+import type { Snapshot, SnapshotCard, SnapshotPlayer } from "../match/match";
 
 // A frame clock of the test's own: frame() runs what was asked for this frame.
 let queue: FrameRequestCallback[] = [];

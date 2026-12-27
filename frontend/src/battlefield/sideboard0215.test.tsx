@@ -14,7 +14,7 @@ import {
   type Decision,
   type Snapshot,
   type SnapshotCard,
-} from "../match";
+} from "../match/match";
 import { SIDEBOARD_BAND, bandsOf, type DeckEntryView } from "../decks";
 import { HiddenZoneTray } from "./CardTrays";
 import type { Geometry } from "./layout";

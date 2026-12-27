@@ -8,7 +8,7 @@
 // game, and stops at the first one it does not offer. Nothing here
 // decides what is legal: an option the game does not offer is never sent.
 
-import type { Decision, DecisionOption, Snapshot } from "../match";
+import type { Decision, DecisionOption, Snapshot } from "../match/match";
 
 /** The two declarations a selection belongs to. */
 export const DECLARE_KINDS = new Set(["declareAttackers", "declareBlockers"]);

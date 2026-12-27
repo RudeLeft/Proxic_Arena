@@ -6,15 +6,15 @@ import { act, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { endEarly } from "./early/early";
-import { EMPTY_LOBBY, type LobbyState } from "./lobby";
+import { endEarly } from "../early/early";
+import { EMPTY_LOBBY, type LobbyState } from "../lobby";
 
 const held = vi.hoisted(() => ({ use: (): unknown => null }));
-vi.mock("./account/AuthContext", () => ({
+vi.mock("../account/AuthContext", () => ({
   useAuth: () => ({ state: { status: "authenticated", user: { userId: "u-pat" } } }),
 }));
-vi.mock("./shell/LobbyConnection", () => ({ useLobbyConnection: () => held.use() }));
-vi.mock("./battlefield/GameScreen", () => ({
+vi.mock("../shell/LobbyConnection", () => ({ useLobbyConnection: () => held.use() }));
+vi.mock("../battlefield/GameScreen", () => ({
   GameScreen: ({ match }: { match: { matchId: string } }) => <h1>Table {match.matchId}</h1>,
 }));
 

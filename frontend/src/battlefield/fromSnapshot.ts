@@ -11,7 +11,7 @@
 // only (§7.34, §7.35) -- a wrong guess costs a glide in the wrong
 // direction, never a wrong board, because the board is the snapshot.
 
-import type { LifeChanges, Snapshot, SnapshotCard, StackEntry, SurviveHow } from "../match";
+import type { LifeChanges, Snapshot, SnapshotCard, StackEntry, SurviveHow } from "../match/match";
 import type { StatePeople } from "../cards/cardStates";
 import { stateCards } from "./stateCards";
 import { sameContent } from "./sameProps";

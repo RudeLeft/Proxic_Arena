@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
-import { asPlayerStates, reduceMatch, type MatchState, type PlayerState } from "../match";
+import { asPlayerStates, reduceMatch, type MatchState, type PlayerState } from "../match/match";
 import { endLifeSteps } from "./lifeTicks";
 import { plateNotePlace } from "./ControlNote";
 import {
@@ -48,8 +48,8 @@ import { withLookTokens } from "./lookTokens";
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
 }));
-vi.mock("../match", async (original) => ({
-  ...(await original<typeof import("../match")>()),
+vi.mock("../match/match", async (original) => ({
+  ...(await original<typeof import("../match/match")>()),
   connectMatch: (_url: string, onState: (apply: (previous: MatchState) => MatchState) => void) => {
     socket.onState = onState;
     return {

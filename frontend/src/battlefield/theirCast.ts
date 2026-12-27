@@ -9,7 +9,7 @@
 // his hidden cards it was is never known, never asked: all backs look
 // alike, so it leaves from the middle of his fan.
 
-import type { Snapshot, SnapshotCard, StackEntry } from "../match";
+import type { Snapshot, SnapshotCard, StackEntry } from "../match/match";
 import type { Side } from "./layout";
 
 type CastZone = "hand" | "graveyard" | "exile" | "library" | "prepared";

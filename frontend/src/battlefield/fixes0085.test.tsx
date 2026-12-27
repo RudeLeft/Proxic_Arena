@@ -32,7 +32,7 @@ import {
 } from "./markMotion";
 import { boardFromSnapshot, type TileMove } from "./fromSnapshot";
 import { layout, TAB_W } from "./layout";
-import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match";
+import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match/match";
 
 const size = { width: 1920, height: 1080 };
 type Call = {

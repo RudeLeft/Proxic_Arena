@@ -25,7 +25,7 @@ import {
   PEEL_IN_OPACITY,
   nextHeld,
 } from "./copies";
-import { EMPTY_MATCH, reduceMatch, type Snapshot, type SnapshotReveal } from "../match";
+import { EMPTY_MATCH, reduceMatch, type Snapshot, type SnapshotReveal } from "../match/match";
 import { boardFromSnapshot } from "./fromSnapshot";
 
 const size = { width: 1920, height: 1080 };

@@ -352,4 +352,4 @@ One row per family and per entry of the component catalog (`/dev/catalog`, spec 
 
 | Entry | Meets | Tests | Standard | Decisions | Spec | Checked | Note |
 |---|---|---|---|---|---|---|---|
-| <a id="words-list"></a>`words-list` | yes | `ci/check-words.mjs`<br>`frontend/src/targetWords.test.ts`<br>`frontend/src/battlefield/wording0113a.test.tsx` | Standard 3 items 1-2, 6 | Decision 29 | spec 0172 | 2026-12-13 |  |
+| <a id="words-list"></a>`words-list` | yes | `ci/check-words.mjs`<br>`frontend/src/match/targetWords.test.ts`<br>`frontend/src/battlefield/wording0113a.test.tsx` | Standard 3 items 1-2, 6 | Decision 29 | spec 0172 | 2026-12-13 |  |

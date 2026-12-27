@@ -2,7 +2,13 @@
 // them, with the list and the sheets they open, without the rest of the screen.
 
 import { useRef, useState } from "react";
-import type { Snapshot, SnapshotEmblem, SnapshotPlayer, StackEntry, ThisTurn } from "../match";
+import type {
+  Snapshot,
+  SnapshotEmblem,
+  SnapshotPlayer,
+  StackEntry,
+  ThisTurn,
+} from "../match/match";
 import { PlateList, PlateRows, PlateSheets, type PlateOpen, type PlateSide } from "./PlateRows";
 import { plateMarks, poisonOf, type Who } from "./plateMarks";
 

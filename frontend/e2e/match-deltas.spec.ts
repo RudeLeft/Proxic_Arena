@@ -24,7 +24,7 @@
 import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { firstDifference } from "../src/delta";
+import { firstDifference } from "../src/match/delta";
 import { WholeBoards } from "../src/testing/test-boards";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {

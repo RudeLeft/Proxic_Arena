@@ -4,9 +4,9 @@
 // the game connection lives. The panel itself was removed 2026-10-22.
 
 import type { Decision, DecisionAbout } from "./match";
-import type { MatchView } from "./lobby";
-import { andList, article, capital, lowerFirst, numberWord, orList } from "./base/words";
-import { fitted } from "./battlefield/actFit";
+import type { MatchView } from "../lobby";
+import { andList, article, capital, lowerFirst, numberWord, orList } from "../base/words";
+import { fitted } from "../battlefield/actFit";
 
 /**
  * Spec 0056 — a game the server stopped under (an update, a restart): told

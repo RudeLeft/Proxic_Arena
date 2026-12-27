@@ -9,14 +9,14 @@
 
 import { useEffect, useState } from "react";
 import { Navigate, useNavigate } from "react-router";
-import { useAuth } from "./account/AuthContext";
-import { GameScreen } from "./battlefield/GameScreen";
-import { LoadingRing } from "./battlefield/LoadingRing";
-import { currentMatchAnswer } from "./lobby";
-import { useLobbyConnection } from "./shell/LobbyConnection";
-import { everyWhileShown } from "./base/shownTimer";
-import { useSettled } from "./ui/useSettled";
-import { endEarlyGame } from "./early/early";
+import { useAuth } from "../account/AuthContext";
+import { GameScreen } from "../battlefield/GameScreen";
+import { LoadingRing } from "../battlefield/LoadingRing";
+import { currentMatchAnswer } from "../lobby";
+import { useLobbyConnection } from "../shell/LobbyConnection";
+import { everyWhileShown } from "../base/shownTimer";
+import { useSettled } from "../ui/useSettled";
+import { endEarlyGame } from "../early/early";
 
 /** How often the page asks for your game again while the server does not answer. */
 const LOOK_MS = 3_000;

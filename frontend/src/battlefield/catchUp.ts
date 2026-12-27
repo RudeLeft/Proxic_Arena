@@ -32,7 +32,7 @@
 // table is at the newest board).
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { CatchUp, PlayLogLine, Snapshot } from "../match";
+import type { CatchUp, PlayLogLine, Snapshot } from "../match/match";
 import { FLIP_MS, FLY_MS, HOLD_MS as REVEAL_HOLD_MS } from "./CastingCard";
 import { MOVE_MS, SETTLE_MS } from "./motion";
 import { T } from "./lookValues";

@@ -23,7 +23,7 @@ import type { Question } from "./interaction";
 import { ChoiceWindow, ListTray, perTargetLine, TableQuestionWindow } from "./QuestionWindows";
 import { ActionPopup } from "./GameScreen";
 import { NO_TRAY } from "./choosing";
-import type { Decision, DecisionOption, Snapshot, SnapshotCard } from "../match";
+import type { Decision, DecisionOption, Snapshot, SnapshotCard } from "../match/match";
 import { NOTCH_DEPTH } from "./pointing";
 import { useScreenTabOrder } from "./tabOrder";
 

@@ -19,17 +19,17 @@
 // user or a state version — only which decision, and which
 // action. Everything else is the server's to know.
 
-import { logLine, summarise } from "./report/reportLog";
-import { onPageBack, pageIsLeaving } from "./shell/pageLife";
-import { asText, asTexts } from "./base/read";
-import { otherProtocol } from "./base/protocol";
-import { serverIsNewer } from "./shell/updateReload";
-import { asOutcome, type MatchOutcome } from "./lobby";
-import { COLOUR_WORDS, countWords } from "./base/words";
+import { logLine, summarise } from "../report/reportLog";
+import { onPageBack, pageIsLeaving } from "../shell/pageLife";
+import { asText, asTexts } from "../base/read";
+import { otherProtocol } from "../base/protocol";
+import { serverIsNewer } from "../shell/updateReload";
+import { asOutcome, type MatchOutcome } from "../lobby";
+import { COLOUR_WORDS, countWords } from "../base/words";
 import { withHistory, type HeldHistory } from "./history";
 import { applyDelta, DeltaError, firstDifference } from "./delta";
-import { arrivedAt } from "./early/early";
-import { asStates, asSticker, type CardStates, type StickerFacts } from "./cards/cardStates";
+import { arrivedAt } from "../early/early";
+import { asStates, asSticker, type CardStates, type StickerFacts } from "../cards/cardStates";
 
 export interface DecisionOption {
   actionId: string;

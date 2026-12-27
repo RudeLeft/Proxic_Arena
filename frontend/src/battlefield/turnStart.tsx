@@ -15,7 +15,7 @@
 // change.
 
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
-import type { Snapshot } from "../match";
+import type { Snapshot } from "../match/match";
 import type { Geometry } from "./layout";
 import { useHurry } from "./playerMarks";
 import { reducedMotion } from "./reducedMotion";
