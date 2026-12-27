@@ -9,11 +9,9 @@ import io.ktor.server.routing.RoutingContext
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
-import kotlinx.serialization.Serializable
 import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.LogContext
 import net.barnflix.proxic.PRINCIPAL_KEY
-import net.barnflix.proxic.deck.respondPicture
 import net.barnflix.proxic.respondError
 import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
@@ -37,67 +35,6 @@ import java.util.UUID
 // answer to a status code.
 
 private const val MATCH_ID = "matchId"
-
-@Serializable
-data class LaunchRequest(
-    val setupId: String = "",
-)
-
-@Serializable
-data class MatchParticipantView(
-    val userId: String,
-    val seatNumber: Int,
-    val displayName: String,
-    /**
-     * §5.47's rule, carried into the match: your own deck by name,
-     * everybody else's as a fact. The lobby settled this and a
-     * match is not a reason to unsettle it — if anything the stakes
-     * are higher, because this is the moment somebody would most
-     * like to know what they are about to face.
-     */
-    val deckName: String? = null,
-)
-
-@Serializable
-data class MatchView(
-    val matchId: String,
-    val roomId: String,
-    val status: String,
-    val presetId: String,
-    val participants: List<MatchParticipantView>,
-    /** Why it stopped, when it failed: spec 0056's SERVER_RESTARTED is said as the update. */
-    val failureCode: String? = null,
-)
-
-@Serializable
-data class MatchResponse(
-    val match: MatchView,
-)
-
-/** §6.114 — null is a real answer: you are in no match. */
-@Serializable
-data class CurrentMatchResponse(
-    val match: MatchView? = null,
-)
-
-/** Built per viewer, for the reason [MatchParticipantView] gives. */
-private fun Match.viewFor(viewerId: UUID): MatchView =
-    MatchView(
-        matchId = matchId.toString(),
-        roomId = roomId.toString(),
-        status = status.name,
-        presetId = presetId,
-        participants =
-            participants.map { participant ->
-                MatchParticipantView(
-                    userId = participant.userId.toString(),
-                    seatNumber = participant.seatNumber,
-                    displayName = participant.displayName,
-                    deckName = participant.deckName.takeIf { participant.userId == viewerId },
-                )
-            },
-        failureCode = failureCode,
-    )
 
 fun Route.matchRoutes(
     launcher: MatchLauncher,
@@ -271,7 +208,7 @@ private fun Route.watchRoute(
 
 private typealias Handler = RoutingContext
 
-private fun Handler.callerId(): UUID = call.attributes[PRINCIPAL_KEY].user.userId
+internal fun Handler.callerId(): UUID = call.attributes[PRINCIPAL_KEY].user.userId
 
 private suspend fun Handler.respondBadRequest(detail: String) {
     call.respondError(HttpStatusCode.BadRequest, "INVALID_REQUEST", detail)
@@ -298,71 +235,4 @@ private suspend fun Handler.respondRefusal(error: LaunchError) {
             is LaunchError.RevalidationFailed -> HttpStatusCode.UnprocessableEntity
         }
     call.respondError(status, error.code, error.detail)
-}
-
-/**
- * §6.122 — the match-scoped artwork route, on its own.
- *
- * Extracted because matchRoutes was over detekt's complexity
- * ceiling with it inlined, and because it is a different kind of
- * thing from the rest of that file: everything else there changes
- * a match, and this only reads an image.
- */
-private fun Route.matchAssetRoute(
-    assets: MatchAssets,
-    artStore: net.barnflix.proxic.deck.ArtStore?,
-) {
-    // §6.122 — match-scoped artwork.
-    //
-    // A player may legally see an opponent's card during a
-    // match without gaining any access to that opponent's
-    // deck, so this cannot be the Deck Depot route with a
-    // different name. What it serves is decided by what the
-    // viewer's own snapshots have already shown them, which is
-    // §6.129: seeing one card does not open the package.
-    //
-    // §6.123 — the reference is a content hash, never a path,
-    // a deck id or an index into anything. The shape is
-    // validated before it is used, so traversal is impossible
-    // whatever arrives.
-    get("/{matchId}/assets/{assetId}") {
-        val assetId = call.parameters["assetId"].orEmpty()
-        if (!assetId.matches(Regex("[0-9a-f]{64}"))) {
-            return@get call.respondError(HttpStatusCode.BadRequest, "INVALID_ASSET_ID", ErrorWords.NO_PICTURE)
-        }
-        val matchId =
-            call.parameters["matchId"]?.let { runCatching { UUID.fromString(it) }.getOrNull() }
-                ?: return@get call.respondError(HttpStatusCode.BadRequest, "INVALID_MATCH_ID", ErrorWords.NO_GAME)
-
-        // §4.65's rule, for the sixth phase running: an asset
-        // you may not see and one that does not exist are the
-        // same answer. A 403 here would confirm that a
-        // particular image is in an opponent's deck, which is
-        // most of what §6.129 is protecting.
-        if (!assets.mayFetch(matchId, callerId(), assetId)) {
-            return@get call.respondError(HttpStatusCode.NotFound, "ASSET_NOT_FOUND", ErrorWords.NO_PICTURE)
-        }
-
-        val store =
-            artStore
-                ?: return@get call.respondError(HttpStatusCode.NotFound, "ASSET_NOT_FOUND", ErrorWords.NO_PICTURE)
-        // The table gets the 384-px copy made at import (§2.134); the close-up
-        // asks for the full scan (?size=full, PHASE_07 AMENDMENT 8), under the
-        // same authorisation -- a size is no more visible than its picture.
-        val full = call.request.queryParameters["size"] == "full"
-        val file =
-            store.fileFor(assetId, closeUp = full)
-                ?: return@get call.respondError(HttpStatusCode.NotFound, "ASSET_NOT_FOUND", ErrorWords.NO_PICTURE)
-
-        // `private`, for the reason the Deck Depot route gives:
-        // Cloudflare sits in front of this server and a shared
-        // cache would serve one viewer's authorised image to
-        // somebody who was never shown it. The viewer's own
-        // browser may keep it, because an asset id is a content
-        // hash and those bytes cannot come to mean something
-        // else.
-        // Spec 0121: the same answer as /api/pictures (its type and this
-        // cache rule), WebP for a picture that has its WebP copy.
-        call.respondPicture(file)
-    }
 }

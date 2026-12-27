@@ -2,7 +2,7 @@
 
 PHASE_06 §6.181. Which card picture a player may see during a match,
 and how it is served. Written from `MatchArt.kt`, `MatchRecords.kt`,
-`MatchRuntime.kt` and the asset route in `MatchRoutes.kt`.
+`MatchRuntime.kt` and the asset route in `MatchPictureRoute.kt`.
 
 > **Phase 6 owns asset identity, authorization, visibility, and
 > retrieval. Phase 7 owns final graphical composition and battlefield
@@ -135,7 +135,7 @@ chip (P6-BG). There is still no lookup outside the match.
 
 `Cache-Control: private, max-age=31536000, immutable` on both the match
 route and `/api/pictures/{sha}` (corrected 2026-11-18; code:
-`match/MatchRoutes.kt`, `matchAssetRoute`; `deck/PictureRoutes.kt`, `pictureRoutes`; since spec 0121 both answer through `respondPicture` there, which also names the picture's type: WebP, JPEG or PNG until spec 0165, always WebP since). `private`
+`match/MatchPictureRoute.kt`, `matchAssetRoute`; `deck/PictureRoutes.kt`, `pictureRoutes`; since spec 0121 both answer through `respondPicture` there, which also names the picture's type: WebP, JPEG or PNG until spec 0165, always WebP since). `private`
 because Cloudflare sits in front of the server and a
 shared cache could serve one viewer's authorised image to somebody never
 shown it. A browser may keep its own copy: an id is a content hash, so
