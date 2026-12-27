@@ -182,6 +182,7 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0298 | Tidy-up and standards check 9 (Decision 173) | Presentation only: words, looks and code of the pages; the check for playing elsewhere knows 8 more formats. No game rule changes | Faithful |
 | 0299 | The Hall of Champions, Phase 15 pilot (Decision 176) | Presentation only: standings, badges, the Belt, words and code of the Hall. No game rule changes | Faithful |
 | 0300 | The shared pages, Phase 15 (Decision 177) | Presentation only: saving, words and state of the pages; target hints follow the card's own count. No game rule changes | Faithful |
+| 0301 | The page files in folders, Phase 15 (Decision 179) | Presentation only: where the page code lives. No game rule changes | Faithful |
 
 ## Summary
 

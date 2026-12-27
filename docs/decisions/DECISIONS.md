@@ -7,7 +7,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 179; Canvas 97 (`docs/decisions/CANVAS_INDEX.md`); spec 0301 (`ROADMAP.md`).
+**Next free numbers:** Decision 180; Canvas 98 (`docs/decisions/CANVAS_INDEX.md`); spec 0302 (`ROADMAP.md`).
 
 ---
 
@@ -860,3 +860,8 @@ shouldn't change standards or how the app works since we have already done most 
 - Words, looks, flow and standards stay. An idea to change one is listed, not built.
 - Before any question, the phase papers, specs, decisions and standards are searched for the answer.
 - The Hall's choices (Decision 176) were the owner's own and stand.
+
+## Decision 179 — The page files go into a folder for each page, and the largest are split
+
+**Owner, 2026-12-27, by prompt (Canvas 97):** "Approve the layout". Spec 0301. Moving and splitting only: players see no
+change. One folder at a time, with the full page tests after each. The game screen and the server get their own plan.
