@@ -47,7 +47,7 @@ export function chatHistory(state: LobbyState, message: Record<string, unknown>)
     lines.push(old ? { ...line, old: true } : line);
   }
   const kept = lines.slice(-(game ? MAX_CHAT_LINES : LOBBY_CHAT_LINES));
-  if (game) return { ...state, gameChat: kept };
+  if (game) return { ...state, gameChat: kept, gameChatOf: asFilled(message["matchId"]) };
   return { ...state, chat: kept, chatModerator: message["moderator"] === true };
 }
 

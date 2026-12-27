@@ -330,6 +330,8 @@ export interface LobbyState {
   chat: ChatLine[];
   /** Spec 0013 — the game's own chat, apart from the lobby's; emptied on leaving the game. */
   gameChat: ChatLine[];
+  /** The game whose lines [gameChat] holds; null until one is known. */
+  gameChatOf: string | null;
   /**
    * Spec 0158 — you may delete anybody's line (an administrator). What to
    * draw only: the server checks again on every delete.
@@ -399,6 +401,7 @@ export const EMPTY_LOBBY: LobbyState = {
   presence: [],
   chat: [],
   gameChat: [],
+  gameChatOf: null,
   chatModerator: false,
   room: null,
   invitation: null,

@@ -109,7 +109,6 @@
   "match-card-name.spec.ts": 900000,
   "match-card-trays.spec.ts": 900000,
   "match-card-words.spec.ts": 900000,
-  "match-chat-kept.spec.ts": 600000,
   "match-damage-tray.spec.ts": 900000,
   "match-draw-from-library.spec.ts": 1200000,
   "match-game-choices.spec.ts": 900000,

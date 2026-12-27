@@ -318,12 +318,15 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
           },
         };
       }
+      const chatOf = state.gameChatOf ?? state.match?.matchId ?? matchId;
       return {
         ...state,
         match: { matchId, status, failureCode, participants, outcome: null },
-        // Spec 0239 (G20) -- another game: never the last one's lines. (A page
-        // just opened has no match yet, and its kept lines may have come first.)
-        gameChat: state.match && state.match.matchId !== matchId ? [] : state.gameChat,
+        // Spec 0239 (G20) -- another game: never the last one's lines. A page
+        // just opened may have been sent this game's before it, or the last
+        // game's: those are kept for its end screen (GameChat.kt).
+        gameChat: chatOf === matchId ? state.gameChat : [],
+        gameChatOf: matchId,
         notice: null,
       };
     }

@@ -49,6 +49,17 @@ describe("F-0239-V · G20: the last game's chat goes with its game", () => {
     expect(says(playing, "m-1", "RUNNING").gameChat).toEqual([line]);
     expect(says({ ...playing, match: null }, "m-1", "RUNNING").gameChat).toEqual([line]);
   });
+  it("a page opened after a game, sent that game's lines: the next game starts without them", () => {
+    const opened = (matchId: string) =>
+      reduceLobby(EMPTY_LOBBY, {
+        type: "CHAT_HISTORY",
+        scope: "game",
+        matchId,
+        lines: [{ messageId: "l-1", from: line.from, text: "gg", sentAt: "2026-12-27T20:00:00Z" }],
+      });
+    expect(says(opened("m-1"), "m-2", "LAUNCHING").gameChat).toEqual([]);
+    expect(says(opened("m-2"), "m-2", "RUNNING").gameChat.map((l) => l.text)).toEqual(["gg"]);
+  });
 });
 
 describe("F-0239-W · G21: the bug-report log goes with its person", () => {
