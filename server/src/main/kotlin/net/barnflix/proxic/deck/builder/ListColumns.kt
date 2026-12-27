@@ -1,4 +1,4 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.builder
 
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call

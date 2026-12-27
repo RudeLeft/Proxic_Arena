@@ -1,7 +1,14 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.builder
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
+import net.barnflix.proxic.deck.CardResolution
+import net.barnflix.proxic.deck.DeckPool
+import net.barnflix.proxic.deck.DeckRules
+import net.barnflix.proxic.deck.OpenFormat
+import net.barnflix.proxic.deck.ParsedDeck
+import net.barnflix.proxic.deck.frontFaceOf
+import net.barnflix.proxic.deck.sideboardUnused
 import java.util.Locale
 import javax.sql.DataSource
 

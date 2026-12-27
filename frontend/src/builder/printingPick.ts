@@ -5,7 +5,7 @@
 // first (server cards/CardsByName.kt). The printing a card gets when added
 // without choosing (the result's + and the window's first pick) is the
 // newest English paper printing that has a picture (Decision 141 Q2): the
-// same order as the server's own default (deck/BuilderCards.kt
+// same order as the server's own default (deck/builder/BuilderCards.kt
 // defaultPrinting).
 
 import { apiFetch } from "../account/auth";

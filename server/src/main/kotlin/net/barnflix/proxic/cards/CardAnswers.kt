@@ -1,7 +1,7 @@
 package net.barnflix.proxic.cards
 
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.deck.CardFormats
+import net.barnflix.proxic.deck.builder.CardFormats
 
 // What the exact look-ups answer: a card's printings, and a pasted list line by line.
 

@@ -1,4 +1,4 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.builder
 
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call
@@ -14,6 +14,9 @@ import io.ktor.server.routing.route
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.barnflix.proxic.cards.Formats
+import net.barnflix.proxic.deck.DeckAccess
+import net.barnflix.proxic.deck.DeckAuthorization
+import net.barnflix.proxic.deck.DeckNames
 import net.barnflix.proxic.deck.depot.callerId
 import net.barnflix.proxic.deck.depot.deckIdOrNull
 import net.barnflix.proxic.hall.HallCache

@@ -14,12 +14,12 @@ import net.barnflix.proxic.deck.CardResolver
 import net.barnflix.proxic.deck.DeckAccessListener
 import net.barnflix.proxic.deck.DeckRules
 import net.barnflix.proxic.deck.ProxyPrints
-import net.barnflix.proxic.deck.TurnedPicture
-import net.barnflix.proxic.deck.WorkingDeckCheck
-import net.barnflix.proxic.deck.WorkingDeckPut
+import net.barnflix.proxic.deck.builder.TurnedPicture
+import net.barnflix.proxic.deck.builder.WorkingDeckCheck
+import net.barnflix.proxic.deck.builder.WorkingDeckPut
+import net.barnflix.proxic.deck.builder.workingDeckRoutes
 import net.barnflix.proxic.deck.depot.DepotReprint
 import net.barnflix.proxic.deck.proxyRoutes
-import net.barnflix.proxic.deck.workingDeckRoutes
 import net.barnflix.proxic.hall.HallCache
 import java.io.File
 

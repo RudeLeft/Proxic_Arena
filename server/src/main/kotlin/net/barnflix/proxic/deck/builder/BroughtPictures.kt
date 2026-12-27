@@ -1,8 +1,15 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.builder
 
 import net.barnflix.proxic.cards.CwebpPictureMaker
 import net.barnflix.proxic.cards.PictureCopy
 import net.barnflix.proxic.cards.PictureMaker
+import net.barnflix.proxic.deck.ArtStore
+import net.barnflix.proxic.deck.DeckEntry
+import net.barnflix.proxic.deck.DwebpDecoder
+import net.barnflix.proxic.deck.StoredArt
+import net.barnflix.proxic.deck.WebpDecoder
+import net.barnflix.proxic.deck.frontFaceOf
+import net.barnflix.proxic.deck.placed
 import java.awt.image.BufferedImage
 import java.nio.file.Files
 import java.util.Locale

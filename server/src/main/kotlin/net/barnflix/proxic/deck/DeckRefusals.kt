@@ -1,5 +1,7 @@
 package net.barnflix.proxic.deck
 
+import net.barnflix.proxic.deck.builder.WorkingDeckCheck
+
 // Why a deck is refused: the format's rules, and cards that cannot be played.
 
 /**

@@ -11,7 +11,7 @@ import net.barnflix.proxic.base.inTransaction
 import net.barnflix.proxic.deck.DeckAccessListener
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.DeckNames
-import net.barnflix.proxic.deck.WorkingDecks
+import net.barnflix.proxic.deck.builder.WorkingDecks
 import net.barnflix.proxic.deck.ownsOrRefused
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError

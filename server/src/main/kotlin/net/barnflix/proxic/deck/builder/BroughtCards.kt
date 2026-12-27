@@ -1,9 +1,10 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.builder
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import net.barnflix.proxic.deck.frontFaceOf
 import java.util.Locale
 import java.util.UUID
 

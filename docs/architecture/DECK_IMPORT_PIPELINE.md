@@ -79,7 +79,7 @@ in one transaction, or for an **Update** replaces the Depot deck's lines, back f
 place (same id; tokens kept, except one the player picked another picture for).
 
 **The deck column's check (spec 0275, Decision 151).** Since spec 0275 the stop list comes from
-`WorkingDeckCheck` (`deck/WorkingDeckCheck.kt`): the engine's deck rules (`DeckPool`, read
+`WorkingDeckCheck` (`deck/builder/WorkingDeckCheck.kt`): the engine's deck rules (`DeckPool`, read
 from `DeckRules`) for each card's section and whether its printing matters, then
 `OpenFormat.validate` and the import's own words (`CardResolution.wordsFor`, `SideboardUse`). The
 page asks it at once as the deck changes (`POST /api/working-decks/check`, any signed-in player

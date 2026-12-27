@@ -1,4 +1,4 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.builder
 
 import java.util.UUID
 import kotlin.test.Test

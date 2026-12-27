@@ -1,6 +1,6 @@
 package net.barnflix.proxic.cards
 
-import net.barnflix.proxic.deck.WhereItCanBePlayed
+import net.barnflix.proxic.deck.builder.WhereItCanBePlayed
 import java.sql.ResultSet
 import javax.sql.DataSource
 

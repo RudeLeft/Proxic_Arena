@@ -1,4 +1,4 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.builder
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
