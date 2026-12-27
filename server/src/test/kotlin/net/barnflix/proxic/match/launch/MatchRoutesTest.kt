@@ -53,6 +53,8 @@ import net.barnflix.proxic.room.RoomAnnouncer
 import net.barnflix.proxic.room.RoomResult
 import net.barnflix.proxic.room.RoomService
 import net.barnflix.proxic.room.SilentAnnouncer
+import net.barnflix.proxic.room.selectDeck
+import net.barnflix.proxic.room.setReady
 import net.barnflix.proxic.start.PRINCIPAL_KEY
 import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue

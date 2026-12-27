@@ -25,6 +25,8 @@ import net.barnflix.proxic.room.PrepareResult
 import net.barnflix.proxic.room.Room
 import net.barnflix.proxic.room.RoomResult
 import net.barnflix.proxic.room.RoomService
+import net.barnflix.proxic.room.selectDeck
+import net.barnflix.proxic.room.setReady
 import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
