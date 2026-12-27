@@ -270,13 +270,13 @@ describe("W2-030..W2-032, W2-044, W2-156: the lobby's notices", () => {
       errorCode: "INVITATION_GONE",
       detail: "That request is no longer open.",
     });
-    expect(state.news).toEqual([REQUEST_TAKEN_BACK]);
+    expect(state.news).toEqual([{ kind: "takenBack", text: REQUEST_TAKEN_BACK }]);
     expect(newsOf(state.news[0]!)).toEqual({
       label: "Request to Join",
       title: "The player took back their request to join.",
     });
     // The asker's own ending still says they can ask again.
-    expect(newsOf("Pat declined your request to join").line).toBe(
+    expect(newsOf({ kind: "requestEnded", text: "Pat declined your request to join" }).line).toBe(
       "You can ask again, or open your own room.",
     );
   });
