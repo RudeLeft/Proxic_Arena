@@ -258,6 +258,8 @@ with a change to that page. `match-speed`'s 5 were timings; it is on the daily r
   block, the combat was over before the page was looked at.
 - `match-states` reads both players' pages at the same time: about 300 s became 53 to 59 s at GitHub's speed.
 - The plate-glow check of `match-speed` follows the plate's round corners; `noteOf` points again when its control moved.
+- `realClick` looks twice, 150 ms apart, before it clicks. Part 1 had made the two looks follow each other at once, and
+  `match-plate-rules` clicked a card still flying into the hand, on both of GitHub's tries.
 - `match-mindslaver` leaves its first loop as soon as the host is playing for the guest, also when that happens while a
   question is being read: with the pauses gone, the loop could play the guest's one land itself, and the check after it
   waited for a land that could not come. GitHub's run found it (both tries); five passes here had not.

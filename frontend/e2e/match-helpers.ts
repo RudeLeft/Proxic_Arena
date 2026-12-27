@@ -147,13 +147,16 @@ export async function realClick(
   }
   if (!first) return false;
   await page.mouse.move(first.x, first.y, { steps });
-  // What the pointer does to it (a card rises) is over: the same point twice, 150 ms apart.
+  // What the pointer does to it (a card rises), and its own flight, are over: the same point
+  // twice, 150 ms apart. The first look only starts the count: two looks a few ms apart find a card
+  // still flying into the hand at one point.
   let at = await hitPoint(target);
+  let looks = 0;
   await until(
     async () => {
       const before = at;
       at = await hitPoint(target);
-      return at?.x === before?.x && at?.y === before?.y;
+      return ++looks > 1 && at?.x === before?.x && at?.y === before?.y;
     },
     1_000,
     150,
