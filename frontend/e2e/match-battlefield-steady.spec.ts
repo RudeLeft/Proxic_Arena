@@ -256,10 +256,15 @@ const STEPS: Record<string, StepHandler> = {
 
   async crowLeaves({ pages }) {
     for (const page of [pages[1], pages[2]]) {
+      const crow = (await frames(page))[0]!.cards;
+      const id = Object.keys(crow).find((c) => crow[c]!.name === "Storm Crow")!;
+      // The spell is off one page's stack before the other page has drawn the Crow's death.
+      const leftAt = async () => (await frames(page)).findIndex((frame) => frame.leaving[id]);
+      await expect
+        .poll(leftAt, { message: "it was seen leaving", timeout: 10_000 })
+        .toBeGreaterThan(0);
       const all = await frames(page);
-      const id = Object.keys(all[0]!.cards).find((c) => all[0]!.cards[c]!.name === "Storm Crow")!;
       const at = all.findIndex((frame) => frame.leaving[id]);
-      expect(at, "it was seen leaving").toBeGreaterThan(0);
       const [last, first] = [all[at - 1]!.cards[id]!, all[at]!.leaving[id]!];
       expect(last.sway, "it was floating").toBeLessThan(-3);
       expect(Math.abs(first.x - last.x), "it sets off from where it was").toBeLessThan(2.5);
@@ -339,16 +344,19 @@ const STEPS: Record<string, StepHandler> = {
     const page = pages[1];
     const giant = tableCard(page, "Craw Giant");
     if ((await giant.getAttribute("data-attacking")) !== "true") return false;
+    const goblin = tableCard(page, "Raging Goblin");
     // C-17 b: the Goblin wears a ring at all, or two "none"s would compare equal.
     await expect
-      .poll(() => shadow(tableCard(page, "Raging Goblin")), {
+      .poll(() => shadow(goblin), {
         message: "the attacking Goblin wears the attack ring",
       })
       .not.toBe("none");
-    // At rest: rings compared as they stay.
-    await expect
-      .poll(() => shadow(giant), { message: "the equipped Giant wears the attack ring" })
-      .toContain(await shadow(tableCard(page, "Raging Goblin")));
+    // At rest: rings compared as they stay. Both are read each time: the window has just gone back
+    // to its full size (`resized`), and the two cards need not have grown with it yet.
+    await expect(async () => {
+      const ring = await shadow(goblin);
+      expect(await shadow(giant), "the equipped Giant wears the attack ring").toContain(ring);
+    }).toPass({ timeout: 15_000 });
     // Attacking the turn it came: no zZz.
     await expect(tableCard(page, "Raging Goblin").locator(".bf-zz")).toHaveCount(0);
     await snap(page, "4-10-attacking");

@@ -402,11 +402,16 @@ async function pickListed(
   name: string,
   ok: (label: string) => boolean,
 ): Promise<boolean> {
-  const options = await choices(page);
-  const labels = await wordsOf(options);
-  const i = labels.findIndex((l) => l.startsWith(name) && ok(l));
-  if (i < 0) return false;
-  return answer(options.nth(i));
+  // A countdown that resolves the top of the stack closes the list under the click. The choice is
+  // still offered then: the list is read again, or the routine would pass the moment by.
+  for (let tries = 0; tries < 3; tries += 1) {
+    const options = await choices(page);
+    const labels = await wordsOf(options);
+    const i = labels.findIndex((l) => l.startsWith(name) && ok(l));
+    if (i < 0) return false;
+    if (await answer(options.nth(i))) return true;
+  }
+  return false;
 }
 
 /**
