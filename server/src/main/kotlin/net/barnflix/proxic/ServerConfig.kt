@@ -32,14 +32,7 @@ data class ServerConfig(
      * seen work.
      */
     val maxSystemConnections: Int = Limits.MAX_SYSTEM_CONNECTIONS,
-    /**
-     * PHASE_02 §2.21 / AMENDMENT 1.
-     *
-     * The owner enabled import in production, so this defaults to
-     * true — but the switch exists because the endpoint is
-     * unauthenticated until Phase 3, and turning it off should not
-     * require deploying a different build.
-     */
+    /** Whether decks can be sent to the server. Turning it off needs no new build. */
     val deckImportEnabled: Boolean = true,
     /**
      * The public origin, for the CSRF origin check (PHASE_03 §3.53).

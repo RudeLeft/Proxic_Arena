@@ -80,7 +80,7 @@ class Database private constructor(
             }
         }.getOrNull()
 
-    /** Exposed for later phases; Phase 1 itself stores nothing. */
+    /** The connection pool every store uses. */
     fun dataSource(): DataSource = dataSource
 
     override fun close() = dataSource.close()

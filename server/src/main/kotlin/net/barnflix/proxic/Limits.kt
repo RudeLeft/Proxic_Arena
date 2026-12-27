@@ -43,21 +43,16 @@ object Limits {
     /**
      * Largest accepted HTTP request body.
      *
-     * Phase 1 accepts no uploads at all, so this is deliberately
-     * small. Phase 2 imports deck packages — a ZIP with artwork,
-     * hundreds of megabytes — and must raise it FOR THAT ROUTE
-     * rather than globally. A single global limit wide enough for a
-     * deck package would let any endpoint accept one.
+     * Small on purpose. A route that takes uploads raises it for
+     * itself alone.
      */
     const val MAX_HTTP_BODY_BYTES: Long = 1L * 1024 * 1024
 
     /**
      * Largest accepted WebSocket frame.
      *
-     * Phase 6 sends full game-state snapshots, which are the biggest
-     * legitimate frames this protocol will carry. A 130-card board
-     * with stack and zones is tens of kilobytes of JSON; 1 MB leaves
-     * a wide margin while still bounding a hostile client.
+     * A frame the server receives: a browser's answers and requests are
+     * a few kilobytes. It does not limit the boards the server sends.
      */
     const val MAX_WS_FRAME_BYTES: Long = 1L * 1024 * 1024
 

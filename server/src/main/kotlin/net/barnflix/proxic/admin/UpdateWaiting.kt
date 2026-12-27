@@ -154,7 +154,7 @@ data class RunningGameView(
 data class WaitingRoomView(
     val roomId: String,
     val name: String,
-    /** "RudeLeft, Pat", in seat order. */
+    /** "RudeLeft and Pat", in seat order. */
     val players: String,
     /** When the hold closes it (ISO-8601); null while the hold is off. */
     val closesAt: String? = null,

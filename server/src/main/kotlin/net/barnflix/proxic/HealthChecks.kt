@@ -27,9 +27,8 @@ class HealthChecks(
         checks["database"] = databaseState()
         checks["forgeWorker"] = forgeWorkerState()
 
-        // Only a genuine failure blocks readiness. "unconfigured" is
-        // the expected state during Phase 1 and must not make the
-        // server look broken.
+        // Only a genuine failure blocks readiness. "unconfigured" is a
+        // server run without that part on purpose, as in development.
         val failed = checks.filterValues { it != "ok" && it != "unconfigured" }
         return Readiness(
             status = if (failed.isEmpty()) "ok" else "degraded",
@@ -56,7 +55,7 @@ class HealthChecks(
     /**
      * Three distinct states, because they mean different things:
      *
-     *   unconfigured  no database URL -- expected during Phase 1
+     *   unconfigured  no database URL -- a server run without one
      *   ok            a SELECT 1 round trip just succeeded
      *   unreachable   configured, and it did NOT answer
      *

@@ -363,7 +363,7 @@ object ReportEmail {
     )
 
     /**
-     * "Pat reported a problem on Friday 4 December at 21:41 UTC, from a game
+     * "Pat reported a problem on Fri, Dec 4 at 9:41 PM UTC, from a game
      * (Proxic Arena 1.83.0, Chrome on Windows)."
      */
     private fun leadOf(report: ReportDetail): Lead {

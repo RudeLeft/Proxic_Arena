@@ -4,8 +4,8 @@ The wire contract between the browser and the Arena Server. The messages
 between the server and a game's worker are in
 [`docs/architecture/FORGE_WORKER_RUNTIME.md`](../docs/architecture/FORGE_WORKER_RUNTIME.md).
 
-`PHASE_01` §1.31–§1.33. Phase 1 defines **infrastructure messages
-only** — no Magic concepts. Game messages arrive in Phase 6.
+The infrastructure messages come first, with no Magic concepts; the
+lobby's and a game's messages have their own sections or documents.
 
 ## Why fixtures exist
 
@@ -38,7 +38,10 @@ fields. The pages check `protocolVersion` on `/api/version` and, since
 spec 0260 item 9, every lobby and match frame (`frontend/src/base/protocol.ts`
 `otherProtocol`); no page has opened the foundation socket since spec 0244.
 
-The infrastructure messages put the rest under `payload`. Lobby and
+The infrastructure messages put the rest under `payload`. On the
+foundation socket an `ERROR`'s `errorCode` is `PROTOCOL_VERSION_MISMATCH`
+(and the connection closes), `MALFORMED_MESSAGE` or `UNKNOWN_TYPE` (and it
+stays open). Lobby and
 match messages are flat: their fields sit beside `type`
 (`{"protocolVersion":1,"type":"WATCHING","messageId":"…","count":2,"names":["Carol","Dave"]}`).
 
