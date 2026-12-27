@@ -71,11 +71,11 @@ card size, and splitting the very long files.
 
 | Id | What | Where |
 |---|---|---|
-| F-0298-A | The List's 6 starting columns all show whole at 1920 | `deck-builder-0298.spec.ts` |
-| F-0298-B | Put in Deck Depot's window: ×, Escape and a click outside close it; its words for an untouched deck | `deck-builder-0298.spec.ts` |
-| F-0298-C | Escape closes Deck Stats after a sample hand; a long name leaves By Turn 6 in view | `deck-builder-0298.spec.ts` |
-| F-0298-D | A filter's number and Search agree in Pictures and in the List | search tests, `deck-builder-0298.spec.ts` |
-| F-0298-E | Text boxes are one shape on each page | `deck-builder-0298.spec.ts` |
-| F-0298-F | The + menu's × asks, then deletes; a long name stays on its line | `deck-builder-0298.spec.ts` |
+| F-0298-A | The List's 6 starting columns all show whole at 1920 | `deck-builder-looks.spec.ts` |
+| F-0298-B | Put in Deck Depot's window: ×, Escape and a click outside close it; its words for an untouched deck | `deck-builder-looks.spec.ts` |
+| F-0298-C | Escape closes Deck Stats after a sample hand; a long name leaves By Turn 6 in view | `deck-builder-looks.spec.ts` |
+| F-0298-D | A filter's number and Search agree in Pictures and in the List | search tests, `deck-builder-looks.spec.ts` |
+| F-0298-E | Text boxes are one shape on each page | `deck-builder-looks.spec.ts` |
+| F-0298-F | The + menu's × asks, then deletes; a long name stays on its line | `deck-builder-looks.spec.ts` |
 | F-0298-G | The 8 formats' sizes, copies and sideboards; the card's window and the deck's check agree for every format | server tests |
 | F-0298-H | The size a deck missed comes with the check | server tests |
