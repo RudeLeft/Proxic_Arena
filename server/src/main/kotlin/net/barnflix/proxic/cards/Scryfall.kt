@@ -13,6 +13,9 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
 import java.time.Instant
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 // Spec 0268 (P13-01) -- talking to Scryfall as its rules allow (AGENTS CARD-002).
 //
@@ -21,8 +24,9 @@ import java.time.Instant
 // Requests to the API host are spaced at least 100 ms apart (10 a second; the
 // bulk-data and catalog routes are not search-type routes, whose limit is 2).
 // A 429 stops every request, to any Scryfall host, for at least 30 seconds
-// (longer when Scryfall's Retry-After says so); the request is then tried
-// again, up to [TRIES] times. Any other failure is a failure: the caller
+// (longer when Scryfall's Retry-After says so, up to ten minutes); the request
+// is then tried again, up to [TRIES] times. An answer that goes silent, or
+// never ends, is given up. Any other failure is a failure: the caller
 // records "could not check", never "nothing new".
 //
 // The unit tests give [api] a stand-in's address so they answer the same every
@@ -68,13 +72,17 @@ class ScryfallGate(
 
     @Synchronized
     fun tooMany(retryAfterSeconds: Long?) {
-        val wait = maxOf(QUIET, Duration.ofSeconds(retryAfterSeconds ?: 0))
+        val asked = Duration.ofSeconds((retryAfterSeconds ?: 0).coerceIn(0, MOST_QUIET.seconds))
+        val wait = maxOf(QUIET, asked)
         quietUntil = clock().plus(wait)
     }
 
     companion object {
         val API_SPACING: Duration = Duration.ofMillis(100)
         val QUIET: Duration = Duration.ofSeconds(30)
+
+        /** The longest one answer can hold up every request; a longer ask ends in a failure that is tried again. */
+        val MOST_QUIET: Duration = Duration.ofMinutes(10)
     }
 }
 
@@ -89,6 +97,7 @@ class Scryfall(
             .connectTimeout(Duration.ofSeconds(TIMEOUT_SECONDS))
             .followRedirects(HttpClient.Redirect.NORMAL)
             .build(),
+    private val patience: Patience = Patience(),
 ) {
     private val apiOrigin = origin(api)
 
@@ -142,7 +151,7 @@ class Scryfall(
             SourceFailed("the download stopped" + if (promised > 0) " at ${got * PERCENT / promised}%" else "")
         val broke =
             try {
-                response.body().use { body ->
+                patience.watched(response.body()) { body ->
                     into.outputStream().use { out ->
                         val buffer = ByteArray(BUFFER)
                         while (true) {
@@ -220,7 +229,7 @@ class Scryfall(
         try {
             HttpRequest
                 .newBuilder(URI.create(url))
-                .timeout(Duration.ofMinutes(if (api) 1 else DOWNLOAD_MINUTES))
+                .timeout(patience.answer)
                 .header("User-Agent", userAgent)
                 .header("Accept", ACCEPT)
                 .GET()
@@ -232,15 +241,22 @@ class Scryfall(
     private fun <T> send(
         request: HttpRequest,
         handler: HttpResponse.BodyHandler<T>,
-    ): HttpResponse<T> =
+    ): HttpResponse<T> {
+        // The request's own time limit ends when the headers are in; this one holds until a text answer is whole.
+        val answer = client.sendAsync(request, handler)
         try {
-            client.send(request, handler)
+            return answer.get(patience.text.toMillis(), TimeUnit.MILLISECONDS)
         } catch (e: InterruptedException) {
+            answer.cancel(true)
             Thread.currentThread().interrupt()
             throw SourceFailed("the check was interrupted").apply { initCause(e) }
-        } catch (e: IOException) {
+        } catch (e: ExecutionException) {
+            throw SourceFailed("${who(request)} didn't answer").apply { initCause(e.cause) }
+        } catch (e: TimeoutException) {
+            answer.cancel(true)
             throw SourceFailed("${who(request)} didn't answer").apply { initCause(e) }
         }
+    }
 
     private fun json(response: HttpResponse<String>): JsonObject =
         runCatching { Json.parseToJsonElement(response.body()).jsonObject }.getOrNull()
@@ -251,7 +267,6 @@ class Scryfall(
         private const val PERCENT = 100
         private const val BUFFER = 64 * 1024
         private const val TIMEOUT_SECONDS = 30L
-        private const val DOWNLOAD_MINUTES = 30L
         private const val HTTP_OK = 200
         private const val HTTP_TOO_MANY = 429
         const val ACCEPT = "application/json;q=0.9,*/*;q=0.8"

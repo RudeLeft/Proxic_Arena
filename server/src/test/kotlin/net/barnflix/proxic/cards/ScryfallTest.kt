@@ -1,8 +1,12 @@
 package net.barnflix.proxic.cards
 
+import org.junit.jupiter.api.Assertions.assertTimeoutPreemptively
 import java.io.File
+import java.net.InetAddress
+import java.net.ServerSocket
 import java.time.Duration
 import java.time.Instant
+import kotlin.concurrent.thread
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -68,5 +72,55 @@ class ScryfallTest {
     fun `a bulk file anywhere but https or the same address is not downloaded`() {
         standIn.downloadUri = "http://example.com/default-cards.json"
         assertFailsWith<SourceFailed> { scryfall.bulkFile() }
+    }
+
+    @Test
+    fun `a very long Retry-After holds everything up for ten minutes at most`() {
+        gate.tooMany(Long.MAX_VALUE)
+        scryfall.text("${standIn.url}/rules")
+        assertEquals(listOf(Duration.ofMinutes(10)), slept)
+    }
+
+    /** What [ask] comes to at a site that sends [part] and then nothing more, its connection left open. */
+    private fun silentAfter(
+        part: String,
+        ask: (Scryfall, String) -> Unit,
+    ) = ServerSocket(0, 5, InetAddress.getLoopbackAddress()).use { site ->
+        thread(isDaemon = true) {
+            runCatching {
+                while (true) {
+                    val socket = site.accept()
+                    socket.getInputStream().read(ByteArray(8_192))
+                    socket.getOutputStream().write(part.replace("|", CRLF).toByteArray())
+                }
+            }
+        }
+        val short = Duration.ofMillis(300)
+        val impatient =
+            Scryfall(
+                api = "http://127.0.0.1:${site.localPort}",
+                userAgent = "ProxicArena/9.9.9",
+                gate = gate,
+                patience = Patience(text = short, silence = short),
+            )
+        assertTimeoutPreemptively(Duration.ofSeconds(20)) {
+            assertFailsWith<SourceFailed> { ask(impatient, "http://127.0.0.1:${site.localPort}/file") }
+        }
+    }
+
+    @Test
+    fun `a download that goes silent half way is given up`() {
+        val into = File("build/test-card-list/silent.json")
+        silentAfter("HTTP/1.1 200 OK|Content-Length: 1000||half of it") { it, url -> it.download(url, into) }
+        silentAfter("HTTP/1.1 200 OK|Transfer-Encoding: chunked||4|half|") { it, url -> it.download(url, into) }
+    }
+
+    @Test
+    fun `a text that goes silent half way is given up`() {
+        silentAfter("HTTP/1.1 200 OK|Content-Length: 1000||half of it") { it, url -> it.text(url) }
+    }
+
+    private companion object {
+        val CRLF = String(charArrayOf(Char(13), Char(10)))
     }
 }
