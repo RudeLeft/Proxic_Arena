@@ -849,3 +849,4 @@ Spec 0299.
 - **The Hall's release** (spec 0299) goes without comparing the live site's Belt history first: "No, release without it".
   Past hand-overs may therefore read differently after it. This replaces Decision 176's line that the owner is shown any
   change first.
+- **The audit's private working notes** stay on the owner's PC only, with no backup ("yes, keep it on this PC only").
