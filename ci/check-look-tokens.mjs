@@ -57,7 +57,7 @@
 // movement in a sheet (motion.test.ts holds the code's).
 //
 // Spec 0259 item 2 and its leftover, built in spec 0260 part 2 (Decision 125) -- the page sheets (shell/*.css,
-// report.css, styles.css) are read whole for two families, gated, no longer counted: every
+// the sheets app.css brings in, report.css, styles.css) are read whole for two families, gated, no longer counted: every
 // corner radius (`pageCornerFaults`) and every spacing (`pageSpacingFaults`) is a name from
 // the list, and a name only a page sheet uses is used.
 //

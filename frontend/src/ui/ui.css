@@ -1,0 +1,283 @@
+/* The small pieces more than one signed-in page draws: rows of buttons, the pick-list, what
+ * could not load, player pictures, the on/off switch, the Champion's Belt mark. */
+
+/* --- shared small pieces ---------------------------------------------- */
+
+.pa-notice-ok {
+  border-left: 3px solid var(--pa-ok);
+}
+.pa-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-9);
+  margin-top: var(--space-11);
+}
+.pa-chip-button:focus-visible,
+.pa-select:focus-visible {
+  outline: var(--border-2) solid var(--c-focus);
+  outline-offset: 2px;
+  box-shadow: var(--shadow-focus-visible);
+}
+.pa-field-problem {
+  margin: var(--space-8) 0 0;
+  font-size: var(--pa-size-md);
+  color: var(--c-red-85);
+}
+
+.pa-select-wrap {
+  position: relative;
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+}
+.pa-select {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 var(--space-38) 0 var(--space-13);
+  box-sizing: border-box;
+  appearance: none;
+  cursor: pointer;
+  border: 1px solid var(--pa-line-strong);
+  border-radius: var(--radius-8);
+  background: var(--pa-panel);
+  color: var(--pa-ink);
+  font: inherit;
+  font-size: var(--pa-size-base);
+}
+.pa-select-wrap svg {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  margin-top: var(--space-n3);
+  pointer-events: none;
+  fill: none;
+  stroke: var(--c-gold-73);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Spec 0008 — what did not work says so (spec 0240: every page's, LoadState.tsx). */
+.pa-load-failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-10);
+  padding: var(--space-14) var(--space-16);
+  font-size: var(--pa-size-base);
+  color: var(--c-red-85);
+}
+/* Inside a box that has its own padding, in line with what is in it. */
+.pa-account-body .pa-load-failed,
+.pa-admin-update-body .pa-load-failed,
+.pa-admin-email-body .pa-load-failed,
+.pa-admin-records-box .pa-load-failed,
+.pa-step .pa-load-failed,
+.pa-admin-wrap > .pa-load-failed {
+  padding: var(--space-4) 0;
+}
+.pa-admin-panel > .pa-load-failed,
+.pa-panel > .pa-load-failed {
+  padding: var(--space-14) var(--space-20);
+}
+
+.pa-player-offline {
+  color: var(--c-slate-66);
+}
+
+/* Avatars */
+.pa-avatar {
+  display: block;
+  flex: none;
+  border-radius: var(--radius-round);
+  background: var(--c-slate-15);
+}
+/* Spec 0009 — online, away, offline: a badge on the avatar's corner. The
+   shape changes with the colour (dot, clock, cross). */
+.pa-avatar-wrap {
+  position: relative;
+  display: inline-block;
+  flex: none;
+}
+.pa-avatar-wrap .pa-avatar {
+  width: 100%;
+  height: 100%;
+}
+.pa-presence {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--pa-panel);
+  border-radius: var(--radius-round);
+}
+
+.pa-presence-online {
+  background: var(--c-green-75b);
+}
+.pa-presence-away {
+  background: var(--c-gold-77d);
+}
+.pa-presence-offline {
+  background: var(--c-grey-48);
+}
+.pa-presence svg {
+  width: 75%;
+  height: 75%;
+  fill: none;
+  stroke: var(--c-slate-7);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Spec 0011 — a place in the Hall of Champions: a ring and a medal on the
+   corner the presence badge leaves free. Spec 0168 (Q2 A): the ring is drawn
+   OUTSIDE the picture (--pa-ring wide, set by Avatar), behind it, so the face
+   keeps its standard size and the box it lays out in: nothing around it
+   moves. */
+.pa-rank {
+  box-sizing: border-box;
+  border-radius: var(--radius-round);
+  isolation: isolate;
+  --pa-ring-1: var(--c-gold-94);
+  --pa-ring-2: var(--c-gold-81d);
+  --pa-ring-3: var(--c-gold-53b);
+  --pa-ring-glow: rgb(var(--c-gold-81d-rgb) / 40%);
+}
+.pa-rank::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--pa-ring, 3px));
+  z-index: -1;
+  border-radius: var(--radius-round);
+  background: conic-gradient(
+    from 210deg,
+    var(--pa-ring-1),
+    var(--pa-ring-2) 25%,
+    var(--pa-ring-3) 45%,
+    var(--pa-ring-2) 60%,
+    var(--pa-ring-1) 75%,
+    var(--pa-ring-3) 90%,
+    var(--pa-ring-1)
+  );
+  box-shadow:
+    0 0 0 1px rgb(var(--c-black-rgb) / 55%),
+    0 0 8px var(--pa-ring-glow);
+}
+.pa-rank-2 {
+  --pa-ring-1: var(--c-white);
+  --pa-ring-2: var(--c-slate-84);
+  --pa-ring-3: var(--c-grey-48);
+  --pa-ring-glow: rgb(var(--c-slate-84-rgb) / 28%);
+}
+.pa-rank-3 {
+  --pa-ring-1: var(--c-orange-87);
+  --pa-ring-2: var(--c-orange-63c);
+  --pa-ring-3: var(--c-orange-35);
+  --pa-ring-glow: rgb(var(--c-orange-63c-rgb) / 30%);
+}
+.pa-rank-last {
+  --pa-ring-1: var(--c-green-78);
+  --pa-ring-2: var(--c-green-49);
+  --pa-ring-3: var(--c-moss-28);
+  --pa-ring-glow: rgb(var(--c-green-49-rgb) / 25%);
+}
+.pa-rank .pa-avatar {
+  box-shadow: 0 0 0 1px rgb(var(--c-black-rgb) / 60%);
+}
+.pa-medal {
+  position: absolute;
+  left: -3px;
+  bottom: -3px;
+  box-sizing: border-box;
+  padding: 0 var(--space-3);
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-999);
+  border: 2px solid var(--pa-panel);
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--c-gold-6);
+  background: linear-gradient(160deg, var(--pa-ring-1), var(--pa-ring-2) 55%, var(--pa-ring-3));
+}
+.pa-rank-last .pa-medal {
+  background: var(--c-green-62);
+}
+
+@keyframes pa-start-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* A typed password is spaced out; the hint in the empty box is not. */
+.pa-input[type="password"]::placeholder {
+  letter-spacing: normal;
+}
+
+/* Spec 0050 — the Sounds switch: a real checkbox, drawn as
+   a slider; "On" / "Off" beside it, so it is never colour alone. */
+.pa-sound-switch {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-10);
+  font-size: var(--pa-size-md);
+  color: var(--pa-label);
+  cursor: pointer;
+}
+.pa-sound-switch span {
+  min-width: 2em;
+}
+.pa-sound-switch input {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 24px;
+  margin: 0;
+  border-radius: var(--radius-12);
+  background: var(--pa-off-dot);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.pa-sound-switch input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-round);
+  background: var(--c-white);
+  transition: left 0.15s ease;
+}
+.pa-sound-switch input:checked {
+  background: var(--pa-ok-dot);
+}
+.pa-sound-switch input:checked::after {
+  left: 23px;
+}
+.pa-sound-switch input:focus-visible {
+  outline: var(--border-2) solid var(--c-focus);
+  outline-offset: 2px;
+  box-shadow: var(--shadow-focus-visible);
+}
+
+/* --- Spec 0019 -------------------------------------------------------------- */
+
+/* F1 — the mini Champion's Belt beside the holder's name. */
+.pa-belt-mark {
+  display: inline-block;
+  width: 40px;
+  height: 13px;
+  margin-left: var(--space-6);
+  vertical-align: -2px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgb(var(--c-black-rgb) / 60%));
+}

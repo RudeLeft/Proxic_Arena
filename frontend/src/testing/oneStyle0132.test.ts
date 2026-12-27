@@ -14,6 +14,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { APP_SHEETS } from "./test-css";
 
 const here = fileURLToPath(new URL("..", import.meta.url));
 const read = (path: string) => readFileSync(`${here}${path}`, "utf8");
@@ -37,7 +38,7 @@ const NOT_A_BUTTON_KIND: Record<string, string> = {
   "pa-react-pick": "a reaction to pick",
   "pa-reaction": "a reaction count, pressed to join it",
   "pa-chat-tool": "a chat line's toolbar: react, edit, delete (spec 0158)",
-  "pa-note-button": "a notice's button (shared with the table; page look in app.css)",
+  "pa-note-button": "a notice's button (shared with the table; page look in shell.css)",
   "pa-note-close": "a notice's close cross",
   "pa-menu-toggle": "the phone menu (best effort, UI-006)",
   "pa-library-fold": "a fold",
@@ -142,7 +143,7 @@ describe("spec 0132: one button family outside the game screen (F-0132-G)", () =
   it("the page stylesheets have no old button styles left", () => {
     for (const sheet of [
       "shell/base.css",
-      "shell/app.css",
+      ...APP_SHEETS,
       "hall/hall.css",
       "report/report.css",
       "admin/adminReports.css",

@@ -24,7 +24,7 @@
 // Scope: frontend/src/battlefield (its code and its sheets), the report
 // dialog (ReportDialog.tsx, report.css), the Hourglass, every shared piece the game draws
 // from outside the folder (spec 0238), and since spec 0260 part 2 (spec 0259 item 2's
-// leftover, Decision 125) the page sheets whole: every rule of frontend/src/shell/*.css and styles.css,
+// leftover, Decision 125) the page sheets whole: every rule of frontend/src/shell/*.css, the sheets app.css brings in and styles.css,
 // gated, no longer counted. A page's own `--pa-*` name stays, its value a
 // `var(--c-...)`. Since spec 0262 (B-04) every page component too: each .tsx
 // under frontend/src.
@@ -475,14 +475,14 @@ function selfTest() {
     // Spec 0260 part 2 (spec 0259 item 2's leftover): every page sheet is read whole; a colour in any rule, or in a
     // page name's value, fails; names pass.
     const scope = scopeFiles().map((f) => relative(root, f).replace(/\\/g, "/"));
-    for (const sheet of ["shell/app.css", "shell/base.css", "report/report.css", "styles.css"]) {
+    for (const sheet of ["lobby/lobby.css", "shell/base.css", "report/report.css", "styles.css"]) {
         cases += 1;
         if (!scope.includes(`frontend/src/${sheet}`)) {
             console.error(`self-test: the page sheet ${sheet} is not read`);
             process.exit(1);
         }
     }
-    const page = "frontend/src/shell/app.css";
+    const page = "frontend/src/lobby/lobby.css";
     expectFaults(page, ".pa-x {\n  color: #c9a24a;\n}\n", 1, "a hex in a page rule");
     expectFaults(page, ".pa-x {\n  background: rgba(0, 0, 0, 0.45);\n}\n", 1, "an rgba() in a page rule");
     expectFaults(page, ".pa-x {\n  border: 1px solid white;\n}\n", 1, "a colour word in a page rule");

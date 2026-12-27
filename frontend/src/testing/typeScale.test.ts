@@ -10,13 +10,14 @@ import { readFileSync } from "node:fs";
 import { withLookTokens } from "../battlefield/lookTokens";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { APP_SHEETS } from "./test-css";
 
 // Spec 0171 (Phase 12 Standard 2 item 6) -- the board's own sheet too: the
 // 11px count and the never-shipped "Inter" got in because it was not read.
 const SHEETS = [
   "styles.css",
   "shell/base.css",
-  "shell/app.css",
+  ...APP_SHEETS,
   "hall/hallChips.css",
   "hall/hall.css",
   "report/report.css",

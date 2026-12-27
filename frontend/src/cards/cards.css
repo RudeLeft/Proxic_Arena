@@ -1,0 +1,302 @@
+/* A card's picture on a page, the words in its place, and the close-up. */
+
+.pa-card-art {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  aspect-ratio: 5 / 7;
+  overflow: hidden;
+  border: 1px solid var(--c-slate-23);
+  /* Spec 0270 (Decision 147 q1 E) -- the card's own curve, so the picture's
+     see-through corners, the edge, the hover edge, the keyboard outline and
+     the shadow all hug the card. */
+  border-radius: var(--pa-card-curve);
+  background: var(--pa-field);
+  font: inherit;
+  cursor: zoom-in;
+}
+.pa-card-art:hover {
+  border-color: var(--pa-button-line);
+}
+.pa-card-art:focus-visible {
+  outline: var(--border-2) solid var(--c-focus);
+  outline-offset: 2px;
+  box-shadow: var(--shadow-focus-visible);
+}
+
+.pa-card-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Spec 0270 (Decision 147 q3 B) -- a printing being copied on first look:
+   the empty frame and a small spinning ring until its picture is in. */
+.pa-card-art img.pa-card-waiting {
+  visibility: hidden;
+}
+.pa-card-wait {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.pa-card-wait-ring {
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+  border: var(--border-3) solid var(--c-slate-23);
+  border-top-color: var(--pa-brass);
+  border-radius: var(--radius-round);
+  animation: pa-start-spin 0.9s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pa-card-wait-ring {
+    animation: none;
+  }
+}
+
+/* Spec 0233 -- a card picture that failed to load: the card's words in its
+   place, as a picture-less card shows them in the game (spec 0220): the
+   name at the top, the rules text (mana as symbols, cut with "…" where the
+   card is short, spec 0227), the type line at the foot. Sized off the card's
+   own height, so every card size reads the same. */
+.pa-card-words {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  /* The card's height, as the board's card text is sized (spec 0017). */
+  --card-h: 100cqh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-7) var(--space-8) var(--space-6);
+  box-sizing: border-box;
+  overflow: hidden;
+  text-align: left;
+  color: var(--pa-ink);
+  background: linear-gradient(180deg, var(--c-slate-12) 0%, var(--c-slate-7) 100%);
+}
+.pa-card-words-name {
+  flex: none;
+  /* Clear of the copy count's coin over the card's top right corner. */
+  padding: 0 var(--space-22) var(--space-3) 0;
+  border-bottom: 1px solid var(--c-slate-23);
+  font-family: var(--pa-card);
+  font-size: calc(var(--card-h) * 0.072);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--pa-ink-hi);
+  overflow-wrap: anywhere;
+}
+.pa-card-words-text {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  font-size: calc(var(--card-h) * 0.06);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.pa-card-words-type {
+  flex: none;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--c-slate-23);
+  font-size: calc(var(--card-h) * 0.047);
+  line-height: 1.2;
+  color: var(--c-slate-72);
+  overflow-wrap: anywhere;
+}
+/* The game's mana symbols in the words (battlefield.css is the game's sheet,
+   not loaded on this page): each symbol its picture, in the line. */
+.pa-card-words .bf-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0 0.1em;
+  vertical-align: -0.2em;
+}
+.pa-card-words .bf-pip {
+  display: block;
+  width: 1.1em;
+  height: 1.1em;
+  border-radius: var(--radius-round);
+}
+.pa-card-words .bf-pip-text {
+  display: grid;
+  place-items: center;
+  background: var(--c-gold-79c);
+  color: var(--c-grey-11);
+  font-size: 0.6em;
+  font-weight: 600;
+}
+/* In the close-up every word shows, at a reading size; a long card scrolls. */
+.pa-zoom-words .pa-card-words {
+  gap: var(--space-10);
+  padding: var(--space-22) var(--space-24) var(--space-18);
+}
+.pa-zoom-words .pa-card-words-name {
+  padding: 0 0 var(--space-8);
+  font-size: var(--pa-size-xl);
+}
+.pa-zoom-words .pa-card-words-text {
+  overflow-y: auto;
+  gap: 0.6em;
+  font-size: var(--pa-size-base);
+  line-height: 1.45;
+}
+.pa-zoom-words .pa-card-words-type {
+  padding-top: var(--space-8);
+  font-size: var(--pa-size-md);
+}
+
+/* `styles.css` gives every button an 8 px left margin. These sit in grids and
+   rows, so they have none (a card's picture overhung its name by 8 px). */
+.pa-card-art,
+.pa-zoom-step,
+.pa-zoom-close {
+  margin: 0;
+}
+
+/* The close-up (spec 0008). Above the page and its header. */
+.pa-zoom-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-20);
+  background: rgb(var(--c-moss-3-rgb) / 86%);
+  cursor: zoom-out;
+}
+.pa-zoom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-14);
+  max-width: 100%;
+  outline: none;
+  cursor: default;
+}
+.pa-zoom-stage {
+  display: flex;
+  align-items: center;
+  gap: var(--space-24);
+}
+.pa-zoom-card {
+  width: min(460px, calc((100vh - 170px) * 5 / 7), calc(100vw - 200px));
+}
+.pa-zoom-art {
+  position: relative;
+  display: block;
+  aspect-ratio: 5 / 7;
+  overflow: hidden;
+  border-radius: var(--pa-card-curve);
+  background: var(--pa-field);
+  box-shadow: 0 18px 50px rgb(var(--c-black-rgb) / 60%);
+}
+.pa-zoom-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pa-zoom-noart {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-24);
+  border: 1px solid var(--pa-line-strong);
+  font-size: var(--pa-size-xl);
+  font-weight: 600;
+  text-align: center;
+  color: var(--pa-ink);
+}
+.pa-zoom-step,
+.pa-zoom-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--pa-line-strong);
+  background: var(--c-slate-10c);
+  color: var(--pa-ink);
+  cursor: pointer;
+}
+.pa-zoom-step {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-round);
+}
+.pa-zoom-close {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  /* Spec 0267 item 7: the close mark is 1em, 24 px. */
+  font-size: var(--pa-size-xl);
+}
+.pa-zoom-step:hover,
+.pa-zoom-close:hover {
+  border-color: var(--pa-button-line);
+  background: var(--c-slate-18);
+}
+.pa-zoom svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pa-zoom-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8) var(--space-16);
+}
+.pa-zoom-name {
+  font-size: var(--pa-size-lg);
+  font-weight: 600;
+  color: var(--pa-ink-bright);
+}
+.pa-zoom-meta {
+  font-size: var(--pa-size-base);
+  color: var(--pa-muted);
+}
+/* Spec 0245 -- MTG Arena's rebalanced version: one line says so, as in the game. */
+.pa-zoom-rebalanced {
+  font-size: var(--pa-size-base);
+  color: var(--c-green-87);
+}
+.pa-zoom-turn {
+  flex: none;
+}
+.pa-zoom-turn.pa-zoom-turn-on {
+  background: var(--c-sand-15b);
+}
+
+@media (max-width: 720px) {
+  .pa-zoom-backdrop {
+    padding: var(--space-12);
+  }
+  .pa-zoom-stage {
+    gap: var(--space-6);
+  }
+  .pa-zoom-card {
+    width: min(calc(100vw - 104px), calc((100vh - 190px) * 5 / 7));
+  }
+  .pa-zoom-step {
+    width: 36px;
+    height: 64px;
+    border-radius: var(--radius-8);
+  }
+}

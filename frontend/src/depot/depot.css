@@ -1,0 +1,711 @@
+/* Deck Depot: the library, the open deck, sharing, deck icons. */
+
+/* --- Deck Depot (§7.65) ------------------------------------------------- */
+
+/* Spec 0160: the top and sides are the shared page frame's (base.css). */
+.pa-depot {
+  padding-bottom: var(--space-28);
+}
+.pa-depot-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.pa-depot-side {
+  /* Spec 0137 (canvas 3): the library column, about 420 px. */
+  flex: 1 1 420px;
+  max-width: 460px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-18);
+}
+.pa-depot-main {
+  flex: 999 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-18);
+}
+.pa-group-empty {
+  margin: 0;
+  padding: var(--space-12) var(--space-15);
+  border-top: 1px solid var(--pa-line-soft);
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+}
+.pa-decks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pa-deck-name {
+  display: block;
+  /* A long name wraps whole rather than losing its end ("menace-prevention-d…"). */
+  overflow-wrap: anywhere;
+}
+/* Spec 0012 — deck icons: round, in the list, the deck's header and the room. */
+.pa-deck-icon {
+  display: block;
+  flex: none;
+  border-radius: var(--radius-round);
+  background: var(--c-slate-15);
+  box-shadow: 0 0 0 1px rgb(var(--c-black-rgb) / 50%);
+}
+.pa-icon-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-14);
+  border: 1px solid var(--pa-line);
+  border-radius: var(--radius-8);
+  background: var(--pa-field);
+}
+.pa-icon-picker-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-12);
+}
+.pa-icon-picker-head h4 {
+  margin: 0;
+  font-size: var(--pa-size-base);
+  color: var(--pa-ink-bright);
+}
+.pa-icon-picker-chosen {
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+}
+.pa-icon-sheets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+/* Spec 0168 (Q1) -- five L 80 icons a row, no longer stretched to the box. */
+.pa-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(5, var(--pa-picture-l));
+  gap: var(--space-12);
+}
+.pa-icon-choice {
+  align-self: start;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-8);
+  background: transparent;
+  cursor: pointer;
+}
+.pa-icon-choice .pa-deck-icon {
+  width: var(--pa-picture-l);
+  height: var(--pa-picture-l);
+  transition: transform 0.15s ease;
+}
+.pa-icon-choice:hover .pa-deck-icon {
+  transform: scale(1.05);
+}
+.pa-icon-choice.pa-icon-choice-on .pa-deck-icon {
+  box-shadow:
+    0 0 0 3px var(--pa-field),
+    0 0 0 5px var(--pa-brass);
+}
+.pa-icon-choice:focus-visible {
+  outline: var(--border-2) solid var(--c-focus);
+  outline-offset: 4px;
+}
+.pa-icon-suggested {
+  display: block;
+  margin-top: var(--space-8);
+  font: 600 var(--pa-size-xs) / 1 var(--pa-text);
+  letter-spacing: var(--pa-track-label);
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--pa-brass-hi);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pa-icon-choice .pa-deck-icon {
+    transition: none;
+  }
+}
+
+/* Spec 0137 -- the name being renamed, in the open deck's header. */
+.pa-rename-input {
+  width: 100%;
+  max-width: 440px;
+  margin: 0;
+  font-family: var(--pa-card);
+  font-weight: 600;
+  font-size: var(--pa-size-xl);
+  letter-spacing: normal;
+}
+.pa-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-9);
+}
+.pa-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-9);
+  border: 1px solid var(--c-slate-35);
+  font-size: var(--pa-size-base);
+}
+.pa-chip-button {
+  appearance: none;
+  margin: 0;
+  cursor: pointer;
+  min-width: 60px;
+  min-height: 28px;
+  padding: 0 var(--space-10);
+  border: 1px solid var(--pa-line-strong);
+  border-radius: var(--radius-999);
+  background: transparent;
+  color: var(--c-slate-72);
+  font: inherit;
+  font-size: var(--pa-size-md);
+}
+.pa-chip-button:hover {
+  color: var(--pa-ink-bright);
+  border-color: var(--pa-button-line);
+}
+.pa-share-form {
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-10);
+}
+
+.pa-share-message {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: var(--pa-size-md);
+  color: var(--pa-ok);
+}
+.pa-share-message-bad {
+  color: var(--c-red-85);
+}
+.pa-band-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-12);
+  padding: var(--space-18) var(--space-22) var(--space-4);
+}
+/* Spec 0137 -- a section's title in the card-title face, its count beside it. */
+.pa-band-title {
+  font-family: var(--pa-card);
+  font-weight: 600;
+  font-size: var(--pa-size-lg);
+  line-height: var(--lh-1-1);
+  color: var(--pa-ink-hi);
+}
+.pa-band-count {
+  font-family: var(--pa-text);
+  font-weight: 600;
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+  font-variant-numeric: tabular-nums;
+}
+.pa-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: var(--space-16);
+  padding: var(--space-12) var(--space-22) var(--space-20);
+}
+.pa-card {
+  position: relative;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+/* Spec 0022 -- a token picture is shown, not zoomed. */
+.pa-token-art,
+.pa-token-art:hover {
+  cursor: default;
+  border-color: var(--c-slate-23);
+}
+.pa-band-note {
+  margin: 0;
+  padding: var(--space-10) var(--space-16) 0;
+  font-size: var(--pa-size-md);
+  line-height: 1.5;
+  color: var(--pa-muted);
+}
+
+.pa-card-noart {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--pa-size-xs);
+  letter-spacing: var(--pa-track-label);
+  text-transform: uppercase;
+  color: var(--c-slate-42);
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgb(var(--c-white-rgb) / 3.5%) 0 1px,
+    transparent 1px 8px
+  );
+}
+
+/* Spec 0137 -- the copy count on a gold-ringed coin over the card's corner.
+   Outside the picture's clipped box (a sibling of it), and not in the way of
+   the click that zooms the card. */
+.pa-card-qty {
+  position: absolute;
+  right: -6px;
+  top: -6px;
+  z-index: 1;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 var(--space-5);
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--pa-brass);
+  border-radius: var(--radius-999);
+  background: var(--c-slate-4);
+  font-family: var(--pa-text);
+  font-weight: 600;
+  font-size: var(--pa-size-md);
+  line-height: 1;
+  color: var(--pa-ink-hi);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+/* Spec 0259 item 9 (Canvas 57 S17 A), moved off the picture by spec 0265
+   (Decision 132 Q3 A, Canvas 63) -- a card the Lobby's deck check could not
+   build: its picture greyed a little, "Not playable yet" in red at the end of
+   its name line, and the deck's name line naming each one. */
+.pa-card-art-not-playable img {
+  filter: saturate(0.55) brightness(0.8);
+}
+.pa-card-not-playable {
+  display: block;
+  font-weight: 600;
+  color: var(--c-red-56);
+}
+.pa-deck-not-playable {
+  font-weight: 600;
+  color: var(--c-red-56);
+}
+.pa-card figcaption {
+  text-align: center;
+  font-size: var(--pa-size-xs);
+  line-height: 1.4;
+  color: var(--c-slate-72);
+  overflow-wrap: anywhere;
+}
+
+/* Spec 0008 — the card size (Small is the size the grid had before). */
+.pa-card-grid[data-size="medium"] {
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+}
+.pa-card-grid[data-size="large"] {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+.pa-card-grid[data-size="medium"] figcaption,
+.pa-card-grid[data-size="large"] figcaption {
+  font-size: var(--pa-size-md);
+}
+/* Spec 0137 -- the size switch in the Cards panel's top (.pa-choice, base.css). */
+.pa-size-switch {
+  display: flex;
+  gap: var(--space-6);
+}
+
+.pa-open-failed {
+  color: var(--c-red-85);
+}
+
+/* On a phone the library folds while a deck is open (spec 0008). */
+.pa-library-fold {
+  display: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid var(--pa-line-strong);
+  background: none;
+  color: var(--pa-sub);
+  cursor: pointer;
+}
+.pa-library-fold svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* --- Deck Depot, spec 0137 (canvas 3 of the 2026-12-03 redesign) ---------
+   Panels as the Lobby's and the Hall's (10 px corners, the soft top); the
+   library's whole rows open a deck; the open deck's gold header. No filter
+   anywhere here: rows, icons and pictures repeat, and Linux WebKit draws
+   filters in software (spec 0135's Hall). Dimming is opacity. */
+
+.pa-depot .pa-depot-layout {
+  gap: var(--space-24);
+}
+.pa-depot .pa-panel {
+  border: 1px solid var(--pa-line);
+  border-radius: var(--radius-12);
+  background: linear-gradient(180deg, var(--c-slate-7), var(--pa-panel) 120px);
+}
+.pa-depot .pa-library-fold {
+  margin-left: auto;
+}
+
+/* The library. */
+.pa-depot-find {
+  padding: 0 var(--space-4) var(--space-14);
+}
+.pa-depot-find .pa-input {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+}
+.pa-library-groups {
+  padding: var(--space-14) var(--space-12) var(--space-10);
+}
+.pa-deck-group + .pa-deck-group {
+  margin-top: var(--space-16);
+}
+.pa-library-groups .pa-group {
+  margin: var(--space-6) var(--space-8) var(--space-8);
+  font-weight: 600;
+}
+.pa-deck-group-empty {
+  margin: 0;
+  padding: var(--space-6) var(--space-8) var(--space-10);
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+}
+.pa-deck-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-14);
+  width: 100%;
+  min-height: 76px;
+  margin: 0;
+  padding: var(--space-12) var(--space-14);
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: var(--radius-12);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pa-deck-row:hover {
+  background: var(--pa-raised);
+}
+.pa-deck-row:focus-visible {
+  outline: var(--border-2) solid var(--c-focus);
+  outline-offset: 2px;
+  box-shadow: var(--shadow-focus-visible);
+}
+/* The deck that is open: the gold edge. */
+.pa-deck-row-open,
+.pa-deck-row-open:hover {
+  border-color: var(--c-gold-25);
+  background: var(--c-slate-15);
+  box-shadow: inset 3px 0 0 var(--pa-brass);
+}
+.pa-deck-row .pa-deck-icon {
+  box-shadow: 0 0 0 2px var(--c-orange-21);
+}
+.pa-deck-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* The one line wraps rather than running under the symbols. */
+.pa-deck-meta {
+  display: block;
+  margin-top: var(--space-3);
+  font-size: var(--pa-size-md);
+  line-height: 1.3;
+  color: var(--pa-muted);
+  font-variant-numeric: tabular-nums;
+}
+.pa-pips {
+  flex: none;
+  display: inline-flex;
+  gap: var(--space-3);
+}
+.pa-pips img {
+  display: block;
+}
+.pa-deck-chev {
+  flex: none;
+  font-size: var(--pa-size-xl);
+  line-height: 1;
+  color: var(--pa-muted);
+}
+/* Spec 0291 -- "Build a New Deck", first in the library, the panel's width. */
+.pa-depot-build {
+  display: grid;
+  gap: var(--space-8);
+  margin: var(--space-14) var(--space-16) 0;
+}
+.pa-depot-empty .pa-depot-build {
+  min-width: 220px;
+  margin: var(--space-8) 0 0;
+}
+/* Before a click, and an empty library. */
+.pa-depot-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-40) var(--space-30);
+  text-align: center;
+}
+.pa-depot-empty h2 {
+  margin: var(--space-6) 0 0;
+  color: var(--pa-ink);
+}
+.pa-depot-empty-lead {
+  margin: 0;
+  max-width: 460px;
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+}
+/* Spec 0140 (4) -- the owner's deck picture (320 px file, drawn at 160). */
+.pa-depot-pick-picture {
+  display: block;
+  width: 160px;
+  height: 160px;
+}
+
+/* The open deck: the gold header. */
+.pa-depot .pa-deck-hero {
+  border-color: var(--c-gold-25);
+  background: linear-gradient(180deg, var(--c-sand-9), var(--c-slate-7b) 160px);
+  box-shadow: inset 0 1px 0 rgb(var(--c-gold-81e-rgb) / 25%);
+}
+.pa-deck-head {
+  display: grid;
+  grid-template-columns: var(--pa-picture-xl) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-24);
+  padding: var(--space-24) var(--space-26) var(--space-20);
+}
+.pa-deck-head-icon .pa-deck-icon {
+  box-shadow:
+    0 0 0 3px var(--c-gold-37),
+    0 0 30px rgb(var(--c-gold-71-rgb) / 20%);
+}
+.pa-deck-head-label,
+.pa-deck-stat dt,
+.pa-deck-share-label {
+  font-family: var(--pa-text);
+  font-weight: 600;
+  font-size: var(--pa-size-xs);
+  line-height: 1;
+  letter-spacing: var(--pa-track-label);
+  text-transform: uppercase;
+  color: var(--pa-muted);
+}
+.pa-deck-head-name {
+  margin: var(--space-8) 0;
+  overflow-wrap: anywhere;
+  font-family: var(--pa-card);
+  font-weight: 600;
+  font-size: var(--pa-size-2xl);
+  line-height: var(--lh-1-1);
+  color: var(--pa-ink-hi);
+}
+.pa-deck-head-colors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+}
+.pa-deck-head-actions {
+  align-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-10);
+}
+/* Delete deck, red and set apart from the buttons used often. */
+.pa-deck-delete {
+  margin-left: var(--space-26);
+}
+.pa-deck-delete-failed {
+  flex-basis: 100%;
+  margin: 0;
+  text-align: right;
+  font-size: var(--pa-size-md);
+  color: var(--c-red-85);
+}
+.pa-depot .pa-icon-picker {
+  margin: 0 var(--space-26) var(--space-20);
+}
+
+/* The stats bar. */
+.pa-deck-stats {
+  display: flex;
+  margin: 0;
+  border-top: 1px solid var(--pa-line-soft);
+}
+.pa-deck-stat {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: var(--space-14) var(--space-22);
+  border-right: 1px solid var(--pa-line-soft);
+}
+.pa-deck-stat:last-child {
+  border-right: 0;
+}
+.pa-deck-stat-mix {
+  flex-grow: 2.4;
+}
+.pa-deck-stat dt {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pa-deck-stat dd {
+  margin: var(--space-6) 0 0;
+  font-size: var(--pa-size-2xl);
+  line-height: 1;
+  color: var(--pa-ink-hi);
+}
+.pa-deck-record {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+/* The record's line between wins and losses: drawn, not a dash written. */
+.pa-deck-record-line {
+  width: 12px;
+  height: 3px;
+  border-radius: var(--radius-2);
+  background: currentColor;
+}
+.pa-deck-stat .pa-mix {
+  display: flex;
+  height: 8px;
+  margin-top: var(--space-12);
+  overflow: hidden;
+  border-radius: var(--radius-4);
+  background: var(--pa-line-soft);
+}
+.pa-mix i {
+  display: block;
+  height: 100%;
+}
+.pa-mix-land {
+  background: var(--c-sand-46);
+}
+.pa-mix-creature {
+  background: var(--pa-ok-dot);
+}
+.pa-mix-spell {
+  background: var(--c-blue-72b);
+}
+
+/* Sharing, on one line. */
+.pa-deck-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-10) var(--space-12);
+  padding: var(--space-14) var(--space-26);
+  border-top: 1px solid var(--pa-line-soft);
+}
+.pa-deck-share-label {
+  flex: none;
+  width: 110px;
+  margin: 0;
+}
+.pa-deck-share .pa-chips {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+}
+.pa-deck-share-none {
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+}
+.pa-deck-share .pa-chip {
+  padding: var(--space-4) var(--space-6) var(--space-4) var(--space-4);
+  border-color: var(--pa-line);
+  border-radius: var(--radius-999);
+  background: var(--c-slate-12);
+  font-weight: 600;
+}
+.pa-deck-share .pa-share-form {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  align-items: center;
+}
+.pa-deck-share .pa-select-wrap {
+  flex: none;
+  width: 240px;
+}
+.pa-deck-share .pa-select {
+  background: var(--c-slate-4);
+}
+.pa-deck-share .pa-share-message {
+  flex-basis: 100%;
+}
+
+/* The cards' panel. */
+.pa-depot .pa-card-art {
+  box-shadow: 0 6px 16px rgb(var(--c-black-rgb) / 50%);
+}
+
+@media (max-width: 1000px) {
+  .pa-deck-head {
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
+  .pa-deck-head-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+  .pa-deck-stats {
+    flex-wrap: wrap;
+  }
+}
+
+/* Wrapped under each other, the library takes the whole width. */
+@media (max-width: 1000px) {
+  .pa-depot-side {
+    max-width: none;
+  }
+}
+@media (max-width: 720px) {
+  .pa-library-fold {
+    display: grid;
+  }
+  .pa-library-folded .pa-library-groups {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .pa-card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  }
+  .pa-card-grid[data-size="medium"] {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  }
+  .pa-card-grid[data-size="large"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

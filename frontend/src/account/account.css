@@ -1,0 +1,400 @@
+/* The Account page. The Hall's panels and its gold one share two rules here. */
+
+/* --- Account, spec 0138 (canvas 4 of the 2026-12-03 redesign) ------------
+   Two columns: you on the left (Profile, Your season, Sounds), keeping your
+   account safe on the right (Email, Password, Sign out everywhere). Panels as the other pages' (10 px corners, the soft top);
+   Profile is the gold hero. No filter anywhere here: the picker repeats its
+   132 tiles, and Linux WebKit draws filters in software (spec 0135's Hall).
+   At 1920x1080 the page fits without scrolling (F-0138-B), so its spacing is
+   a little tighter than the canvas's. */
+
+/* Spec 0160: the shared page frame (base.css) places it: 1,400 px wide (it
+   was 1,464 with its own 32 px sides), centred (Amendment 1). */
+main.pa-main.pa-account {
+  padding-bottom: var(--space-12);
+}
+.pa-account-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-20) var(--space-24);
+  align-items: start;
+}
+/* Panels 12 px apart, the page's foot 12 px (were 14 and 16): with Link
+   Discord in its panel's top (as tall as the Hall's and the Deck Builder's
+   panel tops), the left column still ends 8 px above 1,080 with 48 badges
+   and the Discord panel. */
+.pa-account-column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.pa-account .pa-panel,
+.pa-hall-page .pa-panel {
+  min-width: 0;
+  border: 1px solid var(--pa-line);
+  border-radius: var(--radius-12);
+  background: linear-gradient(180deg, var(--c-slate-7), var(--pa-panel) 120px);
+}
+.pa-account .pa-account-hero,
+.pa-hall-page .pa-hp-belt {
+  border-color: var(--c-gold-25);
+  background: linear-gradient(180deg, var(--c-sand-9), var(--c-slate-7b) 160px);
+  box-shadow: inset 0 1px 0 rgb(var(--c-gold-81e-rgb) / 25%);
+}
+.pa-account .pa-panel-head {
+  padding: var(--space-12) var(--space-20) var(--space-10);
+}
+/* Explicit: the Phase 1 stylesheet makes every <form> a flex column. */
+.pa-account-body {
+  display: block;
+  margin: 0;
+  padding: var(--space-12) var(--space-20) var(--space-14);
+}
+/* The Phase 1 stylesheet gives a form's labels a top margin. */
+.pa-account .pa-label {
+  margin: 0 0 var(--space-6);
+}
+.pa-account .pa-input {
+  margin-bottom: 0;
+}
+.pa-account-hint {
+  margin: var(--space-6) 0 0;
+  font-size: var(--pa-size-md);
+  line-height: 1.45;
+  color: var(--pa-muted);
+}
+/* Spec 0244 (Decision 107 S5) -- an email change that waits for its link. */
+.pa-email-waiting {
+  margin: var(--space-10) 0 0;
+  padding: var(--space-10) var(--space-14);
+  border: 1px solid var(--pa-line);
+  border-left: 3px solid var(--pa-brass);
+  border-radius: var(--radius-8);
+  background: rgb(var(--c-gold-71-rgb) / 8%);
+  font-size: var(--pa-size-base);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.pa-account-message {
+  margin-top: var(--space-12);
+}
+.pa-account-sub {
+  font-size: var(--pa-size-md);
+  line-height: 1.45;
+  color: var(--pa-muted);
+}
+.pa-account-strong {
+  font-weight: 600;
+  color: var(--pa-ink);
+}
+/* A box and its button on one line (display name, email address). */
+.pa-account-inline {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-10);
+}
+.pa-account-inline > .pa-input,
+.pa-account-inline > .pa-check-field {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.pa-account-inline .pa-check-field .pa-input {
+  margin-bottom: 0;
+}
+/* Words on the left, a control on the right (Sounds, Sign out everywhere). */
+.pa-account-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+}
+.pa-account-line-text {
+  flex: 1;
+  min-width: 0;
+}
+/* Sounds: the title and its switch on one line, the words under both at the
+   panel's whole width, on one line; beside the switch they wrapped. The
+   switch's 24 px is drawn over its line's height without adding to it. */
+.pa-sound-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-16);
+}
+.pa-sound-line > .pa-sound-switch {
+  margin: var(--space-n4) 0;
+}
+.pa-sound-line-words {
+  grid-column: 1 / -1;
+}
+
+/* 2 · Profile: the big avatar, the name in the card-title face, the role. */
+.pa-account-me {
+  display: grid;
+  grid-template-columns: 126px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-22);
+}
+/* Spec 0168 (Q4 A) -- the picture itself is XL 120; the 3 px border goes
+   outside it (126 in all, the column's own width). */
+.pa-account-face {
+  display: block;
+  width: calc(var(--pa-picture-xl) + 6px);
+  height: calc(var(--pa-picture-xl) + 6px);
+  border: 3px solid var(--c-gold-37);
+  border-radius: var(--radius-round);
+  line-height: 0;
+}
+/* Spec 0140 (7) -- the picture fills the ring's inside (the face is a
+   border-box: 120 px less the 3 px ring each side), not 120 px of its own,
+   which sat 6 px low and right over the ring. */
+.pa-account-face .pa-avatar {
+  width: 100%;
+  height: 100%;
+}
+.pa-account-name {
+  font-size: var(--pa-size-2xl);
+  line-height: var(--lh-1-1);
+  color: var(--pa-ink-hi);
+  overflow-wrap: anywhere;
+}
+.pa-account-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6) var(--space-12);
+  margin: var(--space-6) 0 var(--space-12);
+}
+.pa-account-username {
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+}
+.pa-account-field {
+  display: block;
+  margin: var(--space-18) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+/* 3 · Your season: three tiles; their values keep their height while the
+   Hall is read, so nothing moves when it lands (F-0138-C). */
+.pa-season-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-12);
+}
+.pa-season-tile {
+  min-width: 0;
+  padding: var(--space-12) var(--space-14);
+  border: 1px solid var(--pa-line-soft);
+  border-radius: var(--radius-8);
+  background: var(--pa-raised);
+}
+.pa-season-value {
+  display: flex;
+  align-items: baseline;
+  height: 32px;
+  margin-top: var(--space-8);
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: var(--pa-size-2xl);
+  line-height: 32px;
+  color: var(--pa-ink-hi);
+}
+/* Spec 0145 (7, Option A) -- ranked: the place (ring and words) and the
+   rating side by side, the badges under both. Each piece keeps its size
+   empty until the Hall lands, so nothing below moves. */
+.pa-season-tiles-ranked {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+.pa-season-tile-full {
+  grid-column: 1 / -1;
+}
+.pa-season-place {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+}
+.pa-season-place-text {
+  min-width: 0;
+}
+.pa-season-ring {
+  --pa-season-ring: var(--pa-line);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border: 3px solid var(--pa-season-ring);
+  border-radius: var(--radius-round);
+  background: radial-gradient(circle at 50% 35%, var(--c-sand-15b), var(--c-slate-7));
+  font-size: var(--pa-size-2xl);
+  line-height: 1;
+  color: var(--pa-season-ring);
+}
+.pa-season-ring-n {
+  --pa-season-ring: var(--c-slate-28);
+  color: var(--pa-label);
+}
+.pa-season-ring-1 {
+  --pa-season-ring: var(--c-gold-81e);
+  box-shadow: 0 0 18px rgb(var(--c-gold-81e-rgb) / 33%);
+}
+.pa-season-ring-2 {
+  --pa-season-ring: var(--c-slate-84);
+  box-shadow: 0 0 18px rgb(var(--c-slate-84-rgb) / 33%);
+}
+.pa-season-ring-3 {
+  --pa-season-ring: var(--c-orange-63c);
+  box-shadow: 0 0 18px rgb(var(--c-orange-63c-rgb) / 33%);
+}
+.pa-season-of {
+  font-size: var(--pa-size-xl);
+}
+.pa-season-rating {
+  height: 40px;
+  font-size: var(--pa-size-2xl);
+  line-height: 40px;
+}
+.pa-season-sub {
+  min-height: 1.4em;
+  margin-top: var(--space-4);
+  font-size: var(--pa-size-md);
+  line-height: 1.4;
+  color: var(--pa-muted);
+}
+.pa-season-badges {
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+  margin-top: var(--space-10);
+}
+/* Spec 0167 (option B) -- the Hall's own mini medallions, at the Hall's own
+   size (.pa-hp-badges, .pa-hp-chip: 22 px, overlapped by 5, rows 3 px
+   apart), every badge shown: one line holds 36, so all 48 take two lines
+   and the page still fits 1920x1080 (F-0138-B, F-0167-A). They were 30 px,
+   6 px apart (17 a line, three lines for 48). Nothing here resizes them. */
+.pa-season-badges .pa-hp-badges {
+  min-width: 0;
+}
+/* The first medallion sits at the tile's left edge: its tip opens to the
+   right from it, so it never runs off the panel. */
+.pa-season-badges .pa-hp-chip-tip {
+  left: 0;
+  transform: none;
+}
+
+/* Password: the two new boxes side by side; the warning before the button. */
+.pa-account-body > .pa-input {
+  margin-bottom: var(--space-12);
+}
+.pa-account-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--space-12);
+}
+.pa-account-pair .pa-check-field .pa-input {
+  margin-bottom: var(--space-6);
+}
+.pa-account-pair .pa-check-rule {
+  margin: 0 0 var(--space-10);
+}
+.pa-account-warning {
+  margin: 0 0 var(--space-14);
+}
+.pa-account-warning .pa-notice-text {
+  font-size: var(--pa-size-md);
+}
+
+/* The avatar picker (spec 0006): the 132 open on request, in a scrolling
+   box, and are fetched only then (P11-E2). */
+.pa-avatar-toggle-mark {
+  font-size: var(--pa-size-md);
+}
+/* The grid's own display would otherwise win over [hidden]. */
+.pa-avatar-grid[hidden] {
+  display: none;
+}
+.pa-avatar-grid:not([hidden]) {
+  max-height: 440px;
+  overflow-y: auto;
+  margin: var(--space-16) 0 0;
+  border: 1px solid var(--pa-line-soft);
+  border-radius: var(--radius-8);
+}
+.pa-avatar-grid {
+  display: grid;
+  /* Spec 0168 (Q1): L 80 faces, each in a 92 px choice (4 px gap and 2 px edge round it). */
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--pa-picture-l) + 12px), 1fr));
+  gap: var(--space-8);
+  padding: var(--space-12);
+}
+.pa-avatar-choice {
+  display: grid;
+  place-items: center;
+  /* Square, so the round ring hugs the picture instead of stretching
+     into an oval across the grid cell (owner 2026-10-28). */
+  justify-self: center;
+  width: calc(var(--pa-picture-l) + 12px);
+  height: calc(var(--pa-picture-l) + 12px);
+  padding: var(--space-4);
+  border: 2px solid transparent;
+  border-radius: var(--radius-round);
+  background: none;
+  cursor: pointer;
+}
+.pa-avatar-choice:hover {
+  border-color: var(--pa-line-strong);
+  background: none;
+}
+.pa-avatar-choice:focus-visible {
+  outline: var(--border-2) solid var(--c-focus);
+  outline-offset: 2px;
+  box-shadow: var(--shadow-focus-visible);
+}
+.pa-avatar-chosen,
+.pa-avatar-chosen:hover {
+  border-color: var(--pa-brass);
+}
+
+/* Narrower than the supported screens (best effort, UI-006): one column. */
+@media (max-width: 1100px) {
+  .pa-account-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  main.pa-main.pa-account {
+    padding: var(--space-20) var(--space-14);
+  }
+  .pa-account-me {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pa-account-pair,
+  .pa-season-tiles,
+  .pa-season-tiles-ranked {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pa-account-line {
+    flex-wrap: wrap;
+  }
+}
+
+/* Spec 0156 -- the Account page's Discord panel: Discord's own blue button. */
+.pa-btn.pa-btn-discord {
+  border-color: var(--c-blue-49b);
+  background: var(--c-blue-49b);
+  color: var(--c-white);
+}
+.pa-btn.pa-btn-discord:hover,
+.pa-btn.pa-btn-discord:focus-visible {
+  border-color: var(--c-blue-59c);
+  background: var(--c-blue-41);
+  color: var(--c-white);
+}
+.pa-account-discord-who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+}

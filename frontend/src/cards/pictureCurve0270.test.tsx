@@ -8,6 +8,7 @@ import { fireEvent, render } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { appCss } from "../testing/test-css";
 import { CardPicture } from "./cardPicture";
 
 const sheet = (name: string) => readFileSync(join(__dirname, "..", "shell", name), "utf8");
@@ -20,7 +21,7 @@ const rule = (css: string, selector: string) => {
 describe("the card's curve", () => {
   it("is 4.3% of the width by 3.1% of the height, on the tiles and the close-up", () => {
     expect(sheet("base.css")).toContain("--pa-card-curve: 4.3% / 3.1%;");
-    const app = sheet("app.css");
+    const app = appCss();
     expect(rule(app, ".pa-card-art")).toContain("border-radius: var(--pa-card-curve);");
     expect(rule(app, ".pa-zoom-art")).toContain("border-radius: var(--pa-card-curve);");
     // Deck Depot's tiles no longer round by a fixed 8 pixels.

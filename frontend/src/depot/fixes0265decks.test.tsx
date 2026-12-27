@@ -15,6 +15,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY } from "../lobby/state";
 import { forgetKept } from "../early/kept";
+import { appCss } from "../testing/test-css";
 import { wordsOf } from "../testing/test-screen";
 
 vi.mock("../shell/LobbyConnection", () => ({
@@ -46,7 +47,7 @@ beforeEach(() => {
   forgetKept();
   vi.stubGlobal("matchMedia", () => ({ matches: false }));
   const style = document.createElement("style");
-  style.textContent = sheet("battlefield/colours.css") + sheet("shell/app.css");
+  style.textContent = sheet("battlefield/colours.css") + appCss();
   document.head.append(style);
 });
 afterEach(() => {

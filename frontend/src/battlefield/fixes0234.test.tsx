@@ -26,6 +26,7 @@ import { ChatPanel } from "../lobby/LobbyChat";
 import { EMPTY_LOBBY } from "../lobby/state";
 import { FitName } from "../ui/FitName";
 import { BeltMark } from "../hall/BeltMark";
+import { appCss } from "../testing/test-css";
 import { Avatar } from "../ui/avatars";
 
 const read = (path: string) =>
@@ -274,7 +275,7 @@ describe("F-0234-C · one button look on the pages and in the game chat", () => 
   it("the old slate button and the three leftover rules are gone", () => {
     expect(base).not.toMatch(/\.pa-button\b/);
     expect(game).not.toMatch(/\.pa-button\b/);
-    expect(read("shell/app.css")).not.toMatch(/\.pa-button\b/);
+    expect(appCss()).not.toMatch(/\.pa-button\b/);
   });
 
   it("the game chat's five buttons are the game's set: Send the gold, the rest outlined", () => {

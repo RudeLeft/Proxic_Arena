@@ -6,7 +6,7 @@
 //     code imports (the chat panel, the Belt mark, a fitted name, a face ...),
 //     read from the imports, so a new one is held without being named here, and
 //     the match's own words (MATCH_WORDS);
-//   - gamePart: the rules of a page sheet (frontend/src/shell/*.css) that style
+//   - gamePart: the rules of a page sheet (shell/*.css and the sheets app.css brings in) that style
 //     a piece of the game screen: the game's chat (.pa-chat*, .pa-react*,
 //     .pa-emoji*), the Belt mark, and anything named .gs- or .bf-;
 //   - ratchet: those rules are the lobby chat's look too, written before the
@@ -18,7 +18,7 @@
 //     colour list's entries and its CSS name rule, read once for every check.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
+import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -65,22 +65,30 @@ export function gamePart(text) {
     return out + blank(t.slice(last));
 }
 
-/** Spec 0262 (C-14): the page sheets, whole -- shell/*.css, the Hall's, report.css, adminReports.css, styles.css: [{ file, text }]. */
+/** Spec 0302: the sheets shell/app.css brings in, one a page folder, in its order. */
+function appParts(root) {
+    const text = readFileSync(join(root, "frontend", "src", "shell", "app.css"), "utf8");
+    return [...text.matchAll(/^@import "([^"]+)";/gm)].map((m) => posix.join("frontend/src/shell", m[1]));
+}
+
+/** Spec 0262 (C-14): the page sheets, whole -- shell/*.css, app.css's parts, the Hall's, report.css, adminReports.css, styles.css: [{ file, text }]. */
 export function pageSheets(root) {
     const shell = readdirSync(join(root, "frontend", "src", "shell"))
         .filter((n) => n.endsWith(".css"))
         .sort()
         .map((n) => `frontend/src/shell/${n}`);
-    return [...shell, "frontend/src/hall/hall.css", "frontend/src/hall/hallChips.css", "frontend/src/report/report.css", "frontend/src/admin/adminReports.css", "frontend/src/styles.css"].map((file) => ({
+    const own = ["hall/hall.css", "hall/hallChips.css", "report/report.css", "admin/adminReports.css", "styles.css"].map((n) => `frontend/src/${n}`);
+    return [...new Set([...shell, ...appParts(root), ...own])].map((file) => ({
         file,
         text: readFileSync(join(root, file), "utf8"),
     }));
 }
 
-/** The page sheets' game parts (shell/*.css only): [{ file, text }]. */
+/** The page sheets' game parts (shell/*.css and app.css's parts only): [{ file, text }]. */
 export function gameSheets(root) {
+    const parts = appParts(root);
     return pageSheets(root)
-        .filter((s) => s.file.startsWith("frontend/src/shell/"))
+        .filter((s) => s.file.startsWith("frontend/src/shell/") || parts.includes(s.file))
         .map((s) => ({ file: s.file, text: gamePart(s.text) }));
 }
 
@@ -160,9 +168,12 @@ export function scopeSelfTest() {
         if (!threw) bad(`colourEntries reads past "${v}"`);
     }
     const sheets = pageSheets(here).map((s) => s.file);
-    for (const need of ["frontend/src/shell/app.css", "frontend/src/shell/base.css", "frontend/src/report/report.css", "frontend/src/styles.css"])
-        if (!sheets.includes(need)) bad(`the page sheet ${need} is not read`);
-    if (gameSheets(here).some((s) => !s.file.startsWith("frontend/src/shell/"))) bad("gameSheets reads past shell/");
+    const parts = ["ui/ui.css", "cards/cards.css", "depot/depot.css", "lobby/lobby.css", "admin/admin.css", "account/account.css", "match/match.css", "shell/shell.css", "builder/builder.css"];
+    for (const need of ["shell/app.css", "shell/base.css", "report/report.css", "styles.css", ...parts])
+        if (!sheets.includes(`frontend/src/${need}`)) bad(`the page sheet ${need} is not read`);
+    const game = gameSheets(here).map((s) => s.file);
+    if (game.join() !== sheets.filter((f) => f.startsWith("frontend/src/shell/") || parts.includes(f.slice("frontend/src/".length))).join())
+        bad("gameSheets reads other sheets than shell/ and app.css's parts");
     const shared = sharedPieces(join(here, "frontend", "src"));
     for (const need of ["lobby/LobbyChat.tsx", "hall/BeltMark.tsx", ...MATCH_WORDS, "ui/FitName.tsx"])
         if (!shared.includes(need)) bad(`${need} is drawn by the game but not read`);

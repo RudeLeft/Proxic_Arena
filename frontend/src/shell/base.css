@@ -1,6 +1,6 @@
 /* The basics every page shares, Sign in included — PHASE_07 Part X and
  * the UI design canvas: colours, type, the header, fields, buttons,
- * notices and the sign-in page. Everything else is in app.css, which is
+ * notices and the sign-in page. Everything else is in app.css's sheets,
  * loaded only with the signed-in pages (owner 2026-10-24: a stranger
  * gets the sign-in screen and nothing else). The display face is
  * declared once, in styles.css (P11-E14). */
@@ -205,7 +205,7 @@ main.pa-main.pa-frame {
   margin-right: auto;
 }
 /* One title row: the same height and the same 24 px to the first box on
-   every page (the Hall's and Admin's rows add their own 20 px gap: hall/hall.css, app.css). */
+   every page (the Hall's and Admin's rows add their own 20 px gap: hall/hall.css, admin/admin.css). */
 .pa-frame .pa-page-head {
   margin-bottom: var(--space-24);
   padding-bottom: var(--space-16);

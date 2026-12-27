@@ -1,11 +1,29 @@
-// Tests only (jsdom). Spec 0130 step 8c: jsdom 31 keeps an element's inline
+// Tests only. The signed-in pages' sheets as one text (spec 0302), and inline
+// styles as jsdom gives them back. Spec 0130 step 8c: jsdom 31 keeps an element's inline
 // style the way a browser does (CSSOM): numbers to six significant digits, a
 // bare 0 length as "0px", -0 as 0, colours as rgb(), a shadow's colour first.
 // Our code hands the browser raw strings (a keyframe's transform, a
 // placement() worked out in full precision); a test that compares one with
 // what an element's style now says must first put it through the same door.
 
+import { readFileSync } from "node:fs";
+import { join, posix } from "node:path";
 import { expect } from "vitest";
+
+const SRC = join(__dirname, "..");
+const APP = readFileSync(join(SRC, "shell/app.css"), "utf8");
+
+/** Spec 0302 -- shell/app.css and the sheets it brings in, in its order: paths under src/. */
+export const APP_SHEETS: readonly string[] = [
+  "shell/app.css",
+  ...[...APP.matchAll(/^@import "([^"]+)";/gm)].map((m) => posix.join("shell", m[1]!)),
+];
+
+/** The signed-in pages' look as the browser has it: every sheet of APP_SHEETS, the import lines left out. */
+export const appCss = (): string =>
+  APP_SHEETS.map((file) =>
+    readFileSync(join(SRC, file), "utf8").replace(/^@import .*$/gm, ""),
+  ).join("\n");
 
 /** [value] as an element's inline [property] gives it back. */
 export function styled(property: string, value: unknown): string {

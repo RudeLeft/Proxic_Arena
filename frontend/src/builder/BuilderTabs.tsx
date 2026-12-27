@@ -19,7 +19,7 @@ import { counted } from "../base/words";
 import type { WorkingSummary } from "./workingDecks";
 
 /** The narrowest a tab gets with the gap after it; the room the two buttons keep; and
- *  what the open tab, which keeps its whole name, may be wider (app.css, .pa-db-tab). */
+ *  what the open tab, which keeps its whole name, may be wider (builder.css, .pa-db-tab). */
 const TAB_MIN = 124;
 const BUTTONS = 100;
 const OPEN_MORE = 220;

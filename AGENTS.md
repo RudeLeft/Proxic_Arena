@@ -711,7 +711,8 @@ Release-blocking. Treat every rule here as security, not presentation.
   `font:` shorthand. Since spec 0238 the gate also reads every shared piece the game draws
   and `oklch()`, `hwb()`, `lab()`, `lch()` and `color()`. Since spec 0260
   part 2 (spec 0259 item 2's leftover, Decision 125) every colour in the page sheets (`shell/*.css`,
-  `report.css`, `styles.css`) is gated, not counted: every rule names a
+  the page folders' sheets that `shell/app.css` brings in, `report.css`,
+  `styles.css`) is gated, not counted: every rule names a
   colour from the list, a page's own `--pa-*` name holds a `var(--c-…)`, and
   the pages' own colours are named in the palette at their exact values;
   `ci/page-looks.json` no longer counts colours. Since spec 0260 part 2c the
@@ -976,7 +977,8 @@ Release-blocking. Treat every rule here as security, not presentation.
   pieces (their older shadows, border widths, weights and line heights
   counted in `ci/page-looks.json`, only shrinking).
   Since spec 0259 (Decision 125, item 2) every corner radius in the page
-  sheets (`shell/*.css`, `report.css`, `styles.css`) is gated, not counted:
+  sheets (`shell/*.css`, the page folders' sheets that `shell/app.css` brings in, `report.css`,
+  `styles.css`) is gated, not counted:
   named `var(--radius-…)` from the list (`pageCornerFaults`). Since spec 0260
   part 2 (spec 0259 item 2's leftover, Decision 125) every spacing in the page sheets is gated the same
   way: named `var(--space-…)` from the list (`pageSpacingFaults`), and a list
