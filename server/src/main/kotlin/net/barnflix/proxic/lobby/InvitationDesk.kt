@@ -46,24 +46,6 @@ class InvitationDesk(
         return online ?: nameOf(userId)?.let { PresenceEntry(userId, it) }
     }
 
-    /**
-     * Holds the seat, or null when the room closed meanwhile: what a closing
-     * room ends is what it finds, so an offer kept after that would stay.
-     */
-    private fun offer(
-        host: UUID,
-        roomId: UUID,
-        player: UUID,
-        asked: Boolean = false,
-    ): OfferResult? {
-        val result = invitations.offer(host, roomId, player, asked)
-        if (result !is OfferResult.Sent || rooms.find(roomId)?.status?.let { it != RoomStatus.CLOSED } == true) {
-            return result
-        }
-        invitations.forgetRoom(roomId)
-        return null
-    }
-
     /** Tell both sides that [invitation] is over, and why. */
     suspend fun end(
         invitation: Invitation,
@@ -145,7 +127,7 @@ class InvitationDesk(
         if (refusal != null) return reply(errorMessage(refusal.first, refusal.second))
 
         val target = hub.entryFor(targetId)!!
-        when (offer(me, room!!.roomId, targetId)) {
+        when (invitations.offerIn(rooms, me, room!!.roomId, targetId)) {
             null -> {
                 reply(errorMessage("ROOM_HOST_REQUIRED", "Open a room first."))
             }
@@ -221,7 +203,7 @@ class InvitationDesk(
             }
         if (refusal != null) return reply(errorMessage(refusal.first, refusal.second))
 
-        when (offer(room!!.hostUserId, roomId, me, asked = true)) {
+        when (invitations.offerIn(rooms, room!!.hostUserId, roomId, me, asked = true)) {
             null -> {
                 reply(errorMessage("ROOM_NOT_OPEN", "That room is not taking players."))
             }
@@ -287,7 +269,7 @@ class InvitationDesk(
                 // back -- the host sent another meanwhile, or somebody
                 // else invited the player -- both sides are told it ended,
                 // rather than it vanishing (2026-10-24 review).
-                val back = offer(held.fromUserId, held.roomId, held.toUserId, held.asked)
+                val back = invitations.offerIn(rooms, held.fromUserId, held.roomId, held.toUserId, held.asked)
                 when (back) {
                     null -> end(held, InvitationEnd.ROOM_CLOSED)
                     is OfferResult.Sent -> Unit
@@ -302,4 +284,23 @@ class InvitationDesk(
             }
         }
     }
+}
+
+/**
+ * Holds the seat, or null when the room closed meanwhile: what a closing
+ * room ends is what it finds, so an offer kept after that would stay.
+ */
+private fun Invitations.offerIn(
+    rooms: RoomService,
+    host: UUID,
+    roomId: UUID,
+    player: UUID,
+    asked: Boolean = false,
+): OfferResult? {
+    val result = offer(host, roomId, player, asked)
+    if (result !is OfferResult.Sent || rooms.find(roomId)?.status?.let { it != RoomStatus.CLOSED } == true) {
+        return result
+    }
+    forgetRoom(roomId)
+    return null
 }

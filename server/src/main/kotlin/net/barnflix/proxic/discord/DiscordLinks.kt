@@ -100,8 +100,7 @@ class DiscordLinks(
         }
 
     /** Every link, by Discord account (read on the Discord thread). Throws when the database does not answer. */
-    fun all(): Map<String, UUID> =
-        byDiscord ?: synchronized(lock) { read().also { byDiscord = it } }
+    fun all(): Map<String, UUID> = byDiscord ?: synchronized(lock) { read().also { byDiscord = it } }
 
     private fun read(): Map<String, UUID> =
         dataSource.connection.use { connection ->

@@ -477,7 +477,7 @@ class PictureCopyTest {
             val until = System.nanoTime() + Duration.ofSeconds(20).toNanos()
             while (pictures.requests("/png/") == 0) check(System.nanoTime() < until) { "nobody looked" }
             Thread.sleep(500)
-            assertEquals("here", server.ask("/api/other", waitMs = 10_000).body.lines().first { it == "here" })
+            assertTrue("here" in server.ask("/api/other", waitMs = 10_000).body)
             fetched.countDown()
             assertEquals(setOf(302), looks.map { it.get(60, TimeUnit.SECONDS) }.toSet())
         }

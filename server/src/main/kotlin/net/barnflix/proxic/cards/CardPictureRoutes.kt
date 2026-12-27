@@ -29,7 +29,7 @@ fun Route.cardPictureRoutes(copy: PictureCopy) {
                 ?.toIntOrNull()
                 ?.takeIf { it in 0..MAX_FACE } ?: 0
         val size = call.request.queryParameters["size"]
-        val found = id?.let { copy.opened(it, face) }
+        val found = id?.let { copy.firstLooks.opened(it, face) }
         val copied = (found as? PictureCopy.LookResult.Copied)?.face
         val sha = if (size == "crop") copied?.cropSha else copied?.fullSha
         if (sha == null) {

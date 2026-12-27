@@ -111,13 +111,13 @@ class ScryfallTest {
     @Test
     fun `a download that goes silent half way is given up`() {
         val into = File("build/test-card-list/silent.json")
-        silentAfter("HTTP/1.1 200 OK|Content-Length: 1000||half of it") { it, url -> it.download(url, into) }
-        silentAfter("HTTP/1.1 200 OK|Transfer-Encoding: chunked||4|half|") { it, url -> it.download(url, into) }
+        silentAfter("HTTP/1.1 200 OK|Content-Length: 1000||half of it") { site, url -> site.download(url, into) }
+        silentAfter("HTTP/1.1 200 OK|Transfer-Encoding: chunked||4|half|") { site, url -> site.download(url, into) }
     }
 
     @Test
     fun `a text that goes silent half way is given up`() {
-        silentAfter("HTTP/1.1 200 OK|Content-Length: 1000||half of it") { it, url -> it.text(url) }
+        silentAfter("HTTP/1.1 200 OK|Content-Length: 1000||half of it") { site, url -> site.text(url) }
     }
 
     private companion object {

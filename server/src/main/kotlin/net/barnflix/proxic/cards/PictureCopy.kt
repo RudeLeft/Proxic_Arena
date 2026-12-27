@@ -66,15 +66,13 @@ class PictureCopy(
     private val running = AtomicBoolean(false)
     private val again = AtomicBoolean(false)
     private val halt = AtomicBoolean(false)
-    private val inFlight = ConcurrentHashMap<UUID, CompletableFuture<Unit>>()
     private val scheduler = Executors.newSingleThreadScheduledExecutor { thread(it, "proxic-picture-copy") }
     private val workers: ExecutorService =
         Executors.newFixedThreadPool(
             downloads,
         ) { thread(it, "proxic-picture-fetch") }
 
-    // First looks share the fill's download count: a page of uncopied cards queues, never a thread per card.
-    private val looks: ExecutorService = Executors.newFixedThreadPool(downloads) { thread(it, "proxic-picture-look") }
+    val firstLooks = FirstLooks(store, copier, downloads)
 
     @Volatile private var cached: Pair<Instant, PictureCounts>? = null
 
@@ -111,7 +109,7 @@ class PictureCopy(
         halt.set(true)
         scheduler.shutdownNow()
         workers.shutdownNow()
-        looks.shutdownNow()
+        firstLooks.close()
     }
 
     /**
@@ -128,71 +126,19 @@ class PictureCopy(
             return run().also { lastRun = it }
         } catch (e: Exception) {
             log.warnCoded("PICTURE_COPY_FAILED", "picture copy run failed", e)
-            return brokeOff().also { lastRun = it }
+            val retry = if (halt.get()) null else clock().plus(PAUSE).also { start(PAUSE.seconds) }
+            return brokenOff(progress, retry).also { lastRun = it }
         } finally {
             progress = null
             running.set(false)
         }
     }
 
-    /** A run that threw: the printing it was at could not be copied, and the copy tries again after a pause. */
-    private fun brokeOff(): PictureRunEnd {
-        val run = progress
-        val stopped = halt.get()
-        val retry = if (stopped) null else clock().plus(PAUSE).also { start(PAUSE.seconds) }
-        return PictureRunEnd(
-            stopped = stopped,
-            failed = (run?.failures ?: 0) + 1,
-            problem = "the copy broke off",
-            retryAt = retry,
-            copiedNew = run?.copiedNew ?: 0,
-            replaced = run?.replaced ?: 0,
-        )
-    }
-
-    /** [opened], for a caller that has a thread of its own to wait on. */
+    /** [FirstLooks.opened], for a caller that has a thread of its own to wait on. */
     fun look(
         printingId: UUID,
         face: Int,
-    ): LookResult = runBlocking { opened(printingId, face) }
-
-    /**
-     * First look (Decision 140 Q4): the face's copied pictures, fetched and
-     * made now when the copy has none yet; or that the list does not know the
-     * printing, Scryfall has no picture for it (or for that face), or it could
-     * not be copied. Holds no thread while it waits for the pictures.
-     */
-    suspend fun opened(
-        printingId: UUID,
-        face: Int,
-    ): LookResult {
-        slowWork { store.copied(printingId, face) }?.let { return LookResult.Copied(it) }
-        val work =
-            when (val found = slowWork { store.printing(printingId) }) {
-                PictureCopyStore.NotInList -> return LookResult.NotInList
-                PictureCopyStore.NoPicture -> return LookResult.NoPicture
-                is PictureCopyStore.ToCopy -> found.work
-            }
-        if (work.faces.none { it.face == face }) return LookResult.NoPicture
-        val future =
-            inFlight.computeIfAbsent(printingId) {
-                CompletableFuture.supplyAsync({ copier.copy(work, LOOK) }, looks).whenComplete { _, _ ->
-                    inFlight.remove(printingId)
-                }
-            }
-        // Through a Deferred: a page that leaves stops waiting, and the copy goes on for the others.
-        val failure =
-            runCatching { withTimeout(LOOK_MILLIS) { future.asDeferred().await() } }.exceptionOrNull()
-        failure?.let {
-            log.warnCoded(
-                "PICTURE_COPY_FAILED",
-                "first look at {} not copied: {}",
-                printingId,
-                it.toString(),
-            )
-        }
-        return slowWork { store.copied(printingId, face) }?.let { LookResult.Copied(it) } ?: LookResult.Failed
-    }
+    ): LookResult = runBlocking { firstLooks.opened(printingId, face) }
 
     /** The Admin page's panel (Canvas 73 q3 A, Canvas 75 q4 A); first looks counted since [since]. */
     fun view(since: Instant): PictureCopyView {
@@ -362,11 +308,10 @@ class PictureCopy(
         private val COUNTS_FOR: Duration = Duration.ofSeconds(5)
         private const val BURST = 10
         private const val FIRST_RUN_SECONDS = 30L
-        private const val LOOK_MILLIS = 60_000L
         val PAUSE: Duration = Duration.ofMinutes(10)
         val RETRY: Duration = Duration.ofHours(1)
 
-        private fun thread(
+        internal fun thread(
             runnable: Runnable,
             name: String,
         ) = Thread(runnable, name).apply {
@@ -506,6 +451,80 @@ data class PictureRunEnd(
     val copiedNew: Int = 0,
     val replaced: Int = 0,
 )
+
+/** The end of a [run] that threw at a printing it could not copy; stopped when there is no [retry]. */
+private fun brokenOff(
+    run: PictureRun?,
+    retry: Instant?,
+) = PictureRunEnd(
+    stopped = retry == null,
+    failed = (run?.failures ?: 0) + 1,
+    problem = "the copy broke off",
+    retryAt = retry,
+    copiedNew = run?.copiedNew ?: 0,
+    replaced = run?.replaced ?: 0,
+)
+
+/** Pictures somebody opens before the fill has reached them (for [PictureCopy]). */
+class FirstLooks internal constructor(
+    private val store: PictureCopyStore,
+    private val copier: PictureCopier,
+    downloads: Int,
+) {
+    private val log = LoggerFactory.getLogger(PictureCopy::class.java)
+    private val inFlight = ConcurrentHashMap<UUID, CompletableFuture<Unit>>()
+
+    // The fill's download count: a page of uncopied cards queues, never a thread per card.
+    private val looks: ExecutorService =
+        Executors.newFixedThreadPool(downloads) { PictureCopy.thread(it, "proxic-picture-look") }
+
+    fun close() {
+        looks.shutdownNow()
+    }
+
+    /**
+     * First look (Decision 140 Q4): the face's copied pictures, fetched and
+     * made now when the copy has none yet; or that the list does not know the
+     * printing, Scryfall has no picture for it (or for that face), or it could
+     * not be copied. Holds no thread while it waits for the pictures.
+     */
+    suspend fun opened(
+        printingId: UUID,
+        face: Int,
+    ): PictureCopy.LookResult {
+        slowWork { store.copied(printingId, face) }?.let { return PictureCopy.LookResult.Copied(it) }
+        val work =
+            when (val found = slowWork { store.printing(printingId) }) {
+                PictureCopyStore.NotInList -> return PictureCopy.LookResult.NotInList
+                PictureCopyStore.NoPicture -> return PictureCopy.LookResult.NoPicture
+                is PictureCopyStore.ToCopy -> found.work
+            }
+        if (work.faces.none { it.face == face }) return PictureCopy.LookResult.NoPicture
+        val future =
+            inFlight.computeIfAbsent(printingId) {
+                CompletableFuture.supplyAsync({ copier.copy(work, PictureCopy.LOOK) }, looks).whenComplete { _, _ ->
+                    inFlight.remove(printingId)
+                }
+            }
+        // Through a Deferred: a page that leaves stops waiting, and the copy goes on for the others.
+        val failure =
+            runCatching { withTimeout(LOOK_MILLIS) { future.asDeferred().await() } }.exceptionOrNull()
+        failure?.let {
+            log.warnCoded(
+                "PICTURE_COPY_FAILED",
+                "first look at {} not copied: {}",
+                printingId,
+                it.toString(),
+            )
+        }
+        return slowWork { store.copied(printingId, face) }?.let { PictureCopy.LookResult.Copied(it) }
+            ?: PictureCopy.LookResult.Failed
+    }
+
+    private companion object {
+        const val LOOK_MILLIS = 60_000L
+    }
+}
 
 /** Fetches, makes, places and records one printing's pictures (for [PictureCopy]). */
 internal class PictureCopier(

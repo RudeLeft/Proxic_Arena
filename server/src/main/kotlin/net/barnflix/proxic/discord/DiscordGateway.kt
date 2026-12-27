@@ -124,7 +124,15 @@ class DiscordGateway(
         val uri = URI.create("$base${if (base.contains('?')) "&" else "?"}v=10&encoding=json")
         socket = null
         heartbeat?.cancel(false)
-        heartbeat = scheduler.schedule({ silent(mine) }, helloWait.toMillis(), TimeUnit.MILLISECONDS)
+        // No hello in time: given up, and tried again as any lost connection.
+        val silent =
+            Runnable {
+                if (mine == generation.get()) {
+                    socket?.abort()
+                    lost(mine, "The live connection to Discord did not open.", resumable = false)
+                }
+            }
+        heartbeat = scheduler.schedule(silent, helloWait.toMillis(), TimeUnit.MILLISECONDS)
         client
             .newWebSocketBuilder()
             .buildAsync(uri, Listener(mine, resume && sessionId != null))
@@ -138,13 +146,6 @@ class DiscordGateway(
                     if (mine != generation.get()) ws.abort()
                 }
             }
-    }
-
-    /** No hello in time: given up, and tried again as any lost connection. */
-    private fun silent(of: Long) {
-        if (of != generation.get()) return
-        socket?.abort()
-        lost(of, "The live connection to Discord did not open.", resumable = false)
     }
 
     /** The connection ended: the list is no longer live; try again after a wait. */

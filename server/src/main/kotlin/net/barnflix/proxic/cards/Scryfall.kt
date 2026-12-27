@@ -181,7 +181,7 @@ class Scryfall(
         api: Boolean,
         handler: HttpResponse.BodyHandler<T>,
     ): HttpResponse<T> {
-        val request = request(url, api)
+        val request = request(url)
         repeat(TRIES) {
             gate.beforeRequest(api)
             val response = send(request, handler)
@@ -222,10 +222,7 @@ class Scryfall(
         return if (scryfall) "Scryfall" else host
     }
 
-    private fun request(
-        url: String,
-        api: Boolean,
-    ): HttpRequest =
+    private fun request(url: String): HttpRequest =
         try {
             HttpRequest
                 .newBuilder(URI.create(url))
@@ -244,18 +241,19 @@ class Scryfall(
     ): HttpResponse<T> {
         // The request's own time limit ends when the headers are in; this one holds until a text answer is whole.
         val answer = client.sendAsync(request, handler)
-        try {
-            return answer.get(patience.text.toMillis(), TimeUnit.MILLISECONDS)
-        } catch (e: InterruptedException) {
-            answer.cancel(true)
-            Thread.currentThread().interrupt()
-            throw SourceFailed("the check was interrupted").apply { initCause(e) }
-        } catch (e: ExecutionException) {
-            throw SourceFailed("${who(request)} didn't answer").apply { initCause(e.cause) }
-        } catch (e: TimeoutException) {
-            answer.cancel(true)
-            throw SourceFailed("${who(request)} didn't answer").apply { initCause(e) }
-        }
+        val failure =
+            try {
+                return answer.get(patience.text.toMillis(), TimeUnit.MILLISECONDS)
+            } catch (e: InterruptedException) {
+                Thread.currentThread().interrupt()
+                SourceFailed("the check was interrupted").apply { initCause(e) }
+            } catch (e: ExecutionException) {
+                SourceFailed("${who(request)} didn't answer").apply { initCause(e.cause) }
+            } catch (e: TimeoutException) {
+                SourceFailed("${who(request)} didn't answer").apply { initCause(e) }
+            }
+        answer.cancel(true)
+        throw failure
     }
 
     private fun json(response: HttpResponse<String>): JsonObject =
