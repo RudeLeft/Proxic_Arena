@@ -274,16 +274,24 @@ class HallNumbersTest {
     // --- concessions, and games from before ---------------------------------
 
     private val everything =
-        HallNumbers(60, 20, 45, 1, 19, 25, 6, 12, 3, 1, -15)
+        HallNumbers(60, 20, 45, 1, 0, 25, 6, 12, 3, 1, -15)
+
+    /** Won by poison, and by an empty library: between them they earn all ten and set all seven. */
+    private fun bothWays(conceded: String?) =
+        view(
+            game(rude = everything, conceded = conceded, lossReason = "Poisoned"),
+            game(rude = everything, conceded = conceded, lossReason = "Milled"),
+        )
 
     @Test
     fun `F-0136-C a game ended by a concession earns none of the ten and sets none of the seven`() {
-        val hall = view(game(rude = everything, conceded = "Ash", lossReason = null))
+        val hall = bothWays(conceded = "Ash")
         for (key in KEYS) assertFalse(hall.has("RudeLeft", key), "a concession earned $key")
         for (key in RECORDS) assertNull(hall.record(key), "a concession set $key")
-        // The same numbers, played out, earn them (the test can fail).
-        val played = view(game(rude = everything.copy(lifeLost = 0), lossReason = "Poisoned"))
-        assertTrue(played.has("RudeLeft", "haymaker") && played.has("RudeLeft", "flawless"))
+        // The same games, played out, earn every one (the test can fail).
+        val played = bothWays(conceded = null)
+        for (key in KEYS) assertTrue(played.has("RudeLeft", key), "played out, $key was not earned")
+        for (key in RECORDS) assertEquals("RudeLeft", played.record(key)?.first, "played out, $key was not set")
         assertEquals("RudeLeft" to 60, played.record("damage-game"))
     }
 

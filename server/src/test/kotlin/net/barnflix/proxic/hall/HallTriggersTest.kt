@@ -98,8 +98,9 @@ class HallTriggersTest {
             val now = Instant.now()
             val monthStart = now.atZone(java.time.ZoneId.systemDefault()).toLocalDate().withDayOfMonth(1)
             val since = monthStart.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant()
-            val span = Duration.between(since, now).minusMinutes(2)
-            HallSeed.games(source, players, decks, 45, until = now.minusSeconds(60), span = span)
+            // A share of the time gone, so it holds in a month's first minutes too.
+            val gone = Duration.between(since, now)
+            HallSeed.games(source, players, decks, 45, until = now.minus(gone.dividedBy(20)), span = gone.dividedBy(2))
         }
     }
 

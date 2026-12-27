@@ -105,7 +105,8 @@ test("the holder is reminded in the lobby one day before the Belt is due, and no
 
   dueIn = 1.5 * DAY;
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Players" }).first()).toBeVisible();
+  // The Belt's date is on the page, so a reminder would be too.
+  await expect(page.locator(".pa-around-belt")).toContainText("defend by");
   await expect(reminder).toHaveCount(0);
 });
 
