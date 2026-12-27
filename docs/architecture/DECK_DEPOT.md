@@ -194,7 +194,7 @@ PDF of the deck at real card size, by the Windows Deck Builder's print rules (ni
 player, from their own working deck or Depot deck or one shared with them (every player since
 Gate A, spec 0282). The server fetches each exact printing's Scryfall PNG through its own Scryfall
 client and pace, caches it in `<data>/temp/print-png` (fetched again when older than Scryfall's
-stamp), and writes the PDF with its own small writer (`deck/ProxyPdf.kt`, no library) into
+stamp), and writes the PDF with its own small writer (`deck/print/ProxyPdf.kt`, no library) into
 `<data>/temp/print-pdf`; the daily clean-up removes both after a day (`UploadCleanup`). One job per
 player; Cancel or closing the window removes its partial files. Routes: `POST /api/print/plan`,
 `POST /api/print/jobs`, `GET` / `DELETE /api/print/jobs/{id}`, `GET /api/print/jobs/{id}/pdf`.

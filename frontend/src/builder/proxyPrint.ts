@@ -4,7 +4,7 @@
 // UI-free. The server reads the deck (a working deck's lines as the page
 // holds them, or a Deck Depot deck with the printings picked for this PDF),
 // counts what each set of ticks prints, makes the PDF and keeps it until the
-// daily clean-up (server deck/ProxyRoutes.kt).
+// daily clean-up (server deck/print/ProxyRoutes.kt).
 
 import { apiFetch } from "../account/auth";
 import { asJson, type WorkingLine } from "./workingDecks";

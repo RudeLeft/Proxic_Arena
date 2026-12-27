@@ -1,4 +1,4 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.print
 
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.base.warnCoded

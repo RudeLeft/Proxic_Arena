@@ -6,7 +6,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.application
 import net.barnflix.proxic.base.SweptFolder
 import net.barnflix.proxic.base.warnCoded
-import net.barnflix.proxic.deck.ProxyPrints
+import net.barnflix.proxic.deck.print.ProxyPrints
 import org.slf4j.Logger
 import java.io.File
 import java.nio.file.Path

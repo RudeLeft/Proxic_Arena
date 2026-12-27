@@ -1,4 +1,4 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.print
 
 import io.ktor.http.ContentDisposition
 import io.ktor.http.ContentType
@@ -19,6 +19,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.auth.Role
+import net.barnflix.proxic.deck.DeckAccess
+import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.builder.WorkingDecks
 import net.barnflix.proxic.deck.builder.WorkingLine
 import net.barnflix.proxic.deck.builder.notFound

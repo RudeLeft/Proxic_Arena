@@ -1,4 +1,4 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.print
 
 import java.io.BufferedOutputStream
 import java.io.File
