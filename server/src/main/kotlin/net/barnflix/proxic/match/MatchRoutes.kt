@@ -15,6 +15,8 @@ import net.barnflix.proxic.LogContext
 import net.barnflix.proxic.PRINCIPAL_KEY
 import net.barnflix.proxic.deck.respondPicture
 import net.barnflix.proxic.respondError
+import net.barnflix.proxic.warnCoded
+import org.slf4j.LoggerFactory
 import java.util.UUID
 
 // Match routes — PHASE_06 §6.10, §6.11, §6.114.
@@ -133,8 +135,12 @@ fun Route.matchRoutes(
                     // they would have to refresh to find out a
                     // match had started. Found by the audit that
                     // followed the "leave room" bug.
-                    rooms?.find(result.match.roomId)?.let { roomAnnouncer.roomChanged(it) }
-                    matchAnnouncer.matchChanged(result.match, null, null)
+                    // The match is launched already: news that cannot be
+                    // sent must not keep its game from starting.
+                    tellOrLog(result.match) {
+                        rooms?.find(result.match.roomId)?.let { roomAnnouncer.roomChanged(it) }
+                    }
+                    tellOrLog(result.match) { matchAnnouncer.matchChanged(result.match, null, null) }
 
                     // §6.17 — the answer is LAUNCHING. Forge starts
                     // behind it, and the match becomes RUNNING when
@@ -224,10 +230,21 @@ fun Route.matchRoutes(
     }
 }
 
+private val log = LoggerFactory.getLogger("net.barnflix.proxic.match.MatchRoutes")
+
+private suspend fun tellOrLog(
+    match: Match,
+    tell: suspend () -> Unit,
+) {
+    runCatching { tell() }.onFailure {
+        val id = match.matchId
+        log.warnCoded("MESSAGE_NOT_DELIVERED", "match $id: its launch was not told", it, match = id)
+    }
+}
+
 /**
- * Spec 0047 — watch a room's game: the lobby's Watch button. The match it
- * is playing, if its room lets people watch and the game is on here; a
- * player is sent to their own game instead (409).
+ * Watch a room's game: the game it is playing, if it is on here. A player
+ * of that game is sent to their own page instead (409).
  */
 private fun Route.watchRoute(
     matches: MatchStore,

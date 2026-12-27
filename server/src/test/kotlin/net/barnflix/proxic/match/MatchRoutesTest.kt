@@ -12,6 +12,14 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
+import io.ktor.serialization.kotlinx.json.json
+import io.ktor.server.application.ApplicationCallPipeline
+import io.ktor.server.application.call
+import io.ktor.server.application.install
+import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.server.plugins.statuspages.StatusPages
+import io.ktor.server.response.respond
+import io.ktor.server.routing.routing
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
@@ -22,11 +30,13 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.Database
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.PRINCIPAL_KEY
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.CSRF_COOKIE
 import net.barnflix.proxic.auth.CSRF_HEADER
+import net.barnflix.proxic.auth.Principal
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
 import net.barnflix.proxic.createUser
@@ -39,8 +49,11 @@ import net.barnflix.proxic.room.DeckCheck
 import net.barnflix.proxic.room.DeckVerdict
 import net.barnflix.proxic.room.MatchSetupService
 import net.barnflix.proxic.room.PrepareResult
+import net.barnflix.proxic.room.Room
+import net.barnflix.proxic.room.RoomAnnouncer
 import net.barnflix.proxic.room.RoomResult
 import net.barnflix.proxic.room.RoomService
+import net.barnflix.proxic.room.SilentAnnouncer
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.util.UUID
@@ -309,6 +322,52 @@ class MatchRoutesTest {
             val match = json.parseToJsonElement(response.bodyAsText()).jsonObject["match"]!!.jsonObject
             assertEquals("LAUNCHING", match["status"]!!.jsonPrimitive.content)
             assertEquals(2, match["participants"]!!.jsonArray.size)
+        }
+
+    /** The match is launched already, so its game starts whatever the telling does. */
+    @Test
+    fun `a launch whose news cannot be sent still starts the game`() =
+        testApplication {
+            val setupId = preparedSetup()
+            val host = Accounts(source()).findByName("RudeLeft")!!
+            val begun = mutableListOf<Match>()
+            val told = mutableListOf<MatchStatus>()
+            val rooms = RoomService(source(), DeckAuthorization(source()))
+            val brokenRoom =
+                object : RoomAnnouncer by SilentAnnouncer {
+                    override suspend fun roomChanged(room: Room) = error("the room list could not be read")
+                }
+            application {
+                install(ContentNegotiation) { json() }
+                install(StatusPages) {
+                    exception<Throwable> { call, _ -> call.respond(HttpStatusCode.InternalServerError) }
+                }
+                intercept(ApplicationCallPipeline.Plugins) {
+                    call.attributes.put(PRINCIPAL_KEY, Principal(host, UUID.randomUUID()))
+                }
+                routing {
+                    matchRoutes(
+                        MatchLauncher(source(), DeckAuthorization(source())),
+                        MatchStore(source()),
+                        starter = { begun += it },
+                        rooms = rooms,
+                        roomAnnouncer = brokenRoom,
+                        matchAnnouncer = { match, _, _, _ ->
+                            told += match.status
+                            error("nor the match")
+                        },
+                    )
+                }
+            }
+            val answer =
+                client.post("/matches") {
+                    contentType(ContentType.Application.Json)
+                    setBody("""{"setupId":"$setupId"}""")
+                }
+
+            assertEquals(HttpStatusCode.Created, answer.status)
+            assertEquals(1, begun.size)
+            assertEquals(listOf(MatchStatus.LAUNCHING), told, "one that fails does not stop the other")
         }
 
     /** §6.11 — a participant who is not the host cannot start it. */
