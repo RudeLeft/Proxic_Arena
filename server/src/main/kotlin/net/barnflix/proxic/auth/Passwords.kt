@@ -1,0 +1,104 @@
+package net.barnflix.proxic.auth
+
+import java.sql.Connection
+import java.util.UUID
+
+// Checking and saving an account's password.
+
+// Outside [Accounts] because detekt counts its functions; it needs nothing private.
+
+/**
+ * The Account page's "current password" (§3.35): whether [password] is
+ * [userId]'s, for an active account. Takes the same time whether or not the account exists.
+ */
+fun Accounts.passwordMatches(
+    userId: UUID,
+    password: String,
+): Boolean {
+    val row =
+        dataSource.connection.use { connection ->
+            connection
+                .prepareStatement("SELECT password_hash, status FROM app_user WHERE user_id = ?")
+                .use {
+                    it.setObject(1, userId)
+                    it.executeQuery().use { rows ->
+                        if (rows.next()) rows.getString(1) to rows.getString(2) else null
+                    }
+                }
+        }
+    // Spec 0241: checked with no connection held, as [Accounts.verifiedUser] does.
+    val storedHash = row?.first ?: dummyHash
+    val matches = PasswordHasher.verify(password, storedHash)
+    if (row == null || !matches || row.second != AccountStatus.ACTIVE.name) return false
+    if (PasswordHasher.needsRehash(storedHash)) rehash(userId, storedHash, password)
+    return true
+}
+
+/**
+ * The one PASSWORD_CHANGED for every path (the Account page, a reset link,
+ * arena-admin), once it is saved; the Account page logged a second until
+ * 2026-11-04.
+ */
+internal fun Accounts.passwordChanged(
+    userId: UUID,
+    email: String?,
+    sessionsRevoked: Int,
+) = log.authEvent(
+    AuthEvent.PASSWORD_CHANGED,
+    AuthResult.SUCCESS,
+    account = email,
+    userId = userId,
+    detail = "sessionsRevoked=$sessionsRevoked",
+)
+
+/**
+ * §3.105 -- the same password stored again at today's cost, only while
+ * [old] is still what is stored: changed meanwhile, the new one stands.
+ */
+internal fun Accounts.rehash(
+    userId: UUID,
+    old: String,
+    password: String,
+) {
+    val hash = PasswordHasher.hash(password)
+    dataSource.connection.use { connection ->
+        connection
+            .prepareStatement(
+                "UPDATE app_user SET password_hash = ? WHERE user_id = ? AND password_hash = ?",
+            ).use {
+                it.setString(1, hash)
+                it.setObject(2, userId)
+                it.setString(3, old)
+                it.executeUpdate()
+            }
+    }
+}
+
+/**
+ * A new password and everything that ends with it, on the caller's
+ * transaction: any reset link still out (spec 0026)
+ * and every session (§3.36). Returns the sessions ended.
+ */
+internal fun savePassword(
+    connection: Connection,
+    userId: UUID,
+    hash: String,
+): Int {
+    connection
+        .prepareStatement(
+            "UPDATE app_user SET password_hash = ?, password_changed_at = now() WHERE user_id = ?",
+        ).use {
+            it.setString(1, hash)
+            it.setObject(2, userId)
+            it.executeUpdate()
+        }
+    connection
+        .prepareStatement(
+            "UPDATE password_reset SET cancelled_at = now() " +
+                "WHERE user_id = ? AND used_at IS NULL AND cancelled_at IS NULL",
+        ).use {
+            it.setObject(1, userId)
+            it.executeUpdate()
+        }
+    return revokeAllFor(connection, userId)
+}

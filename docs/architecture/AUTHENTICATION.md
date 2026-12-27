@@ -50,7 +50,7 @@ an address that is already an account's is refused (`Invites.hasAccount`).
 
 ### Email normalization
 
-`SignInNames.normalize` (`auth/Accounts.kt`) trims and lowercases with
+`SignInNames.normalize` (`auth/AccountRules.kt`) trims and lowercases with
 `Locale.ROOT` what is typed at sign-in; `Emails.normalize`
 (`auth/Invites.kt`) does the same and checks the address's shape. The
 stored, normalized email carries the UNIQUE index, so
