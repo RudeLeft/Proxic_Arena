@@ -38,7 +38,7 @@ import kotlinx.serialization.json.put
 //    the worker's board for that seat did not have (HID-001), and the
 //    stripping is the worker's, untouched;
 //  - a board older than one this connection was sent is dropped by the
-//    page (`match.ts`, MATCH_SNAPSHOT: the revision check), so it goes
+//    page (`state.ts`, MATCH_SNAPSHOT: the revision check), so it goes
 //    whole and leaves the memory as it was;
 //  - board and memory change together, under one lock per connection, so
 //    the stored board a joining connection is sent and a live one that

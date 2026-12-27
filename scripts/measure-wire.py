@@ -292,7 +292,7 @@ class Stream:
 
 
 class PageModel:
-    """The page's side (frontend match.ts, delta.ts, history.ts): the board it rebuilds from what it is sent."""
+    """The page's side (frontend state.ts, delta.ts, history.ts): the board it rebuilds from what it is sent."""
 
     def __init__(self):
         self.base, self.held, self.revision = None, {}, None

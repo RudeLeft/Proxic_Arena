@@ -1270,7 +1270,7 @@ export async function whoseTurn(a: Page, b: Page): Promise<{ asked: Page; waitin
 //
 // The CI and local stacks run with PROXIC_TEST_DELTA_CHECK on: every delta the
 // server sends also carries the whole board, and the page compares the board
-// it rebuilt with it, logging DELTA_MISMATCH (match.ts) on a difference. For a
+// it rebuilt with it, logging DELTA_MISMATCH (state.ts) on a difference. For a
 // seat, the whole board IS the worker's stripped view, so "rebuilt equals
 // whole" means the page held nothing more than the worker allowed. Every page
 // in a game this file starts is watched: a DELTA_MISMATCH, or a page asking

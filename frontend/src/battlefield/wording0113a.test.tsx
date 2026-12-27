@@ -149,7 +149,7 @@ const tray = (d: Decision, b: Snapshot) => ({
 
 const text = (c: Element, sel: string) => c.querySelector(sel)?.textContent ?? null;
 
-describe("W1 matchText: headings, hints, targets, Cancel, the result", () => {
+describe("W1 the match's words: headings, hints, targets, Cancel, the result", () => {
   it("W1-001: the non-Vampire hint names the creature", () => {
     const w = targetWords(
       "Destroy target non-Vampire, non-Werewolf, non-Zombie creature.",

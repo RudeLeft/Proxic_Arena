@@ -3,7 +3,7 @@
 //
 // The server sends each connection a MATCH_DELTA made from the board THAT
 // connection was last sent; the page rebuilds the whole board (delta.ts,
-// match.ts). The local and CI stacks run with PROXIC_TEST_DELTA_CHECK on, so
+// state.ts). The local and CI stacks run with PROXIC_TEST_DELTA_CHECK on, so
 // every delta also carries the whole board: here every rebuilt board is
 // compared with it on both seats (and watchDeltas, match-helpers.ts, fails
 // the test on any DELTA_MISMATCH the page itself logs). The game plays lands,

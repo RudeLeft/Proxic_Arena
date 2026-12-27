@@ -13,7 +13,7 @@ class AdminMatchesTest {
     @Test
     fun `a stopped match sends its code, never the worker's own words (spec 0115, W3-022)`() {
         // The worker's detail (a class name) is in the server log and the
-        // record; the page words the code (admin.ts REASON_WORDS).
+        // record; the page words the code (games.ts REASON_WORDS).
         assertEquals("Stopped: WORKER_STOPPED", AdminMatches.endingOf("FAILED_RUNTIME", null, "WORKER_STOPPED"))
         assertEquals("Stopped: SERVER_RESTARTED", AdminMatches.endingOf("FAILED_RUNTIME", null, "SERVER_RESTARTED"))
         assertNull(AdminMatches.endingOf("FAILED_RUNTIME", null, null), "no code: the page says Stopped by a fault")

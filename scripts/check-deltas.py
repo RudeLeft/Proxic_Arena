@@ -11,7 +11,7 @@ A Lab trace is the WORKER's output: every board whole, per seat, and the
 public view (seat 0) while someone watches. The Arena Server sends each
 connection a MATCH_DELTA made from the board THAT connection was last sent
 (BoardStream.kt, BoardDelta.kt), and the page rebuilds the whole board from
-its own (frontend delta.ts, match.ts). Lab games never pass through the
+its own (frontend delta.ts, state.ts). Lab games never pass through the
 server, so this replays every seat's stream and the public one through the
 Python copy of the server's rule (`measure-wire.py` `Stream`: full board
 first, deltas after, the checkpoint at each new turn, the epoch rule, P11-D3's

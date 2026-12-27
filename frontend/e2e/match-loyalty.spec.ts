@@ -223,7 +223,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
       {
         name: "the library dig",
         // Spec 0221 (Decision 95 S7) -- a few cards take the game's own question as the
-        // title, but only a first sentence under 90 characters (matchText ASKED_MOST).
+        // title, but only a first sentence under 90 characters (questionWords ASKED_MOST).
         // Elspeth's is "You may choose a permanent card with mana value 3 or less to
         // put on the battlefield (up to one, or pass)", 103 (CI 50113861484: the spec
         // looked for the question as the title and played on for ten minutes). Spec

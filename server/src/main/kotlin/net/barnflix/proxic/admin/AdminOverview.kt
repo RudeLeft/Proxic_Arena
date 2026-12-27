@@ -15,7 +15,7 @@ import java.time.Instant
 // The page used to read all seven lists (about 76 KB) on every visit and
 // every 30 s, just to draw the five tiles and the tab counts. Now it reads
 // the open tab's list and this: the same numbers, by the same rules as the
-// page counted them (admin.ts `overview`, `signInsByPerson`), plus the
+// page counted them (`overview.ts`, `signIns.ts`), plus the
 // server's state (the Server tab and the alert on its tab) and how long game
 // records are kept.
 //

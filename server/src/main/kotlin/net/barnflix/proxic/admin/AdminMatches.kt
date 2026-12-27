@@ -166,7 +166,7 @@ class AdminMatches(
          * that stopped at Eldrazi Monument's trigger said only "Stopped".
          *
          * Spec 0115 (W3-022): the stored code only, which the page turns
-         * into words (`admin.ts` `REASON_WORDS`). The worker's detail goes
+         * into words (`games.ts` `REASON_WORDS`). The worker's detail goes
          * beside it as `failureDetail` (spec 0172, Decision 33).
          */
         fun endingOf(

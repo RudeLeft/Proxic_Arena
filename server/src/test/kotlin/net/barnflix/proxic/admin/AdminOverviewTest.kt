@@ -43,7 +43,7 @@ import kotlin.test.assertTrue
 /**
  * P11-E7 — the Admin page reads only the open tab's list, and its tiles and
  * tab counts from one small answer: the same numbers it counted itself from
- * all seven lists (admin.ts `overview`, `signInsByPerson`). Who may read it
+ * all seven lists (`overview.ts`, `signIns.ts`). Who may read it
  * is in AdminApiTest's every-route test.
  */
 class AdminOverviewTest {

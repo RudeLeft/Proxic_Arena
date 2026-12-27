@@ -22,7 +22,7 @@ import net.barnflix.proxic.warnCoded
 // first board carries; before D3's trimming), and sends the next board as a
 // MATCH_DELTA from it (BoardDelta.kt): {gameEpoch, from, to, set, unset,
 // lists} plus D3's history fields. The page rebuilds the whole board from its
-// own base (frontend delta.ts, match.ts) before anything reads it.
+// own base (frontend delta.ts, state.ts) before anything reads it.
 //
 // A whole MATCH_SNAPSHOT goes instead when:
 //  - the connection has no base: its first board (join, reconnect, reload,
