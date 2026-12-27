@@ -24,9 +24,10 @@ is COMPLETE** — accepted by the owner 2026-12-22, version 1.119.0, in
 `docs/history/phases/phase-12/` (its exit gate says where its live files
 went: the standards in `docs/standards/`, the registers in
 `docs/register/`, later decisions and the canvas index in
-`docs/decisions/`). **Phase 13 (the Deck Builder in Arena) is LOCKED and
-ACTIVE** since 2026-12-23 (Decision 143): `PHASE_13_DECK_BUILDER_LOCKED.md`
-and `docs/phase-13/`. See AGENTS.md "Current work". Who applies each Magic rule, and the proof, is
+`docs/decisions/`). **Phase 13 (the Deck Builder in Arena) is
+COMPLETE** — accepted by the owner 2026-12-26, version 1.138.0, in
+`docs/history/phases/phase-13/`. **No phase is active**; Phase 15 (the
+full audit) is next, once the owner approves its plan (Decision 174). See AGENTS.md "Current work". Who applies each Magic rule, and the proof, is
 `docs/architecture/RULES_COVERAGE.md`.
 Read `docs/architecture/PHASE_00_ACCEPTED_DECISIONS.md` before any
 production code — it carries the architectural facts Phase 0A

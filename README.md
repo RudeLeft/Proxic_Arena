@@ -173,9 +173,16 @@ the style of MTG Arena — cards clicked to play, target, attack and
 block, each player seeing only what Forge lets them see — with every
 page built: sign in, Lobby, Deck Builder,
 Deck Depot, Hall of Champions, Account, Admin. What each of
-the thirteen phases (0A and 1-12) proved is in `docs/history/phases/`; what changed in
+the fourteen phases (0A and 1-13) proved is in `docs/history/phases/`; what changed in
 each release is `CHANGELOG.md`; what is next, and how new features are
 specified and approved, is `ROADMAP.md`.
+
+**Phase 13 is complete** (`docs/history/phases/phase-13/`, 1.138.0): the
+Deck Builder in Arena ran 2026-12-23 to 2026-12-26 -- the Windows Deck
+Builder rebuilt as Arena's own page, with every Magic card, live search,
+saving, statistics, decklists and proxy printing. The owner accepted it on
+2026-12-26 (Decision 174). No phase is active; next is Phase 15, the full
+audit, then Phase 14, sound effects.
 
 **Phase 12 is complete** (`docs/history/phases/phase-12/`, 1.119.0):
 Battlefield Standardization ran 2026-12-08 to 2026-12-22 -- one standard
@@ -185,8 +192,7 @@ passed; the owner accepted it on 2026-12-22 (Decision 129). Gate 10, the
 owner's play-through, and the jump check by hand go in Phase 15 (Decision
 136). Its standards stay binding
 (`docs/standards/PHASE_12_APPROVED_STANDARDS.md`) and its registers stay
-live (`docs/register/`). **Phase 13, the Deck Builder in Arena, is locked
-and active** since 2026-12-23 (`PHASE_13_DECK_BUILDER_LOCKED.md`).
+live (`docs/register/`).
 
 **Phase 11 is complete** (`docs/history/phases/phase-11/`, accepted
 2026-11-29): the screen redraws only what changed, the game sends only
@@ -619,7 +625,6 @@ frontend/                  React + Vite — board is DOM + SVG
 protocol/                  shared fixtures (four messages, test decks, delta boards, recorded Lab games)
 database/                  see its README — migrations are NOT here
 config/                    detekt configuration
-PHASE_13_DECK_BUILDER_LOCKED.md   the active phase's paper
 docs/
   architecture/            how the game works today (kept current)
   features/                one spec per feature; template in README.md
@@ -628,7 +633,6 @@ docs/
                            DECK_DEPOT, LOBBY, MATCH_RUNTIME
   decisions/               ADRs, owner decisions from 130 (DECISIONS.md), the canvas index
   standards/               binding standards: Phase 12's, testing, capitals, fonts
-  phase-13/                the active phase's plan, answered questions, signed checklist
   register/                rules fidelity and discrepancies, card register, compliance matrix
   testing/                 Mechanics Lab ledger and evidence, the preflight (PREFLIGHT.md)
   assets/                  logo, icon, brand images

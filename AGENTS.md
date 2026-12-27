@@ -77,17 +77,15 @@ layer, communication, language, interaction and inspection standard for
 the game screen, every card accounted for) is COMPLETE**: accepted by the
 owner 2026-12-22 (Decision 129 Q1), version 1.119.0, Gates 1-9 passed
 (`docs/history/phases/phase-12/PHASE_12_EXIT_GATE.md`, which says where
-its live files went). **Phase 13 (the Deck Builder in Arena) is LOCKED and
-ACTIVE** since 2026-12-23 (owner: "lock it. and start building"; Decisions
-136, 137 and 140-143): its paper is `PHASE_13_DECK_BUILDER_LOCKED.md`, with
-its plan and answered questions in `docs/phase-13/`. Every step
-to P13-16 is built (`ROADMAP.md` lists the specs), and every rule the paper
-changes is amended with its gate (CARD-001 to CARD-004, ARCH-006's note,
-FMT-001's note, Deck Depot's wording, ISO-002 retired). What is left is the
-paper's exit gate. Then Phase 14 (sound effects) and Phase 15 (the full audit,
-refactor and security review), which also takes Gate 10, the owner's
-play-through, and the jump check by hand (Decisions 96, 97, 129 and 136);
-the automatic jump tests keep running on every change. Phase 12's
+its live files went). **Phase 13 (the Deck Builder in Arena) is COMPLETE**:
+accepted by the owner 2026-12-26 (Decision 174), version 1.138.0, with two
+loading targets missed and accepted
+(`docs/history/phases/phase-13/PHASE_13_EXIT_GATE.md`). **No phase is
+active.** Next is Phase 15 (the full audit, refactor and security review),
+once the owner approves its plan; it also takes the second tidy-up
+(Decision 174), Gate 10, the owner's play-through, and the jump check by
+hand (Decisions 96, 97, 129 and 136). Phase 14 (sound effects) follows it.
+The automatic jump tests keep running on every change. Phase 12's
 approved standards stay binding (`docs/standards/PHASE_12_APPROVED_STANDARDS.md`);
 its registers are `docs/register/`; owner decisions carry on from
 Decision 130 in `docs/decisions/DECISIONS.md`, canvases from Canvas 62 in
@@ -252,7 +250,7 @@ you were asked to do, stop and say so.
 - **ISO-002 — RETIRED 2026-12-26 (owner, by prompt):** the Windows Deck
   Builder (`Proxic_Deck_Builder`) is retired: the owner signed the check
   of its 366 rules against Arena's Deck Builder page ("Signed: nothing is
-  missing", Decision 171; `docs/phase-13/NOTHING_MISSING.md`). Decks are
+  missing", Decision 171; `docs/history/phases/phase-13/NOTHING_MISSING.md`). Decks are
   made on the page. Its folder and its own repository are the owner's to
   archive: never write into them or delete them. Arena's builds and tests
   need nothing from it; only `scripts/search-windows-expected.py`, which

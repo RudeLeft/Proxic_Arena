@@ -7,7 +7,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 173; Canvas 94 (`docs/decisions/CANVAS_INDEX.md`); spec 0298 (`ROADMAP.md`).
+**Next free numbers:** Decision 175; Canvas 95 (`docs/decisions/CANVAS_INDEX.md`); spec 0299 (`ROADMAP.md`).
 
 ---
 
@@ -798,3 +798,18 @@ standardize check"); **by prompt, Canvas 94 shown in the browser pane**, every q
 - **Q7 the code:** A, tidied in the same release.
 
 Spec 0298.
+
+## Decision 174 — Phase 13 is accepted, and the full audit comes next
+
+**Owner, 2026-12-26.**
+
+- **Phase 13 is accepted and closed** (in chat): "everything checks out close phase 13", with 1.138.0 live on the
+  owner's server. Its papers move to `docs/history/phases/phase-13/`.
+- **The loading times are accepted as they are** (by prompt, "Accept it"): the Deck Builder's first visit on slow 4G is
+  about 37 seconds against a target of 2, a return visit 1.0 against 0.9, and sign-in is 0.1 second slower on slow 4G.
+- **Phase 15 (the full audit) comes before Phase 14 (sound effects)** (in chat): "lets make the next phase 15 i want to
+  get the full audit done". The phases keep their numbers. This replaces Decision 136's order.
+- **The second tidy-up is part of Phase 15** (by prompt, "Yes, combine them"), and repeats until the whole project is
+  covered.
+
+Phase 15 is not approved or started: its plan is a draft the owner is reading.
