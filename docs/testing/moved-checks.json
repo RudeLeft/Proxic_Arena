@@ -1,10 +1,1 @@
-[
-  {
-    "was": "expect(belt).toContainText(\"Nobody holds the belt. The next game's winner takes it.\")",
-    "now": "belt-records.spec.ts: the same two facts, each on its own line as the Hall draws them since spec 0299: \"Nobody holds the Belt\", then \"The next game's winner takes it.\""
-  },
-  {
-    "was": "expect(side.locator(\".pa-hp-rival .pa-hp-h2h\")).toHaveText(/You\\s*6 to 16\\s*A player/i)",
-    "now": "lobby.spec.ts: the same line and numbers; a rival whose account is gone is \"A former player\" since spec 0299"
-  }
-]
+[]
