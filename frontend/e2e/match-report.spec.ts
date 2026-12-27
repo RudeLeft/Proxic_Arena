@@ -42,7 +42,6 @@ test("a report from a real game reaches the administrator, with everything in it
   browser,
 }) => {
   test.skip(!pkg, "no deck package available");
-  test.setTimeout(600_000);
   const host = await (await browser.newContext()).newPage();
   await signIn(host);
   await clearEverything(host);
