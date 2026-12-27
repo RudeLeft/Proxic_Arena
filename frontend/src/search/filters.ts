@@ -2,7 +2,7 @@
 // all of them together (Windows _fragments; spec 0273).
 
 import { andInto, orInto, type Bits } from "./bits";
-import type { CardIndex, Codes } from "./cardIndex";
+import type { CardIndex, Codes, ValueKind } from "./cardIndex";
 import {
   EVERY_COLOUR,
   FIVE_COLOURS,
@@ -234,16 +234,16 @@ export class Filters {
     return this.index.bitsWhere((p) => wanted.has(codes.codes[p]!));
   }
 
-  private terms(values: string[], mode: string, kind: "type" | "subtype" | "keyword"): Bits {
+  private terms(values: string[], mode: string, kind: ValueKind): Bits {
     const chosen = clean(values);
     if (chosen.length === 0) return this.index.universe;
     if (mode === "any" || mode === "none") {
       const combined = new Uint32Array(this.index.words);
-      for (const value of chosen) orInto(combined, this.index.value(kind, value).bits);
+      for (const value of chosen) orInto(combined, this.index.printingsOf(kind, value));
       return mode === "none" ? this.index.not(combined) : combined;
     }
     const combined = this.index.universe.slice();
-    for (const value of chosen) andInto(combined, this.index.value(kind, value).bits);
+    for (const value of chosen) andInto(combined, this.index.printingsOf(kind, value));
     return combined;
   }
 

@@ -100,6 +100,9 @@ describe("the same as the Windows Deck Builder", () => {
       }
 
       const context = index.context(q);
+      // The live counts are the page's totals, with no results worked out (worker.ts).
+      expect(context.resultCount).toBe(found.length);
+      expect(context.cardCount).toBe(index.results(q, true).length);
       for (const [key, value] of Object.entries(search.context)) {
         const name = camel(key) as keyof Context;
         if (key === "release_years") continue; // the years of release_year_counts

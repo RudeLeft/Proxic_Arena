@@ -10,8 +10,8 @@
 //
 // Where it differs from the Windows code, on purpose:
 //  - a bitset is a Uint32Array, and a count is one pass over the set's bits
-//    (no bitset per word-list value is kept; a value's printings are found
-//    from its cards when it is asked for, and kept);
+//    (a word-list value is counted from its cards; its bitset is made when
+//    it is picked, and kept);
 //  - a mana-symbol Minimum above one is answered here too (Windows sent it to
 //    SQLite);
 //  - number filters report the range and count by the filter's own reading of

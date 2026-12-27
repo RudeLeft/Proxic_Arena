@@ -2,7 +2,7 @@
 // FacetIndex.context_counts; spec 0273).
 
 import { and, andInto, forEachBit, popcount, type Bits } from "./bits";
-import type { CardIndex, Codes } from "./cardIndex";
+import type { CardIndex, Codes, ValueKind } from "./cardIndex";
 import {
   COLOR_CHOICES,
   CONTENT_KEYS,
@@ -72,11 +72,8 @@ export class Counts {
       values: string[],
       selected: string[],
       mode: Match,
-      kind: "type" | "subtype" | "keyword",
-    ) =>
-      this.predictive(relaxed(facet), cards, values, selected, mode, (v) =>
-        this.index.value(kind, v),
-      );
+      kind: ValueKind,
+    ) => this.predictive(relaxed(facet), cards, values, selected, mode, kind);
 
     const setTypeVocab = vocabulary.setTypes.map(([t]) => t).sort(byCaseFold);
     const out: Context = {
@@ -236,22 +233,24 @@ export class Counts {
     vocabulary: string[],
     selected: string[],
     mode: Match,
-    value: (v: string) => { cards: Int32Array; bits: Bits },
+    kind: ValueKind,
   ): Record<string, number> {
     const keys = [...new Set(vocabulary.filter(Boolean))];
     const allowed = new Set(keys);
     let base = relaxed;
     if (mode !== "any")
       for (const v of selected)
-        if (allowed.has(v))
-          base = and(base, mode === "all" ? value(v).bits : this.index.not(value(v).bits));
+        if (allowed.has(v)) {
+          const picked = this.index.printingsOf(kind, v);
+          base = and(base, mode === "all" ? picked : this.index.not(picked));
+        }
     const total = this.counting.size(base, cards);
     const count = cards
       ? this.cardCounter(base, mode === "none")
       : (of: Int32Array) => this.index.countCards(base, of);
     return Object.fromEntries(
       keys.map((key) => {
-        const n = count(value(key).cards);
+        const n = count(this.index.cardsOf(kind, key));
         return [key, mode === "none" ? total - n : n];
       }),
     );

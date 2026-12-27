@@ -83,15 +83,24 @@ function textOf(row: PagePrinting, column: ColumnKey): string {
   return foldSearchText(column === "type" ? row.typeLine : row.name);
 }
 
-/** Whether [row] passes every heading's filter ([skip]'s aside). */
-export function passes(row: PagePrinting, filters: HeadingFilters, skip?: ColumnKey): boolean {
-  return (Object.entries(filters) as [ColumnKey, HeadingFilter][]).every(([column, f]) => {
-    if (column === skip) return true;
-    if (f.kind === "text") return textOf(row, column).includes(foldTyped(column, f.text));
-    if (f.kind === "values") return valuesOf(row, column).some((v) => f.values.includes(v));
+function passingOne(column: ColumnKey, f: HeadingFilter): (row: PagePrinting) => boolean {
+  if (f.kind === "text") {
+    const typed = foldTyped(column, f.text);
+    return (row) => textOf(row, column).includes(typed);
+  }
+  if (f.kind === "values") return (row) => valuesOf(row, column).some((v) => f.values.includes(v));
+  return (row) => {
     const n = numberOf(row, column);
     return n !== null && (f.min === null || n >= f.min) && (f.max === null || n <= f.max);
-  });
+  };
+}
+
+/** The test of a row: whether it passes every heading's filter ([skip]'s aside). */
+export function passing(filters: HeadingFilters, skip?: ColumnKey): (row: PagePrinting) => boolean {
+  const tests = (Object.entries(filters) as [ColumnKey, HeadingFilter][])
+    .filter(([column]) => column !== skip)
+    .map(([column, f]) => passingOne(column, f));
+  return (row) => tests.every((test) => test(row));
 }
 
 /** One value a heading's filter offers, and how many rows have it. */

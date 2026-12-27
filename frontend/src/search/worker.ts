@@ -8,7 +8,7 @@
 import { CONTENT_KEYS } from "./choices";
 import { SearchIndex } from "./engine";
 import { DEFAULT_CRITERIA, SEARCH_FILE_FORMAT, type PagePrinting, type SearchFile } from "./types";
-import { countValues, passes } from "./columns";
+import { countValues, passing } from "./columns";
 import type { WorkerAnswer, WorkerAsk } from "./protocol";
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -124,16 +124,18 @@ function search(ask: Extract<WorkerAsk, { type: "search" }>): void {
   const started = performance.now();
   const context = index.context(ask.criteria, ask.cards);
   const vocabulary = index.vocabulary(ask.criteria);
-  const results = index.results(ask.criteria, ask.cards);
   const page: PagePrinting[] = [];
-  for (let k = ask.offset; k < Math.min(results.length, ask.offset + ask.limit); k += 1)
-    page.push(index.printing(results[k]!));
+  if (ask.limit > 0) {
+    const results = index.results(ask.criteria, ask.cards);
+    for (let k = ask.offset; k < Math.min(results.length, ask.offset + ask.limit); k += 1)
+      page.push(index.printing(results[k]!));
+  }
   post({
     type: "answer",
     id: ask.id,
     context,
     vocabulary,
-    total: results.length,
+    total: ask.cards ? context.cardCount : context.resultCount,
     page,
     ms: performance.now() - started,
   });
@@ -167,7 +169,8 @@ function answer(ask: WorkerAsk): void {
     if (Object.keys(ask.filters).length > 0) {
       // By printing, then one per card: a card shows by the printing that passes.
       const printings = ask.cards ? index.results(ask.criteria) : all;
-      found = printings.filter((p) => passes(index!.printing(p), ask.filters));
+      const keeps = passing(ask.filters);
+      found = printings.filter((p) => keeps(index!.printing(p)));
       if (ask.cards) found = index.onePerCard(found);
     }
     const results = ask.sort ? index.sorted(found, ask.sort.column, ask.sort.descending) : found;
@@ -175,9 +178,10 @@ function answer(ask: WorkerAsk): void {
     post({ type: "results", id: ask.id, total: results.length, of: all.length });
   } else if (ask.type === "values" && index !== null) {
     const rows: PagePrinting[] = [];
+    const keeps = passing(ask.filters, ask.column);
     for (const p of index.results(ask.criteria)) {
       const row = index.printing(p);
-      if (passes(row, ask.filters, ask.column)) rows.push(row);
+      if (keeps(row)) rows.push(row);
     }
     post({ type: "values", id: ask.id, values: countValues(rows, ask.column) });
   } else if (ask.type === "rows" && index !== null) {

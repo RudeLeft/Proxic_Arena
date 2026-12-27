@@ -15,6 +15,9 @@ import {
 } from "./semantics";
 import type { FormatStatus, NumberField, SearchFile } from "./types";
 
+/** What a word list's value is. */
+export type ValueKind = "type" | "subtype" | "keyword";
+
 /** A code per printing for a short list of values. */
 export class Codes {
   readonly values: string[] = [];
@@ -86,7 +89,8 @@ export class CardIndex {
   private readonly subtypeIndex = new Map<string, number[]>();
   private readonly keywordIndex = new Map<string, number[]>();
 
-  private readonly valueCache = new Map<string, { cards: Int32Array; bits: Bits }>();
+  private readonly valueCards = new Map<string, Int32Array>();
+  private readonly valueBits = new Map<string, Bits>();
 
   constructor(file: SearchFile) {
     this.file = file;
@@ -233,10 +237,18 @@ export class CardIndex {
     return this.bitsOfCards(cards);
   }
 
-  /** A type, subtype or mechanic's cards and printings (Windows _type_bitset / _subtype_bitset / keyword). */
-  value(kind: "type" | "subtype" | "keyword", value: string): { cards: Int32Array; bits: Bits } {
+  /** A type, subtype or mechanic's printings, made when it is picked (Windows _type_bitset / _subtype_bitset / keyword). */
+  printingsOf(kind: ValueKind, value: string): Bits {
     const cacheKey = `${kind}\u0000${value}`;
-    const cached = this.valueCache.get(cacheKey);
+    let bits = this.valueBits.get(cacheKey);
+    if (!bits) this.valueBits.set(cacheKey, (bits = this.bitsOfCards(this.cardsOf(kind, value))));
+    return bits;
+  }
+
+  /** A type, subtype or mechanic's cards. */
+  cardsOf(kind: ValueKind, value: string): Int32Array {
+    const cacheKey = `${kind}\u0000${value}`;
+    const cached = this.valueCards.get(cacheKey);
     if (cached) return cached;
     let cards: number[];
     if (kind === "keyword") {
@@ -251,8 +263,8 @@ export class CardIndex {
           ? first
           : first.filter((c) => sequences[c]!.some((sequence) => containsRun(sequence, key)));
     }
-    const found = { cards: Int32Array.from(cards), bits: this.bitsOfCards(cards) };
-    this.valueCache.set(cacheKey, found);
+    const found = Int32Array.from(cards);
+    this.valueCards.set(cacheKey, found);
     return found;
   }
 

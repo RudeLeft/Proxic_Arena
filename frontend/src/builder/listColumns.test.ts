@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { filterWords, moved, notShown, STARTING, ticked } from "./listColumns";
 import type { PagePrinting } from "../search/types";
-import { countValues, passes, type HeadingFilters } from "../search/columns";
+import { countValues, passing, type HeadingFilters } from "../search/columns";
 
 const names = (columns: { column: string }[]) => columns.map((c) => c.column);
 
@@ -59,7 +59,7 @@ describe("spec 0286: the List's columns", () => {
 
 describe("spec 0286: a heading's filter", () => {
   const keeps = (filters: HeadingFilters, over: Partial<PagePrinting> = {}) =>
-    passes(card(over), filters);
+    passing(filters)(card(over));
 
   it("reads words without case or accents", () => {
     expect(keeps({ name: { kind: "text", text: "SEANCE" } })).toBe(true);

@@ -2,7 +2,7 @@
 // taxonomy.py; spec 0273).
 
 import { forEachBit, type Bits } from "./bits";
-import type { CardIndex } from "./cardIndex";
+import type { CardIndex, ValueKind } from "./cardIndex";
 import { GAME_BIT, GAME_KEYS } from "./choices";
 import { RARITIES } from "./columns";
 import type { Counting } from "./counting";
@@ -111,14 +111,14 @@ export class WordLists {
     forEachBit(inScope, (p) => {
       cardIn[cardOf[p]!] = 1;
     });
-    const present = (value: { cards: Int32Array }) => value.cards.some((c) => cardIn[c] === 1);
+    const present = (of: Int32Array) => of.some((c) => cardIn[c] === 1);
 
     const cardTypes = cleanCatalog(file.catalogs["card-types"]).filter((v) =>
-      present(this.index.value("type", v)),
+      present(this.index.cardsOf("type", v)),
     );
     const supertypes: string[] = [];
     for (const candidate of cleanCatalog(file.catalogs[SUPERTYPES_CATALOG], true)) {
-      const match = this.index.value("type", candidate).cards.find((c) => cardIn[c] === 1);
+      const match = this.index.cardsOf("type", candidate).find((c) => cardIn[c] === 1);
       if (match !== undefined)
         supertypes.push(observedLeftPhrase(cards.typeLine[match]!, candidate) ?? candidate);
     }
@@ -295,8 +295,8 @@ export class WordLists {
   /** Layouts whose printings are exactly a same-named type's, subtype's or mechanic's (Windows equivalent_layouts). */
   private equivalentLayouts(vocabulary: Vocabulary, inScope: Bits): string[] {
     const normalize = (value: string) => pySplit(caseFold(value.replaceAll("_", " "))).join(" ");
-    const canonical = new Map<string, [string, "type" | "subtype" | "keyword"][]>();
-    const add = (value: string, kind: "type" | "subtype" | "keyword") => {
+    const canonical = new Map<string, [string, ValueKind][]>();
+    const add = (value: string, kind: ValueKind) => {
       const key = normalize(value);
       if (!key) return;
       const list = canonical.get(key);
@@ -317,7 +317,7 @@ export class WordLists {
           const wanted = asciiLower(value);
           has = (c) => cards.keywords[c]!.some((k) => asciiLower(k) === wanted);
         } else {
-          const set = new Set(this.index.value(kind, value).cards);
+          const set = new Set(this.index.cardsOf(kind, value));
           has = (c) => set.has(c);
         }
         let differs = false;
