@@ -1,4 +1,4 @@
-package net.barnflix.proxic
+package net.barnflix.proxic.base
 
 import kotlinx.coroutines.ThreadContextElement
 import kotlinx.coroutines.withContext

@@ -1,7 +1,7 @@
 package net.barnflix.proxic.deck
 
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.warnCoded
+import net.barnflix.proxic.base.warnCoded
 import org.slf4j.LoggerFactory
 import java.io.File
 import java.net.URI

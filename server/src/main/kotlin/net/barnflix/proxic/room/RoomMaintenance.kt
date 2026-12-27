@@ -1,7 +1,7 @@
 package net.barnflix.proxic.room
 
 import kotlinx.coroutines.runBlocking
-import net.barnflix.proxic.warnCoded
+import net.barnflix.proxic.base.warnCoded
 import org.slf4j.Logger
 import java.time.Duration
 import java.time.Instant

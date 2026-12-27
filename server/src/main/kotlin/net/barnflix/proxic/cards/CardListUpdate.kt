@@ -6,7 +6,7 @@ import kotlinx.serialization.json.DecodeSequenceMode
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeToSequence
-import net.barnflix.proxic.warnCoded
+import net.barnflix.proxic.base.warnCoded
 import org.slf4j.LoggerFactory
 import java.io.File
 import java.io.IOException

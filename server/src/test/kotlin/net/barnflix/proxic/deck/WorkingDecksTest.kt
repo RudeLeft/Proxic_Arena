@@ -6,6 +6,7 @@ import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.Role
+import net.barnflix.proxic.base.inTransaction
 import net.barnflix.proxic.cards.CardFixtures
 import net.barnflix.proxic.cards.CardListStore
 import net.barnflix.proxic.cards.CardRow
@@ -14,7 +15,6 @@ import net.barnflix.proxic.findByName
 import net.barnflix.proxic.hall.DeckRecords
 import net.barnflix.proxic.hall.HallGameSource
 import net.barnflix.proxic.hall.HallSeed
-import net.barnflix.proxic.inTransaction
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.postgresql.ds.PGSimpleDataSource
 import org.testcontainers.DockerClientFactory

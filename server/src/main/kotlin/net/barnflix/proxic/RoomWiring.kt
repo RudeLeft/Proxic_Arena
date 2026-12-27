@@ -4,6 +4,8 @@ import io.ktor.server.application.ApplicationStopped
 import io.ktor.server.application.log
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.application
+import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.base.warnCoded
 
 // Wiring for spec 0054's idle-room sweep. Split from Application.kt, which
 // detekt counts by function; it is the same kind of code as the rest of

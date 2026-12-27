@@ -12,7 +12,6 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
-import net.barnflix.proxic.Database
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
@@ -21,6 +20,7 @@ import net.barnflix.proxic.auth.CSRF_COOKIE
 import net.barnflix.proxic.auth.CSRF_HEADER
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
+import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.cards.CardFixtures
 import net.barnflix.proxic.cards.CardListStore
 import net.barnflix.proxic.cards.CardRow

@@ -1,6 +1,6 @@
 package net.barnflix.proxic.auth
 
-import net.barnflix.proxic.warnCoded
+import net.barnflix.proxic.base.warnCoded
 
 // The test folder for emails, and which mailer a server uses.
 

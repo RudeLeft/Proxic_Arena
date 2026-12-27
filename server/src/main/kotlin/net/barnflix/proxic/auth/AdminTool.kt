@@ -1,11 +1,11 @@
 package net.barnflix.proxic.auth
 
-import net.barnflix.proxic.Database
-import net.barnflix.proxic.PlayerWords
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.admin.AdminAccounts
 import net.barnflix.proxic.admin.AdminChange
-import net.barnflix.proxic.warnCoded
+import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.base.PlayerWords
+import net.barnflix.proxic.base.warnCoded
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import javax.sql.DataSource

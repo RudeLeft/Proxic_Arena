@@ -1,5 +1,7 @@
 package net.barnflix.proxic
 
+import net.barnflix.proxic.base.Database
+
 // Wiring for PHASE_07 §7.67's Admin API and the sign-in records it
 // reads. Split from Application.kt, which detekt counts by function;
 // it is the same kind of code as the rest of that file.

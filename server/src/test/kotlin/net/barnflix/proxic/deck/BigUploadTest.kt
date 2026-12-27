@@ -27,6 +27,7 @@ import net.barnflix.proxic.auth.CSRF_COOKIE
 import net.barnflix.proxic.auth.CSRF_HEADER
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
+import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
@@ -71,7 +72,7 @@ class BigUploadTest {
             "SKIPPED: Docker is not available (ADR 0001)",
         )
         container = TestPostgres.fresh()
-        net.barnflix.proxic.Database.connect(config())!!.use { database ->
+        Database.connect(config())!!.use { database ->
             database.migrate()
             Accounts(database.dataSource()).createUser("Pat", password, Role.PLAYER)
         }

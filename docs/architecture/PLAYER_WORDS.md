@@ -141,7 +141,7 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
 - **The server's helpers.** `PlayerWords.number`, `PlayerWords.count`,
   `PlayerWords.waitWords` ("about 15 minutes", "a minute", "a few
   seconds") and `PlayerWords.megabytes`
-  (`server/.../proxic/PlayerWords.kt`). A worker's deck-check reason is
+  (`server/.../proxic/base/PlayerWords.kt`). A worker's deck-check reason is
   never passed on: `CardResolution.wordsFor` gives fixed words by its
   status ("Arena doesn't know this card yet.").
 - **Admin pages and owner-only text (spec 0115, the lighter touch).** The

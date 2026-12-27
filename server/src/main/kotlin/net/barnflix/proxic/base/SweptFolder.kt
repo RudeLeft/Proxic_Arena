@@ -1,4 +1,4 @@
-package net.barnflix.proxic
+package net.barnflix.proxic.base
 
 import java.io.File
 import java.io.IOException

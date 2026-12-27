@@ -4,7 +4,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import net.barnflix.proxic.inTransaction
+import net.barnflix.proxic.base.inTransaction
 import java.sql.Connection
 import java.sql.ResultSet
 import java.sql.Timestamp

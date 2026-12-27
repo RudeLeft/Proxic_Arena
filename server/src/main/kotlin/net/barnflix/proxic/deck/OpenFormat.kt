@@ -1,6 +1,6 @@
 package net.barnflix.proxic.deck
 
-import net.barnflix.proxic.PlayerWords
+import net.barnflix.proxic.base.PlayerWords
 
 /**
  * Open Format legality — PHASE_02 §2.44, §2.45.

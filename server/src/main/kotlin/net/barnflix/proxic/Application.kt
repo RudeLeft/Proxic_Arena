@@ -3,6 +3,8 @@ package net.barnflix.proxic
 import io.ktor.server.application.*
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
+import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.base.logStrayFailures
 import net.barnflix.proxic.match.MatchTiming
 import kotlin.system.exitProcess
 

@@ -1,5 +1,6 @@
 package net.barnflix.proxic
 
+import net.barnflix.proxic.base.Database
 import java.io.File
 
 /**

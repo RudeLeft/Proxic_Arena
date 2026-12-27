@@ -4,6 +4,8 @@ import io.ktor.websocket.Frame
 import io.ktor.websocket.readText
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import net.barnflix.proxic.base.LogContext
+import net.barnflix.proxic.base.MatchLogContext
 import java.util.UUID
 
 // A player's game connection -- PHASE_06 §6.110-§6.112, specs 0119 and 0120.
@@ -33,7 +35,7 @@ internal suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.play
     open: PlayerOpen,
     runtime: MatchRuntime,
     hub: MatchHub,
-) = net.barnflix.proxic.LogContext.withMatch(open.matchId) {
+) = LogContext.withMatch(open.matchId) {
     val matchId = open.matchId
     val userId = open.userId
     val seat = open.seat
@@ -89,7 +91,7 @@ internal suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.play
             opened
         }
     // P11-D6 -- MATCH_BEAT on a quiet line, from this connection's own coroutine.
-    val beating = launch(net.barnflix.proxic.MatchLogContext(matchId)) { beats(connection) }
+    val beating = launch(MatchLogContext(matchId)) { beats(connection) }
     // Spec 0120 -- this seat has a game connection (again).
     live?.let { hub.pauses.opened(it, seat, connectionId) }
 

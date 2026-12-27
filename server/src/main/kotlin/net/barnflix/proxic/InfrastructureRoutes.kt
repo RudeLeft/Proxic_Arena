@@ -8,6 +8,8 @@ import io.ktor.server.routing.*
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SIGNED_IN
 import net.barnflix.proxic.auth.installSignedInGate
+import net.barnflix.proxic.base.PlayerWords
+import net.barnflix.proxic.base.warnCoded
 import java.io.File
 
 // The routes that need no database: health, version, status and the built pages. It mounts the rest too.

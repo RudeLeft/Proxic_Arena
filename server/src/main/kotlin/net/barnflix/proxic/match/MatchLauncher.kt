@@ -1,8 +1,8 @@
 package net.barnflix.proxic.match
 
 import net.barnflix.proxic.BuildInfo
+import net.barnflix.proxic.base.inTransaction
 import net.barnflix.proxic.deck.DeckAuthorization
-import net.barnflix.proxic.inTransaction
 import net.barnflix.proxic.room.OPEN_FORMAT_PRESET
 import net.barnflix.proxic.room.RoomStatus
 import java.sql.Connection

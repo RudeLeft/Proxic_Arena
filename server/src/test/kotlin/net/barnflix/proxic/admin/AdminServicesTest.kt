@@ -14,7 +14,6 @@ import io.ktor.server.application.install
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.server.routing.routing
 import io.ktor.server.testing.testApplication
-import net.barnflix.proxic.Database
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
@@ -27,6 +26,7 @@ import net.barnflix.proxic.auth.SESSION_COOKIE
 import net.barnflix.proxic.auth.Sessions
 import net.barnflix.proxic.auth.SignInLog
 import net.barnflix.proxic.auth.User
+import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.match.GameRecords

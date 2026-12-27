@@ -1,11 +1,11 @@
 package net.barnflix.proxic.match
 
 import kotlinx.coroutines.runBlocking
-import net.barnflix.proxic.errorCoded
+import net.barnflix.proxic.base.errorCoded
+import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.room.RoomAnnouncer
 import net.barnflix.proxic.room.RoomService
 import net.barnflix.proxic.room.SilentAnnouncer
-import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.time.Instant
 

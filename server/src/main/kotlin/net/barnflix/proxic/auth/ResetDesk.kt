@@ -1,7 +1,7 @@
 package net.barnflix.proxic.auth
 
-import net.barnflix.proxic.PlayerWords
-import net.barnflix.proxic.warnCoded
+import net.barnflix.proxic.base.PlayerWords
+import net.barnflix.proxic.base.warnCoded
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID

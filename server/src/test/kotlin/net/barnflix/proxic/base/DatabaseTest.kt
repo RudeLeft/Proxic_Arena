@@ -1,5 +1,9 @@
-package net.barnflix.proxic
+package net.barnflix.proxic.base
 
+import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.HealthChecks
+import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.TestPostgres
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import kotlin.test.AfterTest

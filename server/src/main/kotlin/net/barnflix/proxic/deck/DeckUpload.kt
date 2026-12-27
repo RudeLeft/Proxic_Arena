@@ -12,8 +12,8 @@ import io.ktor.utils.io.readAvailable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.barnflix.proxic.Limits
-import net.barnflix.proxic.PlayerWords
 import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.base.PlayerWords
 import net.barnflix.proxic.respondError
 import java.io.File
 import java.util.UUID

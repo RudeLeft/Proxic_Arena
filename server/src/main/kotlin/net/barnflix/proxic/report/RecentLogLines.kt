@@ -2,8 +2,8 @@ package net.barnflix.proxic.report
 
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.AppenderBase
-import net.barnflix.proxic.LogContext
-import net.barnflix.proxic.hideAddresses
+import net.barnflix.proxic.base.LogContext
+import net.barnflix.proxic.base.hideAddresses
 import java.time.Instant
 import java.util.ArrayDeque
 

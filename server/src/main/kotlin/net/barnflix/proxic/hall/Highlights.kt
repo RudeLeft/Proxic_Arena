@@ -1,6 +1,6 @@
 package net.barnflix.proxic.hall
 
-import net.barnflix.proxic.PlayerWords
+import net.barnflix.proxic.base.PlayerWords
 import java.time.Instant
 import java.util.UUID
 

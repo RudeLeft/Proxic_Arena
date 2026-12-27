@@ -9,8 +9,9 @@ import net.barnflix.proxic.auth.CSRF_COOKIE
 import net.barnflix.proxic.auth.CSRF_HEADER
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
+import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.base.linkFolder
 import net.barnflix.proxic.createUser
-import net.barnflix.proxic.linkFolder
 import net.barnflix.proxic.module
 import net.barnflix.proxic.signInBody
 import org.junit.jupiter.api.Assumptions.assumeTrue
@@ -176,7 +177,7 @@ class UploadCleanupTest {
                 databasePasswordValue = container!!.password,
                 databaseUserValue = container!!.username,
             )
-        net.barnflix.proxic.Database.connect(config)!!.use {
+        Database.connect(config)!!.use {
             Accounts(it.dataSource()).createUser("Pat", PASSWORD, Role.PLAYER)
         }
         RawServer(module = { module(config) }).use { server ->

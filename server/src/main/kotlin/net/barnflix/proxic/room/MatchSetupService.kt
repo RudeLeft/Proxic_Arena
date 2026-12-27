@@ -1,6 +1,6 @@
 package net.barnflix.proxic.room
 
-import net.barnflix.proxic.PlayerWords
+import net.barnflix.proxic.base.PlayerWords
 import net.barnflix.proxic.deck.DeckAuthorization
 import java.sql.Connection
 import java.time.Instant

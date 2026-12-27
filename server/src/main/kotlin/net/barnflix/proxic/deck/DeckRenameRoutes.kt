@@ -8,7 +8,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.patch
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.ErrorWords
-import net.barnflix.proxic.inTransaction
+import net.barnflix.proxic.base.inTransaction
 import net.barnflix.proxic.respondError
 import java.util.UUID
 import javax.sql.DataSource

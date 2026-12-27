@@ -12,7 +12,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import net.barnflix.proxic.ServerConfig
-import net.barnflix.proxic.warnCoded
+import net.barnflix.proxic.base.warnCoded
 import org.slf4j.LoggerFactory
 import java.io.File
 import java.util.UUID

@@ -1,8 +1,8 @@
 package net.barnflix.proxic.admin
 
 import kotlinx.serialization.Serializable
+import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.room.NewGames
-import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.time.Duration
 import java.time.Instant

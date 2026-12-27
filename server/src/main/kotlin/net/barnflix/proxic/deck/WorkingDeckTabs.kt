@@ -10,7 +10,7 @@ import io.ktor.server.routing.put
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.inTransaction
+import net.barnflix.proxic.base.inTransaction
 import net.barnflix.proxic.respondError
 import java.util.UUID
 import javax.sql.DataSource

@@ -1,8 +1,8 @@
 package net.barnflix.proxic.deck
 
 import net.barnflix.proxic.ServerConfig
-import net.barnflix.proxic.errorCoded
-import net.barnflix.proxic.inTransaction
+import net.barnflix.proxic.base.errorCoded
+import net.barnflix.proxic.base.inTransaction
 import org.slf4j.LoggerFactory
 import java.io.File
 import java.util.UUID

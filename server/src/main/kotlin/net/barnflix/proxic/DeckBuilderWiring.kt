@@ -3,6 +3,7 @@ package net.barnflix.proxic
 import io.ktor.server.application.ApplicationStopped
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.application
+import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.cards.CardList
 import net.barnflix.proxic.cards.CardLookup
 import net.barnflix.proxic.cards.CardSearch

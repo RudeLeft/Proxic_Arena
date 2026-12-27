@@ -1,6 +1,7 @@
 package net.barnflix.proxic
 
 import io.ktor.server.application.log
+import net.barnflix.proxic.base.Database
 
 // What sends email: invitations, resets, email changes and reports.
 

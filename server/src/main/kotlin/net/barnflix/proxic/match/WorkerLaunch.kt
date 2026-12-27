@@ -1,7 +1,7 @@
 package net.barnflix.proxic.match
 
 import net.barnflix.proxic.ServerConfig
-import net.barnflix.proxic.warnCoded
+import net.barnflix.proxic.base.warnCoded
 import java.io.File
 import java.util.UUID
 

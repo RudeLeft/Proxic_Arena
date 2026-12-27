@@ -5,6 +5,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
+import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.deck.StderrTail
 import org.slf4j.LoggerFactory
 import java.io.File

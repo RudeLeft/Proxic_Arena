@@ -5,9 +5,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonObject
+import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.hall.HallCache
 import net.barnflix.proxic.slowWork
-import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.time.Duration
 

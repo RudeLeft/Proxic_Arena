@@ -3,7 +3,7 @@ package net.barnflix.proxic.deck
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import net.barnflix.proxic.warnCoded
+import net.barnflix.proxic.base.warnCoded
 import java.io.File
 import java.io.InputStream
 import java.util.Optional

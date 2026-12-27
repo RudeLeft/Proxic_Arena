@@ -1,6 +1,6 @@
 package net.barnflix.proxic.deck
 
-import net.barnflix.proxic.inTransaction
+import net.barnflix.proxic.base.inTransaction
 import java.sql.Connection
 import java.util.Locale
 import java.util.UUID

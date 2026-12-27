@@ -1,6 +1,6 @@
 package net.barnflix.proxic.room
 
-import net.barnflix.proxic.inTransaction
+import net.barnflix.proxic.base.inTransaction
 import java.sql.Connection
 import java.sql.Timestamp
 import java.time.Instant

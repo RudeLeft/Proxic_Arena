@@ -19,6 +19,7 @@ import kotlinx.serialization.json.Json
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
@@ -94,7 +95,7 @@ class DeckApiTest {
      * proving that the deck API is reachable by a real browser.
      */
     private fun seedUser() {
-        net.barnflix.proxic.Database.connect(config())!!.use { database ->
+        Database.connect(config())!!.use { database ->
             database.migrate()
             net.barnflix.proxic.auth
                 .Accounts(database.dataSource())

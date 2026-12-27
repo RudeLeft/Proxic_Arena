@@ -1,4 +1,4 @@
-package net.barnflix.proxic
+package net.barnflix.proxic.base
 
 import ch.qos.logback.classic.LoggerContext
 import ch.qos.logback.classic.spi.ILoggingEvent
@@ -18,6 +18,9 @@ import io.ktor.http.isSuccess
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
+import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.AdminTool
 import net.barnflix.proxic.auth.CSRF_COOKIE
@@ -28,6 +31,7 @@ import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
 import net.barnflix.proxic.auth.Sessions
 import net.barnflix.proxic.auth.SmtpMailer
+import net.barnflix.proxic.module
 import net.barnflix.proxic.report.RecentLogLines
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.slf4j.LoggerFactory

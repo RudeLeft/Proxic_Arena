@@ -1,6 +1,6 @@
 package net.barnflix.proxic.deck
 
-import net.barnflix.proxic.PlayerWords
+import net.barnflix.proxic.base.PlayerWords
 import java.awt.image.BufferedImage
 import java.io.File
 import java.security.MessageDigest

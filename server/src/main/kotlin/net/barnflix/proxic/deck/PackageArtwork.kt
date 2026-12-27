@@ -3,7 +3,7 @@ package net.barnflix.proxic.deck
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import net.barnflix.proxic.PlayerWords
+import net.barnflix.proxic.base.PlayerWords
 import java.io.File
 import java.util.UUID
 import java.util.zip.ZipFile

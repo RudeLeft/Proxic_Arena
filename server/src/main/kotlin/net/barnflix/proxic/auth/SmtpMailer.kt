@@ -9,7 +9,7 @@ import jakarta.mail.internet.InternetAddress
 import jakarta.mail.internet.MimeBodyPart
 import jakarta.mail.internet.MimeMessage
 import jakarta.mail.internet.MimeMultipart
-import net.barnflix.proxic.warnCoded
+import net.barnflix.proxic.base.warnCoded
 import java.util.Properties
 
 // Sending an email over SMTP.

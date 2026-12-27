@@ -160,7 +160,7 @@ class ErrorRepliesTest {
     private companion object {
         const val HELPER = "net/barnflix/proxic/ErrorReplies.kt"
         const val PROTOCOL = "net/barnflix/proxic/Protocol.kt"
-        const val LOG_HELPER = "net/barnflix/proxic/LogContext.kt"
+        const val LOG_HELPER = "net/barnflix/proxic/base/LogContext.kt"
         const val MIN_PAIRS = 100
         const val ERROR_FLOOR = 400
 

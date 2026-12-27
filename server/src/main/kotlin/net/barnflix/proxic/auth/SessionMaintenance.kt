@@ -1,6 +1,6 @@
 package net.barnflix.proxic.auth
 
-import net.barnflix.proxic.warnCoded
+import net.barnflix.proxic.base.warnCoded
 import org.slf4j.Logger
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService

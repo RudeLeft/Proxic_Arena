@@ -1,8 +1,8 @@
 package net.barnflix.proxic.match
 
-import net.barnflix.proxic.errorCoded
-import net.barnflix.proxic.inTransaction
-import net.barnflix.proxic.warnCoded
+import net.barnflix.proxic.base.errorCoded
+import net.barnflix.proxic.base.inTransaction
+import net.barnflix.proxic.base.warnCoded
 import org.slf4j.Logger
 import javax.sql.DataSource
 

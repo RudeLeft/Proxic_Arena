@@ -19,9 +19,9 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.ErrorWords
+import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.respondError
 import net.barnflix.proxic.routedPath
-import net.barnflix.proxic.warnCoded
 import java.io.File
 
 // Signed in, or the sign-in screen and nothing else — owner 2026-10-24.

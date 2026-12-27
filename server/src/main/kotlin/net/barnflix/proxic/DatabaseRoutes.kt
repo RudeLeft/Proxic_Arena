@@ -17,6 +17,8 @@ import net.barnflix.proxic.auth.csrfOk
 import net.barnflix.proxic.auth.installSignedInGate
 import net.barnflix.proxic.auth.requireAuth
 import net.barnflix.proxic.auth.userSocket
+import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.deck.ArtStore
 import net.barnflix.proxic.deck.CardResolver
 import net.barnflix.proxic.deck.DeckAuthorization

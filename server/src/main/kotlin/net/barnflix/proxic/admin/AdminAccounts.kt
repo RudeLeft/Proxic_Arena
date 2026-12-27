@@ -9,7 +9,7 @@ import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.Sessions
 import net.barnflix.proxic.auth.authEvent
 import net.barnflix.proxic.auth.revokeAllFor
-import net.barnflix.proxic.inTransaction
+import net.barnflix.proxic.base.inTransaction
 import java.sql.Connection
 import java.util.UUID
 import javax.sql.DataSource

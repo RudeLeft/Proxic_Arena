@@ -1,5 +1,6 @@
 package net.barnflix.proxic.match
 
+import net.barnflix.proxic.base.linkFolder
 import org.slf4j.LoggerFactory
 import java.io.File
 import java.nio.file.Files
@@ -144,7 +145,7 @@ class GameRecordTest {
         val elsewhere = Files.createTempDirectory("elsewhere").toFile()
         val old = java.io.File(elsewhere, "${UUID.randomUUID()}.log").apply { writeText("not ours") }
         old.setLastModified(0)
-        net.barnflix.proxic.linkFolder(java.io.File(root, "match-logs"), elsewhere)
+        linkFolder(java.io.File(root, "match-logs"), elsewhere)
         assertEquals(0, GameRecords(root.path, Duration.ofDays(30)).sweepLogs())
         assertTrue(old.exists())
     }

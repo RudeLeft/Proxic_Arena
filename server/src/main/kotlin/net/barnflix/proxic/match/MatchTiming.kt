@@ -3,7 +3,7 @@ package net.barnflix.proxic.match
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.longOrNull
-import net.barnflix.proxic.warnCoded
+import net.barnflix.proxic.base.warnCoded
 import org.slf4j.LoggerFactory
 import java.time.Instant
 import java.util.UUID

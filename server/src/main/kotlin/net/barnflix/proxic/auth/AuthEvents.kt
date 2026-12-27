@@ -1,7 +1,7 @@
 package net.barnflix.proxic.auth
 
-import net.barnflix.proxic.LogContext
-import net.barnflix.proxic.hiddenAccount
+import net.barnflix.proxic.base.LogContext
+import net.barnflix.proxic.base.hiddenAccount
 import org.slf4j.Logger
 import java.util.UUID
 

@@ -1,7 +1,7 @@
 package net.barnflix.proxic.auth
 
 import kotlinx.coroutines.CancellationException
-import net.barnflix.proxic.warnCoded
+import net.barnflix.proxic.base.warnCoded
 import org.slf4j.LoggerFactory
 import java.util.UUID
 import java.util.concurrent.CopyOnWriteArrayList

@@ -6,11 +6,11 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.BuildInfo
-import net.barnflix.proxic.LogContext
 import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.base.LogContext
+import net.barnflix.proxic.base.errorCoded
+import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.deck.DeckEntry
-import net.barnflix.proxic.errorCoded
-import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.io.File
 import java.util.UUID

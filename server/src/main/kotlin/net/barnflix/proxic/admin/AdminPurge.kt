@@ -1,7 +1,7 @@
 package net.barnflix.proxic.admin
 
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.inTransaction
+import net.barnflix.proxic.base.inTransaction
 import net.barnflix.proxic.match.GameRecords
 import java.io.File
 import java.sql.Connection

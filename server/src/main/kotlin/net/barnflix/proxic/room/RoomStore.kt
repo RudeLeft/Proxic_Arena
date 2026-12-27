@@ -1,7 +1,7 @@
 package net.barnflix.proxic.room
 
 import net.barnflix.proxic.auth.UNIQUE_VIOLATION
-import net.barnflix.proxic.inTransaction
+import net.barnflix.proxic.base.inTransaction
 import java.sql.Connection
 import java.util.UUID
 import javax.sql.DataSource

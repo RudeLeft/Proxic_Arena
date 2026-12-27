@@ -1,8 +1,8 @@
 package net.barnflix.proxic.deck
 
+import net.barnflix.proxic.base.errorCoded
+import net.barnflix.proxic.base.inTransaction
 import net.barnflix.proxic.cards.PictureCopy
-import net.barnflix.proxic.errorCoded
-import net.barnflix.proxic.inTransaction
 import org.slf4j.LoggerFactory
 import java.sql.Connection
 import java.util.Locale

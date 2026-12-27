@@ -5,10 +5,10 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import net.barnflix.proxic.PlayerWords
 import net.barnflix.proxic.auth.AccountEmail
 import net.barnflix.proxic.auth.EmailFrame
 import net.barnflix.proxic.auth.InlineImage
+import net.barnflix.proxic.base.PlayerWords
 import java.time.Instant
 
 // The words and the page of a report's email.

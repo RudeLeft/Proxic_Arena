@@ -9,7 +9,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.longOrNull
-import net.barnflix.proxic.warnCoded
+import net.barnflix.proxic.base.warnCoded
 
 // P11-D3 (2026-11-22) -- history sent once; P11-D4 (spec 0117, 2026-11-23)
 // -- only what changed. One per connection.

@@ -1,7 +1,6 @@
 package net.barnflix.proxic.room
 
 import kotlinx.coroutines.runBlocking
-import net.barnflix.proxic.Database
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
@@ -9,6 +8,7 @@ import net.barnflix.proxic.admin.UpdateWaiting
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.EmailAddresses
 import net.barnflix.proxic.auth.Role
+import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.findByName

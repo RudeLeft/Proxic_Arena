@@ -1,7 +1,7 @@
 package net.barnflix.proxic.deck
 
-import net.barnflix.proxic.errorCoded
-import net.barnflix.proxic.warnCoded
+import net.barnflix.proxic.base.errorCoded
+import net.barnflix.proxic.base.warnCoded
 import org.slf4j.LoggerFactory
 import java.awt.image.BufferedImage
 import java.io.File

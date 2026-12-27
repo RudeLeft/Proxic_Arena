@@ -1,5 +1,6 @@
-package net.barnflix.proxic
+package net.barnflix.proxic.base
 
+import net.barnflix.proxic.ErrorWords
 import java.util.Locale
 import kotlin.math.ceil
 import kotlin.math.roundToLong

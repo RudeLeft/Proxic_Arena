@@ -1,7 +1,7 @@
 package net.barnflix.proxic.room
 
-import net.barnflix.proxic.inTransaction
-import net.barnflix.proxic.warnCoded
+import net.barnflix.proxic.base.inTransaction
+import net.barnflix.proxic.base.warnCoded
 import org.slf4j.Logger
 import java.util.UUID
 import javax.sql.DataSource

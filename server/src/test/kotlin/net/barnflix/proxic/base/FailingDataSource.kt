@@ -1,4 +1,4 @@
-package net.barnflix.proxic
+package net.barnflix.proxic.base
 
 import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Proxy

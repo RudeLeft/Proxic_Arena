@@ -1,7 +1,7 @@
 package net.barnflix.proxic.discord
 
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.warnCoded
+import net.barnflix.proxic.base.warnCoded
 import org.slf4j.Logger
 import java.time.Clock
 import java.time.Duration

@@ -1,4 +1,4 @@
-package net.barnflix.proxic
+package net.barnflix.proxic.base
 
 import org.slf4j.MDC
 import kotlin.test.AfterTest

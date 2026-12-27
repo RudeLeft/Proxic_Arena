@@ -1,6 +1,6 @@
 package net.barnflix.proxic.deck
 
-import net.barnflix.proxic.PlayerWords
+import net.barnflix.proxic.base.PlayerWords
 import java.io.File
 import java.util.Locale
 import java.util.zip.ZipFile

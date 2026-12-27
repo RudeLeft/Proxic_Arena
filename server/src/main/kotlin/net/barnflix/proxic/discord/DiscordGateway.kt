@@ -5,13 +5,13 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.longOrNull
+import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.discord.GatewayPayloads.OP_ACK
 import net.barnflix.proxic.discord.GatewayPayloads.OP_DISPATCH
 import net.barnflix.proxic.discord.GatewayPayloads.OP_HEARTBEAT
 import net.barnflix.proxic.discord.GatewayPayloads.OP_HELLO
 import net.barnflix.proxic.discord.GatewayPayloads.OP_INVALID_SESSION
 import net.barnflix.proxic.discord.GatewayPayloads.OP_RECONNECT
-import net.barnflix.proxic.warnCoded
 import org.slf4j.Logger
 import java.net.URI
 import java.net.http.HttpClient

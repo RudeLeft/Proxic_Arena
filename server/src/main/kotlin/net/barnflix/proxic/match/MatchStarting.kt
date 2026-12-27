@@ -1,9 +1,9 @@
 package net.barnflix.proxic.match
 
-import net.barnflix.proxic.LogContext
 import net.barnflix.proxic.ServerConfig
-import net.barnflix.proxic.errorCoded
-import net.barnflix.proxic.warnCoded
+import net.barnflix.proxic.base.LogContext
+import net.barnflix.proxic.base.errorCoded
+import net.barnflix.proxic.base.warnCoded
 import org.slf4j.LoggerFactory
 import java.util.UUID
 import java.util.concurrent.CompletableFuture

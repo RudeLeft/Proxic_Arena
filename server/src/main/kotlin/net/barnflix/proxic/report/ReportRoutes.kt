@@ -24,8 +24,8 @@ import net.barnflix.proxic.Refusal
 import net.barnflix.proxic.admin.AdminAction
 import net.barnflix.proxic.admin.AdminServices
 import net.barnflix.proxic.admin.asAdmin
+import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.respondError
-import net.barnflix.proxic.warnCoded
 
 // Spec 0039 — sending a report (any signed-in player, behind the /api
 // gate), and reading them (administrators only).

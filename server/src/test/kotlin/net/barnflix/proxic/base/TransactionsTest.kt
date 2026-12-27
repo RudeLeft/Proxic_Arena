@@ -1,5 +1,7 @@
-package net.barnflix.proxic
+package net.barnflix.proxic.base
 
+import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.TestPostgres
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.postgresql.ds.PGSimpleDataSource
 import org.testcontainers.DockerClientFactory

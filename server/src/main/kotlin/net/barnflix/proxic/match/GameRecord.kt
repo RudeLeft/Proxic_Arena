@@ -1,7 +1,7 @@
 package net.barnflix.proxic.match
 
-import net.barnflix.proxic.SweptFolder
-import net.barnflix.proxic.warnCoded
+import net.barnflix.proxic.base.SweptFolder
+import net.barnflix.proxic.base.warnCoded
 import org.slf4j.Logger
 import java.io.File
 import java.io.Writer

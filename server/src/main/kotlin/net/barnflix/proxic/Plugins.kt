@@ -10,6 +10,8 @@ import io.ktor.server.plugins.contentnegotiation.*
 import io.ktor.server.plugins.statuspages.*
 import io.ktor.server.websocket.*
 import kotlinx.serialization.json.Json
+import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.base.errorCoded
 import org.slf4j.event.Level
 import java.util.UUID
 import kotlin.time.Duration.Companion.seconds

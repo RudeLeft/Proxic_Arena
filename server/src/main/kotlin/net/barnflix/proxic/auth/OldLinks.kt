@@ -1,6 +1,6 @@
 package net.barnflix.proxic.auth
 
-import net.barnflix.proxic.inTransaction
+import net.barnflix.proxic.base.inTransaction
 import java.sql.Timestamp
 import java.time.Duration
 import java.time.Instant

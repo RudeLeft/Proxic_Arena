@@ -1,8 +1,8 @@
 package net.barnflix.proxic.match
 
 import kotlinx.coroutines.runBlocking
-import net.barnflix.proxic.errorCoded
-import net.barnflix.proxic.warnCoded
+import net.barnflix.proxic.base.errorCoded
+import net.barnflix.proxic.base.warnCoded
 import org.slf4j.LoggerFactory
 
 // Acting on what the worker says — PHASE_06 §6.37, §6.99, §6.103.

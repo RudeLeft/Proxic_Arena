@@ -5,10 +5,10 @@ import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
-import net.barnflix.proxic.FailingDataSource
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.RawServer
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.base.FailingDataSource
 import net.barnflix.proxic.deck.ArtStore
 import net.barnflix.proxic.onSlowThreads
 import org.junit.jupiter.api.Assumptions.assumeTrue

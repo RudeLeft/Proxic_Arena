@@ -1,6 +1,6 @@
 package net.barnflix.proxic.deck
 
-import net.barnflix.proxic.PlayerWords
+import net.barnflix.proxic.base.PlayerWords
 
 //
 // The Deck Builder decklist, parsed — PHASE_02 §2.39–§2.43.

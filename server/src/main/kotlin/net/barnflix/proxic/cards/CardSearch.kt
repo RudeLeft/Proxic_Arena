@@ -12,8 +12,8 @@ import io.ktor.server.routing.get
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+import net.barnflix.proxic.base.inTransaction
 import net.barnflix.proxic.deck.DeckRules
-import net.barnflix.proxic.inTransaction
 import net.barnflix.proxic.respondError
 import org.slf4j.LoggerFactory
 import java.security.MessageDigest

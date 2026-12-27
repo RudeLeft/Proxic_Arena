@@ -9,7 +9,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
-import net.barnflix.proxic.warnCoded
+import net.barnflix.proxic.base.warnCoded
 import java.util.UUID
 
 // One open game connection: what the page sends on it, and its end when it falls behind or closes.

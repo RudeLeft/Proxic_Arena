@@ -4,6 +4,7 @@ import io.ktor.server.application.ApplicationStopping
 import io.ktor.server.application.log
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.application
+import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.discord.DiscordLinking
 import net.barnflix.proxic.discord.DiscordLinks
 import net.barnflix.proxic.discord.DiscordSettings
