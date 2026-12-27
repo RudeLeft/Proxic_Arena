@@ -39,7 +39,7 @@ internal fun Route.deckBuilderPageRoutes(
     cardSearchRoutes(CardSearch(dataSource, deckRules::document))
     cardLookupRoutes(CardLookup(dataSource))
     // Spec 0272 -- working decks and Put in Deck Depot; spec 0275 -- the deck column's check, which Put runs too.
-    val check = WorkingDeckCheck(dataSource, deckRules::document, deckRules::ready)
+    val check = WorkingDeckCheck(dataSource, deckRules::ready, deckRules::document)
     val turn = TurnedPicture(ArtStore(File(config.dataRoot)))
     val depot = WorkingDeckPut(dataSource, CardResolver(config), cardList.pictures, deckAccess, check, turn)
     workingDeckRoutes(dataSource, depot, hall, check)
