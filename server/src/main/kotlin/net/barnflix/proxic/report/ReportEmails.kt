@@ -1,8 +1,8 @@
 package net.barnflix.proxic.report
 
-import net.barnflix.proxic.auth.AccountEmail
-import net.barnflix.proxic.auth.Delivery
-import net.barnflix.proxic.auth.Mailer
+import net.barnflix.proxic.auth.mail.AccountEmail
+import net.barnflix.proxic.auth.mail.Delivery
+import net.barnflix.proxic.auth.mail.Mailer
 import net.barnflix.proxic.base.warnCoded
 import org.slf4j.LoggerFactory
 import java.io.File

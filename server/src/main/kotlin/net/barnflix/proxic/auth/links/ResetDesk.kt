@@ -1,13 +1,13 @@
 package net.barnflix.proxic.auth.links
 
-import net.barnflix.proxic.auth.AccountEmail
-import net.barnflix.proxic.auth.AccountEmails
-import net.barnflix.proxic.auth.Delivery
-import net.barnflix.proxic.auth.Mailer
 import net.barnflix.proxic.auth.accounts.AccountStatus
 import net.barnflix.proxic.auth.accounts.EmailAddresses
 import net.barnflix.proxic.auth.accounts.NoEmailYet
 import net.barnflix.proxic.auth.accounts.User
+import net.barnflix.proxic.auth.mail.AccountEmail
+import net.barnflix.proxic.auth.mail.AccountEmails
+import net.barnflix.proxic.auth.mail.Delivery
+import net.barnflix.proxic.auth.mail.Mailer
 import net.barnflix.proxic.base.PlayerWords
 import net.barnflix.proxic.base.warnCoded
 import java.time.Duration

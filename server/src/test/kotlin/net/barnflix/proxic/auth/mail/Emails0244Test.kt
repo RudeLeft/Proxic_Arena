@@ -1,4 +1,4 @@
-package net.barnflix.proxic.auth
+package net.barnflix.proxic.auth.mail
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject

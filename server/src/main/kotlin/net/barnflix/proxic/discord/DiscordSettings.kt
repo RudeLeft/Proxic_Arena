@@ -1,7 +1,7 @@
 package net.barnflix.proxic.discord
 
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.auth.SecretBox
+import net.barnflix.proxic.auth.mail.SecretBox
 import java.util.UUID
 import javax.sql.DataSource
 

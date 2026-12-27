@@ -10,7 +10,6 @@ import io.ktor.server.routing.post
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.auth.Delivery
 import net.barnflix.proxic.auth.accounts.EmailAddresses
 import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.auth.links.Emails
@@ -18,6 +17,7 @@ import net.barnflix.proxic.auth.links.InviteDesk
 import net.barnflix.proxic.auth.links.InviteView
 import net.barnflix.proxic.auth.links.NewInvite
 import net.barnflix.proxic.auth.links.hasAccount
+import net.barnflix.proxic.auth.mail.Delivery
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
 import java.util.UUID

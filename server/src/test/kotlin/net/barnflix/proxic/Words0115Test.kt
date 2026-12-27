@@ -1,8 +1,8 @@
 package net.barnflix.proxic
 
 import kotlinx.serialization.json.JsonObject
-import net.barnflix.proxic.auth.SmtpMailer
 import net.barnflix.proxic.auth.accounts.signedOutWords
+import net.barnflix.proxic.auth.mail.SmtpMailer
 import net.barnflix.proxic.report.ReportDetail
 import net.barnflix.proxic.report.ReportReadme
 import kotlin.test.Test

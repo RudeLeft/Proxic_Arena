@@ -181,9 +181,9 @@ shows it when there is no display name). Dropping it is the Deck Builder chat's 
 `Invites.hasAccount`), `auth/links/PasswordResets.kt` (`ResetDesk.requestEmailChange`, `emailChanged`,
 `confirmLinkFor`; reset peek returns the email), `auth/links/ResetRoutes.kt`, `auth/accounts/AccountRoutes.kt`
 (`POST /api/auth/email` sends a link, `POST /api/auth/email/confirm`), `auth/signin/SignedInGate.kt`,
-`auth/AccountEmails.kt` (approved wording; `confirmEmail`), `auth/accounts/Renames.kt`, `auth/accounts/AdminTool.kt`
+`auth/mail/AccountEmails.kt` (approved wording; `confirmEmail`), `auth/accounts/Renames.kt`, `auth/accounts/AdminTool.kt`
 (`create <email> --name`, `set-email`), `auth/signin/AuthEvents.kt` (`account=`, `EMAIL_CHANGED`),
-`auth/Mailer.kt` (`TestMailer`, `mailerFor`), `Database.kt`, `ServerConfig.kt` (`testMailDir`),
+`auth/mail/Mailer.kt` (`TestMailer`, `mailerFor`), `Database.kt`, `ServerConfig.kt` (`testMailDir`),
 `admin/AdminEmailSwitch.kt`, `admin/AdminAccounts.kt`, `AdminRoutes.kt`, `AdminResetRoutes.kt`,
 `AdminRenameRoutes.kt`, `AdminComputers.kt`, `AdminInviteRoutes.kt`, `AdminPurge*.kt`,
 `report/*`, `match/TestDeals.kt` (by email). Pages: `LoginPage.tsx`, `JoinPage.tsx`,
@@ -206,7 +206,7 @@ instead of being sent, so a run can follow a confirmation link.
 
 **Results (2026-12-05).**
 - Server (the preflight's three parts): 1,089 tests, 0 failed, 40 skipped (the skips CI makes too), with the new
-  `auth/EmailSwitchTest.kt` (4 refusal cases leaving the database unchanged, the hold through
+  `auth/mail/EmailSwitchTest.kt` (4 refusal cases leaving the database unchanged, the hold through
   `Database.migrate` with the log line and Admin's list, sign-in while held, the live switch on the
   last fix; a clean database switching, rewriting the old rows and dropping the usernames),
   `auth/links/EmailChangeTest.kt` (link to the new address, nothing changes until clicked, one use, one

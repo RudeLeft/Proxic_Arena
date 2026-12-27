@@ -5,6 +5,8 @@ import io.ktor.server.application.log
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.application
 import net.barnflix.proxic.auth.accounts.EmailAddresses
+import net.barnflix.proxic.auth.mail.MailSettings
+import net.barnflix.proxic.auth.mail.mailerFor
 import net.barnflix.proxic.base.Database
 
 // "Update coming" and the watch for a new release.
@@ -18,7 +20,7 @@ private fun updateDesk(
     database: Database,
     hold: net.barnflix.proxic.admin.UpdateWaiting,
     runtime: net.barnflix.proxic.match.MatchRuntime,
-    mail: net.barnflix.proxic.auth.MailSettings,
+    mail: MailSettings,
 ): net.barnflix.proxic.admin.UpdateDesk {
     val rooms =
         net.barnflix.proxic.room.RoomService(
@@ -46,8 +48,7 @@ private fun updateDesk(
         adminAddresses =
             EmailAddresses(database.dataSource())::administrators,
         mailer =
-            net.barnflix.proxic.auth
-                .mailerFor(config.testMailDir, mail::current, log),
+            mailerFor(config.testMailDir, mail::current, log),
         mailReady = { mail.current().configured },
         releaseCheck = config.releaseCheckMinutes > 0,
         publicOrigin = config.publicOrigin,

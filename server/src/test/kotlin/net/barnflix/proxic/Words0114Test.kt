@@ -1,7 +1,7 @@
 package net.barnflix.proxic
 
-import net.barnflix.proxic.auth.AccountEmails
 import net.barnflix.proxic.auth.accounts.DisplayNames
+import net.barnflix.proxic.auth.mail.AccountEmails
 import net.barnflix.proxic.auth.signin.PasswordHasher
 import net.barnflix.proxic.base.PlayerWords
 import net.barnflix.proxic.match.LaunchError

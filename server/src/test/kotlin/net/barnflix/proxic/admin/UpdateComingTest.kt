@@ -2,8 +2,9 @@ package net.barnflix.proxic.admin
 
 import com.sun.net.httpserver.HttpServer
 import kotlinx.coroutines.runBlocking
-import net.barnflix.proxic.auth.Delivery
-import net.barnflix.proxic.auth.Mailer
+import net.barnflix.proxic.auth.mail.Delivery
+import net.barnflix.proxic.auth.mail.InlineImage
+import net.barnflix.proxic.auth.mail.Mailer
 import net.barnflix.proxic.match.waitForGames
 import net.barnflix.proxic.room.Room
 import net.barnflix.proxic.room.RoomMember
@@ -284,7 +285,7 @@ class UpdateComingTest {
             subject: String,
             text: String,
             html: String,
-            images: List<net.barnflix.proxic.auth.InlineImage>,
+            images: List<InlineImage>,
         ): Delivery {
             sent += to to subject
             pages += html

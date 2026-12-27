@@ -1,8 +1,8 @@
 package net.barnflix.proxic.admin
 
-import net.barnflix.proxic.auth.AccountEmails
-import net.barnflix.proxic.auth.Delivery
-import net.barnflix.proxic.auth.Mailer
+import net.barnflix.proxic.auth.mail.AccountEmails
+import net.barnflix.proxic.auth.mail.Delivery
+import net.barnflix.proxic.auth.mail.Mailer
 import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.room.Room
 import net.barnflix.proxic.room.RoomStatus

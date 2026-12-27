@@ -194,7 +194,7 @@ gone; `hall.ts badgeTip` (W2-070 to W2-073) is `hallBadges.ts`
 | W2-149 | List 2 §2e | `deck/depot/DeckSharing.kt` share (no such account) | No account named "$username". | "There is no player with the username \"{username}\"." | Fragment |
 | W2-150 | List 2 §2e | `report/ReportRoutes.kt` reportRoutes (REPORT_REFUSED fallback) | Refused. | "Your report could not be sent. Try again." | Bare fallback word |
 | W2-151 | List 2 §2e | `hall/Highlights.kt` badges (on-fire) | On Fire · $streak | "On Fire: five wins in a row" (or keep the badge "On Fire" and show the count in words) | Count as digit beside a middle dot; reads as a code (e.g. "On Fire · 5") |
-| W2-152 | List 2 §2e | `auth/AccountEmails.kt` AccountEmails.passwordReset (text + html) | This link works once and expires in 1 hour, on $until. | "This link works once and runs out in one hour, on {until}." | EMAIL: small number as digit |
+| W2-152 | List 2 §2e | `auth/mail/AccountEmails.kt` AccountEmails.passwordReset (text + html) | This link works once and expires in 1 hour, on $until. | "This link works once and runs out in one hour, on {until}." | EMAIL: small number as digit |
 | W2-153 | List 3 row 47 | deckIcons.tsx `ICON_SHEETS` (icon picker tab; List 2 looked at this array but flagged only "Families 2") | "Colours" | "Colors" | British spelling |
 | W2-154 | List 3 row 48 | HallPage.tsx `Board` column header | "Favourite deck" | "Favorite deck" | British spelling |
 | W2-155 | List 3 row 49 | hall.ts `shortDate` (uses "en-GB"); also the lobby belt reminder | "Sat 8 Nov" | "Sat, Nov 8" | British date order (the Deck Depot says "Oct 27") |

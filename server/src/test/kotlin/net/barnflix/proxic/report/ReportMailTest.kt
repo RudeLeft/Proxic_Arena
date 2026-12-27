@@ -3,9 +3,9 @@ package net.barnflix.proxic.report
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import net.barnflix.proxic.auth.Delivery
-import net.barnflix.proxic.auth.InlineImage
-import net.barnflix.proxic.auth.Mailer
+import net.barnflix.proxic.auth.mail.Delivery
+import net.barnflix.proxic.auth.mail.InlineImage
+import net.barnflix.proxic.auth.mail.Mailer
 import java.io.File
 import java.nio.file.Files
 import java.time.Duration

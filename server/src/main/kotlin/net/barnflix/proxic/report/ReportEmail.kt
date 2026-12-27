@@ -5,9 +5,9 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import net.barnflix.proxic.auth.AccountEmail
-import net.barnflix.proxic.auth.EmailFrame
-import net.barnflix.proxic.auth.InlineImage
+import net.barnflix.proxic.auth.mail.AccountEmail
+import net.barnflix.proxic.auth.mail.EmailFrame
+import net.barnflix.proxic.auth.mail.InlineImage
 import net.barnflix.proxic.base.PlayerWords
 import java.time.Instant
 

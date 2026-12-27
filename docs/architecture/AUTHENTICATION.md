@@ -521,12 +521,12 @@ chooses their own password. The Admin page has no way to set a password
   is "Changing an email" above. The reset page shows it above the boxes
   (`POST /api/auth/reset/peek` answers `{"email": …}`), and the reset
   email no longer names the account. The emails themselves are
-  `AccountEmails` (`auth/AccountEmails.kt`).
+  `AccountEmails` (`auth/mail/AccountEmails.kt`).
 - TEST ONLY: with `PROXIC_TEST_MAIL_DIR` set (only
   `docker-compose.local.yml` names it, empty unless the shell sets it;
   `scripts/check-test-switch.py` keeps it out of production), every email
   is written to that folder as a text file instead of being sent
-  (`TestMailer`, `auth/TestMailer.kt`), once an email account is set up, so a
+  (`TestMailer`, `auth/mail/TestMailer.kt`), once an email account is set up, so a
   real-click run can follow a confirmation or reset link.
 
 ---

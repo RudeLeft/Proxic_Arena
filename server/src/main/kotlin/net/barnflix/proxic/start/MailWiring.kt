@@ -6,6 +6,9 @@ import net.barnflix.proxic.auth.accounts.EmailAddresses
 import net.barnflix.proxic.auth.links.InviteDesk
 import net.barnflix.proxic.auth.links.PasswordResets
 import net.barnflix.proxic.auth.links.ResetDesk
+import net.barnflix.proxic.auth.mail.MailConfig
+import net.barnflix.proxic.auth.mail.MailSettings
+import net.barnflix.proxic.auth.mail.mailerFor
 import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.base.Database
 
@@ -15,7 +18,7 @@ import net.barnflix.proxic.base.Database
 internal fun inviteDesk(
     config: ServerConfig,
     parts: AdminParts,
-    settings: net.barnflix.proxic.auth.MailSettings,
+    settings: MailSettings,
 ): InviteDesk {
     val log = org.slf4j.LoggerFactory.getLogger("net.barnflix.proxic.invites")
     val state = settings.view().source
@@ -23,8 +26,7 @@ internal fun inviteDesk(
     return InviteDesk(
         invites = parts.accounts.invites(),
         mailer =
-            net.barnflix.proxic.auth
-                .mailerFor(config.testMailDir, settings::current, log),
+            mailerFor(config.testMailDir, settings::current, log),
         emailReady = { settings.current().configured },
         publicOrigin = config.publicOrigin,
     )
@@ -46,8 +48,7 @@ internal fun accountReach(
             addresses =
                 EmailAddresses(database.dataSource()),
             mailer =
-                net.barnflix.proxic.auth
-                    .mailerFor(config.testMailDir, settings::current, log),
+                mailerFor(config.testMailDir, settings::current, log),
             emailReady = { settings.current().configured },
             publicOrigin = config.publicOrigin,
         )
@@ -79,8 +80,7 @@ internal fun reportMail(
         addresses =
             EmailAddresses(database.dataSource())::administrators,
         mailer =
-            net.barnflix.proxic.auth
-                .mailerFor(config.testMailDir, settings::current, log),
+            mailerFor(config.testMailDir, settings::current, log),
         origin = config.publicOrigin,
     )
 }
@@ -89,9 +89,9 @@ internal fun reportMail(
 internal fun mailSettings(
     config: ServerConfig,
     database: Database,
-) = net.barnflix.proxic.auth.MailSettings(
+) = MailSettings(
     database.dataSource(),
     config.sessionSecret(),
-    net.barnflix.proxic.auth.MailConfig
+    MailConfig
         .fromEnvironment(),
 )

@@ -1,4 +1,4 @@
-package net.barnflix.proxic.auth
+package net.barnflix.proxic.auth.mail
 
 import java.nio.ByteBuffer
 import java.security.SecureRandom
