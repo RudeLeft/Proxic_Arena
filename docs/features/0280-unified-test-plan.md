@@ -282,3 +282,18 @@ with a change to that page. `match-speed`'s 5 were timings; it is on the daily r
   page's 45 s. GitHub's run found it. In WebKit `match-game-numbers` gets 10 minutes (it had 20 everywhere): the same
   game took 6.3 there, and 3.0 in Firefox.
 - No tests were joined into one game in this part.
+
+**Part 9, players, chat and reports** (12 test files, 11 changed):
+
+- The fixed pauses became real waits; each one that stays has its reason beside it (a silence that is itself checked).
+  Every file keeps the normal 5 minutes; most had 10 to 25.
+- `match-reports-comfort`'s stall of December 20 was the test: its mouse stayed on the hand, a card slid under it, and
+  that card's large picture covered the land it wanted to click. The shared click helper had been repaired since.
+- `match-watching`'s second test starts with four goblins in play, and its first now also checks that a spectator whose
+  line was cut catches up with the table.
+- `match-plate-rules` resolves the host's spells at once: about 255 s at GitHub's speed. If it runs out of time there,
+  split it in two rather than raise its limit.
+- `match-chat-kept` showed a real fault: a page opened within half an hour of a game's end is sent that game's chat, for
+  its end screen, and the next game started from that page kept those lines. Spec 0239 (G20) had promised they never
+  show; the page now remembers which game its chat belongs to.
+- No tests were joined into one game in this part.
