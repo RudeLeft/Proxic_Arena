@@ -118,8 +118,9 @@ they are in `local/notes/canvases/`.
 | Canvas 91 | v1 | `canvas-91-depot-builder/index.html` | Deck Depot leads to the Deck Builder; linked computers removed; the invitation email (spec 0291) | Decision 168 |
 | Canvas 92 | v1 | `canvas-92-nothing-missing/index.html` | What the Windows app has and Arena's Deck Builder lacks (specs 0292 and 0294) | Decision 169 |
 | Canvas 93 | v1 | `canvas-93-wider-columns/index.html` | Wider filters and deck columns on the Deck Builder (spec 0297) | Decision 172 |
+| Canvas 94 | v1 | `canvas-94-tidy-up/index.html` | Tidy-up and standards check 9: faults, words, looks, 8 formats, code (spec 0298) | Decision 173 |
 
 *(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
 stopped at Canvas 49.)*
 
-Next free number: Canvas 94. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.
+Next free number: Canvas 95. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.

@@ -783,3 +783,18 @@ Spec 0295.
   chosen: B (580 and 500), C (640 and 560), which make the cards in the middle smaller still.
 
 Spec 0297.
+
+## Decision 173 — tidy-up and standards check 9
+
+**Owner, 2026-12-26**, after stopping the document audits ("ok lets stop running document audits. Lets do a tidy up /
+standardize check"); **by prompt, Canvas 94 shown in the browser pane**, every question as recommended:
+
+- **Q1 faults and words:** "Yes, fix them all".
+- **Q2 the filters' numbers:** A, cards, the same as the Search button; in the List both count printings.
+- **Q3 text boxes:** A, 40 high with 8 px corners on every page. Not chosen: 46 with square corners.
+- **Q4 deleting in the + menu:** A, a small ×.
+- **Q5 deck rules for 8 more formats:** A, check them. (Gladiator is at least 100, by Wizards' page; the canvas said exactly.)
+- **Q6 the 8 small looks:** yes, all of them.
+- **Q7 the code:** A, tidied in the same release.
+
+Spec 0298.
