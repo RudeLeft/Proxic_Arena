@@ -385,7 +385,7 @@ class MatchArt(
     ): Boolean = shown[viewerSeat]?.contains(assetId) == true
 
     companion object {
-        /** The key prefix [MatchRecords] files a printing's art under. */
+        /** The key prefix records/SeatDecks.kt files a printing's art under. */
         const val PRINTING = "printing:"
 
         /** A face's own picture (a back face), by its lowercase name (§7.59). */

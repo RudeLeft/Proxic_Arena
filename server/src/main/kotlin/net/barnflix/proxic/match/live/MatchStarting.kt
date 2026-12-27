@@ -8,6 +8,8 @@ import net.barnflix.proxic.match.launch.Match
 import net.barnflix.proxic.match.launch.TestDeals
 import net.barnflix.proxic.match.launch.dealTo
 import net.barnflix.proxic.match.records.MatchRecords
+import net.barnflix.proxic.match.records.artFor
+import net.barnflix.proxic.match.records.seatsFor
 import net.barnflix.proxic.match.worker.GameOutcome
 import net.barnflix.proxic.match.worker.MatchWorker
 import net.barnflix.proxic.match.worker.WorkerEvent

@@ -14,6 +14,7 @@ import net.barnflix.proxic.match.live.MatchEndings
 import net.barnflix.proxic.match.live.MatchRuntime
 import net.barnflix.proxic.match.records.MatchRecords
 import net.barnflix.proxic.match.records.MatchRecovery
+import net.barnflix.proxic.match.records.seatsFor
 import net.barnflix.proxic.match.worker.GameOutcome
 import net.barnflix.proxic.match.worker.ImpostorWorker
 import net.barnflix.proxic.match.worker.WorkerStart
