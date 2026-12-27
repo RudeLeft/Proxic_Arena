@@ -26,7 +26,7 @@ class LogContextTest {
                 .bufferedReader()
                 .readText()
 
-        for (field in LogContext.ALL) {
+        for (field in ALL_FIELDS) {
             assertTrue(
                 pattern.contains("%X{$field"),
                 "logback.xml does not render $field; a field added after the code " +
@@ -75,3 +75,13 @@ class LogContextTest {
         }
     }
 }
+
+private val ALL_FIELDS =
+    listOf(
+        LogContext.REQUEST_ID,
+        LogContext.CONNECTION_ID,
+        LogContext.SESSION_ID,
+        LogContext.MATCH_ID,
+        LogContext.PLAYER_ID,
+        LogContext.ERROR_CODE,
+    )

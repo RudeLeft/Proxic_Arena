@@ -46,9 +46,6 @@ object LogContext {
     const val PLAYER_ID = "playerId"
     const val ERROR_CODE = "errorCode"
 
-    /** Every field §1.41 expects the code to attach. */
-    val ALL = listOf(REQUEST_ID, CONNECTION_ID, SESSION_ID, MATCH_ID, PLAYER_ID, ERROR_CODE)
-
     /**
      * Run [block] with [fields] attached, restoring the previous
      * state afterwards.

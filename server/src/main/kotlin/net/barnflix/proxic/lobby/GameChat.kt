@@ -43,9 +43,6 @@ interface GameTables {
 class GameSeats(
     private val dataSource: DataSource,
 ) : GameTables {
-    /** The players of [userId]'s game, them included; null when they have none. */
-    fun of(userId: UUID): List<UUID>? = tableOf(userId)?.seats
-
     override fun tableOf(userId: UUID): GameTable? {
         val matchId =
             dataSource.connection.use { connection ->

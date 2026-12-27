@@ -229,13 +229,13 @@ class StandingsSourceTest {
         Accounts(source()).createUser("Casey", "a perfectly fine passphrase", Role.PLAYER)
         val seats = GameSeats(source())
         val table = table()
-        assertEquals(null, seats.of(table.guest), "no game yet")
+        assertEquals(null, seats.tableOf(table.guest)?.seats, "no game yet")
 
         table.play { pat, _ -> GameOutcome(GameOutcome.WINNER, pat, 7) }
         // Just ended: the end screen still talks.
-        assertEquals(setOf(table.host, table.guest), seats.of(table.guest)!!.toSet())
-        assertEquals(setOf(table.host, table.guest), seats.of(table.host)!!.toSet())
-        assertEquals(null, seats.of(userId("Casey")), "somebody in no game")
+        assertEquals(setOf(table.host, table.guest), seats.tableOf(table.guest)!!.seats.toSet())
+        assertEquals(setOf(table.host, table.guest), seats.tableOf(table.host)!!.seats.toSet())
+        assertEquals(null, seats.tableOf(userId("Casey"))?.seats, "somebody in no game")
 
         // Half an hour later the game is over for its chat too.
         source().connection.use {
@@ -244,7 +244,7 @@ class StandingsSourceTest {
                     "ended_at = now() - interval '31 minutes'",
             )
         }
-        assertEquals(null, seats.of(table.guest))
+        assertEquals(null, seats.tableOf(table.guest)?.seats)
     }
 }
 
