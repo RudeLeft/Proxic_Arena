@@ -1,4 +1,4 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.pictures
 
 import net.barnflix.proxic.base.PlayerWords
 import net.barnflix.proxic.deck.pack.PackageLimits

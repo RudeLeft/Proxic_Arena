@@ -15,12 +15,12 @@ import net.barnflix.proxic.deck.NoPictureView
 import net.barnflix.proxic.deck.PrintBroughtView
 import net.barnflix.proxic.deck.PrintCards
 import net.barnflix.proxic.deck.PrintCount
-import net.barnflix.proxic.deck.StoredArt
 import net.barnflix.proxic.deck.check.CardResolver
 import net.barnflix.proxic.deck.check.fakeChecker
 import net.barnflix.proxic.deck.depot.DepotReprint
 import net.barnflix.proxic.deck.depot.Reprint
 import net.barnflix.proxic.deck.depot.ReprintResult
+import net.barnflix.proxic.deck.pictures.StoredArt
 import net.barnflix.proxic.deck.saveArtRows
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.hall.DeckRecords

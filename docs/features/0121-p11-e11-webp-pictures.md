@@ -119,7 +119,7 @@ here, SOURCE = read in the code.
 
 **What was built** (SOURCE):
 
-- `deck/WebpEncoder.kt` (new): the `WebpEncoder` interface and `CwebpEncoder`,
+- `deck/pictures/WebpEncoder.kt` (new): the `WebpEncoder` interface and `CwebpEncoder`,
   libwebp's `cwebp` as a child process per picture: `-q 80 -m 4 -metadata none`,
   under `nice -n 10` where `nice` exists, a 60 s limit, the pixels in as a PPM
   file in the temporary folder, the answer to a `.part` file renamed when whole.
@@ -128,7 +128,7 @@ here, SOURCE = read in the code.
   a WebP's width and height from its header (VP8, VP8L, VP8X), for the tests.
 - `Dockerfile`: `apk add --no-cache libwebp-tools=1.6.0-r0` in the runtime stage
   (Alpine 3.24's package; the build runs `cwebp -version`).
-- `deck/PictureCopies.kt` (new; `ArtStore.makeCopies` and `needsCopies` hand to it):
+- `deck/pictures/PictureCopies.kt` (new; `ArtStore.makeCopies` and `needsCopies` hand to it):
   `display/xx/<sha>.webp` (384 wide, or the picture's own
   width when narrower: a 96-wide crop is not blown up) and `zoom/xx/<sha>.webp`
   (full size), from the decoded original through `ZoomCopy`'s scaling and

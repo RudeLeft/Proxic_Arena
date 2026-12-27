@@ -24,7 +24,7 @@ import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
-import net.barnflix.proxic.deck.TestWebp
+import net.barnflix.proxic.deck.pictures.TestWebp
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module

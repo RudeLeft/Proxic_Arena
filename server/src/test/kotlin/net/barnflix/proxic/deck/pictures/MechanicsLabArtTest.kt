@@ -1,10 +1,13 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.pictures
 
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import net.barnflix.proxic.deck.DeckListParser
+import net.barnflix.proxic.deck.DeckParseResult
+import net.barnflix.proxic.deck.MechanicsLabCorpusTest
 import net.barnflix.proxic.match.MatchArt
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.io.File

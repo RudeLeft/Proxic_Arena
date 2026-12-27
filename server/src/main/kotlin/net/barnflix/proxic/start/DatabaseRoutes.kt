@@ -19,14 +19,16 @@ import net.barnflix.proxic.auth.requireAuth
 import net.barnflix.proxic.auth.userSocket
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.base.warnCoded
-import net.barnflix.proxic.deck.ArtStore
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.check.CardResolver
 import net.barnflix.proxic.deck.check.deckRulesOf
 import net.barnflix.proxic.deck.depot.DeckCategoryFill
 import net.barnflix.proxic.deck.depot.deckRoutes
 import net.barnflix.proxic.deck.pack.DeckImporter
-import net.barnflix.proxic.deck.startPictureCleanup
+import net.barnflix.proxic.deck.pictures.ArtStore
+import net.barnflix.proxic.deck.pictures.CwebpEncoder
+import net.barnflix.proxic.deck.pictures.DwebpDecoder
+import net.barnflix.proxic.deck.pictures.startPictureCleanup
 import net.barnflix.proxic.hall.HallCache
 import net.barnflix.proxic.hall.HallGameSource
 import net.barnflix.proxic.hall.hallRoutes
@@ -373,8 +375,8 @@ private fun Route.startCategoryFill(
     // 0161's one-time job and spec 0121's copy pass are gone (their work is
     // done on every server since 1.89.0).
     kotlin.concurrent.thread(name = "picture-tools-check", isDaemon = true, priority = Thread.MIN_PRIORITY) {
-        net.barnflix.proxic.deck.DwebpDecoder.shared.available
-        net.barnflix.proxic.deck.CwebpEncoder.shared.available
+        DwebpDecoder.shared.available
+        CwebpEncoder.shared.available
     }
     if (config.forgeWorkerJar?.let { java.io.File(it).isFile } != true) return
     val categoryFill =

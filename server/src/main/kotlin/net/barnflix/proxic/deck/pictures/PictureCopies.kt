@@ -1,4 +1,4 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.pictures
 
 import net.barnflix.proxic.base.warnCoded
 import org.slf4j.LoggerFactory

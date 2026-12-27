@@ -170,14 +170,14 @@ SOURCE = read in the code.
   (where it is, `shared` for the Admin page) and `CardPicturesView` (the Admin row's data).
 - `deck/WebpOriginals.kt` (new): `keep` (a new picture's original on arrival), `write` (a WebP original
   through `<sha>.webp.part`, read back by the decoder, then renamed) and `placeChecked`.
-- `deck/ArtStore.kt`: `store` finds an existing picture by `originalPath(sha)` whatever its kind and keeps
+- `deck/pictures/ArtStore.kt`: `store` finds an existing picture by `originalPath(sha)` whatever its kind and keeps
   a new one through `WebpOriginals.keep`; `originalPath` tries the WebP first; `toolsReady`, `retired`,
   `liveFolders` for the job.
-- `deck/PictureCopies.kt`: `ownOriginal` (mark the WebP original as its own close-up, make its WebP table
+- `deck/pictures/PictureCopies.kt`: `ownOriginal` (mark the WebP original as its own close-up, make its WebP table
   copy if missing, leave older copies for the job to retire). `oldCopiesOf` moved into `ZoomCopy` (detekt's
   function count).
-- `deck/WebpEncoder.kt`: `WebpEncoder.encodeAt` (a quality), `CwebpEncoder.ORIGINAL_QUALITY` (90).
-- `deck/PictureCleanup.kt`: `deleteRetired`, `PictureCleanupReport.retiredFiles`, in its log line.
+- `deck/pictures/WebpEncoder.kt`: `WebpEncoder.encodeAt` (a quality), `CwebpEncoder.ORIGINAL_QUALITY` (90).
+- `deck/pictures/PictureCleanup.kt`: `deleteRetired`, `PictureCleanupReport.retiredFiles`, in its log line.
 - `deck/pack/PackageInspector.kt` `CROP_EXTENSIONS` takes `.webp`; `deck/pack/PackageLimits.kt` `CROP_FORMATS`;
   `deck/check/DeckRules.kt` `formatPart` puts `pictures.cropFormats`.
 - `Application.kt` `startCategoryFill`: `WebpOnly.forServer(...).runInBackground { ZoomCopy.fill(...) }`

@@ -1,4 +1,4 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.pictures
 
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders

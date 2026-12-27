@@ -9,7 +9,6 @@ import net.barnflix.proxic.cards.CardLookup
 import net.barnflix.proxic.cards.CardSearch
 import net.barnflix.proxic.cards.cardLookupRoutes
 import net.barnflix.proxic.cards.cardSearchRoutes
-import net.barnflix.proxic.deck.ArtStore
 import net.barnflix.proxic.deck.DeckAccessListener
 import net.barnflix.proxic.deck.ProxyPrints
 import net.barnflix.proxic.deck.builder.TurnedPicture
@@ -19,6 +18,7 @@ import net.barnflix.proxic.deck.builder.workingDeckRoutes
 import net.barnflix.proxic.deck.check.CardResolver
 import net.barnflix.proxic.deck.check.DeckRules
 import net.barnflix.proxic.deck.depot.DepotReprint
+import net.barnflix.proxic.deck.pictures.ArtStore
 import net.barnflix.proxic.deck.proxyRoutes
 import net.barnflix.proxic.hall.HallCache
 import java.io.File

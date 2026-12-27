@@ -4,7 +4,8 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
-import net.barnflix.proxic.deck.respondPicture
+import net.barnflix.proxic.deck.pictures.ArtStore
+import net.barnflix.proxic.deck.pictures.respondPicture
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
 import java.util.UUID
@@ -21,7 +22,7 @@ import java.util.UUID
  */
 internal fun Route.matchAssetRoute(
     assets: MatchAssets,
-    artStore: net.barnflix.proxic.deck.ArtStore?,
+    artStore: ArtStore?,
 ) {
     // §6.122 — match-scoped artwork.
     //

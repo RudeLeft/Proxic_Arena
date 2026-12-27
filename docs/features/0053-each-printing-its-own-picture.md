@@ -108,7 +108,7 @@ never brought more than one picture per name. The board's art crop (spec
   each answer with the printing it was asked for; the importer finds a
   line's answer by that key. Forge rules are untouched: the worker already
   looked each printing up by set and number.
-- `deck/PrintingPictures.kt`: `printingKeyOf` reads `<Name> [SET-NUM]`
+- `deck/pictures/PrintingPictures.kt`: `printingKeyOf` reads `<Name> [SET-NUM]`
   members; `pictureFor` gives a line its printing's picture, else the
   name's; printing pictures are never filed as back faces.
 - Art crops by printing: the importer keeps them as `mountain [dd1-60]`;

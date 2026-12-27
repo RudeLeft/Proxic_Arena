@@ -1,4 +1,4 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.pictures
 
 import java.io.File
 import java.io.IOException

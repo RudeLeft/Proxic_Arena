@@ -1,5 +1,6 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.pictures
 
+import net.barnflix.proxic.deck.DeckEntry
 import java.util.Locale
 
 // Spec 0053 -- each printing of a card keeps its own picture. A package may

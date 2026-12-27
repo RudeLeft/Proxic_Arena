@@ -4,7 +4,7 @@ import io.ktor.server.application.ApplicationStopped
 import io.ktor.server.application.log
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.application
-import net.barnflix.proxic.deck.ArtStore
+import net.barnflix.proxic.deck.pictures.ArtStore
 import net.barnflix.proxic.start.BuildInfo
 import net.barnflix.proxic.start.ServerConfig
 import java.io.File

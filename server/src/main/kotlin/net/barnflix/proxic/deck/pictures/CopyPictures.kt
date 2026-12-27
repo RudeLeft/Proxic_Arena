@@ -1,4 +1,4 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.pictures
 
 import net.barnflix.proxic.cards.PictureCopyStore
 import net.barnflix.proxic.deck.depot.DeckDetail

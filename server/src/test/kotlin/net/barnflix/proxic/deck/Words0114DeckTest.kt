@@ -5,6 +5,10 @@ import net.barnflix.proxic.deck.check.OpenFormat
 import net.barnflix.proxic.deck.pack.PackageInspector
 import net.barnflix.proxic.deck.pack.PackageLimits
 import net.barnflix.proxic.deck.pack.PackageResult
+import net.barnflix.proxic.deck.pictures.ArtResult
+import net.barnflix.proxic.deck.pictures.ArtStore
+import net.barnflix.proxic.deck.pictures.StandInWebpDecoder
+import net.barnflix.proxic.deck.pictures.TestWebp
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder

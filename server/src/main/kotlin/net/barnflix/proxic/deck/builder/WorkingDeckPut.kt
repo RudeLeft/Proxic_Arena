@@ -8,7 +8,6 @@ import net.barnflix.proxic.deck.DeckEntry
 import net.barnflix.proxic.deck.DeckIcons
 import net.barnflix.proxic.deck.DeckNames
 import net.barnflix.proxic.deck.ParsedDeck
-import net.barnflix.proxic.deck.StoredArt
 import net.barnflix.proxic.deck.check.CardResolver
 import net.barnflix.proxic.deck.check.OpenFormat
 import net.barnflix.proxic.deck.check.SideboardUse
@@ -20,6 +19,7 @@ import net.barnflix.proxic.deck.pack.cardsRefused
 import net.barnflix.proxic.deck.pack.legalityByForge
 import net.barnflix.proxic.deck.pack.notLegal
 import net.barnflix.proxic.deck.pack.notSupported
+import net.barnflix.proxic.deck.pictures.StoredArt
 import net.barnflix.proxic.deck.saveDeck
 import net.barnflix.proxic.deck.saveDeckLines
 import org.slf4j.LoggerFactory

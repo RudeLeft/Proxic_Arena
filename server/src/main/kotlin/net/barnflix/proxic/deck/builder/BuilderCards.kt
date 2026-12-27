@@ -1,8 +1,8 @@
 package net.barnflix.proxic.deck.builder
 
 import net.barnflix.proxic.cards.PictureCopyStore.Companion.HAS_PICTURE
-import net.barnflix.proxic.deck.StoredArt
 import net.barnflix.proxic.deck.frontFaceOf
+import net.barnflix.proxic.deck.pictures.StoredArt
 import java.util.Locale
 import java.util.UUID
 import javax.sql.DataSource

@@ -1,6 +1,6 @@
 package net.barnflix.proxic.cards
 
-import net.barnflix.proxic.deck.DwebpDecoder
+import net.barnflix.proxic.deck.pictures.DwebpDecoder
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.awt.image.BufferedImage
 import java.io.File

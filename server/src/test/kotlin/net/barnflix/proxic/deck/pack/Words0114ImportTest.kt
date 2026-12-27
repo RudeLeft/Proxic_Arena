@@ -5,7 +5,7 @@ import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.check.CardResolver
-import net.barnflix.proxic.deck.dwebpHere
+import net.barnflix.proxic.deck.pictures.dwebpHere
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue

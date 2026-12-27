@@ -2,7 +2,7 @@ package net.barnflix.proxic.cards
 
 import kotlinx.coroutines.runBlocking
 import net.barnflix.proxic.base.warnCoded
-import net.barnflix.proxic.deck.ArtStore
+import net.barnflix.proxic.deck.pictures.ArtStore
 import org.slf4j.LoggerFactory
 import java.io.File
 import java.time.Duration

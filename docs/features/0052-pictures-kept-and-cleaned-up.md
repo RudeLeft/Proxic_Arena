@@ -100,7 +100,7 @@ Nothing: it does not load pictures from Arena.
 
 ## Built (2026-11-02)
 
-- `GET /api/pictures/{sha}` (`deck/PictureRoutes.kt`, registered with the
+- `GET /api/pictures/{sha}` (`deck/pictures/PictureRoutes.kt`, registered with the
   deck routes): behind the sign-in gate like every address not exempted;
   `private, max-age=31536000, immutable`; a hash of the wrong shape or not
   stored is 404. The deck page's `artUrl`/`backArtUrl` and every game page
@@ -108,7 +108,7 @@ Nothing: it does not load pictures from Arena.
   close-ups, the fetch-ahead, the spectator's view) use it; `artUrl` is now
   one stable function, so the board no longer rebuilds its cards on every
   render. The per-match and per-deck routes keep their checks.
-- `PictureCleanup` + `PictureCleanupSchedule` (`deck/PictureCleanup.kt`),
+- `PictureCleanup` + `PictureCleanupSchedule` (`deck/pictures/PictureCleanup.kt`),
   started with the server (`startPictureCleanup`, 10 minutes after start,
   then every 7 days), stopped with it; V035 `art_asset.unused_since`; a
   running game's pictures from `MatchRuntime.picturesInPlay`. A picture

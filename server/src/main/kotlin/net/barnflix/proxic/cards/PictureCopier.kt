@@ -1,7 +1,7 @@
 package net.barnflix.proxic.cards
 
-import net.barnflix.proxic.deck.ArtStore
-import net.barnflix.proxic.deck.placed
+import net.barnflix.proxic.deck.pictures.ArtStore
+import net.barnflix.proxic.deck.pictures.placed
 import java.io.File
 import java.time.Instant
 import java.util.concurrent.Semaphore

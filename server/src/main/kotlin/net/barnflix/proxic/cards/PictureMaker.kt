@@ -1,6 +1,6 @@
 package net.barnflix.proxic.cards
 
-import net.barnflix.proxic.deck.CwebpEncoder
+import net.barnflix.proxic.deck.pictures.CwebpEncoder
 import java.io.File
 import java.util.concurrent.TimeUnit
 

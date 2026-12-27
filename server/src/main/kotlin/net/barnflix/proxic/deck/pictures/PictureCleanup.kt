@@ -1,4 +1,4 @@
-package net.barnflix.proxic.deck
+package net.barnflix.proxic.deck.pictures
 
 import io.ktor.server.application.ApplicationStopped
 import io.ktor.server.application.log
