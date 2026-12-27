@@ -482,9 +482,7 @@ test("checks 7 and 8: Edit a copy of a shared deck; a player has Edit and the De
   await shot(me, "depot-header-edit-a-copy");
   await copy.click();
   await expect(me.getByText("Working deck · new")).toBeVisible();
-  await expect(
-    builder(me).getByRole("button", { name: "Lands of Pat", exact: true }),
-  ).toBeVisible();
+  await expect(builder(me).locator(".pa-builder-name")).toHaveText("Lands of Pat");
   await minus(me, "Plains");
   await expect(builder(me).getByText("Saved", { exact: true })).toBeVisible({ timeout: 10_000 });
   expect(depotLines(lands)).toBe(before);

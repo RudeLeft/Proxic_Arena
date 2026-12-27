@@ -233,13 +233,15 @@ test("F-0298-F: the + menu's x asks, then deletes; a long name stays on its line
   await page.goto("/deck-builder");
   await page.locator(".pa-db-tab-plus").click();
   const row = (name: string) =>
-    page.locator(".pa-builder-decks li").filter({ has: page.getByText(name, { exact: true }) });
+    page
+      .locator(".pa-db-menu .pa-builder-decks li")
+      .filter({ has: page.getByText(name, { exact: true }) });
   const x = row(long).getByTitle("Delete Deck");
   await expect(x).toBeVisible();
   await x.hover();
   await seen(page, "looks-plus-menu");
   const heights = await page
-    .locator(".pa-builder-decks li")
+    .locator(".pa-db-menu .pa-builder-decks li")
     .evaluateAll((rows) => rows.map((r) => (r as HTMLElement).offsetHeight));
   expect([...new Set(heights)]).toHaveLength(1);
   await x.click();
