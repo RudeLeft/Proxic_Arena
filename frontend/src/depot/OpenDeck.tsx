@@ -1,0 +1,299 @@
+// The open deck's header in Deck Depot: Edit, Print Proxies, Rename, Change
+// Icon and Delete Deck.
+
+import { gameDate } from "../base/dates";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Ask } from "../ui/Ask";
+import { useNavigate } from "react-router";
+import { renameDeck, setDeckIcon, type CardBand, type DeckDetail, type DeckSummary } from "./decks";
+import { realName } from "../cards/cardNames";
+import { DeckIcon, iconOf, suggestedIcon } from "./deckIcons";
+import { DeckIconPicker } from "./DeckIconPicker";
+import { ColorPips } from "./ColorPips";
+import { DeckStats } from "./DeckStats";
+import { ShareLine } from "./ShareLine";
+import { PICTURE_XL } from "../ui/pictureSizes";
+import { PrintProxies } from "../builder/PrintProxies";
+import { editDepotDeck } from "../builder/workingDecks";
+import { andList } from "../base/words";
+
+/** "Nov 28" (spec 0232: the game's one date style), or nothing for a date that cannot be read. */
+function sentOn(importedAt: string): string | null {
+  if (!importedAt) return null;
+  return gameDate(importedAt) || null;
+}
+
+/**
+ * The open deck's header (spec 0137): its icon, name, colors and buttons,
+ * then Delete deck set apart at the end, the stats bar, and who holds it.
+ */
+export function OpenDeck({
+  detail,
+  summary,
+  bands,
+  onRenamed,
+  onIcon,
+  onDelete,
+  onShared,
+}: {
+  detail: DeckDetail;
+  /** Spec 0012 — the library's line for this deck: its colors, icon and record. */
+  summary: DeckSummary | undefined;
+  bands: CardBand[];
+  onRenamed: (displayName: string) => Promise<void>;
+  onIcon: () => Promise<void>;
+  /** True when the deck went. */
+  onDelete: (deckId: string) => Promise<boolean>;
+  onShared: () => Promise<void>;
+}) {
+  const [renaming, setRenaming] = useState(false);
+  // Spec 0022 — a deck now arrives from the Deck Builder, not from this
+  // page, so the icon is chosen from Change icon; the suggestion shows
+  // until then.
+  const [choosingIcon, setChoosingIcon] = useState(false);
+  const [iconBusy, setIconBusy] = useState(false);
+  const [iconProblem, setIconProblem] = useState<string | null>(null);
+  const changeIconButton = useRef<HTMLButtonElement | null>(null);
+  const [name, setName] = useState(detail.displayName);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  // Amendment 10 — Delete asks first; spec 0137 moved it here from the row.
+  const [confirming, setConfirming] = useState(false);
+  // Spec 0008 — a delete that did not happen says so.
+  const [deleteFailed, setDeleteFailed] = useState(false);
+  const deleteButton = useRef<HTMLButtonElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const renameButton = useRef<HTMLButtonElement | null>(null);
+  const owned = detail.access !== "SHARED";
+  // Spec 0272 (Decision 149 Q1) -- Edit / Edit a copy; every player since Gate A (spec 0282).
+  const navigate = useNavigate();
+  const [editFailed, setEditFailed] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const edit = async () => {
+    setEditFailed(false);
+    setEditing(true);
+    const working = await editDepotDeck(detail.deckId);
+    if (working) return void navigate(`/deck-builder?deck=${working}`);
+    setEditing(false);
+    setEditFailed(true);
+  };
+  const editButton = (
+    <button
+      type="button"
+      className="pa-btn pa-btn-main"
+      disabled={editing}
+      onClick={() => void edit()}
+    >
+      {owned ? "Edit" : "Edit a Copy"}
+    </button>
+  );
+  // Spec 0279 (Decision 155 Q1 A) -- Print proxies after Edit; every player since Gate A (spec 0282).
+  const [printing, setPrinting] = useState(false);
+  const printButton = (
+    <button type="button" className="pa-btn" onClick={() => setPrinting(true)}>
+      Print Proxies
+    </button>
+  );
+
+  useEffect(() => {
+    if (renaming) inputRef.current?.select();
+  }, [renaming]);
+
+  const stop = () => {
+    setRenaming(false);
+    setProblem(null);
+    // Focus goes back where it came from, not to the top of the page.
+    requestAnimationFrame(() => renameButton.current?.focus());
+  };
+
+  const save = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    const outcome = await renameDeck(detail.deckId, name);
+    setBusy(false);
+    if (!outcome.ok) {
+      // The server's words: it knows whether the name was taken or
+      // could not be a name at all.
+      setProblem(outcome.message);
+      return;
+    }
+    await onRenamed(outcome.displayName);
+    stop();
+  };
+
+  const icon = summary ? iconOf(summary) : "diamond";
+  const suggested = suggestedIcon(summary?.colors);
+  const closeIcons = () => {
+    setChoosingIcon(false);
+    setIconProblem(null);
+    requestAnimationFrame(() => changeIconButton.current?.focus());
+  };
+  const saveIcon = async (name: string) => {
+    setIconBusy(true);
+    const saved = await setDeckIcon(detail.deckId, name);
+    setIconBusy(false);
+    if (!saved) {
+      setIconProblem("The icon could not be saved. Try again.");
+      return;
+    }
+    await onIcon();
+    closeIcons();
+  };
+
+  const sent = sentOn(detail.importedAt);
+  const notPlayable = [
+    ...new Set(detail.entries.filter((e) => e.notPlayable).map((e) => realName(e.cardName))),
+  ];
+
+  return (
+    <section className="pa-section pa-panel pa-deck-hero">
+      <div className="pa-deck-head">
+        <span className="pa-deck-head-icon">
+          <DeckIcon name={icon} size={PICTURE_XL} />
+        </span>
+        <div className="pa-deck-head-text">
+          {renaming ? (
+            <form onSubmit={(event) => void save(event)} className="pa-rename">
+              <input
+                ref={inputRef}
+                className="pa-input pa-rename-input"
+                value={name}
+                maxLength={80}
+                required
+                onChange={(event) => {
+                  setName(event.target.value);
+                  setProblem(null);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") stop();
+                }}
+              />
+              {problem && <p className="pa-field-problem">{problem}</p>}
+              <div className="pa-btn-row">
+                <button type="button" className="pa-btn" onClick={stop}>
+                  Cancel
+                </button>
+                <button type="submit" className="pa-btn pa-btn-main" disabled={busy}>
+                  {busy ? "Saving…" : "Save"}
+                </button>
+              </div>
+            </form>
+          ) : (
+            <>
+              {/* Spec 0140 (1): the "Your deck" / "From Ash" words are gone
+                  (the library row still says whose it is); the date stays. */}
+              {sent && <div className="pa-deck-head-label">Added {sent}</div>}
+              <h2 className="pa-deck-head-name">{detail.displayName}</h2>
+              {/* Spec 0145 (3): the mana symbols only. */}
+              <div className="pa-deck-head-colors">
+                <ColorPips colors={summary?.colors} size={22} />
+                {/* Spec 0259 item 9 (Canvas 57 S17 A): every card the Lobby's
+                    deck check could not build, named, never "and N more". */}
+                {notPlayable.length > 0 && (
+                  <span className="pa-deck-not-playable">
+                    Can&apos;t be played yet: {andList(notPlayable)}
+                  </span>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+        {/* Only for a deck you own: renaming one lent to you would rename
+            it for its owner (§7.65), and deleting it is not yours to do. */}
+        {!owned && !renaming && (
+          <div className="pa-deck-head-actions">
+            {editButton}
+            {printButton}
+            {editFailed && (
+              <p className="pa-deck-delete-failed">That deck could not be opened. Try again.</p>
+            )}
+          </div>
+        )}
+        {owned && !renaming && (
+          <div className="pa-deck-head-actions">
+            {confirming ? (
+              <Ask
+                ask={`Delete ${detail.displayName}?`}
+                why="This can't be undone, and everyone it is shared with loses it."
+                no="Keep Deck"
+                yes="Delete Deck"
+                back={deleteButton}
+                onNo={() => setConfirming(false)}
+                onYes={() => {
+                  setConfirming(false);
+                  setDeleteFailed(false);
+                  void onDelete(detail.deckId).then((gone) => {
+                    if (gone) return;
+                    setDeleteFailed(true);
+                    requestAnimationFrame(() => deleteButton.current?.focus());
+                  });
+                }}
+              />
+            ) : (
+              <>
+                {editButton}
+                {printButton}
+                <button
+                  ref={renameButton}
+                  type="button"
+                  className="pa-btn"
+                  onClick={() => {
+                    setName(detail.displayName);
+                    setRenaming(true);
+                  }}
+                >
+                  Rename
+                </button>
+                {!choosingIcon && (
+                  <button
+                    ref={changeIconButton}
+                    type="button"
+                    className="pa-btn"
+                    onClick={() => setChoosingIcon(true)}
+                  >
+                    Change Icon
+                  </button>
+                )}
+                <button
+                  ref={deleteButton}
+                  type="button"
+                  className="pa-btn pa-btn-danger pa-deck-delete"
+                  onClick={() => setConfirming(true)}
+                >
+                  Delete Deck
+                </button>
+              </>
+            )}
+            {editFailed && (
+              <p className="pa-deck-delete-failed">That deck could not be opened. Try again.</p>
+            )}
+            {deleteFailed && !confirming && (
+              <p className="pa-deck-delete-failed">That deck could not be deleted. Try again.</p>
+            )}
+          </div>
+        )}
+      </div>
+      {owned && choosingIcon && (
+        <DeckIconPicker
+          title="Change Icon"
+          current={icon}
+          suggested={suggested}
+          busy={iconBusy}
+          problem={iconProblem}
+          onUse={(name) => void saveIcon(name)}
+          onCancel={closeIcons}
+          cancelLabel="Cancel"
+        />
+      )}
+      {printing && (
+        <PrintProxies
+          source={{ deckId: detail.deckId, swaps: [] }}
+          deckName={detail.displayName}
+          onClose={() => setPrinting(false)}
+        />
+      )}
+      <DeckStats detail={detail} bands={bands} summary={summary} />
+      <ShareLine key={`share-${detail.deckId}`} detail={detail} onChanged={onShared} />
+    </section>
+  );
+}

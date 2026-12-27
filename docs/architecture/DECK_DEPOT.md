@@ -299,7 +299,7 @@ refused at the table (owner decision D2).
 Open a deck you own and the Share panel appears: a **Share with a
 Player** list (every other active account not yet shared with) and,
 under **Shared with**, the current recipients, each with a **Stop
-Sharing** button (`DecksPage.tsx`). A
+Sharing** button (`ShareLine.tsx`). A
 recipient opening the same deck sees no panel.
 
 Deleting a deck removes its entries and its shares (§4.78, §4.91),

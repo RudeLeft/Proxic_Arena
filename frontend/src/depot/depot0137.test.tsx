@@ -14,7 +14,8 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import DecksPage, { FIND_FROM, shownBands } from "./DecksPage";
+import DecksPage, { FIND_FROM } from "./DecksPage";
+import { shownBands } from "./DeckCards";
 import type { DeckDetail, DeckEntryView, DeckSummary } from "./decks";
 import { EMPTY_LOBBY } from "../lobby/lobby";
 import { forgetKept } from "../early/kept";
