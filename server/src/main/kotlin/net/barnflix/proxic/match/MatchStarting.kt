@@ -3,6 +3,10 @@ package net.barnflix.proxic.match
 import net.barnflix.proxic.base.LogContext
 import net.barnflix.proxic.base.errorCoded
 import net.barnflix.proxic.base.warnCoded
+import net.barnflix.proxic.match.worker.GameOutcome
+import net.barnflix.proxic.match.worker.MatchWorker
+import net.barnflix.proxic.match.worker.WorkerEvent
+import net.barnflix.proxic.match.worker.WorkerStart
 import net.barnflix.proxic.start.ServerConfig
 import org.slf4j.LoggerFactory
 import java.util.UUID

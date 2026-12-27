@@ -5,6 +5,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import net.barnflix.proxic.base.LogContext
 import net.barnflix.proxic.base.warnCoded
+import net.barnflix.proxic.match.worker.MatchWorker
 import net.barnflix.proxic.start.BuildInfo
 import org.slf4j.LoggerFactory
 import java.util.UUID

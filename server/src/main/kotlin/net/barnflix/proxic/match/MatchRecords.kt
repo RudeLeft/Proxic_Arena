@@ -3,6 +3,8 @@ package net.barnflix.proxic.match
 import net.barnflix.proxic.deck.frontFaceOf
 import net.barnflix.proxic.deck.linesAsPlayed
 import net.barnflix.proxic.deck.pictures.printingKey
+import net.barnflix.proxic.match.worker.GameOutcome
+import net.barnflix.proxic.match.worker.WorkerSeat
 import java.sql.Connection
 import java.time.Instant
 import java.util.UUID

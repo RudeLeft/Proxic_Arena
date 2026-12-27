@@ -9,6 +9,7 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.base.warnCoded
+import net.barnflix.proxic.match.worker.WorkerSeat
 import net.barnflix.proxic.start.PRINCIPAL_KEY
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError

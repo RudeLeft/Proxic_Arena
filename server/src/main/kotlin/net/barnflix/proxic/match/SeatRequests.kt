@@ -1,5 +1,7 @@
 package net.barnflix.proxic.match
 
+import net.barnflix.proxic.match.worker.concede
+import net.barnflix.proxic.match.worker.reportsClosed
 import java.util.UUID
 
 // What a seated player asks of a running game: to concede, to end it for an away player, to close a report.

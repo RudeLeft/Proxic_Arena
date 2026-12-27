@@ -3,11 +3,11 @@ package net.barnflix.proxic.deck
 import net.barnflix.proxic.deck.check.CardResolution
 import net.barnflix.proxic.deck.check.CardResolver
 import net.barnflix.proxic.deck.check.OpenFormat
-import net.barnflix.proxic.match.MatchWorker
-import net.barnflix.proxic.match.WorkerEvent
-import net.barnflix.proxic.match.WorkerSeat
-import net.barnflix.proxic.match.WorkerStart
-import net.barnflix.proxic.match.answer
+import net.barnflix.proxic.match.worker.MatchWorker
+import net.barnflix.proxic.match.worker.WorkerEvent
+import net.barnflix.proxic.match.worker.WorkerSeat
+import net.barnflix.proxic.match.worker.WorkerStart
+import net.barnflix.proxic.match.worker.answer
 import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.io.File

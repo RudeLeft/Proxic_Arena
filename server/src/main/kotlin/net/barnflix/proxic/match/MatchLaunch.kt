@@ -1,5 +1,6 @@
 package net.barnflix.proxic.match
 
+import net.barnflix.proxic.match.worker.GameOutcome
 import java.util.UUID
 
 // Launching a match — PHASE_06 §6.9–§6.19.

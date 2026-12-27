@@ -6,6 +6,7 @@ import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import net.barnflix.proxic.match.worker.GameOutcome
 import net.barnflix.proxic.room.RoomView
 import java.util.UUID
 
@@ -116,7 +117,7 @@ fun matchMessage(
     status: String,
     failureCode: String?,
     seats: List<Triple<String, Int, String?>>,
-    outcome: net.barnflix.proxic.match.GameOutcome? = null,
+    outcome: GameOutcome? = null,
 ): JsonObject =
     envelope("MATCH") {
         put("matchId", matchId)

@@ -1,7 +1,7 @@
 package net.barnflix.proxic.start
 
-import net.barnflix.proxic.ForgeWorker
 import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.match.worker.ForgeWorker
 import net.barnflix.proxic.web.Readiness
 import net.barnflix.proxic.web.SystemStatus
 import java.io.File

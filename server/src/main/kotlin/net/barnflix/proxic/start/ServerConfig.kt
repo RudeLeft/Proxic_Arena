@@ -89,7 +89,7 @@ data class ServerConfig(
     val testMailDir: String? = null,
     /**
      * TEST ONLY -- Phase 11 P11-D0 (PROXIC_TEST_TIMING=true). Timing marks
-     * in the server's log and the worker's (match/MatchTiming.kt, the
+     * in the server's log and the worker's (match/worker/MatchTiming.kt, the
      * worker's game/Timing.java, which reads the same variable): nothing a
      * player is sent changes. Set only by docker-compose.local.yml; never
      * in production (scripts/check-test-switch.py).

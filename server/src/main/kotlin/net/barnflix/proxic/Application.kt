@@ -5,7 +5,8 @@ import io.ktor.server.engine.*
 import io.ktor.server.netty.*
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.base.logStrayFailures
-import net.barnflix.proxic.match.MatchTiming
+import net.barnflix.proxic.match.worker.ForgeWorker
+import net.barnflix.proxic.match.worker.MatchTiming
 import net.barnflix.proxic.start.HealthChecks
 import net.barnflix.proxic.start.ServerConfig
 import net.barnflix.proxic.start.installPluginsAndDependencies

@@ -7,6 +7,8 @@ import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
+import net.barnflix.proxic.match.worker.ImpostorWorker
+import net.barnflix.proxic.match.worker.WorkerStart
 import net.barnflix.proxic.room.DeckCheck
 import net.barnflix.proxic.room.DeckVerdict
 import net.barnflix.proxic.room.MatchSetupService

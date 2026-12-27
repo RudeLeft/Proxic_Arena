@@ -11,10 +11,10 @@ import io.ktor.server.plugins.statuspages.*
 import io.ktor.server.websocket.*
 import kotlinx.serialization.json.Json
 import net.barnflix.proxic.Dependencies
-import net.barnflix.proxic.ForgeWorker
 import net.barnflix.proxic.StartupStopped
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.base.errorCoded
+import net.barnflix.proxic.match.worker.ForgeWorker
 import net.barnflix.proxic.web.BodySizeLimit
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.Limits

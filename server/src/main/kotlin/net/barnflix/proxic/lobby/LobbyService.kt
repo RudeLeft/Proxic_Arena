@@ -19,6 +19,7 @@ import net.barnflix.proxic.admin.update.UpdateWaiting
 import net.barnflix.proxic.auth.accounts.AccountChanges
 import net.barnflix.proxic.auth.accounts.User
 import net.barnflix.proxic.base.warnCoded
+import net.barnflix.proxic.match.worker.GameOutcome
 import net.barnflix.proxic.room.Room
 import net.barnflix.proxic.room.RoomAnnouncer
 import net.barnflix.proxic.room.RoomService
@@ -281,7 +282,7 @@ class LobbyService(
     override suspend fun matchChanged(
         match: net.barnflix.proxic.match.Match,
         failureCode: String?,
-        outcome: net.barnflix.proxic.match.GameOutcome?,
+        outcome: GameOutcome?,
         awaySeat: Int?,
     ) {
         for (viewer in match.participants) {
@@ -576,7 +577,7 @@ private fun matchFor(
     match: net.barnflix.proxic.match.Match,
     viewer: UUID,
     failureCode: String?,
-    outcome: net.barnflix.proxic.match.GameOutcome?,
+    outcome: GameOutcome?,
 ): JsonObject =
     matchMessage(
         match.matchId.toString(),

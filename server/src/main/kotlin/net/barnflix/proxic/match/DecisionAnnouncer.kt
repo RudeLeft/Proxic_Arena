@@ -1,5 +1,9 @@
 package net.barnflix.proxic.match
 
+import net.barnflix.proxic.match.worker.DecisionRefusal
+import net.barnflix.proxic.match.worker.DecisionRequest
+import net.barnflix.proxic.match.worker.WorkerEvent
+
 // What the match tells whoever holds the players' connections.
 
 /**

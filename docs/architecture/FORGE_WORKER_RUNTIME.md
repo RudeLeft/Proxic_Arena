@@ -76,7 +76,7 @@ the server's environment (the local stack only, when asked for; Phase 11
 P11-D0), the worker, which inherits it, also writes a `proxic-timing` line
 there for each answer read, each board round and seat's board, and each
 frame written (`game/Timing.java`); the server writes its own to its log
-(`match/MatchTiming.kt`). Nothing sent changes. The worker opens **no network
+(`match/worker/MatchTiming.kt`). Nothing sent changes. The worker opens **no network
 socket** -- verified in its code and inside the production container
 (P6-BL, `docs/testing/evidence/p6-bl-worker-privacy.md`).
 

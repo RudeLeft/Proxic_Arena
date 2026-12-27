@@ -1,8 +1,9 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.worker
 
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
+import net.barnflix.proxic.match.matchHelloMessage
 import java.time.Duration
 import java.util.UUID
 import kotlin.test.Test

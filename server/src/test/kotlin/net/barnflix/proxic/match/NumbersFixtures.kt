@@ -5,6 +5,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import net.barnflix.proxic.match.worker.GameOutcome
+import net.barnflix.proxic.match.worker.WorkerEvent
 import java.io.File
 
 /**

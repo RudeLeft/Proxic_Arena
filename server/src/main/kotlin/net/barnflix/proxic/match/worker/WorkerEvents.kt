@@ -1,4 +1,4 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.worker
 
 // What happened in a game, as the worker says it: a question, a step, a board, the ending.
 

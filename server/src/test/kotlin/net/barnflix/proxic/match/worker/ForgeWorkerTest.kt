@@ -1,4 +1,4 @@
-package net.barnflix.proxic
+package net.barnflix.proxic.match.worker
 
 import ch.qos.logback.classic.Level
 import ch.qos.logback.classic.Logger

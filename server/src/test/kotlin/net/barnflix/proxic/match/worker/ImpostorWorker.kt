@@ -1,4 +1,4 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.worker
 
 import java.io.File
 import java.util.UUID

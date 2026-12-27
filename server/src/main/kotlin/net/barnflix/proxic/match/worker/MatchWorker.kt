@@ -1,4 +1,4 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.worker
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -9,6 +9,8 @@ import net.barnflix.proxic.base.LogContext
 import net.barnflix.proxic.base.errorCoded
 import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.deck.DeckEntry
+import net.barnflix.proxic.match.GameRecord
+import net.barnflix.proxic.match.SeatDeal
 import net.barnflix.proxic.start.BuildInfo
 import net.barnflix.proxic.start.ServerConfig
 import org.slf4j.LoggerFactory

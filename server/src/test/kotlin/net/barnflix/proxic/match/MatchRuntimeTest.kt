@@ -1,6 +1,11 @@
 package net.barnflix.proxic.match
 
 import net.barnflix.proxic.deck.DeckEntry
+import net.barnflix.proxic.match.worker.MatchWorker
+import net.barnflix.proxic.match.worker.WorkerEvent
+import net.barnflix.proxic.match.worker.WorkerSeat
+import net.barnflix.proxic.match.worker.WorkerStart
+import net.barnflix.proxic.match.worker.answer
 import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.io.File

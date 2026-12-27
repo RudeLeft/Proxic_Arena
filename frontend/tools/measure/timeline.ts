@@ -13,7 +13,7 @@
 //   reached the page (CDP Network.webSocketFrameReceived: measured
 //   2026-11-21, Chrome stamps it as the page's main thread takes the frame,
 //   so the page's own queue is inside `netDown`, not `pageBusy`);
-// - the server's log (match/MatchTiming.kt): `in`, `fwd`, `wk`, `wkDone`,
+// - the server's log (match/worker/MatchTiming.kt): `in`, `fwd`, `wk`, `wkDone`,
 //   `art`, `out`;
 // - the match's worker log (game/Timing.java): `rx`, `gate`, `wake`, `pub`,
 //   `seat`, `ask`, `sent`.

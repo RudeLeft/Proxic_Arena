@@ -5,6 +5,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import net.barnflix.proxic.match.worker.MatchWorker
 import net.barnflix.proxic.start.ServerConfig
 import java.util.UUID
 import kotlin.test.Test

@@ -8,6 +8,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import net.barnflix.proxic.match.worker.GameOutcome
 import net.barnflix.proxic.start.BuildInfo
 import org.slf4j.LoggerFactory
 import java.util.UUID

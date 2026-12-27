@@ -2,6 +2,8 @@ package net.barnflix.proxic.match
 
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import net.barnflix.proxic.match.worker.DecisionOption
+import net.barnflix.proxic.match.worker.DecisionRequest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

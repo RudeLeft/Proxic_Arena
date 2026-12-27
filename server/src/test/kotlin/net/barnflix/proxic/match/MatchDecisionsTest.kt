@@ -1,5 +1,10 @@
 package net.barnflix.proxic.match
 
+import net.barnflix.proxic.match.worker.DecisionOption
+import net.barnflix.proxic.match.worker.DecisionRefusal
+import net.barnflix.proxic.match.worker.DecisionRequest
+import net.barnflix.proxic.match.worker.MatchWorker
+import net.barnflix.proxic.match.worker.WorkerEvent
 import net.barnflix.proxic.start.ServerConfig
 import java.util.UUID
 import kotlin.test.Test

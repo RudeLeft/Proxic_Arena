@@ -3,6 +3,7 @@ package net.barnflix.proxic.match
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
+import net.barnflix.proxic.match.worker.DecisionRequest
 
 /** Spec 0112 -- what the asked player is doing while they choose what to sacrifice. */
 const val SACRIFICING = "Choosing what to sacrifice"

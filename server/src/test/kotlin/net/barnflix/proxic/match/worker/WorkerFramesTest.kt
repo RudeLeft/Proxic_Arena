@@ -1,9 +1,13 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.worker
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.deck.DeckEntry
+import net.barnflix.proxic.match.askingMessage
+import net.barnflix.proxic.match.concedeFrame
+import net.barnflix.proxic.match.decisionMessage
+import net.barnflix.proxic.match.doingWord
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

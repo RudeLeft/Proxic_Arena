@@ -1,6 +1,12 @@
 package net.barnflix.proxic.match
 
 import kotlinx.serialization.json.intOrNull
+import net.barnflix.proxic.match.worker.DecisionOption
+import net.barnflix.proxic.match.worker.DecisionRefusal
+import net.barnflix.proxic.match.worker.DecisionRequest
+import net.barnflix.proxic.match.worker.MatchWorker
+import net.barnflix.proxic.match.worker.answer
+import net.barnflix.proxic.match.worker.search
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicReference
 
