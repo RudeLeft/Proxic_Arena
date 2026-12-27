@@ -6,6 +6,7 @@ import net.barnflix.proxic.deck.DeckViolation
 import net.barnflix.proxic.deck.ForgeDeckBuild
 import net.barnflix.proxic.deck.OpenFormat
 import net.barnflix.proxic.deck.ParsedDeck
+import net.barnflix.proxic.deck.linesAsPlayed
 import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.util.UUID
@@ -104,7 +105,7 @@ class MatchPreflight(
      * lifecycle and will have one running anyway.
      */
     override fun validate(deckId: UUID): DeckCheck {
-        val entries = entriesOf(deckId) ?: return gone()
+        val entries = dataSource.connection.use { linesAsPlayed(it, deckId) }
         if (entries.isEmpty()) return gone()
 
         // Proxic's free half first: a deck illegal whatever Forge says
@@ -211,49 +212,6 @@ class MatchPreflight(
             DeckVerdict.ACCESS_REVOKED,
             "That deck is no longer available to you. Choose another.",
         )
-
-    /**
-     * Null when the deck does not exist at all.
-     *
-     * The printing import agreed with Forge, as the match itself sends it
-     * (`MatchRecords.entriesOf`, §6.33) -- spec 0024. A card kept in the
-     * player's own printing plays as the one Forge recorded at import;
-     * asking again with the player's printing would refuse it here and the
-     * game would never start.
-     */
-    private fun entriesOf(deckId: UUID): List<DeckEntry>? =
-        dataSource.connection.use { connection ->
-            connection
-                .prepareStatement(
-                    """
-                    SELECT quantity, card_name, resolved_set, resolved_number,
-                           source_text, line_number, section
-                      FROM deck_entry
-                     WHERE deck_id = ?
-                     ORDER BY line_number
-                    """.trimIndent(),
-                ).use { statement ->
-                    statement.setObject(1, deckId)
-                    statement.executeQuery().use { rows ->
-                        buildList {
-                            while (rows.next()) {
-                                add(
-                                    DeckEntry(
-                                        quantity = rows.getInt(1),
-                                        name = rows.getString(2),
-                                        setCode = rows.getString(3),
-                                        collectorNumber = rows.getString(4),
-                                        sourceText = rows.getString(5),
-                                        lineNumber = rows.getInt(6),
-                                        // Spec 0215 -- a sideboard line goes to the engine's sideboard.
-                                        sideboard = rows.getString(7) == "SIDEBOARD",
-                                    ),
-                                )
-                            }
-                        }
-                    }
-                }
-        }
 
     companion object {
         /**

@@ -203,3 +203,45 @@ private fun insertCrops(
             }
     }
 }
+
+/**
+ * A deck's lines as a game plays them; empty when there is no such deck.
+ *
+ * With the printing Forge resolved at import, not the one the player asked
+ * for: a card kept in the player's own printing plays as Forge's. The check
+ * before a game and the game itself both ask here, so what was checked is
+ * what is played.
+ */
+internal fun linesAsPlayed(
+    connection: java.sql.Connection,
+    deckId: UUID,
+): List<DeckEntry> =
+    connection
+        .prepareStatement(
+            """
+            SELECT quantity, card_name, resolved_set, resolved_number,
+                   source_text, line_number, section
+              FROM deck_entry
+             WHERE deck_id = ?
+             ORDER BY line_number
+            """.trimIndent(),
+        ).use { statement ->
+            statement.setObject(1, deckId)
+            statement.executeQuery().use { rows ->
+                buildList {
+                    while (rows.next()) {
+                        add(
+                            DeckEntry(
+                                quantity = rows.getInt(1),
+                                name = rows.getString(2),
+                                setCode = rows.getString(3),
+                                collectorNumber = rows.getString(4),
+                                sourceText = rows.getString(5),
+                                lineNumber = rows.getInt(6),
+                                sideboard = rows.getString(7) == "SIDEBOARD",
+                            ),
+                        )
+                    }
+                }
+            }
+        }

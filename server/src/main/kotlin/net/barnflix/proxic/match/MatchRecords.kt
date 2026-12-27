@@ -1,7 +1,7 @@
 package net.barnflix.proxic.match
 
-import net.barnflix.proxic.deck.DeckEntry
 import net.barnflix.proxic.deck.frontFaceOf
+import net.barnflix.proxic.deck.linesAsPlayed
 import net.barnflix.proxic.deck.printingKey
 import java.sql.Connection
 import java.time.Instant
@@ -47,7 +47,10 @@ internal class MatchRecords(
                 }
         }
 
-    /** §6.15 — it did not start, and the reason is kept. */
+    /**
+     * It did not start, and the reason is kept. Only a match still
+     * LAUNCHING changes: one ended while it was starting stays TERMINATED.
+     */
     fun recordFailure(
         matchId: UUID,
         code: String,
@@ -158,9 +161,8 @@ internal class MatchRecords(
     /**
      * Forge's result as one readable line.
      *
-     * By SEAT, because a display name is not an identity: two
-     * players may share one, and "Pat won" would then be a record
-     * of nothing. An alternate win (P6-AP) keeps Forge's sentence
+     * By SEAT, because a display name is not an identity: it can
+     * change. An alternate win (P6-AP) keeps Forge's sentence
      * for it, so the record says WHICH rule ended the game.
      */
     private fun summaryOf(outcome: GameOutcome): String =
@@ -244,7 +246,7 @@ internal class MatchRecords(
         dataSource.connection.use { connection ->
             match.participants.map { participant ->
                 val deckId = participant.deckId ?: return@use null
-                val cards = entriesOf(connection, deckId)
+                val cards = linesAsPlayed(connection, deckId)
                 if (cards.isEmpty()) return@use null
                 // The seat NUMBER is what the worker routes on,
                 // and it travels from the frozen setup rather than
@@ -276,49 +278,6 @@ internal class MatchRecords(
                     participant.seatNumber to artOf(connection, deckId)
                 }.toMap()
         }
-
-    /**
-     * §6.33 — the PRINTING travels, not just the name.
-     *
-     * Phase 2 stored what Forge actually resolved alongside what
-     * the package asked for. Sending the resolved values means the
-     * match is played with the printing import agreed on, rather
-     * than re-deriving it and risking a different answer.
-     */
-    private fun entriesOf(
-        connection: Connection,
-        deckId: UUID,
-    ): List<DeckEntry> =
-        connection
-            .prepareStatement(
-                """
-                SELECT quantity, card_name, resolved_set, resolved_number,
-                       source_text, line_number, section
-                  FROM deck_entry
-                 WHERE deck_id = ?
-                 ORDER BY line_number
-                """.trimIndent(),
-            ).use { statement ->
-                statement.setObject(1, deckId)
-                statement.executeQuery().use { rows ->
-                    buildList {
-                        while (rows.next()) {
-                            add(
-                                DeckEntry(
-                                    quantity = rows.getInt(1),
-                                    name = rows.getString(2),
-                                    setCode = rows.getString(3),
-                                    collectorNumber = rows.getString(4),
-                                    sourceText = rows.getString(5),
-                                    lineNumber = rows.getInt(6),
-                                    // Spec 0215 -- a sideboard line goes to the engine's sideboard.
-                                    sideboard = rows.getString(7) == "SIDEBOARD",
-                                ),
-                            )
-                        }
-                    }
-                }
-            }
 }
 
 /**
