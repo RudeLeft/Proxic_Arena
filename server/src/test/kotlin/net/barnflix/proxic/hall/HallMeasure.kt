@@ -15,7 +15,7 @@ import io.ktor.websocket.readText
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.Role
-import net.barnflix.proxic.auth.SESSION_COOKIE
+import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf

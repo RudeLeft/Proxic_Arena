@@ -2,6 +2,7 @@ package net.barnflix.proxic.auth
 
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.createUser
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.postgresql.ds.PGSimpleDataSource

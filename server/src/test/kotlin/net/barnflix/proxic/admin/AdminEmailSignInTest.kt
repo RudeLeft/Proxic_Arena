@@ -15,11 +15,11 @@ import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
-import net.barnflix.proxic.auth.CSRF_COOKIE
-import net.barnflix.proxic.auth.CSRF_HEADER
 import net.barnflix.proxic.auth.NoEmailYet
-import net.barnflix.proxic.auth.PasswordHasher
-import net.barnflix.proxic.auth.SESSION_COOKIE
+import net.barnflix.proxic.auth.signin.CSRF_COOKIE
+import net.barnflix.proxic.auth.signin.CSRF_HEADER
+import net.barnflix.proxic.auth.signin.PasswordHasher
+import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.module
 import net.barnflix.proxic.start.ServerConfig
 import org.flywaydb.core.Flyway

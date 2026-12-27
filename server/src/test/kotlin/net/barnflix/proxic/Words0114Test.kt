@@ -2,7 +2,7 @@ package net.barnflix.proxic
 
 import net.barnflix.proxic.auth.AccountEmails
 import net.barnflix.proxic.auth.DisplayNames
-import net.barnflix.proxic.auth.PasswordHasher
+import net.barnflix.proxic.auth.signin.PasswordHasher
 import net.barnflix.proxic.base.PlayerWords
 import net.barnflix.proxic.match.LaunchError
 import net.barnflix.proxic.room.Room

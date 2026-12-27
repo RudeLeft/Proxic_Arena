@@ -1,7 +1,7 @@
 package net.barnflix.proxic.admin
 
-import net.barnflix.proxic.auth.Sessions
-import net.barnflix.proxic.auth.SignInLog
+import net.barnflix.proxic.auth.signin.Sessions
+import net.barnflix.proxic.auth.signin.SignInLog
 import net.barnflix.proxic.start.ServerConfig
 import java.util.UUID
 

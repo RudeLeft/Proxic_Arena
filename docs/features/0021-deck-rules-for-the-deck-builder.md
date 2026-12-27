@@ -124,4 +124,4 @@ to 60-100 cards, so `format` now says 60-100, not 60-65 (code:
 server/src/main/kotlin/net/barnflix/proxic/deck/check/OpenFormat.kt, `MIN_CARDS`/`MAX_CARDS`). Spec
 0022 lets the device token open three Deck Builder routes as well as the
 deck rules
-(server/src/main/kotlin/net/barnflix/proxic/auth/SignedInGate.kt, `isDeckRules`).
+(server/src/main/kotlin/net/barnflix/proxic/auth/signin/SignedInGate.kt, `isDeckRules`).

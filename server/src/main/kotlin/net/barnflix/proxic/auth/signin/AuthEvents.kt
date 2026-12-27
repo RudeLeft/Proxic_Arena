@@ -1,4 +1,4 @@
-package net.barnflix.proxic.auth
+package net.barnflix.proxic.auth.signin
 
 import net.barnflix.proxic.base.LogContext
 import net.barnflix.proxic.base.hiddenAccount

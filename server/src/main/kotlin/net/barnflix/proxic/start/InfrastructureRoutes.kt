@@ -7,8 +7,8 @@ import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import net.barnflix.proxic.Dependencies
 import net.barnflix.proxic.auth.Role
-import net.barnflix.proxic.auth.SIGNED_IN
-import net.barnflix.proxic.auth.installSignedInGate
+import net.barnflix.proxic.auth.signin.SIGNED_IN
+import net.barnflix.proxic.auth.signin.installSignedInGate
 import net.barnflix.proxic.base.PlayerWords
 import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.web.ErrorWords

@@ -1,4 +1,4 @@
-package net.barnflix.proxic.auth
+package net.barnflix.proxic.auth.signin
 
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
@@ -10,6 +10,8 @@ import io.ktor.websocket.CloseReason
 import io.ktor.websocket.close
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import net.barnflix.proxic.auth.Principal
+import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.start.ServerConfig
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError

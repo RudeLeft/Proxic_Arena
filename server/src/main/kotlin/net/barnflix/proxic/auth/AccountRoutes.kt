@@ -9,6 +9,22 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.post
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import net.barnflix.proxic.auth.signin.AuthEvent
+import net.barnflix.proxic.auth.signin.AuthResult
+import net.barnflix.proxic.auth.signin.AvatarRequest
+import net.barnflix.proxic.auth.signin.DisplayNameRequest
+import net.barnflix.proxic.auth.signin.LoginThrottle
+import net.barnflix.proxic.auth.signin.MeResponse
+import net.barnflix.proxic.auth.signin.PasswordChangeRequest
+import net.barnflix.proxic.auth.signin.PasswordHasher
+import net.barnflix.proxic.auth.signin.Sessions
+import net.barnflix.proxic.auth.signin.authEvent
+import net.barnflix.proxic.auth.signin.clearSession
+import net.barnflix.proxic.auth.signin.clientSource
+import net.barnflix.proxic.auth.signin.csrfOk
+import net.barnflix.proxic.auth.signin.requireAuth
+import net.barnflix.proxic.auth.signin.respondThrottled
+import net.barnflix.proxic.auth.signin.view
 import net.barnflix.proxic.start.ServerConfig
 import net.barnflix.proxic.web.respondError
 

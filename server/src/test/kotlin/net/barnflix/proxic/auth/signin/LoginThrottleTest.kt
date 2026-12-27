@@ -1,4 +1,4 @@
-package net.barnflix.proxic.auth
+package net.barnflix.proxic.auth.signin
 
 import java.time.Duration
 import java.time.Instant

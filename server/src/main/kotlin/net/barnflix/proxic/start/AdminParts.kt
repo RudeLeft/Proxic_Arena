@@ -1,12 +1,15 @@
 package net.barnflix.proxic.start
 
+import net.barnflix.proxic.auth.signin.Sessions
+import net.barnflix.proxic.auth.signin.SignInLog
+
 // What the Admin API needs of what is already built.
 
 /** What databaseRoutes already built, that the Admin API also needs. */
 internal class AdminParts(
-    val sessions: net.barnflix.proxic.auth.Sessions,
+    val sessions: Sessions,
     val accounts: net.barnflix.proxic.auth.Accounts,
-    val signIns: net.barnflix.proxic.auth.SignInLog,
+    val signIns: SignInLog,
     val rooms: net.barnflix.proxic.room.RoomService,
     val runtime: net.barnflix.proxic.match.MatchRuntime,
     val lobby: net.barnflix.proxic.lobby.LobbyService,

@@ -5,6 +5,8 @@ import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.auth.signin.PasswordHasher
+import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.base.Database
 import org.flywaydb.core.Flyway
 import org.flywaydb.core.api.FlywayException

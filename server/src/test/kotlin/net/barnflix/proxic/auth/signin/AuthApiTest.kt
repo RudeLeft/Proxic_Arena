@@ -1,4 +1,4 @@
-package net.barnflix.proxic.auth
+package net.barnflix.proxic.auth.signin
 
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -15,6 +15,8 @@ import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.auth.Accounts
+import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf

@@ -1,5 +1,11 @@
 package net.barnflix.proxic.auth
 
+import net.barnflix.proxic.auth.signin.AuthEvent
+import net.barnflix.proxic.auth.signin.AuthResult
+import net.barnflix.proxic.auth.signin.PasswordHasher
+import net.barnflix.proxic.auth.signin.Sessions
+import net.barnflix.proxic.auth.signin.authEvent
+import net.barnflix.proxic.auth.signin.revokeAllFor
 import net.barnflix.proxic.base.inTransaction
 import net.barnflix.proxic.web.ErrorWords
 import java.sql.Connection

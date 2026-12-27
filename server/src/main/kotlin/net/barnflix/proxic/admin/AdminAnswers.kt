@@ -4,8 +4,8 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.response.respond
 import net.barnflix.proxic.auth.Principal
-import net.barnflix.proxic.auth.csrfOk
-import net.barnflix.proxic.auth.requireAdmin
+import net.barnflix.proxic.auth.signin.csrfOk
+import net.barnflix.proxic.auth.signin.requireAdmin
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
 import java.util.UUID

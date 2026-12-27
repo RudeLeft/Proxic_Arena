@@ -1,4 +1,4 @@
-package net.barnflix.proxic.auth
+package net.barnflix.proxic.auth.signin
 
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
@@ -18,6 +18,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import net.barnflix.proxic.auth.Principal
 import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError

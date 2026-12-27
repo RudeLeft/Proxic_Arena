@@ -35,7 +35,7 @@ test first (TEST-004), except where the table says otherwise.
 ### 1. One reading of the address (C26)
 
 `RoutedPath.kt` `routedPath` reads the address as Ktor's router does: split on `/`, empty parts dropped,
-each part decoded once. Both sign-in checks (`auth/SignedInGate.kt` `installSignedInGate`; the `/api`
+each part decoded once. Both sign-in checks (`auth/signin/SignedInGate.kt` `installSignedInGate`; the `/api`
 gate, `GUARDED_API` in `Application.kt`), the static files and the two response rules in
 `HttpEfficiency.kt` use it. Decoded once and no more: the router never decodes twice, so a
 doubly coded address reaches no route. A coded slash stays coded, as the router keeps it inside one

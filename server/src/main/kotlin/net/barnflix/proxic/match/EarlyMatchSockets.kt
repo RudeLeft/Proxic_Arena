@@ -7,8 +7,8 @@ import io.ktor.websocket.CloseReason
 import io.ktor.websocket.close
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import net.barnflix.proxic.auth.Sessions
-import net.barnflix.proxic.auth.socketPrincipal
+import net.barnflix.proxic.auth.signin.Sessions
+import net.barnflix.proxic.auth.signin.socketPrincipal
 import net.barnflix.proxic.start.ServerConfig
 import java.util.UUID
 

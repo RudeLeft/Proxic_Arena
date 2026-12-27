@@ -3,12 +3,12 @@ package net.barnflix.proxic.admin
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.auth.AccountStatus
 import net.barnflix.proxic.auth.Accounts
-import net.barnflix.proxic.auth.AuthEvent
-import net.barnflix.proxic.auth.AuthResult
 import net.barnflix.proxic.auth.Role
-import net.barnflix.proxic.auth.Sessions
-import net.barnflix.proxic.auth.authEvent
-import net.barnflix.proxic.auth.revokeAllFor
+import net.barnflix.proxic.auth.signin.AuthEvent
+import net.barnflix.proxic.auth.signin.AuthResult
+import net.barnflix.proxic.auth.signin.Sessions
+import net.barnflix.proxic.auth.signin.authEvent
+import net.barnflix.proxic.auth.signin.revokeAllFor
 import net.barnflix.proxic.base.inTransaction
 import java.sql.Connection
 import java.util.UUID

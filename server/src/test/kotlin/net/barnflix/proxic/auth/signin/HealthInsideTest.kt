@@ -1,4 +1,4 @@
-package net.barnflix.proxic.auth
+package net.barnflix.proxic.auth.signin
 
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.call

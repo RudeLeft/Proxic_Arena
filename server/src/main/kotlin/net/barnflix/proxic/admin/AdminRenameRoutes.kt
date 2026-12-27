@@ -7,12 +7,12 @@ import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.put
-import net.barnflix.proxic.auth.AuthEvent
-import net.barnflix.proxic.auth.AuthResult
-import net.barnflix.proxic.auth.DisplayNameRequest
 import net.barnflix.proxic.auth.DisplayNames
 import net.barnflix.proxic.auth.Renames
-import net.barnflix.proxic.auth.authEvent
+import net.barnflix.proxic.auth.signin.AuthEvent
+import net.barnflix.proxic.auth.signin.AuthResult
+import net.barnflix.proxic.auth.signin.DisplayNameRequest
+import net.barnflix.proxic.auth.signin.authEvent
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
 

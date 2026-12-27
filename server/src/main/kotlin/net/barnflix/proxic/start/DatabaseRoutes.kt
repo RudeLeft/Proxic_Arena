@@ -6,17 +6,17 @@ import net.barnflix.proxic.admin.UpdateWaiting
 import net.barnflix.proxic.admin.adminRoutes
 import net.barnflix.proxic.auth.AccountChanges
 import net.barnflix.proxic.auth.Accounts
-import net.barnflix.proxic.auth.LoginThrottle
 import net.barnflix.proxic.auth.OldLinks
 import net.barnflix.proxic.auth.Principal
 import net.barnflix.proxic.auth.Renames
-import net.barnflix.proxic.auth.Sessions
-import net.barnflix.proxic.auth.SignInLog
-import net.barnflix.proxic.auth.authRoutes
-import net.barnflix.proxic.auth.csrfOk
-import net.barnflix.proxic.auth.installSignedInGate
-import net.barnflix.proxic.auth.requireAuth
-import net.barnflix.proxic.auth.userSocket
+import net.barnflix.proxic.auth.signin.LoginThrottle
+import net.barnflix.proxic.auth.signin.Sessions
+import net.barnflix.proxic.auth.signin.SignInLog
+import net.barnflix.proxic.auth.signin.authRoutes
+import net.barnflix.proxic.auth.signin.csrfOk
+import net.barnflix.proxic.auth.signin.installSignedInGate
+import net.barnflix.proxic.auth.signin.requireAuth
+import net.barnflix.proxic.auth.signin.userSocket
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.deck.DeckAuthorization
@@ -117,7 +117,7 @@ internal fun Route.databaseRoutes(
     // §3.77-§3.82 — the authenticated WebSocket. Outside
     // /api, beside /ws/system, the infrastructure socket (§3.83),
     // which carries no Magic but since the sign-in gate (owner
-    // 2026-10-24, auth/SignedInGate.kt installSignedInGate) also
+    // 2026-10-24, auth/signin/SignedInGate.kt installSignedInGate) also
     // needs a session.
     //
     // PHASE_05 — presence, invitations and chat ride on this

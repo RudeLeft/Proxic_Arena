@@ -1,5 +1,6 @@
 package net.barnflix.proxic.auth
 
+import net.barnflix.proxic.auth.signin.Sessions
 import java.io.ByteArrayInputStream
 import java.lang.reflect.Proxy
 import javax.sql.DataSource

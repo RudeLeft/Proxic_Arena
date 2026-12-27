@@ -619,7 +619,7 @@ game", 2 connections, with "fell behind: none".
   only (12 or 60 at once), never cut a game socket: those run on the call
   threads, not the event loops.
 
-**The fix** (SOURCE): `auth/AuthGates.kt` `authenticateOffLoop` runs the
+**The fix** (SOURCE): `auth/signin/AuthGates.kt` `authenticateOffLoop` runs the
 check on the IO dispatcher, as `DeckBuilderRoutes` already did for a
 device's token; `socketPrincipal`, `ApplicationCall.principal` and the lobby
 socket's `stillAuthorised` all call it. A slow database now delays the

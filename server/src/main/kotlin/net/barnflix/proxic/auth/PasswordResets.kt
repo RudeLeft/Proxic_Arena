@@ -1,5 +1,8 @@
 package net.barnflix.proxic.auth
 
+import net.barnflix.proxic.auth.signin.PasswordHasher
+import net.barnflix.proxic.auth.signin.SessionTokens
+import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.base.inTransaction
 import java.sql.Connection
 import java.sql.Timestamp

@@ -4,9 +4,9 @@ import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.Role
-import net.barnflix.proxic.auth.Sessions
-import net.barnflix.proxic.auth.SignInKind
-import net.barnflix.proxic.auth.SignInLog
+import net.barnflix.proxic.auth.signin.Sessions
+import net.barnflix.proxic.auth.signin.SignInKind
+import net.barnflix.proxic.auth.signin.SignInLog
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.start.ServerConfig

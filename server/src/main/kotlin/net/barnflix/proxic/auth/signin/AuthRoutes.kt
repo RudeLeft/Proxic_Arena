@@ -1,4 +1,4 @@
-package net.barnflix.proxic.auth
+package net.barnflix.proxic.auth.signin
 
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
@@ -12,6 +12,15 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import kotlinx.serialization.Serializable
+import net.barnflix.proxic.auth.AccountChanges
+import net.barnflix.proxic.auth.Accounts
+import net.barnflix.proxic.auth.LoginResult
+import net.barnflix.proxic.auth.ResetDesk
+import net.barnflix.proxic.auth.SignInNames
+import net.barnflix.proxic.auth.User
+import net.barnflix.proxic.auth.accountRoutes
+import net.barnflix.proxic.auth.joinRoutes
+import net.barnflix.proxic.auth.resetRoutes
 import net.barnflix.proxic.start.ServerConfig
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError

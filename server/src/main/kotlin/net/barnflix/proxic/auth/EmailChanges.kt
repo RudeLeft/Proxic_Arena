@@ -1,6 +1,7 @@
 package net.barnflix.proxic.auth
 
 import kotlinx.serialization.Serializable
+import net.barnflix.proxic.auth.signin.SessionTokens
 import net.barnflix.proxic.base.inTransaction
 import java.sql.Connection
 import java.sql.Timestamp

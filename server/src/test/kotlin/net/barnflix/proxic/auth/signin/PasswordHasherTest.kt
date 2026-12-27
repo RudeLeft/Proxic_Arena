@@ -1,4 +1,4 @@
-package net.barnflix.proxic.auth
+package net.barnflix.proxic.auth.signin
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

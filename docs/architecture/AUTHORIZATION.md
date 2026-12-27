@@ -66,7 +66,7 @@ real server).
 | every other built file (`/assets/…`) | the signed-in user (`private` cache) |
 | `GET /api/health/live`, `/ready` | the server's own container only (a loopback peer: 127.0.0.1 or ::1); 404 from anywhere else |
 | `POST /api/auth/login`, `/logout` | anyone; logout with a session needs the CSRF token and the origin check (403 otherwise), and is a quiet 204 without one |
-| `POST /api/auth/join`, `/join/peek` (spec 0014), `/reset`, `/reset/peek` (spec 0026), `/email/confirm` (spec 0154) | anyone -- each checks its own one-time link (`OPEN_POSTS`, `auth/SignedInGate.kt`) |
+| `POST /api/auth/join`, `/join/peek` (spec 0014), `/reset`, `/reset/peek` (spec 0026), `/email/confirm` (spec 0154) | anyone -- each checks its own one-time link (`OPEN_POSTS`, `auth/signin/SignedInGate.kt`) |
 | `GET /api/auth/me` | anyone (204, nothing, when not signed in) |
 | `GET /api/version`, `/api/system/status`, `/ws/system` | the signed-in user; `/api/version`'s engine fields (`forgeRelease`, `forgeCommit`, `javaVersion`) an administrator only (spec 0114: a player gets the version and build id, `PlayerVersionInfo`; the route reads the gate's `SIGNED_IN` principal) |
 | any other `/api/…` address, real or not | the signed-in user -- a stranger gets the same 401 for all |

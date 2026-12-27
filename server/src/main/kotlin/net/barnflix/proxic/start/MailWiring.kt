@@ -1,6 +1,7 @@
 package net.barnflix.proxic.start
 
 import io.ktor.server.application.log
+import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.base.Database
 
 // What sends email: invitations, resets, email changes and reports.
@@ -29,7 +30,7 @@ internal fun accountReach(
     config: ServerConfig,
     database: Database,
     accounts: net.barnflix.proxic.auth.Accounts,
-    sessions: net.barnflix.proxic.auth.Sessions,
+    sessions: Sessions,
 ): AccountReach {
     val settings = mailSettings(config, database)
     val log = org.slf4j.LoggerFactory.getLogger("net.barnflix.proxic.resets")

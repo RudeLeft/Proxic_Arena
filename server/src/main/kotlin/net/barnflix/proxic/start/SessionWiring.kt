@@ -4,18 +4,22 @@ import io.ktor.server.application.ApplicationStopped
 import io.ktor.server.application.log
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.application
+import net.barnflix.proxic.auth.signin.LoginThrottle
+import net.barnflix.proxic.auth.signin.SessionMaintenance
+import net.barnflix.proxic.auth.signin.Sessions
+import net.barnflix.proxic.auth.signin.SignInLog
 
 // The sweep of ended sessions, old sign-in records and dead links, on its timer.
 
 /** §3.90 -- expired rows are swept on a timer; PHASE_07 adds old sign-in records. */
 internal fun Route.startSessionMaintenance(
-    sessions: net.barnflix.proxic.auth.Sessions,
-    throttle: net.barnflix.proxic.auth.LoginThrottle,
-    signIns: net.barnflix.proxic.auth.SignInLog,
+    sessions: Sessions,
+    throttle: LoginThrottle,
+    signIns: SignInLog,
     oldLinks: net.barnflix.proxic.auth.OldLinks,
 ) {
     val maintenance =
-        net.barnflix.proxic.auth.SessionMaintenance(
+        SessionMaintenance(
             sessions,
             throttle,
             application.log,

@@ -1,4 +1,4 @@
-package net.barnflix.proxic.auth
+package net.barnflix.proxic.auth.signin
 
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.cancelAndJoin
@@ -8,6 +8,9 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.auth.Accounts
+import net.barnflix.proxic.auth.LoginResult
+import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf
@@ -145,9 +148,9 @@ class SessionsOffLoopTest {
                     }
                 }.toList()
         assertEquals(emptyList(), direct, "a session check on the asking thread")
-        val gates = File("src/main/kotlin/net/barnflix/proxic/auth/AuthGates.kt").readText()
+        val gates = File("src/main/kotlin/net/barnflix/proxic/auth/signin/AuthGates.kt").readText()
         assertTrue(gates.contains("withContext(Dispatchers.IO) { authenticate(token) }"), "the helper moves the check")
-        val socket = File("src/main/kotlin/net/barnflix/proxic/auth/UserSocket.kt").readText()
+        val socket = File("src/main/kotlin/net/barnflix/proxic/auth/signin/UserSocket.kt").readText()
         assertTrue(socket.contains("sessions.authenticateOffLoop(token)"), "the lobby socket's 30 s re-check")
     }
 

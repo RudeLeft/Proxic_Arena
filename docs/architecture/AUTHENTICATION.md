@@ -455,7 +455,7 @@ the lifetime of the process.
   `VIOLATED_POLICY`. Before the cookie, the upgrade's `Origin` must
   pass the same check as a mutating request (since a 2026-10-22
   review); a foreign one is closed with `VIOLATED_POLICY` too
-  (`socketPrincipal`, `auth/AuthGates.kt`, which the game socket
+  (`socketPrincipal`, `auth/signin/AuthGates.kt`, which the game socket
   uses as well).
 - The `HELLO` frame carries `connectionId`, `userId` and
   `displayName` — identity only (no username since spec 0154, and never
@@ -469,7 +469,7 @@ the lifetime of the process.
   that only refused *new* connections would leave the live one — the
   dangerous one — untouched.
 - **Off the event loop** (2026-11-26): every session check, the
-  sockets' included, runs on the IO threads (`auth/AuthGates.kt`
+  sockets' included, runs on the IO threads (`auth/signin/AuthGates.kt`
   `authenticateOffLoop`; `SessionsOffLoopTest`). A socket's handler runs
   on its connection's event loop, shared with live games' sockets, and a
   check is a query plus a commit of `last_active_at`: on a slow disk the
@@ -492,7 +492,7 @@ the lifetime of the process.
 `/ws/system` was anonymous (§3.83) until 2026-10-24, when the owner
 decided a visitor who is not signed in sees the sign-in screen and
 nothing else: it now needs a session, like `/api/version` and
-`/api/system/status` (`auth/SignedInGate.kt`).
+`/api/system/status` (`auth/signin/SignedInGate.kt`).
 
 ---
 

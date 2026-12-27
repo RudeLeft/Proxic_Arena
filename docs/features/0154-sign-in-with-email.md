@@ -164,7 +164,7 @@ share an email or a display name, case and spaces ignored).
 `room/Rooms.kt` `RoomMember`, `room/RoomView.kt` `RoomMemberView`, `room/RoomStore.kt`;
 `deck/depot/DeckSharing.kt` `ShareCandidate` (now `userId` + `displayName`) and `ShareRecipient`,
 `deck/depot/DeckRoutes.kt` `ShareRecipientView` / `ShareRequest` (sharing by `userId`); and the account's
-own `HELLO` frame (`auth/UserSocket.kt`). Admin sees emails where it saw usernames
+own `HELLO` frame (`auth/signin/UserSocket.kt`). Admin sees emails where it saw usernames
 (`AdminAccountView`, `AdminComputerView`, `SignInView.email`, reports' `email`); its sentences use
 display names. The Deck Builder's device-link reply (`auth/DeviceRoutes.kt` `DeviceUserView`) keeps a
 `username` field carrying the display name: **Deck Builder 1.4.8 reads it** (read-only check of
@@ -176,13 +176,13 @@ shows it when there is no display name). Dropping it is the Deck Builder chat's 
 `TAKEN`, `AccountRefused`, `createUser(email, password, role, displayName)`, `findByEmail`,
 `passwordMatches`, `findForLogin`), `auth/EmailSwitch.kt`, `auth/EmailChanges.kt`,
 `auth/EmailAddresses.kt` (`set` refuses a used address, `taken`, `usedByAnother`),
-`auth/AuthRoutes.kt` (`LoginRequest.email`, the new error), `auth/LoginThrottle.kt`,
-`auth/SignInLog.kt`, `auth/Invites.kt` / `InviteRoutes.kt` (join without a username;
+`auth/signin/AuthRoutes.kt` (`LoginRequest.email`, the new error), `auth/signin/LoginThrottle.kt`,
+`auth/signin/SignInLog.kt`, `auth/Invites.kt` / `InviteRoutes.kt` (join without a username;
 `Invites.hasAccount`), `auth/PasswordResets.kt` (`ResetDesk.requestEmailChange`, `emailChanged`,
 `confirmLinkFor`; reset peek returns the email), `auth/ResetRoutes.kt`, `auth/AccountRoutes.kt`
-(`POST /api/auth/email` sends a link, `POST /api/auth/email/confirm`), `auth/SignedInGate.kt`,
+(`POST /api/auth/email` sends a link, `POST /api/auth/email/confirm`), `auth/signin/SignedInGate.kt`,
 `auth/AccountEmails.kt` (approved wording; `confirmEmail`), `auth/Renames.kt`, `auth/AdminTool.kt`
-(`create <email> --name`, `set-email`), `auth/AuthEvents.kt` (`account=`, `EMAIL_CHANGED`),
+(`create <email> --name`, `set-email`), `auth/signin/AuthEvents.kt` (`account=`, `EMAIL_CHANGED`),
 `auth/Mailer.kt` (`TestMailer`, `mailerFor`), `Database.kt`, `ServerConfig.kt` (`testMailDir`),
 `admin/AdminEmailSwitch.kt`, `admin/AdminAccounts.kt`, `AdminRoutes.kt`, `AdminResetRoutes.kt`,
 `AdminRenameRoutes.kt`, `AdminComputers.kt`, `AdminInviteRoutes.kt`, `AdminPurge*.kt`,

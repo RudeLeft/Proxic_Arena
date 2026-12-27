@@ -18,6 +18,9 @@ import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.auth.signin.CSRF_COOKIE
+import net.barnflix.proxic.auth.signin.CSRF_HEADER
+import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.pictures.ArtStore
@@ -122,18 +125,18 @@ class DeckApiTest {
                 ?.firstOrNull { it.startsWith("$name=") }
                 ?.substringAfter("=")
                 ?.substringBefore(";")
-        sessionCookie = cookie(net.barnflix.proxic.auth.SESSION_COOKIE)
-        csrfToken = cookie(net.barnflix.proxic.auth.CSRF_COOKIE)
+        sessionCookie = cookie(SESSION_COOKIE)
+        csrfToken = cookie(CSRF_COOKIE)
     }
 
     /** Attach the session and CSRF token to a request. */
     private fun HttpRequestBuilder.authed() {
         header(
             HttpHeaders.Cookie,
-            "${net.barnflix.proxic.auth.SESSION_COOKIE}=$sessionCookie; " +
-                "${net.barnflix.proxic.auth.CSRF_COOKIE}=$csrfToken",
+            "${SESSION_COOKIE}=$sessionCookie; " +
+                "${CSRF_COOKIE}=$csrfToken",
         )
-        header(net.barnflix.proxic.auth.CSRF_HEADER, csrfToken ?: "")
+        header(CSRF_HEADER, csrfToken ?: "")
     }
 
     private fun uploadBody(file: File = realExport) =

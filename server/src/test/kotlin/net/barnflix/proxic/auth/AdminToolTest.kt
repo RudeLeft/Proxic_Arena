@@ -4,6 +4,7 @@ import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.admin.AdminAccounts
 import net.barnflix.proxic.admin.AdminChange
+import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.base.FailingDataSource
 import net.barnflix.proxic.emailOf

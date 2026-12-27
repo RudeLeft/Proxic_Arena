@@ -29,12 +29,12 @@ import net.barnflix.proxic.auth.AccountChanges
 import net.barnflix.proxic.auth.AccountStatus
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.AdminTool
-import net.barnflix.proxic.auth.CSRF_COOKIE
-import net.barnflix.proxic.auth.CSRF_HEADER
 import net.barnflix.proxic.auth.Role
-import net.barnflix.proxic.auth.SESSION_COOKIE
-import net.barnflix.proxic.auth.Sessions
 import net.barnflix.proxic.auth.User
+import net.barnflix.proxic.auth.signin.CSRF_COOKIE
+import net.barnflix.proxic.auth.signin.CSRF_HEADER
+import net.barnflix.proxic.auth.signin.SESSION_COOKIE
+import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
