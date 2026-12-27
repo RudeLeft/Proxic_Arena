@@ -25,10 +25,9 @@ import java.util.UUID
 // first run had left an invalidated setup behind, the deck could
 // not be cleared, and the re-import was refused as a duplicate.
 //
-// A CONSUMED setup is NOT touched here, and keeps its seats. That
-// is a match Phase 6 actually launched; rewriting it would be
-// falsifying history, and the deck it was played with is part of
-// that record.
+// A setup that was launched is not touched here. Its seats were
+// deleted at launch, because the match's own participants hold
+// everything worth keeping.
 
 /**
  * Invalidate this room's live setup, if it has one.

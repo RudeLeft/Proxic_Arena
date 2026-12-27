@@ -279,10 +279,11 @@ class WorkingDeckApiTest {
                 call(me, "POST", "/api/decks/$id/shares", """{"userId":"${userId("Pat")}"}""").status,
             )
             val usable =
-                database().use {
-                    DeckAuthorization(
-                        it.dataSource(),
-                    ).canUseDeck(userId("RudeLeft"), UUID.fromString(id))
+                database().use { database ->
+                    val source = database.dataSource()
+                    source.connection.use {
+                        DeckAuthorization(source).canUseDeck(it, userId("RudeLeft"), UUID.fromString(id))
+                    }
                 }
             assertFalse(usable, "no room may pick it")
         }

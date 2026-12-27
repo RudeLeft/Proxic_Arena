@@ -21,8 +21,8 @@ import javax.sql.DataSource
 // §5.95 forbids Arena from implementing Magic deck-format rules and
 // §5.96 requires a Forge preflight. The amended §2.45 settles which
 // is which: Forge's `DeckFormat.Constructed` has no maximum deck
-// size and permits a sideboard, so Open Format's 60–100-and-no-
-// sideboard bounds CANNOT be delegated — they are Proxic's policy,
+// size, so Open Format's bounds (60–100 cards, a sideboard of up to
+// 15) CANNOT be delegated — they are Proxic's policy,
 // not Magic's rules. Everything from the first untap step onward
 // stays Forge's, exclusively.
 //

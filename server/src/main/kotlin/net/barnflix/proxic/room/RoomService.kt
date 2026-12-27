@@ -18,7 +18,6 @@ import javax.sql.DataSource
 // outside a transaction and writing afterwards is how two people
 // clicking at once both get a seat.
 
-private const val PRESET_OPEN_FORMAT = "OPEN_FORMAT_1V1"
 private const val OPEN_FORMAT_PLAYERS = 2
 
 /**
@@ -140,7 +139,7 @@ class RoomService(
                         ).use {
                             it.setObject(1, roomId)
                             it.setObject(2, hostUserId)
-                            it.setString(3, PRESET_OPEN_FORMAT)
+                            it.setString(3, OPEN_FORMAT_PRESET)
                             it.setInt(4, OPEN_FORMAT_PLAYERS)
                             it.setString(5, name)
                             it.executeUpdate()
@@ -417,7 +416,7 @@ class RoomService(
                     RoomResult.Refused(RoomError.NotOpen)
                 }
 
-                deckId != null && !deckAuthorization.canUseDeck(userId, deckId) -> {
+                deckId != null && !deckAuthorization.canUseDeck(connection, userId, deckId) -> {
                     // §4.65 again: this is also the answer for a deck
                     // that does not exist, so a member cannot probe
                     // which deck ids are real.
@@ -474,9 +473,9 @@ class RoomService(
             if (room.status != RoomStatus.OPEN && ready) {
                 return@inTransaction RoomResult.Refused(RoomError.NotOpen)
             }
-            // Owner 2026-11-04: unticking ready after the game was
-            // prepared cancels it, as leaving does -- else Start match
-            // started it anyway, with the deck they meant to change.
+            // Un-readying after the game was prepared cancels the preparation,
+            // as leaving does. Otherwise Start would play the deck they meant
+            // to change.
             if (!ready && room.status == RoomStatus.READY_FOR_MATCH) {
                 reopenAfterLeaving(connection, roomId)
                 return@inTransaction RoomResult.Ok(store.load(connection, roomId)!!)
@@ -486,7 +485,7 @@ class RoomService(
                 val deckId =
                     member.selectedDeckId
                         ?: return@inTransaction RoomResult.Refused(RoomError.DeckRequired)
-                if (!deckAuthorization.canUseDeck(userId, deckId)) {
+                if (!deckAuthorization.canUseDeck(connection, userId, deckId)) {
                     // §5.51 — access went away under them. Clear the
                     // selection rather than leaving a seat pointing
                     // at a deck they may not use.

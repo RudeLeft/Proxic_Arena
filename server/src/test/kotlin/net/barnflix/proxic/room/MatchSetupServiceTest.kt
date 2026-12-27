@@ -1,13 +1,23 @@
 package net.barnflix.proxic.room
 
+import com.zaxxer.hikari.HikariConfig
+import com.zaxxer.hikari.HikariDataSource
 import io.ktor.client.request.post
+import io.ktor.client.request.put
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
+import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.ApplicationCallPipeline
 import io.ktor.server.application.call
 import io.ktor.server.application.install
+import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.response.respond
+import io.ktor.server.routing.Route
 import io.ktor.server.routing.routing
+import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import net.barnflix.proxic.Database
 import net.barnflix.proxic.FreshDatabase
@@ -20,6 +30,8 @@ import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.findByName
+import net.barnflix.proxic.match.LaunchResult
+import net.barnflix.proxic.match.MatchLauncher
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.util.UUID
@@ -591,6 +603,136 @@ class MatchSetupServiceTest {
         assertEquals(RoomStatus.OPEN, after.status)
         assertNull(setups().readySetup(room.roomId))
         assertNull(after.members.first { it.userId == guest }.selectedDeckId)
+    }
+
+    /** [routes] on a server signed in as the host, telling [announcer]. */
+    private fun ApplicationTestBuilder.asHost(routes: Route.() -> Unit) {
+        val host = Accounts(database!!.dataSource()).findByName("RudeLeft")!!
+        application {
+            install(ContentNegotiation) { json() }
+            intercept(ApplicationCallPipeline.Plugins) {
+                call.attributes.put(PRINCIPAL_KEY, Principal(host, UUID.randomUUID()))
+            }
+            routing { routes() }
+        }
+    }
+
+    /** What both pages are told, in order: a room's revision, or a problem's code. */
+    private class Pages : RoomAnnouncer by SilentAnnouncer {
+        val told = mutableListOf<String>()
+
+        override suspend fun roomChanged(room: Room) {
+            told += "room ${room.revision}"
+        }
+
+        override suspend fun setupProblem(
+            userId: UUID,
+            roomId: UUID,
+            code: String,
+            detail: String,
+        ) {
+            told += code
+        }
+    }
+
+    /** The check un-readies the seat, so the pages need the room as it is now or their next choice is refused. */
+    @Test
+    fun `a deck that fails the check sends the room before the problem`() =
+        testApplication {
+            val room = readyRoom()
+            val announcer = Pages()
+            asHost {
+                matchSetupRoutes(
+                    setups({ DeckCheck(DeckVerdict.INVALID_FOR_PRESET, "No.") }),
+                    rooms(),
+                    announcer,
+                )
+            }
+            val answer = client.post("/rooms/${room.roomId}/prepare-match")
+
+            assertEquals(HttpStatusCode.Conflict, answer.status)
+            val now = rooms().find(room.roomId)!!.revision
+            assertTrue(now > room.revision, "the seats were un-readied")
+            assertEquals("room $now", announcer.told.first())
+            assertEquals(List(2) { DeckVerdict.INVALID_FOR_PRESET.name }, announcer.told.drop(1))
+        }
+
+    /** Readying with a deck that is no longer shared clears the choice, so the room is sent. */
+    @Test
+    fun `readying with a deck taken back sends the room`() =
+        testApplication {
+            val room = readyRoom()
+            val lent = insertDeck(room.members.first { !it.isHost }.userId, "lent")
+            database!!.dataSource().connection.use { connection ->
+                connection.createStatement().use {
+                    it.executeUpdate(
+                        "UPDATE room_member SET selected_deck_id = '$lent', ready = FALSE " +
+                            "WHERE user_id = '${room.hostUserId}'",
+                    )
+                }
+            }
+            val announcer = Pages()
+            asHost { roomRoutes(rooms(), announcer) }
+            val answer =
+                client.put("/rooms/${room.roomId}/ready") {
+                    contentType(ContentType.Application.Json)
+                    setBody("""{"ready":true}""")
+                }
+
+            assertEquals(RoomError.DeckNotUsable.httpStatus(), answer.status)
+            assertEquals(listOf("room ${rooms().find(room.roomId)!!.revision}"), announcer.told)
+        }
+
+    /** The old deck's answer says nothing about the deck chosen while it was checked. */
+    @Test
+    fun `a failed check does not un-ready a player who changed deck meanwhile`() {
+        val room = readyRoom()
+        val host = room.hostUserId
+        val old = room.members.first { it.isHost }.selectedDeckId!!
+        val other = insertDeck(host, "another")
+        val service =
+            setups({ deckId ->
+                if (deckId == old) {
+                    check(rooms().selectDeck(room.roomId, host, other) is RoomResult.Ok)
+                    check(rooms().setReady(room.roomId, host, true) is RoomResult.Ok)
+                    DeckCheck(DeckVerdict.INVALID_FOR_PRESET, "No.")
+                } else {
+                    DeckCheck(DeckVerdict.VALID, "")
+                }
+            })
+
+        val answer = assertIs<PrepareResult.Refused>(service.prepare(room.roomId, host))
+
+        assertIs<RoomError.StaleRevision>(answer.error)
+        assertTrue(rooms().find(room.roomId)!!.member(host)!!.ready, "ready with the new deck")
+    }
+
+    /** Every read of a room's change is on that change's own connection: a pool of one is enough. */
+    @Test
+    fun `choosing, readying, preparing and launching need one connection`() {
+        val room = readyRoom()
+        val one =
+            HikariDataSource(
+                HikariConfig().apply {
+                    jdbcUrl = container!!.jdbcUrl
+                    username = container!!.username
+                    password = container!!.password
+                    maximumPoolSize = 1
+                    connectionTimeout = 1_000
+                },
+            )
+        one.use { source ->
+            val decks = DeckAuthorization(source)
+            val rooms = RoomService(source, decks)
+            val host = room.hostUserId
+            assertIs<RoomResult.Ok>(rooms.selectDeck(room.roomId, host, room.member(host)!!.selectedDeckId))
+            assertIs<RoomResult.Ok>(rooms.setReady(room.roomId, host, true))
+            assertNull(RoomDeckWatch(source, decks).revalidate(room.roomId))
+            val setups = MatchSetupService(source, decks, { DeckCheck(DeckVerdict.VALID, "") })
+            val prepared = assertIs<PrepareResult.Prepared>(setups.prepare(room.roomId, host))
+            val launched = MatchLauncher(source, decks).launch(UUID.fromString(prepared.setup.setupId), host)
+            assertIs<LaunchResult.Launched>(launched)
+        }
     }
 
     /** F-0241-G -- a check that breaks tells the room it is over, as one that finds a problem does. */

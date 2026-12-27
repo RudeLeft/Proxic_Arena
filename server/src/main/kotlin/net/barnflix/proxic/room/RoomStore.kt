@@ -252,3 +252,28 @@ internal class RoomStore(
         return room.copy(members = members)
     }
 }
+
+/** The rooms in the lobby where somebody has [deckId] selected, each with who has. */
+internal fun seatsHolding(
+    connection: Connection,
+    deckId: UUID,
+): Map<UUID, List<UUID>> =
+    connection
+        .prepareStatement(
+            """
+            SELECT m.room_id, m.user_id
+              FROM room_member m
+              JOIN room r ON r.room_id = m.room_id
+             WHERE m.selected_deck_id = ?
+               AND r.status IN ('OPEN', 'READY_FOR_MATCH')
+            """.trimIndent(),
+        ).use { statement ->
+            statement.setObject(1, deckId)
+            statement.executeQuery().use { rows ->
+                buildList {
+                    while (rows.next()) {
+                        add(rows.getObject(1, UUID::class.java) to rows.getObject(2, UUID::class.java))
+                    }
+                }.groupBy({ it.first }, { it.second })
+            }
+        }

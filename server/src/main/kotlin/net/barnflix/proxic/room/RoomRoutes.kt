@@ -299,10 +299,11 @@ private fun Route.memberRoutes(
             bodyOrNull<ReadyRequest>()
                 ?: return@put respondBadBody("That couldn't be changed. Try again.")
 
-        respondRoom(
-            rooms,
-            rooms.setReady(roomId, callerId(), body.ready, body.expectedRoomRevision),
-            announcer,
-        )
+        val result = rooms.setReady(roomId, callerId(), body.ready, body.expectedRoomRevision)
+        // Refused, and the deck they may no longer use is unchosen: the room changed.
+        if (result is RoomResult.Refused && result.error == RoomError.DeckNotUsable) {
+            rooms.find(roomId)?.let { announcer.roomChanged(it) }
+        }
+        respondRoom(rooms, result, announcer)
     }
 }

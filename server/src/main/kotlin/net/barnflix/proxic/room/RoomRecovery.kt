@@ -163,20 +163,9 @@ class DeckRecipients(
 ) {
     fun possibleHolders(deckId: UUID): List<UUID> =
         dataSource.connection.use { connection ->
-            connection
-                .prepareStatement(
-                    """
-                    SELECT DISTINCT m.user_id
-                      FROM room_member m
-                      JOIN room r ON r.room_id = m.room_id
-                     WHERE m.selected_deck_id = ?
-                       AND r.status IN ('OPEN', 'READY_FOR_MATCH')
-                    """.trimIndent(),
-                ).use { statement ->
-                    statement.setObject(1, deckId)
-                    statement.executeQuery().use { rows ->
-                        buildList { while (rows.next()) add(rows.getObject(1, UUID::class.java)) }
-                    }
-                }
+            seatsHolding(connection, deckId)
+                .values
+                .flatten()
+                .distinct()
         }
 }

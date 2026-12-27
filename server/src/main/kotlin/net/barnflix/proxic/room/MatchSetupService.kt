@@ -38,8 +38,6 @@ import javax.sql.DataSource
 // expired. That is §5.93 honoured, not dodged: nothing validated in
 // step 1 is trusted at step 3 without the revision agreeing.
 
-private const val OPEN_FORMAT_PRESET = "OPEN_FORMAT_1V1"
-
 class MatchSetupService(
     dataSource: DataSource,
     private val deckAuthorization: DeckAuthorization,
@@ -76,8 +74,7 @@ class MatchSetupService(
                 // the readiness that was based on a deck Forge has just
                 // rejected is cleared. Leaving it set would show a
                 // table that is ready and cannot start.
-                clearReadinessFor(roomId, problems.map { it.userId })
-                return@joinOrRun PrepareResult.NotReady(problems)
+                return@joinOrRun notReady(roomId, checked.revision, problems)
             }
 
             secondPass(roomId, checked.revision)
@@ -204,7 +201,7 @@ class MatchSetupService(
                 )
             }
 
-            val problems = seatProblems(room)
+            val problems = seatProblems(connection, room)
             if (problems.isNotEmpty()) {
                 return@inTransaction FirstPass.Answer(PrepareResult.NotReady(problems))
             }
@@ -231,7 +228,10 @@ class MatchSetupService(
      * §5.92's per-seat preconditions, in the order a player would
      * want to hear them: the thing you can fix first, first.
      */
-    private fun seatProblems(room: Room): List<SeatProblem> =
+    private fun seatProblems(
+        connection: Connection,
+        room: Room,
+    ): List<SeatProblem> =
         room.members.mapNotNull { member ->
             val deckId = member.selectedDeckId
             when {
@@ -241,7 +241,7 @@ class MatchSetupService(
 
                 // §5.42, §5.51 — asked again here, because a share
                 // revoked since the selection is revoked now.
-                !deckAuthorization.canUseDeck(member.userId, deckId) -> {
+                !deckAuthorization.canUseDeck(connection, member.userId, deckId) -> {
                     SeatProblem(
                         member.userId,
                         DeckVerdict.ACCESS_REVOKED.name,
@@ -301,17 +301,24 @@ class MatchSetupService(
             PrepareResult.Prepared(stored, rooms.load(connection, roomId)!!)
         }
 
-    private fun clearReadinessFor(
+    /** The seats with [problems] un-readied, unless the room moved while their decks were checked. */
+    private fun notReady(
         roomId: UUID,
-        userIds: List<UUID>,
-    ) {
+        checkedRevision: Long,
+        problems: List<SeatProblem>,
+    ): PrepareResult =
         setups.inTransaction { connection ->
             // Locked, so this does not race a player who is
             // readying up at the same moment.
-            rooms.lockedRoom(connection, roomId) ?: return@inTransaction
-            clearSeats(connection, roomId, userIds)
+            val room =
+                rooms.lockedRoom(connection, roomId)
+                    ?: return@inTransaction PrepareResult.Refused(RoomError.NotFound)
+            if (room.revision != checkedRevision) {
+                return@inTransaction PrepareResult.Refused(RoomError.StaleRevision(room.revision))
+            }
+            clearSeats(connection, roomId, problems.map { it.userId })
+            PrepareResult.NotReady(problems)
         }
-    }
 
     private fun clearSeats(
         connection: Connection,

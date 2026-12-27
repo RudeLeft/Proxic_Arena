@@ -5,6 +5,7 @@ import io.ktor.server.application.call
 import io.ktor.server.routing.RoutingContext
 import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.respondError
+import java.sql.Connection
 import java.util.UUID
 import javax.sql.DataSource
 
@@ -94,34 +95,38 @@ class DeckAuthorization(
     fun accessFor(
         userId: UUID,
         deckId: UUID,
+    ): DeckAccess = dataSource.connection.use { accessFor(it, userId, deckId) }
+
+    private fun accessFor(
+        connection: Connection,
+        userId: UUID,
+        deckId: UUID,
     ): DeckAccess =
-        dataSource.connection.use { connection ->
-            connection
-                .prepareStatement(
-                    """
-                    SELECT CASE
-                             WHEN d.owner_user_id = ? THEN 'OWNER'
-                             WHEN s.share_id IS NOT NULL THEN 'SHARED'
-                             ELSE 'NO_ACCESS'
-                           END
-                      FROM imported_deck d
-                      LEFT JOIN deck_share s
-                             ON s.deck_id = d.deck_id AND s.shared_with_user_id = ?
-                     WHERE d.deck_id = ?
-                    """.trimIndent(),
-                ).use { statement ->
-                    statement.setObject(1, userId)
-                    statement.setObject(2, userId)
-                    statement.setObject(3, deckId)
-                    statement.executeQuery().use { rows ->
-                        // No row at all means the deck does not exist,
-                        // which the caller must not be able to tell apart
-                        // from "not yours" (§4.65). Both are NO_ACCESS
-                        // here, and both answer 404 at the route.
-                        if (!rows.next()) DeckAccess.NO_ACCESS else DeckAccess.valueOf(rows.getString(1))
-                    }
+        connection
+            .prepareStatement(
+                """
+                SELECT CASE
+                         WHEN d.owner_user_id = ? THEN 'OWNER'
+                         WHEN s.share_id IS NOT NULL THEN 'SHARED'
+                         ELSE 'NO_ACCESS'
+                       END
+                  FROM imported_deck d
+                  LEFT JOIN deck_share s
+                         ON s.deck_id = d.deck_id AND s.shared_with_user_id = ?
+                 WHERE d.deck_id = ?
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setObject(1, userId)
+                statement.setObject(2, userId)
+                statement.setObject(3, deckId)
+                statement.executeQuery().use { rows ->
+                    // No row at all means the deck does not exist,
+                    // which the caller must not be able to tell apart
+                    // from "not yours" (§4.65). Both are NO_ACCESS
+                    // here, and both answer 404 at the route.
+                    if (!rows.next()) DeckAccess.NO_ACCESS else DeckAccess.valueOf(rows.getString(1))
                 }
-        }
+            }
 
     /**
      * May this user see this artwork, under this deck?
@@ -189,11 +194,15 @@ class DeckAuthorization(
      *
      * It does NOT consider format legality (§4.48). A deck you may
      * use can still be an illegal deck.
+     *
+     * Asked on the caller's own [connection], inside the transaction
+     * that acts on the answer.
      */
     fun canUseDeck(
+        connection: Connection,
         userId: UUID,
         deckId: UUID,
-    ): Boolean = accessFor(userId, deckId).mayUse()
+    ): Boolean = accessFor(connection, userId, deckId).mayUse()
 
     /**
      * My decks and Shared with me — §4.58, §4.59, §4.133, §4.134.

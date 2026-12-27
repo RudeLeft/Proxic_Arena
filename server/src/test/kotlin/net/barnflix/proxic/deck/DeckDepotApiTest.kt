@@ -776,11 +776,14 @@ class DeckDepotApiTest {
             share(deck, with = "RudeLeft", by = "Pat")
             application { module(config()) }
 
-            val authorization = DeckAuthorization(database().dataSource())
-            assertTrue(authorization.canUseDeck(userId("Pat"), deck))
-            assertTrue(authorization.canUseDeck(userId("RudeLeft"), deck))
-            assertFalse(authorization.canUseDeck(userId("Casey"), deck))
-            assertFalse(authorization.canUseDeck(userId("Pat"), java.util.UUID.randomUUID()))
+            val source = database().dataSource()
+            val authorization = DeckAuthorization(source)
+            source.connection.use { connection ->
+                assertTrue(authorization.canUseDeck(connection, userId("Pat"), deck))
+                assertTrue(authorization.canUseDeck(connection, userId("RudeLeft"), deck))
+                assertFalse(authorization.canUseDeck(connection, userId("Casey"), deck))
+                assertFalse(authorization.canUseDeck(connection, userId("Pat"), java.util.UUID.randomUUID()))
+            }
         }
 }
 

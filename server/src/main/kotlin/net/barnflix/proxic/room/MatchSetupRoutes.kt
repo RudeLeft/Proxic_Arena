@@ -88,6 +88,11 @@ fun Route.matchSetupRoutes(
 
             is PrepareResult.NotReady -> {
                 checking?.let { announcer.roomChecking(it, false) }
+                // The failed check may have un-readied seats, so both pages
+                // get the room first: one holding the old revision has its
+                // next choice refused.
+                val room = rooms.find(roomId)
+                room?.let { announcer.roomChanged(it) }
                 // §5.100 — each player's own detail goes to that
                 // player, over the socket they already hold.
                 for (problem in result.problems) {
@@ -99,7 +104,7 @@ fun Route.matchSetupRoutes(
                 // does not reveal the roster by omission.
                 val needingAttention = result.problems.map { it.userId }.toSet()
                 val seats =
-                    rooms.find(roomId)?.members.orEmpty().map { member ->
+                    room?.members.orEmpty().map { member ->
                         SeatAttentionView(
                             member.userId.toString(),
                             member.userId in needingAttention,
@@ -176,7 +181,7 @@ fun Route.matchPresetRoutes() {
             MatchPresetsResponse(
                 listOf(
                     MatchPresetView(
-                        presetId = "OPEN_FORMAT_1V1",
+                        presetId = OPEN_FORMAT_PRESET,
                         displayName = "Open Format",
                         allowedPlayerCounts = listOf(2),
                     ),

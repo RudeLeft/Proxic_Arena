@@ -55,24 +55,7 @@ class RoomDeckWatch(
      */
     fun releaseDeck(deckId: UUID): List<Room> =
         store.inTransaction { connection ->
-            val roomIds =
-                connection
-                    .prepareStatement(
-                        """
-                        SELECT DISTINCT m.room_id
-                          FROM room_member m
-                          JOIN room r ON r.room_id = m.room_id
-                         WHERE m.selected_deck_id = ?
-                           AND r.status IN ('OPEN', 'READY_FOR_MATCH')
-                        """.trimIndent(),
-                    ).use { statement ->
-                        statement.setObject(1, deckId)
-                        statement.executeQuery().use { rows ->
-                            buildList { while (rows.next()) add(rows.getObject(1, UUID::class.java)) }
-                        }
-                    }
-
-            roomIds.mapNotNull { roomId ->
+            seatsHolding(connection, deckId).keys.mapNotNull { roomId ->
                 val room = store.lockedRoom(connection, roomId)
                 connection
                     .prepareStatement(
@@ -110,23 +93,7 @@ class RoomDeckWatch(
     /** PHASE_07 §7.65 — the active rooms where somebody has this deck selected, unchanged. */
     fun roomsHolding(deckId: UUID): List<Room> =
         store.withConnection { connection ->
-            val roomIds =
-                connection
-                    .prepareStatement(
-                        """
-                        SELECT DISTINCT m.room_id
-                          FROM room_member m
-                          JOIN room r ON r.room_id = m.room_id
-                         WHERE m.selected_deck_id = ?
-                           AND r.status IN ('OPEN', 'READY_FOR_MATCH')
-                        """.trimIndent(),
-                    ).use { statement ->
-                        statement.setObject(1, deckId)
-                        statement.executeQuery().use { rows ->
-                            buildList { while (rows.next()) add(rows.getObject(1, UUID::class.java)) }
-                        }
-                    }
-            roomIds.mapNotNull { store.load(connection, it) }
+            seatsHolding(connection, deckId).keys.mapNotNull { store.load(connection, it) }
         }
 
     /**
@@ -147,7 +114,7 @@ class RoomDeckWatch(
 
             for (member in room.members) {
                 val deckId = member.selectedDeckId ?: continue
-                if (deckAuthorization.canUseDeck(member.userId, deckId)) continue
+                if (deckAuthorization.canUseDeck(connection, member.userId, deckId)) continue
 
                 connection
                     .prepareStatement(

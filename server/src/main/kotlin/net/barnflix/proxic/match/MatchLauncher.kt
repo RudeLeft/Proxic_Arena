@@ -3,6 +3,7 @@ package net.barnflix.proxic.match
 import net.barnflix.proxic.BuildInfo
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.inTransaction
+import net.barnflix.proxic.room.OPEN_FORMAT_PRESET
 import net.barnflix.proxic.room.RoomStatus
 import java.sql.Connection
 import java.time.Instant
@@ -31,8 +32,6 @@ import javax.sql.DataSource
 // What is NOT here: starting Forge. A match record exists in
 // LAUNCHING before any JVM is asked for, so a worker that fails to
 // start has somewhere to record that it failed (§6.15, §6.17).
-
-private const val OPEN_FORMAT_PRESET = "OPEN_FORMAT_1V1"
 
 class MatchLauncher(
     private val dataSource: DataSource,
@@ -87,7 +86,7 @@ class MatchLauncher(
                 return@inTransaction refuse(LaunchError.SetupNotReady)
             }
 
-            revalidate(setup)?.let { return@inTransaction refuse(it) }
+            revalidate(connection, setup)?.let { return@inTransaction refuse(it) }
 
             // §6.9 — the claim. Everything above is a precondition;
             // THIS is the thing that makes a second launch lose.
@@ -109,13 +108,11 @@ class MatchLauncher(
      * deliberate: the cheap structural facts first, the per-seat
      * authorization last, so a setup that is simply stale does not
      * cost a round of deck queries.
-     *
-     * Takes no Connection: everything it checks was read under the
-     * lock in [lockedSetup], and `canUseDeck` opens its own. A
-     * parameter that is only there for symmetry is one the next
-     * reader assumes is load-bearing.
      */
-    private fun revalidate(setup: StoredSetup): LaunchError? {
+    private fun revalidate(
+        connection: Connection,
+        setup: StoredSetup,
+    ): LaunchError? {
         // §6.12, §5.94 — the preset must still be one this server
         // supports. Not trusted from the setup either: it was
         // recorded when the room was prepared, and a server upgrade
@@ -143,7 +140,7 @@ class MatchLauncher(
             // revoked between preparation and launch is revoked.
             // §5.101 still applies: the host is told which seat,
             // never why.
-            if (!deckAuthorization.canUseDeck(seat.userId, seat.deckId)) {
+            if (!deckAuthorization.canUseDeck(connection, seat.userId, seat.deckId)) {
                 return LaunchError.RevalidationFailed(
                     "${seat.displayName} can no longer use their deck. " +
                         "Press Start game again.",
