@@ -1,0 +1,23 @@
+package net.barnflix.proxic
+
+// What the Admin API needs of what is already built.
+
+/** What databaseRoutes already built, that the Admin API also needs. */
+internal class AdminParts(
+    val sessions: net.barnflix.proxic.auth.Sessions,
+    val accounts: net.barnflix.proxic.auth.Accounts,
+    val signIns: net.barnflix.proxic.auth.SignInLog,
+    val rooms: net.barnflix.proxic.room.RoomService,
+    val runtime: net.barnflix.proxic.match.MatchRuntime,
+    val lobby: net.barnflix.proxic.lobby.LobbyService,
+    /** Spec 0056, 0146 — the hold the lobby, the rooms and the launcher also read, and what it waits for. */
+    val updates: net.barnflix.proxic.admin.UpdateDesk =
+        net.barnflix.proxic.admin.UpdateDesk(
+            net.barnflix.proxic.admin
+                .UpdateWaiting(),
+        ),
+    /** Spec 0155 — Discord's tables: the Server and Checks line, and (Amendment 1) the Discord box. */
+    val discord: net.barnflix.proxic.discord.DiscordSwitch? = null,
+    /** Spec 0268 — the card list and its daily check. */
+    val cardList: net.barnflix.proxic.cards.CardList? = null,
+)

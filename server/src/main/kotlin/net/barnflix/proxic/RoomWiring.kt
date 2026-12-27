@@ -67,3 +67,23 @@ internal fun sweepGameFiles(
         .onSuccess { if (it > 0) log.info("deleted $it game log(s) past their keep date") }
         .onFailure { log.warnCoded("SWEEP_FAILED", "old game logs not deleted; will retry", it) }
 }
+
+/**
+ * PHASE_05 §5.50, §5.51 — a deck deleted or a share revoked reaches whoever
+ * is sitting in a lobby with it selected; P11-E10 — and a deck the Hall
+ * shows (its icon, its deletion) drops the kept Hall.
+ */
+internal fun deckAccessFor(
+    database: Database,
+    lobby: net.barnflix.proxic.lobby.LobbyService,
+) = net.barnflix.proxic.room.RoomDeckAccess(
+    net.barnflix.proxic.room.RoomDeckWatch(
+        database.dataSource(),
+        net.barnflix.proxic.deck
+            .DeckAuthorization(database.dataSource()),
+    ),
+    lobby,
+    net.barnflix.proxic.room
+        .DeckRecipients(database.dataSource()),
+    hallChanged = { lobby.hall?.invalidate() },
+)
