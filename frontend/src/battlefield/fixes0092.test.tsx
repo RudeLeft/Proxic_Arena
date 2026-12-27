@@ -14,7 +14,7 @@ import { join } from "node:path";
 import { withLookTokens } from "./lookTokens";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/lobby";
-import { reduceMatch, type MatchState } from "../match/match";
+import { reduceMatch, type MatchState } from "../match/state";
 import { Board, type BoardCard } from "./Board";
 import { ZZ_GAP_MS, ZZ_LOOP_MS, ZZ_SYNC_AT } from "./breathMotion";
 import { STATE_BAND, ZZZ_BAND } from "./CardBadges";
@@ -22,8 +22,8 @@ import { STATE_BAND, ZZZ_BAND } from "./CardBadges";
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
 }));
-vi.mock("../match/match", async (original) => ({
-  ...(await original<typeof import("../match/match")>()),
+vi.mock("../match/connection", async (original) => ({
+  ...(await original<typeof import("../match/connection")>()),
   connectMatch: (_url: string, onState: (apply: (previous: MatchState) => MatchState) => void) => {
     socket.onState = onState;
     return {

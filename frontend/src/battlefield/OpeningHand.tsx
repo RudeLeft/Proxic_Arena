@@ -6,7 +6,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import cardBack from "../assets/card-back.webp";
-import type { Decision, Snapshot, SnapshotCard } from "../match/match";
+import type { Snapshot, SnapshotCard } from "../match/board";
+import type { Decision } from "../match/decision";
 import { capital, capitalNumber, countWords, numberWord, timesWord } from "../base/words";
 import { cardNoteAttrs } from "./ControlNote";
 import { PeekHint, WindowButton, WindowFactLines, WindowShell } from "./GameWindow";

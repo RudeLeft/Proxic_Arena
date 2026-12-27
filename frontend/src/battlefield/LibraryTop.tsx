@@ -18,7 +18,7 @@
 import { sameProps } from "./sameProps";
 import { Breath } from "./Breath";
 import { memo, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import type { SnapshotCard } from "../match/match";
+import type { SnapshotCard } from "../match/board";
 import type { Box, Geometry } from "./layout";
 import { paced, anchors } from "./motion";
 import { PILE_H, pileW } from "./plate";

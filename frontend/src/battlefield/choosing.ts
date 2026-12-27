@@ -24,7 +24,8 @@
 // only draws them (UI-001).
 
 import { overlaps, type Rect } from "./chatPlace";
-import type { Decision, DecisionOption, Snapshot } from "../match/match";
+import type { Snapshot } from "../match/board";
+import type { Decision, DecisionOption } from "../match/decision";
 import { countWords } from "../base/words";
 import type { Question } from "./interaction";
 import { T } from "./lookValues";

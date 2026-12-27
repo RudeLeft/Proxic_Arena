@@ -30,7 +30,8 @@ import { boardFromSnapshot } from "./fromSnapshot";
 import { BAND_EDGE, geometry, layout, type Box } from "./layout";
 import { syntheticBoard } from "./fixture";
 import { hurry } from "./motion";
-import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match/match";
+import type { Snapshot } from "../match/board";
+import { EMPTY_MATCH, reduceMatch } from "../match/state";
 
 type Call = {
   element: Element;

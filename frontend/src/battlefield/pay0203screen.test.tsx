@@ -18,7 +18,8 @@
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/lobby";
-import { reduceMatch, type Decision, type DecisionAbout, type MatchState } from "../match/match";
+import type { Decision, DecisionAbout } from "../match/decision";
+import { reduceMatch, type MatchState } from "../match/state";
 import { cancelWords } from "../match/matchText";
 import { endLifeSteps } from "./lifeTicks";
 import { payTitle } from "./QuestionWindows";
@@ -27,8 +28,8 @@ const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
   answers: [] as (string | null)[],
 }));
-vi.mock("../match/match", async (original) => ({
-  ...(await original<typeof import("../match/match")>()),
+vi.mock("../match/connection", async (original) => ({
+  ...(await original<typeof import("../match/connection")>()),
   connectMatch: (_url: string, onState: (apply: (previous: MatchState) => MatchState) => void) => {
     socket.onState = onState;
     return {

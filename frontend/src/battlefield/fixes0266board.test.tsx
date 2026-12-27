@@ -2,14 +2,15 @@
 
 // Spec 0266 (Decision 134, Canvas 65) -- the board's half of the taste notes:
 // the real Board, handed the boards the page makes from the worker's
-// snapshots (match.ts's parser, then fromSnapshot).
+// snapshots (readBoard.ts, then fromSnapshot).
 //
 // F-0266-5  the X coin stays on the stack card, 8 px clear of the side column.
 // F-0266-9  a table card with no picture: its name on its colour, its marks, no small words.
 
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match/match";
+import type { Snapshot } from "../match/board";
+import { EMPTY_MATCH, reduceMatch } from "../match/state";
 import { Board } from "./Board";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { geometry } from "./layout";

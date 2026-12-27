@@ -10,7 +10,7 @@
 import { act, fireEvent, render, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/lobby";
-import { reduceMatch, type MatchState } from "../match/match";
+import { reduceMatch, type MatchState } from "../match/state";
 import { endLifeSteps, lifeStillPlaying, startLifeSteps } from "./lifeTicks";
 import { PREVENT_STEP_MS, PREVENT_TICK_AT_MS } from "./CardBadges";
 import { useShownPrevent } from "./PlateRows";
@@ -18,8 +18,8 @@ import { useShownPrevent } from "./PlateRows";
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
 }));
-vi.mock("../match/match", async (original) => ({
-  ...(await original<typeof import("../match/match")>()),
+vi.mock("../match/connection", async (original) => ({
+  ...(await original<typeof import("../match/connection")>()),
   connectMatch: (_url: string, onState: (apply: (previous: MatchState) => MatchState) => void) => {
     socket.onState = onState;
     return {

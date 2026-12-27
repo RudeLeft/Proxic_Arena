@@ -18,7 +18,8 @@ import {
   type LobbyState,
   type RoomView,
 } from "./lobby";
-import { EMPTY_MATCH, connectMatch, type MatchState } from "../match/match";
+import { EMPTY_MATCH, type MatchState } from "../match/state";
+import { connectMatch } from "../match/connection";
 import { PROTOCOL_VERSION } from "../base/protocol";
 import { onServerNewer } from "../shell/updateReload";
 

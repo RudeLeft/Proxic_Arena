@@ -26,7 +26,8 @@
 // the page a plan (cardPlans.ts) that answers the rest.
 
 import { useMemo, useRef, useState, type CSSProperties } from "react";
-import type { Decision, Snapshot, SnapshotCard } from "../match/match";
+import type { Snapshot, SnapshotCard } from "../match/board";
+import type { Decision } from "../match/decision";
 import { Tray, WindowButton, type TrayBeside } from "./GameWindow";
 import { capital, countWords, numberWord } from "../base/words";
 import type { Geometry } from "./layout";

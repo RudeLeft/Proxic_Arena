@@ -6,7 +6,7 @@
 // screen: fixes0176screen; a real game: e2e/match-clicks.spec.ts.
 
 import { describe, expect, it } from "vitest";
-import type { Decision, DecisionAbout } from "../match/match";
+import type { Decision, DecisionAbout } from "../match/decision";
 import { cancelWords, spentWords } from "../match/matchText";
 import { isWrongClick, keyButton, NOTHING_NOW, targetTakeBack, wrongWords } from "./choosing";
 

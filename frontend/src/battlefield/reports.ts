@@ -12,7 +12,7 @@
 // worker keeps every report since the window was last closed, per reader
 // (ReportBook), and sends the newest with the older ones `gathered`.
 
-import type { SnapshotReveal } from "../match/match";
+import type { SnapshotReveal } from "../match/board";
 import { T } from "./lookValues";
 
 /**

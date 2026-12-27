@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { MatchOutcome } from "../lobby/lobby";
-import type { Snapshot } from "../match/match";
+import type { Snapshot } from "../match/board";
 import { combatPart, gameOverWords, passWords, waitingLine } from "./stops";
 
 function board(

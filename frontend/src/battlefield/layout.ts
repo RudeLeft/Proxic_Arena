@@ -48,7 +48,7 @@ import {
   type CompanionSides,
 } from "./companion";
 import { LAYER } from "./layers";
-import type { GivenBy } from "../match/match";
+import type { GivenBy } from "../match/board";
 import type { CardStates, StatePeople } from "../cards/cardStates";
 
 const HALF_TOP = 0.0964;
@@ -146,7 +146,7 @@ export const OPPONENT_HAND_ORIGIN = { x: 0.5, y: -0.2 } as const;
 // --- inputs and outputs ---------------------------------------------------
 
 /** What layout needs to know about a permanent. A subset of the Phase 6
- * snapshot card (frontend/src/match/match.ts), so any snapshot card fits. */
+ * snapshot card (frontend/src/match/board.ts), so any snapshot card fits. */
 export interface LayoutCard {
   id: string;
   /** The controller's seat (Phase 6 `seat`). */

@@ -16,7 +16,7 @@ import type {
   SnapshotEmblem,
   SnapshotPlayer,
   StackEntry,
-} from "../match/match";
+} from "../match/board";
 import { andList, capital, countWords, numberWord, orList, plural, timesWord } from "../base/words";
 import { rulesLines } from "./closeUpLines";
 import { COLOUR } from "./colours";

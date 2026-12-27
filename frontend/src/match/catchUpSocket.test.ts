@@ -11,17 +11,9 @@
 // check that runs late judges nothing (decision 7, P11-E13).
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  EMPTY_MATCH,
-  LATE_MS,
-  SILENCE_CLOSE_MS,
-  SILENCE_MS,
-  arrive,
-  connectMatch,
-  resumeUrl,
-  settleCatchUp,
-  type MatchState,
-} from "./match";
+import { EMPTY_MATCH, type MatchState } from "./state";
+import { arrive, settleCatchUp } from "./catchUpQueue";
+import { LATE_MS, SILENCE_CLOSE_MS, SILENCE_MS, connectMatch, resumeUrl } from "./connection";
 
 class FakeSocket extends EventTarget {
   static made: FakeSocket[] = [];

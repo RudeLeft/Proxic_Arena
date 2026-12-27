@@ -11,7 +11,8 @@ import {
   type MatchView,
   type RoomView,
 } from "../lobby/lobby";
-import { EMPTY_MATCH, reduceMatch, type Snapshot } from "./match";
+import type { Snapshot } from "./board";
+import { EMPTY_MATCH, reduceMatch } from "./state";
 import { SERVER_UPDATE_WORDS, resultText, serverWasUpdated } from "./matchText";
 import { updateNoticeFor, updateWaitingNotice } from "../shell/notices";
 import { SAFE_TO_UPDATE, runningGameText } from "../admin/updateWaiting";

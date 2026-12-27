@@ -6,7 +6,8 @@
 
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { Decision, DecisionOption, Snapshot, SnapshotCard } from "../match/match";
+import type { Snapshot, SnapshotCard } from "../match/board";
+import type { Decision, DecisionOption } from "../match/decision";
 import { OrderCardsTray } from "./CardTrays";
 import { damageSteps, divideSteps } from "./cardPlans";
 import { notePlace } from "./choosing";

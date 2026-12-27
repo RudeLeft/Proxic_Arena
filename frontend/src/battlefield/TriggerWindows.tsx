@@ -3,7 +3,8 @@
 // 2026-10-30), in the W-00 frame (GameWindow.tsx).
 
 import { useState } from "react";
-import type { Decision, DecisionOption, Snapshot, SnapshotCard } from "../match/match";
+import type { Snapshot, SnapshotCard } from "../match/board";
+import type { Decision, DecisionOption } from "../match/decision";
 import { Bubble, Tray, WindowButton, type Anchor } from "./GameWindow";
 import type { Geometry } from "./layout";
 import { ManaText } from "./ManaCost";

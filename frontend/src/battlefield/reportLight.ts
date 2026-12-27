@@ -15,7 +15,7 @@
 //
 // Not while choosing (Decided 1): only a report window's picture click calls it.
 
-import type { SnapshotCard } from "../match/match";
+import type { SnapshotCard } from "../match/board";
 
 /** The game screen's class while a report points at the table. */
 const POINTING = "gs-report-pointing";

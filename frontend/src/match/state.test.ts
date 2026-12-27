@@ -10,7 +10,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { EMPTY_MATCH, awayEndText, concessionText, reduceMatch, type MatchState } from "./match";
+import { awayEndText, concessionText } from "./words";
+import { EMPTY_MATCH, reduceMatch, type MatchState } from "./state";
 import { cancelWords } from "./matchText";
 
 function apply(messages: Record<string, unknown>[], from: MatchState = EMPTY_MATCH): MatchState {

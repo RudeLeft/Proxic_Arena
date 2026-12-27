@@ -146,7 +146,17 @@
     {
       "why": "how the page receives and keeps a game: every game spec, and the board and wire measures",
       "paths": [
-        "frontend/src/match/match.ts",
+        "frontend/src/match/board.ts",
+        "frontend/src/match/decision.ts",
+        "frontend/src/match/readValues.ts",
+        "frontend/src/match/readCards.ts",
+        "frontend/src/match/readBoard.ts",
+        "frontend/src/match/readDecision.ts",
+        "frontend/src/match/playLog.ts",
+        "frontend/src/match/words.ts",
+        "frontend/src/match/state.ts",
+        "frontend/src/match/catchUpQueue.ts",
+        "frontend/src/match/connection.ts",
         "frontend/src/match/delta.ts",
         "frontend/src/base/protocol.ts",
         "frontend/src/early/early.ts",

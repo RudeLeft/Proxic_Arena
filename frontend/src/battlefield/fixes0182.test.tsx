@@ -27,7 +27,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type BoardCard } from "./Board";
 import { CardBadges } from "./CardBadges";
 import { cardMarks, givenLine, keywordCounter } from "./marks";
-import { asGivenBy } from "../match/match";
+import { asGivenBy } from "../match/readCards";
 import { sizeOf } from "./sizeTicks";
 import { wordsOf } from "../testing/test-screen";
 

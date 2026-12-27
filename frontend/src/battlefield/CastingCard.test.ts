@@ -1,7 +1,7 @@
 // Spec 0042 — the spell being cast: its cost as it is paid, its colour.
 
 import { describe, expect, it } from "vitest";
-import type { Decision } from "../match/match";
+import type { Decision } from "../match/decision";
 import { optionalCostTitle } from "../match/matchText";
 import { clickOn, type Question } from "./interaction";
 import { costPips, emberColour, stillOwing } from "./CastingCard";

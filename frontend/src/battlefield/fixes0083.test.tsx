@@ -15,7 +15,8 @@ import { TestPlate, plainPlayer } from "./testPlate";
 import { SHAKE_MS } from "./sizeTicks";
 import { MERGE_MS, MERGE_PULL_MS, mergeFrames, paced } from "./motion";
 import { boardFromSnapshot, lockedHalves, roomDoors } from "./fromSnapshot";
-import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match/match";
+import type { Snapshot } from "../match/board";
+import { EMPTY_MATCH, reduceMatch } from "../match/state";
 
 const size = { width: 1920, height: 1080 };
 type Call = {

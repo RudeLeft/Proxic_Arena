@@ -3,8 +3,8 @@
 // The page's connection stalls (or drops and comes back) while the game goes
 // on: Bob plays a Mountain, casts Lightning Bolt at your Grizzly Bears, the
 // Bears die, his Serra Angel attacks. The boards for those moments arrive late
-// (a stall on an open connection: `late` in match.ts) or are sent again from
-// the server's kept boards (a resume: MATCH_CATCHUP). match.ts reduces every
+// (a stall on an open connection: `late` in catchUpQueue.ts) or are sent again from
+// the server's kept boards (a resume: MATCH_CATCHUP). state.ts reduces every
 // one of them in order as it comes, so `game.board` is always the newest and
 // everything that answers the server reads it; this file only decides what is
 // DRAWN meanwhile (ARCH-003: the replay delays what is drawn, nothing else).
@@ -32,7 +32,9 @@
 // table is at the newest board).
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { CatchUp, PlayLogLine, Snapshot } from "../match/match";
+import type { Snapshot } from "../match/board";
+import type { PlayLogLine } from "../match/playLog";
+import type { CatchUp } from "../match/state";
 import { FLIP_MS, FLY_MS, HOLD_MS as REVEAL_HOLD_MS } from "./CastingCard";
 import { MOVE_MS, SETTLE_MS } from "./motion";
 import { T } from "./lookValues";

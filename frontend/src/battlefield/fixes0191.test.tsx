@@ -12,7 +12,7 @@ import { describe, expect, it } from "vitest";
 import { geometry } from "./layout";
 import { COLUMN_W } from "./reports";
 import { RevealTray } from "./RevealTray";
-import type { SnapshotReveal } from "../match/match";
+import type { SnapshotReveal } from "../match/board";
 
 const card = (id: string, name: string) =>
   ({

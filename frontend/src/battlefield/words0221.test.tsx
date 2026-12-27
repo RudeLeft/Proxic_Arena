@@ -9,7 +9,9 @@
 
 import { fireEvent, render } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Decision, PlayLogLine, Snapshot } from "../match/match";
+import type { Snapshot } from "../match/board";
+import type { Decision } from "../match/decision";
+import type { PlayLogLine } from "../match/playLog";
 import { askedTitle, headingFor, headingOf, hintFor, promptOf } from "../match/matchText";
 import { clearLog, recentLines } from "../report/reportLog";
 import { PlayLogView, awayWords } from "./GameChat";
@@ -18,7 +20,7 @@ import { NO_LABEL, forgetLogged, labelOf } from "./noLabel";
 import { ConfirmWindow } from "./TriggerWindows";
 import { HiddenZoneTray } from "./CardTrays";
 import { cardMarks } from "./marks";
-import type { SnapshotCard } from "../match/match";
+import type { SnapshotCard } from "../match/board";
 
 const geometry = {
   play: { x: 0, y: 0, w: 1600, h: 1000 },

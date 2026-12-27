@@ -1,7 +1,7 @@
 // PHASE_07 §7.24-§7.33 — what a click means, without a board.
 
 import { describe, expect, it } from "vitest";
-import type { Decision } from "../match/match";
+import type { Decision } from "../match/decision";
 import { PRIORITY_KIND, clickOn, questionOf } from "./interaction";
 import { headingFor, hintFor } from "../match/matchText";
 

@@ -12,7 +12,7 @@
 import { act, fireEvent, render } from "@testing-library/react";
 import { useRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { SnapshotCard } from "../match/match";
+import type { SnapshotCard } from "../match/board";
 import { CastingCard, HOLD_MS } from "./CastingCard";
 import { snapshot } from "./catalog/madeUp";
 import { holdingWindow, useHoldsFocus } from "./focusHold";

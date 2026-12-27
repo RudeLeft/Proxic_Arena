@@ -10,7 +10,7 @@
 
 import { UI_BASE_HEIGHT } from "./uiScale";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import type { ReportMark, SnapshotCard, SnapshotReveal } from "../match/match";
+import type { ReportMark, SnapshotCard, SnapshotReveal } from "../match/board";
 import { COLUMN_W, FOLD_MS, layoutOf, reportsOf, saidWithoutWho } from "./reports";
 import { lightOff, lightOn } from "./reportLight";
 import type { Geometry } from "./layout";

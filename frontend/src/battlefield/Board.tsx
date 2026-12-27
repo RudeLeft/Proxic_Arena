@@ -224,7 +224,7 @@ import {
   planChanges,
   startLifeSteps,
 } from "./lifeTicks";
-import type { LifeChanges } from "../match/match";
+import type { LifeChanges } from "../match/board";
 import {
   badgeFrames,
   badgeSpells,

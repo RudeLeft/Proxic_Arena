@@ -4,7 +4,7 @@
 // Attached, Paired, Sigils on this card, and Owner. The words are closeUpLines'; this only draws them.
 
 import type { StickerFacts } from "../cards/cardStates";
-import type { Snapshot, SnapshotCard } from "../match/match";
+import type { Snapshot, SnapshotCard } from "../match/board";
 import {
   cardSigils,
   changedLines,

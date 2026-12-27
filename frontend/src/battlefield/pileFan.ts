@@ -10,7 +10,7 @@
 // `uses`, PileUses.java), never read off a card's name, type or text
 // (UI-001); a card hidden from this viewer is a back with no name.
 
-import type { Snapshot, SnapshotCard } from "../match/match";
+import type { Snapshot, SnapshotCard } from "../match/board";
 import { BAND_EDGE, type Box, type Geometry, type Side } from "./layout";
 import { exilePile } from "./fromSnapshot";
 import { LAYER } from "./layers";
@@ -60,7 +60,7 @@ function timeOf(card: SnapshotCard): number | null {
  * pile's order (the canvas: Think Twice, then the cards as they came).
  */
 export function fanCards(snapshot: Snapshot): FanCard[] {
-  // A spectator's board is drawn from `viewFrom`, its `seat` (match.ts); nothing is theirs.
+  // A spectator's board is drawn from `viewFrom`, its `seat` (readBoard.ts); nothing is theirs.
   const viewer = snapshot.spectator ? null : snapshot.seat;
   const near = snapshot.seat;
   const out: FanCard[] = [];

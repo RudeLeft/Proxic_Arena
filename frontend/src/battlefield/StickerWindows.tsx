@@ -15,7 +15,7 @@
 
 import { useState } from "react";
 import { noteAttrs } from "./ControlNote";
-import type { StickerLayout, WindowSticker } from "../match/match";
+import type { StickerLayout, WindowSticker } from "../match/decision";
 import { Bubble } from "./GameWindow";
 import { CountPicture } from "./playerMarks";
 import { PassButton, Picture, beingCast, sourceOf, type Common } from "./QuestionWindows";

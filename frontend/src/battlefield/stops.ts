@@ -6,7 +6,7 @@
 // says what the Pass button will do.
 
 import type { MatchOutcome } from "../lobby/lobby";
-import type { Snapshot } from "../match/match";
+import type { Snapshot } from "../match/board";
 import { andList, capital, numberWord, timesWord } from "../base/words";
 import { FAILED_WORDS, winWords } from "../match/matchText";
 import { fitted } from "./actFit";

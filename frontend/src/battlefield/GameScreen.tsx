@@ -58,17 +58,6 @@ import {
   ordinalWord,
 } from "../base/words";
 import {
-  EMPTY_MATCH,
-  settleCatchUp,
-  concessionText,
-  awayEndText,
-  awayEndReport,
-  connectMatch,
-  type Decision,
-  type DecisionOption,
-  type MatchSocket,
-  type MatchState,
-  type NotNowRow,
   type Snapshot,
   type StackEntry,
   type SnapshotPassing,
@@ -76,7 +65,12 @@ import {
   type SnapshotPlayer,
   type SnapshotReveal,
   targetKey,
-} from "../match/match";
+} from "../match/board";
+import type { Decision, DecisionOption, NotNowRow } from "../match/decision";
+import { concessionText, awayEndText, awayEndReport } from "../match/words";
+import { EMPTY_MATCH, type MatchState } from "../match/state";
+import { settleCatchUp } from "../match/catchUpQueue";
+import { connectMatch, type MatchSocket } from "../match/connection";
 import { abandonMatch, stillInGame, type MatchView } from "../lobby/lobby";
 import { endEarlyGame, takeEarlyGame } from "../early/early";
 import {
@@ -440,7 +434,7 @@ export function GameScreen({
   useFocusBy();
   // Shown only when it lasts: a refresh or a blip is not news (owner 2026-10-24).
   // P11-D6 (spec 0119; owner answer 4) -- or an open connection silent for
-  // 5 s (match.ts SILENCE_MS): the notice after the same settle, ~6.5 s.
+  // 5 s (connection.ts SILENCE_MS): the notice after the same settle, ~6.5 s.
   const reconnecting = useSettled(
     game.connection === "reconnecting" || game.stalled === true,
     1500,

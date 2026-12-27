@@ -10,7 +10,7 @@
 // discarded, and how many, is the game's: the options and `arrange.discard`.
 // Pure, so it is tested without a board.
 
-import type { Decision } from "../match/match";
+import type { Decision } from "../match/decision";
 import { capitalNumber, countWords, numberWord } from "../base/words";
 import { fitted } from "./actFit";
 

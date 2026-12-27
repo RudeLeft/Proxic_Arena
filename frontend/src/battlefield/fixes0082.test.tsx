@@ -16,7 +16,8 @@
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/lobby";
-import { reduceMatch, type MatchState, type Snapshot } from "../match/match";
+import type { Snapshot } from "../match/board";
+import { reduceMatch, type MatchState } from "../match/state";
 import { BESIDE, copyKey, preparedMarkBox } from "./copies";
 import { boardFromSnapshot, exilePile } from "./fromSnapshot";
 import { geometry as layoutGeometry } from "./layout";
@@ -25,8 +26,8 @@ import { castOrigin } from "./theirCast";
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
 }));
-vi.mock("../match/match", async (original) => ({
-  ...(await original<typeof import("../match/match")>()),
+vi.mock("../match/connection", async (original) => ({
+  ...(await original<typeof import("../match/connection")>()),
   connectMatch: (_url: string, onState: (apply: (previous: MatchState) => MatchState) => void) => {
     socket.onState = onState;
     return {
@@ -780,4 +781,4 @@ describe("F-0082-E · a click hurries it; reduce motion shows the marks and coun
   });
 });
 
-const EMPTY_STATE = (await import("../match/match")).EMPTY_MATCH;
+const EMPTY_STATE = (await import("../match/state")).EMPTY_MATCH;

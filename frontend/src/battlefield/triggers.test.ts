@@ -1,6 +1,7 @@
 // PHASE_09 W-04, W-05, W-06 — many copies of one trigger, answered once.
 import { describe, expect, it } from "vitest";
-import type { Decision, DecisionOption, StackEntry } from "../match/match";
+import type { StackEntry } from "../match/board";
+import type { Decision, DecisionOption } from "../match/decision";
 import {
   abilityWords,
   afterAuto,

@@ -15,13 +15,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { applyDelta, firstDifference, sameJson } from "./delta";
 import { DeltaStream, deltaOf } from "../testing/test-boards";
 import { withHistory } from "./history";
-import {
-  EMPTY_MATCH,
-  MATCH_RESYNC_WAIT_MS,
-  connectMatch,
-  reduceMatch,
-  type MatchState,
-} from "./match";
+import { EMPTY_MATCH, reduceMatch, type MatchState } from "./state";
+import { MATCH_RESYNC_WAIT_MS, connectMatch } from "./connection";
 
 type Board = Record<string, unknown>;
 type Fixture = {
@@ -156,7 +151,7 @@ describe("applyDelta", () => {
   });
 });
 
-describe("the page (match.ts)", () => {
+describe("the page (state.ts)", () => {
   afterEach(() => vi.restoreAllMocks());
 
   const start = () => feed({ ...EMPTY_MATCH }, message("MATCH_SNAPSHOT", board(1)));

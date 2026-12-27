@@ -25,7 +25,7 @@
 // every number is the game's, and nothing is guessed across the epoch but
 // where cards go home (their owners', public).
 
-import type { Snapshot } from "../match/match";
+import type { Snapshot } from "../match/board";
 import { paced, RETURN_MS, RIFFLE_BEAT_MS, RIFFLE_CARDS, RIFFLE_MS } from "./motion";
 import { T } from "./lookValues";
 

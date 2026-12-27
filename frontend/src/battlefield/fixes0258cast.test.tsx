@@ -6,7 +6,7 @@
 
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import type { SnapshotCard } from "../match/match";
+import type { SnapshotCard } from "../match/board";
 import { CastingCard } from "./CastingCard";
 import type { Geometry } from "./layout";
 

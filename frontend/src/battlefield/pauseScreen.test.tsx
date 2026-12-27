@@ -13,7 +13,8 @@
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/lobby";
-import { arrive, type Arrival, type MatchState } from "../match/match";
+import type { MatchState } from "../match/state";
+import { arrive, type Arrival } from "../match/catchUpQueue";
 import { endLifeSteps } from "./lifeTicks";
 
 const socket = vi.hoisted(() => ({
@@ -22,8 +23,8 @@ const socket = vi.hoisted(() => ({
   caughtUp: 0,
   answers: [] as (string | null)[],
 }));
-vi.mock("../match/match", async (original) => ({
-  ...(await original<typeof import("../match/match")>()),
+vi.mock("../match/connection", async (original) => ({
+  ...(await original<typeof import("../match/connection")>()),
   connectMatch: (_url: string, onState: (apply: (previous: MatchState) => MatchState) => void) => {
     socket.onState = onState;
     return {

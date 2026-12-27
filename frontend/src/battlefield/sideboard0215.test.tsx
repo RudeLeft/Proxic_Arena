@@ -8,13 +8,9 @@
 
 import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import {
-  EMPTY_MATCH,
-  reduceMatch,
-  type Decision,
-  type Snapshot,
-  type SnapshotCard,
-} from "../match/match";
+import type { Snapshot, SnapshotCard } from "../match/board";
+import type { Decision } from "../match/decision";
+import { EMPTY_MATCH, reduceMatch } from "../match/state";
 import { SIDEBOARD_BAND, bandsOf, type DeckEntryView } from "../depot/decks";
 import { HiddenZoneTray } from "./CardTrays";
 import type { Geometry } from "./layout";

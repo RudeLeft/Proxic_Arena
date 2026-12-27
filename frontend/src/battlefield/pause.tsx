@@ -29,7 +29,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CoinPicture, type ActPicture } from "./actPictures";
 import { fitsAct } from "./actFit";
 import { noteAttrs } from "./ControlNote";
-import type { SeatPaused } from "../match/match";
+import type { SeatPaused } from "../match/state";
 import { WindowActions, WindowButton, WindowHead, WindowShell } from "./GameWindow";
 import { T } from "./lookValues";
 

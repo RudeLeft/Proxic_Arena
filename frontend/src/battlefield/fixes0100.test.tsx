@@ -2,7 +2,7 @@
 
 // Spec 0100 (owner 2026-11-17, deep dive 3) -- spells: what they chose and
 // what they aim at. The real Board, handed the boards the page makes from the
-// worker's snapshots (match.ts's parser, then fromSnapshot):
+// worker's snapshots (readBoard.ts, then fromSnapshot):
 //
 //  F-0100-C  X medallion on the stack card (the modes left the card in spec
 //            0265: the Next label names them); divided damage's number
@@ -19,7 +19,8 @@ import { fireEvent, render } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match/match";
+import type { Snapshot } from "../match/board";
+import { EMPTY_MATCH, reduceMatch } from "../match/state";
 import { Board, type PiledCard, type StackView } from "./Board";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { withSpellBoxes } from "./effects";

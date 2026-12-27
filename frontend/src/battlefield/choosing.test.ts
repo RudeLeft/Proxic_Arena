@@ -3,7 +3,7 @@
 // a real game: e2e/match-choosing.spec.ts.
 
 import { describe, expect, it } from "vitest";
-import type { Decision } from "../match/match";
+import type { Decision } from "../match/decision";
 import {
   actCancel,
   countLine,

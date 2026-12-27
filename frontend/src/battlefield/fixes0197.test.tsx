@@ -25,7 +25,8 @@ import { EMBLEMS } from "./sigilEmblems";
 import { RIM_COLOUR, SIGIL_ORDER, SIGILS } from "./sigils";
 import { stateMarks, type StatePeople } from "./states";
 import { asStates } from "../cards/cardStates";
-import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match/match";
+import type { Snapshot } from "../match/board";
+import { EMPTY_MATCH, reduceMatch } from "../match/state";
 import { tableCards } from "./fromSnapshot";
 import { Inspect } from "./GameScreen";
 

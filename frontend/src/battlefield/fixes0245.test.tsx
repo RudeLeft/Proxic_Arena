@@ -11,7 +11,8 @@
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { isRebalanced, listedName, realName, realWords } from "../cards/cardNames";
-import type { Decision, SeenHand } from "../match/match";
+import type { SeenHand } from "../match/board";
+import type { Decision } from "../match/decision";
 import { readNoun, targetWords } from "../match/matchText";
 import { Board, type StackView } from "./Board";
 import { snapCard, snapshot } from "./catalog/madeUp";

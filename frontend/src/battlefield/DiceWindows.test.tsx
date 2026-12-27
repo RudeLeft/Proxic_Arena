@@ -4,7 +4,8 @@
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { Decision, DiceLayout, Snapshot, SnapshotCard, SnapshotRoll } from "../match/match";
+import type { Snapshot, SnapshotCard, SnapshotRoll } from "../match/board";
+import type { Decision, DiceLayout } from "../match/decision";
 import { cubeTurn } from "./Die3D";
 import { PASS_ANSWER, yesNo } from "./triggers";
 import { WindowFacts } from "./GameWindow";

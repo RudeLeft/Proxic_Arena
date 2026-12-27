@@ -23,7 +23,7 @@
 // marks and counts simply change. Nothing here can be clicked.
 
 import { Component, useEffect, useLayoutEffect, useRef } from "react";
-import type { ManaRun, Snapshot, SnapshotPlayer } from "../match/match";
+import type { ManaRun, Snapshot, SnapshotPlayer } from "../match/board";
 import { ballBackground, ballColour, ballPath, BALL_MS, BALL_LAG_MS } from "./manaBalls";
 import { curveOf, paced, hurry } from "./motion";
 import { symbolUrl } from "./ManaCost";

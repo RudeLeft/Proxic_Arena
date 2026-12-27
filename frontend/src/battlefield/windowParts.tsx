@@ -4,7 +4,7 @@
 // it has none. They were copied in QuestionWindows.tsx and TriggerWindows.tsx,
 // and copies drift apart.
 
-import type { Snapshot, SnapshotCard, TargetRef } from "../match/match";
+import type { Snapshot, SnapshotCard, TargetRef } from "../match/board";
 import { SharpCard, closeUpOf } from "../cards/closeUp";
 import { CardFace, figure, lookOf } from "./Board";
 import { ManaText } from "./ManaCost";

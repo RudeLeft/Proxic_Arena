@@ -15,7 +15,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { useRef, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Snapshot, SnapshotCard } from "../match/match";
+import type { Snapshot, SnapshotCard } from "../match/board";
 import { AwayWindow } from "./AwayWindow";
 import { Board, WASH_MS, liveAimed, type BoardCard } from "./Board";
 import { combatScript } from "./fixture";

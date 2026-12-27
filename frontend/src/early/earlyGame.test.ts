@@ -22,7 +22,8 @@ import {
   startEarly,
   takeEarlyGame,
 } from "./early";
-import { EMPTY_MATCH, LATE_MS, SILENCE_MS, connectMatch, type MatchState } from "../match/match";
+import { EMPTY_MATCH, type MatchState } from "../match/state";
+import { LATE_MS, SILENCE_MS, connectMatch } from "../match/connection";
 
 /** A socket that tells both its listeners and its `on*` handlers, as a browser's does. */
 class FakeSocket extends EventTarget {

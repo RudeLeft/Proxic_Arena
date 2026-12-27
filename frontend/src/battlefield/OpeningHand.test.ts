@@ -2,7 +2,8 @@
 // how many are still to go back, and "once, twice, 3 times".
 
 import { describe, expect, it } from "vitest";
-import type { Decision, SnapshotCard } from "../match/match";
+import type { SnapshotCard } from "../match/board";
+import type { Decision } from "../match/decision";
 import { optionFor, times, toGo } from "./OpeningHand";
 
 const decision = (prompt: string, ids: string[]) =>

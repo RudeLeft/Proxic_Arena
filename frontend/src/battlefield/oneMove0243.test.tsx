@@ -7,7 +7,9 @@
 
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_MATCH, reduceMatch, type Decision, type SnapshotCard } from "../match/match";
+import type { SnapshotCard } from "../match/board";
+import type { Decision } from "../match/decision";
+import { EMPTY_MATCH, reduceMatch } from "../match/state";
 import { promptOf, targetWords } from "../match/matchText";
 import { ptRows } from "./closeUpLines";
 import { boardFromSnapshot } from "./fromSnapshot";

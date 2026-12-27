@@ -19,7 +19,8 @@ import {
   useShownPlate,
 } from "./lifeTicks";
 import { lifeIsLong, turnedRound } from "./GameScreen";
-import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match/match";
+import type { Snapshot } from "../match/board";
+import { EMPTY_MATCH, reduceMatch } from "../match/state";
 import { EMPTY_LOBBY, reduceLobby } from "../lobby/lobby";
 import { GameRow } from "../lobby/LobbyPage";
 

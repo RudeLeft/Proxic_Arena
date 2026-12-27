@@ -19,7 +19,7 @@
 // - Options about nothing on the board (a mode, a colour, a card in a
 //   library) are listed, so every answer stays reachable (§7.29, §7.33).
 
-import type { Decision, DecisionOption } from "../match/match";
+import type { Decision, DecisionOption } from "../match/decision";
 import { isDoneId } from "./choosing";
 
 /** Forge's main question: what to do with priority. */

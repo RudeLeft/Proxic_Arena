@@ -13,15 +13,8 @@
 // buttons `gs-option`, a "Pass" button) are kept on purpose.
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import type {
-  Decision,
-  DecisionEarlier,
-  DecisionOption,
-  NotNowRow,
-  Snapshot,
-  SnapshotCard,
-  StackEntry,
-} from "../match/match";
+import type { Snapshot, SnapshotCard, StackEntry } from "../match/board";
+import type { Decision, DecisionEarlier, DecisionOption, NotNowRow } from "../match/decision";
 import { entryCard } from "./theirCast";
 import { costLine, hintFor, promptOf, targetWords } from "../match/matchText";
 import { PICTURE_XS, type PictureSize } from "../ui/pictureSizes";

@@ -9,7 +9,8 @@
 // storm's are made by the page's own parser (fromSnapshot) from the shapes
 // the worker sends, as in a game.
 
-import { EMPTY_MATCH, reduceMatch, type SnapshotReveal } from "../match/match";
+import type { SnapshotReveal } from "../match/board";
+import { EMPTY_MATCH, reduceMatch } from "../match/state";
 import type { AnchorId } from "./motion";
 import { MOVE_MS, SWEEP_MS, fateMs } from "./motion";
 import { FIGHTS_MAX_MS } from "./fights";

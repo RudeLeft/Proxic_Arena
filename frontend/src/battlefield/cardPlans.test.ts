@@ -2,7 +2,8 @@
 // game's one-card-at-a-time questions, and which tray a question is.
 
 import { describe, expect, it } from "vitest";
-import type { Decision, DecisionArrange, Snapshot, SnapshotCard } from "../match/match";
+import type { Snapshot, SnapshotCard } from "../match/board";
+import type { Decision, DecisionArrange } from "../match/decision";
 import {
   DAMAGE_TO_PLAYER,
   askingName,

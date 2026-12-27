@@ -11,7 +11,7 @@
 // only (§7.34, §7.35) -- a wrong guess costs a glide in the wrong
 // direction, never a wrong board, because the board is the snapshot.
 
-import type { LifeChanges, Snapshot, SnapshotCard, StackEntry, SurviveHow } from "../match/match";
+import type { LifeChanges, Snapshot, SnapshotCard, StackEntry, SurviveHow } from "../match/board";
 import type { StatePeople } from "../cards/cardStates";
 import { stateCards } from "./stateCards";
 import { sameContent } from "./sameProps";
@@ -473,7 +473,7 @@ const COMBAT_STEPS = new Set([
  * P11-C2 -- what each table card was drawn as, by its card object, and what
  * else that drawing read: its prepared spell and held cards (exile's card
  * objects) and whether it was in combat. A card the update did not touch is
- * the same object (match.ts `keptCards`), so while those are the same too its
+ * the same object (readCards.ts `keptCards`), so while those are the same too its
  * drawing is the one made before: derived once, then kept, never compared.
  */
 interface Derived {
@@ -732,7 +732,7 @@ function toHandCard(card: SnapshotCard): BoardHandCard {
   };
 }
 
-/** P11-C2 -- each hand card's drawing, by its card object (kept from the socket on: match.ts `keptCards`). */
+/** P11-C2 -- each hand card's drawing, by its card object (kept from the socket on: readCards.ts `keptCards`). */
 const handDrawn = new WeakMap<SnapshotCard, BoardHandCard>();
 
 function keptHandCard(card: SnapshotCard): BoardHandCard {

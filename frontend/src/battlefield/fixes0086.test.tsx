@@ -38,7 +38,8 @@ import { ReportMarkPicture } from "./RevealTray";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { layout } from "./layout";
 import { pictureUrl } from "../cards/closeUp";
-import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match/match";
+import type { Snapshot } from "../match/board";
+import { EMPTY_MATCH, reduceMatch } from "../match/state";
 import { useRef } from "react";
 
 type Call = {

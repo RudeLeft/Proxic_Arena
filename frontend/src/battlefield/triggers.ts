@@ -9,7 +9,8 @@
 // copies, no tick box) -- and the plain words a yes/no question is put in. Pure: no React, no socket; the game screen keeps the
 // state and sends the answers.
 
-import type { Decision, DecisionOption, StackEntry } from "../match/match";
+import type { StackEntry } from "../match/board";
+import type { Decision, DecisionOption } from "../match/decision";
 
 /** What the player chose to answer once for a batch of copies. */
 export interface Copies {

@@ -10,7 +10,7 @@
 // sent it, so their table shows nothing until the cost is paid. Pure, so it
 // is tested without a board.
 
-import type { Decision } from "../match/match";
+import type { Decision } from "../match/decision";
 import { T } from "./lookValues";
 
 /** One card picked to pay: its Ribbon, whether it leans, and the answer that takes it back. */

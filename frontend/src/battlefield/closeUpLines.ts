@@ -5,7 +5,7 @@
 // card and the pair; the sigils on the card; the owner. Pure: the close-up
 // (CloseUpSections) draws these, and fixes0187 tests them.
 
-import type { GivenBy, Snapshot, SnapshotCard } from "../match/match";
+import type { GivenBy, Snapshot, SnapshotCard } from "../match/board";
 import { counterWords } from "./Board";
 import { partnerName } from "./fromSnapshot";
 import {

@@ -14,7 +14,7 @@
 // edge; they slide in from 46 (38) to the right over 0.28 s.
 
 import { useState } from "react";
-import type { SnapshotCard } from "../match/match";
+import type { SnapshotCard } from "../match/board";
 import { pictureUrl } from "../cards/closeUp";
 import { PopOut } from "./PopOut";
 

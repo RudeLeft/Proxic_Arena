@@ -17,7 +17,7 @@
 // the end states simply show, then the banner.
 
 import type { MatchOutcome } from "../lobby/lobby";
-import type { Snapshot } from "../match/match";
+import type { Snapshot } from "../match/board";
 import { poisonOf } from "./plateMarks";
 import { paced } from "./motion";
 import { T } from "./lookValues";

@@ -19,7 +19,8 @@
 // placeWindow with its real size.
 
 import { UI_BASE_HEIGHT } from "./uiScale";
-import type { Decision, Snapshot, SnapshotCard } from "../match/match";
+import type { Snapshot, SnapshotCard } from "../match/board";
+import type { Decision } from "../match/decision";
 import { cornerButtons } from "./cornerButtons";
 import { stackBadgeRects } from "./effects";
 import type { Question } from "./interaction";

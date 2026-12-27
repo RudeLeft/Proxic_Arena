@@ -2,7 +2,7 @@
 //
 // A card nothing happened to is the SAME object from the socket onward: the
 // delta's rebuild keeps its row (delta.ts applyDelta), the page reads a row
-// once (match.ts keptCards), the board draws a card once (fromSnapshot.ts
+// once (readCards.ts keptCards), the board draws a card once (fromSnapshot.ts
 // tableCards, keptHandCard) and keepCards then sees it at a glance. These
 // tests hold that end to end, that everything read from two boards (where a
 // card went, the one-time moments carried across a skipped board) still comes
@@ -11,7 +11,8 @@
 
 import { describe, expect, it } from "vitest";
 import { deltaOf } from "../testing/test-boards";
-import { EMPTY_MATCH, reduceMatch, type MatchState, type Snapshot } from "../match/match";
+import type { Snapshot } from "../match/board";
+import { EMPTY_MATCH, reduceMatch, type MatchState } from "../match/state";
 import { carryMoments } from "./carry";
 import { boardFromSnapshot, keepCards, tableCards, type BoardData } from "./fromSnapshot";
 import { sizeChanges } from "./sizeTicks";

@@ -18,7 +18,8 @@
 
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { asPtParts, type Snapshot, type SnapshotCard } from "../match/match";
+import type { Snapshot, SnapshotCard } from "../match/board";
+import { asPtParts } from "../match/readCards";
 import { counterSource } from "./Board";
 import {
   abilityWords,

@@ -4,7 +4,7 @@
 // older server's boards carry their lists whole.
 
 import { describe, expect, it } from "vitest";
-import { EMPTY_MATCH, reduceMatch, type MatchState } from "./match";
+import { EMPTY_MATCH, reduceMatch, type MatchState } from "./state";
 import { withHistory, type HeldHistory } from "./history";
 import { trimHistory, WholeBoards } from "../testing/test-boards";
 

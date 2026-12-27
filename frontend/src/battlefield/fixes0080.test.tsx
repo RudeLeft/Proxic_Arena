@@ -16,7 +16,8 @@ import { BADGE_FLOOR, BADGE_ROOF, MARK_H, placeBadges } from "./CardBadges";
 import { boardFromSnapshot, type Survive } from "./fromSnapshot";
 import { planFights, type CombatWave } from "./fights";
 import { DOME_MS, SHAPE_IN_MS, SHIELD_UP_MS, WARD_MS } from "./survive";
-import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match/match";
+import type { Snapshot } from "../match/board";
+import { EMPTY_MATCH, reduceMatch } from "../match/state";
 import type { Box } from "./layout";
 
 const size = { width: 1920, height: 1080 };

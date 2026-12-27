@@ -7,7 +7,7 @@
 // F-0210-B  the flag survives withPick (the card just clicked), and withoutPick.
 
 import { describe, expect, it } from "vitest";
-import type { Decision } from "../match/match";
+import type { Decision } from "../match/decision";
 import { NO_MARKS, payMarks, paysMana, withPick, withoutPick } from "./payPicks";
 
 const picking = {

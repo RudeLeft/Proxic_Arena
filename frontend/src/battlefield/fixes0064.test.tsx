@@ -9,15 +9,16 @@
 import { act, fireEvent, render, screen as page, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type LobbyState, type MatchView } from "../lobby/lobby";
-import { mergePlayLog, reduceMatch, type MatchState, type PlayLogLine } from "../match/match";
+import { mergePlayLog, type PlayLogLine } from "../match/playLog";
+import { reduceMatch, type MatchState } from "../match/state";
 import { CHAT_MIN, clearOf, firstPlace, overlaps, type Rect } from "./chatPlace";
 import { POPUP_BLOCKED } from "./GameChat";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
 }));
-vi.mock("../match/match", async (original) => ({
-  ...(await original<typeof import("../match/match")>()),
+vi.mock("../match/connection", async (original) => ({
+  ...(await original<typeof import("../match/connection")>()),
   connectMatch: (_url: string, onState: (apply: (previous: MatchState) => MatchState) => void) => {
     socket.onState = onState;
     return {

@@ -1,7 +1,8 @@
 // Phase 10 A-00 -- the board takes each card's destination from the game's
 // own move record; it compares boards (and guessed) only without one.
 import { describe, expect, it } from "vitest";
-import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match/match";
+import type { Snapshot } from "../match/board";
+import { EMPTY_MATCH, reduceMatch } from "../match/state";
 import { boardFromSnapshot } from "./fromSnapshot";
 
 const card = (id: string, seat: number, name: string) => ({

@@ -3,7 +3,8 @@
 // the game's one-creature-at-a-time questions.
 
 import { describe, expect, it } from "vitest";
-import type { Decision, Snapshot, SnapshotCard } from "../match/match";
+import type { Snapshot, SnapshotCard } from "../match/board";
+import type { Decision } from "../match/decision";
 import {
   ALL_ATTACK,
   combatTargets,

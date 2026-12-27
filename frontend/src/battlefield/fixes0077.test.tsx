@@ -22,7 +22,8 @@ import {
   shownPoison,
   useShownPlate,
 } from "./lifeTicks";
-import { EMPTY_MATCH, reduceMatch, type LifeChange } from "../match/match";
+import type { LifeChange } from "../match/board";
+import { EMPTY_MATCH, reduceMatch } from "../match/state";
 
 const RESOLVE_MS = paced(380);
 const size = { width: 1920, height: 1080 };

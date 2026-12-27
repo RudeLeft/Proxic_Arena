@@ -29,7 +29,8 @@ import { useLobbyConnection } from "../shell/LobbyConnection";
 import { ChatPanel } from "../lobby/LobbyChat";
 import { SharpCard, closeUpOf, pictureUrl } from "../cards/closeUp";
 import { everyWhileShown } from "../base/shownTimer";
-import type { PlayLogCard, PlayLogLine, SnapshotPlayer } from "../match/match";
+import type { SnapshotPlayer } from "../match/board";
+import type { PlayLogCard, PlayLogLine } from "../match/playLog";
 import {
   clampTo,
   clearOf,

@@ -5,7 +5,8 @@
 
 import { act, fireEvent, render, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Decision, Snapshot, SnapshotCard } from "../match/match";
+import type { Snapshot, SnapshotCard } from "../match/board";
+import type { Decision } from "../match/decision";
 import { CastingCard, costPips, keepPaying } from "./CastingCard";
 import {
   Inspect,
