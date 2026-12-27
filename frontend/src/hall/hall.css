@@ -141,6 +141,9 @@
 .pa-hp-held b {
   font-weight: 600;
 }
+.pa-hp-defended {
+  white-space: nowrap;
+}
 .pa-hp-defend {
   margin-top: var(--space-4);
   font-size: var(--pa-size-md);

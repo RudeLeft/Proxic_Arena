@@ -46,8 +46,10 @@ export const BeltPanel = memo(function BeltPanel({
               {heldFor(belt.since, now)}
               {belt.defences > 0 && (
                 <>
-                  {" "}
-                  · defended <b>{timesWord(belt.defences)}</b>
+                  {" · "}
+                  <span className="pa-hp-defended">
+                    defended <b>{timesWord(belt.defences)}</b>
+                  </span>
                 </>
               )}
             </div>
