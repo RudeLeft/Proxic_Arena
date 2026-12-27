@@ -19,6 +19,9 @@ import net.barnflix.proxic.admin.update.UpdateWaiting
 import net.barnflix.proxic.auth.accounts.AccountChanges
 import net.barnflix.proxic.auth.accounts.User
 import net.barnflix.proxic.base.warnCoded
+import net.barnflix.proxic.match.launch.Match
+import net.barnflix.proxic.match.launch.MatchAnnouncer
+import net.barnflix.proxic.match.launch.MatchStatus
 import net.barnflix.proxic.match.worker.GameOutcome
 import net.barnflix.proxic.room.Room
 import net.barnflix.proxic.room.RoomAnnouncer
@@ -77,7 +80,7 @@ class LobbyService(
     adminDeletedChat: (User, StoredLine) -> Unit = { _, _ -> },
 ) : LobbySocketHandler,
     RoomAnnouncer,
-    net.barnflix.proxic.match.MatchAnnouncer {
+    MatchAnnouncer {
     private val live = ConcurrentHashMap<String, LobbyConnection>()
 
     /**
@@ -280,7 +283,7 @@ class LobbyService(
      * closed) is told on their next connect, once ([untold]).
      */
     override suspend fun matchChanged(
-        match: net.barnflix.proxic.match.Match,
+        match: Match,
         failureCode: String?,
         outcome: GameOutcome?,
         awaySeat: Int?,
@@ -306,7 +309,7 @@ class LobbyService(
         publishRooms()
         // A result moves the Hall of Champions: dropped when it was saved
         // ([resultSaved]), and here for an ending told any other way.
-        if (match.status == net.barnflix.proxic.match.MatchStatus.ENDED) {
+        if (match.status == MatchStatus.ENDED) {
             hall?.invalidate()
             standingsDesk.tell()
         }
@@ -574,7 +577,7 @@ class LobbyService(
 
 /** §6.17 -- the MATCH message as [viewer] sees it: their own deck by name, nobody else's. */
 private fun matchFor(
-    match: net.barnflix.proxic.match.Match,
+    match: Match,
     viewer: UUID,
     failureCode: String?,
     outcome: GameOutcome?,

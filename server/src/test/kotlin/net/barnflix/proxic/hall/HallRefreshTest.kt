@@ -45,10 +45,10 @@ import net.barnflix.proxic.lobby.LobbyService
 import net.barnflix.proxic.lobby.StandingsDesk
 import net.barnflix.proxic.lobby.StandingsSource
 import net.barnflix.proxic.lobby.playersMessage
-import net.barnflix.proxic.match.Match
-import net.barnflix.proxic.match.MatchAnnouncer
-import net.barnflix.proxic.match.MatchParticipant
-import net.barnflix.proxic.match.MatchStatus
+import net.barnflix.proxic.match.launch.Match
+import net.barnflix.proxic.match.launch.MatchAnnouncer
+import net.barnflix.proxic.match.launch.MatchParticipant
+import net.barnflix.proxic.match.launch.MatchStatus
 import net.barnflix.proxic.match.live.LiveMatch
 import net.barnflix.proxic.match.live.MatchEndings
 import net.barnflix.proxic.match.records.MatchRecords

@@ -3,9 +3,9 @@ package net.barnflix.proxic.match.records
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
-import net.barnflix.proxic.match.Match
-import net.barnflix.proxic.match.MatchParticipant
-import net.barnflix.proxic.match.MatchStatus
+import net.barnflix.proxic.match.launch.Match
+import net.barnflix.proxic.match.launch.MatchParticipant
+import net.barnflix.proxic.match.launch.MatchStatus
 import net.barnflix.proxic.match.live.DecisionAnnouncer
 import net.barnflix.proxic.match.live.LiveMatch
 import net.barnflix.proxic.match.live.MatchDecisions

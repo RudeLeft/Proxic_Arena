@@ -22,9 +22,9 @@ import net.barnflix.proxic.base.FailingDataSource
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.findByName
-import net.barnflix.proxic.match.Match
-import net.barnflix.proxic.match.MatchParticipant
-import net.barnflix.proxic.match.MatchStatus
+import net.barnflix.proxic.match.launch.Match
+import net.barnflix.proxic.match.launch.MatchParticipant
+import net.barnflix.proxic.match.launch.MatchStatus
 import net.barnflix.proxic.room.RoomResult
 import net.barnflix.proxic.room.RoomService
 import net.barnflix.proxic.start.ServerConfig

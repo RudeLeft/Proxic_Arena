@@ -9,7 +9,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import net.barnflix.proxic.admin.update.UpdateWaiting
 import net.barnflix.proxic.base.warnCoded
-import net.barnflix.proxic.match.Match
+import net.barnflix.proxic.match.launch.Match
 import net.barnflix.proxic.match.socket.MatchHub
 import net.barnflix.proxic.match.socket.envelope
 import net.barnflix.proxic.start.BuildInfo

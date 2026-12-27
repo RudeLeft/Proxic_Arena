@@ -1,4 +1,4 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.launch
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject

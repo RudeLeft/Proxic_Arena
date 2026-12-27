@@ -8,9 +8,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import net.barnflix.proxic.match.Match
-import net.barnflix.proxic.match.MatchAssets
-import net.barnflix.proxic.match.MatchStatus
+import net.barnflix.proxic.match.launch.Match
+import net.barnflix.proxic.match.launch.MatchAssets
+import net.barnflix.proxic.match.launch.MatchStatus
 import net.barnflix.proxic.match.live.LiveMatch
 import net.barnflix.proxic.match.live.MatchRuntime
 import net.barnflix.proxic.match.live.PUBLIC_SEAT

@@ -1,8 +1,8 @@
 package net.barnflix.proxic.match.live
 
 import kotlinx.serialization.json.intOrNull
-import net.barnflix.proxic.match.Match
 import net.barnflix.proxic.match.board.MatchArt
+import net.barnflix.proxic.match.launch.Match
 import net.barnflix.proxic.match.records.GameNumbers
 import net.barnflix.proxic.match.socket.SeatReplay
 import net.barnflix.proxic.match.worker.DecisionOption

@@ -1,4 +1,4 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.launch
 
 import io.ktor.client.request.get
 import io.ktor.client.request.header

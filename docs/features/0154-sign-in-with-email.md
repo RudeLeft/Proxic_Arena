@@ -186,7 +186,7 @@ shows it when there is no display name). Dropping it is the Deck Builder chat's 
 `auth/mail/Mailer.kt` (`TestMailer`, `mailerFor`), `Database.kt`, `ServerConfig.kt` (`testMailDir`),
 `admin/AdminEmailSwitch.kt`, `admin/AdminAccounts.kt`, `AdminRoutes.kt`, `AdminResetRoutes.kt`,
 `AdminRenameRoutes.kt`, `AdminComputers.kt`, `AdminInviteRoutes.kt`, `AdminPurge*.kt`,
-`report/*`, `match/TestDeals.kt` (by email). Pages: `LoginPage.tsx`, `JoinPage.tsx`,
+`report/*`, `match/launch/TestDeals.kt` (by email). Pages: `LoginPage.tsx`, `JoinPage.tsx`,
 `ResetPage.tsx`, `ConfirmEmailPage.tsx` (new, `/confirm-email`), `AccountPage.tsx`,
 `AccountEmail.tsx`, `AdminPage.tsx` (`BeforeEmailSignIn`), `AdminInvites.tsx`, `AdminReports.tsx`,
 `AdminRecords.tsx`, `DecksPage.tsx`, `fieldChecks.tsx`, `auth.ts`, `admin.ts`, `lobby.ts`,

@@ -5,10 +5,10 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import net.barnflix.proxic.match.Match
-import net.barnflix.proxic.match.MatchParticipant
-import net.barnflix.proxic.match.MatchStatus
 import net.barnflix.proxic.match.board.MatchArt
+import net.barnflix.proxic.match.launch.Match
+import net.barnflix.proxic.match.launch.MatchParticipant
+import net.barnflix.proxic.match.launch.MatchStatus
 import net.barnflix.proxic.match.socket.publicSnapshotWithLog
 import net.barnflix.proxic.match.worker.MatchWorker
 import net.barnflix.proxic.start.ServerConfig

@@ -1,8 +1,8 @@
 package net.barnflix.proxic.match.records
 
-import net.barnflix.proxic.match.Match
-import net.barnflix.proxic.match.MatchParticipant
-import net.barnflix.proxic.match.MatchStatus
+import net.barnflix.proxic.match.launch.Match
+import net.barnflix.proxic.match.launch.MatchParticipant
+import net.barnflix.proxic.match.launch.MatchStatus
 import java.sql.Connection
 import java.util.UUID
 import javax.sql.DataSource

@@ -1,4 +1,4 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.launch
 
 import net.barnflix.proxic.base.inTransaction
 import net.barnflix.proxic.deck.DeckAuthorization

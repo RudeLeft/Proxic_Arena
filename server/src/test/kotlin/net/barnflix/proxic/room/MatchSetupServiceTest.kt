@@ -29,8 +29,8 @@ import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.depot.DeckSharing
 import net.barnflix.proxic.findByName
-import net.barnflix.proxic.match.LaunchResult
-import net.barnflix.proxic.match.MatchLauncher
+import net.barnflix.proxic.match.launch.LaunchResult
+import net.barnflix.proxic.match.launch.MatchLauncher
 import net.barnflix.proxic.start.PRINCIPAL_KEY
 import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue

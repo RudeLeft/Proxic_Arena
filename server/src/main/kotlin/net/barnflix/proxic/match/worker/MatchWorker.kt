@@ -9,7 +9,7 @@ import net.barnflix.proxic.base.LogContext
 import net.barnflix.proxic.base.errorCoded
 import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.deck.DeckEntry
-import net.barnflix.proxic.match.SeatDeal
+import net.barnflix.proxic.match.launch.SeatDeal
 import net.barnflix.proxic.match.records.GameRecord
 import net.barnflix.proxic.start.BuildInfo
 import net.barnflix.proxic.start.ServerConfig

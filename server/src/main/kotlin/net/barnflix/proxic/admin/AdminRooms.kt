@@ -1,7 +1,7 @@
 package net.barnflix.proxic.admin
 
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.match.MatchControl
+import net.barnflix.proxic.match.launch.MatchControl
 import net.barnflix.proxic.match.records.MatchStore
 import net.barnflix.proxic.room.DirectoryRoom
 import net.barnflix.proxic.room.RoomAnnouncer

@@ -42,8 +42,8 @@ import net.barnflix.proxic.lobby.LobbyHub
 import net.barnflix.proxic.lobby.LobbyService
 import net.barnflix.proxic.lobby.StandingsSource
 import net.barnflix.proxic.lobby.standingsMessage
-import net.barnflix.proxic.match.Match
-import net.barnflix.proxic.match.MatchStatus
+import net.barnflix.proxic.match.launch.Match
+import net.barnflix.proxic.match.launch.MatchStatus
 import net.barnflix.proxic.module
 import net.barnflix.proxic.room.RoomService
 import net.barnflix.proxic.start.ServerConfig

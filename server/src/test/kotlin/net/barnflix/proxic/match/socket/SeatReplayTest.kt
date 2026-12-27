@@ -16,9 +16,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
-import net.barnflix.proxic.match.Match
-import net.barnflix.proxic.match.MatchParticipant
-import net.barnflix.proxic.match.MatchStatus
+import net.barnflix.proxic.match.launch.Match
+import net.barnflix.proxic.match.launch.MatchParticipant
+import net.barnflix.proxic.match.launch.MatchStatus
 import net.barnflix.proxic.match.live.DecisionAnnouncer
 import net.barnflix.proxic.match.live.LiveMatch
 import net.barnflix.proxic.match.live.MatchDecisions

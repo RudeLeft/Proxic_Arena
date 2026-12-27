@@ -28,7 +28,7 @@ import net.barnflix.proxic.auth.signin.SignInLog
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
-import net.barnflix.proxic.match.MatchControl
+import net.barnflix.proxic.match.launch.MatchControl
 import net.barnflix.proxic.match.records.GameRecords
 import net.barnflix.proxic.match.records.MatchStore
 import net.barnflix.proxic.room.RoomService

@@ -11,8 +11,8 @@ import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.depot.DeckSharing
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.hall.HallGameSource
-import net.barnflix.proxic.match.LaunchResult
-import net.barnflix.proxic.match.MatchLauncher
+import net.barnflix.proxic.match.launch.LaunchResult
+import net.barnflix.proxic.match.launch.MatchLauncher
 import net.barnflix.proxic.match.records.MatchRecords
 import net.barnflix.proxic.match.worker.GameOutcome
 import net.barnflix.proxic.room.DeckCheck

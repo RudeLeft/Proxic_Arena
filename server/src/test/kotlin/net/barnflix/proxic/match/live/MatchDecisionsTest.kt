@@ -1,8 +1,8 @@
 package net.barnflix.proxic.match.live
 
-import net.barnflix.proxic.match.Match
-import net.barnflix.proxic.match.MatchParticipant
-import net.barnflix.proxic.match.MatchStatus
+import net.barnflix.proxic.match.launch.Match
+import net.barnflix.proxic.match.launch.MatchParticipant
+import net.barnflix.proxic.match.launch.MatchStatus
 import net.barnflix.proxic.match.socket.askingMessage
 import net.barnflix.proxic.match.worker.DecisionOption
 import net.barnflix.proxic.match.worker.DecisionRefusal

@@ -76,7 +76,7 @@ data class ServerConfig(
             .RoomTimeouts(),
     /**
      * TEST ONLY -- spec 0098 (PROXIC_TEST_DEALS=true). Browser tests may
-     * deal set cards (match/TestDeals.kt). Set only by the local and CI
+     * deal set cards (match/launch/TestDeals.kt). Set only by the local and CI
      * compose overrides; never in production (scripts/check-test-switch.py).
      */
     val testDeals: Boolean = false,

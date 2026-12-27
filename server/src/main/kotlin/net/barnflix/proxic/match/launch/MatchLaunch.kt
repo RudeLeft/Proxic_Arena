@@ -1,4 +1,4 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.launch
 
 import net.barnflix.proxic.match.worker.GameOutcome
 import java.util.UUID

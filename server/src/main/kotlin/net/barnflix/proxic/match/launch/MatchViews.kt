@@ -1,4 +1,4 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.launch
 
 import kotlinx.serialization.Serializable
 import java.util.UUID

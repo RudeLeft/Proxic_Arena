@@ -4,7 +4,7 @@ import net.barnflix.proxic.auth.accounts.DisplayNames
 import net.barnflix.proxic.auth.mail.AccountEmails
 import net.barnflix.proxic.auth.signin.PasswordHasher
 import net.barnflix.proxic.base.PlayerWords
-import net.barnflix.proxic.match.LaunchError
+import net.barnflix.proxic.match.launch.LaunchError
 import net.barnflix.proxic.room.Room
 import net.barnflix.proxic.room.RoomMember
 import net.barnflix.proxic.room.RoomStatus
