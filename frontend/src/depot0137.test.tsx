@@ -125,11 +125,15 @@ const library = {
 };
 
 beforeEach(() => {
+  // "This year" is the year the decks below were added in, whatever year the tests run in.
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-01T12:00:00Z"));
   vi.stubGlobal("matchMedia", () => ({ matches: false }));
 });
 
 afterEach(() => {
   forgetKept();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   document.body.innerHTML = "";
 });

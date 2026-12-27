@@ -1,6 +1,6 @@
 // Spec 0018 — the Hall of Champions page's words.
 
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   defendShare,
   defendText,
@@ -12,6 +12,15 @@ import {
   timeLeft,
   winPercent,
 } from "./hall";
+
+// "This year" is the year of the dates below, whatever year the tests run in.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-11-18T12:00:00Z"));
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("the Hall's words", () => {
   it("names the month, and how long the season has left", () => {

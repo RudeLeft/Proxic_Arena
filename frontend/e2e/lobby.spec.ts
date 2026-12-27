@@ -910,7 +910,7 @@ test("the Hall's badge wall: below the first screen, every medallion drawn in th
     await face.hover();
     await expect(face.locator(".pa-hp-face-tip")).toBeVisible();
     await expect(face.locator(".pa-hp-face-tip")).toHaveText(
-      /(earned it on|since) [A-Z][a-z]{2} \d+$/i,
+      /(earned it on|since) [A-Z][a-z]{2} \d+(, \d{4})?$/i,
     );
   }
   // No picture comes from a medallion: they are <use> of the page's symbols.

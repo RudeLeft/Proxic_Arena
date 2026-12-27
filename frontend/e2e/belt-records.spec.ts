@@ -46,14 +46,17 @@ test("the Hall says when the holder must defend the Belt, and the rule; after a 
 
   await page.goto("/hall");
   const belt = page.locator(".pa-hp-belt");
+  // A date in another year is said with its year (dates.ts): so it is in the last days of December.
   await expect(page.getByTestId("belt-defend")).toHaveText(
-    /^Defend by \w{3}, \w{3} \d{1,2} · 2 days left$/i,
+    /^Defend by \w{3}, \w{3} \d{1,2}(, \d{4})? · 2 days left$/i,
   );
   // Spec 0134: the rule in the canvas's words, and the date in gold.
   await expect(belt).toContainText(
     "Beat the holder to take the Belt. Finish a game every 3 days, or the Belt passes to the top-rated active player.",
   );
-  await expect(page.getByTestId("belt-defend").locator("b")).toHaveText(/^\w{3}, \w{3} \d{1,2}$/);
+  await expect(page.getByTestId("belt-defend").locator("b")).toHaveText(
+    /^\w{3}, \w{3} \d{1,2}(, \d{4})?$/,
+  );
   const bar = await page.locator(".pa-hp-defend-bar i").evaluate((el) => {
     const parent = el.parentElement!.getBoundingClientRect().width;
     return el.getBoundingClientRect().width / parent;
@@ -95,7 +98,7 @@ test("the holder is reminded in the lobby one day before the Belt is due, and no
   const reminder = page.getByTestId("belt-remind");
   await expect(reminder).toHaveText(
     // Spec 0114 (W2-155): "Sun, Nov 22", the American order.
-    /^Defend your belt by \w{3}, \w{3} \d{1,2}: finish a game, or it passes on\.$/,
+    /^Defend your belt by \w{3}, \w{3} \d{1,2}(, \d{4})?: finish a game, or it passes on\.$/,
   );
   await page.screenshot({ path: "test-results/seen/lobby-belt-reminder.png" });
 
@@ -186,9 +189,9 @@ test("Belt and Records: each purge shows what it deletes and needs PURGE; Reset 
 
   // Games before a date.
   await panel.locator(".pa-choice", { hasText: "Games Before a Date" }).click();
-  await panel.getByLabel("Games That Ended Before").fill("2026-11-01");
+  await panel.getByLabel("Games That Ended Before").fill("2025-11-01"); // another year, so said with it
   await expect(preview).toHaveText(
-    "Delete 112 games that ended before Nov 1 and their recordings.",
+    "Delete 112 games that ended before Nov 1, 2025 and their recordings.",
   );
 
   // A fresh start: the server's real counts (nothing is deleted here).

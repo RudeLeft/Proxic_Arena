@@ -1,9 +1,18 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { dayText as purgeDay } from "./admin";
 import { gameDate, gameDateTime, gameDay, gameTime } from "./dates";
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+
+// "This year" is the year of the dates below, whatever year the tests run in.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(2026, 11, 18, 9, 0));
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 // Spec 0232 (Phase 12 Decision 101 S3c, S3d) -- one date and time style, the
 // same on every computer: "Dec 17", "Sun, Dec 20", "4:07 PM".

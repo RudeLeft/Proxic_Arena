@@ -6,5 +6,25 @@
   {
     "was": "expect(page).not.toHaveURL(wasAt)",
     "now": "helpers.ts openNewDeck, stricter: the address holds the id of the deck the server just made, not merely another address"
+  },
+  {
+    "was": "expect(page.getByTestId(\"belt-defend\")).toHaveText(/^Defend by \\w{3}, \\w{3} \\d{1,2} · 2 days left$/i)",
+    "now": "belt-records.spec.ts: the same words, and the year after the day when the date is in another year, as the page writes it (dates.ts)"
+  },
+  {
+    "was": "expect(page.getByTestId(\"belt-defend\").locator(\"b\")).toHaveText(/^\\w{3}, \\w{3} \\d{1,2}$/)",
+    "now": "belt-records.spec.ts: the same words, and the year after the day when the date is in another year, as the page writes it (dates.ts)"
+  },
+  {
+    "was": "expect(reminder).toHaveText(/^Defend your belt by \\w{3}, \\w{3} \\d{1,2}: finish a game, or it passes on\\.$/)",
+    "now": "belt-records.spec.ts: the same words, and the year after the day when the date is in another year, as the page writes it (dates.ts)"
+  },
+  {
+    "was": "expect(preview).toHaveText(\"Delete 112 games that ended before Nov 1 and their recordings.\")",
+    "now": "belt-records.spec.ts: the same words with a fixed date in another year, \"Nov 1, 2025\", so they read the same in every year"
+  },
+  {
+    "was": "expect(face.locator(\".pa-hp-face-tip\")).toHaveText(/(earned it on|since) [A-Z][a-z]{2} \\d+$/i)",
+    "now": "lobby.spec.ts: the same words, and the year after the day when the date is in another year, as the page writes it (dates.ts)"
   }
 ]
