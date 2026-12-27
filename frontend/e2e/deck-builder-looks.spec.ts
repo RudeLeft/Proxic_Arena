@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { shot } from "./game-kit";
 import { deckRow, emailOf, signIn, testUser } from "./helpers";
+import { until } from "./waits";
 
 const container = process.env.PROXIC_E2E_CONTAINER;
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
@@ -134,17 +135,24 @@ test("F-0298-A, F-0298-D: a filter's number is Search's, in Pictures and the Lis
   await expect(row).toContainText("Uncommon");
   await seen(page, "looks-list");
   // A long name or type may be shortened in its column; every column, and all of Rarity, shows,
-  // the sorted heading's arrow included.
-  const cut = () =>
+  // the sorted heading's arrow included. Null while the List has no row: a new order empties it
+  // and draws its rows a moment later.
+  const look = () =>
     page.locator(".pa-db-results").evaluate((results) => {
       const heads = [...results.querySelectorAll(".pa-db-heading")];
-      const rarity = results.querySelector(".pa-db-row")!.lastElementChild!;
+      const rarity = results.querySelector(".pa-db-row")?.lastElementChild;
+      if (!rarity) return null;
       const list = results.querySelector(".pa-db-results-scroll")!;
       const edge = list.getBoundingClientRect().left + list.clientWidth;
       return [...heads, rarity]
         .filter((c) => c.getBoundingClientRect().right > edge + 1 || c.scrollWidth > c.clientWidth)
         .map((c) => c.textContent);
     });
+  const cut = async () => {
+    let found = await look();
+    await until(async () => (found ??= await look()) !== null, 5_000);
+    return found;
+  };
   const headings = page.locator(".pa-db-heading");
   await expect(headings).toHaveCount(6);
   expect(await cut()).toEqual([]);
