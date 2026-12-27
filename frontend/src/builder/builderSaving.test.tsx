@@ -472,6 +472,18 @@ describe("a deck that did not answer is not gone", () => {
     expect(text()).toContain("That deck could not be opened.");
     expect(screen.queryByText("Try Again")).toBeNull();
   });
+
+  it("one deleted in another tab while it is open says so, and is not saved again and again", async () => {
+    await open();
+    decks.delete("w1");
+    await plus();
+    await wait(2000);
+    expect(text()).toContain("That deck could not be opened.");
+    const tries = () => calls.filter((c) => c === "PUT /w1/lines").length;
+    expect(tries()).toBe(1);
+    await wait(10_000);
+    expect(tries()).toBe(1);
+  });
 });
 
 describe("a question about a deck", () => {

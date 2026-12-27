@@ -56,6 +56,7 @@ export interface DeckFormat {
 
 type SaveOutcome =
   | { kind: "saved"; revision: number; changed: number; waits: string[] }
+  /** Another tab saved a later list, or deleted the deck: to be read again. */
   | { kind: "stale" }
   | { kind: "failed" };
 
@@ -158,7 +159,7 @@ export async function saveLines(
       { ...asJson("PUT", { revision, lines }), keepalive },
       fetchFn,
     );
-    if (response.status === 409) return { kind: "stale" };
+    if (response.status === 409 || response.status === 404) return { kind: "stale" };
     const saved = response.ok
       ? await body<{ revision: number; changed: number; waits: string[] }>(response)
       : null;
