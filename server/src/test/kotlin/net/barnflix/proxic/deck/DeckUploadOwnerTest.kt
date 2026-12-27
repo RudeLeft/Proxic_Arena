@@ -16,7 +16,6 @@ import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import net.barnflix.proxic.FreshDatabase
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.CSRF_COOKIE
@@ -28,6 +27,7 @@ import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
+import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.io.ByteArrayOutputStream

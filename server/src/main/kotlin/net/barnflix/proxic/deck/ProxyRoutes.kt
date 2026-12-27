@@ -18,8 +18,8 @@ import io.ktor.server.routing.route
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.PRINCIPAL_KEY
 import net.barnflix.proxic.auth.Role
+import net.barnflix.proxic.start.PRINCIPAL_KEY
 import net.barnflix.proxic.web.respondError
 import java.util.UUID
 import javax.sql.DataSource

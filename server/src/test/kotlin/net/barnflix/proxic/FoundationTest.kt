@@ -5,6 +5,8 @@ import io.ktor.client.statement.*
 import io.ktor.http.*
 import io.ktor.server.testing.*
 import kotlinx.serialization.json.Json
+import net.barnflix.proxic.start.BuildInfo
+import net.barnflix.proxic.start.ServerConfig
 import net.barnflix.proxic.web.Envelope
 import net.barnflix.proxic.web.ErrorResponse
 import net.barnflix.proxic.web.Liveness

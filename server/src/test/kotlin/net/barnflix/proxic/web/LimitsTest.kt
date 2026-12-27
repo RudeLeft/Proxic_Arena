@@ -21,8 +21,8 @@ import io.ktor.server.testing.testApplication
 import io.ktor.websocket.Frame
 import io.ktor.websocket.readText
 import kotlinx.coroutines.withTimeoutOrNull
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.module
+import net.barnflix.proxic.start.ServerConfig
 import org.slf4j.LoggerFactory
 import org.slf4j.Marker
 import kotlin.test.Test

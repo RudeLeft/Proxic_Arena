@@ -8,7 +8,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import net.barnflix.proxic.BuildInfo
+import net.barnflix.proxic.start.BuildInfo
 import java.io.IOException
 import java.net.URI
 import java.net.URLEncoder

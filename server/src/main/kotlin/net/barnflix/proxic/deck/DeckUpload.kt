@@ -11,8 +11,8 @@ import io.ktor.server.routing.RoutingContext
 import io.ktor.utils.io.readAvailable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.base.PlayerWords
+import net.barnflix.proxic.start.ServerConfig
 import net.barnflix.proxic.web.Limits
 import net.barnflix.proxic.web.respondError
 import java.io.File

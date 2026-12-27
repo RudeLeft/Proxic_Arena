@@ -9,11 +9,11 @@ import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
-import net.barnflix.proxic.PRINCIPAL_KEY
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.cards.PictureCopy
 import net.barnflix.proxic.cards.cardPictureRoutes
 import net.barnflix.proxic.hall.HallCache
+import net.barnflix.proxic.start.PRINCIPAL_KEY
+import net.barnflix.proxic.start.ServerConfig
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
 import java.io.File

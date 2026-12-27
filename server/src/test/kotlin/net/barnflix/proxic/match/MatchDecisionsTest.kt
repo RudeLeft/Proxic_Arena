@@ -1,5 +1,6 @@
 package net.barnflix.proxic.match
 
+import net.barnflix.proxic.start.ServerConfig
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -350,7 +351,7 @@ class MatchDecisionsTest {
         /** Never started, never spoken to; the send seam is used instead. */
         val NO_WORKER =
             MatchWorker(
-                net.barnflix.proxic.ServerConfig(
+                ServerConfig(
                     host = "0.0.0.0",
                     port = 0,
                     databaseUrl = null,

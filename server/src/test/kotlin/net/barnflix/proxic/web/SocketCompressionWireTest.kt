@@ -10,8 +10,8 @@ import io.ktor.websocket.Frame
 import io.ktor.websocket.FrameType
 import io.ktor.websocket.readText
 import kotlinx.coroutines.runBlocking
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.module
+import net.barnflix.proxic.start.ServerConfig
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.net.Socket

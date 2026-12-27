@@ -3,7 +3,7 @@ package net.barnflix.proxic.match
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import net.barnflix.proxic.BuildInfo
+import net.barnflix.proxic.start.BuildInfo
 import java.util.UUID
 
 // Requests a player makes of a running match that are not answers:

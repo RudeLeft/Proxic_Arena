@@ -11,7 +11,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.start.ServerConfig
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -194,7 +194,7 @@ class SpectatingTest {
     fun `a room can be watched only once its game runs past the opening hands with its worker alive`() {
         val worker =
             MatchWorker(
-                net.barnflix.proxic.ServerConfig(
+                net.barnflix.proxic.start.ServerConfig(
                     host = "0.0.0.0",
                     port = 0,
                     databaseUrl = null,

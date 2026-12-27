@@ -5,10 +5,10 @@ import io.ktor.server.routing.*
 import io.ktor.server.websocket.*
 import io.ktor.websocket.*
 import kotlinx.serialization.json.Json
-import net.barnflix.proxic.BuildInfo
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.base.LogContext
 import net.barnflix.proxic.base.warnCoded
+import net.barnflix.proxic.start.BuildInfo
+import net.barnflix.proxic.start.ServerConfig
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
 

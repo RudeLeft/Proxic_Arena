@@ -10,6 +10,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.longOrNull
 import net.barnflix.proxic.base.warnCoded
+import net.barnflix.proxic.start.ServerConfig
 
 // P11-D3 (2026-11-22) -- history sent once; P11-D4 (spec 0117, 2026-11-23)
 // -- only what changed. One per connection.
@@ -304,7 +305,7 @@ data class DeltaSettings(
 
 /** P11-D4 -- the match hub, with only-what-changed behind its switches (ServerConfig). */
 fun matchHubFor(
-    config: net.barnflix.proxic.ServerConfig,
+    config: ServerConfig,
     log: org.slf4j.Logger,
 ): MatchHub {
     if (config.testDeltaCheck) {

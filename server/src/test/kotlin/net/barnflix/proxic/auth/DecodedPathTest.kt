@@ -1,13 +1,13 @@
 package net.barnflix.proxic.auth
 
 import net.barnflix.proxic.FreshDatabase
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
 import net.barnflix.proxic.signInBody
+import net.barnflix.proxic.start.ServerConfig
 import net.barnflix.proxic.web.RawServer
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory

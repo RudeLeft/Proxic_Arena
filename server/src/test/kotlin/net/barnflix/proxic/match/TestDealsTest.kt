@@ -2,8 +2,8 @@ package net.barnflix.proxic.match
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.deck.DeckEntry
+import net.barnflix.proxic.start.ServerConfig
 import java.io.File
 import java.time.Duration
 import java.time.Instant

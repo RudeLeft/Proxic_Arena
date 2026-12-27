@@ -4,7 +4,7 @@ import io.ktor.server.application.call
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
-import net.barnflix.proxic.PRINCIPAL_KEY
+import net.barnflix.proxic.start.PRINCIPAL_KEY
 import java.time.Instant
 import java.util.UUID
 

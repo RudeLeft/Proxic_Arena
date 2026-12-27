@@ -4,7 +4,7 @@ import ch.qos.logback.classic.Level
 import ch.qos.logback.classic.LoggerContext
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
-import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.start.ServerConfig
 import org.slf4j.LoggerFactory
 import java.net.ConnectException
 import java.sql.SQLException

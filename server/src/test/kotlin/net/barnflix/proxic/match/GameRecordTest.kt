@@ -1,6 +1,7 @@
 package net.barnflix.proxic.match
 
 import net.barnflix.proxic.base.linkFolder
+import net.barnflix.proxic.start.sweepGameFiles
 import org.slf4j.LoggerFactory
 import java.io.File
 import java.nio.file.Files
@@ -127,7 +128,7 @@ class GameRecordTest {
                 ),
             )
 
-        net.barnflix.proxic.sweepGameFiles(records, log, { it in setOf(played, unrecorded) }, now)
+        sweepGameFiles(records, log, { it in setOf(played, unrecorded) }, now)
 
         assertEquals(emptyList(), gone.filter { it.exists() })
         assertEquals(emptyList(), stays.filterNot { it.exists() })
@@ -135,7 +136,7 @@ class GameRecordTest {
         assertTrue(records.fileFor(played).exists(), "a game still played keeps its record, however old")
         assertTrue(records.fileFor(kept).exists())
         // The kept one's day comes: both go.
-        net.barnflix.proxic.sweepGameFiles(records, log, { it == played }, now.plus(Duration.ofDays(2)))
+        sweepGameFiles(records, log, { it == played }, now.plus(Duration.ofDays(2)))
         assertFalse(java.io.File(logs, "$kept.log").exists() || records.fileFor(kept).exists())
     }
 

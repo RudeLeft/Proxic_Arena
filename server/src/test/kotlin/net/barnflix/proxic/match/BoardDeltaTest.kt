@@ -15,6 +15,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import kotlinx.serialization.json.put
+import net.barnflix.proxic.start.ServerConfig
 import java.io.File
 import java.util.UUID
 import kotlin.random.Random
@@ -617,14 +618,14 @@ class BoardDeltaTest {
     @Test
     fun `the switches -- players and spectators on unless set, the test check off unless set`() {
         val none =
-            net.barnflix.proxic.ServerConfig
+            ServerConfig
                 .fromEnvironment { null }
         assertTrue(none.matchDeltas)
         assertTrue(none.spectatorDeltas, "spec 0246: the live default")
         assertEquals(DeltaSettings(), DeltaSettings(none.matchDeltas, none.spectatorDeltas))
         assertFalse(none.testDeltaCheck)
         val set =
-            net.barnflix.proxic.ServerConfig.fromEnvironment {
+            ServerConfig.fromEnvironment {
                 mapOf(
                     "PROXIC_MATCH_DELTAS" to "false",
                     "PROXIC_SPECTATOR_DELTAS" to "false",

@@ -1,7 +1,6 @@
 package net.barnflix.proxic.deck
 
 import net.barnflix.proxic.FreshDatabase
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.CSRF_COOKIE
@@ -13,6 +12,7 @@ import net.barnflix.proxic.base.linkFolder
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.module
 import net.barnflix.proxic.signInBody
+import net.barnflix.proxic.start.ServerConfig
 import net.barnflix.proxic.web.RawServer
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.slf4j.LoggerFactory

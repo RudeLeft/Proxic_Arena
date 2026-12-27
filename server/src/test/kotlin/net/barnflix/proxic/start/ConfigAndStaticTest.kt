@@ -1,4 +1,4 @@
-package net.barnflix.proxic
+package net.barnflix.proxic.start
 
 import io.ktor.client.request.*
 import io.ktor.client.statement.*
@@ -6,6 +6,7 @@ import io.ktor.http.*
 import io.ktor.server.testing.*
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.base.PlayerWords
+import net.barnflix.proxic.module
 import net.barnflix.proxic.web.resolveStaticFile
 import java.io.File
 import kotlin.test.Test

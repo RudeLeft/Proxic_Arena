@@ -4,9 +4,9 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
-import net.barnflix.proxic.BuildInfo
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.base.warnCoded
+import net.barnflix.proxic.start.BuildInfo
+import net.barnflix.proxic.start.ServerConfig
 import org.slf4j.LoggerFactory
 import java.io.File
 import java.nio.file.Files

@@ -10,8 +10,8 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.module
+import net.barnflix.proxic.start.ServerConfig
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals

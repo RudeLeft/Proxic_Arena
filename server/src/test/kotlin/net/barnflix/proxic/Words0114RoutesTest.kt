@@ -20,6 +20,8 @@ import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.start.BuildInfo
+import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.util.UUID

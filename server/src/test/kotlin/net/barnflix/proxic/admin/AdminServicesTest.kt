@@ -15,7 +15,6 @@ import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.server.routing.routing
 import io.ktor.server.testing.testApplication
 import net.barnflix.proxic.FreshDatabase
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.CSRF_COOKIE
@@ -34,6 +33,7 @@ import net.barnflix.proxic.match.MatchControl
 import net.barnflix.proxic.match.MatchStore
 import net.barnflix.proxic.room.RoomService
 import net.barnflix.proxic.room.SilentAnnouncer
+import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.util.concurrent.CopyOnWriteArrayList

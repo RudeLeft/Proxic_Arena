@@ -15,6 +15,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
+import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assertions.assertTimeoutPreemptively
 import java.time.Duration
 import java.util.UUID
@@ -266,7 +267,7 @@ class SendQueueTest {
         /** Never started, never spoken to (as MatchDecisionsTest's). */
         val NO_WORKER =
             MatchWorker(
-                net.barnflix.proxic.ServerConfig(
+                ServerConfig(
                     host = "0.0.0.0",
                     port = 0,
                     databaseUrl = null,

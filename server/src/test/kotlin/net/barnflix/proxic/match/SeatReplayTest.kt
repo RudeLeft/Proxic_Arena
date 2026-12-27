@@ -16,6 +16,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
+import net.barnflix.proxic.start.ServerConfig
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.test.AfterTest
@@ -342,7 +343,7 @@ class SeatReplayTest {
     private companion object {
         val NO_WORKER =
             MatchWorker(
-                net.barnflix.proxic.ServerConfig(
+                ServerConfig(
                     host = "0.0.0.0",
                     port = 0,
                     databaseUrl = null,

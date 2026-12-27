@@ -6,6 +6,10 @@ import io.ktor.server.netty.*
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.base.logStrayFailures
 import net.barnflix.proxic.match.MatchTiming
+import net.barnflix.proxic.start.HealthChecks
+import net.barnflix.proxic.start.ServerConfig
+import net.barnflix.proxic.start.installPluginsAndDependencies
+import net.barnflix.proxic.start.installRoutes
 import net.barnflix.proxic.web.Limits
 import kotlin.system.exitProcess
 

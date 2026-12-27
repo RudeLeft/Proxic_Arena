@@ -1,4 +1,4 @@
-package net.barnflix.proxic
+package net.barnflix.proxic.start
 
 import net.barnflix.proxic.base.Database
 

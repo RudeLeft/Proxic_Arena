@@ -2,6 +2,7 @@ package net.barnflix.proxic.match
 
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import net.barnflix.proxic.start.ServerConfig
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -510,7 +511,7 @@ class LiveMatchTest {
          */
         val NO_WORKER =
             MatchWorker(
-                net.barnflix.proxic.ServerConfig(
+                ServerConfig(
                     host = "0.0.0.0",
                     port = 0,
                     databaseUrl = null,

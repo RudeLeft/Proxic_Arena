@@ -6,7 +6,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
-import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.start.ServerConfig
 import java.util.UUID
 import kotlin.test.AfterTest
 import kotlin.test.Test

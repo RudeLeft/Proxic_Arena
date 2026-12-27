@@ -1,6 +1,6 @@
 package net.barnflix.proxic.deck
 
-import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.io.File
 import kotlin.test.Test

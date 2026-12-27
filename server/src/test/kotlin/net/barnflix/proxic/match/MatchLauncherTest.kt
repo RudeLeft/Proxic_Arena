@@ -1,7 +1,6 @@
 package net.barnflix.proxic.match
 
 import net.barnflix.proxic.FreshDatabase
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.AccountStatus
 import net.barnflix.proxic.auth.Accounts
@@ -22,6 +21,8 @@ import net.barnflix.proxic.room.RoomResult
 import net.barnflix.proxic.room.RoomService
 import net.barnflix.proxic.room.RoomStatus
 import net.barnflix.proxic.room.SilentAnnouncer
+import net.barnflix.proxic.start.BuildInfo
+import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.util.UUID
@@ -622,13 +623,13 @@ class MatchLauncherTest {
                 .toFile()
         val dataRoot = java.io.File(scratch, "data")
         val heard = java.io.File(scratch, "heard.txt")
-        val version = net.barnflix.proxic.BuildInfo.PROTOCOL_VERSION
+        val version = BuildInfo.PROTOCOL_VERSION
         val jar =
             ImpostorWorker.jar(
                 scratch,
                 greeting =
                     "{\"protocolVersion\":$version,\"type\":\"WORKER_READY\"," +
-                        "\"forgeCommit\":\"${net.barnflix.proxic.BuildInfo.FORGE_COMMIT}\"}",
+                        "\"forgeCommit\":\"${BuildInfo.FORGE_COMMIT}\"}",
                 afterStart =
                     listOf(
                         "{\"protocolVersion\":$version,\"type\":\"GAME_STARTED\",\"turn\":1}",

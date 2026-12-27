@@ -5,6 +5,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import net.barnflix.proxic.start.ServerConfig
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -39,7 +40,7 @@ class PlayLogKeptTest {
     /** Never started: these tests only store and read snapshots. */
     private val noWorker =
         MatchWorker(
-            net.barnflix.proxic.ServerConfig(
+            ServerConfig(
                 host = "0.0.0.0",
                 port = 0,
                 databaseUrl = null,

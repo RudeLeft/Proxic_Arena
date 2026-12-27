@@ -7,8 +7,8 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
-import net.barnflix.proxic.BuildInfo
 import net.barnflix.proxic.room.RoomError
+import net.barnflix.proxic.start.BuildInfo
 import java.util.UUID
 
 // What the lobby socket says — PHASE_05 §5.66–§5.70.

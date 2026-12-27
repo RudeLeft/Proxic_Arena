@@ -4,8 +4,8 @@ import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.testing.testApplication
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.module
+import net.barnflix.proxic.start.ServerConfig
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals

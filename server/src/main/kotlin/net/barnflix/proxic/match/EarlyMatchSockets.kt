@@ -7,9 +7,9 @@ import io.ktor.websocket.CloseReason
 import io.ktor.websocket.close
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.auth.Sessions
 import net.barnflix.proxic.auth.socketPrincipal
+import net.barnflix.proxic.start.ServerConfig
 import java.util.UUID
 
 // Spec 0122 (PHASE_11 P11-E12) -- the game's connection, started early.

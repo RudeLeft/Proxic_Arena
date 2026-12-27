@@ -4,6 +4,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty
 import java.io.File
 import java.util.UUID
@@ -129,7 +130,7 @@ class BoardMeasure {
         /** Never started: the replay only routes boards. */
         val NO_WORKER =
             MatchWorker(
-                net.barnflix.proxic.ServerConfig(
+                ServerConfig(
                     host = "0.0.0.0",
                     port = 0,
                     databaseUrl = null,

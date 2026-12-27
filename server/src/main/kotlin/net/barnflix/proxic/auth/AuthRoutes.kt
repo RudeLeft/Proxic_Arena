@@ -12,7 +12,7 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.start.ServerConfig
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
 

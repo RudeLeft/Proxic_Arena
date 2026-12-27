@@ -1,4 +1,4 @@
-package net.barnflix.proxic
+package net.barnflix.proxic.start
 
 // What the Admin API needs of what is already built.
 

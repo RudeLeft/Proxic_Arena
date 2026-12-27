@@ -1,4 +1,4 @@
-package net.barnflix.proxic
+package net.barnflix.proxic.start
 
 // What reaches a player by email, built together.
 

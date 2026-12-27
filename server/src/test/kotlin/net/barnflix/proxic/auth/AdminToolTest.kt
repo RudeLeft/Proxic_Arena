@@ -1,7 +1,6 @@
 package net.barnflix.proxic.auth
 
 import net.barnflix.proxic.FreshDatabase
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.admin.AdminAccounts
 import net.barnflix.proxic.admin.AdminChange
@@ -9,6 +8,7 @@ import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.base.FailingDataSource
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
+import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.util.concurrent.CompletableFuture

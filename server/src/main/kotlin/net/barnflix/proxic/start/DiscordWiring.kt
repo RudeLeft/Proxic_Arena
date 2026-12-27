@@ -1,4 +1,4 @@
-package net.barnflix.proxic
+package net.barnflix.proxic.start
 
 import io.ktor.server.application.ApplicationStopping
 import io.ktor.server.application.log

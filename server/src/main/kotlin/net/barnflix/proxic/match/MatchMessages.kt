@@ -6,7 +6,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
-import net.barnflix.proxic.BuildInfo
+import net.barnflix.proxic.start.BuildInfo
 import java.util.UUID
 
 // The messages a player's page gets, as they are written.

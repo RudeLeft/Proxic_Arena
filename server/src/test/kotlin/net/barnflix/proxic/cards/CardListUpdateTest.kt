@@ -2,6 +2,7 @@ package net.barnflix.proxic.cards
 
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.postgresql.ds.PGSimpleDataSource
 import org.testcontainers.DockerClientFactory
@@ -412,7 +413,7 @@ class CardListUpdateTest {
     fun `the daily check runs at 4 AM Denver time by default, across the clock changes`() {
         val zone =
             checkZone(
-                net.barnflix.proxic.ServerConfig
+                ServerConfig
                     .fromEnvironment { null },
             )
 
@@ -427,7 +428,7 @@ class CardListUpdateTest {
         // Another zone can be named.
         val utc =
             checkZone(
-                net.barnflix.proxic.ServerConfig.fromEnvironment {
+                ServerConfig.fromEnvironment {
                     if (it ==
                         "PROXIC_CARD_LIST_ZONE"
                     ) {

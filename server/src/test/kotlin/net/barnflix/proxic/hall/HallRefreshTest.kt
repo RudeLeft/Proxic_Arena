@@ -24,7 +24,6 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.FreshDatabase
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.AccountChanges
 import net.barnflix.proxic.auth.AccountStatus
@@ -57,6 +56,7 @@ import net.barnflix.proxic.match.MatchStatus
 import net.barnflix.proxic.match.MatchWorker
 import net.barnflix.proxic.module
 import net.barnflix.proxic.room.RoomService
+import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.time.Duration

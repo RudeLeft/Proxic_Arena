@@ -1,7 +1,6 @@
 package net.barnflix.proxic.web
 
 import net.barnflix.proxic.FreshDatabase
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.Role
@@ -10,6 +9,7 @@ import net.barnflix.proxic.base.inTransaction
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.module
 import net.barnflix.proxic.signInBody
+import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.io.File
@@ -131,7 +131,7 @@ class SlowWorkTest {
     @Test
     fun `every api route is mounted under the switch, and the sockets hand theirs over`() {
         val main = File("src/main/kotlin/net/barnflix/proxic")
-        val application = File(main, "InfrastructureRoutes.kt").readText()
+        val application = File(main, "start/InfrastructureRoutes.kt").readText()
         assertTrue("""route("/api") { onSlowThreads() }""" in application)
         val lobby = File(main, "lobby/LobbyService.kt").readText()
         assertTrue("        slowWork {\n            val connection = LobbyConnection(" in lobby)

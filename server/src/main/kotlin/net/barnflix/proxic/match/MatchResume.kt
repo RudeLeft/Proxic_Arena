@@ -6,7 +6,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
-import net.barnflix.proxic.BuildInfo
+import net.barnflix.proxic.start.BuildInfo
 import java.util.UUID
 
 // P11-D6 (spec 0119, catch-up after a stall) -- what a connection that comes

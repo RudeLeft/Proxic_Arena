@@ -1,7 +1,6 @@
 package net.barnflix.proxic.match
 
 import net.barnflix.proxic.FreshDatabase
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.Role
@@ -17,6 +16,7 @@ import net.barnflix.proxic.room.PrepareResult
 import net.barnflix.proxic.room.Room
 import net.barnflix.proxic.room.RoomResult
 import net.barnflix.proxic.room.RoomService
+import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.util.UUID

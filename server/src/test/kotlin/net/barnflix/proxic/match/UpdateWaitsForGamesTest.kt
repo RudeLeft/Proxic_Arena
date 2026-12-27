@@ -1,7 +1,6 @@
 package net.barnflix.proxic.match
 
 import net.barnflix.proxic.FreshDatabase
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.Role
@@ -18,6 +17,8 @@ import net.barnflix.proxic.room.Room
 import net.barnflix.proxic.room.RoomResult
 import net.barnflix.proxic.room.RoomService
 import net.barnflix.proxic.room.RoomStatus
+import net.barnflix.proxic.start.BuildInfo
+import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.util.UUID
@@ -215,13 +216,13 @@ class UpdateWaitsForGamesTest {
                 .createTempDirectory("proxic-stop")
                 .toFile()
         val heard = java.io.File(scratch, "heard.txt")
-        val version = net.barnflix.proxic.BuildInfo.PROTOCOL_VERSION
+        val version = BuildInfo.PROTOCOL_VERSION
         val jar =
             ImpostorWorker.jar(
                 scratch,
                 greeting =
                     "{\"protocolVersion\":$version,\"type\":\"WORKER_READY\"," +
-                        "\"forgeCommit\":\"${net.barnflix.proxic.BuildInfo.FORGE_COMMIT}\"}",
+                        "\"forgeCommit\":\"${BuildInfo.FORGE_COMMIT}\"}",
                 afterStart =
                     listOf(
                         "{\"protocolVersion\":$version,\"type\":\"GAME_STARTED\",\"turn\":1}",
@@ -314,9 +315,9 @@ class UpdateWaitsForGamesTest {
             ImpostorWorker.jar(
                 scratch,
                 greeting =
-                    "{\"protocolVersion\":${net.barnflix.proxic.BuildInfo.PROTOCOL_VERSION}," +
+                    "{\"protocolVersion\":${BuildInfo.PROTOCOL_VERSION}," +
                         "\"type\":\"WORKER_READY\"," +
-                        "\"forgeCommit\":\"${net.barnflix.proxic.BuildInfo.FORGE_COMMIT}\"}",
+                        "\"forgeCommit\":\"${BuildInfo.FORGE_COMMIT}\"}",
             )
         val rooms = RoomService(source(), DeckAuthorization(source()))
         val announced = java.util.concurrent.CopyOnWriteArrayList<String>()
@@ -382,13 +383,13 @@ class UpdateWaitsForGamesTest {
                 .createTempDirectory("proxic-end-first")
                 .toFile()
         val heard = java.io.File(scratch, "heard.txt")
-        val version = net.barnflix.proxic.BuildInfo.PROTOCOL_VERSION
+        val version = BuildInfo.PROTOCOL_VERSION
         val jar =
             ImpostorWorker.jar(
                 scratch,
                 greeting =
                     "{\"protocolVersion\":$version,\"type\":\"WORKER_READY\"," +
-                        "\"forgeCommit\":\"${net.barnflix.proxic.BuildInfo.FORGE_COMMIT}\"}",
+                        "\"forgeCommit\":\"${BuildInfo.FORGE_COMMIT}\"}",
                 afterStart = listOf("{\"protocolVersion\":$version,\"type\":\"GAME_STARTED\",\"turn\":1}"),
             )
         val rooms = RoomService(source(), DeckAuthorization(source()))
@@ -443,13 +444,13 @@ class UpdateWaitsForGamesTest {
                 .createTempDirectory("proxic-stop-wait")
                 .toFile()
         val heard = java.io.File(scratch, "heard.txt")
-        val version = net.barnflix.proxic.BuildInfo.PROTOCOL_VERSION
+        val version = BuildInfo.PROTOCOL_VERSION
         val jar =
             ImpostorWorker.jar(
                 scratch,
                 greeting =
                     "{\"protocolVersion\":$version,\"type\":\"WORKER_READY\"," +
-                        "\"forgeCommit\":\"${net.barnflix.proxic.BuildInfo.FORGE_COMMIT}\"}",
+                        "\"forgeCommit\":\"${BuildInfo.FORGE_COMMIT}\"}",
                 afterStart = listOf("{\"protocolVersion\":$version,\"type\":\"GAME_STARTED\",\"turn\":1}"),
                 pauseMillis = 500,
             )

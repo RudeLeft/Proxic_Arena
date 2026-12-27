@@ -13,7 +13,7 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
-import net.barnflix.proxic.BuildInfo
+import net.barnflix.proxic.start.BuildInfo
 import java.util.UUID
 
 // Reading and writing the worker's wire — PHASE_06 §6.24, §6.99,

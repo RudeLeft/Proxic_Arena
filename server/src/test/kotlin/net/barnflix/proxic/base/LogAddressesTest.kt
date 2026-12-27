@@ -19,7 +19,6 @@ import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
 import net.barnflix.proxic.FreshDatabase
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.AdminTool
@@ -33,6 +32,7 @@ import net.barnflix.proxic.auth.Sessions
 import net.barnflix.proxic.auth.SmtpMailer
 import net.barnflix.proxic.module
 import net.barnflix.proxic.report.RecentLogLines
+import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.slf4j.LoggerFactory
 import org.testcontainers.DockerClientFactory

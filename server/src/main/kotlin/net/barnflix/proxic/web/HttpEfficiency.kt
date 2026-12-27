@@ -19,7 +19,7 @@ import io.ktor.server.request.httpMethod
 import io.ktor.server.response.ApplicationSendPipeline
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondBytes
-import net.barnflix.proxic.BuildInfo
+import net.barnflix.proxic.start.BuildInfo
 import java.io.File
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap

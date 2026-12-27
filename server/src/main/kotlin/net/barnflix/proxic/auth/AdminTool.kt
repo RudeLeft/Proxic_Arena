@@ -1,11 +1,12 @@
 package net.barnflix.proxic.auth
 
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.admin.AdminAccounts
 import net.barnflix.proxic.admin.AdminChange
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.base.PlayerWords
 import net.barnflix.proxic.base.warnCoded
+import net.barnflix.proxic.start.ServerConfig
+import net.barnflix.proxic.start.accountReach
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import javax.sql.DataSource
@@ -432,8 +433,7 @@ fun main(args: Array<String>) {
         // without the server's secret) nothing is sent and nothing fails.
         val notify: (User) -> Unit =
             runCatching {
-                net.barnflix.proxic
-                    .accountReach(config, it, accounts, sessions)
+                accountReach(config, it, accounts, sessions)
                     .resets
             }.getOrNull()
                 ?.let { desk -> desk::passwordChanged }

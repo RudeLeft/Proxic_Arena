@@ -1,7 +1,7 @@
 package net.barnflix.proxic.match
 
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.deck.DeckEntry
+import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.io.File
 import java.util.UUID

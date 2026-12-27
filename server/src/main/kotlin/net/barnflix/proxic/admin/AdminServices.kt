@@ -1,8 +1,8 @@
 package net.barnflix.proxic.admin
 
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.auth.Sessions
 import net.barnflix.proxic.auth.SignInLog
+import net.barnflix.proxic.start.ServerConfig
 import java.util.UUID
 
 // What the Admin page's routes work with.

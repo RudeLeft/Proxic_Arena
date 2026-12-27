@@ -12,7 +12,6 @@ import io.ktor.http.contentType
 import io.ktor.server.testing.testApplication
 import io.ktor.websocket.Frame
 import io.ktor.websocket.readText
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.Role
@@ -23,6 +22,7 @@ import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.lobby.StandingsSource
 import net.barnflix.proxic.lobby.standingsMessage
 import net.barnflix.proxic.module
+import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty
 import java.time.Instant
 import kotlin.test.Test

@@ -11,7 +11,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.FreshDatabase
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.LoginResult
@@ -31,6 +30,8 @@ import net.barnflix.proxic.room.PrepareResult
 import net.barnflix.proxic.room.Room
 import net.barnflix.proxic.room.RoomResult
 import net.barnflix.proxic.room.RoomService
+import net.barnflix.proxic.start.BuildInfo
+import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.io.DataInputStream
@@ -135,7 +136,7 @@ class EarlyMatchSocketsTest {
                 .createTempDirectory("proxic-early")
                 .toFile()
         val heard = File(scratch, "heard.txt")
-        val v = net.barnflix.proxic.BuildInfo.PROTOCOL_VERSION
+        val v = BuildInfo.PROTOCOL_VERSION
         val board = { seat: Int, secret: String ->
             "{\"protocolVersion\":$v,\"type\":\"MATCH_SNAPSHOT\",\"seat\":$seat," +
                 "\"state\":{\"turn\":3,\"gameEpoch\":1,\"stateRevision\":5,\"note\":\"$secret\"}}"
@@ -145,7 +146,7 @@ class EarlyMatchSocketsTest {
                 scratch,
                 greeting =
                     "{\"protocolVersion\":$v,\"type\":\"WORKER_READY\"," +
-                        "\"forgeCommit\":\"${net.barnflix.proxic.BuildInfo.FORGE_COMMIT}\"}",
+                        "\"forgeCommit\":\"${BuildInfo.FORGE_COMMIT}\"}",
                 afterStart =
                     listOf(
                         "{\"protocolVersion\":$v,\"type\":\"GAME_STARTED\",\"turn\":1}",

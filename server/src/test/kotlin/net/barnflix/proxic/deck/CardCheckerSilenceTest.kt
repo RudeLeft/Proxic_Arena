@@ -3,7 +3,7 @@ package net.barnflix.proxic.deck
 import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
-import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.start.ServerConfig
 import org.slf4j.LoggerFactory
 import java.io.File
 import java.nio.file.Files

@@ -1,5 +1,6 @@
-package net.barnflix.proxic
+package net.barnflix.proxic.start
 
+import net.barnflix.proxic.ForgeWorker
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.web.Readiness
 import net.barnflix.proxic.web.SystemStatus

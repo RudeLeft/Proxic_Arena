@@ -14,7 +14,6 @@ import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import net.barnflix.proxic.FreshDatabase
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.CSRF_COOKIE
 import net.barnflix.proxic.auth.CSRF_HEADER
@@ -22,6 +21,7 @@ import net.barnflix.proxic.auth.NoEmailYet
 import net.barnflix.proxic.auth.PasswordHasher
 import net.barnflix.proxic.auth.SESSION_COOKIE
 import net.barnflix.proxic.module
+import net.barnflix.proxic.start.ServerConfig
 import org.flywaydb.core.Flyway
 import org.flywaydb.core.api.MigrationVersion
 import org.junit.jupiter.api.Assumptions.assumeTrue

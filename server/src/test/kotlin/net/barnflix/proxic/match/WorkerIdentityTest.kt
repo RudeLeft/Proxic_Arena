@@ -1,8 +1,8 @@
 package net.barnflix.proxic.match
 
-import net.barnflix.proxic.BuildInfo
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.deck.DeckEntry
+import net.barnflix.proxic.start.BuildInfo
+import net.barnflix.proxic.start.ServerConfig
 import java.io.File
 import java.nio.file.Files
 import java.util.UUID

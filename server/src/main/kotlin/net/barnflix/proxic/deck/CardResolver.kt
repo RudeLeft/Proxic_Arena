@@ -11,8 +11,9 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.base.warnCoded
+import net.barnflix.proxic.start.BuildInfo
+import net.barnflix.proxic.start.ServerConfig
 import org.slf4j.LoggerFactory
 import java.io.File
 import java.util.UUID
@@ -117,7 +118,7 @@ class CardResolver(
         }
         val request =
             buildJsonObject {
-                put("protocolVersion", net.barnflix.proxic.BuildInfo.PROTOCOL_VERSION)
+                put("protocolVersion", BuildInfo.PROTOCOL_VERSION)
                 put("type", "BUILD_DECK")
                 put("messageId", UUID.randomUUID().toString())
                 put(
@@ -193,7 +194,7 @@ class CardResolver(
         if (jar.isNullOrBlank() || !File(jar).isFile) return null
         val request =
             buildJsonObject {
-                put("protocolVersion", net.barnflix.proxic.BuildInfo.PROTOCOL_VERSION)
+                put("protocolVersion", BuildInfo.PROTOCOL_VERSION)
                 put("type", "CARD_POOL")
                 put("messageId", UUID.randomUUID().toString())
             }
@@ -271,7 +272,7 @@ private fun resolveCardsRequest(
     messageId: String,
 ): JsonObject =
     buildJsonObject {
-        put("protocolVersion", net.barnflix.proxic.BuildInfo.PROTOCOL_VERSION)
+        put("protocolVersion", BuildInfo.PROTOCOL_VERSION)
         put("type", "RESOLVE_CARDS")
         put("messageId", messageId)
         put(

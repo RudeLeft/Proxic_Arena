@@ -1,7 +1,7 @@
 package net.barnflix.proxic.web
 
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.BuildInfo
+import net.barnflix.proxic.start.BuildInfo
 
 /**
  * Phase 1 infrastructure protocol only — no Magic concepts
