@@ -71,6 +71,9 @@ class ProxyPrints(
     ) {
         val stopped = AtomicBoolean(false)
 
+        /** Taken once: by its worker as it begins, or by a cancel while it still waits for one. */
+        val begun = AtomicBoolean(false)
+
         @Volatile var stage = PICTURES_STAGE
 
         @Volatile var done = 0
@@ -137,6 +140,7 @@ class ProxyPrints(
         val job = jobs[owner]?.takeIf { it.id == id } ?: return false
         if (job.running) {
             job.stopped.set(true)
+            if (job.begun.compareAndSet(false, true)) job.stage = CANCELLED
             job.future?.cancel(true)
         }
         return true
@@ -157,6 +161,7 @@ class ProxyPrints(
     }
 
     private fun run(job: Job) {
+        if (!job.begun.compareAndSet(false, true)) return
         try {
             val faces = job.proxies.distinctBy { it.printingId to it.face }
             job.total = faces.size
@@ -197,7 +202,8 @@ class ProxyPrints(
         } catch (e: InterruptedException) {
             Thread.currentThread().interrupt()
             job.stage = if (job.stopped.get()) CANCELLED else FAILED
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
+            // Out of memory too: a job left running would refuse the player every later one.
             if (job.stopped.get()) {
                 job.stage = CANCELLED
             } else {
@@ -240,7 +246,8 @@ class ProxyPrints(
         file: File,
         job: Job,
     ): Boolean {
-        val download = File(pictures, file.name + ".download")
+        // A name of its own: another player's job may be fetching the same printing.
+        val download = File(pictures, "${file.name}.${UUID.randomUUID()}.download")
         return try {
             fetch(url, download)
             stopIfAsked(job)

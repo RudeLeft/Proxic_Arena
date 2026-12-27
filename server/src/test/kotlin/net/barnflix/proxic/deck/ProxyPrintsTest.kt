@@ -28,10 +28,14 @@ class ProxyPrintsTest {
     private var gate: CountDownLatch? = null
     private val entered = CountDownLatch(1)
 
+    /** Done after a picture is written, given how many were asked for so far. */
+    private var written: (Int) -> Unit = {}
+
     /** The stand-in Scryfall: a drawn PNG for every address, nonsense for one with "bad" in it. */
     private val prints =
         ProxyPrints(temp) { url, into ->
-            asked += url
+            val nth = synchronized(asked) { asked.apply { add(url) }.size }
+            if ("memory" in url) throw OutOfMemoryError("a picture too large")
             gate?.let {
                 entered.countDown()
                 it.await()
@@ -42,6 +46,7 @@ class ProxyPrintsTest {
             } else {
                 ImageIO.write(BufferedImage(25, 35, BufferedImage.TYPE_INT_ARGB), "png", into)
             }
+            written(nth)
         }
 
     @AfterTest
@@ -202,5 +207,51 @@ class ProxyPrintsTest {
         // After a cancel, a new job starts.
         gate = null
         assertNotNull(prints.start(rude, "Deck", listOf(face("Next")), layoutOf(1)))
+    }
+
+    @Test
+    fun `a job cancelled while it still waits its turn ends, and the player can start another`() {
+        gate = CountDownLatch(1)
+        // Two at once for the whole server: these hold both places.
+        val busy =
+            listOf(pat, UUID.randomUUID()).map { player ->
+                player to prints.start(player, "Deck", listOf(face("Slow")), layoutOf(1))!!
+            }
+        val waiting = prints.start(rude, "Deck", listOf(face("Next")), layoutOf(1))!!
+        assertTrue(prints.cancel(rude, UUID.fromString(waiting.jobId)))
+        assertEquals(ProxyPrints.CANCELLED, prints.view(rude, UUID.fromString(waiting.jobId))!!.stage)
+        val next = prints.start(rude, "Deck", listOf(face("Next")), layoutOf(1))
+        assertNotNull(next, "their cancelled job is not in the way")
+        gate!!.countDown()
+        busy.forEach { (owner, job) -> assertEquals(ProxyPrints.READY, finished(owner, job.jobId).stage) }
+        assertEquals(ProxyPrints.READY, finished(rude, next.jobId).stage)
+        assertEquals(1, asked.count { "Next" in it }, "the cancelled one never began")
+    }
+
+    @Test
+    fun `a job that runs out of memory ends as failed`() {
+        val job = prints.start(rude, "Deck", listOf(face("memory")), layoutOf(1))!!
+        val ended = finished(rude, job.jobId)
+        assertEquals(ProxyPrints.FAILED, ended.stage)
+        assertEquals("The PDF could not be made. Try again.", ended.problem)
+    }
+
+    @Test
+    fun `two jobs fetching the same printing at once both have it`() {
+        val patDone = CountDownLatch(1)
+        val rudeWrote = CountDownLatch(1)
+        written = { nth ->
+            if (nth == 1) {
+                rudeWrote.countDown()
+                patDone.await()
+            }
+        }
+        val first = prints.start(rude, "Deck", listOf(face("Shared")), layoutOf(1))!!
+        assertTrue(rudeWrote.await(10, TimeUnit.SECONDS))
+        val second = prints.start(pat, "Deck", listOf(face("Shared")), layoutOf(1))!!
+        assertEquals(ProxyPrints.READY, finished(pat, second.jobId).stage)
+        patDone.countDown()
+        assertEquals(ProxyPrints.READY, finished(rude, first.jobId).stage)
+        assertEquals(2, asked.size, "each fetched it once: neither took the other's file away")
     }
 }
