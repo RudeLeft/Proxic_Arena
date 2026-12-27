@@ -23,8 +23,8 @@ Phase 12 (Battlefield Standardization) ran 2026-12-08 to 2026-12-22 and was
 accepted on 2026-12-22 with **1.119.0** (`docs/history/phases/phase-12/`).
 Phase 13 (the Deck Builder in Arena) ran 2026-12-23 to 2026-12-26 and was
 accepted on 2026-12-26 with **1.138.0** (`docs/history/phases/phase-13/`).
-**No phase is active**; Phase 15 (the full audit) is next, then Phase 14
-(Decision 174). How new work happens:
+**Phase 15 (the full audit) is LOCKED and ACTIVE** since 2026-12-26
+(`PHASE_15_FULL_AUDIT_LOCKED.md`, Decision 175); Phase 14 follows it. How new work happens:
 
 1. **Spec.** A short document in `docs/features/NNNN-name.md`: what the
    player sees, the tests that prove it, and any decisions for the owner.
@@ -346,7 +346,7 @@ accepted on 2026-12-26 with **1.138.0** (`docs/history/phases/phase-13/`).
 | 0297 | Phase 13, wider filters and deck columns on the Deck Builder (Decision 172) | **Built**, released in 1.137.0 (2026-12-26) | `docs/features/0297-wider-columns.md` |
 | 0298 | Phase 13, tidy-up and standards check 9 (Decision 173, Canvas 94) | **Built**, released in 1.138.0 (2026-12-26) | `docs/features/0298-tidy-up-9.md` |
 | Phase 14 | **Sound effects** -- the owner's sound-effects phase (sound effects only, no music), moved from 13 by Decision 136; its own paper when it starts. After Phase 15 (Decision 174) | Not started | — |
-| Phase 15 | **The full audit, refactor and security review** -- moved from 14 by Decision 136; it also takes Gate 10 (the owner's play-through) and the jump check by hand, the two items Phase 12 carried out (Decisions 96, 97, 129 and 136). The automatic jump tests keep running on every change. It takes the second tidy-up too, repeated until everything is covered (Decision 174) | Next; the owner is reading its draft plan, not approved | — |
+| Phase 15 | **The full audit, refactor and security review** -- moved from 14 by Decision 136; it also takes Gate 10 (the owner's play-through) and the jump check by hand, the two items Phase 12 carried out (Decisions 96, 97, 129 and 136). The automatic jump tests keep running on every change. It takes the second tidy-up too, repeated until everything is covered (Decision 174) | **LOCKED and ACTIVE** 2026-12-26 (owner: "i approve Draft 4, start the pilot"; Decision 175); the pilot, on the Hall of Champions, is running | `PHASE_15_FULL_AUDIT_LOCKED.md` |
 | Phase 12 | **Battlefield Standardization** -- one standard for the game screen's layers and input, look, words, clicks and choices, casting and the stack, card information, and (Decision 129) the pages; every card and ability accounted for (400 behaviour groups, 385 checked by machine and by eye, 15 settled by the owner). From the owner's master prompt | **Done** -- accepted 2026-12-22 (Decision 129), in 1.119.0; Gates 1-9 passed, Gate 10 and the hand jump check moved to Phase 15 (Decision 136) | `docs/history/phases/phase-12/` |
 | Phase 11 | **Efficiency: net code, loading and redraw** — the screen redraws only what changed, the game sends only what changed, every page (admin included) loads as fast as it can, checked in Chrome, Edge, Firefox and Safari; catch-up after a stall, a hard pause while a player is away, and the Phase 10 leftovers. From the owner | **Done** — accepted 2026-11-29 (exit gate: what was not met); steps 1-4 in 1.76.0, the rest in 1.77.0 (released 2026-11-29) | `docs/history/phases/phase-11/` |
 | Phase 10 | **Animation polish and graphical improvements** — nothing on the battlefield jumps: every card that changes place, side or form moves there so you can follow it (defeated, exiled, stolen, transformed, merged, board wipes, attacks and blocks); one animation at a time, each with an animated canvas the owner approves | **Done** — accepted 2026-11-19, in 1.73.0 | `docs/history/phases/phase-10/` |

@@ -181,8 +181,9 @@ specified and approved, is `ROADMAP.md`.
 Deck Builder in Arena ran 2026-12-23 to 2026-12-26 -- the Windows Deck
 Builder rebuilt as Arena's own page, with every Magic card, live search,
 saving, statistics, decklists and proxy printing. The owner accepted it on
-2026-12-26 (Decision 174). No phase is active; next is Phase 15, the full
-audit, then Phase 14, sound effects.
+2026-12-26 (Decision 174). **Phase 15, the full audit, is locked and
+active** since then (`PHASE_15_FULL_AUDIT_LOCKED.md`); Phase 14, sound
+effects, follows.
 
 **Phase 12 is complete** (`docs/history/phases/phase-12/`, 1.119.0):
 Battlefield Standardization ran 2026-12-08 to 2026-12-22 -- one standard
@@ -625,6 +626,7 @@ frontend/                  React + Vite — board is DOM + SVG
 protocol/                  shared fixtures (four messages, test decks, delta boards, recorded Lab games)
 database/                  see its README — migrations are NOT here
 config/                    detekt configuration
+PHASE_15_FULL_AUDIT_LOCKED.md   the active phase's paper
 docs/
   architecture/            how the game works today (kept current)
   features/                one spec per feature; template in README.md

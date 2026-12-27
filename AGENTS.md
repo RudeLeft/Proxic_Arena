@@ -80,9 +80,11 @@ owner 2026-12-22 (Decision 129 Q1), version 1.119.0, Gates 1-9 passed
 its live files went). **Phase 13 (the Deck Builder in Arena) is COMPLETE**:
 accepted by the owner 2026-12-26 (Decision 174), version 1.138.0, with two
 loading targets missed and accepted
-(`docs/history/phases/phase-13/PHASE_13_EXIT_GATE.md`). **No phase is
-active.** Next is Phase 15 (the full audit, refactor and security review),
-once the owner approves its plan; it also takes the second tidy-up
+(`docs/history/phases/phase-13/PHASE_13_EXIT_GATE.md`). **Phase 15 (the
+full audit, refactor and security review) is LOCKED and ACTIVE** since
+2026-12-26 (Decision 175): `PHASE_15_FULL_AUDIT_LOCKED.md`. A pilot on the
+Hall of Champions comes first, and the full read only once the owner has
+seen its results. It also takes the second tidy-up
 (Decision 174), Gate 10, the owner's play-through, and the jump check by
 hand (Decisions 96, 97, 129 and 136). Phase 14 (sound effects) follows it.
 The automatic jump tests keep running on every change. Phase 12's

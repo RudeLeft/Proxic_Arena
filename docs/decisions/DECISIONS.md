@@ -7,7 +7,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 175; Canvas 95 (`docs/decisions/CANVAS_INDEX.md`); spec 0299 (`ROADMAP.md`).
+**Next free numbers:** Decision 176; Canvas 95 (`docs/decisions/CANVAS_INDEX.md`); spec 0299 (`ROADMAP.md`).
 
 ---
 
@@ -813,3 +813,15 @@ Spec 0298.
   covered.
 
 Phase 15 is not approved or started: its plan is a draft the owner is reading.
+
+## Decision 175 — Phase 15's plan is approved, the pilot first
+
+**Owner, 2026-12-26, in chat:** "i approve Draft 4, start the pilot". The plan is `PHASE_15_FULL_AUDIT_LOCKED.md`.
+
+- **Pilot first:** one small area (the Hall of Champions) through the whole process, with the time and usage it took. The
+  owner then approves the full read, narrows it or changes the method.
+- **Old papers** (by prompt, "Remove them after copying"): what still applies in finished phase papers, approved specs and
+  these decisions is copied into the current guides, then the papers are removed, the final list approved by the owner
+  first. Until that step (Epic 8) PHASE-002 stands: `docs/history/` is not edited.
+- **The closing run** (by prompt, "Retry if proven outside"): a second run counts only when the failure is shown to come
+  from outside the project and the owner agrees.
