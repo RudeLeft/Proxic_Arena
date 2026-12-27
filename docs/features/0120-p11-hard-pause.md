@@ -250,7 +250,7 @@ The owner chose "count it as a drop" (Amendment 1).
   go to `MatchPauses`; CAUGHT_UP to `SeatLinks.caughtUp`. The match socket no
   longer reads the lobby's presence. *(As of 2026-11-28, a documentation
   check: the player connection's pings and its CAUGHT_UP moved from
-  `MatchSocket` to `match/PlayerOpen.kt` with spec 0122, 270e4431.)*
+  `MatchSocket` to `match/socket/PlayerOpen.kt` with spec 0122, 270e4431.)*
 - `MatchWorker.hold` sends nothing to a worker that has gone (a game over:
   its players' connections close after it).
 - **Page** (`frontend/src/`): `match.ts`: `paused` (by seat: `key`, the

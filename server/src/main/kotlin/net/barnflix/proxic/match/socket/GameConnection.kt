@@ -1,4 +1,4 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.socket
 
 import io.ktor.websocket.CloseReason
 import io.ktor.websocket.close
@@ -10,6 +10,14 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import net.barnflix.proxic.base.warnCoded
+import net.barnflix.proxic.match.MatchRuntime
+import net.barnflix.proxic.match.awayEndMessage
+import net.barnflix.proxic.match.concede
+import net.barnflix.proxic.match.concedeAcceptedMessage
+import net.barnflix.proxic.match.concedeRefusedMessage
+import net.barnflix.proxic.match.endForAway
+import net.barnflix.proxic.match.reportsClosed
+import net.barnflix.proxic.match.search
 import net.barnflix.proxic.match.worker.DecisionRefusal
 import java.util.UUID
 

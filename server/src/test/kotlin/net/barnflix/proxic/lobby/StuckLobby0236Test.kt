@@ -15,7 +15,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import net.barnflix.proxic.auth.accounts.AccountStatus
 import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.auth.accounts.User
-import net.barnflix.proxic.match.StuckSocketWireTest
+import net.barnflix.proxic.match.socket.StuckSocketWireTest
 import java.io.DataInputStream
 import java.util.UUID
 import java.util.concurrent.CopyOnWriteArrayList

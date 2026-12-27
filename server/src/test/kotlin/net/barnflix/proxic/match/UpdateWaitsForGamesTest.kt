@@ -10,6 +10,7 @@ import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.depot.DeckSharing
 import net.barnflix.proxic.findByName
+import net.barnflix.proxic.match.socket.MatchHub
 import net.barnflix.proxic.match.worker.ImpostorWorker
 import net.barnflix.proxic.match.worker.WorkerStart
 import net.barnflix.proxic.room.DeckCheck

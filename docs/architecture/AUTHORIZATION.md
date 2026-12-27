@@ -77,9 +77,9 @@ real server).
 | `GET /api/voice/faces/{id}` (spec 0155) | any signed-in user |
 | `GET`, `POST`, `DELETE /api/voice/link`, `GET /api/voice/link/back`, `GET /api/voice/link/face`, `POST /api/voice/move` (spec 0156) | the signed-in user, for their own Discord link and their own move only; the return from Discord also checks its one-use state, tied to that player and session (`discord/DiscordLinkRoutes.kt`, `DiscordLinking`) |
 | `GET /ws/user` | any signed-in user |
-| `GET /ws/matches/{matchId}` | a signed-in player seated in that match; anyone else signed in may watch it while it is running here (specs 0047, 0067); otherwise closed `VIOLATED_POLICY` "not a participant" (`match/MatchSocket.kt`) |
-| `GET /ws/matches/current` | spec 0122: a signed-in user, for the game they are seated in now (`MatchStore.activeMatchOf`), as the id route gives it to that seat; no such game: closed `4003` "no game" (`match/EarlyMatchSockets.kt`) |
-| `GET /ws/matches/watch/{roomId}` | spec 0122: a signed-in user who is NOT a player of that room's game, the public view while it may be watched (`mayWatch`); a player of it, an unknown room or no watchable game: closed `4003` "no game", nothing sent; a game that just ended there: told its end (`match/EarlyMatchSockets.kt`) |
+| `GET /ws/matches/{matchId}` | a signed-in player seated in that match; anyone else signed in may watch it while it is running here (specs 0047, 0067); otherwise closed `VIOLATED_POLICY` "not a participant" (`match/socket/MatchSocket.kt`) |
+| `GET /ws/matches/current` | spec 0122: a signed-in user, for the game they are seated in now (`MatchStore.activeMatchOf`), as the id route gives it to that seat; no such game: closed `4003` "no game" (`match/socket/EarlyMatchSockets.kt`) |
+| `GET /ws/matches/watch/{roomId}` | spec 0122: a signed-in user who is NOT a player of that room's game, the public view while it may be watched (`mayWatch`); a player of it, an unknown room or no watchable game: closed `4003` "no game", nothing sent; a game that just ended there: told its end (`match/socket/EarlyMatchSockets.kt`) |
 
 Two decisions shape this table:
 
@@ -183,7 +183,7 @@ Where a later phase would attach, and what already exists for it:
 - **Per-match authorization.** Built in Phase 6: seat and priority
   rules belong to the match, not to the role. The game socket finds
   the caller's seat from the match's participants, never from the
-  client (`match/MatchSocket.kt`); see `MATCH_RUNTIME.md`.
+  client (`match/socket/MatchSocket.kt`); see `MATCH_RUNTIME.md`.
 - **Hidden information** (Phase 6, and AGENTS.md). Authorization here
   is about endpoints; a player seeing only their own hand is a
   separate guarantee enforced where state is serialized, not by a

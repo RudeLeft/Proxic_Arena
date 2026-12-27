@@ -1,4 +1,4 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.socket
 
 import io.ktor.websocket.Frame
 import kotlinx.coroutines.channels.Channel

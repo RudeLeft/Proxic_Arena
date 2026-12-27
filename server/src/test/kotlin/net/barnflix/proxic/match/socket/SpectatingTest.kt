@@ -1,4 +1,4 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.socket
 
 import io.ktor.websocket.CloseReason
 import io.ktor.websocket.Frame
@@ -11,6 +11,12 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import net.barnflix.proxic.match.LiveMatch
+import net.barnflix.proxic.match.Match
+import net.barnflix.proxic.match.MatchAssets
+import net.barnflix.proxic.match.MatchParticipant
+import net.barnflix.proxic.match.MatchStatus
+import net.barnflix.proxic.match.SERVER_RESTARTED
 import net.barnflix.proxic.match.worker.GameOutcome
 import net.barnflix.proxic.match.worker.MatchWorker
 import net.barnflix.proxic.start.ServerConfig

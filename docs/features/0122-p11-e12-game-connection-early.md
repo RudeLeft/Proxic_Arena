@@ -70,7 +70,7 @@ Why (a):
 
 The cost of (a): two socket addresses, each a thin front on the existing handler, documented in `docs/architecture/AUTHORIZATION.md`, `docs/architecture/MATCH_PROTOCOL.md` and `protocol/README.md`.
 
-### Server (`match/MatchSocket.kt`)
+### Server (`match/socket/MatchSocket.kt`)
 
 1. **`/ws/matches/current`.** Authenticated as today (`socketPrincipal`). It resolves `matches.activeMatchOf(userId)`, then runs **exactly** the `{matchId}` handler for that match as a player connection: the seat, the 2 s / 5 s pings (`Limits.MATCH_PING_MS`, `MATCH_PONG_WAIT_MS`), the per-connection queue (0119), the delta history (0117), the hello first, then the board, then the waiting question, and `SeatLinks` (0120). The resolved game is named in `MATCH_HELLO.matchId`, as today. With no game, it closes with **4003 "no game"**: a new code, private to Proxic, listed in `protocol/README.md` beside 4000-4002.
 2. **`/ws/matches/watch/{roomId}`.** It resolves the room's game as `MatchRoutes.kt`'s `watchRoute` does (the room, its host's active match in that room, `mayWatch`), then runs the spectator path (`spectate`) for it: the public view only. A caller **seated** in that game is never given their seat here: it closes 4003, as `/api/matches/watch/{roomId}` answers 409 "This is your own game". No watchable game also closes 4003. A game that just ended is told its end, as today (`toldTheEnd`).
@@ -168,7 +168,7 @@ WebKit 2370, headless, 1920x1080.
 
 **What was built** (SOURCE):
 
-- Server, `match/EarlyMatchSockets.kt` (new): `/ws/matches/current` and
+- Server, `match/socket/EarlyMatchSockets.kt` (new): `/ws/matches/current` and
   `/ws/matches/watch/{roomId}`, mounted by `matchSocket` ahead of the id route.
   `/current` asks `MatchStore.activeMatchOf` (off the event loop, as the session
   check) and runs `player` with no resume; the watch address finds the room's
@@ -176,7 +176,7 @@ WebKit 2370, headless, 1920x1080.
   no game, an unknown room, a game not yet watchable, and the caller's own game on
   the watch address (nothing is sent before the close). A room whose game just
   ended is told the end: `SpectatorEndings.lastIn(roomId)` and `toldTheEnd(matchId)`.
-- `match/PlayerOpen.kt` (new): the id route's player connection, lifted out of
+- `match/socket/PlayerOpen.kt` (new): the id route's player connection, lifted out of
   `matchSocket` unchanged as `player(PlayerOpen, ...)` with `listen` and `resync`,
   so both routes run the same code (detekt's file-size rule split it out).
 - Page, `early.ts`: `openEarlyGame` beside "who am I" for a page whose

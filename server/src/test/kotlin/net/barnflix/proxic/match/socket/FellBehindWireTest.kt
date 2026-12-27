@@ -1,4 +1,4 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.socket
 
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
@@ -13,8 +13,8 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import net.barnflix.proxic.match.StuckSocketWireTest.Companion.open
-import net.barnflix.proxic.match.StuckSocketWireTest.Companion.readFrame
+import net.barnflix.proxic.match.socket.StuckSocketWireTest.Companion.open
+import net.barnflix.proxic.match.socket.StuckSocketWireTest.Companion.readFrame
 import java.io.DataInputStream
 import java.io.IOException
 import java.util.UUID

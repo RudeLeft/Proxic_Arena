@@ -1,4 +1,4 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.socket
 
 import io.ktor.websocket.CloseReason
 import kotlinx.coroutines.CoroutineScope

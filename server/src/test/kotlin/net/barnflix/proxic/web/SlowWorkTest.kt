@@ -136,6 +136,6 @@ class SlowWorkTest {
         val lobby = File(main, "lobby/LobbyService.kt").readText()
         assertTrue("        slowWork {\n            val connection = LobbyConnection(" in lobby)
         assertTrue("= slowWork { act(type, message) }" in lobby)
-        assertTrue("slowWork { matches.find(id) }" in File(main, "match/MatchSocket.kt").readText())
+        assertTrue("slowWork { matches.find(id) }" in File(main, "match/socket/MatchSocket.kt").readText())
     }
 }

@@ -13,8 +13,8 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import net.barnflix.proxic.match.MatchHub
-import net.barnflix.proxic.match.snapshotMessage
+import net.barnflix.proxic.match.socket.MatchHub
+import net.barnflix.proxic.match.socket.snapshotMessage
 import java.util.UUID
 import kotlin.random.Random
 import kotlin.test.Test

@@ -5,6 +5,7 @@ import net.barnflix.proxic.base.errorCoded
 import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.match.records.MatchRecords
 import net.barnflix.proxic.match.records.PlayerNumbers
+import net.barnflix.proxic.match.socket.SpectatorsTold
 import net.barnflix.proxic.match.worker.GameOutcome
 import net.barnflix.proxic.room.RoomAnnouncer
 import net.barnflix.proxic.room.RoomService

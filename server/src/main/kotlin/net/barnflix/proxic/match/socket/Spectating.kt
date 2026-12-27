@@ -1,4 +1,4 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.socket
 
 import io.ktor.websocket.CloseReason
 import io.ktor.websocket.Frame
@@ -8,6 +8,14 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import net.barnflix.proxic.match.LiveMatch
+import net.barnflix.proxic.match.Match
+import net.barnflix.proxic.match.MatchAssets
+import net.barnflix.proxic.match.MatchRuntime
+import net.barnflix.proxic.match.MatchStatus
+import net.barnflix.proxic.match.PUBLIC_SEAT
+import net.barnflix.proxic.match.SeatPlayLogs
+import net.barnflix.proxic.match.watchingMessage
 import net.barnflix.proxic.match.worker.GameOutcome
 import net.barnflix.proxic.start.BuildInfo
 import org.slf4j.LoggerFactory

@@ -4,6 +4,8 @@ import io.ktor.websocket.readText
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
+import net.barnflix.proxic.match.socket.Connection
+import net.barnflix.proxic.match.socket.SendQueue
 import net.barnflix.proxic.match.worker.DecisionOption
 import net.barnflix.proxic.match.worker.DecisionRefusal
 import net.barnflix.proxic.match.worker.DecisionRequest

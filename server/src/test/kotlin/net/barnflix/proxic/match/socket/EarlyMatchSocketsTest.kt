@@ -1,4 +1,4 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.socket
 
 import io.ktor.server.application.install
 import io.ktor.server.engine.embeddedServer
@@ -22,6 +22,12 @@ import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.depot.DeckSharing
 import net.barnflix.proxic.findByName
+import net.barnflix.proxic.match.LaunchResult
+import net.barnflix.proxic.match.Match
+import net.barnflix.proxic.match.MatchLauncher
+import net.barnflix.proxic.match.MatchRuntime
+import net.barnflix.proxic.match.MatchStatus
+import net.barnflix.proxic.match.PUBLIC_SEAT
 import net.barnflix.proxic.match.records.MatchStore
 import net.barnflix.proxic.match.worker.GameOutcome
 import net.barnflix.proxic.match.worker.ImpostorWorker

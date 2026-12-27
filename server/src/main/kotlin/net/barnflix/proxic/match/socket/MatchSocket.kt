@@ -1,4 +1,4 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.socket
 
 import io.ktor.server.routing.Route
 import io.ktor.server.websocket.webSocket
@@ -6,6 +6,7 @@ import io.ktor.websocket.CloseReason
 import io.ktor.websocket.close
 import net.barnflix.proxic.auth.signin.Sessions
 import net.barnflix.proxic.auth.signin.socketPrincipal
+import net.barnflix.proxic.match.MatchRuntime
 import net.barnflix.proxic.match.records.MatchStore
 import net.barnflix.proxic.start.ServerConfig
 import net.barnflix.proxic.web.slowWork

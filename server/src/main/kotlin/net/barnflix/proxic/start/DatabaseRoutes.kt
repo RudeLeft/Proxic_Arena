@@ -43,10 +43,10 @@ import net.barnflix.proxic.match.MatchRuntime
 import net.barnflix.proxic.match.TestDeals
 import net.barnflix.proxic.match.board.matchHubFor
 import net.barnflix.proxic.match.matchRoutes
-import net.barnflix.proxic.match.matchSocket
 import net.barnflix.proxic.match.records.MatchRecovery
 import net.barnflix.proxic.match.records.MatchStore
-import net.barnflix.proxic.match.spectatableRoom
+import net.barnflix.proxic.match.socket.matchSocket
+import net.barnflix.proxic.match.socket.spectatableRoom
 import net.barnflix.proxic.match.testDealRoute
 import net.barnflix.proxic.report.Reports
 import net.barnflix.proxic.report.reportRoutes

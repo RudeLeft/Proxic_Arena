@@ -10,10 +10,10 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.longOrNull
 import net.barnflix.proxic.base.warnCoded
-import net.barnflix.proxic.match.Connection
-import net.barnflix.proxic.match.MatchHub
-import net.barnflix.proxic.match.ResumePoint
-import net.barnflix.proxic.match.snapshotMessage
+import net.barnflix.proxic.match.socket.Connection
+import net.barnflix.proxic.match.socket.MatchHub
+import net.barnflix.proxic.match.socket.ResumePoint
+import net.barnflix.proxic.match.socket.snapshotMessage
 import net.barnflix.proxic.start.ServerConfig
 
 // P11-D3 (2026-11-22) -- history sent once; P11-D4 (spec 0117, 2026-11-23)

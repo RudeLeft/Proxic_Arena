@@ -85,7 +85,7 @@ caller's own game on the watch address -- the connection closes **`4003`
 "no game"**; a room whose game just ended is told the end (`MATCH_ENDED`)
 and closed normally, as on the id route. `resume` is never read on either: a
 fresh page asks for nothing (0119), and reconnects use `/ws/matches/{matchId}`.
-Both live in `match/EarlyMatchSockets.kt`. The page applies nothing from an
+Both live in `match/socket/EarlyMatchSockets.kt`. The page applies nothing from an
 early connection until its `MATCH_HELLO` (or `MATCH_ENDED`) names the page's
 game; for any other game, or a close before one, it opens its own id-route
 connection at once and closes the early one once its own is open.

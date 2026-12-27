@@ -16,7 +16,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import net.barnflix.proxic.base.LogContext
 import net.barnflix.proxic.lobby.LobbySocketHandler
-import net.barnflix.proxic.match.fellBehind
+import net.barnflix.proxic.match.socket.fellBehind
 import net.barnflix.proxic.start.BuildInfo
 import net.barnflix.proxic.start.ServerConfig
 import java.util.UUID

@@ -13,6 +13,7 @@ import net.barnflix.proxic.auth.accounts.EmailAddresses
 import net.barnflix.proxic.auth.mail.MailSettings
 import net.barnflix.proxic.auth.mail.mailerFor
 import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.match.socket.MatchHub
 
 // "Update coming" and the watch for a new release.
 
@@ -70,7 +71,7 @@ internal fun Route.startUpdateWatch(
     database: Database,
     hold: UpdateWaiting,
     runtime: net.barnflix.proxic.match.MatchRuntime,
-    hub: net.barnflix.proxic.match.MatchHub,
+    hub: MatchHub,
 ): UpdateDesk {
     net.barnflix.proxic.match.stopMatchesWithServer(
         this,
