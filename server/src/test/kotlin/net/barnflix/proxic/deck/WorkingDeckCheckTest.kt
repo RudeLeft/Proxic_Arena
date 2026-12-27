@@ -263,6 +263,30 @@ class WorkingDeckCheckTest {
     }
 
     @Test
+    fun `a sideboard Put in Deck Depot leaves out is no change to the deck`() {
+        val main = (1 until 16).map { line(it) }
+        val rules = rules(cards.map { it.first })
+        val check = WorkingDeckCheck(dataSource) { rules }
+        val desk =
+            WorkingDesk(dataSource, WorkingDeckPut(dataSource, checker("words"), null, deckCheck = check), null, check)
+        val id = working(main + line(0, quantity = 3, sideboard = true))
+        WorkingDeckTabs(dataSource).open(rude, listOf(id))
+        assertIs<PutResult.Put>(runBlocking { desk.depot.put(rude, id, update = false, name = null) })
+
+        fun counted() =
+            runBlocking { desk.view(rude, id)!!.changed } to
+                desk.decks
+                    .list(rude)
+                    .single()
+                    .changed
+        assertEquals(0 to 0, counted(), "the three cards left out are no change")
+        val put = decks.get(rude, id)!!
+        assertEquals(16, put.lines.size, "the working deck keeps its sideboard")
+        assertIs<SaveResult.Saved>(decks.save(rude, id, put.revision, put.lines + line(0, quantity = 1)))
+        assertEquals(1 to 1, counted())
+    }
+
+    @Test
     fun `two copies of a legendary creature only warn, and meld, tokens, Roles and Specialize are brought`() {
         val krenko = printingOf("Krenko, Mob Boss")
         val bruna = printingOf("Bruna, the Fading Light", "emn")

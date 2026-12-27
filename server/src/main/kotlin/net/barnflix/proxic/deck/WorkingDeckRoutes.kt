@@ -15,7 +15,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.ErrorWords
-import net.barnflix.proxic.PRINCIPAL_KEY
 import net.barnflix.proxic.cards.DeckFormat
 import net.barnflix.proxic.cards.Formats
 import net.barnflix.proxic.hall.DeckRecords
@@ -24,9 +23,8 @@ import net.barnflix.proxic.respondError
 import java.util.UUID
 import javax.sql.DataSource
 
-// Spec 0272 (Phase 13 P13-03) -- the Deck Builder's working decks, and Deck
-// Depot's Edit and Edit a copy. Every signed-in player since Gate A (Decision
-// 158); each sees and changes only their own working decks.
+// The Deck Builder's working decks, and Deck Depot's Edit and Edit a copy. Any
+// signed-in player; each sees and changes only their own.
 //
 //   GET    /api/working-decks                 the player's working decks
 //   POST   /api/working-decks                 a new one ("New Deck", or the next free name)
@@ -138,7 +136,7 @@ fun Route.workingDeckRoutes(
     hall: HallCache?,
     check: WorkingDeckCheck,
 ) {
-    val desk = WorkingDesk(dataSource, depot, hall)
+    val desk = WorkingDesk(dataSource, depot, hall, check)
     route("/working-decks") {
         listRoutes(desk)
         tabRoutes(desk)
@@ -165,8 +163,9 @@ internal class WorkingDesk(
     val dataSource: DataSource,
     val depot: WorkingDeckPut,
     val hall: HallCache?,
+    check: WorkingDeckCheck,
 ) {
-    val decks = WorkingDecks(dataSource)
+    val decks = WorkingDecks(dataSource, check::kept)
     val tabs = WorkingDeckTabs(dataSource)
     val columns = ListColumns(dataSource)
     val formats = DeckFormats(dataSource)
@@ -177,16 +176,15 @@ internal class WorkingDesk(
         id: UUID,
     ): WorkingDeckView? =
         withContext(Dispatchers.IO) {
-            val deck = decks.get(owner, id) ?: return@withContext null
+            val (deck, changed) = decks.getWithChanged(owner, id) ?: return@withContext null
             val origin = deck.originDeckId?.let { originOf(it, owner) }
-            val was = deck.originDeckId?.let { o -> dataSource.connection.use { WorkingDecks.depotLines(it, o) } }
             WorkingDeckView(
                 deck.id.toString(),
                 deck.displayName,
                 deck.revision,
                 deck.lines,
                 origin,
-                was?.let { WorkingDecks.changed(it, deck.lines) } ?: 0,
+                changed,
                 depot.waits(deck.lines),
                 deck.format?.let(Formats::of),
                 deck.tokens,
@@ -213,24 +211,24 @@ internal class WorkingDesk(
 private fun Route.listRoutes(desk: WorkingDesk) {
     val decks = desk.decks
     get {
-        val owner = player()
+        val owner = callerId()
         call.respond(WorkingDeckList(withContext(Dispatchers.IO) { decks.list(owner) }))
     }
 
     post {
-        val owner = player()
+        val owner = callerId()
         val id = withContext(Dispatchers.IO) { decks.create(owner) }
         call.respond(desk.view(owner, id)!!)
     }
 
     get("/{id}") {
-        val owner = player()
+        val owner = callerId()
         val found = pathId()?.let { desk.view(owner, it) } ?: return@get notFound()
         call.respond(found)
     }
 
     delete("/{id}") {
-        val owner = player()
+        val owner = callerId()
         val gone = pathId()?.let { withContext(Dispatchers.IO) { decks.delete(owner, it) } } ?: false
         if (!gone) return@delete notFound()
         call.respond(HttpStatusCode.NoContent)
@@ -241,7 +239,7 @@ private fun Route.saveRoutes(desk: WorkingDesk) {
     val decks = desk.decks
 
     put("/{id}/lines") {
-        val owner = player()
+        val owner = callerId()
         val id = pathId() ?: return@put notFound()
         val body = runCatching { call.receive<SaveLinesRequest>() }.getOrNull()
         val lines = body?.lines?.takeIf { valid(it) }
@@ -273,7 +271,7 @@ private fun Route.saveRoutes(desk: WorkingDesk) {
     }
 
     put("/{id}/name") {
-        val owner = player()
+        val owner = callerId()
         val id = pathId() ?: return@put notFound()
         val name =
             runCatching { call.receive<WorkingNameRequest>() }.getOrNull()?.let { DeckNames.typed(it.displayName) }
@@ -292,7 +290,7 @@ private fun Route.saveRoutes(desk: WorkingDesk) {
 
 private fun Route.putRoute(desk: WorkingDesk) {
     post("/{id}/put") {
-        val owner = player()
+        val owner = callerId()
         val id = pathId() ?: return@post notFound()
         val body = runCatching { call.receive<PutRequest>() }.getOrNull() ?: PutRequest()
         val name =
@@ -346,7 +344,7 @@ data class CheckRequest(
 private fun Route.editRoute(desk: WorkingDesk) {
     val authorization = DeckAuthorization(desk.dataSource)
     post("/decks/{deckId}/edit") {
-        val owner = player()
+        val owner = callerId()
         val deckId = deckIdOrNull() ?: return@post notFound()
         val made =
             withContext(Dispatchers.IO) {
@@ -359,9 +357,6 @@ private fun Route.editRoute(desk: WorkingDesk) {
         call.respond(EditedView(made.toString()))
     }
 }
-
-/** The signed-in caller: every player since Gate A (Decision 158); the /api gate refuses anybody signed out. */
-internal fun RoutingContext.player(): UUID = call.attributes[PRINCIPAL_KEY].user.userId
 
 /** The {id} in the address; null when it is no id. */
 internal fun RoutingContext.pathId(): UUID? =

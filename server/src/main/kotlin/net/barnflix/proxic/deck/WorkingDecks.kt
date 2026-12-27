@@ -89,43 +89,58 @@ internal class WorkingHead(
 
 class WorkingDecks(
     private val dataSource: DataSource,
+    /** A deck's lines as Put in Deck Depot would keep them ([WorkingDeckCheck.kept]). */
+    private val kept: (List<WorkingLine>) -> List<WorkingLine> = { it },
 ) {
+    /** A working deck with the count of its cards changed since it was put in Deck Depot (0 when it never was). */
+    fun getWithChanged(
+        owner: UUID,
+        id: UUID,
+    ): Pair<WorkingDeck, Int>? {
+        val (deck, depot) =
+            dataSource.connection.use { c ->
+                val deck = read(c, owner, id) ?: return null
+                deck to deck.originDeckId?.let { depotLines(c, it) }
+            }
+        return deck to (depot?.let { changed(it, kept(deck.lines)) } ?: 0)
+    }
+
     fun list(owner: UUID): List<WorkingDeckSummary> =
-        dataSource.connection.use { c ->
-            c
-                .prepareStatement(
-                    """
-                    SELECT w.working_deck_id, w.display_name, w.updated_at,
-                           coalesce((SELECT sum(quantity) FROM working_deck_line l
-                                      WHERE l.working_deck_id = w.working_deck_id AND NOT l.sideboard), 0),
-                           w.tab_position, w.origin_deck_id
-                      FROM working_deck w WHERE w.owner_user_id = ?
-                     ORDER BY lower(w.display_name)
-                    """.trimIndent(),
-                ).use { s ->
-                    s.setObject(1, owner)
-                    s.executeQuery().use { r ->
-                        buildList {
-                            while (r.next()) {
-                                val id = r.getObject(1) as UUID
-                                val tab = (r.getObject(5) as Number?)?.toInt()
-                                val origin = r.getObject(6) as UUID?
-                                add(
-                                    WorkingDeckSummary(
-                                        id.toString(),
-                                        r.getString(2),
-                                        r.getInt(4),
-                                        r.getTimestamp(3).toInstant().toString(),
-                                        tab,
-                                        origin != null,
-                                        if (tab == null || origin == null) 0 else changedSince(c, owner, id, origin),
-                                    ),
-                                )
+        dataSource.connection
+            .use { c ->
+                c
+                    .prepareStatement(
+                        """
+                        SELECT w.working_deck_id, w.display_name, w.updated_at,
+                               coalesce((SELECT sum(quantity) FROM working_deck_line l
+                                          WHERE l.working_deck_id = w.working_deck_id AND NOT l.sideboard), 0),
+                               w.tab_position, w.origin_deck_id
+                          FROM working_deck w WHERE w.owner_user_id = ?
+                         ORDER BY lower(w.display_name)
+                        """.trimIndent(),
+                    ).use { s ->
+                        s.setObject(1, owner)
+                        s.executeQuery().use { r ->
+                            buildList {
+                                while (r.next()) {
+                                    add(
+                                        WorkingDeckSummary(
+                                            r.getObject(1).toString(),
+                                            r.getString(2),
+                                            r.getInt(4),
+                                            r.getTimestamp(3).toInstant().toString(),
+                                            (r.getObject(5) as Number?)?.toInt(),
+                                            r.getObject(6) != null,
+                                        ),
+                                    )
+                                }
                             }
                         }
                     }
-                }
-        }
+            }.map { deck ->
+                if (deck.tab == null || !deck.inDepot) return@map deck
+                deck.copy(changed = getWithChanged(owner, UUID.fromString(deck.workingDeckId))?.second ?: 0)
+            }
 
     /** A new, empty working deck named "New Deck" (or the next free name). */
     fun create(owner: UUID): UUID =
@@ -304,13 +319,6 @@ class WorkingDecks(
             TokenPictures.write(c, id, head.tokens)
             return id
         }
-
-        fun changedSince(
-            c: Connection,
-            owner: UUID,
-            id: UUID,
-            origin: UUID,
-        ): Int = read(c, owner, id)?.let { changed(depotLines(c, origin), it.lines) } ?: 0
 
         /** The working deck made from Depot deck [deckId], if any. */
         fun workingOf(

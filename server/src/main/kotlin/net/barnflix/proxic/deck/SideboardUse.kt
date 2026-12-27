@@ -48,12 +48,18 @@ internal fun sideboardUnused(
     deck: ParsedDeck,
     resolutions: Map<String, CardResolution>,
 ): Boolean {
-    if (deck.sideboard.isEmpty()) return false
     if (resolutions.values.any { it.status == CardResolution.Status.UNAVAILABLE }) return false
-    val mainUses = deck.entries.any { resolutions[it.resolutionKey]?.sideboard == CardResolution.USES_SIDEBOARD }
-    val companion = deck.sideboard.any { resolutions[it.resolutionKey]?.sideboard == CardResolution.COMPANION }
-    return !mainUses && !companion
+    return sideboardUnused(deck) { resolutions[it.resolutionKey]?.sideboard }
 }
+
+/** The rule itself; [use] is what a line's card does with a sideboard (USES, COMPANION or null). */
+internal fun sideboardUnused(
+    deck: ParsedDeck,
+    use: (DeckEntry) -> String?,
+): Boolean =
+    deck.sideboard.isNotEmpty() &&
+        deck.entries.none { use(it) == CardResolution.USES_SIDEBOARD } &&
+        deck.sideboard.none { use(it) == CardResolution.COMPANION }
 
 /**
  * Spec 0215 -- the names (front faces and the faces they turn to, lowercase)

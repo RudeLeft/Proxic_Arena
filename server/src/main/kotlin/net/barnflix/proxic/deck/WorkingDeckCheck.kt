@@ -133,17 +133,26 @@ class WorkingDeckCheck(
         tokens: List<WorkingLine>,
     ): List<Brought> = BroughtCards.of(cards.forLines(lines).filterNotNull(), cards, tokens)
 
+    /** [lines] as Put in Deck Depot would keep them: without a sideboard nothing uses. All, when nothing can say. */
+    fun kept(lines: List<WorkingLine>): List<WorkingLine> {
+        if (lines.none { it.sideboard }) return lines
+        val pool = rules()?.let(DeckPool::of) ?: return lines
+        return if (sideboardUnused(WorkingDeckPut.parsed(lines), pool)) lines.filter { !it.sideboard } else lines
+    }
+
     companion object {
+        private fun sideboardUnused(
+            deck: ParsedDeck,
+            pool: DeckPool,
+        ) = sideboardUnused(deck) { pool.card(it.name)?.sideboard }
+
         /** The reasons that stop the deck, in the import's words and order. */
         fun stops(
             lines: List<WorkingLine>,
             pool: DeckPool,
         ): DeckStops {
             val sent = WorkingDeckPut.parsed(lines)
-            val leftOut =
-                sent.sideboard.isNotEmpty() &&
-                    sent.entries.none { pool.card(it.name)?.sideboard == CardResolution.USES_SIDEBOARD } &&
-                    sent.sideboard.none { pool.card(it.name)?.sideboard == CardResolution.COMPANION }
+            val leftOut = sideboardUnused(sent, pool)
             val deck = if (leftOut) sent.copy(sideboard = emptyList()) else sent
             val sections = deck.allEntries.mapNotNull { e -> pool.card(e.name)?.section?.let { e.name to it } }.toMap()
             val violations =
