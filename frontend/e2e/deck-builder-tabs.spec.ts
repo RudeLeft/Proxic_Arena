@@ -138,6 +138,8 @@ test("decks open in tabs, keep every change through switching and closing, and a
   await expect(tabs(page)).toHaveCount(2);
   await expect(shownDeck(page).locator(".pa-builder-name")).toHaveText(BURN);
   await fromPlus(page, new RegExp(`^${TEMPO}`));
+  // The deck itself first: the one shown until then has 21 cards too.
+  await expect(shownDeck(page).locator(".pa-builder-name")).toHaveText(TEMPO);
   await expect(shownDeck(page).locator(".pa-builder-head")).toHaveText("Main Deck21 of 60");
   expect(copies(TEMPO)).toBe("21");
 

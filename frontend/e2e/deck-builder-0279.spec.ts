@@ -298,10 +298,7 @@ test.afterAll(async ({ browser }) => {
   stand.release();
   await new Promise<void>((done) => (stand.server ? stand.server.close(() => done()) : done()));
   sql(`DELETE FROM working_deck WHERE display_name = ${q(DECK)} AND owner_user_id = '${userId()}'`);
-  const page = await browser.newPage();
-  await signIn(page);
-  await clearDepot(page);
-  await page.close();
+  // The cards before the Depot, which signs in and can fail: left behind, they are other tests' cards.
   sql(
     `DELETE FROM card_picture WHERE printing_id IN (SELECT id FROM card_printing WHERE artist = '${MARK}')`,
   );
@@ -310,6 +307,10 @@ test.afterAll(async ({ browser }) => {
     `UPDATE card_list_state SET switched_at = ${switchedAt ? `'${switchedAt}'` : "NULL"} WHERE id = 1`,
   );
   if (slotWasEmpty) sql("UPDATE card_list_state SET live_slot = NULL WHERE id = 1");
+  const page = await browser.newPage();
+  await signIn(page);
+  await clearDepot(page);
+  await page.close();
 });
 
 const printWindow = (page: Page) => page.locator(".pa-print-window");
