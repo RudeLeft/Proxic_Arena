@@ -36,7 +36,8 @@ Arena's own Deck Builder page. Its work shipped in 1.123.0 to 1.138.0, specs 026
 
 ## Still needed
 
-1. 1.138.0 on the live server.
+1. 1.138.0 on the live server: **done**, 2026-12-26. The owner updated Unraid, and the live site's page files are the
+   same as the release's.
 2. From the owner: one proxy sheet printed at 100% and held against a real card.
 3. From the owner: what Admin's Cards and Pictures says -- how many pictures are copied, the space used, the card list's
    date, and whether a newer list came by itself.
