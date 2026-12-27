@@ -78,9 +78,10 @@ class DiscordSwitch(
 
     private fun restart() =
         synchronized(this) {
+            // Read first: when it cannot be read, the running one goes on.
+            val config = settings.current()
             current?.stop()
             current = null
-            val config = settings.current()
             if (config.attempted) {
                 if (config.standIn) {
                     log.warnCoded(

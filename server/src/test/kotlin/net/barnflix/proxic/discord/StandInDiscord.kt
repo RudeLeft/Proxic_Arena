@@ -22,6 +22,7 @@ import io.ktor.websocket.DefaultWebSocketSession
 import io.ktor.websocket.Frame
 import io.ktor.websocket.close
 import io.ktor.websocket.readText
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -102,6 +103,9 @@ class StandInDiscord : AutoCloseable {
 
     /** The live connection refuses everybody while set. */
     @Volatile var gatewayDown = false
+
+    /** The live connection opens, and then nothing is said on it, while set. */
+    @Volatile var gatewaySilent = false
 
     /** Spec 0156 — somebody who authorized the app on Discord's page. */
     data class OAuthUser(
@@ -427,6 +431,7 @@ class StandInDiscord : AutoCloseable {
             close(CloseReason(4000, "down"))
             return
         }
+        if (gatewaySilent) awaitCancellation()
         send(Frame.Text("""{"op":10,"d":{"heartbeat_interval":1000}}"""))
         for (frame in incoming) {
             val message =

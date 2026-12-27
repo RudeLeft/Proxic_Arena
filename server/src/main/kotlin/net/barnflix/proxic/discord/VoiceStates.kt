@@ -94,15 +94,8 @@ class VoiceStates(
     ): String {
         val cdn = config.cdnBase
         member?.str("avatar")?.let { return "$cdn/guilds/${config.guildId}/users/$userId/avatars/$it.png?size=64" }
-        user?.str("avatar")?.let { return "$cdn/avatars/$userId/$it.png?size=64" }
         if (user == null && before != null) return before.avatarUrl
-        val index = ((userId.toLongOrNull() ?: 0L) ushr DEFAULT_SHIFT) % DEFAULT_PICTURES
-        return "$cdn/embed/avatars/$index.png"
-    }
-
-    private companion object {
-        const val DEFAULT_SHIFT = 22
-        const val DEFAULT_PICTURES = 6
+        return discordPicture(cdn, userId, user?.str("avatar"))
     }
 }
 

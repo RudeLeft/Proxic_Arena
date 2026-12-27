@@ -30,6 +30,7 @@ import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.Database
+import net.barnflix.proxic.FailingDataSource
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
@@ -40,18 +41,24 @@ import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf
+import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.slf4j.LoggerFactory
 import org.testcontainers.DockerClientFactory
 import java.net.URI
 import java.net.URLDecoder
+import java.sql.Connection
+import javax.sql.DataSource
+import kotlin.concurrent.thread
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 
@@ -391,6 +398,62 @@ class DiscordLinkTest {
             assertFalse(read()["linked"]!!.jsonPrimitive.boolean)
             assertEquals("/account?discord=linked", linkAs(sam, pat), "free again once unlinked")
         }
+
+    @Test
+    fun `a link made while the links are being read is not lost, and a failed read is not taken for none`() {
+        Database.connect(config())!!.use { database ->
+            val source = database.dataSource()
+            val userId = Accounts(source).findByName("Pat")!!.userId
+            var linking: Thread? = null
+            lateinit var links: DiscordLinks
+            // The first list is read, and before it is kept the link comes: all the way in, or up to its wait.
+            val between =
+                object : DataSource by source {
+                    override fun getConnection(): Connection {
+                        val real = source.connection
+                        return object : Connection by real {
+                            override fun close() {
+                                real.close()
+                                if (linking != null) return
+                                linking = thread(start = false) { links.link(DiscordLink(userId, pat.id, "pat", null)) }
+                                linking.start()
+                                while (linking.isAlive && linking.state != Thread.State.BLOCKED) Thread.onSpinWait()
+                            }
+                        }
+                    }
+                }
+            links = DiscordLinks(between)
+            links.all()
+            linking!!.join()
+            assertEquals(mapOf(pat.id to userId), links.all())
+
+            assertFailsWith<FailingDataSource.Broke> {
+                DiscordLinks(FailingDataSource(source, "FROM discord_link")).all()
+            }
+        }
+    }
+
+    @Test
+    fun `settings that cannot be read leave the running Discord on`() {
+        Database.connect(config())!!.use { database ->
+            val away = FailingDataSource(database.dataSource(), "FROM discord_settings")
+            away.failing = false
+            val log = LoggerFactory.getLogger(DiscordLinkTest::class.java)
+            val settings = DiscordSettings(away, "test-only-session-secret-0123456789abcdef", discord.config())
+            val switch = DiscordSwitch(settings, { DiscordVoice(it, { emptyList() }, log) }, log, {})
+            switch.start()
+            try {
+                val running = switch.current!!
+                eventually("up") { running.gateway.live }
+                away.failing = true
+                assertFailsWith<FailingDataSource.Broke> { switch.start() }
+                assertSame(running, switch.current)
+                assertTrue(running.gateway.live)
+            } finally {
+                switch.stop()
+            }
+        }
+    }
 
     @Test
     fun `nobody moves unclicked, a click moves only the clicker and only from Lobby or a table, leaving is Lobby`() =

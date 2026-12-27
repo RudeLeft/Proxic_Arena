@@ -16,6 +16,7 @@ import org.slf4j.Logger
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.WebSocket
+import java.time.Duration
 import java.util.concurrent.CompletionStage
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.ScheduledFuture
@@ -60,6 +61,8 @@ class DiscordGateway(
     /** Discord sent the server afresh (a new session): channels may have changed meanwhile. */
     private val guildAgain: () -> Unit = {},
     private val client: HttpClient = HttpClient.newHttpClient(),
+    /** The longest a connection may take to open and say hello. */
+    private val helloWait: Duration = Duration.ofSeconds(30),
 ) {
     /** Who is in voice, as last told. */
     val voice = VoiceStates(config)
@@ -86,6 +89,7 @@ class DiscordGateway(
 
     @Volatile private var acked = true
 
+    /** The next beat; until the hello, the end of the wait for it. */
     @Volatile private var heartbeat: ScheduledFuture<*>? = null
 
     @Volatile private var failures = 0
@@ -118,6 +122,9 @@ class DiscordGateway(
                 return
             }
         val uri = URI.create("$base${if (base.contains('?')) "&" else "?"}v=10&encoding=json")
+        socket = null
+        heartbeat?.cancel(false)
+        heartbeat = scheduler.schedule({ silent(mine) }, helloWait.toMillis(), TimeUnit.MILLISECONDS)
         client
             .newWebSocketBuilder()
             .buildAsync(uri, Listener(mine, resume && sessionId != null))
@@ -126,11 +133,18 @@ class DiscordGateway(
                     // Next time a fresh start, from Discord's own address (a resume address can go stale).
                     lost(mine, "The live connection to Discord did not open.", resumable = false)
                 } else {
-                    socket = ws
-                    // Stopped while it was opening: close it, so no connection is left behind.
-                    if (stopped) ws.sendClose(WebSocket.NORMAL_CLOSURE, "stopping")
+                    if (mine == generation.get()) socket = ws
+                    // Given up or stopped while it was opening: no connection is left behind.
+                    if (mine != generation.get()) ws.abort()
                 }
             }
+    }
+
+    /** No hello in time: given up, and tried again as any lost connection. */
+    private fun silent(of: Long) {
+        if (of != generation.get()) return
+        socket?.abort()
+        lost(of, "The live connection to Discord did not open.", resumable = false)
     }
 
     /** The connection ended: the list is no longer live; try again after a wait. */

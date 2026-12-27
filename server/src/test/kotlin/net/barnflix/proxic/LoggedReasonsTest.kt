@@ -13,6 +13,7 @@ import net.barnflix.proxic.auth.User
 import net.barnflix.proxic.discord.DiscordConfig
 import net.barnflix.proxic.discord.DiscordLinking
 import net.barnflix.proxic.discord.DiscordLinks
+import net.barnflix.proxic.discord.LinkOutcome
 import net.barnflix.proxic.discord.LinkStart
 import net.barnflix.proxic.discord.StandInDiscord
 import org.postgresql.ds.PGSimpleDataSource
@@ -75,6 +76,26 @@ class LoggedReasonsTest {
         assertTrue(Regex("/api/nowhere/applications/@me gave status 4\\d\\d$").containsMatchIn(said[0]), said[0])
         assertTrue(said[1].endsWith("/api/v10/applications/@me gave ConnectException"), said[1])
         assertTrue(appender.list.none { SECRET in it.formattedMessage }, "never the token or the secret")
+    }
+
+    @Test
+    fun `a link the database could not keep has failed, said in the log and to the player`() {
+        StandInDiscord().use { discord ->
+            discord.clientSecret = SECRET
+            val away =
+                PGSimpleDataSource().apply {
+                    serverNames = arrayOf("127.0.0.1")
+                    portNumbers = intArrayOf(1)
+                }
+            val linking = DiscordLinking(DiscordLinks(away), "http://127.0.0.1/back")
+            val go = assertIs<LinkStart.Go>(linking.start(who, config("${discord.base}/api/v10")))
+            discord.codes["code"] = StandInDiscord.OAuthUser("300000000000000001", "pat_plays")
+            val state = go.url.substringAfter("state=").substringBefore('&')
+            assertEquals(LinkOutcome.FAILED, linking.finish(who, "code", state, null))
+        }
+        val said = warned("DISCORD_LINK_FAILED").single()
+        assertTrue(said.startsWith("linking Discord: the save gave "), said)
+        assertTrue("300000000000000001" !in said && "pat_plays" !in said, said)
     }
 
     @Test

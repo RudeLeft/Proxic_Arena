@@ -1,6 +1,9 @@
 package net.barnflix.proxic.discord
 
 import org.slf4j.LoggerFactory
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.sql.SQLException
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -8,6 +11,9 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.UUID
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.concurrent.thread
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -44,8 +50,19 @@ class DiscordVoiceTest {
         }
     }
 
+    /** Asked before the rooms are given; a test makes the database fail here. */
+    @Volatile private var askingRooms: () -> Unit = {}
+
     private fun voice(invite: String? = null): DiscordVoice =
-        DiscordVoice(discord.config(invite), { rooms.toList() }, log, clock).also { voices += it }
+        DiscordVoice(
+            discord.config(invite),
+            {
+                askingRooms()
+                rooms.toList()
+            },
+            log,
+            clock,
+        ).also { voices += it }
 
     @AfterTest
     fun stop() {
@@ -359,5 +376,78 @@ class DiscordVoiceTest {
         assertEquals("http://host:9081/api/v10", standIn.apiBase)
         assertTrue(standIn.configured && standIn.standIn)
         assertFalse(DiscordConfig.fromEnvironment { null }.attempted)
+    }
+
+    @Test
+    fun `the database failing during a pass costs that pass only`() {
+        val voice = voice()
+        rooms += TableRoom(UUID.randomUUID(), "Friday Night")
+        askingRooms = { throw SQLException("the database is away") }
+        voice.stepNow()
+        askingRooms = {}
+        voice.stepNow()
+        assertEquals("Friday Night", tableChannels().single().name)
+    }
+
+    @Test
+    fun `an open room's channel is not cleared when the rooms cannot be read after a restart`() {
+        val category = discord.channel(DiscordVoice.CATEGORY_NAME, DiscordRest.CATEGORY)
+        discord.channel(DiscordVoice.LOBBY_NAME, DiscordRest.VOICE)
+        val inUse = discord.channel("Friday Night", DiscordRest.VOICE, category.id)
+        rooms += TableRoom(UUID.randomUUID(), "Friday Night")
+        val voice = voice()
+        askingRooms = { error("the database is away") }
+        voice.stepNow()
+        askingRooms = {}
+        voice.stepNow()
+        assertEquals(listOf(inUse), tableChannels())
+        assertEquals(listOf(inUse.id), voice.view.tables.map { it.url.substringAfterLast('/') })
+    }
+
+    /** Runs [test] with a live connection to [url] that waits a short time for its hello. */
+    private fun impatient(
+        url: String,
+        test: (DiscordGateway) -> Unit,
+    ) {
+        val scheduler = Executors.newSingleThreadScheduledExecutor()
+        val gateway =
+            DiscordGateway(discord.config(), { url }, scheduler, log, {}, helloWait = Duration.ofMillis(300))
+        try {
+            gateway.start()
+            test(gateway)
+        } finally {
+            gateway.stop()
+            scheduler.shutdownNow()
+        }
+    }
+
+    @Test
+    fun `a live connection that never opens is given up and tried again`() {
+        val tries = AtomicInteger()
+        ServerSocket(0, 5, InetAddress.getLoopbackAddress()).use { silent ->
+            val held = mutableListOf<java.net.Socket>()
+            thread(isDaemon = true) {
+                runCatching {
+                    while (true) {
+                        held += silent.accept()
+                        tries.incrementAndGet()
+                    }
+                }
+            }
+            impatient("ws://127.0.0.1:${silent.localPort}") { gateway ->
+                eventually("a second try") { tries.get() >= 2 }
+                assertEquals("The live connection to Discord did not open.", gateway.problem)
+            }
+        }
+    }
+
+    @Test
+    fun `a live connection that opens and says nothing is given up and tried again`() {
+        discord.gatewaySilent = true
+        impatient("ws://127.0.0.1:${discord.port}/gateway") { gateway ->
+            eventually("it is given up") { gateway.problem != null }
+            discord.gatewaySilent = false
+            eventually("live on the next try") { gateway.live }
+        }
     }
 }

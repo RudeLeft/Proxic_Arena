@@ -11,6 +11,7 @@ import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.security.SecureRandom
+import java.sql.SQLException
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -159,6 +160,9 @@ class DiscordLinking(
             val name = me.str("global_name") ?: me.str("username") ?: "Discord"
             val linked = links.link(DiscordLink(userId, discordId, name, me.str("avatar")))
             return if (linked) LinkOutcome.LINKED else LinkOutcome.TAKEN
+        } catch (failure: SQLException) {
+            log.warnCoded("DISCORD_LINK_FAILED", "linking Discord: the save gave {}", failure.javaClass.simpleName)
+            return LinkOutcome.FAILED
         } finally {
             // Nothing keeps the access token: Discord is told to forget it too.
             post(

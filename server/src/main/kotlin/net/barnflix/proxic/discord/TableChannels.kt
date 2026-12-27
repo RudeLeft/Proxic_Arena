@@ -81,7 +81,7 @@ internal class TableChannels(
             if (!troubled) problem = null
         } catch (failure: DiscordFailure) {
             trouble(failure, now)
-        } catch (failure: RuntimeException) {
+        } catch (failure: Exception) {
             // The rooms could not be read (the database); next pass.
             log.warnCoded("DISCORD_FAILED", "Discord tables: a pass failed", failure)
         }
@@ -114,6 +114,8 @@ internal class TableChannels(
 
     private fun setUp(now: Instant) {
         if (categoryId != null && lobbyId != null) return
+        // Read before anything is set: with no answer nothing is taken for a leftover, and the next pass sets up.
+        val open = rooms()
         val channels = rest.channels()
         val category =
             channels.firstOrNull { it.type == DiscordRest.CATEGORY && it.name.equals(CATEGORY_NAME, true) }
@@ -129,7 +131,7 @@ internal class TableChannels(
         tables.values.removeIf { it !in ids }
         val inCategory = channels.filter { it.type == DiscordRest.VOICE && it.parentId == category.id }
         // After a restart, or after a channel went missing: a room's channel found by its name.
-        adopt(inCategory)
+        adopt(inCategory, open)
         // Any channel in Proxic Tables that is no open room's: cleared now.
         for (channel in inCategory) {
             if (channel.id !in tables.values && channel.id !in closing) closing[channel.id] = now
@@ -137,8 +139,10 @@ internal class TableChannels(
     }
 
     /** A channel named as exactly one open room (that has none) is that room's again. */
-    private fun adopt(inCategory: List<DiscordChannel>) {
-        val open = runCatching(rooms).getOrDefault(emptyList())
+    private fun adopt(
+        inCategory: List<DiscordChannel>,
+        open: List<TableRoom>,
+    ) {
         val byName = open.groupBy { channelName(it.name) }
         for (channel in inCategory) {
             val room = byName[channel.name]?.singleOrNull() ?: continue

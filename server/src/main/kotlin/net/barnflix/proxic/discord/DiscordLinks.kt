@@ -1,5 +1,6 @@
 package net.barnflix.proxic.discord
 
+import net.barnflix.proxic.auth.UNIQUE_VIOLATION
 import java.sql.SQLException
 import java.util.UUID
 import javax.sql.DataSource
@@ -25,6 +26,11 @@ class DiscordLinks(
 ) {
     /** Discord account -> Arena account, read once and kept until a link changes. */
     @Volatile private var byDiscord: Map<String, UUID>? = null
+
+    /** Held while the list is read and kept, and while it is dropped: a read before a change is not kept after it. */
+    private val lock = Any()
+
+    private fun changed() = synchronized(lock) { byDiscord = null }
 
     /** Linked: true. False when that Discord account is already another player's. */
     fun link(link: DiscordLink): Boolean {
@@ -54,7 +60,7 @@ class DiscordLinks(
                 if (failure.sqlState != UNIQUE_VIOLATION) throw failure
                 false
             }
-        byDiscord = null
+        changed()
         return saved
     }
 
@@ -67,7 +73,7 @@ class DiscordLinks(
                     it.executeUpdate() > 0
                 }
             }
-        byDiscord = null
+        changed()
         return gone
     }
 
@@ -93,23 +99,22 @@ class DiscordLinks(
                 }
         }
 
-    /** Every link, by Discord account (read on the Discord thread; empty while V047 is held back). */
+    /** Every link, by Discord account (read on the Discord thread). Throws when the database does not answer. */
     fun all(): Map<String, UUID> =
-        byDiscord ?: runCatching {
-            dataSource.connection.use { connection ->
-                connection.createStatement().use { statement ->
-                    statement.executeQuery("SELECT discord_user_id, user_id FROM discord_link").use { rows ->
-                        buildMap {
-                            while (rows.next()) put(rows.getString(1), rows.getObject(2, UUID::class.java))
-                        }
+        byDiscord ?: synchronized(lock) { read().also { byDiscord = it } }
+
+    private fun read(): Map<String, UUID> =
+        dataSource.connection.use { connection ->
+            connection.createStatement().use { statement ->
+                statement.executeQuery("SELECT discord_user_id, user_id FROM discord_link").use { rows ->
+                    buildMap {
+                        while (rows.next()) put(rows.getString(1), rows.getObject(2, UUID::class.java))
                     }
                 }
             }
-        }.onSuccess { byDiscord = it }
-            .getOrDefault(emptyMap())
+        }
 
     private companion object {
-        const val UNIQUE_VIOLATION = "23505"
         const val MAX_NAME = 100
     }
 }
