@@ -341,6 +341,21 @@ class CardSearchTest {
         }
 
     @Test
+    fun `a paste that cannot be read is refused, not a server error`() =
+        withServer {
+            val cookies = signIn("Pat")
+            val answer =
+                client.post("/api/cards/lines") {
+                    header(HttpHeaders.Cookie, cookies)
+                    header(CSRF_HEADER, cookies.substringAfter("$CSRF_COOKIE="))
+                    contentType(ContentType.Application.Json)
+                    setBody("{}")
+                }
+            assertEquals(HttpStatusCode.BadRequest, answer.status)
+            assertTrue("INVALID_REQUEST" in answer.bodyAsText())
+        }
+
+    @Test
     fun `the exact look-ups find every printing of a name, and read a pasted list's lines as the Windows app does`() =
         withServer { database ->
             loadList(database, "2026-10-02", Instant.parse("2026-12-24T04:00:00Z"))

@@ -10,8 +10,6 @@ import io.ktor.server.routing.post
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.auth.Sessions
-import net.barnflix.proxic.auth.requireAuth
 import net.barnflix.proxic.cards.PictureCopyStore.Companion.HAS_PICTURE
 import net.barnflix.proxic.deck.CardFormats
 import net.barnflix.proxic.deck.WhereItCanBePlayed
@@ -384,7 +382,7 @@ class CardLookup(
             val sql = "SELECT $COLUMNS FROM card_printing p WHERE $where AND $scope ORDER BY $order LIMIT 1"
             return prepareStatement(sql).use { s ->
                 var i = 0
-                repeat(if (where == NAME_IS) 2 else 1) { s.setString(++i, value) }
+                repeat(2) { s.setString(++i, value) }
                 set?.let { s.setString(++i, it) }
                 number?.let { s.setString(++i, it) }
                 s.executeQuery().use { r -> if (r.next()) r.found() else null }
@@ -410,10 +408,11 @@ class CardLookup(
         private const val ASCII_LOWER = "abcdefghijklmnopqrstuvwxyz"
         private const val FOLDED_NAME = "translate(name, '$ASCII_UPPER', '$ASCII_LOWER')"
 
-        /** SQLite's `name = ? COLLATE NOCASE`: the index finds the lower-case name; translate keeps it A-Z only. */
+        /** SQLite's `COLLATE NOCASE`: the index finds the lower-case name; translate keeps it A-Z only. */
         private const val NAME_IS =
             "lower(name) = lower(?) AND $FOLDED_NAME = translate(?, '$ASCII_UPPER', '$ASCII_LOWER')"
-        private const val FRONT_FACE = "$FOLDED_NAME LIKE translate(?, '$ASCII_UPPER', '$ASCII_LOWER')"
+        private const val FRONT_FACE =
+            "lower(name) LIKE lower(?) AND $FOLDED_NAME LIKE translate(?, '$ASCII_UPPER', '$ASCII_LOWER')"
         private const val NOT_TOKEN =
             "(layout IS NULL OR layout NOT IN ('art_series', 'front_card', 'token', 'double_faced_token', 'emblem'))"
 
@@ -528,13 +527,10 @@ class CardLookup(
 /** Largest pasted list read at once (a 100-card deck with a sideboard is ~120 lines). */
 private const val MAX_LIST_CHARS = 20_000
 
-fun Route.cardLookupRoutes(
-    lookup: CardLookup,
-    sessions: Sessions,
-) {
+/** For any signed-in player: the gate over /api/cards has asked (Application.kt). */
+fun Route.cardLookupRoutes(lookup: CardLookup) {
     // Spec 0274 -- the printings window.
     get("/cards/printings") {
-        call.requireAuth(sessions) ?: return@get
         val name =
             call.request.queryParameters["name"]
                 ?.trim()
@@ -547,8 +543,13 @@ fun Route.cardLookupRoutes(
         call.respond(found)
     }
     post("/cards/lines") {
-        call.requireAuth(sessions) ?: return@post
-        val pasted = call.receive<PastedList>()
+        val pasted =
+            runCatching { call.receive<PastedList>() }.getOrNull()
+                ?: return@post call.respondError(
+                    HttpStatusCode.BadRequest,
+                    "INVALID_REQUEST",
+                    "That list could not be read.",
+                )
         if (pasted.text.length > MAX_LIST_CHARS) {
             return@post call.respondError(
                 HttpStatusCode.PayloadTooLarge,

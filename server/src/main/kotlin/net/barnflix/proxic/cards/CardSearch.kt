@@ -12,8 +12,6 @@ import io.ktor.server.routing.get
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.auth.Sessions
-import net.barnflix.proxic.auth.requireAuth
 import net.barnflix.proxic.deck.DeckRules
 import net.barnflix.proxic.inTransaction
 import net.barnflix.proxic.respondError
@@ -228,18 +226,14 @@ private const val GZIP_TRAILER = 4
 private const val BYTE = 0xFFL
 private const val BITS = 8
 
-fun Route.cardSearchRoutes(
-    search: CardSearch,
-    sessions: Sessions,
-) {
+/** For any signed-in player: the gate over /api/cards has asked (Application.kt). */
+fun Route.cardSearchRoutes(search: CardSearch) {
     get("/cards/search") {
-        call.requireAuth(sessions) ?: return@get
         val result = withContext(Dispatchers.IO) { search.current() }
         val file = result.file ?: return@get call.missing(result.missing)
         call.respond(SearchFileAddress("/api/cards/search/${file.id}", file.gzip.size, unpackedSize(file.gzip)))
     }
     get("/cards/search/{id}") {
-        call.requireAuth(sessions) ?: return@get
         val result = withContext(Dispatchers.IO) { search.current() }
         val file = result.file ?: return@get call.missing(result.missing)
         if (call.parameters["id"] != file.id) {

@@ -3,7 +3,6 @@ package net.barnflix.proxic
 import io.ktor.server.application.ApplicationStopped
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.application
-import net.barnflix.proxic.auth.Sessions
 import net.barnflix.proxic.cards.CardList
 import net.barnflix.proxic.cards.CardLookup
 import net.barnflix.proxic.cards.CardSearch
@@ -30,7 +29,6 @@ import java.io.File
 internal fun Route.deckBuilderPageRoutes(
     config: ServerConfig,
     database: Database,
-    sessions: Sessions,
     deckRules: DeckRules,
     cardList: CardList,
     deckAccess: DeckAccessListener,
@@ -38,8 +36,8 @@ internal fun Route.deckBuilderPageRoutes(
 ) {
     val dataSource = database.dataSource()
     // Spec 0273 -- the search file, playable from the same deck rules, and the exact look-ups.
-    cardSearchRoutes(CardSearch(dataSource, deckRules::document), sessions)
-    cardLookupRoutes(CardLookup(dataSource), sessions)
+    cardSearchRoutes(CardSearch(dataSource, deckRules::document))
+    cardLookupRoutes(CardLookup(dataSource))
     // Spec 0272 -- working decks and Put in Deck Depot; spec 0275 -- the deck column's check, which Put runs too.
     val check = WorkingDeckCheck(dataSource, deckRules::document)
     val turn = TurnedPicture(ArtStore(File(config.dataRoot)))

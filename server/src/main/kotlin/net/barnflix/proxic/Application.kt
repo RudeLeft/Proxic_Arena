@@ -798,7 +798,7 @@ private fun Route.databaseRoutes(
         )
 
         val deckRules = deckRulesOf(config)
-        deckBuilderPageRoutes(config, database, sessions, deckRules, cardList, deckAccess, lobby.hall)
+        deckBuilderPageRoutes(config, database, deckRules, cardList, deckAccess, lobby.hall)
     }
 }
 
