@@ -36,7 +36,6 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: var(--space-22);
 }
 .pa-depot-side {
   /* Spec 0137 (canvas 3): the library column, about 420 px. */
@@ -61,10 +60,6 @@
   font-size: var(--pa-size-md);
   color: var(--pa-muted);
 }
-.pa-chips .pa-group-empty {
-  padding: 0;
-  border: 0;
-}
 .pa-decks {
   margin: 0;
   padding: 0;
@@ -87,7 +82,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-12);
-  margin: 0 var(--space-16) var(--space-16);
   padding: var(--space-14);
   border: 1px solid var(--pa-line);
   border-radius: var(--radius-8);
@@ -189,15 +183,12 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-9);
-  padding: 0 var(--space-16) var(--space-14);
 }
 .pa-chip {
   display: inline-flex;
   align-items: center;
   gap: var(--space-9);
-  padding: var(--space-5) var(--space-7) var(--space-5) var(--space-6);
   border: 1px solid var(--c-slate-35);
-  border-radius: var(--radius-999);
   font-size: var(--pa-size-base);
 }
 .pa-chip-button {
@@ -221,11 +212,7 @@
 .pa-share-form {
   display: flex;
   flex-direction: row;
-  flex-wrap: wrap;
   gap: var(--space-10);
-  padding: var(--space-13) var(--space-16) var(--space-15);
-  border-top: 1px solid var(--pa-line-soft);
-  background: var(--pa-field);
 }
 .pa-select-wrap {
   position: relative;
@@ -563,10 +550,6 @@
   display: flex;
   gap: var(--space-6);
 }
-/* The share list's box: as wide as a name needs, not the whole panel. */
-.pa-share-form .pa-select-wrap {
-  flex: 0 1 340px;
-}
 
 /* Spec 0008 — what did not work says so (spec 0240: every page's, LoadState.tsx). */
 .pa-load-failed {
@@ -600,7 +583,6 @@
   display: none;
   width: 36px;
   height: 36px;
-  margin-left: var(--space-8);
   padding: 0;
   place-items: center;
   border: 1px solid var(--pa-line-strong);
@@ -1115,46 +1097,18 @@
   /* Spec 0160: the top and sides are the shared page frame's (base.css). */
   padding-bottom: 0;
 }
-.pa-lobby-layout {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: var(--space-22);
-  margin-bottom: var(--space-24);
-}
 .pa-lobby-players {
   flex: 1 1 300px;
-  max-width: 380px;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
 }
-/* The rooms set the height and the players match it and scroll, but
- * never below a useful few rows: with one room open, "match it" was
- * three names. The lobby redesigns below override this (.pa-lobby
- * .pa-player-list): the Players panel scrolls its groups instead. */
 .pa-player-list {
-  flex: 1 1 0;
-  min-height: 300px;
-  max-height: 560px;
-  overflow-y: auto;
   margin: 0;
-  padding: 0;
   list-style: none;
 }
 .pa-player-row {
-  min-height: 52px;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-8) var(--space-12);
-  padding: var(--space-7) var(--space-15);
   box-sizing: border-box;
-  border-top: 1px solid var(--pa-line-soft);
-}
-.pa-player-text {
-  flex: 1 1 130px;
-  min-width: 0;
 }
 .pa-player-name {
   display: block;
@@ -1174,7 +1128,6 @@
   align-items: center;
   gap: var(--space-7);
   margin-top: var(--space-2);
-  font-size: var(--pa-size-md);
 }
 .pa-where-plain {
   color: var(--c-slate-72);
@@ -1222,14 +1175,8 @@
 .pa-open-room {
   display: flex;
   flex-direction: row;
-  flex-wrap: wrap;
-  gap: var(--space-10);
-  padding: var(--space-12) var(--space-15);
-  border-top: 1px solid var(--pa-line-soft);
 }
 .pa-open-room .pa-input {
-  flex: 1 1 220px;
-  width: auto;
   min-width: 0;
   max-width: 360px;
   margin: 0;
@@ -1237,77 +1184,33 @@
 .pa-room-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-10);
-  padding: var(--space-12);
-  border-top: 1px solid var(--pa-line-soft);
 }
 .pa-room {
-  border: 1px solid var(--pa-line);
-  border-left: 3px solid var(--c-slate-35);
-  border-radius: var(--radius-4);
-  background: var(--c-slate-10c);
   overflow: hidden;
 }
-.pa-room-mine {
-  border-color: var(--c-gold-33);
-  border-left-color: var(--pa-brass);
-  background: var(--c-blue-12);
-}
-.pa-room-invited {
-  border-left-color: var(--c-sand-39);
-}
 .pa-room-name {
-  flex: 1 1 180px;
   min-width: 0;
   margin: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   font-size: var(--pa-size-lg);
-  font-weight: 600;
 }
 .pa-seat {
   flex: none;
-  width: 124px;
   box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-8);
-  min-height: 32px;
-  padding: 0 var(--space-11);
-  border-radius: var(--radius-999);
-  font-size: var(--pa-size-md);
-  font-weight: 600;
 }
 .pa-seat-name {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.pa-seat-you {
-  border: 1px solid var(--c-sand-39);
-  background: var(--c-sand-15b);
-  color: var(--c-gold-88e);
-}
-.pa-seat-open {
-  border: 1px dashed var(--c-slate-35);
-  color: var(--pa-faint);
 }
 .pa-room-action {
   flex: none;
-  width: 118px;
-  display: flex;
   justify-content: center;
 }
 .pa-room-note {
   font-size: var(--pa-size-md);
   color: var(--c-slate-42);
-}
-.pa-deck-select {
-  flex: 1 1 220px;
-  max-width: 320px;
 }
 .pa-ready {
   min-width: 168px;
@@ -1322,28 +1225,13 @@
 }
 .pa-your-room-note {
   flex: 1 1 100%;
-  margin: 0;
   font-size: var(--pa-size-md);
   line-height: 1.55;
   color: var(--pa-faint);
 }
-@media (max-width: 1000px) {
-  .pa-lobby-players {
-    max-width: none;
-  }
-}
 @media (max-width: 720px) {
-  .pa-player-list {
-    flex: none;
-    min-height: 0;
-    max-height: 300px;
-  }
   .pa-seat {
-    width: auto;
     flex: 1 1 0;
-  }
-  .pa-room-action {
-    width: auto;
   }
 }
 
@@ -1357,15 +1245,12 @@
   /* Spec 0060: the players column grows with the screen -- 384 px at 1920,
    * never under 300 or over 400 -- so a 12-letter name and "Away 6 min ·
    * in the lobby" fit beside the picture and the Invite button. */
-  grid-template-columns: clamp(300px, 20vw, 400px) minmax(0, 1fr) 340px;
   grid-template-areas: "players main chat";
   align-items: start;
-  gap: var(--space-20);
   margin-bottom: var(--space-24);
 }
 .pa-lobby .pa-panel {
   border: 1px solid var(--pa-line);
-  background: var(--pa-panel);
   min-width: 0;
 }
 .pa-lobby .pa-panel-note {
@@ -1379,26 +1264,15 @@
   max-width: none;
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 150px);
 }
 .pa-lobby .pa-player-list {
-  flex: none;
   min-height: 0;
   max-height: none;
-  overflow-y: auto;
-  padding: 0 var(--space-10) var(--space-6);
-}
-.pa-lobby .pa-player-list-offline {
-  flex: 1 1 auto;
-  min-height: 0;
 }
 .pa-lobby .pa-player-row {
   min-height: 52px;
   flex-wrap: nowrap;
   gap: var(--space-10);
-  padding: var(--space-7) var(--space-8);
-  border-top: 0;
-  border-radius: var(--radius-8);
 }
 .pa-lobby .pa-player-row:hover {
   background: var(--c-slate-10c);
@@ -1410,10 +1284,6 @@
 .pa-player-face {
   flex: none;
   display: flex;
-}
-.pa-player-face-off {
-  opacity: 0.45;
-  filter: grayscale(0.7);
 }
 
 /* Avatars */
@@ -1566,21 +1436,9 @@
   font-weight: 600;
   color: var(--pa-ink-bright);
 }
-.pa-lobby .pa-open-room {
-  padding: 0;
-  border-top: 0;
-}
-.pa-lobby .pa-open-room .pa-input {
-  flex: 1 1 240px;
-}
 
 /* Your room */
 .pa-lobby .pa-room-mine {
-  border: 1px solid var(--pa-line-strong);
-  border-top: 3px solid var(--pa-brass);
-  border-left: 1px solid var(--pa-line-strong);
-  border-radius: 0;
-  background: var(--pa-panel);
   overflow: visible;
 }
 .pa-room-top {
@@ -1821,39 +1679,15 @@
 }
 
 /* Other rooms -- spec 0016 (owner R1-R3): a card anybody can read. */
-.pa-lobby .pa-room-list {
-  padding: 0 var(--space-12) var(--space-12);
-  border-top: 0;
-}
-.pa-lobby .pa-room-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-10);
-  padding: var(--space-12) var(--space-14);
-  border: 1px solid var(--pa-line);
-  border-radius: 0;
-  background: var(--pa-field);
-}
 .pa-room-invite-line {
   white-space: normal;
-  color: var(--c-gold-88e);
-}
-.pa-room-seats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8);
 }
 .pa-room-seat {
   flex: 1 1 160px;
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: var(--space-9);
-  min-height: 44px;
-  padding: var(--space-5) var(--space-10) var(--space-5) var(--space-6);
   box-sizing: border-box;
-  border: 1px solid var(--pa-line-strong);
-  background: var(--pa-panel);
   font-size: var(--pa-size-base);
 }
 .pa-room-seat-name {
@@ -1866,23 +1700,13 @@
   font-weight: 600;
 }
 .pa-room-seat-name small {
-  font-size: var(--pa-size-md);
   font-weight: 400;
-  color: var(--pa-warn);
 }
 .pa-room-seat-ready {
   color: var(--pa-ok);
 }
-.pa-room-seat-held {
-  border-style: dashed;
-  border-color: var(--c-sand-42);
-}
 .pa-room-seat-held .pa-avatar {
   opacity: 0.7;
-}
-.pa-room-seat-open {
-  border-style: dashed;
-  color: var(--pa-faint);
 }
 .pa-room-seat-open .pa-room-seat-name {
   font-weight: 400;
@@ -1922,10 +1746,8 @@
 }
 .pa-lobby .pa-room-action {
   width: auto;
-  margin-left: auto;
   display: flex;
   align-items: center;
-  gap: var(--space-8);
 }
 .pa-lobby .pa-room-action .pa-btn {
   width: auto;
@@ -1936,22 +1758,11 @@
 .pa-live {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-5);
-  padding: var(--space-1) var(--space-6);
-  border: 1px solid var(--c-red-26);
   border-radius: var(--radius-4);
-  background: var(--c-rose-9);
-  color: var(--c-red-67);
-  font-family: var(--pa-text);
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  font-size: var(--pa-size-xs);
 }
 .pa-live i {
-  width: 7px;
-  height: 7px;
   border-radius: var(--radius-round);
-  background: var(--c-red-58);
   animation: pa-live-pulse 1.4s ease-in-out infinite;
 }
 @keyframes pa-live-pulse {
@@ -1968,9 +1779,6 @@
   .pa-live i {
     animation: none;
   }
-}
-.pa-lobby .pa-room-invited {
-  border-color: var(--pa-brass);
 }
 .pa-lobby .pa-other-rooms .pa-group-empty {
   margin: 0;
@@ -2359,9 +2167,6 @@
   display: flex;
   flex-direction: column;
   background: var(--pa-panel);
-  /* Spec 0133: under the page's title row. */
-  height: calc(100vh - 236px);
-  min-height: 360px;
 }
 .pa-chat-unread {
   color: var(--pa-brass);
@@ -2675,9 +2480,6 @@
       "players main"
       "players chat";
   }
-  .pa-lobby .pa-chat {
-    height: 360px;
-  }
 }
 /* A phone: the room first, then players, then chat (always open, D4). */
 @media (max-width: 720px) {
@@ -2691,11 +2493,6 @@
   }
   .pa-lobby .pa-lobby-players {
     max-height: none;
-  }
-  /* Spec 0007: room for the emoji panel and still some chat above it. */
-  .pa-lobby .pa-chat {
-    height: 70vh;
-    min-height: 440px;
   }
   .pa-lobby .pa-player-list {
     max-height: none;
@@ -2793,8 +2590,6 @@
 .pa-admin-chip-ok .pa-admin-chip-dot {
   background: var(--pa-ok-dot);
   box-shadow: 0 0 8px rgb(var(--c-green-69-rgb) / 60%);
-}
-.pa-admin-chip-ok .pa-admin-chip-value {
 }
 .pa-admin-chip-warn {
   border-color: var(--c-orange-36);
@@ -3442,10 +3237,6 @@
   .pa-admin-password {
     padding-left: var(--space-14);
   }
-  .pa-admin-room,
-  .pa-admin-record {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
   .pa-admin-signin-line {
     grid-template-columns: auto minmax(0, 1fr);
   }
@@ -3460,12 +3251,6 @@
 }
 
 @media (max-width: 560px) {
-  .pa-header {
-    padding: var(--space-10) var(--space-16);
-  }
-  .pa-logo img {
-    height: 40px;
-  }
   .pa-main {
     padding: var(--space-20) var(--space-16) var(--space-40);
   }
@@ -3975,14 +3760,7 @@ main.pa-main.pa-account {
   border-top: 1px solid var(--pa-line-soft);
 }
 .pa-admin-invite-email {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
   font-weight: 600;
-}
-.pa-admin-invite-actions {
-  display: flex;
-  gap: var(--space-8);
 }
 .pa-admin-invite-actions .pa-btn {
   margin: 0;
@@ -4678,7 +4456,6 @@ main.pa-main.pa-account {
   border-color: var(--c-blue-52);
   background: var(--c-mauve-12);
   color: var(--c-blue-84);
-  white-space: nowrap;
 }
 .pa-voice-btn:hover,
 .pa-voice-btn:focus-visible {

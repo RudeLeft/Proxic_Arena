@@ -126,7 +126,6 @@
 :root {
   color-scheme: dark;
   --bg: var(--c-slate-4);
-  --panel: var(--c-slate-10c);
   --line: var(--c-slate-18);
   --text: var(--c-slate-92);
   --muted: var(--c-grey-59);
@@ -197,13 +196,11 @@ pre {
 h1 {
   margin: 0;
   font-size: var(--pa-size-xl);
-  font-weight: 600;
 }
 
 h2 {
   font-size: var(--pa-size-lg);
   margin: 0 0 var(--space-10);
-  font-weight: 600;
 }
 
 /* A drawn sign (Sign.tsx) stands on the words' line. */

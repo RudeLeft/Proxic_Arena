@@ -185,7 +185,7 @@ main.pa-main {
  * centred: the same space on their left and right (at least the 20 px).
  * The scrollbar's place is always kept, so a page that scrolls is as wide
  * as one that does not; on the Hall the app scrolls instead of the window,
- * so the app keeps that place there (app.css, the Hall). Each page keeps
+ * so the app keeps that place there (hall/hall.css). Each page keeps
  * its own bottom margin. */
 html:has(main.pa-frame) {
   scrollbar-gutter: stable;
@@ -205,7 +205,7 @@ main.pa-main.pa-frame {
   margin-right: auto;
 }
 /* One title row: the same height and the same 24 px to the first box on
-   every page (the Hall's and Admin's rows add their own 20 px gap: app.css). */
+   every page (the Hall's and Admin's rows add their own 20 px gap: hall/hall.css, app.css). */
 .pa-frame .pa-page-head {
   margin-bottom: var(--space-24);
   padding-bottom: var(--space-16);
@@ -298,8 +298,6 @@ html:has(main.pa-frame) {
   width: auto;
   min-width: 0;
   margin-bottom: 0;
-}
-.pa-input[type="password"] {
 }
 /* Spec 0154 — the invited email on Create your account: shown, not typed. */
 .pa-input-readonly {

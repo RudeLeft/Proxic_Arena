@@ -440,7 +440,6 @@ export const COLOUR = Object.freeze({
   blue66: "#8f98ff",
   blue74b: "#aab1ff",
   blue92: "#e4e6ff",
-  gold33: "#5c4a2a",
   gold37: "#6b5328", // also #6b5427
   gold41: "#7a5a2a",
   gold42: "#8a5a1c",
@@ -484,20 +483,16 @@ export const COLOUR = Object.freeze({
   orange63b: "#c58b57",
   orange63c: "#d08850", // also #d08b54
   orange87: "#ffd2a8",
-  red26: "#6b2a24",
   red30: "#6b3a33",
   red48b: "#b4574b",
   red60: "#e0705c",
   red63: "#f07065",
-  red67: "#ff7b6b",
   red72: "#f19a8b",
   red74: "#f0a3a3",
   red84b: "#f0c9c9",
-  rose9: "#2a1210", // also #2a1513
   sand15b: "#2b2518", // also #2a2215 #2a2318
   sand21b: "#3a3020",
   sand39b: "#6b5a3e",
-  sand42: "#6b6450",
   sand76: "#e0b48a",
   slate10c: "#151c22", // also #161b22 #151b24 #161c25
   slate34: "#4a5058",
