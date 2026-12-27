@@ -1,1 +1,6 @@
-[]
+[
+  {
+    "was": "expect(done(admin)).toContainText(\"Admin Closes This is closed. Both players were told an administrator closed it.\")",
+    "now": "admin.spec.ts: the same words but for who was told: since spec 0300 the page says who was really in the room, here one player"
+  }
+]

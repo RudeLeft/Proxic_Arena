@@ -4,22 +4,22 @@
 // rendering it, in wording0114pages.test.tsx.
 
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import { login } from "./account/auth";
-import { ICON_SHEETS } from "./depot/deckIcons";
+import { login } from "../account/auth";
+import { ICON_SHEETS } from "../depot/deckIcons";
 import {
   displayNameMissing,
   MAX_DISPLAY_NAME,
   passwordMissing,
   passwordRule,
-} from "./account/fieldChecks";
-import { badgeName, badgeTip } from "./hall/hallBadges";
-import { gameDay } from "./base/dates";
-import { defendText, everyDays, heldFor, timeLeft } from "./hall/beltWords";
-import { EMPTY_LOBBY, type DirectoryRoom, type LobbyState, type RoomView } from "./lobby/state";
-import { idleWords, REQUEST_TAKEN_BACK } from "./lobby/words";
-import { reduceLobby } from "./lobby/reduce";
-import { agoText, closesSoon, playerRows, roomLine, statusOf } from "./lobby/lobbyView";
-import { lobbyNoticeOf, newsOf, setupProblemLine } from "./shell/notices";
+} from "../account/fieldChecks";
+import { badgeName, badgeTip } from "../hall/hallBadges";
+import { gameDay } from "../base/dates";
+import { defendText, everyDays, heldFor, timeLeft } from "../hall/beltWords";
+import { EMPTY_LOBBY, type DirectoryRoom, type LobbyState, type RoomView } from "../lobby/state";
+import { idleWords, REQUEST_TAKEN_BACK } from "../lobby/words";
+import { reduceLobby } from "../lobby/reduce";
+import { agoText, closesSoon, playerRows, roomLine, statusOf } from "../lobby/lobbyView";
+import { lobbyNoticeOf, newsOf, setupProblemLine } from "../shell/notices";
 
 const NOW = Date.parse("2026-11-20T12:00:00Z");
 const minutesAgo = (m: number) => new Date(NOW - m * 60_000).toISOString();
