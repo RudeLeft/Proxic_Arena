@@ -64,8 +64,8 @@ fun Route.adminRenameRoutes(admin: AdminServices) {
             userId = userId,
             detail = "by=${by.user.email}",
         )
-        call.respond(DoneResponse(name, "${renamed.was} is now $name."))
         admin.accountsChanged()
         admin.renamed(userId)
+        call.respond(DoneResponse(name, "${renamed.was} is now $name."))
     }
 }

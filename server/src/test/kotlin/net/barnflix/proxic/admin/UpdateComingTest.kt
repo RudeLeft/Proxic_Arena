@@ -389,4 +389,32 @@ class UpdateComingTest {
 
         assertTrue(waitForGames({ 0 }, Duration.ZERO), "no games: no wait")
     }
+
+    @Test
+    fun `an email that reached nobody is tried again, a few times`() {
+        val hold = UpdateWaiting()
+        var works = false
+        var asked = 0
+        val desk =
+            UpdateDesk(
+                hold,
+                adminAddresses = { listOf("owner@example.com") },
+                mailer = { _, _, _, _, _ ->
+                    asked++
+                    if (works) Delivery.Sent else Delivery.Failed("The email server refused the message.")
+                },
+                mailReady = { true },
+            )
+        runBlocking { hold.releaseFound("1.83.0") }
+        assertFalse(desk.tellIfSafe(), "nobody was told")
+        works = true
+        assertTrue(desk.tellIfSafe(), "told the next minute")
+        assertFalse(desk.tellIfSafe(), "and once")
+
+        works = false
+        asked = 0
+        runBlocking { hold.releaseFound("1.84.0") }
+        repeat(20) { assertFalse(desk.tellIfSafe()) }
+        assertEquals(5, asked, "not for ever")
+    }
 }

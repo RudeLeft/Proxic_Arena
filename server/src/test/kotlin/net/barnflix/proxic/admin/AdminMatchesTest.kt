@@ -22,7 +22,7 @@ class AdminMatchesTest {
     @Test
     fun `a finished match says who won in words, and a running one nothing`() {
         // Spec 0019 (11) — names, not seats; never the raw record.
-        val names = AdminMatches.seatNames("1=RudeLeft|2=Pat")
+        val names = AdminMatches.seatNames("""{ "1" : "RudeLeft", "2" : "Pat" }""")
 
         fun ended(summary: String) = AdminMatches.endingOf("ENDED", summary, null, names)
         assertEquals("RudeLeft won on turn 19", ended("winner:seat 1 on turn 19"))

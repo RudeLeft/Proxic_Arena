@@ -44,8 +44,9 @@ class UpdateDesk(
 ) {
     private val log = LoggerFactory.getLogger(UpdateDesk::class.java)
 
-    /** The releases the administrators have been told about. */
+    /** The releases the administrators have been told about, or were tried [TRIES] times. */
     private val told = ConcurrentHashMap.newKeySet<String>()
+    private val tries = ConcurrentHashMap<String, Int>()
 
     /** No games running and no rooms open. */
     fun safe(): Boolean = runningGames().isEmpty() && activeRooms().isEmpty()
@@ -83,13 +84,13 @@ class UpdateDesk(
     /**
      * Once a minute (ReleaseCheck's timer): when the automatic hold for a
      * release has made it safe, the administrators are told, once. True
-     * when the email went out now.
+     * when the email went out now. When it went to nobody, the next minute
+     * tries again, a few times.
      */
     fun tellIfSafe(): Boolean {
         val version = hold.release ?: return false
         if (!hold.on || hold.cancelled || version in told) return false
         if (!safe() || !mailReady()) return false
-        told += version
         val addresses = adminAddresses()
         val email = AccountEmails.updateReady(version, publicOrigin)
         var sent = 0
@@ -104,6 +105,12 @@ class UpdateDesk(
             }
         }
         log.info("update {} is safe to install: told {} of {} administrator(s)", version, sent, addresses.size)
-        return true
+        if (sent > 0 || tries.merge(version, 1, Int::plus)!! >= TRIES) told += version
+        return sent > 0
+    }
+
+    private companion object {
+        /** Not for ever: a wrong password for the email account is not tried every minute. */
+        const val TRIES = 5
     }
 }

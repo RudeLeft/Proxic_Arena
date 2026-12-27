@@ -246,8 +246,9 @@ internal suspend fun ApplicationCall.answer(
 
         is AdminChange.Done -> {
             admin.records.actions.record(by.user.userId, by.user.email, action, change.email, detail)
-            respond(DoneResponse(change.name, said(change.name)))
+            // Told before the answer, which fails when the administrator has gone.
             if (action in LIST_CHANGES) admin.accountsChanged()
+            respond(DoneResponse(change.name, said(change.name)))
         }
     }
 }
@@ -281,8 +282,8 @@ private suspend fun io.ktor.server.routing.RoutingContext.createAccount(admin: A
         created.email,
         "role=$role",
     )
-    call.respond(HttpStatusCode.Created, DoneResponse(created.displayName, "Account created."))
     admin.accountsChanged()
+    call.respond(HttpStatusCode.Created, DoneResponse(created.displayName, "Account created."))
 }
 
 private suspend fun io.ktor.server.routing.RoutingContext.changeStatus(admin: AdminServices) {

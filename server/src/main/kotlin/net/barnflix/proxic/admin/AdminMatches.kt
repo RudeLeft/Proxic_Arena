@@ -8,6 +8,7 @@ import io.ktor.server.application.ApplicationCall
 import io.ktor.server.response.header
 import io.ktor.server.response.respondFile
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import net.barnflix.proxic.hall.HallGame
 import net.barnflix.proxic.match.GameRecords
 import net.barnflix.proxic.respondError
@@ -77,13 +78,13 @@ class AdminMatches(
                     """
                     SELECT m.match_id, m.status, m.created_at, m.ended_at,
                            m.result_summary, m.failure_code, m.failure_detail,
-                           string_agg(p.display_name_snapshot, ' vs ' ORDER BY p.seat_number) AS players,
-                           string_agg(p.seat_number || '=' || p.display_name_snapshot, '|') AS seats
-                      FROM match m
-                      LEFT JOIN match_participant p ON p.match_id = m.match_id
-                     GROUP BY m.match_id
+                           p.players, p.seats
+                      FROM (SELECT * FROM match ORDER BY created_at DESC LIMIT ?) m
+                      LEFT JOIN LATERAL (
+                           SELECT string_agg(display_name_snapshot, ' vs ' ORDER BY seat_number) AS players,
+                                  json_object_agg(seat_number, display_name_snapshot) AS seats
+                             FROM match_participant WHERE match_id = m.match_id) p ON true
                      ORDER BY m.created_at DESC
-                     LIMIT ?
                     """.trimIndent(),
                 ).use { statement ->
                     statement.setInt(1, limit)
@@ -188,15 +189,8 @@ class AdminMatches(
             summary: String?,
         ): Int? = if (status == "ENDED") HallGame.result(summary)?.second else null
 
-        /** "1=RudeLeft|2=Pat" -> {1: RudeLeft, 2: Pat}. */
-        fun seatNames(seats: String?): Map<Int, String> =
-            seats
-                .orEmpty()
-                .split('|')
-                .mapNotNull { pair ->
-                    val (seat, name) = pair.split('=', limit = 2).takeIf { it.size == 2 } ?: return@mapNotNull null
-                    seat.toIntOrNull()?.let { it to name }
-                }.toMap()
+        /** The names by seat, from the database's {"1": "RudeLeft", "2": "Pat"}. */
+        fun seatNames(seats: String?): Map<Int, String> = seats?.let { Json.decodeFromString(it) } ?: emptyMap()
 
         private val REASON = Regex("""\(([^)]*)\)""")
 
