@@ -12,6 +12,7 @@ import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
+import java.util.concurrent.TimeUnit
 
 // The deck rules the Deck Builder follows — spec 0021 (owner 2026-10-27).
 //
@@ -35,6 +36,7 @@ class DeckRules(
     private val forgeCommit: String = BuildInfo.FORGE_COMMIT,
     /** Open Format's numbers and basic lands, as text. */
     private val format: String = OPEN_FORMAT,
+    private val nanoTime: () -> Long = System::nanoTime,
 ) {
     /** The rules read once: their version (changes when they can), the cards, and the set codes. */
     class Document(
@@ -50,13 +52,21 @@ class DeckRules(
     @Volatile
     private var built: Document? = null
 
-    /** The rules, read on first use; null when no worker could answer. */
+    /** When the worker last gave no pool. */
+    private var failedAt: Long? = null
+
+    /**
+     * The rules, read on first use; null when no worker could answer. Asking can take minutes, so
+     * whoever asks within [ASK_AGAIN_NANOS] of a failure is told at once.
+     */
     fun document(): Document? {
         built?.let { return it }
         synchronized(lock) {
             built?.let { return it }
-            val cards = storedPool() ?: askPool() ?: return null
-            return assemble(cards).also { built = it }
+            if (failedAt?.let { nanoTime() - it < ASK_AGAIN_NANOS } == true) return null
+            val cards = storedPool() ?: askPool()
+            failedAt = if (cards == null) nanoTime() else null
+            return cards?.let(::assemble).also { built = it }
         }
     }
 
@@ -122,6 +132,7 @@ class DeckRules(
          */
         const val POOL_REVISION = 5
 
+        private val ASK_AGAIN_NANOS = TimeUnit.MINUTES.toNanos(1)
         private val POOL_PARTS = listOf("cards", "setCodes")
         private val JSON = Json { ignoreUnknownKeys = true }
 

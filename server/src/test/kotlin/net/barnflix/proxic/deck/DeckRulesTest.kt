@@ -1,11 +1,13 @@
 package net.barnflix.proxic.deck
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import java.nio.file.Files
+import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -95,6 +97,29 @@ class DeckRulesTest {
         assertEquals(1, asked, "the revision-2 pool is not served")
         assertEquals(listOf(listOf("M10 146")), printings(document))
         assertTrue(File(root, "deck-rules/pool-r${DeckRules.POOL_REVISION}-ffff.json").isFile)
+    }
+
+    @Test
+    fun `a worker that gave no pool is not asked again for a minute`() {
+        var asked = 0
+        var now = 0L
+        var answer: JsonObject? = null
+        val rules =
+            DeckRules(
+                folder(),
+                {
+                    asked++
+                    answer
+                },
+                forgeCommit = "abab",
+                nanoTime = { now },
+            )
+        repeat(3) { assertNull(rules.document()) }
+        assertEquals(1, asked, "the ones after the first are told at once")
+        now = TimeUnit.MINUTES.toNanos(1)
+        answer = pool
+        assertEquals(listOf(listOf("M10 146")), printings(rules.document()!!))
+        assertEquals(2, asked)
     }
 
     @Test
