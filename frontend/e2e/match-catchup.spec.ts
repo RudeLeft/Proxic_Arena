@@ -36,8 +36,6 @@ import { clearEverything, sharedDeck, startAMatch } from "./match-helpers";
 import { newestSent, serverBoard, slowLink, type Link } from "./slow-link";
 import { drive } from "./speed-kit";
 
-test.describe.configure({ timeout: 900_000 });
-
 const pkg = join(process.cwd(), "..", "Test Deck", "green-deck.zip");
 
 type Board = Record<string, unknown>;
@@ -217,7 +215,8 @@ test("a stalled page catches up: replay, skip, jump with the window, a refresh s
       .poll(async () => (await seenOn(guest)).signs[0]!.off !== null, { timeout: 10_000 })
       .toBe(true);
     const replayMs = (await seenOn(guest)).signs[0]!.off! - first.on;
-    await guest.waitForTimeout(film ? 800 : 0);
+    // still: only while filming, so the film shows the sign gone
+    if (film) await guest.waitForTimeout(800);
     await film?.stop();
     console.log(
       `[catch-up] short stall: ${link().boards - before} boards late; the sign showed ${replayMs} ms ` +

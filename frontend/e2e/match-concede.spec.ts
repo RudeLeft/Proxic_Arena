@@ -24,8 +24,6 @@ import {
 } from "./match-helpers";
 import { ciFixture, realExport } from "./game-kit";
 
-test.describe.configure({ timeout: 900_000 });
-
 const pkg = existsSync(realExport) ? realExport : existsSync(ciFixture) ? ciFixture : null;
 
 async function twoPlayers(browser: import("@playwright/test").Browser) {

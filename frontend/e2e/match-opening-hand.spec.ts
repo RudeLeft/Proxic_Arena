@@ -20,6 +20,7 @@ import {
   SOON,
   startAMatch,
 } from "./match-helpers";
+import { until } from "./waits";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "leyline-deck.zip");
 
@@ -27,7 +28,6 @@ test("the opening hand: play or draw, a mulligan put back by clicking, a Leyline
   browser,
 }) => {
   test.skip(!existsSync(pkg), "no Leyline deck package built");
-  test.setTimeout(600_000);
   const viewport = { width: 1920, height: 1080 };
   const hc = await browser.newContext({ viewport });
   const gc = await browser.newContext({ viewport });
@@ -38,12 +38,28 @@ test("the opening hand: play or draw, a mulligan put back by clicking, a Leyline
   await signInAs(guest, secondUser, secondPassword);
   await clearEverything(guest);
 
+  /** What the opening window asks now, and whether it only waits. */
+  const asks = async (page: Page) =>
+    JSON.stringify(
+      await page
+        .locator(".gs-opening")
+        .evaluateAll((all: Element[]) =>
+          all.map((w) => [
+            w.getAttribute("data-waiting"),
+            w.className,
+            w.getAttribute("data-kind"),
+            w.querySelector(".gs-opening-title")?.textContent,
+            w.querySelector(".gs-opening-line")?.textContent,
+            w.querySelectorAll(".gs-opening-card").length,
+          ]),
+        ),
+    );
   let ticked: { page: Page; name: string } | null = null;
   let putBack = false;
   let toldMulligan = false;
   try {
     // Spec 0271: the guest (who keeps) is dealt a Leyline, so the first game offers one.
-    for (let game = 0; game < 4 && !(ticked && putBack); game++) {
+    for (let game = 0; game < 2 && !(ticked && putBack); game++) {
       const deck = await sharedDeck(host, guest, pkg);
       await startAMatch(host, guest, deck, {
         settle: false,
@@ -54,10 +70,8 @@ test("the opening hand: play or draw, a mulligan put back by clicking, a Leyline
         },
       });
       let mulliganed = false;
-      const end = Date.now() + 120_000;
-      while (Date.now() < end) {
-        if ((await gameRunning(host).count()) > 0) break;
-        let acted = false;
+      await until(async () => {
+        if ((await gameRunning(host).count()) > 0) return true;
         // Bounded (P11 test sweep, habit 4, as afde9d61): the window can close
         // or move to its next question between its count and these reads and
         // clicks; a timed-out one looks again instead of waiting out the test.
@@ -73,6 +87,7 @@ test("the opening hand: play or draw, a mulligan put back by clicking, a Leyline
               ((await window.getAttribute("class", SOON)) ?? "").includes("gs-opening-closing")
             )
               continue;
+            const asked = await asks(page);
             const title = (await page.locator(".gs-opening-title").textContent(SOON)) ?? "";
             const line = (await page.locator(".gs-opening-line").textContent(SOON)) ?? "";
             const buttons = page.locator(".gs-opening-button");
@@ -116,13 +131,13 @@ test("the opening hand: play or draw, a mulligan put back by clicking, a Leyline
             } else {
               await buttons.first().click(SOON);
             }
-            acted = true;
-            await page.waitForTimeout(300);
+            // Until this question has left the window: its button would answer the next one.
+            await until(async () => (await asks(page)) !== asked, 5_000);
             break;
           }
         });
-        if (!acted) await host.waitForTimeout(150);
-      }
+        return false;
+      }, 120_000);
       if (!(ticked && putBack)) await clearEverything(host);
     }
 

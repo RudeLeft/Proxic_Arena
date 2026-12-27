@@ -42,12 +42,11 @@ import {
   settlePregame,
   sharedDeck,
   startAMatch,
-  watchGame,
 } from "./match-helpers";
 import { freshDeck } from "./groups-driver";
-import { reportText, shooter } from "./game-kit";
-
-test.describe.configure({ timeout: 900_000 });
+import { reportText, shooter, still } from "./game-kit";
+import { driveGame } from "./game-driver";
+import { until } from "./waits";
 
 const DECKS = process.env.PROXIC_SIDEBOARD_DECKS ?? join(process.cwd(), "..", "Test Deck");
 const pkg = join(DECKS, "sideboard-deck.zip");
@@ -189,8 +188,7 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
 
     // 1. The companion windows, each seat's own, before the opening hands.
     const answered = { host: false, guest: false };
-    const deadline = Date.now() + 300_000;
-    while (!(answered.host && answered.guest) && Date.now() < deadline) {
+    await until(async () => {
       for (const [page, who] of [
         [host, "host"],
         [guest, "guest"],
@@ -214,12 +212,12 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
         else await realClick(page, page.getByRole("button", { name: "Not This Game" }));
         answered[who] = true;
       }
-      await host.waitForTimeout(200);
-    }
+      return answered.host && answered.guest;
+    }, 120_000);
     expect(answered).toEqual({ host: true, guest: true });
     await settlePregame(host, guest);
     await expect(gameRunning(host)).toBeVisible({
-      timeout: 600_000,
+      timeout: 120_000,
     });
 
     // The guest's report, and Lurrus beside the host's plate on both pages.
@@ -251,7 +249,7 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
         await expect(page.locator(".gs-companion")).toHaveCount(1);
         await expect(page.locator(".gs-companion-card")).toBeInViewport({ ratio: 1 });
         // The board settles after the resize (its moves are short).
-        await page.waitForTimeout(1_500);
+        await still(page);
         expect(await companionMeets(page), `${size.width}x${size.height}`).toEqual([]);
       }
       await snap(host, `02c-companion-corner-${size.width}x${size.height}-host`);
@@ -279,9 +277,13 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
     // 3. Burning Wish, then 4. Lurrus for {3}.
     let wished = false;
     let paidLurrus = false;
-    const watch = watchGame([host, guest], () => ({ wished, paidLurrus }));
-    const until = Date.now() + 400_000;
-    while (!(wished && paidLurrus) && Date.now() < until) {
+    const watch = driveGame([host, guest], {
+      budgetMs: 180_000,
+      stepMs: 120_000,
+      everyMs: 200,
+      seen: () => ({ wished, paidLurrus }),
+    });
+    while (!(wished && paidLurrus) && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         if (page === guest) {
@@ -345,7 +347,7 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
           await expect(
             host.locator('[data-zone-tile="viewer:exile"] .gs-zone-n:not(.gs-zone-was)'),
           ).toHaveText("1", { timeout: 30_000 });
-          await host.waitForTimeout(1_500);
+          await still(host);
           await snap(host, "05-wish-taken-host");
           wished = true;
           continue;
@@ -365,9 +367,9 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
           const inHand = host
             .locator('.bf-cards [data-zone="viewer:hand"]')
             .filter({ hasText: /^Lurrus/ });
-          const paidBy = Date.now() + 60_000;
           let shotPaying = false;
-          while ((await inHand.count()) === 0 && Date.now() < paidBy) {
+          await until(async () => {
+            if ((await inHand.count()) > 0) return true;
             if ((await host.locator(PAYING).count()) > 0) {
               if (!shotPaying) {
                 await snap(host, "06b-companion-paying-host");
@@ -379,8 +381,8 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
                 .first();
               if ((await land.count()) > 0) await realClick(host, land);
             }
-            await host.waitForTimeout(300);
-          }
+            return false;
+          }, 60_000);
           await expect(inHand).toHaveCount(1);
           await expect(host.locator(".gs-companion")).toHaveCount(0);
           await expect(guest.locator(".gs-companion")).toHaveCount(0, { timeout: 30_000 });
@@ -393,7 +395,6 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
         const pass = passButton(host);
         if ((await pass.count()) > 0 && (await pass.isEnabled().catch(() => false)))
           await clickNow(pass);
-        else await host.waitForTimeout(200);
       }
     }
     expect({ wished, paidLurrus }).toEqual({ wished: true, paidLurrus: true });

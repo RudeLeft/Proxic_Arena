@@ -43,6 +43,8 @@ class Lane {
 
 export interface Relay {
   port: number;
+  /** The game connections still open through it. */
+  games(): number;
   close(): Promise<void>;
 }
 
@@ -52,6 +54,7 @@ export async function relay(link: Link, target: { host: string; port: number }):
   const up = new Lane(link.up);
   const half = link.rtt / 2;
   const sockets = new Set<Socket>();
+  const games = new Set<Socket>();
   /** Returns when the last chunk it was given will have been passed on. */
   const pipe = (from: Socket, to: Socket, lane: Lane) => {
     let last = 0;
@@ -98,8 +101,12 @@ export async function relay(link: Link, target: { host: string; port: number }):
     };
     client.on("error", kill);
     upstream.on("error", kill);
+    client.once("data", (chunk: Buffer) => {
+      if (chunk.toString("latin1", 0, 16) === "GET /ws/matches/") games.add(client);
+    });
     client.on("close", () => {
       sockets.delete(client);
+      games.delete(client);
       upstream.destroy();
     });
     pipe(client, upstream, up);
@@ -117,6 +124,7 @@ export async function relay(link: Link, target: { host: string; port: number }):
   const port = typeof address === "object" && address ? address.port : 0;
   return {
     port,
+    games: () => games.size,
     close: () =>
       new Promise<void>((ok) => {
         for (const s of sockets) s.destroy();

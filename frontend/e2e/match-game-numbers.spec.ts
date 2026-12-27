@@ -39,8 +39,6 @@ import {
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
-test.describe.configure({ timeout: 1_200_000 });
-
 const pkg = join(process.cwd(), "..", "Test Deck", "menace-prevention-deck.zip");
 const LANDS = /^(Mountain|Forest|Plains)/;
 
@@ -90,8 +88,9 @@ test("a game played to its end by life: Bolts and a Brute until the guest is at 
     let axes = 0;
     let attacks = 0;
     const watch = driveGame([host, guest], {
-      budgetMs: 1_100_000,
-      stepMs: 180_000,
+      budgetMs: 240_000,
+      stepMs: 120_000,
+      everyMs: 100,
       seen: () => ({ bolts, axes, attacks }),
       allowEnd: true,
     });
@@ -134,7 +133,6 @@ test("a game played to its end by life: Bolts and a Brute until the guest is at 
             // The Bolt or the Axe at the guest: a real click on her life.
             const at = page.locator('.gs-seat-opponent .gs-life[data-choosable="true"]');
             if ((await at.count()) > 0) await realClick(page, at);
-            else await page.waitForTimeout(150);
             continue;
           }
           const tap = page

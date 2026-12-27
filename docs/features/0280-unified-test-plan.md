@@ -264,3 +264,18 @@ with a change to that page. `match-speed`'s 5 were timings; it is on the daily r
   question is being read: with the pauses gone, the loop could play the guest's one land itself, and the check after it
   waited for a land that could not come. GitHub's run found it (both tries); five passes here had not.
 - No tests were joined into one game in this part.
+
+**Part 10, start, end and connection** (19 test files):
+
+- The fixed pauses became real waits; seven stay, each with its reason beside it (six are a silence that is itself checked, one is for filming).
+  Every file keeps the normal 5 minutes.
+- `match-opening-hand` plays two games at most, and waits until each opening question has left the window.
+- `match-early-connection` times the pause from the page being closed, not from asking the browser to close it: a busy
+  browser took 1.6 s to close, and the server said the pause at once (10 to 32 ms in six games). The limit stays 1.5 s.
+  It also waits until the page closed before that one has let go of its connection: once that took 11 s, the server
+  rightly saw the player as present, and no pause came.
+- `match-alternate-win` compares the stored decks and pictures without the picture clean-up's own mark
+  (`art_asset.unused_since`), which the server sets again ten minutes after every start, whatever game is on.
+- `match-away-before-start` still runs only where the server's away time is one minute (`PROXIC_AWAY_MINUTES=1`), so
+  not on GitHub; it is on the list of allowed skips.
+- No tests were joined into one game in this part.

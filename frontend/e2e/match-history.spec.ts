@@ -25,8 +25,7 @@ import { HISTORY_KEYS } from "../src/history";
 import { extraPlayers, secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import { clearEverything, sharedDeck, startAMatch, watchGame } from "./match-helpers";
 import { step } from "./speed-kit";
-
-test.describe.configure({ timeout: 900_000 });
+import { until } from "./waits";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "green-deck.zip");
 
@@ -116,7 +115,6 @@ test("history sent once: reload, a cut connection, a spectator and a second tab 
   browser,
 }) => {
   test.skip(!existsSync(pkg) || extraPlayers.length === 0, "no deck package or no third account");
-  test.setTimeout(900_000);
   const viewport = { width: 1920, height: 1080 };
   const hostContext = await browser.newContext({ viewport });
   const host = await hostContext.newPage();
@@ -148,12 +146,11 @@ test("history sent once: reload, a cut connection, a spectator and a second tab 
   const game = watchGame([host, guest]);
   /** Both players play on (lands and creatures, paid for), for a while. */
   const playOn = async (ms: number) => {
-    const end = Date.now() + ms;
-    while (Date.now() < end) {
+    await until(async () => {
       await game.check();
       for (const p of [host, guest]) await step(p, true);
-      await host.waitForTimeout(150);
-    }
+      return false;
+    }, ms);
   };
   /**
    * Nothing new on any socket for 7 s (longer than a spell's rest on the
@@ -196,7 +193,7 @@ test("history sent once: reload, a cut connection, a spectator and a second tab 
     thisGame(hostSockets);
     thisGame(guestSockets);
     // Play until the host's page has been sent payments it keeps.
-    const deadline = Date.now() + 240_000;
+    const deadline = Date.now() + 120_000;
     while (Date.now() < deadline && (hostSockets.opened[0]?.whole.trimmed["payments"] ?? 0) < 5) {
       await playOn(3_000);
     }
@@ -222,14 +219,13 @@ test("history sent once: reload, a cut connection, a spectator and a second tab 
     expect(viewerSockets.opened[0]!.first!["kept"], "a spectator's first board is whole").toBe(
       undefined,
     );
-    // Played until it has happened, as above, not for a fixed 20 s (P11 test
-    // sweep, habit 1): a slow runner can play no trimmed board in 20 s.
+    // Played until it has happened, as above (P11 test sweep, habit 1).
     const trimmedOn = (o: { whole: { trimmed: Record<string, number> } } | undefined) =>
       Object.values(o?.whole.trimmed ?? {}).reduce((a, b) => a + b, 0);
-    for (let end = Date.now() + 120_000; Date.now() < end;) {
+    await until(async () => {
       await playOn(3_000);
-      if (trimmedOn(viewerSockets.opened[0]) > 0 && Date.now() > end - 100_000) break;
-    }
+      return trimmedOn(viewerSockets.opened[0]) > 0;
+    }, 90_000);
     expect(
       Object.values(viewerSockets.opened[0]!.whole.trimmed).reduce((a, b) => a + b, 0),
       "the spectator was sent trimmed boards too",
@@ -248,6 +244,7 @@ test("history sent once: reload, a cut connection, a spectator and a second tab 
     await expect
       .poll(() => guestSockets.opened.length, { timeout: 60_000 })
       .toBeGreaterThanOrEqual(2);
+    // still: a board it did not need would have come by now
     await guest.waitForTimeout(3_000);
     resumedOnNewest("guest, reconnected", guestSockets, 1);
 
@@ -258,10 +255,10 @@ test("history sent once: reload, a cut connection, a spectator and a second tab 
     sameAcrossConnections("spectator, reloaded", viewerSockets, 1);
 
     // The game goes on over the new connections, trimmed again...
-    for (let end = Date.now() + 120_000; Date.now() < end;) {
+    await until(async () => {
       await playOn(3_000);
-      if (trimmedOn(hostSockets.opened[1]) > 0 && Date.now() > end - 95_000) break;
-    }
+      return trimmedOn(hostSockets.opened[1]) > 0;
+    }, 90_000);
     expect(
       Object.values(hostSockets.opened[1]!.whole.trimmed).reduce((a, b) => a + b, 0),
       "the host's new connection is trimmed too",

@@ -27,8 +27,6 @@ import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import { choices, clearEverything, matchPanel, sharedDeck, startAMatch } from "./match-helpers";
 import { ciFixture, realExport } from "./game-kit";
 
-test.describe.configure({ timeout: 900_000 });
-
 const anyPackage = () =>
   existsSync(realExport) ? realExport : existsSync(ciFixture) ? ciFixture : null;
 
@@ -105,7 +103,7 @@ test("refresh, disconnect, a second tab and a closed browser change nothing", as
         async () =>
           (await matchPanel(host).locator(".gs-opening-title", { hasText: pregame }).count()) +
           (await matchPanel(guest).locator(".gs-opening-title", { hasText: pregame }).count()),
-        { timeout: 300_000 },
+        { timeout: 120_000 },
       )
       .toBeGreaterThan(0);
     const asked = (await matchPanel(host)
@@ -148,6 +146,7 @@ test("refresh, disconnect, a second tab and a closed browser change nothing", as
     // page must get the BOARD before the QUESTION (§6.110), because
     // a decision names objects by id.
     await asked.goto("about:blank");
+    // still: nothing is answered for a player who is gone, five seconds on
     await asked.waitForTimeout(5_000);
     const whileAway = await currentMatch(other);
     expect(whileAway?.matchId, "the match outlives a disconnect").toBe(before!.matchId);
@@ -216,8 +215,6 @@ test("refresh, disconnect, a second tab and a closed browser change nothing", as
       (await choices(second)).first().elementHandle({ timeout: 10_000 }),
     ]);
     await Promise.all(buttons.map((b) => b.evaluate((e) => (e as HTMLElement).click())));
-    await asked.waitForTimeout(3_000);
-
     const about = (dir: "in" | "out", type: string) =>
       [asked, second].flatMap((page) =>
         frames
@@ -229,7 +226,7 @@ test("refresh, disconnect, a second tab and a closed browser change nothing", as
               entry.frame.decisionId === decisionId,
           ),
       );
-    // The answers and their replies waited for, not read once after the 3 s
+    // The answers and their replies waited for, not read once after a pause
     // (P11 test sweep, habit 3): on a slow runner the worker's accept and
     // refusal can come later. The exact counts are still checked below.
     await expect
@@ -275,6 +272,7 @@ test("refresh, disconnect, a second tab and a closed browser change nothing", as
     // on, nobody has won it, and they come back to the same match.
     await otherContext.close();
     contexts.splice(contexts.indexOf(otherContext), 1);
+    // still: five seconds on, a closed browser has ended nothing
     await asked.waitForTimeout(5_000);
 
     const afterClose = await currentMatch(asked);

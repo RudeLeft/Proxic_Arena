@@ -40,8 +40,6 @@ import { shooter } from "./game-kit";
 // (no step had its own limit). Every wait below has one, the test as a whole
 // six minutes, and the game is always ended (finally) so a paused game never
 // waits for the next spec's players.
-test.describe.configure({ timeout: 360_000 });
-
 const pkg = join(process.cwd(), "..", "Test Deck", "green-deck.zip");
 const SHOTS = process.env["MATCH_PAUSE_SHOTS"] ?? null;
 

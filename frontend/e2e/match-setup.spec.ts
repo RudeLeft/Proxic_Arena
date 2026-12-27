@@ -51,8 +51,6 @@ import { ciFixture, realExport } from "./game-kit";
 // rebuild took over two minutes, because Forge loads its whole card
 // pool (96,916 cards) before it can resolve the first name. A later
 // import against the same warm stack took under forty seconds.
-test.describe.configure({ timeout: 600_000 });
-
 /** The real export when a developer has one, else the CI fixture. */
 function anyPackage(): string | null {
   if (existsSync(realExport)) return realExport;

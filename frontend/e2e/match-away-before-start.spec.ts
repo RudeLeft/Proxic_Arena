@@ -17,11 +17,12 @@ import { expect, test, type Page } from "@playwright/test";
 import { join } from "node:path";
 import { noticeCard, secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import { choices, clearEverything, matchPanel, sharedDeck, startAMatch } from "./match-helpers";
+import { still } from "./game-kit";
+import { until } from "./waits";
 
 test("spec 0128: End the game before the first turn ends it with no winner, in front of your own question", async ({
   browser,
 }) => {
-  test.setTimeout(300_000);
   const hostContext = await browser.newContext();
   const host = await hostContext.newPage();
   await signIn(host);
@@ -62,9 +63,8 @@ test("spec 0128: End the game before the first turn ends it with no winner, in f
       /Keep this hand|Play first or draw first|Put \w+ cards? back|Your opening hand/i;
     const asked = (page: Page) =>
       matchPanel(page).locator(".gs-opening-title").filter({ hasText: pregame });
-    const until = Date.now() + 120_000;
-    while ((await asked(host).count()) === 0) {
-      expect(Date.now(), "RudeLeft was never asked an opening question").toBeLessThan(until);
+    const reached = await until(async () => {
+      if ((await asked(host).count()) > 0) return true;
       if ((await asked(guest).count()) > 0) {
         await (
           await choices(guest)
@@ -73,8 +73,9 @@ test("spec 0128: End the game before the first turn ends it with no winner, in f
           .click({ timeout: 5_000 })
           .catch(() => undefined);
       }
-      await host.waitForTimeout(100);
-    }
+      return false;
+    }, 120_000);
+    expect(reached, "RudeLeft was never asked an opening question").toBe(true);
     const question = (await asked(host).first().textContent()) ?? "";
 
     // Pat's page closes, RudeLeft's question unanswered.
@@ -112,7 +113,7 @@ test("spec 0128: End the game before the first turn ends it with no winner, in f
       match: unknown;
     };
     expect(current.match).toBeNull();
-    await host.waitForTimeout(1_000); // the card fades in: look at it settled
+    await still(host); // the card fades in: look at it settled
     await host.screenshot({ path: "test-results/seen/0128-ended-no-winner.png" });
 
     // Pat comes back: told the game was ended while he was away.
@@ -124,7 +125,7 @@ test("spec 0128: End the game before the first turn ends it with no winner, in f
       "It hadn't started, so nobody won, and the room is open again.",
       { timeout: 60_000 },
     );
-    await back.waitForTimeout(1_000);
+    await still(back);
     await back.screenshot({ path: "test-results/seen/0128-pat-back.png" });
   } finally {
     // Nothing left running for the next spec.

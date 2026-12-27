@@ -14,6 +14,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import { clearEverything, matchPanel, sharedDeck, startAMatch } from "./match-helpers";
+import { still } from "./game-kit";
 
 const faded = (page: Page) =>
   matchPanel(page)
@@ -23,7 +24,6 @@ const faded = (page: Page) =>
 test("an away player: Away on their plate, then a window beside it with Keep waiting, End the game and Peek", async ({
   browser,
 }) => {
-  test.setTimeout(300_000);
   const hostContext = await browser.newContext();
   const host = await hostContext.newPage();
   await signIn(host);
@@ -97,7 +97,7 @@ test("an away player: Away on their plate, then a window beside it with Keep wai
       { width: 1280, height: 720 },
     ]) {
       await guest.setViewportSize(size);
-      await guest.waitForTimeout(300);
+      await still(guest);
       const hint = (await away.locator(".gs-win-peek-hint").boundingBox())!;
       const peekButton = (await away.locator(".gs-peek-btn").boundingBox())!;
       console.log(

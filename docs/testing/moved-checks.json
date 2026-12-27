@@ -1,30 +1,18 @@
 [
   {
-    "was": "expect(cardById(guest, id)).toHaveAttribute(\"data-attacking\", \"true\", { timeout: 30000 })",
-    "now": "match-quiet-redraws-0225.spec.ts: the guest's watch, which reads every frame, saw the Bears drawn attacking (attackStrip is \"attacking\"), for the same 30 s; the combat can be over before the page itself is looked at"
+    "was": "expect(Date.now(), \"RudeLeft was never asked an opening question\").toBeLessThan(until)",
+    "now": "match-away-before-start.spec.ts: expect(reached, \"RudeLeft was never asked an opening question\").toBe(true), the same 120 s"
   },
   {
-    "was": "expect(page).not.toHaveURL(wasAt)",
-    "now": "helpers.ts openNewDeck, stricter: the address holds the id of the deck the server just made, not merely another address"
+    "was": "expect .poll(() => asked(pair).then((page) => page !== null), { timeout: 600000 }) .toBe(true)",
+    "now": "match-concurrency.spec.ts, stricter: the same question within 120 s, not 600 s"
   },
   {
-    "was": "expect(page.getByTestId(\"belt-defend\")).toHaveText(/^Defend by \\w{3}, \\w{3} \\d{1,2} · 2 days left$/i)",
-    "now": "belt-records.spec.ts: the same words, and the year after the day when the date is in another year, as the page writes it (dates.ts)"
+    "was": "expect .poll(async () => (await matchPanel(host).locator(\".gs-opening-title\", { hasText: pregame }).count()) + (await matchPanel(guest).locator(\".gs-opening-title\", { hasText: pregame }).count()), { timeout: 300000 }) .toBeGreaterThan(0)",
+    "now": "match-session.spec.ts, stricter: the same question within 120 s, not 300 s"
   },
   {
-    "was": "expect(page.getByTestId(\"belt-defend\").locator(\"b\")).toHaveText(/^\\w{3}, \\w{3} \\d{1,2}$/)",
-    "now": "belt-records.spec.ts: the same words, and the year after the day when the date is in another year, as the page writes it (dates.ts)"
-  },
-  {
-    "was": "expect(reminder).toHaveText(/^Defend your belt by \\w{3}, \\w{3} \\d{1,2}: finish a game, or it passes on\\.$/)",
-    "now": "belt-records.spec.ts: the same words, and the year after the day when the date is in another year, as the page writes it (dates.ts)"
-  },
-  {
-    "was": "expect(preview).toHaveText(\"Delete 112 games that ended before Nov 1 and their recordings.\")",
-    "now": "belt-records.spec.ts: the same words with a fixed date in another year, \"Nov 1, 2025\", so they read the same in every year"
-  },
-  {
-    "was": "expect(face.locator(\".pa-hp-face-tip\")).toHaveText(/(earned it on|since) [A-Z][a-z]{2} \\d+$/i)",
-    "now": "lobby.spec.ts: the same words, and the year after the day when the date is in another year, as the page writes it (dates.ts)"
+    "was": "expect(gameRunning(host)).toBeVisible({ timeout: 600000 })",
+    "now": "match-sideboard.spec.ts, stricter: the game runs within 120 s, not 600 s"
   }
 ]

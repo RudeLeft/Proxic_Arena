@@ -31,8 +31,6 @@ import {
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
-test.describe.configure({ timeout: 1_200_000 });
-
 const maniacPackage = join(process.cwd(), "..", "Test Deck", "maniac-deck.zip");
 const MANIAC = "Laboratory Maniac";
 
@@ -64,7 +62,9 @@ function deckStorage(): string | null {
       "SELECT 'd'||row(d.*)::text t FROM imported_deck d UNION ALL " +
       "SELECT 'e'||row(e.*)::text FROM deck_entry e UNION ALL " +
       "SELECT 's'||row(s.*)::text FROM deck_share s UNION ALL " +
-      "SELECT 'a'||row(a.*)::text FROM art_asset a) x\"",
+      // Not the picture clean-up's own mark (unused_since): it is set again ten minutes after
+      // every server start, whatever game is on.
+      "SELECT 'a'||row(a.content_sha256, a.byte_size, a.created_at)::text FROM art_asset a) x\"",
   );
   const art = sh(container, "cd /data/art && find . -type f | sort | xargs sha256sum | sha256sum");
   return `${rows} ${art}`;
@@ -99,8 +99,11 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
 
     let answered = 0;
     const watch = driveGame([host, guest], {
-      budgetMs: 1_000_000,
-      stepMs: 510_000,
+      budgetMs: 240_000,
+      stepMs: 120_000,
+      everyMs: 100,
+      // The host's library, milled away.
+      seen: () => host.locator('[data-zone-tile="viewer:library"] .gs-zone-n').allTextContents(),
       allowEnd: true,
     });
     while (watch.running()) {
@@ -108,10 +111,7 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
       await watch.check();
 
       const live = (await asking(host)) ? host : (await asking(guest)) ? guest : null;
-      if (!live) {
-        await host.waitForTimeout(100);
-        continue;
-      }
+      if (!live) continue;
       const panel = matchPanel(live);
       const heading = await askedWords(live);
       const prompt = (await panel.locator(".decision-prompt").allTextContents()).join(" ");
@@ -158,7 +158,6 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
         await answer(passes(live));
       }
       answered += 1;
-      await live.waitForTimeout(40);
     }
 
     // The result, as each player sees it: Forge's winner, and Forge's

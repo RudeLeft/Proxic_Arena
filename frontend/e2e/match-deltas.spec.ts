@@ -37,8 +37,7 @@ import {
   SOON,
 } from "./match-helpers";
 import { attackWithAll, hostsMove, matchPanel, step } from "./speed-kit";
-
-test.describe.configure({ timeout: 900_000 });
+import { until } from "./waits";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "green-deck.zip");
 
@@ -226,8 +225,7 @@ test("only what changed: taps, a targeted cast, combat, reload, a cut, a second 
 
   /** Both players play on: lands, creatures, Giant Growth on a creature, an attack. */
   const playOn = async (ms: number) => {
-    const end = Date.now() + ms;
-    while (Date.now() < end) {
+    await until(async () => {
       await game.check();
       const kind = await matchPanel(host)
         .locator(".gs-combat")
@@ -246,7 +244,7 @@ test("only what changed: taps, a targeted cast, combat, reload, a cut, a second 
             )
         )
           done.add("combat");
-        continue;
+        return false;
       }
       const growth = host.locator('[data-zone="viewer:hand"][data-choosable="true"]', {
         hasText: /^Giant Growth/,
@@ -269,8 +267,8 @@ test("only what changed: taps, a targeted cast, combat, reload, a cut, a second 
           done.add("cast");
       }
       for (const p of [host, guest]) await step(p, true);
-      await host.waitForTimeout(150);
-    }
+      return false;
+    }, ms);
   };
   /** Nothing new on any socket for 7 s: the game waits on a player, so a new connection gets the last board. */
   const socketsQuiet = async () =>
@@ -300,7 +298,7 @@ test("only what changed: taps, a targeted cast, combat, reload, a cut, a second 
     thisGame(hostSockets);
     thisGame(guestSockets);
     // Play until the cast with a target and the attack are done, and both seats had deltas.
-    const deadline = Date.now() + 360_000;
+    const deadline = Date.now() + 150_000;
     while (
       Date.now() < deadline &&
       !(done.has("cast") && done.has("combat") && hostSockets.sum("deltas") > 20)
@@ -327,6 +325,7 @@ test("only what changed: taps, a targeted cast, combat, reload, a cut, a second 
     await expect
       .poll(() => guestSockets.opened.length, { timeout: 60_000 })
       .toBeGreaterThanOrEqual(2);
+    // still: a board it did not need would have come by now
     await guest.waitForTimeout(3_000);
     resumedOnNewest("guest, reconnected", guestSockets, 1);
 
@@ -367,7 +366,7 @@ test("only what changed: taps, a targeted cast, combat, reload, a cut, a second 
       const guest2 = guestSockets.opened[guestSockets.opened.length - 1]!;
       deltasOf(guest).allowResync = true;
       const sockets0 = guestSockets.opened.length;
-      const tryUntil = Date.now() + 240_000;
+      const tryUntil = Date.now() + 90_000;
       while (Date.now() < tryUntil && guest2.resyncsSent === 0) {
         dropNext = true;
         await playOn(4_000);
@@ -387,7 +386,7 @@ test("only what changed: taps, a targeted cast, combat, reload, a cut, a second 
         answer.oldestTurn !== null && answer.oldestTurn < Number(answer.turn),
         `and it carries the whole play log, as a new connection's board does (${JSON.stringify(answer)})`,
       ).toBe(true);
-      const end = Date.now() + 120_000;
+      const end = Date.now() + 60_000;
       while (Date.now() < end && guest2.deltasAfterResync === 0) await playOn(3_000);
       expect(guest2.deltasAfterResync, "deltas resumed after the whole board").toBeGreaterThan(0);
       const log = serverLog();

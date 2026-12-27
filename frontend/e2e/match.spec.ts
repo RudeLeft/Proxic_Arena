@@ -43,6 +43,7 @@ import {
   gameMenu,
 } from "./match-helpers";
 import { ciFixture, realExport } from "./game-kit";
+import { until } from "./waits";
 
 // Forge loads its whole card pool before the first game, and the
 // import ahead of it resolves every card the same way. Measured on
@@ -52,8 +53,6 @@ import { ciFixture, realExport } from "./game-kit";
 // (after match-window had left two players' pages open): a bare click waits
 // until the test's own limit, which was 15 minutes. Every click and the page
 // load below have their own limit, and a test six minutes.
-test.describe.configure({ timeout: 360_000 });
-
 function anyPackage(): string | null {
   if (existsSync(realExport)) return realExport;
   return existsSync(ciFixture) ? ciFixture : null;
@@ -239,8 +238,9 @@ test("two players reach a real Forge game and one of them is asked to act", asyn
     // screenshot simply shows less.
     const inPlay = (page: Page) =>
       page.locator('.bf-cards button[data-object-id]:not([data-zone="viewer:hand"])');
-    for (let step = 0; step < 120; step++) {
-      if ((await inPlay(asked).count()) > 2 && (await inPlay(waiting).count()) > 0) break;
+    let step = 0;
+    await until(async () => {
+      if ((await inPlay(asked).count()) > 2 && (await inPlay(waiting).count()) > 0) return true;
 
       const live = (await passButton(asked).count()) ? asked : waiting;
       const land = matchPanel(live)
@@ -250,17 +250,16 @@ test("two players reach a real Forge game and one of them is asked to act", asyn
 
       if ((await land.count()) > 0) {
         await answer(land);
-      } else if ((await options.count()) > 0 && step % 3 === 0) {
+      } else if ((await options.count()) > 0 && step++ % 3 === 0) {
         // Occasionally take a real action, so creatures reach
         // the battlefield rather than only lands.
         await answer(options);
       } else {
         const pass = passButton(live);
-        if ((await pass.count()) === 0) break;
-        await answer(pass);
+        if ((await pass.count()) > 0) await answer(pass);
       }
-      await live.waitForTimeout(120);
-    }
+      return false;
+    }, 60_000);
 
     // AGENTS TEST-011 — and leave something to LOOK AT.
     //

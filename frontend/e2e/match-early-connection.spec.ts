@@ -39,8 +39,6 @@ import { clearEverything, csrfOf, sharedDeck, startAMatch, watchDeltas } from ".
 import { drive } from "./speed-kit";
 import { LINKS, relay, type Relay } from "../tools/measure/link";
 
-test.describe.configure({ timeout: 600_000 });
-
 const pkg = join(process.cwd(), "..", "Test Deck", "green-deck.zip");
 const TARGET = new URL(process.env.PROXIC_E2E_URL ?? "http://127.0.0.1:8080");
 const viewport = { width: 1920, height: 1080 };
@@ -192,6 +190,7 @@ test("into the game by the early connection: reload, a second tab, spectate; no 
     await expect(viewer.getByTestId("spectating-chip")).toBeVisible();
     await noTrouble(viewer);
 
+    let guestLink: Relay | null = null;
     // 2. A slow cold load, the early connection the seat's only one while the code comes.
     const entry = /<script type="module"[^>]* src="([^"]+)"/.exec(
       await (await host.request.get("/")).text(),
@@ -237,6 +236,7 @@ test("into the game by the early connection: reload, a second tab, spectate; no 
       expect(await tookEarly(cold)).toBe(1);
       expect(coldSockets).toHaveLength(1);
       guest = cold;
+      guestLink = r;
     }
     // The guest leaves a cold page before its table draws: today's drop.
     {
@@ -251,6 +251,16 @@ test("into the game by the early connection: reload, a second tab, spectate; no 
       await expect.poll(() => coldSockets[0]?.heard ?? null, { timeout: 30_000 }).not.toBeNull();
       const alone = Date.now();
       await guest.close();
+      // A busy browser lets go of a closed page late (11 s once, still answering the server), and
+      // until then the seat has two connections.
+      await expect
+        .poll(() => guestLink!.games(), {
+          timeout: 30_000,
+          message: "the closed page's own connection ended",
+        })
+        .toBe(0);
+      console.log(`[early] the closed page's connection ended within ${Date.now() - alone} ms`);
+      // still: a dropped seat would have paused the game by now
       await host.waitForTimeout(3_000);
       expect(await table(cold).isVisible(), "left before its table drew").toBe(false);
       expect(
@@ -259,10 +269,13 @@ test("into the game by the early connection: reload, a second tab, spectate; no 
       ).toEqual([]);
       const leftAt = Date.now();
       await cold.close();
+      const closedAt = Date.now();
       await expect
         .poll(() => hostPauses.find((t) => t >= leftAt) ?? null, { timeout: 5_000 })
         .not.toBeNull();
-      const pausedIn = hostPauses.find((t) => t >= leftAt)! - leftAt;
+      // From the page being closed, not from asking it to: a busy browser took 1.6 s to close
+      // it, and the server said the pause at once (0 when the word came first).
+      const pausedIn = Math.max(0, hostPauses.find((t) => t >= leftAt)! - closedAt);
       console.log(
         `[early] left before the table: MATCH_PAUSED reached the host ${pausedIn} ms later`,
       );

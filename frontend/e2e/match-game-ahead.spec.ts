@@ -62,7 +62,6 @@ test("P11-E6: sitting in a room fetches the game's code and mana pictures ahead;
   browser,
 }) => {
   test.skip(!pkg, "no deck package available");
-  test.setTimeout(600_000);
   const host = await (await browser.newContext()).newPage();
   await signIn(host);
   await clearEverything(host);
@@ -79,7 +78,8 @@ test("P11-E6: sitting in a room fetches the game's code and mana pictures ahead;
     await guest.goto("/play");
     const gameOnly = await gameOnlyScripts(host);
     expect(gameOnly.length, "the game has code of its own").toBeGreaterThan(0);
-    await host.waitForTimeout(3_000); // past the page's load and the header pages' second
+    // still: past the page's load and the header pages' second, no game code has been asked for
+    await host.waitForTimeout(3_000);
     expect(
       hostSeen.filter((r) => gameOnly.includes(r.path)),
       "a player in no room fetches no game code",

@@ -29,8 +29,7 @@ import {
   startAMatch,
   wordsOf,
 } from "./match-helpers";
-
-test.describe.configure({ timeout: 900_000 });
+import { until } from "./waits";
 
 const leylinePackage = join(process.cwd(), "..", "Test Deck", "leyline-deck.zip");
 
@@ -61,11 +60,8 @@ test("a Leyline in the opening hand can begin the game on the battlefield, uncas
 
     // The pregame, answered by hand. Each player with a Leyline is
     // asked once per pick: take the first one offered, then Pass.
-    const deadline = Date.now() + 300_000;
-    while (Date.now() < deadline) {
-      if ((await gameRunning(host).count()) > 0) break;
-
-      let handled = false;
+    await until(async () => {
+      if ((await gameRunning(host).count()) > 0) return true;
       for (const page of [host, guest]) {
         const panel = matchPanel(page);
         // Spec 0061: discarding to hand size is pick, then Discard.
@@ -109,20 +105,17 @@ test("a Leyline in the opening hand can begin the game on the battlefield, uncas
               .click(SOON)
               .catch(() => undefined);
           }
-          handled = true;
-          break;
+          return false;
         }
         const generic = panel.locator(".gs-opening-title", { hasText: other });
         const choice = await choices(page);
         if ((await generic.count()) > 0 && (await choice.count()) > 0) {
           await answer(choice);
-          handled = true;
-          break;
+          return false;
         }
       }
-      if (!handled) await host.waitForTimeout(100);
-      else await host.waitForTimeout(150);
-    }
+      return false;
+    }, 120_000);
 
     await expect(gameRunning(host)).toBeVisible({
       timeout: 60_000,

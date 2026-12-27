@@ -39,7 +39,7 @@ import {
 } from "./match-helpers";
 import { ciFixture, realExport } from "./game-kit";
 
-test.describe.configure({ mode: "serial", timeout: 1_800_000 });
+test.describe.configure({ mode: "serial" });
 
 const container = process.env.PROXIC_E2E_CONTAINER;
 
@@ -212,7 +212,7 @@ test("three matches at once stay separate, and one crashing leaves the others pl
     await Promise.all(
       all.map(async (pair) => {
         await expect
-          .poll(() => asked(pair).then((page) => page !== null), { timeout: 600_000 })
+          .poll(() => asked(pair).then((page) => page !== null), { timeout: 120_000 })
           .toBe(true);
         startup[pair.label] = Date.now() - started;
       }),

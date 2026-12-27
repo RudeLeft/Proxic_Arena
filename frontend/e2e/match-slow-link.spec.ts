@@ -35,8 +35,6 @@ import { clearEverything, serverLog, sharedDeck, startAMatch } from "./match-hel
 import { POOR_LINK, serverBoard, slowLink, type LinkOptions } from "./slow-link";
 import { drive } from "./speed-kit";
 
-test.describe.configure({ timeout: 900_000 });
-
 const pkg = join(process.cwd(), "..", "Test Deck", "green-deck.zip");
 
 type Board = Record<string, unknown>;
