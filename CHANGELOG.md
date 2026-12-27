@@ -4,6 +4,21 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.140.0 — 2026-12-27
+
+- **A new game starts with an empty chat.** If you opened the Lobby within half an hour of finishing a game and then started another, the last game's messages were still there.
+- **Nothing you add to a deck is lost** in the Deck Builder: not while you put it in Deck Depot, and not when a save fails.
+- **A deck that did not load stays on screen** with Try Again. It was shown as gone.
+- **Pressing a copy button twice** makes one copy, not 2.
+- **Card search says when it can't start**, with Try Again. It could say "Loading" for ever.
+- **The Rules Text filter in the List** finds words with punctuation or accents, like the main filter.
+- **Proxy printing:** printings that did not load can be tried again, and closing the window at the start stops the job.
+- **Chat keeps up** with new messages however many there are.
+- **After a lost connection**, an invitation or request that has ended is gone from the Lobby, and a game you are in is looked for again instead of sending you to the Lobby.
+- **Account:** your new email address shows as soon as you use its link, and Sign Out tells you if it did not work.
+- **Admin:** a word typed to confirm one action no longer counts for another, and "Copied" shows only when the link really was copied.
+- **For whoever runs the server:** the code of the pages is sorted into folders. Nothing to do, and no setting changes.
+
 ## 1.139.0 — 2026-12-27
 
 - **The Belt goes only to someone who is playing.** If the holder doesn't defend it in time, it passes to the best rated player who finished a game in the last 3 days. If nobody did, the holder keeps it until others play.

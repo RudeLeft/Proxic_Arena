@@ -1,6 +1,6 @@
 # 0300 — The shared pages: faults found by the full audit
 
-**Status: APPROVED** (owner, 2026-12-27, by prompt, "Start, fewer questions"; Decision 177). Phase 15, Epic 6, area 1: the 129
+**Status:** Built, released in 1.140.0 (2026-12-27). Approved by the owner 2026-12-27, by prompt ("Start, fewer questions"; Decision 177). Phase 15, Epic 6, area 1: the 129
 page files directly in `frontend/src`.
 
 **Rules:** Presentation only -- saving, words and state of the pages; no Magic rule changes.

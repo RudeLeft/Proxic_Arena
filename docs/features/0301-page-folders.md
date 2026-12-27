@@ -1,6 +1,6 @@
 # 0301 — The page files in folders, and the largest ones split
 
-**Status: APPROVED** (owner, 2026-12-27, by prompt, "Approve the layout", Canvas 97; Decision 179). Phase 15, Epics 3 and 6.
+**Status:** Built, released in 1.140.0 (2026-12-27). Approved by the owner 2026-12-27, by prompt ("Approve the layout", Canvas 97; Decision 179). Phase 15, Epics 3 and 6.
 
 **Rules:** Presentation only -- where the page code lives; no Magic rule changes and players see no change.
 

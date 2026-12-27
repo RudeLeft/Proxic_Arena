@@ -1,6 +1,6 @@
 # 0302 — The rest of the pages: card search, styles, and four faults
 
-**Status: APPROVED** (owner, 2026-12-27, by prompt, "Start, fewer questions"; Decisions 177 and 178). Phase 15, Epic 6, area 2:
+**Status:** Built, released in 1.140.0 (2026-12-27). Approved by the owner 2026-12-27, by prompt ("Start, fewer questions"; Decisions 177 and 178). Phase 15, Epic 6, area 2:
 card search, the frame around every page, and the styles outside the game screen.
 
 **Rules:** Presentation only -- where code and styles live, and four faults of the pages; no Magic rule changes.
