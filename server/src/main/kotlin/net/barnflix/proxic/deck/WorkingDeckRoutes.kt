@@ -13,11 +13,8 @@ import io.ktor.server.routing.put
 import io.ktor.server.routing.route
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.Serializable
 import net.barnflix.proxic.ErrorWords
-import net.barnflix.proxic.cards.DeckFormat
 import net.barnflix.proxic.cards.Formats
-import net.barnflix.proxic.hall.DeckRecords
 import net.barnflix.proxic.hall.HallCache
 import net.barnflix.proxic.respondError
 import java.util.UUID
@@ -45,91 +42,6 @@ import javax.sql.DataSource
 //                                             and of the {format} the deck is built for (spec 0287)
 //   POST   /api/decks/{deckId}/edit           Edit (own deck) or Edit a copy (shared): the working deck's id
 
-@Serializable
-data class WorkingDeckList(
-    val decks: List<WorkingDeckSummary>,
-)
-
-@Serializable
-data class WorkingOrigin(
-    val deckId: String,
-    val displayName: String,
-    /** The player's record with it, counted over its current version only. */
-    val wins: Int,
-    val losses: Int,
-)
-
-@Serializable
-data class WorkingDeckView(
-    val workingDeckId: String,
-    val displayName: String,
-    val revision: Long,
-    val lines: List<WorkingLine>,
-    /** The Deck Depot deck it came from, or null (a new deck, or Edit a copy). */
-    val origin: WorkingOrigin? = null,
-    /** Cards changed since it was put in Deck Depot (Decision 149 Q5); 0 with no origin. */
-    val changed: Int = 0,
-    /** Cards no printing has a picture of yet: Put in Deck Depot waits for them. */
-    val waits: List<String> = emptyList(),
-    /** Spec 0287 -- the format it is built for; null for any format. */
-    val format: DeckFormat? = null,
-    /** Spec 0294 -- the pictures picked for the tokens it brings, a line for each. */
-    val tokens: List<WorkingLine> = emptyList(),
-)
-
-@Serializable
-data class SaveLinesRequest(
-    val revision: Long = -1,
-    val lines: List<WorkingLine> = emptyList(),
-)
-
-@Serializable
-data class SavedLines(
-    val revision: Long,
-    val changed: Int,
-    val waits: List<String>,
-)
-
-@Serializable
-data class WorkingNameRequest(
-    val displayName: String = "",
-)
-
-@Serializable
-data class WorkingNamed(
-    val displayName: String,
-)
-
-@Serializable
-data class PutRequest(
-    /** Update the Deck Depot deck it came from; otherwise a new deck. */
-    val update: Boolean = false,
-    /** A new deck's name; the working deck's own when absent. */
-    val displayName: String? = null,
-)
-
-@Serializable
-data class PutView(
-    val deckId: String,
-    val displayName: String,
-    val updated: Boolean,
-)
-
-/** A refusal with what the page needs to say it: each reason, a free name. */
-@Serializable
-data class WorkingRefusal(
-    val errorCode: String,
-    val detail: String,
-    val problems: List<String> = emptyList(),
-    val suggestion: String? = null,
-    val requestId: String? = null,
-)
-
-@Serializable
-data class EditedView(
-    val workingDeckId: String,
-)
-
 fun Route.workingDeckRoutes(
     dataSource: DataSource,
     depot: WorkingDeckPut,
@@ -156,56 +68,6 @@ fun Route.workingDeckRoutes(
         }
     }
     editRoute(desk)
-}
-
-/** What the routes share: the stores, and a working deck as the page sees it. */
-internal class WorkingDesk(
-    val dataSource: DataSource,
-    val depot: WorkingDeckPut,
-    val hall: HallCache?,
-    check: WorkingDeckCheck,
-) {
-    val decks = WorkingDecks(dataSource, check::kept)
-    val tabs = WorkingDeckTabs(dataSource)
-    val columns = ListColumns(dataSource)
-    val formats = DeckFormats(dataSource)
-    val tokens = TokenPictures(dataSource)
-
-    suspend fun view(
-        owner: UUID,
-        id: UUID,
-    ): WorkingDeckView? =
-        withContext(Dispatchers.IO) {
-            val (deck, changed) = decks.getWithChanged(owner, id) ?: return@withContext null
-            val origin = deck.originDeckId?.let { originOf(it, owner) }
-            WorkingDeckView(
-                deck.id.toString(),
-                deck.displayName,
-                deck.revision,
-                deck.lines,
-                origin,
-                changed,
-                depot.waits(deck.lines),
-                deck.format?.let(Formats::of),
-                deck.tokens,
-            )
-        }
-
-    /** The Depot deck a working deck came from, with the player's record on it; null once it has gone. */
-    private fun originOf(
-        deckId: UUID,
-        owner: UUID,
-    ): WorkingOrigin? {
-        val name =
-            dataSource.connection.use { c ->
-                c.prepareStatement("SELECT display_name FROM imported_deck WHERE deck_id = ?").use { s ->
-                    s.setObject(1, deckId)
-                    s.executeQuery().use { r -> if (r.next()) r.getString(1) else null }
-                }
-            } ?: return null
-        val record = hall?.let { DeckRecords.of(it.hall().games, owner)[deckId.toString()] }
-        return WorkingOrigin(deckId.toString(), name, record?.wins ?: 0, record?.losses ?: 0)
-    }
 }
 
 private fun Route.listRoutes(desk: WorkingDesk) {
@@ -332,13 +194,6 @@ private fun Route.putRoute(desk: WorkingDesk) {
 }
 
 private const val UNCHECKED = "That deck list can't be checked."
-
-@Serializable
-data class CheckRequest(
-    val lines: List<WorkingLine> = emptyList(),
-    val format: String? = null,
-    val tokens: List<WorkingLine> = emptyList(),
-)
 
 /** Decision 149 Q1 -- Edit on your own deck, Edit a copy on a deck shared with you. */
 private fun Route.editRoute(desk: WorkingDesk) {
