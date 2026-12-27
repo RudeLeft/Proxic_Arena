@@ -180,8 +180,7 @@ fun startGameFrame(
                 add(
                     buildJsonObject {
                         put("displayName", seat.displayName)
-                        // The identity the worker routes decisions
-                        // on. Display names are not unique.
+                        // The identity the worker routes decisions on.
                         put("seatNumber", seat.seatNumber)
                         put("cards", cardsOf(seat))
                         if (seat.stops) put("stops", true)

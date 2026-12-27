@@ -20,7 +20,7 @@ import java.util.UUID
 // say which (spec 0122 "Which game: the server decides"): the same question
 // `/api/matches/current` and `/api/matches/watch/{roomId}` answer, asked at
 // the moment of the connection. Each is a thin front on the id route's own
-// paths (`player`, `spectate` in MatchSocket.kt): nothing about a seat, a
+// paths (`player` in PlayerOpen.kt, `spectate` in MatchSocket.kt): nothing about a seat, a
 // view, the pings, the queue or the seat links differs. A fresh page asks
 // for nothing, so `resume` is never read here (0119, owner answer 5); a
 // reconnect uses `/ws/matches/{matchId}` as before.

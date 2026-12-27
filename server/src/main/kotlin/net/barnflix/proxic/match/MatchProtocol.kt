@@ -81,7 +81,7 @@ data class DecisionOption(
  * Routing on the first would hand the answer to the player being
  * controlled, which is precisely the effect's point.
  *
- * Seat NUMBERS, not names: Arena display names are not unique.
+ * Seat NUMBERS, not names: a seat is a position, and a display name can change.
  */
 data class DecisionRequest(
     val decisionId: Long,
@@ -262,9 +262,8 @@ enum class DecisionRefusal {
  * from life totals, a dropped connection or a worker exiting:
  * §6.149 lists those exact temptations and forbids all of them.
  *
- * The winner is a SEAT. Forge names the winning player and an
- * Arena display name is not an identity -- "Pat won" says nothing
- * when both players are called Pat.
+ * The winner is a SEAT. Forge names the winning player, and a
+ * display name is not an identity: it can change.
  */
 data class GameOutcome(
     val kind: String,
