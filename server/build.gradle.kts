@@ -247,7 +247,7 @@ tasks.test {
     // asked: -PmeasureHall=0,500,2000 (the numbers of finished games).
     project.findProperty("measureHall")?.let { systemProperty("proxic.measure.hall", it.toString()) }
     project.findProperty("measureHallNumbers")?.let { systemProperty("proxic.measure.hall.numbers", it.toString()) }
-    // Spec 0136 -- the server's time per board (match/BoardMeasure.kt), only
+    // Spec 0136 -- the server's time per board (match/board/BoardMeasure.kt), only
     // when asked: -PmeasureBoards=<a folder of Mechanics Lab traces>.
     project.findProperty("measureBoards")?.let { systemProperty("proxic.measure.boards", it.toString()) }
 

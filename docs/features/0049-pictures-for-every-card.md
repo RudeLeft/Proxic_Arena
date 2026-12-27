@@ -84,5 +84,5 @@ Bob's Bolt) wears the picture of what it copies, from THAT card's owner's
 deck; the worker sends `artOwner` only when it differs from the copy's own
 owner, and the server tries `artOwner`, then `owner`, then `seat` /
 `controller` (code:
-server/src/main/kotlin/net/barnflix/proxic/match/MatchArt.kt, `card`'s and
+server/src/main/kotlin/net/barnflix/proxic/match/board/MatchArt.kt, `card`'s and
 `stackArt`'s `owner`).

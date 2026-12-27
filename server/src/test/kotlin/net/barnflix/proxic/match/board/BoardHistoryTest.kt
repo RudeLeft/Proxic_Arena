@@ -1,4 +1,4 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.board
 
 import io.ktor.websocket.Frame
 import io.ktor.websocket.readText
@@ -13,6 +13,8 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import net.barnflix.proxic.match.MatchHub
+import net.barnflix.proxic.match.snapshotMessage
 import java.util.UUID
 import kotlin.random.Random
 import kotlin.test.Test

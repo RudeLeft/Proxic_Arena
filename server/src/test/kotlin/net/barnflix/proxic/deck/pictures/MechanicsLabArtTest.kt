@@ -8,7 +8,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.deck.DeckListParser
 import net.barnflix.proxic.deck.DeckParseResult
 import net.barnflix.proxic.deck.MechanicsLabCorpusTest
-import net.barnflix.proxic.match.MatchArt
+import net.barnflix.proxic.match.board.MatchArt
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.io.File
 import javax.imageio.ImageIO

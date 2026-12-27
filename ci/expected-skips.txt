@@ -59,4 +59,4 @@ net.barnflix.proxic.hall.HallMeasure 1
 # only when asked, with -PmeasureBoards=<traces folder>; its numbers are in
 # docs/features/0136-game-numbers.md "As built". GameNumbersTest and
 # GameNumbersSavedTest prove the tally and run everywhere.
-net.barnflix.proxic.match.BoardMeasure 1
+net.barnflix.proxic.match.board.BoardMeasure 1

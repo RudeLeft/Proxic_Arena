@@ -1,5 +1,6 @@
 package net.barnflix.proxic.match
 
+import net.barnflix.proxic.match.board.SNAPSHOT_TYPE
 import net.barnflix.proxic.match.worker.DecisionRefusal
 import net.barnflix.proxic.match.worker.DecisionRequest
 import net.barnflix.proxic.match.worker.WorkerEvent

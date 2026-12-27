@@ -3,6 +3,7 @@ package net.barnflix.proxic.match
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.longOrNull
+import net.barnflix.proxic.match.board.SNAPSHOT_TYPE
 
 // P11-D6 (spec 0119, catch-up after a stall; owner 2026-11-26, "Approve both").
 //

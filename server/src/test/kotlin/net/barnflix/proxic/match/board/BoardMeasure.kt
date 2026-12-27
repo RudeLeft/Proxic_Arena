@@ -1,9 +1,16 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.board
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import net.barnflix.proxic.match.DecisionAnnouncer
+import net.barnflix.proxic.match.GameNumbers
+import net.barnflix.proxic.match.LiveMatch
+import net.barnflix.proxic.match.Match
+import net.barnflix.proxic.match.MatchDecisions
+import net.barnflix.proxic.match.MatchParticipant
+import net.barnflix.proxic.match.MatchStatus
 import net.barnflix.proxic.match.worker.MatchWorker
 import net.barnflix.proxic.match.worker.WorkerEvent
 import net.barnflix.proxic.start.ServerConfig

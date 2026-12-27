@@ -119,7 +119,7 @@ whose deck brought the other face's picture. No new message, no new frame.
 | F-0187-I | `pt` parsed as sent | `fixes0187.test.tsx` |
 | F-0187-J | The worker's `pt` on real cards: Giant Growth +3/+3 "from Giant Growth", "until end of turn", gone after the turn, both seats; Humility's set 1/1 "from Humility" | `scripts/check-marks.py` scenarios `closeup` and `humility` |
 | F-0187-K | Durations in words; left out when not plain | `forge-worker/.../MarksTest.java` |
-| F-0187-L | The server's `backArt`: either way up, authorised for its viewer only, none without the face's picture, none for one face or a Room | `server/src/test/kotlin/net/barnflix/proxic/match/MatchArtBackTest.kt` |
+| F-0187-L | The server's `backArt`: either way up, authorised for its viewer only, none without the face's picture, none for one face or a Room | `server/src/test/kotlin/net/barnflix/proxic/match/board/MatchArtBackTest.kt` |
 
 Mutations (each caught by `fixes0187.test.tsx`): the "Other effects" line removed; the damage lines
 never drawn; "while attached" dropped; the "at ... end step" sentence; Turn over shown without

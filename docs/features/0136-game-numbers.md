@@ -190,7 +190,7 @@ git-ignored `local/notes/p0136/`.
 
 - **Server time per board (F-0136-E).** Phase 11's own figure (P11-D1, "Arena Server CPU per board",
   1.9-2.2 ms) is the whole server's CPU over a real game divided by its boards: far too coarse for a
-  few counter updates. So the part this spec changes was measured on its own: `match/BoardMeasure.kt`
+  few counter updates. So the part this spec changes was measured on its own: `match/board/BoardMeasure.kt`
   (`-PmeasureBoards=<Lab traces>`, a measure, not a check) replays a Lab trace's boards, both seats',
   through `MatchDecisions.handle` as the pump does (pictures, the stamped message kept for a resume, the
   delivery written as text), median of 15 replays after 5, in microseconds per board. Fresh traces of

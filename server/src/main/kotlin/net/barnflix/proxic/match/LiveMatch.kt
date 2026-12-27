@@ -1,6 +1,7 @@
 package net.barnflix.proxic.match
 
 import kotlinx.serialization.json.intOrNull
+import net.barnflix.proxic.match.board.MatchArt
 import net.barnflix.proxic.match.worker.DecisionOption
 import net.barnflix.proxic.match.worker.DecisionRefusal
 import net.barnflix.proxic.match.worker.DecisionRequest
