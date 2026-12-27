@@ -31,29 +31,35 @@ class RoomIdle(
 
     /**
      * Close a room in the lobby. The members it had, to be told; null
-     * when it is no longer in the lobby (a game started in between).
+     * when it is no longer in the lobby (a game started in between), or
+     * no longer [due]: asked of the room as it is now, under its lock.
      */
-    fun close(roomId: UUID): List<UUID>? =
+    fun close(
+        roomId: UUID,
+        due: (Room) -> Boolean = { true },
+    ): List<UUID>? =
         store.inTransaction { connection ->
             val room = store.lockedRoom(connection, roomId) ?: return@inTransaction null
             if (room.status != RoomStatus.OPEN && room.status != RoomStatus.READY_FOR_MATCH) {
                 return@inTransaction null
             }
+            if (!due(room)) return@inTransaction null
             store.close(connection, roomId)
             room.members.map { it.userId }
         }
 
-    /** Take an away guest out; the room as it now is, or null. */
+    /** Take an away guest out, if still [due] as in [close]; the room as it now is, or null. */
     fun removeAway(
         roomId: UUID,
         userId: UUID,
+        due: (Room) -> Boolean = { true },
     ): Room? =
         store.inTransaction { connection ->
             val room = store.lockedRoom(connection, roomId) ?: return@inTransaction null
             if (room.status != RoomStatus.OPEN && room.status != RoomStatus.READY_FOR_MATCH) {
                 return@inTransaction null
             }
-            if (room.isHost(userId) || !room.isMember(userId)) return@inTransaction null
+            if (room.isHost(userId) || !room.isMember(userId) || !due(room)) return@inTransaction null
             store.removeMember(connection, roomId, userId)
             if (room.status == RoomStatus.READY_FOR_MATCH) {
                 // As leave and remove do (owner 2026-11-04): the prepared

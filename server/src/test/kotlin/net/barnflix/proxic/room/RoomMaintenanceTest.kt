@@ -282,6 +282,61 @@ class RoomMaintenanceTest {
         assertEquals("OPEN", statusOf(room.roomId))
     }
 
+    /** A sweep whose presence runs [meanwhile] once, after the room was read and before it is closed. */
+    private fun sweepWith(
+        recorder: Recorder,
+        offlineAtFirst: Set<UUID> = emptySet(),
+        meanwhile: () -> Unit = {},
+    ): Int {
+        val now = Instant.now()
+        var looked = false
+        val presence =
+            object : Presence {
+                override fun isOnline(userId: UUID) = true
+
+                override fun offlineSince(userId: UUID): Instant? {
+                    if (looked) return null
+                    if (userId in offlineAtFirst || offlineAtFirst.isEmpty()) looked = true
+                    meanwhile()
+                    return now.minus(Duration.ofMinutes(11)).takeIf { userId in offlineAtFirst }
+                }
+            }
+        return RoomMaintenance(database!!.dataSource(), recorder, log, presence, { RoomTimeouts() }, clock = { now })
+            .sweep()
+    }
+
+    @Test
+    fun `keep it open pressed as the sweep looks keeps the room`() {
+        val host = userId("RudeLeft")
+        val room = (rooms().create(host) as RoomResult.Ok).room
+        ageRoom(room.roomId, Duration.ofMinutes(31))
+
+        val recorder = Recorder()
+        val closed =
+            sweepWith(recorder) { assertNotNull(RoomIdle(database!!.dataSource()).keepOpen(room.roomId, host)) }
+
+        assertEquals(0, closed)
+        assertEquals("OPEN", statusOf(room.roomId))
+        assertTrue(recorder.closed.isEmpty())
+    }
+
+    @Test
+    fun `a player back as the sweep looks keeps the room and their seat`() {
+        val rooms = rooms()
+        val host = userId("RudeLeft")
+        val guest = userId("Pat")
+        val room = (rooms.create(host) as RoomResult.Ok).room
+        check(rooms.join(room.roomId, guest) is RoomResult.Ok)
+
+        for (away in listOf(host, guest)) {
+            val recorder = Recorder()
+            assertEquals(0, sweepWith(recorder, setOf(away)))
+            assertEquals("OPEN", statusOf(room.roomId))
+            assertEquals(2, memberCount(room.roomId))
+            assertTrue(recorder.closed.isEmpty() && recorder.removed.isEmpty())
+        }
+    }
+
     /** Chatting counts, at most once a minute, without staling anybody's revision. */
     @Test
     fun `a chat line from a member keeps the room open`() {

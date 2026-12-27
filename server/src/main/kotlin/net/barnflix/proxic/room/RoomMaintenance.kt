@@ -109,7 +109,10 @@ class RoomMaintenance(
     ): Int {
         // Spec 0146 — an update is coming and this room's 10 minutes are up.
         if (updateCloses(room.roomId, now)?.isAfter(now) == false) return closeForUpdate(room)
-        return idleSteps(room, now, presence::offlineSince, timeouts()).sumOf { apply(room, it) }
+        return idleSteps(room, now, presence::offlineSince, timeouts()).sumOf { step ->
+            // Asked again under the room's lock: Keep it open, or somebody back, since the first look.
+            apply(room, step) { step in idleSteps(it, now, presence::offlineSince, timeouts()) }
+        }
     }
 
     /**
@@ -120,23 +123,24 @@ class RoomMaintenance(
     private fun apply(
         room: Room,
         step: IdleStep,
+        due: (Room) -> Boolean,
     ): Int =
         runBlocking {
             when (step) {
                 IdleStep.HostAway -> {
-                    val members = idle.close(room.roomId) ?: return@runBlocking 0
+                    val members = idle.close(room.roomId, due) ?: return@runBlocking 0
                     announcer.roomClosed(room.roomId, members, "HOST_AWAY")
                     1
                 }
 
                 is IdleStep.Idle -> {
-                    val members = idle.close(room.roomId) ?: return@runBlocking 0
+                    val members = idle.close(room.roomId, due) ?: return@runBlocking 0
                     announcer.roomClosed(room.roomId, members, "IDLE_${step.limit.toMinutes()}")
                     1
                 }
 
                 is IdleStep.GuestAway -> {
-                    val now = idle.removeAway(room.roomId, step.userId) ?: return@runBlocking 0
+                    val now = idle.removeAway(room.roomId, step.userId, due) ?: return@runBlocking 0
                     announcer.removedFromRoom(room.roomId, step.userId, "AWAY")
                     announcer.roomChanged(now)
                     0
