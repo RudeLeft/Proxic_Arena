@@ -51,7 +51,7 @@ export function usePageWindow(
       if (!box.current?.contains(at)) {
         event.preventDefault();
         (event.shiftKey ? end : start).focus();
-      } else if (event.shiftKey && at === start) {
+      } else if (event.shiftKey && (at === start || at === box.current)) {
         event.preventDefault();
         end.focus();
       } else if (!event.shiftKey && at === end) {

@@ -10,8 +10,8 @@
 // Closing the window, whichever way, stops a job still running.
 
 import { useEffect, useRef, useState } from "react";
-import { CloseMark } from "./battlefield/CloseMark";
 import { Mark } from "./BuilderDeckLines";
+import { BuilderWindow } from "./BuilderWindow";
 import { CardPicture } from "./cardPicture";
 import { LoadFailed } from "./LoadState";
 import { pictureOf, printingsOf, type WindowPrinting } from "./printingPick";
@@ -31,16 +31,11 @@ import {
   type SheetLayout,
   type Ticks,
 } from "./proxyPrint";
+import { andList, counted } from "./words";
 
 /** How often the window asks how the job is getting on. */
 const POLL_MS = 400;
 const PER_PAGE = 9;
-
-/** "A, B and C". */
-const and = (names: string[]) =>
-  names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
-
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /** A picked printing, as the deck's line takes it. */
 export interface PickedPrinting {
@@ -70,7 +65,6 @@ export function PrintProxies({
   const [problem, setProblem] = useState<string | null>(null);
   const [notes, setNotes] = useState<string[]>([]);
   const running = useRef<string | null>(null);
-  const frame = useRef<HTMLDivElement | null>(null);
 
   const asked: PrintSource = "deckId" in source ? { deckId: source.deckId, swaps } : source;
   const key = JSON.stringify(asked);
@@ -85,8 +79,6 @@ export function PrintProxies({
       current = false;
     };
   }, [key, attempt]);
-
-  useEffect(() => frame.current?.focus(), []);
 
   // The job, asked after until it ends.
   const jobId = job?.jobId;
@@ -167,57 +159,33 @@ export function PrintProxies({
   const ready = job?.stage === "READY";
   const height = busy ? "pa-print-short" : ready ? "pa-print-done" : "";
   return (
-    <div
-      className="pa-db-veil"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) close();
-      }}
+    <BuilderWindow
+      title={`Print Proxies: ${plan?.deckName ?? deckName}`}
+      look={`pa-print-window ${height}`}
+      onClose={close}
     >
-      <div
-        className={`pa-db-window pa-print-window ${height}`}
-        tabIndex={-1}
-        ref={frame}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") {
-            event.stopPropagation();
-            close();
-          }
-        }}
-      >
-        <div className="pa-db-window-head pa-print-head">
-          <h2 className="pa-db-window-title">Print Proxies: {plan?.deckName ?? deckName}</h2>
-          <button
-            type="button"
-            className="pa-zoom-close pa-db-window-close"
-            title="Close"
-            onClick={close}
-          >
-            <CloseMark />
-          </button>
-        </div>
-        {job && busy && <Progress job={job} onCancel={stop} />}
-        {job && ready && <Ready job={job} onClose={close} />}
-        {!job && failed && (
-          <LoadFailed
-            text="The deck could not be read for printing."
-            onRetry={() => setAttempt((n) => n + 1)}
-          />
-        )}
-        {!job && !failed && !plan && <p className="pa-db-window-empty">Reading the deck...</p>}
-        {!job && plan && (
-          <Choose
-            plan={plan}
-            ticks={ticks}
-            onTicks={setTicks}
-            onPick={(card, printing) => void pick(card, printing)}
-            notes={notes}
-            problem={problem}
-            onCancel={close}
-            onMake={() => void make()}
-          />
-        )}
-      </div>
-    </div>
+      {job && busy && <Progress job={job} onCancel={stop} />}
+      {job && ready && <Ready job={job} onClose={close} />}
+      {!job && failed && (
+        <LoadFailed
+          text="The deck could not be read for printing."
+          onRetry={() => setAttempt((n) => n + 1)}
+        />
+      )}
+      {!job && !failed && !plan && <p className="pa-db-window-empty">Reading the deck…</p>}
+      {!job && plan && (
+        <Choose
+          plan={plan}
+          ticks={ticks}
+          onTicks={setTicks}
+          onPick={(card, printing) => void pick(card, printing)}
+          notes={notes}
+          problem={problem}
+          onCancel={close}
+          onMake={() => void make()}
+        />
+      )}
+    </BuilderWindow>
   );
 }
 
@@ -248,7 +216,7 @@ function Choose({
   const inBlocks = new Set(plan.noPicture.map((n) => n.cardName));
   const others = plan.leftOut.filter((l) => !inBlocks.has(l.name));
   const footer = blocked
-    ? `Pick a printing for ${and(waiting.map((w) => w.cardName))} first.`
+    ? `Pick a printing for ${andList(waiting.map((w) => w.cardName))} first.`
     : nothing
       ? "Nothing is ticked to print."
       : problem;
@@ -276,7 +244,7 @@ function Choose({
               title="Main Deck"
               proxies={plan.mainProxies}
               line={[
-                `${plural(plan.mainCards, "card")}.`,
+                `${counted(plan.mainCards, "card")}.`,
                 ...plan.twoFaced.map(
                   (c) =>
                     `${c.name} has 2 faces, so its ${c.copies} ${c.copies === 1 ? "copy prints" : "copies print"} ${c.copies * 2}.`,
@@ -348,7 +316,7 @@ function Choose({
 function broughtLine(plan: PrintPlan, layout: SheetLayout | undefined): string {
   if (plan.brought.length === 0) return "Nothing is brought with this deck.";
   const counts = plan.brought.map((_, i) => layout?.tokens[i] ?? 1);
-  const named = and(plan.brought.map((b, i) => `${counts[i]} ${b.name} from ${b.makers}`));
+  const named = andList(plan.brought.map((b, i) => `${counts[i]} ${b.name} from ${b.makers}`));
   return counts.some((n) => n > 1)
     ? `${named}: one of each, then they fill the last page.`
     : `${named}.`;
@@ -394,8 +362,8 @@ function Pages({ layout }: { layout: SheetLayout | undefined }) {
       <p className="pa-print-label">The Pages</p>
       <p className="pa-print-pages-line">
         <b>{pages.length}</b>
-        {pages.length === 1 ? "page" : "pages"} · {plural(cards, "card")} ·{" "}
-        {empty === 0 ? "no empty places" : plural(empty, "empty place")}
+        {pages.length === 1 ? "page" : "pages"} · {counted(cards, "card")} ·{" "}
+        {empty === 0 ? "no empty places" : counted(empty, "empty place")}
       </p>
       <div className="pa-print-sheets">
         {pages.map((page, p) => {
@@ -429,7 +397,7 @@ function Pages({ layout }: { layout: SheetLayout | undefined }) {
       <p className="pa-print-key">
         <span>
           <i className="pa-print-brought" />
-          Brought with the deck
+          Brought with the Deck
         </span>
       </p>
     </div>
@@ -460,7 +428,7 @@ function NoPictureBlock({
   const printing = card.setCode
     ? ` (${card.setCode} ${card.collectorNumber ?? ""})`.replace(" )", ")")
     : "";
-  const copies = plural(card.copies, "copy", "copies");
+  const copies = counted(card.copies, "copy", "copies");
   return (
     <div className="pa-print-block">
       <p className="pa-print-block-head">
@@ -476,7 +444,7 @@ function NoPictureBlock({
       </p>
       {card.canPick && (
         <div className="pa-print-tiles">
-          {printings === null && <p className="pa-print-block-sub">Loading the printings...</p>}
+          {printings === null && <p className="pa-print-block-sub">Loading the printings…</p>}
           {printings?.map((p) => (
             <button key={p.id} type="button" className="pa-print-tile" onClick={() => onPick(p)}>
               <span className="pa-print-tile-art">
@@ -506,7 +474,7 @@ function Progress({ job, onCancel }: { job: PrintJob; onCancel: () => void }) {
         </p>
         <p className="pa-print-stage-line">
           {pictures
-            ? `${job.done} of ${plural(job.total, "picture")}${job.current ? ` · ${job.current}` : ""}`
+            ? `${job.done} of ${counted(job.total, "picture")}${job.current ? ` · ${job.current}` : ""}`
             : `${job.done} of ${job.total} cards placed · page ${page} of ${job.pages}`}
         </p>
         <div className="pa-print-bar-row">
@@ -522,11 +490,11 @@ function Progress({ job, onCancel }: { job: PrintJob; onCancel: () => void }) {
             >
               {pictures ? "1" : "✓"}
             </span>
-            Get the {plural(job.pictures, "card picture")} from Scryfall
+            Get the {counted(job.pictures, "card picture")} from Scryfall
           </p>
           <p className={`pa-print-step${pictures ? "" : " pa-print-step-now"}`}>
             <span className={`pa-print-step-mark${pictures ? "" : " pa-print-step-on"}`}>2</span>
-            Lay out {plural(job.pages, "page")}, {plural(job.cards, "card")}
+            Lay out {counted(job.pages, "page")}, {counted(job.cards, "card")}
           </p>
         </div>
       </div>
@@ -544,7 +512,7 @@ function Ready({ job, onClose }: { job: PrintJob; onClose: () => void }) {
   const parts = [
     job.main > 0 ? `${job.main} main deck` : null,
     job.side > 0 ? `${job.side} sideboard` : null,
-    job.brought > 0 ? plural(job.brought, "token") : null,
+    job.brought > 0 ? counted(job.brought, "token") : null,
   ].filter(Boolean);
   return (
     <>
@@ -554,7 +522,7 @@ function Ready({ job, onClose }: { job: PrintJob; onClose: () => void }) {
           {job.fileName} is ready
         </p>
         <p className="pa-print-ready-line">
-          {plural(job.pages, "page")}, {plural(job.cards, "card")}: {parts.join(", ")}. Kept until
+          {counted(job.pages, "page")}, {counted(job.cards, "card")}: {parts.join(", ")}. Kept until
           tomorrow&apos;s clean-up.
         </p>
         <p className="pa-print-ready-line">
@@ -563,7 +531,7 @@ function Ready({ job, onClose }: { job: PrintJob; onClose: () => void }) {
         {job.notFetched.length > 0 && (
           <p className="pa-print-ready-line pa-print-ready-bad">
             <Mark stops small />
-            Scryfall did not give the picture of {and(job.notFetched)}, so{" "}
+            Scryfall did not give the picture of {andList(job.notFetched)}, so{" "}
             {job.notFetched.length === 1 ? "it is" : "they are"} left out of this PDF.
           </p>
         )}

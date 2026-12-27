@@ -4,6 +4,7 @@
 // whole; Put in Deck Depot runs the import's own checks there.
 
 import { apiFetch } from "./auth";
+import { counted } from "./words";
 
 export interface WorkingLine {
   quantity: number;
@@ -68,11 +69,8 @@ export type PutOutcome =
       kind: "put";
       deckId: string;
       displayName: string;
-      updated: boolean;
-      recordRestarted: boolean;
-      notes: string[];
     }
-  | { kind: "refused"; problems: string[]; waits: string[] }
+  | { kind: "refused"; problems: string[] }
   | { kind: "taken"; message: string; suggestion: string }
   | { kind: "failed"; message: string };
 
@@ -208,23 +206,6 @@ export async function renameWorkingDeck(
   }
 }
 
-/** The default printing of the card with exactly this name, as a line of one; null when there is none. */
-export async function printingOf(
-  name: string,
-  fetchFn: typeof fetch = fetch,
-): Promise<WorkingLine | null> {
-  try {
-    const response = await apiFetch(
-      `/api/working-decks/printing?name=${encodeURIComponent(name)}`,
-      {},
-      fetchFn,
-    );
-    return response.ok ? await body<WorkingLine>(response) : null;
-  } catch {
-    return null;
-  }
-}
-
 export async function putInDepot(
   id: string,
   update: boolean,
@@ -240,12 +221,8 @@ export async function putInDepot(
     const answer = await body<{
       deckId?: string;
       displayName?: string;
-      updated?: boolean;
-      recordRestarted?: boolean;
-      notes?: string[];
       detail?: string;
       problems?: string[];
-      waits?: string[];
       suggestion?: string;
     }>(response);
     if (response.ok && answer?.deckId)
@@ -253,14 +230,11 @@ export async function putInDepot(
         kind: "put",
         deckId: answer.deckId,
         displayName: answer.displayName ?? "",
-        updated: answer.updated ?? false,
-        recordRestarted: answer.recordRestarted ?? false,
-        notes: answer.notes ?? [],
       };
     if (answer?.suggestion)
       return { kind: "taken", message: answer.detail ?? "", suggestion: answer.suggestion };
     if (response.status === 422 && answer?.problems?.length)
-      return { kind: "refused", problems: answer.problems, waits: answer.waits ?? [] };
+      return { kind: "refused", problems: answer.problems };
     return {
       kind: "failed",
       message: answer?.detail ?? "The deck could not be checked just now. Try again.",
@@ -288,7 +262,7 @@ export async function editDepotDeck(
 /** "2 cards changed since it was put in Deck Depot"; null when nothing differs. */
 export function changedLine(changed: number): string | null {
   if (changed <= 0) return null;
-  return `${changed === 1 ? "1 card" : `${changed} cards`} changed since it was put in Deck Depot`;
+  return `${counted(changed, "card")} changed since it was put in Deck Depot`;
 }
 
 // Spec 0275 (Phase 13 step 6) -- the deck column's check: its warnings (each
@@ -301,6 +275,8 @@ export interface CheckReason {
   stops: boolean;
   /** Indexes into the deck's lines. */
   lines: number[];
+  /** Spec 0298 -- the size the deck missed (60 or 100), when that is the reason. */
+  limit?: number | null;
 }
 
 export interface LineCard {

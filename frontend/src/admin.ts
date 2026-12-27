@@ -11,7 +11,7 @@ import { adminOverviewAddress, dayStart } from "./earlyPages";
 import { learnAvatars } from "./knownAvatars";
 import type { DirectoryRoom } from "./lobby";
 import { agoText } from "./lobbyView";
-import { andList, countWords, shortTime } from "./words";
+import { andList, counted, countWords, shortTime } from "./words";
 
 export interface AdminAccount {
   userId: string;
@@ -403,7 +403,6 @@ export interface Invite {
   createdAt: string;
   expiresAt: string;
   state: "WAITING" | "JOINED" | "CANCELLED" | "EXPIRED";
-  joinedAs?: string | null;
 }
 
 /** An invitation just made: its link this once, and whether it was emailed. */
@@ -1082,10 +1081,6 @@ export const purge = async (scope: PurgeScope, confirm: string, fetchFn: typeof 
     await recordsCall<Partial<PurgeCounts>>("/api/admin/purge", { ...scope, confirm }, fetchFn),
   );
 
-/** "1,204 games", "1 deck": a count and its noun, for the admin pages. */
-export const countText = (count: number, one: string, many = `${one}s`) =>
-  `${count.toLocaleString("en")} ${count === 1 ? one : many}`;
-
 /** "Nov 1" from "2026-11-01" (spec 0232: the game's one date style, month first). */
 export const dayText = (date: string) => gameDate(`${date}T12:00:00Z`, { utc: true });
 
@@ -1100,17 +1095,17 @@ export function purgeText(scope: PurgeScope, counts: PurgeCounts, who = "This pl
             `${games} ${i === 0 ? (games === 1 ? "was" : "were") + " " : ""}against ${name}`,
         ),
       );
-      return `Delete ${countText(counts.games, "game")} (${who} played them all${against ? `; ${against}` : ""}) and their recordings.`;
+      return `Delete ${counted(counts.games, "game")} (${who} played them all${against ? `; ${against}` : ""}) and their recordings.`;
     }
     case "before":
       return counts.games === 0
         ? `No finished games ended before ${dayText(scope.before)}.`
-        : `Delete ${countText(counts.games, "game")} that ended before ${dayText(scope.before)} and their recordings.`;
+        : `Delete ${counted(counts.games, "game")} that ended before ${dayText(scope.before)} and their recordings.`;
     default:
       return (
-        `Delete ${countText(counts.games, "game")} and their recordings, ${countText(counts.decks, "deck")} and their ` +
-        `pictures, ${countText(counts.rooms, "room")}, ${countText(counts.reports, "report")}, ` +
-        `${countText(counts.signIns, "sign-in")}, and every chat message. ${countText(counts.accountsKept, "account")} ${counts.accountsKept === 1 ? "stays" : "stay"}.`
+        `Delete ${counted(counts.games, "game")} and their recordings, ${counted(counts.decks, "deck")} and their ` +
+        `pictures, ${counted(counts.rooms, "room")}, ${counted(counts.reports, "report")}, ` +
+        `${counted(counts.signIns, "sign-in")}, and every chat message. ${counted(counts.accountsKept, "account")} ${counts.accountsKept === 1 ? "stays" : "stay"}.`
       );
   }
 }

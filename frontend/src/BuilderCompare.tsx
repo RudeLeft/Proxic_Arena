@@ -5,9 +5,10 @@
 // the copies in the main deck and the sideboard with − and + (Q4 A). Spec
 // 0292: the bar can add the picked cards too, 1 of each.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { CloseMark } from "./battlefield/CloseMark";
 import type { Shown } from "./BuilderDeckLines";
+import { BuilderWindow } from "./BuilderWindow";
 import { CardPicture } from "./cardPicture";
 import { COMPARE_FULL, COMPARE_MAX, COMPARE_MIN, linesOf, type Compared } from "./compare";
 import { canFlip, PrintingArt, type Faces } from "./PrintingArt";
@@ -89,44 +90,14 @@ export function BuilderCompare({
   onStep: (card: Compared, sideboard: boolean, by: 1 | -1) => void;
   onClose: () => void;
 }) {
-  const window = useRef<HTMLDivElement | null>(null);
-  useEffect(() => window.current?.focus(), []);
   return (
-    <div
-      className="pa-db-veil"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <div
-        className="pa-db-window pa-db-compare"
-        tabIndex={-1}
-        ref={window}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") {
-            event.stopPropagation();
-            onClose();
-          }
-        }}
-      >
-        <div className="pa-db-window-head">
-          <h2 className="pa-db-window-title">Comparing {cards.length} Cards</h2>
-          <button
-            type="button"
-            className="pa-zoom-close pa-db-window-close"
-            title="Close"
-            onClick={onClose}
-          >
-            <CloseMark />
-          </button>
-        </div>
-        <div className={`pa-db-compare-cards${cards.length > 4 ? " pa-db-compare-two-rows" : ""}`}>
-          {cards.map((c) => (
-            <ComparedCard key={c.id} card={c} deck={deck} onStep={onStep} />
-          ))}
-        </div>
+    <BuilderWindow title={`Comparing ${cards.length} Cards`} look="pa-db-compare" onClose={onClose}>
+      <div className={`pa-db-compare-cards${cards.length > 4 ? " pa-db-compare-two-rows" : ""}`}>
+        {cards.map((c) => (
+          <ComparedCard key={c.id} card={c} deck={deck} onStep={onStep} />
+        ))}
       </div>
-    </div>
+    </BuilderWindow>
   );
 }
 
@@ -169,7 +140,7 @@ function ComparedCard({
             className="pa-btn pa-btn-sm pa-db-compared-flip"
             onClick={() => setFlipped(!flipped)}
           >
-            Flip
+            Turn Over
           </button>
         )}
       </div>

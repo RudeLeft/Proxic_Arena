@@ -12,11 +12,13 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { Ask } from "./Ask";
+import { CloseMark } from "./battlefield/CloseMark";
 import { deckToJson, deckToText, download, fileNameOf } from "./decklists";
 import { DownloadMenu, FormatMenu } from "./BuilderDeckMenus";
 import type { Compared } from "./compare";
 import { LoadFailed } from "./LoadState";
 import { BuilderPrintings } from "./BuilderPrintings";
+import { BuilderWindow } from "./BuilderWindow";
 import { PrintProxies } from "./PrintProxies";
 import {
   Folds,
@@ -24,6 +26,7 @@ import {
   MainList,
   Mark,
   mainOrder,
+  Problem,
   type LineActions,
   type Pointed,
   type Shown,
@@ -45,6 +48,7 @@ import {
   type WorkingLine,
   type WorkingSummary,
 } from "./workingDecks";
+import { counted } from "./words";
 
 /** Saved about 2 s after the last change (Decision 149 Q2). */
 const SAVE_AFTER_MS = 2000;
@@ -81,7 +85,7 @@ export interface Adder {
   step: ((line: WorkingLine, by: number) => void) | null;
 }
 
-/** Spec 0284 -- the player's decks as rows: a click opens one, Delete asks first. */
+/** Spec 0284 -- the player's decks as rows: a click opens one, its x asks, then deletes it. */
 export function DeckRows({
   decks,
   onOpen,
@@ -96,7 +100,9 @@ export function DeckRows({
   return (
     <>
       {deleteFailed && (
-        <p className="pa-builder-problem">That deck could not be deleted. Try again.</p>
+        <div className="pa-builder-problem">
+          <Problem>That deck could not be deleted. Try again.</Problem>
+        </div>
       )}
       <ul className="pa-builder-decks">
         {decks.map((deck) => (
@@ -117,18 +123,20 @@ export function DeckRows({
               <>
                 <button
                   type="button"
-                  className="pa-btn pa-btn-quiet pa-builder-deck-name"
+                  className="pa-builder-deck-name"
+                  title={deck.displayName}
                   onClick={() => onOpen(deck.workingDeckId)}
                 >
-                  {deck.displayName}
-                  <span>{deck.cards === 1 ? "1 card" : `${deck.cards} cards`}</span>
+                  <span>{deck.displayName}</span>
+                  <i>{counted(deck.cards, "card")}</i>
                 </button>
                 <button
                   type="button"
-                  className="pa-btn pa-btn-danger"
+                  className="pa-builder-deck-x"
+                  title="Delete Deck"
                   onClick={() => setAsking(deck.workingDeckId)}
                 >
-                  Delete
+                  <CloseMark />
                 </button>
               </>
             )}
@@ -172,6 +180,11 @@ export function DeckList({
         </span>
       </div>
       {failed && <LoadFailed text="Your decks could not be loaded." onRetry={onRetry} />}
+      {decks && (
+        <p className="pa-builder-empty">
+          {decks.length > 0 ? "Open a deck, or make a new one." : "Make a new deck to begin."}
+        </p>
+      )}
       <DeckRows decks={decks ?? []} onOpen={onOpen} onDelete={onDelete} />
     </section>
   );
@@ -205,7 +218,7 @@ export function DeckColumn({
   /** Spec 0284 -- its tab is the open one. Behind another tab it stays as it was, saving on. */
   active?: boolean;
   onChanged: () => Promise<void>;
-  /** Spec 0274 -- the results' + and Add 1 to the deck add through it. */
+  /** Spec 0274 -- the results' + and Add 1 to the Deck add through it. */
   adder: Adder;
   /** Spec 0277 -- the deck's name and main-deck lines in the column's order, for the deck stats. */
   onMain?: (deck: OpenMain | null) => void;
@@ -453,8 +466,8 @@ export function DeckColumn({
   };
 
   const send = async (update: boolean, name: string | null) => {
-    await flush();
     setPut({ kind: "checking" });
+    await flush();
     const outcome = await putInDepot(id, update, name);
     if (outcome.kind === "put") {
       setPut({ kind: "done", deckId: outcome.deckId });
@@ -477,7 +490,9 @@ export function DeckColumn({
   if (missing)
     return (
       <section className="pa-section pa-panel pa-builder-deck" hidden={!active}>
-        <p className="pa-builder-problem">That deck could not be opened.</p>
+        <div className="pa-builder-problem">
+          <Problem>That deck could not be opened.</Problem>
+        </div>
       </section>
     );
   if (!deck) return <section className="pa-section pa-panel pa-builder-deck" hidden={!active} />;
@@ -490,11 +505,9 @@ export function DeckColumn({
   const said = new Set(reasons.map((r) => r.text));
   // A refusal's reasons the column does not list already (a picture it waits for, the engine's own answer).
   const others = put.kind === "refused" ? put.problems.filter((p) => !said.has(p)) : [];
-  const total = main.reduce((n, s) => n + s.line.quantity, 0);
-  const sizeStops = reasons.some(
-    (r) => r.stops && r.lines.length === 0 && /\bcards\. This deck has\b/.test(r.text),
-  );
-  const short = sizeStops ? `${total} of ${total < MIN_CARDS ? MIN_CARDS : MAX_CARDS}` : null;
+  const missed = reasons.find((r) => r.limit != null)?.limit;
+  const short =
+    missed != null ? `${main.reduce((n, s) => n + s.line.quantity, 0)} of ${missed}` : null;
   const pointedShown = pointed ? view.find((s) => s.key === pointed.key) : undefined;
 
   return (
@@ -532,7 +545,7 @@ export function DeckColumn({
             />
           </span>
         </div>
-        {problem && <p className="pa-builder-reason">{problem}</p>}
+        {problem && <Problem>{problem}</Problem>}
         {changed && (
           <p className="pa-builder-changed">
             <span className="pa-builder-dot pa-builder-dot-gold" />
@@ -549,17 +562,18 @@ export function DeckColumn({
               else void send(false, null);
             }}
           >
-            {put.kind === "checking" && !choosing ? "Checking..." : "Put in Deck Depot"}
+            {put.kind === "checking" && !choosing ? "Checking…" : "Put in Deck Depot"}
           </button>
           {waiting &&
             deck.waits.map((name) => (
               <p key={name} className="pa-builder-wait">
+                <Mark stops={false} small />
                 Waits for the picture of {name}
               </p>
             ))}
           {put.kind === "done" && !choosing && (
             <p className="pa-builder-done">
-              In Deck Depot · <Link to={`/decks?deck=${put.deckId}`}>Open It in Deck Depot</Link>
+              In Deck Depot · <Link to={`/decks?deck=${put.deckId}`}>Open in Deck Depot</Link>
             </p>
           )}
           {put.kind === "refused" && !choosing && (
@@ -567,7 +581,7 @@ export function DeckColumn({
               {put.name} was not put in Deck Depot. It stays here, saved.
             </p>
           )}
-          {put.kind === "failed" && !choosing && <p className="pa-builder-reason">{put.message}</p>}
+          {put.kind === "failed" && !choosing && <Problem>{put.message}</Problem>}
           {(reasons.length > 0 || others.length > 0) && (
             <ul className="pa-builder-reasons">
               {others.map((text) => (
@@ -687,10 +701,6 @@ export function DeckColumn({
   );
 }
 
-/** Open Format's size, as the column's count says it ("58 of 60"). */
-const MIN_CARDS = 60;
-const MAX_CARDS = 100;
-
 const keyOf = (l: WorkingLine) =>
   [
     l.cardName.toLowerCase(),
@@ -746,8 +756,9 @@ function shownOf(
 function SavedLine({ state }: { state: SaveState }) {
   if (state === "offline")
     return (
-      <p className="pa-builder-saved pa-builder-not-saved">
-        Not saved: no connection, trying again
+      <p className="pa-builder-saved pa-builder-not-saved" title="No connection">
+        <Mark stops small />
+        Not saved, trying again
       </p>
     );
   return (
@@ -755,7 +766,7 @@ function SavedLine({ state }: { state: SaveState }) {
       <span
         className={`pa-builder-dot ${state === "saved" ? "pa-builder-dot-green" : "pa-builder-dot-gold"}`}
       />
-      {state === "saved" ? "Saved" : "Saving..."}
+      {state === "saved" ? "Saved" : "Saving…"}
     </p>
   );
 }
@@ -782,16 +793,20 @@ function DeckName({ deck, onNamed }: { deck: WorkingDeck; onNamed: (name: string
 
   if (!editing)
     return (
-      <button
-        type="button"
-        className="pa-btn pa-btn-quiet pa-builder-name"
-        onClick={() => {
-          setName(deck.displayName);
-          setEditing(true);
-        }}
-      >
-        {deck.displayName}
-      </button>
+      <div className="pa-builder-named">
+        <h2 className="pa-builder-name">{deck.displayName}</h2>
+        <button
+          type="button"
+          className="pa-btn pa-btn-sm"
+          onClick={() => {
+            setName(deck.displayName);
+            setProblem(null);
+            setEditing(true);
+          }}
+        >
+          Rename
+        </button>
+      </div>
     );
   return (
     <form
@@ -807,14 +822,14 @@ function DeckName({ deck, onNamed }: { deck: WorkingDeck; onNamed: (name: string
         autoFocus
         onChange={(e) => setName(e.target.value)}
       />
-      <button type="submit" className="pa-btn pa-btn-main">
-        Save Name
-      </button>
       <button type="button" className="pa-btn" onClick={() => setEditing(false)}>
         Cancel
       </button>
+      <button type="submit" className="pa-btn pa-btn-main">
+        Save
+      </button>
       {problem && (
-        <p className="pa-builder-reason">
+        <Problem>
           {problem.message}
           {problem.suggestion && (
             <>
@@ -824,11 +839,11 @@ function DeckName({ deck, onNamed }: { deck: WorkingDeck; onNamed: (name: string
                 className="pa-btn"
                 onClick={() => void submit(problem.suggestion ?? "")}
               >
-                Use “{problem.suggestion}”
+                Use &quot;{problem.suggestion}&quot;
               </button>
             </>
           )}
-        </p>
+        </Problem>
       )}
     </form>
   );
@@ -877,7 +892,7 @@ function PutChoice({
       );
     } else if (outcome.kind === "taken") {
       setName(outcome.suggestion);
-      setProblem(`${outcome.message} “${outcome.suggestion}” is free.`);
+      setProblem(`${outcome.message} "${outcome.suggestion}" is free.`);
     } else if (outcome.kind === "refused") {
       onClose();
     } else {
@@ -886,80 +901,76 @@ function PutChoice({
   };
 
   return (
-    <div className="pa-builder-veil">
-      <div className="pa-builder-choice">
-        <h2>Put {depotName} in Deck Depot</h2>
-        {done && result ? (
-          <>
-            <p className="pa-builder-choice-sub">{result}</p>
+    <BuilderWindow
+      title={`Put ${depotName} in Deck Depot`}
+      look="pa-builder-choice"
+      onClose={checking ? undefined : onCancel}
+    >
+      {done && result ? (
+        <>
+          <p className="pa-builder-choice-sub">{result}</p>
+          <div className="pa-btn-row">
+            <button type="button" className="pa-btn" onClick={onCancel}>
+              Keep Building
+            </button>
+            <Link className="pa-btn pa-btn-main" to={`/decks?deck=${done}`}>
+              Open in Deck Depot
+            </Link>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="pa-builder-choice-sub">
+            {depotName} is already in Deck Depot.{" "}
+            {cardsChanged
+              ? `${counted(deck.changed, "card")} changed since it was put there.`
+              : "Its cards are the same as when it was put there."}
+          </p>
+          <div className="pa-builder-choices">
+            <label className={`pa-builder-pick${update ? " pa-builder-picked" : ""}`}>
+              <input type="radio" name="put" checked={update} onChange={() => setUpdate(true)} />
+              <strong>Update &quot;{depotName}&quot;</strong>
+              <span>
+                The same deck in Deck Depot, with the new cards. Keeps its name, icon and who it is
+                shared with.
+              </span>
+            </label>
+            <label className={`pa-builder-pick${update ? "" : " pa-builder-picked"}`}>
+              <input type="radio" name="put" checked={!update} onChange={() => setUpdate(false)} />
+              <strong>Add As a New Deck</strong>
+              <span>A second deck beside {depotName}, which keeps its cards and its record.</span>
+              <input
+                className="pa-input"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                onFocus={() => setUpdate(false)}
+              />
+            </label>
+          </div>
+          {update && (
+            <p className="pa-builder-note">
+              {cardsChanged
+                ? `Updating ${depotName} changes the deck itself. Its record (${record}) starts again at 0-0, because it is not the same deck any more. To keep the record, add it as a new deck.`
+                : `The cards are the same, so updating ${depotName} keeps its record (${record}).`}
+            </p>
+          )}
+          {problem && <Problem>{problem}</Problem>}
+          {checking ? (
+            <p className="pa-builder-checking">
+              Checking {update ? depotName : name} (about 3 seconds)…
+            </p>
+          ) : (
             <div className="pa-btn-row">
               <button type="button" className="pa-btn" onClick={onCancel}>
-                Keep Building
+                Cancel
               </button>
-              <Link className="pa-btn pa-btn-main" to={`/decks?deck=${done}`}>
-                Open in Deck Depot
-              </Link>
+              <button type="button" className="pa-btn pa-btn-main" onClick={() => void go()}>
+                {update ? `Update ${depotName}` : "Add As a New Deck"}
+              </button>
             </div>
-          </>
-        ) : (
-          <>
-            <p className="pa-builder-choice-sub">
-              {depotName} is already in Deck Depot.{" "}
-              {cardsChanged
-                ? `${deck.changed === 1 ? "1 card" : `${deck.changed} cards`} changed since it was put there.`
-                : "Its cards are the same as when it was put there."}
-            </p>
-            <div className="pa-builder-choices">
-              <label className={`pa-builder-pick${update ? " pa-builder-picked" : ""}`}>
-                <input type="radio" name="put" checked={update} onChange={() => setUpdate(true)} />
-                <strong>Update “{depotName}”</strong>
-                <span>
-                  The same deck in Deck Depot, with the new cards. Keeps its name, icon and who it
-                  is shared with.
-                </span>
-              </label>
-              <label className={`pa-builder-pick${update ? "" : " pa-builder-picked"}`}>
-                <input
-                  type="radio"
-                  name="put"
-                  checked={!update}
-                  onChange={() => setUpdate(false)}
-                />
-                <strong>Add As a New Deck</strong>
-                <span>A second deck beside {depotName}, which keeps its cards and its record.</span>
-                <input
-                  className="pa-input"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  onFocus={() => setUpdate(false)}
-                />
-              </label>
-            </div>
-            {update && (
-              <p className="pa-builder-note">
-                {cardsChanged
-                  ? `Updating ${depotName} changes the deck itself. Its record (${record}) starts again at 0-0, because it is not the same deck any more. To keep the record, add it as a new deck.`
-                  : `Only its name or icon changed, so updating ${depotName} keeps its record (${record}).`}
-              </p>
-            )}
-            {problem && <p className="pa-builder-reason">{problem}</p>}
-            {checking ? (
-              <p className="pa-builder-checking">
-                Checking {update ? depotName : name} (about 3 seconds)...
-              </p>
-            ) : (
-              <div className="pa-btn-row">
-                <button type="button" className="pa-btn" onClick={onCancel}>
-                  Cancel
-                </button>
-                <button type="button" className="pa-btn pa-btn-main" onClick={() => void go()}>
-                  {update ? `Update ${depotName}` : "Add As a New Deck"}
-                </button>
-              </div>
-            )}
-          </>
-        )}
-      </div>
-    </div>
+          )}
+        </>
+      )}
+    </BuilderWindow>
   );
 }

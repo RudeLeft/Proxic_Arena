@@ -443,11 +443,11 @@ function OpenDeck({
               />
               {problem && <p className="pa-field-problem">{problem}</p>}
               <div className="pa-btn-row">
-                <button type="submit" className="pa-btn pa-btn-main" disabled={busy}>
-                  {busy ? "Saving…" : "Save"}
-                </button>
                 <button type="button" className="pa-btn" onClick={stop}>
                   Cancel
+                </button>
+                <button type="submit" className="pa-btn pa-btn-main" disabled={busy}>
+                  {busy ? "Saving…" : "Save"}
                 </button>
               </div>
             </form>
@@ -455,7 +455,7 @@ function OpenDeck({
             <>
               {/* Spec 0140 (1): the "Your deck" / "From Ash" words are gone
                   (the library row still says whose it is); the date stays. */}
-              {sent && <div className="pa-deck-head-label">Sent {sent}</div>}
+              {sent && <div className="pa-deck-head-label">Added {sent}</div>}
               <h2 className="pa-deck-head-name">{detail.displayName}</h2>
               {/* Spec 0145 (3): the mana symbols only. */}
               <div className="pa-deck-head-colors">
@@ -473,7 +473,7 @@ function OpenDeck({
         </div>
         {/* Only for a deck you own: renaming one lent to you would rename
             it for its owner (§7.65), and deleting it is not yours to do. */}
-        {!owned && !renaming && editButton && (
+        {!owned && !renaming && (
           <div className="pa-deck-head-actions">
             {editButton}
             {printButton}

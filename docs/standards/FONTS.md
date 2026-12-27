@@ -24,6 +24,15 @@ The game's side rail is drawn 1.2 times on a 1080-high screen, so its 48 and 12 
 
 A player's, deck's or card's name inside a sentence, a chat line or a long list stays Inter, as the words round it.
 
+## Boxes and windows outside the game
+
+| What | Its look |
+|---|---|
+| A text box or pick-list, on every page (Sign In too) | 40 high, 8 px corners |
+| A window | Its own name first ("Deck Stats: New Deck"), a line under the title, one boxed × (`WindowClose.tsx`); Cancel first, the gold button last |
+
+Canvas 94 (spec 0298), checked by `deck-builder-looks.spec.ts`.
+
 ## The rules
 
 | Rule | Checked by |

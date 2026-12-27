@@ -14,12 +14,6 @@ export type ServiceState = "loading" | "ready" | "degraded" | "unavailable" | "v
 export interface VersionInfo {
   proxicVersion: string;
   protocolVersion: number;
-  /**
-   * The rules engine's version: sent to an administrator only (spec
-   * 0114); absent for a player.
-   */
-  forgeCommit?: string;
-  forgeRelease?: string;
   javaVersion?: string;
   buildId: string | null;
 }

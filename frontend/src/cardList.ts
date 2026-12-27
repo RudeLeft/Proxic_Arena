@@ -8,9 +8,10 @@
 // for administrators only, never in a game; it goes by itself once a check
 // goes fine.
 
-import { useEffect, useState } from "react";
+import { alertReading } from "./alertReading";
 import { gameDate, gameTime } from "./dates";
 import { apiFetch, heard } from "./auth";
+import { andList, thousands } from "./words";
 
 export interface CardListState {
   /** The server checks Scryfall at all. */
@@ -46,7 +47,7 @@ export interface CardListLines {
   failed: boolean;
   /** The second, quieter line. */
   next: string;
-  /** Check now is offered (not while a check runs, nor when checks are off). */
+  /** Check Now is offered (not while a check runs, nor when checks are off). */
   canCheck: boolean;
 }
 
@@ -84,7 +85,7 @@ export async function fetchCardList(fetchFn: typeof fetch = fetch): Promise<Card
   }
 }
 
-/** Check now: the state with the check under way, or why not. */
+/** Check Now: the state with the check under way, or why not. */
 export async function checkCardListNow(
   fetchFn: typeof fetch = fetch,
 ): Promise<{ ok: true; state: CardListState } | { ok: false; message: string }> {
@@ -138,17 +139,17 @@ function dayList(first: string, count: number, now: Date): string {
     const prev = i > 0 ? new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1) : null;
     return prev && prev.getMonth() === d.getMonth() ? String(d.getDate()) : gameDate(d, { now });
   });
-  return `${days.slice(0, -1).join(", ")} and ${days[days.length - 1]}`;
+  return andList(days);
 }
 
 export function cardListLines(state: CardListState, now: Date): CardListLines {
   const list = state.listDate ? gameDate(state.listDate, { now }) : null;
   const inUse =
     list && state.printings !== null
-      ? `Scryfall's list of ${list} · ${state.printings.toLocaleString("en-US")} printings`
+      ? `Scryfall's list of ${list} · ${thousands(state.printings)} printings`
       : "Arena has no card list yet.";
   const next = state.nextCheckAt ? whenWords(state.nextCheckAt, now) : null;
-  const orPress = next ? `Next check ${next}, or press Check now` : "Press Check now to try again";
+  const orPress = next ? `Next check ${next}, or press Check Now` : "Press Check Now to try again";
 
   if (!state.on) {
     return {
@@ -250,46 +251,8 @@ export function cardListAlert(state: CardListState | null, now = new Date()): st
   return `Card list check failed ${days} days running (${when}). Open Admin to see it.`;
 }
 
-// The dot's reading, shared by the header and the Admin page: read at most
-// every five minutes while a page is seen, and at once by the Admin page's
-// own reads (so the dot goes as soon as a check there goes fine).
-const ALERT_READ_MS = 5 * 60_000;
-const FIRST_READ_MS = 5_000;
-let shared: CardListState | null = null;
-let sharedAt = 0;
-const listeners = new Set<() => void>();
-
-export function shareCardList(state: CardListState) {
-  shared = state;
-  sharedAt = Date.now();
-  for (const listener of listeners) listener();
-}
-
-/**
- * The red dot's words for an administrator outside a game ([enabled]), or
- * null. The header [reads] (its first read a few seconds after the page opens,
- * behind the page's own); the Admin page only listens.
- */
-export function useCardListAlert(enabled: boolean, reads = false): string | null {
-  const [, redraw] = useState(0);
-  useEffect(() => {
-    if (!enabled) return;
-    const listener = () => redraw((n) => n + 1);
-    listeners.add(listener);
-    const look = () => {
-      if (document.hidden || Date.now() - sharedAt < ALERT_READ_MS) return;
-      sharedAt = Date.now();
-      void fetchCardList().then((state) => state && shareCardList(state));
-    };
-    const first = reads ? window.setTimeout(look, FIRST_READ_MS) : 0;
-    const timer = reads ? window.setInterval(look, 60_000) : 0;
-    if (reads) document.addEventListener("visibilitychange", look);
-    return () => {
-      listeners.delete(listener);
-      window.clearTimeout(first);
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", look);
-    };
-  }, [enabled, reads]);
-  return enabled ? cardListAlert(shared) : null;
-}
+/** The red dot's reading (alertReading.ts). */
+export const { share: shareCardList, useAlert: useCardListAlert } = alertReading(
+  () => fetchCardList(),
+  (state: CardListState | null) => cardListAlert(state),
+);

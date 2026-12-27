@@ -6,9 +6,8 @@
 // stretch at a time as they come into view.
 //
 // Pictures (Q2 A, Q3 A): one result per card, five a row at first,
-// the name under each. Pointing at a card gives a gold edge and two round
-// buttons at its top right, + (add one copy of its default printing) and the
-// magnifier (the close-up); a plain click opens its printings. A card Arena
+// the name under each. Pointing at a card gives a gold edge and its round
+// buttons at its top right (Side +, +, the close-up, Compare); a plain click opens its printings. A card Arena
 // can't play has a dark band across its picture: "Can't be played yet".
 // List (Q4 B): one row per printing, in the player's own columns (BuilderList).
 // Spec 0283: a third round button, Compare (at a List row's end); a picked card
@@ -39,6 +38,7 @@ import { pictureOf } from "./printingPick";
 import { CardPicture } from "./cardPicture";
 import type { PagePrinting, SearchClient } from "./search/client";
 import type { ColumnKey } from "./search/columns";
+import { counted, thousands } from "./words";
 
 export type View = "pictures" | "list";
 
@@ -59,8 +59,6 @@ const SMALL = 130;
 const GLIDE_MS = 220;
 /** Drawn beyond the edge of the view, so a quick scroll shows no gap. */
 const BEYOND = 400;
-
-const fmt = (n: number) => n.toLocaleString("en-US");
 
 export function BuilderResults({
   client,
@@ -87,8 +85,8 @@ export function BuilderResults({
   onAdd: (row: PagePrinting, sideboard: boolean) => void;
   /** The close-up of [row], among the [around] rows read with it. */
   onZoom: (row: PagePrinting, around: PagePrinting[]) => void;
-  /** Spec 0277 -- Deck stats, while a deck is open (null: no button). */
-  onStats: (() => void) | null;
+  /** Spec 0277 -- Deck Stats, while a deck is open (null: no button; "wait": it is loading). */
+  onStats: (() => void) | "wait" | null;
   /** Spec 0283 -- the printings picked for comparing; a press picks one or takes it out. */
   compared: ReadonlySet<string>;
   onCompare: (row: PagePrinting) => void;
@@ -210,14 +208,8 @@ export function BuilderResults({
         <h2 className="pa-db-results-title">Results</h2>
         {held && (
           <span className="pa-db-results-count">
-            {held.total === held.of ? fmt(held.total) : `${fmt(held.total)} of ${fmt(held.of)}`}{" "}
-            {held.view === "pictures"
-              ? held.of === 1
-                ? "card"
-                : "cards"
-              : held.of === 1
-                ? "printing"
-                : "printings"}
+            {held.total !== held.of && `${thousands(held.total)} of `}
+            {counted(held.of, held.view === "pictures" ? "card" : "printing")}
           </span>
         )}
         {view === "pictures" && (
@@ -250,7 +242,12 @@ export function BuilderResults({
             List
           </button>
           {onStats && (
-            <button type="button" className="pa-db-view pa-db-stats-open" onClick={onStats}>
+            <button
+              type="button"
+              className="pa-db-view pa-db-stats-open"
+              disabled={onStats === "wait"}
+              onClick={onStats === "wait" ? undefined : onStats}
+            >
               Deck Stats
             </button>
           )}

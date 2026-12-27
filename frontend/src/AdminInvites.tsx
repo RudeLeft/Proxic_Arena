@@ -22,6 +22,7 @@ import {
 import { arrowKeys } from "./arrowKeys";
 import { NotLoaded } from "./LoadState";
 import { usePageWindow } from "./pageWindow";
+import { WindowClose } from "./WindowClose";
 import {
   cancelInvite,
   fetchInvites,
@@ -233,7 +234,10 @@ function InPlace({
   }, []);
   return (
     <section ref={box} className="pa-admin-new">
-      <h2 className="pa-admin-new-title">{label}</h2>
+      <div className="pa-admin-new-head">
+        <h2 className="pa-admin-new-title">{label}</h2>
+        <WindowClose onClose={onClose} />
+      </div>
       {children}
     </section>
   );
@@ -279,7 +283,7 @@ function InviteDialog({
           onChange={(event) => setEmail(event.target.value)}
           required
         />
-        <span className="pa-label">They will be</span>
+        <span className="pa-label">They Will Be</span>
         <div className="pa-admin-invite-role" onKeyDown={arrowKeys("both")}>
           {(["PLAYER", "ADMIN"] as const).map((choice) => (
             <button

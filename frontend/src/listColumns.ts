@@ -12,15 +12,15 @@ export interface ListColumn {
 
 /** Every column's heading and its width to start with, in the Windows app's order. */
 export const HEADINGS: Record<ColumnKey, { label: string; width: number }> = {
-  cost: { label: "Cost", width: 112 },
-  name: { label: "Name", width: 230 },
-  type: { label: "Type", width: 226 },
+  cost: { label: "Cost", width: 92 },
+  name: { label: "Name", width: 182 },
+  type: { label: "Type", width: 186 },
   set: { label: "Set", width: 80 },
   year: { label: "Year", width: 86 },
   ability: { label: "Ability", width: 150 },
-  rarity: { label: "Rarity", width: 104 },
+  rarity: { label: "Rarity", width: 112 },
   cmc: { label: "Mana Value", width: 132 },
-  power: { label: "Power", width: 92 },
+  power: { label: "Power", width: 86 },
   toughness: { label: "Toughness", width: 126 },
   colors: { label: "Colors", width: 104 },
   rules: { label: "Rules Text", width: 360 },

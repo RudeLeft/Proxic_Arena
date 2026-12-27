@@ -12,6 +12,7 @@ import { toJpeg } from "html-to-image";
 import { arrowKeys } from "./arrowKeys";
 import { apiFetch } from "./auth";
 import { usePageWindow } from "./pageWindow";
+import { WindowClose } from "./WindowClose";
 import { logLine, recentLog } from "./reportLog";
 import "./report.css";
 import { COLOUR } from "./battlefield/colours";
@@ -34,6 +35,7 @@ const WHERE = [
   "In a Game",
   "Lobby and Rooms",
   "Deck Depot",
+  "Deck Builder",
   "Hall of Champions",
   "Account and Sign-In",
   "Admin",
@@ -60,6 +62,7 @@ const ABOUT = [
   "Playing a Game (Rules, Speed)",
   "Lobby and Rooms",
   "Deck Depot",
+  "Deck Builder",
   "Hall of Champions",
   "Account",
   "Something New",
@@ -91,6 +94,7 @@ export function whoseTurnWords(mine: boolean, name: string | null | undefined): 
 export function pageOf(path: string, inGame: boolean): string {
   if (inGame) return "In a Game";
   if (path.startsWith("/decks")) return "Deck Depot";
+  if (path.startsWith("/deck-builder")) return "Deck Builder";
   if (path.startsWith("/hall")) return "Hall of Champions";
   if (path.startsWith("/account")) return "Account and Sign-In";
   if (path.startsWith("/admin")) return "Admin";
@@ -446,17 +450,7 @@ export function ReportDialog({
           <h2 className="pa-panel-title">
             {kind === "PROBLEM" ? "Report a Problem" : "Suggest an Idea"}
           </h2>
-          <div className="pa-panel-actions">
-            <button
-              type="button"
-              className="pa-btn pa-btn-sm pa-btn-quiet"
-              onClick={onClose}
-              // Spec 0262 (A-04) -- the game's note when the game opened it (UI-017); the pages draw no notes.
-              data-hover-note={game ? "Close" : undefined}
-            >
-              <CloseMark />
-            </button>
-          </div>
+          <WindowClose onClose={onClose} game={game !== null} />
         </div>
         <div className="pa-report-tabs" onKeyDown={arrowKeys("across")}>
           <button
@@ -573,13 +567,13 @@ export function ReportDialog({
               </Field>
               <div className="pa-report-pair">
                 <Choice
-                  legend="How much did it get in the way?"
+                  legend="How Much Did It Get in the Way?"
                   options={IMPACT}
                   value={impact}
                   onChange={setImpact}
                 />
                 <Choice
-                  legend="Has it happened before?"
+                  legend="Has It Happened Before?"
                   options={BEFORE}
                   value={before}
                   onChange={setBefore}
@@ -632,7 +626,7 @@ export function ReportDialog({
                 />
               </Field>
               <Choice
-                legend="How much would it matter to you?"
+                legend="How Much Would It Matter to You?"
                 options={MATTERS}
                 value={matters}
                 onChange={setMatters}

@@ -1,6 +1,6 @@
 // The Admin page's "Cards and Pictures" section -- spec 0268 (P13-01;
 // Canvas 73, Decision 144: its own section in the Server group, q1 A; the
-// card list as one line plus Check now, q2 C), and the picture copy under it
+// card list as one line plus Check Now, q2 C), and the picture copy under it
 // (spec 0270, q3 A).
 //
 // Each line stays on one line at 1920 x 1080 (owner: "make sure the lines

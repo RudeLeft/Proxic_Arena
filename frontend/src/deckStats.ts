@@ -6,6 +6,9 @@
 // 12 cards seen), and the sample hand. Main deck only, as the Windows app.
 // UI-free: the stats window (BuilderStats.tsx) draws these.
 
+import { COLOR_BITS } from "./search/semantics";
+import { WUBRG, type ColourLetter } from "./words";
+
 /** One main-deck line as the stats read it, from the card file. */
 export interface StatCard {
   name: string;
@@ -18,9 +21,6 @@ export interface StatCard {
   /** Mana the card makes (W U B R G C); empty when it makes none. */
   produced: string[];
 }
-
-export const COLOR_LETTERS = ["W", "U", "B", "R", "G"] as const;
-export type ColorLetter = (typeof COLOR_LETTERS)[number];
 
 const TYPE_ORDER: [string, string][] = [
   ["Land", "Lands"],
@@ -58,8 +58,8 @@ export interface DeckAnalysis {
   /** Nonland cards by mana value 0 to 7+. */
   curve: number[];
   averageManaValue: number;
-  pips: Record<ColorLetter, number>;
-  sources: Record<ColorLetter, number>;
+  pips: Record<ColourLetter, number>;
+  sources: Record<ColourLetter, number>;
   /** Cards that make any mana. */
   manaSourceCards: number;
   lands: number;
@@ -68,7 +68,7 @@ export interface DeckAnalysis {
   landChance: number;
 }
 
-const perColor = (): Record<ColorLetter, number> => ({ W: 0, U: 0, B: 0, R: 0, G: 0 });
+const perColor = (): Record<ColourLetter, number> => ({ W: 0, U: 0, B: 0, R: 0, G: 0 });
 
 /** analyze_deck: the stats in one pass over the main deck. */
 export function analyzeDeck(cards: StatCard[]): DeckAnalysis {
@@ -87,10 +87,10 @@ export function analyzeDeck(cards: StatCard[]): DeckAnalysis {
     const label = classifyType(card.typeLine);
     types[label] = (types[label] ?? 0) + q;
     for (const [, token] of card.manaCost.toUpperCase().matchAll(SYMBOL))
-      for (const color of COLOR_LETTERS) if (token!.includes(color)) pips[color] += q;
+      for (const color of WUBRG) if (token!.includes(color)) pips[color] += q;
     if (card.produced.length > 0) {
       manaSourceCards += q;
-      for (const color of COLOR_LETTERS) if (card.produced.includes(color)) sources[color] += q;
+      for (const color of WUBRG) if (card.produced.includes(color)) sources[color] += q;
     }
     if (isLand(card)) {
       lands += q;
@@ -201,15 +201,6 @@ export function landOdds(deckSize: number, lands: number): [number, number] {
   return [(draws * lands) / deckSize, hyperBetween(deckSize, lands, draws, 2, 4)];
 }
 
-/** opening_land_stats: main-deck size, lands, average lands in seven, chance of 2 to 4. */
-export function openingLandStats(cards: StatCard[]): [number, number, number, number] {
-  const size = cards.reduce((n, c) => n + c.quantity, 0);
-  const lands = cards.filter(isLand).reduce((n, c) => n + c.quantity, 0);
-  if (size === 0) return [0, 0, 0, 0];
-  const [average, chance] = landOdds(size, lands);
-  return [size, lands, average, chance];
-}
-
 /** The chance of exactly 0 to 7 lands in the opening seven (the bars under the land odds). */
 export const landChances = (deckSize: number, lands: number): number[] =>
   Array.from({ length: 8 }, (_, k) => hyperBetween(deckSize, lands, Math.min(7, deckSize), k, k));
@@ -246,20 +237,16 @@ export function shuffled<T extends { quantity: number }>(lines: T[], random = Ma
   return pool;
 }
 
-/** A chance as the stats show it: 39.9%, or "less than 0.1%". */
+/** A chance as the stats show it: 39.9%, "less than 0.1%", "0%". */
 export const percent = (x: number) =>
-  x > 0 && x < 0.0005 ? "less than 0.1%" : `${(100 * x).toFixed(1)}%`;
+  x === 0 ? "0%" : x < 0.0005 ? "less than 0.1%" : `${(100 * x).toFixed(1)}%`;
 
-const BITS: [string, number][] = [
-  ["W", 1],
-  ["U", 2],
-  ["B", 4],
-  ["R", 8],
-  ["G", 16],
-  ["C", 32],
-];
+/** A chart's: 31%, "<1%", "0%". */
+export const wholePercent = (x: number) => (x > 0 && x < 0.005 ? "<1%" : `${Math.round(100 * x)}%`);
+
 /** The letters of a card file color mask (W 1, U 2, B 4, R 8, G 16, C 32). */
-export const lettersOf = (mask: number) => BITS.filter(([, bit]) => mask & bit).map(([l]) => l);
+export const lettersOf = (mask: number) =>
+  Object.keys(COLOR_BITS).filter((l) => mask & COLOR_BITS[l]!);
 
 /**
  * A deck line as the stats read it: its numbers from the card file's [facts];

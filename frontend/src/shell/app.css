@@ -90,6 +90,7 @@
   margin: 0 var(--space-16) var(--space-16);
   padding: var(--space-14);
   border: 1px solid var(--pa-line);
+  border-radius: var(--radius-8);
   background: var(--pa-field);
 }
 .pa-icon-picker-head {
@@ -120,14 +121,13 @@
   gap: var(--space-12);
 }
 .pa-icon-choice {
-  position: relative;
+  align-self: start;
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-round);
+  border-radius: var(--radius-8);
   background: transparent;
   cursor: pointer;
-  aspect-ratio: 1;
 }
 .pa-icon-choice .pa-deck-icon {
   width: var(--pa-picture-l);
@@ -137,7 +137,7 @@
 .pa-icon-choice:hover .pa-deck-icon {
   transform: scale(1.05);
 }
-.pa-icon-choice.pa-icon-choice-on {
+.pa-icon-choice.pa-icon-choice-on .pa-deck-icon {
   box-shadow:
     0 0 0 3px var(--pa-field),
     0 0 0 5px var(--pa-brass);
@@ -147,18 +147,13 @@
   outline-offset: 4px;
 }
 .pa-icon-suggested {
-  position: absolute;
-  left: 50%;
-  bottom: -6px;
-  transform: translateX(-50%);
-  padding: var(--space-1) var(--space-6);
-  background: var(--pa-brass);
-  color: var(--c-gold-6);
-  font-size: var(--pa-size-xs);
-  font-weight: 600;
+  display: block;
+  margin-top: var(--space-8);
+  font: 600 var(--pa-size-xs) / 1 var(--pa-text);
   letter-spacing: var(--pa-track-label);
+  text-align: center;
   text-transform: uppercase;
-  white-space: nowrap;
+  color: var(--pa-brass-hi);
 }
 @media (prefers-reduced-motion: reduce) {
   .pa-icon-choice .pa-deck-icon {
@@ -173,7 +168,9 @@
   transform: translateY(-50%);
   pointer-events: none;
 }
+/* Room for the deck's 40 px icon. */
 .pa-deck-pick .pa-select {
+  min-height: 44px;
   padding-left: var(--space-44);
 }
 
@@ -181,7 +178,6 @@
 .pa-rename-input {
   width: 100%;
   max-width: 440px;
-  min-height: 48px;
   margin: 0;
   font-family: var(--pa-card);
   font-weight: 600;
@@ -240,13 +236,13 @@
 .pa-select {
   flex: 1;
   min-width: 0;
-  min-height: 44px;
+  min-height: 40px;
   padding: 0 var(--space-38) 0 var(--space-13);
   box-sizing: border-box;
   appearance: none;
   cursor: pointer;
   border: 1px solid var(--pa-line-strong);
-  border-radius: var(--radius-4);
+  border-radius: var(--radius-8);
   background: var(--pa-panel);
   color: var(--pa-ink);
   font: inherit;
@@ -937,8 +933,6 @@
   width: 240px;
 }
 .pa-deck-share .pa-select {
-  min-height: 40px;
-  border-radius: var(--radius-8);
   background: var(--c-slate-4);
 }
 .pa-deck-share .pa-share-message {
@@ -2007,8 +2001,6 @@
 .pa-lobby .pa-open-room .pa-input {
   flex: 0 1 220px;
   width: 220px;
-  min-height: 32px;
-  height: 32px;
   padding: 0 var(--space-10);
   font-size: var(--pa-size-md);
 }
@@ -2531,9 +2523,8 @@
 /* Editing in place: Enter saves, Esc cancels. */
 .pa-chat-edit.pa-input {
   width: 100%;
-  min-height: 0;
   margin: var(--space-2) 0 0;
-  padding: var(--space-6) var(--space-8);
+  padding: 0 var(--space-8);
   border-color: var(--c-gold-69c);
   font-size: var(--pa-size-md);
 }
@@ -2978,8 +2969,6 @@
 }
 .pa-admin-find {
   width: 220px;
-  min-height: 0;
-  height: 34px;
   margin: 0;
   font-size: var(--pa-size-md);
 }
@@ -3254,13 +3243,21 @@
 .pa-admin-new {
   max-width: 440px;
   margin: 0 var(--space-18) var(--space-14);
-  padding: var(--space-14) var(--space-18);
+  padding: 0 var(--space-18) var(--space-14);
   border: 1px solid var(--pa-button-line);
   border-radius: var(--radius-8);
   background: var(--c-slate-10c);
 }
+.pa-admin-new-head {
+  display: flex;
+  align-items: center;
+  min-height: 60px;
+  margin: 0 calc(-1 * var(--space-18)) var(--space-14);
+  padding: 0 var(--space-12) 0 var(--space-18);
+  border-bottom: 1px solid var(--pa-line);
+}
 .pa-admin-new-title {
-  margin: 0 0 var(--space-14);
+  margin: 0;
   font-family: var(--pa-card);
   font-size: var(--pa-size-xl);
   font-weight: 600;
@@ -3538,12 +3535,7 @@ main.pa-main.pa-account {
   margin: 0 0 var(--space-6);
 }
 .pa-account .pa-input {
-  min-height: 40px;
   margin-bottom: 0;
-  border-radius: var(--radius-8);
-}
-.pa-account .pa-check-mark {
-  top: 20px;
 }
 .pa-account-hint {
   margin: var(--space-6) 0 0;
@@ -6198,24 +6190,65 @@ main.pa-main.pa-account {
 }
 .pa-builder-decks li {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-10);
-  padding: var(--space-6) 0;
-  border-bottom: 1px solid var(--pa-line-soft);
 }
+.pa-builder-decks .pa-ask {
+  flex: 1;
+}
+/* Spec 0298 (Canvas 94 section 4) -- a deck's row: its name, shortened when it
+   is long, its cards, and the small x that asks, then deletes it. */
 .pa-builder-deck-name {
-  flex: 1 1 auto;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--space-10);
-  text-transform: none;
-  letter-spacing: 0;
+  gap: var(--space-12);
+  height: 38px;
+  margin: 0;
+  padding: 0 var(--space-12);
+  border: 0;
+  border-radius: var(--radius-4);
+  background: transparent;
+  font: 400 var(--pa-size-base) / 1.35 var(--pa-text);
+  color: var(--pa-ink);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pa-builder-deck-name:hover {
+  background: var(--c-slate-15);
 }
 .pa-builder-deck-name span {
-  font-family: var(--pa-text);
-  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pa-builder-deck-name i {
+  flex: none;
+  font-style: normal;
   font-size: var(--pa-size-md);
   color: var(--pa-muted);
+}
+.pa-builder-deck-x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-4);
+  background: transparent;
+  color: var(--pa-muted);
+  cursor: pointer;
+}
+.pa-builder-deck-x svg {
+  width: 16px;
+  height: 16px;
+}
+.pa-builder-deck-x:hover {
+  background: rgb(var(--c-red-56-rgb) / 18%);
+  color: var(--pa-bad);
 }
 .pa-builder-kicker {
   margin: 0;
@@ -6224,9 +6257,17 @@ main.pa-main.pa-account {
   text-transform: uppercase;
   color: var(--pa-brass);
 }
+.pa-builder-named {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+}
 .pa-builder-name {
-  padding: 0;
-  border: 0;
+  min-width: 0;
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
   font-size: var(--pa-size-xl);
   color: var(--pa-ink-bright);
   font-family: var(--pa-card);
@@ -6258,13 +6299,9 @@ main.pa-main.pa-account {
   font-size: var(--pa-size-md);
   color: var(--pa-sub);
 }
-.pa-builder-not-saved::before,
-.pa-builder-reason::before {
-  content: "×";
-  color: var(--pa-bad);
-}
 .pa-builder-not-saved {
   color: var(--pa-bad);
+  white-space: nowrap;
 }
 .pa-builder-dot {
   flex: none;
@@ -6278,23 +6315,6 @@ main.pa-main.pa-account {
 .pa-builder-dot-gold {
   background: var(--pa-brass);
 }
-.pa-builder-lines h3 {
-  margin: var(--space-20) 0 var(--space-6);
-  font-size: var(--pa-size-md);
-  color: var(--pa-label);
-}
-.pa-builder-lines ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.pa-builder-lines li {
-  display: flex;
-  align-items: center;
-  gap: var(--space-10);
-  padding: var(--space-2) 0;
-  font-size: var(--pa-size-base);
-}
 .pa-builder-qty {
   flex: 0 0 28px;
   text-align: right;
@@ -6302,10 +6322,6 @@ main.pa-main.pa-account {
 }
 .pa-builder-card {
   flex: 1 1 auto;
-}
-.pa-builder-set {
-  font-size: var(--pa-size-md);
-  color: var(--pa-muted);
 }
 .pa-builder-put {
   margin-top: var(--space-20);
@@ -6329,10 +6345,6 @@ main.pa-main.pa-account {
   gap: var(--space-8);
   color: var(--pa-warn);
 }
-.pa-builder-wait::before {
-  content: "!";
-  font-weight: 600;
-}
 .pa-builder-done {
   color: var(--pa-ok);
 }
@@ -6341,37 +6353,20 @@ main.pa-main.pa-account {
 }
 .pa-builder-problem,
 .pa-builder-empty {
-  margin: var(--space-10) var(--space-14);
+  margin: var(--space-14) var(--space-20);
   font-size: var(--pa-size-md);
   color: var(--pa-muted);
 }
-/* Decision 149 Q3 -- the Update window, in the middle of the page. */
-.pa-builder-veil {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgb(var(--c-black-rgb) / 60%);
-}
-.pa-builder-choice {
+/* Decision 149 Q3 -- Put in Deck Depot, for a deck that is there. */
+.pa-db-window.pa-builder-choice {
   width: 680px;
-  max-width: calc(100vw - 48px);
-  padding: var(--space-26);
-  border: 1px solid var(--pa-line-strong);
-  border-radius: var(--radius-12);
-  background: var(--pa-panel);
-}
-.pa-builder-choice h2 {
-  margin: 0;
-  font-size: var(--pa-size-xl);
-  color: var(--pa-ink-bright);
+  height: auto;
+  padding-bottom: var(--space-24);
 }
 .pa-builder-choice-sub,
 .pa-builder-note,
 .pa-builder-checking {
-  margin: var(--space-10) 0 0;
+  margin: var(--space-16) 0 0;
   font-size: var(--pa-size-base);
   color: var(--pa-sub);
 }
@@ -6394,7 +6389,10 @@ main.pa-main.pa-account {
 }
 .pa-builder-pick input[type="radio"] {
   align-self: flex-start;
+  width: 16px;
+  height: 16px;
   margin: 0;
+  accent-color: var(--pa-brass);
 }
 .pa-builder-pick strong {
   font-size: var(--pa-size-base);
@@ -6655,7 +6653,7 @@ main.pa-main.pa-db {
   color: var(--pa-muted);
 }
 .pa-db-menu .pa-builder-decks {
-  padding: 0 var(--space-6);
+  padding: 0;
 }
 /* Spec 0287 (Decision 164, Canvas 87) -- the format a deck is built for: under
    the deck's name, and the Format filter under the card's name. */
@@ -6749,7 +6747,6 @@ main.pa-main.pa-db {
   display: flex;
   gap: var(--space-28);
   padding: var(--space-16) 0;
-  border-top: 1px solid var(--pa-line);
 }
 .pa-db-list-left {
   flex: none;
@@ -6781,7 +6778,7 @@ main.pa-main.pa-db {
   flex: 1;
   min-height: 0;
   border: 1px solid var(--pa-line-strong);
-  border-radius: var(--radius-4);
+  border-radius: var(--radius-8);
   background: var(--pa-field);
   overflow: hidden;
 }
@@ -7167,6 +7164,8 @@ main.pa-main.pa-db {
   cursor: default;
 }
 .pa-db-count {
+  box-sizing: border-box;
+  text-align: center;
   padding: var(--space-3) var(--space-5);
   border-radius: var(--radius-4);
   background: var(--c-slate-15);
@@ -7266,7 +7265,7 @@ main.pa-main.pa-db {
   cursor: pointer;
 }
 .pa-db-picker-open {
-  height: 38px;
+  height: 40px;
   padding: 0 var(--space-12);
   font-family: var(--pa-text);
   font-size: var(--pa-size-base);
@@ -7276,7 +7275,7 @@ main.pa-main.pa-db {
   position: absolute;
   left: 0;
   right: 0;
-  top: 42px;
+  top: 44px;
   z-index: 5;
   padding: var(--space-10);
   border: 1px solid var(--pa-line-strong);
@@ -7324,7 +7323,7 @@ main.pa-main.pa-db {
   color: var(--pa-muted);
 }
 .pa-db-nums .pa-db-num {
-  width: 64px;
+  width: 76px;
   margin: 0;
   text-align: center;
 }
@@ -7419,6 +7418,10 @@ main.pa-main.pa-db {
   font-size: var(--pa-size-md);
   color: var(--pa-ink);
   cursor: pointer;
+}
+.pa-db-view:disabled {
+  opacity: 0.38;
+  cursor: default;
 }
 .pa-db-view.pa-db-on {
   border-color: var(--pa-brass);
@@ -8116,7 +8119,7 @@ main.pa-main.pa-db {
   flex-direction: column;
   width: min(1500px, calc(100vw - 48px));
   height: min(900px, calc(100dvh - 40px));
-  padding: var(--space-20) var(--space-28) 0;
+  padding: 0 var(--space-28);
   border: 1px solid var(--pa-line-strong);
   border-radius: var(--radius-12);
   background: var(--pa-panel);
@@ -8126,10 +8129,12 @@ main.pa-main.pa-db {
 .pa-db-window-head {
   flex: none;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-12);
-  min-height: 40px;
-  padding-right: var(--space-56);
+  min-height: 60px;
+  margin: 0 calc(-1 * var(--space-28));
+  padding: 0 var(--space-12) 0 var(--space-28);
+  border-bottom: 1px solid var(--pa-line);
 }
 .pa-db-window-title {
   margin: 0;
@@ -8137,7 +8142,7 @@ main.pa-main.pa-db {
   font-weight: 600;
   font-size: var(--pa-size-xl);
   color: var(--pa-ink-hi);
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .pa-db-window-count {
   font-family: var(--pa-text);
@@ -8148,7 +8153,6 @@ main.pa-main.pa-db {
   white-space: nowrap;
 }
 .pa-db-window-said {
-  align-self: center;
   padding: var(--space-6) var(--space-12);
   border: 1px solid var(--pa-line);
   border-left: 3px solid var(--pa-brass);
@@ -8157,11 +8161,6 @@ main.pa-main.pa-db {
   font-size: var(--pa-size-md);
   color: var(--pa-ink);
   white-space: nowrap;
-}
-.pa-db-window .pa-db-window-close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
 }
 .pa-db-window-empty {
   margin: var(--space-20) 0;
@@ -8193,9 +8192,6 @@ main.pa-main.pa-db {
   font-weight: 600;
   font-size: var(--pa-size-base);
   color: var(--pa-ink-bright);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .pa-db-picked-buttons {
   display: flex;
@@ -8784,17 +8780,9 @@ main.pa-main.pa-db {
   max-height: min(900px, calc(100dvh - 40px));
   padding: 0;
 }
-.pa-print-head {
-  align-items: center;
-  min-height: 64px;
-  padding: 0 var(--space-24);
-  border-bottom: var(--border-1) solid var(--pa-line);
-}
-.pa-print-head .pa-db-window-title {
-  font-size: var(--pa-size-xl);
-}
-.pa-db-window.pa-print-window .pa-db-window-close {
-  top: 12px;
+.pa-print-window .pa-db-window-head {
+  margin: 0;
+  padding-left: var(--space-24);
 }
 .pa-print-body {
   flex: 1;
@@ -9155,13 +9143,14 @@ main.pa-main.pa-db {
    of about 496, 32 apart (Q2 A). */
 .pa-db-window.pa-db-stats {
   width: min(1600px, calc(100vw - 48px));
-  padding: var(--space-20) var(--space-24) 0;
 }
 .pa-db-stats-hand-buttons {
   display: flex;
   gap: var(--space-8);
   margin-left: auto;
-  align-self: center;
+}
+.pa-db-stats-hand-buttons + .pa-window-close {
+  margin-left: 0;
 }
 .pa-db-stats-body {
   flex: 1;
@@ -9333,8 +9322,10 @@ main.pa-main.pa-db {
 .pa-db-stats-table td:last-child {
   padding-right: 0;
 }
-.pa-db-stats-name {
+.pa-db-stats-table .pa-db-stats-name {
+  padding-block: var(--space-4);
   font-weight: var(--weight-600);
+  white-space: normal;
 }
 .pa-db-stats-copies {
   font: var(--weight-600) var(--pa-size-base) / 1 var(--pa-text);

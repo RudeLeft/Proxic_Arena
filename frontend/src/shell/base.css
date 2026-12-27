@@ -277,15 +277,17 @@ html:has(main.pa-frame) {
   font-weight: 600;
   color: var(--pa-label);
 }
+/* Spec 0298 (Canvas 94 section 3) -- one shape for every text box and pick-list
+   on every page: 40 high, 8 px corners. */
 .pa-input {
   display: block;
   width: 100%;
-  min-height: 46px;
+  min-height: 40px;
   margin-bottom: var(--space-16);
   padding: 0 var(--space-13);
   box-sizing: border-box;
   border: 1px solid var(--pa-line-strong);
-  border-radius: var(--radius-4);
+  border-radius: var(--radius-8);
   background: var(--pa-field);
   color: var(--pa-ink);
   font: inherit;
@@ -629,6 +631,34 @@ html:has(main.pa-frame) {
   gap: var(--space-8);
 }
 
+/* Spec 0298 (Canvas 94 section 6) -- the boxed x of every window outside the game. */
+.pa-window-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 1px solid var(--pa-line-strong);
+  border-radius: var(--radius-8);
+  background: transparent;
+  color: var(--pa-ink);
+  cursor: pointer;
+}
+.pa-window-close svg {
+  width: 20px;
+  height: 20px;
+}
+.pa-window-close:hover:not(:disabled) {
+  border-color: var(--pa-button-line);
+  background: var(--c-slate-18);
+}
+.pa-window-close:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
 /* A group label inside a panel, with a hair line to the edge. */
 .pa-group {
   display: flex;
@@ -844,7 +874,7 @@ html:has(main.pa-frame) {
 }
 .pa-check-mark {
   position: absolute;
-  top: 23px;
+  top: 20px;
   right: 12px;
   width: 24px;
   height: 24px;

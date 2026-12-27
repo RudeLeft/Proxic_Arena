@@ -124,6 +124,14 @@ export function countWords(n: number, noun: string, many: string = plural(noun))
   return `${numberWord(n)} ${n === 1 ? noun : many}`;
 }
 
+/** "1,234". */
+export const thousands = (n: number): string => n.toLocaleString("en-US");
+
+/** "1 card", "2 cards", "1,234 cards": a count on a page, in digits (spec 0298). */
+export function counted(n: number, noun: string, many: string = plural(noun)): string {
+  return `${thousands(n)} ${n === 1 ? noun : many}`;
+}
+
 /**
  * Spec 0172 (Phase 12 Standard 3, Decision 29) -- every one of [n]: "both"
  * for two, "all 3" for more (a game value, in digits, as the canvas has it).
@@ -171,6 +179,11 @@ export type ColourLetter = (typeof WUBRG)[number];
 /** The five colours' words, in the same order. */
 export const COLOUR_WORDS = ["white", "blue", "black", "red", "green"] as const;
 type ColourWord = (typeof COLOUR_WORDS)[number];
+/** The pages' names of the colours and of no colour ("R" "Red", "C" "Colorless"). */
+export const COLOUR_NAMES: Record<string, string> = {
+  ...Object.fromEntries(WUBRG.map((letter, i) => [letter, capital(COLOUR_WORDS[i]!)])),
+  C: "Colorless",
+};
 
 /** A colour's word from its mana letter ("R" "red"); undefined for any other letter. */
 export function colourWord(letter: string): ColourWord | undefined {

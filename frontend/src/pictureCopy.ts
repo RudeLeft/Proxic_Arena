@@ -5,10 +5,11 @@
 // Stopped on the floor puts the small red dot on the Admin menu word
 // (Decision 144 q4 B), beside the card list's.
 
-import { useEffect, useState } from "react";
+import { alertReading } from "./alertReading";
 import { gameDate, gameTime } from "./dates";
 import { apiFetch, heard } from "./auth";
 import type { Tone } from "./cardList";
+import { counted, thousands } from "./words";
 
 export interface PictureCopyState {
   on: boolean;
@@ -137,10 +138,8 @@ export async function pressPictureCopy(
 export function gigabytes(bytes: number): string {
   const gb = bytes / 1e9;
   if (gb < 1) return `${Math.round(bytes / 1e6)} MB`;
-  return `${gb < 100 ? gb.toFixed(1) : Math.round(gb).toLocaleString("en-US")} GB`;
+  return `${gb < 100 ? gb.toFixed(1) : thousands(Math.round(gb))} GB`;
 }
-
-const count = (n: number) => n.toLocaleString("en-US");
 
 /** The bar's words (owner, 2026-12-25): "1.4%", "100%"; never rounded up to 100. */
 export function percentWords(percent: number): string {
@@ -152,7 +151,7 @@ function timeLeft(seconds: number | null): string {
   if (seconds === null) return "Estimating time remaining…";
   const minutes = Math.max(1, Math.round(seconds / 60));
   const [n, unit] = minutes < 60 ? [minutes, "minute"] : [Math.round(minutes / 60), "hour"];
-  return `About ${n} ${unit}${n === 1 ? "" : "s"} remaining`;
+  return `About ${counted(n, unit)} remaining`;
 }
 
 /** "at 2:05 PM" today, "on Dec 21 at 2:05 PM" another day. */
@@ -162,8 +161,6 @@ function atWords(at: string, now: Date): string {
   return today ? `at ${gameTime(at)}` : `on ${gameDate(at, { now })} at ${gameTime(at)}`;
 }
 
-const plural = (n: number, one: string, many: string) => `${count(n)} ${n === 1 ? one : many}`;
-
 /** Decision 147 q4 A, in full words. */
 export function extraLines(state: PictureCopyState, now: Date): string[] {
   const lines: string[] = [];
@@ -172,9 +169,9 @@ export function extraLines(state: PictureCopyState, now: Date): string[] {
     const fresh = state.topUpNew ?? 0;
     const replaced = state.topUpReplaced ?? 0;
     const parts = [
-      fresh > 0 ? plural(fresh, "new printing", "new printings") : null,
+      fresh > 0 ? counted(fresh, "new printing") : null,
       replaced > 0
-        ? plural(replaced, "picture Scryfall replaced", "pictures Scryfall replaced")
+        ? counted(replaced, "picture Scryfall replaced", "pictures Scryfall replaced")
         : null,
     ].filter(Boolean);
     lines.push(
@@ -184,7 +181,7 @@ export function extraLines(state: PictureCopyState, now: Date): string[] {
     );
   }
   lines.push(
-    `${plural(state.copiedOnLook, "image", "images")} copied on demand today when cards were opened.`,
+    `${counted(state.copiedOnLook, "image")} copied on demand today when cards were opened.`,
   );
   return lines;
 }
@@ -192,7 +189,7 @@ export function extraLines(state: PictureCopyState, now: Date): string[] {
 /** Decision 157: why the copy's whole is lower than the card list's printings. */
 export function gapLine(state: PictureCopyState): string {
   if (state.noPicture === 0) return "Scryfall has an image for every printing.";
-  const printings = plural(state.noPicture, "additional printing", "additional printings");
+  const printings = counted(state.noPicture, "additional printing");
   const art =
     state.noPictureArtSeries === 0
       ? ""
@@ -200,7 +197,7 @@ export function gapLine(state: PictureCopyState): string {
         ? state.noPicture === 1
           ? ", an Art Series card"
           : ", all of them Art Series cards"
-        : `, including ${plural(state.noPictureArtSeries, "Art Series card", "Art Series cards")}`;
+        : `, including ${counted(state.noPictureArtSeries, "Art Series card")}`;
   return `Scryfall has no images available for ${printings}${art}.`;
 }
 
@@ -225,7 +222,7 @@ export function pictureLines(state: PictureCopyState, now: Date): PictureLines {
     };
   }
   const percent = state.total > 0 ? (100 * state.done) / state.total : 0;
-  const progress = `${count(state.done)} of ${count(state.total)} card images copied`;
+  const progress = `${thousands(state.done)} of ${thousands(state.total)} card images copied`;
   const used = `${gigabytes(state.usedBytes)} used`;
   const free = `${gigabytes(state.freeBytes)} free`;
   const floor = gigabytes(state.floorBytes).replace(".0 ", " ");
@@ -273,7 +270,7 @@ export function pictureLines(state: PictureCopyState, now: Date): PictureLines {
         button: "Stop",
         notice: null,
         line:
-          `Copying ${count(state.runDone ?? 0)} of ${count(state.runTotal)} after the ` +
+          `Copying ${thousands(state.runDone ?? 0)} of ${thousands(state.runTotal)} after the ` +
           `${gameDate(state.runListDate, { now })} card list update · ${used} · ${free}${left}`,
         bar: { percent: runPercent, tone: "gold" },
         quiet: gamesFirst,
@@ -299,7 +296,7 @@ export function pictureLines(state: PictureCopyState, now: Date): PictureLines {
       tone: "ok",
       button: null,
       notice: null,
-      line: `All ${count(state.total)} card images copied · ${used} · ${free}`,
+      line: `All ${thousands(state.total)} card images copied · ${used} · ${free}`,
       bar: { percent: 100, tone: "green" },
       quiet: null,
       gap,
@@ -318,7 +315,7 @@ export function pictureLines(state: PictureCopyState, now: Date): PictureLines {
     quiet: state.paused
       ? `10 pictures in a row could not be fetched${why}.${retry}`
       : state.failed > 0
-        ? `${plural(state.failed, "printing", "printings")} could not be copied${why}.${retry}`
+        ? `${counted(state.failed, "printing")} could not be copied${why}.${retry}`
         : "The copy carries on in a moment.",
     gap,
     extras,
@@ -336,42 +333,8 @@ export function alertWords(...words: (string | null)[]): string | null {
   return words.filter(Boolean).join(" ") || null;
 }
 
-// The dot's reading, as the card list's (cardList.ts): the header reads at
-// most every five minutes while a page is seen; the Admin page's own reads
-// update it at once.
-const ALERT_READ_MS = 5 * 60_000;
-const FIRST_READ_MS = 5_000;
-let shared: PictureCopyState | null = null;
-let sharedAt = 0;
-const listeners = new Set<() => void>();
-
-export function sharePictureCopy(state: PictureCopyState) {
-  shared = state;
-  sharedAt = Date.now();
-  for (const listener of listeners) listener();
-}
-
-/** The red dot's words for an administrator outside a game ([enabled]), or null. */
-export function usePictureAlert(enabled: boolean, reads = false): string | null {
-  const [, redraw] = useState(0);
-  useEffect(() => {
-    if (!enabled) return;
-    const listener = () => redraw((n) => n + 1);
-    listeners.add(listener);
-    const look = () => {
-      if (document.hidden || Date.now() - sharedAt < ALERT_READ_MS) return;
-      sharedAt = Date.now();
-      void fetchPictureCopy().then((state) => state && sharePictureCopy(state));
-    };
-    const first = reads ? window.setTimeout(look, FIRST_READ_MS) : 0;
-    const timer = reads ? window.setInterval(look, 60_000) : 0;
-    if (reads) document.addEventListener("visibilitychange", look);
-    return () => {
-      listeners.delete(listener);
-      window.clearTimeout(first);
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", look);
-    };
-  }, [enabled, reads]);
-  return enabled ? pictureAlert(shared) : null;
-}
+/** The red dot's reading (alertReading.ts). */
+export const { share: sharePictureCopy, useAlert: usePictureAlert } = alertReading(
+  () => fetchPictureCopy(),
+  pictureAlert,
+);

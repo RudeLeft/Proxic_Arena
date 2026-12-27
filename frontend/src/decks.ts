@@ -15,8 +15,6 @@ export interface DeckSummary {
   importedAt: string;
   /** PHASE_04 §4.73 — who owns it. "Shared by Pat" needs a name. */
   ownerDisplayName: string;
-  /** PHASE_07 §7.65 — how many players hold one of YOUR decks; 0 on a lent one. */
-  shareCount?: number;
   /** Spec 0012 — the deck's colours in WUBRG order ("" colourless); absent until Forge has said. */
   colors?: string | null;
   /** Spec 0012 — the owner's chosen icon; absent shows the suggestion from [colors]. */

@@ -37,7 +37,7 @@ import { keepColumns, keptColumns, STARTING, type ListColumn } from "./listColum
 import type { ColumnKey, HeadingFilters } from "./search/columns";
 import { SearchClient, type Answer, type PagePrinting, type Sort } from "./search/client";
 import { fitting, keepSearch, keptSearch } from "./search/picks";
-import { DEFAULT_CRITERIA, inFormat, type Criteria } from "./search/types";
+import { DEFAULT_CRITERIA, inFormat, type Context, type Criteria } from "./search/types";
 import {
   copyWorkingDeck,
   deleteWorkingDeck,
@@ -157,6 +157,7 @@ export default function DeckBuilderPage() {
   const [kept] = useState(keptSearch);
   const [criteria, setCriteria] = useState<Criteria>(kept.criteria);
   const [answer, setAnswer] = useState<Answer | null>(null);
+  const [widest, setWidest] = useState<Context | null>(null);
   const [searched, setSearched] = useState<Criteria | null>(kept.searched);
   const [view, setView] = useState<View>(kept.view);
   const [sort, setSort] = useState<Sort | null>(kept.sort);
@@ -202,6 +203,7 @@ export default function DeckBuilderPage() {
         if (!current) return;
         setFormats(opened.formats);
         setReady(true);
+        void made.widest().then((all) => current && setWidest(all));
       },
       () => current && setLoadFailed(true),
     );
@@ -214,13 +216,13 @@ export default function DeckBuilderPage() {
   // The live counts: every change, the newest answer only (the client drops older ones).
   useEffect(() => {
     if (!client || !ready) return;
-    void client.search(criteria, { limit: 0 }).then((a) => {
+    void client.search(criteria, { cards: view === "pictures", limit: 0 }).then((a) => {
       if (!a) return;
       setAnswer(a);
       // Another Search Scope or set type can take a pick off its list: it goes.
       setCriteria((q) => (q === criteria ? fitting(q, a.vocabulary) : q));
     });
-  }, [client, ready, criteria]);
+  }, [client, ready, criteria, view]);
 
   // The results: on Search, and again for the switch or a heading.
   useEffect(() => {
@@ -375,6 +377,7 @@ export default function DeckBuilderPage() {
           client={client}
           criteria={criteria}
           context={answer?.context ?? null}
+          widest={widest}
           vocabulary={answer?.vocabulary ?? null}
           onChange={setCriteria}
           onSearch={() => {
@@ -384,6 +387,8 @@ export default function DeckBuilderPage() {
           onClear={() => {
             setFilters({});
             setCriteria(inFormat(DEFAULT_CRITERIA, deckFormat));
+            setSearched(null);
+            setHeld(null);
           }}
           loading={loading}
           formats={formats}
@@ -415,7 +420,7 @@ export default function DeckBuilderPage() {
           onView={setView}
           onOpen={(row) => setPrintings(row)}
           onAdd={(row, sideboard) => void quickAdd(row, sideboard)}
-          onStats={openId && openMain && ready ? () => void showStats() : null}
+          onStats={openId ? (openMain && ready ? () => void showStats() : "wait") : null}
           compared={compared}
           onCompare={(row) =>
             compare({
@@ -464,7 +469,6 @@ export default function DeckBuilderPage() {
               onDelete={remove}
             />
           )}
-          {!openId && <p className="pa-builder-empty">Open a deck, or make a new one.</p>}
           {columns.map((id) => (
             <DeckColumn
               key={id}

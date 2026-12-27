@@ -113,7 +113,7 @@
 }
 .pa-report-field select,
 .pa-report-field input {
-  height: 38px;
+  height: 40px;
   padding: 0 var(--space-10);
 }
 .pa-report-field textarea {
@@ -152,7 +152,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-6);
-  min-height: 38px;
+  min-height: 40px;
   box-sizing: border-box;
   padding: var(--space-5) var(--space-8);
   border: 1px solid var(--c-slate-35);

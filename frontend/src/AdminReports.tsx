@@ -30,7 +30,6 @@ interface ReportListItem {
 
 export interface ReportsList {
   reports: ReportListItem[];
-  newCount: number;
   /** Spec 0148 — "Email new reports", as the server keeps it. */
   emailNew?: boolean;
 }

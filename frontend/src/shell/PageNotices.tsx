@@ -285,7 +285,7 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
         actions: marked
           ? [
               {
-                label: "Open Deck Depot",
+                label: "Open in Deck Depot",
                 // The card goes, so it never covers the deck it opened.
                 run: () => {
                   setLobby((previous) => ({ ...previous, setupProblem: null }));

@@ -2,7 +2,7 @@
 // and 161, Canvas 84). They sit beside the page's title: one tab for each
 // open deck, a gold dot on a deck Deck Depot does not have as it is (pointing
 // at the tab says why), an x or a middle click to put the deck away, and the
-// menu (Make a copy, Close deck, Close other decks) under the open tab's
+// menu (Make a Copy, Close Deck, Close Other Decks) under the open tab's
 // arrow or any tab's right click. The gold + holds New deck, From a list and
 // the decks that are not open. Names get shorter first; when even short tabs
 // do not fit, the rest wait behind a button that lists every open deck.
@@ -15,6 +15,7 @@ import { DropArrow } from "./DropArrow";
 import { LoadFailed } from "./LoadState";
 import { Under } from "./Under";
 import { usePutAway } from "./usePutAway";
+import { counted } from "./words";
 import type { WorkingSummary } from "./workingDecks";
 
 /** The narrowest a tab gets with the gap after it; the room the two buttons keep; and
@@ -27,7 +28,7 @@ const OPEN_MORE = 220;
 export function depotNote(deck: WorkingSummary): string | null {
   if (!deck.inDepot) return "Not in Deck Depot yet";
   if (!deck.changed) return null;
-  return `${deck.changed === 1 ? "1 change" : `${deck.changed} changes`} not in Deck Depot yet`;
+  return `${counted(deck.changed, "change")} not in Deck Depot yet`;
 }
 
 /** The tabs drawn when [room] of them fit: a run that holds the open one. */
@@ -139,7 +140,7 @@ export function BuilderTabs({
             <button
               type="button"
               className="pa-db-tab-btn"
-              title="Close deck"
+              title="Close Deck"
               onClick={() => onClose([id])}
             >
               <CloseMark />
@@ -149,7 +150,7 @@ export function BuilderTabs({
               <Under className="pa-db-menu">
                 {item("Make a Copy", () => onCopy(id))}
                 <hr />
-                {item("Close deck", () => onClose([id]))}
+                {item("Close Deck", () => onClose([id]))}
                 {tabs.length > 1 &&
                   item("Close Other Decks", () =>
                     onClose(tabs.map((d) => d.workingDeckId).filter((other) => other !== id)),

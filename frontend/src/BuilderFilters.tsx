@@ -45,21 +45,12 @@ import {
   type Vocabulary,
 } from "./search/types";
 import { usePutAway } from "./usePutAway";
+import { capital, COLOUR_NAMES, counted, thousands, WUBRG } from "./words";
 
-const fmt = (n: number) => n.toLocaleString("en-US");
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** A Scryfall word ("modal_dfc", "draft_innovation") as the Windows app shows it. */
 const words = (s: string) => s.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
-const COLOURS = ["W", "U", "B", "R", "G", "C"] as const;
-const COLOUR_NAMES: Record<string, string> = {
-  W: "White",
-  U: "Blue",
-  B: "Black",
-  R: "Red",
-  G: "Green",
-  C: "Colorless",
-};
+const COLOURS = [...WUBRG, "C"];
 const CONTENT: [string, string][] = [
   ["card", "Cards"],
   ["token", "Tokens"],
@@ -68,7 +59,7 @@ const CONTENT: [string, string][] = [
 ];
 const GAMES: [string, string][] = [
   ["paper", "Paper"],
-  ["arena", "Arena"],
+  ["arena", "MTG Arena"],
   ["mtgo", "MTGO"],
 ];
 const MANA_FEATURES: [string, string][] = [
@@ -105,6 +96,8 @@ export interface FiltersProps {
   client: SearchClient | null;
   criteria: Criteria;
   context: Context | null;
+  /** Spec 0298 -- every filter's count at its widest; null until it is here. */
+  widest: Context | null;
   vocabulary: Vocabulary | null;
   onChange: (next: Criteria) => void;
   onSearch: () => void;
@@ -119,7 +112,7 @@ export interface FiltersProps {
 }
 
 export function BuilderFilters(props: FiltersProps) {
-  const { criteria: q, context, vocabulary, onChange } = props;
+  const { criteria: q, context, widest, vocabulary, onChange } = props;
   const [advanced, setAdvanced] = useState(() => sessionStorage.getItem(ADVANCED_KEY) === "1");
   const set = (patch: Partial<Criteria>) => onChange({ ...q, ...patch });
   const column = useRef<HTMLElement | null>(null);
@@ -149,6 +142,7 @@ export function BuilderFilters(props: FiltersProps) {
             <FormatFilter
               q={q}
               context={context}
+              widest={widest}
               vocabulary={vocabulary}
               formats={props.formats}
               deckFormat={props.deckFormat}
@@ -171,6 +165,7 @@ export function BuilderFilters(props: FiltersProps) {
                 values={(vocabulary?.supertypes ?? []).map((v) => [v, v])}
                 picked={q.supertypes}
                 counts={context?.supertypeCounts}
+                widest={widest?.supertypeCounts}
                 onToggle={(v) => set({ supertypes: toggled(q.supertypes, v) })}
               />
             </Block>
@@ -190,6 +185,7 @@ export function BuilderFilters(props: FiltersProps) {
                 values={(vocabulary?.cardTypes ?? []).map((v) => [v, v])}
                 picked={q.cardTypes}
                 counts={context?.cardTypeCounts}
+                widest={widest?.cardTypeCounts}
                 onToggle={(v) => set({ cardTypes: toggled(q.cardTypes, v) })}
               />
             </Block>
@@ -206,10 +202,11 @@ export function BuilderFilters(props: FiltersProps) {
               }
             >
               <Picker
-                noun="subtypes"
+                noun="Subtypes"
                 values={(vocabulary?.subtypes ?? []).map(([v]) => [v, v])}
                 picked={q.subtypes}
                 counts={context?.subtypeCounts}
+                widest={widest?.subtypeCounts}
                 onChange={(subtypes) => set({ subtypes })}
               />
             </Block>
@@ -217,6 +214,7 @@ export function BuilderFilters(props: FiltersProps) {
               <Pips
                 picked={q.colors}
                 counts={context?.colorCounts}
+                widest={widest?.colorCounts}
                 noColorless={q.colors.some((c) => c !== "C")}
                 onToggle={(c) => set({ colors: withColor(q.colors, c) })}
               />
@@ -258,7 +256,7 @@ export function BuilderFilters(props: FiltersProps) {
               Advanced Filters
             </button>
             {advanced ? (
-              <Advanced q={q} context={context} vocabulary={vocabulary} set={set} />
+              <Advanced q={q} context={context} widest={widest} vocabulary={vocabulary} set={set} />
             ) : (
               <Tags tags={advancedTags(q, vocabulary)} onChange={onChange} q={q} />
             )}
@@ -282,8 +280,7 @@ export function BuilderFilters(props: FiltersProps) {
           onClick={props.onSearch}
         >
           Search
-          {fit !== null &&
-            ` · ${fmt(fit)} ${props.cards ? (fit === 1 ? "Card" : "Cards") : fit === 1 ? "Printing" : "Printings"}`}
+          {fit !== null && ` · ${counted(fit, props.cards ? "Card" : "Printing")}`}
         </button>
         <button
           type="button"
@@ -342,7 +339,7 @@ function Loosen({
         {best?.q === q && (
           <>
             {" "}
-            Without <b>{best.label}</b>, {fmt(best.n)} {best.n === 1 ? "does" : "do"}.
+            Without <b>{best.label}</b>, {thousands(best.n)} {best.n === 1 ? "does" : "do"}.
           </>
         )}
       </p>
@@ -374,6 +371,7 @@ const GAME_CHANGERS: [GameChangers, string][] = [
 function FormatFilter({
   q,
   context,
+  widest,
   vocabulary,
   formats,
   deckFormat,
@@ -381,6 +379,7 @@ function FormatFilter({
 }: {
   q: Criteria;
   context: Context | null;
+  widest: Context | null;
   vocabulary: Vocabulary | null;
   formats: [string, string][];
   deckFormat: string | null;
@@ -427,7 +426,7 @@ function FormatFilter({
                   onClick={() => pick(key)}
                 >
                   {label}
-                  <span>{context && fmt(context.formatCounts[key] ?? 0)}</span>
+                  <span>{context && thousands(context.formatCounts[key] ?? 0)}</span>
                 </button>
               ))}
             </div>
@@ -441,6 +440,7 @@ function FormatFilter({
                 label={label}
                 on={q.fmtStatus === status}
                 count={context?.formatStatusCounts[status]}
+                widest={widest?.formatStatusCounts[status]}
                 onToggle={() => onChange({ ...q, fmtStatus: status })}
               />
             ))}
@@ -456,6 +456,7 @@ function FormatFilter({
                 label={label}
                 on={q.gameChangers === key}
                 count={context?.gameChangerCounts[key]}
+                widest={widest?.gameChangerCounts[key]}
                 onToggle={() => onChange({ ...q, gameChangers: key })}
               />
             ))}
@@ -517,16 +518,30 @@ function Mode<T extends string>({
   );
 }
 
+/** A live count, always as wide as its [widest], so the choices keep their lines while it changes. */
+function Count({ n, widest = 0 }: { n: number; widest: number | undefined }) {
+  return (
+    <i
+      className="pa-db-count"
+      style={{ minWidth: `calc(${thousands(Math.max(n, widest)).length}ch + 10px)` }}
+    >
+      {thousands(n)}
+    </i>
+  );
+}
+
 /** A choice and its live count; faded and not pickable when it would leave nothing. */
 function Chip({
   label,
   on,
   count,
+  widest,
   onToggle,
 }: {
   label: string;
   on: boolean;
   count: number | undefined;
+  widest: number | undefined;
   onToggle: () => void;
 }) {
   const faded = !on && count === 0;
@@ -539,7 +554,7 @@ function Chip({
       onClick={onToggle}
     >
       {label}
-      {count !== undefined && <i className="pa-db-count">{fmt(count)}</i>}
+      {count !== undefined && <Count n={count} widest={widest} />}
     </button>
   );
 }
@@ -548,11 +563,13 @@ function Chips({
   values,
   picked,
   counts,
+  widest,
   onToggle,
 }: {
   values: readonly (readonly [string, string])[];
   picked: readonly string[];
   counts: Record<string, number> | undefined;
+  widest: Record<string, number> | undefined;
   onToggle: (value: string) => void;
 }) {
   return (
@@ -563,6 +580,7 @@ function Chips({
           label={label}
           on={picked.includes(key)}
           count={counts ? (counts[key] ?? 0) : undefined}
+          widest={widest?.[key]}
           onToggle={() => onToggle(key)}
         />
       ))}
@@ -573,11 +591,13 @@ function Chips({
 function Pips({
   picked,
   counts,
+  widest,
   noColorless = false,
   onToggle,
 }: {
   picked: readonly string[];
   counts: Record<string, number> | undefined;
+  widest: Record<string, number> | undefined;
   /** A color is picked, so Colorless can't be (spec 0292). */
   noColorless?: boolean;
   onToggle: (colour: string) => void;
@@ -601,7 +621,7 @@ function Pips({
             onClick={() => onToggle(c)}
           >
             <ManaCost cost={`{${c}}`} />
-            {counts && !kept && <i className="pa-db-count">{fmt(count)}</i>}
+            {counts && !kept && <Count n={count} widest={widest?.[c]} />}
           </button>
         );
       })}
@@ -651,54 +671,45 @@ function Picker({
   values,
   picked,
   counts,
+  widest,
   onChange,
 }: {
   noun: string;
   values: readonly (readonly [string, string])[];
   picked: readonly string[];
   counts: Record<string, number> | undefined;
+  widest: Record<string, number> | undefined;
   onChange: (picked: string[]) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
-  const box = useRef<HTMLDivElement | null>(null);
+  const list = useRef<HTMLDivElement | null>(null);
+  usePutAway(
+    open,
+    ".pa-db-picker-here",
+    useCallback(() => setOpen(false), []),
+  );
+  // Low in the column it opens under the Search bar: brought into sight.
   useEffect(() => {
-    if (!open) return;
-    const away = (event: MouseEvent) => {
-      if (!box.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", away);
-    return () => document.removeEventListener("mousedown", away);
+    if (open) list.current?.scrollIntoView({ block: "nearest" });
   }, [open]);
   const labelOf = new Map(values.map(([k, l]) => [k, l]));
   const shown = values.filter(([, l]) => l.toLowerCase().includes(typed.trim().toLowerCase()));
   return (
-    <div className="pa-db-picker" ref={box}>
-      <button
-        type="button"
-        className="pa-db-picker-open"
-        onClick={() => setOpen(!open)}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") setOpen(false);
-        }}
-      >
+    <div className={`pa-db-picker${open ? " pa-db-picker-here" : ""}`}>
+      <button type="button" className="pa-db-picker-open" onClick={() => setOpen(!open)}>
         <span>{picked.length > 0 ? `Choose More ${noun}` : `Choose ${noun}`}</span>
         <span>
           <Sign of="down" />
         </span>
       </button>
       {open && (
-        <div
-          className="pa-db-picker-list"
-          onKeyDown={(event) => {
-            if (event.key === "Escape") setOpen(false);
-          }}
-        >
+        <div className="pa-db-picker-list" ref={list}>
           <input
             className="pa-input pa-db-picker-find"
             value={typed}
             autoFocus
-            placeholder={`Find ${noun}`}
+            placeholder={`Find ${noun.toLowerCase()}`}
             onChange={(e) => setTyped(e.target.value)}
           />
           <div className="pa-db-picker-items">
@@ -708,6 +719,7 @@ function Picker({
                 label={label}
                 on={picked.includes(key)}
                 count={counts ? (counts[key] ?? 0) : undefined}
+                widest={widest?.[key]}
                 onToggle={() => onChange(toggled(picked, key))}
               />
             ))}
@@ -945,18 +957,20 @@ function RulesText({ q, set }: { q: Criteria; set: (patch: Partial<Criteria>) =>
 function Advanced({
   q,
   context,
+  widest,
   vocabulary,
   set,
 }: {
   q: Criteria;
   context: Context | null;
+  widest: Context | null;
   vocabulary: Vocabulary | null;
   set: (patch: Partial<Criteria>) => void;
 }) {
   const equivalent = new Set(vocabulary?.equivalentLayouts ?? []);
   const years = vocabulary?.releaseYears ?? [];
   const yearRange: [number, number] | null =
-    years.length > 0 ? [Number(years[0]), Number(years[years.length - 1])] : null;
+    years.length > 0 ? [Number(years.at(-1)), Number(years[0])] : null;
   return (
     <div className="pa-db-advanced-body">
       <p className="pa-db-group">Search Scope</p>
@@ -965,6 +979,7 @@ function Advanced({
           values={CONTENT}
           picked={q.contentTypes}
           counts={context?.contentCounts}
+          widest={widest?.contentCounts}
           onToggle={(v) => set({ contentTypes: withContent(q.contentTypes, v) })}
         />
       </div>
@@ -987,6 +1002,7 @@ function Advanced({
         <Pips
           picked={q.produces}
           counts={context?.producesCounts}
+          widest={widest?.producesCounts}
           onToggle={(c) => set({ produces: toggled(q.produces, c) })}
         />
       </Block>
@@ -1005,6 +1021,7 @@ function Advanced({
         <Pips
           picked={q.pips}
           counts={context?.pipCounts}
+          widest={widest?.pipCounts}
           onToggle={(c) => set({ pips: toggled(q.pips, c) })}
         />
         <span className="pa-db-nums pa-db-minimum">
@@ -1029,6 +1046,7 @@ function Advanced({
           values={MANA_FEATURES}
           picked={q.manaFeatures}
           counts={context?.manaFeatureCounts}
+          widest={widest?.manaFeatureCounts}
           onToggle={(v) => set({ manaFeatures: toggled(q.manaFeatures, v) })}
         />
       </Block>
@@ -1052,10 +1070,11 @@ function Advanced({
         }
       >
         <Picker
-          noun="mechanics"
+          noun="Mechanics"
           values={(vocabulary?.keywords ?? []).map(([v]) => [v, v])}
           picked={q.keywords}
           counts={context?.keywordCounts}
+          widest={widest?.keywordCounts}
           onChange={(keywords) => set({ keywords })}
         />
       </Block>
@@ -1089,13 +1108,14 @@ function Advanced({
         }
       >
         <Picker
-          noun="card forms"
+          noun="Card Forms"
           values={(vocabulary?.layouts ?? [])
             .map(([v]) => v)
             .filter((v) => !equivalent.has(v))
             .map((v) => [v, words(v)])}
           picked={q.layouts}
           counts={context?.layoutCounts}
+          widest={widest?.layoutCounts}
           onChange={(layouts) => set({ layouts })}
         />
       </Block>
@@ -1115,15 +1135,17 @@ function Advanced({
           values={SPECIAL}
           picked={q.specialProperties}
           counts={context?.specialPropertyCounts}
+          widest={widest?.specialPropertyCounts}
           onToggle={(v) => set({ specialProperties: toggled(q.specialProperties, v) })}
         />
       </Block>
-      <p className="pa-db-group">Printing &amp; Status</p>
+      <p className="pa-db-group">Printing and Status</p>
       <Block label="Printings" note={FILTER_NOTES.printings}>
         <Chips
           values={GAMES}
           picked={q.games}
           counts={context?.gameCounts}
+          widest={widest?.gameCounts}
           onToggle={(v) => set({ games: toggled(q.games, v) })}
         />
         <div className="pa-db-chips pa-db-languages">
@@ -1131,38 +1153,43 @@ function Advanced({
             label="English"
             on={q.lang === "en"}
             count={context?.englishCount}
+            widest={widest?.englishCount}
             onToggle={() => set({ lang: "en" })}
           />
           <Chip
             label="Every Language"
             on={q.lang === ""}
             count={context?.allLanguageCount}
+            widest={widest?.allLanguageCount}
             onToggle={() => set({ lang: "" })}
           />
         </div>
         <Picker
-          noun="set types"
+          noun="Set Types"
           values={(vocabulary?.setTypes ?? []).map(([v]) => [v, words(v)])}
           picked={q.setTypes ?? []}
           counts={context?.setTypeCounts}
+          widest={widest?.setTypeCounts}
           onChange={(setTypes) => set({ setTypes: setTypes.length > 0 ? setTypes : null })}
         />
         <Picker
-          noun="sets"
+          noun="Sets"
           values={(vocabulary?.sets ?? []).map(([code, name]) => [
             code,
             `${name} (${code.toUpperCase()})`,
           ])}
           picked={q.setCodes ?? []}
           counts={context?.setCounts}
+          widest={widest?.setCounts}
           onChange={(setCodes) => set({ setCodes: setCodes.length > 0 ? setCodes : null })}
         />
       </Block>
       <Block label="Rarity" note={FILTER_NOTES.rarity}>
         <Chips
-          values={(vocabulary?.rarities ?? []).map((v) => [v, cap(v)])}
+          values={(vocabulary?.rarities ?? []).map((v) => [v, capital(v)])}
           picked={q.rarities}
           counts={context?.rarityCounts}
+          widest={widest?.rarityCounts}
           onToggle={(v) => set({ rarities: toggled(q.rarities, v) })}
         />
       </Block>
@@ -1190,6 +1217,7 @@ function Advanced({
           values={STATUS}
           picked={q.statusProperties}
           counts={context?.statusPropertyCounts}
+          widest={widest?.statusPropertyCounts}
           onToggle={(v) => set({ statusProperties: toggled(q.statusProperties, v) })}
         />
       </Block>
@@ -1216,7 +1244,7 @@ export function basicTags(q: Criteria, formats: [string, string][]): TagItem[] {
       }));
   };
   if (q.onlyPlayable) tag("Only Cards Arena Can Play", () => ({ onlyPlayable: false }));
-  if (q.name.trim()) tag(`“${q.name.trim()}”`, () => ({ name: "" }));
+  if (q.name.trim()) tag(`"${q.name.trim()}"`, () => ({ name: "" }));
   many("names");
   if (q.fmt !== null) {
     const name = formats.find(([key]) => key === q.fmt)?.[1] ?? q.fmt;
@@ -1292,7 +1320,7 @@ export function advancedTags(q: Criteria, vocabulary: Vocabulary | null): TagIte
     tags.push({ label: "Printings: Every Language", clear: (c) => ({ ...c, lang: "en" }) });
   for (const v of q.setTypes ?? [])
     tags.push({
-      label: `Set type: ${words(v)}`,
+      label: `Set Type: ${words(v)}`,
       clear: (c) => {
         const left = (c.setTypes ?? []).filter((x) => x !== v);
         return { ...c, setTypes: left.length > 0 ? left : null };
@@ -1306,7 +1334,7 @@ export function advancedTags(q: Criteria, vocabulary: Vocabulary | null): TagIte
         return { ...c, setCodes: left.length > 0 ? left : null };
       },
     });
-  many("Rarity", "rarities", q.rarities, cap);
+  many("Rarity", "rarities", q.rarities, capital);
   range("Released", "releasedFrom", "releasedTo");
   many("Product", "statusProperties", q.statusProperties, named(STATUS));
   return tags;

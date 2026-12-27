@@ -9,25 +9,26 @@
 // place (Q7 A). The numbers are the Windows app's (deckStats.ts), worked out
 // when the window opened, main deck only.
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { CloseMark } from "./battlefield/CloseMark";
+import { useMemo, useState } from "react";
 import { ManaCost } from "./battlefield/ManaCost";
 import { COLOUR } from "./battlefield/colours";
 import { Mark } from "./BuilderDeckLines";
+import { BuilderWindow } from "./BuilderWindow";
 import { CardPicture, CardWords } from "./cardPicture";
 import {
   analyzeDeck,
   cardDrawOdds,
   classifyType,
-  COLOR_LETTERS,
   curveBreakdown,
   isLight,
   landChances,
   percent,
   shuffled,
+  wholePercent,
   type StatCard,
 } from "./deckStats";
 import { pictureOf } from "./printingPick";
+import { andList, COLOUR_NAMES, counted, WUBRG } from "./words";
 
 /** One main-deck line: its numbers, and the printing its picture comes from. */
 export interface StatLine {
@@ -37,15 +38,7 @@ export interface StatLine {
 
 type CurveMode = "total" | "type" | "color";
 
-const COLOR_NAMES: Record<string, string> = {
-  W: "White",
-  U: "Blue",
-  B: "Black",
-  R: "Red",
-  G: "Green",
-  Multi: "Multicolor",
-  Colorless: "Colorless",
-};
+const CURVE_NAMES: Record<string, string> = { ...COLOUR_NAMES, Multi: "Multicolor" };
 /** The Windows app's type colors (tokens.py), and Arena's mana symbol colors. */
 const SEGMENT_COLOURS: Record<string, string> = {
   Creatures: COLOUR.statCreatures,
@@ -95,10 +88,6 @@ const LABEL_ROOM = 24;
 const AXIS_ROOM = 22;
 const HAND_SIZE = 7;
 
-const cards = (n: number) => (n === 1 ? "1 card" : `${n} cards`);
-const listed = (names: string[]) =>
-  names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
-
 export function BuilderStats({
   name,
   lines,
@@ -108,9 +97,7 @@ export function BuilderStats({
   lines: StatLine[];
   onClose: () => void;
 }) {
-  const frame = useRef<HTMLDivElement | null>(null);
   const [hand, setHand] = useState<{ pool: StatLine[]; count: number } | null>(null);
-  useEffect(() => frame.current?.focus(), []);
 
   const deal = () => {
     const pool = shuffled(lines.map((l) => ({ ...l, quantity: l.card.quantity })));
@@ -118,61 +105,37 @@ export function BuilderStats({
   };
 
   return (
-    <div
-      className="pa-db-veil"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
+    <BuilderWindow
+      title={`${hand ? "Sample Hand" : "Deck Stats"}: ${name}`}
+      beside={
+        hand && (
+          <span className="pa-db-stats-hand-buttons">
+            <button type="button" className="pa-btn pa-btn-sm" onClick={() => setHand(null)}>
+              Back to Stats
+            </button>
+            <button
+              type="button"
+              className="pa-btn pa-btn-sm"
+              disabled={hand.count >= hand.pool.length}
+              onClick={() => setHand({ ...hand, count: hand.count + 1 })}
+            >
+              Draw a Card
+            </button>
+            <button type="button" className="pa-btn pa-btn-sm pa-btn-main" onClick={deal}>
+              New Hand
+            </button>
+          </span>
+        )
+      }
+      look="pa-db-stats"
+      onClose={onClose}
     >
-      <div
-        className="pa-db-window pa-db-stats"
-        tabIndex={-1}
-        ref={frame}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") {
-            event.stopPropagation();
-            onClose();
-          }
-        }}
-      >
-        <div className="pa-db-window-head">
-          <h2 className="pa-db-window-title">
-            {name}: {hand ? "Sample Hand" : "Deck Stats"}
-          </h2>
-          {hand && (
-            <span className="pa-db-stats-hand-buttons">
-              <button type="button" className="pa-btn pa-btn-sm" onClick={() => setHand(null)}>
-                Back to Stats
-              </button>
-              <button type="button" className="pa-btn pa-btn-sm pa-btn-main" onClick={deal}>
-                New Hand
-              </button>
-              <button
-                type="button"
-                className="pa-btn pa-btn-sm"
-                disabled={hand.count >= hand.pool.length}
-                onClick={() => setHand({ ...hand, count: hand.count + 1 })}
-              >
-                Draw a Card
-              </button>
-            </span>
-          )}
-          <button
-            type="button"
-            className="pa-zoom-close pa-db-window-close"
-            title="Close"
-            onClick={onClose}
-          >
-            <CloseMark />
-          </button>
-        </div>
-        {hand ? (
-          <SampleHand shown={hand.pool.slice(0, hand.count)} />
-        ) : (
-          <Stats lines={lines} onHand={deal} />
-        )}
-      </div>
-    </div>
+      {hand ? (
+        <SampleHand shown={hand.pool.slice(0, hand.count)} />
+      ) : (
+        <Stats lines={lines} onHand={deal} />
+      )}
+    </BuilderWindow>
   );
 }
 
@@ -196,7 +159,7 @@ function Stats({ lines, onHand }: { lines: StatLine[]; onHand: () => void }) {
             {a.total === 1 ? "card" : "cards"}
           </span>
           <span>
-            <b>{average}</b>average mana value
+            <b>{average}</b>Average Mana Value
           </span>
           <span>
             <b>{a.lands}</b>
@@ -273,7 +236,7 @@ function Types({
       <h3 className="pa-db-stats-head">
         Card Types
         <span className="pa-db-stats-sub">
-          {cards(total)} · {different} different
+          {counted(total, "card")} · {different} different
         </span>
       </h3>
       {TYPE_ROWS.filter((t) => types[t]).map((t) => (
@@ -283,7 +246,7 @@ function Types({
           <span className="pa-db-stats-bar">
             <u style={{ width: `${(100 * types[t]!) / total}%` }} />
           </span>
-          <i>{Math.round((100 * types[t]!) / total)}%</i>
+          <i>{wholePercent(types[t]! / total)}</i>
         </div>
       ))}
       <p className="pa-db-stats-note">
@@ -306,9 +269,9 @@ function Mana({
   sources: Record<string, number>;
   makers: number;
 }) {
-  const shown = COLOR_LETTERS.filter((c) => pips[c] || sources[c]);
+  const shown = WUBRG.filter((c) => pips[c] || sources[c]);
   const light = shown.filter((c) => isLight(pips[c]!, sources[c]!));
-  const names = light.map((c) => COLOR_NAMES[c]!);
+  const names = light.map((c) => COLOUR_NAMES[c]!);
   return (
     <section className="pa-db-stats-sec">
       <h3 className="pa-db-stats-head">Mana Symbols and Sources</h3>
@@ -327,7 +290,7 @@ function Mana({
                 <td>
                   <span className="pa-db-stats-color">
                     <ManaCost cost={`{${c}}`} />
-                    {COLOR_NAMES[c]}
+                    {COLOUR_NAMES[c]}
                   </span>
                 </td>
                 <td>{pips[c]}</td>
@@ -343,12 +306,12 @@ function Mana({
         </table>
       )}
       <p className="pa-db-stats-note">
-        {makers === 1 ? "1 card makes" : `${makers} cards make`} mana.
+        {counted(makers, "card")} {makers === 1 ? "makes" : "make"} mana.
         {names.length > 0 && (
           <>
             {" "}
             <span className="pa-db-stats-bad">
-              {listed(names)} {names.length === 1 ? "is" : "are"} light:
+              {andList(names)} {names.length === 1 ? "is" : "are"} light:
             </span>{" "}
             fewer cards make {names.length === 1 ? "it than half its" : "them than half their"}{" "}
             symbols.
@@ -431,7 +394,7 @@ function Curve({ deck, curve, mode }: { deck: StatCard[]; curve: number[]; mode:
           {kinds.map(({ l, n }) => (
             <span key={l}>
               <u style={{ background: SEGMENT_COLOURS[l] }} />
-              {COLOR_NAMES[l] ?? l} {n}
+              {CURVE_NAMES[l] ?? l} {n}
             </span>
           ))}
         </p>
@@ -439,14 +402,6 @@ function Curve({ deck, curve, mode }: { deck: StatCard[]; curve: number[]; mode:
     </>
   );
 }
-
-/** A bar's chance: 32%, 4.8%, 0.02%. */
-const barPercent = (p: number) =>
-  p === 0
-    ? "0%"
-    : p < 0.0005
-      ? `${(100 * p).toFixed(2)}%`
-      : `${(100 * p).toFixed(p < 0.1 ? 1 : 0)}%`;
 
 function Lands({
   total,
@@ -467,7 +422,7 @@ function Lands({
       <h3 className="pa-db-stats-head">
         Lands in the Opening Hand
         <span className="pa-db-stats-sub">
-          {lands} of {cards(total)}
+          {lands} of {counted(total, "card")}
         </span>
       </h3>
       <div className="pa-db-stats-big pa-db-stats-big-lands">
@@ -481,7 +436,7 @@ function Lands({
       <Chart
         height={LANDS_H}
         bars={chances.map((p, k) => ({
-          label: barPercent(p),
+          label: wholePercent(p),
           value: p,
           dim: k < 2 || k > 4,
           parts: [{ colour: k >= 2 && k <= 4 ? COLOUR.gold69c : COLOUR.slate35, share: 1 }],
@@ -511,8 +466,8 @@ function Odds({ deck }: { deck: StatCard[] }) {
               <th>Card</th>
               <th>Copies</th>
               <th>Opening 7</th>
-              <th>By turn 3</th>
-              <th>By turn 6</th>
+              <th>By Turn 3</th>
+              <th>By Turn 6</th>
             </tr>
           </thead>
           <tbody>
@@ -555,8 +510,8 @@ function SampleHand({ shown }: { shown: StatLine[] }) {
         ))}
       </div>
       <p className="pa-db-stats-note">
-        7 cards from the main deck, drawn at random. Draw a card adds the next card from the same
-        shuffle; New hand shuffles the whole deck again.
+        7 cards from the main deck, drawn at random. Draw a Card adds the next card from the same
+        shuffle; New Hand shuffles the whole deck again.
       </p>
     </div>
   );

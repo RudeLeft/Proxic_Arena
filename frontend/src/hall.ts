@@ -6,7 +6,7 @@
 import { gameDate, gameDay } from "./dates";
 import { learnAvatars } from "./knownAvatars";
 import { primedFetch } from "./early";
-import { countWords } from "./words";
+import { countWords, thousands } from "./words";
 
 interface HallDeck {
   name: string;
@@ -243,7 +243,7 @@ export function remindHolder(defendBy: string | null | undefined, now: number): 
 }
 
 /** "1,184" */
-export const ratingText = (rating: number) => rating.toLocaleString("en");
+export const ratingText = thousands;
 
 /** Win share, whole percent; draws count as games. */
 export function winPercent(row: Pick<HallRow, "wins" | "losses" | "draws">): number {

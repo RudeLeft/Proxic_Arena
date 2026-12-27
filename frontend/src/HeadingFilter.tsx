@@ -15,6 +15,7 @@ import {
 import type { Sort } from "./search/client";
 import { TickMark } from "./TickMark";
 import { Under } from "./Under";
+import { thousands } from "./words";
 
 const typed = (text: string): number | null =>
   text.trim() === "" || Number.isNaN(Number(text)) ? null : Number(text);
@@ -193,7 +194,7 @@ function Values({
                 (name ?? valueWords(column, value))
               )}
             </b>
-            <span>{count.toLocaleString("en-US")}</span>
+            <span>{thousands(count)}</span>
           </button>
         );
       })}

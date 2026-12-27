@@ -16,7 +16,7 @@
 
 import { Sign } from "./Sign";
 import { gameDateTime, gameTime } from "./dates";
-import { andList } from "./words";
+import { andList, counted } from "./words";
 import { arrowKeys } from "./arrowKeys";
 import { Ask } from "./Ask";
 import { LoadFailed, NotLoaded } from "./LoadState";
@@ -47,7 +47,6 @@ import {
   setStatus,
   signInsByPerson,
   signOutEverywhere,
-  countText,
   sizeText,
   upText,
   versionParts,
@@ -166,13 +165,13 @@ export default function AdminPage() {
   const reportsData = useKept(user, keyIf("reports"), fetchReports);
   const signInsData = useKept(user, keyIf("signIns"), fetchSignIns);
   const overviewData = useKept(user, KEY.overview, fetchOverview);
-  const counted = overviewData.value;
+  const overview = overviewData.value;
   const accounts = accountsData.value ?? null;
   const rooms = roomsData.value ?? null;
   const matches = matchesData.value ?? null;
   const reports = reportsData.value ?? null;
   const signIns = signInsData.value ?? null;
-  const server = counted?.server ?? null;
+  const server = overview?.server ?? null;
 
   const lists = [accountsData, roomsData, matchesData, reportsData, signInsData];
   const latest = useRef({ lists, overviewData });
@@ -207,7 +206,7 @@ export default function AdminPage() {
 
   // Once the open section's lists and the numbers are in, the other sections'
   // lists are read ahead (those not kept), so a click shows its list at once.
-  const opened = [...needs].every((list) => keptFor(user, KEY[list]) !== undefined) && !!counted;
+  const opened = [...needs].every((list) => keptFor(user, KEY[list]) !== undefined) && !!overview;
   useEffect(() => {
     if (!user || !opened) return;
     for (const list of Object.keys(READ) as AdminList[])
@@ -247,13 +246,13 @@ export default function AdminPage() {
   if (me.role !== "ADMIN") return null;
 
   const numbers = overviewNumbers(
-    counted,
+    overview,
     lobby.presence.length,
     lobby.presence.filter((p) => p.awaySince).length,
   );
   const started = Math.max(0, numbers.gamesToday - numbers.didNotStart);
-  // Spec 0240: a number nobody has counted yet is "—", never 0.
-  const unread = counted === undefined;
+  // Spec 0240: a number nobody has overview yet is "—", never 0.
+  const unread = overview === undefined;
   const NONE = { value: "—", sub: "\u00a0" };
   // Spec 0139: plainer words ("4 games, and 15 that never started").
   const tiles: { key: string; value: number | string; sub: string }[] = [
@@ -273,7 +272,7 @@ export default function AdminPage() {
     {
       key: "Rooms in use",
       value: numbers.rooms,
-      sub: numbers.playing ? `${countText(numbers.playing, "game")} running` : "No games running",
+      sub: numbers.playing ? `${counted(numbers.playing, "game")} running` : "No games running",
       ...(unread ? NONE : {}),
     },
     {
@@ -293,18 +292,18 @@ export default function AdminPage() {
       ...(unread ? NONE : {}),
     },
   ];
-  const invitesWaiting = counted?.invitesWaiting ?? 0;
+  const invitesWaiting = overview?.invitesWaiting ?? 0;
   // Spec 0139: the counts beside each section; anything waiting for you in gold.
   const counts: Record<TabId, { text: string; gold?: boolean }> = {
     accounts:
       invitesWaiting > 0
-        ? { text: `${countText(invitesWaiting, "invite")} waiting`, gold: true }
-        : { text: counted ? String(numbers.active) : "" },
-    "sign-ins": { text: counted ? countText(counted.signInNames, "name") : "" },
-    rooms: { text: counted ? String(numbers.rooms) : "" },
-    games: { text: counted ? String(counted.gamesStarted ?? counted.games) : "" },
+        ? { text: `${counted(invitesWaiting, "invite")} waiting`, gold: true }
+        : { text: overview ? String(numbers.active) : "" },
+    "sign-ins": { text: overview ? counted(overview.signInNames, "name") : "" },
+    rooms: { text: overview ? String(numbers.rooms) : "" },
+    games: { text: overview ? String(overview.gamesStarted ?? overview.games) : "" },
     records: { text: "" },
-    reports: { text: counted ? String(counted.reports) : "" },
+    reports: { text: overview ? String(overview.reports) : "" },
     server: { text: "" },
     cards: { text: "" },
     email: { text: "" },
@@ -370,8 +369,8 @@ export default function AdminPage() {
                     >
                       <span className="pa-admin-tab-name">{t.label}</span>
                       {/* Spec 0039 — new reports, in red, from every section. */}
-                      {t.id === "reports" && (counted?.newReports ?? 0) > 0 ? (
-                        <span className="pa-admin-tab-new">{counted!.newReports} new</span>
+                      {t.id === "reports" && (overview?.newReports ?? 0) > 0 ? (
+                        <span className="pa-admin-tab-new">{overview!.newReports} new</span>
                       ) : (
                         counts[t.id].text && (
                           <span
@@ -459,7 +458,7 @@ export default function AdminPage() {
                   <ServerPanel
                     server={server}
                     failed={overviewData.failed}
-                    keepDays={counted?.keepDays ?? null}
+                    keepDays={overview?.keepDays ?? null}
                     live={lobby.connection}
                   />
                   {/* Spec 0155 Amendment 1 — the Discord box; its badge is the Discord line. */}
@@ -949,11 +948,11 @@ function AccountRow({
             onChange={(event) => setEmailDraft(event.target.value)}
             required
           />
-          <button type="submit" className="pa-btn">
-            Save
-          </button>
           <button type="button" className="pa-btn" onClick={() => setEditingEmail(false)}>
             Cancel
+          </button>
+          <button type="submit" className="pa-btn pa-btn-main">
+            Save
           </button>
           <p className="pa-help">
             Password resets for {name} go here.{email ? " The old address is told it changed." : ""}
@@ -1013,11 +1012,11 @@ function RenameForm({
         onChange={(event) => setDraft(event.target.value)}
         required
       />
-      <button type="submit" className="pa-btn" disabled={!ok}>
-        Save
-      </button>
       <button type="button" className="pa-btn" onClick={onDone}>
         Cancel
+      </button>
+      <button type="submit" className="pa-btn pa-btn-main" disabled={!ok}>
+        Save
       </button>
       <CheckRule ok={ok}>Required, up to {MAX_DISPLAY_NAME} characters</CheckRule>
       <p className="pa-help">
@@ -1137,7 +1136,7 @@ function ServerPanel({
         {keepDays !== null && (
           <div className="pa-admin-check">
             <dt>Game records kept</dt>
-            <dd>{countText(keepDays, "day")}</dd>
+            <dd>{counted(keepDays, "day")}</dd>
             <dd className="pa-admin-check-state" />
           </div>
         )}

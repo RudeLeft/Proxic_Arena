@@ -59,7 +59,17 @@ export function Mark({ stops, small = false }: { stops: boolean; small?: boolean
   );
 }
 
-/** Pointing at a line: its index in the deck and where it sits on the screen. */
+/** Something that went wrong, with the red mark. */
+export function Problem({ children }: { children: ReactNode }) {
+  return (
+    <p className="pa-builder-reason">
+      <Mark stops small />
+      <span>{children}</span>
+    </p>
+  );
+}
+
+/** Pointing at a line: the line's key and where it sits on the screen. */
 export interface Pointed {
   key: string;
   top: number;
@@ -335,7 +345,7 @@ export function Folds({
       <span>
         <Sign of={shownOpen === fold ? "down" : "right"} />
         {"  "}
-        {fold === "format" ? `${parts.format?.name} check` : FOLD_NAMES[fold]}
+        {fold === "format" ? `${parts.format?.name} Check` : FOLD_NAMES[fold]}
       </span>
       {says}
     </button>

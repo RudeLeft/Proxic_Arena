@@ -72,6 +72,9 @@ export function DeckIconPicker({
       </div>
       {problem && <p className="pa-field-problem">{problem}</p>}
       <div className="pa-btn-row">
+        <button type="button" className="pa-btn" onClick={onCancel}>
+          {cancelLabel}
+        </button>
         <button
           type="button"
           className="pa-btn pa-btn-main"
@@ -79,9 +82,6 @@ export function DeckIconPicker({
           onClick={() => onUse(picked)}
         >
           {busy ? "Saving…" : "Use This Icon"}
-        </button>
-        <button type="button" className="pa-btn" onClick={onCancel}>
-          {cancelLabel}
         </button>
       </div>
     </div>
