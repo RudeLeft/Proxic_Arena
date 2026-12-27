@@ -1,6 +1,6 @@
 # Phase 13 Exit Gate
 
-**Status: OPEN (2026-12-26).** 8 of the 13 lines hold. What is left is under "Still needed".
+**Status: OPEN (2026-12-26).** 8 of the 13 lines hold, and the owner has accepted line 8. What is left is under "Still needed".
 
 Phase 13 (`PHASE_13_DECK_BUILDER_LOCKED.md`, locked 2026-12-23, Decision 143): the Windows Deck Builder rebuilt as
 Arena's own Deck Builder page. Its work shipped in 1.123.0 to 1.138.0, specs 0268 to 0298 (`ROADMAP.md` has each one;
@@ -18,7 +18,7 @@ Arena's own Deck Builder page. Its work shipped in 1.123.0 to 1.138.0, specs 026
 | 5 | Saving | **Holds** | `deck-builder-0272.spec.ts`: autosave, the network cut and back, Update with its note and 0-0, Add As a New Deck, by real clicks. The page's last change is sent as the tab closes (`pagehide`) |
 | 6 | Proxies | **Needs the owner** | One printed sheet at 100%, held against a real card |
 | 7 | Gate A, open to every player, each extra seen by the owner | **Holds** | Decision 158, spec 0282 (1.126.0). The extras: comparing (Decision 160), deck tabs (161), card size (162), List columns (163), formats (164), each picked by the owner on its canvas and released on the owner's word |
-| 8 | Loading | **Holds in part** | Below |
+| 8 | Loading | **Accepted by the owner** | Two targets missed; the owner accepted the times as they are, 2026-12-26, by prompt ("Accept it"). Below |
 | 9 | Nothing missing | **Holds** | `NOTHING_MISSING.md`, signed 2026-12-26 (Decision 171): 366 rules, 25 differences, each settled |
 | 10 | Retired | **Holds** | Specs 0291 and 0295: the link removed, ISO-002 retired, the papers say decks are made on the Deck Builder page |
 | 11 | CI green on main for the closing release, no re-runs | **Holds** | 1.138.0 (d963e552): run 52055527854, then main's run 52058299281, each green on its first try. Two earlier builds of 1.138.0 failed (52046540215, 52051069360); each was corrected, not run again |
@@ -41,7 +41,7 @@ Arena's own Deck Builder page. Its work shipped in 1.123.0 to 1.138.0, specs 026
 2. From the owner: one proxy sheet printed at 100% and held against a real card.
 3. From the owner: what Admin's Cards and Pictures says -- how many pictures are copied, the space used, the card list's
    date, and whether a newer list came by itself.
-4. The owner's word on line 8, and acceptance.
+4. The owner's acceptance of the phase. (Line 8's times were accepted 2026-12-26.)
 
 On acceptance this paper, `PHASE_13_DECK_BUILDER_LOCKED.md` and the rest of `docs/phase-13/` move to
 `docs/history/phases/phase-13/` unedited.
