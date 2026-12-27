@@ -194,7 +194,7 @@ serves it once gzipped with a year-long immutable cache, and an old id answers
 from the card list. The browser builds the Windows Deck Builder's bitset
 index from it in a Web Worker (`frontend/src/search/worker.ts`,
 `engine.ts`, `client.ts`). Exact look-ups stay on the server, from the
-same card list (`cards/CardLookup.kt`): `POST /api/cards/lines` (a pasted
+same card list (`cards/CardLookupRoutes.kt`): `POST /api/cards/lines` (a pasted
 list's lines) and, since spec 0274, `GET /api/cards/printings?name=` (the
 printings window's list: every printing of one exact name, newest first,
 with its set name, artist, whether it has a picture, and the formats the
@@ -226,7 +226,7 @@ deck is open (`BuilderFromList.tsx`): pasted or typed into its box, or a .txt
 file uploaded or dropped on the box (decoded in the browser as the Windows
 app's `read_deck_text` does: a byte-order mark says UTF-8 or UTF-16, else
 UTF-8, else Windows-1252; `decklists.ts listFileText`). The one reader is the
-server's `POST /api/cards/lines` (`cards/CardLookup.kt read`, ported from the
+server's `POST /api/cards/lines` (`cards/PastedLists.kt read`, ported from the
 Windows app's `deck_from_text`): every line style it reads, the exact printing,
 else that set's, else the whole line as a name. It answers each line by its
 place in the list (the window marks it in the box), the name, and the format in
