@@ -7,7 +7,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 176; Canvas 95 (`docs/decisions/CANVAS_INDEX.md`); spec 0299 (`ROADMAP.md`).
+**Next free numbers:** Decision 177; Canvas 96 (`docs/decisions/CANVAS_INDEX.md`); spec 0300 (`ROADMAP.md`).
 
 ---
 
@@ -825,3 +825,16 @@ Phase 15 is not approved or started: its plan is a draft the owner is reading.
   first. Until that step (Epic 8) PHASE-002 stands: `docs/history/` is not edited.
 - **The closing run** (by prompt, "Retry if proven outside"): a second run counts only when the failure is shown to come
   from outside the project and the owner agrees.
+
+## Decision 176 — the Hall of Champions, Phase 15's pilot
+
+**Owner, 2026-12-26, by prompt, Canvas 95 shown in the browser pane**, every question as recommended:
+
+- **Q1 the 16 faults:** "Fix them all". The owner is shown any change in the real Belt history or ties before the release.
+- **Q2 old trophies:** A, a finished season's trophy stays with who won it, disabled or not.
+- **Q3 a quiet Belt:** A, it passes only to someone who has been playing; until then the holder keeps it.
+- **Q4 deck badges:** A, earned badges stay; each game remembers its deck and colors.
+- **Q5 leaderboard:** A, always five players.
+- **Q6 the code:** A, tidied in the same release.
+
+Spec 0299.
