@@ -1991,12 +1991,15 @@
 }
 /* Spec 0159 (owner 2026-12-06, option A) -- the room-name box and OPEN A
  * ROOM sit on the right of the Open Rooms title row, 32 px tall like the
- * other panel-head buttons (Open Hall of Champions), so the row is no taller
- * than theirs; they stay on one line (spec 0157). */
+ * other panel-head buttons (Open Hall of Champions); the 40 px box takes its
+ * 8 more from the row's own padding, so the row is no taller than theirs (spec
+ * 0298); they stay on one line (spec 0157). */
 .pa-lobby .pa-open-room {
   flex: none;
   flex-wrap: nowrap;
+  align-items: center;
   gap: var(--space-8);
+  margin-block: calc(-1 * var(--space-4));
 }
 .pa-lobby .pa-open-room .pa-input {
   flex: 0 1 220px;
@@ -3263,6 +3266,10 @@
   font-weight: 600;
   line-height: 1.25;
   color: var(--pa-ink-hi);
+}
+.pa-admin-new .pa-form {
+  padding: 0;
+  border-top: 0;
 }
 .pa-admin-new .pa-input {
   margin-bottom: var(--space-14);
@@ -6282,7 +6289,7 @@ main.pa-main.pa-account {
   margin: var(--space-8) 0;
 }
 .pa-builder-rename .pa-input {
-  flex: 1 1 280px;
+  flex: 1 1 160px;
   width: auto;
   min-width: 0;
   margin: 0;

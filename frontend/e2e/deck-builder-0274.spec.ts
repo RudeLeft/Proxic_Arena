@@ -318,10 +318,6 @@ for (const [width, height] of [
     await filters(page).locator(".pa-db-pip-r").click();
     const creature = chip(page, "Card Type", "Creature");
     await expect(creature.locator(".pa-db-count")).toHaveText(/^[\d,]+$/);
-    // The count follows the picks: it settles, then is read.
-    await page.waitForTimeout(400);
-    const count = Number((await creature.locator(".pa-db-count").innerText()).replace(/,/g, ""));
-    expect(count).toBeGreaterThanOrEqual(4);
     await creature.click();
     await expect(creature).toHaveClass(/pa-db-on/);
     // A choice that would leave nothing is faded and can't be clicked.
@@ -332,11 +328,16 @@ for (const [width, height] of [
 
     await page.getByRole("button", { name: /^Search · / }).click();
     await expect(results(page).locator(".pa-db-results-count")).toHaveText(/^[\d,]+ cards?$/);
-    // List: one row per printing, as many as Creature's count said.
+    // Pictures: as many cards as Creature's count says; List: as many printings (spec 0298).
+    const counted = async (noun: string) => {
+      const n = await creature.locator(".pa-db-count").innerText();
+      await expect(results(page).locator(".pa-db-results-count")).toHaveText(`${n} ${noun}`);
+      return Number(n.replace(/,/g, ""));
+    };
+    const cards = await counted("cards");
     await results(page).getByRole("button", { name: "List" }).click();
-    await expect(results(page).locator(".pa-db-results-count")).toHaveText(
-      `${count.toLocaleString("en-US")} printings`,
-    );
+    await expect(results(page).locator(".pa-db-results-count")).toHaveText(/printings$/);
+    expect(await counted("printings")).toBeGreaterThan(cards);
     await results(page).getByRole("button", { name: "Pictures" }).click();
     await expect(results(page).locator(".pa-db-results-count")).toHaveText(/cards?$/);
     // A picture that is not there settles as the card's words (CI and test stacks have none).

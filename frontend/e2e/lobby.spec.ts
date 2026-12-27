@@ -555,7 +555,7 @@ test("spec 0159: Open a room sits in the Open Rooms title row, on one line, and 
     await expectOneLine(button);
 
     // The box and the button sit on the title's row, on the right, inside the
-    // panel; 32 px tall; and the row is no taller than Around the Arena's,
+    // panel; the box 40 px tall (spec 0298), the button 32; and the row is no taller than Around the Arena's,
     // which holds the other panel-head button (Open Hall of Champions).
     const around = section(page, "Around the Arena", true);
     await expect(around).toBeVisible();
@@ -597,7 +597,7 @@ test("spec 0159: Open a room sits in the Open Rooms title row, on one line, and 
     expect(geometry).toEqual({
       rowHeight: geometry.aroundRowHeight,
       aroundRowHeight: geometry.aroundRowHeight,
-      inputHeight: 32,
+      inputHeight: 40,
       buttonHeight: 32,
       sameRow: true,
       order: true,
