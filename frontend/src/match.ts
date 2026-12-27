@@ -19,7 +19,7 @@
 // user or a state version — only which decision, and which
 // action. Everything else is the server's to know.
 
-import { logLine, summarise } from "./reportLog";
+import { logLine, summarise } from "./report/reportLog";
 import { onPageBack, pageIsLeaving } from "./pageLife";
 import { asText, asTexts } from "./base/read";
 import { otherProtocol } from "./base/protocol";

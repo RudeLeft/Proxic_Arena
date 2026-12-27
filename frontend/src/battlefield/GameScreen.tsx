@@ -17,7 +17,7 @@ import { ENTER_ORDER, ESCAPE_ORDER, SPACE_ORDER } from "./layers";
 import { PopOut } from "./PopOut";
 import { AimPointer } from "./AimPointer";
 import { CombatAim } from "./CombatAim";
-import { ReportButton, whoseTurnWords, type ReportGame } from "../ReportDialog";
+import { ReportButton, whoseTurnWords, type ReportGame } from "../report/ReportDialog";
 import {
   memo,
   createContext,

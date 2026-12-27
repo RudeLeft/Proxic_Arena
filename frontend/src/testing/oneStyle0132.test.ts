@@ -149,7 +149,7 @@ describe("spec 0132: one button family outside the game screen (F-0132-G)", () =
       "shell/base.css",
       "shell/app.css",
       "hall/hall.css",
-      "report.css",
+      "report/report.css",
       "adminReports.css",
     ]) {
       const css = read(sheet);

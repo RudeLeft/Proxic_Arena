@@ -39,7 +39,7 @@ import { ConfirmEmailPage } from "../ConfirmEmailPage";
 import HallPage from "../hall/HallPage";
 import { JoinPage } from "../JoinPage";
 import LobbyPage from "../LobbyPage";
-import { ReportButton } from "../ReportDialog";
+import { ReportButton } from "../report/ReportDialog";
 import { ResetPage } from "../ResetPage";
 
 const me = { userId: "u-me", displayName: "RudeLeft", role: "ADMIN" };

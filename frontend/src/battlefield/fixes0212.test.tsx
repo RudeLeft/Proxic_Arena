@@ -308,7 +308,11 @@ describe("F-0212-C · the game screen grows by height / 1080", () => {
   });
 
   it("no viewport unit in the game's style sheets is left unscaled (zoom would double it)", () => {
-    for (const sheet of ["battlefield/game.css", "battlefield/battlefield.css", "report.css"]) {
+    for (const sheet of [
+      "battlefield/game.css",
+      "battlefield/battlefield.css",
+      "report/report.css",
+    ]) {
       const css = readFileSync(join(process.cwd(), "src", sheet), "utf-8").replace(
         /\/\*[\s\S]*?\*\//g,
         "",

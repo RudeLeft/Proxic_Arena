@@ -19,7 +19,7 @@ const SHEETS = [
   "shell/app.css",
   "hallChips.css",
   "hall/hall.css",
-  "report.css",
+  "report/report.css",
   "adminReports.css",
   "battlefield/game.css",
   "battlefield/battlefield.css",

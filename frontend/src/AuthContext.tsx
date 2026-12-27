@@ -23,7 +23,7 @@ import {
 } from "./auth";
 import { forgetAvatars } from "./ui/knownAvatars";
 import { forgetKept } from "./kept";
-import { clearLog } from "./reportLog";
+import { clearLog } from "./report/reportLog";
 import { endEarly, primedFetch, startEarly, whoAnswered } from "./early";
 
 interface AuthContextValue {

@@ -8,8 +8,8 @@
 // alone is the courtesy: the server re-reads the role from the session
 // on every request (Phase 3 §3.19).
 
-import { ReportButton } from "../ReportDialog";
-import { logLine } from "../reportLog";
+import { ReportButton } from "../report/ReportDialog";
+import { logLine } from "../report/reportLog";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../AuthContext";

@@ -66,7 +66,7 @@ export function pageSheets(root) {
         .filter((n) => n.endsWith(".css"))
         .sort()
         .map((n) => `frontend/src/shell/${n}`);
-    return [...shell, "frontend/src/hall/hall.css", "frontend/src/hallChips.css", "frontend/src/report.css", "frontend/src/adminReports.css", "frontend/src/styles.css"].map((file) => ({
+    return [...shell, "frontend/src/hall/hall.css", "frontend/src/hallChips.css", "frontend/src/report/report.css", "frontend/src/adminReports.css", "frontend/src/styles.css"].map((file) => ({
         file,
         text: readFileSync(join(root, file), "utf8"),
     }));
@@ -155,7 +155,7 @@ export function scopeSelfTest() {
         if (!threw) bad(`colourEntries reads past "${v}"`);
     }
     const sheets = pageSheets(here).map((s) => s.file);
-    for (const need of ["frontend/src/shell/app.css", "frontend/src/shell/base.css", "frontend/src/report.css", "frontend/src/styles.css"])
+    for (const need of ["frontend/src/shell/app.css", "frontend/src/shell/base.css", "frontend/src/report/report.css", "frontend/src/styles.css"])
         if (!sheets.includes(need)) bad(`the page sheet ${need} is not read`);
     if (gameSheets(here).some((s) => !s.file.startsWith("frontend/src/shell/"))) bad("gameSheets reads past shell/");
     const shared = sharedPieces(join(here, "frontend", "src"));

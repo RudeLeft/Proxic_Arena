@@ -12,7 +12,7 @@ import { endEarly } from "./early";
 import { JoinPage } from "./JoinPage";
 import { keepFor, keptFor } from "./kept";
 import { LoginPage } from "./LoginPage";
-import { clearLog, logLine, recentLines } from "./reportLog";
+import { clearLog, logLine, recentLines } from "./report/reportLog";
 import { ResetPage } from "./ResetPage";
 
 const json = (body: unknown, status = 200) =>

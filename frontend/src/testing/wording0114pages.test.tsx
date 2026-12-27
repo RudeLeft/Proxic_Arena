@@ -61,7 +61,7 @@ import { JoinPage } from "../JoinPage";
 import { ChatPanel } from "../LobbyChat";
 import LobbyPage from "../LobbyPage";
 import { LoginPage } from "../LoginPage";
-import { ReportDialog, whoseTurnWords } from "../ReportDialog";
+import { ReportDialog, whoseTurnWords } from "../report/ReportDialog";
 import { ResetPage } from "../ResetPage";
 
 const NOW = Date.now();

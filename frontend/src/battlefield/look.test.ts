@@ -20,7 +20,7 @@ const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.m
 const GAME = withLookTokens(read("./game.css"));
 const BOARD = withLookTokens(read("./battlefield.css"));
 const TOKENS = read("./look-tokens.css");
-const REPORT = read("../report.css") + read("../adminReports.css");
+const REPORT = read("../report/report.css") + read("../adminReports.css");
 const LIST_CSS = read("./colours.css");
 /** The names colours.css writes (`--c-<name>`, without `-rgb`). */
 const LIST_NAMES = new Set([...LIST_CSS.matchAll(/--c-([a-z0-9-]+): #/g)].map((m) => m[1]!));
@@ -278,7 +278,7 @@ describe("F-0171-F common fixes", () => {
       "./GameChat.tsx",
       "./GameScreen.tsx",
       "../NoticeStack.tsx",
-      "../ReportDialog.tsx",
+      "../report/ReportDialog.tsx",
     ]) {
       expect(read(f), f).not.toMatch(/>\s*[×✕]\s*<\/button>/);
       expect(read(f), f).toContain("<CloseMark />");

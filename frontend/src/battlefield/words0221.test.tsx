@@ -11,7 +11,7 @@ import { fireEvent, render } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Decision, PlayLogLine, Snapshot } from "../match";
 import { askedTitle, headingFor, headingOf, hintFor, promptOf } from "../matchText";
-import { clearLog, recentLines } from "../reportLog";
+import { clearLog, recentLines } from "../report/reportLog";
 import { PlayLogView, awayWords } from "./GameChat";
 import type { Box, Geometry } from "./layout";
 import { NO_LABEL, forgetLogged, labelOf } from "./noLabel";

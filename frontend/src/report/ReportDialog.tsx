@@ -9,14 +9,14 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router";
 import { toJpeg } from "html-to-image";
-import { arrowKeys } from "./ui/arrowKeys";
-import { apiFetch } from "./auth";
-import { usePageWindow } from "./ui/pageWindow";
-import { WindowClose } from "./ui/WindowClose";
+import { arrowKeys } from "../ui/arrowKeys";
+import { apiFetch } from "../auth";
+import { usePageWindow } from "../ui/pageWindow";
+import { WindowClose } from "../ui/WindowClose";
 import { logLine, recentLog } from "./reportLog";
 import "./report.css";
-import { COLOUR } from "./battlefield/colours";
-import { CloseMark } from "./battlefield/CloseMark";
+import { COLOUR } from "../battlefield/colours";
+import { CloseMark } from "../battlefield/CloseMark";
 
 /** What a game screen knows about the moment a report is about. */
 export interface ReportGame {

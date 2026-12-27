@@ -8,7 +8,7 @@
 // that is a protocol key, not a word (spec 0113, W1-298).
 
 import type { DecisionOption } from "../match";
-import { logLine } from "../reportLog";
+import { logLine } from "../report/reportLog";
 import { NO_LABEL } from "./windowParts";
 
 /** The words of an option with none of its own (written once, in windowParts.tsx, spec 0222). */

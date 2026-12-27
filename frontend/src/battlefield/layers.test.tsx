@@ -323,7 +323,7 @@ describe("F-0170-D · moves 3 to 5: game-state windows, notices, the Report dial
     expect(css).toMatch(
       /\.gs-screen > \.pa-report-backdrop \{[^}]*z-index: var\(--layer-closeups\);/,
     );
-    const dialog = readFileSync(join(process.cwd(), "src", "ReportDialog.tsx"), "utf8");
+    const dialog = readFileSync(join(process.cwd(), "src", "report/ReportDialog.tsx"), "utf8");
     expect(dialog).toMatch(/createPortal\(dialog, screen\)/);
   });
 });

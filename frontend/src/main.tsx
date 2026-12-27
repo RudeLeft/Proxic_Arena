@@ -6,7 +6,7 @@ import { BrowserRouter } from "react-router";
 import { AuthProvider } from "./AuthContext";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { AppRoutes } from "./routes";
-import { installReportLog } from "./reportLog";
+import { installReportLog } from "./report/reportLog";
 import { installUpdateReload } from "./updateReload";
 import { startEarly } from "./early";
 import "./styles.css";

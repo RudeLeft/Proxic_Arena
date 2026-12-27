@@ -14,7 +14,7 @@ import { LoadFailed, NotLoaded } from "./ui/LoadState";
 import { Notice } from "./ui/Notice";
 import { apiFetch } from "./auth";
 import { primedFetch } from "./early";
-import "./report.css";
+import "./report/report.css";
 import "./adminReports.css";
 
 interface ReportListItem {

@@ -56,7 +56,7 @@ const SRC = join(root, "frontend", "src");
 const BATTLEFIELD = join(SRC, "battlefield");
 const LIST = join(BATTLEFIELD, "colours.ts");
 const LIST_CSS = join(BATTLEFIELD, "colours.css");
-const EXTRA = [...new Set(["ReportDialog.tsx", "ui/Hourglass.tsx", ...sharedPieces(SRC)])].map((f) =>
+const EXTRA = [...new Set(["report/ReportDialog.tsx", "ui/Hourglass.tsx", ...sharedPieces(SRC)])].map((f) =>
     join(SRC, f),
 );
 /** Spec 0260 part 2 (spec 0259 item 2's leftover): the page sheets, whole (game-scope.mjs pageSheets). */
@@ -475,7 +475,7 @@ function selfTest() {
     // Spec 0260 part 2 (spec 0259 item 2's leftover): every page sheet is read whole; a colour in any rule, or in a
     // page name's value, fails; names pass.
     const scope = scopeFiles().map((f) => relative(root, f).replace(/\\/g, "/"));
-    for (const sheet of ["shell/app.css", "shell/base.css", "report.css", "styles.css"]) {
+    for (const sheet of ["shell/app.css", "shell/base.css", "report/report.css", "styles.css"]) {
         cases += 1;
         if (!scope.includes(`frontend/src/${sheet}`)) {
             console.error(`self-test: the page sheet ${sheet} is not read`);
