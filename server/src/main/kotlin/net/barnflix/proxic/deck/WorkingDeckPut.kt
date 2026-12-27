@@ -119,10 +119,10 @@ class WorkingDeckPut(
         }
         val stops = deckCheck?.stops(working.lines)
         if (stops != null) {
-            if (stops.reasons.isNotEmpty()) return refusedBy(stops)
+            if (stops.reasons.isNotEmpty()) return refused(refusedBy(stops))
         } else {
             val certain = OpenFormat.certainViolations(sent)
-            if (certain.isNotEmpty()) return refused(notLegal(certain))
+            if (certain.isNotEmpty()) return refused(notLegal(certain.map { it.detail }))
         }
         nameTaken(owner, displayName, target, workingId)?.let { return it }
 
@@ -130,7 +130,7 @@ class WorkingDeckPut(
         val sideboard = SideboardUse.of(sent, resolutions)
         val deck = sideboard.deck
         val violations = legalityByForge(deck, resolutions.values)
-        if (violations.isNotEmpty()) return refused(notLegal(violations))
+        if (violations.isNotEmpty()) return refused(notLegal(violations.map { it.detail }))
         cardsRefused(deck, resolutions)?.let { return refused(it) }
 
         val art = mutableMapOf<String, StoredArt>()
@@ -165,7 +165,7 @@ class WorkingDeckPut(
                 art = art,
                 crops = crops,
             )
-        return if (target == null) addNew(prepared, working) else replace(prepared, working)
+        return if (target == null) addNew(prepared, working, name) else replace(prepared, working, name)
     }
 
     private fun refused(rejected: ImportResult.Rejected) =
@@ -182,13 +182,19 @@ class WorkingDeckPut(
             PutResult.NameTaken(name, DeckNames.nextFree(c, owner, name, except = target, exceptWorking = workingId))
         }
 
-    /** A new Depot deck; the working deck now belongs with it (changes since are counted against it). */
+    /**
+     * A new Depot deck; the working deck now belongs with it (changes since are counted against it). [typed] is the
+     * name the player gave it; without one it takes the working deck's as it is now, not as the check began.
+     */
     private fun addNew(
-        prepared: PreparedImport,
+        checked: PreparedImport,
         working: WorkingDeck,
+        typed: String?,
     ): PutResult =
         dataSource.inTransaction { c ->
-            DeckNames.lockOwner(c, prepared.ownerUserId)
+            DeckNames.lockOwner(c, checked.ownerUserId)
+            val nameNow = lockedName(c, working) ?: return@inTransaction PutResult.Gone
+            val prepared = checked.copy(displayName = typed ?: nameNow)
             if (DeckNames.taken(c, prepared.ownerUserId, prepared.displayName, exceptWorking = working.id)) {
                 return@inTransaction nameTakenNow(c, prepared, null, working.id)
             }
@@ -206,13 +212,16 @@ class WorkingDeckPut(
 
     /** Update: the Depot deck's cards and pictures replaced in place; its icon and shares stay. */
     private fun replace(
-        prepared: PreparedImport,
+        checked: PreparedImport,
         working: WorkingDeck,
+        typed: String?,
     ): PutResult =
         dataSource.inTransaction { c ->
-            val deckId = prepared.deckId
-            DeckNames.lockOwner(c, prepared.ownerUserId)
-            val version = lockedVersion(c, deckId, prepared.ownerUserId) ?: return@inTransaction PutResult.Gone
+            val deckId = checked.deckId
+            DeckNames.lockOwner(c, checked.ownerUserId)
+            val version = lockedVersion(c, deckId, checked.ownerUserId) ?: return@inTransaction PutResult.Gone
+            val nameNow = lockedName(c, working) ?: return@inTransaction PutResult.Gone
+            val prepared = checked.copy(displayName = typed ?: nameNow)
             if (DeckNames.taken(c, prepared.ownerUserId, prepared.displayName, deckId, working.id)) {
                 return@inTransaction nameTakenNow(c, prepared, deckId, working.id)
             }
@@ -336,14 +345,20 @@ class WorkingDeckPut(
 }
 
 /** Spec 0275 -- the column's stops, as the import words a refusal of each kind. */
-private fun refusedBy(stops: DeckStops): PutResult.Refused {
+private fun refusedBy(stops: DeckStops): ImportResult.Rejected {
     val reasons = stops.reasons.map { it.text }
-    return if (stops.notLegal) {
-        PutResult.Refused("DECK_NOT_LEGAL", "The deck is not legal in Open Format.", reasons)
-    } else {
-        PutResult.Refused("CARDS_NOT_RESOLVED", "Some cards in this deck are not supported yet.", reasons)
-    }
+    return if (stops.notLegal) notLegal(reasons) else notSupported(reasons)
 }
+
+/** The working deck's name as it is now; null when it was deleted since it was read. */
+private fun lockedName(
+    c: Connection,
+    working: WorkingDeck,
+): String? =
+    c.prepareStatement("SELECT display_name FROM working_deck WHERE working_deck_id = ? FOR UPDATE").use {
+        it.setObject(1, working.id)
+        it.executeQuery().use { r -> if (r.next()) r.getString(1) else null }
+    }
 
 /** This pick is [token]'s printing. */
 private fun WorkingLine.names(token: DeckEntry) =

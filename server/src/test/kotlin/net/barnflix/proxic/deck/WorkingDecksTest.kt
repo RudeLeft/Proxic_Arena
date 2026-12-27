@@ -14,11 +14,14 @@ import net.barnflix.proxic.findByName
 import net.barnflix.proxic.hall.DeckRecords
 import net.barnflix.proxic.hall.HallGameSource
 import net.barnflix.proxic.hall.HallSeed
+import net.barnflix.proxic.inTransaction
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.postgresql.ds.PGSimpleDataSource
 import org.testcontainers.DockerClientFactory
 import java.io.File
 import java.util.UUID
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
 import javax.sql.DataSource
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -146,8 +149,13 @@ class WorkingDecksTest {
     /** Fifteen cards, four each: a legal 60. */
     private fun sixty() = (0 until 15).map { line(it) }
 
-    private fun checker(script: String) =
-        CardResolver(
+    /** [meanwhile] is done as the engine is asked, while Put in Deck Depot or a new printing waits for it. */
+    private fun checker(
+        script: String,
+        meanwhile: () -> Unit = {},
+    ): CardResolver {
+        val start = fakeChecker(File(dir, "checker-${UUID.randomUUID()}"), script)
+        return CardResolver(
             ServerConfig(
                 "0.0.0.0",
                 0,
@@ -159,13 +167,40 @@ class WorkingDecksTest {
                     }.path,
                 dir.path,
             ),
-            fakeChecker(File(dir, "checker-${UUID.randomUUID()}"), script),
-        )
+        ) { jar ->
+            meanwhile()
+            start(jar)
+        }
+    }
 
-    private fun put(script: String = List(10) { "words" }.joinToString(",")) =
-        WorkingDeckPut(dataSource, checker(script), pictures = null)
+    private fun put(
+        script: String = List(10) { "words" }.joinToString(","),
+        meanwhile: () -> Unit = {},
+    ) = WorkingDeckPut(dataSource, checker(script, meanwhile), pictures = null)
 
-    private fun reprints() = DepotReprint(dataSource, checker(List(10) { "words" }.joinToString(",")), pictures = null)
+    private fun reprints(meanwhile: () -> Unit = {}) =
+        DepotReprint(dataSource, checker(List(10) { "words" }.joinToString(","), meanwhile), pictures = null)
+
+    /** A card of [sixty] with another English printing, its picture copied: its line, and that set and number. */
+    private fun otherPrinting(): Pair<WorkingLine, Pair<String, String>> {
+        val (i, other) =
+            cards.indices
+                .take(15)
+                .firstNotNullOf { at ->
+                    val (name, set, number) = cards[at]
+                    query(
+                        "SELECT set_code, collector_number FROM card_printing WHERE name = '${name.replace(
+                            "'",
+                            "''",
+                        )}' " +
+                            "AND lang = 'en' AND image_png IS NOT NULL " +
+                            "AND NOT (set_code = '$set' AND collector_number = '$number') " +
+                            "ORDER BY set_code, collector_number LIMIT 1",
+                    ) { it.getString(1) to it.getString(2) }.firstOrNull()?.let { at to it }
+                }
+        copied(other.first, other.second)
+        return line(i) to (other.first.uppercase() to other.second)
+    }
 
     private fun working(
         lines: List<WorkingLine>,
@@ -432,23 +467,7 @@ class WorkingDecksTest {
 
     @Test
     fun `a printing picked to print from Deck Depot keeps the deck's version and its wins and losses`() {
-        // A card of the deck with another English printing that has a picture.
-        val (i, other) =
-            cards.indices
-                .take(15)
-                .firstNotNullOf { at ->
-                    val (name, set, number) = cards[at]
-                    query(
-                        "SELECT set_code, collector_number FROM card_printing WHERE name = '${name.replace(
-                            "'",
-                            "''",
-                        )}' " +
-                            "AND lang = 'en' AND image_png IS NOT NULL " +
-                            "AND NOT (set_code = '$set' AND collector_number = '$number') " +
-                            "ORDER BY set_code, collector_number LIMIT 1",
-                    ) { it.getString(1) to it.getString(2) }.firstOrNull()?.let { at to it }
-                }
-        copied(other.first, other.second)
+        val (was, other) = otherPrinting()
         val id = working(sixty())
         val deck = (runBlocking { put().put(rude, id, update = false, name = null) } as PutResult.Put).deckId
         sql(
@@ -464,21 +483,20 @@ class WorkingDecksTest {
         )
         val before = record(deck)
         assertTrue(before.first + before.second > 0, "the deck has a record: $before")
-        val was = line(i)
 
         assertEquals(
             ReprintResult.NotOwner,
-            reprints().reprint(pat, false, Reprint(deck, was, other.first.uppercase(), other.second)),
+            reprints().reprint(pat, false, Reprint(deck, was, other.first, other.second)),
         )
         assertEquals(
             ReprintResult.Saved,
-            reprints().reprint(rude, false, Reprint(deck, was, other.first.uppercase(), other.second)),
+            reprints().reprint(rude, false, Reprint(deck, was, other.first, other.second)),
         )
 
         assertEquals(1, int("SELECT version FROM imported_deck WHERE deck_id = '$deck'"), "no new version")
         assertEquals(before, record(deck), "the wins and losses stay")
         assertEquals(
-            listOf("${other.first.uppercase()} ${other.second} 4"),
+            listOf("${other.first} ${other.second} 4"),
             query(
                 "SELECT set_code, collector_number, quantity FROM deck_entry WHERE deck_id = '$deck' " +
                     "AND card_name = '${was.cardName.replace("'", "''")}'",
@@ -495,6 +513,99 @@ class WorkingDecksTest {
             ),
             "its working deck follows",
         )
+    }
+
+    @Test
+    fun `a page that had the deck open cannot put the old printing back`() {
+        val (was, other) = otherPrinting()
+        val id = working(sixty())
+        val deck = assertIs<PutResult.Put>(runBlocking { put().put(rude, id, update = false, name = null) }).deckId
+        val open = decks.get(rude, id)!!
+        val pick = Reprint(deck, was, other.first, other.second)
+        assertEquals(ReprintResult.Saved, reprints().reprint(rude, false, pick))
+        assertEquals(SaveResult.Stale, decks.save(rude, id, open.revision, open.lines))
+        val now = decks.get(rude, id)!!.lines.single { it.cardName == was.cardName }
+        assertEquals(other, now.setCode to now.collectorNumber)
+    }
+
+    @Test
+    fun `a printing changed by an Update while the engine is asked is not said to be saved`() {
+        val (was, other) = otherPrinting()
+        val id = working(sixty())
+        val deck = assertIs<PutResult.Put>(runBlocking { put().put(rude, id, update = false, name = null) }).deckId
+        val without =
+            reprints {
+                val open = decks.get(rude, id)!!
+                val lines = open.lines.filter { it.cardName != was.cardName } + line(15)
+                assertIs<SaveResult.Saved>(decks.save(rude, id, open.revision, lines))
+                assertIs<PutResult.Put>(runBlocking { put().put(rude, id, update = true, name = null) })
+            }
+        assertEquals(ReprintResult.Gone, without.reprint(rude, false, Reprint(deck, was, other.first, other.second)))
+        assertEquals(0, int("SELECT count(*) FROM deck_entry WHERE deck_id = '$deck' AND set_code = '${other.first}'"))
+    }
+
+    @Test
+    fun `a deck renamed while it is put in Deck Depot keeps its new name`() {
+        val id = working(sixty(), name = "Red Burn")
+
+        fun putRenamed(
+            update: Boolean,
+            to: String,
+        ) = runBlocking {
+            put { assertEquals(WorkingRename.Renamed, decks.rename(rude, id, to)) }.put(rude, id, update, name = null)
+        }
+
+        fun names() =
+            query("SELECT display_name FROM imported_deck UNION ALL SELECT display_name FROM working_deck") {
+                it.getString(1)
+            }
+        assertEquals("Goblins", assertIs<PutResult.Put>(putRenamed(update = false, "Goblins")).displayName)
+        assertEquals(listOf("Goblins", "Goblins"), names())
+        assertEquals("Elves", assertIs<PutResult.Put>(putRenamed(update = true, "Elves")).displayName)
+        assertEquals(listOf("Elves", "Elves"), names())
+    }
+
+    @Test
+    fun `a deck deleted while it is put in Deck Depot is not added`() {
+        val id = working(sixty())
+        val result =
+            runBlocking { put { assertTrue(decks.delete(rude, id)) }.put(rude, id, update = false, name = null) }
+        assertEquals(PutResult.Gone, result)
+        assertEquals(0, int("SELECT count(*) FROM imported_deck"))
+    }
+
+    @Test
+    fun `two decks with the same new pictures in opposite order are both saved`() {
+        val (low, high) = listOf("a", "b").map { StoredArt(it.repeat(64), 10, 1, 1) }
+        dataSource.connection.use { other ->
+            other.autoCommit = false
+            saveArtRows(other, listOf(low))
+            val second =
+                CompletableFuture.supplyAsync {
+                    dataSource.inTransaction { c ->
+                        saveArtRows(c, listOf(high, low))
+                    }
+                }
+            val waits =
+                "SELECT count(*) FROM pg_stat_activity " +
+                    "WHERE wait_event_type = 'Lock' AND datname = current_database()"
+            until("the second deck waits for the first") { int(waits) == 1 }
+            saveArtRows(other, listOf(high))
+            other.commit()
+            second.get(20, TimeUnit.SECONDS)
+        }
+        assertEquals(2, int("SELECT count(*) FROM art_asset WHERE byte_size = 10"))
+    }
+
+    private fun until(
+        what: String,
+        seen: () -> Boolean,
+    ) {
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20)
+        while (!seen()) {
+            check(System.nanoTime() < deadline) { "never: $what" }
+            Thread.sleep(10)
+        }
     }
 
     @Test

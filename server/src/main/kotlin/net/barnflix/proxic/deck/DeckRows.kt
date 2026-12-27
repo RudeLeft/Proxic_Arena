@@ -63,21 +63,7 @@ internal fun saveDeckLines(
     val deck = prepared.deck
     val resolutions = prepared.resolutions
     val art = prepared.art
-    for (stored in (art.values + prepared.crops.values).distinctBy { it.sha256 }) {
-        // Another deck may already have this art, which
-        // is the point of content addressing.
-        connection
-            .prepareStatement(
-                """
-                INSERT INTO art_asset (content_sha256, byte_size)
-                VALUES (?, ?) ON CONFLICT (content_sha256) DO NOTHING
-                """.trimIndent(),
-            ).use {
-                it.setString(1, stored.sha256)
-                it.setLong(2, stored.byteSize)
-                it.executeUpdate()
-            }
-    }
+    saveArtRows(connection, art.values + prepared.crops.values)
 
     for (entry in deck.allEntries) {
         val resolution = resolutions[entry.resolutionKey]
@@ -118,6 +104,27 @@ internal fun saveDeckLines(
     insertFaceArt(connection, deckId, deck, art)
     insertTokens(connection, deckId, deck.tokens, art)
     insertCrops(connection, deckId, prepared.crops)
+}
+
+/**
+ * The rows of [pictures], those already there left as they are: another deck
+ * may have the same picture. In the order of their hashes, so two decks being
+ * saved at once never each wait for a picture the other has written.
+ */
+internal fun saveArtRows(
+    connection: java.sql.Connection,
+    pictures: Collection<StoredArt>,
+) {
+    for (stored in pictures.distinctBy { it.sha256 }.sortedBy { it.sha256 }) {
+        connection
+            .prepareStatement(
+                "INSERT INTO art_asset (content_sha256, byte_size) VALUES (?, ?) ON CONFLICT DO NOTHING",
+            ).use {
+                it.setString(1, stored.sha256)
+                it.setLong(2, stored.byteSize)
+                it.executeUpdate()
+            }
+    }
 }
 
 /** Spec 0022 -- the token section's rows, each with the picture filed under its name. */

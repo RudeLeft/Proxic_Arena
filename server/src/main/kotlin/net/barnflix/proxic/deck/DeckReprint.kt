@@ -88,14 +88,18 @@ class DepotReprint(
         val crops = mutableMapOf<String, StoredArt>()
         val problems = BuiltPictures(dataSource, cards, pictures).fill(one, resolutions, null, art, crops)
         if (problems.isNotEmpty()) return ReprintResult.Refused(problems)
-        dataSource.inTransaction { c ->
+        return dataSource.inTransaction { c ->
             c.prepareStatement("SELECT 1 FROM imported_deck WHERE deck_id = ? FOR UPDATE").use {
                 it.setObject(1, pick.deckId)
                 it.executeQuery().close()
             }
+            // The deck may have been updated or deleted while the engine was asked.
+            if (WorkingDecks.depotLines(c, pick.deckId).none { DeckReprint.same(it, pick.was) }) {
+                return@inTransaction ReprintResult.Gone
+            }
             DeckReprint.write(c, pick, entry, resolution, art, crops)
+            ReprintResult.Saved
         }
-        return ReprintResult.Saved
     }
 }
 
@@ -121,16 +125,7 @@ internal object DeckReprint {
     ) {
         val deckId = pick.deckId
         val was = pick.was
-        for (stored in (art.values + crops.values).distinctBy { it.sha256 }) {
-            c
-                .prepareStatement(
-                    "INSERT INTO art_asset (content_sha256, byte_size) VALUES (?, ?) ON CONFLICT DO NOTHING",
-                ).use {
-                    it.setString(1, stored.sha256)
-                    it.setLong(2, stored.byteSize)
-                    it.executeUpdate()
-                }
-        }
+        saveArtRows(c, art.values + crops.values)
         val front = entry.frontFaceName.lowercase(Locale.ROOT)
         val picture = pictureFor(art, entry)?.sha256
         c
@@ -164,7 +159,22 @@ internal object DeckReprint {
         val faces = art.filterKeys { it != front && !isPrintingKey(it) }
         upsert(c, "deck_face_art", deckId, faces)
         upsert(c, "deck_crop_art", deckId, crops)
-        WorkingDecks.workingOf(c, deckId)?.let { working ->
+        WorkingDecks.workingOf(c, deckId)?.let { working -> writeWorking(c, working, was, entry) }
+    }
+
+    /** The linked working deck's lines follow, as a later revision: a page that has it open cannot put the old back. */
+    private fun writeWorking(
+        c: Connection,
+        working: UUID,
+        was: WorkingLine,
+        entry: DeckEntry,
+    ) {
+        // The deck's row first, as a save locks it: neither then waits for the other's lines.
+        c.prepareStatement("SELECT 1 FROM working_deck WHERE working_deck_id = ? FOR UPDATE").use {
+            it.setObject(1, working)
+            it.executeQuery().close()
+        }
+        val lines =
             c
                 .prepareStatement(
                     """
@@ -181,7 +191,14 @@ internal object DeckReprint {
                     it.setString(6, was.collectorNumber.orEmpty())
                     it.executeUpdate()
                 }
-        }
+        if (lines == 0) return
+        c
+            .prepareStatement(
+                "UPDATE working_deck SET revision = revision + 1, updated_at = now() WHERE working_deck_id = ?",
+            ).use {
+                it.setObject(1, working)
+                it.executeUpdate()
+            }
     }
 
     private fun upsert(

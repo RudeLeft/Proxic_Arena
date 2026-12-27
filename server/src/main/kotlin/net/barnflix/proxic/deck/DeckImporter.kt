@@ -197,7 +197,7 @@ class DeckImporter(
         // deck costs nothing.
         val certain = OpenFormat.certainViolations(sent)
         if (certain.isNotEmpty()) {
-            return notLegal(certain)
+            return notLegal(certain.map { it.detail })
         }
 
         // PHASE_07 §7.65 -- one of your names already? Asked here,
@@ -223,7 +223,7 @@ class DeckImporter(
         val deck = sideboard.deck
         val violations = legalityByForge(deck, resolutions.values)
         if (violations.isNotEmpty()) {
-            return notLegal(violations)
+            return notLegal(violations.map { it.detail })
         }
         cardsRefused(deck, resolutions)?.let { return it }
 
@@ -490,12 +490,11 @@ internal fun legalityByForge(
     return OpenFormat.validate(deck, sections)
 }
 
-internal fun notLegal(violations: List<DeckViolation>) =
-    ImportResult.Rejected(
-        "DECK_NOT_LEGAL",
-        "The deck is not legal in Open Format.",
-        violations.map { it.detail },
-    )
+internal fun notLegal(reasons: List<String>) =
+    ImportResult.Rejected("DECK_NOT_LEGAL", "The deck is not legal in Open Format.", reasons)
+
+internal fun notSupported(reasons: List<String>) =
+    ImportResult.Rejected("CARDS_NOT_RESOLVED", "Some cards in this deck are not supported yet.", reasons)
 
 private val SHA256 = Regex("^[0-9a-f]{64}$")
 
@@ -610,11 +609,7 @@ internal fun cardsRefused(
     // never a substitution (§2.94) -- of a CARD. A printing
     // is no longer one (spec 0024): the entry keeps the
     // player's printing and picture, and records Forge's.
-    return ImportResult.Rejected(
-        "CARDS_NOT_RESOLVED",
-        "Some cards in this deck are not supported yet.",
-        unresolved.map { entry -> notPlayable(entry, resolutions[entry.resolutionKey]) },
-    )
+    return notSupported(unresolved.map { entry -> notPlayable(entry, resolutions[entry.resolutionKey]) })
 }
 
 /** One refused line, naming the card; spec 0024's printing case in game words. */
@@ -624,7 +619,7 @@ private fun notPlayable(
 ): String {
     val detail =
         if (resolution?.printingMatters == true) {
-            "This card works differently in each printing, and Arena doesn't have this one."
+            WorkingDeckCheck.PRINTING_MATTERS
         } else {
             // Spec 0114 (W2-001, W2-101): fixed words keyed on the status,
             // never the rules engine's own text.
