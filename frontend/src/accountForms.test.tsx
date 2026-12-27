@@ -8,7 +8,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthProvider, useAuth } from "./AuthContext";
-import { endEarly } from "./early";
+import { endEarly } from "./early/early";
 import { EMPTY_LOBBY } from "./lobby";
 
 vi.mock("./shell/LobbyConnection", () => ({

@@ -6,8 +6,8 @@
 
 import { gameDate, minutesLeft } from "./base/dates";
 import { adminAct, adminRead, str, type Answer } from "./adminCall";
-import { primedFetch } from "./early";
-import { adminOverviewAddress, dayStart } from "./earlyPages";
+import { primedFetch } from "./early/early";
+import { adminOverviewAddress, dayStart } from "./early/earlyPages";
 import { learnAvatars } from "./ui/knownAvatars";
 import type { DirectoryRoom } from "./lobby";
 import { agoText } from "./lobbyView";

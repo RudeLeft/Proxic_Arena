@@ -6,7 +6,7 @@ import { act, cleanup, render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Hall } from "./hall";
-import { forgetKept } from "./kept";
+import { forgetKept } from "./early/kept";
 import { EMPTY_LOBBY, type LobbyState } from "./lobby";
 import { hallOf, qualifyingRow, rankedRow } from "./testing/test-hall";
 

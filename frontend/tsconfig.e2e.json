@@ -5,7 +5,7 @@
     // import.meta.glob (P11-B5).
     "types": ["vitest/globals", "node", "vite/client"],
     // vite.config.ts (checked here through the tools that import it) names
-    // "./src/earlyPages.ts" with its extension, as Vite 8's native config
+    // "./src/early/earlyPages.ts" with its extension, as Vite 8's native config
     // loader asks (spec 0130 step 8).
     "allowImportingTsExtensions": true
   },

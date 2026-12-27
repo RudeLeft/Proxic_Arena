@@ -7,7 +7,7 @@ import { act, cleanup, render } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { BADGES } from "./hallBadges";
-import { forgetKept } from "./kept";
+import { forgetKept } from "./early/kept";
 import { EMPTY_LOBBY, type LobbyState } from "./lobby";
 import { LobbyConnectionContext } from "./shell/LobbyConnection";
 import { hallOf, qualifyingRow, rankedRow, recordOf } from "./testing/test-hall";

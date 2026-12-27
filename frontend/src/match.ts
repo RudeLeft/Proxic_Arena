@@ -28,7 +28,7 @@ import { asOutcome, type MatchOutcome } from "./lobby";
 import { COLOUR_WORDS, countWords } from "./base/words";
 import { withHistory, type HeldHistory } from "./history";
 import { applyDelta, DeltaError, firstDifference } from "./delta";
-import { arrivedAt } from "./early";
+import { arrivedAt } from "./early/early";
 import { asStates, asSticker, type CardStates, type StickerFacts } from "./cards/cardStates";
 
 export interface DecisionOption {

@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 import config from "../../vite.config";
-import { isManaPicture } from "../../src/earlyPages";
+import { isManaPicture } from "../../src/early/earlyPages";
 
 const inline = config.build?.assetsInlineLimit;
 

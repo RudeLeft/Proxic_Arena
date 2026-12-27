@@ -12,7 +12,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "./auth";
 import { EMPTY_LOBBY } from "./lobby";
-import { HALL_KEY, forgetKept, keepFor } from "./kept";
+import { HALL_KEY, forgetKept, keepFor } from "./early/kept";
 
 const held: { auth: AuthState } = vi.hoisted(() => ({ auth: { status: "loading" } }));
 
@@ -31,7 +31,7 @@ vi.mock("./shell/LobbyConnection", () => ({
 
 import { AccountPage, DISPLAY_NAME_HINT } from "./AccountPage";
 import { AVATARS } from "./ui/avatars";
-import { earlyPageFor } from "./earlyPages";
+import { earlyPageFor } from "./early/earlyPages";
 import type { Hall } from "./hall";
 
 const me = { userId: "u-pat", email: "pat@example.com", displayName: "Pat", role: "PLAYER" };

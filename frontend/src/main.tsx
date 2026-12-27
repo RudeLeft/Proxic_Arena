@@ -8,7 +8,7 @@ import { ErrorBoundary } from "./ErrorBoundary";
 import { AppRoutes } from "./routes";
 import { installReportLog } from "./report/reportLog";
 import { installUpdateReload } from "./updateReload";
-import { startEarly } from "./early";
+import { startEarly } from "./early/early";
 import "./styles.css";
 
 // Spec 0039 — the page's own log, for a report: from the first moment.

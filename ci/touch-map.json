@@ -131,8 +131,8 @@
         "frontend/src/match.ts",
         "frontend/src/delta.ts",
         "frontend/src/base/protocol.ts",
-        "frontend/src/early.ts",
-        "frontend/src/earlyPages.ts",
+        "frontend/src/early/early.ts",
+        "frontend/src/early/earlyPages.ts",
         "frontend/src/GamePage.tsx",
         "frontend/src/WatchPage.tsx"
       ],

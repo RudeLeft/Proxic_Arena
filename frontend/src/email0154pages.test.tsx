@@ -12,7 +12,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "./auth";
 import { EMPTY_LOBBY, type LobbyState } from "./lobby";
-import { forgetKept } from "./kept";
+import { forgetKept } from "./early/kept";
 
 const held: { auth: AuthState; lobby: LobbyState; signIn: () => Promise<unknown> } = vi.hoisted(
   () => ({

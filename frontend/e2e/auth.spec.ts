@@ -276,7 +276,7 @@ test("the avatars fold away, open on request, and a pick saves and folds them ag
 // --- P11-E5: the start-up chain, started together ----------------------------
 //
 // With a session hint (the readable CSRF cookie), a signed-in page's code,
-// its data and the lobby connection start beside "who am I" (src/early.ts).
+// its data and the lobby connection start beside "who am I" (src/early/early.ts).
 // The owner's two rules for it: a stranger still gets the sign-in files and
 // nothing else (2026-10-24), and no page is drawn before "who am I" answers.
 

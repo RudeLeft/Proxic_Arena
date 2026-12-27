@@ -17,7 +17,7 @@ import { ResetPage } from "./ResetPage";
 import { ConfirmEmailPage } from "./ConfirmEmailPage";
 import { RequireAuth, useAuth } from "./AuthContext";
 import { RequireAdmin } from "./AdminOnly";
-import { lazyPage } from "./lazyPage";
+import { lazyPage } from "./early/lazyPage";
 import { pageTitleOf, setTitlePage } from "./tabTitle";
 
 // Every signed-in page is its own download, fetched after signing in

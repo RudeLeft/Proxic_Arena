@@ -10,7 +10,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "./auth";
 import { EMPTY_LOBBY, type LobbyState } from "./lobby";
-import { forgetKept } from "./kept";
+import { forgetKept } from "./early/kept";
 import {
   SAFE_TO_UPDATE,
   gameResult,
@@ -21,7 +21,7 @@ import {
   type Invite,
 } from "./admin";
 import { shownInvites } from "./AdminInvites";
-import { adminOpening } from "./earlyPages";
+import { adminOpening } from "./early/earlyPages";
 
 const held: { auth: AuthState; lobby: LobbyState } = vi.hoisted(() => ({
   auth: { status: "loading" },

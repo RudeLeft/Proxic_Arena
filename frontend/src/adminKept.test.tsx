@@ -11,7 +11,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "./auth";
 import { EMPTY_LOBBY } from "./lobby";
-import { forgetKept, keptFor } from "./kept";
+import { forgetKept, keptFor } from "./early/kept";
 
 const held: { auth: AuthState } = vi.hoisted(() => ({ auth: { status: "loading" } }));
 

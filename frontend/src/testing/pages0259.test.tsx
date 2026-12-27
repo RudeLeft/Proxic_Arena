@@ -12,7 +12,7 @@ import { useSyncExternalStore } from "react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type LobbyState, type RoomView } from "../lobby";
-import { forgetKept } from "../kept";
+import { forgetKept } from "../early/kept";
 import { wordsOf } from "./test-screen";
 
 // The shell's lobby connection, as a little store a test changes.

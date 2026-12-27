@@ -237,7 +237,7 @@ echo it back. That asymmetry is the whole mechanism, not an
 oversight.
 
 The page also reads the CSRF cookie's presence as a **session hint**
-(P11-E5, `frontend/src/early.ts`): with it, a signed-in page's code, data
+(P11-E5, `frontend/src/early/early.ts`): with it, a signed-in page's code, data
 and lobby connection start beside `/api/auth/me` instead of after it. It
 is a hint, never an authorisation: the page still draws nothing until
 `/api/auth/me` answers, and the server still refuses each of those

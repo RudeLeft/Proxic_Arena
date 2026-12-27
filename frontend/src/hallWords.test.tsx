@@ -5,7 +5,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Hall } from "./hall";
-import { forgetKept } from "./kept";
+import { forgetKept } from "./early/kept";
 import { EMPTY_LOBBY, type LobbyState } from "./lobby";
 import { hallOf, qualifyingRow, rankedRow, recordOf } from "./testing/test-hall";
 

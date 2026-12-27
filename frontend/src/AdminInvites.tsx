@@ -34,7 +34,7 @@ import {
 } from "./admin";
 import { agoText } from "./lobbyView";
 import { useAuth } from "./AuthContext";
-import { useKept } from "./kept";
+import { useKept } from "./early/kept";
 
 /** "in 46 hours", "in 40 min". */
 function untilText(at: string, now: number): string {

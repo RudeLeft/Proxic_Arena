@@ -70,7 +70,7 @@ back in the match (§6.114).
 
 **The early addresses (spec 0122, P11-E12).** On a reload or a new tab of
 `/game` or `/watch/<room>`, the page opens its game connection at the same
-moment as "who am I" (`frontend/src/early.ts`), before it knows which game
+moment as "who am I" (`frontend/src/early/early.ts`), before it knows which game
 it is in, so the server says which. `/ws/matches/current` asks what
 `/api/matches/current` asks (`MatchStore.activeMatchOf`: `LAUNCHING` or
 `RUNNING`) and then runs exactly the id route's player connection

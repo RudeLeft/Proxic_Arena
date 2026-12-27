@@ -32,10 +32,10 @@ import {
   earlyPageFor,
   type BuiltChunk,
 } from "./earlyPages";
-import { COMMON_SYMBOLS, commonPictures, symbolUrl } from "./battlefield/manaPictures";
-import { EMPTY_LOBBY, connectLobby, reduceLobby, type LobbyState, type RoomView } from "./lobby";
-import { avatarOf } from "./lobbyView";
-import type { AuthUser } from "./auth";
+import { COMMON_SYMBOLS, commonPictures, symbolUrl } from "../battlefield/manaPictures";
+import { EMPTY_LOBBY, connectLobby, reduceLobby, type LobbyState, type RoomView } from "../lobby";
+import { avatarOf } from "../lobbyView";
+import type { AuthUser } from "../auth";
 
 class FakeSocket extends EventTarget {
   static made: FakeSocket[] = [];
@@ -472,7 +472,7 @@ describe("the build's list of each page's files", () => {
   });
 
   it("covers every page routes.tsx loads lazily", () => {
-    const routes = readFileSync(join(__dirname, "routes.tsx"), "utf8");
+    const routes = readFileSync(join(__dirname, "..", "routes.tsx"), "utf8");
     const lazy = [...routes.matchAll(/lazyPage\(\(\) => import\("\.\/([\w/]+)"\)/g)]
       .map((m) => `${m[1]}.tsx`)
       // The dev pages (/dev/board, /dev/bench, spec 0198's /dev/catalog, spec 0273's /dev/search) load nothing early.

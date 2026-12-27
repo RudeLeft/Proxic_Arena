@@ -15,7 +15,7 @@ import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-rou
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "../auth";
 import { EMPTY_LOBBY, type LobbyState, type MatchView } from "../lobby";
-import { forgetKept } from "../kept";
+import { forgetKept } from "../early/kept";
 
 interface Held {
   auth: AuthState;

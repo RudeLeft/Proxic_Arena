@@ -19,7 +19,7 @@ import { LoadingRing } from "./battlefield/LoadingRing";
 import { watchRoomAnswer, type MatchView } from "./lobby";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { everyWhileShown } from "./base/shownTimer";
-import { endEarlyGame } from "./early";
+import { endEarlyGame } from "./early/early";
 
 /**
  * How often the page asks which game the room is playing: to follow the

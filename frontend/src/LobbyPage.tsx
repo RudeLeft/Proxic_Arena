@@ -29,10 +29,10 @@ import { Ask } from "./ui/Ask";
 import { DropArrow } from "./ui/DropArrow";
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "./AuthContext";
-import { gameNotStarted, gameStarting } from "./early";
+import { gameNotStarted, gameStarting } from "./early/early";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { EMPTY_LIBRARY, listDecks, type DeckLibrary } from "./decks";
-import { DECKS_KEY, useKept, type KeptData } from "./kept";
+import { DECKS_KEY, useKept, type KeptData } from "./early/kept";
 import { BLANK, peopleOf } from "./base/people";
 import {
   adoptRoom,

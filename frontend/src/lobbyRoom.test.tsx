@@ -7,8 +7,8 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { endEarly } from "./early";
-import { forgetKept } from "./kept";
+import { endEarly } from "./early/early";
+import { forgetKept } from "./early/kept";
 import { EMPTY_LOBBY, reduceLobby, type LobbyState } from "./lobby";
 
 const held = vi.hoisted(() => ({ use: (): unknown => null }));

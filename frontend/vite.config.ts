@@ -1,12 +1,12 @@
 /// <reference types="vitest/config" />
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
-import { earlyFilesOf, isManaPicture } from "./src/earlyPages.ts";
+import { earlyFilesOf, isManaPicture } from "./src/early/earlyPages.ts";
 
 /**
  * P11-E5 -- each signed-in page's built files, written into index.html (a
  * data block, never run) so a page with a session hint can fetch them beside
- * "who am I" (src/early.ts). The same page for everybody: the entry already
+ * "who am I" (src/early/early.ts). The same page for everybody: the entry already
  * names every one of these files, and a stranger who asks for one is refused.
  */
 function earlyFiles(): Plugin {

@@ -78,7 +78,7 @@ import {
   targetKey,
 } from "../match";
 import { abandonMatch, stillInGame, type MatchView } from "../lobby";
-import { endEarlyGame, takeEarlyGame } from "../early";
+import { endEarlyGame, takeEarlyGame } from "../early/early";
 import {
   cancelLine,
   cancelWords,

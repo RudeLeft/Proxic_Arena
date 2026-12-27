@@ -74,8 +74,8 @@ import { avatarOf, presenceOf, roomStatus, statusOf } from "./lobbyView";
 import { Avatar } from "./ui/avatars";
 import { CheckRule, CheckedInput, MAX_DISPLAY_NAME, displayNameOk } from "./fieldChecks";
 import { useLobbyConnection } from "./shell/LobbyConnection";
-import { ADMIN_TAB_LISTS, type AdminList } from "./earlyPages";
-import { forgetKept, keptFor, readAhead, supersede, useKept } from "./kept";
+import { ADMIN_TAB_LISTS, type AdminList } from "./early/earlyPages";
+import { forgetKept, keptFor, readAhead, supersede, useKept } from "./early/kept";
 import { INITIAL_SNAPSHOT, fetchStatus, type ServiceState, type Snapshot } from "./status";
 
 /** How often the open section's list and the numbers re-read themselves, while the page is seen. */

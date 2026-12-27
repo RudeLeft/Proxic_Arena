@@ -41,7 +41,7 @@
 //   (`takeEarlyGame`), and applied only once its hello names the page's game;
 //   otherwise the page opens its own connection, as before.
 
-import { csrfToken, heard, type AuthUser } from "./auth";
+import { csrfToken, heard, type AuthUser } from "../auth";
 import { earlyPageFor, type EarlyFiles } from "./earlyPages";
 
 /** How long a primed answer may wait for its reader. */
@@ -210,7 +210,7 @@ function fetchGame(): Promise<void> {
   return inTurn(aheadOf("/game"), stop)
     .then(async () => {
       if (pressed) return;
-      const mana = await import("./battlefield/manaPictures");
+      const mana = await import("../battlefield/manaPictures");
       await inTurn(
         mana.commonPictures().map((href): Ahead => ({ href, rel: "preload", as: "image" })),
         stop,

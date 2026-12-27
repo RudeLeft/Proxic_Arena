@@ -22,7 +22,7 @@ import { CardZoom } from "./CardZoom";
 import DecksPage from "../DecksPage";
 import type { DeckDetail, DeckEntryView } from "../decks";
 import { EMPTY_LOBBY } from "../lobby";
-import { forgetKept } from "../kept";
+import { forgetKept } from "../early/kept";
 import { symbolUrl } from "../battlefield/manaPictures";
 
 vi.mock("../shell/LobbyConnection", () => ({ useLobbyConnection: () => ({ lobby: EMPTY_LOBBY }) }));

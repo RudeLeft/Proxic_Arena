@@ -3,7 +3,7 @@
 // the answer (`avatars`), so the faces don't wait for that list.
 
 import { learnAvatars } from "./ui/knownAvatars";
-import { primedFetch } from "./early";
+import { primedFetch } from "./early/early";
 
 /** Games a player finishes in a season to be ranked: the server's Seasons.RANKED. */
 export const RANKED_GAMES = 5;
