@@ -1,5 +1,9 @@
 package net.barnflix.proxic.deck
 
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import net.barnflix.proxic.warnCoded
 import java.io.File
 import java.io.InputStream
 import java.util.Optional
@@ -153,5 +157,60 @@ internal class CheckerRun(
         val tail = stderr.text(waitMillis = if (alive) 0 else 1000).ifEmpty { "(none)" }
         return "card checker gave no answer: request=$request step=$step after=${millis}ms " +
             "checker $ending; stderr tail: $tail"
+    }
+}
+
+/**
+ * Send one request to a fresh worker and return its reply frame.
+ *
+ * One process per exchange. Forge costs ~2.8 s and ~611 MB to
+ * load, so the caller asks for a whole deck at once rather than
+ * a card at a time. [timeoutSeconds] is for the whole of it, the start included.
+ */
+internal fun CardResolver.exchange(
+    request: JsonObject,
+    jar: File,
+    timeoutSeconds: Long,
+): JsonObject? {
+    // Spec 0126: the tail of stderr is kept (a few KB) so a silent
+    // checker can say why; it was discarded before.
+    val run =
+        CheckerRun(
+            request = request["type"]?.jsonPrimitive?.content ?: "?",
+            process = ProcessBuilder(command(jar)).start(),
+            timeoutSeconds = timeoutSeconds,
+        )
+    val process = run.process
+    val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(timeoutSeconds)
+    try {
+        val said = CheckerLines(process.inputStream)
+        val writer = process.outputStream.bufferedWriter()
+        // The worker announces WORKER_READY unprompted.
+        if (said.next(deadline) == null) {
+            log.warnCoded("CARD_CHECKER_SILENT", run.silence("WORKER_READY"))
+            return null
+        }
+        writer.write(json.encodeToString(JsonObject.serializer(), request))
+        writer.write("\n")
+        writer.flush()
+        val reply = said.next(deadline)
+        val frame = reply?.let { runCatching { json.parseToJsonElement(it).jsonObject }.getOrNull() }
+        if (frame == null) {
+            val step = if (reply == null) "reply" else "unreadable reply"
+            log.warnCoded("CARD_CHECKER_SILENT", run.silence(step))
+        }
+        return frame
+    } finally {
+        shutdown(process)
+    }
+}
+
+private fun shutdown(process: Process) {
+    runCatching {
+        process.outputStream.use { it.write("{\"type\":\"SHUTDOWN\"}\n".toByteArray()) }
+    }
+    if (!process.waitFor(5, TimeUnit.SECONDS)) {
+        // ~611 MB per worker: a leaked one is not a small leak.
+        process.destroyForcibly()
     }
 }

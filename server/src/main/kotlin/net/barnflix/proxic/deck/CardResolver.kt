@@ -15,7 +15,6 @@ import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.io.File
-import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
@@ -38,133 +37,6 @@ internal const val WORDS_MAX = 4000
 /** Spec 0215 -- a deck line's section word for the worker: a sideboard card. */
 internal const val SIDEBOARD_SECTION = "SIDEBOARD"
 
-/** What Forge said about one requested entry. */
-data class CardResolution(
-    val name: String,
-    val status: Status,
-    val detail: String?,
-    val actualSet: String? = null,
-    val actualNumber: String? = null,
-    /** PHASE_07 Amendment 10 — LAND, CREATURE or SPELL, as Forge reads the card. */
-    val category: String? = null,
-    /**
-     * Phase 8 Amendment 3 — CONTRAPTIONS or ATTRACTIONS for a card that goes
-     * to its own deck, as Forge reads it; null for the main deck.
-     */
-    val section: String? = null,
-    /** Spec 0008 — the face a two-faced card turns over to, as Forge names it. */
-    val backFace: String? = null,
-    /** Spec 0012 — the card's colour identity as Forge reads it, "WUBRG" letters ("" colourless). */
-    val colors: String? = null,
-    /**
-     * Spec 0024 — the card's printing changes what it does (an Attraction's
-     * lights), as Forge reads it; such a card must come in a printing Forge has.
-     */
-    val printingMatters: Boolean = false,
-    /**
-     * Spec 0053 — the printing this answer was asked for: a deck line's own
-     * set and collector number. Two lines of one card in two printings are
-     * two questions, and each line keeps its own answer.
-     */
-    val requestedSet: String? = null,
-    val requestedNumber: String? = null,
-    /**
-     * Spec 0215 -- how the card uses a sideboard, as Forge's script reads it:
-     * [USES_SIDEBOARD] (it reaches outside the game, or puts a card there) or
-     * [COMPANION]; null for neither.
-     */
-    val sideboard: String? = null,
-    /**
-     * Spec 0233 -- the printed card's type line and rules text, as Forge reads
-     * them, kept with the deck so the Deck Depot can show a card's words when
-     * its picture fails to load. Null when Forge found no card (or no text).
-     */
-    val typeLine: String? = null,
-    val rulesText: String? = null,
-) {
-    /** Spec 0053 — the key the asking deck line finds this answer by. */
-    val key: String get() = resolutionKey(name, requestedSet, requestedNumber)
-
-    /**
-     * Spec 0024 — a deck may hold this card as the entry asks. Forge knows the
-     * printing, or knows the card and the printing does not change it: the
-     * player's printing and picture are kept and Forge plays the one it
-     * recorded (`actualSet`/`actualNumber`). Supersedes PHASE_02 D2/§2.94 for
-     * printings, by owner decision 2026-10-27.
-     */
-    val playable: Boolean
-        get() = status == Status.RESOLVED || (status == Status.PRINTING_MISMATCH && !printingMatters)
-
-    /**
-     * Spec 0129 added USES_STICKERS (a card that uses stickers, refused);
-     * spec 0218 (Phase 12 Decision 92) took it out: a sticker deck is given
-     * its sheets and plays.
-     */
-    enum class Status { RESOLVED, NOT_FOUND, PRINTING_MISMATCH, UNAVAILABLE }
-
-    companion object {
-        /** Spec 0114 (W2-099, W2-100): the card checker could not be asked, said once for the deck. */
-        const val NOT_CHECKED = "The cards could not be checked just now. Try sending the deck again in a minute."
-
-        /**
-         * Spec 0114 (W2-001, W2-101) -- a player's words for each answer,
-         * keyed on the answer's status, so no text of the rules engine's
-         * reaches a player unmapped. Null when there is nothing to say.
-         */
-        fun wordsFor(status: Status): String? =
-            when (status) {
-                Status.RESOLVED -> null
-                Status.NOT_FOUND -> "Arena doesn't know this card yet."
-                Status.PRINTING_MISMATCH -> "Arena doesn't have this printing of this card."
-                Status.UNAVAILABLE -> "The cards could not be checked just now."
-            }
-
-        /** Spec 0215 -- the worker's word for a card that reaches outside the game or puts a card there. */
-        const val USES_SIDEBOARD = "USES"
-
-        /** Spec 0215 -- the worker's word for a companion. */
-        const val COMPANION = "COMPANION"
-    }
-}
-
-/**
- * Spec 0053 — one card in one printing: the name and the line's own set and
- * collector number, lowercase. Four Mountain printings are four keys.
- */
-internal fun resolutionKey(
-    name: String,
-    set: String?,
-    number: String?,
-): String = listOf(name, set.orEmpty(), number.orEmpty()).joinToString("|").lowercase(Locale.ROOT)
-
-/** Spec 0053 — the key this line's answer is filed under. */
-internal val DeckEntry.resolutionKey: String get() = resolutionKey(name, setCode, collectorNumber)
-
-/**
- * Spec 0053 — each answer labelled with the printing it was asked for. The
- * worker answers the cards in the order they were asked, one each.
- */
-private fun List<CardResolution>.asked(entries: List<DeckEntry>): List<CardResolution> =
-    mapIndexed { index, answer ->
-        val entry = entries.getOrNull(index)
-        if (entry == null || !entry.name.equals(answer.name, ignoreCase = true)) {
-            answer
-        } else {
-            answer.copy(requestedSet = entry.setCode, requestedNumber = entry.collectorNumber)
-        }
-    }
-
-/** What Forge's own deck contains (PHASE_02 §2.92–§2.94). */
-data class ForgeDeckBuild(
-    val totalCards: Int,
-    val countsByName: Map<String, Int>,
-    val unresolved: List<String>,
-    /** Phase 8 Amendment 3 — contraption and attraction cards: name to section. */
-    val sections: Map<String, String> = emptyMap(),
-    /** False when the card checker could not be asked at all (spec 0114: said once, not as a card). */
-    val checked: Boolean = true,
-)
-
 class CardResolver(
     private val config: ServerConfig,
     /**
@@ -172,10 +44,10 @@ class CardResolver(
      * Production always uses [workerCommand]; only a test passes a
      * stand-in checker process here.
      */
-    private val command: (File) -> List<String> = { workerCommand(it, config.forgeResRoot) },
+    internal val command: (File) -> List<String> = { workerCommand(it, config.forgeResRoot) },
 ) {
-    private val log = LoggerFactory.getLogger(CardResolver::class.java)
-    private val json = Json { ignoreUnknownKeys = true }
+    internal val log = LoggerFactory.getLogger(CardResolver::class.java)
+    internal val json = Json { ignoreUnknownKeys = true }
 
     /**
      * Resolve every distinct entry in a deck: each card in each printing the
@@ -334,51 +206,6 @@ class CardResolver(
         return reply.takeIf { type == "CARD_POOL" }
     }
 
-    /**
-     * Send one request to a fresh worker and return its reply frame.
-     *
-     * One process per exchange. Forge costs ~2.8 s and ~611 MB to
-     * load, so the caller asks for a whole deck at once rather than
-     * a card at a time. [timeoutSeconds] is for the whole of it, the start included.
-     */
-    private fun exchange(
-        request: JsonObject,
-        jar: File,
-        timeoutSeconds: Long,
-    ): JsonObject? {
-        // Spec 0126: the tail of stderr is kept (a few KB) so a silent
-        // checker can say why; it was discarded before.
-        val run =
-            CheckerRun(
-                request = request["type"]?.jsonPrimitive?.content ?: "?",
-                process = ProcessBuilder(command(jar)).start(),
-                timeoutSeconds = timeoutSeconds,
-            )
-        val process = run.process
-        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(timeoutSeconds)
-        try {
-            val said = CheckerLines(process.inputStream)
-            val writer = process.outputStream.bufferedWriter()
-            // The worker announces WORKER_READY unprompted.
-            if (said.next(deadline) == null) {
-                log.warnCoded("CARD_CHECKER_SILENT", run.silence("WORKER_READY"))
-                return null
-            }
-            writer.write(json.encodeToString(JsonObject.serializer(), request))
-            writer.write("\n")
-            writer.flush()
-            val reply = said.next(deadline)
-            val frame = reply?.let { runCatching { json.parseToJsonElement(it).jsonObject }.getOrNull() }
-            if (frame == null) {
-                val step = if (reply == null) "reply" else "unreadable reply"
-                log.warnCoded("CARD_CHECKER_SILENT", run.silence(step))
-            }
-            return frame
-        } finally {
-            shutdown(process)
-        }
-    }
-
     private fun parse(
         frame: JsonObject?,
         entries: List<DeckEntry>,
@@ -431,16 +258,6 @@ class CardResolver(
                 typeLine = (card["typeLine"] as? JsonPrimitive)?.content?.take(WORDS_MAX),
                 rulesText = (card["rulesText"] as? JsonPrimitive)?.content?.take(WORDS_MAX),
             )
-        }
-    }
-
-    private fun shutdown(process: Process) {
-        runCatching {
-            process.outputStream.use { it.write("{\"type\":\"SHUTDOWN\"}\n".toByteArray()) }
-        }
-        if (!process.waitFor(5, TimeUnit.SECONDS)) {
-            // ~611 MB per worker: a leaked one is not a small leak.
-            process.destroyForcibly()
         }
     }
 }

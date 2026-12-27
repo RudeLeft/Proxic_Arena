@@ -396,7 +396,7 @@ import time           ~4 s, dominated by Forge's first load
 | `PackageLimits.kt` | the numbers, with their reasons |
 | `DeckList.kt` | decklist grammar |
 | `OpenFormat.kt` | legality |
-| `CardResolver.kt` | the worker conversation |
+| `CardResolver.kt`, `CheckerProcess.kt` | the worker conversation |
 | `ArtStore.kt` | validation, hashing, derivatives |
 | `DeckImporter.kt` | the pipeline itself; its pictures are in `PackageArtwork.kt`, its refusals in `DeckRefusals.kt` |
 | `V002__deck_package_import.sql` | the first schema; then V004 and V005 (owner, shares, per-owner uniqueness), V015, V025, V033, V035 |
