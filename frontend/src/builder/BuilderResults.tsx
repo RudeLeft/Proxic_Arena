@@ -20,7 +20,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { reducedMotion } from "../battlefield/reducedMotion";
-import { Tag } from "./BuilderFilters";
+import { Tag } from "./FilterTag";
 import { BuilderList, HEAD, ROW, type ListProps } from "./BuilderList";
 import {
   FEWEST,
