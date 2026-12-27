@@ -1,8 +1,6 @@
 package net.barnflix.proxic.report
 
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -11,8 +9,6 @@ import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.io.File
 import java.io.OutputStream
-import java.sql.Connection
-import java.util.Base64
 import java.util.UUID
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -27,135 +23,6 @@ import javax.sql.DataSource
 // record sweep. The game record holds both players' hidden cards, so
 // none of this ever goes back to a player: administrators only, as game
 // records are (§7.56).
-
-/** What the page sends. */
-@Serializable
-data class ReportSubmission(
-    /** "PROBLEM" or "IDEA". */
-    val kind: String = "",
-    /** The form's answers, as the page names them; strings, or lists of strings. */
-    val answers: JsonObject = JsonObject(emptyMap()),
-    /** What the page knew: the page, the game and its moment, version, browser, screen. */
-    val context: JsonObject = JsonObject(emptyMap()),
-    /** The game being played, when there is one. */
-    val matchId: String? = null,
-    /** Attach that game's record (the player may untick it). */
-    val includeRecord: Boolean = true,
-    /** The picture, as a data URL ("data:image/png;base64,..."), or none. */
-    val picture: String? = null,
-    /** The page's log: one JSON object a line. */
-    val browserLog: String? = null,
-)
-
-@Serializable
-data class ReportSent(
-    val number: Int,
-)
-
-@Serializable
-data class ReportListItem(
-    val number: Int,
-    val kind: String,
-    val status: String,
-    val summary: String,
-    /** Spec 0154 — who sent it: their display name, and their email where the username was. */
-    val displayName: String,
-    val email: String? = null,
-    val createdAt: String,
-    /** "In a game · turn 7 · Main 1", "Lobby"... */
-    val where: String,
-    val attached: List<String>,
-)
-
-@Serializable
-data class ReportsResponse(
-    val reports: List<ReportListItem>,
-    val newCount: Int,
-    /** Spec 0148 -- Admin's "Email new reports" switch, as the server keeps it. */
-    val emailNew: Boolean = true,
-)
-
-@Serializable
-data class ReportFile(
-    val name: String,
-    val bytes: Long,
-)
-
-@Serializable
-data class ReportDetail(
-    val number: Int,
-    val kind: String,
-    val status: String,
-    val summary: String,
-    /** Spec 0154 — see [ReportListItem.displayName]. */
-    val displayName: String,
-    val email: String? = null,
-    val createdAt: String,
-    val answers: JsonObject,
-    val context: JsonObject,
-    val matchId: String?,
-    val adminNote: String,
-    val files: List<ReportFile>,
-)
-
-@Serializable
-data class ReportChange(
-    val status: String? = null,
-    val adminNote: String? = null,
-)
-
-/** Why a submission was refused, in the player's words. */
-class ReportRefused(
-    message: String,
-) : Exception(message)
-
-/** Refused, in the player's words, unless [ok]. */
-private fun check(
-    ok: Boolean,
-    message: String,
-) {
-    if (!ok) throw ReportRefused(message)
-}
-
-/** A submission, checked: what is saved. */
-internal class ValidReport(
-    val kind: String,
-    val summary: String,
-    val answers: JsonObject,
-    val picture: ByteArray?,
-    val log: String?,
-)
-
-/** A new report's row. */
-internal data class NewReport(
-    val userId: UUID,
-    val kind: String,
-    val summary: String,
-    val answers: JsonObject,
-    val context: JsonObject,
-    val matchId: UUID?,
-    /** What came with it: "picture", "log", "record". */
-    val attached: List<String>,
-)
-
-/** Every report kept, and those not yet looked at. */
-data class ReportCounts(
-    val all: Int,
-    val new: Int,
-)
-
-/** The counts of every report; [Reports.list] stops at the newest 200. */
-fun Reports.counts(): ReportCounts = dataSource.connection.use(::countsOn)
-
-private fun countsOn(connection: Connection): ReportCounts =
-    connection
-        .prepareStatement("SELECT count(*), count(*) FILTER (WHERE status = 'NEW') FROM bug_report")
-        .use {
-            it.executeQuery().use { rows ->
-                rows.next()
-                ReportCounts(rows.getInt(1), rows.getInt(2))
-            }
-        }
 
 class Reports(
     internal val dataSource: DataSource,
@@ -406,9 +273,7 @@ class Reports(
         /** What an idea keeps of the page's context (spec 0039, F-0039-C). */
         private val IDEA_CONTEXT = setOf("page", "version")
 
-        private const val MAX_ANSWER = 4_000
-        private const val MAX_ANSWERS = 30
-        private const val MAX_CONTEXT = 8_000
+        internal const val MAX_ANSWER = 4_000
 
         /** The page's log, in characters. */
         const val MAX_LOG = 3_000_000
@@ -425,65 +290,10 @@ class Reports(
         /** The refusal for a picture over [MAX_PICTURE], the page's words too. */
         const val PICTURE_TOO_LARGE = "That picture is too large. Pictures can be up to 10 MB."
         private const val MAX_ENGINE = 2_000_000L
-        private const val SUMMARY = 200
         private const val LIST = 200
         private const val SERVER_WINDOW_MS = 30 * 60 * 1000L
 
         private val json = Json { ignoreUnknownKeys = true }
-
-        /** A submission checked whole: refused, in the player's words, or what to save. */
-        internal fun validated(submission: ReportSubmission): ValidReport {
-            val kind = submission.kind.uppercase()
-            check(kind in KINDS, "That is not a kind of report.")
-            val answers = cleaned(submission.answers)
-            val key = if (kind == "PROBLEM") "happened" else "title"
-            val summary = (answers[key] as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
-            check(summary.isNotEmpty(), if (kind == "PROBLEM") "Say what happened." else "Give your idea a few words.")
-            check(submission.context.toString().length <= MAX_CONTEXT, "Too much was sent with it.")
-            val log = submission.browserLog?.takeIf { it.isNotBlank() }
-            check(log == null || log.length <= MAX_LOG, "The page's log is too large to send.")
-            return ValidReport(kind, summary.take(SUMMARY), answers, submission.picture?.let(::pictureBytes), log)
-        }
-
-        /** Strings (and lists of them) only, each bounded. */
-        internal fun cleaned(answers: JsonObject): JsonObject {
-            check(answers.size <= MAX_ANSWERS, "Too many answers.")
-            return JsonObject(
-                answers.mapValues { (_, value) ->
-                    when (value) {
-                        is JsonPrimitive -> {
-                            JsonPrimitive((value.contentOrNull ?: "").take(MAX_ANSWER))
-                        }
-
-                        is JsonArray -> {
-                            JsonArray(
-                                value.take(MAX_ANSWERS).map {
-                                    JsonPrimitive((it as? JsonPrimitive)?.contentOrNull.orEmpty().take(MAX_ANSWER))
-                                },
-                            )
-                        }
-
-                        else -> {
-                            throw ReportRefused("That answer is not one the form gives.")
-                        }
-                    }
-                },
-            )
-        }
-
-        /** A data URL's image, checked to be a PNG or JPEG, bounded. */
-        internal fun pictureBytes(dataUrl: String): ByteArray {
-            val base64 = dataUrl.substringAfter("base64,", "")
-            check(base64.isNotEmpty(), "Pictures can be PNG or JPEG.")
-            // Base64 is 4 characters for every 3 bytes: bounded before decoding.
-            check(base64.length <= (MAX_PICTURE + 2) / 3 * 4, PICTURE_TOO_LARGE)
-            val bytes = runCatching { Base64.getDecoder().decode(base64) }.getOrNull() ?: ByteArray(0)
-            check(bytes.size <= MAX_PICTURE, PICTURE_TOO_LARGE)
-            val png = bytes.size > 8 && bytes[0] == 0x89.toByte() && bytes[1] == 'P'.code.toByte()
-            val jpeg = bytes.size > 3 && bytes[0] == 0xFF.toByte() && bytes[1] == 0xD8.toByte()
-            check(png || jpeg, "Pictures can be PNG or JPEG.")
-            return bytes
-        }
 
         private fun tail(file: File): String {
             val length = file.length()
@@ -505,57 +315,4 @@ class Reports(
                 .joinToString(" · ")
         }
     }
-}
-
-/** The rows that are not a query of the Admin page. */
-private class ReportRows(
-    private val dataSource: DataSource,
-) {
-    /** The next report's number, taken: a report that is not saved leaves a gap. */
-    fun nextNumber(): Int =
-        dataSource.connection.use { connection ->
-            connection.prepareStatement("SELECT nextval(pg_get_serial_sequence('bug_report', 'number'))").use {
-                it.executeQuery().use { row ->
-                    row.next()
-                    row.getInt(1)
-                }
-            }
-        }
-
-    fun insert(
-        number: Int,
-        report: NewReport,
-    ) {
-        dataSource.connection.use { connection ->
-            connection
-                .prepareStatement(
-                    """
-                    INSERT INTO bug_report (user_id, kind, summary, answers, context, match_id, attached, number)
-                    VALUES (?, ?, ?, ?::jsonb, ?::jsonb, ?, ?, ?)
-                    """.trimIndent(),
-                ).use {
-                    it.setObject(1, report.userId)
-                    it.setString(2, report.kind)
-                    it.setString(3, report.summary)
-                    it.setString(4, report.answers.toString())
-                    it.setString(5, report.context.toString())
-                    it.setObject(6, report.matchId)
-                    it.setString(7, report.attached.joinToString(","))
-                    it.setInt(8, number)
-                    it.executeUpdate()
-                }
-        }
-    }
-
-    fun playedIn(
-        userId: UUID,
-        matchId: UUID,
-    ): Boolean =
-        dataSource.connection.use { connection ->
-            connection.prepareStatement("SELECT 1 FROM match_participant WHERE match_id = ? AND user_id = ?").use {
-                it.setObject(1, matchId)
-                it.setObject(2, userId)
-                it.executeQuery().use { row -> row.next() }
-            }
-        }
 }
