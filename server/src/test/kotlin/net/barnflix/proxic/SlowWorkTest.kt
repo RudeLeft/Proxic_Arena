@@ -125,7 +125,7 @@ class SlowWorkTest {
         val main = File("src/main/kotlin/net/barnflix/proxic")
         val application = File(main, "InfrastructureRoutes.kt").readText()
         assertTrue("""route("/api") { onSlowThreads() }""" in application)
-        val lobby = File(main, "lobby/LobbySocketHandler.kt").readText()
+        val lobby = File(main, "lobby/LobbyService.kt").readText()
         assertTrue("        slowWork {\n            val connection = LobbyConnection(" in lobby)
         assertTrue("= slowWork { act(type, message) }" in lobby)
         assertTrue("slowWork { matches.find(id) }" in File(main, "match/MatchSocket.kt").readText())
