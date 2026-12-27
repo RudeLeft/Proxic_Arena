@@ -4,14 +4,14 @@
 // any of this, every time (§3.19); these functions only ask, and turn
 // each answer into words a person can act on.
 
-import { gameDate, minutesLeft } from "./base/dates";
+import { gameDate, minutesLeft } from "../base/dates";
 import { adminAct, adminRead, str, type Answer } from "./adminCall";
-import { primedFetch } from "./early/early";
-import { adminOverviewAddress, dayStart } from "./early/earlyPages";
-import { learnAvatars } from "./ui/knownAvatars";
-import type { DirectoryRoom } from "./lobby";
-import { agoText } from "./lobbyView";
-import { andList, counted, countWords, lowerFirst, shortTime } from "./base/words";
+import { primedFetch } from "../early/early";
+import { adminOverviewAddress, dayStart } from "../early/earlyPages";
+import { learnAvatars } from "../ui/knownAvatars";
+import type { DirectoryRoom } from "../lobby";
+import { agoText } from "../lobbyView";
+import { andList, counted, countWords, lowerFirst, shortTime } from "../base/words";
 
 export interface AdminAccount {
   userId: string;

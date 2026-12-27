@@ -16,14 +16,14 @@ import { JoinPage } from "../account/JoinPage";
 import { ResetPage } from "../account/ResetPage";
 import { ConfirmEmailPage } from "../account/ConfirmEmailPage";
 import { RequireAuth, useAuth } from "../account/AuthContext";
-import { RequireAdmin } from "../AdminOnly";
+import { RequireAdmin } from "../admin/AdminOnly";
 import { lazyPage } from "../early/lazyPage";
 import { pageTitleOf, setTitlePage } from "./tabTitle";
 
 // Every signed-in page is its own download, fetched after signing in
 // and refused by the server to anybody without a session (owner
 // 2026-10-24: a stranger gets the sign-in screen and nothing else).
-const AdminPage = lazyPage(() => import("../AdminPage"));
+const AdminPage = lazyPage(() => import("../admin/AdminPage"));
 const DecksPage = lazyPage(() => import("../DecksPage"));
 const DeckBuilderPage = lazyPage(() => import("../DeckBuilderPage"));
 const LobbyPage = lazyPage(() => import("../LobbyPage"));

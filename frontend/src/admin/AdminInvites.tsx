@@ -8,8 +8,8 @@
 // person is in Accounts now); only Waiting and Expired are shown. The
 // database keeps every invitation.
 
-import { gameDay, gameTime } from "./base/dates";
-import { shortTime } from "./base/words";
+import { gameDay, gameTime } from "../base/dates";
+import { shortTime } from "../base/words";
 import {
   useEffect,
   useId,
@@ -19,10 +19,10 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { arrowKeys } from "./ui/arrowKeys";
-import { NotLoaded } from "./ui/LoadState";
-import { usePageWindow } from "./ui/pageWindow";
-import { WindowClose } from "./ui/WindowClose";
+import { arrowKeys } from "../ui/arrowKeys";
+import { NotLoaded } from "../ui/LoadState";
+import { usePageWindow } from "../ui/pageWindow";
+import { WindowClose } from "../ui/WindowClose";
 import {
   cancelInvite,
   fetchInvites,
@@ -32,9 +32,9 @@ import {
   type InviteOutcome,
   type InviteSent,
 } from "./admin";
-import { agoText } from "./lobbyView";
-import { useAuth } from "./account/AuthContext";
-import { useKept } from "./early/kept";
+import { agoText } from "../lobbyView";
+import { useAuth } from "../account/AuthContext";
+import { useKept } from "../early/kept";
 
 /** "in 46 hours", "in 40 min". */
 function untilText(at: string, now: number): string {

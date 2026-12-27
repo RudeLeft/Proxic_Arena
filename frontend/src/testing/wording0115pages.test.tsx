@@ -35,7 +35,7 @@ vi.mock("../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: held.lobby, setLobby: held.setLobby, send: held.send }),
 }));
 
-import AdminPage from "../AdminPage";
+import AdminPage from "../admin/AdminPage";
 
 const NOW = Date.now();
 const me = { userId: "u-me", displayName: "RudeLeft", role: "ADMIN" };

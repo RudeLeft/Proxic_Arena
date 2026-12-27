@@ -8,9 +8,9 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AuthState } from "./account/auth";
-import { EMPTY_LOBBY, type LobbyState } from "./lobby";
-import { forgetKept } from "./early/kept";
+import type { AuthState } from "../account/auth";
+import { EMPTY_LOBBY, type LobbyState } from "../lobby";
+import { forgetKept } from "../early/kept";
 import {
   SAFE_TO_UPDATE,
   gameResult,
@@ -21,14 +21,14 @@ import {
   type Invite,
 } from "./admin";
 import { shownInvites } from "./AdminInvites";
-import { adminOpening } from "./early/earlyPages";
+import { adminOpening } from "../early/earlyPages";
 
 const held: { auth: AuthState; lobby: LobbyState } = vi.hoisted(() => ({
   auth: { status: "loading" },
   lobby: {} as LobbyState,
 }));
 
-vi.mock("./account/AuthContext", () => ({
+vi.mock("../account/AuthContext", () => ({
   useAuth: () => ({
     state: held.auth,
     signIn: () => Promise.resolve(null),
@@ -39,7 +39,7 @@ vi.mock("./account/AuthContext", () => ({
   }),
   RequireAuth: ({ children }: { children: unknown }) => children,
 }));
-vi.mock("./shell/LobbyConnection", () => ({
+vi.mock("../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: held.lobby, setLobby: () => {}, send: () => {} }),
 }));
 

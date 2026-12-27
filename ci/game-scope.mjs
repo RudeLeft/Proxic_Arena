@@ -66,7 +66,7 @@ export function pageSheets(root) {
         .filter((n) => n.endsWith(".css"))
         .sort()
         .map((n) => `frontend/src/shell/${n}`);
-    return [...shell, "frontend/src/hall/hall.css", "frontend/src/hall/hallChips.css", "frontend/src/report/report.css", "frontend/src/adminReports.css", "frontend/src/styles.css"].map((file) => ({
+    return [...shell, "frontend/src/hall/hall.css", "frontend/src/hall/hallChips.css", "frontend/src/report/report.css", "frontend/src/admin/adminReports.css", "frontend/src/styles.css"].map((file) => ({
         file,
         text: readFileSync(join(root, file), "utf8"),
     }));

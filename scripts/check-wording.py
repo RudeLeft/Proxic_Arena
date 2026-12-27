@@ -702,7 +702,7 @@ def source_self_test():
               'export const M = "Start match again now";\n'
               'export const V = "Your passwords don\'t match. The second password to match the first";\n'
               'export const W = "You cannot start Pat\u2019s game";\n')
-        write("frontend/src/AdminPage.tsx", 'export const F = "Forge Runtime here";\nexport const M = "No matches yet.";\n')
+        write("frontend/src/admin/AdminPage.tsx", 'export const F = "Forge Runtime here";\nexport const M = "No matches yet.";\n')
         write("frontend/src/Page.test.tsx", 'export const G = "Forge Runtime here";\n')
         write("server/src/main/kotlin/x/Deck.kt",
               'val a = ErrorResponse("NOT_FOUND", "Forge does not know a card named \\"$name\\".")\n'

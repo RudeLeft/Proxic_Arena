@@ -121,7 +121,7 @@ export const EARLY_PAGES: readonly EarlyPage[] = [
   { path: "/account", modules: [SHELL, "account/AccountPage.tsx"], shell: true, data: none },
   {
     path: "/admin",
-    modules: [SHELL, "AdminPage.tsx"],
+    modules: [SHELL, "admin/AdminPage.tsx"],
     shell: true,
     data: none,
     // AdminPage's opening reads: refused to a player, so asked only for an

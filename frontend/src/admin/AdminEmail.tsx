@@ -7,10 +7,10 @@
 // and if not, why.
 
 import { useId, useRef, useState, type FormEvent } from "react";
-import { Ask } from "./ui/Ask";
-import { arrowKeys } from "./ui/arrowKeys";
-import { NotLoaded, useRead } from "./ui/LoadState";
-import { Notice } from "./ui/Notice";
+import { Ask } from "../ui/Ask";
+import { arrowKeys } from "../ui/arrowKeys";
+import { NotLoaded, useRead } from "../ui/LoadState";
+import { Notice } from "../ui/Notice";
 import {
   fetchMailSettings,
   removeMailSettings,

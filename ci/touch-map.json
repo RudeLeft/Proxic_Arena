@@ -117,7 +117,7 @@
     },
     {
       "why": "the Admin page (game specs visit it: match-game-ahead, match-record, match-report)",
-      "paths": ["frontend/src/Admin*.tsx", "frontend/src/admin.ts"],
+      "paths": ["frontend/src/admin/Admin*.tsx", "frontend/src/admin/admin.ts"],
       "specs": ["match-game-ahead.spec.ts", "match-record.spec.ts", "match-report.spec.ts"],
       "measures": []
     },

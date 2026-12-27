@@ -16,7 +16,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AccountDiscord } from "./account/AccountDiscord";
-import { DiscordPanel } from "./AdminDiscord";
+import { DiscordPanel } from "./admin/AdminDiscord";
 import { EMPTY_LOBBY, reduceLobby, type LobbyState, type VoiceYou } from "./lobby";
 import { OwnRoomVoice, useOwnVoice } from "./LobbyVoice";
 import { ownVoice, ownVoiceLine } from "./voice";

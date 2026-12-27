@@ -5,16 +5,16 @@
 // to hand to Claude, and Delete. Administrators only (the game record in a
 // report holds both players' hidden cards).
 
-import { gameDateTime, gameTime } from "./base/dates";
-import { andList } from "./base/words";
+import { gameDateTime, gameTime } from "../base/dates";
+import { andList } from "../base/words";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { Ask } from "./ui/Ask";
-import { arrowKeys } from "./ui/arrowKeys";
-import { LoadFailed, NotLoaded } from "./ui/LoadState";
-import { Notice } from "./ui/Notice";
-import { apiFetch } from "./account/auth";
-import { primedFetch } from "./early/early";
-import "./report/report.css";
+import { Ask } from "../ui/Ask";
+import { arrowKeys } from "../ui/arrowKeys";
+import { LoadFailed, NotLoaded } from "../ui/LoadState";
+import { Notice } from "../ui/Notice";
+import { apiFetch } from "../account/auth";
+import { primedFetch } from "../early/early";
+import "../report/report.css";
 import "./adminReports.css";
 
 interface ReportListItem {

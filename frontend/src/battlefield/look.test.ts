@@ -20,7 +20,7 @@ const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.m
 const GAME = withLookTokens(read("./game.css"));
 const BOARD = withLookTokens(read("./battlefield.css"));
 const TOKENS = read("./look-tokens.css");
-const REPORT = read("../report/report.css") + read("../adminReports.css");
+const REPORT = read("../report/report.css") + read("../admin/adminReports.css");
 const LIST_CSS = read("./colours.css");
 /** The names colours.css writes (`--c-<name>`, without `-rgb`). */
 const LIST_NAMES = new Set([...LIST_CSS.matchAll(/--c-([a-z0-9-]+): #/g)].map((m) => m[1]!));

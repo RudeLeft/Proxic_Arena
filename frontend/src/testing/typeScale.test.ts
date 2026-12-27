@@ -20,7 +20,7 @@ const SHEETS = [
   "hall/hallChips.css",
   "hall/hall.css",
   "report/report.css",
-  "adminReports.css",
+  "admin/adminReports.css",
   "battlefield/game.css",
   "battlefield/battlefield.css",
 ];

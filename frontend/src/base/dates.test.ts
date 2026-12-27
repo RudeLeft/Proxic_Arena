@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { dayText as purgeDay } from "../admin";
+import { dayText as purgeDay } from "../admin/admin";
 import { gameDate, gameDateTime, gameDay, gameTime } from "./dates";
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";

@@ -38,7 +38,7 @@ vi.mock("../shell/LobbyConnection", () => ({
 }));
 
 import { AccountPage } from "./AccountPage";
-import AdminPage from "../AdminPage";
+import AdminPage from "../admin/AdminPage";
 import { ConfirmEmailPage } from "./ConfirmEmailPage";
 import { JoinPage } from "./JoinPage";
 import { LoginPage } from "./LoginPage";

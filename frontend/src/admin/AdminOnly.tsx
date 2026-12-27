@@ -7,7 +7,7 @@
 
 import type { ReactNode } from "react";
 import { Navigate } from "react-router";
-import { useAuth } from "./account/AuthContext";
+import { useAuth } from "../account/AuthContext";
 
 /** Its children for an administrator; the Lobby for anyone else signed in. */
 export function RequireAdmin({ children }: { children: ReactNode }) {

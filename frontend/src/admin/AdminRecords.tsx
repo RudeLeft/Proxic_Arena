@@ -7,10 +7,10 @@
 // the admin has typed the word (RESET for the Belt, PURGE for a purge).
 
 import { useEffect, useId, useState, type FormEvent } from "react";
-import { DropArrow } from "./ui/DropArrow";
-import { arrowKeys } from "./ui/arrowKeys";
-import { LoadFailed, NotLoaded, useRead } from "./ui/LoadState";
-import { Notice } from "./ui/Notice";
+import { DropArrow } from "../ui/DropArrow";
+import { arrowKeys } from "../ui/arrowKeys";
+import { LoadFailed, NotLoaded, useRead } from "../ui/LoadState";
+import { Notice } from "../ui/Notice";
 import {
   fetchAdminBelt,
   previewPurge,
@@ -22,8 +22,8 @@ import {
   type PurgeCounts,
   type PurgeScope,
 } from "./admin";
-import { timesWord } from "./base/words";
-import { defendText, heldFor } from "./hall/beltWords";
+import { timesWord } from "../base/words";
+import { defendText, heldFor } from "../hall/beltWords";
 
 type Kind = PurgeScope["scope"];
 

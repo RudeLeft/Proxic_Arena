@@ -34,11 +34,11 @@ describe("F-0140-A: titles stand alone on every page outside the game", () => {
       "DecksPage.tsx",
       "account/AccountPage.tsx",
       "account/AccountEmail.tsx",
-      "AdminPage.tsx",
-      "AdminEmail.tsx",
-      "AdminInvites.tsx",
-      "AdminRecords.tsx",
-      "AdminReports.tsx",
+      "admin/AdminPage.tsx",
+      "admin/AdminEmail.tsx",
+      "admin/AdminInvites.tsx",
+      "admin/AdminRecords.tsx",
+      "admin/AdminReports.tsx",
     ]) {
       expect(PAGE_FILES).toContain(page);
     }

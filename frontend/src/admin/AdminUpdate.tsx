@@ -13,8 +13,8 @@
 // with the CSRF token).
 
 import { useState } from "react";
-import { LoadFailed, usePolled } from "./ui/LoadState";
-import { Notice } from "./ui/Notice";
+import { LoadFailed, usePolled } from "../ui/LoadState";
+import { Notice } from "../ui/Notice";
 import {
   fetchUpdateWaiting,
   runningGameText,

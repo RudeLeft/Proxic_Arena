@@ -14,17 +14,17 @@
 // for again before these actions. A browser left signed in as an
 // administrator can change accounts; that was decided, not missed.
 
-import { Sign } from "./ui/Sign";
-import { gameDateTime, gameTime } from "./base/dates";
-import { andList, counted } from "./base/words";
-import { arrowKeys } from "./ui/arrowKeys";
-import { Ask } from "./ui/Ask";
-import { LoadFailed, NotLoaded } from "./ui/LoadState";
-import { Notice } from "./ui/Notice";
+import { Sign } from "../ui/Sign";
+import { gameDateTime, gameTime } from "../base/dates";
+import { andList, counted } from "../base/words";
+import { arrowKeys } from "../ui/arrowKeys";
+import { Ask } from "../ui/Ask";
+import { LoadFailed, NotLoaded } from "../ui/LoadState";
+import { Notice } from "../ui/Notice";
 import { ReportsPanel, fetchReports } from "./AdminReports";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router";
-import { useAuth } from "./account/AuthContext";
+import { useAuth } from "../account/AuthContext";
 import {
   closesText,
   fetchAccounts,
@@ -69,14 +69,14 @@ import { EmailPanel } from "./AdminEmail";
 import { BeltRecordsPanel } from "./AdminRecords";
 import { Invitations } from "./AdminInvites";
 import { UpdateWaitingPanel } from "./AdminUpdate";
-import { ICON } from "./ui/pictureSizes";
-import { avatarOf, presenceOf, roomStatus, statusOf } from "./lobbyView";
-import { Avatar } from "./ui/avatars";
-import { CheckRule, CheckedInput, MAX_DISPLAY_NAME, displayNameOk } from "./account/fieldChecks";
-import { useLobbyConnection } from "./shell/LobbyConnection";
-import { ADMIN_TAB_LISTS, type AdminList } from "./early/earlyPages";
-import { forgetKept, keptFor, readAhead, supersede, useKept } from "./early/kept";
-import { INITIAL_SNAPSHOT, fetchStatus, type ServiceState, type Snapshot } from "./status";
+import { ICON } from "../ui/pictureSizes";
+import { avatarOf, presenceOf, roomStatus, statusOf } from "../lobbyView";
+import { Avatar } from "../ui/avatars";
+import { CheckRule, CheckedInput, MAX_DISPLAY_NAME, displayNameOk } from "../account/fieldChecks";
+import { useLobbyConnection } from "../shell/LobbyConnection";
+import { ADMIN_TAB_LISTS, type AdminList } from "../early/earlyPages";
+import { forgetKept, keptFor, readAhead, supersede, useKept } from "../early/kept";
+import { INITIAL_SNAPSHOT, fetchStatus, type ServiceState, type Snapshot } from "../status";
 
 /** How often the open section's list and the numbers re-read themselves, while the page is seen. */
 const REFRESH_MS = 30_000;

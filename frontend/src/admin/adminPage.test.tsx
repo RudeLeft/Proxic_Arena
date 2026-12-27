@@ -5,10 +5,10 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_LOBBY } from "./lobby";
-import { forgetKept, keptFor } from "./early/kept";
+import { EMPTY_LOBBY } from "../lobby";
+import { forgetKept, keptFor } from "../early/kept";
 
-vi.mock("./account/AuthContext", () => ({
+vi.mock("../account/AuthContext", () => ({
   useAuth: () => ({
     state: {
       status: "authenticated",
@@ -17,7 +17,7 @@ vi.mock("./account/AuthContext", () => ({
     setUser: () => {},
   }),
 }));
-vi.mock("./shell/LobbyConnection", () => ({
+vi.mock("../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({
     lobby: { ...EMPTY_LOBBY, connection: "open" },
     setLobby: () => {},
