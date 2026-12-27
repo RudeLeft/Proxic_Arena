@@ -739,7 +739,9 @@ Release-blocking. Treat every rule here as security, not presentation.
   --source` holds the same number rule for the other pages and the
   server's messages. **Gate:**
   `node ci/check-words.mjs` in CI's checks job (self-tested) reads every
-  player string under `frontend/src/battlefield` and `matchText.tsx`
+  player string under `frontend/src/battlefield`, in the match's words
+  (`cancelWords.ts`, `questionWords.ts`, `resultWords.ts` and
+  `targetWords.ts` in `frontend/src/match`)
   and the string literals of every worker source file, by rule rather
   than by list (`workerFiles`: the whole worker source but the Lab's
   test-only `Lab*.java`; amended 2026-12-17, spec 0224, after the Phase 12

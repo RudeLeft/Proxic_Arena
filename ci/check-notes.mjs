@@ -48,7 +48,7 @@ const here = join(dirname(fileURLToPath(import.meta.url)), "..");
 /** The game screen's own code, and the page components it draws (relative to frontend/src). */
 export const SCOPE = Object.freeze({
     dirs: ["battlefield"],
-    files: ["match/matchText.tsx", "lobby/LobbyChat.tsx", "ui/FitName.tsx", "hall/BeltMark.tsx", "ui/avatars.tsx", "ui/Hourglass.tsx"],
+    files: ["match/cancelWords.ts", "match/questionWords.ts", "match/resultWords.ts", "match/targetWords.ts", "lobby/LobbyChat.tsx", "ui/FitName.tsx", "hall/BeltMark.tsx", "ui/avatars.tsx", "ui/Hourglass.tsx"],
 });
 
 /** Components that pass `title` on to their own element. */

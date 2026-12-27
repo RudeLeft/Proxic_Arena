@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
 import { geometry } from "./layout";
 import { openReports, saidWithoutWho } from "./reports";
 import { RevealTray } from "./RevealTray";
-import { FAILED_WORDS, resultText } from "../match/matchText";
+import { FAILED_WORDS, resultText } from "../match/resultWords";
 import type { SnapshotReveal } from "../match/board";
 
 const g = geometry({ width: 1920, height: 1080 });

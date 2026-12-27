@@ -8,7 +8,7 @@
 import type { MatchOutcome } from "../lobby/lobby";
 import type { Snapshot } from "../match/board";
 import { andList, capital, numberWord, timesWord } from "../base/words";
-import { FAILED_WORDS, winWords } from "../match/matchText";
+import { FAILED_WORDS, winWords } from "../match/resultWords";
 import { fitted } from "./actFit";
 
 type BoardCard = Snapshot["battlefield"][number];

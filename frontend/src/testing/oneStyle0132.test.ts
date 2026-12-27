@@ -18,16 +18,11 @@ import { describe, expect, it } from "vitest";
 const here = fileURLToPath(new URL("..", import.meta.url));
 const read = (path: string) => readFileSync(`${here}${path}`, "utf8");
 
-/** Files outside battlefield/ that are not a page outside the game, and why. */
-const NOT_A_PAGE: Record<string, string> = {
-  "match/matchText.tsx": "the game screen's own words and its name search",
-};
-
 /** Every page file: .tsx in any folder under src/, tests, the game screen and search/ left out. */
 const PAGE_FILES = readdirSync(here, { recursive: true, encoding: "utf8" })
   .map((f) => f.replace(/\\/g, "/"))
   .filter((f) => f.endsWith(".tsx") && !/^(battlefield|search)\//.test(f))
-  .filter((f) => !/\.test\.tsx$/.test(f) && !(f in NOT_A_PAGE));
+  .filter((f) => !/\.test\.tsx$/.test(f));
 
 /** The controls that are not a button kind, and why. */
 const NOT_A_BUTTON_KIND: Record<string, string> = {

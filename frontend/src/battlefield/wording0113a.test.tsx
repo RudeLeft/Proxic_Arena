@@ -11,14 +11,10 @@ import type { MatchOutcome, MatchView } from "../lobby/lobby";
 import type { Snapshot, SnapshotCard } from "../match/board";
 import type { Decision, DecisionOption } from "../match/decision";
 import { awayEndText } from "../match/words";
-import {
-  cancelWords,
-  headingFor,
-  hintFor,
-  resultText,
-  targetWords,
-  winWords,
-} from "../match/matchText";
+import { resultText, winWords } from "../match/resultWords";
+import { headingFor, hintFor } from "../match/questionWords";
+import { cancelWords } from "../match/cancelWords";
+import { targetWords } from "../match/targetWords";
 import { AwayWindow } from "./AwayWindow";
 import { dealLine, dealTitle, dealWhy, dealingOf } from "./dealing";
 import { HiddenZoneTray, OrderCardsTray, PilesTray, RowsTray, SplitTray } from "./CardTrays";

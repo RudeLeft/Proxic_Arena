@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import type { Decision } from "../match/decision";
 import { PRIORITY_KIND, clickOn, questionOf } from "./interaction";
-import { headingFor, hintFor } from "../match/matchText";
+import { headingFor, hintFor } from "../match/questionWords";
 
 function decision(kind: string, options: Decision["options"], mandatory = false): Decision {
   return {

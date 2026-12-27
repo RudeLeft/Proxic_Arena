@@ -7,7 +7,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { Decision, DecisionAbout } from "../match/decision";
-import { cancelWords, spentWords } from "../match/matchText";
+import { cancelWords, spentWords } from "../match/cancelWords";
 import { isWrongClick, keyButton, NOTHING_NOW, targetTakeBack, wrongWords } from "./choosing";
 
 function decision(over: Record<string, unknown> = {}): Decision {

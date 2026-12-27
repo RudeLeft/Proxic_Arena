@@ -16,7 +16,8 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Snapshot, SnapshotCard, StackEntry } from "../match/board";
 import type { Decision, DecisionEarlier, DecisionOption, NotNowRow } from "../match/decision";
 import { entryCard } from "./theirCast";
-import { costLine, hintFor, promptOf, targetWords } from "../match/matchText";
+import { hintFor, promptOf } from "../match/questionWords";
+import { costLine, targetWords } from "../match/targetWords";
 import { PICTURE_XS, type PictureSize } from "../ui/pictureSizes";
 import {
   andList,

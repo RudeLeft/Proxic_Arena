@@ -15,7 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/lobby";
 import type { Decision } from "../match/decision";
 import { EMPTY_MATCH, reduceMatch, type MatchState } from "../match/state";
-import { cancelWords } from "../match/matchText";
+import { cancelWords } from "../match/cancelWords";
 import { cancelsCast, mustChoose } from "./choosing";
 import { endLifeSteps } from "./lifeTicks";
 

@@ -8,7 +8,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { headingFor, hintFor } from "./matchText";
+import { headingFor, hintFor } from "./questionWords";
 
 const RECORD = join(
   __dirname,

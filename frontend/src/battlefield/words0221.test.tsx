@@ -12,7 +12,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Snapshot } from "../match/board";
 import type { Decision } from "../match/decision";
 import type { PlayLogLine } from "../match/playLog";
-import { askedTitle, headingFor, headingOf, hintFor, promptOf } from "../match/matchText";
+import { askedTitle, headingFor, headingOf, hintFor, promptOf } from "../match/questionWords";
 import { clearLog, recentLines } from "../report/reportLog";
 import { PlayLogView, awayWords } from "./GameChat";
 import type { Box, Geometry } from "./layout";

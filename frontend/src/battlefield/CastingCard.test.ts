@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { Decision } from "../match/decision";
-import { optionalCostTitle } from "../match/matchText";
+import { optionalCostTitle } from "../match/questionWords";
 import { clickOn, type Question } from "./interaction";
 import { costPips, emberColour, stillOwing } from "./CastingCard";
 

@@ -4,7 +4,8 @@
 //
 //   - sharedPieces: every component outside the folder that the battlefield's
 //     code imports (the chat panel, the Belt mark, a fitted name, a face ...),
-//     read from the imports, so a new one is held without being named here;
+//     read from the imports, so a new one is held without being named here, and
+//     the match's own words (MATCH_WORDS);
 //   - gamePart: the rules of a page sheet (frontend/src/shell/*.css) that style
 //     a piece of the game screen: the game's chat (.pa-chat*, .pa-react*,
 //     .pa-emoji*), the Belt mark, and anything named .gs- or .bf-;
@@ -31,14 +32,18 @@ export function rootOf(argv = process.argv) {
 
 const SKIP = /\.test\.tsx?$|\.d\.ts$|^Dev\w*Page\.tsx$/;
 
-/** The .tsx outside battlefield/ that its code imports, relative to frontend/src, sorted. */
+/** The match's own words, which the game screen says: no component, and held like one (spec 0301). */
+const MATCH_WORDS = ["match/cancelWords.ts", "match/questionWords.ts", "match/resultWords.ts", "match/targetWords.ts"];
+
+/** The .tsx outside battlefield/ that its code imports, and the match's words, relative to frontend/src, sorted. */
 export function sharedPieces(src) {
     const out = new Set();
     for (const n of readdirSync(join(src, "battlefield"))) {
         if (!/\.tsx?$/.test(n) || SKIP.test(n)) continue;
         const text = readFileSync(join(src, "battlefield", n), "utf8");
         for (const m of text.matchAll(/\bfrom "\.\.\/([\w/]+)";/g))
-            if (existsSync(join(src, `${m[1]}.tsx`))) out.add(`${m[1]}.tsx`);
+            if (MATCH_WORDS.includes(`${m[1]}.ts`)) out.add(`${m[1]}.ts`);
+            else if (existsSync(join(src, `${m[1]}.tsx`))) out.add(`${m[1]}.tsx`);
     }
     return [...out].sort();
 }
@@ -159,7 +164,7 @@ export function scopeSelfTest() {
         if (!sheets.includes(need)) bad(`the page sheet ${need} is not read`);
     if (gameSheets(here).some((s) => !s.file.startsWith("frontend/src/shell/"))) bad("gameSheets reads past shell/");
     const shared = sharedPieces(join(here, "frontend", "src"));
-    for (const need of ["lobby/LobbyChat.tsx", "hall/BeltMark.tsx", "match/matchText.tsx", "ui/FitName.tsx"])
+    for (const need of ["lobby/LobbyChat.tsx", "hall/BeltMark.tsx", ...MATCH_WORDS, "ui/FitName.tsx"])
         if (!shared.includes(need)) bad(`${need} is drawn by the game but not read`);
     return 13;
 }

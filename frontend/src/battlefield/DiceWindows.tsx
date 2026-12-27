@@ -18,7 +18,7 @@ import type { Snapshot, SnapshotCard, SnapshotRoll } from "../match/board";
 import type { Decision, DecisionOption } from "../match/decision";
 import { cardOf } from "./windowParts";
 import { andList, capital, capitalNumber, countWords, numberWord, plural } from "../base/words";
-import { modesHeading } from "../match/matchText";
+import { modesHeading } from "../match/questionWords";
 import { Die3D } from "./Die3D";
 import { Bubble, WindowButton } from "./GameWindow";
 import { ManaText } from "./ManaCost";

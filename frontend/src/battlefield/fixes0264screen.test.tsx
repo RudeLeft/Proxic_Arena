@@ -19,7 +19,7 @@ import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/lobby";
 import { reduceMatch, type MatchState } from "../match/state";
-import { shortAsk } from "../match/matchText";
+import { shortAsk } from "../match/questionWords";
 import { noteOn, wordsOf } from "../testing/test-screen";
 import { plateNotePlace } from "./ControlNote";
 import { endLifeSteps } from "./lifeTicks";

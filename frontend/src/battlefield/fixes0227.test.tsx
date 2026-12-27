@@ -14,7 +14,7 @@ import { render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Snapshot, SnapshotCard } from "../match/board";
 import type { Decision } from "../match/decision";
-import { askedTitle, headingOf, promptOf, shortQuestion } from "../match/matchText";
+import { askedTitle, headingOf, promptOf, shortQuestion } from "../match/questionWords";
 import { HiddenZoneTray } from "./CardTrays";
 import { FanCardView } from "./FanCards";
 import { symbolUrl } from "./ManaCost";

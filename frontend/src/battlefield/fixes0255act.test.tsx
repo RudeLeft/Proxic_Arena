@@ -23,7 +23,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/lobby";
 import type { Snapshot } from "../match/board";
 import { EMPTY_MATCH, reduceMatch, type MatchState } from "../match/state";
-import { cancelWords, headingFor } from "../match/matchText";
+import { headingFor } from "../match/questionWords";
+import { cancelWords } from "../match/cancelWords";
 import { ACT_ROOM, actWidth, fitsAct, type ActFace } from "./actFit";
 import { discardWords } from "./discard";
 import { endLifeSteps } from "./lifeTicks";
@@ -736,7 +737,9 @@ describe("F-0255-B · every line the button can show fits its one line", () => {
   });
 
   it("Your move: what every kind of window asks, or its short form", () => {
-    const kinds = [...read("../match/matchText.tsx").matchAll(/case "(\w+)":/g)].map((m) => m[1]!);
+    const kinds = [...read("../match/questionWords.ts").matchAll(/case "(\w+)":/g)].map(
+      (m) => m[1]!,
+    );
     expect(kinds).toContain("mulliganKeepHand");
     const titles = [
       ...kinds.map(headingFor),

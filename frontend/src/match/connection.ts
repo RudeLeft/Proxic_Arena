@@ -75,6 +75,12 @@ export interface MatchSocket {
   close(): void;
 }
 
+export function matchUrl(matchId: string): string {
+  const scheme = location.protocol === "https:" ? "wss" : "ws";
+  // P11-D4 -- `?deltas=1`: this page takes MATCH_DELTA (only what changed).
+  return `${scheme}://${location.host}/ws/matches/${matchId}?deltas=1`;
+}
+
 /** P11-D6 (spec 0119) -- [url] with the board the page holds, for the server to resume from. */
 export function resumeUrl(url: string, base: Record<string, unknown> | null | undefined): string {
   const epoch = base?.["gameEpoch"];

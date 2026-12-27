@@ -70,24 +70,19 @@ import type { Decision, DecisionOption, NotNowRow } from "../match/decision";
 import { concessionText, awayEndText, awayEndReport } from "../match/words";
 import { EMPTY_MATCH, type MatchState } from "../match/state";
 import { settleCatchUp } from "../match/catchUpQueue";
-import { connectMatch, type MatchSocket } from "../match/connection";
+import { connectMatch, type MatchSocket, matchUrl } from "../match/connection";
 import { abandonMatch, stillInGame, type MatchView } from "../lobby/lobby";
 import { endEarlyGame, takeEarlyGame } from "../early/early";
 import {
-  cancelLine,
-  cancelWords,
-  headingFor,
-  shortAsk,
-  headingOf,
-  matchUrl,
-  optionalCostTitle,
   resultText,
   SERVER_UPDATE_LINE,
   SERVER_UPDATE_TITLE,
   SERVER_UPDATE_WORDS,
   serverWasUpdated,
-  targetTitle,
-} from "../match/matchText";
+} from "../match/resultWords";
+import { headingFor, shortAsk, headingOf, optionalCostTitle } from "../match/questionWords";
+import { cancelLine, cancelWords } from "../match/cancelWords";
+import { targetTitle } from "../match/targetWords";
 import { Board, type PiledCard } from "./Board";
 import {
   boardFromSnapshot,

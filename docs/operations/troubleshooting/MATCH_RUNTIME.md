@@ -44,7 +44,7 @@ signed in.
 
 *(2026-12-21, a documentation check: the words since spec 0172, Decision
 33, "Something went wrong, so this game has no winner. The admins have
-the details." (`matchText.tsx`, `FAILED_WORDS`); before, "The game
+the details." (`resultWords.ts`, `FAILED_WORDS`); before, "The game
 stopped before it finished. Nobody won it.")*
 
 The worker process ended under the match (`FAILED_RUNTIME`). Look at the

@@ -12,7 +12,8 @@ import { PickGem } from "./PickGem";
 import { BigCard, Picture, cardOf, targetName } from "./windowParts";
 import { labelOf } from "./noLabel";
 import { doneOf, doneWords } from "./choosing";
-import { splitQuestion, targetWords } from "../match/matchText";
+import { splitQuestion } from "../match/questionWords";
+import { targetWords } from "../match/targetWords";
 import { allWord, andList, capitalNumber, timesWord } from "../base/words";
 import {
   abilityWords,

@@ -20,7 +20,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/lobby";
 import type { Decision, DecisionAbout } from "../match/decision";
 import { reduceMatch, type MatchState } from "../match/state";
-import { cancelWords } from "../match/matchText";
+import { cancelWords } from "../match/cancelWords";
 import { endLifeSteps } from "./lifeTicks";
 import { payTitle } from "./QuestionWindows";
 

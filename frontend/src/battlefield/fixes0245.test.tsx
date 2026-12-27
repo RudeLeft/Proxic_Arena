@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { isRebalanced, listedName, realName, realWords } from "../cards/cardNames";
 import type { SeenHand } from "../match/board";
 import type { Decision } from "../match/decision";
-import { readNoun, targetWords } from "../match/matchText";
+import { readNoun, targetWords } from "../match/targetWords";
 import { Board, type StackView } from "./Board";
 import { snapCard, snapshot } from "./catalog/madeUp";
 import { sameTrigger } from "./triggers";

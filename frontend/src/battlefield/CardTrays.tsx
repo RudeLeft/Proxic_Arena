@@ -35,7 +35,7 @@ import { BigCard, PickedTile } from "./QuestionWindows";
 import { payMarks } from "./payPicks";
 import { doneOf, doneWords, pickGems } from "./choosing";
 import { PickGem } from "./PickGem";
-import { askedTitle, shortAsk } from "../match/matchText";
+import { askedTitle, shortAsk } from "../match/questionWords";
 import {
   askingName,
   cardGroups,
