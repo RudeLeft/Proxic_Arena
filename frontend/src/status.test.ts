@@ -5,8 +5,6 @@ import type { VersionInfo } from "./status";
 const GOOD: VersionInfo = {
   proxicVersion: "0.1.0",
   protocolVersion: 1,
-  forgeCommit: "583714b8bfbd9cb04f8bc39ad95861190caf7691",
-  forgeRelease: "forge-2.0.16",
   javaVersion: "17",
   buildId: null,
 };

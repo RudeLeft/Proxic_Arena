@@ -10,7 +10,6 @@ import { ReportsPanel, type ReportsList } from "./AdminReports";
 
 const list = (emailNew?: boolean): ReportsList => ({
   reports: [],
-  newCount: 0,
   ...(emailNew === undefined ? {} : { emailNew }),
 });
 

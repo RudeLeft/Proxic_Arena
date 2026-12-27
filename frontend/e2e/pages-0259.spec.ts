@@ -255,7 +255,7 @@ test("item 9: the deck check's red card and button, and the marks in Deck Depot"
       "Some cards in this deck can't be played yet. They're marked in Deck Depot.",
     );
     await expect(card).not.toContainText("Mistyped");
-    await card.getByRole("button", { name: "Open Deck Depot" }).click();
+    await card.getByRole("button", { name: "Open in Deck Depot" }).click();
 
     await expect(host).toHaveURL(new RegExp(`/decks\\?deck=${deckId}$`));
     await expect(host.getByRole("heading", { name: "interaction-deck" })).toBeVisible();

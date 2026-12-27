@@ -64,7 +64,6 @@ describe("the share list (PHASE_07 Amendment 10)", () => {
       "abc",
       respondWith(200, {
         shares: [],
-        shareCount: 0,
         candidates: [{ displayName: "Parsley" }],
       }),
     );

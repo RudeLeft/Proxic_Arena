@@ -41,7 +41,7 @@ describe("the card list line", () => {
     expect(lines.line).toBe(
       "Today's check failed: the download stopped at 61%. Still using Dec 22's list.",
     );
-    expect(lines.next).toBe("Next check tomorrow 4:00 AM, or press Check now");
+    expect(lines.next).toBe("Next check tomorrow 4:00 AM, or press Check Now");
     expect(cardListAlert(state, now)).toBeNull();
   });
 
@@ -88,7 +88,7 @@ describe("the card list line", () => {
     expect(step({ step: "LOADING" })).toBe("Step 3 of 3: Verifying the Dec 23 card list…");
   });
 
-  it("with checks off it says so and offers no Check now", () => {
+  it("with checks off it says so and offers no Check Now", () => {
     const lines = cardListLines(asCardList({ on: false }), now);
     expect([lines.word, lines.canCheck]).toEqual(["Off", false]);
     expect(lines.line).toBe("Arena has no card list yet.");

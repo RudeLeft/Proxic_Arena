@@ -90,7 +90,7 @@ function answer(url: string): unknown {
     case "/api/admin/matches":
       return { matches: [], keepDays: 30 };
     case "/api/admin/reports":
-      return { reports: [], newCount: 0 };
+      return { reports: [] };
     case "/api/admin/sign-ins":
       return { events: [] };
     case "/api/admin/accounts/u-pat/status":

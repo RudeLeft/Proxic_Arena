@@ -20,7 +20,6 @@ import {
   hyperBetween,
   isLand,
   landChances,
-  openingLandStats,
   shuffled,
   statCardOf,
   type StatCard,
@@ -141,7 +140,7 @@ describe("F-0277-A the Windows app's analysis tests, ported", () => {
     expect(byType.buckets[3]!.Artifacts).toBe(2);
     expect(byColor.labels.at(-1)).toBe("Colorless");
     expect(byColor.buckets[3]!.Colorless).toBe(2);
-    expect(openingLandStats(domain).slice(0, 3)).toEqual([18, 10, 70 / 18]);
+    expect([a.lands, a.landAverage]).toEqual([10, 70 / 18]);
     expect(shuffled(domain).slice(0, 7)).toHaveLength(7);
     expect(a.averageManaValue).toBe(18 / 8);
   });
@@ -150,7 +149,7 @@ describe("F-0277-A the Windows app's analysis tests, ported", () => {
     close(hyperAtLeast(60, 4, 7), 1 - comb(56, 7) / comb(60, 7));
     const between = [2, 3, 4].reduce((s, k) => s + comb(10, k) * comb(8, 7 - k), 0) / comb(18, 7);
     close(hyperBetween(18, 10, 7, 2, 4), between);
-    close(openingLandStats(domain)[3], hyperBetween(18, 10, 7, 2, 4));
+    close(analyzeDeck(domain).landChance, hyperBetween(18, 10, 7, 2, 4));
     close(hyperBetween(18, 10, 7, 3, 3), (comb(10, 3) * comb(8, 4)) / comb(18, 7));
     expect(hyperAtLeast(0, 4, 7)).toBe(0);
   });
@@ -161,19 +160,6 @@ describe("F-0277-A the Windows app's analysis tests, ported", () => {
     close(odds.opening, hyperAtLeast(18, 6, 7));
     close(odds.turn3, hyperAtLeast(18, 6, 9));
     close(odds.turn6, hyperAtLeast(18, 6, 12));
-  });
-
-  it("the one-pass analysis and opening_land_stats report the same land odds", () => {
-    const deck = [
-      card("Forest", 17, { typeLine: "Basic Land — Forest", cmc: 0 }),
-      card("Bolt", 23, { typeLine: "Instant", cmc: 1 }),
-    ];
-    const a = analyzeDeck(deck);
-    const [, , average, chance] = openingLandStats(deck);
-    expect(a.landAverage).toBe(average);
-    expect(a.landChance).toBe(chance);
-    expect(average).toBeGreaterThan(0);
-    expect(chance).toBeGreaterThan(0);
   });
 
   it("types fall back to Other, and a shuffle holds every copy once", () => {
@@ -239,9 +225,9 @@ describe("F-0277-C the window, as a player reads it", () => {
 
   it("shows the top line, types, the light color, the curve under each switch and the land odds", () => {
     open();
-    expect(screen.getByText("Rakdos Goblins: Deck Stats")).toBeTruthy();
+    expect(screen.getByText("Deck Stats: Rakdos Goblins")).toBeTruthy();
     expect(document.querySelector(".pa-db-stats-big")!.textContent).toBe(
-      "60cards2.15average mana value20lands",
+      "60cards2.15Average Mana Value20lands",
     );
     const types = section("Card Types");
     expect([...types.querySelectorAll(".pa-db-stats-type")].map((r) => r.textContent)).toEqual([
@@ -282,10 +268,10 @@ describe("F-0277-C the window, as a player reads it", () => {
     expect(screen.getByText("Fell the Profane").closest("tr")).toBeTruthy();
   });
 
-  it("the sample hand: seven, eight with Draw a card, seven with New hand, Back to stats", () => {
+  it("the sample hand: seven, eight with Draw a Card, seven with New Hand, Back to stats", () => {
     open();
     fireEvent.click(screen.getByText("Show a Sample Hand"));
-    expect(screen.getByText("Rakdos Goblins: Sample Hand")).toBeTruthy();
+    expect(screen.getByText("Sample Hand: Rakdos Goblins")).toBeTruthy();
     const hand = () => document.querySelectorAll(".pa-db-hand-card");
     expect(hand()).toHaveLength(7);
     const names = new Set(RAKDOS.map((r) => r[0]));
@@ -295,6 +281,6 @@ describe("F-0277-C the window, as a player reads it", () => {
     fireEvent.click(screen.getByText("New Hand"));
     expect(hand()).toHaveLength(7);
     fireEvent.click(screen.getByText("Back to Stats"));
-    expect(screen.getByText("Rakdos Goblins: Deck Stats")).toBeTruthy();
+    expect(screen.getByText("Deck Stats: Rakdos Goblins")).toBeTruthy();
   });
 });

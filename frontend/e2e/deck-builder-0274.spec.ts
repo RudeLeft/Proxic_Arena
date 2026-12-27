@@ -135,7 +135,6 @@ async function nothingCut(page: Page): Promise<string[]> {
       ".pa-db-window-title",
       ".pa-db-window-count",
       ".pa-db-window-said",
-      ".pa-db-picked-facts",
       ".pa-db-picked-buttons .pa-btn",
       ".pa-db-filters-foot .pa-btn",
       ".pa-builder-saved",
@@ -310,12 +309,10 @@ for (const [width, height] of [
     await nav.filter({ hasText: "Deck Builder" }).click();
     await expect(page).toHaveURL(/\/deck-builder/);
     await fromPlus(page, "New Deck");
-    await deck(page)
-      .getByRole("button", { name: /^New Deck/ })
-      .click();
+    await deck(page).getByRole("button", { name: "Rename" }).click();
     await deck(page).locator(".pa-builder-rename input").fill(name);
-    await page.getByRole("button", { name: "Save Name" }).click();
-    await expect(deck(page).getByRole("button", { name })).toBeVisible();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(deck(page).locator(".pa-builder-name")).toHaveText(name);
 
     await filters(page).getByPlaceholder("Part of a name").fill("goblin", { timeout: 120_000 });
     await filters(page).locator(".pa-db-pip-r").click();
@@ -389,8 +386,8 @@ for (const [width, height] of [
     await expect(win.locator(".pa-db-picked-art")).toBeVisible();
     expect(await nothingCut(page)).toEqual([]);
     await shot(page, big ? "printings-window" : "printings-window-947");
-    await win.getByRole("button", { name: "Add 1 to the deck" }).click();
-    await win.locator(".pa-db-window-close").click();
+    await win.getByRole("button", { name: "Add 1 to the Deck" }).click();
+    await win.locator(".pa-window-close").click();
     await expect(win).toHaveCount(0);
     await expect(await printingOf(page, "Zzyzx Goblin Chieftain")).toHaveText(
       "E74B 8 · Zzyzx Goblin Chieftain",
@@ -481,7 +478,7 @@ for (const [width, height] of [
       await win.getByRole("button", { name: "Compare" }).click();
     }
     await seen("compare-printings-window");
-    await win.locator(".pa-db-window-close").click();
+    await win.locator(".pa-window-close").click();
     await pick("Zzyzx Goblin Scout 2");
     await expect(count).toHaveText("4 of 7");
     await expect(page.locator(".pa-card-wait")).toHaveCount(0, { timeout: 30_000 });
@@ -554,7 +551,7 @@ for (const [width, height] of [
     });
     expect(outside).toBe(0);
     await seen("compare-seven");
-    await win.locator(".pa-db-window-close").click();
+    await win.locator(".pa-window-close").click();
 
     // One taken out makes room; Clear puts the bar away.
     await pictures.first().getByTitle("Take out").click();
@@ -854,7 +851,7 @@ test("a deck built for Commander: Search follows it, its check says what to fix,
   await expect(chip(page, "Format", "Only One Allowed")).toBeDisabled();
 
   // Its check, folded at the bottom of the deck; it never stops Put in Deck Depot.
-  await expect(bar).toHaveText(/Commander check\s*3 to fix/i);
+  await expect(bar).toHaveText(/Commander Check\s*3 to fix/i);
   await bar.click();
   await expect(deck(page).locator(".pa-builder-drawer li")).toContainText([
     "The deck has 3 cards. Commander needs exactly 100, your commander included.",

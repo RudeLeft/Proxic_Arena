@@ -67,8 +67,6 @@ beforeEach(() => {
       deckId: "d9",
       displayName: "Red Burn",
       updated: false,
-      recordRestarted: false,
-      notes: [],
     });
   vi.stubGlobal(
     "fetch",
@@ -148,12 +146,12 @@ const open = async () => {
 const text = () => document.body.textContent ?? "";
 
 describe("spec 0272: the Saved line", () => {
-  it("says Saving... after a change, Saved once the server has the list", async () => {
+  it("says Saving… after a change, Saved once the server has the list", async () => {
     await open();
     expect(text()).toContain("Saved");
     point("Lightning Bolt");
     fireEvent.click(screen.getByText("One more").closest("button")!);
-    expect(text()).toContain("Saving...");
+    expect(text()).toContain("Saving…");
     expect(saves).toEqual([]);
     act(() => void vi.advanceTimersByTime(2000));
     await settle();
@@ -164,7 +162,7 @@ describe("spec 0272: the Saved line", () => {
       },
     ]);
     expect(text()).toContain("Saved");
-    expect(text()).not.toContain("Saving...");
+    expect(text()).not.toContain("Saving…");
   });
 
   it("says Not saved while the connection is gone, and saves when it is back", async () => {
@@ -174,10 +172,10 @@ describe("spec 0272: the Saved line", () => {
     fireEvent.click(screen.getAllByText("−")[0]!);
     act(() => void vi.advanceTimersByTime(2000));
     await settle();
-    expect(text()).toContain("Not saved: no connection, trying again");
+    expect(text()).toContain("Not saved, trying again");
     act(() => void vi.advanceTimersByTime(3000));
     await settle();
-    expect(text()).toContain("Not saved: no connection, trying again");
+    expect(text()).toContain("Not saved, trying again");
     act(() => void vi.advanceTimersByTime(3000));
     await settle();
     expect(saves).toEqual([{ revision: 3, lines: [expect.objectContaining({ quantity: 3 })] }]);
@@ -224,7 +222,7 @@ describe("spec 0272: changed since, waiting and refusals", () => {
     await open();
     fireEvent.click(screen.getByText("Put in Deck Depot"));
     await settle();
-    expect(screen.getByText("Open It in Deck Depot").getAttribute("href")).toBe("/decks?deck=d9");
+    expect(screen.getByText("Open in Deck Depot").getAttribute("href")).toBe("/decks?deck=d9");
   });
 });
 
@@ -238,8 +236,6 @@ describe("spec 0272: the Update window", () => {
         deckId: "d1",
         displayName: "Red Burn",
         updated: true,
-        recordRestarted: true,
-        notes: [],
       });
     await open();
     expect(text()).toContain("2 cards changed since it was put in Deck Depot");
@@ -247,7 +243,7 @@ describe("spec 0272: the Update window", () => {
     expect(text()).toContain(
       "Red Burn is already in Deck Depot. 2 cards changed since it was put there.",
     );
-    expect(text()).toContain("Update “Red Burn”");
+    expect(text()).toContain('Update "Red Burn"');
     expect(text()).toContain("Add As a New Deck");
     expect(text()).toContain(
       "Updating Red Burn changes the deck itself. Its record (12-4) starts again at 0-0, because it is not the same deck any more. To keep the record, add it as a new deck.",
@@ -259,12 +255,12 @@ describe("spec 0272: the Update window", () => {
     );
   });
 
-  it("says the record stays when only the name changed", async () => {
+  it("says the record stays when the cards are the same", async () => {
     shown = deck({ origin: fromDepot, changed: 0 });
     await open();
     fireEvent.click(screen.getByText("Put in Deck Depot"));
     expect(text()).toContain(
-      "Only its name or icon changed, so updating Red Burn keeps its record (12-4).",
+      "The cards are the same, so updating Red Burn keeps its record (12-4).",
     );
     fireEvent.click(screen.getByText("Cancel"));
     expect(text()).not.toContain("is already in Deck Depot");
@@ -353,6 +349,7 @@ describe("spec 0275: the deck column", () => {
         {
           text: "Open Format requires at least 60 cards. This deck has 39.",
           stops: true,
+          limit: 60,
           lines: [],
         },
         {
@@ -434,8 +431,8 @@ describe("spec 0275: the deck column", () => {
     };
     await open();
     expect(text()).toContain("For Commander");
-    const bar = screen.getByText(/Commander check/).closest("button")!;
-    expect(bar.textContent).toContain("Commander check1 to fix");
+    const bar = screen.getByText(/Commander Check/).closest("button")!;
+    expect(bar.textContent).toContain("Commander Check1 to fix");
     fireEvent.click(bar);
     const drawer = document.querySelector(".pa-builder-drawer")!.textContent;
     expect(drawer).toContain("Lightning Bolt: 4 copies. Commander allows 1.");

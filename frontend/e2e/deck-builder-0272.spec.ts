@@ -221,12 +221,10 @@ test("checks 1, 2 and 6: a new deck is kept, saved through a lost connection, re
   await signIn(page);
   await page.goto("/deck-builder");
   await fromPlus(page, "New Deck");
-  await expect(builder(page).getByRole("button", { name: /^New Deck/ })).toBeVisible();
-  await builder(page)
-    .getByRole("button", { name: /^New Deck/ })
-    .click();
+  await expect(builder(page).locator(".pa-builder-name")).toHaveText(/^New Deck/);
+  await builder(page).getByRole("button", { name: "Rename" }).click();
   await builder(page).locator(".pa-builder-rename input").fill("Forty-one");
-  await page.getByRole("button", { name: "Save Name" }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
   // Spec 0274: search adds cards now. Mountain by its suggestion, then this file's printing of it.
   await page.getByPlaceholder("Part of a name").fill("mountain");
   await page.locator(".pa-db-suggestion", { hasText: /^Mountain$/ }).click();
@@ -239,8 +237,8 @@ test("checks 1, 2 and 6: a new deck is kept, saved through a lost connection, re
     .locator(".pa-db-card")
     .click();
   await page.locator(".pa-db-printing", { hasText: MARK }).click();
-  await page.getByRole("button", { name: "Add 1 to the deck" }).click();
-  await page.locator(".pa-db-window-close").click();
+  await page.getByRole("button", { name: "Add 1 to the Deck" }).click();
+  await page.locator(".pa-window-close").click();
   await expect(builder(page).locator(".pa-builder-head")).toHaveText("Main Deck1 of 60");
   for (let i = 0; i < 40; i++) await plus(page, "Mountain");
   await expect(builder(page).locator(".pa-builder-head")).toHaveText("Main Deck41 of 60");
@@ -275,7 +273,7 @@ test("checks 1, 2 and 6: a new deck is kept, saved through a lost connection, re
   // Check 2: the network cut mid-change, then back.
   await context.setOffline(true);
   await plus(again, "Mountain");
-  await expect(again.getByText("Not saved: no connection, trying again")).toBeVisible({
+  await expect(again.getByText("Not saved, trying again")).toBeVisible({
     timeout: 10_000,
   });
   await shot(again, "not-saved-line");
@@ -286,7 +284,7 @@ test("checks 1, 2 and 6: a new deck is kept, saved through a lost connection, re
   // Grown to 60, it goes straight in, with its pictures from the picture copy.
   for (let i = 0; i < 18; i++) await plus(again, "Mountain");
   await again.getByRole("button", { name: "Put in Deck Depot" }).click();
-  await expect(again.getByText("Open It in Deck Depot")).toBeVisible({ timeout: 120_000 });
+  await expect(again.getByText("Open in Deck Depot")).toBeVisible({ timeout: 120_000 });
   const added = sql(
     `SELECT total_cards || ' ' || (SELECT count(*) FROM deck_entry e WHERE e.deck_id = d.deck_id AND e.art_sha256 IS NOT NULL) ` +
       `FROM imported_deck d WHERE display_name = 'Forty-one' AND owner_user_id = '${userId(testUser)}'`,
@@ -338,7 +336,7 @@ test("checks 3 and 4: Edit, a swap kept apart from Deck Depot, Update restarts t
   await expect(
     tab.getByText("Red Burn is already in Deck Depot. 2 cards changed since it was put there."),
   ).toBeVisible();
-  await expect(tab.getByText("Update “Red Burn”")).toBeVisible();
+  await expect(tab.getByText('Update "Red Burn"')).toBeVisible();
   await expect(
     tab.getByText(
       "Updating Red Burn changes the deck itself. Its record (2-1) starts again at 0-0, because it is not the same deck any more. To keep the record, add it as a new deck.",
@@ -382,12 +380,12 @@ test("checks 3 and 4: Edit, a swap kept apart from Deck Depot, Update restarts t
     data: { icon: "dragon" },
   });
   await tab.goBack();
-  await builder(tab).getByRole("button", { name: "Red Burn", exact: true }).click();
+  await builder(tab).getByRole("button", { name: "Rename" }).click();
   await tab.locator(".pa-builder-rename input").fill("Red Burn Mk II");
-  await tab.getByRole("button", { name: "Save Name" }).click();
+  await tab.getByRole("button", { name: "Save", exact: true }).click();
   await tab.getByRole("button", { name: "Put in Deck Depot" }).click();
   await expect(
-    tab.getByText("Only its name or icon changed, so updating Red Burn keeps its record (2-1)."),
+    tab.getByText("The cards are the same, so updating Red Burn keeps its record (2-1)."),
   ).toBeVisible();
   await tab.getByRole("button", { name: "Update Red Burn" }).click();
   await expect(

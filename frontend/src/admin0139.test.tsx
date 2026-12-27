@@ -147,7 +147,7 @@ const ROUTES: Record<string, () => Promise<Response>> = {
       invites: [
         invite({ inviteId: "a", email: "finn@example.com" }),
         invite({ inviteId: "b", email: "eli@example.com", state: "EXPIRED" }),
-        invite({ inviteId: "c", email: "joined@example.com", state: "JOINED", joinedAs: "Jo" }),
+        invite({ inviteId: "c", email: "joined@example.com", state: "JOINED" }),
         invite({ inviteId: "d", email: "gone@example.com", state: "CANCELLED" }),
       ],
     }),

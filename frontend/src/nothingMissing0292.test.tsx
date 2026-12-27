@@ -35,6 +35,7 @@ function Filters({ start }: { start: Partial<Criteria> }) {
       client={client}
       criteria={q}
       context={index.context(q)}
+      widest={null}
       vocabulary={index.vocabulary(q)}
       onChange={setQ}
       onSearch={() => (searches += 1)}

@@ -117,7 +117,7 @@ describe("item 9: the deck check, marked in Deck Depot", () => {
     return <NoticeStack notices={usePageNotices()} place="page" />;
   }
 
-  it("the red card says the sentence, names no card, and OPEN DECK DEPOT opens Deck Depot on that deck", () => {
+  it("the red card says the sentence, names no card, and OPEN IN DECK DEPOT opens Deck Depot on that deck", () => {
     store.lobby = {
       ...EMPTY_LOBBY,
       connection: "open",
@@ -141,7 +141,7 @@ describe("item 9: the deck check, marked in Deck Depot", () => {
     expect(card.textContent).toContain(
       "Some cards in this deck can't be played yet. They're marked in Deck Depot.",
     );
-    fireEvent.click(screen.getByRole("button", { name: "Open Deck Depot" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open in Deck Depot" }));
     expect(screen.getByTestId("where").textContent).toBe("/decks?deck=d-oracle");
     // The card goes with the click, so it never covers the deck it opened.
     expect(screen.queryByText("Your Deck Needs Attention")).toBeNull();
@@ -162,7 +162,7 @@ describe("item 9: the deck check, marked in Deck Depot", () => {
       </MemoryRouter>,
     );
     expect(document.querySelector(".pa-note-red")!.textContent).toContain("Choose a deck.");
-    expect(screen.queryByRole("button", { name: "Open Deck Depot" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Open in Deck Depot" })).toBeNull();
   });
 
   const entry = (lineNumber: number, cardName: string, notPlayable = false) => ({

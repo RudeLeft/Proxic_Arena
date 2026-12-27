@@ -118,7 +118,7 @@ const pips = (where: Element) =>
 
 const library = {
   mine: [
-    summary("green", "green-deck", { colors: "G", shareCount: 1, wins: 7, losses: 2 }),
+    summary("green", "green-deck", { colors: "G", wins: 7, losses: 2 }),
     summary("ape", "Ape Pictures", { colors: "RG" }),
   ],
   sharedWithMe: [summary("boros", "Boros Rush", { colors: "WR", ownerDisplayName: "Ash" })],
@@ -241,7 +241,7 @@ describe("spec 0137: opening a deck", () => {
     serve({
       "/api/decks": () => json(library),
       "/api/decks/green": () => json(greenDetail),
-      "/api/decks/green/shares": () => json({ shares: [], shareCount: 0, candidates: [] }),
+      "/api/decks/green/shares": () => json({ shares: [], candidates: [] }),
     });
     page();
     const row = await deckRow("green-deck");
@@ -259,7 +259,7 @@ describe("spec 0137: opening a deck", () => {
     serve({
       "/api/decks": () => json(library),
       "/api/decks/green": () => json(greenDetail),
-      "/api/decks/green/shares": () => json({ shares: [], shareCount: 0, candidates: [] }),
+      "/api/decks/green/shares": () => json({ shares: [], candidates: [] }),
     });
     page();
     fireEvent.click(await deckRow("green-deck"));
@@ -270,7 +270,7 @@ describe("spec 0137: opening a deck", () => {
     expect(within(hero).queryByText("Mono-green")).toBeNull();
     expect(pips(hero.querySelector(".pa-deck-head-colors")!)).toEqual([symbolUrl("G")]);
     // Spec 0140 (1): "Your deck" is gone; the date stays.
-    expect(within(hero).getByText("Sent Nov 28")).toBeTruthy();
+    expect(within(hero).getByText("Added Nov 28")).toBeTruthy();
     expect(within(hero).queryByText(/Your deck/)).toBeNull();
     expect(within(hero).getByText("Lands 24 · Creatures 24 · Spells 12")).toBeTruthy();
     expect(within(hero).getByText("Different")).toBeTruthy();
@@ -297,7 +297,7 @@ describe("spec 0137: opening a deck", () => {
     serve({
       "/api/decks": () => json(library),
       "/api/decks/ape": () => json({ ...greenDetail, deckId: "ape", displayName: "Ape Pictures" }),
-      "/api/decks/ape/shares": () => json({ shares: [], shareCount: 0, candidates: [] }),
+      "/api/decks/ape/shares": () => json({ shares: [], candidates: [] }),
     });
     page();
     fireEvent.click(await deckRow("Ape Pictures"));
@@ -311,7 +311,7 @@ describe("spec 0137: Delete moves into the open deck's header", () => {
     serve({
       "/api/decks": () => json(library),
       "/api/decks/green": () => json(greenDetail),
-      "/api/decks/green/shares": () => json({ shares: [], shareCount: 0, candidates: [] }),
+      "/api/decks/green/shares": () => json({ shares: [], candidates: [] }),
       "DELETE /api/decks/green": () => Promise.resolve(new Response(null, { status: 204 })),
     });
     page();
@@ -366,7 +366,7 @@ describe("spec 0137: Delete moves into the open deck's header", () => {
     fireEvent.click(await deckRow("Boros Rush"));
     await screen.findByRole("heading", { name: "Boros Rush", level: 2 });
     // Spec 0140 (1): no "From Ash" beside the title (the row still says it).
-    expect(screen.getByText("Sent Nov 28")).toBeTruthy();
+    expect(screen.getByText("Added Nov 28")).toBeTruthy();
     expect(screen.queryByText(/^From Ash/)).toBeNull();
     expect(screen.queryByRole("button", { name: /Delete|Rename|Change icon/ })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Shared with" })).toBeNull();
