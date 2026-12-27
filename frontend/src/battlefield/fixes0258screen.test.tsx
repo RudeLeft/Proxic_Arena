@@ -15,7 +15,7 @@ import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { mainWords } from "../base/words";
 import { reduceMatch, type MatchState } from "../match";
 import { endLifeSteps } from "./lifeTicks";
-import { leave, noteOn, point, wordsOf } from "../test-screen";
+import { leave, noteOn, point, wordsOf } from "../testing/test-screen";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),

@@ -21,7 +21,7 @@ import { expect, test, type WebSocketRoute } from "@playwright/test";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import { clearEverything, matchPanel, sharedDeck, startAMatch } from "./match-helpers";
-import { WholeBoards } from "../src/test-boards";
+import { WholeBoards } from "../src/testing/test-boards";
 
 type Frame = Record<string, unknown>;
 const MODES = [

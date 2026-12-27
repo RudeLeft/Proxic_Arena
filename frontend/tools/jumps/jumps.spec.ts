@@ -36,7 +36,7 @@ import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "../../e2e/helpers";
 import { clearEverything, sharedDeck, startAMatch } from "../../e2e/match-helpers";
 import { type HeldHistory } from "../../src/history";
-import { trimHistory, DeltaStream } from "../../src/test-boards";
+import { trimHistory, DeltaStream } from "../../src/testing/test-boards";
 
 const AUDIT = process.env.AUDIT_DIR!;
 const OUT = process.env.JUMPS_OUT!;

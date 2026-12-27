@@ -20,7 +20,7 @@ import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { EMPTY_MATCH, reduceMatch, type MatchState } from "../match";
 import { FLIGHT_END_OPACITY } from "./CastingCard";
 import { STACK_READ_SCALE, STACK_SCALE, stackBadgeRects, stackSpotBoxes } from "./effects";
-import { expectNearPx } from "../test-css";
+import { expectNearPx } from "../testing/test-css";
 import { geometry as layoutGeometry } from "./layout";
 import { castingStackBox } from "./stepAside";
 

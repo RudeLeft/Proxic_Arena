@@ -18,7 +18,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CHAT_FACE } from "./lobbyView";
+import { CHAT_FACE } from "../lobbyView";
 import {
   ICON,
   PICTURE_L,
@@ -30,9 +30,9 @@ import {
   RAIL_SCALE_AT_1080,
   SEAT_AVATAR,
   inRail,
-} from "./ui/pictureSizes";
+} from "../ui/pictureSizes";
 
-const SRC = __dirname;
+const SRC = join(__dirname, "..");
 
 /** Every source file under frontend/src, tests left out (they are not places on screen). */
 function sources(dir: string = SRC): string[] {

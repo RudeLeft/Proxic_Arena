@@ -37,7 +37,7 @@
         "frontend/src/**/*.test.ts",
         "frontend/src/**/*.test.tsx",
         "frontend/src/**/*.round.json",
-        "frontend/src/test-*.ts",
+        "frontend/src/testing/test-*.ts",
         "frontend/tools/**/*.test.ts",
         "server/src/test/**",
         "forge-worker/src/test/**"

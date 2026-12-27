@@ -7,7 +7,7 @@
 // board, and spec 0017 leaves it alone.
 
 import { readFileSync } from "node:fs";
-import { withLookTokens } from "./battlefield/lookTokens";
+import { withLookTokens } from "../battlefield/lookTokens";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
@@ -31,7 +31,7 @@ const STEPS = ["xs", "md", "base", "lg", "xl", "2xl", "rail", "life", "result"];
 // Spec 0226: a battlefield sheet names its weights and line heights from look-tokens.css;
 // read with the values put back, a `font:` shorthand says what it said.
 const read = (path: string) =>
-  withLookTokens(readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8"));
+  withLookTokens(readFileSync(fileURLToPath(new URL(`../${path}`, import.meta.url)), "utf8"));
 
 /**
  * Every value a declaration of [property] has in [css], with its line. Spec

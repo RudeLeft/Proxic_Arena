@@ -13,9 +13,9 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Profiler, useLayoutEffect } from "react";
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AuthState } from "./auth";
-import { EMPTY_LOBBY, type LobbyState, type MatchView } from "./lobby";
-import { forgetKept } from "./kept";
+import type { AuthState } from "../auth";
+import { EMPTY_LOBBY, type LobbyState, type MatchView } from "../lobby";
+import { forgetKept } from "../kept";
 
 interface Held {
   auth: AuthState;
@@ -28,7 +28,7 @@ const held: Held = vi.hoisted(() => ({
   rooms: {},
 }));
 
-vi.mock("./AuthContext", () => ({
+vi.mock("../AuthContext", () => ({
   useAuth: () => ({
     state: held.auth,
     signIn: () => Promise.resolve(null),
@@ -39,17 +39,17 @@ vi.mock("./AuthContext", () => ({
   }),
   RequireAuth: ({ children }: { children: unknown }) => children,
 }));
-vi.mock("./shell/LobbyConnection", () => ({
+vi.mock("../shell/LobbyConnection", () => ({
   LobbyConnectionProvider: ({ children }: { children: unknown }) => children,
   useLobbyConnection: () => ({ lobby: held.lobby, setLobby: () => {}, send: () => {} }),
 }));
 // The watch page's table: which game it was handed, nothing more.
-vi.mock("./battlefield/GameScreen", () => ({
+vi.mock("../battlefield/GameScreen", () => ({
   SPECTATE_LOADING_WORDS: ["Loading"],
   GameScreen: ({ match }: { match: MatchView }) => <div data-watching={match.matchId} />,
 }));
-vi.mock("./lobby", async (original) => ({
-  ...(await original<typeof import("./lobby")>()),
+vi.mock("../lobby", async (original) => ({
+  ...(await original<typeof import("../lobby")>()),
   watchRoomAnswer: (roomId: string) =>
     Promise.resolve({
       kind: "match",
@@ -57,11 +57,11 @@ vi.mock("./lobby", async (original) => ({
     }),
 }));
 
-import { ChatPanel } from "./LobbyChat";
-import HallPage from "./hall/HallPage";
-import type { Hall } from "./hall";
-import { Shell } from "./shell/Shell";
-import WatchPage from "./WatchPage";
+import { ChatPanel } from "../LobbyChat";
+import HallPage from "../hall/HallPage";
+import type { Hall } from "../hall";
+import { Shell } from "../shell/Shell";
+import WatchPage from "../WatchPage";
 
 const me = { userId: "u-me", displayName: "Me", role: "PLAYER" };
 const pat = { userId: "u-pat", displayName: "Pat" };

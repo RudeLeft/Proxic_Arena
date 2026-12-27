@@ -1,6 +1,6 @@
 // Tests only: a sample Hall, empty but for what a test gives it.
 
-import type { Hall, HallQualifying, HallRecord, HallRow } from "./hall";
+import type { Hall, HallQualifying, HallRecord, HallRow } from "../hall";
 
 export const hallOf = (over: Partial<Hall> = {}): Hall => ({
   season: {

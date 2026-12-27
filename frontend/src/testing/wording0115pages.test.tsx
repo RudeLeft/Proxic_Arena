@@ -8,9 +8,9 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AuthState } from "./auth";
-import { EMPTY_LOBBY, type LobbyState } from "./lobby";
-import { forgetKept } from "./kept";
+import type { AuthState } from "../auth";
+import { EMPTY_LOBBY, type LobbyState } from "../lobby";
+import { forgetKept } from "../kept";
 
 const held: { auth: AuthState; lobby: LobbyState; setLobby: () => void; send: () => void } =
   vi.hoisted(() => ({
@@ -20,7 +20,7 @@ const held: { auth: AuthState; lobby: LobbyState; setLobby: () => void; send: ()
     send: () => {},
   }));
 
-vi.mock("./AuthContext", () => ({
+vi.mock("../AuthContext", () => ({
   useAuth: () => ({
     state: held.auth,
     signIn: () => Promise.resolve(null),
@@ -31,11 +31,11 @@ vi.mock("./AuthContext", () => ({
   }),
   RequireAuth: ({ children }: { children: unknown }) => children,
 }));
-vi.mock("./shell/LobbyConnection", () => ({
+vi.mock("../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: held.lobby, setLobby: held.setLobby, send: held.send }),
 }));
 
-import AdminPage from "./AdminPage";
+import AdminPage from "../AdminPage";
 
 const NOW = Date.now();
 const me = { userId: "u-me", displayName: "RudeLeft", role: "ADMIN" };

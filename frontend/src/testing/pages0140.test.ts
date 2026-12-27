@@ -13,7 +13,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-const here = fileURLToPath(new URL(".", import.meta.url));
+const here = fileURLToPath(new URL("..", import.meta.url));
 const read = (path: string) => readFileSync(`${here}${path}`, "utf8");
 
 /** Every page file: .tsx in any folder under src/, tests and search/ left out (battlefield/ is the game). */

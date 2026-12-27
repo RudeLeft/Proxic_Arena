@@ -20,7 +20,7 @@
 import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { WholeBoards } from "../src/test-boards";
+import { WholeBoards } from "../src/testing/test-boards";
 import { HISTORY_KEYS } from "../src/history";
 import { extraPlayers, secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import { clearEverything, sharedDeck, startAMatch, watchGame } from "./match-helpers";

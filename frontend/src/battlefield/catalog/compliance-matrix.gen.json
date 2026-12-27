@@ -3463,7 +3463,7 @@
    "checked": "2026-12-18",
    "tests": [
     "frontend/src/battlefield/fixes0234.test.tsx",
-    "frontend/src/oneStyle0132.test.ts"
+    "frontend/src/testing/oneStyle0132.test.ts"
    ],
    "standard": "Standard 2 items 3-4",
    "decisions": "Decision 102",

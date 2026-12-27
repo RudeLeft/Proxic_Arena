@@ -66,7 +66,12 @@ describe("the game's one date style (spec 0232)", () => {
     // Read with this file, not inside the test: every source file one by one is over its 5 s limit
     // on a busy machine.
     const files = import.meta.glob<string>(
-      ["../**/*.{ts,tsx}", "!../**/*.test.{ts,tsx}", "!../base/dates.ts", "!../test-setup.ts"],
+      [
+        "../**/*.{ts,tsx}",
+        "!../**/*.test.{ts,tsx}",
+        "!../base/dates.ts",
+        "!../testing/test-setup.ts",
+      ],
       { query: "?raw", import: "default", eager: true },
     );
     const offenders: string[] = [];

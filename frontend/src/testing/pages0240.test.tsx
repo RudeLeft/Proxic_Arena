@@ -8,16 +8,16 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AuthState } from "./auth";
-import { EMPTY_LOBBY, type LobbyState, type RoomView } from "./lobby";
-import { forgetKept } from "./kept";
+import type { AuthState } from "../auth";
+import { EMPTY_LOBBY, type LobbyState, type RoomView } from "../lobby";
+import { forgetKept } from "../kept";
 
 const held: { auth: AuthState; lobby: LobbyState } = vi.hoisted(() => ({
   auth: { status: "loading" },
   lobby: {} as LobbyState,
 }));
 
-vi.mock("./AuthContext", () => ({
+vi.mock("../AuthContext", () => ({
   useAuth: () => ({
     state: held.auth,
     signIn: () => Promise.resolve(null),
@@ -28,19 +28,19 @@ vi.mock("./AuthContext", () => ({
   }),
   RequireAuth: ({ children }: { children: unknown }) => children,
 }));
-vi.mock("./shell/LobbyConnection", () => ({
+vi.mock("../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: held.lobby, setLobby: () => {}, send: () => {} }),
 }));
 vi.mock("html-to-image", () => ({ toJpeg: () => Promise.resolve("data:image/jpeg;base64,AA") }));
 
-import { AccountPage } from "./AccountPage";
-import AdminPage from "./AdminPage";
-import { ConfirmEmailPage } from "./ConfirmEmailPage";
-import HallPage from "./hall/HallPage";
-import { JoinPage } from "./JoinPage";
-import LobbyPage from "./LobbyPage";
-import { ReportButton } from "./ReportDialog";
-import { ResetPage } from "./ResetPage";
+import { AccountPage } from "../AccountPage";
+import AdminPage from "../AdminPage";
+import { ConfirmEmailPage } from "../ConfirmEmailPage";
+import HallPage from "../hall/HallPage";
+import { JoinPage } from "../JoinPage";
+import LobbyPage from "../LobbyPage";
+import { ReportButton } from "../ReportDialog";
+import { ResetPage } from "../ResetPage";
 
 const me = { userId: "u-me", displayName: "RudeLeft", role: "ADMIN" };
 const NOW = Date.now();

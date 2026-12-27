@@ -8,11 +8,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { rowLine, savedSize } from "./DecksPage";
-import { seasonFacts } from "./hall/seasonFacts";
-import { ordinalNumber, ordinalWord } from "./base/words";
+import { rowLine, savedSize } from "../DecksPage";
+import { seasonFacts } from "../hall/seasonFacts";
+import { ordinalNumber, ordinalWord } from "../base/words";
 
-const css = readFileSync(join(__dirname, "hallChips.css"), "utf-8").replace(
+const css = readFileSync(join(__dirname, "..", "hallChips.css"), "utf-8").replace(
   /\/\*[\s\S]*?\*\//g,
   "",
 );

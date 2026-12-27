@@ -26,7 +26,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { countRenders } from "../test-renders";
+import { countRenders } from "../testing/test-renders";
 import { Board, CardFace, type BoardCard } from "./Board";
 import type { CardMark } from "./marks";
 import { Sigil } from "./SigilParts";

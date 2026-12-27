@@ -8,7 +8,7 @@
 
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { asTransform } from "../test-css";
+import { asTransform } from "../testing/test-css";
 import { Board, type BoardCard, type BoardHandCard, type StackView } from "./Board";
 import { anchors, AT_ZONE_SCALE, paced, type AnchorId } from "./motion";
 import { geometry } from "./layout";

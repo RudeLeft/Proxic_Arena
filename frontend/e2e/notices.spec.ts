@@ -13,7 +13,7 @@ import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
 import { join } from "node:path";
 import { noticeCard, secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import { clearEverything, sharedDeck, startAMatch } from "./match-helpers";
-import { WholeBoards } from "../src/test-boards";
+import { WholeBoards } from "../src/testing/test-boards";
 
 /** The lobby socket, with a way to say things to the page as the server. */
 async function lobbySocket(page: Page): Promise<() => WebSocketRoute | null> {

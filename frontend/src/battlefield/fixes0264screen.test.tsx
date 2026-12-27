@@ -20,7 +20,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { reduceMatch, type MatchState } from "../match";
 import { shortAsk } from "../matchText";
-import { noteOn, wordsOf } from "../test-screen";
+import { noteOn, wordsOf } from "../testing/test-screen";
 import { plateNotePlace } from "./ControlNote";
 import { endLifeSteps } from "./lifeTicks";
 

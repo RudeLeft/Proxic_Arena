@@ -10,8 +10,8 @@ import { BADGES } from "./hallBadges";
 import { forgetKept } from "./kept";
 import { EMPTY_LOBBY, type LobbyState } from "./lobby";
 import { LobbyConnectionContext } from "./shell/LobbyConnection";
-import { hallOf, qualifyingRow, rankedRow, recordOf } from "./test-hall";
-import { countRenders } from "./test-renders";
+import { hallOf, qualifyingRow, rankedRow, recordOf } from "./testing/test-hall";
+import { countRenders } from "./testing/test-renders";
 
 vi.mock("./AuthContext", () => ({
   useAuth: () => ({

@@ -56,7 +56,7 @@ import {
   startAMatch,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
-import { WholeBoards } from "../src/test-boards";
+import { WholeBoards } from "../src/testing/test-boards";
 import { choosableOn, lit, onBoard, priorityHere, stackCount, stepOf, still } from "./game-kit";
 import { until } from "./waits";
 

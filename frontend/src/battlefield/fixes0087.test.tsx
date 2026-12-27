@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { asTransform } from "../test-css";
+import { asTransform } from "../testing/test-css";
 import { Board, type StackView } from "./Board";
 import { FAN_CLOSE_MS, FAN_RISE_MS, FAN_SINK_MS } from "./FanCards";
 import {

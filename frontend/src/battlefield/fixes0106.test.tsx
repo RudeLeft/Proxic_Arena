@@ -7,7 +7,7 @@
 
 import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { asTransform } from "../test-css";
+import { asTransform } from "../testing/test-css";
 import { FanMoreView } from "./FanCards";
 import {
   FAN_PLACES,

@@ -5,7 +5,7 @@
 
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { styled } from "../test-css";
+import { styled } from "../testing/test-css";
 import type { Decision, DecisionOption, Snapshot, SnapshotCard, SnapshotReveal } from "../match";
 import { Board } from "./Board";
 import { CastingFlight, castingStackBox } from "./CastingCard";

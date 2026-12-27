@@ -96,6 +96,6 @@ export default defineConfig({
     // jsdom with a `@vitest-environment jsdom` docblock.
     environment: "node",
     include: ["src/**/*.test.ts", "src/**/*.test.tsx", "tools/**/*.test.ts"],
-    setupFiles: ["src/test-setup.ts"],
+    setupFiles: ["src/testing/test-setup.ts"],
   },
 });

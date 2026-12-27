@@ -15,7 +15,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-const here = fileURLToPath(new URL(".", import.meta.url));
+const here = fileURLToPath(new URL("..", import.meta.url));
 const read = (path: string) => readFileSync(`${here}${path}`, "utf8");
 
 /** Files outside battlefield/ that are not a page outside the game, and why. */
@@ -218,7 +218,7 @@ describe("spec 0132: the shared pieces", () => {
     const styles = read("styles.css");
     const face = /@font-face \{[^}]*"Proxic Card Title"[^}]*\}/.exec(styles)?.[0] ?? "";
     expect(face).toMatch(/font-display: swap;/);
-    const html = readFileSync(fileURLToPath(new URL("../index.html", import.meta.url)), "utf8");
+    const html = readFileSync(fileURLToPath(new URL("../../index.html", import.meta.url)), "utf8");
     expect(html).not.toMatch(/card-title/);
   });
 });

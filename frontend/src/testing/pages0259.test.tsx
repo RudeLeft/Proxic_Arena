@@ -11,8 +11,8 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useSyncExternalStore } from "react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_LOBBY, type LobbyState, type RoomView } from "./lobby";
-import { forgetKept } from "./kept";
+import { EMPTY_LOBBY, type LobbyState, type RoomView } from "../lobby";
+import { forgetKept } from "../kept";
 import { wordsOf } from "./test-screen";
 
 // The shell's lobby connection, as a little store a test changes.
@@ -27,7 +27,7 @@ const store = vi.hoisted(() => {
     },
   };
 });
-vi.mock("./shell/LobbyConnection", () => ({
+vi.mock("../shell/LobbyConnection", () => ({
   useLobbyConnection: () => {
     const lobby = useSyncExternalStore(
       (tell) => {
@@ -44,7 +44,7 @@ vi.mock("./shell/LobbyConnection", () => ({
     };
   },
 }));
-vi.mock("./AuthContext", () => ({
+vi.mock("../AuthContext", () => ({
   useAuth: () => ({
     state: { status: "authenticated", user: { userId: "u-me", displayName: "Me" } },
     signOut: () => Promise.resolve(),
@@ -52,18 +52,18 @@ vi.mock("./AuthContext", () => ({
   }),
 }));
 // The watch page's table is not under test here.
-vi.mock("./battlefield/GameScreen", () => ({
+vi.mock("../battlefield/GameScreen", () => ({
   SPECTATE_LOADING_WORDS: ["Finding the game…"],
   GameScreen: () => <div>a game</div>,
 }));
 
-import DecksPage from "./DecksPage";
-import WatchPage from "./WatchPage";
-import { AccountEmail } from "./AccountEmail";
-import { NoticeStack } from "./NoticeStack";
-import { PageNoticesProvider, usePageNotices } from "./shell/PageNotices";
-import { resultWords } from "./lobbyView";
-import { peopleOf } from "./base/people";
+import DecksPage from "../DecksPage";
+import WatchPage from "../WatchPage";
+import { AccountEmail } from "../AccountEmail";
+import { NoticeStack } from "../NoticeStack";
+import { PageNoticesProvider, usePageNotices } from "../shell/PageNotices";
+import { resultWords } from "../lobbyView";
+import { peopleOf } from "../base/people";
 
 const json = (body: unknown, status = 200) =>
   Promise.resolve(

@@ -35,4 +35,4 @@ sentence.** All capitals are only for the 12 px labels.
   sentence. It leaves sentences, quoted words, a card's printed words and the game's players and cards alone.
 - `node ci/check-capitals.mjs` in CI's checks job reads every button, title, heading, column, menu choice and
   label of the pages. Notes, statuses and sentences are checked by eye.
-- `frontend/src/mainWords.test.ts` holds the rule; `typeScale.test.ts` holds "all capitals only on the 12 px labels".
+- `frontend/src/testing/mainWords.test.ts` holds the rule; `typeScale.test.ts` holds "all capitals only on the 12 px labels".

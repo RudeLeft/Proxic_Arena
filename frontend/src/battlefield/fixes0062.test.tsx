@@ -7,7 +7,7 @@
 
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { asColour } from "../test-css";
+import { asColour } from "../testing/test-css";
 import type { SnapshotCard, SnapshotPayment } from "../match";
 import { CastingCard, costPips } from "./CastingCard";
 import type { Box, Geometry } from "./layout";

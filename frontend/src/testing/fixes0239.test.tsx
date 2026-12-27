@@ -8,18 +8,18 @@ import { act, fireEvent, render } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("./auth", async (real) => ({
-  ...(await real<typeof import("./auth")>()),
+vi.mock("../auth", async (real) => ({
+  ...(await real<typeof import("../auth")>()),
   fetchAuthState: () => Promise.resolve({ status: "authenticated", user: { userId: "u-1" } }),
   login: () => Promise.resolve({ ok: true, user: { userId: "u-2" } }),
   logout: () => Promise.resolve(true),
 }));
 
-const { AuthProvider, useAuth } = await import("./AuthContext");
-const { clearLog, logLine, recentLines } = await import("./reportLog");
-const { EMPTY_LOBBY, reduceLobby } = await import("./lobby");
-const { useSigilPointing } = await import("./battlefield/SigilParts");
-const { arrowKeys } = await import("./ui/arrowKeys");
+const { AuthProvider, useAuth } = await import("../AuthContext");
+const { clearLog, logLine, recentLines } = await import("../reportLog");
+const { EMPTY_LOBBY, reduceLobby } = await import("../lobby");
+const { useSigilPointing } = await import("../battlefield/SigilParts");
+const { arrowKeys } = await import("../ui/arrowKeys");
 
 describe("F-0239-V · G20: the last game's chat goes with its game", () => {
   const line = { id: "l-1", from: { userId: "u-2", displayName: "Bob" }, text: "gg", sentAt: "" };

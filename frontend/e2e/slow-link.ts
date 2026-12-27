@@ -28,7 +28,7 @@ import type { BrowserContext, Page, WebSocketRoute } from "@playwright/test";
 import { connect, type Socket } from "node:net";
 import { randomBytes } from "node:crypto";
 import { constants as zlibConstants, inflateRawSync } from "node:zlib";
-import { WholeBoards } from "../src/test-boards";
+import { WholeBoards } from "../src/testing/test-boards";
 
 export type LinkOptions = {
   delayMs?: number;

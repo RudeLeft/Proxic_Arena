@@ -15,7 +15,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY } from "./lobby";
 import { forgetKept } from "./kept";
-import { wordsOf } from "./test-screen";
+import { wordsOf } from "./testing/test-screen";
 
 vi.mock("./shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: EMPTY_LOBBY, setLobby: () => {}, send: () => {} }),

@@ -29,7 +29,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { expectNearPx } from "../test-css";
+import { expectNearPx } from "../testing/test-css";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { reduceMatch, type MatchState } from "../match";
 import { FLIP_MS, HOLD_MS } from "./CastingCard";

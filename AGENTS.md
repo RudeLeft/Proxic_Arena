@@ -632,7 +632,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   `PICTURE_XL`, `inRail()` for the game column) and as `--pa-picture-*` in
   `styles.css`; code and stylesheets use those names, never a number. A
   new size needs the owner's approval and a spec. **Gate:**
-  `frontend/src/avatarSizes.test.ts` (F-0168-A) reads every file under
+  `frontend/src/testing/avatarSizes.test.ts` (F-0168-A) reads every file under
   `frontend/src` and fails on an `<Avatar>` or `<DeckIcon>` sized by a
   number, a face or deck icon `<img>` not sized by `--pa-picture-*`, a
   stylesheet rule sizing a picture any other way, or a picture rule with
@@ -1088,7 +1088,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   something its name; Inter is for everything read, counted or typed. Eight
   sizes, Regular and Semibold (Bold for life totals alone), capitals only for
   12 px labels, a sign neither font has drawn (`Sign.tsx`). The table is
-  `docs/standards/FONTS.md`. **Gate:** `frontend/src/typeScale.test.ts` and
+  `docs/standards/FONTS.md`. **Gate:** `frontend/src/testing/typeScale.test.ts` and
   `frontend/src/battlefield/look.test.ts`. _AUTO._
 - **UI-022 — MUST:** Capitalize the main words of what names a thing or does
   something (titles, buttons, menus, settings, labels), and only the first
@@ -1097,7 +1097,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   and a card's printed words stay as written. A game window's title and
   buttons go through `Titled`. The table is `docs/standards/CAPITALS.md`.
   **Gate:** `node ci/check-capitals.mjs` in CI's checks job, and
-  `frontend/src/mainWords.test.ts`. _AUTO._
+  `frontend/src/testing/mainWords.test.ts`. _AUTO._
 
 ---
 

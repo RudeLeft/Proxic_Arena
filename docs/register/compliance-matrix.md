@@ -342,7 +342,7 @@ One row per family and per entry of the component catalog (`/dev/catalog`, spec 
 | <a id="btn-peek"></a>`btn-peek` | yes | `frontend/src/battlefield/fixes0057.test.tsx`<br>`frontend/src/battlefield/layers.test.tsx` | Standard 2 item 3 | Decisions 37, 41 | spec 0057 | 2026-12-13 |  |
 | <a id="btn-close"></a>`btn-close` | yes | `frontend/src/battlefield/look.test.ts` | Standard 2 item 3 | Decisions 37, 41 | spec 0171 | 2026-12-13 |  |
 | <a id="btn-chat"></a>`btn-chat` | yes | `frontend/src/battlefield/fixes0234.test.tsx` | Standard 2 item 3 | Decisions 101, 102 | spec 0234 | 2026-12-18 |  |
-| <a id="btn-page"></a>`btn-page` | yes | `frontend/src/battlefield/fixes0234.test.tsx`<br>`frontend/src/oneStyle0132.test.ts` | Standard 2 items 3-4 | Decision 102 | spec 0234 | 2026-12-18 |  |
+| <a id="btn-page"></a>`btn-page` | yes | `frontend/src/battlefield/fixes0234.test.tsx`<br>`frontend/src/testing/oneStyle0132.test.ts` | Standard 2 items 3-4 | Decision 102 | spec 0234 | 2026-12-18 |  |
 
 ## Words
 

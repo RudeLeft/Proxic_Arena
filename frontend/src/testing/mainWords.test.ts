@@ -1,6 +1,6 @@
 // Spec 0290 -- the capitals standard's main words, from what a player reads.
 import { describe, expect, it } from "vitest";
-import { mainWords } from "./base/words";
+import { mainWords } from "../base/words";
 
 describe("a title or a button in main words", () => {
   it.each([

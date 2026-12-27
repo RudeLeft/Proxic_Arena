@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Hall } from "./hall";
 import { forgetKept } from "./kept";
 import { EMPTY_LOBBY, type LobbyState } from "./lobby";
-import { hallOf, qualifyingRow, rankedRow, recordOf } from "./test-hall";
+import { hallOf, qualifyingRow, rankedRow, recordOf } from "./testing/test-hall";
 
 const held: { lobby: LobbyState } = vi.hoisted(() => ({ lobby: {} as LobbyState }));
 vi.mock("./AuthContext", () => ({

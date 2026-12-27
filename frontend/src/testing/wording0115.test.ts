@@ -12,7 +12,7 @@ import {
   workerText,
   type AdminMatch,
   type PurgeCounts,
-} from "./admin";
+} from "../admin";
 
 const counts = (over: Partial<PurgeCounts> = {}): PurgeCounts => ({
   games: 0,

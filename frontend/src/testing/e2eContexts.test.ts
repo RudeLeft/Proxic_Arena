@@ -14,7 +14,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-const e2e = join(dirname(fileURLToPath(import.meta.url)), "..", "e2e");
+const e2e = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "e2e");
 
 /** The text of every `finally { ... }` block in [source]. */
 export function finallyBlocks(source: string): string {

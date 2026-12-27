@@ -13,7 +13,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { applyDelta, firstDifference, sameJson } from "./delta";
-import { DeltaStream, deltaOf } from "./test-boards";
+import { DeltaStream, deltaOf } from "./testing/test-boards";
 import { withHistory } from "./history";
 import {
   EMPTY_MATCH,

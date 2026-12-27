@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { EMPTY_MATCH, reduceMatch, type MatchState } from "./match";
 import { withHistory, type HeldHistory } from "./history";
-import { trimHistory, WholeBoards } from "./test-boards";
+import { trimHistory, WholeBoards } from "./testing/test-boards";
 
 type Raw = Record<string, unknown>;
 
