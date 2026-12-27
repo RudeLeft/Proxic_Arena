@@ -1,6 +1,6 @@
 # Phase 13 Exit Gate
 
-**Status: OPEN (2026-12-26).** 7 of the 13 lines hold. What is left is under "Still needed".
+**Status: OPEN (2026-12-26).** 8 of the 13 lines hold. What is left is under "Still needed".
 
 Phase 13 (`PHASE_13_DECK_BUILDER_LOCKED.md`, locked 2026-12-23, Decision 143): the Windows Deck Builder rebuilt as
 Arena's own Deck Builder page. Its work shipped in 1.123.0 to 1.138.0, specs 0268 to 0298 (`ROADMAP.md` has each one;
@@ -21,7 +21,7 @@ Arena's own Deck Builder page. Its work shipped in 1.123.0 to 1.138.0, specs 026
 | 8 | Loading | **Holds in part** | Below |
 | 9 | Nothing missing | **Holds** | `NOTHING_MISSING.md`, signed 2026-12-26 (Decision 171): 366 rules, 25 differences, each settled |
 | 10 | Retired | **Holds** | Specs 0291 and 0295: the link removed, ISO-002 retired, the papers say decks are made on the Deck Builder page |
-| 11 | CI green on main for the closing release, no re-runs | **Not yet** | The closing release's run |
+| 11 | CI green on main for the closing release, no re-runs | **Holds** | 1.138.0 (d963e552): run 52055527854, then main's run 52058299281, each green on its first try. Two earlier builds of 1.138.0 failed (52046540215, 52051069360); each was corrected, not run again |
 | 12 | The owner accepts | **Not yet** | |
 
 ## Line 8, plainly
