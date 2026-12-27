@@ -5,7 +5,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import net.barnflix.proxic.base.warnCoded
-import net.barnflix.proxic.match.GameRecords
+import net.barnflix.proxic.match.records.GameRecords
 import org.slf4j.LoggerFactory
 import java.io.File
 import java.io.OutputStream

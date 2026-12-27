@@ -2,6 +2,7 @@ package net.barnflix.proxic.start
 
 import net.barnflix.proxic.admin.update.RELEASES_LATEST_URL
 import net.barnflix.proxic.admin.update.ReleaseCheck
+import net.barnflix.proxic.match.records.GameRecords
 import net.barnflix.proxic.web.Limits
 
 /**
@@ -68,7 +69,7 @@ data class ServerConfig(
     private val databasePasswordValue: String? = null,
     val databaseUserValue: String? = null,
     /** PHASE_07 §7.56 — how many days a match's game record is kept. */
-    val matchRecordDays: Long = net.barnflix.proxic.match.GameRecords.DEFAULT_DAYS,
+    val matchRecordDays: Long = GameRecords.DEFAULT_DAYS,
     /** Spec 0054 — how long a room in the lobby may sit, in minutes. */
     val roomTimeouts: net.barnflix.proxic.room.RoomTimeouts =
         net.barnflix.proxic.room
@@ -176,9 +177,7 @@ data class ServerConfig(
     val pictureFloorGb: Long = net.barnflix.proxic.cards.PictureCopy.FLOOR_GB,
 ) {
     /** Where match game records live (§7.56). */
-    fun gameRecords(): net.barnflix.proxic.match.GameRecords =
-        net.barnflix.proxic.match
-            .GameRecords(dataRoot, java.time.Duration.ofDays(matchRecordDays))
+    fun gameRecords(): GameRecords = GameRecords(dataRoot, java.time.Duration.ofDays(matchRecordDays))
 
     val isProduction: Boolean get() = appEnv.equals("production", ignoreCase = true)
 
@@ -265,7 +264,7 @@ data class ServerConfig(
                 testDeltaCheck = getenv("PROXIC_TEST_DELTA_CHECK")?.toBooleanStrictOrNull() ?: false,
                 matchRecordDays =
                     getenv("PROXIC_MATCH_RECORD_DAYS")?.toLongOrNull()?.takeIf { it > 0 }
-                        ?: net.barnflix.proxic.match.GameRecords.DEFAULT_DAYS,
+                        ?: GameRecords.DEFAULT_DAYS,
                 roomTimeouts = roomTimeouts(getenv),
                 discord =
                     net.barnflix.proxic.discord.DiscordConfig

@@ -8,6 +8,7 @@ import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.findByName
+import net.barnflix.proxic.match.records.MatchRecords
 import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.slf4j.LoggerFactory
@@ -371,8 +372,7 @@ class RoomMaintenanceTest {
         }
         ageRoom(room.roomId, Duration.ofMinutes(150))
 
-        net.barnflix.proxic.match
-            .MatchRecords(database!!.dataSource())
+        MatchRecords(database!!.dataSource())
             .releaseRoom(room.roomId)
 
         assertEquals(0, maintenance(Recorder()).sweep())

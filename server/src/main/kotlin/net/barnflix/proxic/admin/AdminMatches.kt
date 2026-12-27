@@ -10,7 +10,7 @@ import io.ktor.server.response.respondFile
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import net.barnflix.proxic.hall.HallGame
-import net.barnflix.proxic.match.GameRecords
+import net.barnflix.proxic.match.records.GameRecords
 import net.barnflix.proxic.web.respondError
 import java.sql.Timestamp
 import java.time.Instant

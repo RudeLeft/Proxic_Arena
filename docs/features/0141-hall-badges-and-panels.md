@@ -155,7 +155,7 @@ logs and numbers are in the owner's git-ignored `local/notes/p0141/`.
 - Concession games earn none of the game badges (the walk counts played-out games only; Clean Sweep's
   "beaten" list too). Perfect Season and Dynasty follow the season's table, as Season Champion does (0135's
   rule: a season's place is not one game).
-- `match/GameNumbers.kt` (the 0136 tally, same stream): four new public counts per player -- turns with an
+- `match/records/GameNumbers.kt` (the 0136 tally, same stream): four new public counts per player -- turns with an
   attack (`combat.attackers`, the attacker's seat on the battlefield), the most creatures that died at once (a
   board's moves battlefield -> graveyard carrying `last`, which only a creature's move has; the game's figure,
   both rows), lands on the battlefield at the end and the most basic land types at once (a card's `types`

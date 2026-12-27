@@ -1,4 +1,4 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.records
 
 import net.barnflix.proxic.base.SweptFolder
 import net.barnflix.proxic.base.warnCoded

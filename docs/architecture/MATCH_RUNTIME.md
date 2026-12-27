@@ -114,7 +114,7 @@ alternate win, Forge's own reason (Felidar Sovereign, Laboratory
 Maniac). The server records `ENDED`, `result_summary`, `ended_at`
 and, since spec 0136, `loss_reason` (Forge's reason the loser lost) and
 one `match_player_numbers` row per player (the game's numbers, counted
-from one seat's boards by `match/GameNumbers.kt`; since spec 0141 also
+from one seat's boards by `match/records/GameNumbers.kt`; since spec 0141 also
 the turns each player attacked in, the most creatures that died at once, the
 lands on the battlefield at the end and the most basic land types at once,
 all public), in one transaction

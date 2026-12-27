@@ -32,7 +32,7 @@ import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
 import net.barnflix.proxic.match.LaunchResult
 import net.barnflix.proxic.match.MatchLauncher
-import net.barnflix.proxic.match.MatchRecords
+import net.barnflix.proxic.match.records.MatchRecords
 import net.barnflix.proxic.match.worker.GameOutcome
 import net.barnflix.proxic.module
 import net.barnflix.proxic.room.DeckCheck

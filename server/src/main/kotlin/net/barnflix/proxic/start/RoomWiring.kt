@@ -7,6 +7,7 @@ import io.ktor.server.routing.application
 import net.barnflix.proxic.admin.update.UpdateWaiting
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.base.warnCoded
+import net.barnflix.proxic.match.records.GameRecords
 
 // Wiring for spec 0054's idle-room sweep. Split from Application.kt, which
 // detekt counts by function; it is the same kind of code as the rest of
@@ -58,7 +59,7 @@ internal fun Route.startRoomMaintenance(
  * fails is logged and tried again in an hour, and stops nothing else.
  */
 internal fun sweepGameFiles(
-    records: net.barnflix.proxic.match.GameRecords,
+    records: GameRecords,
     log: org.slf4j.Logger,
     played: (java.util.UUID) -> Boolean,
     now: java.time.Instant = java.time.Instant.now(),

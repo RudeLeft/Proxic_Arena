@@ -12,7 +12,7 @@ import net.barnflix.proxic.findByName
 import net.barnflix.proxic.lobby.finishedRecords
 import net.barnflix.proxic.match.LaunchResult
 import net.barnflix.proxic.match.MatchLauncher
-import net.barnflix.proxic.match.MatchRecords
+import net.barnflix.proxic.match.records.MatchRecords
 import net.barnflix.proxic.match.worker.GameOutcome
 import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue

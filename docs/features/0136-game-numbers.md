@@ -27,7 +27,7 @@ In:
    (`MATCH_SNAPSHOT`, through `MatchDecisions`), each with the life changes since the last one
    (`LifeChanges.java`: damage, loss, gain, poison, with the source and whether it was combat), each
    player's life, mulligans and this turn's spells, and the zone moves. A small per-game tally
-   (`match/GameNumbers.kt`) counts, **once per change**, for each player:
+   (`match/records/GameNumbers.kt`) counts, **once per change**, for each player:
    - damage dealt to the opponent, by a source that player controlled;
    - the most damage in one turn;
    - highest life and lowest life;
@@ -119,7 +119,7 @@ git-ignored `local/notes/p0136/`.
 
 ### The tally (SOURCE, RUN)
 
-- `match/GameNumbers.kt` `GameNumbers`, one per match (`LiveMatch.numbers`), fed in
+- `match/records/GameNumbers.kt` `GameNumbers`, one per match (`LiveMatch.numbers`), fed in
   `MatchDecisions.handle` after each seat's board is on its way (inside `runCatching`: it can never stop
   the pump). It reads the board the server has already parsed; nothing is parsed twice.
 - **The stream: the lowest participant seat's own boards (seat 1 in a two-player game), not the public

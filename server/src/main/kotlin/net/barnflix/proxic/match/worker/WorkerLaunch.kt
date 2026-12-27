@@ -1,7 +1,7 @@
 package net.barnflix.proxic.match.worker
 
 import net.barnflix.proxic.base.warnCoded
-import net.barnflix.proxic.match.GameRecords
+import net.barnflix.proxic.match.records.GameRecords
 import net.barnflix.proxic.start.ServerConfig
 import java.io.File
 import java.util.UUID

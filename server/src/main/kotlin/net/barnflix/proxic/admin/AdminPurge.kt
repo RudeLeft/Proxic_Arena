@@ -3,7 +3,7 @@ package net.barnflix.proxic.admin
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.auth.accounts.LastSeen
 import net.barnflix.proxic.base.inTransaction
-import net.barnflix.proxic.match.GameRecords
+import net.barnflix.proxic.match.records.GameRecords
 import java.io.File
 import java.sql.Connection
 import java.time.Instant

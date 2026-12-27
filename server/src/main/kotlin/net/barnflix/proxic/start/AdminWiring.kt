@@ -2,6 +2,7 @@ package net.barnflix.proxic.start
 
 import net.barnflix.proxic.auth.accounts.Renames
 import net.barnflix.proxic.base.Database
+import net.barnflix.proxic.match.records.MatchStore
 
 // Wiring for PHASE_07 §7.67's Admin API and the sign-in records it
 // reads. Split from Application.kt, which detekt counts by function;
@@ -17,8 +18,7 @@ internal fun adminServices(
     val adminRooms =
         net.barnflix.proxic.admin.AdminRooms(
             parts.rooms,
-            net.barnflix.proxic.match
-                .MatchStore(database.dataSource()),
+            MatchStore(database.dataSource()),
             parts.runtime,
             parts.lobby,
         )

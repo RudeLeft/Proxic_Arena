@@ -28,6 +28,7 @@ import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
+import net.barnflix.proxic.match.records.GameRecord
 import net.barnflix.proxic.module
 import net.barnflix.proxic.room.RoomService
 import net.barnflix.proxic.start.ServerConfig
@@ -534,7 +535,7 @@ class AdminApiTest {
             application { module(config()) }
             val matchId = UUID.randomUUID()
             val record =
-                net.barnflix.proxic.match.GameRecord.open(
+                GameRecord.open(
                     config().gameRecords(),
                     matchId,
                     org.slf4j.LoggerFactory.getLogger("test"),

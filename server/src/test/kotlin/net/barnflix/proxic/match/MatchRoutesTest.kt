@@ -42,6 +42,7 @@ import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.depot.DeckSharing
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.findByName
+import net.barnflix.proxic.match.records.MatchStore
 import net.barnflix.proxic.module
 import net.barnflix.proxic.room.DeckCheck
 import net.barnflix.proxic.room.DeckVerdict

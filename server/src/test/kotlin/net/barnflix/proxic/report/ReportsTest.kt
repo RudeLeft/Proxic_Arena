@@ -10,7 +10,7 @@ import net.barnflix.proxic.auth.accounts.User
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.base.FailingDataSource
 import net.barnflix.proxic.createUser
-import net.barnflix.proxic.match.GameRecords
+import net.barnflix.proxic.match.records.GameRecords
 import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory

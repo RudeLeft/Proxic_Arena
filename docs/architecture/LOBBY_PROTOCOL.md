@@ -378,7 +378,7 @@ records (`damage-game` and `damage-turn`, whose `detail` is the opponent's
 id; `highest-life`, `life-gained`, `spells-turn`, `biggest-army`, whose
 `detail` is the deck's name; `closest-call`, whose `detail` is the beaten
 player's id), counted from each game's numbers (`match_player_numbers`,
-`match/GameNumbers.kt`), read in the same query as the games. Games from
+`match/records/GameNumbers.kt`), read in the same query as the games. Games from
 before 0136 have no numbers, so these start empty. Nothing new is sent
 during a game.
 Since spec 0141 there are 17 more badge keys, 48 in all, 12 in each tier

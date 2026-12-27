@@ -31,8 +31,8 @@ import net.barnflix.proxic.match.LiveMatch
 import net.barnflix.proxic.match.Match
 import net.barnflix.proxic.match.MatchAnnouncer
 import net.barnflix.proxic.match.MatchEndings
-import net.barnflix.proxic.match.MatchRecords
 import net.barnflix.proxic.match.MatchStatus
+import net.barnflix.proxic.match.records.MatchRecords
 import net.barnflix.proxic.match.worker.GameOutcome
 import net.barnflix.proxic.match.worker.MatchWorker
 import net.barnflix.proxic.module

@@ -39,13 +39,13 @@ import net.barnflix.proxic.lobby.LobbyHub
 import net.barnflix.proxic.lobby.LobbyService
 import net.barnflix.proxic.lobby.StandingsSource
 import net.barnflix.proxic.match.MatchLauncher
-import net.barnflix.proxic.match.MatchRecovery
 import net.barnflix.proxic.match.MatchRuntime
-import net.barnflix.proxic.match.MatchStore
 import net.barnflix.proxic.match.TestDeals
 import net.barnflix.proxic.match.board.matchHubFor
 import net.barnflix.proxic.match.matchRoutes
 import net.barnflix.proxic.match.matchSocket
+import net.barnflix.proxic.match.records.MatchRecovery
+import net.barnflix.proxic.match.records.MatchStore
 import net.barnflix.proxic.match.spectatableRoom
 import net.barnflix.proxic.match.testDealRoute
 import net.barnflix.proxic.report.Reports

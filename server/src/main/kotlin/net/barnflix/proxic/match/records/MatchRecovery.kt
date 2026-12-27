@@ -1,4 +1,4 @@
-package net.barnflix.proxic.match
+package net.barnflix.proxic.match.records
 
 import net.barnflix.proxic.base.errorCoded
 import net.barnflix.proxic.base.inTransaction

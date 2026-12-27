@@ -12,6 +12,7 @@ import io.ktor.server.routing.route
 import net.barnflix.proxic.base.LogContext
 import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.deck.pictures.ArtStore
+import net.barnflix.proxic.match.records.MatchStore
 import net.barnflix.proxic.start.PRINCIPAL_KEY
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
