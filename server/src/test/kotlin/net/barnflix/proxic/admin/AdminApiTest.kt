@@ -180,6 +180,18 @@ class AdminApiTest {
         }
 
     @Test
+    fun `a purge request that cannot be read is refused, not a server error`() =
+        testApplication {
+            application { module(config()) }
+            val admin = session("RudeLeft")
+            for (path in listOf("purge", "purge/preview", "belt/reset")) {
+                val answer = call(admin, "POST", "/api/admin/$path", "not json")
+                assertEquals(HttpStatusCode.BadRequest, answer.status, path)
+                assertTrue("INVALID_REQUEST" in answer.bodyAsText(), path)
+            }
+        }
+
+    @Test
     fun `the last active administrator cannot be disabled or demoted, by themselves either`() =
         testApplication {
             application { module(config()) }

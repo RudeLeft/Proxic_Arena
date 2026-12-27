@@ -60,7 +60,7 @@ fun Route.adminPurgeRoutes(admin: AdminServices) {
     }
     post("/belt/reset") {
         val by = call.asAdmin(admin) ?: return@post
-        val request = call.receive<PurgeRequest>()
+        val request = call.purgeRequest() ?: return@post
         if (request.confirm != "RESET") return@post call.refuse("TYPE_TO_CONFIRM", "Type RESET to reset the Belt.")
         val at = desk.belt.reset(by.user.userId)
         admin.records.actions.record(by.user.userId, by.user.email, AdminAction.BELT_RESET, "belt", "at=$at")
@@ -70,12 +70,12 @@ fun Route.adminPurgeRoutes(admin: AdminServices) {
     }
     post("/purge/preview") {
         call.asAdmin(admin) ?: return@post
-        val scope = call.scopeOf(desk, call.receive()) ?: return@post
+        val scope = call.scopeOf(desk, call.purgeRequest() ?: return@post) ?: return@post
         call.respond(desk.purge.preview(scope))
     }
     post("/purge") {
         val by = call.asAdmin(admin) ?: return@post
-        val request = call.receive<PurgeRequest>()
+        val request = call.purgeRequest() ?: return@post
         val scope = call.scopeOf(desk, request) ?: return@post
         if (request.confirm != "PURGE") return@post call.refuse("TYPE_TO_CONFIRM", "Type PURGE to delete.")
         if (scope == PurgeScope.Everything) {
@@ -98,6 +98,11 @@ fun Route.adminPurgeRoutes(admin: AdminServices) {
         call.respond(done)
     }
 }
+
+/** The request's body; answered here, and null, when it can't be read. */
+private suspend fun ApplicationCall.purgeRequest(): PurgeRequest? =
+    runCatching { receive<PurgeRequest>() }.getOrNull()
+        ?: null.also { respondError(HttpStatusCode.BadRequest, "INVALID_REQUEST", "That request could not be read.") }
 
 private fun beltView(desk: AdminRecordsDesk): AdminBeltView {
     val belt = desk.hall.hall().belt(Instant.now())
