@@ -24,7 +24,6 @@ test("a real match leaves a record of every question, answer and refusal, for th
   browser,
 }) => {
   test.skip(!pkg, "no deck package available");
-  test.setTimeout(600_000);
   const host = await (await browser.newContext()).newPage();
   await signIn(host);
   await clearEverything(host);
@@ -50,15 +49,23 @@ test("a real match leaves a record of every question, answer and refusal, for th
       .first()
       .click({ timeout: 10_000 });
 
-    // And one answer the server must refuse: to a question that does not exist.
+    // And one answer the server must refuse: to a question that does not exist. The socket is
+    // closed once the server has said no.
     await guest.evaluate(async (id) => {
       const scheme = location.protocol === "https:" ? "wss" : "ws";
       const socket = new WebSocket(`${scheme}://${location.host}/ws/matches/${id}`);
       await new Promise<void>((resolve) => socket.addEventListener("open", () => resolve()));
+      const refused = new Promise<void>((resolve, reject) => {
+        setTimeout(() => reject(new Error("the server did not refuse the answer in 30 s")), 30_000);
+        socket.addEventListener("message", (event) => {
+          const said = String(event.data);
+          if (said.includes('"DECISION_REFUSED"') && said.includes("987654321")) resolve();
+        });
+      });
       socket.send(
         JSON.stringify({ type: "DECISION_RESPONSE", decisionId: 987654321, actionId: null }),
       );
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      await refused;
       socket.close();
     }, matchId);
 

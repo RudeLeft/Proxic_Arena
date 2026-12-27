@@ -135,7 +135,6 @@
   "match-private-attack.spec.ts": 900000,
   "match-quiet-windows.spec.ts": 1200000,
   "match-reading-card.spec.ts": 900000,
-  "match-record.spec.ts": 600000,
   "match-report.spec.ts": 600000,
   "match-screens.spec.ts": 600000,
   "match-small-fixes.spec.ts": 1200000,
