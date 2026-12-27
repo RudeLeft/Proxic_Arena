@@ -120,7 +120,7 @@ they are in `local/notes/canvases/`.
 | Canvas 93 | v1 | `canvas-93-wider-columns/index.html` | Wider filters and deck columns on the Deck Builder (spec 0297) | Decision 172 |
 | Canvas 94 | v1 | `canvas-94-tidy-up/index.html` | Tidy-up and standards check 9: faults, words, looks, 8 formats, code (spec 0298) | Decision 173 |
 | Canvas 95 | v1 | `canvas-95-hall-pilot/index.html` | The Hall of Champions, Phase 15 pilot: 16 faults, trophies, a quiet Belt, badges, leaderboard, code (spec 0299) | Decision 176 |
-| Canvas 96 | v1 | `canvas-96-shared-pages/index.html` | The shared pages, Phase 15: buttons while reconnecting, a deck that will not open (spec 0300) | Withdrawn: earlier specs answer both |
+| Canvas 96 | v1 | `canvas-96-shared-pages/index.html` | The shared pages, Phase 15: buttons while reconnecting, a deck that will not open (spec 0300) | Withdrawn: Phase 15 changes neither (Decision 178) |
 
 *(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
 stopped at Canvas 49.)*

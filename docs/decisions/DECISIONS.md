@@ -7,7 +7,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 178; Canvas 97 (`docs/decisions/CANVAS_INDEX.md`); spec 0301 (`ROADMAP.md`).
+**Next free numbers:** Decision 179; Canvas 97 (`docs/decisions/CANVAS_INDEX.md`); spec 0301 (`ROADMAP.md`).
 
 ---
 
@@ -850,3 +850,13 @@ Spec 0299.
   Past hand-overs may therefore read differently after it. This replaces Decision 176's line that the owner is shown any
   change first.
 - **The audit's private working notes** stay on the owner's PC only, with no backup ("yes, keep it on this PC only").
+
+## Decision 178 — Phase 15 reorganizes; it does not change standards or how the app works
+
+**Owner, 2026-12-27, in chat:** "phase 15 is a reorganization of the code, folders, documents, looking for security issues it
+shouldn't change standards or how the app works since we have already done most of that in the phases".
+
+- A fault is fixed without asking only when the app fails at what it already promises (something lost, stuck, wrong or untrue).
+- Words, looks, flow and standards stay. An idea to change one is listed, not built.
+- Before any question, the phase papers, specs, decisions and standards are searched for the answer.
+- The Hall's choices (Decision 176) were the owner's own and stand.

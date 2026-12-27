@@ -5,9 +5,9 @@ page files directly in `frontend/src`.
 
 **Rules:** Presentation only -- saving, words and state of the pages; no Magic rule changes.
 
-This spec fixes clear faults, dead code, duplicates and false comments. Splitting the large files comes after it, on its
-own. Where a finding had more than one answer, the rule already made
-elsewhere is followed (section D); nothing here needed a new choice.
+Phase 15 reorganizes; it does not change standards or how the app works (Decision 178). So this spec only makes the pages do
+what they already promise: nothing lost, stuck, wrong or untrue. Dead code, duplicates and false comments go with it.
+Words, looks and flow stay as they are. Splitting the large files comes after it, on its own.
 
 ## A. Deck Builder and Deck Depot
 
@@ -33,19 +33,15 @@ elsewhere is followed (section D); nothing here needed a new choice.
 ## C. Admin, notices and the rest
 
 1. A typed confirmation counts only for what it was typed for. "Copied" is said only of the link in the clipboard.
-2. An older answer never replaces a newer state in Admin; counts and colors agree with what they count.
-3. Notices know their kind; they do not guess it from their words. Target hints follow the card's own count.
+2. An older answer never replaces a newer state in Admin; counts agree with what they count.
+3. Notices know their kind; they do not guess it from their words. A target hint that is wrong today is right.
 4. The page never reloads for ever, and the Sounds switch works, when the browser keeps nothing.
 
-## D. Settled by earlier choices
+## D. Left as they are
 
-| What | Follows |
-|---|---|
-| Lobby and chat buttons are off while reconnecting; an edited message keeps its words | the act button (spec 0120) and the chat's Send |
-| In Deck Depot, a deck that will not open leaves the open one on screen and says so | spec 0137's message for the same failure |
-| A deck line's buttons show on keyboard focus too | TEST-014 |
-| "Choose", not "Pick"; counts as digits in target hints | the word standard, spec 0232 |
-| "Stopped by an administrator" for a stopped picture copy | said to every administrator, so never "You" |
+Found, and not changed, since they would change how the app looks, reads or works: lobby buttons while reconnecting; an open
+deck closing when another will not open; a deck line's buttons on keyboard focus; "Pick" and "Choose"; counts as words or
+digits in target hints; "You stopped it" for a stopped picture copy; the engine state's two colors; phone styles.
 
 ## What proves it
 
