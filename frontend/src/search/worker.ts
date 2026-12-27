@@ -5,10 +5,11 @@
 // count and suggestion off the page's thread. A search that a newer one
 // replaces before it starts is never run: only the latest is answered.
 
-import { CONTENT_KEYS, SearchIndex } from "./engine";
-import { DEFAULT_CRITERIA, SEARCH_FILE_FORMAT, type SearchFile } from "./types";
+import { CONTENT_KEYS } from "./choices";
+import { SearchIndex } from "./engine";
+import { DEFAULT_CRITERIA, SEARCH_FILE_FORMAT, type PagePrinting, type SearchFile } from "./types";
 import { countValues, passes } from "./columns";
-import type { PagePrinting, WorkerAnswer, WorkerAsk } from "./protocol";
+import type { WorkerAnswer, WorkerAsk } from "./protocol";
 
 declare const self: DedicatedWorkerGlobalScope;
 

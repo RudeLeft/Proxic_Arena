@@ -158,3 +158,26 @@ export function castInteger(value: string): number {
   const match = /^\s*[-+]?\d+/.exec(value);
   return match ? Number(match[0]) : 0;
 }
+
+/** SQLite's LIKE / COLLATE NOCASE fold: A-Z only. */
+export function asciiLower(text: string): string {
+  return text.replace(/[A-Z]/g, (c) => c.toLowerCase());
+}
+
+/** `name COLLATE NOCASE` / SQLite BINARY order. */
+export function binary(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/** Python's sorted(key=str.casefold). */
+export function byCaseFold(a: string, b: string): number {
+  return binary(caseFold(a), caseFold(b));
+}
+
+export function sortedUnique(values: readonly string[]): string[] {
+  return [...new Set(values)].sort(binary);
+}
+
+export function clean(values: readonly string[]): string[] {
+  return values.map((value) => value.trim()).filter((value) => value !== "");
+}

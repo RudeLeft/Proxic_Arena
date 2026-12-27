@@ -37,9 +37,16 @@ import { Problem } from "./BuilderDeckLines";
 import { LoadFailed } from "../ui/LoadState";
 import { keepColumns, keptColumns, STARTING, type ListColumn } from "./listColumns";
 import type { ColumnKey, HeadingFilters } from "../search/columns";
-import { SearchClient, type Answer, type PagePrinting, type Sort } from "../search/client";
+import { SearchClient } from "../search/client";
+import type { Answer, Sort } from "../search/protocol";
 import { fitting, keepSearch, keptSearch } from "../search/picks";
-import { DEFAULT_CRITERIA, inFormat, type Context, type Criteria } from "../search/types";
+import {
+  DEFAULT_CRITERIA,
+  inFormat,
+  type Context,
+  type Criteria,
+  type PagePrinting,
+} from "../search/types";
 import {
   copyWorkingDeck,
   deleteWorkingDeck,

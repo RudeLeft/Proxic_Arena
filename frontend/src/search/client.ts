@@ -2,19 +2,9 @@
 // for searches. Each answer belongs to the newest search asked: an older one
 // still on its way is dropped, so the counts on screen are never a pick behind.
 
-import type {
-  Answer,
-  CardFacts,
-  PagePrinting,
-  Ready,
-  Sort,
-  WorkerAnswer,
-  WorkerAsk,
-} from "./protocol";
+import type { Answer, Ready, Sort, WorkerAnswer, WorkerAsk } from "./protocol";
 import type { ColumnKey, HeadingFilters, ValueCount } from "./columns";
-import type { Context, Criteria } from "./types";
-
-export type { Answer, CardFacts, PagePrinting, Ready, Sort };
+import type { CardFacts, Context, Criteria, PagePrinting } from "./types";
 
 /** The status of a search a newer one replaced. */
 const REPLACED = -1;

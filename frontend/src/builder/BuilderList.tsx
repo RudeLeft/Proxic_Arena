@@ -25,7 +25,8 @@ import {
   WIDEST,
   type ListColumn,
 } from "./listColumns";
-import type { PagePrinting, Sort } from "../search/client";
+import type { Sort } from "../search/protocol";
+import type { PagePrinting } from "../search/types";
 import type {
   ColumnKey,
   HeadingFilter as Filter,

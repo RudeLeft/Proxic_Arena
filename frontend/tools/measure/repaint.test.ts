@@ -13,13 +13,12 @@ import {
 } from "./repaint";
 
 /** A layer at (x, y) on screen, w x h, unrotated, with [rects] invalidated in its own space. */
-function layer(x: number, y: number, w: number, h: number, rects: number[][] = [], mem = 0): Layer {
+function layer(x: number, y: number, w: number, h: number, rects: number[][] = []): Layer {
   return {
     layer_id: x * 10_000 + y,
     bounds: { width: w, height: h },
     layer_quad: [x, y, x + w, y, x + w, y + h, x, y + h],
     draws_content: 1,
-    gpu_memory_usage: mem,
     annotated_invalidation_rects: rects.map((r) => ({
       client: "LayoutBlockFlow (positioned) DIV class='bf-slot bf-moving'",
       geometry_rect: r,

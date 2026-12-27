@@ -65,7 +65,6 @@ export interface Layer {
   bounds?: { width: number; height: number };
   layer_quad?: number[];
   draws_content?: number | boolean;
-  gpu_memory_usage?: number;
   annotated_invalidation_rects?: { client: string; geometry_rect: number[]; reason: string }[];
 }
 

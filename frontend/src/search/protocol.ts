@@ -4,10 +4,7 @@
 // scrolls (only what is on screen is drawn).
 
 import type { ColumnKey, HeadingFilters, ValueCount } from "./columns";
-import type { CardFacts, PagePrinting } from "./engine";
-import type { Context, Criteria, Vocabulary } from "./types";
-
-export type { CardFacts, PagePrinting };
+import type { CardFacts, Context, Criteria, PagePrinting, Vocabulary } from "./types";
 
 export interface Sort {
   column: ColumnKey;

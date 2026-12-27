@@ -36,7 +36,8 @@ import { CompareMark } from "./CompareMark";
 import { filterWords } from "./listColumns";
 import { pictureOf } from "./printingPick";
 import { CardPicture } from "../cards/cardPicture";
-import type { PagePrinting, SearchClient } from "../search/client";
+import type { SearchClient } from "../search/client";
+import type { PagePrinting } from "../search/types";
 import type { ColumnKey } from "../search/columns";
 import { counted, thousands } from "../base/words";
 

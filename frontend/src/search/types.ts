@@ -254,3 +254,36 @@ export interface Vocabulary {
   /** [key, name] of every format with a card that can be played in it */
   formats: [string, string][];
 }
+
+/** Spec 0277 -- what the deck stats read of a card: masks are COLOR_BITS (W 1, U 2, B 4, R 8, G 16, C 32). */
+export interface CardFacts {
+  name: string;
+  typeLine: string;
+  manaCost: string;
+  cmc: number;
+  identity: number;
+  produced: number;
+}
+
+/** One printing as Pictures and List show it. */
+export interface PagePrinting {
+  id: string;
+  name: string;
+  set: string;
+  setName: string | null;
+  number: string;
+  year: string;
+  playable: boolean;
+  manaCost: string;
+  typeLine: string;
+  /** The rules text as the file holds it: folded for searching, never shown. */
+  foldedRules: string;
+  cmc: number;
+  /** Of either face, as letters in the order W U B R G. */
+  colors: string;
+  keywords: string[];
+  power: string | null;
+  toughness: string | null;
+  rarity: string | null;
+  layout: string | null;
+}

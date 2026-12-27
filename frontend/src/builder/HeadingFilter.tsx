@@ -12,7 +12,7 @@ import {
   type HeadingFilter as Filter,
   type ValueCount,
 } from "../search/columns";
-import type { Sort } from "../search/client";
+import type { Sort } from "../search/protocol";
 import { TickMark } from "./TickMark";
 import { Under } from "./Under";
 import { thousands } from "../base/words";

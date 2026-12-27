@@ -4,8 +4,8 @@
 // a part of the text, the others ticked values. The filters work on the
 // results already found, after Search (the Windows app's table filters).
 
-import { castReal, foldSearchText, normalizeRulesText } from "./semantics";
-import type { PagePrinting } from "./engine";
+import { castReal, foldSearchText, globNumeric, normalizeRulesText } from "./semantics";
+import type { PagePrinting } from "./types";
 
 export type ColumnKey =
   | "cost"
@@ -55,7 +55,7 @@ export const rarityRank = (rarity: string | null) => {
 function numberOf(row: PagePrinting, column: ColumnKey): number | null {
   if (column === "cmc") return row.cmc;
   const raw = column === "year" ? row.year : column === "power" ? row.power : row.toughness;
-  return raw && /^[\d.-]+$/.test(raw) ? castReal(raw) : null;
+  return globNumeric(raw) ? castReal(raw!) : null;
 }
 
 /** The values a ticked column can keep this row by: an ability each, otherwise one ("" for none). */
