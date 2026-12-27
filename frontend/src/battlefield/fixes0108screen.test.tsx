@@ -15,7 +15,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_LOBBY, type MatchView } from "../lobby";
+import { EMPTY_LOBBY, type MatchView } from "../lobby/lobby";
 import { reduceMatch, type MatchState } from "../match/match";
 
 const socket = vi.hoisted(() => ({

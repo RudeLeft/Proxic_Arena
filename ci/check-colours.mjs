@@ -513,7 +513,7 @@ function selfTest() {
     }
     // Spec 0262 (B-04): a page component is read; (B-05) a name nothing draws fails.
     cases += 1;
-    if (!scope.includes("frontend/src/LobbyVoice.tsx")) {
+    if (!scope.includes("frontend/src/lobby/LobbyVoice.tsx")) {
         console.error("self-test: the page component LobbyVoice.tsx is not read");
         process.exit(1);
     }

@@ -22,7 +22,7 @@ import { geometry, type Geometry } from "../layout";
 import { sigilH } from "../SigilParts";
 import { ControlNotes } from "../ControlNote";
 import { LobbyConnectionContext } from "../../shell/LobbyConnection";
-import { EMPTY_LOBBY } from "../../lobby";
+import { EMPTY_LOBBY } from "../../lobby/lobby";
 import { uiScaleFor, uiScaleStyle } from "../uiScale";
 
 /** The three screens the top bar draws at (UI-006: 1920 x 1080 and above). */

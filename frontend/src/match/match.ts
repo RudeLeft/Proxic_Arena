@@ -24,7 +24,7 @@ import { onPageBack, pageIsLeaving } from "../shell/pageLife";
 import { asText, asTexts } from "../base/read";
 import { otherProtocol } from "../base/protocol";
 import { serverIsNewer } from "../shell/updateReload";
-import { asOutcome, type MatchOutcome } from "../lobby";
+import { asOutcome, type MatchOutcome } from "../lobby/lobby";
 import { COLOUR_WORDS, countWords } from "../base/words";
 import { withHistory, type HeldHistory } from "./history";
 import { applyDelta, DeltaError, firstDifference } from "./delta";

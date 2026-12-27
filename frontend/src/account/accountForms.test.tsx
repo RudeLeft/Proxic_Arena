@@ -9,7 +9,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthProvider, useAuth } from "./AuthContext";
 import { endEarly } from "../early/early";
-import { EMPTY_LOBBY } from "../lobby";
+import { EMPTY_LOBBY } from "../lobby/lobby";
 
 vi.mock("../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: EMPTY_LOBBY, setLobby: () => {}, send: () => {} }),

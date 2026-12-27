@@ -33,8 +33,14 @@ import {
   type BuiltChunk,
 } from "./earlyPages";
 import { COMMON_SYMBOLS, commonPictures, symbolUrl } from "../battlefield/manaPictures";
-import { EMPTY_LOBBY, connectLobby, reduceLobby, type LobbyState, type RoomView } from "../lobby";
-import { avatarOf } from "../lobbyView";
+import {
+  EMPTY_LOBBY,
+  connectLobby,
+  reduceLobby,
+  type LobbyState,
+  type RoomView,
+} from "../lobby/lobby";
+import { avatarOf } from "../lobby/lobbyView";
 import type { AuthUser } from "../account/auth";
 
 class FakeSocket extends EventTarget {
@@ -464,7 +470,12 @@ describe("the build's list of each page's files", () => {
     ];
     const built = earlyFilesOf(chunks);
     const of = (path: string) => (built.pages[path] ?? []).map((i) => built.files[i]);
-    expect(of("/play")).toEqual(["shell/Shell.tsx.js", "shell.css", "deep.js", "LobbyPage.tsx.js"]);
+    expect(of("/play")).toEqual([
+      "shell/Shell.tsx.js",
+      "shell.css",
+      "deep.js",
+      "lobby/LobbyPage.tsx.js",
+    ]);
     expect(of("/status")).toEqual([]);
     expect(new Set(built.files).size).toBe(built.files.length);
     expect(built.files).not.toContain("entry.js");

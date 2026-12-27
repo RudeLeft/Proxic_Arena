@@ -16,7 +16,7 @@
 // Animation (A-00: a click hurries it); with reduce motion nothing moves and
 // the end states simply show, then the banner.
 
-import type { MatchOutcome } from "../lobby";
+import type { MatchOutcome } from "../lobby/lobby";
 import type { Snapshot } from "../match/match";
 import { poisonOf } from "./plateMarks";
 import { paced } from "./motion";

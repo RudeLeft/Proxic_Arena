@@ -16,7 +16,7 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import DecksPage, { FIND_FROM, shownBands } from "./DecksPage";
 import type { DeckDetail, DeckEntryView, DeckSummary } from "./decks";
-import { EMPTY_LOBBY } from "../lobby";
+import { EMPTY_LOBBY } from "../lobby/lobby";
 import { forgetKept } from "../early/kept";
 import { symbolUrl } from "../battlefield/manaPictures";
 

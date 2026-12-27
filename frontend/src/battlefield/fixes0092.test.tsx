@@ -13,7 +13,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { withLookTokens } from "./lookTokens";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_LOBBY, type MatchView } from "../lobby";
+import { EMPTY_LOBBY, type MatchView } from "../lobby/lobby";
 import { reduceMatch, type MatchState } from "../match/match";
 import { Board, type BoardCard } from "./Board";
 import { ZZ_GAP_MS, ZZ_LOOP_MS, ZZ_SYNC_AT } from "./breathMotion";

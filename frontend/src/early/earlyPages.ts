@@ -110,7 +110,7 @@ const none = () => [];
 export const EARLY_PAGES: readonly EarlyPage[] = [
   {
     path: "/play",
-    modules: [SHELL, "LobbyPage.tsx"],
+    modules: [SHELL, "lobby/LobbyPage.tsx"],
     shell: true,
     // LobbyPage's first effect: the room and the match a refresh lands back
     // in (§5.119, §6.114), and the deck list.

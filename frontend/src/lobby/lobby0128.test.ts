@@ -5,7 +5,7 @@
 // seat; the page words it by the code (PROTO-006).
 
 import { describe, expect, it } from "vitest";
-import { lobbyNoticeOf } from "./shell/notices";
+import { lobbyNoticeOf } from "../shell/notices";
 import { EMPTY_LOBBY, reduceLobby, type LobbyState } from "./lobby";
 
 const seats = [

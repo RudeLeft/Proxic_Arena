@@ -9,7 +9,7 @@
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_LOBBY, type MatchView } from "../lobby";
+import { EMPTY_LOBBY, type MatchView } from "../lobby/lobby";
 import { reduceMatch, type MatchState } from "../match/match";
 import { NoticeStack } from "../shell/NoticeStack";
 import { type Notice } from "../shell/notices";

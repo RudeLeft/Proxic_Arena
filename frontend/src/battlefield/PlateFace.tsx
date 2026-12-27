@@ -6,8 +6,8 @@
 import type { ReactNode } from "react";
 import { Avatar } from "../ui/avatars";
 import { BeltMark } from "../hall/BeltMark";
-import type { LobbyState } from "../lobby";
-import { avatarOf, holdsBelt, rankOf, type Rank } from "../lobbyView";
+import type { LobbyState } from "../lobby/lobby";
+import { avatarOf, holdsBelt, rankOf, type Rank } from "../lobby/lobbyView";
 import { PICTURE_L, PICTURE_M, inRail } from "../ui/pictureSizes";
 import { PlateNote, usePointing } from "./PlateRows";
 

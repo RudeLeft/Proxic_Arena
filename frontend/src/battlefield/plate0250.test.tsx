@@ -11,7 +11,7 @@ import { act, fireEvent, render } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_LOBBY, type MatchView } from "../lobby";
+import { EMPTY_LOBBY, type MatchView } from "../lobby/lobby";
 import { asPlayerStates, reduceMatch, type MatchState, type PlayerState } from "../match/match";
 import { endLifeSteps } from "./lifeTicks";
 import { plateNotePlace } from "./ControlNote";

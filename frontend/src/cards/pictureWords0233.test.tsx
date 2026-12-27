@@ -21,7 +21,7 @@ import { CardPicture, CardWords } from "./cardPicture";
 import { CardZoom } from "./CardZoom";
 import DecksPage from "../depot/DecksPage";
 import type { DeckDetail, DeckEntryView } from "../depot/decks";
-import { EMPTY_LOBBY } from "../lobby";
+import { EMPTY_LOBBY } from "../lobby/lobby";
 import { forgetKept } from "../early/kept";
 import { symbolUrl } from "../battlefield/manaPictures";
 

@@ -28,8 +28,8 @@ const ALLOWED_NOTE = `<span className="pa-panel-note pa-chat-unread">`;
 describe("F-0140-A: titles stand alone on every page outside the game", () => {
   it("reads the pages it should (the Lobby, Hall, Deck Depot, Account, Admin, /status)", () => {
     for (const page of [
-      "LobbyPage.tsx",
-      "LobbyChat.tsx",
+      "lobby/LobbyPage.tsx",
+      "lobby/LobbyChat.tsx",
       "hall/HallPage.tsx",
       "depot/DecksPage.tsx",
       "account/AccountPage.tsx",
@@ -56,7 +56,7 @@ describe("F-0140-A: titles stand alone on every page outside the game", () => {
       let at = source.indexOf("pa-panel-note");
       while (at >= 0) {
         const line = source.slice(source.lastIndexOf("\n", at) + 1, source.indexOf("\n", at));
-        if (!(f === "LobbyChat.tsx" && line.trim().startsWith(ALLOWED_NOTE))) {
+        if (!(f === "lobby/LobbyChat.tsx" && line.trim().startsWith(ALLOWED_NOTE))) {
           notes.push(`${f}: ${line.trim()}`);
         }
         at = source.indexOf("pa-panel-note", at + 1);
@@ -64,6 +64,6 @@ describe("F-0140-A: titles stand alone on every page outside the game", () => {
     }
     expect(notes).toEqual([]);
     // And the allowed one is still there: the unread count stays (owner 2026-12-03).
-    expect(read("LobbyChat.tsx")).toContain(ALLOWED_NOTE);
+    expect(read("lobby/LobbyChat.tsx")).toContain(ALLOWED_NOTE);
   });
 });

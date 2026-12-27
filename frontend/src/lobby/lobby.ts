@@ -12,16 +12,16 @@
 // ROOM message that comes back. Optimistic local updates are how a
 // lobby ends up showing two different truths to two players.
 
-import { NETWORK_FAILURE, apiFetch } from "./account/auth";
-import { primedFetch } from "./early/early";
+import { NETWORK_FAILURE, apiFetch } from "../account/auth";
+import { primedFetch } from "../early/early";
 import { REACTIONS } from "./chatEmoji";
-import { onPageBack, pageIsLeaving } from "./shell/pageLife";
-import { AVATAR_NAME } from "./ui/knownAvatars";
-import { otherProtocol } from "./base/protocol";
-import { asFilled } from "./base/read";
-import { serverIsNewer } from "./shell/updateReload";
-import { minutesLeft } from "./base/dates";
-import { countWords } from "./base/words";
+import { onPageBack, pageIsLeaving } from "../shell/pageLife";
+import { AVATAR_NAME } from "../ui/knownAvatars";
+import { otherProtocol } from "../base/protocol";
+import { asFilled } from "../base/read";
+import { serverIsNewer } from "../shell/updateReload";
+import { minutesLeft } from "../base/dates";
+import { countWords } from "../base/words";
 
 /** A game's chat in the page (and, spec 0158, the most of it a page is sent again). */
 const MAX_CHAT_LINES = 200;

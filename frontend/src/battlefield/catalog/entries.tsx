@@ -90,8 +90,8 @@ import {
 import { AwayWindow } from "../AwayWindow";
 import { ControlNote, noteAttrs } from "../ControlNote";
 import { popOutHolder } from "../PopOut";
-import { ChatPanel } from "../../LobbyChat";
-import { EMPTY_LOBBY } from "../../lobby";
+import { ChatPanel } from "../../lobby/LobbyChat";
+import { EMPTY_LOBBY } from "../../lobby/lobby";
 import { PauseWindow } from "../pause";
 import { OpeningHand } from "../OpeningHand";
 import { Avatar } from "../../ui/avatars";
@@ -3843,7 +3843,7 @@ BUTTONS.push(
     id: "btn-chat",
     name: "The game chat's buttons",
     what: "The chat's buttons are the game's set: Send the main gold, the others outlined (Decision 102).",
-    file: "LobbyChat.tsx",
+    file: "lobby/LobbyChat.tsx",
     component: '<ChatPanel look="game">',
     example: "the empty game chat with Close",
     same: true,

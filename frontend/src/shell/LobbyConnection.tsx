@@ -18,8 +18,14 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { EMPTY_LOBBY, catchUp, connectLobby, type LobbySocket, type LobbyState } from "../lobby";
-import { watchActivity } from "../activity";
+import {
+  EMPTY_LOBBY,
+  catchUp,
+  connectLobby,
+  type LobbySocket,
+  type LobbyState,
+} from "../lobby/lobby";
+import { watchActivity } from "../lobby/activity";
 import { PAGE_RECONNECTED } from "../ui/avatars";
 import { learnAvatars } from "../ui/knownAvatars";
 import { lobbyUrl, takeEarlySocket } from "../early/early";

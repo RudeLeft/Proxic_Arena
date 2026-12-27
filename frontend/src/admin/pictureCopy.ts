@@ -5,7 +5,7 @@
 // Stopped on the floor puts the small red dot on the Admin menu word
 // (Decision 144 q4 B), beside the card list's.
 
-import { alertReading } from "../alertReading";
+import { alertReading } from "../lobby/alertReading";
 import { gameDate, gameTime } from "../base/dates";
 import type { Tone } from "./admin";
 import { adminAct, adminRead, num, str } from "./adminCall";

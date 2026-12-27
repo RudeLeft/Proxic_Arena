@@ -14,7 +14,7 @@ import { Profiler, useLayoutEffect } from "react";
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "../account/auth";
-import { EMPTY_LOBBY, type LobbyState, type MatchView } from "../lobby";
+import { EMPTY_LOBBY, type LobbyState, type MatchView } from "../lobby/lobby";
 import { forgetKept } from "../early/kept";
 
 interface Held {
@@ -48,8 +48,8 @@ vi.mock("../battlefield/GameScreen", () => ({
   SPECTATE_LOADING_WORDS: ["Loading"],
   GameScreen: ({ match }: { match: MatchView }) => <div data-watching={match.matchId} />,
 }));
-vi.mock("../lobby", async (original) => ({
-  ...(await original<typeof import("../lobby")>()),
+vi.mock("../lobby/lobby", async (original) => ({
+  ...(await original<typeof import("../lobby/lobby")>()),
   watchRoomAnswer: (roomId: string) =>
     Promise.resolve({
       kind: "match",
@@ -57,7 +57,7 @@ vi.mock("../lobby", async (original) => ({
     }),
 }));
 
-import { ChatPanel } from "../LobbyChat";
+import { ChatPanel } from "../lobby/LobbyChat";
 import HallPage from "../hall/HallPage";
 import type { Hall } from "../hall/hall";
 import { Shell } from "../shell/Shell";

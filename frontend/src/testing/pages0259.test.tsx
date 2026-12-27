@@ -11,7 +11,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useSyncExternalStore } from "react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_LOBBY, type LobbyState, type RoomView } from "../lobby";
+import { EMPTY_LOBBY, type LobbyState, type RoomView } from "../lobby/lobby";
 import { forgetKept } from "../early/kept";
 import { wordsOf } from "./test-screen";
 
@@ -62,7 +62,7 @@ import WatchPage from "../match/WatchPage";
 import { AccountEmail } from "../account/AccountEmail";
 import { NoticeStack } from "../shell/NoticeStack";
 import { PageNoticesProvider, usePageNotices } from "../shell/PageNotices";
-import { resultWords } from "../lobbyView";
+import { resultWords } from "../lobby/lobbyView";
 import { peopleOf } from "../base/people";
 
 const json = (body: unknown, status = 200) =>

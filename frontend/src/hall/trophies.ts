@@ -4,7 +4,7 @@ import trophyBronze from "../assets/trophies/trophy-bronze.webp";
 import trophyGold from "../assets/trophies/trophy-gold.webp";
 import trophyLast from "../assets/trophies/trophy-last.webp";
 import trophySilver from "../assets/trophies/trophy-silver.webp";
-import type { Rank } from "../lobbyView";
+import type { Rank } from "../lobby/lobbyView";
 
 export const PLACES: { place: number; label: string; short: string; trophy: string; rank: Rank }[] =
   [

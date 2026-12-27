@@ -10,7 +10,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "../account/auth";
-import { EMPTY_LOBBY, type LobbyState, type RoomView } from "../lobby";
+import { EMPTY_LOBBY, type LobbyState, type RoomView } from "../lobby/lobby";
 import { forgetKept } from "../early/kept";
 
 interface Held {
@@ -58,8 +58,8 @@ import { shareDeck } from "../depot/decks";
 import HallPage from "../hall/HallPage";
 import type { Hall } from "../hall/hall";
 import { JoinPage } from "../account/JoinPage";
-import { ChatPanel } from "../LobbyChat";
-import LobbyPage from "../LobbyPage";
+import { ChatPanel } from "../lobby/LobbyChat";
+import LobbyPage from "../lobby/LobbyPage";
 import { LoginPage } from "../account/LoginPage";
 import { ReportDialog, whoseTurnWords } from "../report/ReportDialog";
 import { ResetPage } from "../account/ResetPage";

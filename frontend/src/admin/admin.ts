@@ -9,8 +9,8 @@ import { adminAct, adminRead, str, type Answer } from "./adminCall";
 import { primedFetch } from "../early/early";
 import { adminOverviewAddress, dayStart } from "../early/earlyPages";
 import { learnAvatars } from "../ui/knownAvatars";
-import type { DirectoryRoom } from "../lobby";
-import { agoText } from "../lobbyView";
+import type { DirectoryRoom } from "../lobby/lobby";
+import { agoText } from "../lobby/lobbyView";
 import { andList, counted, countWords, lowerFirst, shortTime } from "../base/words";
 
 export interface AdminAccount {

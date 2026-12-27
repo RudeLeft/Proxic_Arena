@@ -8,7 +8,7 @@
 // for administrators only, never in a game; it goes by itself once a check
 // goes fine.
 
-import { alertReading } from "../alertReading";
+import { alertReading } from "../lobby/alertReading";
 import { gameDate, gameTime } from "../base/dates";
 import type { Tone } from "./admin";
 import { adminAct, adminRead, num, str } from "./adminCall";

@@ -11,7 +11,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "./auth";
-import { EMPTY_LOBBY } from "../lobby";
+import { EMPTY_LOBBY } from "../lobby/lobby";
 import { HALL_KEY, forgetKept, keepFor } from "../early/kept";
 
 const held: { auth: AuthState } = vi.hoisted(() => ({ auth: { status: "loading" } }));

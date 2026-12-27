@@ -138,7 +138,7 @@ describe("spec 0132: one button family outside the game screen (F-0132-G)", () =
         (line) =>
           /\bpa-(small-button|button|report-(quiet|send|danger))\b/.test(line) &&
           // The chat's buttons when it is drawn inside the game screen.
-          !(file === "LobbyChat.tsx" && /look === "game"/.test(line)),
+          !(file === "lobby/LobbyChat.tsx" && /look === "game"/.test(line)),
       );
       expect(old, `old button classes in ${file}`).toEqual([]);
     });

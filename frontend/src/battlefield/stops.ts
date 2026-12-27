@@ -5,7 +5,7 @@
 // passed -- targets, payments and blocks are always asked). This module
 // says what the Pass button will do.
 
-import type { MatchOutcome } from "../lobby";
+import type { MatchOutcome } from "../lobby/lobby";
 import type { Snapshot } from "../match/match";
 import { andList, capital, numberWord, timesWord } from "../base/words";
 import { FAILED_WORDS, winWords } from "../match/matchText";

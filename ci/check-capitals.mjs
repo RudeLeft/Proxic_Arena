@@ -33,8 +33,8 @@ const DEV =
 const AS_WRITTEN = [
     ["battlefield/Board.tsx", "more"], // "3 more": a count beside the stack
     ["battlefield/RevealTray.tsx", ", in the play log"], // a line that is read
-    ["LobbyPage.tsx", "cards)"], // a deck's name, and a note after it
-    ["LobbyPage.tsx", " · shared by {}"],
+    ["lobby/LobbyPage.tsx", "cards)"], // a deck's name, and a note after it
+    ["lobby/LobbyPage.tsx", " · shared by {}"],
 ];
 
 /**

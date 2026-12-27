@@ -18,7 +18,7 @@
 import { useEffect, useState } from "react";
 import loadingAvatar from "../assets/avatars/default.svg";
 import noAvatar from "../assets/avatars/no-avatar.webp";
-import type { PresenceKind, Rank } from "../lobbyView";
+import type { PresenceKind, Rank } from "../lobby/lobbyView";
 import type { PictureSize, RailSize } from "./pictureSizes";
 
 const files = import.meta.glob<string>("../assets/avatars/avatar-*.webp", {

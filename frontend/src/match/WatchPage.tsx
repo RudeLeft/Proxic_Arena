@@ -16,7 +16,7 @@ import { Navigate, useNavigate, useParams } from "react-router";
 import { useAuth } from "../account/AuthContext";
 import { GameScreen, SPECTATE_LOADING_WORDS } from "../battlefield/GameScreen";
 import { LoadingRing } from "../battlefield/LoadingRing";
-import { watchRoomAnswer, type MatchView } from "../lobby";
+import { watchRoomAnswer, type MatchView } from "../lobby/lobby";
 import { useLobbyConnection } from "../shell/LobbyConnection";
 import { everyWhileShown } from "../base/shownTimer";
 import { endEarlyGame } from "../early/early";

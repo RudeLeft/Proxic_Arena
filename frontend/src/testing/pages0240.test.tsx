@@ -9,7 +9,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "../account/auth";
-import { EMPTY_LOBBY, type LobbyState, type RoomView } from "../lobby";
+import { EMPTY_LOBBY, type LobbyState, type RoomView } from "../lobby/lobby";
 import { forgetKept } from "../early/kept";
 
 const held: { auth: AuthState; lobby: LobbyState } = vi.hoisted(() => ({
@@ -38,7 +38,7 @@ import AdminPage from "../admin/AdminPage";
 import { ConfirmEmailPage } from "../account/ConfirmEmailPage";
 import HallPage from "../hall/HallPage";
 import { JoinPage } from "../account/JoinPage";
-import LobbyPage from "../LobbyPage";
+import LobbyPage from "../lobby/LobbyPage";
 import { ReportButton } from "../report/ReportDialog";
 import { ResetPage } from "../account/ResetPage";
 

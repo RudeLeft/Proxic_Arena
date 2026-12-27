@@ -70,13 +70,13 @@ import { BeltRecordsPanel } from "./AdminRecords";
 import { Invitations } from "./AdminInvites";
 import { UpdateWaitingPanel } from "./AdminUpdate";
 import { ICON } from "../ui/pictureSizes";
-import { avatarOf, presenceOf, roomStatus, statusOf } from "../lobbyView";
+import { avatarOf, presenceOf, roomStatus, statusOf } from "../lobby/lobbyView";
 import { Avatar } from "../ui/avatars";
 import { CheckRule, CheckedInput, MAX_DISPLAY_NAME, displayNameOk } from "../account/fieldChecks";
 import { useLobbyConnection } from "../shell/LobbyConnection";
 import { ADMIN_TAB_LISTS, type AdminList } from "../early/earlyPages";
 import { forgetKept, keptFor, readAhead, supersede, useKept } from "../early/kept";
-import { INITIAL_SNAPSHOT, fetchStatus, type ServiceState, type Snapshot } from "../status";
+import { INITIAL_SNAPSHOT, fetchStatus, type ServiceState, type Snapshot } from "../lobby/status";
 
 /** How often the open section's list and the numbers re-read themselves, while the page is seen. */
 const REFRESH_MS = 30_000;

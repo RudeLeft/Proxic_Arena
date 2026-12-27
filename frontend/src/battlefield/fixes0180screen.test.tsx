@@ -12,7 +12,7 @@
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_LOBBY, type MatchView } from "../lobby";
+import { EMPTY_LOBBY, type MatchView } from "../lobby/lobby";
 import { EMPTY_MATCH, reduceMatch, type Decision, type MatchState } from "../match/match";
 import { cancelWords } from "../match/matchText";
 import { cancelsCast, mustChoose } from "./choosing";

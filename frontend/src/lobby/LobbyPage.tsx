@@ -15,7 +15,7 @@
 // join — as well as offered. The notices are cards, top right of every
 // page (spec 0050, the Shell).
 
-import { Sign } from "./ui/Sign";
+import { Sign } from "../ui/Sign";
 import {
   useCallback,
   useEffect,
@@ -25,15 +25,15 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
-import { Ask } from "./ui/Ask";
-import { DropArrow } from "./ui/DropArrow";
+import { Ask } from "../ui/Ask";
+import { DropArrow } from "../ui/DropArrow";
 import { Link, useNavigate } from "react-router";
-import { useAuth } from "./account/AuthContext";
-import { gameNotStarted, gameStarting } from "./early/early";
-import { useLobbyConnection } from "./shell/LobbyConnection";
-import { EMPTY_LIBRARY, listDecks, type DeckLibrary } from "./depot/decks";
-import { DECKS_KEY, useKept, type KeptData } from "./early/kept";
-import { BLANK, peopleOf } from "./base/people";
+import { useAuth } from "../account/AuthContext";
+import { gameNotStarted, gameStarting } from "../early/early";
+import { useLobbyConnection } from "../shell/LobbyConnection";
+import { EMPTY_LIBRARY, listDecks, type DeckLibrary } from "../depot/decks";
+import { DECKS_KEY, useKept, type KeptData } from "../early/kept";
+import { BLANK, peopleOf } from "../base/people";
 import {
   adoptRoom,
   cancelPreparation,
@@ -76,19 +76,19 @@ import {
   sortRooms,
   type PlayerRow,
 } from "./lobbyView";
-import { Avatar } from "./ui/avatars";
-import { ICON, SEAT_AVATAR } from "./ui/pictureSizes";
-import { DeckIcon, iconOf } from "./depot/deckIcons";
+import { Avatar } from "../ui/avatars";
+import { ICON, SEAT_AVATAR } from "../ui/pictureSizes";
+import { DeckIcon, iconOf } from "../depot/deckIcons";
 import { ChatPanel } from "./LobbyChat";
 import { JoinVoice, LobbyVoice, OwnRoomVoice, useOwnVoice } from "./LobbyVoice";
 import { tableVoiceUrl, voiceOn } from "./voice";
-import { BeltMark } from "./hall/BeltMark";
-import { gameDay } from "./base/dates";
-import { remindHolder } from "./hall/beltWords";
-import { capital, lowerFirst, timesWord } from "./base/words";
-import { LoadFailed } from "./ui/LoadState";
-import { useMinute } from "./ui/useMinute";
-import { Hourglass } from "./ui/Hourglass";
+import { BeltMark } from "../hall/BeltMark";
+import { gameDay } from "../base/dates";
+import { remindHolder } from "../hall/beltWords";
+import { capital, lowerFirst, timesWord } from "../base/words";
+import { LoadFailed } from "../ui/LoadState";
+import { useMinute } from "../ui/useMinute";
+import { Hourglass } from "../ui/Hourglass";
 
 /** Straight after Invite the pointer is still on the button; Withdraw waits this long. */
 const SETTLE_MS = 2200;

@@ -18,7 +18,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CHAT_FACE } from "../lobbyView";
+import { CHAT_FACE } from "../lobby/lobbyView";
 import {
   ICON,
   PICTURE_L,
@@ -184,7 +184,7 @@ describe("the five picture sizes (spec 0168, AGENTS UI-008)", () => {
     // The pages the old check named are among them, and many more.
     const names = CODE.map((f) => f.name);
     for (const page of [
-      "LobbyPage.tsx",
+      "lobby/LobbyPage.tsx",
       "hall/HallPage.tsx",
       "depot/DecksPage.tsx",
       "account/AccountPage.tsx",

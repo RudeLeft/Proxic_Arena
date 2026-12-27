@@ -12,10 +12,10 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AuthState } from "./account/auth";
+import type { AuthState } from "../account/auth";
 import { EMPTY_LOBBY, reduceLobby, type DirectoryRoom, type LobbyState } from "./lobby";
-import { forgetKept } from "./early/kept";
-import { invitationPopUpOn } from "./shell/notices";
+import { forgetKept } from "../early/kept";
+import { invitationPopUpOn } from "../shell/notices";
 
 interface Held {
   auth: AuthState;
@@ -32,7 +32,7 @@ const held: Held = vi.hoisted(() => ({
 const send = (message: unknown) => held.sent.push(message);
 const setLobby = () => {};
 
-vi.mock("./account/AuthContext", () => ({
+vi.mock("../account/AuthContext", () => ({
   useAuth: () => ({
     state: held.auth,
     signIn: () => Promise.resolve(null),
@@ -43,13 +43,13 @@ vi.mock("./account/AuthContext", () => ({
   }),
   RequireAuth: ({ children }: { children: unknown }) => children,
 }));
-vi.mock("./shell/LobbyConnection", () => ({
+vi.mock("../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: held.lobby, setLobby, send }),
 }));
 
 import LobbyPage from "./LobbyPage";
-import { PageNoticesProvider, usePageNotices } from "./shell/PageNotices";
-import { NoticeStack } from "./shell/NoticeStack";
+import { PageNoticesProvider, usePageNotices } from "../shell/PageNotices";
+import { NoticeStack } from "../shell/NoticeStack";
 
 const NOW = Date.now();
 const me = { userId: "u-pat", displayName: "Pat", role: "PLAYER" };

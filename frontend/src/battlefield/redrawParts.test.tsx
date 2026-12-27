@@ -7,7 +7,7 @@
 
 import { act, render } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_LOBBY, type MatchView } from "../lobby";
+import { EMPTY_LOBBY, type MatchView } from "../lobby/lobby";
 import { reduceMatch, type MatchState } from "../match/match";
 
 const socket = vi.hoisted(() => ({
@@ -30,8 +30,8 @@ vi.mock("../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: EMPTY_LOBBY, setLobby: () => {}, send: () => {} }),
 }));
 const drawn = vi.hoisted(() => ({ plates: 0 }));
-vi.mock("../lobbyView", async (original) => {
-  const real = await original<typeof import("../lobbyView")>();
+vi.mock("../lobby/lobbyView", async (original) => {
+  const real = await original<typeof import("../lobby/lobbyView")>();
   return {
     ...real,
     avatarOf: (...args: Parameters<typeof real.avatarOf>) => {

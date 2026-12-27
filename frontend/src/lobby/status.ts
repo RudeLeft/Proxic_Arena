@@ -5,8 +5,8 @@
 // is deliberately UI-free so the rules can be tested without a browser
 // — the status logic is where the lying would happen, not the pixels.
 
-import { PROTOCOL_VERSION } from "./base/protocol";
-import { primedFetch } from "./early/early";
+import { PROTOCOL_VERSION } from "../base/protocol";
+import { primedFetch } from "../early/early";
 
 /** §1.70 — the states that must be distinguishable. */
 export type ServiceState = "loading" | "ready" | "degraded" | "unavailable" | "version-mismatch";

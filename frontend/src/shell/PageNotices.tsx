@@ -20,10 +20,10 @@ import {
 import { useLocation, useNavigate } from "react-router";
 import { useAuth } from "../account/AuthContext";
 import { NETWORK_FAILURE } from "../account/auth";
-import { buildTagOf, isNewBuild } from "../status";
+import { buildTagOf, isNewBuild } from "../lobby/status";
 import { useSettled } from "../ui/useSettled";
 import { useLobbyConnection } from "./LobbyConnection";
-import type { LobbyState } from "../lobby";
+import type { LobbyState } from "../lobby/lobby";
 import {
   LOBBY_PATH,
   NEWS_MS,

@@ -26,7 +26,7 @@ import { pageTitleOf, setTitlePage } from "./tabTitle";
 const AdminPage = lazyPage(() => import("../admin/AdminPage"));
 const DecksPage = lazyPage(() => import("../depot/DecksPage"));
 const DeckBuilderPage = lazyPage(() => import("../builder/DeckBuilderPage"));
-const LobbyPage = lazyPage(() => import("../LobbyPage"));
+const LobbyPage = lazyPage(() => import("../lobby/LobbyPage"));
 const HallPage = lazyPage(() => import("../hall/HallPage"));
 const GamePage = lazyPage(() => import("../match/GamePage"));
 const WatchPage = lazyPage(() => import("../match/WatchPage"));

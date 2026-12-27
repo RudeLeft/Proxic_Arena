@@ -18,9 +18,9 @@ import {
   type LobbyState,
   type RoomView,
 } from "./lobby";
-import { EMPTY_MATCH, connectMatch, type MatchState } from "./match/match";
-import { PROTOCOL_VERSION } from "./base/protocol";
-import { onServerNewer } from "./shell/updateReload";
+import { EMPTY_MATCH, connectMatch, type MatchState } from "../match/match";
+import { PROTOCOL_VERSION } from "../base/protocol";
+import { onServerNewer } from "../shell/updateReload";
 
 const PING = JSON.stringify({ type: "PING" });
 

@@ -8,7 +8,7 @@
 
 import { act, fireEvent, render, screen as page, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_LOBBY, type LobbyState, type MatchView } from "../lobby";
+import { EMPTY_LOBBY, type LobbyState, type MatchView } from "../lobby/lobby";
 import { mergePlayLog, reduceMatch, type MatchState, type PlayLogLine } from "../match/match";
 import { CHAT_MIN, clearOf, firstPlace, overlaps, type Rect } from "./chatPlace";
 import { POPUP_BLOCKED } from "./GameChat";

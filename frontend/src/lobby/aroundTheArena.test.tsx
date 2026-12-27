@@ -9,17 +9,17 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type LobbyState, type Standings } from "./lobby";
 
 const held: { lobby: LobbyState } = vi.hoisted(() => ({ lobby: {} as LobbyState }));
-vi.mock("./account/AuthContext", () => ({
+vi.mock("../account/AuthContext", () => ({
   useAuth: () => ({
     state: { status: "authenticated", user: { userId: "u-pat", displayName: "Pat" } },
   }),
 }));
-vi.mock("./shell/LobbyConnection", () => ({
+vi.mock("../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: held.lobby, setLobby: () => {}, send: () => {} }),
 }));
 
 import LobbyPage from "./LobbyPage";
-import { PageNoticesProvider } from "./shell/PageNotices";
+import { PageNoticesProvider } from "../shell/PageNotices";
 
 const pat = { userId: "u-pat", displayName: "Pat" };
 const around = (over: Partial<LobbyState>) => {

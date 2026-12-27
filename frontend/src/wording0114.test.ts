@@ -23,8 +23,8 @@ import {
   type DirectoryRoom,
   type LobbyState,
   type RoomView,
-} from "./lobby";
-import { agoText, closesSoon, playerRows, roomLine, statusOf } from "./lobbyView";
+} from "./lobby/lobby";
+import { agoText, closesSoon, playerRows, roomLine, statusOf } from "./lobby/lobbyView";
 import { lobbyNoticeOf, newsOf, setupProblemLine } from "./shell/notices";
 
 const NOW = Date.parse("2026-11-20T12:00:00Z");

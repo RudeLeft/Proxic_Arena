@@ -19,13 +19,13 @@
 // button JOIN ROOM VOICE CHAT (the game menu keeps "Join voice"). Every
 // button label stays on one line.
 
-import { Sign } from "./ui/Sign";
+import { Sign } from "../ui/Sign";
 import { useState } from "react";
 import type { LobbyState, VoiceInfo } from "./lobby";
-import { Avatar } from "./ui/avatars";
-import { COLOUR } from "./battlefield/colours";
-import { discordClick } from "./account/discordApp";
-import { ICON } from "./ui/pictureSizes";
+import { Avatar } from "../ui/avatars";
+import { COLOUR } from "../battlefield/colours";
+import { discordClick } from "../account/discordApp";
+import { ICON } from "../ui/pictureSizes";
 import { useVoiceClick } from "./voiceClick";
 import {
   ownVoice,

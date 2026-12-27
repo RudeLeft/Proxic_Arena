@@ -45,7 +45,7 @@ import { DeckIcon, iconOf, suggestedIcon } from "./deckIcons";
 import deckDefault from "../assets/deck-default.webp";
 import { DeckIconPicker } from "./DeckIconPicker";
 import { Avatar } from "../ui/avatars";
-import { avatarOf } from "../lobbyView";
+import { avatarOf } from "../lobby/lobbyView";
 import { PICTURE_M, PICTURE_S, PICTURE_XL } from "../ui/pictureSizes";
 import { useLobbyConnection } from "../shell/LobbyConnection";
 import { useAuth } from "../account/AuthContext";

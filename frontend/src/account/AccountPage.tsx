@@ -40,7 +40,7 @@ import { BadgeChips } from "../hall/hallChips";
 import { HallSymbols } from "../hall/hallSymbols";
 import { LoadFailed } from "../ui/LoadState";
 import { learnAvatars } from "../ui/knownAvatars";
-import { avatarOf } from "../lobbyView";
+import { avatarOf } from "../lobby/lobbyView";
 import { PICTURE_L, PICTURE_XL } from "../ui/pictureSizes";
 import { useLobbyConnection } from "../shell/LobbyConnection";
 import { playChime, setSoundsOn, soundsOn } from "../base/sounds";

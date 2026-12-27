@@ -9,7 +9,7 @@
 
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_LOBBY, type MatchView } from "../lobby";
+import { EMPTY_LOBBY, type MatchView } from "../lobby/lobby";
 import { reduceMatch, type MatchState, type SnapshotCard } from "../match/match";
 import { Board, type BoardCard } from "./Board";
 import { syntheticBoard } from "./fixture";

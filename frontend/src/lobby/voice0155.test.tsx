@@ -11,9 +11,9 @@
 
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { discordLine } from "./admin/admin";
+import { discordLine } from "../admin/admin";
 import { EMPTY_LOBBY, asVoice, reduceLobby, type VoiceInfo } from "./lobby";
-import { ICON } from "./ui/pictureSizes";
+import { ICON } from "../ui/pictureSizes";
 import { JoinVoice, LobbyVoice } from "./LobbyVoice";
 import { SHOWN, tableVoiceUrl, voiceCount, voiceFold } from "./voice";
 

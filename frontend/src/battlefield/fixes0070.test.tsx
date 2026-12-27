@@ -24,7 +24,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_LOBBY, type MatchView } from "../lobby";
+import { EMPTY_LOBBY, type MatchView } from "../lobby/lobby";
 import { EMPTY_MATCH, reduceMatch, type MatchState } from "../match/match";
 import { TAPPED_TILT } from "./layout";
 import { PAY_HOLD_MS, PAY_TONES, payMarks } from "./payPicks";

@@ -1,4 +1,4 @@
-import { agoText } from "../lobbyView";
+import { agoText } from "../lobby/lobbyView";
 import { useMinute } from "../ui/useMinute";
 import { timeLeft } from "./beltWords";
 

@@ -41,9 +41,9 @@ import exileArt from "../assets/zones/exile.webp";
 import { useLobbyConnection } from "../shell/LobbyConnection";
 import { Avatar, avatarUrl } from "../ui/avatars";
 import { GameChat, type AwayMark } from "./GameChat";
-import { avatarOf, rankOf, roomOf } from "../lobbyView";
+import { avatarOf, rankOf, roomOf } from "../lobby/lobbyView";
 import { PICTURE_M, type PictureSize } from "../ui/pictureSizes";
-import { ownVoice, type OwnVoiceMode } from "../voice";
+import { ownVoice, type OwnVoiceMode } from "../lobby/voice";
 import { FitName, useFit } from "../ui/FitName";
 import { TargetPointer } from "./TargetPointer";
 import { extraWords } from "./SpellMarks";
@@ -77,7 +77,7 @@ import {
   type SnapshotReveal,
   targetKey,
 } from "../match/match";
-import { abandonMatch, stillInGame, type MatchView } from "../lobby";
+import { abandonMatch, stillInGame, type MatchView } from "../lobby/lobby";
 import { endEarlyGame, takeEarlyGame } from "../early/early";
 import {
   cancelLine,
@@ -298,7 +298,7 @@ import {
   yesNo,
   type Copies,
 } from "./triggers";
-import { holdActive } from "../activity";
+import { holdActive } from "../lobby/activity";
 import { useSettled } from "../ui/useSettled";
 import { NoticeStack } from "../shell/NoticeStack";
 import { inArrival, type Notice } from "../shell/notices";
@@ -339,7 +339,7 @@ import {
   toggleSelected,
   type CombatPlan,
 } from "./combatPlan";
-import { useVoiceClick } from "../voiceClick";
+import { useVoiceClick } from "../lobby/voiceClick";
 import "./game.css";
 import { COLOUR, tint } from "./colours";
 import { CloseMark } from "./CloseMark";

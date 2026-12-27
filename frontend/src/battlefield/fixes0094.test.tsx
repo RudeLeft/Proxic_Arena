@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { STYLE_PX } from "../testing/test-css";
-import { EMPTY_LOBBY, type MatchView } from "../lobby";
+import { EMPTY_LOBBY, type MatchView } from "../lobby/lobby";
 import { reduceMatch, type MatchState } from "../match/match";
 import { geometry } from "./layout";
 import { HAND_READ, HAND_RISE } from "./motion";

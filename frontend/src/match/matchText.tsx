@@ -4,7 +4,7 @@
 // the game connection lives. The panel itself was removed 2026-10-22.
 
 import type { Decision, DecisionAbout } from "./match";
-import type { MatchView } from "../lobby";
+import type { MatchView } from "../lobby/lobby";
 import { andList, article, capital, lowerFirst, numberWord, orList } from "../base/words";
 import { fitted } from "../battlefield/actFit";
 

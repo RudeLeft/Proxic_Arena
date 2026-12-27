@@ -9,12 +9,12 @@
 // would not honour whatever the button looked like; these make the
 // button say so before anybody presses it.
 
-import { minutesLeft } from "./base/dates";
-import { knownAvatar } from "./ui/knownAvatars";
-import type { Names } from "./base/people";
-import { PICTURE_XS } from "./ui/pictureSizes";
+import { minutesLeft } from "../base/dates";
+import { knownAvatar } from "../ui/knownAvatars";
+import type { Names } from "../base/people";
+import { PICTURE_XS } from "../ui/pictureSizes";
 import type { ChatLine, DirectoryRoom, GameResult, LobbyState, PresenceUser } from "./lobby";
-import { capital, countWords, lowerFirst, shortTime } from "./base/words";
+import { capital, countWords, lowerFirst, shortTime } from "../base/words";
 
 /** What the Invite control on one player's row is. */
 type InviteControl =
