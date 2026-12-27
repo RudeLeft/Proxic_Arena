@@ -7767,6 +7767,13 @@ main.pa-main.pa-db {
 .pa-db .pa-db-head-filters .pa-db-heading {
   color: var(--pa-brass-hi);
 }
+/* The sorted heading's arrow: one width, whatever font a computer draws it in. */
+.pa-db-heading > span {
+  display: inline-block;
+  width: 1em;
+  margin-left: var(--space-4);
+  letter-spacing: 0;
+}
 /* A heading's filter, and the Columns menu (Canvas 86). */
 .pa-db-head > .pa-db-under-left,
 .pa-db-columns > .pa-db-under-left {
