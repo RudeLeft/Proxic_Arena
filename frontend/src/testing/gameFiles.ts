@@ -36,3 +36,10 @@ export function gameModule(name: string): Promise<Record<string, unknown>> {
   if (!at) throw new Error(`no game file named ${name}`);
   return modules[at]!();
 }
+
+/** The text of the game file, sheet or recorded round named [name], wherever it is. */
+export function gameText(name: string): string {
+  const [file] = gameFiles(new RegExp(`^${name.replaceAll(".", "\\.")}$`));
+  if (!file) throw new Error(`no game file named ${name}`);
+  return file.text;
+}

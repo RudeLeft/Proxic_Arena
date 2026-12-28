@@ -25,8 +25,6 @@
 // F-0211-D  the tap mark is a sigil: the grey tapped rim, never gold, never
 //           under 20 px, and its note when pointed at.
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type BoardCard } from "./Board";
@@ -49,10 +47,9 @@ import {
   TAP_POKE,
   tapPlace,
 } from "./SigilParts";
+import { gameText } from "../testing/gameFiles";
 
-const css =
-  readFileSync(join(process.cwd(), "src", "battlefield", "battlefield.css"), "utf-8") +
-  readFileSync(join(process.cwd(), "src", "battlefield", "game.css"), "utf-8");
+const css = gameText("battlefield.css") + gameText("game.css");
 
 /** The body of the first rule whose selector is exactly [selector]. */
 function rule(selector: string): string {

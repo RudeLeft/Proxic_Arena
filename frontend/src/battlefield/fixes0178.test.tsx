@@ -22,8 +22,6 @@
 // F-0178-I  chosen with no number: the gold gem with a tick.
 // F-0178-J  sector and sprocket are column sigils, not words.
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type BoardCard } from "./Board";
@@ -59,6 +57,7 @@ import {
   type SigilId,
 } from "./sigils";
 import { COLOUR } from "./colours";
+import { gameText } from "../testing/gameFiles";
 
 const size = { width: 1920, height: 1080 };
 beforeEach(() => {
@@ -260,7 +259,7 @@ describe("F-0178-D · 0.17 of the card, never under 20 px", () => {
     );
     const badges = view.container.querySelector<HTMLElement>(".bf-badges")!;
     expect(Number(badges.style.getPropertyValue("--sigil-h")) * 80).toBeCloseTo(20, 2);
-    const css = readFileSync(join(process.cwd(), "src", "battlefield", "battlefield.css"), "utf-8");
+    const css = gameText("battlefield.css");
     expect(css).toMatch(
       /\.bf-mark \{[^}]*width: calc\(var\(--card-h\) \* var\(--sigil-h, 0\.17\)\)/,
     );

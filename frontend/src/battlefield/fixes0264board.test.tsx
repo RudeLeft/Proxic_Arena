@@ -10,8 +10,6 @@
 // F-0264-L  item 5f: the card being cast over a stack clears the stack's
 //           caster pictures and order numbers.
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type StackView } from "./Board";
@@ -20,6 +18,7 @@ import { trayBeside, trayNotch } from "./GameWindow";
 import { geometry } from "./layout";
 import { NOTCH_DEPTH, NOTCH_END, NOTCH_GAP, stackKeep } from "./pointing";
 import { castingStackBox } from "./stepAside";
+import { gameText } from "../testing/gameFiles";
 
 interface R {
   x: number;
@@ -143,7 +142,7 @@ describe("F-0264-K · a pointer to a buried stack card", () => {
   });
 
   it("the outline reads the strip, and the arrow wears a dark rim", () => {
-    const css = readFileSync(join(process.cwd(), "src", "battlefield", "battlefield.css"), "utf8");
+    const css = gameText("battlefield.css");
     const outline = /\n\.bf-tpointer-outline \{([^}]*)\}/.exec(css)![1]!;
     expect(outline).toMatch(/bottom: calc\(100% \* \(1 - var\(--tp-shown, 1\)\)\)/);
     const svg = /\n\.bf-tpointer-arrow svg \{([^}]*)\}/.exec(css)![1]!;

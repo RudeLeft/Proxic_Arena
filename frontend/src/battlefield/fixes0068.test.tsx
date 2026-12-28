@@ -7,8 +7,6 @@
 // The real game screen, its socket replaced: the test hands it the
 // server's messages itself.
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { expectNearPx } from "../testing/test-css";
@@ -20,6 +18,7 @@ import { placeWindow, tableFor, windowAsk } from "./pointing";
 import type { Question } from "./interaction";
 import { geometry as layoutGeometry, type Box } from "./layout";
 import type { Snapshot } from "../match/board";
+import { gameText } from "../testing/gameFiles";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -400,7 +399,7 @@ describe("the other player's reveal is held at its place (F-0068-C, the place as
 describe("the obsidian pointer on the game screen (F-0068-D)", () => {
   it("on the table, cards and buttons, disabled ones too; text boxes keep the text cursor", () => {
     const style = document.createElement("style");
-    style.textContent = readFileSync(join(__dirname, "game.css"), "utf8");
+    style.textContent = gameText("game.css");
     document.head.append(style);
     try {
       const c = render(

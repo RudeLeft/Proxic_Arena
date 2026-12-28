@@ -19,8 +19,7 @@ import { reduceMatch, type MatchState } from "../match/state";
 import { endLifeSteps } from "./lifeTicks";
 import { REPLAY_MAX_MS, REPLAY_RATE } from "./replay";
 import { BIGGER_TEXT_KEY } from "./biggerText";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { gameText } from "../testing/gameFiles";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -403,7 +402,7 @@ describe("F-0103-A · a report's picture dims everything but that card (or its p
   });
 
   it("the dim is the split-second dim, on the card slots and tiles not kept bright", () => {
-    const css = readFileSync(join(process.cwd(), "src", "battlefield", "game.css"), "utf-8");
+    const css = gameText("game.css");
     expect(css).toMatch(
       /\.gs-report-pointing \.bf-cards > \.bf-slot:not\(\.gs-lit\),\s*\.gs-report-pointing \[data-zone-tile\]:not\(\.gs-lit\) \{\s*filter: brightness\(0\.45\) saturate\(0\.4\);/,
     );

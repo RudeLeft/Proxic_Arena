@@ -47,10 +47,10 @@ import {
   TAP_GAP,
   TAP_POKE,
 } from "./SigilParts";
+import { gameText } from "../testing/gameFiles";
 
-const here = join(process.cwd(), "src", "battlefield");
-const BOARD_CSS = withLookTokens(readFileSync(join(here, "battlefield.css"), "utf-8"));
-const GAME_CSS = withLookTokens(readFileSync(join(here, "game.css"), "utf-8"));
+const BOARD_CSS = withLookTokens(gameText("battlefield.css"));
+const GAME_CSS = withLookTokens(gameText("game.css"));
 const noComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
 
 /** The body of the first rule whose selector is exactly [selector]. */

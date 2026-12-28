@@ -10,13 +10,11 @@
 // battlefield.
 
 import { act, fireEvent, render } from "@testing-library/react";
-import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
 import { withLookTokens } from "./lookTokens";
-import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
 import { reduceMatch, type MatchState } from "../match/state";
+import { gameText } from "../testing/gameFiles";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -46,9 +44,7 @@ const { nothingWords } = await import("./choosing");
 
 type Rec = Record<string, unknown>;
 type Game = { seat1: Rec[]; seat2: Rec[] };
-const ROUND = JSON.parse(
-  readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "fixes0112.round.json"), "utf8"),
-) as { barter: Game; noneFirst: Game };
+const ROUND = JSON.parse(gameText("fixes0112.round.json")) as { barter: Game; noneFirst: Game };
 const snap = (frames: Rec[], rev: number) =>
   frames.find(
     (f) => f["type"] === "MATCH_SNAPSHOT" && (f["state"] as Rec)["stateRevision"] === rev,
@@ -127,9 +123,7 @@ function frame(f: Rec) {
 const open = (me: string) =>
   render(<GameScreen match={match} me={me} onLeave={() => {}} />).container;
 const ring = (c: ParentNode) => c.querySelector<HTMLElement>(".gs-their-ring");
-const css = withLookTokens(
-  readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "game.css"), "utf8"),
-);
+const css = withLookTokens(gameText("game.css"));
 
 describe("F-0189-A · the ring is red, their colour", () => {
   it("on a battlefield card they are choosing for: the red ring, not gold", () => {

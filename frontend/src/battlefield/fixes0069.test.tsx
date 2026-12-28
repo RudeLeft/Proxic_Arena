@@ -8,8 +8,6 @@
 // the beam at a player is effects.test.ts (F-0069-C). Since spec 0190 no
 // stack card draws a beam: the target wears the pointer (fixes0190.test.tsx).
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AimPointer, aimPath } from "./AimPointer";
@@ -17,6 +15,7 @@ import { TargetBeam } from "./Arrows";
 import { Board, type StackView } from "./Board";
 import { combatScript } from "./fixture";
 import { geometry, inCombat, layout } from "./layout";
+import { gameText } from "../testing/gameFiles";
 
 const size = { width: 1920, height: 1080 };
 let reduced = false;
@@ -310,7 +309,7 @@ describe("reduce motion: still pictures (F-0069-H)", () => {
   });
 
   it("the stylesheet stops every arrow animation when motion is reduced", () => {
-    const css = readFileSync(join(process.cwd(), "src", "battlefield", "battlefield.css"), "utf-8");
+    const css = gameText("battlefield.css");
     const blocks = css.split("@media (prefers-reduced-motion: reduce)").slice(1).join("\n");
     for (const name of [
       ".bf-fire",

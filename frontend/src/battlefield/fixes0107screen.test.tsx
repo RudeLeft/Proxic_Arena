@@ -16,12 +16,10 @@
 // F-0107-I: no words over the table.
 
 import { act, fireEvent, render } from "@testing-library/react";
-import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
 import { reduceMatch, type MatchState } from "../match/state";
+import { gameText } from "../testing/gameFiles";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -48,9 +46,7 @@ vi.mock("../shell/LobbyConnection", () => ({
 const { GameScreen } = await import("./GameScreen");
 
 type Rec = Record<string, unknown>;
-const ROUND = JSON.parse(
-  readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "fixes0107.round.json"), "utf8"),
-) as {
+const ROUND = JSON.parse(gameText("fixes0107.round.json")) as {
   auto: { stopBoard: Rec; stop: Rec; beforeDamage: Rec; damageBoard: Rec };
   deathtouch: { beforeDamage: Rec; damageBoard: Rec };
 };

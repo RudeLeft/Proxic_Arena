@@ -8,13 +8,12 @@
 // on an arrow mark, and it rolls: fixes0245.test.tsx). The real-click
 // game is `e2e/match-stack-read.spec.ts` (F-0181-F).
 
-import { readFileSync } from "node:fs";
 import { withLookTokens } from "./lookTokens";
-import { resolve } from "node:path";
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type StackView } from "./Board";
 import { combatScript } from "./fixture";
+import { gameText } from "../testing/gameFiles";
 
 const size = { width: 1920, height: 1080 };
 beforeEach(() => {
@@ -106,7 +105,7 @@ const slotOf = (c: Element, id: string) =>
 
 describe("F-0181-A · theirs red", () => {
   it("the other player's items wear a red edge (their aim's colour), yours gold", () => {
-    const css = withLookTokens(readFileSync(resolve(__dirname, "battlefield.css"), "utf8"));
+    const css = withLookTokens(gameText("battlefield.css"));
     expect(css).toMatch(/\.bf-stack-theirs \{\s*outline: 2px solid var\(--c-theirs\);/);
     expect(css).toMatch(/\.bf-stack-mine \{\s*outline: 2px solid var\(--c-gold-edge\);/);
     const c = render(board(pile)).container;

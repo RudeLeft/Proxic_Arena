@@ -18,7 +18,7 @@
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
 import type { Snapshot } from "../match/board";
@@ -31,6 +31,7 @@ import { endLifeSteps } from "./lifeTicks";
 import { withLookTokens } from "./lookTokens";
 import { LONGEST_CLOCK, PauseAct, type PauseLook } from "./pause";
 import { passWords, waitingLine } from "./stops";
+import { gameText } from "../testing/gameFiles";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -113,7 +114,8 @@ Object.defineProperty(HTMLElement.prototype, "clientHeight", {
 
 // --- game.css, read as rules ---------------------------------------------------------------
 
-const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
+/** A file of the repository, from its top folder. */
+const read = (path: string) => readFileSync(join(process.cwd(), "..", path), "utf8");
 interface Rule {
   selectors: string[];
   decls: Map<string, string>;
@@ -151,8 +153,8 @@ function rulesOf(css: string): Rule[] {
   walk(text);
   return rules;
 }
-const GAME = rulesOf(read("./game.css"));
-const BOARD = rulesOf(read("./battlefield.css"));
+const GAME = rulesOf(gameText("game.css"));
+const BOARD = rulesOf(gameText("battlefield.css"));
 
 /** The rules that apply to [el] (a selector jsdom can't read never matches). */
 function rulesOn(el: Element, rules: Rule[] = GAME): Rule[] {
@@ -633,9 +635,9 @@ describe("F-0255-B · every line the button can show fits its one line", () => {
 
   // The server's words for what the other player is doing (AskingWords.kt), as sent.
   const SERVER_WORDS = [
-    ...read(
-      "../../../server/src/main/kotlin/net/barnflix/proxic/match/live/AskingWords.kt",
-    ).matchAll(/"((?:Choosing|Splitting)[^"$]*)"/g),
+    ...read("server/src/main/kotlin/net/barnflix/proxic/match/live/AskingWords.kt").matchAll(
+      /"((?:Choosing|Splitting)[^"$]*)"/g,
+    ),
   ].map((m) => m[1]!);
 
   it("their move: every word the server sends, a named card, mulligans, the steps", () => {
@@ -737,7 +739,7 @@ describe("F-0255-B · every line the button can show fits its one line", () => {
   });
 
   it("Your move: what every kind of window asks, or its short form", () => {
-    const kinds = [...read("../match/questionWords.ts").matchAll(/case "(\w+)":/g)].map(
+    const kinds = [...read("frontend/src/match/questionWords.ts").matchAll(/case "(\w+)":/g)].map(
       (m) => m[1]!,
     );
     expect(kinds).toContain("mulliganKeepHand");

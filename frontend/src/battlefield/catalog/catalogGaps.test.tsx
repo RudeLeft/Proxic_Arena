@@ -8,19 +8,17 @@
 // Standard 4 items 1 and 4) and the act button's coins (Standard 2 items 3
 // and 7).
 
-import { readFileSync } from "node:fs";
 import { withLookTokens } from "../lookTokens";
-import { fileURLToPath } from "node:url";
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import DevCatalogPage from "./DevCatalogPage";
 import { COLOUR } from "../colours";
 import { SIGN_COLOUR } from "../PaySign";
+import { gameText } from "../../testing/gameFiles";
 
-const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
-const GAME = withLookTokens(read("../game.css"));
-const BOARD = withLookTokens(read("../battlefield.css"));
+const GAME = withLookTokens(gameText("game.css"));
+const BOARD = withLookTokens(gameText("battlefield.css"));
 const noComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n\s*\n/g, "\n");
 
 /** The declarations of the rule whose selector list is exactly [selector] (first match). */

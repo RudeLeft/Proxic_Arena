@@ -7,8 +7,6 @@
 // messages itself. The real mouse along a real hand, and the cast rising
 // from the reading card (F-0094-B), are e2e/match-reading-card.spec.ts.
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { STYLE_PX } from "../testing/test-css";
@@ -17,6 +15,7 @@ import { reduceMatch, type MatchState } from "../match/state";
 import { geometry } from "./layout";
 import { HAND_READ, HAND_RISE } from "./motion";
 import { DISCARD_KIND } from "./discard";
+import { gameText } from "../testing/gameFiles";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -216,7 +215,7 @@ describe("the reading card along a 7-card hand (F-0094-A)", () => {
     // Spec 0170 (Standard 1, item 6): the reading card takes the pointer only
     // to hand a click to its own hand card (until then it was pointer-events:
     // none, and a click on it reached whatever lay under it, F-LAY-11).
-    const css = readFileSync(join(process.cwd(), "src", "battlefield", "battlefield.css"), "utf-8");
+    const css = gameText("battlefield.css");
     expect(css).toMatch(/\.bf-read \{[^}]*pointer-events: auto;/);
     expect(css).toMatch(/\.bf-read \* \{\s*pointer-events: none;/);
     const c = open();
@@ -251,7 +250,7 @@ describe("the reading card along a 7-card hand (F-0094-A)", () => {
   });
 
   it("Reduce motion: it appears without a settle", () => {
-    const css = readFileSync(join(process.cwd(), "src", "battlefield", "battlefield.css"), "utf-8");
+    const css = gameText("battlefield.css");
     // The settle is only for those who did not ask for less motion.
     const settle = css.indexOf("animation: bf-read-in");
     expect(settle).toBeGreaterThan(0);

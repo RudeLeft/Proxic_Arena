@@ -4,14 +4,12 @@
 // The gate is `node ci/check-look-tokens.mjs` (CI's checks job); the proof that nothing
 // changed on screen is the spec's before/after pictures. These hold the pieces the code uses.
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { lookTokens, lookTokensText, withLookTokens } from "./lookTokens";
 import { EYE_PATH, POISON_DROP_PATH } from "./iconPaths";
-import { gameFiles } from "../testing/gameFiles";
+import { gameFiles, gameText } from "../testing/gameFiles";
 
-const sheet = (name: string) => readFileSync(join(__dirname, name), "utf8");
+const sheet = (name: string) => gameText(name);
 const SHEETS = ["battlefield.css", "game.css"];
 
 describe("F-0223-A · the sheets read the one list", () => {

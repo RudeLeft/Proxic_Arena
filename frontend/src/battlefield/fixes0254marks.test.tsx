@@ -10,12 +10,11 @@
 
 import { cloneElement } from "react";
 import { act, render } from "@testing-library/react";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type BoardCard, type StackView } from "./Board";
 import { COMBAT_POP_MS } from "./markMotion";
 import { endSizeSteps, redrawSizes, sizeChanges, type SizeChanges } from "./sizeTicks";
+import { gameText } from "../testing/gameFiles";
 
 const size = { width: 1920, height: 1080 };
 type Call = {
@@ -225,7 +224,7 @@ describe("F-0254-H · the counter's number changes when the ability arrives", ()
 });
 
 describe("F-0254-I · pointing at the stack lights its cards where they are", () => {
-  const css = readFileSync(join(process.cwd(), "src", "battlefield", "battlefield.css"), "utf8");
+  const css = gameText("battlefield.css");
   const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
     selector: m[1]!.trim(),
     body: m[2]!,

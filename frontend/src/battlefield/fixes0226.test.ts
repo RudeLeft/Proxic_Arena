@@ -3,15 +3,13 @@
 // card lookup. The gate is `node ci/check-look-tokens.mjs` (CI's checks job); the proof
 // that nothing changed on screen is the spec's before/after pictures.
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Snapshot, SnapshotCard } from "../match/board";
 import { lookTokens, withLookTokens } from "./lookTokens";
 import { cardOf, targetName } from "./windowParts";
-import { gameFiles } from "../testing/gameFiles";
+import { gameFiles, gameText } from "../testing/gameFiles";
 
-const sheet = (name: string) => readFileSync(join(__dirname, name), "utf8");
+const sheet = (name: string) => gameText(name);
 const FAMILIES = /var\((--(?:space|radius|o|weight|lh|border)-[\w-]+)\)/g;
 
 describe("F-0226-A · the six families read the one list", () => {

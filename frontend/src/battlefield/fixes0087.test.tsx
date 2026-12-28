@@ -5,8 +5,6 @@
 // the plate). The board as the game screen draws it, handed one board and
 // then the next, and the pure pieces under it.
 
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { asTransform } from "../testing/test-css";
@@ -32,6 +30,7 @@ import { syntheticBoard } from "./fixture";
 import { hurry } from "./motion";
 import type { Snapshot } from "../match/board";
 import { EMPTY_MATCH, reduceMatch } from "../match/state";
+import { gameText } from "../testing/gameFiles";
 
 type Call = {
   element: Element;
@@ -402,7 +401,7 @@ describe("F-0087-A · E · the fan beside the plate", () => {
 
   it("its sign sits inside the card's top-right corner, under the whole-width name bar (spec 0106, Amendment 1)", () => {
     // jsdom applies no sheet: read the rule as written (battlefield.css).
-    const css = readFileSync(resolve(__dirname, "battlefield.css"), "utf8");
+    const css = gameText("battlefield.css");
     const rule = (selector: string) => {
       const at = css.indexOf(`\n${selector} {`);
       expect(at, selector).toBeGreaterThanOrEqual(0);

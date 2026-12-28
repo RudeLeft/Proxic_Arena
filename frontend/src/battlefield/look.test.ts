@@ -5,7 +5,7 @@
 // bubble, close drawn one way, corners from a short list. F-0171-A..G.
 
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { COLOUR, rgbOf, tint } from "./colours";
 import { THEIRS_BEAM } from "./Arrows";
@@ -13,15 +13,15 @@ import { SIGN_COLOUR } from "./PaySign";
 import { SIZE_COLOUR } from "./sizeTicks";
 import { CLOSE_PATH } from "./CloseMark";
 import { withLookTokens } from "./lookTokens";
-import { gameFiles } from "../testing/gameFiles";
+import { gameFiles, gameText } from "../testing/gameFiles";
 
-const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
+const page = (path: string) => readFileSync(join(process.cwd(), "src", path), "utf8");
 // Spec 0223: the sheets name their shadows and times from look-tokens.css; read with the values in place.
-const GAME = withLookTokens(read("./game.css"));
-const BOARD = withLookTokens(read("./battlefield.css"));
-const TOKENS = read("./look-tokens.css");
-const REPORT = read("../report/report.css") + read("../admin/adminReports.css");
-const LIST_CSS = read("./colours.css");
+const GAME = withLookTokens(gameText("game.css"));
+const BOARD = withLookTokens(gameText("battlefield.css"));
+const TOKENS = gameText("look-tokens.css");
+const REPORT = page("report/report.css") + page("admin/adminReports.css");
+const LIST_CSS = gameText("colours.css");
 /** The names colours.css writes (`--c-<name>`, without `-rgb`). */
 const LIST_NAMES = new Set([...LIST_CSS.matchAll(/--c-([a-z0-9-]+): #/g)].map((m) => m[1]!));
 const SHEETS = { "game.css": GAME, "battlefield.css": BOARD };
@@ -221,8 +221,8 @@ describe("F-0171-D one button set", () => {
       expect(text, name).not.toMatch(/className="pa-button/);
     }
     // Spec 0231 -- CLOSE is the shell's plain window button (WindowButton: gs-win-btn).
-    expect(read("./RevealTray.tsx")).toMatch(/<WindowButton className="gs-reveal-close"/);
-    expect(read("./GameWindow.tsx")).toMatch(/className=\{`gs-win-btn\$\{LOOKS\[look\]\}/);
+    expect(gameText("RevealTray.tsx")).toMatch(/<WindowButton className="gs-reveal-close"/);
+    expect(gameText("GameWindow.tsx")).toMatch(/className=\{`gs-win-btn\$\{LOOKS\[look\]\}/);
   });
 });
 
@@ -273,14 +273,14 @@ describe("F-0171-F common fixes", () => {
 
   it("close is drawn one way: the cancel coin's ×, no × or ✕ letters on a close button", () => {
     expect(CLOSE_PATH).toBe("M7 7l10 10M17 7L7 17");
-    for (const f of [
-      "./GameChat.tsx",
-      "./GameScreen.tsx",
-      "../shell/NoticeStack.tsx",
-      "../report/ReportDialog.tsx",
+    for (const text of [
+      gameText("GameChat.tsx"),
+      gameText("GameScreen.tsx"),
+      page("shell/NoticeStack.tsx"),
+      page("report/ReportDialog.tsx"),
     ]) {
-      expect(read(f), f).not.toMatch(/>\s*[×✕]\s*<\/button>/);
-      expect(read(f), f).toContain("<CloseMark />");
+      expect(text).not.toMatch(/>\s*[×✕]\s*<\/button>/);
+      expect(text).toContain("<CloseMark />");
     }
   });
 

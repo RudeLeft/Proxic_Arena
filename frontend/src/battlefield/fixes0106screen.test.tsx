@@ -10,13 +10,12 @@
 // the sheets' declarations are read as text and evaluated at the root's
 // pace; a card's glide, a Web Animation, is measured on the real screen.
 
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { withLookTokens } from "./lookTokens";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
 import { reduceMatch, type MatchState } from "../match/state";
+import { gameText } from "../testing/gameFiles";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -193,7 +192,7 @@ const forest = {
 
 // --- the style sheets, as text ---------------------------------------------------------------
 
-const sheet = (name: string) => withLookTokens(readFileSync(resolve(__dirname, name), "utf8"));
+const sheet = (name: string) => withLookTokens(gameText(name));
 /** The declaration `prop: ...;` in the first rule whose selector is exactly `selector` that has one. */
 function declared(css: string, selector: string, prop: string): string {
   let at = css.indexOf(`\n${selector} {`);

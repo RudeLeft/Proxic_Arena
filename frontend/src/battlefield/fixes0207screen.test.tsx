@@ -8,12 +8,11 @@
 // is sent the report is the worker's (Report0207Test) and the Lab's
 // (FACE-SPECIALIZE, FACE-FLIP "reported" steps).
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
 import { reduceMatch, type MatchState } from "../match/state";
+import { gameText } from "../testing/gameFiles";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -194,7 +193,7 @@ describe("a card that changed in place is the standard report (F-0207-F)", () =>
   });
 
   it("a card with no picture keeps its words inside its tile in the report column", () => {
-    const css = readFileSync(join(process.cwd(), "src", "battlefield", "game.css"), "utf8");
+    const css = gameText("game.css");
     const tile = /\.gs-report-column \.gs-win-bigcard-words \{([^}]*)\}/.exec(css)![1]!;
     expect(tile).toMatch(/overflow:\s*hidden/);
     const name = /\.gs-report-column \.gs-win-bigcard-words b \{([^}]*)\}/.exec(css)![1]!;

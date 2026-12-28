@@ -4,8 +4,6 @@
 // never covers what it must leave clear; and its notch tip is the same gap
 // from the card on every side.
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Snapshot, SnapshotCard } from "../match/board";
 import type { Decision } from "../match/decision";
@@ -27,6 +25,7 @@ import {
   type PointAsk,
   type WindowSide,
 } from "./pointing";
+import { gameText } from "../testing/gameFiles";
 
 const g = layoutGeometry({ width: 1920, height: 1080 });
 const table = tableFor(g);
@@ -311,7 +310,7 @@ describe("a crowded table (F-0173-B)", () => {
 
   it("the far spot is the fixed spot above the action button: its bottom just above the button's top, its right edge at the stack's column, the same for any card", () => {
     // The action button's top in game.css (rail units of 900) is the number the far spot uses.
-    const css = readFileSync(join(__dirname, "game.css"), "utf8");
+    const css = gameText("game.css");
     const act = /\.gs-act,\s*\.gs-waiting\s*\{[^}]*?top:\s*([\d.]+)px/.exec(css);
     expect(Number(act?.[1])).toBe(ACT_TOP_OF_900);
     for (const size of [
@@ -392,7 +391,7 @@ describe("the notch's gap is the same on every side (F-0173-C)", () => {
   });
 
   it("the drawn notch stands NOTCH_DEPTH out of the edge on every side (game.css)", () => {
-    const css = readFileSync(join(__dirname, "game.css"), "utf8");
+    const css = gameText("game.css");
     const pointer = /\.gs-bubble-pointer \{([^}]*)\}/.exec(css)![1]!;
     expect(pointer).toContain("width: 16px");
     expect(pointer).toContain("height: 16px");
@@ -411,7 +410,7 @@ describe("the notch's gap is the same on every side (F-0173-C)", () => {
 });
 
 describe("one placement for every pointing window (F-0173-F)", () => {
-  const read = (f: string) => readFileSync(join(__dirname, f), "utf8");
+  const read = (f: string) => gameText(f);
   it("the window and the action pop-up both place by placeWindow; the old anchors are gone", () => {
     const windowSrc = read("GameWindow.tsx");
     const screenSrc = read("GameScreen.tsx");

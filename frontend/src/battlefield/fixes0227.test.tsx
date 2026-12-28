@@ -8,8 +8,6 @@
 // own words. The real games are e2e match-card-words (A, B), match-sideboard
 // (C) and match-loyalty (D).
 
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Snapshot, SnapshotCard } from "../match/board";
@@ -24,8 +22,7 @@ import { CardFace } from "./Board";
 import { CUT_MARK, RulesWords, cutLines } from "./RulesWords";
 import { SeenMark, sigilH } from "./SigilParts";
 import { SIGILS } from "./sigils";
-
-const here = (name: string) => resolve(__dirname, name);
+import { gameText } from "../testing/gameFiles";
 
 // --- F-0227-A: the pile fan's marks on the mark tile (S4 A) ---------------------------------
 
@@ -91,8 +88,8 @@ describe("F-0227-A · the pile fan's marks are the mark tile, never gold (S4 A)"
       expect(SIGILS[id].rim).toBe("bone");
       expect(SIGILS[id].group).toBeNull();
     }
-    expect(readFileSync(here("FanCards.tsx"), "utf8")).not.toMatch(/COLOUR\.gold/);
-    const css = readFileSync(here("battlefield.css"), "utf8");
+    expect(gameText("FanCards.tsx")).not.toMatch(/COLOUR\.gold/);
+    const css = gameText("battlefield.css");
     const rule = /\.bf-fan-mark \{[^}]*\}/.exec(css)![0];
     expect(rule).not.toMatch(/gold|border/);
   });

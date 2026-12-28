@@ -6,8 +6,6 @@
 // words are targetWords.test.ts (F-0172-B), the yes/no roles
 // triggers.test.ts and cardPlans.test.ts (F-0172-F), the word list's gate
 // ci/check-words.mjs --self-test (F-0172-G).
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { geometry } from "./layout";
@@ -15,6 +13,7 @@ import { openReports, saidWithoutWho } from "./reports";
 import { RevealTray } from "./RevealTray";
 import { FAILED_WORDS, resultText } from "../match/resultWords";
 import type { SnapshotReveal } from "../match/board";
+import { gameText } from "../testing/gameFiles";
 
 const g = geometry({ width: 1920, height: 1080 });
 
@@ -119,14 +118,13 @@ describe("F-0172-A · the report column", () => {
 
 describe("F-0172-C · no tick boxes in the battlefield's playing windows", () => {
   it("no checkbox in any game window's source (Decision 32)", () => {
-    const dir = join(process.cwd(), "src", "battlefield");
     for (const f of [
       "TriggerWindows.tsx",
       "QuestionWindows.tsx",
       "CardTrays.tsx",
       "DiceWindows.tsx",
     ]) {
-      expect(readFileSync(join(dir, f), "utf8"), f).not.toMatch(/type="checkbox"/);
+      expect(gameText(f), f).not.toMatch(/type="checkbox"/);
     }
   });
 });

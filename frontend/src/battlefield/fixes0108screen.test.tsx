@@ -11,12 +11,11 @@
 // did. jsdom applies no style sheet, so the sheets are read as text for
 // which element carries the bob.
 
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
 import { reduceMatch, type MatchState } from "../match/state";
+import { gameText } from "../testing/gameFiles";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -284,9 +283,7 @@ describe("F-0108-A · a flyer, its glow, tabs and marks float as one piece", () 
   });
 
   it("the sheets: only the wrapper and the shadow bob; the card and its glow do not on their own", () => {
-    const sheets = ["battlefield.css", "game.css"]
-      .map((f) => readFileSync(resolve(__dirname, f), "utf8"))
-      .join("\n");
+    const sheets = ["battlefield.css", "game.css"].map((f) => gameText(f)).join("\n");
     const animating = [...sheets.matchAll(/([^{}]+)\{[^{}]*animation(?:-name)?:\s*bf-fly/g)].map(
       (m) => m[1]!.trim(),
     );

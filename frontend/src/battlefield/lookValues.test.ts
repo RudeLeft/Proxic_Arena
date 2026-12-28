@@ -1,14 +1,12 @@
 // Spec 0235 (Phase 12 Decision 99; AGENTS UI-015) -- the looks written in the code are the
 // look list's names: lookValues.ts mirrors look-tokens.css, value for value, and the code
 // hands the browser exactly what it handed it before the names.
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { COLOUR, tint } from "./colours";
 import { lookTokens } from "./lookTokens";
 import { DROP, EASE, O, SHADOW, SPACE, T, TEXT_SHADOW } from "./lookValues";
 import { MOVE_EASING, SETTLE_EASING, cubicBezier, curveOf } from "./motion";
-import { gameFiles } from "../testing/gameFiles";
+import { gameFiles, gameText } from "../testing/gameFiles";
 
 const FAMILIES = [
   ["t", T],
@@ -23,11 +21,10 @@ const FAMILIES = [
 const camel = (s: string) => s.replace(/-([a-z0-9])/g, (_m, c: string) => c.toUpperCase());
 /** colours.css's colours by name, as the browser gets them. */
 const colourByCss = new Map(
-  [
-    ...readFileSync(fileURLToPath(new URL("./colours.css", import.meta.url)), "utf8").matchAll(
-      /--c-([a-z0-9-]+): (#[0-9a-f]{6});/g,
-    ),
-  ].map((m) => [m[1]!, m[2]!]),
+  [...gameText("colours.css").matchAll(/--c-([a-z0-9-]+): (#[0-9a-f]{6});/g)].map((m) => [
+    m[1]!,
+    m[2]!,
+  ]),
 );
 const colour = (css: string): string => {
   const value = colourByCss.get(css);

@@ -6,10 +6,10 @@
 // (G22). The real Board, handed one board and then the next.
 
 import { render } from "@testing-library/react";
-import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type BoardCard, type StackView } from "./Board";
 import { layout, type LayoutCard } from "./layout";
+import { gameText } from "../testing/gameFiles";
 
 type Props = Parameters<typeof Board>[0];
 const size = { width: 1920, height: 1080 };
@@ -290,7 +290,7 @@ describe("F-0239-O · G18: two leaving pictures of one card", () => {
 
 describe("F-0239-N · G22: what the keyboard gets", () => {
   it("a card picked to attack, block or discard keeps the white keyboard ring", () => {
-    const css = readFileSync("src/battlefield/game.css", "utf8");
+    const css = gameText("game.css");
     // Stronger than `.bf-card.bf-choosable.bf-marked` (and -picked), their own look.
     const ring =
       /\.gs-screen :is\(\.bf-marked, \.bf-picked\)\.bf-card:focus-visible \{\s*outline: var\(--border-2\) solid var\(--c-focus\)/;

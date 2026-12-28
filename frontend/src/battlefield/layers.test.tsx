@@ -27,9 +27,9 @@ import { geometry } from "./layout";
 import { popOutPlace } from "./PopOut";
 import { TestPlate, plainPlayer, thisTurn } from "./testPlate";
 import { ThisTurnButton } from "./thisTurn";
+import { gameText } from "../testing/gameFiles";
 
-const src = (name: string) =>
-  readFileSync(join(process.cwd(), "src", "battlefield", name), "utf8").replace(/\r\n/g, "\n");
+const src = (name: string) => gameText(name).replace(/\r\n/g, "\n");
 const size = { width: 1920, height: 1080 };
 
 beforeEach(() => {

@@ -5,8 +5,6 @@
 // sight corners for "targeted" (F-0088-E). The board as the game screen
 // draws it, handed one board and then the next, and the pure pieces under it.
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -35,6 +33,7 @@ import {
 } from "./LibraryTop";
 import type { Snapshot, SnapshotReveal } from "../match/board";
 import { EMPTY_MATCH, reduceMatch } from "../match/state";
+import { gameText } from "../testing/gameFiles";
 
 type Call = {
   element: Element;
@@ -634,7 +633,7 @@ describe("F-0088-C · reports gather in one window", () => {
   });
 
   it("Amendment 1: the rows never scroll (no height cap, nothing to scroll)", () => {
-    const css = readFileSync(join(process.cwd(), "src", "battlefield", "game.css"), "utf8");
+    const css = gameText("game.css");
     const rule = /\.gs-report-rows \{([^}]*)\}/.exec(css)![1]!;
     expect(rule).not.toMatch(/max-height/);
     expect(rule).not.toMatch(/overflow(-y)?:\s*(auto|scroll)/);

@@ -12,14 +12,12 @@
 //           every other question keeps the game's order.
 
 import { render } from "@testing-library/react";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DecisionOption } from "../match/decision";
 import { TRAY_EDGE, Tray, liftedStyle, trayLift } from "./GameWindow";
 import { geometry as layoutGeometry } from "./layout";
 import { sortedChoices } from "./QuestionWindows";
-import { gameFiles } from "../testing/gameFiles";
+import { gameFiles, gameText } from "../testing/gameFiles";
 
 const HEIGHT = 1080;
 const frame = { top: 0, bottom: HEIGHT };
@@ -160,10 +158,7 @@ describe('"Choose a type" A to Z (F-0205-H)', () => {
   });
 
   it("the choice window lists them through sortedChoices", () => {
-    const src = readFileSync(
-      join(process.cwd(), "src", "battlefield", "QuestionWindows.tsx"),
-      "utf8",
-    );
+    const src = gameText("QuestionWindows.tsx");
     expect(src).toMatch(
       /const choices = useMemo\(\s*\(\) => sortedChoices\(decision, question\.listed\)/,
     );

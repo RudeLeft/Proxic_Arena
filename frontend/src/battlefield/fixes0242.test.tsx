@@ -15,9 +15,6 @@
 // (S4's quiet words: look.test.ts. The worker's half: ActionReportsTest,
 // scripts/check-worked-cards.py opposition-agent*, rainbow-dash*.)
 
-import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -29,6 +26,7 @@ import { ENTER_ORDER } from "./layers";
 import { saidWithoutWho } from "./reports";
 import { TestPlate } from "./testPlate";
 import { player } from "./catalog/madeUp";
+import { gameText } from "../testing/gameFiles";
 
 beforeEach(() => {
   vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1920);
@@ -226,10 +224,7 @@ describe("F-0262-B · six buttons join the one button set", () => {
   });
 
   it("the game sheet: none of the six paints its own edge, ground or ink; the filters' on is the soft tint", () => {
-    const sheet = readFileSync(
-      resolve(dirname(fileURLToPath(import.meta.url)), "game.css"),
-      "utf8",
-    );
+    const sheet = gameText("game.css");
     for (const piece of [
       "gs-cw-ib",
       "gs-icon-button",

@@ -16,8 +16,6 @@
 //            wearing the pointer (the game screen's half is
 //            fixes0100screen.test.tsx).
 import { fireEvent, render } from "@testing-library/react";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Snapshot } from "../match/board";
 import { EMPTY_MATCH, reduceMatch } from "../match/state";
@@ -25,6 +23,7 @@ import { Board, type PiledCard, type StackView } from "./Board";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { withSpellBoxes } from "./effects";
 import { geometry } from "./layout";
+import { gameText } from "../testing/gameFiles";
 
 const size = { width: 1920, height: 1080 };
 type Clock = { element: Element; options: KeyframeAnimationOptions; animation: Animation };
@@ -462,7 +461,7 @@ describe("F-0100-E · whose pointer, a new target, pointing lifts", () => {
     point(c);
     expect(at(c, KAVU.id).className).not.toContain("bf-lifted-theirs");
     // The sheet: red for theirs, gold for the plain lift.
-    const css = readFileSync(join(process.cwd(), "src", "battlefield", "battlefield.css"), "utf8");
+    const css = gameText("battlefield.css");
     expect(css).toMatch(
       /\.bf-card\.bf-lifted\.bf-lifted-theirs \{\s*box-shadow:\s*0 0 0 2px var\(--c-theirs\),/,
     );

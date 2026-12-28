@@ -5,14 +5,13 @@
 // paints is e2e/match-battlefield-steady.spec.ts.
 
 import { act, fireEvent, render } from "@testing-library/react";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type BoardCard, type PiledCard, type StackView } from "./Board";
 import { withSpellBoxes } from "./effects";
 import { geometry } from "./layout";
 import { HURRY_MS, MOVE_MS, hurry } from "./motion";
 import type { FanCard } from "./pileFan";
+import { gameText } from "../testing/gameFiles";
 
 const size = { width: 1920, height: 1080 };
 let measure = () => {};
@@ -235,9 +234,7 @@ describe("F-0256-8 · a click hurries moving cards, never a countdown", () => {
   });
 
   it("the names are the style sheets' own countdowns", () => {
-    const css = ["battlefield.css", "game.css"]
-      .map((file) => readFileSync(join(process.cwd(), "src", "battlefield", file), "utf8"))
-      .join("\n");
+    const css = ["battlefield.css", "game.css"].map((file) => gameText(file)).join("\n");
     for (const name of ["bf-stack-rest-drain", "gs-coin-drain", "gs-reveal-drain"])
       expect(css).toContain(`@keyframes ${name} {`);
   });
@@ -513,7 +510,7 @@ describe("F-0256-21 · in catch-up the effects run at the cards' speed", () => {
     /var\(--(fx-delay|late|tether-ms|pull-ms|sweep-ms|merge-ms|merge-flash-ms|merge-ring-ms|merge-slam|spark-ms|crack-at|gone-at|step-at|step-ms)\b/;
 
   it("every one of them is shortened with the screen's --pa-catch-up", () => {
-    const css = readFileSync(join(process.cwd(), "src", "battlefield", "battlefield.css"), "utf8");
+    const css = gameText("battlefield.css");
     const timed = [...css.matchAll(/animation(?:-delay)?:([^;]+);/g)]
       .map((m) => m[1]!.replace(/\s+/g, " "))
       .filter((value) => HANDED.test(value));
@@ -524,7 +521,7 @@ describe("F-0256-21 · in catch-up the effects run at the cards' speed", () => {
   });
 
   it("the damage numbers too, and their waits", () => {
-    const css = readFileSync(join(process.cwd(), "src", "battlefield", "battlefield.css"), "utf8");
+    const css = gameText("battlefield.css");
     const number = /\.bf-number \{[^}]*animation: ([^;]+);/.exec(css)![1]!;
     expect(number.match(/--pa-catch-up/g)).toHaveLength(2);
   });

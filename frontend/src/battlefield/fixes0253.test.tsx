@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 // Spec 0253 (Phase 12 Decision 119) -- the owner's play-through of 1.112.0.
 
-import { readFileSync } from "node:fs";
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { TablePointer } from "./Board";
 import { endSizeSteps, startSizeSteps } from "./sizeTicks";
+import { gameText } from "../testing/gameFiles";
 
 afterEach(() => {
   act(() => endSizeSteps());
@@ -58,7 +58,7 @@ describe("F-0253-A · Firefox draws what is placed by `transform` in its place",
     ["battlefield.css", "bf-stack-in"],
     ["game.css", "gs-known-in"],
   ])("%s %s moves by `transform`, added to its place", (file, name) => {
-    const css = readFileSync(`src/battlefield/${file}`, "utf8");
+    const css = gameText(file);
     const frames = css.slice(css.indexOf(`@keyframes ${name}`)).split("\n}")[0]!;
     expect(frames).toMatch(/ transform: translate/);
     expect(frames).not.toMatch(/ (translate|scale|rotate):/);

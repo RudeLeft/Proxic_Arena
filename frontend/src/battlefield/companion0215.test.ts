@@ -14,9 +14,7 @@
 // F-0215-W  game.css draws the block companion.ts measures (one source).
 // F-0215-X  the sides passed to the board: a companion's owner's side.
 
-import { readFileSync } from "node:fs";
 import { withLookTokens } from "./lookTokens";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   COMPANION_CARD_H,
@@ -51,6 +49,7 @@ import { fanBoxes, fanMore, fanReach, type FanCard } from "./pileFan";
 import { castingStackBox, UNDER } from "./stepAside";
 import { uiScaleFor } from "./uiScale";
 import { companionSides } from "./GameScreen";
+import { gameText } from "../testing/gameFiles";
 
 interface R {
   x: number;
@@ -279,7 +278,7 @@ describe("F-0215-V · the companion's column is kept clear", () => {
 });
 
 describe("F-0215-W · game.css draws the block companion.ts measures", () => {
-  const css = withLookTokens(readFileSync(join(__dirname, "game.css"), "utf8"));
+  const css = withLookTokens(gameText("game.css"));
   const rule = (selector: string) => {
     const at = css.indexOf(`\n${selector} {`);
     expect(at, selector).toBeGreaterThan(-1);

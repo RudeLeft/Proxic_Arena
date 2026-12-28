@@ -22,9 +22,7 @@
 //           (never the tap mark's corner, spec 0211).
 // (Speed, more lands and no maximum hand size on a plate: plate0250.test.tsx.)
 
-import { readFileSync } from "node:fs";
 import { withLookTokens } from "./lookTokens";
-import { join } from "node:path";
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { asStates } from "../cards/cardStates";
@@ -40,6 +38,7 @@ import { columnSigils } from "./marks";
 import { EMBLEMS } from "./sigilEmblems";
 import { SIGIL_ORDER, SIGILS } from "./sigils";
 import { mustBlockWords, perpetualWords, stateMarks, type StatePeople } from "./states";
+import { gameText } from "../testing/gameFiles";
 
 const size = { width: 1920, height: 1080 };
 beforeEach(() => {
@@ -59,10 +58,7 @@ afterEach(() => {
   document.querySelectorAll(".gs-popouts").forEach((h) => h.remove());
 });
 
-const css = withLookTokens(
-  readFileSync(join(process.cwd(), "src", "battlefield", "battlefield.css"), "utf-8") +
-    readFileSync(join(process.cwd(), "src", "battlefield", "game.css"), "utf-8"),
-);
+const css = withLookTokens(gameText("battlefield.css") + gameText("game.css"));
 /** The body of the first rule whose selector is exactly [selector]. */
 function rule(selector: string): string {
   const esc = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

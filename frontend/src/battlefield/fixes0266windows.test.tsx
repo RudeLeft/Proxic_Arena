@@ -6,14 +6,13 @@
 // F-0266-13  dungeon rooms in full words; the window grows.
 
 import { render } from "@testing-library/react";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import type { Snapshot, SnapshotCard } from "../match/board";
 import type { Decision, DiceLayout } from "../match/decision";
 import { DiceWindow, DungeonWindow } from "./DiceWindows";
 import type { Question } from "./interaction";
 import type { Geometry } from "./layout";
+import { gameText } from "../testing/gameFiles";
 
 const geometry = {
   play: { x: 0, y: 0, w: 1600, h: 1000 },
@@ -68,7 +67,7 @@ const reroll = {
 
 /** game.css's rules (comments out). */
 const rules = [
-  ...readFileSync(join(__dirname, "game.css"), "utf8")
+  ...gameText("game.css")
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .matchAll(/([^{}]+)\{([^{}]*)\}/g),
 ].map((m) => ({ selector: m[1]!.trim(), body: m[2]! }));
@@ -87,7 +86,7 @@ function valueOn(el: Element, prop: string, sheets = rules): string | undefined 
     .at(-1);
 }
 const BATTLEFIELD = [
-  ...readFileSync(join(__dirname, "battlefield.css"), "utf8")
+  ...gameText("battlefield.css")
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .matchAll(/([^{}]+)\{([^{}]*)\}/g),
 ].map((m) => ({ selector: m[1]!.trim(), body: m[2]! }));

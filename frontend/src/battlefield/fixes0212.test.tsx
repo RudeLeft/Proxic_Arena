@@ -37,6 +37,7 @@ import {
 } from "./SigilParts";
 import { pointerBoxes, pointerFoot, pointerTop } from "./TargetPointer";
 import { screenZoom, uiScaleFor, uiScaleStyle, unzoomRect } from "./uiScale";
+import { gameFiles, gameText } from "../testing/gameFiles";
 
 interface R {
   x: number;
@@ -177,9 +178,7 @@ describe("F-0212-B · the target pointer inside its target", () => {
   });
 
   it("the style sheet draws pointerBoxes' numbers", () => {
-    const css = withLookTokens(
-      readFileSync(join(process.cwd(), "src", "battlefield", "battlefield.css"), "utf-8"),
-    );
+    const css = withLookTokens(gameText("battlefield.css"));
     const arrow = /\.bf-tpointer-inside \.bf-tpointer-arrow \{([^}]*)\}/.exec(css)![1]!;
     expect(arrow).toContain("left: calc(var(--card-h) * 0.31);");
     expect(arrow).toContain("top: calc(var(--card-h) * var(--tp-top, 0.186));");
@@ -308,15 +307,13 @@ describe("F-0212-C · the game screen grows by height / 1080", () => {
   });
 
   it("no viewport unit in the game's style sheets is left unscaled (zoom would double it)", () => {
-    for (const sheet of [
-      "battlefield/game.css",
-      "battlefield/battlefield.css",
-      "report/report.css",
-    ]) {
-      const css = readFileSync(join(process.cwd(), "src", sheet), "utf-8").replace(
-        /\/\*[\s\S]*?\*\//g,
-        "",
-      );
+    const sheets = gameFiles(/\.css$/);
+    sheets.push({
+      name: "report.css",
+      text: readFileSync(join(process.cwd(), "src", "report", "report.css"), "utf-8"),
+    });
+    for (const { name: sheet, text } of sheets) {
+      const css = text.replace(/\/\*[\s\S]*?\*\//g, "");
       for (const m of css.matchAll(/(?<![\w-])(\d+(?:\.\d+)?)v[wh]\b[^;]*/g))
         expect(m[0], `${sheet}: ${m[0]}`).toMatch(/^\d+(?:\.\d+)?v[wh] \/ var\(--ui-scale, 1\)/);
     }

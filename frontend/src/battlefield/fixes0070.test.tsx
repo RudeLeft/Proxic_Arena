@@ -20,8 +20,6 @@
 // replaced: the test hands it the server's messages itself. The worker side
 // is CostPicksTest and scripts/check-pay-picks.py.
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
@@ -29,6 +27,7 @@ import { EMPTY_MATCH, reduceMatch, type MatchState } from "../match/state";
 import { TAPPED_TILT } from "./layout";
 import { PAY_HOLD_MS, PAY_TONES, payMarks } from "./payPicks";
 import { PaySign, SIGN_COLOUR } from "./PaySign";
+import { gameText } from "../testing/gameFiles";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -440,7 +439,7 @@ describe("Reduce motion (F-0070-E)", () => {
     askPick("CostTapType", ["card:11", "card:12"], ["card:10"], "TAP", "tap", true);
     expect(leanAnimations(c).length).toBeGreaterThan(0);
 
-    const css = readFileSync(join(process.cwd(), "src", "battlefield", "game.css"), "utf-8");
+    const css = gameText("game.css");
     const still = css.split("@media (prefers-reduced-motion: reduce)").slice(1).join("\n");
     expect(still).toMatch(/\.bf-pay-sign\s*\{\s*animation: none;/);
   });

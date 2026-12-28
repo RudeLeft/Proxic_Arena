@@ -16,8 +16,6 @@
 //           sticker; the name word drawn as a little sticker on the name
 //           bar; the close-up's Stickers section and printed name.
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { asStates } from "../cards/cardStates";
@@ -32,6 +30,7 @@ import { stateMarks, stickerList } from "./states";
 import { StickerNameWindow, StickerWindow } from "./StickerWindows";
 import type { Geometry } from "./layout";
 import type { Question } from "./interaction";
+import { gameText } from "../testing/gameFiles";
 
 const geometry = {
   play: { x: 0, y: 0, w: 1600, h: 1000 },
@@ -306,7 +305,7 @@ describe("F-0218-S a stickered card (Q5 A)", () => {
     expect(c.textContent).toBe("Minotaur Goblin");
     const plain = render(<NameWords name="Minotaur Goblin" />).container;
     expect(plain.querySelector("[data-name-sticker]")).toBeNull();
-    const css = readFileSync(join(process.cwd(), "src", "battlefield", "battlefield.css"), "utf-8");
+    const css = gameText("battlefield.css");
     expect(css).toMatch(/\.bf-name-sticker \{[^}]*background: var\(--c-white\)/);
   });
 

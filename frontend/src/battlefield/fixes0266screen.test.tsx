@@ -20,8 +20,7 @@ import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
 import { reduceMatch, type MatchState } from "../match/state";
 import { endLifeSteps } from "./lifeTicks";
 import { wordsOf } from "../testing/test-screen";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { gameText } from "../testing/gameFiles";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -467,7 +466,7 @@ describe("F-0266-10 · the Next label names each target with whose it is, in its
 });
 
 /** game.css's rules, selectors and declarations (comments out). */
-const css = readFileSync(join(__dirname, "game.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const css = gameText("game.css").replace(/\/\*[\s\S]*?\*\//g, "");
 const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
   selector: m[1]!.trim(),
   body: m[2]!,

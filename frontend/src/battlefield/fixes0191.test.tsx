@@ -13,6 +13,7 @@ import { geometry } from "./layout";
 import { COLUMN_W } from "./reports";
 import { RevealTray } from "./RevealTray";
 import type { SnapshotReveal } from "../match/board";
+import { gameText } from "../testing/gameFiles";
 
 const card = (id: string, name: string) =>
   ({
@@ -64,7 +65,7 @@ function column(width: number, height: number, onClose = () => {}) {
   ).container;
 }
 
-const css = withLookTokens(readFileSync(resolve(__dirname, "game.css"), "utf8"));
+const css = withLookTokens(gameText("game.css"));
 /** Every rule for exactly this selector (starting its own line), joined. */
 const rule = (sel: string) => {
   const found = css.split(/\n(?=\S)/).filter((block) => block.startsWith(`${sel} {`));

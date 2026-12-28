@@ -20,12 +20,10 @@
 // it (a real click on Bob's creature); without `earlier`, the window as today.
 
 import { act, fireEvent, render } from "@testing-library/react";
-import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
 import { reduceMatch, type MatchState } from "../match/state";
+import { gameText } from "../testing/gameFiles";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -53,9 +51,7 @@ const { GameScreen } = await import("./GameScreen");
 
 type Rec = Record<string, unknown>;
 type Game = { seat1: Rec[]; seat2: Rec[] };
-const ROUND = JSON.parse(
-  readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "fixes0112.round.json"), "utf8"),
-) as { barter: Game; noneFirst: Game };
+const ROUND = JSON.parse(gameText("fixes0112.round.json")) as { barter: Game; noneFirst: Game };
 const snap = (frames: Rec[], rev: number) =>
   frames.find(
     (f) => f["type"] === "MATCH_SNAPSHOT" && (f["state"] as Rec)["stateRevision"] === rev,

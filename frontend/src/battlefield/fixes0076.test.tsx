@@ -8,8 +8,6 @@
 // stay in pointing and the close-up (F-0076-A..E). The real geometry at
 // every card size is the e2e sweep's (battlefield.spec.ts, F-0076-D).
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Snapshot, SnapshotCard } from "../match/board";
@@ -29,6 +27,7 @@ import {
 } from "./CardBadges";
 import { Inspect } from "./GameScreen";
 import { stripPlace } from "./SigilParts";
+import { gameText } from "../testing/gameFiles";
 
 const size = { width: 1920, height: 1080 };
 beforeEach(() => {
@@ -213,7 +212,7 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     // The bands the badges keep clear of are the marks' own boxes, read
     // from battlefield.css (fractions of the card's height; a 1px border is
     // 0.0104 of the smallest card, 96px).
-    const css = readFileSync(join(process.cwd(), "src", "battlefield", "battlefield.css"), "utf-8");
+    const css = gameText("battlefield.css");
     // Every rule that names the selector alone, in order (".bf-pile" has three).
     const rule = (sel: string) => {
       const all = [

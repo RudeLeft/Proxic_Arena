@@ -9,13 +9,12 @@
 // the test hands it the server's messages itself. The worker side is
 // CostPicksTest and scripts/check-pay-picks.py (escape, delve).
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
 import { reduceMatch, type MatchState } from "../match/state";
 import { COLUMN_LEFT } from "./RevealTray";
+import { gameText } from "../testing/gameFiles";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -275,7 +274,7 @@ describe("a card you saw in their hand slides into view when pointed at (F-0071-
     expect(yOf(slot)).toBeGreaterThan(restY);
     expect(animations.filter((a) => a.element === slot)).toHaveLength(0);
     // The slots' glide is a CSS transition, off under reduced motion.
-    const css = readFileSync(join(process.cwd(), "src", "battlefield", "battlefield.css"), "utf-8");
+    const css = gameText("battlefield.css");
     const still = css.split("@media (prefers-reduced-motion: reduce)").slice(1).join("\n");
     expect(still).toMatch(/\.bf-slot\s*\{\s*transition: none;/);
   });

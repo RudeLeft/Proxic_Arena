@@ -8,8 +8,6 @@
 // say came from specs 0038, 0185, 0213, 0220 and 0242; their tests moved here.)
 
 import { act, fireEvent, render } from "@testing-library/react";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
 import type { PlayerState } from "../match/board";
@@ -46,6 +44,7 @@ import { TestPlate, plainPlayer } from "./testPlate";
 import { RIM_COLOUR } from "./sigils";
 import { COLOUR } from "./colours";
 import { withLookTokens } from "./lookTokens";
+import { gameText } from "../testing/gameFiles";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -769,9 +768,7 @@ describe("F-0250-H · nothing jumps", () => {
 });
 
 describe("F-0250-I · the plate's places: plate.ts and game.css say the same", () => {
-  const css = withLookTokens(
-    readFileSync(join(process.cwd(), "src", "battlefield", "game.css"), "utf-8"),
-  );
+  const css = withLookTokens(gameText("game.css"));
   const px = (selector: string, prop: string) => {
     const body = css.split(`\n${selector} {`)[1]!.split("}")[0]!;
     return Number(new RegExp(`(?:^|[;\\s])${prop}:\\s*(-?[\\d.]+)px`).exec(body)![1]);

@@ -10,7 +10,6 @@
 // real game screen, its socket replaced, handed the boards the worker sends.
 // (Harness as fixes0089screen's.)
 
-import { readFileSync } from "node:fs";
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
@@ -20,6 +19,7 @@ import { endLifeSteps } from "./lifeTicks";
 import { openingOf } from "./fromSnapshot";
 import { RESTART_HOLD_MS, betweenGames } from "./restart";
 import { carryMoments } from "./carry";
+import { gameText } from "../testing/gameFiles";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -498,7 +498,7 @@ describe("F-0102-C · Mindslaver: 'Playing for Alice'; the chain round the contr
   });
 
   it("no heading in the game screen names a seat number", () => {
-    const source = readFileSync("src/battlefield/GameScreen.tsx", "utf-8");
+    const source = gameText("GameScreen.tsx");
     expect(source).not.toMatch(/Playing for seat/);
   });
 });

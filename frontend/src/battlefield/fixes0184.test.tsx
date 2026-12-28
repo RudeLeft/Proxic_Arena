@@ -6,8 +6,6 @@
 // at 1.5 times (F-0184-D its card, F-0184-E its stack card rising from it).
 // The journeys in a real game: e2e/match-stack-leave.spec.ts.
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type BoardCard, type BoardHandCard, type StackView } from "./Board";
@@ -26,6 +24,7 @@ import {
 } from "./leaving";
 import { STACK_READ_SCALE, STACK_SCALE } from "./effects";
 import type { PayPip } from "./manaBalls";
+import { gameText } from "../testing/gameFiles";
 
 const size = { width: 1920, height: 1080 };
 const g = geometry(size);
@@ -495,7 +494,7 @@ describe("leaving.ts · which payment is an ability's card", () => {
 // Now: under the card, side by side, as a spell's cost row sits under its casting card, and
 // as the paying card already held them. The real layout: e2e/match-ability-pips.spec.ts.
 describe("0184 fix d · a landed ability's paid pips under the card, side by side", () => {
-  const css = readFileSync(join(process.cwd(), "src", "battlefield", "battlefield.css"), "utf8");
+  const css = gameText("battlefield.css");
   /** Every declaration of the rules whose selector list names `selector`, in order. */
   const declsOf = (selector: string) => {
     const out = new Map<string, string>();

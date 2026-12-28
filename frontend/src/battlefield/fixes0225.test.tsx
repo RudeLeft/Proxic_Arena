@@ -30,6 +30,7 @@ import { countRenders } from "../testing/test-renders";
 import { Board, CardFace, type BoardCard } from "./Board";
 import type { CardMark } from "./marks";
 import { Sigil } from "./SigilParts";
+import { gameText } from "../testing/gameFiles";
 
 let renders = countRenders();
 /** Renders of [name] since the last clear. */
@@ -254,20 +255,20 @@ describe("F-0225-D · sigils drawn again only when they change", () => {
 });
 
 describe("F-0225-E · look-tokens.css imported once", () => {
-  const src = join(process.cwd(), "src");
-  const read = (path: string) => readFileSync(join(src, path), "utf8");
   it("battlefield.css imports it; game.css does not; every page with game.css draws the Board", () => {
-    const IMPORT = '@import "./look-tokens.css";';
-    expect(read("battlefield/battlefield.css").split(IMPORT)).toHaveLength(2);
-    expect(read("battlefield/game.css")).not.toContain(IMPORT);
-    for (const page of [
-      "battlefield/GameScreen.tsx",
-      "battlefield/DevBenchPage.tsx",
-      "battlefield/catalog/DevCatalogPage.tsx",
+    const IMPORT = /@import "[./]+(?:look\/)?look-tokens\.css";/g;
+    expect(gameText("battlefield.css").match(IMPORT)).toHaveLength(1);
+    expect(gameText("game.css")).not.toMatch(IMPORT);
+    const catalog = join(process.cwd(), "src", "battlefield", "catalog", "DevCatalogPage.tsx");
+    for (const code of [
+      gameText("GameScreen.tsx"),
+      gameText("DevBenchPage.tsx"),
+      readFileSync(catalog, "utf8"),
     ]) {
-      const code = read(page);
-      expect(code, page).toMatch(/import "\.{1,2}\/(?:\.\.\/)?game\.css";/);
-      expect(code, page).toMatch(/from "\.{1,2}\/Board"|import "\.\.\/battlefield\.css";/);
+      expect(code).toMatch(/import "[./]+(?:board\/)?game\.css";/);
+      expect(code).toMatch(
+        /from "[./]+(?:board\/)?Board"|import "[./]+(?:board\/)?battlefield\.css";/,
+      );
     }
   });
 });

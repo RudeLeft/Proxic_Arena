@@ -9,8 +9,6 @@
 // browser's (match-mana-colours.spec.ts).
 
 import { act, render } from "@testing-library/react";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { withLookTokens } from "./lookTokens";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
@@ -18,6 +16,7 @@ import { reduceMatch, type MatchState } from "../match/state";
 import { Board, type BoardCard } from "./Board";
 import { ZZ_GAP_MS, ZZ_LOOP_MS, ZZ_SYNC_AT } from "./breathMotion";
 import { STATE_BAND, ZZZ_BAND } from "./CardBadges";
+import { gameText } from "../testing/gameFiles";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -218,7 +217,7 @@ const phase = (ms: number) => (((-ms % ZZ_LOOP_MS) + ZZ_LOOP_MS) % ZZ_LOOP_MS) /
 
 /** The z's CSS, read from battlefield.css: box, sizes, path. */
 function zCss() {
-  const css = withLookTokens(readFileSync(join(__dirname, "battlefield.css"), "utf8"));
+  const css = withLookTokens(gameText("battlefield.css"));
   const rule = (selector: string) => {
     const at = css.indexOf(`${selector} {`);
     expect(at, selector).toBeGreaterThanOrEqual(0);

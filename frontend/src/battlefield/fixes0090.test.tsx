@@ -7,8 +7,6 @@
 // in step above 12, paused while the tab is hidden). The real Board.
 
 import { act, render } from "@testing-library/react";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { withLookTokens } from "./lookTokens";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type BoardCard, type BoardHandCard, type StackView } from "./Board";
@@ -16,6 +14,7 @@ import { BUDGETS, SCENES } from "./benchBudgets";
 import { REPORTS, STORM_COPIES, benchScene } from "./benchScenes";
 import { FLY_SYNC_AT, bobInStep, followCards, pauseFlyers } from "./breathMotion";
 import type { PayMark } from "./payPicks";
+import { gameText } from "../testing/gameFiles";
 
 const size = { width: 1920, height: 1080 };
 let still = false;
@@ -182,9 +181,7 @@ describe("F-0090-A · the speed test's Phase 10 moments", () => {
 // --- F-0090-B: the glow, a soft layer ---------------------------------------------------------------
 
 describe("F-0090-B · the glow is a soft layer whose opacity alone animates", () => {
-  const css = withLookTokens(
-    readFileSync(join(process.cwd(), "src", "battlefield", "game.css"), "utf8"),
-  );
+  const css = withLookTokens(gameText("game.css"));
   const keyframes = (name: string) =>
     new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n\\}`).exec(css)?.[1] ?? null;
 

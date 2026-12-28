@@ -4,9 +4,7 @@
 // stack card wears (F-0181b-B). The real-click game is
 // `e2e/match-stack-read.spec.ts` (F-0181b-C).
 
-import { readFileSync } from "node:fs";
 import { withLookTokens } from "./lookTokens";
-import { resolve } from "node:path";
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type StackView } from "./Board";
@@ -14,6 +12,7 @@ import { combatScript } from "./fixture";
 import { REST_RING, REST_RING_X, REST_RING_Y } from "./Board";
 import { geometry } from "./layout";
 import { INSIDE } from "./layers";
+import { gameText } from "../testing/gameFiles";
 
 const size = { width: 1920, height: 1080 };
 beforeEach(() => {
@@ -100,7 +99,7 @@ function board(stack: StackView[], extra: Partial<Parameters<typeof Board>[0]> =
     />
   );
 }
-const css = () => withLookTokens(readFileSync(resolve(__dirname, "battlefield.css"), "utf8"));
+const css = () => withLookTokens(gameText("battlefield.css"));
 // Every rule for exactly this selector (on its own line), joined.
 const rule = (sel: string) => {
   const found = css()

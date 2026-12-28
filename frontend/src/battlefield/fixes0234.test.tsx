@@ -28,6 +28,7 @@ import { FitName } from "../ui/FitName";
 import { BeltMark } from "../hall/BeltMark";
 import { appCss } from "../testing/test-css";
 import { Avatar } from "../ui/avatars";
+import { gameText } from "../testing/gameFiles";
 
 const read = (path: string) =>
   readFileSync(join(process.cwd(), "src", path), "utf8").replace(/\r\n/g, "\n");
@@ -221,7 +222,7 @@ describe("F-0234-B · no browser tooltip on the game screen", () => {
 
 describe("F-0234-C · one button look on the pages and in the game chat", () => {
   const base = read("shell/base.css");
-  const game = read("battlefield/game.css");
+  const game = gameText("game.css").replace(/\r\n/g, "\n");
   const win = rule(game, ".gs-win-btn");
   const main = rule(game, ".gs-win-btn-main");
 
@@ -268,7 +269,7 @@ describe("F-0234-C · one button look on the pages and in the game chat", () => 
     expect(rule(base, ".pa-btn")).toContain("min-height: 40px;");
     expect(rule(base, ".pa-btn-sm")).toContain("min-height: 32px;");
     expect(base).toMatch(/@import "\.\.\/battlefield\/look-tokens\.css";/);
-    expect(read("styles.css")).toMatch(/@import "\.\/battlefield\/colours\.css";/);
+    expect(read("styles.css")).toMatch(/@import "\.\/battlefield\/(?:look\/)?colours\.css";/);
     expect(base).not.toMatch(/#ebb25a|#d6963c/);
   });
 

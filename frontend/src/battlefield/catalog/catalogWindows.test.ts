@@ -12,11 +12,11 @@
 // this test could not see), and so is a function that is not exported.
 // GameWindow.tsx itself (the shell and its two frames) is not a window.
 
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { gameFiles } from "../../testing/gameFiles";
 
-const DIR = join(__dirname, "..");
 // An entry's `component: "<Name>"` label is not a drawing of it (spec 0263).
 const ENTRIES = readFileSync(join(__dirname, "entries.tsx"), "utf8").replace(
   /component: "[^"]*"/g,
@@ -43,11 +43,9 @@ export function catalogued(name: string, entries = ENTRIES): boolean {
 }
 
 function allWindows(): { file: string; name: string }[] {
-  return readdirSync(DIR)
-    .filter((f) => /\.tsx$/.test(f) && !/\.test\.tsx$|^Dev\w*Page\.tsx$|^GameWindow\.tsx$/.test(f))
-    .flatMap((file) =>
-      windowComponents(readFileSync(join(DIR, file), "utf8")).map((name) => ({ file, name })),
-    );
+  return gameFiles(/\.tsx$/)
+    .filter((f) => !/^Dev\w*Page\.tsx$|^GameWindow\.tsx$/.test(f.name))
+    .flatMap(({ name: file, text }) => windowComponents(text).map((name) => ({ file, name })));
 }
 
 describe("F-0224-C · every game window has a catalog entry", () => {

@@ -22,11 +22,10 @@ import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
 import { reduceMatch, type MatchState } from "../match/state";
 import { endLifeSteps } from "./lifeTicks";
 import { leave, noteOn, point, wordsOf } from "../testing/test-screen";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { AbilityPaying } from "./AbilityPaying";
 import { CARD_NOTE_W, cardNotePlace, type NoteRect } from "./ControlNote";
 import { NOTCH_DEPTH } from "./pointing";
+import { gameText } from "../testing/gameFiles";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -540,7 +539,7 @@ describe("F-0265-5a · the library's top card", () => {
 });
 
 describe("F-0265-6 · the copy mark: a gold-rimmed square up on the picture", () => {
-  const css = readFileSync(join(__dirname, "battlefield.css"), "utf8");
+  const css = gameText("battlefield.css");
   const rule = (sel: string) => {
     const at = css.indexOf(`${sel} {`);
     expect(at, sel).toBeGreaterThan(-1);

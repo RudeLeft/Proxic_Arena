@@ -15,10 +15,9 @@ import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
 import { awayEndText } from "../match/words";
 import type { MatchState } from "../match/state";
 import { arrive, type Arrival } from "../match/catchUpQueue";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { endLifeSteps } from "./lifeTicks";
 import { LAYER } from "./layers";
+import { gameText } from "../testing/gameFiles";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -224,7 +223,7 @@ const prompt = (away: HTMLElement) =>
   away.querySelector(".gs-win-prompt:not(.gs-win-notice)")?.textContent;
 /** A rule's z-index in game.css (jsdom does not load the sheet): a layer name
  * from layers.ts since spec 0170, with a sibling offset where one is written. */
-const css = readFileSync(join(__dirname, "game.css"), "utf8").replace(/\r\n/g, "\n");
+const css = gameText("game.css").replace(/\r\n/g, "\n");
 const zOf = (selector: string) => {
   const at = css.indexOf(`\n${selector} {`);
   expect(at, selector).toBeGreaterThanOrEqual(0);

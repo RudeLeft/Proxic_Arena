@@ -25,9 +25,6 @@
 //   face is not drawn before the commit (spec 0044).
 
 import { act, fireEvent, render } from "@testing-library/react";
-import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { expectNearPx } from "../testing/test-css";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
@@ -37,6 +34,7 @@ import { geometry as layoutGeometry, type Box } from "./layout";
 import { STACK_READ_SCALE } from "./effects";
 import { BALLS_LONGEST_MS } from "./manaBalls";
 import { castingStackBox } from "./stepAside";
+import { gameText } from "../testing/gameFiles";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -63,9 +61,7 @@ vi.mock("../shell/LobbyConnection", () => ({
 const { GameScreen } = await import("./GameScreen");
 
 type Rec = Record<string, unknown>;
-const ROUND = JSON.parse(
-  readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "fixes0110.round.json"), "utf8"),
-) as { seat1: Rec[]; seat2: Rec[] };
+const ROUND = JSON.parse(gameText("fixes0110.round.json")) as { seat1: Rec[]; seat2: Rec[] };
 const snaps = (seat: Rec[]) => seat.filter((f) => f["type"] === "MATCH_SNAPSHOT");
 const asks = (seat: Rec[]) => seat.filter((f) => f["type"] === "DECISION_REQUEST");
 const revOf = (f: Rec) => (f["state"] as Rec)["stateRevision"] as number;
