@@ -21,7 +21,6 @@ import net.barnflix.proxic.web.resolveStaticFile
 import net.barnflix.proxic.web.respondError
 import net.barnflix.proxic.web.respondPage
 import net.barnflix.proxic.web.routedPath
-import net.barnflix.proxic.web.systemWebSocket
 import java.io.File
 
 // The routes that need no database: health, version, status and the built pages. It mounts the rest too.
@@ -67,10 +66,6 @@ internal fun Application.installRoutes(
                 call.respond(health.systemStatus())
             }
         }
-
-        // Infrastructure WebSocket. No Magic messages. Its handler lives in
-        // its own function, to keep installRoutes readable.
-        systemWebSocket(config)
 
         // Everything that needs a database.
         // Registered only when one exists: every route in there

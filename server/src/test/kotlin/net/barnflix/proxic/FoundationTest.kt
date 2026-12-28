@@ -5,17 +5,13 @@ import io.ktor.client.statement.*
 import io.ktor.http.*
 import io.ktor.server.testing.*
 import kotlinx.serialization.json.Json
-import net.barnflix.proxic.start.BuildInfo
 import net.barnflix.proxic.start.ServerConfig
-import net.barnflix.proxic.web.Envelope
 import net.barnflix.proxic.web.ErrorResponse
 import net.barnflix.proxic.web.Liveness
 import net.barnflix.proxic.web.Readiness
 import net.barnflix.proxic.web.VersionInfo
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
@@ -111,63 +107,4 @@ class FoundationTest {
             assertEquals("NOT_FOUND", err.errorCode)
             assertTrue("Exception" !in err.detail)
         }
-
-    /**
-     * Regression: every REQUIRED field must survive serialization.
-     *
-     * The WebSocket handler originally used a bare `Json`, which omits
-     * any property equal to its default — so `protocolVersion` was
-     * absent from every frame the server sent, and the client parser
-     * correctly rejected the server's own HELLO as malformed.
-     *
-     * The shared-fixture test could not catch this: it proves the two
-     * MODELS agree with the FIXTURES, not that the server emits
-     * conformant frames. This asserts the emitted TEXT.
-     */
-    @Test
-    fun `serialized envelope carries every required field`() {
-        val wire = Json { encodeDefaults = true }
-        val text =
-            wire.encodeToString(
-                Envelope.serializer(),
-                Envelope(type = "HELLO", messageId = "abc"),
-            )
-        for (field in listOf("protocolVersion", "type", "messageId", "payload")) {
-            assertTrue("\"$field\"" in text, "serialized envelope dropped '$field': $text")
-        }
-
-        // And the default Json must NOT be used for the wire -- this is
-        // the exact defect, pinned so it cannot come back.
-        val bare = Json.encodeToString(Envelope.serializer(), Envelope(type = "HELLO", messageId = "abc"))
-        assertTrue(
-            "protocolVersion" !in bare,
-            "if the bare serializer now encodes defaults, this guard is obsolete -- re-check why",
-        )
-    }
-
-    /**
-     * The SAME fixtures the TypeScript suite parses.
-     *
-     * This is what stops the two sides drifting. If the Kotlin model
-     * changes shape, these fail here before anything reaches a browser.
-     */
-    @Test
-    fun `canonical fixtures parse into the Kotlin model`() {
-        val dir = File("../protocol/fixtures")
-        assertTrue(dir.isDirectory, "fixtures not found at ${dir.absolutePath}")
-        val files = dir.listFiles { f -> f.extension == "json" }?.sortedBy { it.name }
-        assertNotNull(files)
-        assertTrue(files.isNotEmpty(), "no fixtures to check")
-
-        for (f in files) {
-            val env = json.decodeFromString(Envelope.serializer(), f.readText())
-            assertEquals(
-                BuildInfo.PROTOCOL_VERSION,
-                env.protocolVersion,
-                "${f.name}: fixture protocolVersion must match the server's",
-            )
-            assertTrue(env.type.isNotBlank(), "${f.name}: type must be set")
-            assertTrue(env.messageId.isNotBlank(), "${f.name}: messageId must be set")
-        }
-    }
 }

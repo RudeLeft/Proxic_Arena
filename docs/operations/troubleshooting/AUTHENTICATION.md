@@ -304,9 +304,8 @@ different thing, and usually correct: the revalidation loop found the
 session revoked, disabled or expired. Something ended that session —
 a sign-out elsewhere, a password change, or `arena-admin disable`.
 
-`/ws/system` needs a session too, so it is not
-a test of the connection without one; check the health from inside the
-container instead (`docker compose exec arena-server wget -qO-
+To test the server without signing in, check its health from inside the
+container (`docker compose exec arena-server wget -qO-
 http://127.0.0.1:8080/api/health/ready`; a 503 means a check failed --
 `FOUNDATION.md` says how to see which).
 

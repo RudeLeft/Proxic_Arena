@@ -96,7 +96,7 @@ class DecodedPathTest {
         val signedInOnly =
             listOf("/api/version", "/api/system/status", "/api/match-presets") +
                 listOf("/api/hall", "/api/decks", "/api/rooms") +
-                listOf("/api/admin/overview", "/api/matches/current", "/api/working-decks", "/ws/system")
+                listOf("/api/admin/overview", "/api/matches/current", "/api/working-decks")
         for (path in signedInOnly) {
             for (written in listOf(path) + spellings(path)) {
                 val answer = server.ask(written)

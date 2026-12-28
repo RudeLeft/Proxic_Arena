@@ -114,11 +114,7 @@ internal fun Route.databaseRoutes(
     val reach = accountReach(config, database, accounts, sessions)
     route("/api") { authRoutes(config, accounts, sessions, throttle, signIns, accountChanges, reach.resets) }
 
-    // The authenticated WebSocket. Outside
-    // /api, beside /ws/system, the infrastructure socket,
-    // which carries no Magic but since the sign-in gate (auth/signin/SignedInGate.kt
-    // installSignedInGate) also
-    // needs a session.
+    // The authenticated WebSocket. Outside /api: it checks the session itself.
     //
     // Presence, invitations and chat ride on this socket rather than a
     // second endpoint: authentication and the 30-second revalidation

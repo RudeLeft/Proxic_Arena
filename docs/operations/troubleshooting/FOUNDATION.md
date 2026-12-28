@@ -185,8 +185,7 @@ because the default JSON serializer leaves out properties equal to their
 default. The game and Lobby pages act on no frame of another
 `protocolVersion` and show "Proxic Arena Has Been Updated" with Reload
 instead (`protocol.ts` `otherProtocol`): a player who sees that notice after
-an update only needs to reload. The server's `/ws/system` socket answers a
-bad frame with `MALFORMED_MESSAGE` or `PROTOCOL_VERSION_MISMATCH`.
+an update only needs to reload.
 
 ## The Forge runtime is not ready
 
@@ -223,8 +222,7 @@ echo '{"type":"VERIFY_RESOURCES"}' | java -jar forge-worker/target/forge-worker-
 
 A player's page shows "Proxic Arena Has Been Updated" with Reload (the
 game and Lobby pages act on no frame of another `protocolVersion`), and
-Admin's server checks say **Version mismatch**. Only the server's
-`/ws/system` socket closes with `CANNOT_ACCEPT`.
+Admin's server checks say **Version mismatch**.
 
 The browser is running an older build than the server — almost always
 a cached page after a deploy. Hard-refresh. If it persists, the client

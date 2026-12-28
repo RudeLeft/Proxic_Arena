@@ -5,7 +5,6 @@ import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.http.HttpHeaders
-import io.ktor.http.HttpStatusCode
 import io.ktor.server.testing.testApplication
 import io.ktor.websocket.Frame
 import io.ktor.websocket.readText
@@ -27,7 +26,6 @@ import org.testcontainers.DockerClientFactory
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 
@@ -225,25 +223,6 @@ class UserSocketTest {
                 send(Frame.Text("""{"type":"PING"}"""))
                 val pong = nextAnswer()
                 assertTrue(pong != null && pong.contains("PONG"), "got: $pong")
-            }
-        }
-
-    @Test
-    fun `the system socket is for the signed-in only`() =
-        testApplication {
-            // /ws/system is closed too (the owner's choice): a stranger
-            // sees the sign-in screen and nothing else, and its HELLO names
-            // the version.
-            val (token, _) = seedSession()
-            application { module(config()) }
-            assertEquals(HttpStatusCode.Unauthorized, client.get("/ws/system").status)
-
-            val client = createClient { install(ClientWebSockets) }
-            client.webSocket("/ws/system", {
-                header(HttpHeaders.Cookie, "$SESSION_COOKIE=$token")
-            }) {
-                val hello = withTimeoutOrNull(5_000) { (incoming.receive() as Frame.Text).readText() }
-                assertTrue(hello != null && hello.contains("HELLO"), "got: $hello")
             }
         }
 

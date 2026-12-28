@@ -32,15 +32,6 @@ object Limits {
      */
     const val MAX_WS_FRAME_BYTES: Long = 1L * 1024 * 1024
 
-    /**
-     * Concurrent /ws/system connections.
-     *
-     * Five matches, two players each, plus reconnects and a spare
-     * browser tab per person. 64 is far above any honest use and far
-     * below what would exhaust the host.
-     */
-    const val MAX_SYSTEM_CONNECTIONS: Int = 64
-
     /** Seconds a request may take to arrive before Netty drops it. */
     const val REQUEST_READ_TIMEOUT_SECONDS: Int = 30
 

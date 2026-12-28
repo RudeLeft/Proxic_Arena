@@ -29,14 +29,6 @@ data class ServerConfig(
     val staticRoot: String = "frontend/dist",
     /** Forge's own data files; absent rather than guessed. */
     val forgeResRoot: String? = null,
-    /**
-     * Concurrent /ws/system ceiling.
-     *
-     * Configurable so the REFUSAL path can be tested. A guard whose
-     * trigger cannot be reached in a test is a guard nobody has ever
-     * seen work.
-     */
-    val maxSystemConnections: Int = Limits.MAX_SYSTEM_CONNECTIONS,
     /** Whether decks can be sent to the server. Turning it off needs no new build. */
     val deckImportEnabled: Boolean = true,
     /**
@@ -242,9 +234,6 @@ data class ServerConfig(
                 appEnv = getenv("APP_ENV") ?: "development",
                 staticRoot = getenv("PROXIC_STATIC_ROOT") ?: "frontend/dist",
                 forgeResRoot = getenv("PROXIC_FORGE_RES"),
-                maxSystemConnections =
-                    getenv("PROXIC_MAX_CONNECTIONS")?.toIntOrNull()
-                        ?: Limits.MAX_SYSTEM_CONNECTIONS,
                 deckImportEnabled =
                     getenv("DECK_IMPORT_ENABLED")?.toBooleanStrictOrNull() ?: true,
                 publicOrigin = getenv("PUBLIC_BASE_URL") ?: "https://proxic.barnflix.net",

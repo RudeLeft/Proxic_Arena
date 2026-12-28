@@ -132,10 +132,16 @@ class SocketCompressionWireTest {
     private fun inflateAlone(data: ByteArray): String =
         SocketCompressionTest.Browser().read(Frame.byType(true, FrameType.TEXT, data, true, false, false))
 
+    /** Arena's own server, with one socket that speaks first. */
+    private val greets: Application.() -> Unit = {
+        module(config())
+        routing { webSocket("/hello") { send(Frame.Text("HELLO ".repeat(40))) } }
+    }
+
     @Test
     fun `the real server compresses when offered, as a browser offers it`() =
-        onRealServer({ module(config()) }) { port ->
-            RawSocket(port, "/ws/system", "permessage-deflate; client_max_window_bits").use { ws ->
+        onRealServer(greets) { port ->
+            RawSocket(port, "/hello", "permessage-deflate; client_max_window_bits").use { ws ->
                 assertEquals(
                     "permessage-deflate; client_no_context_takeover",
                     ws.responseHeaders["sec-websocket-extensions"],
@@ -151,14 +157,14 @@ class SocketCompressionWireTest {
     /** The proxy that strips the header, or a client that never offers it: plain frames, as before. */
     @Test
     fun `a client that offers nothing gets plain frames`() =
-        onRealServer({ module(config()) }) { port ->
-            RawSocket(port, "/ws/system", null).use { ws ->
+        onRealServer(greets) { port ->
+            RawSocket(port, "/hello", null).use { ws ->
                 assertNull(ws.responseHeaders["sec-websocket-extensions"])
                 val (b0, payload) = ws.read()
                 assertEquals(0, b0 and RSV1, "no RSV1")
                 assertTrue(String(payload).contains("HELLO"))
             }
-            RawSocket(port, "/ws/system", "permessage-deflate; server_no_context_takeover").use { ws ->
+            RawSocket(port, "/hello", "permessage-deflate; server_no_context_takeover").use { ws ->
                 assertEquals(
                     "permessage-deflate; client_no_context_takeover; server_no_context_takeover",
                     ws.responseHeaders["sec-websocket-extensions"],
@@ -166,7 +172,7 @@ class SocketCompressionWireTest {
                 assertEquals(RSV1, ws.read().first and RSV1)
             }
             // An offer we can't honour is the same as none.
-            RawSocket(port, "/ws/system", "permessage-deflate; server_max_window_bits=10").use { ws ->
+            RawSocket(port, "/hello", "permessage-deflate; server_max_window_bits=10").use { ws ->
                 assertNull(ws.responseHeaders["sec-websocket-extensions"])
                 assertEquals(0, ws.read().first and RSV1)
             }

@@ -352,7 +352,7 @@ would otherwise end cleanup for the lifetime of the process.
   would leave the live one, the dangerous one, untouched.
 - Logs carry connection id, session id and user id. Never the token: logs are copied, shipped and kept.
 
-`/ws/system`, like `/api/version` and `/api/system/status`, needs a session (`auth/signin/SignedInGate.kt`).
+`/api/version` and `/api/system/status` need a session (`auth/signin/SignedInGate.kt`).
 
 ### Slow work stays off the request threads
 

@@ -1,17 +1,9 @@
 package net.barnflix.proxic.web
 
-import ch.qos.logback.classic.Level
-import ch.qos.logback.classic.Logger
-import ch.qos.logback.classic.LoggerContext
-import ch.qos.logback.classic.turbo.TurboFilter
-import ch.qos.logback.core.spi.FilterReply
-import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.get
-import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
-import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call
 import io.ktor.server.request.receive
@@ -20,17 +12,11 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.routing
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
-import io.ktor.websocket.Frame
-import io.ktor.websocket.readText
-import kotlinx.coroutines.withTimeoutOrNull
 import net.barnflix.proxic.module
 import net.barnflix.proxic.start.ServerConfig
-import org.slf4j.LoggerFactory
-import org.slf4j.Marker
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 
 /**
  * Infrastructure limits
@@ -156,7 +142,7 @@ class LimitsTest {
             Limits.bodyLimitFor("/api/decks/import"),
             "deck import should accept a package",
         )
-        for (path in listOf("/api/version", "/api/decks", "/api/system/status", "/", "/ws/system")) {
+        for (path in listOf("/api/version", "/api/decks", "/api/system/status", "/", "/ws/user")) {
             assertEquals(
                 Limits.MAX_HTTP_BODY_BYTES,
                 Limits.bodyLimitFor(path),
@@ -200,133 +186,6 @@ class LimitsTest {
     }
 
     @Test
-    fun `a normal websocket session still works with the limits in place`() =
-        testApplication {
-            application { module(config()) }
-            val client = createClient { install(ClientWebSockets) }
-
-            client.webSocket("/ws/system") {
-                val hello = withTimeoutOrNull(5_000) { (incoming.receive() as Frame.Text).readText() }
-                assertTrue(hello != null && hello.contains("HELLO"), "got: $hello")
-            }
-        }
-
-    /**
-     * The ceiling must RELEASE slots.
-     *
-     * A counter incremented on open and not decremented on close
-     * looks perfect until the server has been up for a day, and then
-     * refuses every connection forever. Opening and closing more
-     * sessions than the ceiling allows, sequentially, proves the
-     * slot comes back.
-     */
-    @Test
-    fun `connection slots are released when a session ends`() =
-        testApplication {
-            application { module(config()) }
-            val client = createClient { install(ClientWebSockets) }
-
-            repeat(Limits.MAX_SYSTEM_CONNECTIONS + 4) { attempt ->
-                client.webSocket("/ws/system") {
-                    val hello = withTimeoutOrNull(5_000) { (incoming.receive() as Frame.Text).readText() }
-                    assertTrue(
-                        hello != null && hello.contains("HELLO"),
-                        "connection $attempt was refused: a slot leaked",
-                    )
-                }
-            }
-        }
-
-    /**
-     * The ceiling actually refuses.
-     *
-     * The sequential test above proves slots are RELEASED, but it
-     * would pass just as happily if the counter were never
-     * incremented at all. This holds connections open past a ceiling
-     * of two and asserts the next one is turned away -- the guard
-     * firing, observed, rather than assumed.
-     */
-    @Test
-    fun `an extra connection past the ceiling is refused`() =
-        testApplication {
-            application { module(config().copy(maxSystemConnections = 2)) }
-            val client = createClient { install(ClientWebSockets) }
-
-            client.webSocket("/ws/system") {
-                assertTrue((incoming.receive() as Frame.Text).readText().contains("HELLO"))
-                client.webSocket("/ws/system") {
-                    assertTrue((incoming.receive() as Frame.Text).readText().contains("HELLO"))
-
-                    // Third, while two are held open.
-                    client.webSocket("/ws/system") {
-                        // A refusal closes the session, so receive()
-                        // THROWS rather than returning a close frame.
-                        // runCatching, because an exception here is the
-                        // success case and the first version of this
-                        // test failed for the right reason.
-                        val first =
-                            runCatching {
-                                withTimeoutOrNull(5_000) { incoming.receive() }
-                            }.getOrNull()
-
-                        val refused =
-                            first == null ||
-                                first is Frame.Close ||
-                                (first is Frame.Text && !first.readText().contains("HELLO"))
-                        assertTrue(refused, "a third connection was accepted past a ceiling of two")
-                    }
-                }
-            }
-        }
-
-    /** Every connection fails after it is counted and before its first message; the next one is still served. */
-    @Test
-    fun `a connection that fails before its first message gives its place back`() {
-        val context = LoggerFactory.getILoggerFactory() as LoggerContext
-        val breaks =
-            object : TurboFilter() {
-                override fun decide(
-                    marker: Marker?,
-                    logger: Logger,
-                    level: Level,
-                    format: String?,
-                    params: Array<out Any?>?,
-                    t: Throwable?,
-                ): FilterReply {
-                    check(format != "ws open") { "this connection fails, on purpose" }
-                    return FilterReply.NEUTRAL
-                }
-            }
-        testApplication {
-            application { module(config().copy(maxSystemConnections = 2)) }
-            val client = createClient { install(ClientWebSockets) }
-            startApplication()
-            context.addTurboFilter(breaks)
-            try {
-                repeat(3) {
-                    client.webSocket("/ws/system") {
-                        runCatching { withTimeoutOrNull(5_000) { incoming.receive() } }
-                    }
-                }
-            } finally {
-                context.turboFilterList.remove(breaks)
-            }
-            client.webSocket("/ws/system") {
-                val first = runCatching { withTimeoutOrNull(5_000) { incoming.receive() } }.getOrNull()
-                assertTrue(first is Frame.Text && "HELLO" in first.readText(), "a place was never given back")
-            }
-        }
-    }
-
-    @Test
-    fun `the connection ceiling is sized for the stated workload`() {
-        // Five matches, two players, plus reconnects and spare tabs.
-        // Far above honest use, far below exhausting the host.
-        assertTrue(Limits.MAX_SYSTEM_CONNECTIONS >= 20, "too low for 5 concurrent matches")
-        assertTrue(Limits.MAX_SYSTEM_CONNECTIONS <= 1024, "not a limit at all")
-    }
-
-    @Test
     fun `timeouts are set and finite`() {
         assertTrue(Limits.REQUEST_READ_TIMEOUT_SECONDS in 1..120)
         assertTrue(Limits.RESPONSE_WRITE_TIMEOUT_SECONDS in 1..120)
@@ -334,22 +193,4 @@ class LimitsTest {
         // connection is closed before it is ever asked to answer.
         assertTrue(Limits.WS_PING_SECONDS < Limits.WS_TIMEOUT_SECONDS)
     }
-
-    @Test
-    fun `another site's page is not let into the system socket, our own is`() =
-        testApplication {
-            application { module(config()) }
-            val client = createClient { install(ClientWebSockets) }
-
-            suspend fun first(origin: String): String? {
-                var got: String? = null
-                client.webSocket("/ws/system", request = { header(HttpHeaders.Origin, origin) }) {
-                    val frame = withTimeoutOrNull(5_000) { incoming.receiveCatching().getOrNull() }
-                    got = (frame as? Frame.Text)?.readText()
-                }
-                return got
-            }
-            assertEquals(null, first("https://elsewhere.example"))
-            assertTrue("HELLO" in first(config().publicOrigin).orEmpty())
-        }
 }

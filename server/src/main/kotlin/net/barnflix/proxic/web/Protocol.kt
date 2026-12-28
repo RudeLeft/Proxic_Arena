@@ -3,30 +3,6 @@ package net.barnflix.proxic.web
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.start.BuildInfo
 
-/**
- * Infrastructure protocol only — no Magic concepts.
- *
- * Every message of every socket uses this envelope, and two of its parts
- * are structural rather than game-specific:
- *
- *   - `protocolVersion` on every message, so a mismatch fails loudly
- *     instead of being interpreted.
- * - `messageId` on every message. The worker's decision gate rejects
- *   duplicate and stale responses by identity, and that only works if
- *   identity exists from the first message.
- *
- * Canonical JSON fixtures live in `protocol/fixtures/` and are parsed
- * by BOTH the Kotlin and TypeScript test suites, so the two
- * sides cannot drift.
- */
-@Serializable
-data class Envelope(
-    val protocolVersion: Int = BuildInfo.PROTOCOL_VERSION,
-    val type: String,
-    val messageId: String,
-    val payload: Map<String, String> = emptyMap(),
-)
-
 /** `GET /api/health/live` */
 @Serializable
 data class Liveness(

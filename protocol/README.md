@@ -19,11 +19,7 @@ How to read the field lists:
 
 ## Fixtures
 
-`fixtures/` holds the JSON of the four infrastructure messages: `hello.json`, `ping.json`, `pong.json` and
-`error-protocol-mismatch.json`. **The Kotlin and the TypeScript tests read the same files**, so if one side's model
-drifts, a test fails and not a game.
-
-The other folders are not messages:
+`fixtures/` holds what tests read:
 
 - `fixtures/delta/` holds boards for "Only what changed" below.
 - `fixtures/numbers/` holds recorded Lab games for the game numbers' tests (`NumbersFixtures.kt`).
@@ -36,8 +32,7 @@ The match and lobby messages are proven by the tests named in `MATCH_PROTOCOL.md
 Every message the **server** sends carries:
 
 ```text
-protocolVersion   now 1. On /ws/system a mismatch fails loudly; on the lobby and match sockets the page does not act
-                  on the frame and asks for a reload
+protocolVersion   now 1. The page does not act on a frame of another version, and asks for a reload
 type              what this message is
 messageId         its identity; refusing duplicate and stale messages depends on it
 ```
@@ -45,9 +40,6 @@ messageId         its identity; refusing duplicate and stale messages depends on
 - The browser's lobby and match frames carry only `type` and their fields.
 - The pages check `protocolVersion` on `/api/version` and on every lobby and match frame
   (`frontend/src/base/protocol.ts`, `otherProtocol`).
-- The infrastructure socket, `/ws/system`, puts the rest of a message under `payload`. No page opens it. Its `ERROR`
-  carries an `errorCode`: `PROTOCOL_VERSION_MISMATCH` (the connection then closes), or `MALFORMED_MESSAGE` or
-  `UNKNOWN_TYPE` (it stays open).
 - Lobby and match messages are flat: their fields sit beside `type`, as in
   `{"protocolVersion":1,"type":"WATCHING","messageId":"…","count":2,"names":["Carol","Dave"]}`.
 - One message sent to several connections keeps one `messageId`, even when each connection is sent a different delta.

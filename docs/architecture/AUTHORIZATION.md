@@ -50,7 +50,7 @@ everyone. No other code may read the raw address to decide anything (`RoutedPath
 | `POST /api/auth/login`, `/logout` | anyone; logout with a session needs the CSRF token and the origin check (403 otherwise), and is a quiet 204 without one |
 | `POST /api/auth/join`, `/join/peek`, `/reset`, `/reset/peek`, `/email/confirm` | anyone: each checks its own one-time link (`OPEN_POSTS`) |
 | `GET /api/auth/me` | anyone (204, nothing, when not signed in) |
-| `GET /api/version`, `/api/system/status`, `/ws/system` | the signed-in user; `/api/version`'s engine fields (`forgeRelease`, `forgeCommit`, `javaVersion`) an administrator only (a player gets the version and build id, `PlayerVersionInfo`; the route reads the gate's `SIGNED_IN` principal) |
+| `GET /api/version`, `/api/system/status` | the signed-in user; `/api/version`'s engine fields (`forgeRelease`, `forgeCommit`, `javaVersion`) an administrator only (a player gets the version and build id, `PlayerVersionInfo`; the route reads the gate's `SIGNED_IN` principal) |
 | any other `/api/…` address, real or not | the signed-in user: a stranger gets the same 401 for all |
 | `POST /api/auth/password`, `/display-name`, `/email` (a link to the new address first) | the signed-in user |
 | `POST /api/auth/logout-all` | the signed-in user, for their own sessions only |

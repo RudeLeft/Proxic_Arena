@@ -161,7 +161,7 @@ fun Application.installSignedInGate(
                 Unit
             }
 
-            path == "/api" || path.startsWith("/api/") || path == "/ws/system" -> {
+            path == "/api" || path.startsWith("/api/") -> {
                 val principal = call.principal(sessions)
                 if (principal == null) {
                     call.respondError(HttpStatusCode.Unauthorized, "UNAUTHENTICATED", ErrorWords.SIGN_IN)

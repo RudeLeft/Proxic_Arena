@@ -148,7 +148,7 @@ Every frame the server sends is an envelope:
 - The browser's frames carry only `type` and their fields (`{"type": "PING"}`). The server never reads a `protocolVersion` from them.
 - The lobby page checks `protocolVersion` on every frame. A frame of another version is not acted on, and the page shows its "Proxic Arena Has Been Updated" notice with Reload (`protocol.ts` `otherProtocol`,
   `updateReload.ts` `serverIsNewer`). A newer build of the same protocol is caught by the version notice.
-- The Admin page checks `/api/version`'s `protocolVersion` (`status.ts` `versionState`). No page opens the foundation socket (`/ws/system`), though the server still answers it.
+- The Admin page checks `/api/version`'s `protocolVersion` (`status.ts` `versionState`).
 
 ### Client → server
 
