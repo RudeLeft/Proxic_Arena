@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { Decision } from "../../match/decision";
 import { optionalCostTitle } from "../../match/questionWords";
 import { clickOn, type Question } from "../board/interaction";
-import { costPips, emberColour, stillOwing } from "./CastingCard";
+import { costPips, emberColour, stillOwing } from "./costPips";
 
 describe("the cost under the card being cast", () => {
   it("reads Forge's own still owing", () => {

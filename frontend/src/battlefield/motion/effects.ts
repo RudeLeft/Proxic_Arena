@@ -1,13 +1,6 @@
-// Lines and combat effects — BATTLEFIELD_RENDERING.md §5.5 and §7 step 5;
-// PHASE 7 AMENDMENTS 4 and 7.
-//
-// Pure geometry, like layout() and motion.ts: where each relationship line
-// starts and ends, and its curve. The shapes are the design spike's
-// (`proxic-arena-spike-10`: attack-, block-, target- and
-// attach-presentation.mjs), ported to plain points for SVG. (AMENDMENT 7's
-// swoop is gone: Phase 10 A-13 plays combat one fight at a time, in
-// fights.ts.) Nothing here decides what attacks, blocks or targets what:
-// that is Forge's, and arrives as data (§7.61 B3, B4, B13).
+// Combat effects — BATTLEFIELD_RENDERING.md §7 step 5: where a life total is,
+// and how big a hit and its number are drawn. The lines are arcs.ts; where the
+// stack's cards stand is stackPlaces.ts.
 
 import type { Geometry } from "../board/layoutTypes";
 import type { Point } from "./motion";
@@ -18,7 +11,7 @@ import { T } from "../look/lookValues";
 
 /** A spell's damage number (AMENDMENT 7 item 5). Combat's fights are fights.ts
  * (Phase 10 A-13), which replaced AMENDMENT 7's swoop. */
-export const NUMBER_MS = T[1000];
+export const NUMBER_MS = T[1000]; // not paced: a wait (spec 0106)
 
 /** Where a player's life total is, for lines and hits that point at them. */
 export function playerPoint(seat: number, viewerSeat: number, where: Record<string, Point>): Point {

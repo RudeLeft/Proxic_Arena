@@ -35,7 +35,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Snapshot } from "../../match/board";
 import type { PlayLogLine } from "../../match/playLog";
 import type { CatchUp } from "../../match/state";
-import { FLIP_MS, FLY_MS, HOLD_MS as REVEAL_HOLD_MS } from "../casting/CastingCard";
+import { FLIP_MS, FLY_MS, HOLD_MS as REVEAL_HOLD_MS } from "../casting/castingTimes";
 import { MOVE_MS, SETTLE_MS } from "../motion/motion";
 import { T } from "../look/lookValues";
 

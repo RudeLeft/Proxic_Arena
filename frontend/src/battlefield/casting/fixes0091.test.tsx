@@ -23,7 +23,7 @@ import {
 } from "./stepAside";
 import { geometry as layoutGeometry } from "../board/geometry";
 import { STACK_READ_SCALE } from "../motion/stackPlaces";
-import { FLY_MS } from "./CastingCard";
+import { FLY_MS } from "./castingTimes";
 import { BALL_MS, POP_MS } from "./manaBalls";
 import { MOVE_MS, SPENT_FOLD_MS } from "../motion/motion";
 import { PEEL_MS } from "../board/piles";

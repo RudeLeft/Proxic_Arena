@@ -151,7 +151,7 @@ import {
   type CastOrigin,
 } from "./casting/theirCast";
 import { theirRing } from "./casting/theirRing";
-import type { TheirGlide } from "./casting/CastingCard";
+import type { TheirGlide } from "./casting/castingTimes";
 import { cardOf } from "./windows/windowParts";
 import {
   actingMs,
@@ -162,18 +162,10 @@ import {
   type AsideRun,
   type Offset,
 } from "./casting/stepAside";
-import {
-  CastingCard,
-  CastingFlight,
-  castingStackBox,
-  FLIP_MS,
-  FLY_MS,
-  HOLD_MS as REVEAL_HOLD_MS,
-  owingSymbols,
-  keepPaying,
-  costPips,
-  type Paying,
-} from "./casting/CastingCard";
+import { CastingCard, castingStackBox } from "./casting/CastingCard";
+import { CastingFlight } from "./casting/CastingFlight";
+import { FLIP_MS, FLY_MS, HOLD_MS as REVEAL_HOLD_MS } from "./casting/castingTimes";
+import { owingSymbols, keepPaying, costPips, type Paying } from "./casting/costPips";
 import {
   BALLS_LONGEST_MS,
   ManaBalls,
@@ -2839,7 +2831,7 @@ export function GameScreen({
   };
   // Phase 9 Amendment 12 -- a report's acting player: their picture and
   // name. Spec 0088 (Q3 C) -- each gathered row has its own (smaller).
-  // Spec 0168: the acting player M 56, a gathered row's XS 28 (TableQuestionWindow).
+  // Spec 0168: the acting player M 56, a gathered row's XS 28 (questionParts).
   const actingAs = (actingSeat: number | null, size: PictureSize = PICTURE_M) => {
     const actingUser = match.participants.find((p) => p.seatNumber === actingSeat)?.userId ?? null;
     return actingSeat

@@ -1,10 +1,17 @@
-// The lines from a card to its target: their path, their ends and how they are drawn on.
+// The lines from a card to its target: their path, their ends and how they are
+// drawn on — BATTLEFIELD_RENDERING.md §5.5; PHASE 7 AMENDMENTS 4 and 7.
+//
+// Pure geometry, like layout() and motion.ts: where each relationship line
+// starts and ends, and its curve. The shapes are the design spike's
+// (`proxic-arena-spike-10`: attack-, block-, target- and
+// attach-presentation.mjs), ported to plain points for SVG. (AMENDMENT 7's
+// swoop is gone: Phase 10 A-13 plays combat one fight at a time, in
+// fights.ts.) Nothing here decides what attacks, blocks or targets what:
+// that is Forge's, and arrives as data (§7.61 B3, B4, B13).
 
 import type { Box, Slot } from "../board/layoutTypes";
 import type { Point } from "./motion";
 import { COLOUR } from "../look/colours";
-
-// not paced: a wait (spec 0106)
 
 /** What a line or a hit points at: a permanent, or a player. */
 export type TargetRef = { object: string } | { player: number };

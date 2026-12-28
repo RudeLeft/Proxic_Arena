@@ -171,17 +171,17 @@ export function checkSheet(file, text, fading) {
     return faults;
 }
 
-/** CastingCard.tsx: the card's own Web Animations stay at full strength. */
-export function checkCastingCard(file, text) {
+/** The casting card's own Web Animations stay at full strength ([times]: the file that names FLIGHT_END_OPACITY). */
+export function checkCastingCard(file, text, times = text) {
     const faults = [];
     const code = text
         .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "))
         .replace(/(^|[^:"'`\\])\/\/[^\n]*/g, (m, a) => a);
-    const end = /export const FLIGHT_END_OPACITY\s*=\s*([\d.]+)/.exec(code);
+    const end = /^export const FLIGHT_END_OPACITY\s*=\s*([\d.]+)/m.exec(times);
     if (!end || Number(end[1]) !== 1)
         faults.push({
             file,
-            line: end ? lineOf(code, end.index) : 1,
+            line: end ? lineOf(times, end.index) : 1,
             selector: "FLIGHT_END_OPACITY",
             kind: "flight",
             why: `FLIGHT_END_OPACITY is ${end?.[1] ?? "missing"}: the card glides at full strength`,
@@ -332,8 +332,9 @@ export function checkRepo() {
     sheets.forEach((p, i) =>
         faults.push(...checkSheet(rel(p), texts[i], fading)),
     );
-    const cast = gameFile(BATTLEFIELD, "CastingCard.tsx");
-    faults.push(...checkCastingCard(rel(cast), readFileSync(cast, "utf8")));
+    const read = (n) => readFileSync(gameFile(BATTLEFIELD, n), "utf8");
+    for (const n of ["CastingCard.tsx", "CastingFlight.tsx"])
+        faults.push(...checkCastingCard(rel(gameFile(BATTLEFIELD, n)), read(n), read("castingTimes.ts")));
     for (const n of names)
         if (/\.tsx?$/.test(n) && !/\.test\.tsx?$|\.d\.ts$/.test(n))
             faults.push(

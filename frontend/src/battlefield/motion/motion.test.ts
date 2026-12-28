@@ -745,7 +745,9 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     NOTHING_NOTE_MS: "limit",
   },
   // Spec 0222 (F-LAY-14) -- a mark's lifetime, a little past its animation.
-  "goneAfter.ts": { GONE_MARGIN_MS: "limit" },
+  "goneAfter.ts": {
+    GONE_MARGIN_MS: "limit",
+  },
   "alive.ts": {
     ALIVE_MOTES_MS: "move",
     ALIVE_PULSE_MS: "move",
@@ -755,8 +757,16 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     ALIVE_FLOAT_MS: "wait",
     ALIVE_POP_MS: "move",
   },
-  "benchScenes.ts": { STORM_BEAT_MS: "wait", REPORT_BEAT_MS: "wait", FLYER_TAB_LIT_MS: "wait" },
-  "breathMotion.ts": { FLY_LOOP_MS: "loop", ZZ_LOOP_MS: "loop", ZZ_GAP_MS: "loop" },
+  "benchScenes.ts": {
+    STORM_BEAT_MS: "wait",
+    REPORT_BEAT_MS: "wait",
+    FLYER_TAB_LIT_MS: "wait",
+  },
+  "breathMotion.ts": {
+    FLY_LOOP_MS: "loop",
+    ZZ_LOOP_MS: "loop",
+    ZZ_GAP_MS: "loop",
+  },
   "copies.ts": {
     COPY_LIFT_MS: "move",
     COPY_GLIDE_MS: "move",
@@ -780,7 +790,9 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     FIZZLE_MS: "derived",
     FIZZLE_HOLD_MS: "derived",
   },
-  "effects.ts": { NUMBER_MS: "wait" },
+  "effects.ts": {
+    NUMBER_MS: "wait",
+  },
   "fights.ts": {
     FIGHT_FOCUS_MS: "move",
     FIGHT_REAR_MS: "move",
@@ -840,7 +852,11 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     SWEPT_MS: "derived",
     TILE_POP_MS: "move",
   },
-  "lifeTicks.ts": { LIFE_POINT_MS: "wait", LIFE_CHANGE_MAX_MS: "limit", LIFE_BEAT_MS: "wait" },
+  "lifeTicks.ts": {
+    LIFE_POINT_MS: "wait",
+    LIFE_CHANGE_MAX_MS: "limit",
+    LIFE_BEAT_MS: "wait",
+  },
   "markMotion.ts": {
     MARK_BEAT_MS: "move",
     WHY_PULSE_MS: "move",
@@ -868,9 +884,13 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     KEEP_FADE_MS: "move",
     KEEP_MS: "move",
   },
-  "payPicks.ts": { PAY_HOLD_MS: "wait" },
+  "payPicks.ts": {
+    PAY_HOLD_MS: "wait",
+  },
   // Spec 0176 (Decision 40): how long a wrong click's reason stays at the card.
-  "choosing.ts": { WRONG_NOTE_MS: "wait" },
+  "choosing.ts": {
+    WRONG_NOTE_MS: "wait",
+  },
   // P11-D6 (spec 0119): the catch-up's limit, its floor, and its estimate of a board's moment.
   "catchUp.ts": {
     CATCH_UP_LIMIT_MS: "limit",
@@ -897,7 +917,9 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     WAVE_NUMBER_AT: "move",
     BADGE_POP_MS: "move",
   },
-  "reports.ts": { FOLD_MS: "wait" },
+  "reports.ts": {
+    FOLD_MS: "wait",
+  },
   "restart.ts": {
     RESTART_HOLD_MS: "limit",
     SWEEP_BEAT_MS: "move",
@@ -951,20 +973,32 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     SHARD_MS: "move",
     GHOST_AT: "move",
   },
-  "CardBadges.tsx": { MARK_OUT_MS: "move", PREVENT_TICK_AT_MS: "move", PREVENT_STEP_MS: "wait" },
-  "CastingCard.tsx": {
+  "CardBadges.tsx": {
+    MARK_OUT_MS: "move",
+    PREVENT_TICK_AT_MS: "move",
+    PREVENT_STEP_MS: "wait",
+  },
+  "castingTimes.ts": {
     FLY_MS: "move",
     DECIDE_MS: "wait",
-    SETTLE_MS: "move",
-    FLIP_MS: "move",
     HOLD_MS: "wait",
     // Spec 0179 -- the casting card calms as it sets off.
     CALM_MS: "move",
+    SETTLE_MS: "move",
+    FLIP_MS: "move",
   },
-  "DayMedallion.tsx": { MEDALLION_MS: "move", TURN_MS: "move" },
+  "DayMedallion.tsx": {
+    MEDALLION_MS: "move",
+    TURN_MS: "move",
+  },
   // Spec 0184 -- how fresh the ability's paying card must be to rise from it.
-  "leaving.ts": { PAY_RISE_FRESH_MS: "wait", PAY_LINGER_MS: "wait" },
-  "DiceWindows.tsx": { ROLL_LINGER_MS: "wait" },
+  "leaving.ts": {
+    PAY_RISE_FRESH_MS: "wait",
+    PAY_LINGER_MS: "wait",
+  },
+  "DiceWindows.tsx": {
+    ROLL_LINGER_MS: "wait",
+  },
   "FanCards.tsx": {
     FAN_RISE_MS: "move",
     FAN_SINK_MS: "move",
@@ -982,9 +1016,18 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     TOP_SHOW_MS: "derived",
     TOP_LEAVE_MS: "move",
   },
-  "LoadingRing.tsx": { COLLAPSE_MS: "screen", REVEAL_MS: "screen", BURST_MS: "screen" },
-  "PlateRows.tsx": { ROW_MS: "move", CURSE_LIGHT_MS: "move" },
-  "RoomDoors.tsx": { DOOR_OPEN_MS: "move" },
+  "LoadingRing.tsx": {
+    COLLAPSE_MS: "screen",
+    REVEAL_MS: "screen",
+    BURST_MS: "screen",
+  },
+  "PlateRows.tsx": {
+    ROW_MS: "move",
+    CURSE_LIGHT_MS: "move",
+  },
+  "RoomDoors.tsx": {
+    DOOR_OPEN_MS: "move",
+  },
   "flights.tsx": {
     HOLDER_FLY_MS: "move",
     HOLDER_LAND_MS: "move",
@@ -1011,7 +1054,10 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     MAP_STEP_AT: "move",
     MAP_STEP_MS: "move",
   },
-  "replay.tsx": { REPLAY_MAX_MS: "limit", REPLAY_MIN_MS: "limit" },
+  "replay.tsx": {
+    REPLAY_MAX_MS: "limit",
+    REPLAY_MIN_MS: "limit",
+  },
   "turnStart.tsx": {
     PLATE_RUN_MS: "move",
     SHIELD_GLOW_AT: "move",
@@ -1024,8 +1070,8 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
 /** The waits and limits spec 0106 lists by name: never paced. */
 const UNPACED: [string, string, number][] = [
   ["motion.ts", "HURRY_MS", 100],
-  ["CastingCard.tsx", "HOLD_MS", 650],
-  ["CastingCard.tsx", "DECIDE_MS", 150],
+  ["castingTimes.ts", "HOLD_MS", 650],
+  ["castingTimes.ts", "DECIDE_MS", 150],
   ["fights.ts", "FIGHT_BEAT_MS", 450],
   ["fights.ts", "SLASH_NUMBER_MS", 1400],
   ["fights.ts", "FIGHTS_MAX_MS", 8000],

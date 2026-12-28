@@ -29,7 +29,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { expectNearPx } from "../../testing/test-css";
 import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
 import { reduceMatch, type MatchState } from "../../match/state";
-import { FLIP_MS, HOLD_MS } from "./CastingCard";
+import { FLIP_MS, HOLD_MS } from "./castingTimes";
 import { geometry as layoutGeometry } from "../board/geometry";
 import { type Box } from "../board/layoutTypes";
 import { STACK_READ_SCALE } from "../motion/stackPlaces";

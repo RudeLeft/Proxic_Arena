@@ -33,6 +33,7 @@ const DIR = "frontend/src/battlefield";
 /** [name, reason]: one thing, drawn from several files, its rule written in several places. */
 export const ALLOW = [
     ["bf-card", "a card on the table, wherever one is drawn (the fan, a close-up's small card, the aiming card)"],
+    ["gs-cast", "the card being cast: at its place, and in flight (CastingCard, CastingFlight)"],
 ];
 
 const blank = (text) => text.replace(/[^\n]/g, " ");

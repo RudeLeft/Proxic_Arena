@@ -18,7 +18,7 @@ import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
 import { EMPTY_MATCH, reduceMatch, type MatchState } from "../../match/state";
-import { FLIGHT_END_OPACITY } from "./CastingCard";
+import { FLIGHT_END_OPACITY } from "./castingTimes";
 import {
   STACK_READ_SCALE,
   STACK_SCALE,

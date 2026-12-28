@@ -2,7 +2,6 @@
 
 import type { Box, Geometry } from "../board/layoutTypes";
 import { stackLane } from "../board/companion";
-import { T } from "../look/lookValues";
 import { type Rect, STUD_AT } from "./arcs";
 
 // --- the stack, as cards (owner 2026-10-21) -----------------------------------

@@ -25,7 +25,7 @@ import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
 import { reduceMatch, type MatchState } from "../../match/state";
-import { CALM_MS, FLIP_MS, HOLD_MS } from "./CastingCard";
+import { CALM_MS, FLIP_MS, HOLD_MS } from "./castingTimes";
 import {
   STACK_READ_SCALE,
   STACK_SCALE,

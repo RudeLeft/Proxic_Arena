@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import type { SnapshotPayment } from "../../match/board";
 import type { Decision } from "../../match/decision";
 import { EMPTY_MATCH, reduceMatch } from "../../match/state";
-import { costPips } from "./CastingCard";
+import { costPips } from "./costPips";
 import { doneOf, pickGems } from "./choosing";
 import { questionOf } from "../board/interaction";
 import { assignBalls, latestPayment, paymentFor } from "./manaBalls";

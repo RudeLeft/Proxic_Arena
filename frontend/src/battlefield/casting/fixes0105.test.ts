@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
 import { LANDED_FADE_MS, RISE_MS, SPELL_WAIT_MS, STACK_IN_MS } from "../board/Board";
 import { BALL_MS } from "./manaBalls";
 import { PACE, paced } from "../motion/motion";
-import { FLIP_MS, FLY_MS, HOLD_MS, DECIDE_MS } from "./CastingCard";
+import { FLIP_MS, FLY_MS, HOLD_MS, DECIDE_MS } from "./castingTimes";
 import { THEIR_SPELL_HOLD_MS } from "../GameScreen";
 
 /** The worker's own constants, read from its source: one number, two languages. */

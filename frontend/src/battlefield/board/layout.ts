@@ -13,31 +13,6 @@
 // The renderer applies it, the overlays read it, the tests assert it.
 // Nothing else positions a card.
 
-// --- the lines (spec 0040) ---------------------------------------------------
-
-/**
- * Spec 0040 (owner 2026-10-30, replacing the contract's six fixed boxes a
- * side): each side of the table is a band of LINES running the whole play
- * width, and a line holds one kind only -- creatures nearest the middle,
- * then everything else, then lands at the player's own edge.
- *
- * The opponent's band, as fractions of the board's height; the viewer's is
- * its mirror about y = 0.5. It is what the contract's three rows covered,
- * so a full-size line is one of those rows -- except that since spec 0059
- * it reaches on to the land line's edge, LAND_GAP from the hand (BAND_EDGE),
- * so the land line sits lower; the lines from the middle are where they were.
- *
- * Spec 0059 (owner 2026-11-07): before a side shrinks for want of lines, the
- * other permanents share a line, each kind from its own end (planShared).
- *
- * Spec 0150 (owner 2026-12-04, "D+F", "Tokens by the lands", "Normal +
- * Compact 75%"): the other (noncreature) permanents no longer take a centred
- * line of their own under the creatures. They gather at the RIGHT end of the
- * land row, as many as fit beside the lands without costing the lands any
- * room (planRegionSide); the rest stand right-aligned at the right end of the
- * middle line, sharing it with the creatures' last row with a gap. Creature
- * rows fill one at a time (fillFirst). A side has two sizes, 100% and 75%.
- */
 import { handCornerKeep, handKeep, handRightKeep, withCompanions } from "./companion";
 import { LAYER } from "../look/layers";
 import {
