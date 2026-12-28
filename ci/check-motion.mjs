@@ -93,6 +93,7 @@ export const ALLOW_CODE = [
     ["drawn.ts", "tickBadge", 2, "Board.tsx ticks only past its `!still` guard"],
     ["drawn.ts", "tickMany", 2, "playStack.ts ticks only past its `!still` guard"],
     ["drawn.ts", "tickTile", 2, "Board.tsx plays a board's changes only past its `!still` guard"],
+    ["Board.tsx", "Board", 1, "pulseSquare: every caller asks reducedMotion() first (playDamage, playFights, playSurvive, the refused ward and menace)"],
     ["playAlive.ts", "playAlive", 2, "Board.tsx plays a board's changes only past its `!still` guard"],
     ["playDeaths.ts", "playDeaths", 1, "Board.tsx plays a board's changes only past its `!still` guard"],
     ["playFights.ts", "playFightsOf", 3, "playDamage.ts plans no fight when reducedMotion() is true"],

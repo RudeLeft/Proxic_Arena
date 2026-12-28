@@ -30,33 +30,20 @@
 import { UI_BASE_HEIGHT } from "./uiScale";
 import { useScreenTabOrder } from "./tabOrder";
 import { useStackRoll } from "./stackRoll";
-import { sameContent } from "./sameProps";
 import { reducedMotion } from "../motion/reducedMotion";
-import {
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { COLOUR } from "../look/colours";
-import { cardNoteAttrs } from "../sigils/ControlNote";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { T } from "../look/lookValues";
-import { FanCardView, FanMoreView } from "./FanCards";
+import { FanMoreView } from "./FanCards";
 import { fanBoxes, type FanCard, fanMore, fanReach, peekBox } from "./pileFan";
-import { type CompanionSides, handKeep, withCompanions } from "./companion";
+import { type CompanionSides, withCompanions } from "./companion";
 import { NextLabel } from "./NextLabel";
-import { costChange } from "../card/ManaCost";
 import type { PayPip } from "../casting/manaBalls";
 import { abilityPayBox, chooseUnderStack } from "../casting/stepAside";
 import { type Named, nextSaid, type Speaker } from "./stackRead";
-import { closeUpOf, SharpCard } from "../../cards/closeUp";
 import { AbilityPaying } from "../casting/AbilityPaying";
 import { PAY_LINGER_MS, PAY_RISE_FRESH_MS } from "../casting/leaving";
 import { inCombat } from "./membership";
-import { HAND_ORIGIN, OPPONENT_HAND_ORIGIN, type Side, TAPPED_ORIGIN } from "./sizes";
+import { type Side } from "./sizes";
 import { geometry } from "./geometry";
 import { layout } from "./layout";
 import type { Box, Geometry, Layout, Viewport } from "./layoutTypes";
@@ -64,22 +51,13 @@ import {
   type AnchorId,
   anchors,
   AT_ZONE_SCALE,
-  BANISH_MS,
   boxAt,
   boxOfPlaced,
   drawnNow,
   fateMs,
   glideFrames,
-  handReadBox,
-  handRiseBox,
   hurry,
   LIFE_R,
-  MERGE_COLOUR,
-  MERGE_DIM,
-  MERGE_FLASH_MS,
-  MERGE_MS,
-  MERGE_PULL_MS,
-  MERGE_RING_MS,
   MOVE_MS,
   PACE,
   paced,
@@ -98,7 +76,6 @@ import {
   SWEEP_MS,
   TETHER_MS,
 } from "../motion/motion";
-import { FireArrow, TargetBeam } from "../casting/Arrows";
 import { fireArrow } from "../casting/fireArrow";
 import {
   arc,
@@ -106,13 +83,10 @@ import {
   beamToBanner,
   centreOf,
   facingPort,
-  LINE_THEME,
   type LineKind,
-  pathOf,
   pointOn,
   type Port,
   type Route,
-  routeAt,
   shownShare,
   STUD_AT,
   type TargetRef,
@@ -121,7 +95,6 @@ import {
 } from "../motion/arcs";
 import { effectSizes, playerPoint } from "../motion/effects";
 import {
-  drawnWhole,
   stackMarkAt,
   stackPlaces,
   stackScaleSeen,
@@ -151,20 +124,9 @@ import {
   wardFlareFrames,
   wardRingMarks,
 } from "../motion/survive";
-import { PickGem } from "../casting/PickGem";
-import { actHandlers } from "./cardClicks";
 import { type GoneMark } from "../card/CardBadges";
-import { type CardMark, cardMarks, HEX_MARK } from "../sigils/marks";
-import {
-  COMBAT_POP_MS,
-  combatPopFrames,
-  HELD_IN_MS,
-  heldInFrames,
-  MARK_BEAT_MS,
-  WHY_PULSE_MS,
-  whyPulseFrames,
-} from "../motion/markMotion";
-import { Breath } from "../motion/Breath";
+import { type CardMark } from "../sigils/marks";
+import { WHY_PULSE_MS, whyPulseFrames } from "../motion/markMotion";
 import {
   bobInStep,
   driftInStep,
@@ -174,8 +136,6 @@ import {
   stopBobTimers,
   ZZ_SYNC_AT,
 } from "../motion/breathMotion";
-import { TargetPointer } from "../casting/TargetPointer";
-import { modeLines, XMedallion, xmedRight } from "../card/SpellMarks";
 import { useGoneAfter } from "../motion/goneAfter";
 import { ALIVE_BACK_MS, aliveTimes } from "../motion/alive";
 import {
@@ -190,13 +150,7 @@ import {
   ORIGINAL_GLOW_MS,
   waitingBoxes,
 } from "./copies";
-import {
-  endSizeSteps,
-  type PlayedSize,
-  sizesLength,
-  sizesStillPlaying,
-  startSizeSteps,
-} from "../motion/sizeTicks";
+import { endSizeSteps, sizesLength, startSizeSteps } from "../motion/sizeTicks";
 import type {
   BoardCard,
   BoardProps,
@@ -205,7 +159,7 @@ import type {
   Return,
   StackView,
 } from "./boardTypes";
-import { CardFace, figure, lookOf, shortType, STACK_KIND, stackFocus } from "../card/CardFace";
+import { CardFace, figure, lookOf, shortType, stackFocus } from "../card/CardFace";
 import { type Reading, ReadingCard } from "../card/ReadingCard";
 import { flies, sick } from "../motion/idle";
 import {
@@ -231,7 +185,6 @@ import {
   type Ghost,
   ghostKey,
   type Line,
-  MERGE_SPARKS,
   type ReturnMark,
   SPLIT_ICON,
   type Strike,
@@ -244,41 +197,21 @@ import {
   PULSE_MS,
   RESOLVE_MS,
   REST_AGAIN_MS,
-  REST_RING,
-  REST_RING_X,
-  REST_RING_Y,
   SAME_BOARD_MS,
-  SPELL_HIT_MS,
   SPLIT_LIFT_MS,
   TETHERS_GONE_MS,
   WASH_MS,
 } from "../motion/boardTimes";
 import { PeekCard, tabBox } from "./tabs";
 import { refKey } from "../casting/stackBeam";
-import {
-  type Drawing,
-  type Item,
-  marksOnly,
-  sameIds,
-  SlotView,
-  tableCard,
-  type TableCardKey,
-} from "./tableCard";
+import { type Drawing, type Item, SlotView } from "./tableCard";
 import { liveAimed } from "../casting/TablePointer";
-import { handCard, type HandCardKey, theirHandCard, type TheirHandCardKey } from "./handCard";
 import { FAN_GONE_MS, type FanBefore, playFans } from "../motion/playFans";
 import { stackRestRecord } from "../motion/stackRest";
 import { PayPips } from "../casting/PayPips";
 import { restartSweep } from "../motion/restartSweep";
 import { GhostCard } from "../motion/GhostCard";
-import {
-  CopyMark,
-  FightMarkView,
-  FizzleView,
-  ReturnMarkView,
-  SpellMark,
-  StrikeView,
-} from "../motion/marksDrawn";
+import { FightMarkView, FizzleView, ReturnMarkView, StrikeView } from "../motion/marksDrawn";
 import "./battlefield.css";
 import { playDamage } from "../motion/playDamage";
 import { playStack } from "../motion/playStack";
@@ -299,21 +232,20 @@ import { playTicks } from "../motion/playTicks";
 import { playAlive } from "../motion/playAlive";
 import { playShuffles } from "../motion/playShuffles";
 import { type TableUpdate } from "../motion/tableUpdate";
+import { cardActs } from "./cardActs";
+import { tableItems } from "./tableItems";
+import { readingOf } from "./readingOf";
+import { playSizes } from "../motion/playSizes";
+import { playGoneMarks } from "../motion/playGoneMarks";
+import { tethersOf, lineViews, tetherViews } from "../casting/lineViews";
+import { fanViews } from "./fanViews";
+import { stackViews } from "./stackViews";
+import { effectViews, fusionViews } from "../motion/effectViews";
 
 // Spec 0170 -- the layer list as CSS custom properties, once per document.
 ensureLayerStyles();
 
 export type { TargetRef } from "../motion/arcs";
-
-/** Spec 0094 -- how much higher 0061's discard pick lifts a hand card (game.css `.bf-picked`). */
-const PICK_LIFT = 0.08;
-
-/** Spec 0069 -- an id for a line's own gradient. */
-function lookId(key: string): string {
-  let h = 0;
-  for (let i = 0; i < key.length; i++) h = (Math.imul(h, 31) + key.charCodeAt(i)) | 0;
-  return `bf-g${(h >>> 0).toString(36)}`;
-}
 
 const NO_CARDS: readonly OpponentHandCard[] = [];
 const NO_STACK: readonly StackView[] = [];
@@ -944,80 +876,27 @@ export function Board({
     [sourceLight, byId, viewerSeat],
   );
   const act = useMemo(() => {
-    const pickOf = (ids: readonly string[]) => ids.find((id) => choosable?.has(id)) ?? ids[0]!;
-    return (ids: readonly string[], inHand = false) => {
-      const id = pickOf(ids);
-      const canChoose = ids.some((one) => choosable?.has(one));
-      // §7.54, owner 2026-11-05 ("dimmed, no glow"): a hand card Forge
-      // says cannot be paid for right now is dimmed and does not breathe,
-      // but stays clickable -- Forge has the last word. It used to be
-      // dimmed only when NOT choosable, which a hand card never is, so the
-      // mark never showed. Elsewhere on the board the old rule stands.
-      const dim = inHand
-        ? canChoose &&
-          ids.some((one) => unpayable?.has(one)) &&
-          !ids.some((one) => choosable?.has(one) && !unpayable?.has(one))
-        : !canChoose && ids.some((one) => unpayable?.has(one));
-      const isSelected = ids.some((one) => one === selected);
-      const isTargeted = ids.some((one) => targeted.has(one));
-      const isLifted = ids.some((one) => lifted.has(one));
-      const liftedTheirsHere =
-        (liftedTheirs !== null && ids.includes(liftedTheirs)) ||
-        ids.some((one) => sourceTheirs.has(one));
-      const isChosen = ids.some((one) => chosenTargets?.has(one));
-      const isLit = ids.some((one) => lit?.has(one));
-      const isPairPointed = pointedPair !== null && ids.includes(pointedPair);
-      // W-14: how many of these are selected for the attack or block.
-      const marks = marked ? ids.filter((one) => marked.includes(one)).length : 0;
-      const isPicked = ids.some((one) => picked?.has(one));
-      const pay = ids.map((one) => payPicks?.get(one)).find((mark) => mark !== undefined);
-      // Spec 0175 (Decision 36) -- chosen: a gold edge and the gold gem.
-      const gem = ids.map((one) => gems?.get(one)).find((n) => n !== undefined);
-      // Spec 0176 -- an attacker or blocker selected keeps combat's own ring:
-      // its gem, no gold edge. A wrong click shakes the card.
-      const shaking = shake && ids.includes(shake.objectId) ? ` bf-shake-${shake.n % 2}` : "";
-      return {
-        className: `${shaking}${gem !== undefined && !marks ? " bf-gem-chosen" : ""}${canChoose && !dim ? " bf-choosable" : ""}${isSelected ? " bf-selected" : ""}${dim ? " bf-unpayable" : ""}${isTargeted ? " bf-targeted" : ""}${isLifted ? " bf-lifted" : ""}${liftedTheirsHere ? " bf-lifted-theirs" : ""}${isChosen ? " bf-chosen-target" : ""}${marks ? " bf-marked" : ""}${isLit ? " bf-lit" : ""}${isPicked ? " bf-picked" : ""}${pay ? ` bf-pay-picked bf-pay-${pay.tone}` : ""}`,
-        marks,
-        chosen: isChosen,
-        gem,
-        // Spec 0190 (Decision 62) -- the pointer goes on it: a target of the
-        // stack item in focus, or one you have chosen for your own spell.
-        targeted: isTargeted || isChosen,
-        // Spec 0100, item 7 / 0190 -- in the other player's red (one
-        // you chose is yours: gold).
-        theirs: isTargeted && !isChosen && focusTheirs,
-        // Spec 0100, item 4 -- its share of divided damage, beside the pointer.
-        share:
-          isTargeted && !isChosen
-            ? ids.map((one) => targetShares.get(one)).find((n) => n !== undefined)
-            : undefined,
-        pay,
-        // Spec 0090 (2) -- it breathes "you can pick this" (the soft layer,
-        // Breath): choosable and not dimmed (a tab, always then). A card
-        // picked to pay holds still, and one picked or marked -- except a
-        // flyer, whose hover and breath went on: as the CSS before 0090 had it.
-        breathing: canChoose && !dim,
-        still: marks > 0 || isPicked,
-        data: {
-          "data-choosable": canChoose ? "true" : undefined,
-          "data-selected": isSelected ? "true" : undefined,
-          "data-marked": marks ? String(marks) : undefined,
-          "data-unpayable": dim ? "true" : undefined,
-          "data-chosen-target": isChosen ? "true" : undefined,
-          "data-gem": gem !== undefined ? String(gem) : undefined,
-          "data-lit": isLit ? "true" : undefined,
-          "data-picked": isPicked ? "true" : undefined,
-          "data-pay-picked": pay ? pay.word : undefined,
-          "data-lifted": isLifted ? "true" : undefined,
-          "data-lifted-tone": liftedTheirsHere ? "theirs" : undefined,
-          "data-pair-pointed": isPairPointed ? "true" : undefined,
-        },
-        /** Spec 0096 -- the one a click picks (a pile's first choosable member, else its lead). */
-        pickId: id,
-        handlers: actHandlers(id, ids, onPick, onInspect),
-      };
-    };
+    return cardActs({
+      choosable,
+      unpayable,
+      selected,
+      targeted,
+      lifted,
+      liftedTheirs,
+      sourceTheirs,
+      chosenTargets,
+      lit,
+      pointedPair,
+      marked,
+      picked,
+      payPicks,
+      gems,
+      shake,
+      focusTheirs,
+      targetShares,
+      onPick,
+      onInspect,
+    });
   }, [
     choosable,
     unpayable,
@@ -1068,226 +947,35 @@ export function Board({
   );
   const inspectNow = useCallback((objectId: string) => onInspectNow.current?.(objectId), []);
   const items = useMemo<Item[]>(() => {
-    if (!result) return [];
-    const g = result.geometry;
-    const sideOf = (seat: number) => (seat === viewerSeat ? "viewer" : "opponent");
-    const out: Item[] = [];
-    const was = drawings.current;
-    const now = new Map<string, Drawing>();
-    drawings.current = now;
-    const kept = <K,>(
-      name: string,
-      key: K,
-      make: (key: K) => { drawn: Drawn; content: ReactNode },
-      id: string,
-      ids: string[],
-      box: Box,
-      origin: { x: number; y: number },
-    ): Item => {
-      const before = was.get(name);
-      const made: Drawing =
-        before && before.make === make && sameContent(before.key, key)
-          ? before
-          : { key, make, ...make(key), item: null };
-      now.set(name, made);
-      const item = made.item;
-      if (item && item.box === box && item.origin === origin && sameIds(item.ids, ids)) return item;
-      made.item = { id, ids, box, origin, drawn: made.drawn, content: made.content };
-      return made.item;
-    };
-
-    // Owner 2026-11-01 (item 3) -- rows whose cards overlap: a flyer there
-    // only bobs (no sway into the next card).
-    const crowded = new Set<string>();
-    const byRow = new Map<string, Box[]>();
-    for (const slot of result.slots) {
-      const boxes = byRow.get(slot.row) ?? [];
-      boxes.push(slot.box);
-      byRow.set(slot.row, boxes);
-    }
-    for (const [row, boxes] of byRow) {
-      const sorted = [...boxes].sort((a, b) => a.x - b.x);
-      if (sorted.some((box, i) => i > 0 && box.x - sorted[i - 1]!.x < sorted[i - 1]!.w * 0.98))
-        crowded.add(row);
-    }
-
-    // Spec 0059 item 9, spec 0063 -- what each unblocked attacker attacks (a
-    // blocked one hits its blockers, spec 0037): its words, and its line on
-    // pointing. Every attacker answers pointing, blocked ones too.
-    const blockedIds = new Set((combat?.blocks ?? []).map((b) => b.attacker));
-    const aims = new Map<string, TargetRef>();
-    const attacks = new Map<string, TargetRef>();
-    for (const a of combat?.attackers ?? []) {
-      attacks.set(a.id, a.target);
-      if (!blockedIds.has(a.id)) aims.set(a.id, a.target);
-    }
-    // Spec 0063 (R2) -- what is attacked glows; brighter while an attacker
-    // aimed at it is pointed at, and the pointed blocked attacker's
-    // blockers light up blue.
-    const leadOf = new Map<string, string>();
-    for (const slot of result.slots) for (const id of slot.ids) leadOf.set(id, slot.ids[0]!);
-    const attacked = new Set<string>();
-    const hot = new Set<string>();
-    for (const [id, target] of aims) {
-      if (!("object" in target)) continue;
-      attacked.add(target.object);
-      if (aimed !== null && leadOf.get(id) === aimed) hot.add(target.object);
-    }
-    const litBlockers = new Set<string>();
-    for (const b of combat?.blocks ?? []) {
-      if (aimed !== null && leadOf.get(b.attacker) === aimed) litBlockers.add(b.blocker);
-    }
-    for (const slot of result.slots) {
-      const lead = byId.get(slot.ids[0]!)!;
-      // Spec 0079 (owner) -- a held spot: the place of a permanent gone while
-      // a spell still aims at it. A dashed outline with its name faint inside;
-      // nothing to click, nothing slides into it.
-      if (lead.held) {
-        const of = lead.id.slice("held:".length);
-        const name = lead.known && !lead.faceDown ? lead.name : "";
-        out.push({
-          id: lead.id,
-          ids: [lead.id],
-          box: slot.box,
-          origin: TAPPED_ORIGIN,
-          drawn: {
-            name,
-            look: lookOf(lead.kind, lead.types),
-            type: "",
-            pt: "",
-            art: null,
-            faceDown: false,
-            known: false,
-            side: slot.row.startsWith("viewer") ? "viewer" : sideOf(lead.seat),
-          },
-          content: (
-            <div className="bf-held" data-held={of}>
-              {name && <span className="bf-held-name">{name}</span>}
-            </div>
-          ),
-        });
-        continue;
-      }
-      const count = slot.ids.length;
-      const side = slot.row.startsWith("viewer") ? "viewer" : sideOf(lead.seat);
-      const attached = slot.attached.map((id) => byId.get(id)!);
-      const attacker = slot.ids.map((id) => attacks.get(id)).find((t) => t !== undefined);
-      const glows = slot.ids.some((id) => attacked.has(id));
-      const leadAct = act(slot.ids);
-      // Spec 0096 -- everything this card's drawing is made from; the same as
-      // last update, it is the same drawing (and React skips it).
-      const key: TableCardKey = {
-        lead,
-        attached,
-        row: slot.row,
-        blocks: slot.faces ?? lead.blocks,
-        // Spec 0073 -- a card cast onto its twins counts once its flight has
-        // landed on the pile, never before.
-        count,
-        shownCount:
-          flyingOnto !== null && flyingOnto !== lead.id && slot.ids.includes(flyingOnto)
-            ? count - 1
-            : count,
-        side,
-        ids: slot.ids,
-        act: marksOnly(leadAct),
-        tags: attached.map((card) => marksOnly(act([card.id]))),
-        crowded: crowded.has(slot.row),
-        aims: attacker ? refKey(attacker) : undefined,
-        aimedHere: attacker !== undefined && aimed === lead.id,
-        attacked: glows ? (slot.ids.some((id) => hot.has(id)) ? "hot" : "true") : undefined,
-        pointedBlocker: slot.ids.some((id) => litBlockers.has(id)),
-        shown: lead.attacking || lead.blocking ? shownShare(result.slots, lead.id) : 1,
-        zzStep,
-        gone: goneMarks.get(lead.id),
-        onGone: dropGoneMark,
-        drawnH: (pinned?.get(lead.id) ?? slot.box).h,
-        artUrl,
-        onPick: onPick ? pickNow : undefined,
-        onInspect: onInspect ? inspectNow : undefined,
-        setAimed,
-        setPaired: setPointedPair,
-        viewerSeat,
-      };
-      out.push(
-        kept(
-          `t:${lead.id}`,
-          key,
-          tableCard,
-          lead.id,
-          [...slot.ids, ...slot.attached],
-          pinned?.get(lead.id) ?? slot.box,
-          TAPPED_ORIGIN,
-        ),
-      );
-    }
-
-    for (const card of hand) {
-      const rest = result.boxes.get(card.id);
-      if (!rest) continue;
-      // Spec 0094 -- pointed at, it only rises a little; the reading card
-      // above the fan shows the whole card (ReadingCard, below).
-      // Spec 0174 (E0 0.4) -- the hand card being shown as the big casting
-      // card neither rises nor has a reading card: it is drawn once, there.
-      const zoomed = card.id !== castFromHand && (pointed === card.id || liftHand === card.id);
-      const key: HandCardKey = {
-        card,
-        // Owner 2026-10-21: the cost the cast would take right now when
-        // Forge has said (you hold priority), the printed cost otherwise.
-        now: handCosts?.get(card.id) ?? null,
-        zoomed,
-        act: marksOnly(act([card.id], true)),
-        artUrl,
-        onPick: onPick ? pickNow : undefined,
-        onInspect: onInspect ? inspectNow : undefined,
-        setPointed,
-        drawnH: (zoomed ? handRiseBox(rest, g) : rest).h,
-      };
-      out.push(
-        kept(
-          `h:${card.id}`,
-          key,
-          handCard,
-          card.id,
-          [card.id],
-          zoomed ? handRiseBox(rest, g) : rest,
-          HAND_ORIGIN,
-        ),
-      );
-    }
-
-    // Spec 0031 — the opponent's hand: backs, and any card shown to you.
-    // Clicking it opens the shown cards, as the plate's Hand tile did.
-    opponentHand.forEach((card, i) => {
-      const rest = result.boxes.get(card.id);
-      if (!rest) return;
-      // Spec 0071, item 2, as spec 0094 has it -- a card you may see comes
-      // down a little while pointed at, and the reading card under their
-      // hand shows the whole card; a hidden back never moves.
-      const slid = !!card.shown && pointed === card.id;
-      const key: TheirHandCardKey = {
-        card,
-        nth: i,
-        of: opponentHand.length,
-        slid,
-        artUrl,
-        onOpponentHand,
-        setPointed,
-        drawnH: (slid ? handRiseBox(rest, g, "opponent") : rest).h,
-      };
-      out.push(
-        kept(
-          `o:${card.id}`,
-          key,
-          theirHandCard,
-          card.id,
-          [card.id],
-          slid ? handRiseBox(rest, g, "opponent") : rest,
-          OPPONENT_HAND_ORIGIN,
-        ),
-      );
+    return tableItems({
+      result,
+      viewerSeat,
+      drawings,
+      combat,
+      aimed,
+      byId,
+      act,
+      flyingOnto,
+      zzStep,
+      goneMarks,
+      dropGoneMark,
+      pinned,
+      artUrl,
+      onPick,
+      pickNow,
+      onInspect,
+      inspectNow,
+      setAimed,
+      setPointedPair,
+      hand,
+      castFromHand,
+      pointed,
+      liftHand,
+      handCosts,
+      setPointed,
+      opponentHand,
+      onOpponentHand,
     });
-    return out;
   }, [
     result,
     byId,
@@ -1326,81 +1014,17 @@ export function Board({
   // Spec 0094 -- the reading card of the hand card pointed at (or focused):
   // yours above your hand, a card of theirs you may see below theirs.
   const reading = useMemo((): Reading | null => {
-    if (!result || !pointed) return null;
-    const g = result.geometry;
-    // Spec 0174 (E0 0.4) -- not for the hand card shown as the big casting card.
-    const mine = hand.find((card) => card.id === pointed && card.id !== castFromHand);
-    if (mine) {
-      const rest = result.boxes.get(mine.id);
-      if (!rest) return null;
-      const a = act([mine.id], true);
-      const now = handCosts?.get(mine.id) ?? null;
-      const change = costChange(now, mine.manaCost);
-      return {
-        id: mine.id,
-        side: "viewer",
-        box: handReadBox(
-          rest,
-          g,
-          "viewer",
-          handKeep(g, "viewer", keepRight?.viewer),
-          a.data["data-picked"] ? PICK_LIFT : 0,
-        ),
-        cardH: g.cardH,
-        cardW: g.cardW,
-        name: mine.name,
-        art: mine.art ? artUrl(mine.art) : null,
-        cost: change && now ? now : null,
-        change,
-        className: a.className,
-        breathes: a.breathing && !a.pay && !a.still,
-        pay: a.pay ? a.pay.tone : null,
-        seen: !!mine.seen,
-        face: {
-          name: mine.name,
-          look: lookOf(mine.kind, mine.types),
-          type: shortType(mine.types),
-          pt: figure(mine),
-          art: mine.art ? artUrl(mine.art) : null,
-          crop: mine.crop ? artUrl(mine.crop) : null,
-          faceDown: false,
-          side: "viewer",
-          cost: now ?? mine.manaCost ?? null,
-          costChange: change,
-          costFirst: true,
-        },
-      };
-    }
-    const theirs = opponentHand.find((card) => card.id === pointed && card.shown);
-    const shown = theirs?.shown;
-    const rest = theirs && result.boxes.get(theirs.id);
-    if (!theirs || !shown || !rest) return null;
-    return {
-      id: theirs.id,
-      side: "opponent",
-      box: handReadBox(rest, g, "opponent", handKeep(g, "opponent", keepRight?.opponent)),
-      cardH: g.cardH,
-      cardW: g.cardW,
-      name: shown.name,
-      art: shown.art ? artUrl(shown.art) : null,
-      cost: null,
-      change: null,
-      className: "",
-      breathes: false,
-      pay: null,
-      seen: !!shown.seen,
-      face: {
-        name: shown.name,
-        look: lookOf(shown.kind, shown.types),
-        type: shortType(shown.types),
-        pt: figure(shown),
-        art: shown.art ? artUrl(shown.art) : null,
-        crop: shown.crop ? artUrl(shown.crop) : null,
-        faceDown: false,
-        side: "opponent",
-        cost: shown.manaCost ?? null,
-      },
-    };
+    return readingOf({
+      result,
+      pointed,
+      hand,
+      castFromHand,
+      act,
+      handCosts,
+      keepRight,
+      artUrl,
+      opponentHand,
+    });
   }, [result, pointed, hand, opponentHand, act, handCosts, artUrl, keepRight, castFromHand]);
   // A card pointed at that has left the hand (cast, discarded) is no longer
   // pointed at: back in the hand, it waits for the pointer again.
@@ -1945,65 +1569,23 @@ export function Board({
   const sizeRound = useRef<string | null>(null);
   const sizeClock = useRef<Animation | null>(null);
   useLayoutEffect(() => {
-    if (!result || !sizes0078 || sizes0078.key === sizeRound.current) return;
-    sizeRound.current = sizes0078.key;
-    if (!previous.current) return; // spec 0239 (G11)
-    const root = ref.current;
-    if (
-      sizes0078.changes.length === 0 ||
-      reducedMotion() ||
-      !root ||
-      typeof root.animate !== "function"
-    )
-      return;
-    const stackNow = new Set((stack ?? []).map((s) => s.id));
-    const onTable = new Set(battlefield.map((c) => c.id));
-    let lead = 0;
-    for (const { s } of previous.current?.stack ?? []) {
-      if (stackNow.has(s.id)) continue;
-      if (s.card && onTable.has(s.card)) lead = Math.max(lead, MOVE_MS);
-      else if (s.source && onTable.has(s.source)) lead = Math.max(lead, RESOLVE_MS + MOVE_MS);
-      else lead = Math.max(lead, RESOLVE_MS);
-    }
-    const hold = holdLeft();
-    const start = hold + lead;
-    const fightNow = Number(fightClock.current?.currentTime ?? 0);
-    const hitAt = (card: string) => {
-      const item = positions.get(card)?.item;
-      const end = item !== undefined ? fightEnds.current.get(item) : undefined;
-      // Spec 0084: a fight or bite spell's blow -- as it lands.
-      const blow = item !== undefined ? strikeAt.current.get(item) : undefined;
-      if (blow !== undefined && hold > 0) return Math.max(0, blow - fightNow);
-      if (end !== undefined && hold > 0) return Math.max(0, end - fightNow - T[150]);
-      // Spec 0083 (13 B): a spell's damage shows on the card's number as its
-      // crack and rising "−N" land (the spark arriving), not after.
-      if (spellHits.current?.ids.has(card))
-        return hitLeft(
-          Math.max(0, spellHits.current.landed.get(card) ?? spellHits.current.delay - SPELL_HIT_MS),
-        );
-      return Math.max(0, hold - T[150]);
-    };
-    const played: PlayedSize[] = sizes0078.changes.map((change) => ({
-      key: `${sizes0078.key}:${change.card}`,
-      change,
-      at: change.look === "hit" ? hitAt(change.card) : start,
-    }));
-    const carried = sizesStillPlaying("sizes");
-    const total =
-      Math.max(sizesLength(played), ...carried.map((s) => s.at + paced(T[200]))) + paced(T[50]);
-    sizeClock.current?.cancel();
-    const clock = root.animate([{ opacity: 1 }, { opacity: 1 }], {
-      duration: total,
-      id: "size-clock",
+    return playSizes({
+      result,
+      sizes0078,
+      sizeRound,
+      previous,
+      ref,
+      stack,
+      battlefield,
+      holdLeft,
+      fightClock,
+      positions,
+      fightEnds,
+      strikeAt,
+      spellHits,
+      hitLeft,
+      sizeClock,
     });
-    sizeClock.current = clock;
-    startSizeSteps("sizes", () => Number(clock.currentTime ?? total), played, carried);
-    clock.onfinish = () => {
-      if (sizeClock.current === clock) endSizeSteps("sizes");
-    };
-    clock.oncancel = () => {
-      if (sizeClock.current === clock) endSizeSteps("sizes");
-    };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per round
   }, [sizes0078, result]);
 
@@ -2021,97 +1603,18 @@ export function Board({
   /** Spec 0085 -- cards whose holder has gone, still in exile: they glow when they come out. */
   const freed = useRef(new Set<string>());
   useLayoutEffect(() => {
-    const was = marksThen.current;
-    const nowMarks = new Map(
-      battlefield.map((c) => [
-        c.id,
-        {
-          // 0080's hexagon grows in and shrinks away as the others do.
-          marks: [...cardMarks(c), ...(c.indestructible ? [HEX_MARK] : [])],
-          holding: (c.holding ?? []).map((h) => h.id),
-        },
-      ]),
-    );
-    marksThen.current = nowMarks;
-    const root = ref.current;
-    if (!was || !result || !root || reducedMotion()) return;
-    const stackNow = new Set((stack ?? []).map((s) => s.id));
-    const onTable = new Set(battlefield.map((c) => c.id));
-    let lead = 0;
-    for (const { s } of previous.current?.stack ?? []) {
-      if (stackNow.has(s.id)) continue;
-      if (s.card && onTable.has(s.card)) lead = Math.max(lead, MOVE_MS);
-      else if (s.source && onTable.has(s.source)) lead = Math.max(lead, RESOLVE_MS + MOVE_MS);
-      else lead = Math.max(lead, RESOLVE_MS);
-    }
-    const start = holdLeft() + lead;
-    const gone = new Map<string, GoneMark[]>();
-    const drawnFor = new Set<string>();
-    let beat = 0;
-    for (const card of battlefield) {
-      const then = was.get(card.id);
-      const at = positions.get(card.id);
-      if (!then || !at || drawnFor.has(at.item)) continue;
-      drawnFor.add(at.item);
-      const marksNow = nowMarks.get(card.id)!.marks;
-      const added = marksNow.filter((m) => !then.marks.some((b) => b.key === m.key));
-      const ended = then.marks.filter((b) => !marksNow.some((m) => m.key === b.key));
-      if (ended.length > 0)
-        gone.set(
-          card.id,
-          ended.map((m) => ({
-            key: `${m.key}:${card.id}:${performance.now()}`,
-            mark: m,
-            delay: start,
-          })),
-        );
-      const element = elements.current.get(at.item);
-      if (added.length === 0 || !element) continue;
-      const delay = start + beat * MARK_BEAT_MS;
-      beat++;
-      // Spec 0254 item 7 -- a new mark grows in place in its own tile (spec
-      // 0101's markIn), as the effect arrives: nothing rises off the card.
-      // A printed combat square pops on as the attack is declared.
-      for (const m of added) {
-        const sq = element.querySelector<HTMLElement>(`.bf-mark[data-mark="${m.key}"]`);
-        if (sq && typeof sq.animate === "function")
-          sq.animate(combatPopFrames(), {
-            duration: COMBAT_POP_MS,
-            delay: m.combat ? start : delay,
-            easing: "linear",
-            fill: "backwards",
-          });
-      }
-    }
-    // 4 A -- a newly held card's tab, once the card is in exile.
-    const exiled = holdLeft() + lead + BANISH_MS + MOVE_MS;
-    for (const card of battlefield) {
-      const then = was.get(card.id);
-      const fresh = nowMarks.get(card.id)!.holding.filter((id) => !then?.holding.includes(id));
-      if (!then || fresh.length === 0) continue;
-      const at = positions.get(card.id);
-      const element = at ? elements.current.get(at.item) : undefined;
-      if (!element) continue;
-      for (const id of fresh) {
-        const tab = element.querySelector<HTMLElement>(`.bf-tag-held[data-held-card="${id}"]`);
-        if (tab && typeof tab.animate === "function")
-          tab.animate(heldInFrames(), {
-            duration: HELD_IN_MS,
-            delay: exiled,
-            easing: "linear",
-            fill: "backwards",
-          });
-      }
-      element
-        .querySelector<HTMLElement>(SLOT_CARD)
-        ?.animate(glowFrames(), { duration: ORIGINAL_GLOW_MS, delay: exiled, easing: "linear" });
-    }
-    if (gone.size > 0)
-      setGoneMarks((now) => {
-        const next = new Map(now);
-        for (const [card, list] of gone) next.set(card, [...(next.get(card) ?? []), ...list]);
-        return next;
-      });
+    return playGoneMarks({
+      marksThen,
+      battlefield,
+      ref,
+      result,
+      stack,
+      previous,
+      holdLeft,
+      positions,
+      elements,
+      setGoneMarks,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per board
   }, [battlefield]);
   useEffect(
@@ -3460,72 +2963,7 @@ export function Board({
   // above the attacker. The shield sits in the gap, touching neither card
   // (never a name, never a bottom line). Same for one, two or three
   // blockers, either side.
-  const blockTethers = [...lined].map(([attacker, blockers]) => {
-    const a = bounds(attacker);
-    const r = Math.max(5, g.cardW * 0.094); // Canvas 14: 9 px on a 96 px card
-    const halo = r + Math.max(1, g.cardW * 0.021); // the dark ring round it
-    const w = Math.max(1.5, g.cardW * 0.031); // Canvas 14: 3 px
-    // Each blocker's foot: the middle of its edge facing the attacker.
-    const feet = blockers
-      .map((id) => {
-        const d = bounds(id);
-        const x = (d.x0 + d.x1) / 2;
-        return { id, x, y: edgeYAt(id, x), ...d };
-      })
-      .sort((u, v) => u.x - v.x);
-    const mean = feet.reduce((n, f) => n + f.x, 0) / feet.length;
-    const cx = Math.min(Math.max(mean, a.x0 + halo), a.x1 - halo);
-    const ay = edgeYAt(attacker, cx);
-    // Towards the attacker: +1 when it stands below its blockers.
-    const s = Math.sign(ay - feet[0]!.y) || 1;
-    // The lower cards (their names face the gap): the attacker below, or
-    // the blockers below it. The shield's ring stays above all of them.
-    const lower = s > 0 ? [{ id: attacker, ...a }] : feet;
-    const upper = s > 0 ? feet : [{ id: attacker, ...a }];
-    const edge = (cards: typeof lower, pick: (u: number, v: number) => number, none: number) => {
-      let y = NaN;
-      for (const c of cards)
-        for (const x of [cx - halo, cx, cx + halo])
-          if (x >= c.x0 && x <= c.x1)
-            y = Number.isNaN(y) ? edgeYAt(c.id, x) : pick(y, edgeYAt(c.id, x));
-      return Number.isNaN(y) ? none : y;
-    };
-    const floor = edge(lower, Math.min, s > 0 ? ay : Math.min(...feet.map((f) => f.y)));
-    const ceiling = edge(upper, Math.max, s > 0 ? Math.max(...feet.map((f) => f.y)) : ay);
-    // Spec 0188 (owner 2026-12-11): centred in the gap, which opens while
-    // blocks are set (layout's FIGHT_GAP), one pixel clear of both cards (a
-    // tapped card leans, and its edge with it); where the gap is too narrow,
-    // clear of the lower card's name first.
-    const cy = Math.min(Math.max((floor + ceiling) / 2, ceiling + halo + 1), floor - halo - 1);
-    const lines = feet.map((f) => {
-      // From the blocker's edge (its round cap just touching it) to the shield.
-      const y0 = f.y + s * (w / 2);
-      const k = Math.max(4, Math.abs(cy - y0) * 0.6);
-      return {
-        id: f.id,
-        d:
-          `M${f.x.toFixed(1)} ${y0.toFixed(1)}` +
-          `C${f.x.toFixed(1)} ${(y0 + s * k).toFixed(1)} ` +
-          `${cx.toFixed(1)} ${(cy - s * k).toFixed(1)} ` +
-          `${cx.toFixed(1)} ${cy.toFixed(1)}`,
-      };
-    });
-    const fight = `${attacker}:${feet.map((f) => drawn(f.id)).join("+")}`;
-    return {
-      // The key carries where it is drawn: a table that moves under a
-      // fight fades the old tether out and the new one in (nothing jumps).
-      key: `${fight}@${Math.round(cx)},${Math.round(cy)}`,
-      fight,
-      attacker,
-      blockers: feet.map((f) => f.id),
-      lines,
-      cx,
-      cy,
-      r,
-      halo,
-      w,
-    };
-  });
+  const blockTethers = tethersOf({ lined, bounds, g, edgeYAt, drawn });
   // Spec 0043: every object, a "×9" card counting nine.
   // Spec 0086, Amendment 3 (owner 2026-11-14) -- the Next label tells only
   // the cards that have landed there: one still held for the
@@ -3761,39 +3199,7 @@ export function Board({
         {reading && <ReadingCard reading={reading} />}
         {/* Spec 0087 -- the cards you (or they) may still use from a pile, in
             the fan beside that pile's plate. */}
-        {fans.map((card) => {
-          const box = fanBoxesNow.get(card.id);
-          if (!box) return null;
-          const a = act([card.id], true);
-          return (
-            <FanCardView
-              key={`fan:${card.id}`}
-              card={card}
-              box={box}
-              className={a.className}
-              breathes={a.breathing && !a.pay && !a.still}
-              sight={a.targeted ? (a.theirs ? "theirs" : "mine") : null}
-              data={a.data}
-              handlers={a.handlers}
-              face={
-                <CardFace
-                  name={card.name}
-                  look={lookOf(card.kind, card.types)}
-                  type={shortType(card.types)}
-                  pt={card.known ? figure(card) : ""}
-                  art={card.art ? artUrl(card.art) : null}
-                  crop={card.crop ? artUrl(card.crop) : null}
-                  faceDown={card.faceDown}
-                  known={card.known}
-                  // Spec 0106 Amendment 1 (owner 2026-11-19, "drop the cost"):
-                  // the whole name, no mana cost (the close-up and the cast
-                  // show it); smaller until it fits, as a stack card's.
-                  fit
-                />
-              }
-            />
-          );
-        })}
+        {fanViews({ fans, fanBoxesNow, act, artUrl })}
         {(splits ?? []).map((split) => {
           // Spec 0107 -- on its attacker, as drawn now; spec 0256 (item 17): over its
           // picture, no wider than it (its side tabs show), below the names of its line and
@@ -3917,241 +3323,37 @@ export function Board({
               </div>
             );
           })()}
-        {[
-          ...(stack ?? []).map((s, i) => ({ s, i, box: spot[i]! })),
-          ...copying.flatMap((s) => {
-            const box = waitingAt.get(s.id);
-            return box ? [{ s, i: -1, box }] : [];
-          }),
-        ].map(({ s, i, box }) => {
-          const a = act([s.id]);
-          // Spec 0082 -- a card of copies on its way: not on the stack yet.
-          const waiting = i < 0;
-          // Spec 0245 -- out of sight right behind the card that covers it.
-          const covered = !waiting && places.covered[i] === true;
-          const rk = keyOf(s);
-          // Spec 0028: whose (gold yours, red theirs), its place in the
-          // order (1 resolves next), its caster's picture; pointing at it
-          // shows its line and fades the rest.
-          const whose =
-            s.seat === undefined
-              ? ""
-              : s.seat === viewerSeat
-                ? " bf-stack-mine"
-                : " bf-stack-theirs";
-          // Spec 0100, item 9 (combat Q3 C) -- pointing at one no longer fades
-          // the others: nothing dims; its source and targets lift instead.
-          // W-20: the whole card, readable, when it has a picture this
-          // viewer may see; a trigger or ability with its own words on it.
-          const whole = drawnWhole(s, box.scale);
-          const kind = STACK_KIND[s.kind ?? "spell"] ?? "Spell";
-          // Spec 0105 -- resting, nobody able to answer: how long its ring runs here.
-          const ringMs = restRing(s, i);
-          return (
-            <div
-              key={`stack-spot:${rk}`}
-              ref={(element) => {
-                if (element) {
-                  stackEls.current.set(s.id, element);
-                  stackEls.current.set(rk, element);
-                } else {
-                  stackEls.current.delete(s.id);
-                  stackEls.current.delete(rk);
-                }
-              }}
-              className={`bf-slot bf-stack-slot${waiting ? " bf-stack-waiting" : ""}`}
-              data-waiting={waiting ? "true" : undefined}
-              data-rolled={covered ? "true" : undefined}
-              onPointerDown={
-                waiting
-                  ? undefined
-                  : (event) => {
-                      const size = event.currentTarget.getBoundingClientRect().height / box.h;
-                      rolled.press(event, s.id, places.place[i]!, strip * size);
-                    }
-              }
-              data-rising={rose.current.has(s.id) ? "true" : undefined}
-              style={{
-                width: g.cardW,
-                height: g.cardH,
-                transformOrigin: "0 0",
-                transform: `translate3d(${box.x}px, ${box.y}px, 0) scale(${box.scale})`,
-                // Spec 0179 (Decision 46 E2 B, Standard 5 item 4) -- pointing
-                // brings nothing forward: each card keeps its place in the
-                // pile (a pointed card lower in the stack used to jump to the
-                // front, and back when the pointer moved on).
-                // Spec 0082: copies on their way are in front of it all.
-                zIndex: waiting ? LEVEL.stackWaiting : LEVEL.stackFront - i,
-                ["--stack-scale" as string]: String(box.scale),
-                // Spec 0267 (A-02, A-04, A-05) -- the share of it that shows: its note,
-                // keyboard ring and Tab place go by it.
-                ...(waiting ? {} : { ["--stack-band" as string]: places.band[i]!.toFixed(4) }),
-                ...(rolled.mine ? { ["--move-ms" as string]: "var(--t-200)" } : {}),
-                // Spec 0170 (Standard 1, item 6) -- hidden under its own flight,
-                // it takes no clicks until it lands (F-LAY-11).
-                ...(hiddenStack === s.id ? { opacity: 0, pointerEvents: "none" as const } : {}),
-                // Spec 0174 (Gate 7a E0 0.1) -- its flight has landed on it:
-                // shown whole at once, under the flight still there (no
-                // 160 ms fade-in from nothing after the flight has gone).
-                ...(justLanded === s.id ? { transitionProperty: "transform" } : {}),
-                // Spec 0184 (E5 A) -- an entry just left: the rest move down
-                // once it has lifted off (RESOLVE_MS), not under it.
-                ...(stackLeftNow && !waiting
-                  ? { transitionDelay: `calc(${RESOLVE_MS}ms * var(--pa-catch-up, 1))` }
-                  : {}),
-                ...(quietStack?.has(s.id) ||
-                rose.current.has(s.id) ||
-                (s.copy && s.copyOf) ||
-                (seenStack !== null && (s.members ?? []).some((id) => seenStack.has(id)))
-                  ? { animation: "none" }
-                  : {}),
-              }}
-            >
-              {/* Spec 0190 -- a spell a spell targets (Counterspell's) wears the pointer too, above it
-                  (spec 0212 left the pile's case as it was, Decision 66). */}
-              {a.targeted && (
-                <TargetPointer
-                  theirs={a.theirs}
-                  share={a.share}
-                  scale={box.scale}
-                  inside={false}
-                  // Spec 0264 item 5e -- under the card in front: its strip in sight.
-                  shown={i > 0 && !covered && box.h > 0 ? strip / box.h : undefined}
-                />
-              )}
-              {/* Spec 0175 (Decision 36) -- a spell chosen as a target: its gold gem. */}
-              {a.gem !== undefined && <PickGem n={a.gem} />}
-              <button
-                type="button"
-                className={`bf-card bf-stack-card bf-look-artifact${i === 0 ? " bf-stack-top" : ""}${whose}${a.className}${a.breathing && !a.pay && !a.still ? " bf-breathes" : ""}`}
-                data-object-id={s.id}
-                data-zone="stack"
-                // Spec 0088 (Q1 A) -- a spell's own triggers (cascade) lift off it.
-                data-rise-from={s.kind === "spell" && s.card ? `spell:${s.card}` : undefined}
-                data-order={i + 1}
-                data-copy={s.copy ? "true" : undefined}
-                data-count={s.count}
-                // Spec 0082 -- the copies this card draws, for the jump check
-                // (one still peeling onto it is drawn by its own peel).
-                data-members={
-                  s.things
-                    ? s.things.filter((t) => !peeling.current.has(t)).join(" ") || undefined
-                    : // Spec 0083 (L2) -- an "xN" card of identical triggers draws
-                      // each of them: the next takes over as the one leading resolves.
-                      s.members && s.members.length > 1
-                      ? s.members.join(" ")
-                      : undefined
-                }
-                {...a.data}
-                {...a.handlers}
-                // Spec 0265 (Decision 133) -- pointing at it (or Tab) opens its popup: what it is,
-                // whose (the Next label's words), and the game's words for it or its chosen modes.
-                {...cardNoteAttrs({
-                  kicker: kind === "Spell" ? null : kind,
-                  name: nextSaid(s, nameOfTarget, speaker).name.text,
-                  seat: s.seat,
-                  line: kind === "Spell" ? modeLines(s.modes) : (s.does ?? null),
-                })}
-                onPointerEnter={() => setPointedOnStack(s.id)}
-                onPointerLeave={() => setPointedOnStack((now) => (now === s.id ? null : now))}
-                onFocus={() => setPointedOnStack(s.id)}
-                onBlur={() => setPointedOnStack((now) => (now === s.id ? null : now))}
-              >
-                {whole ? (
-                  <>
-                    <SharpCard
-                      low={artUrl(s.art)}
-                      high={closeUpOf(artUrl(s.art))}
-                      className={`bf-stack-whole${s.flipped ? " bf-scan-flipped" : ""}`}
-                    />
-                  </>
-                ) : (
-                  <CardFace
-                    name={s.name}
-                    look="artifact"
-                    type={kind}
-                    pt=""
-                    art={s.art ? artUrl(s.art) : null}
-                    crop={s.crop ? artUrl(s.crop) : null}
-                    faceDown={s.name === "Face-down"}
-                    known={false}
-                    cost={s.manaCost ?? null}
-                    // Spec 0230 (Decision 100) -- a spell whose picture is missing or failed: its words.
-                    text={s.art ? null : (s.rulesText ?? null)}
-                    flipped={s.flipped}
-                    fit
-                  />
-                )}
-                {s.copy && <CopyMark onPicture={whole} />}
-                {/* Spec 0083 (18 B) -- what the spell is: split second's
-                    stopwatch, can't be countered's seal. */}
-                {(s.splitSecond || s.cantBeCountered) && (
-                  <SpellMark splitSecond={!!s.splitSecond} above={!!s.copy} />
-                )}
-              </button>
-              {a.breathing && !a.pay && !a.still && <Breath />}
-              {/* Spec 0100, item 1 (round 2 Q1 B) -- the X its caster paid, a gold
-                  medallion on the card's top-right corner while it is on the stack. */}
-              {s.x !== undefined && <XMedallion x={s.x} right={xmedRight(g, box)} />}
-              {/* Spec 0083 (18 B) -- split second: a gold ring closes round
-                  the card while it is on the stack (nobody may answer). */}
-              {s.splitSecond && !waiting && (
-                <span className="bf-split-ring" data-split-ring={s.id} />
-              )}
-              {/* Spec 0105 (owner Q2 B) -- the act button's "Resolves in" coin
-                  on the card's corner, no words and nothing to click: its gold
-                  ring empties until the game resolves it. */}
-              {ringMs !== null && (
-                <span
-                  key={`rest-${restPause.epoch}`}
-                  className={`bf-stack-rest gs-coin-timer${restPause.held ? " bf-stack-rest-held" : ""}`}
-                  data-rest-ring={s.id}
-                  data-rest-ms={Math.round(ringMs)}
-                  style={{
-                    width: g.cardW * REST_RING,
-                    height: g.cardW * REST_RING,
-                    left: g.cardW * (REST_RING_X - REST_RING / 2),
-                    top: g.cardH * REST_RING_Y - (g.cardW * REST_RING) / 2,
-                  }}
-                >
-                  <svg className="gs-coin-dial" viewBox="0 0 46 46">
-                    <circle
-                      className="gs-coin-ring"
-                      cx="23"
-                      cy="23"
-                      r="20"
-                      pathLength={100}
-                      style={{ animationDuration: `${Math.round(ringMs)}ms` }}
-                    />
-                  </svg>
-                  <i className="bf-stack-rest-dot" />
-                  {restPause.held && <span className="bf-stack-rest-word">Paused</span>}
-                </span>
-              )}
-              {/* Amendment 13 (item 8) -- paying for this one: what's still due,
-                  under it, as on a card being cast (a trigger's own card). */}
-              {i === 0 &&
-                stackPay &&
-                stackPay.length > 0 &&
-                // Spec 0254 -- a tax's circles are at its creature's foot only.
-                !stackPayAt &&
-                // Spec 0184 (E7 b) -- the ability its own card was paid for:
-                // its pips stay under it, as they were while it was paid.
-                // Spec 0254 -- never under another card (the ability being paid
-                // for has its own card at the stack's next spot).
-                (!payCard ||
-                  (payLanded &&
-                    s.kind === "ability" &&
-                    (s.source ?? s.leftFrom) === payCard.id &&
-                    !payHeld?.before.has(s.id))) && <PayPips pips={stackPay} />}
-              {/* Beside the card's name bar, so neither covers the name. */}
-              <span className="bf-stack-tag">
-                {!waiting && <span className="bf-stack-n">{i + 1}</span>}
-                {s.caster && <img className="bf-stack-by" src={s.caster} alt="" />}
-                {s.count && <span className="bf-stack-many">×{s.count}</span>}
-              </span>
-            </div>
-          );
+        {stackViews({
+          stack,
+          spot,
+          copying,
+          waitingAt,
+          act,
+          places,
+          keyOf,
+          viewerSeat,
+          restRing,
+          stackEls,
+          rolled,
+          strip,
+          rose,
+          g,
+          hiddenStack,
+          justLanded,
+          stackLeftNow,
+          quietStack,
+          seenStack,
+          peeling,
+          nameOfTarget,
+          speaker,
+          setPointedOnStack,
+          artUrl,
+          restPause,
+          stackPay,
+          stackPayAt,
+          payCard,
+          payLanded,
+          payHeld,
         })}
         {/* Spec 0245 -- the arrow marks: how many are out of sight at each end;
             a click rolls there, as the wheel and a drag do. */}
@@ -4226,162 +3428,11 @@ export function Board({
               <feGaussianBlur stdDeviation="4" />
             </filter>
           </defs>
-          {lines.map((line) => {
-            const still = reducedMotion();
-            const route = line.route;
-            // Spec 0254: an attack's ends are its first stud and its head's point.
-            const first = line.fire?.studs[0] ?? route[0]!.start;
-            const tip = line.fire?.tip ?? route[route.length - 1]!.end;
-            const theme = LINE_THEME[line.kind];
-            const w = sizes.line;
-            const d = pathOf(route);
-            // Spec 0063: a pile's one arrow says how many it stands for.
-            const chip =
-              line.fire && line.fire.studs.length === 1 && line.count > 1
-                ? routeAt(route, 0.5)
-                : null;
-            return (
-              <g
-                key={line.key}
-                className={`bf-line bf-line-${line.kind}`}
-                data-key={line.key}
-                data-line={line.kind}
-                data-from={line.from}
-                data-to={line.to}
-                data-count={line.count > 1 ? line.count : undefined}
-                data-start={`${first.x.toFixed(1)},${first.y.toFixed(1)}`}
-                data-end={`${tip.x.toFixed(1)},${tip.y.toFixed(1)}`}
-              >
-                {line.fire ? (
-                  // Spec 0254 (Decision 120, Canvas 51 look A): the fire arrow.
-                  <FireArrow
-                    shape={line.fire}
-                    uid={lookId(line.key)}
-                    tone="attack"
-                    reduced={still}
-                  />
-                ) : line.kind === "target" ? (
-                  // Spec 0069, items 2-4 (T4 · Beam, L3 · Ripple and sparks):
-                  // the beam stops at the card's top edge, never over its name.
-                  // Since spec 0190 only a card of copies on its way (spec 0082).
-                  <TargetBeam route={route} aim={line.aim} w={w} reduced={still} />
-                ) : (
-                  // Spec 0069 -- the short bar of a blocker not facing its
-                  // attacker: faint and dotted, no end. (Spec 0066's thread
-                  // back to an ability's source went in spec 0189.)
-                  <g className="bf-line-thread">
-                    <path
-                      d={d}
-                      stroke={theme.aura}
-                      strokeWidth={w * 1.4}
-                      className="bf-line-thread-aura"
-                      filter="url(#bf-glow)"
-                    />
-                    <path
-                      d={d}
-                      stroke={theme.body}
-                      strokeWidth={w * 0.6}
-                      strokeDasharray={`${w * 0.8} ${w * 1.7}`}
-                    />
-                  </g>
-                )}
-                {/* Spec 0063: a pile's one arrow says how many it stands for. */}
-                {chip && (
-                  <g className="bf-line-chip" data-chip={line.count}>
-                    <circle
-                      cx={chip.x}
-                      cy={chip.y}
-                      r={g.cardH * 0.085}
-                      fill={COLOUR.red49c}
-                      stroke={theme.core}
-                      strokeWidth={w * 0.35}
-                    />
-                    <text
-                      x={chip.x}
-                      y={chip.y}
-                      dy="0.35em"
-                      textAnchor="middle"
-                      fontSize={g.cardH * 0.085}
-                      fontWeight={700}
-                      fill={COLOUR.white}
-                    >
-                      ×{line.count}
-                    </text>
-                  </g>
-                )}
-              </g>
-            );
-          })}
+          {lineViews({ lines, sizes, g })}
           {/* Spec 0188 (Decision 56) -- the blue tether of each fight: its
               lines under, its shield on top; pointing at one of its cards
               brightens it and dims the rest. */}
-          {blockTethers.map((t) => {
-            const hot =
-              aimed !== null &&
-              (aimed === drawn(t.attacker) || t.blockers.some((id) => drawn(id) === aimed));
-            const dim = aimed !== null && !hot;
-            const q = t.r * 0.62;
-            return (
-              <g
-                key={`block-tether:${t.key}`}
-                className={`bf-block-tether${hot ? " bf-block-tether-hot" : ""}${dim ? " bf-block-tether-dim" : ""}`}
-                data-key={`block-tether:${t.key}`}
-                data-block-tether={t.fight}
-                data-attacker={t.attacker}
-                data-blockers={t.blockers.join(" ")}
-              >
-                <g className="bf-block-tether-in">
-                  {t.lines.map((l) => (
-                    <path
-                      key={`glow:${l.id}`}
-                      className="bf-block-tether-glow"
-                      d={l.d}
-                      stroke={COLOUR.block}
-                      strokeWidth={t.w * 2.2}
-                      filter="url(#bf-glow)"
-                    />
-                  ))}
-                  {t.lines.map((l) => (
-                    <path
-                      key={l.id}
-                      className="bf-block-tether-line"
-                      data-blocker={l.id}
-                      d={l.d}
-                      stroke={COLOUR.block}
-                      strokeWidth={t.w}
-                    />
-                  ))}
-                  <g
-                    className="bf-block-tether-shield"
-                    data-cx={t.cx.toFixed(1)}
-                    data-cy={t.cy.toFixed(1)}
-                  >
-                    <circle cx={t.cx} cy={t.cy} r={t.halo} fill={COLOUR.blue12} />
-                    <circle
-                      className="bf-block-tether-rim"
-                      cx={t.cx}
-                      cy={t.cy}
-                      r={t.r}
-                      fill={COLOUR.blue20}
-                      stroke={COLOUR.block}
-                      strokeWidth={Math.max(1, t.w * 0.67)}
-                    />
-                    <path
-                      d={
-                        `M${t.cx.toFixed(1)} ${(t.cy - q).toFixed(1)}` +
-                        `l${(q * 0.83).toFixed(1)} ${(q * 0.33).toFixed(1)}` +
-                        `v${(q * 0.58).toFixed(1)}` +
-                        `c0 ${(q * 0.58).toFixed(1)} ${(-q * 0.42).toFixed(1)} ${(q * 0.92).toFixed(1)} ${(-q * 0.83).toFixed(1)} ${(q * 1.08).toFixed(1)}` +
-                        `c${(-q * 0.42).toFixed(1)} ${(-q * 0.17).toFixed(1)} ${(-q * 0.83).toFixed(1)} ${(-q * 0.5).toFixed(1)} ${(-q * 0.83).toFixed(1)} ${(-q * 1.08).toFixed(1)}` +
-                        `v${(-q * 0.58).toFixed(1)}z`
-                      }
-                      fill={COLOUR.blockInk}
-                    />
-                  </g>
-                </g>
-              </g>
-            );
-          })}
+          {tetherViews({ blockTethers, aimed, drawn })}
           {/* Spec 0063: a line that goes fades out here (never just vanishes). */}
           <g ref={leavingRef} className="bf-lines-leaving" />
           <g ref={setAimLayer} className="bf-lines-aim" />
@@ -4409,36 +3460,7 @@ export function Board({
                 done={() => setMarks((list) => list.filter((x) => x.key !== m.key))}
               />
             ))}
-          {effects.map((effect) =>
-            effect.kind === "spark" ? (
-              <div
-                key={effect.key}
-                className="bf-spark"
-                data-spark={effect.target}
-                style={{
-                  left: effect.at.x,
-                  top: effect.at.y,
-                  ["--dx" as string]: `${(effect.to?.x ?? effect.at.x) - effect.at.x}px`,
-                  ["--dy" as string]: `${(effect.to?.y ?? effect.at.y) - effect.at.y}px`,
-                  ["--spark-ms" as string]: `${RESOLVE_MS}ms`,
-                }}
-              />
-            ) : (
-              <div
-                key={effect.key}
-                className="bf-number"
-                data-damage-number={effect.target}
-                style={{
-                  left: effect.at.x,
-                  top: effect.at.y,
-                  fontSize: sizes.number,
-                  ["--fx-delay" as string]: `${effect.delay}ms`,
-                }}
-              >
-                −{effect.amount}
-              </div>
-            ),
-          )}
+          {effectViews({ effects, sizes })}
         </div>
         {tethers.length > 0 && (
           // A-08: the gold line a stolen creature is pulled along.
@@ -4476,50 +3498,7 @@ export function Board({
             onAnimationEnd={() => setSweep(null)}
           />
         )}
-        {fusions.map((f) => (
-          // A-10: the table dims; at the slam, a white flash with rays,
-          // sparks and a ring in the merge's colour (CSS, delayed to the slam).
-          <div
-            key={f.key}
-            className="bf-merge"
-            data-merge={f.kind}
-            style={{
-              ["--merge-ms" as string]: `${MERGE_MS}ms`,
-              ["--merge-slam" as string]: `${MERGE_PULL_MS}ms`,
-              ["--merge-flash-ms" as string]: `${MERGE_FLASH_MS}ms`,
-              ["--merge-ring-ms" as string]: `${MERGE_RING_MS}ms`,
-              ["--merge-dim" as string]: String(MERGE_DIM),
-              ["--merge-colour" as string]: MERGE_COLOUR[f.kind],
-              ["--merge-w" as string]: `${f.size}px`,
-            }}
-            // Gone when its flash, the last of it, ends -- on the animation
-            // clock, so a hurry or a slowed clock keeps it all together.
-            onAnimationEnd={(event) => {
-              if (event.animationName === "bf-merge-flash")
-                setFusions((list) => list.filter((x) => x.key !== f.key));
-            }}
-          >
-            <span className="bf-merge-dim" style={{ zIndex: LEVEL.dim }} />
-            <span
-              className="bf-merge-burst"
-              style={{ left: f.at.x, top: f.at.y, zIndex: LEVEL.mergeBurst }}
-            >
-              <span className="bf-merge-flash" />
-              <span className="bf-merge-ring" />
-              {MERGE_SPARKS.map((s, i) => (
-                <span
-                  key={i}
-                  className={`bf-merge-spark${s.white ? " bf-merge-spark-white" : ""}`}
-                  style={{
-                    ["--dx" as string]: `${s.dx * f.size}px`,
-                    ["--dy" as string]: `${s.dy * f.size}px`,
-                    ["--spark-ms" as string]: `${s.ms}ms`,
-                  }}
-                />
-              ))}
-            </span>
-          </div>
-        ))}
+        {fusionViews({ fusions, setFusions })}
         {ghosts.map((ghost) => (
           <GhostCard
             key={ghostKey(ghost)}

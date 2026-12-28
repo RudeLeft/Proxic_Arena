@@ -34,6 +34,7 @@ const DIR = "frontend/src/battlefield";
 export const ALLOW = [
     ["bf-card", "a card on the table, wherever one is drawn (the fan, a close-up's small card, the aiming card)"],
     ["gs-cast", "the card being cast: at its place, and in flight (CastingCard, CastingFlight)"],
+    ["bf-stack-slot", "a place on the stack: a card there, and the one being paid for"],
     ["bf-pile", "a pile of cards: on the table, and leaving it"],
 ];
 

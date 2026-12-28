@@ -147,7 +147,7 @@ export function withSpellBoxes(
   }));
 }
 
-interface StackPlaces {
+export interface StackPlaces {
   /** Every entry's box, top of the stack first; one out of sight lies right behind the card that covers it. */
   boxes: Box[];
   /** The place each entry is drawn at: 0 the front card, 1 the strip behind it, and so on. */

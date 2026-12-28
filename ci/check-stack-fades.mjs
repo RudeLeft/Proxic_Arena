@@ -29,7 +29,7 @@
 //     line and turning flash are parts round the card, not the card, and are
 //     not selected here (`.bf-mote*`, `.gs-cast-embers`, `.gs-cast-cost`,
 //     `.gs-cast-flash`);
-//   - a stack card whose own flying copy is the one drawn (Board.tsx
+//   - a stack card whose own flying copy is the one drawn (stackViews.tsx
 //     `hiddenStack`, opacity 0): one card, never two.
 //
 // PENDING lists what the scan found on the tree when it was written (spec
@@ -74,7 +74,7 @@ const ALLOWED = new Set([
     ".gs-cast | transition",
 ]);
 /** Allowed in the code, by name: "<file> | <class> | <the value as written>". */
-const ALLOWED_CODE = new Set(["Board.tsx | bf-stack-slot | 0"]);
+const ALLOWED_CODE = new Set(["stackViews.tsx | bf-stack-slot | 0"]);
 
 /** The opacity a sheet's value says, or null when it cannot be worked out. */
 export function opacityOf(value) {
@@ -429,7 +429,7 @@ function selfTest() {
     expect(dim("opacity: 1"), 0, "solid");
     expect(dim("opacity: 100%"), 0, "solid, as a percentage");
     expect(dim("filter: grayscale(1)"), 0, "a filter that does not fade");
-    const code = (body) => checkCode("Board.tsx", body);
+    const code = (body) => checkCode("stackViews.tsx", body);
     expect(code('const a = <div className="bf-card bf-stack-card" style={{ opacity: O[60] }} />;'), 1, "a dim in a style");
     expect(code("const a = <div className={`gs-cast${x}`} style={{ opacity: see ? 0.4 : 1 }} />;"), 1, "a chosen dim in a style");
     expect(code('const a = <div className="bf-stack-card" style={{ ...(off ? { filter: "opacity(40%)" } : {}) }} />;'), 1, "a filter in a style");

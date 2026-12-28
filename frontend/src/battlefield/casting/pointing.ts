@@ -447,7 +447,7 @@ function middle(
 export type At = (objectId: string) => Box | null;
 
 /** What a window is about, as the page finds it. */
-interface Subject {
+export interface Subject {
   /** The object id ("card:N", "stack:N"), or "casting" for the casting card. */
   id: string;
   box: Box;
