@@ -33,6 +33,8 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
     private final int actedForSeat;
     private final int authorisedSeat;
 
+    final CostTotals costTotals = new CostTotals(this);
+
     public MatchCostDecision(
             Player player,
             boolean effect,
@@ -329,7 +331,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
      * chosen (0: until a total), and go somewhere else when [leaves].
      */
     @SuppressWarnings("unchecked")
-    private <T> T choice(String which, Iterable<Card> from, int needed, boolean leaves,
+    <T> T choice(String which, Iterable<Card> from, int needed, boolean leaves,
             java.util.function.Supplier<T> live, java.util.function.Predicate<T> works) {
         if (phase == Phase.SCOUT) {
             throw new NeedsChoice(which, from, needed, leaves);
@@ -368,7 +370,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
     }
 
     /** Every one of the cards chosen is still in [cards]. */
-    private static java.util.function.Predicate<java.util.List<Card>> stillIn(
+    static java.util.function.Predicate<java.util.List<Card>> stillIn(
             forge.game.card.CardCollectionView cards) {
         return chosen -> chosen.stream().allMatch(cards::contains);
     }
@@ -665,21 +667,21 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
             type = type.replace("FromTopGrave", "");
             fromTopGrave = true;
         }
-        Total total = null;
+        CostTotals.Total total = null;
         if (type.contains("+withTotalCMCEQ")) {
             String n = type.split("withTotalCMCEQ")[1];
             type = type.replace("+withTotalCMCEQ" + n, "");
-            total = Total.manaValue(n, false);
+            total = CostTotals.Total.manaValue(n, false);
         }
         if (type.contains("+withTotalCMCGE")) {
             String n = type.split("withTotalCMCGE")[1];
             type = type.replace("+withTotalCMCGE" + n, "");
-            total = Total.manaValue(n, true);
+            total = CostTotals.Total.manaValue(n, true);
         }
         if (type.contains("+withTotalManaSymbols_")) {
             String[] details = type.split("withTotalManaSymbols_")[1].split("_");
             type = type.replace("+withTotalManaSymbols_" + details[0] + "_" + details[1], "");
-            total = Total.symbols(details[0], details[1]);
+            total = CostTotals.Total.symbols(details[0], details[1]);
         }
         boolean sharedType = false;
         if (type.contains("+withSharedCardType")) {
@@ -689,7 +691,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
         if (type.contains("+withTypesGE")) {
             String n = type.split("withTypesGE")[1];
             type = type.replace("+withTypesGE" + n, "");
-            total = Total.types(Integer.parseInt(n));
+            total = CostTotals.Total.types(Integer.parseInt(n));
         }
 
         final forge.game.Game game = player.getGame();
@@ -715,8 +717,8 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
         if (total != null) {
             // Forge: at least the amount's leading number of cards (types:
             // at least one), then the total is checked once they are chosen.
-            int least = total.kind == Total.Kind.TYPES ? 1 : Integer.parseInt(cost.getAmount().split("\\+")[0]);
-            return exileToTotal(list, least, total.resolved(source, ability));
+            int least = total.kind == CostTotals.Total.Kind.TYPES ? 1 : Integer.parseInt(cost.getAmount().split("\\+")[0]);
+            return costTotals.exileToTotal(list, least, total.resolved(source, ability));
         }
 
         final int needed = cost.getAbilityAmount(ability);
@@ -1503,7 +1505,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
     // --- spec 0208 (Phase 12 Decision 81): the selection rules ---------------------------
 
     /** Cards chosen, or null (the cost backed out of) as Forge's "could not pay". */
-    private static PaymentDecision paid(java.util.List<Card> chosen) {
+    static PaymentDecision paid(java.util.List<Card> chosen) {
         return chosen == null ? null : PaymentDecision.card(chosen);
     }
 
@@ -1603,179 +1605,6 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
                 (chosen, card) -> chosen.isEmpty() || chosen.get(0).sharesCardTypeWith(card) ? null
                         : "It shares no card type with " + ViewerSnapshot.nameFor(chosen.get(0), player.getView())
                                 + "."));
-    }
-
-    /**
-     * A total the cards chosen must reach -- Forge's three counted inputs
-     * (InputSelectCardsFromList "CMC", "ManaSymbols", "Types") and the check
-     * HumanCostDecision.visit(CostExile) makes once they are chosen
-     * (Expressions.compare). Nothing here decides what a card is worth:
-     * Forge's own counts (CardLists.getTotalCMC, CardLists.getTotalChroma,
-     * AbilityUtils.countCardTypesFromList) measure every choice.
-     */
-    static final class Total {
-        enum Kind { MANA_VALUE, SYMBOLS, TYPES }
-
-        final Kind kind;
-        /** Forge's comparison: EQ, GE (LE, LT, GT for the mana symbols' form). */
-        final String compare;
-        /** The amount, as the card writes it ("X", "30", "15"). */
-        final String amount;
-        /** The mana symbols' colour, as the card names it ("Black"). */
-        final String color;
-        /** The amount worked out for this payment. */
-        final int target;
-
-        private Total(Kind kind, String compare, String amount, String color, int target) {
-            this.kind = kind;
-            this.compare = compare;
-            this.amount = amount;
-            this.color = color;
-            this.target = target;
-        }
-
-        static Total manaValue(String amount, boolean orMore) {
-            return new Total(Kind.MANA_VALUE, orMore ? "GE" : "EQ", amount, null, 0);
-        }
-
-        /** "Black", "GE15": fifteen or more black mana symbols. */
-        static Total symbols(String color, String compareAndAmount) {
-            return new Total(Kind.SYMBOLS, compareAndAmount.substring(0, 2), compareAndAmount.substring(2), color, 0);
-        }
-
-        static Total types(int n) {
-            return new Total(Kind.TYPES, "GE", String.valueOf(n), null, n);
-        }
-
-        /** The amount worked out as Forge works it out (an announced X included). */
-        Total resolved(Card source, SpellAbility sa) {
-            int n = kind == Kind.TYPES ? target
-                    : forge.game.ability.AbilityUtils.calculateAmount(source, amount, sa);
-            return new Total(kind, compare, amount, color, n);
-        }
-
-        int measure(java.util.Collection<Card> cards) {
-            return switch (kind) {
-                case MANA_VALUE -> forge.game.card.CardLists.getTotalCMC(cards);
-                case SYMBOLS -> forge.game.card.CardLists.getTotalChroma(cards, forge.card.MagicColor.fromName(color));
-                case TYPES -> forge.game.ability.AbilityUtils.countCardTypesFromList(cards, false);
-            };
-        }
-
-        boolean reached(int have) {
-            return forge.util.Expressions.compare(have, compare, target);
-        }
-
-        /**
-         * No card can lower a total, so once over an "exactly" or "at most"
-         * total nothing chosen after can reach it: such a choice is refused
-         * at the click, where Forge's input would let it through and then
-         * not pay.
-         */
-        boolean overshoots(int have) {
-            return switch (compare) {
-                case "EQ", "LE" -> have > target;
-                case "LT" -> have >= target;
-                default -> false;
-            };
-        }
-
-        /** "total mana value 3", "15 or more black mana symbols among their mana costs". */
-        String goal() {
-            String more = "GE".equals(compare) ? " or more" : "GT".equals(compare) ? " or more than that" : "";
-            return switch (kind) {
-                case MANA_VALUE -> "total mana value " + target + more;
-                case SYMBOLS -> target + more + " " + color.toLowerCase(java.util.Locale.ROOT)
-                        + " mana symbols among their mana costs";
-                case TYPES -> target + more + " card types among them";
-            };
-        }
-
-        /** "Mana value so far: 2 of 3." */
-        String soFar(int have) {
-            String what = switch (kind) {
-                case MANA_VALUE -> "Mana value";
-                case SYMBOLS -> capital(color.toLowerCase(java.util.Locale.ROOT)) + " mana symbols";
-                case TYPES -> "Card types";
-            };
-            return what + " so far: " + have + " of " + target + ".";
-        }
-
-        /** Why a card is refused: "That would make the total mana value 5; it must be 3." */
-        String tooMuch(int then) {
-            return switch (kind) {
-                case MANA_VALUE -> "That would make the total mana value " + then + "; it must be " + target + ".";
-                case SYMBOLS -> "That would make " + then + " " + color.toLowerCase(java.util.Locale.ROOT)
-                        + " mana symbols; the most is " + target + ".";
-                case TYPES -> "That would make " + then + " card types; the most is " + target + ".";
-            };
-        }
-
-        private static String capital(String s) {
-            return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
-        }
-    }
-
-    /**
-     * Picking to a total (Fabrication Foundry, The Capitoline Triad, Baron
-     * Helmut Zemo, Nethergoyf's escape): one card at a time, the count kept
-     * in the question, a card that would go past an exact total refused with
-     * the reason, and Done once Forge's own check holds -- at least [least]
-     * cards and the total reached. A pass backs out, as everywhere.
-     */
-    private PaymentDecision exileToTotal(forge.game.card.CardCollection list, int least, Total total) {
-        return paid(choice("exile which " + cardsWord(list) + " with " + total.goal(), list, 0, true, () -> {
-            PaymentDecision asked = askToTotal(list, least, total);
-            return asked == null ? null : new java.util.ArrayList<>(asked.cards);
-        }, stillIn(list)));
-    }
-
-    private PaymentDecision askToTotal(forge.game.card.CardCollection list, int least, Total total) {
-        forge.game.card.CardCollection chosen = new forge.game.card.CardCollection();
-        String where = cardsWord(list);
-        while (true) {
-            int have = total.measure(chosen);
-            boolean enough = chosen.size() >= least && total.reached(have);
-            forge.game.card.CardCollection open = new forge.game.card.CardCollection();
-            java.util.Map<String, String> why = new java.util.LinkedHashMap<>();
-            for (Card card : list) {
-                if (chosen.contains(card)) {
-                    continue;
-                }
-                java.util.List<Card> with = new java.util.ArrayList<>(chosen);
-                with.add(card);
-                int then = total.measure(with);
-                if (total.overshoots(then)) {
-                    why.put("card:" + card.getId(), total.tooMuch(then));
-                } else {
-                    open.add(card);
-                }
-            }
-            if (open.isEmpty() && chosen.isEmpty()) {
-                return null;
-            }
-            Pick next = pick(open, chosen, CostPicks.EXILE, "CostExile",
-                    source.getName() + ": exile " + where + " with " + total.goal() + ". " + total.soFar(have)
-                            + (enough ? " Choose Done to pay." : ""),
-                    enough, 0, why);
-            if (next.back() != null) {
-                chosen.remove(next.back());
-                continue;
-            }
-            if (next.done()) {
-                return enough ? PaymentDecision.card(chosen) : null;
-            }
-            if (next.card() == null) {
-                return null;
-            }
-            chosen.add(next.card());
-        }
-    }
-
-    /** "cards from your graveyard", "permanents you control": where a total's cards come from. */
-    private String cardsWord(forge.game.card.CardCollectionView list) {
-        boolean field = !list.isEmpty() && list.getFirst().isInZone(forge.game.zone.ZoneType.Battlefield);
-        return field ? "permanents you control" : "cards from your graveyard";
     }
 
     /**
@@ -2099,7 +1928,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
      * Spec 0070 -- one pick of a cost paid card by card: a card, a card
      * picked before taken back ([back]), or neither (a pass, or Done).
      */
-    private record Pick(Card card, Card back, boolean done) {
+    record Pick(Card card, Card back, boolean done) {
         Pick(Card card, Card back) {
             this(card, back, false);
         }
@@ -2173,7 +2002,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
      * The same; spec 0208 -- [why]: the cards a selection rule refuses now,
      * by object id, with the reason (a click on one shakes and says it).
      */
-    private Pick pick(forge.game.card.CardCollectionView cards, java.util.List<Card> chosen, CostPicks.Pay pay,
+    Pick pick(forge.game.card.CardCollectionView cards, java.util.List<Card> chosen, CostPicks.Pay pay,
             String kind, String prompt, boolean done, int needed, java.util.Map<String, String> why) {
         java.util.LinkedHashMap<String, Card> byId = new java.util.LinkedHashMap<>();
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
