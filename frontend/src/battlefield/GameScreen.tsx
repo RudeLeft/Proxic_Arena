@@ -14,8 +14,6 @@
 import { useFocusBy, useKeyOwner } from "./windows/keys";
 import { useGoneAfter } from "./motion/goneAfter";
 import { ENTER_ORDER, ESCAPE_ORDER, SPACE_ORDER } from "./look/layers";
-import { AimPointer } from "./casting/AimPointer";
-import { CombatAim } from "./casting/CombatAim";
 import { type ReportGame, whoseTurnWords } from "../report/ReportDialog";
 import { memo, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useQuestionState } from "./windows/questionState";
@@ -29,13 +27,11 @@ import { ControlNotes } from "./sigils/ControlNote";
 import { mainWords } from "../base/words";
 import { type Snapshot, type SnapshotCard, type SnapshotReveal, targetKey } from "../match/board";
 import type { Decision, DecisionOption } from "../match/decision";
-import { awayEndReport, awayEndText, concessionText } from "../match/words";
+import { awayEndReport, concessionText } from "../match/words";
 import { EMPTY_MATCH, type MatchState } from "../match/state";
 import { settleCatchUp } from "../match/catchUpQueue";
-import { connectMatch, type MatchSocket, matchUrl } from "../match/connection";
-import { stillInGame } from "../lobby/gameRequests";
+import { type MatchSocket } from "../match/connection";
 import type { MatchView } from "../lobby/state";
-import { endEarlyGame, takeEarlyGame } from "../early/gameSocket";
 import { resultText, SERVER_UPDATE_WORDS, serverWasUpdated } from "../match/resultWords";
 import { headingFor, headingOf, optionalCostTitle } from "../match/questionWords";
 import { cancelWords } from "../match/cancelWords";
@@ -47,22 +43,11 @@ import { exilePile } from "./board/handCards";
 import type { BoardData } from "./board/boardData";
 import { fanCards } from "./board/pileFan";
 import { sameProps } from "./board/sameProps";
-import { preparedMarkBox } from "./board/copies";
-import { clickOn, PRIORITY_KIND, questionOf } from "./board/interaction";
-import { DISCARD_KIND, discardCount, discardWords, togglePick } from "./casting/discard";
-import {
-  NO_MARKS,
-  PAY_HOLD_MS,
-  type PayMark,
-  payMarks,
-  paysMana,
-  withoutPick,
-  withPick,
-} from "./casting/payPicks";
+import { PRIORITY_KIND, questionOf } from "./board/interaction";
+import { DISCARD_KIND, discardCount, discardWords } from "./casting/discard";
+import { NO_MARKS, PAY_HOLD_MS, type PayMark, payMarks } from "./casting/payPicks";
 import { GemTone } from "./casting/PickGem";
-import { DealWindow } from "./windows/DealWindow";
 import {
-  dealClick,
   dealIds,
   dealingOf,
   dealReady,
@@ -70,24 +55,9 @@ import {
   dealTakeBack,
   dealtCounts,
 } from "./casting/dealing";
-import {
-  actCancel,
-  doneOption,
-  gemNumbers,
-  isWrongClick,
-  keyButton,
-  NO_TRAY,
-  nothingWords,
-  onTheTable,
-  targetTakeBack,
-  targetTray,
-  WRONG_NOTE_MS,
-  wrongWords,
-} from "./casting/choosing";
+import { actCancel, gemNumbers, keyButton, NO_TRAY, WRONG_NOTE_MS } from "./casting/choosing";
 import { BURST_MS, LoadingRing, useVortexHandover } from "./windows/LoadingRing";
-import { stackSpotBoxes } from "./motion/stackPlaces";
 import { payingAbility, watchedAbility } from "./casting/leaving";
-import { OPPONENT_HAND_ORIGIN } from "./board/sizes";
 import type { Box, Geometry } from "./board/layoutTypes";
 import { anchors, boxAt, PACE } from "./motion/motion";
 import {
@@ -98,7 +68,6 @@ import {
   hiddenInHand,
   preparedOn,
 } from "./casting/theirCast";
-import { theirRing } from "./casting/theirRing";
 import {
   FLIP_MS,
   FLY_MS,
@@ -106,36 +75,20 @@ import {
   type TheirGlide,
 } from "./casting/castingTimes";
 import { cardOf } from "./windows/windowParts";
-import {
-  type Acting,
-  actingMs,
-  asideOffset,
-  type AsideRun,
-  nextRun,
-  type Offset,
-  offsetAt,
-} from "./casting/stepAside";
-import { CastingCard, castingStackBox } from "./casting/CastingCard";
-import { CastingFlight } from "./casting/CastingFlight";
+import { type AsideRun, type Offset } from "./casting/stepAside";
+import { castingStackBox } from "./casting/CastingCard";
 import { costPips, keepPaying, owingSymbols, type Paying } from "./casting/costPips";
 import {
   assignBalls,
   BALLS_LONGEST_MS,
   latestPayment,
-  ManaBalls,
   newLedger,
   paymentFor,
   type PayPip,
   pending,
   PILL_HOLD_MS,
 } from "./casting/manaBalls";
-import { ChoiceWindow, ListTray } from "./windows/ChoiceWindow";
-import { LookingWindow } from "./windows/LookingWindow";
-import { NameWindow } from "./windows/NameWindow";
-import { NUMBER_KINDS, payTitle, sourceOf, targetsTitle } from "./windows/questionWords";
-import { NumberWindow } from "./windows/NumberWindow";
-import { TableQuestionWindow } from "./windows/TableQuestionWindow";
-import { REPLAY_RING_C, RevealTray } from "./windows/RevealTray";
+import { payTitle, sourceOf, targetsTitle } from "./windows/questionWords";
 import { openReports } from "./board/reports";
 import { carryMoments } from "./board/carry";
 import {
@@ -150,48 +103,16 @@ import {
 } from "./windows/restart";
 import { libraryTopBox } from "./windows/LibraryTop";
 import { listedName } from "../cards/cardNames";
-import { PlayerFlights } from "./motion/flights";
 import { reducedMotion } from "./motion/reducedMotion";
-import { TurnSweep } from "./motion/turnStart";
 import { END_WAIT_MAX_MS, endingOf, endReady } from "./motion/gameEnd";
 import { lifeLanded, useLifeLanded } from "./motion/lifeTicks";
-import { AwayWindow } from "./windows/AwayWindow";
 import { droppedWord, PauseAct, PauseWindow, type PlateLink, usePauseLook } from "./windows/pause";
 import { CATCH_UP_RATE, quicken, useCatchUp } from "./board/catchUp";
-import {
-  binaryTitle,
-  CrankWindow,
-  DICE_KINDS,
-  DiceWindow,
-  DungeonWindow,
-  ModesWindow,
-  ROLL_LINGER_MS,
-  RollsOverlay,
-  SectorWindow,
-  SprocketWindow,
-} from "./windows/DiceWindows";
-import { StickerNameWindow, StickerWindow } from "./windows/StickerWindows";
-import { type Anchor, AskedTitle, WindowFacts } from "./windows/GameWindow";
-import { handSubjectId, type PointAsk, stackKeep, subjectOf, windowAsk } from "./casting/pointing";
-import { ConfirmWindow, CopyTargetWindow, OrderTray } from "./windows/TriggerWindows";
-import {
-  HiddenZoneTray,
-  OrderCardsTray,
-  PilesTray,
-  RowsTray,
-  SplitTray,
-} from "./windows/CardTrays";
+import { binaryTitle, ROLL_LINGER_MS } from "./windows/DiceWindows";
+import { AskedTitle } from "./windows/GameWindow";
+import { handSubjectId, type PointAsk, subjectOf, windowAsk } from "./casting/pointing";
 import { type PlanStep, stepAnswer, trayOf } from "./casting/cardPlans";
-import {
-  afterAuto,
-  autoAnswer,
-  type Copies,
-  copiesOf,
-  endsCopies,
-  isCopyTarget,
-  PASS_ANSWER,
-  yesNo,
-} from "./windows/triggers";
+import { afterAuto, autoAnswer, type Copies, endsCopies, isCopyTarget } from "./windows/triggers";
 import { holdActive } from "../lobby/activity";
 import { useSettled } from "../ui/useSettled";
 import { NoticeStack } from "../shell/NoticeStack";
@@ -202,27 +123,23 @@ import { manaSymbols } from "./card/ManaCost";
 import { usePictureFailures, withoutFailed } from "./card/artFailures";
 import { STEPS } from "./plate/stops";
 import type { ZoneName } from "./board/zoneTray";
-import { OPENING_KINDS, OpeningHand, optionFor } from "./windows/OpeningHand";
+import { OPENING_KINDS, optionFor } from "./windows/OpeningHand";
 import { KEEP_MS } from "./windows/opening";
 import { useBiggerText } from "./board/biggerText";
 import { uiScaleStyle, useUiScale } from "./board/uiScale";
-import { ReplayLayer, type ReplayPair, replayPairOf } from "./board/replay";
+import { type ReplayPair, replayPairOf } from "./board/replay";
 import {
   type CombatPlan,
   combatTargets,
   DECLARE_KINDS,
   joinable,
   planAnswer,
-  planFor,
-  toggleSelected,
 } from "./casting/combatPlan";
 import { T } from "./look/lookValues";
 import { OwnNames } from "./windows/Titled";
-import { turnOf } from "./plate/TurnBar";
 import { nameOf, SeatsContext } from "./plate/seats";
 import { EndEnter } from "./plate/plateEnd";
 import { CompanionContext, companionSides, RESPONSE_WINDOW_MS } from "./plate/plateIcons";
-import { othersMove, passingOf } from "./plate/steadyAct";
 import { PAUSE_SHAKE_FRAMES, PAUSE_SHAKE_MS, placingTriggers } from "./plate/quietActs";
 import { Rail } from "./plate/Rail";
 import {
@@ -235,10 +152,10 @@ import {
   spellOf,
   stackUnder,
 } from "./casting/castOnItsWay";
-import { cancelKind, combatWords, passWordFor, yourMoveWords } from "./casting/combatWords";
+import { cancelKind, combatWords, yourMoveWords } from "./casting/combatWords";
 import { endingWords, type GameOver, ResultBanner } from "./windows/ResultBanner";
-import { playingFor, voteLine, voteTitle } from "./windows/playersWords";
-import { ActionPopup, NOTHING_NOTE_MS, NothingNote, WrongNote } from "./windows/ActionPopup";
+import { playingFor, voteTitle } from "./windows/playersWords";
+import { NOTHING_NOTE_MS } from "./windows/ActionPopup";
 import { Inspect, StackInspect } from "./windows/Inspect";
 import { ZoneViewer } from "./windows/ZoneViewer";
 import { GameMenu } from "./windows/GameMenu";
@@ -251,6 +168,12 @@ import {
   turnedRound,
 } from "./windows/Spectating";
 import "./game.css";
+import { connectGame } from "./board/connectGame";
+import { castAside, castGone } from "./casting/castAside";
+import { pickCard } from "./board/pickCard";
+import { openingWindowAt } from "./windows/openingWindow";
+import { questionWindowAt } from "./windows/questionWindow";
+import { tableOverlay } from "./board/tableOverlay";
 
 /** Spec 0105 -- a beat after the other player's card lands on the stack, before the board may move on. */
 export const LANDING_BEAT_MS = T[250]; // not paced: a wait (spec 0106)
@@ -383,43 +306,7 @@ export function GameScreen({
   const leaveRef = useRef(onLeave);
   leaveRef.current = onLeave;
   useEffect(() => {
-    // Spec 0122 -- a game that is over takes no early connection: let it go.
-    if (!live) {
-      endEarlyGame();
-      return undefined;
-    }
-    setGame(EMPTY_MATCH);
-    const socket = connectMatch(
-      matchUrl(match.matchId),
-      (apply) => setGame(apply),
-      undefined,
-      undefined,
-      {
-        // Spec 0122 (P11-E12) -- the connection the page opened beside "who am I", if any.
-        first: (_url, own) =>
-          takeEarlyGame({
-            matchId: match.matchId,
-            watching: !!watching,
-            own,
-            // 4003 "no game": the game ended while the page loaded. A player asks
-            // again and, in no game now, goes to the lobby (a spectator is told
-            // the end on its own connection, as before).
-            ...(watching
-              ? {}
-              : {
-                  noGame: () =>
-                    void stillInGame(match.matchId).then((still) => {
-                      if (still === false) leaveRef.current();
-                    }),
-                }),
-          }),
-      },
-    );
-    socketRef.current = socket;
-    return () => {
-      socketRef.current = null;
-      socket.close();
-    };
+    return connectGame({ live, setGame, matchId: match.matchId, watching, leaveRef, socketRef });
   }, [match.matchId, live, watching]);
 
   // Owner 2026-10-22: a spell the other player cast, that you could not
@@ -1372,77 +1259,18 @@ export function GameScreen({
     setAsideOver((n) => n + 1);
   }, []);
   const wasCasting = lastCasting.current;
-  // Once per board: the cards under the casting card spent (folding and
-  // going) or tapped (its ball flying) to pay, where the board drew them
-  // just before. The card being cast, or the one just cast (Village Rites'
-  // creature is sacrificed as it goes on the stack): any of them under it,
-  // it steps aside, and is held until it is back in the middle.
-  if (board && data && board !== asideSeen.current) {
-    asideSeen.current = board;
-    const before = frames.current.previous;
-    const atBefore = atRef.current;
-    // Amendment 1 (owner, 2026-11-15) -- the card just cast, held aside for
-    // its step, whose spell leaves the stack now (it resolved first): the
-    // step is cut short and the card flies from where it is to the spell's
-    // spot there, whose stack card waits unseen until it has landed. Never
-    // two of it on screen, never a fade in the middle.
-    const held = asideRun.current;
-    if (!castingNow && wasCasting && held && !held.done && held.card === wasCasting.card.id) {
-      const was = before?.stack.find((entry) => spellOf(entry, held.card));
-      if (was && !board.stack.some((entry) => spellOf(entry, held.card))) {
-        asideCut.current = {
-          card: held.card,
-          from: offsetAt(held, performance.now()),
-          spot: atBefore?.(was.id) ?? null,
-          stackId: was.id,
-          ms: (wasCasting.hidden ? FLIP_MS + REVEAL_HOLD_MS : 0) + FLY_MS,
-          board,
-        };
-        held.done = true;
-      }
-    }
-    const shown = castingNow ?? wasCasting?.card ?? null;
-    const g = geometryRef.current;
-    if (shown && before && atBefore && g) {
-      const acting: Acting[] = [];
-      for (const id of data.moments?.spent ?? []) {
-        const box = atBefore(id);
-        if (box) acting.push({ id, box, kind: "spent" });
-      }
-      const untapped = new Set(before.battlefield.filter((c) => !c.tapped).map((c) => c.id));
-      for (const card of board.battlefield) {
-        if (!card.tapped || !untapped.has(card.id)) continue;
-        const box = atBefore(card.id);
-        if (box) acting.push({ id: card.id, box, kind: "tapped" });
-      }
-      const to = asideOffset(
-        g,
-        castingStackBox(
-          g,
-          stackUnder(board, shown.id).count,
-          // Spec 0179 -- where it is drawn: beside the readable stack (CAST_PLACE).
-          CAST_PLACE,
-          stackUnder(board, shown.id).many,
-        ),
-        acting,
-      );
-      if (to) {
-        const lastN = Math.max(0, ...(before.payments ?? []).map((p) => p.n));
-        const mana = (board.payments ?? [])
-          .filter((p) => p.n > lastN)
-          .reduce((n, p) => n + p.mana.length, 0);
-        asideRun.current = nextRun(
-          asideRun.current,
-          `${board.gameEpoch}:${board.stateRevision}`,
-          shown.id,
-          to,
-          actingMs(data.moments?.spent.size ?? 0, mana),
-          performance.now(),
-          reducedMotion(),
-        );
-      }
-    }
-  }
+  castAside({
+    board,
+    data,
+    asideSeen,
+    frames,
+    atRef,
+    asideRun,
+    castingNow,
+    wasCasting,
+    asideCut,
+    geometryRef,
+  });
   const lingerFor =
     !castingNow &&
     wasCasting &&
@@ -1800,37 +1628,20 @@ export function GameScreen({
   const backInHand = !!goingId && !!board?.hand.some((card) => card.id === goingId);
   if (backInHand) flyingOnto = goingId;
   useEffect(() => {
-    const before = lastCasting.current;
-    // Spec 0072 -- the other player's spell, cancelled, is already gliding back (theirBack).
-    if (before && before.card.id !== casting?.id && theirBack.current?.id !== before.card.id) {
-      // The opponent's card is a back to this viewer: cancelled, it went
-      // back to their hand (one more card there); otherwise it was cast --
-      // it may be on the stack, or already resolved, before this frame.
-      const cancelled = handCountOf(before.card.seat) > before.handCount;
-      const cut = asideCut.current?.card === before.card.id ? asideCut.current : null;
-      setFlight({
-        card: before.card,
-        reveal: before.hidden && !cancelled,
-        hidden: before.hidden && cancelled,
-        key: Date.now(),
-        battlefield: before.battlefield,
-        from: cut?.from ?? null,
-        spot: cut?.spot ?? null,
-      });
-    }
-    // Lingering for its balls: what it was while cast is kept (a cancel is
-    // read from the hand count before).
-    if (lingering) return;
-    lastCasting.current = casting
-      ? {
-          card: casting,
-          hidden: castingHiddenBy !== null,
-          handCount: handCountOf(casting.seat),
-          origin: theirCast ? theirOrigin : null,
-          libraryCount: board?.players.find((p) => p.seat === casting.seat)?.libraryCount ?? 0,
-          battlefield: fieldWhileCasting.current,
-        }
-      : null;
+    return castGone({
+      lastCasting,
+      casting,
+      theirBack,
+      handCountOf,
+      asideCut,
+      setFlight,
+      lingering,
+      castingHiddenBy,
+      theirCast,
+      theirOrigin,
+      board,
+      fieldWhileCasting,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- handCountOf reads this board
   }, [casting, castingHiddenBy, lingering]);
   // Amendment 13 (item 2) -- while your cast card is in the air, the spell
@@ -2173,166 +1984,41 @@ export function GameScreen({
   const lastTarget = useRef<string | null>(null);
   const pick = useCallback(
     (objectId: string, members?: readonly string[]) => {
-      // Spec 0239 (G8) -- the answer is on its way: the table holds too.
-      if (decision && answered.current === decision.decisionId) return;
-      // Spec 0177 (Decision 38) -- dealing damage: a blocker, a target or a
-      // life total clicked gets 1 more, while any is left.
-      if (dealing) {
-        const ids = dealIds(dealing);
-        const hit = [objectId, ...(members ?? [])].find((id) => ids.has(id));
-        if (hit) {
-          setDealt({ key: dealKey, clicks: dealClick(dealing, dealClicks, hit) });
-          setSelected(null);
-          setOffer(null);
-          setWhy(null);
-          setWrong(null);
-          return;
-        }
-      }
-      // Spec 0070 -- a card picked to pay a cost, clicked again: taken back.
-      const back = payPicks.get(objectId);
-      if (back) {
-        setHeldPicks(withoutPick(payPicks, objectId));
-        setSelected(null);
-        setOffer(null);
-        setWhy(null);
-        answer(back.actionId);
-        return;
-      }
-      // Spec 0176 (Decision 36) -- a chosen target clicked again: taken back.
-      const untarget = targetTakeBack(
+      return pickCard({
         decision,
-        members && members.length > 0 ? members : [objectId],
-      );
-      if (untarget) {
-        setSelected(null);
-        setOffer(null);
-        setWhy(null);
-        setWrong(null);
-        answer(untarget);
-        return;
-      }
-      // Spec 0061, item 3 -- discarding to hand size: a click only picks
-      // the card (red outline); the act button discards it.
-      if (decision?.kind === DISCARD_KIND && question?.onBoard.has(objectId)) {
-        setDiscardPick((picked) => togglePick(picked, objectId, discardCount(decision)));
-        setSelected(null);
-        setOffer(null);
-        setWhy(null);
-        return;
-      }
-      if (decision?.kind === "chooseCardName" && decision.arrange?.name) {
-        nameCardRef.current(objectId);
-        return;
-      }
-      if (decision && DECLARE_KINDS.has(decision.kind) && !planRef.current) {
-        const ids = members && members.length > 0 ? members : [objectId];
-        // Pointed at a target: the selection goes there.
-        if (aimAt && ids.some((id) => aimAt.has(id))) {
-          const targets = ids.filter((id) => aimAt.has(id));
-          // Spec 0239 (G1) -- paused, or the last answer still on its way: stay selected.
-          if (answered.current === decision.decisionId || refusedWhilePaused()) return;
-          planRef.current = planFor(decision, marked, targets);
-          planHandled.current = null;
-          setMarked([]);
-          setCombatNote(null);
-          setSelected(null);
-          setOffer(null);
-          const move = planAnswer(decision, planRef.current);
-          planRef.current = move.plan;
-          if (move.plan) planHandled.current = decision.decisionId;
-          if (move.left.length > 0) {
-            setMarked(move.left);
-            setCombatNote(
-              move.why ?? `${nameOf(board, move.left[0]!)} can't go there. Still chosen.`,
-            );
-          }
-          if (move.answer) answer(move.answer);
-          return;
-        }
-        const next = toggleSelected(decision, ids, marked);
-        if (next) {
-          setMarked(next);
-          setCombatNote(null);
-          setSelected(null);
-          setOffer(null);
-          setWhy(null);
-          return;
-        }
-      }
-      // Amendment 13 (item 3) -- a cost asked right after a target (Wirewood
-      // Symbiote: untap a creature, then return an Elf): a click on a pile
-      // takes another of its cards than the one just targeted, when it can.
-      if (
-        decision?.kind.startsWith("Cost") &&
-        members &&
-        members.length > 1 &&
-        objectId === lastTarget.current
-      ) {
-        const other = members.find((id) => id !== objectId && question?.onBoard.has(id));
-        if (other) objectId = other;
-      }
-      if (decision?.kind === "chooseTargetsFor") lastTarget.current = objectId;
-      // Spec 0042: where a card rose from, if this click casts it.
-      const box = atRef.current?.(objectId);
-      if (box) castFrom.current = { id: objectId, box };
-      const result = clickOn(question, objectId, decision?.notNow?.[objectId]?.length ?? 0);
-      // Spec 0005: a card you could play pauses the response window.
-      if (result.kind !== "select" && decision?.window) setPaused(true);
-      const reason = result.kind === "select" ? decision?.unavailable[objectId] : undefined;
-      setWhy(reason ? { objectId, text: reason } : null);
-      if (result.kind === "answer") {
-        // Spec 0070: the card picked is marked at once, before the game asks again.
-        const pickedId = decision?.options.find((o) => o.actionId === result.actionId)?.objectId;
-        if (decision?.picking && pickedId) {
-          setHeldPicks(withPick(payPicks, decision.picking, pickedId, paysMana(decision)));
-        }
-        answer(result.actionId);
-        return;
-      }
-      // Spec 0028 — a stack card with nothing to do opens its close-up.
-      if (result.kind === "select" && objectId.startsWith("stack:")) {
-        setInspecting(objectId);
-        return;
-      }
-      // Spec 0176 (Decision 40) -- the game is asking for a choice and this
-      // is not one: a shake, then the game's reason at the card; the picks
-      // so far are kept and nothing is answered.
-      if (result.kind === "select" && isWrongClick(decision, question?.onBoard, objectId)) {
-        setSelected(null);
-        setOffer(null);
-        setWhy(null);
-        setNothing(null);
-        setWrong((previous) => ({
-          objectId,
-          text: wrongWords(decision, objectId),
-          n: (previous?.n ?? 0) + 1,
-        }));
-        return;
-      }
-      // A card with nothing to do is only highlighted: no window
-      // (AMENDMENT 12). Right-click is the close look (§7.30).
-      setSelected(objectId);
-      setOffer(result.kind === "offer" ? result.options : null);
-      // Spec 0058, item 4 -- and says so, briefly, when nothing else will
-      // (no reason to show, no greyed abilities).
-      // Spec 0189 (Decision 59) -- its words say whose move it is: the
-      // other player's when nothing is asked of you and your own turn is not
-      // passing for you (the act button's "Bob's move", ActBar `waiting`).
-      const theirMove =
-        !decision &&
-        !!board &&
-        !board.spectator &&
-        !(passingOf(board, board.seat) && !othersMove(board, board.seat, game.asking));
-      setNothing(
-        result.kind === "select" && !reason && (decision?.notNow?.[objectId]?.length ?? 0) === 0
-          ? (previous) => ({
-              objectId,
-              n: (previous?.n ?? 0) + 1,
-              text: nothingWords(decision, objectId, theirMove),
-            })
-          : null,
-      );
+        answered,
+        dealing,
+        objectId,
+        members,
+        setDealt,
+        dealKey,
+        dealClicks,
+        setSelected,
+        setOffer,
+        setWhy,
+        setWrong,
+        payPicks,
+        setHeldPicks,
+        answer,
+        question,
+        setDiscardPick,
+        nameCardRef,
+        planRef,
+        aimAt,
+        refusedWhilePaused,
+        marked,
+        planHandled,
+        setMarked,
+        setCombatNote,
+        board,
+        lastTarget,
+        atRef,
+        castFrom,
+        setPaused,
+        setInspecting,
+        setNothing,
+        gameAsking: game.asking,
+      });
     },
     [
       refusedWhilePaused,
@@ -2860,68 +2546,20 @@ export function GameScreen({
   // window lasts the whole opening (and its Keep can close while the game's
   // first question is already up).
   const openingWindow = (geometry: Geometry) => {
-    // Spec 0089 (Q2 A) -- between the opening's questions (the new seven
-    // being dealt, the put-back), and closing after Keep: the same window.
-    if (
-      openingHeld &&
-      board &&
-      (board.turn === 0 || openingHeld.mode === "closing") &&
-      (!decision || !OPENING_KINDS.has(decision.kind) || answeredForYou)
-    ) {
-      return (
-        <OpeningHand
-          key="opening"
-          area={{ x: geometry.play.x, w: geometry.play.w, h: geometry.height }}
-          delay={vortex.show ? BURST_MS : 0}
-          decision={openingHeld.decision}
-          board={board}
-          busy
-          artUrl={pictureUrl}
-          onAnswer={() => undefined}
-          onPutBack={() => undefined}
-          onBegin={() => undefined}
-          waiting={openingHeld.mode === "waiting"}
-          closing={openingHeld.mode === "closing"}
-        />
-      );
-    }
-    if (!decision || !question || !board || answeredForYou || !OPENING_KINDS.has(decision.kind))
-      return null;
-    // Spec 0089 (Q2 A) -- one window for the whole opening (its key), so
-    // the cards it deals, sweeps back and puts back are its own; after a
-    // mulligan or a put-back it stays for the next question, after Keep it
-    // closes with the hand gliding down (openingHeld).
-    const hold = (mode: "waiting" | "closing") => setOpeningHeld({ decision, mode });
-    return (
-      <OpeningHand
-        key="opening"
-        area={{ x: geometry.play.x, w: geometry.play.w, h: geometry.height }}
-        delay={vortex.show ? BURST_MS : 0}
-        decision={decision}
-        board={board}
-        busy={busy}
-        artUrl={artUrl}
-        onAnswer={(actionId) => {
-          if (answer(actionId) && decision.kind === "mulliganKeepHand")
-            hold(actionId === "mulligan:again" ? "waiting" : "closing");
-        }}
-        onPutBack={(cards) => {
-          const [first, ...rest] = cards;
-          const now = first ? optionFor(decision, { id: first } as SnapshotCard) : undefined;
-          if (!now || !answer(now.actionId)) return;
-          if (rest.length > 0) setOpeningQueue({ kind: "tuckCardsViaMulligan", cards: rest });
-          hold("waiting");
-        }}
-        onBegin={(cards) => {
-          const [first, ...rest] = cards;
-          const now = first ? optionFor(decision, { id: first } as SnapshotCard) : undefined;
-          if (!answer(now?.actionId ?? null)) return;
-          hold("closing");
-          // The rest as asked, then "no more" (an empty queue).
-          if (now) setOpeningQueue({ kind: "chooseSaToActivateFromOpeningHand", cards: rest });
-        }}
-      />
-    );
+    return openingWindowAt({
+      openingHeld,
+      board,
+      decision,
+      answeredForYou,
+      geometry,
+      vortex,
+      question,
+      setOpeningHeld,
+      busy,
+      artUrl,
+      answer,
+      setOpeningQueue,
+    });
   };
   const gameWindow = (geometry: Geometry) => (
     <AskedTitle.Provider value={setAskedTitle}>
@@ -2954,270 +2592,46 @@ export function GameScreen({
   };
   const targetCards = useRef(NO_TRAY);
   const questionWindow = (geometry: Geometry) => {
-    if (!decision || !question || !board || answeredForYou) return null;
-    if (risen !== castingId && questionSubject(geometry)?.id === "casting") return null;
-    // Spec 0173 (Decision 35) -- ONE anchor for every pointing window: the
-    // card the question is about (the resolving stack card, the card the
-    // game names -- in the hand or on the battlefield, a trigger's source
-    // included -- or the casting card), and what the window keeps clear.
-    const anchor: Anchor = questionAsk(geometry);
-    const common = {
+    return questionWindowAt({
       decision,
       question,
       board,
+      answeredForYou,
+      risen,
+      castingId,
+      questionSubject,
       geometry,
-      anchor,
+      questionAsk,
       busy,
-      notice: game.notice,
-      heading: windowHeading ?? "",
-      passWord: passWordFor(decision, question, listOpen),
+      game,
+      windowHeading,
+      listOpen,
       artUrl,
-      onAnswer: answer,
-      // Spec 0112 -- the earlier sacrifices' medallions, as the reports draw them.
-      whoOf: actingAs,
-      // Spec 0172 (Decision 31) -- the window's small picture opens the close-up.
-      onInspect: setInspecting,
-    };
-    // W-12 (Amendment 16): naming a card, beside the card asking. Spec 0222
-    // (F-WIN-05) -- also with no name layout from the game, list or no list.
-    if (decision.searchable && (decision.kind === "chooseCardName" || !decision.arrange?.name)) {
-      return <NameWindow key={decision.decisionId} {...common} onSearch={search} naming={naming} />;
-    }
-    if (listOpen && !decision.searchable) {
-      return <ListTray key={decision.decisionId} {...common} onClose={() => setListOpen(false)} />;
-    }
-    // Spec 0061, item 3 -- the discard is the act button and the hand.
-    if (decision.kind === DISCARD_KIND) return null;
-    // Phase 9 W-15 -- the opening is its own window (openingWindow, above).
-    if (OPENING_KINDS.has(decision.kind)) return null;
-    // W-17 (Amendment 19) -- dice, sectors, sprockets, cranking.
-    if (DICE_KINDS.has(decision.kind) && decision.arrange?.dice) {
-      return <DiceWindow key={decision.decisionId} {...common} />;
-    }
-    if (decision.kind === "chooseSector") {
-      return <SectorWindow key={decision.decisionId} {...common} onLight={lightCards} />;
-    }
-    if (decision.kind === "chooseSprocket") {
-      return <SprocketWindow key={decision.decisionId} {...common} onLight={lightCards} />;
-    }
-    // Spec 0218 (Decision 92, Q1 A / Q2 A) -- the sticker sheets; a name's new place.
-    if (decision.kind === "chooseSticker" && decision.arrange?.stickers) {
-      return <StickerWindow key={decision.decisionId} {...common} />;
-    }
-    if (decision.kind === "chooseStickerNamePosition") {
-      return <StickerNameWindow key={decision.decisionId} {...common} />;
-    }
-    // Amendment 21 -- several modes: tick them, then Done.
-    // "Choose one" stays one click (the general window).
-    const modes = decision.arrange?.modes;
-    if (
-      decision.kind === "chooseModeForAbility" &&
-      modes &&
-      (modes.num > 1 || modes.budget != null)
-    ) {
-      return (
-        <ModesWindow
-          key={decision.decisionId}
-          {...common}
-          onDone={(labels) => {
-            // Spec 0239 (G6) -- none of "any number": no more, at once.
-            if (labels.length === 0) {
-              answer(null);
-              return;
-            }
-            const [first, ...rest] = labels;
-            const now = decision.options.find((o) => o.label === first);
-            if (now && answer(now.actionId)) setModeQueue(rest);
-          }}
-        />
-      );
-    }
-    // Amendment 20 -- which dungeon: each with its rooms.
-    if (decision.kind === "chooseSingleCardFace" && decision.arrange?.dungeons) {
-      return <DungeonWindow key={decision.decisionId} {...common} />;
-    }
-    if (decision.kind === "chooseContraptionsToCrank") {
-      return <CrankWindow key={decision.decisionId} {...common} />;
-    }
-    // Spec 0177 (Decision 38) -- damage dealt by clicking: the window points
-    // at the attacker (combat) or the spell (divided), the points are gems.
-    if (dealing) {
-      const at = atRef.current;
-      const attackerBox = dealing.attacker && at ? at(dealing.attacker) : null;
-      return (
-        <DealWindow
-          key={dealKey}
-          dealing={dealing}
-          clicks={dealClicks}
-          from={
-            dealing.attacker
-              ? nameOf(board, dealing.attacker)
-              : (decision.about?.name ?? "Divide as you choose")
-          }
-          anchor={
-            attackerBox
-              ? windowAsk({
-                  subject: { id: dealing.attacker!, box: attackerBox, inHand: false },
-                  question,
-                  board,
-                  geometry,
-                  at,
-                  casting: castingAt(geometry),
-                  extra: theirHand(),
-                  // Spec 0258 item 12: clear of every card of the fight.
-                  clear: [
-                    ...dealing.targets.map((t) => t.id),
-                    ...board.battlefield.filter((c) => c.attacking || c.blocking).map((c) => c.id),
-                  ],
-                })
-              : anchor
-          }
-          geometry={geometry}
-          busy={busy}
-          onStartOver={() => setDealt({ key: dealKey, clicks: [] })}
-          onDone={dealDone}
-        />
-      );
-    }
-    // PHASE_09 group 3 -- the card trays (W-07..W-10).
-    const tray = trayOf(decision);
-    if (tray) {
-      const trayProps = {
-        decision,
-        board,
-        geometry,
-        busy,
-        artUrl,
-        onAnswer: answer,
-        onPlan: (steps: PlanStep[]) => {
-          if (!refusedWhilePaused()) setPlan(steps);
-        },
-        // Spec 0264 item 2 -- the resolving stack card, and the stack's left edge with its badges.
-        beside: (() => {
-          const subject = questionSubject(geometry);
-          if (!subject?.id.startsWith("stack:")) return null;
-          const spots = board.stack
-            .map((s) => atRef.current?.(s.id) ?? null)
-            .filter((b): b is Box => b !== null);
-          const left = Math.min(subject.box.x, ...stackKeep(spots, geometry).map((r) => r.x));
-          return { card: subject.box, left };
-        })(),
-      };
-      if (tray === "order") return <OrderCardsTray key={decision.decisionId} {...trayProps} />;
-      if (tray === "rows") return <RowsTray key={decision.decisionId} {...trayProps} />;
-      if (tray === "hidden") return <HiddenZoneTray key={decision.decisionId} {...trayProps} />;
-      if (tray === "split") return <SplitTray key={decision.decisionId} {...trayProps} />;
-      return <PilesTray key={decision.decisionId} {...trayProps} />;
-    }
-    // W-11 -- one number, on the dial (Amendment 14).
-    if (NUMBER_KINDS.has(decision.kind) && decision.arrange?.number) {
-      return <NumberWindow key={decision.decisionId} {...common} />;
-    }
-    if (yesNo(decision)) {
-      return (
-        <ConfirmWindow
-          key={decision.decisionId}
-          decision={decision}
-          board={board}
-          anchor={anchor}
-          geometry={geometry}
-          busy={busy}
-          artUrl={artUrl}
-          onInspect={setInspecting}
-          onAnswer={(id) => answer(id === PASS_ANSWER ? null : id)}
-          onYesToAll={(count, actionId) => {
-            if (!answer(actionId === PASS_ANSWER ? null : actionId)) return;
-            setCopies((previous) => ({
-              name: decision.about?.name ?? "",
-              target: previous?.target ?? null,
-              yesLeft: count - 1,
-              noLeft: 0,
-              on: copiesOf(board.stack, decision.about?.name ?? "").map((s) => s.id),
-            }));
-          }}
-          onSkipAll={(count, actionId) => {
-            if (!answer(actionId === PASS_ANSWER ? null : actionId)) return;
-            setCopies((previous) => ({
-              name: decision.about?.name ?? "",
-              target: previous?.target ?? null,
-              yesLeft: 0,
-              noLeft: count - 1,
-              on: copiesOf(board.stack, decision.about?.name ?? "").map((s) => s.id),
-            }));
-          }}
-        />
-      );
-    }
-    if (isCopyTarget(decision)) {
-      return (
-        <CopyTargetWindow
-          key={decision.decisionId}
-          decision={decision}
-          board={board}
-          anchor={anchor}
-          geometry={geometry}
-          busy={busy}
-          each={eachCopy}
-          artUrl={artUrl}
-          onEach={() => setEachCopy(true)}
-          onAnswer={answer}
-          onDeclineAll={answer}
-          onDone={answer}
-          onInspect={setInspecting}
-        />
-      );
-    }
-    if (decision.kind === "orderSimultaneousAbilities") {
-      return (
-        <OrderTray
-          key={decision.decisionId}
-          decision={decision}
-          board={board}
-          geometry={geometry}
-          busy={busy}
-          artUrl={artUrl}
-          onDone={(order) => {
-            if (answer(order[0]!.actionId)) setOrderQueue(order.slice(1).map((o) => o.label ?? ""));
-          }}
-        />
-      );
-    }
-    // Spec 0222 (F-WIN-05) -- no window: your move with nothing to say, and combat.
-    if (noWindow) return null;
-    // Spec 0222 (F-WIN-05) -- cards you are looking at with no tray of their
-    // own: the standard tray, the cards as cards.
-    if (decision.looking.length > 0) {
-      return <LookingWindow key={decision.decisionId} {...common} />;
-    }
-    // Spec 0222 (F-WIN-05) -- your move with a refusal to show: the standard
-    // bubble says it (WindowFacts), beside the card asking.
-    if (question.context === "priority" && question.listed.length === 0) {
-      return <TableQuestionWindow key={decision.decisionId} {...common} />;
-    }
-    // Spec 0256 item 20 -- targets in a graveyard: their cards stay put, pick after pick.
-    targetCards.current = targetTray(targetCards.current, decision, question, board);
-    if (targetCards.current.cards.length > 0) {
-      return <ChoiceWindow key={decision.decisionId} {...common} tray={targetCards.current} />;
-    }
-    // Everything asked is on the table (a target, a land to tap): a
-    // bubble asking, the table is the answer (W-01).
-    if (onTheTable(question)) {
-      return <TableQuestionWindow key={decision.decisionId} {...common} />;
-    }
-    // Spec 0175 (Decision 37) -- the count reached, waiting for Done: the same
-    // window as the picks before it, while they are on the table (targets, and
-    // cards picked on the battlefield); a tray's picks keep their tray.
-    if (
-      doneOption(decision) &&
-      question.listed.length === 0 &&
-      (decision.kind === "chooseTargetsFor" ||
-        (decision.picking?.picked ?? []).every((p) =>
-          board.battlefield.some((c) => c.id === p.objectId),
-        ))
-    ) {
-      return <TableQuestionWindow key={decision.decisionId} {...common} />;
-    }
-    return <ChoiceWindow key={decision.decisionId} {...common} />;
+      answer,
+      actingAs,
+      setInspecting,
+      search,
+      naming,
+      setListOpen,
+      lightCards,
+      setModeQueue,
+      dealing,
+      atRef,
+      dealKey,
+      dealClicks,
+      castingAt,
+      theirHand,
+      setDealt,
+      dealDone,
+      refusedWhilePaused,
+      setPlan,
+      setCopies,
+      eachCopy,
+      setEachCopy,
+      setOrderQueue,
+      noWindow,
+      targetCards,
+    });
   };
   const objectName = (id: string) => nameOf(board, id);
 
@@ -3521,408 +2935,98 @@ export function GameScreen({
                   </CompanionContext.Provider>
                 }
                 overlay={(at, geometry) => {
-                  atRef.current = at;
-                  geometryRef.current = geometry;
-                  const aside =
-                    casting && asideRun.current?.card === casting.id ? asideRun.current : null;
-                  // Spec 0072 -- their fan as drawn now; the casting card, first
-                  // seen, rises from the fan as it was drawn just before.
-                  const fan = { hidden: [] as Box[], shown: new Map<string, Box>() };
-                  for (const card of data.opponentHand) {
-                    const box = at(card.id);
-                    if (!box) continue;
-                    if (card.shown) fan.shown.set(card.id, box);
-                    else fan.hidden.push(box);
-                  }
-                  if (theirCast && theirOrigin && riseFrom.current?.id !== theirCast.id) {
-                    riseFrom.current = {
-                      id: theirCast.id,
-                      glide: placeOf(theirOrigin, lastFan.current, geometry, at, theirCast.id),
-                    };
-                  }
-                  lastFan.current = fan;
-                  return (
-                    <>
-                      {/* P11-C4 -- only once a roll has been made since the page opened. */}
-                      {board && rollsSince(board, rollsBefore.current) && (
-                        <KeptRollsOverlay
-                          rolls={board.rolls ?? []}
-                          stack={board.stack}
-                          since={rollsBefore.current ?? Number.MAX_SAFE_INTEGER}
-                          arrived={rollsArrived.current}
-                          now={rollsNow}
-                          at={at}
-                          spot={stackSpotBoxes(geometry, 1)[0] ?? null}
-                        />
-                      )}
-                      {/* Spec 0086 -- the crown, the initiative, emblems, the Ring,
-                    energy's sparks and mana coming in, flying (flights.tsx);
-                    and, when the turn becomes yours, the band of light. */}
-                      {board && <KeptPlayerFlights board={board} />}
-                      {board && <KeptTurnSweep board={turnOf(board)} geometry={geometry} />}
-                      {board && (
-                        <KeptManaBalls
-                          payments={board.payments ?? NO_PAYMENTS}
-                          battlefield={board.battlefield}
-                          picked={payPicks}
-                          at={at}
-                          geometry={geometry}
-                          ledger={balls.current}
-                          onLanded={ballsLanded}
-                          aside={aside}
-                        />
-                      )}
-                      {/* Spec 0254, items 1 and 3 -- the fire arrow from the
-                      attackers (blockers, blue) chosen so far to the pointer. */}
-                      {declaring && aimAt && (
-                        <CombatAim
-                          geometry={geometry}
-                          from={[...new Set(marked.map(at))].filter((box) => box !== null)}
-                          targets={aimAt}
-                          tone={declaring.kind === "declareBlockers" ? "block" : "attack"}
-                        />
-                      )}
-                      {aiming && (
-                        <AimPointer
-                          key={decision.decisionId}
-                          geometry={geometry}
-                          from={
-                            aimCopy && at(aimCopy.id)
-                              ? at(aimCopy.id)
-                              : aimCard
-                                ? castBox(geometry, aimCard)
-                                : aimSource
-                                  ? at(aimSource.id)
-                                  : board?.stack[0]
-                                    ? at(board.stack[0].id)
-                                    : null
-                          }
-                          attach={aimAttach}
-                        />
-                      )}
-                      {/* Spec 0179 (Decision 47 E1 A+, Decision 46 E6 C) -- one card, one
-                      journey: the card cast (or cancelled) goes on as the SAME
-                      element, keyed by its card, from its place to where it
-                      went; never replaced by a second drawing. One list, so the
-                      key carries the element from "being cast" to "on its way". */}
-                      {[
-                        ...(flight && !flight.hidden && flight.card.id !== casting?.id
-                          ? [flight.card]
-                          : []
-                        )
-                          .concat(departing && departing.id !== flight?.card.id ? [departing] : [])
-                          .map((card) => {
-                            const journey = flight && flight.card.id === card.id ? flight : null;
-                            const onStack = journey
-                              ? board?.stack.find((entry) => spellOf(entry, card.id))
-                              : undefined;
-                            return (
-                              <CastingCard
-                                key={card.id}
-                                card={card}
-                                edge={card.seat === board?.seat ? "mine" : "theirs"}
-                                geometry={geometry}
-                                box={castBox(geometry, card)}
-                                from={null}
-                                owing={null}
-                                artUrl={artUrl}
-                                hiddenBy={
-                                  (journey ? journey.reveal : departingHidden)
-                                    ? (board?.players.find((p) => p.seat === card.seat)?.name ??
-                                      "Your opponent")
-                                    : null
-                                }
-                                aside={asideRun.current?.card === card.id ? asideRun.current : null}
-                                onAsideDone={asideDone}
-                                going={!journey}
-                                leave={
-                                  journey
-                                    ? {
-                                        key: journey.key,
-                                        to:
-                                          at(onStack?.id ?? flyingOnto ?? card.id) ??
-                                          journey.spot ??
-                                          null,
-                                        reveal: journey.reveal,
-                                        landing: flyingOnto !== null && !backInHand && !onStack,
-                                        fromOffset: journey.from ?? null,
-                                        x: onStack?.x,
-                                        gone: goneTile(card, geometry),
-                                        onDone: () => landFlight(journey.key),
-                                      }
-                                    : null
-                                }
-                              />
-                            );
-                          }),
-                        casting && (
-                          <CastingCard
-                            key={casting.id}
-                            card={casting}
-                            edge={casting.seat === board?.seat ? "mine" : "theirs"}
-                            geometry={geometry}
-                            box={castBox(geometry, casting)}
-                            from={
-                              castFrom.current?.id === casting.id
-                                ? castFrom.current.box
-                                : ownPileRise(casting, geometry)
-                            }
-                            owing={castOwing}
-                            cost={castCost}
-                            paid={castPaid?.mana ?? null}
-                            artUrl={artUrl}
-                            hiddenBy={castingHiddenBy}
-                            asking={decision?.decisionId ?? null}
-                            theirs={
-                              theirCast && riseFrom.current?.id === theirCast.id
-                                ? riseFrom.current.glide
-                                : null
-                            }
-                            onRisen={() => {
-                              if (casting.id === freeCasting?.id) freeRisen();
-                              setRisen(casting.id);
-                            }}
-                            aside={aside}
-                            onAsideDone={asideDone}
-                          />
-                        ),
-                      ]}
-                      {theirBack.current &&
-                        (() => {
-                          const going = theirBack.current;
-                          const place = placeOf(going.origin, fan, geometry, at);
-                          const own = going.backId ? at(going.backId) : null;
-                          const shown = going.origin.shown ? at(going.origin.shown) : null;
-                          return (
-                            <CastingFlight
-                              key={`back:${going.key}`}
-                              card={going.card}
-                              edge={going.card.seat === board?.seat ? "mine" : "theirs"}
-                              geometry={geometry}
-                              box={castBox(geometry, going.card)}
-                              to={null}
-                              artUrl={artUrl}
-                              hidden={!going.faceUp}
-                              back={{
-                                box: own ?? shown ?? place.box,
-                                origin: place.origin,
-                                // Into their hand it lands as the card there (the
-                                // fan's new back, turning round on the way to face
-                                // him as his backs do); into a pile, it shrinks and
-                                // fades there, as a spell going to the stack.
-                                opacity: going.origin.zone === "hand" ? 1 : 0.3,
-                                turn: own !== null,
-                              }}
-                              onDone={() => {
-                                if (theirBack.current?.key === going.key) theirBack.current = null;
-                                setBackDone((n) => n + 1);
-                              }}
-                            />
-                          );
-                        })()}
-                      {/* A hidden card going home (a cancelled cast seen as a back): its own drawing. */}
-                      {flight?.hidden && (
-                        <CastingFlight
-                          key={flight.key}
-                          card={flight.card}
-                          edge={flight.card.seat === board?.seat ? "mine" : "theirs"}
-                          geometry={geometry}
-                          box={castBox(geometry, flight.card)}
-                          to={at(flyingOnto ?? flight.card.id) ?? flight.spot ?? null}
-                          gone={goneTile(flight.card, geometry)}
-                          fromOffset={flight.from ?? null}
-                          artUrl={artUrl}
-                          onDone={() => landFlight(flight.key)}
-                          hidden
-                        />
-                      )}
-                      {/* Spec 0103, item 3 -- the replay's layer, over the table. */}
-                      {replayNow && (
-                        <ReplayLayer
-                          key={replayNow.n}
-                          pair={replayNow.pair}
-                          playW={geometry.play.w}
-                          artUrl={artUrl}
-                          onProgress={replayRing}
-                          onDone={() => setReplaying(null)}
-                        />
-                      )}
-                      {/* Spec 0127 -- "End the game" refused by the game: the report window, until closed. */}
-                      {awayRefusal && (
-                        <RevealTray
-                          reveal={awayRefusal}
-                          geometry={geometry}
-                          atTop={windowed}
-                          artUrl={artUrl}
-                          onClose={() => setGame((previous) => ({ ...previous, awayEnd: null }))}
-                        />
-                      )}
-                      {/* P11-D6 -- reports gather while the table catches up, and open once it is live. */}
-                      {reveal && !catching && !awayRefusal && (
-                        <RevealTray
-                          viewerSeat={board?.seat ?? 0}
-                          replay={
-                            replayOffered || (replayNow && replayNow.pair.key === reveal.key)
-                              ? {
-                                  key: reveal.key,
-                                  offered: replayOffered,
-                                  playing: !!replayNow,
-                                  onReplay: startReplay,
-                                }
-                              : null
-                          }
-                          reveal={reveal}
-                          who={acting}
-                          whoOf={actingAs}
-                          geometry={geometry}
-                          atTop={windowed}
-                          artUrl={artUrl}
-                          onClose={() => closeReports(reveal)}
-                          onEarlier={() => {
-                            setChatOpen(true);
-                            setLogAsk((n) => n + 1);
-                          }}
-                          drainMs={holdingWindow === reveal.key ? RESTART_HOLD_MS : null}
-                        />
-                      )}
-                      {/* Amendment 22: every window shows a refusal, and who it answers for. */}
-                      <WindowFacts.Provider
-                        value={{
-                          notice: game.notice,
-                          actingFor:
-                            decision && mine && decision.actedForSeat !== mine.seatNumber
-                              ? playingFor(board, decision.actedForSeat)
-                              : decision
-                                ? voteLine(decision, board)
-                                : null,
-                        }}
-                      >
-                        {gameWindow(geometry)}
-                      </WindowFacts.Provider>
-                      {awayLong && !finished && (
-                        // W-26 (Amendment 20): a game window beside their plate.
-                        // Spec 0128 (owner 2026-11-29): in front of this player's
-                        // own windows (the opening questions), so End the game can
-                        // be pressed without answering first; Keep waiting puts it
-                        // away and their question is in front again. Its own layer,
-                        // placed as the table's top layer (.bf-top) is.
-                        <div
-                          className="gs-away-front"
-                          style={{
-                            width: geometry.play.w,
-                            ["--rail-scale" as string]: String(geometry.height / 900),
-                          }}
-                        >
-                          <AwayWindow
-                            name={theirName}
-                            face={
-                              <Avatar
-                                avatar={theirId ? avatarOf(lobby, theirId) : null}
-                                size={PICTURE_M}
-                                rank={theirId ? rankOf(lobby, theirId) : undefined}
-                                noted
-                              />
-                            }
-                            minutes={game.awayMinutes}
-                            note={awayEndText(game.awayEnd, theirName, game.awayMinutes, started)}
-                            sent={game.awayEnd === "SENT"}
-                            started={started}
-                            onWait={() => setKeptWaiting(goneSince)}
-                            onEnd={() => {
-                              setGame((previous) => ({ ...previous, awayEnd: null }));
-                              socketRef.current?.endForAway();
-                            }}
-                          />
-                        </div>
-                      )}
-                      {(() => {
-                        // Spec 0173 (Decision 39) -- the card the other player is
-                        // choosing for, ringed on this screen (only what the
-                        // server says everyone can see; never a hidden card).
-                        // Spec 0189 (Decision 57) -- red, theirs; none on a
-                        // card shown on the stack (it wears its own outline) or
-                        // on the card being cast (it shows big, floating).
-                        const ring = board ? theirRing(game.asking, board) : null;
-                        if (!ring) return null;
-                        const { subject } = ring;
-                        const box = at(subject);
-                        return box ? (
-                          <span
-                            key={`their-ring-${subject}`}
-                            className={`gs-asking-ring gs-their-ring${ring.theirs ? "" : " gs-their-ring-mine"}`}
-                            data-subject={subject}
-                            style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
-                          />
-                        ) : null;
-                      })()}
-                      {wrong &&
-                        (() => {
-                          // Spec 0176 (Decision 40) -- the reason, after the shake.
-                          const box = at(wrong.objectId);
-                          return box ? (
-                            <WrongNote key={wrong.n} box={box} text={wrong.text} />
-                          ) : null;
-                        })()}
-                      {nothing &&
-                        nothing.objectId === selected &&
-                        !offer &&
-                        (() => {
-                          const box = at(selected);
-                          return box ? (
-                            <NothingNote
-                              key={nothing.n}
-                              box={box}
-                              text={nothing.text}
-                              onDone={() => setNothing(null)}
-                            />
-                          ) : null;
-                        })()}
-                      {selected &&
-                      (offer || why || (decision?.notNow?.[selected]?.length ?? 0) > 0) ? (
-                        // Phase 9 W-16: one panel -- what it can do, cost first;
-                        // what it can't do now, greyed with why; or, for a card
-                        // that can't be played, the reason, until clicked away.
-                        <ActionPopup
-                          anchor={(() => {
-                            // Spec 0173 (Decision 43) -- beside its card, like every window.
-                            const box = at(selected);
-                            const casting = castingAt(geometry);
-                            return windowAsk({
-                              subject: box
-                                ? {
-                                    id: selected,
-                                    box,
-                                    inHand: !!board?.hand.some((c) => c.id === selected),
-                                  }
-                                : null,
-                              question: null,
-                              board,
-                              geometry,
-                              at,
-                              casting,
-                              extra: theirHand(),
-                              choosable: false,
-                            });
-                          })()}
-                          geometry={geometry}
-                          name={objectName(selected)}
-                          card={board ? cardOf(board, selected) : null}
-                          artUrl={pictureUrl}
-                          options={offer ?? []}
-                          notNow={decision?.notNow?.[selected] ?? []}
-                          why={why && why.objectId === selected ? why.text : null}
-                          busy={busy}
-                          onChoose={answer}
-                          onInspect={() => setInspecting(selected)}
-                          onClose={() => {
-                            setSelected(null);
-                            setOffer(null);
-                            setWhy(null);
-                          }}
-                        />
-                      ) : null}
-                    </>
-                  );
+                  return tableOverlay({
+                    atRef,
+                    at,
+                    geometryRef,
+                    geometry,
+                    casting,
+                    asideRun,
+                    data,
+                    theirCast,
+                    theirOrigin,
+                    riseFrom,
+                    lastFan,
+                    board,
+                    rollsBefore,
+                    rollsArrived,
+                    rollsNow,
+                    payPicks,
+                    balls,
+                    ballsLanded,
+                    declaring,
+                    aimAt,
+                    marked,
+                    aiming,
+                    decision,
+                    aimCopy,
+                    aimCard,
+                    castBox,
+                    aimSource,
+                    aimAttach,
+                    flight,
+                    departing,
+                    artUrl,
+                    departingHidden,
+                    asideDone,
+                    flyingOnto,
+                    backInHand,
+                    goneTile,
+                    landFlight,
+                    castFrom,
+                    ownPileRise,
+                    castOwing,
+                    castCost,
+                    castPaid,
+                    castingHiddenBy,
+                    freeCasting,
+                    freeRisen,
+                    setRisen,
+                    theirBack,
+                    setBackDone,
+                    replayNow,
+                    setReplaying,
+                    awayRefusal,
+                    windowed,
+                    setGame,
+                    reveal,
+                    catching,
+                    replayOffered,
+                    startReplay,
+                    acting,
+                    actingAs,
+                    closeReports,
+                    setChatOpen,
+                    setLogAsk,
+                    holdingWindow,
+                    game,
+                    mine,
+                    gameWindow,
+                    awayLong,
+                    finished,
+                    theirName,
+                    theirId,
+                    lobby,
+                    started,
+                    setKeptWaiting,
+                    goneSince,
+                    socketRef,
+                    wrong,
+                    nothing,
+                    selected,
+                    offer,
+                    setNothing,
+                    why,
+                    castingAt,
+                    theirHand,
+                    objectName,
+                    busy,
+                    answer,
+                    setInspecting,
+                    setSelected,
+                    setOffer,
+                    setWhy,
+                  });
                 }}
               />
             ) : null}
@@ -4076,18 +3180,6 @@ export function GameScreen({
   );
 }
 
-/**
- * P11-C4 -- the overlay's parts, drawn again only when what they are given
- * changed: not for the board's own marks and ghosts coming and going. The
- * dice and the turn's sweep by what they show (the sweep by whose turn it
- * is); the flights and the mana balls on every new board, as before (each
- * compares the board with the last, or notes where the pool's mana is).
- */
-const KeptRollsOverlay = memo(RollsOverlay, sameProps);
-const KeptPlayerFlights = memo(PlayerFlights);
-const KeptTurnSweep = memo(TurnSweep, sameProps);
-const KeptManaBalls = memo(ManaBalls);
-const NO_PAYMENTS: NonNullable<Snapshot["payments"]> = [];
 /** P11-C4 -- the question's bar, drawn again only when what it shows changed. */
 
 /** P11-C4 -- [next], or the set kept in [before] when it holds the same ids. */
@@ -4096,12 +3188,6 @@ function keptSet(before: { current: ReadonlySet<string> }, next: Set<string>): R
   if (was.size === next.size && [...next].every((id) => was.has(id))) return was;
   before.current = next;
   return next;
-}
-
-/** P11-C4 -- a roll has been made since this page opened ([since]: the newest before it). */
-function rollsSince(board: Snapshot, since: number | null): boolean {
-  const newest = since ?? Number.MAX_SAFE_INTEGER;
-  return (board.rolls ?? []).some((roll) => roll.n > newest);
 }
 
 /** P11-C4 -- the table's notices, drawn again only when they changed. */
@@ -4136,68 +3222,3 @@ interface RestartHold {
 
 /** Forge's "every creature still offered" (CombatChoices.ALL_ATTACK). */
 const ALL_ATTACK = "attackers:all";
-
-/**
- * Spec 0103, item 3 -- the medallion's ring, filled to [progress] (0..1) as
- * the replay plays: set on the ring itself, so the screen is not redrawn for it.
- */
-function replayRing(progress: number) {
-  const ring = document.querySelector<SVGCircleElement>(".gs-reveal-replaying .gs-reveal-ring-pg");
-  if (ring) ring.style.strokeDashoffset = String(REPLAY_RING_C * (1 - progress));
-}
-
-/**
- * Spec 0072 -- where the other player's spell was cast from, on the table:
- * the back that left their fan (as it was drawn), a card of theirs you were
- * shown, their hand's place (a spectator's bottom player, whose hand is not
- * drawn), or their pile's tile.
- */
-function placeOf(
-  origin: CastOrigin,
-  fan: { hidden: readonly Box[]; shown: ReadonlyMap<string, Box> },
-  g: Geometry,
-  at?: (objectId: string) => Box | null,
-  card?: string,
-): TheirGlide {
-  const where = anchors(g);
-  // Spec 0087 -- a card cast from a fan beside a plate (Light Up the
-  // Stage's, a foretold card, a suspended one at 0) rises from where it
-  // stood there, as one cast from the hand does.
-  // Spec 0088 (Q4 C) -- one cast from the top of a library its viewer saw
-  // on the tile (Future Sight's) rises from the small card there.
-  if (origin.zone === "library" && origin.faceUp)
-    return { box: libraryTopBox(g, origin.side), origin: { x: 0, y: 0 } };
-  if ((origin.zone === "graveyard" || origin.zone === "exile") && card && at) {
-    const stood = at(card);
-    if (stood) return { box: stood, origin: { x: 0, y: 0 } };
-  }
-  // Spec 0082 -- out of the prepared mark on its creature.
-  if (origin.zone === "prepared") {
-    const creature = origin.on && at ? at(origin.on) : null;
-    if (creature)
-      return { box: preparedMarkBox(creature, g.cardW, g.cardH), origin: { x: 0, y: 0 } };
-    return { box: boxAt(where[`${origin.side}:exile`], g), origin: { x: 0.5, y: 0.5 } };
-  }
-  if (origin.zone === "hand") {
-    if (origin.side === "opponent") {
-      const box =
-        (origin.shown ? fan.shown.get(origin.shown) : undefined) ??
-        (origin.back !== null ? fan.hidden[origin.back] : undefined);
-      if (box) return { box, origin: OPPONENT_HAND_ORIGIN };
-    }
-    const at = where[`${origin.side}:hand`];
-    return {
-      box: {
-        x: at.x - g.cardW / 2,
-        y: at.y - g.cardH / 2,
-        w: g.cardW,
-        h: g.cardH,
-        scale: 1,
-        rotation: 0,
-        z: 0,
-      },
-      origin: { x: 0.5, y: 0.5 },
-    };
-  }
-  return { box: boxAt(where[`${origin.side}:${origin.zone}`], g), origin: { x: 0.5, y: 0.5 } };
-}
