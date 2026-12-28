@@ -187,6 +187,17 @@ class ErrorRepliesTest {
         val DEVELOPER = Regex(""""(No such|Expected) [^"]*"""")
         val BARE_LOG = Regex("""\.(warn|error)\(""")
     }
+
+    @Test
+    fun `an id that is not one is replaced, never written to the log`() =
+        testApplication {
+            application { module(ServerConfig("0.0.0.0", 0, null, null, "build/test-data")) }
+            for (sent in listOf("a b err=FAKE", "x".repeat(65))) {
+                val response = client.get("/api/no-such-thing") { header(HttpHeaders.XRequestId, sent) }
+                val body = Json.parseToJsonElement(response.bodyAsText()).jsonObject
+                java.util.UUID.fromString(body["requestId"]?.jsonPrimitive?.content)
+            }
+        }
 }
 
 /**

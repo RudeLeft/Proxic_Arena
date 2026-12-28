@@ -158,4 +158,17 @@ class GameRecordTest {
         record.fromWorker("""{"type":"X"}""")
         record.close()
     }
+
+    @Test
+    fun `refused answers without end are kept short, and only the first of them`() {
+        val records = GameRecords(Files.createTempDirectory("records").toString())
+        val matchId = UUID.randomUUID()
+        val record = GameRecord.open(records, matchId, log)
+        repeat(1_000) { record.refused("STALE_DECISION", UUID.randomUUID(), 1, "x".repeat(60_000)) }
+        record.close()
+        val read = lines(records.fileFor(matchId))
+        assertEquals(500, read.size)
+        assertTrue(read.all { it.length < 500 }, "an answer's id is cut short")
+        assertTrue(read[0].contains("STALE_DECISION"), read[0])
+    }
 }

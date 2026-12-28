@@ -13,6 +13,7 @@ import net.barnflix.proxic.cards.PictureCopy
 import net.barnflix.proxic.cards.cardPictureRoutes
 import net.barnflix.proxic.deck.DeckAccessListener
 import net.barnflix.proxic.deck.DeckAuthorization
+import net.barnflix.proxic.deck.check.CheckTurns
 import net.barnflix.proxic.deck.ownsOrRefused
 import net.barnflix.proxic.deck.pack.DeckImporter
 import net.barnflix.proxic.deck.pictures.ArtStore
@@ -74,7 +75,10 @@ fun Route.deckRoutes(
         // intercept already resolved and stashed, never from the multipart
         // body. A client that can name an owner can give a deck to somebody
         // else, or take one.
-        post("/import") { handleImport(config, importer, importEnabled, callerId()) }
+        post("/import") {
+            val owner = callerId()
+            CheckTurns.inTurn(owner) { handleImport(config, importer, importEnabled, owner) }
+        }
 
         // §2.77, narrowed by §4.58/§4.59/§4.62.
         //

@@ -71,15 +71,16 @@ private const val BEHIND_CLOSE_MS = 2_000L
 /**
  * P11-D4 -- MATCH_RESYNC on one connection. Nothing in it is acted on (§6.100):
  * `have` is written to the log line only, as numbers. At most one a second is
- * answered; more are logged and ignored.
+ * answered; more are ignored, the first of them logged.
  */
 internal class Resyncs(
     private val matchId: UUID,
     private val connectionId: String,
 ) {
     private var last = 0L
+    private var ignored = false
 
-    /** True when [text] is a MATCH_RESYNC to answer now (it is logged either way). */
+    /** True when [text] is a MATCH_RESYNC to answer now (an answered one is logged). */
     fun asked(
         text: String,
         connection: Connection,
@@ -93,6 +94,8 @@ internal class Resyncs(
         val had = "${number("gameEpoch")}/${number("stateRevision")}"
         val now = System.currentTimeMillis()
         if (now - last < RESYNC_GAP_MS) {
+            if (ignored) return false
+            ignored = true
             socketLog.warnCoded(
                 "BOARD_ASKED_AGAIN",
                 "match $matchId: connection $connectionId asked for a full board again at once: ignored",

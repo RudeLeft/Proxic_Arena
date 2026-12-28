@@ -1,8 +1,6 @@
 package net.barnflix.proxic.match.live
 
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 import net.barnflix.proxic.base.LogContext
 import net.barnflix.proxic.base.errorCoded
 import net.barnflix.proxic.base.warnCoded
@@ -168,14 +166,7 @@ class MatchRuntime(
         }
         return running.answer(userId, decisionId, actionId)?.also { refusal ->
             // §7.56 — refused here, so the worker never saw it: the record says so.
-            running.worker.record.note(
-                buildJsonObject {
-                    put("refusedAnswer", refusal.name)
-                    put("userId", userId.toString())
-                    put("decisionId", decisionId)
-                    put("actionId", actionId)
-                }.toString(),
-            )
+            running.worker.record.refused(refusal.name, userId, decisionId, actionId)
         }
     }
 

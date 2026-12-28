@@ -26,6 +26,7 @@ import net.barnflix.proxic.deck.builder.WorkingLine
 import net.barnflix.proxic.deck.builder.notFound
 import net.barnflix.proxic.deck.builder.pathId
 import net.barnflix.proxic.deck.builder.valid
+import net.barnflix.proxic.deck.check.CheckTurns
 import net.barnflix.proxic.deck.depot.DeckReprint
 import net.barnflix.proxic.deck.depot.DepotReprint
 import net.barnflix.proxic.deck.depot.Reprint
@@ -250,12 +251,14 @@ private fun Route.reprintRoute(
         if (authorization.accessFor(user, deckId) == DeckAccess.NO_ACCESS) return@post notFound()
         val was = WorkingLine(1, body.cardName, body.fromSet, body.fromNumber)
         val result =
-            withContext(Dispatchers.IO) {
-                reprints.reprint(
-                    user,
-                    principal.role == Role.ADMIN,
-                    Reprint(deckId, was, body.setCode, body.collectorNumber),
-                )
+            CheckTurns.inTurn(user) {
+                withContext(Dispatchers.IO) {
+                    reprints.reprint(
+                        user,
+                        principal.role == Role.ADMIN,
+                        Reprint(deckId, was, body.setCode, body.collectorNumber),
+                    )
+                }
             }
         when (result) {
             ReprintResult.Saved -> {

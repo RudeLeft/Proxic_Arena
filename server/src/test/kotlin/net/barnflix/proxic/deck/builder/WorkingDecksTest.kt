@@ -681,4 +681,17 @@ class WorkingDecksTest {
         assertEquals(listOf("Skyclave Cleric", "Skyclave Basilica"), faces.map { it.name })
         assertEquals(8, view.layouts.size)
     }
+
+    @Test
+    fun `a card never takes another card's picture`() {
+        val name = cards[14].first
+        val (other, set, number) = cards[0]
+        val lines = (0 until 14).map { line(it) } + WorkingLine(4, name, set.uppercase(), number)
+        val result = runBlocking { put().put(rude, working(lines), update = false, name = null) }
+        assertIs<PutResult.Refused>(result, "$name asked for $other's picture")
+        assertEquals(
+            listOf("$name (${set.uppercase()} $number) has no picture: pick a printing that has one"),
+            result.problems,
+        )
+    }
 }

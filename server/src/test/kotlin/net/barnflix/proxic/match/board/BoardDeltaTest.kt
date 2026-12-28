@@ -1,5 +1,8 @@
 package net.barnflix.proxic.match.board
 
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.AppenderBase
 import io.ktor.websocket.Frame
 import io.ktor.websocket.readText
 import kotlinx.coroutines.channels.Channel
@@ -25,8 +28,10 @@ import net.barnflix.proxic.match.socket.SeatReplay
 import net.barnflix.proxic.match.socket.firstBoards
 import net.barnflix.proxic.match.socket.snapshotMessage
 import net.barnflix.proxic.start.ServerConfig
+import org.slf4j.LoggerFactory
 import java.io.File
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -656,7 +661,18 @@ class BoardDeltaTest {
         val connection = Connection("c1", Channel(Channel.UNLIMITED))
         val ask = """{"type":"MATCH_RESYNC","have":{"gameEpoch":1,"stateRevision":"drop table"}}"""
         assertTrue(resyncs.asked(ask, connection))
-        assertFalse(resyncs.asked(ask, connection), "a second within the second is ignored")
+        val told = AtomicInteger()
+        val counting =
+            object : AppenderBase<ILoggingEvent>() {
+                override fun append(line: ILoggingEvent) {
+                    if ("ignored" in line.formattedMessage) told.incrementAndGet()
+                }
+            }.also { it.start() }
+        val log = LoggerFactory.getLogger("net.barnflix.proxic.match.MatchSocket") as Logger
+        log.addAppender(counting)
+        repeat(50) { assertFalse(resyncs.asked(ask, connection), "another within the second is ignored") }
+        log.detachAppender(counting)
+        assertEquals(1, told.get(), "and said once")
         val other = """{"type":"DECISION_RESPONSE","note":"MATCH_RESYNC"}"""
         assertFalse(Resyncs(UUID.randomUUID(), "c2").asked(other, connection))
     }

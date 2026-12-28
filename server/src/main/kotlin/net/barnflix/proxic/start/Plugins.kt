@@ -30,6 +30,9 @@ import kotlin.time.Duration.Companion.seconds
 
 // What every request passes through, and the start of what the routes need.
 
+/** A request's id as a caller may give it. */
+private val REQUEST_ID = Regex("[A-Za-z0-9-]{1,64}")
+
 internal fun Application.installPluginsAndDependencies(config: ServerConfig): Dependencies {
     // WHICH BUILD IS THIS? — carried unresolved from the Phase 3 and
     // Phase 4 gates.
@@ -70,7 +73,8 @@ internal fun Application.installPluginsAndDependencies(config: ServerConfig): De
     install(CallId) {
         header(HttpHeaders.XRequestId)
         generate { UUID.randomUUID().toString() }
-        verify { it.isNotBlank() }
+        // It goes in every log line of the request: an id, never somebody's text.
+        verify { REQUEST_ID.matches(it) }
     }
 
     install(CallLogging) {

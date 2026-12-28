@@ -1,5 +1,7 @@
 package net.barnflix.proxic.match.records
 
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import net.barnflix.proxic.base.SweptFolder
 import net.barnflix.proxic.base.warnCoded
 import org.slf4j.Logger
@@ -8,6 +10,7 @@ import java.io.Writer
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.zip.GZIPOutputStream
 
 // The game record -- PHASE_07 §7.56, P7-U.
@@ -112,6 +115,29 @@ class GameRecord private constructor(
     /** Something the server decided without the worker -- a refused answer. */
     fun note(noteJson: String) = write("note", noteJson)
 
+    private val refusals = AtomicInteger()
+
+    /**
+     * §7.56 -- an answer the server refused, which the worker never saw. The first
+     * [REFUSALS_KEPT] of a game: a page that sends them without end fills no disk.
+     */
+    fun refused(
+        why: String,
+        userId: UUID,
+        decisionId: Long,
+        actionId: String?,
+    ) {
+        if (refusals.incrementAndGet() > REFUSALS_KEPT) return
+        note(
+            buildJsonObject {
+                put("refusedAnswer", why)
+                put("userId", userId.toString())
+                put("decisionId", decisionId)
+                put("actionId", actionId?.take(ACTION_ID_KEPT))
+            }.toString(),
+        )
+    }
+
     @Synchronized
     fun close() {
         runCatching { writer?.close() }
@@ -132,6 +158,8 @@ class GameRecord private constructor(
 
     companion object {
         private const val NANOS_PER_MILLI = 1_000_000L
+        private const val REFUSALS_KEPT = 500
+        private const val ACTION_ID_KEPT = 200
 
         /** A record for this match, or one that writes nothing if the file cannot be made. */
         fun open(

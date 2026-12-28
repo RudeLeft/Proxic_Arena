@@ -254,4 +254,13 @@ class ProxyPrintsTest {
         assertEquals(ProxyPrints.READY, finished(rude, first.jobId).stage)
         assertEquals(2, asked.size, "each fetched it once: neither took the other's file away")
     }
+
+    @Test
+    fun `a new PDF takes the place of the player's last one`() {
+        val first = prints.start(rude, "Deck", listOf(face("One")), layoutOf(1))!!
+        assertEquals(ProxyPrints.READY, finished(rude, first.jobId).stage)
+        val second = prints.start(rude, "Deck", listOf(face("Two")), layoutOf(1))!!
+        assertEquals(ProxyPrints.READY, finished(rude, second.jobId).stage)
+        assertEquals(listOf("${second.jobId}.pdf"), File(temp, "print-pdf").list()!!.toList())
+    }
 }

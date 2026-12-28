@@ -34,12 +34,15 @@ internal class BuiltPictures(
     ): List<String> {
         val entries = deck.allEntries.distinctBy { it.resolutionKey }
         val printings = cards.withPictures(entries.mapNotNull { placeOf(it) }.toSet(), copy)
+        val known = cards.pictureOnAnyPrinting(entries.map { it.frontFaceName })
         val held = origin?.let { originPictures(it) }.orEmpty()
         val problems = mutableListOf<String>()
         for (entry in entries) {
             val key = keyOf(entry)
             val back = resolutions[entry.resolutionKey]?.backFace?.lowercase(Locale.ROOT)
-            val printing = printings[placeOf(entry)]
+            // Another card's printing dresses no card: it would play as one card and look like another.
+            val card = BuilderCards.front(entry.frontFaceName)
+            val printing = printings[placeOf(entry)]?.takeIf { card !in known || BuilderCards.front(it.name) == card }
             val picture =
                 printing?.faces?.get(0)?.let { it to printing.faces[1] }
                     ?: held[key]?.let { it to back?.let(held::get) }

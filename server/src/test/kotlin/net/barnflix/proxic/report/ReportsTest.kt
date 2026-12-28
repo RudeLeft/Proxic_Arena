@@ -7,6 +7,7 @@ import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.Role
 import net.barnflix.proxic.auth.accounts.User
+import net.barnflix.proxic.auth.signin.LoginThrottle
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.base.FailingDataSource
 import net.barnflix.proxic.createUser
@@ -16,6 +17,8 @@ import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.io.File
 import java.nio.file.Files
+import java.time.Duration
+import java.time.Instant
 import java.util.UUID
 import javax.sql.DataSource
 import kotlin.test.AfterTest
@@ -175,4 +178,19 @@ class ReportsTest {
 
     private fun execute(sql: String) =
         source().connection.use { connection -> connection.createStatement().use { it.execute(sql) } }
+
+    @Test
+    fun `a player sends 20 reports in an hour, and another player's are not held up`() {
+        val lee = Accounts(source()).createUser("Lee", "a perfectly fine passphrase", Role.PLAYER)
+        var now = Instant.parse("2026-12-27T12:00:00Z")
+        val reports = Reports(source(), root.path, records, LoginThrottle(20, Duration.ofHours(1)) { now })
+        repeat(20) { reports.submit(pat.userId, problem()) }
+        now = now.plusSeconds(2_880)
+        val refused = assertFailsWith<ReportRefused> { reports.submit(pat.userId, problem()) }
+        assertEquals("You have sent 20 reports in the last hour. Try again in 12 minutes.", refused.message)
+        reports.submit(lee.userId, problem())
+        assertEquals(21, folders().size)
+        now = now.plusSeconds(720)
+        reports.submit(pat.userId, problem())
+    }
 }

@@ -123,6 +123,8 @@ class ProxyPrints(
         if (previous?.running == true) return null
         if (previous != null && !jobs.replace(owner, previous, job)) return null
         if (previous == null && jobs.putIfAbsent(owner, job) != null) return null
+        // Only the last job's PDF can be asked for.
+        previous?.pdf?.delete()
         job.future = workers.submit { run(job) }
         return job.view()
     }

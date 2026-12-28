@@ -4,11 +4,13 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import net.barnflix.proxic.auth.signin.LoginThrottle
 import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.match.records.GameRecords
 import org.slf4j.LoggerFactory
 import java.io.File
 import java.io.OutputStream
+import java.time.Duration
 import java.util.UUID
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -28,6 +30,8 @@ class Reports(
     internal val dataSource: DataSource,
     dataRoot: String,
     private val records: GameRecords,
+    /** Reports one player may send in an hour: each may bring megabytes, kept until an administrator deletes it. */
+    private val limit: LoginThrottle = LoginThrottle(PER_HOUR, Duration.ofHours(1)),
 ) {
     private val log = LoggerFactory.getLogger(Reports::class.java)
     private val rows = ReportRows(dataSource)
@@ -43,6 +47,8 @@ class Reports(
         now: Long = System.currentTimeMillis(),
     ): Int {
         val valid = validated(submission)
+        val sender = userId.toString()
+        limit.begin(SENDER, sender)?.let { throw ReportRefused(tooMany(it)) }
         // Spec 0039 (F-0039-C): an idea carries its words, picture, page
         // and version, and nothing else -- whatever the page sent with it.
         val idea = valid.kind == "IDEA"
@@ -85,6 +91,7 @@ class Reports(
             return number
         } catch (e: Exception) {
             dir.deleteRecursively()
+            limit.giveBack(SENDER, sender)
             log.warnCoded("RECORD_NOT_WRITTEN", "report #{} not saved", number, e)
             throw ReportRefused("Your report could not be saved. Try again.").also { it.initCause(e) }
         }
@@ -253,6 +260,15 @@ class Reports(
     }
 
     companion object {
+        const val PER_HOUR = 20
+        private const val SENDER = "report"
+
+        private fun tooMany(seconds: Long): String {
+            val minutes = (seconds + 59) / 60
+            return "You have sent $PER_HOUR reports in the last hour. Try again in $minutes " +
+                if (minutes == 1L) "minute." else "minutes."
+        }
+
         val KINDS = setOf("PROBLEM", "IDEA")
         val STATUSES = setOf("NEW", "SEEN", "FIXED", "WONT_FIX", "PLANNED")
         const val PICTURE = "screen.png"
