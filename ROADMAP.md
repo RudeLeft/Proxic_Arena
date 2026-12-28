@@ -406,6 +406,21 @@ but the runtime is designed so they stay reachable without rework.
 AGENTS FMT-001 and FMT-005 draw that line — a seat model that can hold
 four is in scope; a game that seats four is not.
 
+## Left over from Phase 11
+
+What Phase 11 (efficiency) closed without, accepted with it by the owner on 2026-11-29. Nothing here is approved: the
+owner picks from it or drops from it. Taken from its closing paper as it stood; check each is still so before starting.
+
+| What | Kind |
+|---|---|
+| A countered copy of a trigger (Stifle on Strionic Resonator's copy) leaves the stack in one frame, with no movement | Never built |
+| A spell in a graveyard or in exile with nothing to target gives no reason why it can't be played now | Never built |
+| A counterspell with nothing to counter: the same question, not looked at | Never built |
+| Thought Scour in the same turn as Screeching Skaab's mill: a jump was reported, never reproduced or fixed | Never built |
+| The guard that keeps a reveal from being told twice (`ActionReports.quiet`) has no Lab game that fails without it | Never built |
+| Speeds short of their targets: gliding one card, tapping one land, the worst frame on a slow PC, avatars and first visits on slow 4G | Measured short |
+| Never measured: compression through the live site's own connection, and sign-in's time on the live server | Not measured |
+
 ## Left over from Phase 12
 
 Small things that came up in Gates 4 to 7 and were neither built nor dropped (owner, by prompt, 2026-12-19, Phase 12
