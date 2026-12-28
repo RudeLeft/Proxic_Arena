@@ -19,7 +19,8 @@ import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
 import type { Snapshot } from "../../match/board";
 import { reduceMatch, type MatchState } from "../../match/state";
 import { BESIDE, copyKey, preparedMarkBox } from "./copies";
-import { boardFromSnapshot, exilePile } from "./fromSnapshot";
+import { boardFromSnapshot } from "./fromSnapshot";
+import { exilePile } from "./handCards";
 import { geometry as layoutGeometry } from "./geometry";
 import { castOrigin } from "../casting/theirCast";
 

@@ -7,7 +7,7 @@
 
 import type { GivenBy, Snapshot, SnapshotCard } from "../../match/board";
 import { counterWords } from "../board/Board";
-import { partnerName } from "../board/fromSnapshot";
+import { partnerName } from "../board/tableCards";
 import {
   abilityWords,
   type CardMark,

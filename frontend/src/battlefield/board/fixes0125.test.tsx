@@ -13,7 +13,8 @@
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type BoardCard, type StackView } from "./Board";
-import { boardFromSnapshot, type Moments, type Survive } from "./fromSnapshot";
+import { boardFromSnapshot } from "./fromSnapshot";
+import { type Moments, type Survive } from "./boardData";
 import { WHY_PULSE_MS, whyPulseFrames } from "../motion/markMotion";
 import { PREVENT_STEP_MS, PREVENT_TICK_AT_MS } from "../card/CardBadges";
 import { endLifeSteps, lifeStillPlaying } from "../motion/lifeTicks";

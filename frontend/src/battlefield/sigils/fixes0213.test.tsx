@@ -32,7 +32,7 @@ import { EMPTY_MATCH, reduceMatch } from "../../match/state";
 import { Board } from "../board/Board";
 import { NoLobby } from "../catalog/stage";
 import { changedLines } from "../card/closeUpLines";
-import { tableCards } from "../board/fromSnapshot";
+import { tableCards } from "../board/tableCards";
 import { Inspect, Rail, skippedRows } from "../GameScreen";
 import { columnSigils } from "./marks";
 import { EMBLEMS } from "./sigilEmblems";

@@ -288,7 +288,7 @@ import type {
   Survive,
   TileMove,
   TileZone,
-} from "./fromSnapshot";
+} from "./boardData";
 import { sweepBeat, sweepDone, sweepLanded } from "../windows/restart";
 import {
   DEAL_MS,

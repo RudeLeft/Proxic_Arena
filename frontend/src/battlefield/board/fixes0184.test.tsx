@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type BoardCard, type BoardHandCard, type StackView } from "./Board";
 import { anchors, paced, type AnchorId } from "../motion/motion";
 import { geometry } from "./geometry";
-import type { TileMove } from "./fromSnapshot";
+import type { TileMove } from "./boardData";
 import { COUNTER_MS, counterPose } from "../motion/graves";
 import { AbilityPaying } from "../casting/AbilityPaying";
 import {

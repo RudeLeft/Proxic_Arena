@@ -13,7 +13,8 @@ import { Board, PHASE_IN_MS, type BoardCard, type StackView } from "../board/Boa
 import { BANISH_MS, MOVE_MS, hurry } from "./motion";
 import { SHOW_MS } from "./graves";
 import { BADGE_FLOOR, BADGE_ROOF, MARK_H, placeBadges } from "../card/CardBadges";
-import { boardFromSnapshot, type Survive } from "../board/fromSnapshot";
+import { boardFromSnapshot } from "../board/fromSnapshot";
+import { type Survive } from "../board/boardData";
 import { planFights, type CombatWave } from "./fights";
 import { DOME_MS, SHAPE_IN_MS, SHIELD_UP_MS, WARD_MS } from "./survive";
 import type { Snapshot } from "../../match/board";

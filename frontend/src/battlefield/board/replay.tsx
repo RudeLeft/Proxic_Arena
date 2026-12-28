@@ -20,7 +20,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Snapshot } from "../../match/board";
 import { Board } from "./Board";
-import { boardFromSnapshot, exilePile } from "./fromSnapshot";
+import { boardFromSnapshot } from "./fromSnapshot";
+import { exilePile } from "./handCards";
 import type { PiledCard } from "./Board";
 
 /** The replay's speed: half (the owner's "at half speed"). */

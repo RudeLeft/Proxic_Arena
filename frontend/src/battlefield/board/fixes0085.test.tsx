@@ -30,7 +30,8 @@ import {
   WHY_PULSE_MS,
   heldFlyFrames,
 } from "../motion/markMotion";
-import { boardFromSnapshot, type TileMove } from "./fromSnapshot";
+import { boardFromSnapshot } from "./fromSnapshot";
+import { type TileMove } from "./boardData";
 import { layout } from "./layout";
 import { TAB_W } from "./sizes";
 import type { Snapshot } from "../../match/board";

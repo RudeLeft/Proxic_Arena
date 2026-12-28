@@ -19,7 +19,8 @@ import { reduceMatch, type MatchState } from "../../match/state";
 import { AT_ZONE_SCALE, MOVE_MS, anchors, paced } from "../motion/motion";
 import { geometry as layoutGeometry } from "./geometry";
 import { Board, type BoardHandCard } from "./Board";
-import { boardFromSnapshot, type TileMove } from "./fromSnapshot";
+import { boardFromSnapshot } from "./fromSnapshot";
+import { type TileMove } from "./boardData";
 import { freeCast } from "../casting/theirCast";
 import { DISCARD_BEAT_MS, DISCARD_MS, MILL_BEAT_MS, MILL_MS } from "../motion/graves";
 

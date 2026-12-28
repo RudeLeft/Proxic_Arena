@@ -91,13 +91,10 @@ import { headingFor, shortAsk, headingOf, optionalCostTitle } from "../match/que
 import { cancelLine, cancelWords } from "../match/cancelWords";
 import { targetTitle } from "../match/targetWords";
 import { Board, type PiledCard } from "./board/Board";
-import {
-  boardFromSnapshot,
-  exilePile,
-  keepCards,
-  stackGroups,
-  type BoardData,
-} from "./board/fromSnapshot";
+import { boardFromSnapshot, keepCards } from "./board/fromSnapshot";
+import { exilePile } from "./board/handCards";
+import { stackGroups } from "./board/stackGroups";
+import { type BoardData } from "./board/boardData";
 import { fanCards, pileGlows } from "./board/pileFan";
 import { sameProps } from "./board/sameProps";
 import { preparedMarkBox } from "./board/copies";

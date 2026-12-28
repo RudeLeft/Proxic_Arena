@@ -14,7 +14,9 @@ import { deltaOf } from "../../testing/test-boards";
 import type { Snapshot } from "../../match/board";
 import { EMPTY_MATCH, reduceMatch, type MatchState } from "../../match/state";
 import { carryMoments } from "./carry";
-import { boardFromSnapshot, keepCards, tableCards, type BoardData } from "./fromSnapshot";
+import { boardFromSnapshot, keepCards } from "./fromSnapshot";
+import { tableCards } from "./tableCards";
+import { type BoardData } from "./boardData";
 import { sizeChanges } from "../motion/sizeTicks";
 
 type Row = Record<string, unknown>;

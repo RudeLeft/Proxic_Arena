@@ -23,7 +23,7 @@ import { stateMarks } from "./states";
 import { asStates } from "../../cards/cardStates";
 import type { Snapshot } from "../../match/board";
 import { EMPTY_MATCH, reduceMatch } from "../../match/state";
-import { tableCards } from "../board/fromSnapshot";
+import { tableCards } from "../board/tableCards";
 import { Inspect } from "../GameScreen";
 
 const size = { width: 1920, height: 1080 };

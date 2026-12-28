@@ -16,7 +16,7 @@ import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
 import type { Snapshot } from "../../match/board";
 import { reduceMatch, type MatchState } from "../../match/state";
 import { endLifeSteps } from "../motion/lifeTicks";
-import { openingOf } from "./fromSnapshot";
+import { openingOf } from "./gameMoments";
 import { RESTART_HOLD_MS, betweenGames } from "../windows/restart";
 import { carryMoments } from "./carry";
 import { gameText } from "../../testing/gameFiles";

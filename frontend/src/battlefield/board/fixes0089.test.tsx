@@ -23,7 +23,9 @@ import {
   waveSpread,
   waves,
 } from "./piles";
-import { boardFromSnapshot, openingOf, type Opening, type Survive } from "./fromSnapshot";
+import { boardFromSnapshot } from "./fromSnapshot";
+import { openingOf } from "./gameMoments";
+import { type Opening, type Survive } from "./boardData";
 import {
   GHOST_AT,
   SHIELD_LEAD_MS,

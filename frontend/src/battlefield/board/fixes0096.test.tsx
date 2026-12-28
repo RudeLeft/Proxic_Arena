@@ -12,7 +12,8 @@ import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
 import { reduceMatch, type MatchState } from "../../match/state";
-import { keepCards, type BoardData } from "./fromSnapshot";
+import { keepCards } from "./fromSnapshot";
+import { type BoardData } from "./boardData";
 import { layout } from "./layout";
 import { type LayoutCard } from "./layoutTypes";
 

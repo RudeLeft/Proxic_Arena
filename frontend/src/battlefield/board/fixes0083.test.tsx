@@ -14,7 +14,8 @@ import { DayMedallion, MEDALLION_MS } from "../card/DayMedallion";
 import { TestPlate, plainPlayer } from "../plate/testPlate";
 import { SHAKE_MS } from "../motion/sizeTicks";
 import { MERGE_MS, MERGE_PULL_MS, mergeFrames, paced } from "../motion/motion";
-import { boardFromSnapshot, lockedHalves, roomDoors } from "./fromSnapshot";
+import { boardFromSnapshot } from "./fromSnapshot";
+import { lockedHalves, roomDoors } from "./tableCards";
 import type { Snapshot } from "../../match/board";
 import { EMPTY_MATCH, reduceMatch } from "../../match/state";
 

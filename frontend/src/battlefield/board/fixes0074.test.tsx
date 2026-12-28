@@ -12,7 +12,7 @@ import { asTransform } from "../../testing/test-css";
 import { Board, type BoardCard, type BoardHandCard, type StackView } from "./Board";
 import { anchors, AT_ZONE_SCALE, paced, type AnchorId } from "../motion/motion";
 import { geometry } from "./geometry";
-import type { TileMove } from "./fromSnapshot";
+import type { TileMove } from "./boardData";
 import {
   COUNTER_GO_MS,
   COUNTER_MS,
