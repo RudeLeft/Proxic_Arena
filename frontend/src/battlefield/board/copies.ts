@@ -26,7 +26,7 @@
 
 import type { BoardCard, StackView } from "./Board";
 import { glideAt, poseOf, track, type Pose } from "../motion/graves";
-import type { Box } from "./layout";
+import type { Box } from "./layoutTypes";
 import { curveOf, paced, FLIP_MS, MOVE_MS } from "../motion/motion";
 import { COLOUR, tint } from "../look/colours";
 import { EASE, O, T } from "../look/lookValues";

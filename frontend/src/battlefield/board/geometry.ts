@@ -1,0 +1,86 @@
+// The screen's own numbers for a viewport: the lines' places, the card's size, and
+// how the hand fans out.
+
+import {
+  BAND_EDGE,
+  CARD_ASPECT,
+  CARD_H_OF_ZONE,
+  HALF_BOTTOM,
+  HAND_BASELINE,
+  HAND_PITCH,
+  INSET,
+  LINE_PITCH,
+  RAIL_X,
+  REFERENCE_PITCH,
+  ZONE_H,
+} from "./sizes";
+import type { Geometry, Viewport } from "./layoutTypes";
+
+// --- geometry ---------------------------------------------------------------
+
+/**
+ * The fixed geometry for a viewport. Card size follows the HEIGHT; the
+ * rail's width follows the height too (§7.52a L2); the lines stretch
+ * across whatever width is left (§7.52a L1).
+ */
+export function geometry(viewport: Viewport): Geometry {
+  const { width, height } = viewport;
+  const railW = (1 - RAIL_X) * (16 / 9) * height;
+  const playW = Math.max(0, width - railW);
+  const zoneH = ZONE_H * height;
+  // Spec 0059: from the middle out to the land line's edge near the hand.
+  const half = (HALF_BOTTOM - BAND_EDGE) * height;
+  const cardH = CARD_H_OF_ZONE * zoneH;
+  return {
+    width,
+    height,
+    cardH,
+    cardW: CARD_ASPECT * cardH,
+    inset: INSET * height,
+    referencePitch: REFERENCE_PITCH * height,
+    play: { x: 0, y: 0, w: playW, h: height },
+    rail: { x: playW, y: 0, w: railW, h: height },
+    halves: {
+      opponent: { x: 0, y: BAND_EDGE * height, w: playW, h: half },
+      viewer: { x: 0, y: (1 - HALF_BOTTOM) * height, w: playW, h: half },
+    },
+    lineH: zoneH,
+    linePitch: LINE_PITCH * height,
+    handTop: HAND_BASELINE * height,
+  };
+}
+
+// --- layout -------------------------------------------------------------------
+
+// Spec 0170 -- the layer numbers are layers.ts's: LAYER.cards (10, plus the
+// line and place) and LAYER.hand (10000 + i, above every battlefield z, which
+// is a few thousand at most).
+
+/** A hand of [n] cards fanned across the play area: where the first
+ * card's left edge is, the step between cards, and the middle index. */
+export function handFan(
+  n: number,
+  g: Geometry,
+  keep = 0,
+  /** Spec 0258 item 15 -- the stretch between your corner buttons and the right side's keep. */
+  between?: { left: number; right: number },
+): { left: number; pitch: number; mid: number } {
+  // Spec 0087 -- centred as ever; a fan beside the plate narrows it on both
+  // sides alike, so the hand never moves over, it only closes up.
+  const room = g.play.w - 2 * Math.max(g.inset, keep) - g.cardW;
+  if (room < 0 && between) {
+    // Spec 0258 item 15 -- a table too narrow to keep it centred clear of the
+    // corner buttons (1280x720 at 150%): centred in the stretch right of them.
+    const span = Math.max(0, between.right - between.left - g.cardW);
+    const pitch = n > 1 ? Math.min(HAND_PITCH * g.cardW, span / (n - 1)) : 0;
+    const groupW = Math.max(0, n - 1) * pitch + g.cardW;
+    return {
+      left: between.left + Math.max(0, span + g.cardW - groupW) / 2,
+      pitch,
+      mid: (n - 1) / 2,
+    };
+  }
+  const pitch = n > 1 ? Math.min(HAND_PITCH * g.cardW, room / (n - 1)) : 0;
+  const groupW = Math.max(0, n - 1) * pitch + g.cardW;
+  return { left: g.play.x + (g.play.w - groupW) / 2, pitch, mid: (n - 1) / 2 };
+}

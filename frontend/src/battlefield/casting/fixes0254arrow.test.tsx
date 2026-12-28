@@ -15,7 +15,9 @@ import { CombatAim } from "./CombatAim";
 import { routePoints, type Route } from "../motion/effects";
 import { fireArrow, insideCard, type ArrowCard, type ArrowEnd } from "./fireArrow";
 import { combatScript } from "../dev/fixture";
-import { geometry, TAPPED_ORIGIN, type Box } from "../board/layout";
+import { geometry } from "../board/geometry";
+import { TAPPED_ORIGIN } from "../board/sizes";
+import { type Box } from "../board/layoutTypes";
 import type { Point } from "../motion/motion";
 
 const size = { width: 1920, height: 1080 };

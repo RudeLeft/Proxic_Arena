@@ -12,7 +12,7 @@ import { Board, type BoardCard, type BoardHandCard, type StackView } from "./Boa
 import { MOVE_MS, type AnchorId } from "../motion/motion";
 import { PEEL_MS, TOKEN_AFTER_MS, TOKEN_BEAT_ABILITY_MS, TOKEN_BEAT_MS, TOKEN_MS } from "./piles";
 import type { CombatWave } from "../motion/fights";
-import { geometry } from "./layout";
+import { geometry } from "./geometry";
 import { LEVEL } from "../look/layers";
 
 const size = { width: 1920, height: 1080 };

@@ -42,7 +42,7 @@ import type { SnapshotCard } from "../../match/board";
 import { SharpCard, closeUpOf } from "../../cards/closeUp";
 import { figure } from "../board/Board";
 import { TWIN } from "../card/CardBadges";
-import type { Box, Geometry } from "../board/layout";
+import type { Box, Geometry } from "../board/layoutTypes";
 import { manaSymbols, symbolUrl } from "../card/ManaCost";
 import { assignBalls, litShadow, type PaidStep, type PayPip } from "./manaBalls";
 import { paced, MOVE_EASING, MOVE_MS, glideFramesAs, lateFade } from "../motion/motion";

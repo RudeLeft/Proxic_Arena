@@ -9,7 +9,7 @@
 // the trunk's own first direction, so the joins have no corner. Pure
 // geometry: what may attack or block is the game's.
 
-import type { Box } from "../board/layout";
+import type { Box } from "../board/layoutTypes";
 import type { Point } from "../motion/motion";
 import { pathOf, pointOn, ringEdge, routePoints, type Port, type Route } from "../motion/effects";
 

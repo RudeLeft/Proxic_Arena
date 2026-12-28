@@ -18,7 +18,8 @@ import {
   type ReactNode,
 } from "react";
 import { Board, type BoardProps } from "../board/Board";
-import { geometry, type Geometry } from "../board/layout";
+import { geometry } from "../board/geometry";
+import { type Geometry } from "../board/layoutTypes";
 import { sigilH } from "../sigils/SigilParts";
 import { ControlNotes } from "../sigils/ControlNote";
 import { LobbyConnectionContext } from "../../shell/LobbyConnection";

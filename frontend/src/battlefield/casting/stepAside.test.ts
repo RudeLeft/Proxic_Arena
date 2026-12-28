@@ -17,7 +17,8 @@ import {
   stackMarkAt,
   stackSpotBoxes,
 } from "../motion/effects";
-import { geometry, type Box } from "../board/layout";
+import { geometry } from "../board/geometry";
+import { type Box } from "../board/layoutTypes";
 import { BALL_LAG_MS, BALL_MS, POP_MS } from "./manaBalls";
 import { MOVE_MS, paced } from "../motion/motion";
 import {

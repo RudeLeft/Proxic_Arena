@@ -9,7 +9,7 @@ import type { SnapshotCard } from "../../match/board";
 import type { Decision, DecisionOption } from "../../match/decision";
 import { DISCARD_KIND, discardCount, discardWords, togglePick } from "../casting/discard";
 import { boardFromSnapshot } from "./fromSnapshot";
-import { geometry as layoutGeometry } from "./layout";
+import { geometry as layoutGeometry } from "./geometry";
 import { ActionPopup, DiscardAct } from "../GameScreen";
 import { PRIORITY_KIND, clickOn, questionOf, throwsAway } from "./interaction";
 import { payLine, payTitle } from "../windows/QuestionWindows";

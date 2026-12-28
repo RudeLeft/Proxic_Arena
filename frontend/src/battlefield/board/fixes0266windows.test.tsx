@@ -11,7 +11,7 @@ import type { Snapshot, SnapshotCard } from "../../match/board";
 import type { Decision, DiceLayout } from "../../match/decision";
 import { DiceWindow, DungeonWindow } from "../windows/DiceWindows";
 import type { Question } from "./interaction";
-import type { Geometry } from "./layout";
+import type { Geometry } from "./layoutTypes";
 import { gameText } from "../../testing/gameFiles";
 
 const geometry = {

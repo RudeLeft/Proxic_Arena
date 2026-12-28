@@ -30,7 +30,7 @@ import {
 } from "./DiceWindows";
 import { discardWords } from "../casting/discard";
 import type { Question } from "../board/interaction";
-import type { Geometry } from "../board/layout";
+import type { Geometry } from "../board/layoutTypes";
 import { OpeningHand, times } from "./OpeningHand";
 import { PlayLogView } from "./GameChat";
 import {

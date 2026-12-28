@@ -16,7 +16,7 @@ import {
   placingTriggers,
   useSteadyAct,
 } from "../GameScreen";
-import type { Box, Geometry } from "../board/layout";
+import type { Box, Geometry } from "../board/layoutTypes";
 import { OrderTray } from "../windows/TriggerWindows";
 
 /** Spec 0110 -- where the card being cast is drawn (its place is not what these tests check). */

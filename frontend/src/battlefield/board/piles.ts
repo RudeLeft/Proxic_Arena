@@ -14,7 +14,7 @@
 //   Leaving, D · Peel off: the card lifts off the top of the pile as the
 //   number drops, then plays its usual look (Shatter, Banished).
 
-import type { Box } from "./layout";
+import type { Box } from "./layoutTypes";
 import { curveOf, paced, fateFrames, glideFrames, MOVE_MS, type Fate } from "../motion/motion";
 import { COLOUR, tint } from "../look/colours";
 import { EASE, T } from "../look/lookValues";

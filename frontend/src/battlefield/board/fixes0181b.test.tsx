@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type StackView } from "./Board";
 import { combatScript } from "../dev/fixture";
 import { REST_RING, REST_RING_X, REST_RING_Y } from "./Board";
-import { geometry } from "./layout";
+import { geometry } from "./geometry";
 import { INSIDE } from "../look/layers";
 import { gameText } from "../../testing/gameFiles";
 

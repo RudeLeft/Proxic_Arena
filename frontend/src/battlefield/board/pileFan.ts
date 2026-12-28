@@ -11,7 +11,8 @@
 // (UI-001); a card hidden from this viewer is a back with no name.
 
 import type { Snapshot, SnapshotCard } from "../../match/board";
-import { BAND_EDGE, type Box, type Geometry, type Side } from "./layout";
+import { BAND_EDGE, type Side } from "./sizes";
+import { type Box, type Geometry } from "./layoutTypes";
 import { exilePile } from "./fromSnapshot";
 import { LAYER } from "../look/layers";
 

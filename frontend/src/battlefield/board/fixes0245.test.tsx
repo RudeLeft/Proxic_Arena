@@ -19,7 +19,7 @@ import { snapCard, snapshot } from "../catalog/madeUp";
 import { sameTrigger } from "../windows/triggers";
 import { combatScript } from "../dev/fixture";
 import { Inspect, ZoneViewer } from "../GameScreen";
-import { geometry } from "./layout";
+import { geometry } from "./geometry";
 import { OrderTray } from "../windows/TriggerWindows";
 import { groupCopies, lookedOn, sinceThen } from "./zoneTray";
 

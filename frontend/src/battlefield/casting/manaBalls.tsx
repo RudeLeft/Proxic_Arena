@@ -16,7 +16,7 @@
 
 import { useEffect, useLayoutEffect, useRef } from "react";
 import type { SnapshotPayment } from "../../match/board";
-import type { Box, Geometry } from "../board/layout";
+import type { Box, Geometry } from "../board/layoutTypes";
 import { curveOf, paced, hurry } from "../motion/motion";
 import { offsetAt, type AsideRun } from "./stepAside";
 import { COLOUR } from "../look/colours";

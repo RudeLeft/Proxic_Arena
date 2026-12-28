@@ -13,7 +13,7 @@ import type { Snapshot } from "../../match/board";
 import { EMPTY_MATCH, reduceMatch } from "../../match/state";
 import { Board } from "./Board";
 import { boardFromSnapshot } from "./fromSnapshot";
-import { geometry } from "./layout";
+import { geometry } from "./geometry";
 
 const size = { width: 1920, height: 1080 };
 type Clock = { element: Element; options: KeyframeAnimationOptions; animation: Animation };

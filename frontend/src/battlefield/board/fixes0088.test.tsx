@@ -16,7 +16,8 @@ import {
   type StackView,
 } from "./Board";
 import { boardFromSnapshot } from "./fromSnapshot";
-import { geometry, type Box } from "./layout";
+import { geometry } from "./geometry";
+import { type Box } from "./layoutTypes";
 import { anchors, fateMs, MOVE_MS, paced } from "../motion/motion";
 import { DISCARD_MS, SHOW_MS, SHOW_RISE_MS, SHOW_SCALE, besideTile } from "../motion/graves";
 import { ROWS, layoutOf, openReports } from "./reports";

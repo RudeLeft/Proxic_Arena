@@ -14,7 +14,9 @@ import { AimPointer, aimPath } from "./AimPointer";
 import { TargetBeam } from "./Arrows";
 import { Board, type StackView } from "../board/Board";
 import { combatScript } from "../dev/fixture";
-import { geometry, inCombat, layout } from "../board/layout";
+import { geometry } from "../board/geometry";
+import { inCombat } from "../board/membership";
+import { layout } from "../board/layout";
 import { gameText } from "../../testing/gameFiles";
 
 const size = { width: 1920, height: 1080 };

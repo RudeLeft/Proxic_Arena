@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type BoardCard, type StackView } from "./Board";
 import { RevealTray } from "../windows/RevealTray";
 import { anchors, FLIP_MS, MOVE_MS, paced } from "../motion/motion";
-import { geometry } from "./layout";
+import { geometry } from "./geometry";
 import {
   COPY_FLIP_AT,
   COPY_GHOST_MS,

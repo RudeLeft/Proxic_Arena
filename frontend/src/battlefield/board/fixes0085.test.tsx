@@ -31,7 +31,8 @@ import {
   heldFlyFrames,
 } from "../motion/markMotion";
 import { boardFromSnapshot, type TileMove } from "./fromSnapshot";
-import { layout, TAB_W } from "./layout";
+import { layout } from "./layout";
+import { TAB_W } from "./sizes";
 import type { Snapshot } from "../../match/board";
 import { EMPTY_MATCH, reduceMatch } from "../../match/state";
 

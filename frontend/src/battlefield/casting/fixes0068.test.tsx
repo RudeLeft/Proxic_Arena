@@ -16,7 +16,8 @@ import { FLIP_MS, HOLD_MS, castingStackBox } from "./CastingCard";
 import { stackSpotBoxes } from "../motion/effects";
 import { placeWindow, tableFor, windowAsk } from "./pointing";
 import type { Question } from "../board/interaction";
-import { geometry as layoutGeometry, type Box } from "../board/layout";
+import { geometry as layoutGeometry } from "../board/geometry";
+import { type Box } from "../board/layoutTypes";
 import type { Snapshot } from "../../match/board";
 import { gameText } from "../../testing/gameFiles";
 

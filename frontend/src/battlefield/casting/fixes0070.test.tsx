@@ -24,7 +24,7 @@ import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
 import { EMPTY_MATCH, reduceMatch, type MatchState } from "../../match/state";
-import { TAPPED_TILT } from "../board/layout";
+import { TAPPED_TILT } from "../board/sizes";
 import { PAY_HOLD_MS, PAY_TONES, payMarks } from "./payPicks";
 import { PaySign, SIGN_COLOUR } from "./PaySign";
 import { gameText } from "../../testing/gameFiles";

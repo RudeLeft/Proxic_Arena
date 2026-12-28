@@ -32,18 +32,10 @@ import {
 } from "./companion";
 import { cornerButtons } from "../plate/cornerButtons";
 import { STACK_READ_SCALE, STACK_SCALE, stackBadgeRects, stackSpotBoxes } from "../motion/effects";
-import {
-  geometry,
-  HAND_ORIGIN,
-  layout,
-  OPPONENT_HAND_ORIGIN,
-  TAPPED_ORIGIN,
-  type Box,
-  type LayoutCard,
-  type LayoutInput,
-  type Side,
-  type Viewport,
-} from "./layout";
+import { geometry } from "./geometry";
+import { HAND_ORIGIN, OPPONENT_HAND_ORIGIN, TAPPED_ORIGIN, type Side } from "./sizes";
+import { layout } from "./layout";
+import { type Box, type LayoutCard, type LayoutInput, type Viewport } from "./layoutTypes";
 import { handReadBox } from "../motion/motion";
 import { fanBoxes, fanMore, fanReach, type FanCard } from "./pileFan";
 import { castingStackBox, UNDER } from "../casting/stepAside";

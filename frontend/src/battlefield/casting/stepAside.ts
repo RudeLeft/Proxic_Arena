@@ -24,7 +24,7 @@ import {
   stackManyW,
   stackSpotBoxes,
 } from "../motion/effects";
-import type { Box, Geometry } from "../board/layout";
+import type { Box, Geometry } from "../board/layoutTypes";
 import { stackLane } from "../board/companion";
 import { ABILITY_PAY_SCALE } from "./leaving";
 import { BALL_LAG_MS, BALL_MS, POP_MS } from "./manaBalls";

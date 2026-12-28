@@ -10,7 +10,8 @@ import type { Decision } from "../../match/decision";
 import { castingStackBox } from "./CastingCard";
 import { stackSpotBoxes } from "../motion/effects";
 import type { Question } from "../board/interaction";
-import { geometry as layoutGeometry, type Box, type Rect } from "../board/layout";
+import { geometry as layoutGeometry } from "../board/geometry";
+import { type Box, type Rect } from "../board/layoutTypes";
 import {
   ACT_TOP_OF_900,
   NOTCH_DEPTH,

@@ -10,7 +10,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
 import { reduceMatch, type MatchState } from "../../match/state";
 import { cornerButtons } from "./cornerButtons";
-import { geometry, layout, type Rect } from "../board/layout";
+import { geometry } from "../board/geometry";
+import { layout } from "../board/layout";
+import { type Rect } from "../board/layoutTypes";
 import { endLifeSteps } from "../motion/lifeTicks";
 import { placeWindow, tableFor, windowAsk } from "../casting/pointing";
 

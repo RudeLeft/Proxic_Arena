@@ -34,7 +34,7 @@ import {
   type Ref,
   type RefObject,
 } from "react";
-import type { Box, Geometry, Rect } from "../board/layout";
+import type { Box, Geometry, Rect } from "../board/layoutTypes";
 import {
   NOTCH_END,
   WINDOW_GAP,

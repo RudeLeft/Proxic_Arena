@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { asColour } from "../../testing/test-css";
 import type { SnapshotCard, SnapshotPayment } from "../../match/board";
 import { CastingCard, costPips } from "./CastingCard";
-import type { Box, Geometry } from "../board/layout";
+import type { Box, Geometry } from "../board/layoutTypes";
 import {
   BALL_MS,
   MANA_BALL,

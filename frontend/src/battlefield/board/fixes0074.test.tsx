@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { asTransform } from "../../testing/test-css";
 import { Board, type BoardCard, type BoardHandCard, type StackView } from "./Board";
 import { anchors, AT_ZONE_SCALE, paced, type AnchorId } from "../motion/motion";
-import { geometry } from "./layout";
+import { geometry } from "./geometry";
 import type { TileMove } from "./fromSnapshot";
 import {
   COUNTER_GO_MS,

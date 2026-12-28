@@ -17,7 +17,7 @@ import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
 import type { Snapshot } from "../../match/board";
 import { reduceMatch, type MatchState } from "../../match/state";
 import { AT_ZONE_SCALE, MOVE_MS, anchors, paced } from "../motion/motion";
-import { geometry as layoutGeometry } from "./layout";
+import { geometry as layoutGeometry } from "./geometry";
 import { Board, type BoardHandCard } from "./Board";
 import { boardFromSnapshot, type TileMove } from "./fromSnapshot";
 import { freeCast } from "../casting/theirCast";

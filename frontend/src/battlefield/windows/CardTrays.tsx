@@ -30,7 +30,7 @@ import type { Snapshot, SnapshotCard } from "../../match/board";
 import type { Decision } from "../../match/decision";
 import { Tray, WindowButton, type TrayBeside } from "./GameWindow";
 import { capital, countWords, numberWord } from "../../base/words";
-import type { Geometry } from "../board/layout";
+import type { Geometry } from "../board/layoutTypes";
 import { BigCard, PickedTile } from "./QuestionWindows";
 import { payMarks } from "../casting/payPicks";
 import { doneOf, doneWords, pickGems } from "../casting/choosing";

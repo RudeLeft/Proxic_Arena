@@ -18,7 +18,8 @@
 // (companion0215.test.ts reads game.css).
 
 import { cornerButtons } from "../plate/cornerButtons";
-import type { Geometry, Rect, Side } from "./layout";
+import type { Geometry, Rect } from "./layoutTypes";
+import type { Side } from "./sizes";
 import { PLATE_BOTTOM, PLATE_LEFT, PLATE_TOP } from "../plate/plate";
 
 export const COMPANION_W = 72;

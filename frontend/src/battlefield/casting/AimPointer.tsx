@@ -19,7 +19,7 @@ import { screenZoom, unzoomRect } from "../board/uiScale";
 import { Beam, Ripple } from "./Arrows";
 import { effectSizes, rectEdge } from "../motion/effects";
 import { LAYER } from "../look/layers";
-import type { Box, Geometry } from "../board/layout";
+import type { Box, Geometry } from "../board/layoutTypes";
 import { reducedMotion } from "../motion/reducedMotion";
 
 /** The group inside the board's arrow SVG the aiming beam draws into (Board.tsx). */

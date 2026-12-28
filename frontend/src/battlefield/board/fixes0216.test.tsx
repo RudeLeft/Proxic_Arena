@@ -33,7 +33,9 @@ import { CastingCard, CastingFlight, FLIGHT_END_OPACITY } from "../casting/Casti
 import DevCatalogPage from "../catalog/DevCatalogPage";
 import { snapshot } from "../catalog/madeUp";
 import { castGoneTile, combatTone, libraryWarning } from "../GameScreen";
-import { geometry, SIZE_STEPS, type Box } from "./layout";
+import { geometry } from "./geometry";
+import { SIZE_STEPS } from "./sizes";
+import { type Box } from "./layoutTypes";
 import { anchors, boxAt } from "../motion/motion";
 import { RIM_COLOUR, SIGILS } from "../sigils/sigils";
 import {

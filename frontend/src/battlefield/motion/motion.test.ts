@@ -1,12 +1,8 @@
 import { describe, expect, it } from "vitest";
-import {
-  HAND_ORIGIN,
-  OPPONENT_HAND_ORIGIN,
-  TAPPED_ORIGIN,
-  geometry,
-  layout,
-  type Box,
-} from "../board/layout";
+import { HAND_ORIGIN, OPPONENT_HAND_ORIGIN, TAPPED_ORIGIN } from "../board/sizes";
+import { geometry } from "../board/geometry";
+import { layout } from "../board/layout";
+import { type Box } from "../board/layoutTypes";
 import {
   GLIDE_LIFT,
   HAND_READ,

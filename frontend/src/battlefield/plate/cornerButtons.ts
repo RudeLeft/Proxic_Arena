@@ -6,7 +6,7 @@
 // one, change both (e2e/match-next-label.spec.ts measures them on the page).
 
 import { uiScaleFor } from "../board/uiScale";
-import type { Geometry, Rect } from "../board/layout";
+import type { Geometry, Rect } from "../board/layoutTypes";
 
 /** The row's right end, with a two-digit count on Chat & Log, and its top, up from the bottom edge. */
 const RIGHT = 408;

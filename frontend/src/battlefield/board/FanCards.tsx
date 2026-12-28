@@ -11,7 +11,7 @@
 import { Breath } from "../motion/Breath";
 import { TargetPointer } from "../casting/TargetPointer";
 import type { CSSProperties, ReactNode } from "react";
-import type { Box } from "./layout";
+import type { Box } from "./layoutTypes";
 import { type FanCard, type FanMore, type FanZone } from "./pileFan";
 import { noteAttrs } from "../sigils/ControlNote";
 import { paced } from "../motion/motion";

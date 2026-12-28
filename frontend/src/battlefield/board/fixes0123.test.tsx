@@ -26,7 +26,7 @@ import {
   type StackView,
 } from "./Board";
 import { boardFromSnapshot } from "./fromSnapshot";
-import { geometry } from "./layout";
+import { geometry } from "./geometry";
 import { anchors, paced, type AnchorId } from "../motion/motion";
 import { DRAW_BEAT_MS } from "../windows/opening";
 import type { FanCard } from "./pileFan";

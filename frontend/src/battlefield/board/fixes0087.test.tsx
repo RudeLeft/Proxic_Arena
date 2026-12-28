@@ -25,7 +25,10 @@ import {
 } from "./pileFan";
 import { LAYER } from "../look/layers";
 import { boardFromSnapshot } from "./fromSnapshot";
-import { BAND_EDGE, geometry, layout, type Box } from "./layout";
+import { BAND_EDGE } from "./sizes";
+import { geometry } from "./geometry";
+import { layout } from "./layout";
+import { type Box } from "./layoutTypes";
 import { syntheticBoard } from "../dev/fixture";
 import { hurry } from "../motion/motion";
 import type { Snapshot } from "../../match/board";

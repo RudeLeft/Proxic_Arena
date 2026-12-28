@@ -24,7 +24,8 @@ import type { Decision } from "../../match/decision";
 import { cornerButtons } from "../plate/cornerButtons";
 import { stackBadgeRects } from "../motion/effects";
 import type { Question } from "../board/interaction";
-import { TAPPED_ORIGIN, type Box, type Geometry, type Rect } from "../board/layout";
+import { TAPPED_ORIGIN } from "../board/sizes";
+import { type Box, type Geometry, type Rect } from "../board/layoutTypes";
 
 /** How far the notch's tip stands out of the window's edge: a 16 px square turned 45 degrees, centred on the edge. */
 export const NOTCH_DEPTH = 8 * Math.SQRT2;

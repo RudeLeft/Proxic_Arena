@@ -10,7 +10,7 @@
 // alike, so it leaves from the middle of his fan.
 
 import type { Snapshot, SnapshotCard, StackEntry } from "../../match/board";
-import type { Side } from "../board/layout";
+import type { Side } from "../board/sizes";
 
 type CastZone = "hand" | "graveyard" | "exile" | "library" | "prepared";
 

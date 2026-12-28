@@ -27,7 +27,7 @@
 // the real card by its height.
 
 import { UI_BASE_HEIGHT } from "../board/uiScale";
-import type { Box } from "../board/layout";
+import type { Box } from "../board/layoutTypes";
 import { paced, curveOf, MOVE_MS, placement, type Point } from "./motion";
 import { COLOUR, tint } from "../look/colours";
 import { EASE, T } from "../look/lookValues";

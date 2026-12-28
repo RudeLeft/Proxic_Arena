@@ -39,7 +39,7 @@ import "../game.css";
 import { benchScene, SCENE_FACES, type BenchScene, type SceneBoard } from "./benchScenes";
 import { RevealTray } from "../windows/RevealTray";
 import { syntheticBoard } from "./fixture";
-import { geometry } from "../board/layout";
+import { geometry } from "../board/geometry";
 import { MOVE_MS } from "../motion/motion";
 import type { SnapshotReveal } from "../../match/board";
 

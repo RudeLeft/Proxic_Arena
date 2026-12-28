@@ -18,7 +18,7 @@
 // its blockers, drives on to the plate (spec 0107). They step back;
 // after a beat the dead shatter (A-04) and the next fight begins.
 
-import type { Box } from "../board/layout";
+import type { Box } from "../board/layoutTypes";
 import type { Point } from "./motion";
 import { paced } from "./motion";
 import { EASE, T } from "../look/lookValues";

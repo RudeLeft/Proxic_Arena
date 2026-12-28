@@ -23,7 +23,7 @@ import {
   layerStyleText,
   SPACE_ORDER,
 } from "./layers";
-import { geometry } from "../board/layout";
+import { geometry } from "../board/geometry";
 import { popOutPlace } from "../plate/PopOut";
 import { TestPlate, plainPlayer, thisTurn } from "../plate/testPlate";
 import { ThisTurnButton } from "../board/thisTurn";

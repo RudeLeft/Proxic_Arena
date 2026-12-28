@@ -1,0 +1,96 @@
+// The board's measures: where the lines sit, how big a card is on each step, and
+// how much room a tilt, a tab and a gap take (BATTLEFIELD_LAYOUT_CONTRACT).
+
+import { UI_BASE_HEIGHT } from "./uiScale";
+
+const HALF_TOP = 0.0964;
+export const HALF_BOTTOM = 0.3642 + 0.1333;
+export const LINE_PITCH = 0.2302 - HALF_TOP; // of board height, between line tops, at full size
+
+export type Side = "viewer" | "opponent";
+export type Kind = "creature" | "land" | "other";
+/** A line: its side, its kind, and its place among that kind's lines
+ * (1 = nearest the middle for creatures, at the edge for lands; spec 0150:
+ * the rest's 1 is the land row's end, at the edge, and 2 on are nearer the
+ * middle). */
+export type RowId = `${Side}:${Kind}-${number}`;
+
+/**
+ * Spec 0150 (owner 2026-12-04, "Normal + Compact 75%", replacing spec 0040's
+ * 100/90/80/75/70): a side's cards are Normal or Compact, nothing between.
+ * 75% is where a fourth line opens, so Compact holds a whole line more.
+ */
+export const SIZE_STEPS = [1, 0.75] as const;
+/** A side goes Compact when a Normal layout would show less than this share of a card. */
+export const SHOW_MIN = 0.5;
+/**
+ * A side returns to Normal only when every card would show this much (spec
+ * 0040's hysteresis, kept by spec 0150), so one card coming and going at the
+ * boundary never flips the size.
+ */
+export const GROW_SHOW = 0.6;
+
+export const ZONE_H = 0.1333; // of board height (2/15): a line at full size
+export const CARD_H_OF_ZONE = 0.9479;
+export const CARD_ASPECT = 0.7143; // w / h, 5:7
+export const INSET = 0.00347; // of board height: the minimum gap and the line inset
+export const REFERENCE_PITCH = 0.09375; // of board height; = card width + minimum gap
+export const SLIVER = 0.33; // of card width (§7.51 decision 1): the least ever showing
+export const RAIL_X = 0.8529; // the rail starts here on the 16:9 board
+export const HAND_BASELINE = 0.9167; // of board height: the top of a resting hand card
+/**
+ * Spec 0059 item 11 (owner 2026-11-07, Option 1 "lands lower"): the land
+ * line's bottom edge sits this far above the hand's resting top (4 px at
+ * 1920x1080, scaling with the board's height like everything else); the
+ * other player's mirrors it. It was 0.0131 (14 px; a land's edge 18 px)
+ * when the band ended at the contract's third row. The band reaches this
+ * far on the player's edge only: the lines from the middle are unchanged,
+ * and a tapped land's corner stays inside its line, so nothing of a land
+ * touches the hand fan (layout.test.ts "the land line").
+ */
+export const LAND_GAP = 4 / UI_BASE_HEIGHT;
+/** Where each side's band ends at the player's edge (the opponent's top). */
+export const BAND_EDGE = 1 - (HAND_BASELINE - LAND_GAP);
+// From the canvas (a 1600x900 board), as fractions of its height:
+export const HAND_DIP = 5 / 900; // per card from the middle of the hand
+export const HAND_TILT = 2.4; // degrees per card from the middle of the hand
+export const HAND_PITCH = 0.78; // of card width
+/** Spec 0040: 5 degrees (was 15), so a tapped card fits its line and
+ * nothing of it is cut. */
+export const TAPPED_TILT = 5;
+/**
+ * Spec 0188 (owner 2026-12-11, by prompt) -- while blocks are set, the gap
+ * between a fight's blockers and its attacker across the middle opens to
+ * this (28 px at 1920x1080), so the blue tether's curves and shield show.
+ */
+export const FIGHT_GAP = 28 / UI_BASE_HEIGHT;
+/**
+ * Phase 10 A-17 (owner 2026-11-06, Amendment 9): an attached card is a TAB
+ * on its host's right edge, the card's full height, this wide (of the card's
+ * height: the old name tag's height). The host's slot is wider by its tabs,
+ * so the cards beside it make room; past TAB_FAN the tabs fan over each
+ * other in the room of TAB_FAN, plus FAN_EXTRA.
+ */
+export const TAB_W = 0.12;
+export const TAB_FAN = 4;
+export const FAN_EXTRA = 0.045;
+
+/** The room n tabs take beside their host, as a share of the card's height. */
+export function tabRoom(n: number): number {
+  if (n <= 0) return 0;
+  return n <= TAB_FAN ? n * TAB_W : TAB_FAN * TAB_W + FAN_EXTRA;
+}
+
+/** Where the i-th of n tabs starts, from the host's right edge, as a share
+ * of the card's height (they fan past TAB_FAN). */
+export function tabAt(i: number, n: number): number {
+  if (n <= TAB_FAN) return i * TAB_W;
+  return (i * (tabRoom(n) - TAB_W)) / (n - 1);
+}
+
+/** Where a tapped card and a hand card rotate about, as CSS
+ * transform-origin percentages of the card box. */
+export const TAPPED_ORIGIN = { x: 0.5, y: 0.92 } as const;
+export const HAND_ORIGIN = { x: 0.5, y: 1.2 } as const;
+/** Spec 0031 — the opponent's hand turns about a point above its cards. */
+export const OPPONENT_HAND_ORIGIN = { x: 0.5, y: -0.2 } as const;

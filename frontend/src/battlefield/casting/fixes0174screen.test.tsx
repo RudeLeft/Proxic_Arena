@@ -21,7 +21,7 @@ import { EMPTY_MATCH, reduceMatch, type MatchState } from "../../match/state";
 import { FLIGHT_END_OPACITY } from "./CastingCard";
 import { STACK_READ_SCALE, STACK_SCALE, stackBadgeRects, stackSpotBoxes } from "../motion/effects";
 import { expectNearPx } from "../../testing/test-css";
-import { geometry as layoutGeometry } from "../board/layout";
+import { geometry as layoutGeometry } from "../board/geometry";
 import { castingStackBox } from "./stepAside";
 
 const socket = vi.hoisted(() => ({

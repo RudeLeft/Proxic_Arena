@@ -142,7 +142,8 @@ import {
 import { BURST_MS, LoadingRing, useVortexHandover } from "./windows/LoadingRing";
 import { STACK_READ_SCALE, stackSpotBoxes } from "./motion/effects";
 import { payingAbility, watchedAbility } from "./casting/leaving";
-import { OPPONENT_HAND_ORIGIN, type Box, type Geometry } from "./board/layout";
+import { OPPONENT_HAND_ORIGIN } from "./board/sizes";
+import { type Box, type Geometry } from "./board/layoutTypes";
 import { PACE, paced, anchors, boxAt } from "./motion/motion";
 import {
   castCancelled,

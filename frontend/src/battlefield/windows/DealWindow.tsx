@@ -4,7 +4,7 @@
 // are the orange damage gems on the table. Start over clears (Esc), Done
 // lights only when everything is assigned (Enter).
 
-import type { Geometry } from "../board/layout";
+import type { Geometry } from "../board/layoutTypes";
 import { Bubble, WindowButton, type Anchor } from "./GameWindow";
 import { dealLine, dealReady, dealTitle, dealWhy, type Dealing } from "../casting/dealing";
 

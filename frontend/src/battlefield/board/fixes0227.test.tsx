@@ -16,7 +16,7 @@ import { askedTitle, headingOf, promptOf, shortQuestion } from "../../match/ques
 import { HiddenZoneTray } from "../windows/CardTrays";
 import { FanCardView } from "./FanCards";
 import { symbolUrl } from "../card/ManaCost";
-import type { Box, Geometry } from "./layout";
+import type { Box, Geometry } from "./layoutTypes";
 import type { FanCard } from "./pileFan";
 import { CardFace } from "./Board";
 import { CUT_MARK, RulesWords, cutLines } from "../card/RulesWords";

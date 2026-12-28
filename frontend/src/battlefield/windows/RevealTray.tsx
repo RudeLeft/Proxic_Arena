@@ -13,7 +13,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import type { ReportMark, SnapshotCard, SnapshotReveal } from "../../match/board";
 import { COLUMN_W, FOLD_MS, layoutOf, reportsOf, saidWithoutWho } from "../board/reports";
 import { lightOff, lightOn } from "./reportLight";
-import type { Geometry } from "../board/layout";
+import type { Geometry } from "../board/layoutTypes";
 import { BigCard } from "./QuestionWindows";
 import { ManaText, symbolUrl } from "../card/ManaCost";
 import { PeekFoot, WindowButton, WindowShell } from "./GameWindow";

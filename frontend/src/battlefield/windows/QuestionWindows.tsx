@@ -30,7 +30,7 @@ import {
 } from "../../base/words";
 import { Bubble, Tray, WindowButton, type Anchor } from "./GameWindow";
 import type { Question } from "../board/interaction";
-import type { Geometry } from "../board/layout";
+import type { Geometry } from "../board/layoutTypes";
 import { ManaText, symbolUrl } from "../card/ManaCost";
 import { payMarks, type PayTone } from "../casting/payPicks";
 import { PaySign, SIGN_COLOUR } from "../casting/PaySign";

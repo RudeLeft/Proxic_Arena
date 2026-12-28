@@ -4,7 +4,8 @@
 // Coming, tapped lands beside a Bonesplitter; the tapped group jumped right.)
 
 import { describe, expect, it } from "vitest";
-import { layout, type LayoutCard, type LayoutInput } from "./layout";
+import { layout } from "./layout";
+import { type LayoutCard, type LayoutInput } from "./layoutTypes";
 
 let nextId = 1;
 const permanent = (name: string, over: Partial<LayoutCard> = {}): LayoutCard => ({

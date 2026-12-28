@@ -22,7 +22,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type StackView } from "./Board";
 import { CardBadges, badgeRoof, pointerRoof } from "../card/CardBadges";
 import { combatScript } from "../dev/fixture";
-import { geometry, SIZE_STEPS } from "./layout";
+import { geometry } from "./geometry";
+import { SIZE_STEPS } from "./sizes";
 import { BADGE_ROOF_PILE, tapRoof } from "../card/CardBadges";
 import {
   CARD_W,

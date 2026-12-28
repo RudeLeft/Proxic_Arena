@@ -16,7 +16,7 @@ import { EMPTY_MATCH, reduceMatch } from "../../match/state";
 import { Board, type BoardCard, type StackView } from "./Board";
 import { FAN_RISE_MS } from "./FanCards";
 import { boardFromSnapshot } from "./fromSnapshot";
-import { geometry } from "./layout";
+import { geometry } from "./geometry";
 import { anchors, type AnchorId } from "../motion/motion";
 import type { FanCard } from "./pileFan";
 const size = { width: 1920, height: 1080 };

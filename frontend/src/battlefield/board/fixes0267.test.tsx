@@ -18,7 +18,8 @@ import { CardNote } from "../sigils/ControlNote";
 import { stackPlaces, STACK_SCALE } from "../motion/effects";
 import { combatScript } from "../dev/fixture";
 import { useFocusBy } from "../windows/keys";
-import { geometry, type Geometry } from "./layout";
+import { geometry } from "./geometry";
+import { type Geometry } from "./layoutTypes";
 import type { Question } from "./interaction";
 import {
   ChoiceWindow,

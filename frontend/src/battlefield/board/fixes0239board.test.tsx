@@ -8,7 +8,8 @@
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type BoardCard, type StackView } from "./Board";
-import { layout, type LayoutCard } from "./layout";
+import { layout } from "./layout";
+import { type LayoutCard } from "./layoutTypes";
 import { gameText } from "../../testing/gameFiles";
 
 type Props = Parameters<typeof Board>[0];

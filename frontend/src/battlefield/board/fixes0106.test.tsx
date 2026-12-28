@@ -19,7 +19,7 @@ import {
   fanWidth,
   type FanCard,
 } from "./pileFan";
-import { geometry } from "./layout";
+import { geometry } from "./geometry";
 
 const g = geometry({ width: 1920, height: 1080 });
 

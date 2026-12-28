@@ -11,8 +11,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Snapshot } from "../../match/board";
 import type { Decision } from "../../match/decision";
 import type { Question } from "./interaction";
-import type { Geometry } from "./layout";
-import { geometry as tableGeometryOf } from "./layout";
+import type { Geometry } from "./layoutTypes";
+import { geometry as tableGeometryOf } from "./geometry";
 import { placeWindow, tableFor, windowAsk } from "../casting/pointing";
 import { NameWindow } from "../windows/QuestionWindows";
 

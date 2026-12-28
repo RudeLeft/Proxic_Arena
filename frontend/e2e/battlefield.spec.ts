@@ -26,17 +26,12 @@ import {
   type SyntheticBoard,
 } from "../src/battlefield/dev/fixture";
 import { fanBoxes, fanMore, fanReach } from "../src/battlefield/board/pileFan";
-import {
-  HAND_ORIGIN,
-  TAPPED_ORIGIN,
-  geometry,
-  inCombat,
-  landAnchor,
-  layout,
-  type Box,
-  type LayoutInput,
-  type RowId,
-} from "../src/battlefield/board/layout";
+import { HAND_ORIGIN, TAPPED_ORIGIN, type RowId } from "../src/battlefield/board/sizes";
+import { geometry } from "../src/battlefield/board/geometry";
+import { inCombat } from "../src/battlefield/board/membership";
+import { landAnchor } from "../src/battlefield/board/landRow";
+import { layout } from "../src/battlefield/board/layout";
+import { type Box, type LayoutInput } from "../src/battlefield/board/layoutTypes";
 import {
   LIFE_R,
   MOVE_MS,

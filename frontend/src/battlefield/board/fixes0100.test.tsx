@@ -22,7 +22,7 @@ import { EMPTY_MATCH, reduceMatch } from "../../match/state";
 import { Board, type PiledCard, type StackView } from "./Board";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { withSpellBoxes } from "../motion/effects";
-import { geometry } from "./layout";
+import { geometry } from "./geometry";
 import { gameText } from "../../testing/gameFiles";
 
 const size = { width: 1920, height: 1080 };

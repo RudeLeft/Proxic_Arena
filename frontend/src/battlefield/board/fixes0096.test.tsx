@@ -13,7 +13,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
 import { reduceMatch, type MatchState } from "../../match/state";
 import { keepCards, type BoardData } from "./fromSnapshot";
-import { layout, type LayoutCard } from "./layout";
+import { layout } from "./layout";
+import { type LayoutCard } from "./layoutTypes";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),

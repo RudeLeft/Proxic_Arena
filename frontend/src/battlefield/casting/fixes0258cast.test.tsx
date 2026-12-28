@@ -8,7 +8,7 @@ import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { SnapshotCard } from "../../match/board";
 import { CastingCard } from "./CastingCard";
-import type { Geometry } from "../board/layout";
+import type { Geometry } from "../board/layoutTypes";
 
 const castAt = { x: 800, y: 300, w: 240, h: 336, scale: 2.5, rotation: 0, z: 0 };
 const geometry = {

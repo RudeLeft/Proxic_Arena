@@ -15,7 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type StackView } from "./Board";
 import { stackBadgeRects, stackSpotBoxes, STACK_READ_SCALE, STACK_SCALE } from "../motion/effects";
 import { trayBeside, trayNotch } from "../windows/GameWindow";
-import { geometry } from "./layout";
+import { geometry } from "./geometry";
 import { NOTCH_DEPTH, NOTCH_END, NOTCH_GAP, stackKeep } from "../casting/pointing";
 import { castingStackBox } from "../casting/stepAside";
 import { gameText } from "../../testing/gameFiles";

@@ -8,7 +8,7 @@
 // ci/check-words.mjs --self-test (F-0172-G).
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { geometry } from "./layout";
+import { geometry } from "./geometry";
 import { openReports, saidWithoutWho } from "./reports";
 import { RevealTray } from "../windows/RevealTray";
 import { FAILED_WORDS, resultText } from "../../match/resultWords";

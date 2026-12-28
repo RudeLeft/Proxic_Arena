@@ -14,7 +14,7 @@
 //   End of turn: a grey ring closes in on it, a grey "3/3" rises off, and
 //   it slides back to its line.
 
-import type { Box } from "../board/layout";
+import type { Box } from "../board/layoutTypes";
 import type { Point } from "./motion";
 import { curveOf, paced } from "./motion";
 import { COLOUR, tint } from "../look/colours";

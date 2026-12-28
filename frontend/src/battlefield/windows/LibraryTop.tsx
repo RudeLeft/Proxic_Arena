@@ -19,7 +19,7 @@ import { sameProps } from "../board/sameProps";
 import { Breath } from "../motion/Breath";
 import { memo, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { SnapshotCard } from "../../match/board";
-import type { Box, Geometry } from "../board/layout";
+import type { Box, Geometry } from "../board/layoutTypes";
 import { paced, anchors } from "../motion/motion";
 import { PILE_H, pileW } from "../plate/plate";
 import { pictureUrl } from "../../cards/closeUp";

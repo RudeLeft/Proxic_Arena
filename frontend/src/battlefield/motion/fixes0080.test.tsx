@@ -18,7 +18,7 @@ import { planFights, type CombatWave } from "./fights";
 import { DOME_MS, SHAPE_IN_MS, SHIELD_UP_MS, WARD_MS } from "./survive";
 import type { Snapshot } from "../../match/board";
 import { EMPTY_MATCH, reduceMatch } from "../../match/state";
-import type { Box } from "../board/layout";
+import type { Box } from "../board/layoutTypes";
 
 const size = { width: 1920, height: 1080 };
 type Call = {

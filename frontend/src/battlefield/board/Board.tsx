@@ -99,22 +99,17 @@ import { nextSaid, type Named, type Speaker } from "./stackRead";
 import { SharpCard, closeUpOf } from "../../cards/closeUp";
 import { AbilityPaying } from "../casting/AbilityPaying";
 import { PAY_LINGER_MS, PAY_RISE_FRESH_MS, liftFrames } from "../casting/leaving";
+import { inCombat } from "./membership";
+import { HAND_ORIGIN, OPPONENT_HAND_ORIGIN, TAPPED_ORIGIN, tabAt, TAB_W, type Side } from "./sizes";
+import { geometry } from "./geometry";
+import { layout } from "./layout";
 import {
-  inCombat,
-  HAND_ORIGIN,
-  OPPONENT_HAND_ORIGIN,
-  TAPPED_ORIGIN,
-  geometry,
-  layout,
-  tabAt,
-  TAB_W,
   type Box,
   type Geometry,
   type LayoutCard,
   type Layout,
-  type Side,
   type Viewport,
-} from "./layout";
+} from "./layoutTypes";
 import {
   paced,
   anchors,

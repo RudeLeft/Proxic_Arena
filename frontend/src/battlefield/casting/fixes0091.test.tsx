@@ -21,7 +21,7 @@ import {
   castCoverBox,
   covers,
 } from "./stepAside";
-import { geometry as layoutGeometry } from "../board/layout";
+import { geometry as layoutGeometry } from "../board/geometry";
 import { STACK_READ_SCALE } from "../motion/effects";
 import { FLY_MS } from "./CastingCard";
 import { BALL_MS, POP_MS } from "./manaBalls";

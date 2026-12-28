@@ -9,7 +9,6 @@ import {
   GROW_SHOW,
   HAND_ORIGIN,
   SIZE_STEPS,
-  regionRank,
   LAND_GAP,
   OPPONENT_HAND_ORIGIN,
   TAPPED_ORIGIN,
@@ -19,17 +18,13 @@ import {
   FIGHT_GAP,
   SHOW_MIN,
   TAPPED_TILT,
-  kindOf,
-  tiltOverhang,
-  geometry,
-  inCombat,
-  landAnchor,
-  layout,
-  type Box,
-  type LayoutCard,
-  type LayoutInput,
-  type Viewport,
-} from "./layout";
+} from "./sizes";
+import { regionRank, kindOf, inCombat } from "./membership";
+import { tiltOverhang } from "./lines";
+import { geometry } from "./geometry";
+import { landAnchor } from "./landRow";
+import { layout } from "./layout";
+import { type Box, type LayoutCard, type LayoutInput, type Viewport } from "./layoutTypes";
 import { syntheticBoard } from "../dev/fixture";
 import { SCENARIO_NAMES, scenarioBoard } from "../dev/scenarios";
 

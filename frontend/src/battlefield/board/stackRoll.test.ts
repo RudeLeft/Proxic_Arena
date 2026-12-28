@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 import { STACK_READ_SCALE, stackPlaces, stackSpotBoxes, stripStep } from "../motion/effects";
-import { geometry } from "./layout";
+import { geometry } from "./geometry";
 import { rolledNow, wheelStrips } from "./stackRoll";
 
 const g = geometry({ width: 1920, height: 1080 });

@@ -9,7 +9,7 @@
 // fights.ts.) Nothing here decides what attacks, blocks or targets what:
 // that is Forge's, and arrives as data (§7.61 B3, B4, B13).
 
-import type { Box, Geometry, Slot } from "../board/layout";
+import type { Box, Geometry, Slot } from "../board/layoutTypes";
 import type { Point } from "./motion";
 import { COLOUR } from "../look/colours";
 import { stackLane } from "../board/companion";

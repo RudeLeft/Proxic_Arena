@@ -28,7 +28,7 @@ import { EMBLEMS } from "../sigils/sigilEmblems";
 import { SIGILS } from "../sigils/sigils";
 import { stateMarks, stickerList } from "../sigils/states";
 import { StickerNameWindow, StickerWindow } from "../windows/StickerWindows";
-import type { Geometry } from "./layout";
+import type { Geometry } from "./layoutTypes";
 import type { Question } from "./interaction";
 import { gameText } from "../../testing/gameFiles";
 

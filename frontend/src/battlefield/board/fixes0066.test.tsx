@@ -12,7 +12,8 @@ import { Board, LANDED_FADE_MS, RISE_MS, STACK_IN_MS, type StackView } from "./B
 import { paced } from "../motion/motion";
 import { castOnItsWay, spellOf } from "../GameScreen";
 import { combatScript } from "../dev/fixture";
-import { inCombat, layout } from "./layout";
+import { inCombat } from "./membership";
+import { layout } from "./layout";
 import { STACK_READ_SCALE } from "../motion/effects";
 import { boardFromSnapshot } from "./fromSnapshot";
 import type { Snapshot } from "../../match/board";

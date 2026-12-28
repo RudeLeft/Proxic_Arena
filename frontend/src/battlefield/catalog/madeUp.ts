@@ -8,7 +8,7 @@ import type { Decision, DecisionOption } from "../../match/decision";
 import type { BoardCard, StackView } from "../board/Board";
 import type { Question } from "../board/interaction";
 import type { Anchor } from "../windows/GameWindow";
-import type { Geometry } from "../board/layout";
+import type { Geometry } from "../board/layoutTypes";
 import type { Common } from "../windows/QuestionWindows";
 import { syntheticScan } from "../dev/fixture";
 import { avatarUrl } from "../../ui/avatars";
