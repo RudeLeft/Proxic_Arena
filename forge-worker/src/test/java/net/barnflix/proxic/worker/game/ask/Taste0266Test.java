@@ -99,7 +99,7 @@ class Taste0266Test {
         SpellAbility sa = spell(card, owner);
         String what = PlainWords.withoutNote(String.valueOf(sa)).trim();
         what = what.startsWith(name) ? what.substring(name.length()).replaceFirst("^\\s*[-\u2013\u2014:]\\s*", "").trim() : what;
-        return MatchController.castLine(sa, what);
+        return PlayLines.castLine(sa, what);
     }
 
     /** F-0266-1 -- a permanent spell's List choices row says what the card does. */

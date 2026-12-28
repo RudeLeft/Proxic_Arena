@@ -8,6 +8,7 @@ import com.google.gson.JsonObject;
 
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.ask.MatchController;
+import net.barnflix.proxic.worker.game.ask.PlayLines;
 import net.barnflix.proxic.worker.game.ask.ActionWords;
 import net.barnflix.proxic.worker.game.run.PriorityStops;
 import net.barnflix.proxic.worker.game.combat.CombatChoices;
@@ -368,7 +369,7 @@ class Words0113Test {
     void w1_216_yesLabel() {
         // The yes answer is still made from the question (the page reads its window title from it).
         assertEquals("Yes, use Grizzly Bears's triggered ability",
-                MatchController.yesLabel("Use Grizzly Bears's triggered ability?"));
+                PlayLines.yesLabel("Use Grizzly Bears's triggered ability?"));
     }
 
     @Test

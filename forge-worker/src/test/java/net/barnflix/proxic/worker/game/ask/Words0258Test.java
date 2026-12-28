@@ -34,9 +34,9 @@ class Words0258Test {
     @Test
     void castingFaceDownIsSaidAsAChoice() {
         // Item 20: Exalted Angel's morph, never the reminder in brackets.
-        assertEquals("Cast face down · 3 mana", MatchController.faceDownTitle(3));
+        assertEquals("Cast face down · 3 mana", PlayLines.faceDownTitle(3));
         assertEquals("A hidden 2/2. Turn it face up later for its morph cost.",
-                MatchController.faceDownLine("morph"));
+                PlayLines.faceDownLine("morph"));
     }
 
     @Test

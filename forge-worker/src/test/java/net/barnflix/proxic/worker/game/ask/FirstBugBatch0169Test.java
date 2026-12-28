@@ -130,17 +130,17 @@ class FirstBugBatch0169Test {
     @Test
     void aSpellWithAnAdditionalCostShowsItsManaCost() {
         SpellAbility dispute = spell(card("Deadly Dispute"));
-        assertEquals("{1}{B}", MatchController.costOf(dispute));
+        assertEquals("{1}{B}", PlayLines.costOf(dispute));
         SpellAbility rites = spell(card("Village Rites"));
-        assertEquals("{B}", MatchController.costOf(rites));
+        assertEquals("{B}", PlayLines.costOf(rites));
         SpellAbility voice = spell(card("Tormenting Voice"));
-        assertEquals("{1}{R}", MatchController.costOf(voice));
+        assertEquals("{1}{R}", PlayLines.costOf(voice));
         // The extra cost is in Forge's own words for the spell, which describe() keeps.
         assertTrue(String.valueOf(dispute).contains("sacrifice an artifact or creature"),
                 "Deadly Dispute's words: " + dispute);
         // A plain spell and an X spell are as before.
-        assertEquals("{R}", MatchController.costOf(spell(card("Lightning Bolt"))));
-        assertEquals("{X}{R}", MatchController.costOf(spell(card("Fireball"))));
+        assertEquals("{R}", PlayLines.costOf(spell(card("Lightning Bolt"))));
+        assertEquals("{X}{R}", PlayLines.costOf(spell(card("Fireball"))));
     }
 
     /** F-0169-C: an activated ability keeps Forge's whole cost line (unchanged). */
@@ -148,7 +148,7 @@ class FirstBugBatch0169Test {
     void anActivatedAbilityKeepsItsWholeCost() {
         Card splitter = card("Bonesplitter");
         SpellAbility equip = equipOf(splitter);
-        assertEquals("{1}", MatchController.costOf(equip));
+        assertEquals("{1}", PlayLines.costOf(equip));
     }
 
     /**
@@ -163,11 +163,11 @@ class FirstBugBatch0169Test {
         Card twice = CardFactory.getCard(paper("Think Twice"), alice, game);
         alice.getZone(ZoneType.Graveyard).add(twice);
         SpellAbility flashback = alternativeCast(twice, alice);
-        assertEquals("{2}{U}", MatchController.costOf(flashback), "Think Twice's flashback: " + flashback);
+        assertEquals("{2}{U}", PlayLines.costOf(flashback), "Think Twice's flashback: " + flashback);
         Card cling = CardFactory.getCard(paper("Cling to Dust"), alice, game);
         alice.getZone(ZoneType.Graveyard).add(cling);
         SpellAbility escape = alternativeCast(cling, alice);
-        assertEquals("{3}{B}", MatchController.costOf(escape), "Cling to Dust's escape: " + escape);
+        assertEquals("{3}{B}", PlayLines.costOf(escape), "Cling to Dust's escape: " + escape);
         assertTrue(String.valueOf(escape).toLowerCase().contains("exile"),
                 "the exile part stays in the words: " + escape);
     }

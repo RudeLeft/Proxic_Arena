@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 import net.barnflix.proxic.worker.ForgeRuntime;
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.ask.MatchController;
+import net.barnflix.proxic.worker.game.ask.PlayLines;
 import net.barnflix.proxic.worker.game.view.States;
 import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
 
@@ -199,7 +200,7 @@ class WordFixes0205Test {
         assertNotNull(choice, "Petals of Insight's GenericChoice");
         List<SpellAbility> options = new ArrayList<>(choice.getAdditionalAbilityList("Choices"));
         assertEquals(2, options.size());
-        List<String> labels = MatchController.describe(options);
+        List<String> labels = PlayLines.describe(options);
         for (String label : labels) {
             assertFalse(label.contains("CARDNAME") || label.contains("NICKNAME"), label);
         }
