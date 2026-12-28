@@ -117,6 +117,13 @@ public final class PlayLog {
 
     final CastLines castLines = new CastLines(this);
 
+    /** Why a spell did nothing, as its report window says it (TargetWatch#whyFizzled). */
+    java.util.function.Function<forge.game.spellability.SpellAbility, String> whyFizzled = sa -> null;
+
+    public void whyFizzled(java.util.function.Function<forge.game.spellability.SpellAbility, String> why) {
+        whyFizzled = why;
+    }
+
     public PlayLog(Game game, java.util.function.Function<Player, Integer> seatOf) {
         this.game = game;
         this.seatOf = seatOf;
@@ -685,6 +692,21 @@ public final class PlayLog {
                 if (part.isJsonObject() && part.getAsJsonObject().has("id")
                         && !shown.contains(part.getAsJsonObject().get("id").getAsString())) {
                     part.getAsJsonObject().remove("id");
+                }
+            }
+        }
+    }
+
+    /** These cards went out of sight: older lines keep their names and lose their ids. */
+    public static void forgetIds(Iterable<JsonElement> lines, java.util.Set<String> gone) {
+        for (JsonElement line : lines) {
+            JsonElement parts = line.isJsonObject() ? line.getAsJsonObject().get("parts") : null;
+            if (parts != null && parts.isJsonArray()) {
+                for (JsonElement part : parts.getAsJsonArray()) {
+                    if (part.isJsonObject() && part.getAsJsonObject().has("id")
+                            && gone.contains(part.getAsJsonObject().get("id").getAsString())) {
+                        part.getAsJsonObject().remove("id");
+                    }
                 }
             }
         }

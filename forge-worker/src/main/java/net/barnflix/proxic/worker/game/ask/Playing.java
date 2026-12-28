@@ -208,13 +208,7 @@ final class Playing {
         if (byId.isEmpty() && splits.isEmpty()) {
             // Everything Forge offered has already failed here.
             // Passing is the honest answer and ends the window.
-            // The pass that lets an unanswered top resolve rests first.
-            if (!seat.host.restBeforePass(seat.actedForSeat)) {
-                seat.costsPaid.showTheirStack();
-            }
-            // The game is paused (a player's connection
-            // dropped): the pass Arena makes for this seat waits for GO.
-            seat.host.holdThePass();
+            passFor(byId, java.util.Set.of());
             return null;
         }
 
@@ -344,34 +338,7 @@ final class Playing {
             // Not asked: nothing set for this question may ride on the next.
             seat.host.questionFacts.offerUnavailable(java.util.Map.of());
             seat.host.questionFacts.offerNotNow(java.util.Map.of());
-            // Your own turn passed because nothing could
-            // be played: its steps then move where the player can see them
-            // (a short pause at each). Said on the act
-            // button (the boards carry it, PriorityStops#passingFor), never
-            // as a grey notice. Re-checked at
-            // each such point; the boards are sent whenever it changed (on,
-            // a fresh reason, or gone: something to play that is not a stop).
-            if (seat.host.stops().passedTurn(seat.actedForSeat, player, player.getGame(),
-                    seat.actedForSeat != seat.authorisedSeat, byId, unpayable)) {
-                seat.host.boardSender.publishSnapshots();
-            }
-            if (seat.host.stops().pausing(seat.actedForSeat, player, player.getGame())) {
-                long paused = Timing.now();
-                // Held while the game is paused, then whole again.
-                seat.host.stepPause(PriorityStops.STEP_PAUSE_MS);
-                // (test only) a deliberate wait, not Forge deciding.
-                Timing.markAt("paced", paused, "why", "step", "dur", Timing.now() - paused);
-            }
-            // The stack always shows: when this pass lets the
-            // top resolve and nobody was asked about it, it rests there first
-            // (StackRests), every board marking it; otherwise the other
-            // player's top is shown before the pass, as before.
-            if (!seat.host.restBeforePass(seat.actedForSeat)) {
-                seat.costsPaid.showTheirStack();
-            }
-            // The game is paused (a player's connection
-            // dropped): the pass Arena makes for this seat waits for GO.
-            seat.host.holdThePass();
+            passFor(byId, unpayable);
             return null;
         }
         // Asked: something to play, so this
@@ -596,6 +563,38 @@ final class Playing {
             }
         }
         return false;
+    }
+
+    /** The pass Arena makes for a seat with nothing to answer here. */
+    private void passFor(java.util.Map<String, SpellAbility> byId, java.util.Collection<String> unpayable) {
+        // Your own turn passed because nothing could
+        // be played: its steps then move where the player can see them
+        // (a short pause at each). Said on the act
+        // button (the boards carry it, PriorityStops#passingFor), never
+        // as a grey notice. Re-checked at
+        // each such point; the boards are sent whenever it changed (on,
+        // a fresh reason, or gone: something to play that is not a stop).
+        if (seat.host.stops().passedTurn(seat.actedForSeat, player, player.getGame(),
+                seat.actedForSeat != seat.authorisedSeat, byId, unpayable)) {
+            seat.host.boardSender.publishSnapshots();
+        }
+        if (seat.host.stops().pausing(seat.actedForSeat, player, player.getGame())) {
+            long paused = Timing.now();
+            // Held while the game is paused, then whole again.
+            seat.host.stepPause(PriorityStops.STEP_PAUSE_MS);
+            // (test only) a deliberate wait, not Forge deciding.
+            Timing.markAt("paced", paused, "why", "step", "dur", Timing.now() - paused);
+        }
+        // The stack always shows: when this pass lets the
+        // top resolve and nobody was asked about it, it rests there first
+        // (StackRests), every board marking it; otherwise the other
+        // player's top is shown before the pass, as before.
+        if (!seat.host.restBeforePass(seat.actedForSeat)) {
+            seat.costsPaid.showTheirStack();
+        }
+        // The game is paused (a player's connection
+        // dropped): the pass Arena makes for this seat waits for GO.
+        seat.host.holdThePass();
     }
 
     /**

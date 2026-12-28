@@ -259,6 +259,16 @@ class PlayLogTest {
         assertEquals("card:39", parts.get(2).getAsJsonObject().get("id").getAsString());
     }
 
+    @Test
+    void aCardGoneOutOfSightLosesItsIdInTheLinesKeptForALaterWatcher() {
+        JsonArray lines = com.google.gson.JsonParser.parseString(
+                "[{\"parts\":[{\"name\":\"Lightning Bolt\",\"id\":\"card:7\"},{\"name\":\"Island\",\"id\":\"card:8\"}]}]").getAsJsonArray();
+        PlayLog.forgetIds(lines, java.util.Set.of("card:7"));
+        JsonArray parts = lines.get(0).getAsJsonObject().getAsJsonArray("parts");
+        assertNull(parts.get(0).getAsJsonObject().get("id"));
+        assertEquals("card:8", parts.get(1).getAsJsonObject().get("id").getAsString());
+    }
+
     private static JsonArray jsonOf(String text) {
         JsonArray out = new JsonArray();
         out.add(text);

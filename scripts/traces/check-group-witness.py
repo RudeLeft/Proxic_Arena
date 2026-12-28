@@ -60,7 +60,7 @@ REPORT_VERBS = [
     ("CYCLE", r"\bcycled\b"), ("COUNTER", r"\bcountered\b"), ("FIZZLE", r"\bdid nothing\b|\bno target\b"),
     ("EXTRA_TURN", r"\bextra turn\b"), ("PHASE", r"\bphased\b"), ("REVEAL_TOP", r"\brevealed the top\b"),
     ("REVEAL", r"\brevealed\b"), ("DIG", r"\blooked at the top\b"), ("PUT_BACK", r"\bput .* on (?:top|the bottom)\b|\bshuffled .* hand into\b"),
-    ("RETURN", r"\breturned\b"), ("CHOICE", r"\bchose\b"), ("COIN", r"\bflipped a coin\b"), ("DICE", r"\brolled\b"),
+    ("RETURN", r"\breturned\b|\bshuffled .* into\b"), ("CHOICE", r"\bchose\b"), ("COIN", r"\bflipped a coin\b"), ("DICE", r"\brolled\b"),
     ("DUNGEON", r"\bventured\b|\bdungeon\b"), ("DRAW", r"\bdrew\b"),
 ]
 CARD_FLAGS = ("cantBeCountered", "splitSecond", "tapped", "attacking", "blocking", "attachedTo", "faceDown", "phasedOut", "token", "copy",
@@ -453,6 +453,8 @@ def self_test():
         # A put-back to the bottom or shuffled in is still PUT_BACK.
         assert report_kind("Alice put a card from their hand on the bottom of their library.") == "PUT_BACK"
         assert report_kind("Bob shuffled a card from your hand into your library.") == "PUT_BACK"
+        # A graveyard shuffled in (Feldon's Cane) is a return.
+        assert report_kind("Alice shuffled Lightning Bolt into their library.") == "RETURN"
         assert scenario_of("x/cost-kinds-reveal-chosen.jsonl", {"cost-kinds", "cost"}) == "cost-kinds"
     failed = [k for k, v in bites.items() if not v]
     assert not failed, f"bites not caught: {failed}"

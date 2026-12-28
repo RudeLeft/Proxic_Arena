@@ -139,6 +139,12 @@ public final class LifeChanges {
         return out;
     }
 
+    /** A new step: damage that took no life by now (Platinum Emperion) never will. */
+    public synchronized void stepBegan() {
+        pendingDamage.clear();
+        pendingSources.clear();
+    }
+
     public synchronized boolean isEmpty() {
         return changes.isEmpty();
     }

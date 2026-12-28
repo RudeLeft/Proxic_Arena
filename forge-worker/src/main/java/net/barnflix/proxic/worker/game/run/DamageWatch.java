@@ -34,6 +34,7 @@ final class DamageWatch {
         @com.google.common.eventbus.Subscribe
         public void on(forge.game.event.GameEvent event) {
             if (event instanceof forge.game.event.GameEventTurnPhase step) {
+                lifeChanges.stepBegan();
                 // Snapshots go out with questions, and a combat where nobody
                 // can do anything asks none: the blocks were never shown and
                 // first-strike and regular damage arrived as one wave (found

@@ -144,6 +144,20 @@ public final class TargetWatch {
 
     private final java.util.Map<SpellAbility, List<Aim>> aims = new java.util.IdentityHashMap<>();
 
+    /** The reason half of "did nothing: its target was gone", for the play log too; null when its targets are not kept. */
+    public String whyFizzled(SpellAbility sa) {
+        List<Aim> aimed = aims.get(sa);
+        if (aimed == null) {
+            return null;
+        }
+        return ReportWords.fizzleWhy(aimed.isEmpty() || aimed.stream().allMatch(this::left), aimed.size() > 1);
+    }
+
+    private boolean left(Aim aim) {
+        Card now = reports.game.findById(aim.card().getId());
+        return now == null || now.getZone() == null || !now.equalsWithGameTimestamp(aim.card());
+    }
+
     void noteAims() {
         java.util.Set<SpellAbility> now = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         for (forge.game.spellability.SpellAbilityStackInstance each : reports.game.getStack()) {
@@ -195,8 +209,7 @@ public final class TargetWatch {
             boolean gone = !aimed.isEmpty();
             for (Aim aim : aimed) {
                 Card now = reports.game.findById(aim.card().getId());
-                boolean left = now == null || now.getZone() == null
-                        || !now.equalsWithGameTimestamp(aim.card());
+                boolean left = left(aim);
                 gone &= left;
                 if (left && now != null && now.getZone() != null) {
                     shown.add(new ActionReports.Move(now.getId(), now.getOwner(), ZoneType.Battlefield, now.getZone().getZoneType(),

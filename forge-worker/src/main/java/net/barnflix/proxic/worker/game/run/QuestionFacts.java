@@ -171,6 +171,9 @@ public final class QuestionFacts {
      */
     volatile com.google.gson.JsonObject subject = null;
 
+    /** The name of the card the last question sent was about, for a failure's record; null when it named none. */
+    volatile String lastAskedAbout = null;
+
     /**
      * The owner's choice: the subject's ability (its root), to tell
      * whether the question belongs to the stack entry that is resolving.

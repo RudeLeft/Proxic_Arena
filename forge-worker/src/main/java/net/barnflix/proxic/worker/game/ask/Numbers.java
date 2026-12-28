@@ -311,8 +311,8 @@ final class Numbers {
      * under-offering removes a legal choice.
      */
     private int ceilingFor(int min, int max) {
-        if (max != Integer.MAX_VALUE && max - min <= OFFER_LIMIT) {
-            return max;
+        if (max != Integer.MAX_VALUE) {
+            return Math.min(max, min + OFFER_LIMIT);
         }
         int available = availableMana();
         // AT LEAST Forge's own window of ten, whatever the board
@@ -325,12 +325,12 @@ final class Numbers {
         // deciding, and on turn one with no land in play it came
         // to exactly one value.
         int window = Math.max(available, FORGE_WINDOW);
-        return Math.min(max, min + Math.min(window, OFFER_LIMIT));
+        return min + Math.min(window, OFFER_LIMIT);
     }
 
     /**
-     * How much mana could be made right now: what is floating, and one
-     * for each permanent with a mana ability Forge says can be played.
+     * How much mana could be made right now: what is floating, and the most
+     * each permanent makes with one mana ability Forge says can be played.
      * An over-estimate (colours, and what the cost needs, are not
      * reasoned about) -- see ceilingFor.
      */
@@ -338,15 +338,25 @@ final class Numbers {
         int available = player.getManaPool().totalMana();
         for (forge.game.card.Card card
                 : player.getCardsIn(forge.game.zone.ZoneType.Battlefield)) {
+            int most = 0;
             for (forge.game.spellability.SpellAbility mana : card.getManaAbilities()) {
                 mana.setActivatingPlayer(player);
                 if (mana.canPlay(true)) {
-                    available++;
-                    break;
+                    most = Math.max(most, Math.max(1, made(mana)));
                 }
             }
+            available += most;
         }
         return available;
+    }
+
+    /** How much mana one ability and its parts make now (Gaea's Cradle: one for each creature). */
+    private static int made(forge.game.spellability.SpellAbility mana) {
+        int amount = 0;
+        for (SpellAbility part = mana; part != null; part = part.getSubAbility()) {
+            amount += part.amountOfManaGenerated(true);
+        }
+        return amount;
     }
 
     /**

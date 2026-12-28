@@ -325,6 +325,7 @@ public final class ActionReports {
     SpellAbility resolving;
     final List<Move> moves = new ArrayList<>();
     private final java.util.Set<Player> shuffled = new java.util.HashSet<>();
+    final Shuffled mixed;
     private int scryTop = -1;
     private int scryBottom;
     private int surveilKept = -1;
@@ -389,6 +390,7 @@ public final class ActionReports {
     public final ReportReader reportReader = new ReportReader(this);
 
     public ActionReports(Game game, java.util.concurrent.atomic.AtomicLong keys) {
+        this.mixed = new Shuffled(game);
         this.game = game;
         this.keys = keys;
     }
@@ -410,6 +412,7 @@ public final class ActionReports {
                     lastTop = top;
                 }
             }
+            mixed.on(event);
             if (event instanceof forge.game.event.GameEventCardChangeZone moved) {
                 reportReader.noteUnseen(moved);
                 noteResolving();
@@ -456,9 +459,17 @@ public final class ActionReports {
             } else if (event instanceof forge.game.event.GameEventSpellResolved resolved) {
                 // A change-targets effect: whose target moved.
                 targetWatch.retargeted(Copies.resolved(game, resolved));
-                // A spell that fizzled did nothing: that is its report.
-                if (!(resolved.hasFizzled() && targetWatch.fizzled(resolved))) {
+                // A spell that fizzled did nothing: that is its report. An
+                // ability that did nothing has none: nobody searched or looked.
+                if (!resolved.hasFizzled()) {
                     finish();
+                } else if (!targetWatch.fizzled(resolved)) {
+                    SpellAbility did = Copies.resolved(game, resolved);
+                    if (did != null && !did.isSpell()) {
+                        reset();
+                    } else {
+                        finish();
+                    }
                 }
                 targetWatch.noteTargets();
                 // What resolved now (after its report): its own
@@ -600,6 +611,7 @@ public final class ActionReports {
         revealedHere = false;
         moves.clear();
         shuffled.clear();
+        mixed.clear();
         scryTop = -1;
         scryBottom = 0;
         surveilKept = -1;
@@ -861,10 +873,6 @@ public final class ActionReports {
             // Put back together: each is "on top" (or "on the bottom", or
             // shuffled in), wherever in the pile, as the ability says.
             String place = kind == Kind.PUT_BACK ? putBack : reportReader.whereIs(move.cardId(), mine);
-            // Bounced into a library that was then shuffled (Chaos Warp).
-            if (kind == Kind.BOUNCE && place != null && move.to() == ZoneType.Library && shuffled.contains(move.owner())) {
-                place = "shuffled";
-            }
             where.put(move.cardId(), place);
         }
         int drew = 0;

@@ -147,4 +147,14 @@ class LifeChangesTest {
         life.lives(1, 20, 18, null, null, false);
         is(changes(life).get(0).getAsJsonObject(), 1, "loss", 2, null);
     }
+
+    @Test
+    void damageThatTookNoLifeIsForgottenByTheNextStep() {
+        // Platinum Emperion: the hit takes no life; a life paid later is no damage.
+        LifeChanges life = new LifeChanges();
+        life.damaged(2, "card:9", 3, false, true);
+        life.stepBegan();
+        life.lives(2, 20, 18, null, null, false);
+        is(changes(life).get(0).getAsJsonObject(), 2, "loss", 2, null);
+    }
 }

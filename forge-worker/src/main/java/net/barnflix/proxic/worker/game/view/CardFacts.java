@@ -321,7 +321,10 @@ public final class CardFacts {
         // PaperToken (TokenInfo.getProtoType -> CardFactory.getCard),
         // so it gets the token edition's code and collector number;
         // only a card with no edition gets none.
-        forge.item.IPaperCard paper = card.getPaperCard();
+        // A copy of a face-down creature is itself face up, with no name; Forge
+        // builds it from the real card, whose printing would give it away.
+        boolean nameless = !view.isFaceDown() && (name == null || name.isEmpty());
+        forge.item.IPaperCard paper = nameless ? null : card.getPaperCard();
         if (paper != null && paper.getEdition() != null && !paper.getEdition().isEmpty()) {
             entry.addProperty("printing", paper.getEdition() + "/" + paper.getCollectorNumber());
         }

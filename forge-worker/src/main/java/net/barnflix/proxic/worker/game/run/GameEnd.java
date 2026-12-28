@@ -114,14 +114,10 @@ public final class GameEnd {
                     entries.add(stackEntryWords(sa));
                 }
             }
-            String asked = null;
-            com.google.gson.JsonObject about = gameHost.questionFacts.subject;
-            if (about != null && about.has("name")) {
-                asked = about.get("name").getAsString();
-            }
             return whereWords(phase.getTurn(),
                     phase.getPlayerTurn() == null ? null : phase.getPlayerTurn().getName(),
-                    String.valueOf(phase.getPhase()), entries, stack.isResolving(), asked);
+                    String.valueOf(phase.getPhase()), entries, stack.isResolving(),
+                    gameHost.questionFacts.lastAskedAbout);
         } catch (RuntimeException e) {
             // A description must never hide the failure it describes.
             return " (where: unknown)";

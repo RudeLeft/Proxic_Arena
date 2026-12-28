@@ -329,7 +329,15 @@ public final class BoardSender {
         // "Bob drew a card"): kept while nobody watches, so the first
         // spectator gets the game's log so far with the public view.
         com.google.gson.JsonArray publicLines = logLines.get(GameHost.PUBLIC_SEAT);
+        java.util.Set<String> outOfSight = new java.util.HashSet<>();
+        for (Moves.Move move : moved) {
+            if (WireIds.hidden(GameHost.PUBLIC_SEAT, move.to(), move.toSeat())) {
+                outOfSight.add("card:" + move.card());
+            }
+        }
         synchronized (publicBacklog) {
+            // Back in sight later, it is another card to whoever starts watching.
+            PlayLog.forgetIds(publicBacklog, outOfSight);
             if (publicLines != null) {
                 publicLines.forEach(publicBacklog::addLast);
             }

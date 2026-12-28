@@ -645,7 +645,7 @@ jobs:
               attachments printings face-down costs results \
               tracked-state text-effects coin-flip board-data concede mana-cost \
               library-order bottom-order search-words mana-pool mulligan unreachable dice unset \
-              take-backs trigger-costs land-mana spectator moves thrown-away mana-balls               play-log pay-picks seen-hands seen-worlds game-choices life-changes pt-changes copies survivors wipes polish spent marks players piles anywhere game-flow top-goes-home spell-choices survive-rows didnt-happen turn-ends known-top always-choose stack-rests no-target quiet-reports soulbond card-owner semantic-choices moments trample-walkers player-sigils states battlefield-deal rooms-and-words cost-forms \
+              take-backs trigger-costs land-mana spectator moves thrown-away mana-balls               play-log pay-picks seen-hands seen-worlds game-choices life-changes pt-changes copies survivors wipes polish spent marks players piles anywhere game-flow top-goes-home spell-choices survive-rows didnt-happen turn-ends known-top hidden-places always-choose stack-rests no-target quiet-reports soulbond card-owner semantic-choices moments trample-walkers player-sigils states battlefield-deal rooms-and-words cost-forms \
               groups-1 groups-2 groups-3 groups-4 groups-5 worked-cards deep-dive-3 found-nothing sideboard stickers \
               one-move-1 one-move-2 one-move-3 one-move-4 votes-and-kill \
             | python3 -I ci/tests/lab-shard.py "$shard" 4 \

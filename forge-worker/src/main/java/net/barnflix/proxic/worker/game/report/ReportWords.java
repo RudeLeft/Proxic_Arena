@@ -431,6 +431,7 @@ public final class ReportWords {
                 case "exile" -> EXILED;
                 case "top" -> "on top of " + w.whose(move.owner()) + " library";
                 case "bottom" -> "on the bottom of " + w.whose(move.owner()) + " library";
+                case "shuffled" -> SHUFFLED + "into " + w.whose(move.owner()) + " library";
                 default -> "into " + w.whose(move.owner()) + " library";
             };
             Card card = r.cards.get(move.cardId());
@@ -447,20 +448,32 @@ public final class ReportWords {
     /** The place a card "went" that is an exile: said as the verb "exiled", with no place after it. */
     static final String EXILED = "\u0000exiled";
 
+    /** Opens the place of a card shuffled in: said as the verb "shuffled", the place after it. */
+    static final String SHUFFLED = "\u0000shuffled ";
+
     /**
      * "Bob returned Grizzly Bears to their hand and
      * exiled Lightning Bolt." A place unknown is no place ("returned
-     * Grizzly Bears."), never "somewhere"; into exile is "exiled".
+     * Grizzly Bears."), never "somewhere"; into exile is "exiled", and mixed
+     * into a library is "shuffled" (Feldon's Cane).
      */
     static String returnedWords(String who, List<Went> went) {
         List<Went> back = new ArrayList<>();
         List<Went> exiled = new ArrayList<>();
+        List<Went> shuffled = new ArrayList<>();
         for (Went one : went) {
-            (EXILED.equals(one.place()) ? exiled : back).add(one);
+            if (one.place() != null && one.place().startsWith(SHUFFLED)) {
+                shuffled.add(new Went(one.name(), one.place().substring(SHUFFLED.length()), false));
+            } else {
+                (EXILED.equals(one.place()) ? exiled : back).add(one);
+            }
         }
         List<String> verbs = new ArrayList<>();
         if (!back.isEmpty()) {
             verbs.add("returned " + objects(back, false));
+        }
+        if (!shuffled.isEmpty()) {
+            verbs.add("shuffled " + objects(shuffled, false));
         }
         if (!exiled.isEmpty()) {
             List<Went> bare = exiled.stream().map(one -> new Went(one.name(), null, false)).toList();
@@ -711,7 +724,7 @@ public final class ReportWords {
             case "graveyard" -> whose + " graveyard";
             case "battlefield" -> "play";
             case "exile" -> "exile";
-            case "top", "bottom", "library" -> whose + " library";
+            case "top", "bottom", "library", "shuffled" -> whose + " library";
             default -> place;
         };
     }

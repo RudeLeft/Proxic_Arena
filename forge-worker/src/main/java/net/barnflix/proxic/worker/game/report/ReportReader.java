@@ -109,13 +109,17 @@ public final class ReportReader {
         }
         ZoneType zone = card.getZone().getZoneType();
         if (zone == ZoneType.Library) {
+            if (reports.mixed.holds(id)) {
+                return "shuffled";
+            }
             List<Card> library = new ArrayList<>(card.getZone().getCards());
             int at = library.indexOf(card);
             if (library.subList(0, at).stream()
                     .allMatch(above -> with.stream().anyMatch(move -> move.cardId() == above.getId()))) {
                 return "top";
             }
-            return at == library.size() - 1 || at > library.size() / 2 ? "bottom" : "library";
+            return library.subList(at + 1, library.size()).stream()
+                    .allMatch(below -> with.stream().anyMatch(move -> move.cardId() == below.getId())) ? "bottom" : "library";
         }
         return switch (zone) {
             case Hand -> "hand";
@@ -413,8 +417,13 @@ public final class ReportReader {
                 wasPublic = card != null;
                 to = null;
             }
+            // A card of the reader's own library that somebody else looked at
+            // and left there (Jace, the Mind Sculptor) is not the reader's to
+            // know, unless it was also revealed to them.
+            boolean lookedAtByAnother = move.from() == ZoneType.Library && inLibrary(to)
+                    && reader != report.actor && reader != report.chooser;
             boolean visible = card != null
-                    && (move.owner() == reader || publicZone(to) || wasPublic || revealedTo.test(move.cardId()));
+                    && ((move.owner() == reader && !lookedAtByAnother) || publicZone(to) || wasPublic || revealedTo.test(move.cardId()));
             // What another player found for this reader, only where the reader
             // sees it now: a public place face up, or their own hand.
             if (report.kind == ActionReports.Kind.SEARCHED_FOR) {
@@ -475,6 +484,10 @@ public final class ReportReader {
             once.said = ReportWords.sentence(report, w, named, hidden, visibleIds);
         }
         return once;
+    }
+
+    private static boolean inLibrary(String to) {
+        return "top".equals(to) || "bottom".equals(to) || "library".equals(to) || "shuffled".equals(to);
     }
 
     static boolean publicZone(String to) {

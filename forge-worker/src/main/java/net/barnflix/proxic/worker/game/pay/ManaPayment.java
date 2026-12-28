@@ -246,6 +246,8 @@ public final class ManaPayment {
             if (source == null) {
                 return false;
             }
+            boolean wasTapped = source.isTapped();
+            int hadMana = player.getManaPool().totalMana();
             Tapped made = activate(source, toPay, paidFor, payment);
             if (made == null) {
                 // The player declined which ability, or Forge would
@@ -258,9 +260,13 @@ public final class ManaPayment {
             }
             tapped.add(made);
 
-            // An ability really activated: did it change anything?
+            // An ability really activated: did it change anything? Mana made
+            // that cannot pay (Contamination turned it black) did: its
+            // permanent is tapped, so this ends by itself.
             String nowRemaining = toPay.toString();
-            stalled = nowRemaining.equals(lastRemaining) ? stalled + 1 : 0;
+            boolean nothingHappened = nowRemaining.equals(lastRemaining) && source.isTapped() == wasTapped
+                    && player.getManaPool().totalMana() == hadMana;
+            stalled = nothingHappened ? stalled + 1 : 0;
             lastRemaining = nowRemaining;
             if (stalled >= MAX_STALLED_ROUNDS) {
                 host.gameEnd.failRunaway(
@@ -269,10 +275,9 @@ public final class ManaPayment {
                 throw new IllegalStateException("mana payment is not progressing");
             }
         }
-        if (lifeToLose > 0) {
-            player.payLife(lifeToLose, paidFor, effect);
-        }
-        return true;
+        // The life is paid last. A source that cost life meanwhile (Mana
+        // Confluence) can leave too little: then the cost is not paid.
+        return lifeToLose == 0 || player.payLife(lifeToLose, paidFor, effect);
     }
 
     /** K'rrik, Son of Yawgmoth: 2 life for a {B} in a cost (Forge's keyword for it). */
@@ -326,19 +331,30 @@ public final class ManaPayment {
      * a Dark Ritual's -- was never offered: a spell Forge called affordable
      * then cancelled itself once every permanent was tapped.
      * Forge's own human input spends it when the player clicks the pool;
-     * this is that click, offered. Forge decides whether the mana may pay
-     * (restrictions, `isAnyPartPayableWith`), as for permanents.
+     * this is that click, offered. Forge decides whether the mana may pay:
+     * its kind, and what it may be spent on (Mishra's Workshop).
      */
     private LinkedHashMap<String, Byte> usableFloating(ManaCostBeingPaid toPay, SpellAbility paidFor) {
         LinkedHashMap<String, Byte> out = new LinkedHashMap<>();
         forge.game.mana.ManaPool pool = player.getManaPool();
         for (int i = 0; i < POOL_KINDS.length; i++) {
             byte kind = POOL_KINDS[i];
-            if (pool.getAmountOfColor(kind) > 0 && toPay.isAnyPartPayableWith(kind, pool)) {
+            if (toPay.isAnyPartPayableWith(kind, pool) && maySpend(pool, kind, paidFor)) {
                 out.put(POOL + POOL_LETTERS.charAt(i), kind);
             }
         }
         return out;
+    }
+
+    /** Whether some floating mana of this kind may be spent on [paidFor] (ManaPool.tryPayCostWithColor's own tests). */
+    private static boolean maySpend(forge.game.mana.ManaPool pool, byte kind, SpellAbility paidFor) {
+        for (forge.game.mana.Mana mana : pool) {
+            if (mana.getColor() == kind && mana.meetsManaRestrictions(paidFor)
+                    && paidFor.allowsPayingWithShard(mana.getSourceCard(), kind)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** What the remaining cost will accept, including the pool. */
@@ -392,7 +408,7 @@ public final class ManaPayment {
      * call, so it runs directly rather than through
      * `game.getAction().invoke` — Forge's own input (InputPayMana)
      * goes through it to get from the UI thread onto the game
-     * thread, and there is no UI thread here. True when an ability was really activated; false
+     * thread, and there is no UI thread here. Returns what was tapped, or null
      * when nothing was.
      */
     private Tapped activate(Card card, ManaCostBeingPaid toPay, SpellAbility paidFor, Payments.Payment payment)

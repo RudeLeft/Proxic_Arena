@@ -115,11 +115,14 @@ public final class Causes {
 
     private final Game game;
 
+    private final Shuffled mixed;
+
     /** Who did what, with this reveal's numbering. */
     private final ActionReports actions;
 
     public Causes(Game game) {
         this.game = game;
+        this.mixed = new Shuffled(game);
         this.actions = new ActionReports(game, revealKeys);
     }
 
@@ -140,6 +143,11 @@ public final class Causes {
     public final class Listener {
         @com.google.common.eventbus.Subscribe
         public void on(forge.game.event.GameEvent event) {
+            mixed.on(event);
+            if (event instanceof forge.game.event.GameEventCardChangeZone moved && moved.card() != null
+                    && moved.from() != null && moved.from().zoneType() == forge.game.zone.ZoneType.Battlefield) {
+                forgetCounters(moved.card().getId());
+            }
             if (event instanceof forge.game.event.GameEventCardCounters counted
                     && counted.newValue() > counted.oldValue()) {
                 noteCounter(counted);
@@ -284,6 +292,14 @@ public final class Causes {
                 }
             }
         });
+    }
+
+    /** It left the battlefield: its counters are gone, unless it keeps them (Skullbriar). */
+    private void forgetCounters(int id) {
+        Card now = game.findById(id);
+        if (now == null || now.getCounters().isEmpty()) {
+            counterFrom.remove(id);
+        }
     }
 
     /** Where this card's counters came from, oldest first; null when unknown. */
@@ -666,6 +682,14 @@ public final class Causes {
 
     /** The revealing effect finished: where each card went is now fixed. */
     private void settleReveals() {
+        try {
+            settleEach();
+        } finally {
+            mixed.clear();
+        }
+    }
+
+    private void settleEach() {
         for (Reveal reveal : reveals.values()) {
             if (reveal.settled == null) {
                 java.util.Map<Integer, String> where = new java.util.HashMap<>();
@@ -690,6 +714,9 @@ public final class Causes {
         }
         ZoneType zone = card.getZone().getZoneType();
         if (zone == ZoneType.Library) {
+            if (mixed.holds(id)) {
+                return "shuffled";
+            }
             java.util.List<Card> library = new java.util.ArrayList<>(card.getZone().getCards());
             int at = library.indexOf(card);
             boolean belowAllRevealed = library.subList(at + 1, library.size()).stream()

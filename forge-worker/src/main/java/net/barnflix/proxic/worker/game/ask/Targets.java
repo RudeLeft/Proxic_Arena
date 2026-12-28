@@ -146,7 +146,8 @@ public final class Targets {
         String text = description.trim();
         // The condition goes: "When ..., ", "Whenever ..., ", "At ..., ".
         if (text.matches("(?s)^(When|Whenever|At)\\b.*")) {
-            int comma = text.indexOf(", ");
+            // Not a comma inside the card's own name ("Ambergris, Citadel Agent").
+            int comma = text.replace(name, "~".repeat(name.length())).indexOf(", ");
             if (comma < 0) {
                 return "";
             }
@@ -948,7 +949,9 @@ public final class Targets {
                 id = id + ":" + n; // the same object in two places of one spell
             }
             String name = it instanceof forge.game.card.Card card
-                    ? CardNames.nameFor(card, player.getView()) : String.valueOf(it);
+                    ? CardNames.nameFor(card, player.getView())
+                    : it instanceof SpellAbility aimedAt && aimedAt.getHostCard() != null
+                    ? CardNames.nameFor(aimedAt.getHostCard(), player.getView()) : String.valueOf(it);
             String spell = allTargets.get(n).getLeft().getSourceCard() == null ? "the spell"
                     : allTargets.get(n).getLeft().getSourceCard().getName();
             byId.put(id, n);

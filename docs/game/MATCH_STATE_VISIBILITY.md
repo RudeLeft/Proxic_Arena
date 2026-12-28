@@ -118,7 +118,9 @@ report's link, a move) loses its id. A face-down card turned face up keeps its n
 
 Otherwise a library card is named only where Forge shows it to one player: the options of a search or a scry (sent only to the
 player asked), a reveal tray, and an `action` report, which names a card going to a library only to a reader who owns it or
-saw it revealed. A searched card is followed by id from the library to its destination.
+saw it revealed. A card of your own library that the other player looked at and left there (Jace, the Mind Sculptor) is a
+plain back to you. A card a shuffle mixed in is said to be "shuffled" in, never on top or on the bottom. A searched card is
+followed by id from the library to its destination. Check: `scripts/lab/check-hidden-places.py`.
 
 ## Reveals and reports
 

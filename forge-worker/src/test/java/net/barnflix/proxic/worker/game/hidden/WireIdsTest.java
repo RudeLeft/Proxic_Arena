@@ -115,4 +115,14 @@ class WireIdsTest {
         assertEquals("target:card:61", wires.answer(2, "target:card:61", Map.of()));
         assertTrue(ask.toString().contains("card:61"), "the worker's own question is untouched");
     }
+
+    @Test
+    void aPlayersNameIsNeverTakenForACard() {
+        faceDown();
+        JsonObject board = obj("{\"players\":[{\"name\":\"card:61\"}],\"battlefield\":[{\"id\":\"card:61\"}]}");
+        wires.board(1, board);
+        assertEquals("card:61", board.getAsJsonArray("players").get(0).getAsJsonObject().get("name").getAsString());
+        assertEquals("card:" + WireIds.FIRST,
+                board.getAsJsonArray("battlefield").get(0).getAsJsonObject().get("id").getAsString());
+    }
 }

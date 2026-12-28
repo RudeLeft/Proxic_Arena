@@ -39,13 +39,16 @@ final class CastLines {
         Card land = log.find(played.land());
         int id = played.land().getId();
         // Forge moves the land, then says it was played: the move's line goes.
-        for (int i = log.pending.size() - 1; i >= 0 && i >= log.pending.size() - 4; i--) {
+        boolean moved = false;
+        for (int i = log.pending.size() - 1; i >= 0 && i >= log.pending.size() - 4 && !moved; i--) {
             if (("move:hand-battlefield:" + id).equals(log.pending.get(i).key)) {
                 log.pending.remove(i);
-                break;
+                moved = true;
             }
         }
-        log.landsPlayed.add(id);
+        if (!moved) {
+            log.landsPlayed.add(id);
+        }
         int who = log.seat(played.player());
         PlayLog.Fact fact = log.fact("land");
         log.addCard(fact, land, played.land());
@@ -168,24 +171,9 @@ final class CastLines {
         boolean down = source.isFaceDown();
         PlayLog.Fact fact = log.fact("death");
         log.addCard(fact, source, null);
-        // The report window's reason: one target or
-        // many, gone or no longer allowed (ReportWords#fizzleWhy).
-        int aimed = 0;
-        boolean gone = true;
-        for (forge.game.spellability.SpellAbility part = sa; part != null; part = part.getSubAbility()) {
-            if (part.getTargets() == null) {
-                continue;
-            }
-            aimed += part.getTargets().size();
-            for (Card target : part.getTargets().getTargetCards()) {
-                Card now = log.game.findById(target.getId());
-                gone &= now == null || now.getZone() == null || !now.equalsWithGameTimestamp(target);
-            }
-            if (part.getTargets().getTargetPlayers().iterator().hasNext()) {
-                gone = false;
-            }
-        }
-        String why = ReportWords.fizzleWhy(gone || aimed == 0, aimed > 1);
+        // The report window's own reason.
+        String kept = log.whyFizzled.apply(sa);
+        String why = kept == null ? ReportWords.fizzleWhy(true, false) : kept;
         fact.phrase = (s, items) -> {
             JsonArray out = new JsonArray();
             out.add(PlayLog.player(by));

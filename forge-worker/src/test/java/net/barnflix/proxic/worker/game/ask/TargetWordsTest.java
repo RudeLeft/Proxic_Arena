@@ -53,4 +53,11 @@ class TargetWordsTest {
     void forgeStillHasTheCostTest() {
         assertNotNull(CanPay.COST_APPLIES);
     }
+
+    @Test
+    void aCommaInsideTheCardsOwnNameEndsNoCondition() {
+        assertEquals("Krark, the Thumbless deals 1 damage to any target.",
+                Targets.triggerEffect("Whenever Krark, the Thumbless attacks, CARDNAME deals 1 damage to any target.",
+                        "Krark, the Thumbless"));
+    }
 }

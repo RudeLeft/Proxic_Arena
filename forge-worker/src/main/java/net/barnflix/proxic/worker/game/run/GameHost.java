@@ -230,6 +230,7 @@ public final class GameHost {
         created.subscribeToEvents(new States.Listener(created));
         // The play log, written per seat from what each may see.
         PlayLog log = new PlayLog(created, player -> seatOf.get(player.getOriginalLobbyPlayer()));
+        log.whyFizzled(causes.actions().targetWatch::whyFizzled);
         this.playLog = log;
         created.subscribeToEvents(log.new Listener());
         // TEST ONLY -- the Mechanics Lab's deal (LabDeal). Subscribed only
@@ -986,6 +987,8 @@ public final class GameHost {
         questionFacts.unavailable = java.util.Map.of();
         questionFacts.notNow = java.util.Map.of();
         questionFacts.owing = null;
+        questionFacts.lastAskedAbout = questionFacts.subject != null && questionFacts.subject.has("name")
+                ? questionFacts.subject.get("name").getAsString() : null;
         questionFacts.subject = null;
         questionFacts.subjectAbility = null;
         questionFacts.picking = null;

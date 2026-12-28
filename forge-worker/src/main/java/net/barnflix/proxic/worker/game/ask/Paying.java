@@ -434,6 +434,20 @@ final class Paying {
                 "Delve: exile cards from your graveyard, each paying {1}.", CostPicks.EXILE));
     }
 
+    /** Whether tapping [card] would pay some part of what is still owed. */
+    private static boolean paysSome(forge.game.mana.ManaCostBeingPaid owed, forge.game.card.Card card, boolean artifacts) {
+        if (artifacts || card.getColor().isColorless()) {
+            return new forge.game.mana.ManaCostBeingPaid(owed)
+                    .payManaViaConvoke(forge.card.mana.ManaCostShard.COLORLESS.getColorMask()) != null;
+        }
+        for (forge.card.MagicColor.Color colour : card.getColor()) {
+            if (new forge.game.mana.ManaCostBeingPaid(owed).payManaViaConvoke(colour.getColorMask()) != null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * Convoke and Improvise.
      *
@@ -443,8 +457,8 @@ final class Paying {
      * pays is Forge's ManaCostBeingPaid: an artifact -- or anything
      * tapped for Waterbend -- pays generic; a creature pays a
      * colour it has, and only a creature that could pay more than one
-     * remaining colour asks which. A tap that cannot pay anything still
-     * owed is not offered again.
+     * remaining colour asks which. A permanent that cannot pay anything
+     * still owed is not offered.
      */
     public java.util.Map<forge.game.card.Card, forge.card.mana.ManaCostShard> chooseCardsForConvokeOrImprovise(
             SpellAbility sa,
@@ -474,9 +488,15 @@ final class Paying {
             java.util.LinkedHashMap<String, forge.game.card.Card> byId = new java.util.LinkedHashMap<>();
             java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
             for (forge.game.card.Card card : left) {
+                if (!paysSome(remaining, card, artifacts)) {
+                    continue;
+                }
                 String id = "card:" + card.getId();
                 byId.put(id, card);
                 labels.put(id, CardNames.nameFor(card, player.getView()));
+            }
+            if (byId.isEmpty()) {
+                break;
             }
             String choice;
             java.util.List<String> pickedIds = new java.util.ArrayList<>();

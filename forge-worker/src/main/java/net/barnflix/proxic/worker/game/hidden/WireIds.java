@@ -339,6 +339,9 @@ public final class WireIds {
             }
             for (String key : new ArrayList<>(object.keySet())) {
                 JsonElement value = object.get(key);
+                if ("name".equals(key) && isText(value)) {
+                    continue; // a player may be called "card:48": a name is never an id
+                }
                 if (isText(value)) {
                     String said = value.getAsString();
                     String plain = exchange(said, mine);

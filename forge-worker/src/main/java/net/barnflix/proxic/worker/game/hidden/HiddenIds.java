@@ -278,6 +278,9 @@ public final class HiddenIds {
             if (value == null) {
                 continue; // gone with its move's card (WITH_CARD)
             }
+            if ("name".equals(name) && value.isJsonPrimitive()) {
+                continue; // a player may be called "card:48": a name is never an id
+            }
             if (dropped(value, drop)) {
                 object.remove(name);
                 removed++;
