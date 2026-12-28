@@ -1,0 +1,89 @@
+# Backing up and restoring the server (Unraid)
+
+What to keep, how to copy it, and how to put it back on the **same** PostgreSQL version. A new major version of
+PostgreSQL is a different job: `POSTGRES_18_UPGRADE.md`.
+
+The database steps below were rehearsed on 2026-12-28 with a test server's database (a 244 MB dump of 42 tables):
+restored into a new, empty PostgreSQL 18.7, every table came back identical. They have not been run on the live server.
+
+## What to keep
+
+| What | Where | Why |
+|---|---|---|
+| The database | PostgreSQL's own dump, below | Accounts, decks, results, the Hall, chat, Admin's record |
+| The files | `/mnt/user/appdata/proxic_arena/v2/data` | Pictures of the decks, avatars, reports. The card pictures are most of its size (about 42 GB) |
+| The settings | `/mnt/user/appdata/proxic_arena/src/.env` | The server's secrets. Keep the copy as private as the file |
+
+The Appdata Backup plugin copies all three when it backs up `proxic_arena`. A copy of the database's folder is only
+whole if the database was stopped while it was copied, so a dump beside it is the safer copy.
+
+## Make a backup
+
+Nothing stops for this. In the Unraid terminal:
+
+```bash
+mkdir -p /mnt/user/appdata/proxic_arena/backups
+cd /mnt/user/appdata/proxic_arena/src
+f=/mnt/user/appdata/proxic_arena/backups/proxic-$(date +%F-%H%M).sql
+docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > "$f" && echo DUMP-OK
+ls -lh "$f"
+tail -n 6 "$f"
+```
+
+You should see `DUMP-OK`, a size that is not zero, and `-- PostgreSQL database dump complete` among the last lines. A
+dump cut short never has that line. Copy the file off the server too: a backup on the same disk is lost with it.
+
+## Restore it
+
+The site is down while this runs. What happened after the backup was made is lost. Nothing here deletes the database
+you have: it is moved aside, and is the way back.
+
+1. **Stop everything.** Never add `-v`.
+
+   ```bash
+   cd /mnt/user/appdata/proxic_arena/src
+   docker compose down
+   ```
+
+2. **Move the database aside** and make an empty folder for the new one:
+
+   ```bash
+   cd /mnt/user/appdata/proxic_arena/v2
+   mv postgres postgres-before-restore
+   mkdir postgres
+   ```
+
+3. **Start the database alone.** Repeat the second command until it says `(healthy)`:
+
+   ```bash
+   cd /mnt/user/appdata/proxic_arena/src
+   docker compose up -d postgres
+   docker compose ps
+   ```
+
+4. **Read the backup in.** Put its file name in the first line:
+
+   ```bash
+   f=/mnt/user/appdata/proxic_arena/backups/<the backup>.sql
+   docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -q' < "$f" && echo RESTORE-OK
+   ```
+
+   You should see `RESTORE-OK` and no `ERROR` line. With an `ERROR`, stop and go back (below).
+
+5. **The files, only if they are lost or damaged too.** Move `v2/data` aside the same way and copy the saved folder in
+   its place. The server sets the folder's owner itself when it starts.
+
+6. **Start everything** and check it as in `UPDATING.md`, "Confirming an update landed":
+
+   ```bash
+   docker compose up -d
+   docker compose ps
+   ```
+
+   Sign in, and look at a deck and the Hall. A backup made by an older release is brought up to date by itself at the
+   start (`flyway applied=N` in the log).
+
+**To go back** to the database you had: `docker compose down`, rename the new `postgres` folder to something else,
+rename `postgres-before-restore` to `postgres`, and `docker compose up -d`.
+
+Delete `postgres-before-restore` only when the restored site has been right for a while.

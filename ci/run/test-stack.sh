@@ -1,26 +1,27 @@
 #!/usr/bin/env bash
-# One way to start a test stack, on GitHub and on this PC (the owner's choice: docs/build-and-test/TESTING.md T9). The same compose file (docker-compose.ci.yml), the
+# One way to start a test stack, on GitHub and on this PC (the owner's choice;
+# docs/build-and-test/TESTING.md T9). The same compose file (docker-compose.ci.yml), the
 # same settings, the same health wait and the same test accounts: a test then fails
 # in both places or in neither. Run from the project folder:
 #
-#bash ci/run/test-stack.sh ci                     a GitHub machine: the candidate image
-#   (PROXIC_CI_IMAGE, already pulled), port
+#   bash ci/run/test-stack.sh ci                     a GitHub machine: the candidate image
+#                                                (PROXIC_CI_IMAGE, already pulled), port
 #                                                8080, project proxic-arena-ci
-#                                                bash ci/run/test-stack.sh <letter> [--no-build]  this PC, stacks b-z: port 8080 + n (b is
-#   8081), project proxic-arena-<letter>; the
+#   bash ci/run/test-stack.sh <letter> [--no-build]  this PC, stacks b-z: port 8080 + n (b is
+#                                                8081), project proxic-arena-<letter>; the
 #                                                working tree's image is built first
 #                                                (proxic-arena-local:<port>) unless
 #                                                --no-build (ci/run/preflight.mjs builds once
 #                                                and tags it for every stack)
 #
-#Stack A (the project proxic-arena on 8080, docker-compose.local.yml) is the owner's
+# Stack A (the project proxic-arena on 8080, docker-compose.local.yml) is the owner's
 # and is never started, stopped or rebuilt here. A local stack reads the database's
 # settings from the root .env, passed unread (COMPOSE_ENV_FILES=<root .env>); a GitHub
 # machine writes a throwaway one. Then point a run at it:
 #
-#PROXIC_E2E_URL=http://127.0.0.1:8081 PROXIC_E2E_CONTAINER=proxic-arena-b-arena-server-1 ...
+#   PROXIC_E2E_URL=http://127.0.0.1:8081 PROXIC_E2E_CONTAINER=proxic-arena-b-arena-server-1 ...
 #
-#Any setting docker-compose.ci.yml takes from the shell (for example
+# Any setting docker-compose.ci.yml takes from the shell (for example
 # PROXIC_TEST_TIMING=true for the measuring kit) may be named when starting a local stack.
 set -euo pipefail
 # Git Bash on Windows would turn /app/bin/... into a Windows path.

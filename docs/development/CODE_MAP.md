@@ -18,3 +18,20 @@ README's folder layout names the folders. These are the rules for putting someth
 - A comment gives the reason itself, never the number of an old paper. Where the reason is that the owner chose it, it
   says "the owner's choice".
 - A test file is named by what it tests.
+
+## A new kind of question in a game
+
+Forge asks, the worker puts it into words, the server passes it on, the page shows it. The owner approves the look on a
+canvas first. In order:
+
+1. **Worker:** the answer to Forge's call in `forge-worker/.../worker/game/ask` (how questions work:
+   `docs/architecture/MATCH_ACTION_MODEL.md`, "Questions Forge may ask"), and its row in `forge-questions.tsv`, which
+   the build checks.
+2. **Server:** a new field on an option goes in `DecisionOption` (`match/worker/MatchProtocol.kt`) as well: a field it
+   does not know is dropped without a word.
+3. **Page:** read it in `match/readDecision.ts`, word it in `match/questionWords.ts`, and show it with a click on the
+   board where a click can do; otherwise with one of the window frames (`FRAMES` in
+   `battlefield/windows/GameWindow.tsx`, AGENTS UI-016), with an entry in the component catalog.
+4. **Hidden cards:** check who may see what the question names (`docs/game/MATCH_STATE_VISIBILITY.md`).
+5. **Proof:** a Mechanics Lab game in `scripts/lab`, a browser test, a row in `docs/register/RULES_FIDELITY.md`, and
+   `docs/game/RULES_COVERAGE.md` if Arena ever answers by itself.

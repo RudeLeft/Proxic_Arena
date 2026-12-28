@@ -239,7 +239,8 @@ stack came back unattended with the database and Forge ready.
 
 The data lives under `appdata` so Unraid's backup routines and the
 Appdata Backup plugin find it. Named Docker volumes would work and
-would be invisible to all of it.
+would be invisible to all of it. Making and restoring a backup:
+`BACKUP_AND_RESTORE.md`.
 
 Unraid's compose tooling writes small `name` and `project_name` files into
 appdata subdirectories. They do no harm there: PostgreSQL 18 makes its own

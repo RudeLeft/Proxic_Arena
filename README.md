@@ -140,6 +140,12 @@ green push to main moves `main` instead.
   want the worker to do anything** (see below)
 - **Python 3** (for the Mechanics Lab checks in `scripts/`, not for a
   build)
+- For the tests and releases, not for a build: **Bash** (Git Bash on
+  Windows) for `ci/run/`, **Microsoft Edge** for the browser tests
+  (`PROXIC_E2E_CHANNEL=chrome` uses Chrome), libwebp's **`dwebp`** on the
+  `PATH` for the server's deck tests (they skip without it), and the
+  **GitHub CLI** (`gh`), signed in, for `ci/run/test-first.mjs` and
+  `scripts/upkeep/release.py`
 
 Nothing else. If a build needs something not listed here, that is a
 bug in this README.
@@ -213,7 +219,16 @@ port, and named volumes for both.
 
 The override is what publishes the port. `docker compose up` on its
 own publishes **nothing**, so the safe configuration is the default
-rather than the one you have to remember. Live, the
+rather than the one you have to remember.
+
+A new server has no accounts, and every page needs one. Make the first,
+an administrator; it asks for the password twice:
+
+```bash
+docker compose exec arena-server /app/bin/arena-admin create you@example.com --name You --admin
+```
+
+Live, the
 Unraid file publishes host port 8765 for the tunnel, which runs outside
 the stack (see "Cloudflare Tunnel deployment" below).
 
@@ -255,6 +270,20 @@ The database tests start a throwaway PostgreSQL through
 Testcontainers, so they never touch development data. The browser
 tests run against whatever `PROXIC_E2E_URL` points at — by default
 the production stack on 8080.
+
+**The browser tests need a test stack**, not the stack you play on: they
+sign in with test accounts and delete those accounts' decks. This builds
+one beside yours, with its accounts, on port 8081:
+
+```bash
+bash ci/run/test-stack.sh b
+node ci/tests/ci-decks.mjs     # the test decks, once
+cd frontend
+PROXIC_E2E_URL=http://127.0.0.1:8081 PROXIC_E2E_CONTAINER=proxic-arena-b-arena-server-1 npm run e2e
+```
+
+`docs/build-and-test/PREFLIGHT.md` runs the right ones for a change by
+itself, and is the usual way.
 
 Tests that cannot run **skip with a reason**; they never pass
 silently. If you see `SKIPPED: Docker is not available`, that is the
@@ -299,7 +328,8 @@ schema from scratch on next start.
 > without them Compose derives the name from the directory, both
 > files define a `postgres` service, and starting the dev stack
 > replaces the production container. On the Unraid host, restoring
-> from backup is the procedure; there is no reset.
+> from backup is the procedure (`docs/operations/BACKUP_AND_RESTORE.md`);
+> there is no reset.
 
 ## Forge version
 
@@ -412,7 +442,9 @@ docs/
   architecture/            how the app is built
   development/             binding standards: screen, capitals, fonts; where new code goes
   build-and-test/          testing standard, preflight (PREFLIGHT.md), Mechanics Lab ledger and evidence
-  operations/              Unraid install, updating, rollback, Discord setup, the PostgreSQL 18 move, software index
+  features/                the specs being worked on, and their template
+  decisions/               the owner's decisions and the canvas index
+  operations/              Unraid install, updating, rollback, backup and restore, Discord setup, the PostgreSQL 18 move, software index
     troubleshooting/       FOUNDATION, DECK_IMPORT, AUTHENTICATION, DECK_DEPOT, LOBBY, MATCH_RUNTIME
   register/                rules fidelity and discrepancies, card register, compliance matrix
   assets/                  logo, icon, brand images

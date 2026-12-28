@@ -260,10 +260,27 @@ image: ghcr.io/rudeleft/proxic_arena:<the previous commit sha>
 then **Update Stack** (`:<version>`, e.g. `:1.82.1`, works the same).
 Put `:latest` back when the fix ships.
 
+**Then switch Hold New Games off** (Admin, Server and Checks). The older
+server sees the release you left as a newer one, and within a minute it
+holds: no new room or game until the switch is off. Switched off, it stays
+off for that release until the server restarts; then switch it off again. A
+newer release holds as usual.
+
 Data is unaffected: it lives in `/mnt/user/appdata/proxic_arena/v2/`,
 not in the image. **Migrations are the exception:** rolling the code
-back does not roll a schema change back, so a release that migrated
-the database needs a word first.
+back does not roll a schema change back. Before going back, see what
+changed in the database between the two releases, on your PC:
+
+```bash
+git fetch --tags
+git diff --stat v<older> v<newer> -- server/src/main/resources/db/migration
+```
+
+Nothing listed: go back. New files listed: read them. A table or a column that
+was only added, and may be left empty, does not trouble the older server. If
+something was removed, renamed, or must now be filled in, the older server can
+fail on it: fix forward with a new release, or restore the backup made before
+the update (`BACKUP_AND_RESTORE.md`), which loses what happened since.
 
 ---
 
@@ -340,7 +357,18 @@ source: `docker-compose.local.yml` adds the build.
 ## Making a release
 
 A release tags **the exact commit CI passed**, never "whatever main is
-now" (owner's choice):
+now" (owner's choice). It needs the owner's yes, and a GitHub CLI (`gh`) signed in to the repository.
+
+**First the version commit,** the newest commit of the change:
+
+1. `VERSION`: the new number.
+2. `CHANGELOG.md`: a section at the top, `## 1.44.0 — 2026-11-05`, in plain words for the players. The GitHub
+   release carries the same text; without the section the script refuses.
+3. The latest version and its date where `AGENTS.md`, `README.md` or `ROADMAP.md` name it (`git grep` the old number).
+4. Commit with exactly this message's first line: `Version 1.44.0`. The script finds the commit by it.
+5. `node ci/run/test-first.mjs` tests it on GitHub and moves main to it when everything is green.
+
+**Then the release:**
 
 ```bash
 python3 -I scripts/upkeep/release.py 1.44.0             # says what it would do

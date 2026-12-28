@@ -451,8 +451,9 @@ UI-013).
    strength onto its exact stack spot; nothing is blank between. The countdown and its ring start when the card lands,
    never before. **No card goes see-through:** a stack card with nothing flying it in slides in solid; a stack card under
    its own flying copy switches at once; a casting card not cast from the hand rises solid from its graveyard or exile
-   tile; a card leaving the hand rises solid; a spell that resolved before it was shown glides to its owner's graveyard.
-   The stack-fade check allows no exception.
+   tile; a card leaving the hand rises solid; a spell that resolved before it was shown glides to
+   where the board says its card is, or is gone at once when the board puts it nowhere. The stack-fade check allows only
+   the exceptions it names (`ALLOWED` in `ci/look/check-stack-fades.mjs`).
 3. **Answering a stack item:** the big card floats beside the stack, never over it or its caption, with an aim line to the
    target while choosing. After landing the target wears the target pointer (item 5).
 4. **No fades, no jumps, one size:** pointing over the stack fades nothing and brings nothing forward. The big card steps

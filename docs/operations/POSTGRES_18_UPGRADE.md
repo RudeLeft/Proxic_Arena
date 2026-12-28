@@ -227,7 +227,7 @@ You should see:
 
 - `git pull` listing the changed files, ending without an error.
 - the new commit line.
-- `image: postgres:18.7-alpine@sha256:0115267a...`
+- `image: postgres:18.` and the rest of the line, as `docker-compose.yml` has it on GitHub
 - `- /mnt/user/appdata/proxic_arena/v2/postgres:/var/lib/postgresql`
   (**no** `/data` at the end).
 - `docker compose pull`: each image `Pulled`.
