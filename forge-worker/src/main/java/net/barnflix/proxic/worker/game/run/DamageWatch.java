@@ -45,7 +45,7 @@ final class DamageWatch {
                         || phase == forge.game.phase.PhaseType.COMBAT_DAMAGE
                         || phase == forge.game.phase.PhaseType.COMBAT_END;
                 if (combatStep || !damageDealt.isEmpty() || !lifeChanges.isEmpty()) {
-                    gameHost.publishSnapshots();
+                    gameHost.boardSender.publishSnapshots();
                     // Phase 10 A-13: a damage step begins -- Forge's combat as
                     // it stands now, before anyone dies, is who fights whom.
                     beginDamageStep(CombatDamage.stepOf(phase));
@@ -232,7 +232,7 @@ final class DamageWatch {
         if (step == null || combat == null || combat.getAttackers().isEmpty()) {
             return;
         }
-        java.util.Map<Player, Integer> seats = gameHost.seatsByPlayer(current);
+        java.util.Map<Player, Integer> seats = gameHost.boardSender.seatsByPlayer(current);
         com.google.gson.JsonArray fights = new com.google.gson.JsonArray();
         for (forge.game.card.Card attacker : combat.getAttackers()) {
             forge.game.GameEntity defender = combat.getDefenderByAttacker(attacker);

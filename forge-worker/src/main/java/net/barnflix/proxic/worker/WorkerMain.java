@@ -705,7 +705,7 @@ public final class WorkerMain {
                 }
                 long decisionId = request.get("decisionId").getAsLong();
                 net.barnflix.proxic.worker.game.run.GameHost.Found found =
-                        GAME.search(decisionId, request.get("seat").getAsInt(),
+                        GAME.boardSender.search(decisionId, request.get("seat").getAsInt(),
                                 request.has("query") ? request.get("query").getAsString() : "");
                 if (found == null) {
                     JsonObject no = error("SEARCH_REFUSED", "not the searchable question outstanding");
@@ -724,7 +724,7 @@ public final class WorkerMain {
                     option.addProperty("actionId", id);
                     option.addProperty("label", label);
                     // Phase 9 W-12 -- what the card costs and is.
-                    String[] facts = net.barnflix.proxic.worker.game.run.GameHost.cardFacts(label);
+                    String[] facts = net.barnflix.proxic.worker.game.run.BoardSender.cardFacts(label);
                     if (facts != null && facts[0] != null) {
                         option.addProperty("cost", facts[0]);
                     }

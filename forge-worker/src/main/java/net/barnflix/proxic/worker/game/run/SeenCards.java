@@ -56,7 +56,7 @@ public final class SeenCards {
         }
         settleSeen();
         seen.saw(seat, cardIds);
-        java.util.Map<Player, Integer> seats = gameHost.seatsByPlayer(current);
+        java.util.Map<Player, Integer> seats = gameHost.boardSender.seatsByPlayer(current);
         Player viewer = playerAt(seats, seat);
         java.util.Map<Integer, java.util.List<SeenHands.Shown>> byOwner = new java.util.LinkedHashMap<>();
         for (int id : cardIds) {
@@ -130,7 +130,7 @@ public final class SeenCards {
         if (current == null) {
             return;
         }
-        java.util.Map<Player, Integer> seats = gameHost.seatsByPlayer(current);
+        java.util.Map<Player, Integer> seats = gameHost.boardSender.seatsByPlayer(current);
         java.util.List<SeenHands.Left> left = seen.settle(new SeenHands.Table() {
             private forge.game.zone.ZoneType zone(int card) {
                 forge.game.card.Card now = current.findById(card);
@@ -198,7 +198,7 @@ public final class SeenCards {
     /** The cards of other players' hands the game lets [seat] see now (HID-002). */
     java.util.Set<Integer> openHands(Game current, int seat) {
         java.util.Set<Integer> out = new java.util.HashSet<>();
-        Player viewer = playerAt(gameHost.seatsByPlayer(current), seat);
+        Player viewer = playerAt(gameHost.boardSender.seatsByPlayer(current), seat);
         for (Player other : current.getRegisteredPlayers()) {
             for (forge.game.card.Card card : other.getCardsIn(forge.game.zone.ZoneType.Hand)) {
                 if (viewer != null && other != viewer && ViewerSnapshot.maySee(card, viewer.getView())) {
@@ -212,7 +212,7 @@ public final class SeenCards {
     /** The cards of other players' hands [seat] still sees for certain, and the numbers they go by. */
     java.util.Map<Integer, Integer> handWires(Game current, int seat) {
         java.util.Map<Integer, Integer> out = new java.util.HashMap<>();
-        Player viewer = playerAt(gameHost.seatsByPlayer(current), seat);
+        Player viewer = playerAt(gameHost.boardSender.seatsByPlayer(current), seat);
         seen.wires(seat).forEach((id, wire) -> {
             forge.game.card.Card card = current.findById(id);
             if (card != null && viewer != null && card.getZone() != null
@@ -235,7 +235,7 @@ public final class SeenCards {
             return ask;
         }
         settleSeen();
-        Player viewer = playerAt(gameHost.seatsByPlayer(current), seat);
+        Player viewer = playerAt(gameHost.boardSender.seatsByPlayer(current), seat);
         java.util.Map<Integer, Integer> inHand = handWires(current, seat);
         for (Player other : current.getRegisteredPlayers()) {
             if (viewer == null || other == viewer) {

@@ -247,7 +247,7 @@ public final class GameEnd {
             // Found by e2e/match-alternate-win.spec.ts in CI. Not for
             // a crash: that game's state is not something to show.
             try {
-                gameHost.publishSnapshots();
+                gameHost.boardSender.publishSnapshots();
             } catch (RuntimeException e) {
                 System.err.println("proxic: final board not delivered: " + e);
             }

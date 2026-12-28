@@ -293,7 +293,7 @@ public final class MovesWatch {
             return;
         }
         String preventedBy = Survivors.preventedBy(chosen);
-        java.util.Map<Player, Integer> seats = gameHost.seatsByPlayer(current);
+        java.util.Map<Player, Integer> seats = gameHost.boardSender.seatsByPlayer(current);
         synchronized (gameHost.damageWatch.damageDealt) {
             for (Object[] event : Survivors.preventing(current, chosen)) {
                 if (preventing.stream().anyMatch(p -> p.event() == event[0])) {

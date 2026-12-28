@@ -691,7 +691,7 @@ public final class QuestionFacts {
         if (current == null) {
             return;
         }
-        java.util.Map<Player, Integer> seats = gameHost.seatsByPlayer(current);
+        java.util.Map<Player, Integer> seats = gameHost.boardSender.seatsByPlayer(current);
         com.google.gson.JsonArray out = new com.google.gson.JsonArray();
         cards.forEach(card -> out.add(ViewerSnapshot.describeFor(card, viewer, seats)));
         looking = out;

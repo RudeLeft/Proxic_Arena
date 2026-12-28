@@ -105,7 +105,7 @@ final class Paying {
         forge.game.zone.MagicStack stack = player.getGame().getStack();
         if (!stack.isEmpty() && stack.peekAbility().getActivatingPlayer() != null
                 && !player.equals(stack.peekAbility().getActivatingPlayer())) {
-            seat.host.publishSnapshots();
+            seat.host.boardSender.publishSnapshots();
         }
     }
 

@@ -353,7 +353,7 @@ final class Playing {
             // a fresh reason, or gone: something to play that is not a stop).
             if (seat.host.stops().passedTurn(seat.actedForSeat, player, player.getGame(),
                     seat.actedForSeat != seat.authorisedSeat, byId, unpayable)) {
-                seat.host.publishSnapshots();
+                seat.host.boardSender.publishSnapshots();
             }
             if (seat.host.stops().pausing(seat.actedForSeat, player, player.getGame())) {
                 long paused = Timing.now();

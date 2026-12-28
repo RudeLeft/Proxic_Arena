@@ -11,15 +11,9 @@ import forge.game.player.RegisteredPlayer;
 
 import net.barnflix.proxic.worker.game.ask.GeneratedControllerBase;
 import net.barnflix.proxic.worker.game.ask.MatchController;
-import net.barnflix.proxic.worker.game.ask.CanPay;
-import net.barnflix.proxic.worker.game.combat.BlockRefusals;
-import net.barnflix.proxic.worker.game.combat.CombatChoices;
-import net.barnflix.proxic.worker.game.combat.CombatDamage;
 import net.barnflix.proxic.worker.game.combat.DamagePlans;
 import net.barnflix.proxic.worker.game.combat.PrivateCombat;
-import net.barnflix.proxic.worker.game.hidden.HiddenIds;
 import net.barnflix.proxic.worker.game.hidden.KnownTops;
-import net.barnflix.proxic.worker.game.hidden.WireIds;
 import net.barnflix.proxic.worker.game.lab.LabDeal;
 import net.barnflix.proxic.worker.game.lab.LabDice;
 import net.barnflix.proxic.worker.game.lab.Timing;
@@ -27,12 +21,8 @@ import net.barnflix.proxic.worker.game.pay.Payments;
 import net.barnflix.proxic.worker.game.report.ActionReports;
 import net.barnflix.proxic.worker.game.report.Causes;
 import net.barnflix.proxic.worker.game.report.Copies;
-import net.barnflix.proxic.worker.game.report.Moves;
 import net.barnflix.proxic.worker.game.report.PlayLog;
-import net.barnflix.proxic.worker.game.report.StackLeft;
-import net.barnflix.proxic.worker.game.report.Survivors;
 import net.barnflix.proxic.worker.game.view.States;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -63,6 +53,8 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 public final class GameHost {
 
+    public final BoardSender boardSender = new BoardSender(this);
+
     final LabHands labHands = new LabHands(this);
 
     public final GameEnd gameEnd = new GameEnd(this);
@@ -87,7 +79,7 @@ public final class GameHost {
      * every round. Off until the server says so, so an unwatched game
      * builds nothing extra.
      */
-    private volatile boolean watched;
+    volatile boolean watched;
 
     /** Spec 0047 -- the seat number the public view is sent as. */
     public static final int PUBLIC_SEAT = 0;
@@ -97,13 +89,13 @@ public final class GameHost {
         if (on) {
             // Spec 0236 (E1) -- on Forge's thread, at the question it waits on:
             // this is the reader's, and the board must not be read while it changes.
-            gate().interject(this::publishSnapshots);
+            gate().interject(boardSender::publishSnapshots);
         }
     }
 
     /** Spec 0045 -- what caused what, for this game. */
     volatile Causes causes;
-    private volatile Thread gameThread;
+    volatile Thread gameThread;
     /** Spec 0177 (Decision 39) -- the seat still choosing attackers or blockers, or null. */
     private volatile PrivateCombat.Declaring declaring;
 
@@ -351,17 +343,7 @@ public final class GameHost {
     }
 
     /** Spec 0064 -- the play log (null before the game is made). */
-    private volatile PlayLog playLog;
-
-    /** Spec 0067 -- how many public log lines wait for a spectator (the server keeps as many). */
-    static final int PUBLIC_LOG_KEPT = 2_000;
-
-    /**
-     * Spec 0067 -- the public play log's lines not yet sent: every round's
-     * while nobody watches (the public view is not built then), handed to
-     * the next public view so a spectator reads the game from its start.
-     */
-    private final java.util.ArrayDeque<com.google.gson.JsonElement> publicBacklog = new java.util.ArrayDeque<>();
+    volatile PlayLog playLog;
 
     /** Spec 0062 -- what each payment step paid, for every seat (Payments). */
     final Payments payments = new Payments();
@@ -422,7 +404,7 @@ public final class GameHost {
         return payments.paid(seat, payment, forId, kind, hidden, owing, mana);
     }
 
-    private synchronized com.google.gson.JsonArray rollsSoFar() {
+    synchronized com.google.gson.JsonArray rollsSoFar() {
         com.google.gson.JsonArray out = new com.google.gson.JsonArray();
         rolls.forEach(roll -> out.add(roll.deepCopy()));
         return out;
@@ -666,7 +648,7 @@ public final class GameHost {
     }
 
     /** Spec 0105 -- a spell or ability nobody can answer rests on the stack before it resolves. */
-    private final StackRests rests = new StackRests(stops::active);
+    final StackRests rests = new StackRests(stops::active);
 
     public StackRests rests() {
         return rests;
@@ -704,7 +686,7 @@ public final class GameHost {
         }
         rests.show(rest);
         try {
-            publishSnapshots();
+            boardSender.publishSnapshots();
             long rested = Timing.now();
             // Spec 0120 (G2, D10) -- held while the game is paused, then the
             // whole rest again (StackRests#again), as each screen's ring.
@@ -764,7 +746,7 @@ public final class GameHost {
     }
 
     /** Where a per-viewer snapshot goes. Set by the worker's protocol. */
-    private volatile java.util.function.BiConsumer<Integer, com.google.gson.JsonObject>
+    volatile java.util.function.BiConsumer<Integer, com.google.gson.JsonObject>
             snapshotSink = (seat, snapshot) -> { };
 
     public void onSnapshot(
@@ -824,7 +806,7 @@ public final class GameHost {
     void publishStep(Game current) {
         com.google.gson.JsonObject step = new com.google.gson.JsonObject();
         forge.game.phase.PhaseHandler ph = current.getPhaseHandler();
-        java.util.Map<Player, Integer> seats = seatsByPlayer(current);
+        java.util.Map<Player, Integer> seats = boardSender.seatsByPlayer(current);
         step.addProperty("turn", ph.getTurn());
         step.addProperty("phase", ph.getPhase() == null ? "" : ph.getPhase().toString());
         Player active = ph.getPlayerTurn();
@@ -850,7 +832,7 @@ public final class GameHost {
      * and every question; decision ids keep rising across it, so no
      * question or answer from before a restart can match one after.
      */
-    private final java.util.concurrent.atomic.AtomicInteger epoch =
+    final java.util.concurrent.atomic.AtomicInteger epoch =
             new java.util.concurrent.atomic.AtomicInteger(1);
 
     public int epoch() {
@@ -874,40 +856,6 @@ public final class GameHost {
             }
         }
         return null;
-    }
-
-    /**
-     * Spec 0102, item 2 -- on each controlled player's entry, the card that
-     * made it so (Mindslaver, where it lies now): "controlledFrom": "card:N",
-     * for the square on the chain round that player's plate. HiddenIds strips
-     * it like any id of a card the viewer cannot see now.
-     */
-    private void addControlSources(com.google.gson.JsonObject snapshot, Game current) {
-        ActionReports reports = actions();
-        if (reports == null || !snapshot.has("players")) {
-            return;
-        }
-        java.util.Map<forge.game.player.Player, Integer> seats = seatsByPlayer(current);
-        for (com.google.gson.JsonElement each : snapshot.getAsJsonArray("players")) {
-            com.google.gson.JsonObject entry = each.getAsJsonObject();
-            if (!entry.has("controlledBy") || !entry.has("seat")) {
-                continue;
-            }
-            int seat = entry.get("seat").getAsInt();
-            for (forge.game.player.Player player : current.getRegisteredPlayers()) {
-                if (seats.getOrDefault(player, 0) != seat) {
-                    continue;
-                }
-                if (reports.controlledForASearch(player)) {
-                    entry.remove("controlledBy");
-                    continue;
-                }
-                forge.game.card.Card source = reports.controlSource(player);
-                if (source != null) {
-                    entry.addProperty("controlledFrom", "card:" + source.getId());
-                }
-            }
-        }
     }
 
     private final class EpochCounter {
@@ -939,500 +887,8 @@ public final class GameHost {
         }
     }
 
-    public void publishSnapshots() {
-        Game current = game;
-        if (current == null) {
-            return;
-        }
-        // Spec 0124 -- the ante report waits for the game's first turn (the
-        // opening hands kept), then goes to its deck's owner.
-        ActionReports reports = actions();
-        if (reports != null && current.getPhaseHandler().getTurn() > 0) {
-            reports.releaseAnte();
-        }
-        seenCards.settleSeen();
-        long revision = gate.bumpStateVersion();
-        // P11-D0 (test only): this round's marks; 0 while timing is off.
-        long round0 = Timing.now();
-        long seatsFrom = 0L;
-        // B13: this round's damage, sent once, to every seat (damage is
-        // public). The key is the round's, so a board plays it once.
-        com.google.gson.JsonObject damage = null;
-        String step = damageWatch.damageStep;
-        if (step != null) {
-            damageWatch.walkerHits(current);
-        }
-        synchronized (damageWatch.damageDealt) {
-            // Spec 0080 -- prevented hits, once Forge has finished replacing
-            // the damage (a replacement question can publish mid-way).
-            if (!movesWatch.preventing.isEmpty() && !Survivors.replacingDamage(current)) {
-                java.util.List<com.google.gson.JsonObject> all = Survivors.withPrevented(
-                        new java.util.ArrayList<>(damageWatch.damageDealt), java.util.List.copyOf(movesWatch.preventing));
-                damageWatch.damageDealt.clear();
-                damageWatch.damageDealt.addAll(all);
-                movesWatch.preventing.clear();
-            }
-            // Spec 0080 -- a creature dealt lethal damage that stays: indestructible.
-            for (com.google.gson.JsonObject hit : damageWatch.damageDealt) {
-                com.google.gson.JsonObject target = hit.getAsJsonObject("target");
-                if (hit.get("amount").getAsInt() > 0 && target != null && target.has("object")) {
-                    String id = target.get("object").getAsString();
-                    try {
-                        forge.game.card.Card card =
-                                current.findById(Integer.parseInt(id.substring("card:".length())));
-                        if (Survivors.heldLethal(card)) {
-                            movesWatch.survived.add(new Survivors.Survived(card.getId(), "indestructible"));
-                        }
-                    } catch (RuntimeException e) {
-                        // not a card Forge still has: nothing to tell
-                    }
-                }
-            }
-            if (!damageWatch.damageDealt.isEmpty()) {
-                // Phase 10 A-13: a damage step's own damage says so, with who
-                // fought whom and the life it gained; the step is then over
-                // (a spell cast later in the step is a wave of its own).
-                java.util.List<com.google.gson.JsonObject> gains;
-                synchronized (damageWatch.lifeGained) {
-                    gains = java.util.List.copyOf(damageWatch.lifeGained);
-                }
-                damage = CombatDamage.wave("damage:" + revision, damageWatch.damageDealt, step, damageWatch.stepFights, gains);
-                damageWatch.damageDealt.clear();
-                // Spec 0084, item 4 -- a fight or bite spell's damage: who
-                // fought whom, in a combat step's shape, marked `fight`.
-                synchronized (movesWatch.spellFights) {
-                    if (step == null && movesWatch.spellFights.size() > 0) {
-                        damage.addProperty("fight", true);
-                        damage.add("fights", movesWatch.spellFights.deepCopy());
-                    }
-                }
-                if (step != null) {
-                    damageWatch.beginDamageStep(null);
-                }
-            }
-        }
-        // Spec 0077 -- this round's life and poison changes, told to everyone
-        // (life is public), each with its kind; sources stripped per seat below.
-        com.google.gson.JsonObject life = damageWatch.lifeChanges.flush("life:" + revision);
-        // Phase 10 A-00: this round's moves, each seat its own view of them.
-        java.util.List<Moves.Move> moved;
-        synchronized (movesWatch.movesMade) {
-            moved = java.util.List.copyOf(movesWatch.movesMade);
-            movesWatch.movesMade.clear();
-        }
-        // Phase 10 A-10: what merged into what, from Forge's own state.
-        moved = Moves.withInto(moved, MovesWatch.mergedInto(current));
-        // Spec 0080 -- a flicker (exiled and back in one go) is one move.
-        moved = Moves.flickers(moved);
-        com.google.gson.JsonArray phasedNow;
-        synchronized (movesWatch.phases) {
-            phasedNow = Survivors.phasedJson(movesWatch.phases);
-            movesWatch.phases.clear();
-        }
-        com.google.gson.JsonArray survivedNow;
-        synchronized (movesWatch.survived) {
-            survivedNow = Survivors.survivedJson(movesWatch.survived);
-            movesWatch.survived.clear();
-        }
-        // Spec 0101, item 2 -- entries that left without resolving, of those
-        // a board already showed; then the stack this round's boards show.
-        com.google.gson.JsonArray leftJson;
-        synchronized (movesWatch.leftNow) {
-            leftJson = StackLeft.json(movesWatch.leftNow, movesWatch.toldStack);
-            movesWatch.leftNow.clear();
-        }
-        java.util.Set<Integer> stackShown = new java.util.HashSet<>();
-        current.getStack().forEach(instance -> stackShown.add(instance.getId()));
-        movesWatch.toldStack = stackShown;
-        // Spec 0101, item 3 -- the creatures the game offers as blockers.
-        com.google.gson.JsonArray blockerCandidates = CombatChoices.candidatesJson(current, movesWatch.attackersDeclared && !movesWatch.blocksDeclared);
-        // Spec 0125, item 1 -- a lone block refused for menace since the last round: told once, to every board.
-        com.google.gson.JsonArray blockRefused = BlockRefusals.drain(questionFacts.blockRefusedNow);
-        movesWatch.sacrificing.clear();
-        movesWatch.spending.clear();
-        synchronized (movesWatch.spellFights) {
-            while (movesWatch.spellFights.size() > 0) {
-                movesWatch.spellFights.remove(0);
-            }
-        }
-        // Spec 0084 -- spent moves, shuffles and crews, this round's.
-        java.util.Set<Integer> spentMoves;
-        synchronized (movesWatch.spentNow) {
-            spentMoves = java.util.Set.copyOf(movesWatch.spentNow);
-            movesWatch.spentNow.clear();
-        }
-        com.google.gson.JsonArray shuffles = new com.google.gson.JsonArray();
-        synchronized (movesWatch.shuffledNow) {
-            movesWatch.shuffledNow.forEach(shuffles::add);
-            movesWatch.shuffledNow.clear();
-        }
-        com.google.gson.JsonArray crews = new com.google.gson.JsonArray();
-        synchronized (movesWatch.crewedNow) {
-            movesWatch.crewedNow.forEach(crews::add);
-            movesWatch.crewedNow.clear();
-        }
-        // Spec 0075 (owner 2026-11-12): no graveyard line is told any more --
-        // the report window explains what the other player did (ActionReports).
-        // Spec 0064 -- this round's play log lines, each seat its own, sent
-        // IN this round's snapshots so no line is ahead of the board (HID-005).
-        PlayLog log = playLog;
-        java.util.Map<Integer, com.google.gson.JsonArray> logLines =
-                log == null ? java.util.Map.of() : log.flush(revision);
-        // Every hand and library, by seat: no seat is sent a live id for a
-        // card in one it cannot see (HiddenIds, 2026-11-08).
-        java.util.Map<Integer, java.util.Map<String, java.util.List<Integer>>> hiddenZones =
-                HiddenIds.zonesOf(current, seatsByPlayer(current));
-        // REGISTERED players, not getPlayers(): Forge removes a player
-        // who has lost, so the final board went to the winner alone
-        // and showed the winner alone. Measured, P6-AP.
-        for (Player player : current.getRegisteredPlayers()) {
-            // The player's OWN seat, by its ORIGINAL lobby player.
-            // getLobbyPlayer() is the CURRENT controller's: under
-            // Mindslaver the controlled player was filed under the
-            // master's seat, so the master got two snapshots per
-            // round -- one built from the controlled player's view --
-            // and the controlled player got none. Measured, P6-U.
-            Integer seat = seatOf.get(player.getOriginalLobbyPlayer());
-            if (seat == null) {
-                continue;
-            }
-            long seat0 = Timing.now();
-            if (seatsFrom == 0L) {
-                seatsFrom = seat0;
-            }
-            com.google.gson.JsonObject snapshot =
-                    ViewerSnapshot.of(
-                            current,
-                            player,
-                            seatsByPlayer(current),
-                            revision,
-                            java.util.List.of(),
-                            epoch.get(),
-                            causes,
-                            seenCards.seen);
-            long seatViewed = Timing.now();
-            // Spec 0177 (Decision 39) -- attackers or blockers still being chosen: this seat's alone.
-            hideDeclaring(current, snapshot, seat, blockRefused.size() > 0);
-            if (damage != null) {
-                snapshot.add("damage", damage.deepCopy());
-            }
-            if (life != null) {
-                snapshot.add("life", life.deepCopy());
-            }
-            addHandCosts(snapshot, player);
-            addControlSources(snapshot, current);
-            // Spec 0103, item 4 -- the cards this player put on top of its own
-            // library in its own order: in ITS snapshot alone (HID-001), never
-            // the other seat's or the public view's.
-            seenCards.addKnownTop(snapshot, player, seat, seatsByPlayer(current));
-            // Spec 0097, item 2 -- this seat's own turn is being passed for
-            // it (nothing it can play): the act button says so, this turn only.
-            // Spec 0105 -- the resting stack entry says so, the same on every board.
-            rests.mark(snapshot);
-            com.google.gson.JsonObject passing = stops().passingFor(seat, player, current);
-            if (passing != null) {
-                snapshot.add("passing", passing);
-            }
-            snapshot.add("rolls", rollsSoFar());
-            snapshot.add("payments", payments.forViewer(seat));
-            if (!moved.isEmpty()) {
-                snapshot.add("moves", Moves.forViewer(moved, seat, spentMoves));
-            }
-            if (phasedNow.size() > 0) {
-                snapshot.add("phased", phasedNow.deepCopy());
-            }
-            if (survivedNow.size() > 0) {
-                snapshot.add("survived", survivedNow.deepCopy());
-            }
-            if (leftJson.size() > 0) {
-                snapshot.add("left", leftJson.deepCopy());
-            }
-            if (blockerCandidates.size() > 0) {
-                snapshot.add("blockerCandidates", blockerCandidates.deepCopy());
-            }
-            if (blockRefused.size() > 0) {
-                snapshot.add("blockRefused", blockRefused.deepCopy());
-            }
-            // Spec 0084 -- public: a shuffle and a crew are seen by everyone.
-            if (shuffles.size() > 0) {
-                snapshot.add("shuffles", shuffles.deepCopy());
-            }
-            if (crews.size() > 0) {
-                snapshot.add("crewed", crews.deepCopy());
-            }
-            com.google.gson.JsonArray lines = logLines.get(seat);
-            if (lines != null && lines.size() > 0) {
-                // Spec 0064 -- a card's id only while this board shows the card.
-                PlayLog.keepShownIds(lines, PlayLog.cardIds(snapshot));
-                snapshot.add("playLog", lines);
-            }
-            // The history sent with the board (moves, payments, rolls, the
-            // play log...) keeps no id of a card now in a hand or a library
-            // this seat cannot see: the name stays, the handle goes.
-            // Spec 0103, items 1-2 -- a report card's link to the table, only
-            // to a card this board shows; then nothing hidden, under any key.
-            // Spec 0113, safety net 2 -- every sentence on the board, tidied.
-            long seatAdded = Timing.now();
-            CardNamesKept.tidyTexts(snapshot, cardNames.namesToKeep());
-            WireIds.linkHand(snapshot, seenCards.handWires(current, seat));
-            HiddenIds.keepTableLinks(snapshot);
-            HiddenIds.strip(snapshot, HiddenIds.hiddenZones(hiddenZones, seat));
-            // Spec 0245 -- last: every card by the number it goes by for this seat.
-            seenCards.wireIds.board(seat, snapshot);
-            seenCards.wireIds.shows(seat, seenCards.openHands(current, seat));
-            long seatHidden = Timing.now();
-            try {
-                snapshotSink.accept(seat, snapshot);
-            } catch (RuntimeException e) {
-                // A transport problem must not stop the game.
-                System.err.println("proxic: snapshot not delivered: " + e);
-            }
-            seatMark(revision, seat, seat0, seatViewed, seatAdded, seatHidden);
-        }
-        // Spec 0067 -- the public play log (what every player may see, as
-        // "Bob drew a card"): kept while nobody watches, so the first
-        // spectator gets the game's log so far with the public view.
-        com.google.gson.JsonArray publicLines = logLines.get(PUBLIC_SEAT);
-        synchronized (publicBacklog) {
-            if (publicLines != null) {
-                publicLines.forEach(publicBacklog::addLast);
-            }
-            while (publicBacklog.size() > PUBLIC_LOG_KEPT) {
-                publicBacklog.removeFirst();
-            }
-        }
-        // Spec 0047 -- the public view, for spectators, as seat 0: built
-        // with no viewer, so it holds only what every player can see.
-        if (watched) {
-            long public0 = Timing.now();
-            com.google.gson.JsonObject everyone = ViewerSnapshot.of(
-                    current, null, seatsByPlayer(current), revision, java.util.List.of(), epoch.get(), causes);
-            long publicViewed = Timing.now();
-            hideDeclaring(current, everyone, PUBLIC_SEAT, blockRefused.size() > 0);
-            if (damage != null) {
-                everyone.add("damage", damage.deepCopy());
-            }
-            if (life != null) {
-                everyone.add("life", life.deepCopy());
-            }
-            addControlSources(everyone, current);
-            rests.mark(everyone);
-            everyone.add("rolls", rollsSoFar());
-            everyone.add("payments", payments.forViewer(null));
-            if (!moved.isEmpty()) {
-                everyone.add("moves", Moves.forViewer(moved, null, spentMoves));
-            }
-            if (phasedNow.size() > 0) {
-                everyone.add("phased", phasedNow.deepCopy());
-            }
-            if (survivedNow.size() > 0) {
-                everyone.add("survived", survivedNow.deepCopy());
-            }
-            if (leftJson.size() > 0) {
-                everyone.add("left", leftJson.deepCopy());
-            }
-            if (blockerCandidates.size() > 0) {
-                everyone.add("blockerCandidates", blockerCandidates.deepCopy());
-            }
-            if (blockRefused.size() > 0) {
-                everyone.add("blockRefused", blockRefused.deepCopy());
-            }
-            if (shuffles.size() > 0) {
-                everyone.add("shuffles", shuffles.deepCopy());
-            }
-            if (crews.size() > 0) {
-                everyone.add("crewed", crews.deepCopy());
-            }
-            com.google.gson.JsonArray lines = new com.google.gson.JsonArray();
-            synchronized (publicBacklog) {
-                publicBacklog.forEach(lines::add);
-                publicBacklog.clear();
-            }
-            if (lines.size() > 0) {
-                PlayLog.keepShownIds(lines, PlayLog.cardIds(everyone));
-                everyone.add("playLog", lines);
-            }
-            long publicAdded = Timing.now();
-            CardNamesKept.tidyTexts(everyone, cardNames.namesToKeep());
-            HiddenIds.keepTableLinks(everyone);
-            HiddenIds.strip(everyone, HiddenIds.hiddenZones(hiddenZones, null));
-            seenCards.wireIds.board(PUBLIC_SEAT, everyone);
-            long publicHidden = Timing.now();
-            try {
-                snapshotSink.accept(PUBLIC_SEAT, everyone);
-            } catch (RuntimeException e) {
-                System.err.println("proxic: public snapshot not delivered: " + e);
-            }
-            seatMark(revision, PUBLIC_SEAT, public0, publicViewed, publicAdded, publicHidden);
-        }
-        if (Timing.on()) {
-            long end = Timing.now();
-            Timing.markAt("pub", round0, "rev", revision,
-                    "prep", (seatsFrom == 0L ? end : seatsFrom) - round0, "dur", end - round0);
-        }
-    }
-
-    /**
-     * P11-D0 (test only) -- one seat's board in a round, timed: Forge's
-     * view for that viewer, the history added to it, the hidden ids and
-     * texts removed (HID-001: on the worker, before it leaves), and the
-     * frame written to the server.
-     */
-    private static void seatMark(long revision, int seat, long start, long viewed, long added, long hidden) {
-        if (!Timing.on()) {
-            return;
-        }
-        Timing.markAt("seat", start, "rev", revision, "seat", seat,
-                "view", viewed - start, "extras", added - viewed, "hide", hidden - added,
-                "send", Timing.now() - hidden);
-    }
-
-    /**
-     * Spec 0058, item 2 -- each card in the viewer's OWN hand that costs
-     * something other than printed right now carries `costNow` ("{1}{R}")
-     * and `costWhy` ("Costs {1} less (Goblin Warchief)"), on every
-     * snapshot, not only with "what will you play". Only the viewer's own
-     * hand: it is already theirs to see (HID-001), and the spectator view
-     * has no hand. Worked out only on the game thread, because Forge's
-     * test-mode cost check briefly sets a card's cast-from zone; a
-     * snapshot sent from elsewhere (a spectator joining) reuses the last.
-     */
-    private final java.util.Map<Integer, com.google.gson.JsonObject> handCosts =
-            new java.util.concurrent.ConcurrentHashMap<>();
-
-    private void addHandCosts(com.google.gson.JsonObject snapshot, Player player) {
-        if (!snapshot.has("hand") || !snapshot.get("hand").isJsonArray()) {
-            return;
-        }
-        boolean onGameThread = Thread.currentThread() == gameThread;
-        java.util.Map<String, forge.game.card.Card> byId = new java.util.HashMap<>();
-        for (forge.game.card.Card card : player.getCardsIn(forge.game.zone.ZoneType.Hand)) {
-            byId.put("card:" + card.getId(), card);
-        }
-        for (com.google.gson.JsonElement element : snapshot.getAsJsonArray("hand")) {
-            com.google.gson.JsonObject entry = element.getAsJsonObject();
-            forge.game.card.Card card = entry.has("id") ? byId.get(entry.get("id").getAsString()) : null;
-            if (card == null || !entry.has("manaCost")) {
-                continue;
-            }
-            com.google.gson.JsonObject now;
-            if (onGameThread) {
-                now = CanPay.currentCost(card, player);
-                if (now == null) {
-                    handCosts.remove(card.getId());
-                } else {
-                    handCosts.put(card.getId(), now);
-                }
-            } else {
-                now = handCosts.get(card.getId());
-            }
-            if (now != null) {
-                entry.addProperty("costNow", now.get("cost").getAsString());
-                entry.addProperty("costWhy", now.get("why").getAsString());
-            }
-        }
-    }
-
-    /** Forge player to Arena seat, rebuilt per snapshot round. */
-    java.util.Map<Player, Integer> seatsByPlayer(Game current) {
-        java.util.Map<Player, Integer> map = new java.util.IdentityHashMap<>();
-        for (Player player : current.getRegisteredPlayers()) {
-            Integer seat = seatOf.get(player.getOriginalLobbyPlayer());
-            if (seat != null) {
-                map.put(player, seat);
-            }
-        }
-        return map;
-    }
-
-    /**
-     * The options of the searchable question outstanding, if any.
-     *
-     * Kept here rather than sent: naming a card offers ~30,000
-     * names, and the player is shown only what they search for.
-     */
-    private volatile Searchable searchable;
-
-    private record Searchable(long decisionId, int authorisedSeat,
-                              java.util.List<String> ids, java.util.List<String> labels,
-                              java.util.List<String> folded) {}
-
     /** What a search found: at most {@link #SEARCH_LIMIT}, and how many there were. */
     public record Found(java.util.LinkedHashMap<String, String> options, int total) {}
-
-    public static final int SEARCH_LIMIT = 50;
-
-    /**
-     * Phase 9 W-12 (Amendment 16) -- a card name's mana cost and type line,
-     * from Forge's card data, so a search result reads "Goblin Guide {R} ·
-     * Creature — Goblin Scout". Null for a name Forge has no card for.
-     */
-    public static String[] cardFacts(String name) {
-        forge.item.PaperCard paper = name == null ? null
-                : forge.StaticData.instance().getCommonCards().getCard(name);
-        if (paper == null) {
-            return null;
-        }
-        forge.card.CardRules rules = paper.getRules();
-        String cost = rules.getManaCost() == null || rules.getManaCost().isNoCost()
-                ? null : rules.getManaCost().toString();
-        String types = rules.getType() == null ? null : rules.getType().toString().replace(" - ", " \u2014 ");
-        return new String[] {cost, types};
-    }
-
-    /**
-     * Search the outstanding question's options — P6-AG.
-     *
-     * Null when there is nothing to search: no such question, or
-     * the seat asking is not the one authorised to answer it. The
-     * server checks both first; this is the gate's side of it, for
-     * the same reason the gate re-checks every answer.
-     *
-     * Ranked as a person expects a card search to rank: the exact
-     * name, then names that START with the text, then a word in
-     * the name that starts with it, then anywhere. Case and accents
-     * are ignored, so "mjolnir" finds Mjölnir and "oin" finds Óin.
-     */
-    public Found search(long decisionId, int seat, String query) {
-        Searchable current = searchable;
-        DecisionGate.Pending pending = gate.pending();
-        if (current == null || pending == null
-                || current.decisionId() != decisionId || pending.decisionId() != decisionId
-                || current.authorisedSeat() != seat) {
-            return null;
-        }
-        String needle = fold(query == null ? "" : query.trim());
-        java.util.LinkedHashMap<String, String> found = new java.util.LinkedHashMap<>();
-        if (needle.isEmpty()) {
-            return new Found(found, 0);
-        }
-        java.util.List<java.util.List<Integer>> tiers = new java.util.ArrayList<>();
-        for (int i = 0; i < 4; i++) {
-            tiers.add(new java.util.ArrayList<>());
-        }
-        for (int i = 0; i < current.folded().size(); i++) {
-            String name = current.folded().get(i);
-            int at = name.indexOf(needle);
-            if (at < 0) {
-                continue;
-            }
-            int tier = name.equals(needle) ? 0
-                    : at == 0 ? 1
-                    : !Character.isLetterOrDigit(name.charAt(at - 1)) ? 2
-                    : 3;
-            tiers.get(tier).add(i);
-        }
-        int total = 0;
-        for (java.util.List<Integer> tier : tiers) {
-            total += tier.size();
-            for (int i : tier) {
-                if (found.size() < SEARCH_LIMIT) {
-                    found.put(current.ids().get(i), current.labels().get(i));
-                }
-            }
-        }
-        return new Found(found, total);
-    }
 
     /** Lower case, accents removed: what a search compares. */
     static String fold(String text) {
@@ -1463,7 +919,7 @@ public final class GameHost {
      * the game refused it (menace's lone blocker): it was sent, so every seat
      * sees what was refused (spec 0125's refusal names it).
      */
-    private void hideDeclaring(Game current, com.google.gson.JsonObject snapshot, int seat, boolean refused) {
+    void hideDeclaring(Game current, com.google.gson.JsonObject snapshot, int seat, boolean refused) {
         PrivateCombat.Declaring now = declaring;
         forge.game.combat.Combat combat = current.getCombat();
         if (now == null || refused || now.seat() == seat || combat == null) {
@@ -1506,14 +962,14 @@ public final class GameHost {
                 names.add(label);
                 folded.add(fold(label == null ? "" : label));
             }
-            searchable = new Searchable(pending.decisionId(), pending.authorisedSeat(), ids, names, folded);
+            boardSender.searchable = new BoardSender.Searchable(pending.decisionId(), pending.authorisedSeat(), ids, names, folded);
         }
         decisionCounts.merge(pending.kind(), 1, Integer::sum);
         // Spec 0105 -- somebody is asked: the top of the stack never rests now.
         rests.asked(StackRests.topOf(game));
         flushGameLog();
         // §6.48 — the state the question refers to, before it.
-        publishSnapshots();
+        boardSender.publishSnapshots();
         if (questionFacts.subject == null && questionFacts.costWords != null) {
             questionFacts.offerSubject(questionFacts.costWordsFor); // a choice of a cost asked by one of the shared pickers
         }
