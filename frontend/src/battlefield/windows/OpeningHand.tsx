@@ -57,7 +57,7 @@ export function toGo(decision: Decision): number {
   return match ? Number(match[1]) : 1;
 }
 
-/** "once", "twice", "3 times" (W1-086: `timesWord`). */
+/** "once", "twice", "3 times" (`timesWord`). */
 export function times(n: number): string {
   return timesWord(n);
 }
@@ -146,7 +146,7 @@ export function OpeningHand({
   const hand = board.hand;
   const me = board.players.find((p) => p.seat === board.seat);
   const mulligans = me?.mulligans ?? 0;
-  // How many times the other player mulliganed: public (owner 2026-11-03).
+  // How many times the other player mulliganed: public.
   const them = board.players.find((p) => p.seat !== board.seat);
   const theirs =
     them && (them.mulligans ?? 0) > 0 ? `${them.name} mulliganed ${times(them.mulligans!)}.` : "";
@@ -287,7 +287,7 @@ export function OpeningHand({
           {hand.map((card) => {
             const can = pickable(card);
             const on = picked.includes(card.id);
-            // Spec 0264 item 5c (A-08) -- a card that can't be chosen now stays
+            // A card that can't be chosen now stays
             // reachable by Tab (its name note shows), and a click does nothing.
             const still = !can || busy || waiting || closing;
             return (

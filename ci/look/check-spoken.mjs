@@ -1,15 +1,14 @@
-// The owner's choice (AGENTS TEST-014): no screen
-// reader pieces at all.
+// The owner's choice (AGENTS TEST-014): no screen reader pieces at all.
 //
 // The owner's players all see the screen, and words only a screen reader reads
-// made tests pass on things nobody saw; spec 0260 took every one out. Any piece
+// made tests pass on things nobody saw, so there are none. Any piece
 // in frontend/src (the test files aside) fails: an aria-* mark (live regions
 // included), a role on an element, a picture description (alt, when it says
-// something) or visually hidden text. (C-07, C-08) a role
+// something) or visually hidden text. A role
 // counts however it reaches an element: written on it, in an object spread
 // onto it (kept in a constant, or on one side of a choice), or handed to
-// createElement; check-windows.mjs no longer hunts dialog roles itself; and
-// an SVG's `focusable` (an old browser's keyboard hint, C-16) is one too.
+// createElement (check-windows.mjs leaves dialog roles to this check); and
+// an SVG's `focusable` (an old browser's keyboard hint) is one too.
 //
 //   node ci/look/check-spoken.mjs              over the repository
 //   node ci/look/check-spoken.mjs --root <dir> over another checkout
@@ -121,13 +120,13 @@ function selfTest() {
         ['<button aria-label="Close">×</button>', 1, "a picture-only button"],
         ['<WindowButton aria-label="Close" aria-expanded={on}><X /></WindowButton>', 2, "every mark"],
         ['<p className="sr-only">Your turn.</p>', 1, "hidden text by another name"],
-        ['<svg viewBox="0 0 24 24" focusable="false" />', 1, "an SVG kept from the keyboard (spec 0262, C-16)"],
+        ['<svg viewBox="0 0 24 24" focusable="false" />', 1, "an SVG kept from the keyboard"],
         ['<img src={x} alt="" />', 0, "a picture that says nothing"],
         ['img.alt = "";', 0, "a picture that says nothing, set by hand"],
         ["img.alt = card.name;", 1, "a described picture, set by hand"],
         ['<End role="winner" />', 0, "a component's own prop"],
         ['// aria-label="x"\nconst a = "role";', 0, "words in a comment or a string"],
-        // (C-07: moved from check-windows, any role; C-08) a role however it reaches an element.
+        // Any role, however it reaches an element.
         ['const kind = "dialog" as const;\nconst a = <div role={kind} />;', 1, "a role in a constant"],
         ['const a = <div role={open ? "dialog" : undefined} />;', 1, "a chosen role"],
         ['const p = { role: "status" };\nconst a = <div {...p} />;', 1, "a role in an object kept in a constant"],

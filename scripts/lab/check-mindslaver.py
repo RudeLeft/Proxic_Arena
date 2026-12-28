@@ -1,7 +1,5 @@
 """Mindslaver: one player answers for another.
 
-PHASE_06 §6.37, §6.38, acceptance P6-U. Required evidence: a run.
-
     python -I scripts/lab/check-mindslaver.py <worker.jar> <res-root> [trace.jsonl]
 
 "{4}, {T}, Sacrifice Mindslaver: You control target player during
@@ -16,11 +14,11 @@ make all decisions for the player.)" Checked off the protocol:
   sight      seat 1 sees seat 2's hand during that turn -- and not
              before it: Forge says who may see, card by card
   return     after that turn, seat 2 answers its own questions again
-  control    spec 0102, item 2: while seat 2's turn is controlled, both
+  control    while seat 2's turn is controlled, both
              seats' snapshots say Bob's entry is controlledBy 1, with the
              card that did it (controlledFrom, Mindslaver); never before
              it and never after the turn
-  window     spec 0102, item 2: seat 2 (Bob) gets one report window,
+  window     seat 2 (Bob) gets one report window,
              "Alice is playing your turn.", with Mindslaver's picture;
              seat 1 (Alice) gets none for it
   one view   every snapshot round sends each seat ONE snapshot, its
@@ -256,4 +254,4 @@ elif not any(c.get("name") == SLAVER for c in told[2][0].get("cards") or []):
 if told[1]:
     problems.append(f"seat 1: Alice is the one playing it: no window for her: {said[1]}")
 verdict(found, problems, "Forge's controller answers, the controlled player cannot, and sight follows control; "
-      "controlledBy and the window (spec 0102) to the controlled player only")
+      "controlledBy and the window to the controlled player only")

@@ -33,8 +33,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The owner's choice (Canvas 36 Q4-Q5): the lasting changes the
- * game did not send before, read from Forge's own state (never a card's name or
+ * The owner's choice: the lasting changes Forge's own view does not
+ * carry, read from Forge's own state (never a card's name or
  * its rules text, ARCH-006; no Forge change, VEND-001):
  *
  * <ul>

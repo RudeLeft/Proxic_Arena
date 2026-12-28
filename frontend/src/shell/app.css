@@ -1,7 +1,7 @@
-/* The signed-in pages' look Part X and the UI design canvas
+/* The signed-in pages' look
  * (Lobby, Deck Depot, Account, Admin, the game). After base.css, which
  * holds the colours, fields, buttons and notices. Loaded with those
- * pages only: a stranger is never sent it (owner 2026-10-24).
+ * pages only: a stranger is never sent it.
  *
  * Each page folder has its own sheet; this is the list that brings them in, as one
  * built file. The order is fixed: where two rules weigh the same, the later one wins.

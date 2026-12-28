@@ -15,22 +15,22 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Priority stops (was PHASE_07 §7.53).
+ * Priority stops.
  *
  * Whether a player is ASKED a priority question, or passed for. Forge
  * offers priority at almost every step of every turn, and an untapped
  * land always has something to offer (tap it for mana), so without
  * this both players answered about eighteen questions a turn, five in
  * six of them at a moment where nothing could matter (measured on a
- * real eight-turn game, 2026-10-21).
+ * real eight-turn game).
  *
  * Two rules keep this inside FORGE-RULE:
  *
  *  1. Only a PRIORITY PASS is ever automatic. This is consulted by the
  *     priority question alone; targets, payments, blocks, modes and
  *     every other question are always asked.
- *  2. ONE RULE for every player (owner 2026-10-29, replacing per-step
- *     settings): never pass a moment where the player holds something
+ *  2. ONE RULE for every player, with no per-step settings (the
+ *     owner's choice): never pass a moment where the player holds something
  *     they could play and the moment can matter. A seat the rule is not
  *     on for is asked every time -- what every Mechanics Lab check that
  *     drives the worker directly still gets.
@@ -88,7 +88,7 @@ public final class PriorityStops {
      * @param options    what Forge offers right now
      * @param unpayable  which of them Forge's payment check says cannot be
      *                   paid now; a hint for "anything to do"
-     * @param splitOpen  spec 0107 -- on the seat's own turn at declare
+     * @param splitOpen  on the seat's own turn at declare
      *                   blockers, one of its blocked tramplers can trample
      *                   over (DamageSplits#trampleSplits, the public board
      *                   only): asked even with nothing else to do, so the
@@ -214,8 +214,7 @@ public final class PriorityStops {
     private final Map<Integer, String> passingWhy = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
-     * Spec 0061, item 2; spec 0097, item 2 (owner: A, on the act button);
-     * spec 0124 (owner 2026-11-27, Q1 "Every step") -- this priority
+     * The act button's "Passing" (the owner's choice: at every step). This priority
      * question was NOT asked (shouldAsk said no). Re-checked at every such
      * point of the seat's own turn from Main 1 on, with an empty stack:
      * nothing it could play, and its turn is being passed for it, with the
@@ -269,7 +268,7 @@ public final class PriorityStops {
     }
 
     /**
-     * (Q1 "Every step") [seat] is being ASKED a priority
+     * [seat] is being ASKED a priority
      * question: it has something to play (or is answered for), so its turn
      * is no longer being passed for it. The boards sent with the question
      * (GameHost#publishDecision) no longer say "Passing". True when it was.
@@ -279,12 +278,12 @@ public final class PriorityStops {
     }
 
     /**
-     * Spec 0124, owner answer 2026-11-28 ("Ordinary button", Option B) --
+     * The owner's choice:
      * seat to the turn in which it answered a priority question of its own
      * turn by passing, while that question offered something it could play
      * (Air Elemental at Main 2, End turn pressed). For the rest of that turn
      * "Passing" does not come back ({@link #recheck}): the End step shows the
-     * ordinary button at full speed, as in 1.76.0. Gone with the turn.
+     * ordinary button at full speed. Gone with the turn.
      */
     private final Map<Integer, Integer> declinedTurn = new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -338,7 +337,7 @@ public final class PriorityStops {
                 player.equals(game.getPhaseHandler().getPlayerTurn()));
     }
 
-    /** The same, as plain state (spec 0124's unit tests). */
+    /** The same, as plain state (for the unit tests). */
     com.google.gson.JsonObject passingFor(int seat, int turnNow, boolean ownTurn) {
         Integer turn = passingTurn.get(seat);
         String why = passingWhy.get(seat);

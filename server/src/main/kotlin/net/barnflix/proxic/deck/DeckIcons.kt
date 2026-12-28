@@ -2,7 +2,7 @@ package net.barnflix.proxic.deck
 
 import net.barnflix.proxic.deck.check.CardResolution
 
-// Deck icons (owner 2026-10-25).
+// Deck icons.
 //
 // The owner's 100 icons, by name: the files the Deck Depot ships
 // (frontend/src/assets/deck-icons/<name>.webp; DeckIconsTest checks the

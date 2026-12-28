@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// PHASE_11 P11-E7 / P11-E8 -- pages keep their data (kept.ts): a revisit
+// Pages keep their data (kept.ts): a revisit
 // draws what was kept at once and reads again; one person's data is never
 // another's; signing out forgets it, including a read still under way; the
 // latest read wins, and an action's re-read can't be overtaken by a read

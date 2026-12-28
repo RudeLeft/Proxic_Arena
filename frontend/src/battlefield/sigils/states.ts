@@ -7,18 +7,17 @@
 //   - can't attack / can't block (both: one "can't attack or block"), must
 //     attack, must be blocked (lure), goaded (by whom), detained, doesn't
 //     untap, exerted: group 3, violet.
-//   - borrowed (D8c, "sigil only"): group 3, violet, its note naming the
-//     owner and how long ("Owned by Pat. Yours until end of turn (Act of
-//     Treason)."). The card already crosses to its controller's side and back
-//     ; the owner's row closes the gap as before (no ghost).
+//   - borrowed (the sigil only): group 3, violet, its note naming the owner and
+//     how long ("Owned by Pat. Yours until end of turn (Act of Treason)."). The
+//     card already crosses to its controller's side and back; the owner's row
+//     closes the gap as before (no ghost).
 //   - monstrous, renowned, suspected, saddled, a Class level, a chosen colour,
 //     type or card name, leaves at end of turn: group 5, bone.
-//   - spec 0197 (the owner's choice): Case solved, harnessed, an exhaust
-//     or power-up ability used (one sigil per card, its note naming which),
-//     a battle's protector (a helm; the name in their colour): group 5, bone.
-//   - spec 0213 (the owner's choice): must block (whom, and the card
-//     that did it): group 3, violet; perpetual (each change, and its card):
-//     group 5, bone.
+//   - Case solved, harnessed, an exhaust or power-up ability used (one sigil
+//     per card, its note naming which), a battle's protector (a helm; the name
+//     in their colour): group 5, bone.
+//   - must block (whom, and the card that did it): group 3, violet; perpetual
+//     (each change, and its card): group 5, bone.
 
 import { andList, capital, signed } from "../../base/words";
 import { SIGILS, type SigilId } from "./sigils";

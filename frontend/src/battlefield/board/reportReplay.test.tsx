@@ -1,15 +1,14 @@
 // @vitest-environment jsdom
 
-// The parts that are the game screen's: the replay (R and a click on the window's medallion play the report's move again at
+// The parts that are the game screen's: the replay (R and a click on the
+// window's medallion play the report's move again at
 // half speed, the live table unchanged; after one more board neither does
 // anything; R in a text field does nothing), a report's picture lighting
-// the table and the numbered rows (B, as spec 0109 changed them),
-// the known library top (item 4,
-// (5): shown only while the owner points at their Library tile;
-// nothing of it on the other player's page), the plates' "this turn" counts
-// And the "Bigger text" switch. The real game screen,
-// its socket replaced, handed the boards the worker sends. (Harness as
-// gameRestart's.)
+// the table, the numbered rows, the known library top (shown only while the
+// owner points at their Library tile; nothing of it on the other player's
+// page), the plates' "this turn" counts and the "Bigger text" switch. The
+// real game screen, its socket replaced, handed the boards the worker sends.
+// (Harness as gameRestart's.)
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -220,7 +219,7 @@ function unsummoned() {
       ],
     }),
   );
-  // The other player's spell is held a moment on the table (0102's carry), its paced flight with it.
+  // The other player's spell is held a moment on the table (carry.ts), its paced flight with it.
   wait(THEIR_SPELL_HOLD_MS + 120);
 }
 const layer = (c: HTMLElement) => c.querySelector<HTMLElement>(".gs-replay");
@@ -372,8 +371,8 @@ const litNow = (c: HTMLElement) =>
 const picOf = (c: HTMLElement, id: string) =>
   c.querySelector<HTMLElement>(`li.gs-reveal-card[data-revealed-id="${id}"]`)!;
 
-// Spec 0109, item 13 changed this claim: a click on a picture lights the
-// table, not pointing at a row (rows only open). Where it lights is 0103's.
+// A click on a picture lights the
+// table, not pointing at a row (rows only open).
 describe("a report's picture dims everything but that card (or its pile tile)", () => {
   it("the Island's picture lights Bob's Island; the Bolt picture lights his Graveyard tile; the hidden card his Library tile", () => {
     const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
@@ -437,8 +436,8 @@ describe("a report's picture dims everything but that card (or its pile tile)", 
   });
 });
 
-// Spec 0109, item 13 removed the read-through (owner 2026-11-20, "Remove it");
-// the numbers stay. That nothing lights unasked is 's.
+// The rows are numbered and nothing reads them through or lights unasked
+// (the owner's choice).
 describe("numbered, oldest first", () => {
   it("1, 2, 3", () => {
     const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
@@ -513,7 +512,7 @@ describe("item 4 · the known library top: shown while you point at your Library
 
 // --- item 5: "this turn" on the plates ---------------------------------------------------------
 
-describe('item 5 · "this turn" on both plates (spec 0254: one button), the list in words', () => {
+describe('"this turn" on both plates (one button), the list in words', () => {
   it("Alice's Opt, Bolt and Salve, +3 life, her Elves gone; Bob nothing", () => {
     const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     const c = view.container;

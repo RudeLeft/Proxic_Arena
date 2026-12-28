@@ -11,10 +11,10 @@ import kotlin.test.assertTrue
 /**
  * Decklist parsing and Open Format legality.
  *
- * The first test runs against the REAL Deck Builder export, which
- * §2.3 requires and §2.97 keeps out of the repository (it carries
- * ~12 MB of artwork). It skips with a reason when the file is
- * absent, like the Forge worker tests, rather than passing silently.
+ * The first test runs against the REAL Deck Builder export, which is kept
+ * out of the repository (it carries ~12 MB of artwork). It skips with a
+ * reason when the file is absent, like the Forge worker tests, rather than
+ * passing silently.
  *
  * Everything else uses inline fixtures, so the suite still means
  * something on a machine without the export.
@@ -26,7 +26,7 @@ class DeckListTest {
     fun `parses the real Deck Builder export`() {
         assumeTrue(
             realExport.isFile,
-            "SKIPPED: no real export at ${realExport.path} (see PHASE_02 §2.3)",
+            "SKIPPED: no real export at ${realExport.path}",
         )
 
         val text =

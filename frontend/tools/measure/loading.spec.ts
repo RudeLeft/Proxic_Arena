@@ -1,5 +1,4 @@
-// Phase 11's loading measure (rule P11-R6), from the 2026-11-19
-// deep dive's scratch kit. Not part of the browser suite: run it through
+// The loading measure. Not part of the browser suite: run it through
 // ci/speed/measure.mjs (three runs per engine, compared), against the local stack
 // on :8080:
 //
@@ -17,7 +16,7 @@
 // a number in WebKit or Firefox means what it means in Chromium.
 //
 // Per load: usable (ms from the page's start, or from the click, to its
-// heading and list on screen: the deep dive's definition, checked in the page
+// heading and list on screen, checked in the page
 // every frame, `READY`), first paint,
 // every picture done, requests, KB (bodies and headers), the code chunks,
 // the slowest API call's server time, socket messages. One row per
@@ -197,7 +196,7 @@ interface SocketSeen {
  * own `/ws/matches/<id>`), when it was made, opened, and its first board;
  * `gameEarly` 1 when the page says its game came by the early connection
  * (gameSocket.ts marks `pa-game-early`, EARLY_GAME_MARK), else 0; and the lobby
- * connection's made, open and list of players (E2's avatars wait on it).
+ * connection's made, open and list of players (avatars wait on it).
  */
 async function socketTimes(page: Page, from = 0): Promise<Record<string, number | null>> {
   const seen = await page
@@ -246,7 +245,7 @@ const firstPaint = (page: Page) =>
 const kb = (xs: Req[]) => Math.round((xs.reduce((a, r) => a + r.bytes, 0) / 1024) * 10) / 10;
 
 /**
- * P11-E2's avatar probe, put in every profile before the page's scripts.
+ * The avatar probe, put in every profile before the page's scripts.
  * Every round portrait (`img.pa-avatar`) is followed from the moment it is
  * drawn: a "swap" is one drawn with the default face whose picture then
  * becomes a player's own (the same element, or the element React draws in
@@ -855,8 +854,8 @@ test("room, game and spectate: cold and reload, over each link", async ({
  * From "Start Game" to the game table. The host's room is made
  * and both seats readied on the setup pages; then the host's own new profile
  * opens the lobby over the link and either sits in the room until its page
- * has fetched all it fetches on its own ("sat": the game's code ahead, once
- * P11-E6 is built) or presses Start game as soon as the room is drawn ("at
+ * has fetched all it fetches on its own ("sat": the game's code ahead)
+ * or presses Start game as soon as the room is drawn ("at
  * once": nothing ahead). Rows:
  * - `<link> room sat`: what sitting in the room fetched after the room was
  *   usable (the bytes a player who never starts pays), and its long tasks;

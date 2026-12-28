@@ -1,23 +1,22 @@
-// Windows that say less, in a real game -- spec 0109, AGENTS TEST-012.
+// Windows that say less, in a real game (AGENTS TEST-012).
 //
 // Dealt: the host (Alice) holds Swamps, an Island, Walking
 // Corpse, Victim of Night and Griptide; the guest (Bob) Forest, Islands,
 // Grizzly Bears and Mist Raven.
 //
-// 1. Item 5: the host REALLY clicks Victim of Night in hand. Beside the big
-//    card the window has the title and one short line ("Choose a creature
-//    that isn't a Vampire, Werewolf or Zombie."), no card sentence. The host
-//    really clicks the guest's Bears, pays, and the Bears are destroyed.
-// 2. Item 7: the guest casts Mist Raven, its trigger REALLY aimed at the
-//    host's Walking Corpse. On the host's page the Corpse comes home (the
-//    hand count goes up) and no report window opens (none ever, and none in
-//    the report's usual arrival time after the move); the host's play log
-//    has the line.
-// 3. Item 13: the host's Griptide on the Raven: the guest's report window
-//    stays ("... on top of your library", a library can't be seen). The
-//    guest REALLY points across the window: the table stays bright (no dim
-//    class on any frame). The guest REALLY clicks the picture: the table
-//    dims to its Library tile; a real click on the empty table undims it.
+// 1. The host REALLY clicks Victim of Night in hand. Beside the big card the
+//    window has the title and one short line ("Choose a creature that isn't a
+//    Vampire, Werewolf or Zombie."), no card sentence. The host really clicks
+//    the guest's Bears, pays, and the Bears are destroyed.
+// 2. The guest casts Mist Raven, its trigger REALLY aimed at the host's Walking
+//    Corpse. On the host's page the Corpse comes home (the hand count goes up)
+//    and no report window opens (none ever, and none in the report's usual
+//    arrival time after the move); the host's play log has the line.
+// 3. The host's Griptide on the Raven: the guest's report window stays ("... on
+//    top of your library", a library can't be seen). The guest REALLY points
+//    across the window: the table stays bright (no dim class on any frame). The
+//    guest REALLY clicks the picture: the table dims to its Library tile; a
+//    real click on the empty table undims it.
 //
 // Every wait is on a state. The deck is protocol/fixtures/quiet-windows-deck.
 // CI builds it; locally:
@@ -64,7 +63,7 @@ const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 const CLIPS = process.env.PROXIC_CLIPS;
 
 // The owner's choice: the heading names what is chosen, and its
-// line is said once (was spec 0172's "Choose a target" over the instruction).
+// line is said once.
 const HEADING = "Choose a Creature That Isn't a Vampire, Werewolf or Zombie";
 
 const stackEmpty = async (page: Page) =>

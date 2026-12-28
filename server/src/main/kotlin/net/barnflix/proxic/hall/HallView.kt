@@ -4,10 +4,10 @@ import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 
-// What GET /api/hall answers. Players by id only: names
-// come from the PLAYERS list the page already has (as spec 0011's
-// STANDINGS do), so a renamed player is renamed here too; since P11-E2
-// their pictures come with the answer (HallView.avatars).
+// What GET /api/hall answers. Players by id only: names come from the
+// PLAYERS list the page already has (as the lobby's STANDINGS do), so a
+// renamed player is renamed here too; their pictures come with the answer
+// (HallView.avatars).
 
 @Serializable
 data class DeckView(
@@ -45,7 +45,7 @@ data class BeltView(
     val defences: Int = 0,
     /** When the holder must finish a game by. */
     val defendBy: String? = null,
-    /** The rule's days, for the Hall's one plain line (3 since spec 0142). */
+    /** The rule's days, for the Hall's one plain line. */
     val idleDays: Int = 0,
 )
 

@@ -1,8 +1,7 @@
-// The looks of the board's arrows and marks: the attack arrow
-// (spec 0254's fire arrow, which replaced the molten blade, A2), the gold beam of a spell or ability with its ripple and sparks
-// on what it targets (T4 + L3). (The shield-and-steel block mark, B4, gave
-// way to the blue tether, spec 0188.) All motion is CSS or SVG animation (nothing per frame in
-// script); with "reduce motion" each is a still picture.
+// The looks of the board's arrows and marks: the attack arrow (the fire arrow), the gold
+// beam of a spell or ability with its ripple and sparks on what it targets. All motion is
+// CSS or SVG animation (nothing per frame in script); with "reduce motion" each is a still
+// picture.
 import { pathOf, routeAt, type Route } from "../motion/arcs";
 import { firePath, type FireShape } from "./fireArrow";
 import type { Point } from "../motion/motion";
@@ -19,9 +18,8 @@ const GOLD = {
 } as const;
 
 /**
- * (combat Q2 A, reworked) the other player's beams:
- * dark red since spec 0192 (the owner's choice: magenta from spec 0171, Decision 25; blue-violet
- * #8f9cff before that, which could pass for the block blue): beam `theirs`, flow `theirsCore`, corners `theirs` (Sight).
+ * The other player's beams: dark red (the owner's choice; a blue-violet could pass for the block
+ * blue): beam `theirs`, flow `theirsCore`, corners `theirs` (Sight).
  */
 export const THEIRS_BEAM = {
   aura: COLOUR.theirs,
@@ -43,11 +41,10 @@ type BeamTone = "mine" | "theirs" | "grey";
 const TONES = { mine: GOLD, theirs: THEIRS_BEAM, grey: GREY } as const;
 
 /**
- * The owner's choice (Canvas 51 look A "Fire arrow"): the
- * attack arrow, and the block arrow in blue while blockers are chosen: a
- * glow, a dark edge, the molten body (the blade's colours), a
- * light running toward the head (none with "reduce motion"), a real
- * arrowhead, and a round stud where it leaves each card.
+ * The owner's choice (the fire arrow): the attack arrow, and the block arrow in
+ * blue while blockers are chosen: a glow, a dark edge, the molten body (the
+ * blade's colours), a light running toward the head (none with "reduce
+ * motion"), a real arrowhead, and a round stud where it leaves each card.
  */
 const FIRE = {
   attack: {
@@ -161,9 +158,9 @@ export function paintFire(g: Element, shape: FireShape) {
 }
 
 /**
- * (L3 · Ripple and sparks) a ring round what is targeted, rings
- * growing outward from it and fading, small sparks flying off. Drawn round
- * `at`; nothing is drawn inside the ring, so a life total is never covered.
+ * A ring round what is targeted, rings growing outward from it and fading,
+ * small sparks flying off. Drawn round `at`; nothing is drawn inside the ring,
+ * so a life total is never covered.
  */
 export function Ripple({
   at,

@@ -1,4 +1,4 @@
-// Invitations on the Admin page (owner 2026-10-25).
+// Invitations on the Admin page.
 //
 // "Invite" replaces "New account": an email address and a role. The link is
 // emailed when the server has an email account; either way it is shown here

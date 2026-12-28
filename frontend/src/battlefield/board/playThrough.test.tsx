@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Spec 0253 (the owner's choice) -- the owner's play-through of 1.112.0.
+// What the owner found playing through whole games, each fixed as the owner chose.
 
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";

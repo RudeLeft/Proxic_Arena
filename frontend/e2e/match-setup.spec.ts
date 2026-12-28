@@ -7,12 +7,11 @@
 // worker answering the preflight.
 //
 // The guest deliberately plays a deck SHARED with them rather than
-// one of their own. That is the more interesting path and it is a
-// rule this phase could quietly break: §5.41 says the selectable
-// library is owned decks PLUS shared ones, §5.42 says `canUseDeck`
-// decides, and the preflight asks again at preparation. A
-// test where both players own their decks would never notice if
-// shared ones stopped working.
+// one of their own. That is the more interesting path and it is a rule that
+// could quietly break: the selectable library is owned decks PLUS shared ones,
+// `canUseDeck` decides, and the preflight asks again at preparation. A test
+// where both players own their decks would never notice if shared ones stopped
+// working.
 //
 // Both accounts must exist on the stack under test, and the stack
 // needs a Forge worker: preparation runs BUILD_DECK, and without a
@@ -120,14 +119,13 @@ test("two players choose decks, ready up, and the host prepares the match", asyn
     // suite shares accounts across files, and "whatever is first" is
     // a dependency on what the previous file left behind.
     //
-    // The guest's copy says whose it is, and §5.41 says a
-    // shared deck is selectable.
+    // The guest's copy says whose it is, and a shared deck is selectable.
     await chooseDeck(host, deckName);
     await chooseDeck(guest, deckName, testUser);
 
     // The host's page does NOT carry what the guest
-    // chose. This assertion stands for the §5.228 audit's leak:
-    // every member's deck name once reached the whole table.
+    // chose. This assertion stands for a leak an audit found: every member's
+    // deck name once reached the whole table.
     await expect(seatOf(host, secondUser)).not.toContainText(deckName);
     // And the room list, which everybody sees, carries no deck at all.
     await expect(
@@ -135,9 +133,9 @@ test("two players choose decks, ready up, and the host prepares the match", asyn
     ).toHaveCount(0);
 
     // --- ready ----------------------------------------------------
-    // §5.56 — the button was unusable until a deck was chosen, and
-    // is usable now. One after the other, each once its page has seen
-    // the room as it now is: a Ready on a stale revision is refused.
+    // The button was unusable until a deck was chosen, and is usable now. One
+    // after the other, each once its page has seen the room as it now is: a
+    // Ready on a stale revision is refused.
     await markReady(host);
     await expectReady(seatOf(guest, testUser));
     await markReady(guest);
@@ -193,7 +191,7 @@ test("two players choose decks, ready up, and the host prepares the match", asyn
     );
 
     // --- cancel ---------------------------------------------------
-    // §5.117 — back to OPEN, readiness reset, deck choices kept.
+    // Back to OPEN, readiness reset, deck choices kept.
     await host.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(host.getByRole("button", { name: "I'm Ready" })).toBeEnabled();
     await expect(seatOf(host, secondUser)).toContainText(/not ready/i);
@@ -209,10 +207,10 @@ test("two players choose decks, ready up, and the host prepares the match", asyn
 test("the host is told which seat needs attention, and only that player is told why", async ({
   browser,
 }) => {
-  // §5.100 and §5.101, which is the one rule in this phase that
-  // lives ENTIRELY in where an answer is sent. The server suite
-  // proves the HTTP body carries no detail; this proves the detail
-  // reaches the other player's screen, which no server test can.
+  // A refusal's detail goes only to the player it is about: the one rule here
+  // that lives ENTIRELY in where an answer is sent. The server suite proves the
+  // HTTP body carries no detail; this proves the detail reaches the other
+  // player's screen, which no server test can.
   //
   // Driven through the API rather than the button because the page
   // correctly offers no "Start game" button until everyone is ready —

@@ -1,7 +1,6 @@
-// The owner's choice (AGENTS UI-014, Standard 6): the sigils
-// keep their one language: Decisions 49-52 (sigils, rims by group, never under
-// 20 px, no words across a card) and 57-65 (the tile, Decision 65; the lose
-// violet; the owner's choice).
+// The owner's choice (AGENTS UI-014; the sigil standard in docs/development/SCREEN_STANDARDS.md): the
+// sigils keep their one language: rims by group, never under 20 px, no words across a card,
+// the cut-corner tile, violet for what a player loses.
 //
 // Fails the build when, under frontend/src/battlefield:
 //
@@ -34,17 +33,17 @@
 //   - an emblem has a ring round its middle (a circle of radius 10 or more
 //     at 12,12 on its 24-unit box): "without the circle in the middle";
 //   - a file draws a card sigil (`bf-mark bf-sigil`) without `<SigilTile`.
-//   NO WORDS ACROSS A CARD (Decision 51 D8a)
+//   NO WORDS ACROSS A CARD
 //   - a string or JSX text in the battlefield code is a state word in
 //     capitals (ATTACKING, BLOCKING, TAPPED, TARGET, CHOSEN ...) or, as the
 //     whole text of a `bf-` piece, in any letters ("Attacking"), a style
 //     sheet writes one with `content:`, or the old word tags (`bf-state`,
 //     `bf-zone`) come back.
-//   FROM THE GAME (Standard 6 item 11)
+//   FROM THE GAME
 //   - a sigil file reads a card's rules text (`oracle`, `rulesText`, `.text`);
 //   - any battlefield file looks for words IN a card's rules text (a pattern
 //     tried on `rulesText` / `oracleText`; showing it is fine).
-//   ONE TAP MARK (the owner's choice: Canvas 34 A)
+//   ONE TAP MARK (the owner's choice)
 //   - the card's middle strip may hold tapped again: Board.tsx draws the
 //     strip from anything but `middleSigils(...)`, or marks.tsx's
 //     `middleSigils` no longer leaves "tapped" out;
@@ -63,7 +62,7 @@
 //   The "seen" sigil wears the bone rim (it is a state of a hand card, the
 //   only state sigil not in the middle strip or the corner's tap mark).
 //   THE PILE FAN'S MARKS ON THE MARK TILE (the owner's choice)
-//   - spec 0087's gold-rimmed square comes back: FanCards.tsx reads a gold
+//   - the old gold-rimmed square comes back: FanCards.tsx reads a gold
 //     or theirs colour or draws `bf-fan-square`, a style rule for
 //     `.bf-fan-square` is there again, or the fan draws no `<FanMark`;
 //   - `.bf-fan-mark` (a sigil rule, so never gold and never under 20 px)
@@ -111,7 +110,7 @@ export const RIMS = Object.freeze({
     block: ["block", "block"],
     tapped: ["grey62", "grey-62"],
 });
-/** The rims each group may wear ("null" is the state sigils: the middle strip's and, spec 0211, the tap mark). */
+/** The rims each group may wear ("null" is the state sigils: the middle strip's and the tap mark). */
 export const GROUP_RIMS = Object.freeze({
     2: ["ice"],
     3: ["violet"],
@@ -325,7 +324,7 @@ export function checkSheet(file, text) {
         if (/\.bf-(?:state|zone)\b/.test(r.selector))
             faults.push({
                 ...at,
-                why: `"${r.selector}": the old word tags across a card are gone (Decision 51 D8a)`,
+                why: `"${r.selector}": the old word tags across a card are gone`,
             });
         const content = new RegExp(
             `content\\s*:\\s*["'](?:${STATE_WORDS})["']`,
@@ -334,7 +333,7 @@ export function checkSheet(file, text) {
         if (content)
             faults.push({
                 ...at,
-                why: `"${r.selector}" writes ${content[0]}: no words across a card (Decision 51 D8a)`,
+                why: `"${r.selector}" writes ${content[0]}: no words across a card`,
             });
     }
     return faults;
@@ -396,7 +395,7 @@ export function checkTile(file, text) {
                 faults.push({
                     file,
                     line: lineOf(code, m.index),
-                    why: `the ${name} tile has no ${part} on a cut-corner oct() shape (Decision 65)`,
+                    why: `the ${name} tile has no ${part} on a cut-corner oct() shape`,
                 });
     }
     for (const m of code.matchAll(/^const (O\d+) = ([^;]+);$/gm))
@@ -444,7 +443,7 @@ export function checkEmblems(file, text, sigilsText) {
             faults.push({
                 file,
                 line: lineOf(code, m.index),
-                why: `a ring round the emblem's middle (r ${at("r")}): no ring (Decision 65)`,
+                why: `a ring round the emblem's middle (r ${at("r")}): no ring`,
             });
     }
     return faults;
@@ -462,7 +461,7 @@ export function checkCode(file, text) {
         faults.push({
             file,
             line: lineOf(code, m.index),
-            why: `"${m[1]}" written as words: no words across a card; a state is a sigil (Decision 51 D8a)`,
+            why: `"${m[1]}" written as words: no words across a card; a state is a sigil`,
         });
     // In any letters, when it is the whole text of a piece on the battlefield
     // (the type line of a face-down card's bar says what it is: `bf-type`).
@@ -473,7 +472,7 @@ export function checkCode(file, text) {
             faults.push({
                 file,
                 line: lineOf(code, m.index),
-                why: `"${m[1]}" written as words: no words across a card; a state is a sigil (Decision 51 D8a)`,
+                why: `"${m[1]}" written as words: no words across a card; a state is a sigil`,
             });
     for (const m of code.matchAll(
         /\/[a-z]*\.(?:test|exec)\(\s*[\w.?!]*\b(?:rulesText|oracleText)\b|\b(?:rulesText|oracleText)\)?[?!]?\.(?:match|matchAll|includes|search|indexOf|startsWith)\(/g,
@@ -487,7 +486,7 @@ export function checkCode(file, text) {
         faults.push({
             file,
             line: lineOf(code, m.index),
-            why: `the old word tag "${m[0]}" (Decision 51 D8a)`,
+            why: `the old word tag "${m[0]}"`,
         });
     if (
         /["'`][^"'`]*\bbf-mark bf-sigil\b/.test(code) &&
@@ -496,7 +495,7 @@ export function checkCode(file, text) {
         faults.push({
             file,
             line: lineOf(code, code.search(/\bbf-mark bf-sigil\b/)),
-            why: "draws a card sigil (bf-mark bf-sigil) without <SigilTile> (Decision 65's tile)",
+            why: "draws a card sigil (bf-mark bf-sigil) without <SigilTile>",
         });
     for (const m of code.matchAll(
         /\["--sigil-h" as string\]\s*:\s*([^,}\n]+)/g,
@@ -537,7 +536,7 @@ export function checkTapMark(board, marks, sheet) {
         faults.push({
             file: board.file,
             line: strip ? lineOf(b, strip.index) : 1,
-            why: "the middle strip is not drawn from middleSigils(...): tapped is the corner's tap mark (Decision 85)",
+            why: "the middle strip is not drawn from middleSigils(...): tapped is the corner's tap mark",
         });
     const m = stripCode(marks.text);
     const fn = /export function middleSigils\([\s\S]*?\n\}(?=\r?\n|$)/.exec(m);
@@ -545,13 +544,13 @@ export function checkTapMark(board, marks, sheet) {
         faults.push({
             file: marks.file,
             line: fn ? lineOf(m, fn.index) : 1,
-            why: "middleSigils does not leave \"tapped\" out of the middle strip (Decision 85)",
+            why: "middleSigils does not leave \"tapped\" out of the middle strip",
         });
     if (!/<TapMark\b/.test(b))
         faults.push({
             file: board.file,
             line: 1,
-            why: "no <TapMark>: a tapped card wears the one tap mark on its top-left corner (Decision 85)",
+            why: "no <TapMark>: a tapped card wears the one tap mark on its top-left corner",
         });
     for (const pay of b.matchAll(/<PaySign tone=\{k\.act\.pay\.tone\} \/>/g)) {
         const before = b.slice(Math.max(0, pay.index - 200), pay.index);
@@ -559,7 +558,7 @@ export function checkTapMark(board, marks, sheet) {
             faults.push({
                 file: board.file,
                 line: lineOf(b, pay.index),
-                why: "the table's pay sign does not leave the TAP tone out: the gold TAP corner badge is gone (Decision 85)",
+                why: "the table's pay sign does not leave the TAP tone out: the gold TAP corner badge is gone",
             });
     }
     const tap = cssRules(sheet.text).find((r) => r.selector === ".bf-tap");
@@ -572,7 +571,7 @@ export function checkTapMark(board, marks, sheet) {
         faults.push({
             file: sheet.file,
             line: tap ? tap.line : 1,
-            why: "no `.bf-tap` rule placing the tap mark at --tap-left / --tap-top (the top-left corner, Decision 85)",
+            why: "no `.bf-tap` rule placing the tap mark at --tap-left / --tap-top (the top-left corner)",
         });
     return faults;
 }
@@ -590,19 +589,19 @@ export function checkSeenMark(board, paySign, sheet) {
         faults.push({
             file: board.file,
             line: lineOf(b, m.index),
-            why: "the seen eye drawn as the round pay sign: it is the mark tile, no ring (Decision 91 Q4 A)",
+            why: "the seen eye drawn as the round pay sign: it is the mark tile, no ring",
         });
     if (/\bseen\??\s*:|bf-seen-sign/.test(pay))
         faults.push({
             file: paySign.file,
             line: 1,
-            why: "PaySign takes `seen` again: the seen eye is SeenMark, the mark tile (Decision 91 Q4 A)",
+            why: "PaySign takes `seen` again: the seen eye is SeenMark, the mark tile",
         });
     if (!/<SeenMark\b/.test(b))
         faults.push({
             file: board.file,
             line: 1,
-            why: "no <SeenMark>: a hand card the other player has seen wears the eye on its mark tile (Decision 91 Q4 A)",
+            why: "no <SeenMark>: a hand card the other player has seen wears the eye on its mark tile",
         });
     const seen = cssRules(sheet.text).find((r) => r.selector === ".bf-seen");
     if (
@@ -614,7 +613,7 @@ export function checkSeenMark(board, paySign, sheet) {
         faults.push({
             file: sheet.file,
             line: seen ? seen.line : 1,
-            why: "no ringless `.bf-seen` rule placing the eye at --seen-left / --seen-edge (Decision 91 Q4 A)",
+            why: "no ringless `.bf-seen` rule placing the eye at --seen-left / --seen-edge",
         });
     return faults;
 }
@@ -622,7 +621,7 @@ export function checkSeenMark(board, paySign, sheet) {
 /**
  * The owner's choice: the pile fan's foretold, plotted
  * and usable-from-there marks are the mark tile (`<FanMark`, the bone rim),
- * never spec 0087's gold-rimmed square.
+ * never a gold-rimmed square.
  */
 export function checkFanMarks(fan, sheet) {
     const faults = [];
@@ -633,27 +632,27 @@ export function checkFanMarks(fan, sheet) {
             faults.push({
                 file: fan.file,
                 line: i + 1,
-                why: `the pile fan reads ${g[0]}: its marks are the mark tile, never gold (Decision 98 S4 A)`,
+                why: `the pile fan reads ${g[0]}: its marks are the mark tile, never gold`,
             });
         if (/bf-fan-square/.test(line))
             faults.push({
                 file: fan.file,
                 line: i + 1,
-                why: "the pile fan draws spec 0087's gold-rimmed square: its marks are <FanMark> (Decision 98 S4 A)",
+                why: "the pile fan draws the old gold-rimmed square: its marks are <FanMark>",
             });
     });
     if (!/<FanMark\b/.test(f))
         faults.push({
             file: fan.file,
             line: 1,
-            why: "no <FanMark>: a foretold, plotted or usable-from-there card wears its mark on the mark tile (Decision 98 S4 A)",
+            why: "no <FanMark>: a foretold, plotted or usable-from-there card wears its mark on the mark tile",
         });
     for (const r of cssRules(sheet.text)) {
         if (/\.bf-fan-square\b/.test(r.selector))
             faults.push({
                 file: sheet.file,
                 line: r.line,
-                why: `"${r.selector}": spec 0087's gold-rimmed square is gone; the fan's marks are .bf-fan-mark (Decision 98 S4 A)`,
+                why: `"${r.selector}": the gold-rimmed square is gone; the fan's marks are .bf-fan-mark`,
             });
         if (
             /\.bf-fan-mark\b/.test(r.selector) &&
@@ -662,7 +661,7 @@ export function checkFanMarks(fan, sheet) {
             faults.push({
                 file: sheet.file,
                 line: r.line,
-                why: `"${r.selector}" draws a rim of its own: the mark tile's rim is its group's (Decision 98 S4 A)`,
+                why: `"${r.selector}" draws a rim of its own: the mark tile's rim is its group's`,
             });
     }
     return faults;
@@ -693,7 +692,7 @@ export function checkHolds(marks, sigils, emblems) {
         faults.push({
             file: marks.file,
             line: kw ? lineOf(m, kw.index) : 1,
-            why: "keywordMark does not give protection and hexproof what they name (protectionColours and holdsOf): Decision 95 S1 A",
+            why: "keywordMark does not give protection and hexproof what they name (protectionColours and holdsOf)",
         });
     const holdsOf = fn(m, "holdsOf");
     for (const what of THREE)
@@ -701,7 +700,7 @@ export function checkHolds(marks, sigils, emblems) {
             faults.push({
                 file: marks.file,
                 line: holdsOf ? lineOf(m, holdsOf.index) : 1,
-                why: `holdsOf does not name "${what}" (a claw, a gear, a star): Decision 95 S1 A`,
+                why: `holdsOf does not name "${what}" (a claw, a gear, a star)`,
             });
     const type = /export type Holds = ([^;]+);/.exec(e);
     const pic = fn(e, "holdsPicture");
@@ -710,13 +709,13 @@ export function checkHolds(marks, sigils, emblems) {
             faults.push({
                 file: emblems.file,
                 line: type ? lineOf(e, type.index) : 1,
-                why: `the Holds type has no "${what}": Decision 95 S1 A`,
+                why: `the Holds type has no "${what}"`,
             });
         if (!pic || !new RegExp(`case "${what}":`).test(pic[0]))
             faults.push({
                 file: emblems.file,
                 line: pic ? lineOf(e, pic.index) : 1,
-                why: `holdsPicture draws nothing for "${what}" (a claw, a gear, a star): Decision 95 S1 A`,
+                why: `holdsPicture draws nothing for "${what}" (a claw, a gear, a star)`,
             });
     }
     const body = fn(s, "sigilBody");
@@ -726,13 +725,13 @@ export function checkHolds(marks, sigils, emblems) {
         faults.push({
             file: sigils.file,
             line: body ? lineOf(s, body.index) : 1,
-            why: "sigilBody draws hexproof without the mana symbol or the picture it names: Decision 95 S1 A",
+            why: "sigilBody draws hexproof without the mana symbol or the picture it names",
         });
     if (!pro || !/holdsPicture\(/.test(pro[0]))
         faults.push({
             file: sigils.file,
             line: body ? lineOf(s, body.index) : 1,
-            why: "sigilBody draws protection without the picture it names (a claw, a gear, a star): Decision 95 S1 A",
+            why: "sigilBody draws protection without the picture it names (a claw, a gear, a star)",
         });
     const column = fn(m, "columnSigils");
     const regen = column ? /state\(\s*"regen"[\s\S]*?\);/.exec(column[0]) : null;
@@ -740,7 +739,7 @@ export function checkHolds(marks, sigils, emblems) {
         faults.push({
             file: marks.file,
             line: column ? lineOf(m, column.index) : 1,
-            why: "several regeneration shields drawn without their count (n: shields), as prevent and sprocket: Decision 95 S2 A",
+            why: "several regeneration shields drawn without their count (n: shields), as prevent and sprocket",
         });
     return faults;
 }
@@ -1244,7 +1243,7 @@ function selfTest() {
             sheet,
         ),
         3,
-        "spec 0087's gold square back in the fan (the square, its gold, no FanMark)",
+        "the old gold square back in the fan (the square, its gold, no FanMark)",
     );
     expect(
         fanCase(
@@ -1337,7 +1336,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
             for (const f of faults)
                 console.error(`${f.file}:${f.line}: ${f.why}`);
             console.error(
-                `\ncheck-sigils: ${faults.length} fault(s). Sigils keep one language: rims by group, never gold or theirs, never under 20 px, the cut-corner tile, no words across a card, read from the game (spec 0209, AGENTS UI-014).`,
+                `\ncheck-sigils: ${faults.length} fault(s). Sigils keep one language: rims by group, never gold or theirs, never under 20 px, the cut-corner tile, no words across a card, read from the game (AGENTS UI-014).`,
             );
             process.exit(1);
         }

@@ -1,4 +1,4 @@
-"""Priority stops: one rule, and nothing but passing. Spec 0035 (was PHASE_07 §7.53).
+"""Priority stops: one rule, and nothing but passing.
 
     python -I scripts/lab/check-stops.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
@@ -15,7 +15,7 @@ the one stops rule the server turns on for every player.
              untapped Mountain, is asked (a response is never skipped)
   nothing    the same Bolt, but seat 2 holds only creatures and lands: it
              is passed for, not asked
-  window     spec 0005: seat 1 casts Lightning Bolt with another Bolt and a
+  window     seat 1 casts Lightning Bolt with another Bolt and a
              Mountain left: it is asked again with its OWN Bolt on the
              stack, the question marked as a response window, and passing
              resolves it; seat 2 (nothing to respond with) is not asked
@@ -248,7 +248,7 @@ def respond():
     if st["seat2_on_stack"] < 1:
         problems.append("seat 2, holding a Bolt, was not asked while the Bolt was on the stack")
     if any(st.get("seat2_window", [])):
-        problems.append("the opponent's Bolt was marked as a response window (spec 0005: only your own)")
+        problems.append("the opponent's Bolt was marked as a response window (only your own is one)")
     return result(problems, "seat 2 was asked with the Bolt on the stack, holding a Bolt of its own", found)
 
 

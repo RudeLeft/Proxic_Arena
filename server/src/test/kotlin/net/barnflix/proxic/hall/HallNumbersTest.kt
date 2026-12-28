@@ -201,8 +201,8 @@ class HallNumbersTest {
                 BadgeKind.AGAINST_THE_ODDS,
             ).map { it.tier }
         val (e, r, l) = Triple(Tier.EPIC, Tier.RARE, Tier.LEGENDARY)
-        // Spec 0141's tiers: Back from the Brink and Against the Odds up to
-        // Legendary, Library Burner up to Epic, Swarm down to Common.
+        // The tiers: Back from the Brink and Against the Odds are
+        // Legendary, Library Burner is Epic, Swarm is Common.
         assertEquals(listOf(e, r, l, l, r, r, e, Tier.COMMON, e, l), tiers)
     }
 

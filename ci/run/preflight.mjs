@@ -1,11 +1,11 @@
-// The local check before a push (spec 0152; quick since spec 0280, Decision 156).
+// The local check before a push: a quick one (the owner's choice).
 //
 //   node ci/run/preflight.mjs [--base <ref>] [--stacks b] [--out <dir>] [--keep-going] [--speed]
 //   node ci/run/preflight.mjs --full [--all] [--stacks b,c,d,e] ...   the old whole local replay
 //   node ci/run/preflight.mjs --plan [--full] [--all] [--base <ref>]  what it would run; runs nothing
 //   node ci/run/preflight.mjs --self-test
 //
-// Since spec 0280 every test runs on GitHub before main (ci/run/test-first.mjs: the whole of
+// Every test runs on GitHub before main (ci/run/test-first.mjs: the whole of
 // ci.yml on a test branch, main moved only when it is green), so this PC no longer replays
 // it all (up to 2 hours on one shared PC). What it does, in order (docs/build-and-test/PREFLIGHT.md):
 //   1. At once: builds the image ONCE (the gate takes the Forge worker and resources from
@@ -18,7 +18,7 @@
 //      deck CI builds. A change that edits no spec file starts no stack: GitHub runs them all.
 //   3. --speed: the speed specs (touch-map.json "speed": match-speed, bench-scenes) alone at
 //      the end, against this PC's limits. match-speed runs on GitHub once a day, never on a
-//      push (spec 0280: .github/workflows/speed-daily.yml).
+//      push (.github/workflows/speed-daily.yml).
 //   4. Every skip CI would not make fails it (ci/tests/check-browser-skips.mjs; the server's
 //      through ci/tests/check-skips.sh); then a summary: what ran, how long, what failed, and why.
 //   --full: the old replay, for a day GitHub cannot run: every 'other' spec plus the game
@@ -435,7 +435,7 @@ async function preflight(opts) {
   say(
     opts.full || opts.all
       ? `--full${opts.all ? " --all (every game spec)" : ""}: the whole local replay`
-      : `quick (spec 0280): the gate, then ${
+      : `quick: the gate, then ${
           plan.files.length || plan.speed.length
             ? `the change's own browser specs on stack ${stacks[0].letter}: ${[...plan.files, ...plan.speed.map((f) => `${f} (alone, last)`)].join(" ")}`
             : "no browser spec (the change edits none; GitHub runs them all)"
@@ -558,7 +558,7 @@ async function preflight(opts) {
 function summarize({ ok, t0, buildId, opts, changed, selection, plan, stacksResult, decks, gate, browserRuns, speedRuns, skipCheck, outDir }) {
   const L = [];
   L.push(`# Preflight ${ok ? "PASSED" : "FAILED"}: ${buildId}, ${clock(t0)} (min:s)`, "");
-  L.push(`Against ${opts.base}; ${opts.full || opts.all ? `--full${opts.all ? " --all" : ""}, stacks ${opts.stacks.join(", ")}` : `quick (spec 0280), stack ${opts.stacks[0]}`}${opts.speed ? ", --speed" : ""}. Logs and reports: ${outDir}`, "");
+  L.push(`Against ${opts.base}; ${opts.full || opts.all ? `--full${opts.all ? " --all" : ""}, stacks ${opts.stacks.join(", ")}` : `quick, stack ${opts.stacks[0]}`}${opts.speed ? ", --speed" : ""}. Logs and reports: ${outDir}`, "");
   L.push("Everything else, the Mechanics Lab included, runs on GitHub before main (`node ci/run/test-first.mjs`).", "");
   L.push("## Selected, and why", "");
   if (selection.docsOnly) L.push("Documentation only: the gate alone, no browser run.");

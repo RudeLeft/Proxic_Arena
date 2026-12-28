@@ -12,7 +12,7 @@ import { anchors, boxAt } from "../motion/motion";
 /**
  * A cast card's rise reports when it lands (CastingCard's
  * onRisen); in case nothing ever draws it (or the tab is hidden), a free
- * spell goes on, and spec 0249's question is shown, after this long (four
+ * spell goes on, and the question it holds back is shown, after this long (four
  * Glides) all the same.
  */
 export const RISE_CAP_MS = 1_800; // not paced: a limit
@@ -71,7 +71,7 @@ export function afterPaint(then: () => void): void {
     window.requestAnimationFrame(() => window.requestAnimationFrame(once));
 }
 
-/** (E0 0.4) the questions that choose a modal spell's modes before it is cast. */
+/** The questions that choose a modal spell's modes before it is cast. */
 const ANNOUNCE_KINDS: ReadonlySet<string> = new Set(["chooseModeForAbility"]);
 
 /**
@@ -93,8 +93,7 @@ export function announcedFromHand(
 
 /**
  * The stack size every casting card is
- * placed for: the readable one, the stack's one size. (Spec 0174's `seenFor`
- * placed your own for the half size, over the stack it answered.)
+ * placed for: the readable one, the stack's one size.
  */
 export const CAST_PLACE = STACK_READ_SCALE;
 
@@ -107,7 +106,7 @@ export function castOnItsWay(
   // (Gate 7a E0 0.1) landed: its stack card is shown, solid,
   // under it, for the frame before the flight goes.
   if (flight && !flight.hidden) return flight.landed ? null : flight.card.id;
-  // (The other player's too, face down while its balls fly: spec 0066.)
+  // (The other player's too, face down while its balls fly.)
   if (lingering !== null) return lingering;
   return lastCast !== null && lastCast !== casting ? lastCast : null;
 }

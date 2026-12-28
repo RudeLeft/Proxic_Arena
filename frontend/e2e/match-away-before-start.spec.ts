@@ -1,12 +1,10 @@
-// (owner 2026-11-29, Option B, and the part common to both
-// options; TEST-012) "End the game" before the first turn. Pat's page
-// closes while the opening questions are still being answered, with
+// "End the game" before the first turn (the owner's choice; TEST-012). Pat's
+// page closes while the opening questions are still being answered, with
 // RudeLeft's own opening question on his screen. Once Pat has been gone the
 // away time, RudeLeft's away window is in front of that question: he presses
-// End the game WITHOUT answering it. The game has not started, so the game
-// ends with no winner, as Abandon game does: both players are told, and the
-// room is back in the lobby. (Replaces spec 0127's match-away-end-refused,
-// whose refusal before the first turn no longer happens.)
+// End the game WITHOUT answering it. The game has not started, so the game ends
+// with no winner, as Abandon game does: both players are told, and the room is
+// back in the lobby.
 //
 // A real game on the real server, real clicks. The SERVER's away time is the
 // subject (it decides whether End the game is taken), so nothing is
@@ -94,7 +92,7 @@ test("End the game before the first turn ends it with no winner, in front of you
     await host.screenshot({ path: "test-results/seen/0128-away-before-turn-one.png" });
 
     // In front: the real click lands (an opening window over it would
-    // intercept it, as spec 0127's run found).
+    // intercept it, as a run found).
     await away
       .getByRole("button", { name: "End the Game", exact: true })
       .click({ timeout: 10_000 });

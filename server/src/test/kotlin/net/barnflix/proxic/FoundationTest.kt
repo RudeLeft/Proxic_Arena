@@ -19,13 +19,13 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
- * Phase 1 foundation tests.
+ * Foundation tests.
  *
- * These assert behaviour the later phases depend on, not that the
- * code compiles. In particular they check the things Phase 0A proved
- * are easy to get silently wrong: a status endpoint that reports
- * "ok" for something it never checked, and a protocol
- * mismatch that gets interpreted instead of refused.
+ * These assert behaviour everything else depends on, not that the code
+ * compiles. In particular they check the things that are easy to get
+ * silently wrong: a status endpoint that reports "ok" for something it
+ * never checked, and a protocol mismatch that gets interpreted instead of
+ * refused.
  */
 class FoundationTest {
     private val json = Json { ignoreUnknownKeys = true }
@@ -57,7 +57,7 @@ class FoundationTest {
             assertEquals("unconfigured", ready.checks["database"])
             assertEquals("unconfigured", ready.checks["forgeWorker"])
             assertEquals("ok", ready.checks["dataRoot"])
-            // Unconfigured is expected in Phase 1 and must not look broken.
+            // Unconfigured is expected here and must not look broken.
             assertEquals("ok", ready.status)
         }
 
@@ -74,7 +74,7 @@ class FoundationTest {
             assertEquals("degraded", ready.status)
         }
 
-    /** And §0A's rule that the Forge pin lives in one place. */
+    /** The Forge pin lives in one place. */
     @Test
     fun `version reports the accepted Forge pin`() =
         testApplication {

@@ -14,20 +14,18 @@ import javax.sql.DataSource
 //
 // THE WHOLE FILE IS ONE TRANSACTION AND ONE UPDATE.
 //
-// §6.9 says a setup may create at most one match and that a race
-// between duplicate launch requests must not start two Forge
-// runtimes. The way that is achieved is the conditional update in
-// `claimSetup`: READY → CONSUMED, and the launch proceeds only if
-// it changed a row. Reading the status and then updating is the
-// race this is written to lose, and losing it costs a second JVM
-// and a second game nobody is watching.
+// A setup may create at most one match, and a race between duplicate launch
+// requests must not start two Forge runtimes. The way that is achieved is
+// the conditional update in `claimSetup`: READY → CONSUMED, and the launch
+// proceeds only if it changed a row. Reading the status and then updating
+// is the race this is written to lose, and losing it costs a second JVM and
+// a second game nobody is watching.
 //
-// §6.12's revalidation runs INSIDE the same transaction, before the
-// claim. Doing it outside would be checking facts that can change
-// before they are used — which is the mistake Phase 5's preflight
-// made deliberately visible by checking the revision again
-// afterwards, and which here is avoided outright because none of
-// these checks is slow enough to need the room unlocked.
+// The checks are made again INSIDE the same transaction, before the claim.
+// Doing it outside would be checking facts that can change before they are
+// used. The preflight of a room (MatchPreflight) is slow, so it checks the
+// revision again afterwards; here that is not needed, because none of these
+// checks is slow enough to need the room unlocked.
 //
 // What is NOT here: starting Forge. A match record exists in
 // LAUNCHING before any JVM is asked for, so a worker that fails to
@@ -99,10 +97,10 @@ class MatchLauncher(
             LaunchResult.Launched(match)
         }
 
-    // --- §6.12 revalidation ------------------------------------------------
+    // --- Checked again before claiming --------------------------------
 
     /**
-     * Everything §6.12 requires, re-read rather than trusted.
+     * Everything a launch needs, re-read rather than trusted.
      *
      * Returns null when the setup is still launchable. The order is
      * deliberate: the cheap structural facts first, the per-seat
@@ -136,10 +134,9 @@ class MatchLauncher(
                     "${seat.displayName}'s deck is gone. Press Start game again.",
                 )
             }
-            // Asked again HERE, because a share
-            // revoked between preparation and launch is revoked.
-            // §5.101 still applies: the host is told which seat,
-            // never why.
+            // Asked again HERE, because a share revoked between preparation
+            // and launch is revoked. The host is told which seat, never
+            // why.
             if (!deckAuthorization.canUseDeck(connection, seat.userId, seat.deckId)) {
                 return LaunchError.RevalidationFailed(
                     "${seat.displayName} can no longer use their deck. " +
@@ -155,10 +152,8 @@ class MatchLauncher(
     /**
      * READY → CONSUMED, and report whether this caller did it.
      *
-     * §5.113 asked Phase 5 to provide the foundation for exactly
-     * this, and `MATCH_SETUP_CONTRACT.md` told Phase 6 to claim
-     * atomically. This is that claim: one statement, one row count,
-     * no window between deciding and doing.
+     * The claim is atomic: one statement, one row count, no window between
+     * deciding and doing.
      */
     private fun claimSetup(
         connection: Connection,
@@ -211,7 +206,7 @@ class MatchLauncher(
                      deck_name_snapshot, display_name_snapshot, deck_version,
                      played_deck_id, played_colors)
                 VALUES (?, ?, ?, ?, ?, ?, ?,
-                        -- Spec 0272: the deck's version as the game starts, for its record.
+                        -- The deck's version as the game starts, for its record.
                         coalesce((SELECT version FROM imported_deck WHERE deck_id = ?), 1),
                         -- The deck as played, for the Hall's badges: kept when the deck changes or goes.
                         ?, (SELECT colors FROM imported_deck WHERE deck_id = ?))
@@ -233,12 +228,10 @@ class MatchLauncher(
 
         // THE SETUP'S SEATS ARE NOW REDUNDANT, so they go.
         //
-        // This settles a question Phase 5 explicitly left to Phase 6:
-        // should a CONSUMED setup keep blocking deck deletion? It
-        // did, through match_setup_player's RESTRICT, which meant
-        // playing one game made a deck permanently undeletable --
-        // the exact defect V008 and V009 were written to repair,
-        // reappearing through a different table.
+        // A CONSUMED setup must not keep blocking deck deletion. Its seats
+        // would, through match_setup_player's RESTRICT: playing one game
+        // would make a deck permanently undeletable (V008 and V009 repair
+        // the same fault in other tables).
         //
         // The rule is now uniform: a setup's seats exist only while
         // the setup is live. V008 already deletes them when a setup
@@ -373,11 +366,11 @@ class MatchLauncher(
     /**
      * The seats, joined to what they depend on.
      *
-     * A LEFT JOIN to the deck on purpose: a deck deleted since
-     * preparation leaves the row with a null name, and §6.12 wants
-     * that reported as a revalidation failure rather than hidden by
-     * an inner join dropping the seat entirely. A missing seat and
-     * a seat with a missing deck are very different facts.
+     * A LEFT JOIN to the deck on purpose: a deck deleted since preparation
+     * leaves the row with a null name, and that is reported as a
+     * revalidation failure rather than hidden by an inner join dropping the
+     * seat entirely. A missing seat and a seat with a missing deck are very
+     * different facts.
      */
     private fun seatsOf(
         connection: Connection,

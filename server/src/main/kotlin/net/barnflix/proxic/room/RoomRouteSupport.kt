@@ -12,15 +12,13 @@ import java.util.UUID
 
 // Plumbing for the room routes.
 //
-// Split out when detekt found RoomRoutes.kt carrying both the
-// endpoints and the machinery they share. The seam is worth having
-// anyway: everything here answers "how do we say it", and nothing
-// here decides anything.
+// Split from RoomRoutes.kt, which holds the endpoints; this is the
+// machinery they share. Everything here answers "how do we say it", and
+// nothing here decides anything.
 //
-// The refusal helpers exist so the privacy rule is written once.
-// §4.65, carried forward as C2: a room you may not see and a room
-// that does not exist give the same 404, and a rule spelled out at
-// nine call sites is a rule that is wrong at one of them.
+// The refusal helpers exist so the privacy rule is written once. A room you
+// may not see and a room that does not exist give the same 404, and a rule
+// spelled out at nine call sites is a rule that is wrong at one of them.
 
 internal typealias Handler = RoutingContext
 
@@ -57,13 +55,12 @@ internal suspend fun Handler.respondRefusal(error: RoomError) {
 /**
  * The 404 a non-member gets.
  *
- * The body is written and then thrown away: carry-forward C2 — the
- * §1.44 StatusPages handler rewrites EVERY 404 into one shape, so
- * `ROOM_NOT_FOUND` never reaches a client. That is not a bug to fix
- * but the privacy rule in its strongest form: a non-member cannot
- * tell "no such room" from "not yours" because, on the wire, there
- * is nothing to tell apart. The code stays because the SERVER logs
- * are the better place to know which it was.
+ * The body is written and then thrown away: the StatusPages handler
+ * rewrites EVERY 404 into one shape, so `ROOM_NOT_FOUND` never reaches a
+ * client. That is not a bug to fix but the privacy rule in its strongest
+ * form: a non-member cannot tell "no such room" from "not yours" because,
+ * on the wire, there is nothing to tell apart. The code stays because the
+ * SERVER logs are the better place to know which it was.
  */
 internal suspend fun Handler.respondNoSuchRoom() {
     call.respondError(HttpStatusCode.NotFound, RoomError.NotFound.code, RoomError.NotFound.detail)

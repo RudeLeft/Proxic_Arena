@@ -35,7 +35,7 @@ const QUICK = { timeout: 5_000 };
 
 /** A picture once the page is still: cards landed, the gem's pop and burst done. */
 
-test("0176: wrong click, take-back, Enter / Esc, the may once, Cancel's words, Done at the count, combat and tray gems", async ({
+test("wrong click, take-back, Enter / Esc, the may once, Cancel's words, Done at the count, combat and tray gems", async ({
   browser,
 }) => {
   test.setTimeout(300_000);

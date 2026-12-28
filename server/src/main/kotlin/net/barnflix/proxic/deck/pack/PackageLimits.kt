@@ -3,10 +3,8 @@ package net.barnflix.proxic.deck.pack
 /**
  * Deck package resource limits
  *
- * §2.30 says to measure real exports and leave a safety margin, and
- * explicitly not to pick arbitrary tiny values. These come from the
- * real export inspected on 2026-10-15
- * (`docs/history/phases/phase-02/research/DECK_BUILDER_EXPORT_INSPECTION.md`):
+ * Measured on a real export, with a safety margin, never arbitrary tiny
+ * values. The export they come from:
  *
  * ```text
  * 12,404,818 bytes uncompressed, 12 entries, 11 PNGs
@@ -14,11 +12,10 @@ package net.barnflix.proxic.deck.pack
  * compression ratio 1.0001
  * ```
  *
- * These limits matter more than they otherwise would. PHASE 2
- * AMENDMENT 1 enabled import on a public endpoint with no
- * authentication; since PHASE 3 AMENDMENT 1 an import needs a
- * session, but any signed-in account may upload, so these are still what
- * bounds a hostile or careless upload. They are not a formality.
+ * These limits matter more than they otherwise would. An import needs a
+ * session, but any signed-in account may upload on this public endpoint, so
+ * these are what bounds a hostile or careless upload. They are not a
+ * formality.
  */
 object PackageLimits {
     /**

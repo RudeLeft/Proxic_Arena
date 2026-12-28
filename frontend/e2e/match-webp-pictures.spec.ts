@@ -1,13 +1,12 @@
-// Card pictures come as WebP and draw -- spec 0121, (TEST-012).
+// Card pictures come as WebP and draw (TEST-012).
 //
 // Arena makes every card picture's table copy and close-up a WebP at
-// quality 80 (owner 2026-11-27); since spec 0165 every picture also arrives
-// as a WebP (the test deck's are hand-made lossless WebPs) and is its own
-// close-up. This plays a real game with the WebP test
-// deck (Forests and Llanowar Elves, each with an art crop) in whichever
-// engine runs it -- Chromium here and in CI's game machines, Firefox and
-// WebKit in CI's engines job (UI-007) -- and checks, from the answers the
-// browser really got and the pictures it really drew:
+// quality 80 (the owner's choice); every picture also arrives as a WebP (the
+// test deck's are hand-made lossless WebPs) and is its own close-up. This plays
+// a real game with the WebP test deck (Forests and Llanowar Elves, each with an
+// art crop) in whichever engine runs it -- Chromium here and in CI's game
+// machines, Firefox and WebKit in CI's engines job (UI-007) -- and checks, from
+// the answers the browser really got and the pictures it really drew:
 //
 //   - the Deck Depot: a card's close-up (its zoom);
 //   - the game: the hand's pictures, the Elves' picture on the stack (the
@@ -15,10 +14,10 @@
 //     lands, and a hand card's close-up (the reading card);
 //   - an old per-match address (/api/matches/{id}/assets/{sha}) still draws.
 //
-// Each is answered `image/webp` with spec 0052's cache rule and drawn
-// (`naturalWidth` above 0). The opening hands are dealt, so the
-// first player has a Forest and the Elves at once; the player who goes first
-// plays the Forest and casts the Elves by clicking them.
+// Each is answered `image/webp` with the pictures' cache rule and drawn
+// (`naturalWidth` above 0). The opening hands are dealt, so the first player
+// has a Forest and the Elves at once; the player who goes first plays the
+// Forest and casts the Elves by clicking them.
 //
 // The deck is protocol/fixtures/webp-deck. CI builds it; locally:
 //

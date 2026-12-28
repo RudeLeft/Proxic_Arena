@@ -17,8 +17,8 @@ export interface Arrival {
 }
 
 /**
- * Apply one server message as it arrived (connectMatch): reduceMatch, then,
- * P11-D6, a board that came late, or was missed, or any board
+ * Apply one server message as it arrived (connectMatch): reduceMatch, then
+ * a board that came late, or was missed, or any board
  * while a catch-up is under way, joins the catch-up queue for the screen to
  * replay (battlefield/board/catchUp.ts). Every message is still reduced in order,
  * so `board` is always the newest.

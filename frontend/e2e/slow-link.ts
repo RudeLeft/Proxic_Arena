@@ -1,11 +1,11 @@
 // A page's game connection over a link the test controls.
 //
-// Chrome's network emulation does not reach WebSocket frames (RUN
-// 2026-11-26, spec 0119 "inferences checked" 9), so a slow link is made
-// here instead: the page's match socket is routed (routeWebSocket) to this
-// relay, which opens its OWN connection to the server over raw TCP and
-// passes messages both ways. Because the relay reads the server's socket
-// itself, it can do what a real link does to the bytes on the wire:
+// Chrome's network emulation does not reach WebSocket frames (tried
+// 2026-11-26), so a slow link is made here instead: the page's match socket is
+// routed (routeWebSocket) to this relay, which opens its OWN connection to the
+// server over raw TCP and passes messages both ways. Because the relay reads
+// the server's socket itself, it can do what a real link does to the bytes on
+// the wire:
 //
 //   - `delayMs`: each chunk of the server's bytes reaches the page this much
 //     later (and each page message reaches the server this much later);

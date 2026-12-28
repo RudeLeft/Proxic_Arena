@@ -48,8 +48,8 @@ interface SystemStatus {
  * Map one backend check to a display state.
  *
  * "unconfigured" is NOT ready: a server can run without a database or a
- * worker set up, and showing them green would be the failure §1.69
- * prohibits, a status display that reports health it never observed.
+ * worker set up, and showing them green would be
+ * a status display that reports health it never observed.
  */
 export function checkState(value: string | undefined): ServiceState {
   switch (value) {

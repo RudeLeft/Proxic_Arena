@@ -173,7 +173,7 @@ test("refresh, disconnect, a second tab and a closed browser change nothing", as
     // Both may see it. Both may click. Exactly ONE answer may be
     // accepted for this decision: a second that slipped through
     // would not be ignored, it would become the answer to whatever
-    // Forge asks next (Phase 0A measured 203 such leaks).
+    // Forge asks next (203 such leaks were once measured).
     const second = await askedContext.newPage();
     frames.set(second, watch(second));
     await second.goto("/play");
@@ -225,9 +225,9 @@ test("refresh, disconnect, a second tab and a closed browser change nothing", as
               entry.frame.decisionId === decisionId,
           ),
       );
-    // The answers and their replies waited for, not read once after a pause
-    // (P11 test sweep, habit 3): on a slow runner the worker's accept and
-    // refusal can come later. The exact counts are still checked below.
+    // The answers and their replies waited for, not read once after a pause: on
+    // a slow runner the worker's accept and refusal can come later. The exact
+    // counts are still checked below.
     await expect
       .poll(
         () =>

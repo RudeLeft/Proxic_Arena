@@ -1,5 +1,5 @@
-// The everyday questions group 2 (W-01, W-02, W-03; owner
-// 2026-10-30), in the W-00 frame (GameWindow.tsx): the pieces they are built from.
+// The everyday questions group 2, in the W-00 frame (GameWindow.tsx): the pieces they are built
+// from.
 //
 // W-01  the answer is a click on the table (a target, paying mana, a
 //       sacrifice): a bubble beside the card asking -- what to click, what
@@ -69,7 +69,7 @@ export function OptionButton({
 }: {
   option: DecisionOption;
   name: string | null;
-  /** Spec 0264 item 5d -- the card it belongs to: its name note is on the choice (Tab shows it), beside the row. */
+  /** The card it belongs to: its name note is on the choice (Tab shows it), beside the row. */
   card?: SnapshotCard | null;
   busy: boolean;
   onAnswer: (actionId: string) => void;
@@ -127,7 +127,7 @@ export function DoneButton({
 
 /**
  * The owner's choice: "1 of 2" in the window, each chosen one by its
- * gem; and Amendment 17's "Chosen so far: ..." for targets.
+ * gem; and "Chosen so far: ..." for targets.
  */
 export function ChosenLine({
   decision,
@@ -216,7 +216,7 @@ export interface Common {
 }
 
 /**
- * (canvas "10", option A) an "each player" sacrifice: the window
+ * (option A) an "each player" sacrifice: the window
  * opens with what each player asked before you sacrificed, in the standard
  * report style (RevealTray's medallion, "WHO · CARD", the sentence, the
  * pictures), then your own question. The cards are in a graveyard now

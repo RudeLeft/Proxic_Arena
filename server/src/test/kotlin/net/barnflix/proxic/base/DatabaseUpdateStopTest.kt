@@ -25,7 +25,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * A database update that fails stops the server (owner 2026-12-06, by
+ * A database update that fails stops the server (by
  * prompt: "Stop with a clear error").
  *
  * The server used to log "database migration failed; continuing

@@ -1,8 +1,8 @@
-// (Decision 68 C) the compliance matrix as the catalog reads it.
-// The source is docs/register/compliance-matrix.json; the build only
-// sees frontend/, so scripts/card-groups/matrix.py writes this copy beside the page
-// and its --check fails when the copy differs from the source. Nothing on the
-// page is typed by hand: every "meets its standard" box is a row from here.
+// The compliance matrix as the catalog reads it. The source is
+// docs/register/compliance-matrix.json; the build only sees frontend/, so
+// scripts/card-groups/matrix.py writes this copy beside the page and its --check
+// fails when the copy differs from the source. Nothing on the page is typed by
+// hand: every "meets its standard" box is a row from here.
 
 import data from "./compliance-matrix.gen.json";
 

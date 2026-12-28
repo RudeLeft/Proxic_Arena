@@ -22,7 +22,7 @@ import kotlin.test.assertTrue
  */
 class PlayerWordsTest {
     @Test
-    fun `spec 0232 numbers are digits, one thing is one`() {
+    fun `numbers are digits, one thing is one`() {
         assertEquals("one", PlayerWords.number(1))
         assertEquals("10", PlayerWords.number(10))
         assertEquals("11", PlayerWords.number(11))
@@ -32,7 +32,7 @@ class PlayerWordsTest {
     }
 
     @Test
-    fun `W2-114 to W2-116 a wait is said, never in seconds`() {
+    fun `a wait is said, never in seconds`() {
         assertEquals("a few seconds", PlayerWords.waitWords(1))
         assertEquals("a few seconds", PlayerWords.waitWords(30))
         assertEquals("a minute", PlayerWords.waitWords(61))
@@ -49,7 +49,7 @@ class PlayerWordsTest {
     }
 
     @Test
-    fun `W2-109 to W2-113 the account rules`() {
+    fun `the account rules`() {
         assertEquals("A display name can be at most 12 characters.", DisplayNames.rejectionReason("A".repeat(13)))
         assertEquals("A password must be at least 12 characters long.", PasswordHasher.rejectionReason("short"))
         assertEquals("A password can't be only spaces.", PasswordHasher.rejectionReason(" ".repeat(14)))
@@ -59,14 +59,14 @@ class PlayerWordsTest {
         Room(UUID.randomUUID(), UUID.randomUUID(), "open-format", 2, RoomStatus.OPEN, 1, members.toList())
 
     @Test
-    fun `W2-118 a room with no host is called A room`() {
+    fun `a room with no host is called A room`() {
         assertEquals("A room", room().displayName())
         val pat = RoomMember(UUID.randomUUID(), "Pat", 1, null, null, false, true)
         assertEquals("Pat's room", room(pat).displayName())
     }
 
     @Test
-    fun `W2-120 and W2-158 the launch refusals name the button`() {
+    fun `the launch refusals name the button`() {
         assertEquals("SETUP_NOT_FOUND", LaunchError.SetupNotFound.code)
         assertEquals("That game is no longer being set up. Press Start game again.", LaunchError.SetupNotFound.detail)
         assertEquals("SETUP_NOT_READY", LaunchError.SetupNotReady.code)
@@ -74,7 +74,7 @@ class PlayerWordsTest {
     }
 
     @Test
-    fun `W2-152 and spec 0244 the reset email says when its link expires`() {
+    fun `the reset email says when its link expires`() {
         val email =
             AccountEmails.passwordReset(
                 "https://arena.example/reset#x",

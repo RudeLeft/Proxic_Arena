@@ -8,12 +8,11 @@ sentence naming who did it, in that reader's words), who is sent none, and
 that no grey notice repeats it (no "Cycled: ...", no "Bob chose white", no
 "... the flip", no "You rolled 4", no "There are no cards in ...").
 
-  unsummon  , as spec 0109 item 7 changed it: Bob's Unsummon on
+  unsummon  Bob's Unsummon on
             Alice's Grizzly Bears: its arrow and the Bears flying home told
-            it, so neither seat is sent a window (it was Alice's "Bob
-            returned your Grizzly Bears to your hand."; what keeps a bounce
+            it, so neither seat is sent a window (what keeps a bounce
             window is scripts/lab/check-quiet-reports.py)
-  bounce    , as spec 0109 changed it: the other way round --
+  bounce    the other way round --
             Alice's Unsummon on Bob's Bears: no window for either seat
   cycle     Bob cycles Forgotten Cave: Alice reads "Bob cycled
             Forgotten Cave and drew a card.", the Cave a picture
@@ -44,10 +43,9 @@ that no grey notice repeats it (no "Cycled: ...", no "Bob chose white", no
 The owner's choice: fewer windows for the player who acted,
 grey notices made windows:
 
-  counter   , as spec 0109 item 7 changed it: Alice's Counterspell
+  counter   Alice's Counterspell
             on Bob's Grizzly Bears: the arrow and the spell to his
-            graveyard told it, so neither seat is sent a window (it was
-            Bob's "Alice countered your Grizzly Bears.")
+            graveyard told it, so neither seat is sent a window
   mill      Alice's Thought Scour on Bob: Bob reads "You milled
             two cards."; Alice is sent nothing
   unpaid    Bob's Lightning Rift triggers when he cycles with his
@@ -58,8 +56,8 @@ grey notices made windows:
   reveal    Bob's Armored Kincaller enters and he reveals a
             Dinosaur from his hand (a plain reveal, shown to every player):
             the reveal tray is Alice's; Bob is shown no tray of his own
-            reveal (Goblin Ringleader's was already the other player's
-            alone: Amendment 13, item 7)
+            reveal (Goblin Ringleader's too is the other player's
+            alone)
   (Bounce audiences, where a window stays -- a library, no arrow --, are
   scripts/lab/check-quiet-reports.py's griptide and untargeted: the one it
   happened to only. A game restart is scripts/lab/check-karn.py.)
@@ -147,7 +145,7 @@ SCENARIOS = {
               ready=lambda g: any(not c.get("tapped") and not c.get("sick")
                                   for c in g.mine(2, name="Birds of Paradise")),
               birds=True, said={}, silent=[1, 2], resolved="Putrid Leech"),
-    # --- spec 0097 ---
+    # --- fewer windows for the player who acted ---
     "counter": S(actor=1, card="Counterspell", lands=2,
                  decks={2: BEARS, 1: [("Island", 30), ("Counterspell", 30)]},
                  deal={2: BEARS_DEAL, 1: {"hand": ["Island"] * 4 + ["Counterspell"] * 3, "top": ["Island"] * 3}},

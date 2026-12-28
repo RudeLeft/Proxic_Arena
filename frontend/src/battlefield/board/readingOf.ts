@@ -70,7 +70,7 @@ export function readingOf({
 }): Reading | null {
   if (!result || !pointed) return null;
   const g = result.geometry;
-  // (E0 0.4) not for the hand card shown as the big casting card.
+  // Not for the hand card shown as the big casting card.
   const mine = hand.find((card) => card.id === pointed && card.id !== castFromHand);
   if (mine) {
     const rest = result.boxes.get(mine.id);

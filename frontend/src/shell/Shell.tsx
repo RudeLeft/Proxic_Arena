@@ -157,7 +157,7 @@ function Header() {
   const admin = state.status === "authenticated" && state.user.role === "ADMIN";
   const { pathname } = useLocation();
   // Never in a game: the header is covered there, and nothing is read for it.
-  // Spec 0268 / 0270: the card list's check, or the picture copy's floor.
+  // The card list's check, or the picture copy's floor.
   const outsideGame = admin && !isGameRoute(pathname);
   const cardsAlert = alertWords(
     useCardListAlert(outsideGame, true),
@@ -236,7 +236,7 @@ function Header() {
         <NavLink to="/decks" className={tab} onClick={visit("/decks")}>
           Deck Depot
         </NavLink>
-        {/* Spec 0274; every player since Gate A (the owner's choice). */}
+        {/* For every signed-in player (the owner's choice). */}
         <NavLink to="/deck-builder" className={tab} onClick={visit("/deck-builder")}>
           Deck Builder
         </NavLink>
@@ -250,7 +250,7 @@ function Header() {
             onClick={visit("/admin")}
           >
             Admin
-            {/* (Canvas 73 q4 B) the card list check failed three days running. */}
+            {/* The card list check failed three days running, or the picture copy stopped. */}
             {cardsAlert && <span className="pa-tab-alert" title={cardsAlert} />}
           </NavLink>
         )}

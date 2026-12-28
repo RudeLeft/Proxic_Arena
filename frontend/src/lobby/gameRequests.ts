@@ -37,11 +37,10 @@ async function matchCall(...asked: Parameters<typeof call>): Promise<MatchResult
 /**
  * The game a room is playing, to watch; with "the
  * server did not answer" kept apart from "no", so a spectator's page rides
- * out a network hiccup instead of ending the game for them (the plain
- * yes-or-no form had no caller left and went in spec 0226). `match` when
+ * out a network hiccup instead of ending the game for them. `match` when
  * there is a game to spectate; `none` when the server says there is none;
- * `notFound` when the address names no room at all (400, it was taken as "no answer" and the page looked for ever); `unknown` on no
- * answer.
+ * `notFound` when the address names no room at all (400: asking again would
+ * look for ever); `unknown` on no answer.
  */
 export async function watchRoomAnswer(
   roomId: string,
@@ -75,8 +74,8 @@ type MatchResult = { ok: true; match: MatchView } | { ok: false; failure: RoomFa
  * Start it. The answer is LAUNCHING, not RUNNING.
  *
  * The body carries ONLY the setup id: not seats, not decks, not
- * the preset. §6.10 is explicit about it, and the reason is that a
- * client which can name its own seat can name somebody else's.
+ * the preset. A client which can name its own seat can name
+ * somebody else's.
  */
 export function launchMatch(setupId: string, fetchFn: typeof fetch = fetch): Promise<MatchResult> {
   return matchCall(
@@ -90,8 +89,8 @@ export function launchMatch(setupId: string, fetchFn: typeof fetch = fetch): Pro
 /**
  * End a match that has stopped responding.
  *
- * The browser names a MATCH it is in, and nothing else: §6.164
- * forbids it controlling a worker, so there is no pid, path or
+ * The browser names a MATCH it is in, and nothing else: it must
+ * never control a worker, so there is no pid, path or
  * handle here and the server decides what ending it means.
  */
 export function abandonMatch(matchId: string, fetchFn: typeof fetch = fetch): Promise<MatchResult> {

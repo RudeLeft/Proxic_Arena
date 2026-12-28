@@ -1,6 +1,6 @@
 # The trample-walkers test deck
 
-A legal 60-card Open Format deck for spec 0162's real-click game
+A legal 60-card Open Format deck for a real-click game
 (`frontend/e2e/match-trample-walkers.spec.ts`).
 
 ```text
@@ -11,7 +11,7 @@ Trample Walkers Test Deck.txt   23 Forest, 23 Swamp
                                 4 Grizzly Bears: the blocker
 ```
 
-Both seats bring it; spec 0098's test deal gives the host Forests, three
+Both seats bring it; the test deal gives the host Forests, three
 Ornithopters and Thrasta, and the guest Swamps, a Forest, two Lilianas and
 a Grizzly Bears. CI builds the package with `scripts/decks/make-ci-deck.mjs`:
 

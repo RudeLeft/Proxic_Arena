@@ -15,7 +15,7 @@ import {
 
 // The page's one number-word helper and one mana-words helper.
 describe("numbers in sentences", () => {
-  it('spec 0232: says every count in digits, "one" for one thing', () => {
+  it('says every count in digits, "one" for one thing', () => {
     expect(numberWord(0)).toBe("0");
     expect(numberWord(1)).toBe("one");
     expect(numberWord(7)).toBe("7");
@@ -54,7 +54,7 @@ describe("numbers in sentences", () => {
   });
 });
 
-describe("mana in words (spec 0113, W1-271..W1-280)", () => {
+describe("mana in words", () => {
   it("says each symbol in words", () => {
     expect(symbolWords("R")).toBe("red");
     expect(symbolWords("{2}")).toBe("2 generic");

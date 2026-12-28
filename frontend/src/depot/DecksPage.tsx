@@ -1,14 +1,13 @@
-// The Deck Depot and Amendment 10, over Phase 4; spec 0008;
-// laid out again by spec 0137 (canvas 3 of the 2026-12-03 redesign).
+// The Deck Depot.
 //
-// The library on the left, the open deck on the right. Still not a deck
+// The library on the left, the open deck on the right. Not a deck
 // builder: decks are made on the Deck Builder page, which puts them
-// here; "Build a New Deck" opens it. Spec 0008 added a card's close-up
-// (click it), a card size and the phone fixes. The whole library
-// row opens its deck (no View or Delete in the list), Delete moved into the
+// here; "Build a New Deck" opens it. A card's close-up opens with a click on
+// it, and the cards have a size choice. The whole library
+// row opens its deck (no View or Delete in the list), Delete is in the
 // open deck's header, set apart, and the header carries the deck's colors,
-// numbers and record. The Depot still never opens a deck by itself: card
-// pictures load only after a click (spec 0132's limits).
+// numbers and record. The Depot never opens a deck by itself: card
+// pictures load only after a click, so a visit costs little.
 //
 // Everything a player may do here the server decides again: hiding
 // Rename, Delete and Share on a deck lent to you is the courtesy, the

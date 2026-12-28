@@ -18,20 +18,18 @@ import java.util.UUID
 
 // The server stops while games are being played.
 //
-// Today's update ended a game with "game over" and no warning: the
-// container went, every worker was force-stopped, and at the next start
-// MatchRecovery marked the match SERVER_RESTARTED. The ending is the same
-// now -- no result, nobody won or lost -- but it is said, and said first:
-// before the engine closes any connection (Ktor raises
-// ApplicationStopPreparing before it closes its channels), each game's
-// players get SERVER_STOPPING on their game socket, and the match ends
-// as SERVER_RESTARTED there and then, which reaches them as the lobby's
-// MATCH message too.
+// Without this an update would end a game with no warning: the container
+// goes, every worker is force-stopped, and at the next start MatchRecovery
+// marks the match SERVER_RESTARTED. The ending is the same here -- no
+// result, nobody won or lost -- but it is said, and said first: before the
+// engine closes any connection (Ktor raises ApplicationStopPreparing before
+// it closes its channels), each game's players get SERVER_STOPPING on their
+// game socket, and the match ends as SERVER_RESTARTED there and then, which
+// reaches them as the lobby's MATCH message too.
 //
-// And first, while games run, the server waits for them (up to
-// 2 hours by default, PROXIC_STOP_WAIT_MINUTES) with the hold on; Docker
-// gives it that long and a little more (docker-compose.yml
-// stop_grace_period; spec 0056 made it 30 seconds, it was 10).
+// And first, while games run, the server waits for them (up to 2 hours by
+// default, PROXIC_STOP_WAIT_MINUTES) with the hold on; Docker gives it that
+// long and a little more (docker-compose.yml stop_grace_period).
 
 /** The failure code a game cut short by a server stop carries (MatchRecovery writes it too). */
 const val SERVER_RESTARTED = "SERVER_RESTARTED"
@@ -94,9 +92,9 @@ fun waitForGames(
 }
 
 /**
- * What a stopping server does before its connections close: spec 0146's
- * wait for the games (with the hold on), then spec 0056's ending of any
- * game still running, its players told. The games it cut short.
+ * What a stopping server does before its connections close: the wait for
+ * the games (with the hold on), then the ending of any game still running,
+ * its players told. The games it cut short.
  */
 fun prepareStop(
     matchRuntime: MatchRuntime,

@@ -77,7 +77,7 @@ describe("one choosing look: the gold gem, numbered in the order chosen", () => 
   });
 });
 
-describe('F-0175-B · "1 of 2" in the window (Decision 36)', () => {
+describe('"1 of 2" in the window', () => {
   it("targets: chosen of chosen + more, only when several", () => {
     const one = decision({ arrange: targets() });
     expect(pickCount(one)).toBeNull();
@@ -156,7 +156,7 @@ describe("one pick is its click; several wait for a gold Done with the count", (
   });
 });
 
-describe('F-0175-D · one "no"; Cancel only where legal (Decision 37)', () => {
+describe('one "no"; Cancel only where legal', () => {
   const may = decision({
     about: { name: "Boggart Shenanigans", kind: "trigger" },
     arrange: targets({ may: true, enough: true }),

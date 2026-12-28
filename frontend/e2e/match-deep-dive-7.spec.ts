@@ -67,7 +67,7 @@ type R = { x: number; y: number; width: number; height: number };
 const meets = (a: R, b: R) =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
-test("0264: a foretold counterspell, Brainstorm's put-back and order, the search tray beside the stack", async ({
+test("a foretold counterspell, Brainstorm's put-back and order, the search tray beside the stack", async ({
   browser,
 }) => {
   test.skip(!existsSync(pkg), "no deep dive 7 deck package (CI builds it)");

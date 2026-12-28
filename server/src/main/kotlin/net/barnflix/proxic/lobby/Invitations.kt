@@ -13,7 +13,7 @@ import java.util.UUID
 // — and now that every room is listed, a room id is public,
 // so the record is the ONLY thing standing between a list and a seat.
 //
-// Amendment 11 (the owner's choice) changed its shape:
+// Its shape (the owner's choice):
 //
 // - ONE AT A TIME, both ways. A host has at most one invitation out,
 //   and a player holds at most one: two rooms asking at once is a
@@ -23,9 +23,9 @@ import java.util.UUID
 //   long enough to count as signed out. Nothing ends behind anybody's
 //   back, so every ending has a reason the other side is told.
 //
-// In memory, because owner decision D2 limits invitations to users
-// who are online: after a restart there are no connections, so there
-// is nobody an invitation could still be reaching.
+// In memory, because only users who are online can be invited (the owner's
+// choice): after a restart there are no connections, so there is nobody an
+// invitation could still be reaching.
 
 /** Why an invitation stopped being one; the other side is told which. */
 enum class InvitationEnd {

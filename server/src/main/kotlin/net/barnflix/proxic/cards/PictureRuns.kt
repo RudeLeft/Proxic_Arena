@@ -79,7 +79,7 @@ class PictureRun(
     }
 }
 
-/** What GET /api/admin/pictures answers: the Card pictures panel (Canvas 73 q3 A, Canvas 75 q4 A). */
+/** What GET /api/admin/pictures answers: the Card pictures panel. */
 @kotlinx.serialization.Serializable
 data class PictureCopyView(
     /** The server copies pictures at all (PROXIC_PICTURE_COPY). */

@@ -1,7 +1,7 @@
 // Fail if a browser test skipped itself where CI does not.
 //
 // A skipped test proves nothing (ci/tests/check-skips.sh says the same of the server
-// tests). In 0150, four battlefield game specs skipped on the PC that ran
+// tests). Once four battlefield game specs skipped on the PC that ran
 // them because their decks had not been built there, and nobody saw it. The
 // browser tests CI itself skips -- a measure that runs only when asked, the
 // live site's own test, a server setting CI does not use -- are listed in

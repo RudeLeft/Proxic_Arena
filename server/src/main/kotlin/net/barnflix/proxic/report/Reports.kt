@@ -295,7 +295,7 @@ class Reports(
         const val MAX_LOG = 3_000_000
 
         /**
-         * A report's picture, in bytes: 10 MB (owner 2026-12-06, by prompt;
+         * A report's picture, in bytes: 10 MB (by prompt;
          * 6 MB until then). The page refuses a bigger one before sending
          * (ReportDialog.tsx `MAX_PICTURE_BYTES`), and the route's body limit
          * (Limits.REPORT_BODY_BYTES) fits one this size with a full log, so

@@ -1,22 +1,22 @@
-// The last two jumps, in a real game -- spec 0099, AGENTS TEST-012.
+// The last two jumps, in a real game (AGENTS TEST-012).
 //
 // Q1: the host cracks Evolving Wilds and, while it searches the library,
 // really clicks "Yes" to casting Panglacial Wurm from it. On the host's own
-// page the casting card sets off from the host's Library tile (it used to
-// fade in in the middle of the table), and the Wurm reaches the stack.
+// page the casting card sets off from the host's Library tile (never fading in
+// in the middle of the table), and the Wurm reaches the stack.
 //
 // Q2: the guest casts Agent of Kotis, then Village Rites, and really clicks
 // the Agent to sacrifice it. On both pages, every frame: no Agent is drawn
 // in the graveyard fan (and nothing faint on the tile) while the leaving
 // Agent is still on its way; the fan Agent is there afterwards; and the
-// Graveyard number stays as it was until the Agent has landed (Q2c).
+// Graveyard number stays as it was until the Agent has landed.
 //
 // Q3: Village Rites' own card counts as it lands too -- the
 // Graveyard number never shows 1 before the Agent has landed, never 2 before
-// Village Rites has, and then shows 2 (it used to go 0 -> 2 as the Agent
-// landed). Then the guest casts Think Twice and really clicks it in the
-// graveyard fan for flashback: its card flies to the guest's Exile tile (it
-// used to fly to the Graveyard tile), and the Exile number turns only then.
+// Village Rites has, and then shows 2 (never 0 -> 2 as the Agent lands). Then
+// the guest casts Think Twice and really clicks it in the graveyard fan for
+// flashback: its card flies to the guest's Exile tile (not the Graveyard tile),
+// and the Exile number turns only then.
 //
 // Dealt, so every moment comes on the first game. The deck is
 // protocol/fixtures/last-jumps-deck. CI builds it; locally:
@@ -284,7 +284,7 @@ function graceAt(samples: { t: number }[], i: number) {
   return Math.max(50, gap);
 }
 
-/** Q2's look on one page, from its frames (E, and Amendment 1's ). */
+/** Q2's look on one page, from its frames. */
 function checkQ2(name: string, samples: Sample[], tile: 0 | 1) {
   const firstGhost = samples.findIndex((s) => s.ghost > 0.15);
   const lastGhost = lastGhostAt(samples);
@@ -494,8 +494,8 @@ test("a card cast out of your library rises from your Library tile; a sacrificed
         q2 = q2Over(await samplesOf(host)) && q2Over(await samplesOf(guest));
       }
       // The click cast it: Think Twice is on the stack again. The caster's
-      // own page can draw it there only as its casting card landing
-      // , so the other page names its stack id for both.
+      // own page can draw it there only as its casting card landing, so the
+      // other page names its stack id for both.
       if (clicks > 0 && !flashed) {
         const ids = await Promise.all([host, guest].map(flashIdOf));
         const id = ids.find((x) => x !== null) ?? null;

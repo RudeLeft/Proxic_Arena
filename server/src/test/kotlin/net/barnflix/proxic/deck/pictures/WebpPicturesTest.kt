@@ -24,14 +24,11 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Card pictures as WebP at quality 80: the table's copy
- * , and what happens with no encoder.
+ * Card pictures as WebP at quality 80: the table's copy, and what happens
+ * with no encoder.
  *
- * (step 2 of spec 0161) every original is a WebP and its own
- * close-up, so the close-up copy, the JPEG copies kept for a missing encoder,
- * the serving order through older copies and the one-time pass are
- * gone with the code they tested. The originals are [TestWebp]'s, read by a
- * stand-in decoder.
+ * Every original is a WebP and its own close-up, so only the table's copy is
+ * made. The originals are [TestWebp]'s, read by a stand-in decoder.
  *
  * Most of it runs with a stand-in encoder (this PC has no `cwebp`; the owner
  * decides whether to install it), which writes a WebP header of the size it
@@ -207,10 +204,8 @@ class WebpPicturesTest {
     // --- the real encoder (CI and the Docker stacks) -------------------------
 
     /**
-     * Amended by spec 0161 and 0165: the original is the WebP as sent, its own
-     * close-up; the table's copy is WebP at 80, method 4, no metadata. (Was:
-     * "the real cwebp writes decodable WebP at quality 80, method 4, with no
-     * metadata", the close-up a copy, and a PNG or JPEG original.)
+     * The original is the WebP as sent, its own close-up; the table's copy is
+     * WebP at 80, method 4, no metadata.
      */
     @Test
     fun `the real cwebp writes the table copy at quality 80, method 4, no metadata`() {

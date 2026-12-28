@@ -1,5 +1,5 @@
 // The clock for "Away 7 min" and "last seen"; every 15 s so
-// spec 0054's "closes in 5 minutes" warning is on time. Resting
+// the "closes in 5 minutes" warning is on time. Resting
 // while the tab is hidden, and read again the moment it is shown.
 // Shared by the lobby, its chat and the Hall: a label worked
 // out from the clock moves with this clock, not only when something else

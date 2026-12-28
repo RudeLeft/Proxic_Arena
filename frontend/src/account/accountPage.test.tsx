@@ -103,7 +103,7 @@ const settle = () =>
     for (let i = 0; i < 8; i++) await Promise.resolve();
   });
 
-// Each tile's words, label first (spec 0145 (7): the badges tile's medallions
+// Each tile's words, label first (the badges tile's medallions
 // are counted on their own, not read as words).
 const tiles = () =>
   [...document.querySelectorAll(".pa-season-tile")].map((tile) =>
@@ -209,7 +209,7 @@ describe("Account", () => {
     expect(tiles()).toEqual(RANK_ONE);
   });
 
-  it('a player still playing their way in ("your", spec 0145): the games of 5, and the badges they hold', async () => {
+  it('a player still playing their way in ("your"): the games of 5, and the badges they hold', async () => {
     serve(
       hall(
         [row("u-sam", 1, 1200, 2)],
@@ -256,7 +256,7 @@ describe("Account", () => {
   });
 });
 
-describe("Account, spec 0145 (7): Your season, Option A", () => {
+describe("Account: Your season", () => {
   const board = [
     row("u-ash", 1, 1140, 0),
     row("u-bree", 2, 1096, 1),

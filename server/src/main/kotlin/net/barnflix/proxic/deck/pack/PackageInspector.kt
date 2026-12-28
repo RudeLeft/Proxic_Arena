@@ -238,16 +238,15 @@ object PackageInspector {
     }
 
     /**
-     * Reject anything that could write outside the
-     * staging directory, or that is filesystem indirection.
+     * Reject anything that could write outside the staging directory, or
+     * that is filesystem indirection.
      *
-     * Java's ZipFile does not expose symlink entries as links, but a
-     * ZIP can carry a Unix mode saying so. Rather than trust mode
-     * bits, the importer only ever accepts the member shapes it
-     * expects ([memberKind]) — a root `.txt`, a root `pictures.json`
-     * , and since spec 0165 a `.webp` directly inside
-     * `real_cards` or `art_crops` — so a symlink entry is refused by
-     * [examine] as an unexpected file regardless of what its
+     * Java's ZipFile does not expose symlink entries as links, but a ZIP
+     * can carry a Unix mode saying so. Rather than trust mode bits, the
+     * importer only ever accepts the member shapes it expects
+     * ([memberKind]) — a root `.txt`, a root `pictures.json`, and a `.webp`
+     * directly inside `real_cards` or `art_crops` — so a symlink entry is
+     * refused by [examine] as an unexpected file regardless of what its
      * attributes claim.
      */
     private fun isUnsafePath(name: String): Boolean {
@@ -286,7 +285,7 @@ object PackageInspector {
     private const val CANNOT_OPEN_SAFELY =
         "This deck file can't be opened safely. Export the deck again from the Deck Builder."
 
-    /** Spec 0114 (W2-124). */
+    /** A file too big says its size and the most allowed. */
     private fun entryTooLarge(size: Long) =
         "One of the files inside this deck file is too big (${PlayerWords.megabytes(size)}; " +
             "the most is ${PlayerWords.megabytes(PackageLimits.MAX_ENTRY_BYTES)})."
@@ -333,8 +332,8 @@ object PackageInspector {
     internal val IMAGE_EXTENSIONS = listOf(".webp")
 
     /**
-     * An art crop: a WebP the Deck Builder made from Scryfall's JPEG crop
-     * . The only kind (it was JPEG or WebP).
+     * An art crop: a WebP the Deck Builder made from Scryfall's JPEG crop.
+     * The only kind.
      */
     internal val CROP_EXTENSIONS = listOf(".webp")
 }

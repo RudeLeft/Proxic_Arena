@@ -79,7 +79,7 @@ public final class QuestionFacts {
         return now != null && !cardIds.isEmpty() && now.cards().containsAll(cardIds) ? now : null;
     }
 
-    /** B7, owner 2026-10-21 -- why each of the player's cards that is NOT
+    /** Why each of the player's cards that is NOT
      *  offered cannot act now, by object id ("card:N"). Same lifetime as
      *  the two above: set before the ask, cleared after it is published. */
     volatile java.util.Map<String, String> unavailable = java.util.Map.of();
@@ -723,7 +723,7 @@ public final class QuestionFacts {
     }
 
     /**
-     * Phase 9 W-07..W-10 -- how a tray question is laid out: where its
+     * How a tray question is laid out: where its
      * cards go ("to": top, bottom, graveyard), where the first pick ends
      * up ("first"), whether a shuffle may follow ("shuffle"), the hidden
      * zone the cards are in ("zone"), a split into two piles ("split") or

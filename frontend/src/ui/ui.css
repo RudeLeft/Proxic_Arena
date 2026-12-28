@@ -134,7 +134,7 @@
 }
 
 /* A place in the Hall of Champions: a ring and a medal on the
-   corner the presence badge leaves free. Spec 0168 (Q2 A): the ring is drawn
+   corner the presence badge leaves free. The ring is drawn
    OUTSIDE the picture (--pa-ring wide, set by Avatar), behind it, so the face
    keeps its standard size and the box it lays out in: nothing around it
    moves. */
@@ -269,9 +269,7 @@
   box-shadow: var(--shadow-focus-visible);
 }
 
-/* --- Spec 0019 -------------------------------------------------------------- */
-
-/* F1 — the mini Champion's Belt beside the holder's name. */
+/* The mini Champion's Belt beside the holder's name. */
 .pa-belt-mark {
   display: inline-block;
   width: 40px;

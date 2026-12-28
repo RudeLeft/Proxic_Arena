@@ -1,11 +1,9 @@
-// Spec 0170, Standard 1 move 2 -- the plate pop-outs (a player's status list,
-// the watching list, the this-turn list, the known cards, the dungeon map
-// while it steps) leave the rail through a portal into the game screen's
-// pop-out layer (`.gs-popouts`, LAYER.popouts): over every card, arrow and
-// the stack, under the casting card, notices, prompts and every window. The
-// rail is a sealed box (its `transform: scale(--rail-scale)`), so inside it
-// no number could ever rise above a card (inventory F-LAY-04); spec 0086's
-// lift of the whole rail while a map stepped goes with this.
+// The plate pop-outs (a player's status list, the watching list, the this-turn
+// list, the known cards, the dungeon map while it steps) leave the rail through
+// a portal into the game screen's pop-out layer (`.gs-popouts`, LAYER.popouts):
+// over every card, arrow and the stack, under the casting card, notices,
+// prompts and every window. The rail is a sealed box (its `transform:
+// scale(--rail-scale)`), so inside it no number could ever rise above a card.
 //
 // Each pop-out is placed from its plate piece's MEASURED rectangle, as the
 // chat's floating window is placed from the rail's: the corner the rail's

@@ -5,7 +5,7 @@
 // shown only through labelOf here; every time it is shown the page's own log
 // (reportLog.ts) records the question kind and the option, so each case can be
 // found in a player's report and given its own words. Never the option's id:
-// that is a protocol key, not a word (W1-298).
+// that is a protocol key, not a word.
 
 import type { DecisionOption } from "../../match/decision";
 import { logLine } from "../../report/reportLog";

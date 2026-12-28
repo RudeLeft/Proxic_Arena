@@ -5,7 +5,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import java.util.UUID
 import javax.sql.DataSource
 
-// The game chat (owner 2026-10-25).
+// The game chat.
 //
 // A chat line or a reaction marked `scope: "game"` goes to the players
 // seated in the sender's game and to nobody else: one that is starting

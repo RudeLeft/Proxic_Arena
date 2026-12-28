@@ -73,7 +73,7 @@ export async function judge(folders, { need = 5, budgets } = {}) {
   const { misses, CI_TIMINGS, SPEED_BUDGETS } = await import(budgetsModule.href);
   const b = budgets ?? { ...SPEED_BUDGETS, ...CI_TIMINGS };
   const games = readGames(folders);
-  const lines = ["### The daily speed run: the median of each number (spec 0280)", ""];
+  const lines = ["### The daily speed run: the median of each number", ""];
   const problems = [];
   for (const cpu of [1, 4]) {
     if (games[cpu].length < need) problems.push(`${cpu}x: ${games[cpu].length} of ${need} games gave their numbers`);

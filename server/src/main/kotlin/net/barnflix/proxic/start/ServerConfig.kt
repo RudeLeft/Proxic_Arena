@@ -42,11 +42,9 @@ data class ServerConfig(
     /**
      * The public origin, for the CSRF origin check.
      *
-     * Configured rather than scattered through the code, because
-     * the hostname changed once already: the specification said
-     * arena.barnflix.net and the deployment is proxic.barnflix.net
-     * (PHASE 2 AMENDMENT 1... actually AMENDMENT 1 of Phase 1's
-     * sibling set — see docs/history/phases/phase-01/PHASE_01_AMENDMENTS.md).
+     * Configured rather than scattered through the code, because the hostname
+     * can change (it has once: the game was first planned for
+     * arena.barnflix.net and runs at proxic.barnflix.net).
      */
     val publicOrigin: String = "https://proxic.barnflix.net",
     /**
@@ -56,7 +54,7 @@ data class ServerConfig(
      * origin leg is plain HTTP is explicit that the
      * attribute must not be dropped for that reason.
      *
-     * The consequence, decided by the owner as D2: logging in over
+     * The consequence, the owner's choice: logging in over
      * `http://<unraid-ip>:8765` cannot work, because a Secure
      * cookie is not sent over HTTP. That LAN port stays for
      * diagnostics; sessions are tunnel-only.
@@ -97,10 +95,10 @@ data class ServerConfig(
      */
     val testTiming: Boolean = false,
     /**
-     * PROXIC_MATCH_DELTAS, default true: a
-     * player's page that asks (`?deltas=1`) is sent only what changed
-     * (MATCH_DELTA). False turns it off for every new board, with no new
-     * build: every board goes whole, exactly as after P11-D3.
+     * PROXIC_MATCH_DELTAS, default true: a player's page that asks
+     * (`?deltas=1`) is sent only what changed (MATCH_DELTA). False turns it
+     * off for every new board, with no new build: every board goes whole,
+     * only its history trimmed (BoardHistory.kt).
      */
     val matchDeltas: Boolean = true,
     /**
@@ -193,9 +191,9 @@ data class ServerConfig(
      * so every one is reported in a single run instead of one per
      * restart.
      *
-     * Only production is gated. Phase 1 development legitimately runs
-     * with nothing configured, and that state is reported honestly by
-     * readiness rather than hidden behind a fake default.
+     * Only production is gated. Development legitimately runs with nothing
+     * configured, and that state is reported honestly by readiness rather
+     * than hidden behind a fake default.
      */
     fun startupProblems(): List<String> {
         if (!isProduction) return emptyList()

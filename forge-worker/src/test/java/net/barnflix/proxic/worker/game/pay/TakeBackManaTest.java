@@ -42,8 +42,8 @@ import java.util.Map;
 /**
  * The owner's choice: the worker's half of taking back one
  * permanent tapped for mana while paying: the cost goes back to what it was
- * before that mana, and what can't be taken back says why
- * . The whole of it, in real games: the Lab's
+ * before that mana, and what can't be taken back says why.
+ * The whole of it, in real games: the Lab's
  * check-mana-take-back.
  */
 class TakeBackManaTest {
@@ -87,7 +87,7 @@ class TakeBackManaTest {
         List<RegisteredPlayer> seats = List.of(
                 new RegisteredPlayer(new Deck()).setPlayer(new TestSeat("Alice")),
                 new RegisteredPlayer(new Deck()).setPlayer(new TestSeat("Bob")));
-        Match match = new Match(GameHost.matchRules(), seats, "spec 0183");
+        Match match = new Match(GameHost.matchRules(), seats, "test");
         return new Game(seats, GameHost.matchRules(), match);
     }
 

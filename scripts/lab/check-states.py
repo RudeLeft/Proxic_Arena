@@ -17,20 +17,20 @@ never inferred:
              then attacks; gone two turns later
   lightning  Alice's Ball Lightning: `leaves` {at "end", to "sacrifice"},
              both seats
-  needle     Spec 0196: Alice's Pithing Needle, naming Grim Lavamancer
+  needle     Alice's Pithing Needle, naming Grim Lavamancer
              through the name search: `chosenNames` ["Grim Lavamancer"],
              both seats
-  hothouse   Spec 0197: Alice's Case of the Locked Hothouse, solved at her
+  hothouse   Alice's Case of the Locked Hothouse, solved at her
              end step with seven lands: `solved`, both seats
-  mindstone  Spec 0197: Alice harnesses The Mind Stone: `harnessed`, both
+  mindstone  Alice harnesses The Mind Stone: `harnessed`, both
              seats
-  exhaust    Spec 0197: Alice's Greasewrench Goblin uses its exhaust:
+  exhaust    Alice's Greasewrench Goblin uses its exhaust:
              `onceOnly` [{kind "exhaust", used true}] with its words, both
              seats, and still used two turns later -- Forge counts it for the
              game, not the turn
-  powerup    Spec 0197: Alice's Aerial Doombot powers up: `onceOnly`
+  powerup    Alice's Aerial Doombot powers up: `onceOnly`
              [{kind "powerUp", used true}], both seats
-  invasion   Spec 0197: Alice's Invasion of Ravnica: `protector` 2 (Bob),
+  invasion   Alice's Invasion of Ravnica: `protector` 2 (Bob),
              both seats
 
 Exit 0 when every scenario held, 1 when one did not, 2 when one never

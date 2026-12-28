@@ -235,7 +235,7 @@ def report(old, new, old_tag, new_tag, patches_dir):
     stopped = old_variants - new_variants
     lines.append(
         f"- **Cards whose printing changes what they do:** {len(old_variants)} → {len(new_variants)}."
-        + (" With spec 0024 these stay strict automatically once we move." if became else "")
+        + (" These stay strict automatically once we move." if became else "")
     )
     if became:
         lines.append("  New:")

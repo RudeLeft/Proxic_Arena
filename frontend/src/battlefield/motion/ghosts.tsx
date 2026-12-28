@@ -31,7 +31,7 @@ export interface Ghost extends Drawn {
   delay: number;
   /**
    * A resolved stack object leaves in the look it
-   * had on the stack (W-20's whole card; no words on it), never
+   * had on the stack (whole card; no words on it), never
    * swapped for a different picture; drawn above the stack still there.
    */
   stack?: { low: string; high: string; whose: string } | undefined;
@@ -168,9 +168,8 @@ export interface Fizzle {
 }
 
 /**
- * One back of a riffling library: gone when its animation
- * ends. (Its word tag at a destination was drawn by nothing since spec 0075
- * and was removed with spec 0124, owner Q4 "Remove both".)
+ * One back of a riffling library, or a token's spark: gone when its animation
+ * ends.
  */
 export interface ReturnMark {
   key: string;
@@ -184,7 +183,7 @@ export interface ReturnMark {
   of: string;
 }
 
-// Riffles (and spec 0073's token sparks) are LEVEL.returnMark
+// Riffles (and a token's sparks) are LEVEL.returnMark
 // (layers.ts): in the flights-and-effects family, over the arrows.
 
 /**
@@ -250,9 +249,9 @@ export const CRACK_CARD = (
 const HIT_FLASH_SPAN = 1.6;
 
 /**
- * The owner's choice: a spell's or an ability's hit: 0077's crack
+ * The owner's choice: a spell's or an ability's hit: a crack
  * across what it hit (a card's box, or a shield's 46 x 54), with its red
- * flash, on 0077's clock (LIFE_CRACK_MS). The shake is the card's own.
+ * flash, on the life shield's clock (LIFE_CRACK_MS). The shake is the card's own.
  */
 export function hitMarks(
   key: string,
@@ -366,8 +365,8 @@ export interface FightMark {
   /** A mark of poison, drawn in the badge's colours. */
   poison?: boolean;
   /**
-   * The colour: a number's grey (nothing dealt; every survivor's
-   * since spec 0101, which dropped the gold number) or green; a spark's gold or
+   * The colour: a number's grey (nothing dealt, and every survivor's) or
+   * green; a spark's gold or
    * green; a shield counter's shards silver.
    */
   tone?: "grey" | "gold" | "green" | "silver";
@@ -416,7 +415,7 @@ export interface Fusion {
 // above every table card (a leaving card's ghost is its z + LEAVING_LIFT) and
 // a board wipe's flash; below the arrows and the hand.
 
-/** A-10 -- the burst's sparks: fixed, so a test can count them (the canvas's are random). */
+/** The burst's sparks: fixed, so a test can count them (the canvas's are random). */
 export const MERGE_SPARKS = Array.from({ length: 30 }, (_, i) => {
   const angle = (i / 30) * Math.PI * 2 + ((i * 7) % 5) * 0.08;
   // In card widths, as the canvas's 190 pixels at a 110-pixel card.

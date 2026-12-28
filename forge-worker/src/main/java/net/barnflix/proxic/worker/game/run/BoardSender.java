@@ -215,19 +215,19 @@ public final class BoardSender {
         java.util.Map<Integer, com.google.gson.JsonArray> logLines =
                 log == null ? java.util.Map.of() : log.flush(revision);
         // Every hand and library, by seat: no seat is sent a live id for a
-        // card in one it cannot see (HiddenIds, 2026-11-08).
+        // card in one it cannot see (HiddenIds).
         java.util.Map<Integer, java.util.Map<String, java.util.List<Integer>>> hiddenZones =
                 HiddenIds.zonesOf(current, seatsByPlayer(current));
         // REGISTERED players, not getPlayers(): Forge removes a player
         // who has lost, so the final board went to the winner alone
-        // and showed the winner alone. Measured, P6-AP.
+        // and showed the winner alone.
         for (Player player : current.getRegisteredPlayers()) {
             // The player's OWN seat, by its ORIGINAL lobby player.
             // getLobbyPlayer() is the CURRENT controller's: under
             // Mindslaver the controlled player was filed under the
             // master's seat, so the master got two snapshots per
             // round -- one built from the controlled player's view --
-            // and the controlled player got none. Measured, P6-U.
+            // and the controlled player got none.
             Integer seat = gameHost.seatOf.get(player.getOriginalLobbyPlayer());
             if (seat == null) {
                 continue;
@@ -307,7 +307,7 @@ public final class BoardSender {
             // this seat cannot see: the name stays, the handle goes.
             // A report card's link to the table, only
             // to a card this board shows; then nothing hidden, under any key.
-            // Spec 0113, safety net 2 -- every sentence on the board, tidied.
+            // Last, every sentence on the board, tidied.
             long seatAdded = Timing.now();
             CardNamesKept.tidyTexts(snapshot, gameHost.cardNames.namesToKeep());
             WireIds.linkHand(snapshot, gameHost.seenCards.handWires(current, seat));

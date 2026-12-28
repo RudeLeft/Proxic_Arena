@@ -70,16 +70,14 @@ DISPOSITIONS = ("excluded-unreachable", "unsupported-pending-stickers", "no-scre
 # The plan's proposals, for the batches to confirm or drop; not a disposition until the owner rules.
 PROPOSED = {
     "excluded-unreachable": ["BG-206", "BG-281", "BG-289", "BG-308", "BG-311", "BG-312", "BG-314", "BG-367"],
-    # BG-309 and BG-270 left it when spec 0218 built the stickers (the owner's choice).
+    # Empty: the stickers are built (the owner's choice).
     "unsupported-pending-stickers": [],
     "no-screen-piece": ["BG-184", "BG-179", "BG-264"],
-    # BG-012, 174, 177, 050, 006 and 086 left this list when specs 0196/0197 built their pieces (2026-12-13);
-    # BG-169, 213 and 148 when spec 0213 built speed, the plate's land/hand sigils and perpetual (2026-12-16);
-    # BG-183 when Decision 93 re-verified it (dash and blitz fixed by spec 0205; 2026-12-17).
+    # Empty: every group once here has its screen piece now.
     "partial-backlog": [],
     "run-first": ["BG-316", "BG-344", "BG-361", "BG-343", "BG-355", "BG-356", "BG-357", "BG-317", "BG-326",
                   "BG-327", "BG-328", "BG-338", "BG-362", "BG-366"],
-    # BG-278 (Mind Bend's lasting change) left it when spec 0213 built its close-up line (2026-12-16).
+    # Not BG-278 (Mind Bend's lasting change): its close-up line shows it.
     "indirect-showable": ["BG-110", "BG-231", "BG-275", "BG-276", "BG-277", "BG-029", "BG-018"],
 }
 FAMILIES_WITH_A_CHOICE = ("TGT", "CH", "COST")
@@ -99,7 +97,7 @@ def no_choice(group):
     return family(group["code"]) not in FAMILIES_WITH_A_CHOICE and not s.get("questionOrWindow") and not s.get("arrow")
 
 
-# The replay guard's gap (found by Decision 98 S3 A's live reshoot, f616f5ff): CNT, ST, SA,
+# Why the replay guard also reads the recipe: CNT, ST, SA,
 # DUR and GRANT groups carry neither a choice family nor a flag in the register's screen column, so a
 # group whose card targets (Battlegrowth), or whose cost is paid by clicking (Fleecemane Lion's
 # monstrosity), passed as "no choice". The recipe says what the game asked: these are read from it.
@@ -110,7 +108,7 @@ def recipe_choices(recipe):
     """What the group's own card asks of its player in this recipe: a target, a question's answer or
     a pick after casting or playing it; activating one of its abilities (the cost is paid by clicking,
     BG-125, BG-177, BG-180); or a special cast (castWith: plot). A plain cast or land play is not
-    counted (its mana is the routine payment every group has; Decision 67 as the reshoot read it), nor
+    counted (its mana is the routine payment every group has), nor
     is what a helper card asks (Shock's target that fills Tarmogoyf's graveyard)."""
     card = recipe.get("card")
     found, mine = [], False
@@ -217,13 +215,13 @@ def problems(groups, batches, ci_names, root=ROOT, shots=False, recipes=None):
                     out.append(f"{where}: seen with kind {s.get('kind')!r}")
                 if s.get("kind") == "replay" and not no_choice(g):
                     out.append(f"{where}: a replay shot for a group with a question, target, cost or click "
-                               f"(Decision 67: those get a live real-click game)")
+                               f"(those get a live real-click game)")
                 elif s.get("kind") == "replay":
                     for name, r in recipes.get(code) or []:
                         asks = recipe_choices(r)
                         if asks:
                             out.append(f"{where}: a replay shot, but its recipe ({name}) {'; '.join(asks)} "
-                                       f"(Decision 67: a live real-click game; spec 0226)")
+                                       f"(it needs a live real-click game)")
                 if not s.get("shots"):
                     out.append(f"{where}: seen with no shot")
                 for i, shot in enumerate(s.get("shots") or []):
@@ -260,7 +258,7 @@ def problems(groups, batches, ci_names, root=ROOT, shots=False, recipes=None):
             asks = recipe_choices(r)
             if r.get("screen") == "replay" and (asks or (code in by_code and not no_choice(by_code[code]))):
                 why = "; ".join(asks) or "its group has a question, target, cost or click"
-                out.append(f"recipe {code} ({name}) is a replay, but {why} (Decision 67, spec 0226)")
+                out.append(f"recipe {code} ({name}) is a replay, but {why}: it needs a live real-click game")
     return out
 
 

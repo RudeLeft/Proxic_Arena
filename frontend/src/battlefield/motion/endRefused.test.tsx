@@ -3,9 +3,9 @@
 // The owner's choice: "End the game" refused by the
 // game. Alice pressed it while Bob was away; the server said AWAY_END_ACCEPTED,
 // then the game refused Bob's concession (the game was over, or the seat or
-// game was gone; before spec 0128 also while the opening hands were chosen:
-// since then that ends the game (MatchDecisions.concedeRefused, endBeforeStart),
-// so its test here was retired 2026-12-06) and the server sent AWAY_END_REFUSED with the
+// game was gone; not while the opening hands are chosen:
+// that ends the game (MatchDecisions.concedeRefused, endBeforeStart))
+// and the server sent AWAY_END_REFUSED with the
 // game's reason to Alice. The real game screen, its socket replaced and handed
 // the server's messages as connectMatch hands them (harness as pauseScreen's):
 // the standard report window with the game's shield and the words, End the

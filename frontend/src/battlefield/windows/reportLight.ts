@@ -1,9 +1,7 @@
-// (owner 2026-11-17, Q1 C and Q2 A; the dim canvas
-// "deep3-dim-1117", option B; the link, option A of the build's CONFLICT,
-// owner 2026-11-18) a report window points at the table.
+// A report window points at the table (the owner's choice).
 //
-// (canvas "13" option A; the read-through removed, owner
-// 2026-11-20) a click on a card picture in the full report (no longer any
+// (canvas "13" option A; the read-through removed) a click on a card picture in the full report (no
+// longer any
 // pointing, row or read-through) dims everything on the table and
 // the piles with the split-second dim, brightness(0.45) saturate(0.4) (CSS:
 // .gs-report-pointing), except that card where it lies now: the card itself

@@ -2,7 +2,7 @@ package net.barnflix.proxic.cards
 
 import java.util.Locale
 
-// (P13-01) the card list's colour masks, pip counts and trait
+// The card list's colour masks, pip counts and trait
 // flags, as the Windows Deck Builder works them out (its semantics.py). For
 // search only (CARD-001): counting symbols, never a rule. See CardRow.
 

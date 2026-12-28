@@ -5,16 +5,14 @@ import java.util.UUID
 
 // The match-setup snapshot.
 //
-// A frozen copy of the room at the moment every player was ready,
-// and the handoff Phase 6 launches from. It is separate from the
-// room because the room keeps changing and a match must not start
-// from a moving target.
+// A frozen copy of the room at the moment every player was ready, and what
+// a match is launched from. It is separate from the room because the room
+// keeps changing and a match must not start from a moving target.
 //
-// §5.104 is the rule that shapes every field: assembled entirely
-// from server-authoritative records. Nothing here is copied from a
-// request. §5.109 is the other: no hands, no battlefield, no life
-// totals, no priority. This says WHO is playing WHAT in WHICH seat,
-// and stops.
+// One rule shapes every field: assembled entirely from server-authoritative
+// records. Nothing here is copied from a request. And there are no hands
+// here, no battlefield, no life totals, no priority. This says WHO is
+// playing WHAT in WHICH seat, and stops.
 
 /** A seat, as it stood at preparation. */
 @Serializable
@@ -23,10 +21,9 @@ data class MatchSetupPlayer(
     /**
      * Captured, not joined.
      *
-     * A player who renames their account after preparation keeps
-     * the name the match was prepared with. A join to the account
-     * table would silently give the new one, which is a different
-     * promise from the one §5.106 makes.
+     * A player who renames their account after preparation keeps the name
+     * the match was prepared with. A join to the account table would
+     * silently give the new one, which is a different promise.
      */
     val displayName: String,
     val seatNumber: Int,
@@ -40,9 +37,9 @@ data class MatchSetupView(
     /**
      * Which revision this was taken from.
      *
-     * Phase 6's guard against launching a snapshot of a room that
-     * has since moved on, and Phase 5's idempotency key:
-     * preparing twice at the same revision is the same preparation.
+     * The guard against launching a snapshot of a room that has since moved
+     * on, and what makes preparing safe to repeat: preparing twice at the
+     * same revision is the same preparation.
      */
     val sourceRoomRevision: Long,
     val presetId: String,
@@ -74,15 +71,15 @@ sealed interface PrepareResult {
         val room: Room,
     ) : PrepareResult
 
-    /** A room- or host-level refusal: §5.92's first two lines. */
+    /** A room- or host-level refusal. */
     data class Refused(
         val error: RoomError,
     ) : PrepareResult
 
     /**
-     * The table is not ready. §5.101 governs who sees what: the
-     * host learns WHICH seats need attention, and each problem's
-     * detail goes only to the player it is about.
+     * The table is not ready. Who sees what: the host learns WHICH seats
+     * need attention, and each problem's detail goes only to the player it
+     * is about.
      */
     data class NotReady(
         val problems: List<SeatProblem>,
@@ -90,13 +87,11 @@ sealed interface PrepareResult {
 }
 
 /**
- * Who is connected right now — §5.92's "all required members are
- * connected".
+ * Who is connected right now: a match needs all its members connected.
  *
  * Declared here and implemented by the lobby, the same direction as
- * [RoomAnnouncer]: presence is connection state living in memory
- * , and the room rules must not learn what a socket is to
- * ask about it.
+ * [RoomAnnouncer]: presence is connection state living in memory, and the
+ * room rules must not learn what a socket is to ask about it.
  */
 fun interface Presence {
     fun isOnline(userId: UUID): Boolean

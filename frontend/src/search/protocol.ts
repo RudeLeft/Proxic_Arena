@@ -1,5 +1,5 @@
-// What the page and the search worker say to each other.
-// Spec 0274 adds the download's progress and the Deck Builder page's results:
+// What the page and the search worker say to each other: searches and counts,
+// the download's progress, and the Deck Builder page's results, which are
 // held in the worker after Search, and read a stretch at a time as the page
 // scrolls (only what is on screen is drawn).
 

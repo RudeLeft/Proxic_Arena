@@ -97,8 +97,8 @@ function FightMarkDrawn({ mark, done }: { mark: FightMark; done: () => void }) {
 export const FightMarkView = memo(FightMarkDrawn, (a, b) => a.mark === b.mark);
 
 /**
- * (F · Struck by the beam) the countering spell's gold beam
- * (spec 0069's, from its stud to the countered spell's ripple) flares, a
+ * The owner's choice: the countering spell's gold beam
+ * (from its stud to the countered spell's ripple) flares, a
  * pulse runs down it, and the ripple bursts. Each part is an animation on
  * the board's clock (a click hurries it); gone when the beam has faded.
  */
@@ -284,7 +284,7 @@ export function ReturnBack() {
 
 /**
  * One back of a riffling library, or the spark
- * a token grows out of (spec 0075 took the destination's word tag away). Its animation is on the board's clock (a click
+ * a token grows out of. Its animation is on the board's clock (a click
  * hurries it); it is gone when its animation ends.
  */
 export function ReturnMarkView({ mark, done }: { mark: ReturnMark; done: () => void }) {
@@ -361,7 +361,7 @@ export function FateMarks({ fate }: { fate: Fate }) {
 }
 
 /**
- * The gold copy mark: 0076's "gold-rimmed square = something
+ * The gold copy mark: a gold-rimmed square ("something
  * the card is", two overlapping cards in it. On a copied spell's stack card.
  * The owner's choice: on a whole card it sits up on the
  * picture, never over the printed words; an art-crop card keeps it low.
@@ -378,7 +378,7 @@ export function CopyMark({ onPicture = false }: { onPicture?: boolean }) {
 }
 
 /**
- * 0076's gold-rimmed square on a spell's stack card:
+ * The gold-rimmed square on a spell's stack card:
  * split second (a stopwatch) or can't be countered (a seal), low on the left
  * where a copy's mark goes (above it, on a copy). It pops in as the card
  * lands on the stack.
@@ -394,7 +394,7 @@ export function SpellMark({ splitSecond, above }: { splitSecond: boolean; above:
   );
 }
 
-/** A-05 -- the pale light rising off an exiled card: fixed places, so a test can count them. */
+/** The pale light rising off an exiled card: fixed places, so a test can count them. */
 const MOTES = Array.from({ length: 14 }, (_, i) => ({
   x: 8 + ((i * 37) % 84),
   y: 20 + ((i * 53) % 70),

@@ -42,9 +42,9 @@ class EmailAddresses(
     ): Boolean = dataSource.connection.use { taken(it, email, except) }
 
     /**
-     * Every active administrator's address, for "update ready,
-     * safe to update now" (and spec 0148's report emails). Accounts with no
-     * address to write to ([NoEmailYet]) are left out.
+     * Every active administrator's address, for "update ready, safe to
+     * update now" and for the report emails. Accounts with no address to
+     * write to ([NoEmailYet]) are left out.
      */
     fun administrators(): List<String> =
         dataSource.connection

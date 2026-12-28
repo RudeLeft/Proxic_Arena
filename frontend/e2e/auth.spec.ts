@@ -52,11 +52,10 @@ test("the address everyone types leads in, and every page says who you are", asy
 });
 
 test("an anonymous visitor to a protected page is sent to login", async ({ page }) => {
-  // §3.67, and PHASE 3 AMENDMENT 1: the deck API needs a session,
-  // so without this redirect the page would show a wall of 401s
-  // instead of a way to sign in.
+  // The deck API needs a session, so without this redirect the page would show
+  // a wall of 401s instead of a way to sign in.
   await page.goto("/decks");
-  // Carrying nothing (owner 2026-10-24): no address to bounce back to.
+  // Carrying nothing: no address to bounce back to.
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByRole("button", { name: "Sign In" })).toBeVisible();
 });
@@ -88,7 +87,7 @@ test("a wrong password says so without revealing whether the user exists", async
   // server never sent.
   await expect(error).not.toContainText(/no such user|unknown user|does not exist|disabled/i);
 
-  // Spec 0154 (owner's wording).
+  // The owner's wording.
   await expect(error).toHaveText("The email or password you entered is incorrect.");
   // The email survives a failed attempt; the password does not.
   await expect(page.getByLabel("Email")).toHaveValue(email);
@@ -141,7 +140,6 @@ test("a signed-in user stays signed in across a reload", async ({ page }) => {
 });
 
 test("visiting login while signed in goes to the app", async ({ page }) => {
-  // §3.66.
   await signIn(page);
   await page.goto("/login");
   await expect(page).not.toHaveURL(/\/login/);
@@ -250,7 +248,7 @@ test("a stranger is sent the sign-in screen and nothing else", async ({ page }) 
   expect((await page.request.get(`/${elsewhere}`)).status()).toBe(200);
 });
 
-test("the avatars fold away, open on request, and a pick saves and folds them again (owner 2026-10-28)", async ({
+test("the avatars fold away, open on request, and a pick saves and folds them again", async ({
   page,
 }) => {
   await signInAs(page, secondUser, secondPassword);
@@ -278,7 +276,7 @@ test("the avatars fold away, open on request, and a pick saves and folds them ag
 // With a session hint (the readable CSRF cookie), a signed-in page's code,
 // its data and the lobby connection start beside "who am I" (src/early/early.ts).
 // The owner's two rules for it: a stranger still gets the sign-in files and
-// nothing else (2026-10-24), and no page is drawn before "who am I" answers.
+// nothing else, and no page is drawn before "who am I" answers.
 
 /** Every request and socket a page makes, from before its first byte. */
 function watched(page: import("@playwright/test").Page) {

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Spec 0296 -- a page is drawn as soon as its code is in, never held back.
+// A page is drawn as soon as its code is in, never held back.
 
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";

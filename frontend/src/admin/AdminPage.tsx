@@ -1,18 +1,17 @@
-// The Admin page §7.67, Amendment 9, over the Admin API;
-// spec 0010 (owner 2026-10-24): five tiles, and one list at a time.
+// The Admin page, over the Admin API: five tiles, and one list at a time.
 // The owner's choice: the full width (up to 1,800 px), a title row
 // with the server's health on the right, and the sections down the left in
-// four titled groups (People, Play, Help, Server) in place of the tab row;
-// Status's rows folded into "Server and Checks".
+// four titled groups (People, Play, Help, Server);
+// Status's rows are folded into "Server and Checks".
 //
 // Showing this page only to administrators is the courtesy; the server
-// refusing every admin route to anybody else is the protection
-// . A player who types /admin is sent to the Lobby (AdminOnly.tsx),
-// and the API answers 403 whatever they try.
+// refusing every admin route to anybody else is the protection. A player who
+// types /admin is sent to the Lobby (AdminOnly.tsx), and the API answers 403
+// whatever they try.
 //
-// Owner decision 15 is visible here on purpose: no password is asked
-// for again before these actions. A browser left signed in as an
-// administrator can change accounts; that was decided, not missed.
+// No password is asked for again before these actions, on purpose (the
+// owner's choice): a browser left signed in as an administrator can change
+// accounts. That was decided, not missed.
 
 import { counted } from "../base/words";
 import { arrowKeys } from "../ui/arrowKeys";
@@ -78,7 +77,7 @@ const GROUPS = [
     label: "Server",
     tabs: [
       { id: "server", label: "Server and Checks" },
-      // (Canvas 73 q1 A) Arena's card list and its picture copy.
+      // Arena's card list and its picture copy.
       { id: "cards", label: "Cards and Pictures" },
       // The account invitations are emailed from.
       { id: "email", label: "Email Account" },
@@ -117,7 +116,7 @@ export default function AdminPage() {
   const me = state.status === "authenticated" ? state.user : null;
   const user = me?.role === "ADMIN" ? me.userId : null;
   const { lobby } = useLobbyConnection();
-  // Spec 0268 / 0270 -- the card list's check, or the picture copy's floor.
+  // The card list's check, or the picture copy's floor.
   const cardsAlert = alertWords(useCardListAlert(user !== null), usePictureAlert(user !== null));
   const [message, setMessage] = useState<Message>(null);
   const [now, setNow] = useState(() => Date.now());
@@ -355,7 +354,7 @@ export default function AdminPage() {
                       {t.id === "server" && server && !serverHealthy(server) && (
                         <span className="pa-admin-tab-alert" />
                       )}
-                      {/* Spec 0268 / 0270 — the card list check failed three days running, or the picture copy stopped on the floor. */}
+                      {/* The card list check failed three days running, or the picture copy stopped on the floor. */}
                       {t.id === "cards" && cardsAlert && (
                         <span className="pa-admin-tab-alert" title={cardsAlert} />
                       )}

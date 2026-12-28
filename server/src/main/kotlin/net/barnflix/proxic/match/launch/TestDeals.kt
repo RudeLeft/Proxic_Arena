@@ -18,14 +18,13 @@ import java.time.Instant
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-// TEST ONLY -- spec 0098, exact test games.
+// TEST ONLY: exact test games.
 //
 // The Mechanics Lab deals set cards (the worker's `labDeal`, accepted only
-// by a worker started with --lab-deal); browser tests had no way to, so a
-// game spec waited on the shuffle and failed when it never dealt the card
-// (match-loyalty and match-ring, ROADMAP flakes until this fixed them on
-// 2026-11-16). This lets a browser test queue a deal for the NEXT match
-// between two named accounts.
+// by a worker started with --lab-deal); without a deal a browser test would
+// wait on the shuffle and fail whenever it never dealt the card. This lets
+// a browser test queue a deal for the NEXT match between two named
+// accounts.
 //
 // Off unless PROXIC_TEST_DEALS=true, which only docker-compose.local.yml
 // and docker-compose.ci.yml set (scripts/records/check-test-switch.py fails CI if
@@ -34,16 +33,16 @@ import java.util.concurrent.ConcurrentHashMap
 // no route (POST /api/matches/test-deal is a 404), and the worker is
 // started without --lab-deal, so it refuses any deal.
 //
-// Why an endpoint and not a field on the match start: PHASE_06 §6.10 says the
-// browser supplies ONLY the setup id when it starts a match -- not seats,
-// not decks, not Forge options. A deal field on that request would put a
-// Forge option into the production request body, switch or not. A route
-// that is not mounted is no API surface at all.
+// Why an endpoint and not a field on the match start: the browser supplies
+// ONLY the setup id when it starts a match -- not seats, not decks, not Forge
+// options. A deal field on that request would put a Forge option into the
+// production request body, switch or not. A route that is not mounted is no
+// API surface at all.
 //
-// Hidden information is unchanged (HID-001..005): the deal only orders a
-// library before the opening hand is drawn (and, spec 0195, puts named cards
-// onto the battlefield, which both seats see anyway); what each seat is then sent is
-// Forge's per-viewer answer, as in every game.
+// Hidden information is unchanged (HID-001..005): the deal only orders a library
+// before the opening hand is drawn (and puts named cards onto the battlefield, which
+// both seats see anyway); what each seat is then sent is Forge's per-viewer answer,
+// as in every game.
 
 /**
  * One seat's deal, by card name: the opening hand, then the draws after it, in order;

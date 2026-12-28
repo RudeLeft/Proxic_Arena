@@ -1,4 +1,4 @@
-"""Phase 11's wire measure over Mechanics Lab traces, for before/after.
+"""The wire measure over Mechanics Lab traces, for before/after.
 
 The boards the worker sends each seat, read from Lab traces (the worker's
 side: the server adds picture addresses before the browser gets them; the
@@ -15,11 +15,11 @@ local run of the scripts/lab/check-<scenario>.py named here into one folder).
 For each set: per seat (players and the spectator), the board's bytes as
 compact JSON (median, p95, largest), the same deflated (zlib level 6, one
 board at a time: permessage-deflate without a shared window), deflated as
-the server sends since P11-D2 ("streamed": one window per seat's connection,
+the server sends it ("streamed": one window per seat's connection,
 kept between boards, each board sync-flushed and its 4-byte tail dropped,
 SocketCompression.kt; boards only, so INFERENCE for the real socket, whose
 stream also carries questions and steps), the update as the page now reads
-it since P11-D4 ("delta": a MATCH_DELTA's fields or, when a whole board goes,
+it ("delta": a MATCH_DELTA's fields or, when a whole board goes,
 that board as sent; `Stream`, the mirror of BoardStream.kt, one per seat's
 connection; "deltaStreamed" is that deflated as sent; every update is rebuilt
 as the page does, `PageModel`, and must equal the worker's board:

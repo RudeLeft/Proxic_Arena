@@ -10,22 +10,22 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * (owner 2026-11-27, "At the refusal") a lone block of a
- * menace attacker, refused, told to every board.
+ * A lone block of a menace attacker, refused, told to every board (the
+ * owner's choice: at the refusal).
  *
  * Forge refuses the whole block when the defender says "done"
  * (CombatUtil#validateBlocks, CombatChoices#blocksAccepted). Its reason names
  * the attacker with its game id ("Boggart Brute (38) cannot be blocked with 1
- * creatures you've assigned"). Spec 0097 says that only on the defender's
- * question asked again (`refused`, the combat button's note). This tells
+ * creatures you've assigned"). Only the defender's question asked again
+ * says that (`refused`, the combat button's note). This tells
  * every board, once, on the round's next snapshots:
  *
  *   blockRefused  [{attacker: "card:N", blockers: ["card:M", ...], why: "menace"}]
  *
  * so both pages pop the attacker's menace square at the refusal. Only a
  * refusal whose attacker has menace (Forge's keyword on the card) is told;
- * any other "too few blockers" refusal is the defender's note alone, as
- * before. Public: the attacker and the tentative block are already on every
+ * any other "too few blockers" refusal is the defender's note alone.
+ * Public: the attacker and the tentative block are already on every
  * board (`combat.blocks`), and the snapshot's ids pass HiddenIds like any.
  */
 public final class BlockRefusals {

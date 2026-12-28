@@ -1,5 +1,4 @@
-// Sacrificing in a real game, through the page — feature spec 0001,
-// (Phase 8 Part 1).
+// Sacrificing in a real game, through the page.
 //
 // Innocent Blood: "Each player sacrifices a creature." Whoever is asked
 // answers by clicking one of their OWN creatures on the board. The

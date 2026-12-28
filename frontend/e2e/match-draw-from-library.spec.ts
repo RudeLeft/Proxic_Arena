@@ -127,7 +127,7 @@ async function recorder(page: Page) {
       for (const el of hands()) {
         if (known.has(el)) continue;
         known.add(el);
-        // The opening hand (spec 0089's deal and Keep) is not a draw.
+        // The opening hand (the deal and Keep) is not a draw.
         if (opening || turn === 0) continue;
         waiting.set(el, {
           id: el.dataset.objectId ?? "",

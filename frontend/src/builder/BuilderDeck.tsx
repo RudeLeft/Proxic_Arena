@@ -1,12 +1,10 @@
-// The Deck Builder's deck column (the owner's choice), moved by spec 0274 into the page's right-hand column: the
-// player's working decks at its top, then the open deck with its "Saved"
-// line, its "changed since" line, its lines with + and -, and Put in Deck
-// Depot. Spec 0274 removed the "Add a card by its exact name" box: search
-// adds cards now. Spec 0275 (the owner's choice) made it the
-// real deck column: its top (name, Saved, changed since, Put in Deck Depot
-// and the warnings under it) never moves, the list scrolls under it
-// (BuilderDeckLines), and the warnings come from the server's own check, the
-// one Put in Deck Depot runs again.
+// The Deck Builder's deck column (the owner's choice), the page's right-hand
+// column: the player's working decks at its top, then the open deck with its
+// "Saved" line, its "changed since" line, its lines with + and -, and Put in
+// Deck Depot. Cards are added from search. Its top (name, Saved, changed
+// since, Put in Deck Depot and the warnings under it) never moves, the list
+// scrolls under it (BuilderDeckLines), and the warnings come from the server's
+// own check, the one Put in Deck Depot runs again.
 
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";

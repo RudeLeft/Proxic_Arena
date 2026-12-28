@@ -25,11 +25,9 @@ import kotlin.test.assertTrue
 /**
  * What happens to a room when something outside it changes
  *
- * Every test here exists because the §5.228 checklist audit found
- * the rule unenforced rather than wrong. The code for §5.51 was
- * written and tested and called by NOTHING; the restart rules were
- * not written at all; and deleting a deck somebody was ready with
- * failed outright on a constraint.
+ * These rules are easy to leave written and called by NOTHING: a revoked
+ * share, a restart, and the deletion of a deck somebody was ready with. So
+ * each is tested by what happens to the room.
  */
 class RoomRecoveryTest {
     private var container: FreshDatabase? = null
@@ -108,10 +106,10 @@ class RoomRecoveryTest {
     /**
      * A room where both players are seated, decked and ready.
      *
-     * Both on the SAME deck, which means sharing it: §5.41 makes
-     * the selectable library owned plus shared, and a deck the
-     * guest cannot use is one `selectDeck` refuses. Sharing here is
-     * also what makes the revocation test's subject reachable.
+     * Both on the SAME deck, which means sharing it: a player may choose
+     * from their own decks and those shared with them, and a deck the guest
+     * cannot use is one `selectDeck` refuses. Sharing here is also what
+     * makes the revocation test's subject reachable.
      */
     private fun readyRoom(deckId: UUID): Room {
         val rooms = rooms()
@@ -218,9 +216,9 @@ class RoomRecoveryTest {
     /**
      * "a share revoked a second ago is already false".
      *
-     * Phase 4 made `canUseDeck` compute that on the asking, which
-     * covers every future question and not the player who is
-     * already sitting in a lobby, ready, with that deck.
+     * `canUseDeck` computes that on the asking, which covers every future
+     * question and not the player who is already sitting in a lobby, ready,
+     * with that deck.
      */
     @Test
     fun `revoking a share clears the recipient's selection and readiness`() {
@@ -266,10 +264,10 @@ class RoomRecoveryTest {
 
         val after = rooms().find(room.roomId)!!
         assertEquals(RoomStatus.OPEN, after.status)
-        assertEquals(2, after.members.size, "§5.120 — members remain")
+        assertEquals(2, after.members.size, "members remain")
         assertTrue(after.members.none { it.ready }, "readiness is reset")
-        // §5.120 lists deck selections among what remains, and
-        // re-picking a deck you already picked buys nothing.
+        // Deck selections remain too: re-picking a deck you already picked
+        // buys nothing.
         assertTrue(after.members.all { it.selectedDeckId == deckId })
     }
 

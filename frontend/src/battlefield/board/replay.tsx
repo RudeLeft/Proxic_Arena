@@ -1,5 +1,4 @@
-// (owner 2026-11-17, Q3 A; canvas "deep3-reports-comfort-
-// 1117", section Q3, option A) replay a report's move on the table, at
+// (section Q3, option A) replay a report's move on the table, at
 // half speed: a click on the window's medallion, or R. The window stays
 // open; the medallion's ring fills over the replay.
 //

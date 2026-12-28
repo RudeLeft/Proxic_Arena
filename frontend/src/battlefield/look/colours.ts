@@ -8,13 +8,13 @@
 // dialog, the hourglass or the page sheets fails the build (ci/look/check-colours.mjs,
 // AGENTS UI-010).
 //
-//Two kinds of name, one list:
+// Two kinds of name, one list:
 // - MEANINGS (first): one colour, one meaning (the owner's choice). Gold: you can
 //   click or choose it. Orange: attack and damage. Blue: block. Dark red:
-//     the other player's (the owner's choice: red since Decision 64). Dark violet:
-//     something you lose (the owner's choice). Green: gains and growth. Ice:
-//     protection. White ring + dark halo: keyboard focus only. Plus the one window family (the owner's choice), the one button
-//     set and the one number bubble.
+//     the other player's (the owner's choice). Dark violet: something you lose (the
+//     owner's choice). Green: gains and growth. Ice: protection. White ring + dark
+//     halo: keyboard focus only. Plus the one window family (the owner's choice), the
+//     one button set and the one number bubble.
 //     - THE PALETTE (after): every other colour the screen draws -- shadows,
 //   felt, card frames, mana, medallions, glows -- named by family and
 //     lightness (CIE L*, 0 black to 100 white): `slate7` is a very dark
@@ -22,7 +22,7 @@
 //     (a CIE76 difference under 3) share one name; the other members are
 //     listed beside it.
 //
-//Families: black, white, grey (no hue), slate (grey-blue), moss (grey-green),
+// Families: black, white, grey (no hue), slate (grey-blue), moss (grey-green),
 // sand (grey-gold), rose (grey-red), mauve (grey-violet), and the full hues
 // red, orange, gold, yellow, green, teal, blue, violet, pink. A new colour
 // needs a name here first; reuse a meaning when the job is one.
@@ -53,21 +53,19 @@ export const COLOUR = Object.freeze({
   block: "#3aa8ff",
   blockTag: "#2f6fae",
   blockInk: "#eaf4ff",
-  /** Dark red: the other player's (the owner's choice: dark red since Decision 64, spec 0192, Canvas 21 v2;
-   *  was magenta #ff4fb3) -- their beams and aim, the target pointer on what they aim at, their stack
-   *  card's edge, the ring while they choose, their source lit on the table. Edges and marks only:
-   *  every WORD in their colour is `theirsText`, a lighter red: 6.5:1 on `window`, and 4.6:1 on
-   *  the stack strip's see-through aim band even over a white card (at least 4.5:1, look.test.ts;
-   *  the canvas's #e8605a fell to 3.7:1 there). `theirsCore` is the beam's light core,
-   *  `theirsRing` the ring at its end. */
+  /** Dark red: the other player's (the owner's choice) -- their beams and aim, the target pointer
+   *  on what they aim at, their stack card's edge, the ring while they choose, their source lit on
+   *  the table. Edges and marks only: every WORD in their colour is `theirsText`, a lighter red:
+   *  6.5:1 on `window`, and 4.6:1 on the stack strip's see-through aim band even over a white card
+   *  (at least 4.5:1, look.test.ts; #e8605a falls to 3.7:1 there). `theirsCore` is the beam's
+   *  light core, `theirsRing` the ring at its end. */
   theirs: "#a81c1c",
   theirsText: "#f47870",
   theirsCore: "#ffd9d4",
   theirsRing: "#e8605a",
-  /** Dark violet: something you lose (the owner's choice: was crimson #b8283c) -- picked to
-   *  discard or sacrifice, the Discard act button, an empty library, the lose-group sigil rims.
-   *  Canvas 21 v2's A (#8a3fd1), darkened. As words on a dark window, `loseText` (6.5:1 on
-   *  `window`; at least 4.8:1, look.test.ts). */
+  /** Dark violet: something you lose (the owner's choice) -- picked to discard or sacrifice, the
+   *  Discard act button, an empty library, the lose-group sigil rims. As words on a dark window,
+   *  `loseText` (6.5:1 on `window`; at least 4.8:1, look.test.ts). */
   lose: "#6a2aa8",
   loseText: "#b48ae6",
   /** Green: gains and growth -- life gained, +1/+1, power and toughness up, a player back. */
@@ -395,7 +393,7 @@ export const COLOUR = Object.freeze({
   violet88: "#e2d8ff", // also #e7d9ff #e9dcff
   violet91: "#eadfff",
   white: "#ffffff",
-  // The loading ring's symbol lights (spec 0106 canvas) and the merge's mutate light.
+  // The loading ring's symbol lights and the merge's mutate light.
   manaLightU: "#5aaaff",
   manaLightB: "#aa6ec8",
   manaLightR: "#ff6e32",

@@ -1,4 +1,4 @@
-// (owner 2026-11-12, canvas pt-1112) a creature getting bigger
+// (canvas pt-1112) a creature getting bigger
 // or smaller, the damage left on it, a planeswalker's loyalty, and the
 // counters on a card, changing as they change instead of in one step.
 //
@@ -12,8 +12,8 @@
 //
 // The number switches to the new size in one step, with a pop, as the rising
 // number appears (the owner's choice: no counting on cards; the
-// life shield keeps 0077's count), on a clock of the board's own so a click
-// hurries it (A-00): what shows is the board's size less what is still to
+// life shield counts point by point), on a clock of the board's own so a click
+// hurries it: what shows is the board's size less what is still to
 // come. The looks (pop, glow, shake, rising number, badge growing
 // in) are each a Web Animation on the card, started from the same moment.
 
@@ -183,7 +183,7 @@ export const TICK_LEAD_MS = paced(T[40]);
 export const POP_MS = paced(T[380]);
 /** The card's edge glows (soft, in the change's colour) over this long. */
 export const GLOW_MS = paced(T[900]);
-/** The small shake (0077's impact), on a change that harms. */
+/** The small shake, on a change that harms. */
 export const SHAKE_MS = paced(T[360]);
 /** The rising number's life. */
 export const FLOAT_MS = T[1150]; // not paced: a wait
@@ -196,7 +196,7 @@ export const BADGE_OUT_MS = paced(T[320]);
 /** Item 4 -- a creature shrunk to death breaks this long after it reached its last size. */
 export const SHRINK_BEAT_MS = T[600]; // not paced: a wait
 
-/** The colours, as the canvas's (and 0077's): up, down, gold, quiet. */
+/** The colours, the life shield's too: up, down, gold, quiet. */
 export const SIZE_COLOUR: Record<SizeLook, string> = {
   up: COLOUR.gain,
   down: COLOUR.attack,
@@ -248,7 +248,7 @@ export interface PlayedSize {
 function sizeSteps(played: readonly PlayedSize[]): SizeStep[] {
   // The owner's choice: no counting on cards -- the number
   // switches to the new size in one step, with its pop, as the float rises.
-  // (The life shield, spec 0077, still counts point by point.)
+  // (The life shield still counts point by point.)
   return played
     .filter(({ change }) => pointsOf(change) > 0)
     .map(({ change, at }) => {

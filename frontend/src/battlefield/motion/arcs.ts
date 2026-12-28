@@ -1,12 +1,10 @@
 // The lines from a card to its target: their path, their ends and how they are
-// drawn on — BATTLEFIELD_RENDERING.md §5.5; PHASE 7 AMENDMENTS 4 and 7.
+// drawn on (docs/architecture/BATTLEFIELD_RENDERING.md).
 //
 // Pure geometry, like layout() and motion.ts: where each relationship line
-// starts and ends, and its curve. The shapes are the design spike's
-// (`proxic-arena-spike-10`: attack-, block-, target- and
-// attach-presentation.mjs), ported to plain points for SVG. (AMENDMENT 7's
-// swoop is gone: Phase 10 A-13 plays combat one fight at a time, in
-// fights.ts.) Nothing here decides what attacks, blocks or targets what:
+// starts and ends, and its curve, as plain points for SVG. (An attack's
+// lunge is no line: combat plays one fight at a time, in fights.ts.)
+// Nothing here decides what attacks, blocks or targets what:
 // that is Forge's, and arrives as data.
 
 import type { Box, Slot } from "../board/layoutTypes";
@@ -17,7 +15,7 @@ import { COLOUR } from "../look/colours";
 export type TargetRef = { object: string } | { player: number };
 
 /**
- * The colours of each line (owner 2026-10-21, MTG Arena-style): one family
+ * The colours of each line (MTG Arena-style): one family
  * of clean, glowing arrows -- gold for a spell's target, ember for an
  * attack, steel blue for a block. (the attack is a fire arrow, fireArrow.ts;
  * the target a beam; an attachment has no line.)
@@ -26,7 +24,7 @@ export const LINE_THEME = {
   attack: { aura: COLOUR.attackGlow, body: COLOUR.orange66, core: COLOUR.orange91 },
   block: { aura: COLOUR.block, body: COLOUR.blue77, core: COLOUR.blue96 },
   target: { aura: COLOUR.gold74, body: COLOUR.gold81b, core: COLOUR.gold96c },
-  // (Spec 0028's faint "source" thread back to an ability's permanent went in spec 0189.)
+  // (No line leads back from an ability to the permanent it came from.)
 } as const;
 export type LineKind = keyof typeof LINE_THEME;
 
@@ -68,7 +66,7 @@ export function pathOf(c: Curve | Route): string {
   );
 }
 
-// --- A · Soft arc (owner 2026-11-08) -------------------------------
+// --- A · Soft arc -------------------------------
 
 /**
  * A line made of cubic pieces end to end (each piece starts where the one
@@ -88,7 +86,7 @@ export interface Port {
 /** How far off its target a line's tip stops, in card heights (a hair's gap, as the canvas). */
 export const TIP_GAP = 0.03;
 /**
- * (the canvas "arrows-1108", look A) how high an arc rises off
+ * (look A) how high an arc rises off
  * the table -- this share of the distance it travels, never lower than
  * ARC_LOW nor higher than ARC_HIGH card heights (the canvas's 20..92 px on
  * its 86-px cards).
@@ -156,7 +154,7 @@ export function arcLift(dist: number, cardH: number): number {
 }
 
 /**
- * Spec 0066, A · Soft arc (the canvas "arrows-1108"): one smooth curve
+ * The owner's choice: one smooth curve
  * that rises off the table like a thrown ball and comes down onto its end.
  * One cubic piece whose two handles both sit `lift` up the screen from the
  * straight line, so every arc bends the same way (up) and has no corner;
@@ -259,7 +257,7 @@ export function arc(
       }
     } else {
       // Its end behind the stack it leaves (a life circle in the rail,
-      // beyond the stack): spec 0066 (owner, 2026-11-08) -- never behind a
+      // beyond the stack; the owner's choice): never behind a
       // stack card on its way. Out from the stud, away from the stack, and
       // round it: over its top (`clear.top`) to a circle above the stack's
       // middle, under its foot (`clear.bottom`) to one below; then onto

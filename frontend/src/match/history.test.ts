@@ -56,7 +56,7 @@ describe("history sent once", () => {
     expect(state).toEqual(whole);
     expect(history?.["payments"]).toEqual([pay(1), pay(2)]);
     expect(history?.["rolls"]).toEqual([roll(1)]);
-    // Spec 0124's trigger, met 2026-12-07: `notices` is no history list now.
+    // `notices` is no history list, but an ordinary field.
     expect(history && "notices" in history).toBe(false);
   });
 

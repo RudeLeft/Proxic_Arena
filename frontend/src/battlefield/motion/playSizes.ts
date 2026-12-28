@@ -71,7 +71,7 @@ export function playSizes({
 }) {
   if (!result || !sizes0078 || sizes0078.key === sizeRound.current) return;
   sizeRound.current = sizes0078.key;
-  if (!previous.current) return; // spec 0239 (G11)
+  if (!previous.current) return; // a refreshed page replays nothing
   const root = ref.current;
   if (
     sizes0078.changes.length === 0 ||

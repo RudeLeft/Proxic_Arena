@@ -68,9 +68,9 @@ internal class MatchStarting(
         match: Match,
         begun: CompletableFuture<Boolean>,
     ): LiveMatch {
-        // The art each seat brought, read once. A deck
-        // cannot change mid-match (§6.33 froze the printing at
-        // setup), so there is nothing to re-read.
+        // The art each seat brought, read once. A deck cannot change
+        // mid-match (the printing was frozen at setup), so there is nothing
+        // to re-read.
         val art = records.artFor(match)
         // Worth a line: artwork silently not appearing looks like a
         // rendering problem and is usually a deck that carried none.
@@ -153,10 +153,9 @@ internal class MatchStarting(
     /**
      * [MatchStarter] — start Forge without making the caller wait.
      *
-     * One thread per launch, named so a thread dump says which
-     * match. Not a pool: §6.159's target is three concurrent
-     * matches, and a pool sized for that would queue the fourth
-     * launch behind a game rather than refusing it honestly.
+     * One thread per launch, named so a thread dump says which match. Not a
+     * pool: a pool sized for the few matches expected at once would queue
+     * the fourth launch behind a game rather than refusing it honestly.
      */
     fun begin(match: Match) {
         val start =

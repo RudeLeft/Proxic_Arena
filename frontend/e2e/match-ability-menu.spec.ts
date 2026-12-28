@@ -95,9 +95,9 @@ test("a card's abilities: the unusable ones greyed, cost first, with why; and wh
         const panel = matchPanel(page);
         // Discarding to hand size is pick, then Discard.
         if (await discardIfAsked(page)) continue;
-        // Not the last button held for a moment between questions
-        // : its question is gone, and a click then is no answer.
-        // Spec 0061's paced passed turns make those moments longer.
+        // Not the last button held for a moment between questions: its question
+        // is gone, and a click then is no answer. The pacing of passed turns
+        // makes those moments longer.
         const priority =
           (await panel
             .locator("button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)")

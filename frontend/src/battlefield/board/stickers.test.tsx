@@ -6,13 +6,13 @@
 //           only), a player's `stickerSheets`, the sticker window's
 //           `arrange.stickers` and the name question's `arrange.stickerName`
 //           -- kept to their shapes, anything else dropped.
-// Q1 A: the three sheets as on paper; a sticker the game offers is
+// The three sheets as on paper; a sticker the game offers is
 //           one click with its own option id; a used one says "used"; the
 //           rest dimmed, saying the game's reason on pointing; "Don't put a
 //           sticker" only when the question is not mandatory.
-// Q2 A: where a name sticker's word goes -- each finished name a
+// Where a name sticker's word goes -- each finished name a
 //           button, its own option; no pass.
-// Q5 A: one bone sticker sigil with the count, naming each
+// One bone sticker sigil with the count, naming each
 //           sticker; the name word drawn as a little sticker on the name
 //           bar; the close-up's Stickers section and printed name.
 
@@ -189,7 +189,7 @@ describe("the wire", () => {
   });
 });
 
-describe("the sticker window (Q1 A)", () => {
+describe("the sticker window", () => {
   const sticker = (c: HTMLElement, words: string) =>
     [...c.querySelectorAll<HTMLButtonElement>("button[data-sticker]")].find((b) =>
       b.textContent.startsWith(words),
@@ -253,7 +253,7 @@ describe("the sticker window (Q1 A)", () => {
   });
 });
 
-describe("where the word goes (Q2 A)", () => {
+describe("where the word goes", () => {
   it("each finished name is a button with its own option; no pass", () => {
     const onAnswer = vi.fn();
     const d = decision({
@@ -278,7 +278,7 @@ describe("where the word goes (Q2 A)", () => {
   });
 });
 
-describe("a stickered card (Q5 A)", () => {
+describe("a stickered card", () => {
   const stickers = [
     { kind: "name" as const, word: "Minotaur", sheet: "Ancestral Hot Dog Minotaur" },
     { kind: "pt" as const, power: 5, toughness: 4, tickets: 3, sheet: "Spooky Clown Mox" },

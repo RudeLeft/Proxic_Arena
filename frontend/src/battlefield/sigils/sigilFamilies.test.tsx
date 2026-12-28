@@ -14,8 +14,8 @@
 // too many fold into one "…" mark at the top: more abilities first,
 //           then what it is, combat, counters, can't / must; protection last.
 // the middle strip: attacking or blocking as sigils (tapped is the
-//           corner's tap mark since spec 0211; the owner's choice); no word across
-//           a card (no TAPPED, no TARGET).
+//           corner's tap mark; the owner's choice); no word across a card (no
+//           TAPPED, no TARGET).
 // haste only on the turn it matters, where the zZz would be.
 // pointing at a sigil: its own note (picture, name, one line), in
 //           the pop-out layer, beside it; "+N" lists what folded.
@@ -296,7 +296,7 @@ describe("too many fold into one '…' mark at the top", () => {
     }
   });
 
-  it('the folded mark (spec 0257: a "…", no count) is the column\'s top piece', () => {
+  it('the folded mark (a "…", no count) is the column\'s top piece', () => {
     const view = render(
       <CardBadges
         card={{
@@ -411,7 +411,7 @@ describe("too many fold into one '…' mark at the top", () => {
     for (const drawnH of [137, 102]) {
       const h = sigilH(drawnH);
       // The strip makes way: two sigils, moved right of a sigil-wide column
-      // (stripPlace's rule; since spec 0211 the strip holds one, below).
+      // (stripPlace's rule; the strip itself holds one, below).
       const at = stripPlace(2, h);
       expect(at.clears).toBe(true);
       expect(at.left).toBeGreaterThanOrEqual(COLUMN_LEFT + h + STRIP_CLEAR - 1e-9);

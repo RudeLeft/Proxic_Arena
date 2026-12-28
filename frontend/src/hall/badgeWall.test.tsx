@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-// The badge wall (canvas 2, pin 6) and the leaderboard's
-// medallions, read off the real page from a served /api/hall. 's
-// unit half: the order (earned newest first, then closest, then the rest),
+// The badge wall and the leaderboard's
+// medallions, read off the real page from a served /api/hall:
+// the order (earned newest first, then closest, then the rest),
 // the three filters, the progress counts and the earn dates on a face's
 // hover. 's unit half: the medallions are drawn in the page (no
 // <img>), and a face only for a player the Hall's avatars already name.
@@ -141,7 +141,7 @@ describe("the badge wall", () => {
     expect(order("legendary")).toEqual(
       BADGES.filter((b) => b.tier === "legendary").map((b) => b.key),
     );
-    expect(cards()).toHaveLength(48); // 21, spec 0136's 10 and spec 0141's 17
+    expect(cards()).toHaveLength(48);
   });
 
   it("Everyone's, Mine and Still to earn", async () => {
@@ -215,7 +215,7 @@ describe("the badge wall", () => {
     ).toBe(true);
   });
 
-  it("the first screen's faces are asked for ahead of the fonts and trophies; the wall's are not (Phase 11 fix)", async () => {
+  it("the first screen's faces are asked for ahead of the fonts and trophies; the wall's are not", async () => {
     await open(
       hall({
         belt: {
@@ -259,7 +259,7 @@ describe("the badge wall", () => {
 });
 
 describe("the leaderboard's medallions", () => {
-  // Spec 0141 (3A) supersedes "the best three, then +N": every badge, by tier.
+  // The owner's choice: every badge by tier, not "the best three, then +N".
   it("lists every badge, Legendary first, no +N", () => {
     const shown = rowBadges([
       { key: "first-blood", label: "First Blood" },

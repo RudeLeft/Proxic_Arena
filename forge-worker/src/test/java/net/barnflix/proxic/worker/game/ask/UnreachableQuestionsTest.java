@@ -47,7 +47,7 @@ class UnreachableQuestionsTest {
      * worker initialises it (ForgeRuntime). The resources are where the
      * worker build has them: here, or /forge in the Docker build. Not
      * found is a FAILURE, never a skip: a proof that does not run is the
-     * bypass Phase 8 exists to close.
+     * bypass this test exists to close.
      */
     @BeforeAll
     static void forgeLanguages() {

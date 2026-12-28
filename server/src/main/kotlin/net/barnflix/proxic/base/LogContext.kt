@@ -11,26 +11,22 @@ import kotlin.coroutines.CoroutineContext
 /**
  * Structured log fields
  *
- * §1.41 names ten fields. Four are supplied by the logging framework
- * itself (timestamp, level, message) or by configuration (service);
- * the rest are context that the code must attach as it becomes known:
+ * A log line has ten fields. Four are supplied by the logging framework
+ * itself (timestamp, level, message) or by configuration (service); the
+ * rest are context that the code must attach as it becomes known:
  *
  *   request_id     Ktor CallId, per HTTP request
  *   connection_id  per WebSocket connection
- *   session_id     Phase 3
- *   match_id       Phase 6
- *   player_id      Phase 6
+ *   session_id     a signed-in player's session
+ *   match_id       a game's sockets, routes, worker threads and pauses
+ *   player_id      the player it is about
  *   error_code     attached when a failure is reported
  *
- * The later ones were declared here before any code set them, on
- * purpose (all are set now; match_id since 2026-12-06, owner, by
- * prompt: "Add the game number" -- [withMatch] and [MatchLogContext]
- * on a game's sockets and routes, its worker's threads and its
- * pauses). A log
- * field added after the code that should set it tends to be
- * populated in some paths and not others, and the gap is invisible
- * until the day a match misbehaves and the lines that matter have no
- * match_id on them.
+ * A log field added after the code that should set it tends to be populated
+ * in some paths and not others, and the gap is invisible until the day a
+ * match misbehaves and the lines that matter have no match_id on them. So
+ * match_id (the game number) is set in one place, [withMatch] and
+ * [MatchLogContext].
  *
  * MDC is thread-local. Ktor handlers are coroutines that can resume
  * on a different thread, so a value PUT and never REMOVED can leak

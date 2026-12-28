@@ -62,7 +62,7 @@ export function fusionViews({
   setFusions: Dispatch<SetStateAction<Fusion[]>>;
 }) {
   return fusions.map((f) => (
-    // A-10: the table dims; at the slam, a white flash with rays,
+    // The table dims; at the slam, a white flash with rays,
     // sparks and a ring in the merge's colour (CSS, delayed to the slam).
     <div
       key={f.key}

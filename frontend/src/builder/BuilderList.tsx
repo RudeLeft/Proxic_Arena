@@ -1,7 +1,8 @@
-// The Deck Builder's List -- spec 0274's rows with spec 0286's columns (the owner's choice). A heading sorts, its arrow opens its
-// filter; dragged sideways it moves, and the line at its right end sizes it.
-// Wider than the page's column, the list slides sideways and the Name (with
-// the Cost, when that stands first before it) stays in sight.
+// The Deck Builder's List: its rows and columns (the owner's choice). A heading
+// sorts, its arrow opens its filter; dragged sideways it moves, and the line at
+// its right end sizes it. Wider than the page's column, the list slides
+// sideways and the Name (with the Cost, when that stands first before it)
+// stays in sight.
 
 import {
   useCallback,
@@ -34,7 +35,7 @@ import type {
 } from "../search/columns";
 import { usePutAway } from "./usePutAway";
 
-/** A row's and the headings' height (Canvas 77 q4), and the list's sides. */
+/** A row's and the headings' height, and the list's sides. */
 export const ROW = 34;
 export const HEAD = 36;
 const SIDE = 22;

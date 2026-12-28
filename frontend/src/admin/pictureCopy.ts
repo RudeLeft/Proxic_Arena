@@ -1,9 +1,8 @@
-// The owner's choice: the
-// Admin page's Card pictures panel: how far Arena's copy of Scryfall's
+// The Admin page's Card pictures panel: how far Arena's copy of Scryfall's
 // pictures has got, Stop / Resume, the 50 GB floor, and three extra lines in
-// full words (owner: "it needs to actually spell out what is talking about").
-// Stopped on the floor puts the small red dot on the Admin menu word
-// (Decision 144 q4 B), beside the card list's.
+// full words, so each says what it is about (the owner's choice).
+// Stopped on the floor puts the small red dot on the Admin menu word,
+// beside the card list's.
 
 import { alertReading } from "../lobby/alertReading";
 import { gameDate, gameTime } from "../base/dates";
@@ -59,7 +58,7 @@ interface PictureLines {
   gap: string | null;
   /** The quieter line under that. */
   quiet: string | null;
-  /** Decision 147 q4 A: the top-up and on-demand lines. */
+  /** The top-up and on-demand lines. */
   extras: string[];
 }
 
@@ -118,7 +117,7 @@ export function gigabytes(bytes: number): string {
   return `${gb < 100 ? gb.toFixed(1) : thousands(Math.round(gb))} GB`;
 }
 
-/** The bar's words (owner, 2026-12-25): "1.4%", "100%"; never rounded up to 100. */
+/** The bar's words (the owner's choice): "1.4%", "100%"; never rounded up to 100. */
 export function percentWords(percent: number): string {
   return percent >= 100 ? "100%" : `${(Math.floor(percent * 10) / 10).toFixed(1)}%`;
 }
@@ -138,7 +137,7 @@ function atWords(at: string, now: Date): string {
   return today ? `at ${gameTime(at)}` : `on ${gameDate(at, { now })} at ${gameTime(at)}`;
 }
 
-/** Decision 147 q4 A, in full words. */
+/** The top-up and on-demand lines, in full words. */
 export function extraLines(state: PictureCopyState, now: Date): string[] {
   const lines: string[] = [];
   if (state.fillDone && state.topUpListDate) {

@@ -147,10 +147,9 @@ class SessionMaintenanceTest {
         assertEquals(0, maintenance.sweep(), "a live session was swept")
         assertEquals(1, sessionCount(database))
 
-        // Expired yesterday: unusable, but kept. The row is the only
-        // record that the session existed, and the §3.90 cleanup
-        // (`PURGEABLE` in Sessions.kt) deletes rows 30 days past
-        // expiry, not at expiry.
+        // Expired yesterday: unusable, but kept. The row is the only record
+        // that the session existed, and the cleanup (`PURGEABLE` in
+        // Sessions.kt) deletes rows 30 days past expiry, not at expiry.
         expireLongAgo(database, days = 1)
         assertEquals(0, maintenance.sweep(), "a recently expired session was swept too early")
         assertEquals(1, sessionCount(database))
@@ -170,9 +169,9 @@ class SessionMaintenanceTest {
 
         // The sweep itself does fail here, so there is something to swallow...
         assertTrue(runCatching { maintenance.sweep() }.isFailure, "a sweep of a closed database should fail")
-        // ...and what the scheduler runs lets none of it out. (It used to
-        // start the scheduler and wait 200 ms for a first run that is five
-        // minutes away: nothing ran, and it could not fail. Spec 0237.)
+        // ...and what the scheduler runs lets none of it out. (Starting the
+        // scheduler and waiting would prove nothing: its first run is five
+        // minutes away.)
         maintenance.sweepQuietly()
     }
 

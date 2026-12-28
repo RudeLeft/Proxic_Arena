@@ -49,7 +49,7 @@ export function GhostCard({
       done();
       return;
     }
-    // A-09: the old face flips away where it is.
+    // The old face flips away where it is.
     if (ghost.flip) {
       const card = element.querySelector<HTMLElement>(SLOT_CARD);
       if (!card) {
@@ -67,7 +67,7 @@ export function GhostCard({
         turn.cancel();
       };
     }
-    // A-10: pulled into the merge, gone at the slam.
+    // Pulled into the merge, gone at the slam.
     if (ghost.merge) {
       const pulled = element.animate(
         mergeFrames(
@@ -116,7 +116,7 @@ export function GhostCard({
       };
     }
     // Glide to where it went -- first showing it was
-    // defeated or exiled (A-04, A-05), in the same animation.
+    // defeated or exiled, in the same animation.
     // Out of a pile, it peels off the top first.
     const fated = ghost.fate
       ? ghost.peel
@@ -144,7 +144,7 @@ export function GhostCard({
           ghost.turn,
         )
       : null;
-    // A-14: Lift and glide, back to a hand or a library.
+    // Lift and glide, back to a hand or a library.
     const returned = ghost.returning
       ? returnFrames(
           ghost.box,
@@ -170,7 +170,7 @@ export function GhostCard({
           ghost.toOrigin,
           { from: ghost.faint ? 0.2 : 1, to: ghost.fade && !ghost.lift ? 0.15 : 1 },
           null,
-          // A-17: pulled along its chain.
+          // Pulled along its chain.
           ghost.chained ? { arc: PULL_ARC } : {},
         ),
       {
@@ -185,7 +185,7 @@ export function GhostCard({
     );
     element.classList.add("bf-moving");
     animation.onfinish = done;
-    // A-13: killed in a fight -- its moves in the fight, on its card, first.
+    // Killed in a fight -- its moves in the fight, on its card, first.
     const card = ghost.fight ? element.querySelector<HTMLElement>(SLOT_CARD) : null;
     // The resolved spell lifting off the stack while its
     // spark runs, and settling as it lands (its card inside: transform only).
@@ -211,7 +211,7 @@ export function GhostCard({
             id: "fight",
           })
         : null;
-    // A-14: turning face down on the way, a card back over its face.
+    // Turning face down on the way, a card back over its face.
     const back = ghost.returning?.back
       ? element.querySelector<HTMLElement>(".bf-return-back")
       : null;

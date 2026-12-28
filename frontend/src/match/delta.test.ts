@@ -136,7 +136,7 @@ describe("applyDelta", () => {
     }
   });
 
-  it("a delta's history fields finish as P11-D3's do", () => {
+  it("a delta's history fields finish as a whole board's do", () => {
     const pay = (n: number) => ({ n, seat: 1, kind: "cast" });
     const a = { ...board(1), payments: [pay(1), pay(2)] };
     const stream = new DeltaStream();

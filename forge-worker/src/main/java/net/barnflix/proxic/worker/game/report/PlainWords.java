@@ -199,7 +199,7 @@ public final class PlainWords {
             }
         }
         // A dungeon room's trigger: "Lost Well — Scry 2. [Room: Lost Well]" reads
-        // "Lost Well: Scry 2." (as the room labels, W1-197), without Forge's label.
+        // "Lost Well: Scry 2." (as the room labels), without Forge's label.
         Matcher room = ROOM.matcher(s);
         if (room.matches()) {
             s = room.group(1) + ": " + room.group(2);
@@ -218,7 +218,7 @@ public final class PlainWords {
     private static final Pattern GLUED_FROM = Pattern.compile("\\b(counters?) from(?=[A-Z0-9])");
 
     /**
-     * (Gate 9 B4-D2) Forge's generated stack words for removing
+     * Forge's generated stack words for removing
      * counters glue the target to "from" and write "2" then two spaces
      * (CountersRemoveEffect#getStackDescription: "Remove a counter fromBoot
      * Nipper.", "Remove 2  counters fromBoot Nipper."). Forge's generated
@@ -512,8 +512,7 @@ public final class PlainWords {
     // --- The number-and-article helper, and the cleanup -------------------
 
     /**
-     * The owner's choice (was spec 0113's words one to
-     * ten): a count in our own words is digits: "Draw 2 cards?", "Bob drew
+     * The owner's choice: a count in our own words is digits: "Draw 2 cards?", "Bob drew
      * 7 cards", "12 cards". One thing is "a"/"an" ({@link #some}), or "one"
      * where an article can't stand ("one more needed"; the digit 1 is only
      * the board's own figures); zero reads "no" in {@link #count}. A card's
@@ -641,7 +640,7 @@ public final class PlainWords {
                     + "(?: (?:Artifact|Creature|Enchantment|Land))*$");
 
     /**
-     * Spec 0113, safety net 2 -- tidies the engine's pass-through wording
+     * The last safety net for words: tidies the engine's pass-through wording
      * before a frame is sent: a card number Forge writes after a name
      * (" (68)") goes, but a card's own name in brackets ("Hazmat Suit
      * (Used)") stays; "(s)" goes by the count beside it ("1 more card(s)"

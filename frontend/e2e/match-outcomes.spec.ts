@@ -1,22 +1,22 @@
-// Outcomes in a real game -- spec 0101, AGENTS TEST-012. A second
-// game below is spec 0125's: menace and prevent-the-next-N.
+// Outcomes in a real game (AGENTS TEST-012). A second game below: menace and
+// prevent-the-next-N.
 //
-// 1. Combat (item 3): the host REALLY attacks with Typhoid Rats (printed
-//    deathtouch) and the guest REALLY clicks Youthful Knight (printed first
-//    strike) to block it. On both pages the gold squares are on as the
-//    attack is declared -- deathtouch on the Rats, first strike on the
-//    Knight, a creature the game offers as a blocker. The owner's choice: they are sigils now and stay after combat (the Knight's first
-//    strike is still there once the Rats are gone).
-//    2. Didn't happen (item 2), after step 3: the host activates Prodigal Pyromancer at the
-// guest's Knight; the guest REALLY casts Stifle on the ability. The
+// 1. Combat: the host REALLY attacks with Typhoid Rats (printed deathtouch) and the guest
+//    REALLY clicks Youthful Knight (printed first strike) to block it. On both pages the
+//    gold squares are on as the attack is declared -- deathtouch on the Rats, first strike
+//    on the Knight, a creature the game offers as a blocker. The owner's choice: they are
+//    sigils and stay after combat (the Knight's first strike is still there once the Rats
+//    are gone).
+// 2. Didn't happen, after step 3: the host activates Prodigal Pyromancer at the guest's
+//    Knight; the guest REALLY casts Stifle on the ability. The
 //    host's page plays the grey crumble on the ability (no spark at the
 //    Knight) and the host gets the window "... countered Prodigal
 //    Pyromancer's ability with Stifle."; the guest gets no window for it.
-//    3. A shield counter (row 3): the guest REALLY casts Murder at the host's
-// Wingshield Agent: the silver shield on both pages, the Agent stays
-//    (the destroy path: no number, as row 3 says).
+// 3. A shield counter: the guest REALLY casts Murder at the host's Wingshield Agent: the
+//    silver shield on both pages, the Agent stays
+//    (the destroy path: no number).
 //
-//Dealt, so every moment comes on the first game. The deck is
+// Dealt, so every moment comes on the first game. The deck is
 // protocol/fixtures/outcomes-deck. CI builds it; locally:
 //
 //   node scripts/decks/make-ci-deck.mjs "Test Deck/outcomes-deck.zip" protocol/fixtures/outcomes-deck
@@ -204,8 +204,8 @@ test("printed combat squares in combat; a Stifled ping crumbles with a window to
         if ((await page.locator(".gs-over").count()) > 0) break;
         if (await discardIfAsked(page)) continue;
 
-        // Once combat is over: spec 0178 -- the surviving Knight still wears
-        // its first-strike sigil on both pages (all the time, not combat only).
+        // Once combat is over the surviving Knight still wears its first-strike
+        // sigil on both pages (all the time, not combat only).
         if (atAttack && !afterCombat && blocked) {
           const step =
             (await host
@@ -299,9 +299,9 @@ test("printed combat squares in combat; a Stifled ping crumbles with a window to
         if (kind === "declareBlockers") {
           if (!isHost && attacked && !blocked) {
             // As the attack is declared: the squares on both pages.
-            // Both pages' records waited for, not read after a fixed 700 ms
-            // (P11 test sweep, habit 3): the host's page can draw the squares
-            // later than the guest's. The squares are still checked after.
+            // Both pages' records waited for, not read after a fixed 700 ms:
+            // the host's page can draw the squares later than the guest's. The
+            // squares are still checked after.
             const both = (seen: Seen) =>
               seen.squares.some((s) => s.startsWith("Typhoid Rats")) &&
               seen.squares.some((s) => s.startsWith("Youthful Knight"));
@@ -520,9 +520,7 @@ test("printed combat squares in combat; a Stifled ping crumbles with a window to
     }
     expect(blocked, "the guest really clicked the Knight to block").toBe(true);
     expect(afterCombat, "combat ended").not.toBeNull();
-    expect(afterCombat!.host, "host: the Knight's first strike stays (spec 0178)").toBeGreaterThan(
-      0,
-    );
+    expect(afterCombat!.host, "host: the Knight's first strike stays").toBeGreaterThan(0);
     expect(afterCombat!.guest, "guest: the Knight's first strike stays").toBeGreaterThan(0);
 
     expect(stifleTold, "the host was told its ability was countered").not.toBeNull();
@@ -560,19 +558,19 @@ test("printed combat squares in combat; a Stifled ping crumbles with a window to
 });
 
 // ---------------------------------------------------------------------------
-// Spec 0125 in a real game: , AGENTS TEST-011.
+// Menace and prevention in a real game (AGENTS TEST-011).
 //
-// 1. Menace (item 1): the host REALLY attacks with Boggart Brute (menace);
-//    the guest REALLY clicks Grizzly Bears, then the Brute (a lone block),
-//    then Done blocking. The game refuses: on BOTH pages the Brute's menace
-//    sigil pulses (WHY_PULSE_MS; spec 0178's sigil) as the guest's note
-//    says why, and the Bears stay in front of the Brute. The guest takes the
-//    Bears back (a real click) and is done; the Brute's 3 reaches her.
-// 2. Prevention (item 2): the host Bolts the guest; the guest REALLY casts
-//    Healing Salve, "prevent the next 3", on herself. On both pages the pale
-//    badge with 3 shows on the guest's plate, at the life shield's lower
-//    right, inside the plate and clear of the poison badge's place, the
-//    status tray and the tiles (measured, UI-006); then it ticks and goes.
+// 1. Menace: the host REALLY attacks with Boggart Brute (menace); the guest
+//    REALLY clicks Grizzly Bears, then the Brute (a lone block), then Done
+//    blocking. The game refuses: on BOTH pages the Brute's menace sigil pulses
+//    (WHY_PULSE_MS) as the guest's note says why, and the Bears stay in front
+//    of the Brute. The guest takes the Bears back (a real click) and is done;
+//    the Brute's 3 reaches her.
+// 2. Prevention: the host Bolts the guest; the guest REALLY casts Healing
+//    Salve, "prevent the next 3", on herself. On both pages the pale badge with
+//    3 shows on the guest's plate, at the life shield's lower right, inside the
+//    plate and clear of the poison badge's place, the status tray and the tiles
+//    (measured, UI-006); then it ticks and goes.
 // 3. Part of a hit: the host's Lava Axe (5) into a second Salve: the badge
 //    ticks, the red -2, and no pale shield over the guest's life shield.
 //
@@ -1080,10 +1078,8 @@ test("menace pops at a refused lone block on both pages; a player's Prevent dama
 
     // 1 -- the pop at the refusal, on both pages, with the lone block standing.
     expect(refused, "the guest's lone block of the Brute was refused").not.toBeNull();
-    // The why-pulse at the refusal: WHY_PULSE_MS, the canvas's 500 at the
-    // table's pace (motion.ts PACE 1.25), so 625. Spec 0178 took away 0101's
-    // pop-on at the attack (its sigils show all the time), which this check
-    // once read first to learn the pace; the menace sigil keeps the pulse.
+    // The why-pulse at the refusal: WHY_PULSE_MS, 500 at the table's pace
+    // (motion.ts PACE 1.25), so 625.
     const whyPulse = 500 * 1.25;
     for (const [who, seen] of Object.entries({ host: refused!.host, guest: refused!.guest }))
       expect(

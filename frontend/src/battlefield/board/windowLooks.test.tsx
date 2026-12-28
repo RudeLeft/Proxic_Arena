@@ -2,8 +2,8 @@
 
 // The owner's choice: the windows' half of the taste notes:
 //
-// F-0266-12  small pictures in windows show the whole name; the foot only power and toughness.
-// F-0266-13  dungeon rooms in full words; the window grows.
+// small pictures in windows show the whole name; the foot only power and toughness.
+// dungeon rooms in full words; the window grows.
 
 import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -92,7 +92,7 @@ const BATTLEFIELD = [
 ].map((m) => ({ selector: m[1]!.trim(), body: m[2]! }));
 const SHEETS = [...BATTLEFIELD, ...rules];
 
-describe("F-0266-12 · small pictures in windows show the whole name", () => {
+describe("small pictures in windows show the whole name", () => {
   it("Monitor Monitor in the reroll window: its whole name, wrapping at the usual size; its foot 1/1", () => {
     const c = render(
       <DiceWindow
@@ -130,7 +130,7 @@ describe("F-0266-12 · small pictures in windows show the whole name", () => {
   });
 });
 
-describe("F-0266-13 · dungeon rooms in full words", () => {
+describe("dungeon rooms in full words", () => {
   it("Tomb of Annihilation: Cradle of the Death God's words whole, none cut", () => {
     const tomb = {
       name: "Tomb of Annihilation",

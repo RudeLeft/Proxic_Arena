@@ -28,7 +28,6 @@ public final class ReportReader {
      */
     private final java.util.Set<Integer> drawnUnseen = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
-    /** Spec 0109, item 7, test 2 -- a place every player sees a card land in, face up. */
     /** All that a report's face-down card may carry (check-hidden-tops.py HIDDEN_KEYS). */
     private static final java.util.Set<String> BACK = java.util.Set.of(
             "faceDown", "known", "seat", "owner", "id", "enteredAt", "tapped", "name");
@@ -102,7 +101,7 @@ public final class ReportReader {
         return whereIs(id, List.of());
     }
 
-    /** The same; spec 0236 (E16) -- of cards moved together ([with]), each with only those above it is on top. */
+    /** The same; of cards moved together ([with]), each with only those above it is on top. */
     String whereIs(int id, List<ActionReports.Move> with) {
         Card card = reports.game.findById(id);
         if (card == null || card.getZone() == null) {

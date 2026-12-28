@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * (owner 2026-11-12, canvas life-1112) every change to a
+ * (canvas life-1112) every change to a
  * player's life or poison since the last snapshot round, in the order Forge
  * made them, each with its kind, amount and source:
  *

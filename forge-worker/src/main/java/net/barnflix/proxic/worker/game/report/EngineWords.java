@@ -44,7 +44,7 @@ public final class EngineWords {
             + "becomes an? ([a-z]+) creature ([A-Z][A-Za-z]*)\\s+and\\s+gains ([a-z ]+?) until end of turn\\.?$");
 
     /**
-     * (W1-309..W1-313, W1-343..W1-348, W1-362..W1-365) the
+     * The
      * questions Forge words itself (its English file's templates, read as
      * they arrive: "Goblin Bangchuckers - Call coin flip", "Select Mana to
      * Produce", "Do you want to change targets of Lightning Bolt?"), in our
@@ -157,7 +157,7 @@ public final class EngineWords {
     }
 
     /**
-     * (W1-338..W1-342, W1-347) the English Forge's cost and mode
+     * The English Forge's cost and mode
      * text gets wrong as it builds it ("five untapped Elfs", "creaturess", "a
      * this creature", "a other blue card", "a instant", "from stack"), put
      * right. The card's own name is never one of these.
@@ -195,7 +195,7 @@ public final class EngineWords {
     private static final Pattern PICKED_VALUE = Pattern.compile("^(.+?) picked (.+)$");
 
     /**
-     * (Phase 12 Decision 29's word list, AGENTS UI-011) Forge's
+     * (AGENTS UI-011, the word list) Forge's
      * own sentence for a choice it tells the players ("Alice picked Goblin",
      * its MessageUtil's lblPlayerPickedChosen, for a creature type chosen
      * and the like) with our verb: "Alice chose Goblin". Anything else as it is.
@@ -219,7 +219,7 @@ public final class EngineWords {
     }
 
     /**
-     * (W1-161, W1-328..W1-330, W1-366, W1-367) the title of a
+     * The title of a
      * reveal (its tray and its play-log line), from Forge's message:
      * [message] Forge's words (null or blank: none), [addSuffix] Forge's "add
      * where" flag, [whose] "your" / "Alice's", [zone] our zone word
@@ -227,8 +227,8 @@ public final class EngineWords {
      * cards", "A face-down card left Alice's battlefield for their
      * graveyard", "Ancestral Vision is suspended in Alice's exile with four
      * time counters", "Goblin Ringleader revealed cards from your library",
-     * "Alice chose cards from Bob's library" (Forge's "picked": spec 0224, the
-     * word list's "Choose"; the owner's choice); anything else: Forge's words (and
+     * "Alice chose cards from Bob's library" (Forge says "picked"; the
+     * word list says "Choose", the owner's choice); anything else: Forge's words (and
      * where), tidied.
      */
     public static String revealTitle(String message, boolean addSuffix, String whose, String zone) {

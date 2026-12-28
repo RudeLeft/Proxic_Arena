@@ -1,9 +1,9 @@
-# The words test deck (spec 0221)
+# The words test deck
 
-A legal 60-card Open Format deck for the two spec 0221 changes a player sees most: the attack
+A legal 60-card Open Format deck for two sentences a player reads: the attack
 refusal that names the card and the rule (Mogg Flunkies attacking alone), and a yes-or-no in our
 sentence for its kind (Consecrated Sphinx's "you may draw two cards": "Draw 2 Cards?", with
-"Draw 2 Cards" / "Don't Draw"; digits since spec 0232).
+"Draw 2 Cards" / "Don't Draw").
 
 ```text
 Words 0221 Test Deck.txt   20 Mountain, 20 Island
@@ -11,7 +11,7 @@ Words 0221 Test Deck.txt   20 Mountain, 20 Island
                            4 Raging Goblin, 4 Goblin Piker, 4 Opt
 ```
 
-Dealt (spec 0098): the host begins with Mogg Flunkies and Consecrated Sphinx on the battlefield.
+Dealt: the host begins with Mogg Flunkies and Consecrated Sphinx on the battlefield.
 Used by `frontend/e2e/match-words.spec.ts`. Locally:
 
     node scripts/decks/make-ci-deck.mjs "Test Deck/late-words-deck.zip" protocol/fixtures/late-words-deck

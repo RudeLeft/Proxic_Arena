@@ -1,4 +1,4 @@
-// (owner 2026-11-11, A · Rise from his hand) where the other
+// (A · Rise from his hand) where the other
 // player's spell is cast from, as this viewer may know it.
 //
 // Pure, like fromSnapshot: the board where the card first appears being

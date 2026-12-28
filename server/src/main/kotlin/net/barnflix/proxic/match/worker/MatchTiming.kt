@@ -8,7 +8,7 @@ import org.slf4j.LoggerFactory
 import java.time.Instant
 import java.util.UUID
 
-// TEST ONLY P11-D0, "where the time goes, end to end".
+// TEST ONLY: where the time goes, end to end.
 //
 // Timing marks on the server's side of a moment, beside the worker's
 // (forge-worker game/lab/Timing.java): a player's answer read off the match

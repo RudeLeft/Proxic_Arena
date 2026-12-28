@@ -16,10 +16,10 @@ import { LAYER, LEVEL } from "../look/layers";
 import { COLOUR } from "../look/colours";
 
 /**
- * The drawn board and §7.45, BATTLEFIELD_RENDERING.md §7
- * step 2: every object is a real button carrying its id and state, and
- * the board draws exactly what layout() decides. Geometry in a real
- * browser is the Playwright bridge's job (step 3); this is the structure.
+ * The drawn board (docs/architecture/BATTLEFIELD_RENDERING.md): every
+ * object is a real button carrying its id and state, and the board draws
+ * exactly what layout() decides. Geometry in a real browser is the
+ * Playwright tests' job; this is the structure.
  */
 describe("Board", () => {
   const size = { width: 1920, height: 1080 };
@@ -270,7 +270,7 @@ describe("Board movement", () => {
     expect(String(call!.frames[0]!.transform)).toContain("scale(0.3)");
   });
 
-  // Phase 10 A-04, A-05, A-07 (the owner's choice).
+  // A card leaving the board: it travels to its zone's tile as a ghost.
   function without(n: number, ids: string[], departures: Map<string, AnchorId>) {
     const step = applyChanges(start, n, 1);
     return (
@@ -515,7 +515,7 @@ describe("Board movement", () => {
     expect(rise[0]!.frames.at(-1)!.opacity).toBe(1);
     expect(asTransform(rise[0]!.frames.at(-1)!.transform)).toBe(host.style.transform);
     expect(host.style.zIndex).toBe(String(LEVEL.mergeHost)); // above the dimmed table while it runs
-    // Not also flipped (A-09): no flip ghost, nothing turned on its card.
+    // Not also flipped: no flip ghost, nothing turned on its card.
     expect(view.container.querySelector("[data-flip]")).toBeNull();
     expect(calls.some((c) => c.element === host.querySelector(SLOT_CARD))).toBe(false);
     // Its old face, pulled in and gone at the slam.
@@ -652,8 +652,8 @@ describe("Board movement", () => {
     view.rerender(at(n));
     const own = view.container.querySelector(`[data-object-id="${id}"]`);
     if (own) {
-      // Its own spot: the same element, which Glides there
-      // , landing exactly where the layout puts it.
+      // Its own spot: the same element, which Glides there, landing exactly
+      // where the layout puts it.
       expect(own.closest(".bf-slot")).toBe(before);
       const glides = calls.filter((c) => c.element === before);
       expect(glides).toHaveLength(1);
@@ -767,7 +767,7 @@ describe("Board lines and effects", () => {
       (g) => `${g.getAttribute("data-from")}>${g.getAttribute("data-to")}`,
     );
 
-  it("fire lines from unblocked attackers, on pointing; blockers stand facing what they block (A-12)", () => {
+  it("fire lines from unblocked attackers, on pointing; blockers stand facing what they block", () => {
     const c = render(scene(2)).container;
     // Serra Angel and White Knight are blocked: they hit their blockers,
     // not the player. The Goblin token attacks a planeswalker: its blade
@@ -806,7 +806,7 @@ describe("Board lines and effects", () => {
       />,
     ).container;
     const you = s.board.viewerSeat;
-    // Spec 0059's badge and name pill are gone.
+    // No badge and no name pill says what is attacked: the line does.
     expect(
       c.querySelectorAll("[data-attack-badge], .bf-aim-at, .bf-aim, .bf-aim-name"),
     ).toHaveLength(0);
@@ -867,7 +867,7 @@ describe("Board lines and effects", () => {
     ).container;
     const you = s.board.viewerSeat;
     const angel = c.querySelector<HTMLElement>('[data-object-id="card:201"]')!;
-    // (The Goblin token's blade at the planeswalker is always there: spec 0069.)
+    // (The Goblin token's blade at the planeswalker is always there.)
     const atPlayer = () => lines(c, "attack").filter((l) => l.includes(">player:"));
     // The keyboard: focus shows it, leaving hides it.
     act(() => angel.focus());
@@ -1281,7 +1281,7 @@ describe("Board lines and effects", () => {
     }
   });
 
-  it("A-11: attackers step forward over 600 ms, each a beat after the one before", () => {
+  it("attackers step forward over 600 ms, each a beat after the one before", () => {
     const view = render(scene(0));
     calls.length = 0;
     view.rerender(scene(1));
@@ -1310,7 +1310,7 @@ describe("Board lines and effects", () => {
     }
   });
 
-  it("A-12: blockers glide up to face their attacker over 650 ms, a beat apart", () => {
+  it("blockers glide up to face their attacker over 650 ms, a beat apart", () => {
     const view = render(scene(1));
     calls.length = 0;
     view.rerender(scene(2));
@@ -1353,13 +1353,13 @@ describe("Board lines and effects", () => {
     expect(pointedAt(view.container)).toEqual(["card:215"]);
   });
 
-  it("/ 0190: no arc and no stud from a stack card; the arrows' drawing is over every card", () => {
+  it("no arc and no stud from a stack card; the arrows' drawing is over every card", () => {
     const view = render(scene(8));
     const c = view.container;
     expect(c.querySelectorAll('[data-line="target"]')).toHaveLength(0);
     // The owner's choice (place 2): the arrows are over the stack's
     // cards, and over every card on the table and in a hand
-    // (until 0170 the stack was over the lines; its routing round the stack stays).
+    // (its routing round the stack stays).
     const z = (e: Element | null) => Number((e as HTMLElement).style.zIndex);
     const linesZ = z(c.querySelector(".bf-lines"));
     expect(linesZ).toBe(LAYER.arrows);
@@ -1398,7 +1398,7 @@ describe("Board lines and effects", () => {
   const movesAt = (frames: Keyframe[]) =>
     Number(frames.find((f) => f.transform !== rest)?.offset ?? 1);
 
-  it("A-13: combat damage plays one fight at a time, first and last frames exact", () => {
+  it("combat damage plays one fight at a time, first and last frames exact", () => {
     const view = render(scene(4));
     calls.length = 0;
     view.rerender(scene(5));
@@ -1454,7 +1454,7 @@ describe("Board lines and effects", () => {
     expect(fightsOf()).toHaveLength(0);
   });
 
-  it("A-13: first strike is its own wave; its dead shatter after their fight", () => {
+  it("first strike is its own wave; its dead shatter after their fight", () => {
     const view = render(scene(2));
     calls.length = 0;
     view.rerender(scene(3));
@@ -1504,7 +1504,7 @@ describe("Board lines and effects", () => {
     ).transform;
   };
 
-  it("A-13: from the damage board's first frame, everyone stands where they fought -- the dead too", () => {
+  it("from the damage board's first frame, everyone stands where they fought -- the dead too", () => {
     const view = render(scene(4));
     calls.length = 0;
     view.rerender(deadly());
@@ -1538,7 +1538,7 @@ describe("Board lines and effects", () => {
     ).toEqual([]);
   });
 
-  it("A-13: when the fights end (or a click hurries them), the survivors go home", () => {
+  it("when the fights end (or a click hurries them), the survivors go home", () => {
     const view = render(scene(4));
     view.rerender(deadly());
     const clock = calls.find((c) => c.options.id === "fight-clock")!.animation;
@@ -1715,7 +1715,7 @@ describe("Board lines and effects", () => {
  * The owner's choice: D · Lift and glide -- back
  * to a hand, onto or into a library, shuffled in; the tag at the destination.
  */
-describe("Board: back to a hand or a library (A-14)", () => {
+describe("Board: back to a hand or a library", () => {
   const size = { width: 1920, height: 1080 };
   const calls: {
     element: Element;

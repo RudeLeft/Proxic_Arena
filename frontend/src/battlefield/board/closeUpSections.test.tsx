@@ -1,19 +1,19 @@
 // @vitest-environment jsdom
-// Spec 0187 (the owner's choice) -- the close-up, reworked: one page of fixed sections,
-// one item per line, every word read from what the game sent.
+// The owner's choice: the close-up is one page of fixed sections, one item
+// per line, every word read from what the game sent.
 //
-//Power and toughness: printed, one line per source, a total;
-// damage on its own orange line and the toughness left.
-//           An unnamed part is "Other effects" (the table adds up); a value
-// set by an effect replaces Printed; switched says so.
-//           Given abilities: source and how long, as recorded; else "an effect".
-// Counters: the source sentence rewritten (P-04).
-// Each attached card and the pair on its own line, with what it gives.
-// The sigils on the card (the mark key) and the owner.
-// Protection from a card type in the plural (P-05).
-// The rendered close-up: its sections in order, Turn over only with
-// the other face's picture, nothing for a hidden card.
-// `pt` parsed as sent, anything misshapen left out.
+// - Power and toughness: printed, one line per source, a total; damage on
+//   its own orange line and the toughness left. An unnamed part is "Other
+//   effects" (the table adds up); a value set by an effect replaces Printed;
+//   switched says so.
+// - Given abilities: source and how long, as recorded; else "an effect".
+// - Counters: the source sentence rewritten.
+// - Each attached card and the pair on its own line, with what it gives.
+// - The sigils on the card (the mark key) and the owner.
+// - Protection from a card type in the plural.
+// - The rendered close-up: its sections in order, Turn over only with
+//   the other face's picture, nothing for a hidden card.
+// - `pt` parsed as sent, anything misshapen left out.
 
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -278,7 +278,7 @@ describe("given abilities, with source and how long", () => {
   });
 });
 
-describe("counter-source sentences (P-04)", () => {
+describe("counter-source sentences", () => {
   it("a trigger's why reads as a sentence", () => {
     expect(counterSource("Agitator Ant's trigger: It is Pat's end step")).toBe(
       "Agitator Ant's trigger, at Pat's end step",

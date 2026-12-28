@@ -610,7 +610,7 @@ describe("Studious First-Year enters prepared; its Rampant Growth is cast out of
 
 // --- Fork unchanged -------------------------------------------------------------
 
-describe("Fork: a copy straight onto the stack still peels off the Bolt (0079)", () => {
+describe("Fork: a copy straight onto the stack still peels off the Bolt", () => {
   it("a copy that never waited (no new target asked) peels off the Bolt to the front", () => {
     const c = open();
     const bolt = {
@@ -750,7 +750,7 @@ describe("Strionic Resonator copies Flametongue Kavu's trigger", () => {
 // --- hurry, reduce motion -------------------------------------------------------
 
 describe("a click hurries it; reduce motion shows the marks and counts", () => {
-  it("a click hurries the peel (A-00)", () => {
+  it("a click hurries the peel", () => {
     const c = open();
     const boards = stormBoards(1, [BOB, BOB, BOB, BOB]);
     send({ type: "MATCH_SNAPSHOT", state: boards[0] });

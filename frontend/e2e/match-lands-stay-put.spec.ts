@@ -1,19 +1,17 @@
-// Lands stay put when tapped (owner 2026-11-16, C · tapped lands
-// glide to the end; L-1 · the row grows left from a 7-card hand's edge).
-// TEST-012: in a real game, the player really pays by clicking the same
-// spot again and again.
+// Lands stay put when tapped (the owner's choice: tapped lands glide to the end, and the row
+// grows left from a 7-card hand's edge). TEST-012: in a real game, the player really pays by
+// clicking the same spot again and again.
 //
 // A real game with the sacrifice test deck (28 Swamps, black creatures). Each
-// seat is dealt three Swamps on the battlefield and Scathe Zombies in hand
-// . When a player has three or more untapped Swamps (one pile) and
-// a creature of 3+ mana in hand, they cast it, and at each payment step click -- with the real
-// mouse -- the very spot the Swamp pile stood at when payment began. Each click
-// must land on an untapped Swamp and tap it, and no untapped pile may move at
-// all. Then the game goes on to that player's next turn: at their untap step
+// seat is dealt three Swamps on the battlefield and Scathe Zombies in hand. When a player has
+// three or more untapped Swamps (one pile) and a creature of 3+ mana in hand, they cast it,
+// and at each payment step click -- with the real mouse -- the very spot the Swamp pile stood
+// at when payment began. Each click must land on an untapped Swamp and tap it, and no untapped
+// pile may move at all. Then the game goes on to that player's next turn: at their untap step
 // the tapped Swamps glide back into the pile (the tidy-up).
 //
 // LANDS_CLIPS=<dir> also films both seats (normal speed) and writes the
-// moments to <dir>/marks.json, for cutting the clips (spec 0093 As built).
+// moments to <dir>/marks.json, for cutting the clips.
 
 import { expect, test, type Page } from "@playwright/test";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";

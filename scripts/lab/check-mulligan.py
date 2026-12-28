@@ -5,7 +5,7 @@
 Seat 1 mulligans its first hand, draws seven again, and is asked which
 card to put on the bottom (Forge's London mulligan: tuckCardsViaMulligan,
 asked during the redraw). The scenario answers with the LAST card offered,
-so no default could pass for the player, and checks Phase 8's five points
+so no default could pass for the player, and checks five points
 on the board:
 
   1. seat 1 is asked, and seat 2 never is;

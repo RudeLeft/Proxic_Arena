@@ -17,7 +17,7 @@ import kotlin.system.exitProcess
 /**
  * Arena Server Application Foundation.
  *
- * What this process owns (`PHASE_01` §1.7): HTTP, WebSocket, static
+ * What this process owns: HTTP, WebSocket, static
  * serving, sessions and worker lifecycle. What it must never become:
  * a second Magic rules engine. It does not depend on Forge at all
  * (AGENTS ARCH-001) — the worker does, behind a process boundary.

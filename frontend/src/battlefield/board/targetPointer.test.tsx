@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 
 // The owner's choice: no beam from a stack card
-// to its target; a pointer above the target instead. no beam (nor a
-// stud, an overloaded fan or an evoked grey beam); the pointer on
+// to its target (nor a stud, an overloaded fan or an evoked grey beam); a
+// pointer above the target instead: on
 // the front item's targets in its owner's colour, and on a stack card;
 // a lower item's targets while it is pointed at; the
 // targets you choose wear it gold, a share beside it;
-// never ahead of the table (HID-005; the owner's choice). The player's life shield is
-// in spellAimsScreen.test.tsx (item 9 / ); 's game-screen half
+// never ahead of the table (HID-005). The player's life shield is
+// in spellAimsScreen.test.tsx; the game screen's half
 // in oneCardJourney.test.tsx.
 
 import { fireEvent, render } from "@testing-library/react";
@@ -246,11 +246,11 @@ describe("while you choose, and divided damage", () => {
   });
 });
 
-// Gate 9 (2026-12-12): the guard "never while the other player's cast is
+// Gate 9: the guard "never while the other player's cast is
 // hidden, never their targets before they are sent" (HID-005; the owner's choice)
 // had no test of its own (HID-004, TEST-004). The game screen's half (their
 // card still turning over and flying in) is in oneCardJourney.
-describe("never ahead of the table (HID-005, Decision 39)", () => {
+describe("never ahead of the table (HID-005)", () => {
   it("their Shock while its card is still hidden on its way: no pointer on its target; landed: there", () => {
     const view = render(board([theirShock], { hiddenStack: theirShock.id }));
     expect(pointers(view.container)).toEqual([]);

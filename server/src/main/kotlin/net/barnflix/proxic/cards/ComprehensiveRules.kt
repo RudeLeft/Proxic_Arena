@@ -3,7 +3,7 @@ package net.barnflix.proxic.cards
 import java.net.URI
 import java.net.URLEncoder
 
-// (P13-01) the supertypes, read from the current Comprehensive
+// The supertypes, read from the current Comprehensive
 // Rules (Scryfall has no catalog of them), as the Windows Deck Builder reads
 // them (its sync.py, DBS-014): Wizards' rules page names one TXT link, and
 // rule "Supertypes" a lists them. No supertype is written in this code. Any

@@ -286,7 +286,7 @@ test("three matches at once stay separate, and one crashing leaves the others pl
     // the server sees is a pipe that closed.
     inContainer(`kill -9 ${pids[0]}`);
     // The result banner's own line: the same words also sit in the
-    // waiting box (first CI run of this spec, 2026-11-05).
+    // waiting box (first CI run of this spec).
     await expect(
       matchPanel(all[0]!.host)
         .locator(".gs-over-why")
@@ -377,7 +377,7 @@ test("a server restart during a match follows the documented policy", async ({ b
         async () => {
           try {
             // Any answer at all is a server that is up; the health
-            // checks answer only inside its container (owner 2026-10-24).
+            // checks answer only inside its container.
             return (await pair!.host.request.get("/api/auth/me")).status();
           } catch {
             return 0;
@@ -424,9 +424,7 @@ test("a server restart during a match follows the documented policy", async ({ b
 
     // And what the player sees on coming back: their room in the lobby,
     // not a match that waits for ever -- deck still chosen, readiness
-    // reset (RoomRecovery), so it asks for "I'm ready" before Start
-    // (the lobby's steps since spec 0016; this spec first ran in CI
-    // 2026-11-05 and still looked for a Start game button).
+    // reset (RoomRecovery), so it asks for "I'm ready" before Start.
     await pair!.host.goto("/play");
     const roomCard = pair!.host.locator("article.pa-room-mine");
     await expect(roomCard.getByRole("button", { name: "I'm Ready" })).toBeVisible({

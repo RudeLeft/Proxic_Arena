@@ -1,9 +1,8 @@
 import type { Snapshot } from "../../match/board";
 
 /**
- * The owner's choice: the ring on the waiting
- * screen while the other player chooses (the owner's choice): which card
- * it is on and whose colour it wears, or null for no ring.
+ * The owner's choice: the ring on the waiting screen while the other player
+ * chooses: which card it is on and whose colour it wears, or null for no ring.
  *
  * - No ring on a card shown on the stack: the stack item already wears its
  *   owner's outline (`bf-stack-theirs` / `bf-stack-mine`). That is
@@ -12,12 +11,12 @@ import type { Snapshot } from "../../match/board";
  *   own card ("card:N" as a spell entry's source; a trigger's or an
  *   ability's source stays on the table and keeps its ring).
  * - No ring on the card being cast ("casting"): it already shows big in
- *   front of everyone, floating, and a still ring at its resting box read as
- *   a second card behind it (owner, 1.98.0 screenshot).
- * - The colour follows spec 0181's rule for the stack edge: theirs (red)
- *   when the asking seat is not the seat this board is drawn from, yours
- *   (gold) otherwise -- which only a spectator watching from the asker's seat
- *   ever sees, as that spectator sees the asker's stack items gold.
+ *   front of everyone, floating, and a still ring at its resting box read as a
+ *   second card behind it.
+ * - The colour follows the stack edge's rule: theirs (red) when the asking seat
+ *   is not the seat this board is drawn from, yours (gold) otherwise -- which
+ *   only a spectator watching from the asker's seat ever sees, as that
+ *   spectator sees the asker's stack items gold.
  */
 export function theirRing(
   asking: { seat: number | null; subject?: string | null } | null,

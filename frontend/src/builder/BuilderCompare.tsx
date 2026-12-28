@@ -1,7 +1,7 @@
-// Comparing printings side by side (the owner's choice). The bar along the bottom of Results holds the picked cards
-// (Q2 A); Compare opens the window: two to four cards in one row, five to
-// seven in two, each as big as fits, never scrolled (Q3 A). Under each card,
-// the copies in the main deck and the sideboard with − and + (Q4 A).
+// Comparing printings side by side (the owner's choice). The bar along the bottom of Results holds the picked cards;
+// Compare opens the window: two to four cards in one row, five to
+// seven in two, each as big as fits, never scrolled. Under each card,
+// the copies in the main deck and the sideboard with − and +.
 // The bar can add the picked cards too, 1 of each.
 
 import { useEffect, useState } from "react";

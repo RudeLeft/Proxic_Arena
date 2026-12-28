@@ -2,7 +2,7 @@ package net.barnflix.proxic.auth.mail
 
 import java.util.Locale
 
-// The invitation email (owner 2026-10-25).
+// The invitation email.
 //
 // Any ordinary email account over SMTP (a Gmail app password, or a sending
 // service on the owner's domain). Its settings come from the Admin page's

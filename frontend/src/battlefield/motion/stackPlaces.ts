@@ -4,7 +4,7 @@ import type { Box, Geometry } from "../board/layoutTypes";
 import { stackLane } from "../board/companion";
 import { type Rect, STUD_AT } from "./arcs";
 
-// --- the stack, as cards (owner 2026-10-21) -----------------------------------
+// --- the stack, as cards -----------------------------------
 
 /** How much bigger than a battlefield card a spell on the stack is drawn. */
 export const STACK_SCALE = 1.5;
@@ -30,10 +30,10 @@ export function drawnWhole<T extends { art?: string | null | undefined; name: st
 
 /**
  * The size the stack is drawn at for this
- * viewer: STACK_SCALE while "Still to pay" shows ([paying]) or, spec 0179
- * (the owner's choice: one size), only while a card the question lets you
- * choose lies under the readable column ([chooseUnder]; it was any
- * question at all, so the stack zoomed with every question); else readable.
+ * viewer: STACK_SCALE while "Still to pay" shows ([paying]) or
+ * (the owner's choice: one size otherwise) while a card the question lets you
+ * choose lies under the readable column ([chooseUnder]), never for any other
+ * question, so the stack does not zoom with each; else readable.
  * Casting cards are placed for the readable stack (GameScreen `CAST_PLACE`),
  * which keeps them clear of the smaller one too.
  */
@@ -72,7 +72,7 @@ export function stackSpotBoxes(
   const w = g.cardW * scale;
   const h = g.cardH * scale;
   const right = g.play.x + g.play.w - g.inset * 2;
-  // Between the turn track (the top tenth) and the hand; spec 0215, and
+  // Between the turn track (the top tenth) and the hand, and
   // between the two players' companions, when any waits.
   const lane = stackLane(g);
   const top = Math.max(g.height * 0.1, lane.top);
@@ -231,11 +231,11 @@ export function stackManyW(g: Geometry, many: number): number {
 }
 
 /**
- * Spec 0174 / 0110 -- the casting card's size: 2.5 table cards, at most half
+ * The casting card's size: 2.5 table cards, at most half
  * the screen tall (stepAside.ts castingStackBox reads it from here).
  */
 const CAST_GROW = 2.5;
-/** The casting card's height on this table (spec 0068's casting size). */
+/** The casting card's height on this table. */
 export function castCardH(g: Geometry): number {
   return Math.min(g.cardH * CAST_GROW, g.height * 0.5);
 }

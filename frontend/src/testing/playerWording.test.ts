@@ -1,5 +1,5 @@
 // The player pages' words, row by row
-// (docs/features/wording/0114-wording-table.md). The words built in plain
+//. The words built in plain
 // functions are asserted here; the words drawn by a page are asserted by
 // rendering it, in playerWordingPages.test.tsx.
 
@@ -48,21 +48,21 @@ const listed = (over: Partial<DirectoryRoom> = {}): DirectoryRoom => ({
   ...over,
 });
 
-describe("W2-002..W2-007: the password and display-name checks", () => {
-  it("W2-002, W2-003, W2-004: the password's rule line", () => {
+describe("the password and display-name checks", () => {
+  it("the password's rule line", () => {
     expect(passwordRule("")).toBe("At least 12 characters");
     expect(passwordRule("abcdefghi")).toBe("At least 12 characters: 3 more to go");
     expect(passwordRule("abcdefghijk")).toBe("At least 12 characters: one more to go");
     expect(passwordRule(" ".repeat(12))).toBe("It can't be only spaces");
   });
 
-  it("W2-005, W2-006: what a password still needs", () => {
+  it("what a password still needs", () => {
     expect(passwordMissing("", "x")[0]).toBe("a password of at least 12 characters");
     expect(passwordMissing("abcdefghijk", "x")[0]).toBe("one more password character");
     expect(passwordMissing("abcdefghi", "x")[0]).toBe("3 more password characters");
   });
 
-  it("W2-007: a display name one or more characters too long", () => {
+  it("a display name one or more characters too long", () => {
     expect(displayNameMissing("x".repeat(MAX_DISPLAY_NAME + 1))).toEqual([
       "a shorter display name (one character too many)",
     ]);
@@ -72,7 +72,7 @@ describe("W2-002..W2-007: the password and display-name checks", () => {
   });
 });
 
-describe("W2-018: signing in without the server's own sentence", () => {
+describe("signing in without the server's own sentence", () => {
   it("is a wrong password only when the server said 401", async () => {
     const refused = await login("pat", "nope", respond(401, {}));
     expect(!refused.ok && refused.failure.detail).toBe(
@@ -91,15 +91,15 @@ describe("W2-018: signing in without the server's own sentence", () => {
   });
 });
 
-describe("W2-019..W2-029: the lobby's lists", () => {
-  it("W2-019: how soon a room closes", () => {
+describe("the lobby's lists", () => {
+  it("how soon a room closes", () => {
     expect(closesSoon(inMinutes(150), NOW)).toBe("Closes in 2 hours");
     expect(closesSoon(inMinutes(70), NOW)).toBe("Closes in an hour");
     expect(closesSoon(inMinutes(45), NOW)).toBe("Closes in 45 minutes");
     expect(closesSoon(inMinutes(1.5), NOW)).toBe("Closes in 2 minutes");
   });
 
-  it("W2-020, W2-021, W2-022: how long ago", () => {
+  it("how long ago", () => {
     expect(agoText(minutesAgo(5), NOW)).toBe("5 minutes ago");
     expect(agoText(minutesAgo(1), NOW)).toBe("one minute ago");
     expect(agoText(minutesAgo(45), NOW)).toBe("45 minutes ago");
@@ -109,7 +109,7 @@ describe("W2-019..W2-029: the lobby's lists", () => {
     expect(agoText(minutesAgo(14 * 24 * 60), NOW)).toBe("14 days ago");
   });
 
-  it("W2-023, W2-024, W2-025: away and offline", () => {
+  it("away and offline", () => {
     const lobby = apply([
       {
         type: "PRESENCE",
@@ -130,14 +130,14 @@ describe("W2-019..W2-029: the lobby's lists", () => {
     expect(statusOf(lobby, "u-d", NOW).label).toBe("Last seen 2 hours ago");
   });
 
-  it("W2-026: seats open", () => {
+  it("seats open", () => {
     expect(roomLine(listed()).text).toBe("One seat open");
     expect(roomLine(listed({ desiredPlayerCount: 4, seats: listed().seats })).text).toBe(
       "3 seats open",
     );
   });
 
-  it("W2-027, W2-028, W2-029: why somebody can't be invited, and where they are", () => {
+  it("why somebody can't be invited, and where they are", () => {
     const pat = { userId: "u-pat", displayName: "Pat" };
     const sam = { userId: "u-sam", displayName: "Sam" };
     const me = { userId: "u-me", displayName: "Me" };
@@ -186,7 +186,7 @@ describe("W2-019..W2-029: the lobby's lists", () => {
   });
 });
 
-describe("W2-030..W2-032, W2-044, W2-156: the lobby's notices", () => {
+describe("the lobby's notices", () => {
   const myRoom = {
     roomId: "r-1",
     name: "Me's room",
@@ -204,7 +204,7 @@ describe("W2-030..W2-032, W2-044, W2-156: the lobby's notices", () => {
       { type: "ROOM_CLOSED", roomId: "r-1", reason },
     ]).notice?.detail;
 
-  it("W2-030, W2-031: why a room closed", () => {
+  it("why a room closed", () => {
     expect(closed("AWAY")).toBe("You were away for 10 minutes, so you left the room.");
     expect(closed("IDLE_120")).toBe("This room closed after 2 hours with nothing happening.");
     expect(closed("IDLE_60")).toBe("This room closed after one hour with nothing happening.");
@@ -213,7 +213,7 @@ describe("W2-030..W2-032, W2-044, W2-156: the lobby's notices", () => {
     expect(idleWords(5)).toBe("5 minutes");
   });
 
-  it("W2-032: one word for it, 'game'", () => {
+  it("one word for it, 'game'", () => {
     const failed = (failureCode: string) =>
       apply([
         {
@@ -246,7 +246,7 @@ describe("W2-030..W2-032, W2-044, W2-156: the lobby's notices", () => {
     ).toMatchObject({ label: "Game", title: "The Game Did Not Start" });
   });
 
-  it("W2-044: a refusal's title", () => {
+  it("a refusal's title", () => {
     expect(
       lobbyNoticeOf({ kind: "error", errorCode: "STALE", detail: "The room changed." }),
     ).toEqual({
@@ -257,7 +257,7 @@ describe("W2-030..W2-032, W2-044, W2-156: the lobby's notices", () => {
     });
   });
 
-  it("W2-156: the host is told the player took back their request, not to ask again", () => {
+  it("the host is told the player took back their request, not to ask again", () => {
     const asked = {
       ...EMPTY_LOBBY,
       askedBy: {
@@ -282,7 +282,7 @@ describe("W2-030..W2-032, W2-044, W2-156: the lobby's notices", () => {
   });
 });
 
-describe("W2-081: the deck problem's line, from its code", () => {
+describe("the deck problem's line, from its code", () => {
   it("says the known codes in our words, and keeps the server's only for the deck's own rules", () => {
     expect(setupProblemLine({ errorCode: "DECK_REQUIRED", detail: "x" })).toBe("Choose a deck.");
     expect(setupProblemLine({ errorCode: "NOT_READY", detail: "x" })).toBe("Mark yourself ready.");
@@ -300,7 +300,7 @@ describe("W2-081: the deck problem's line, from its code", () => {
   });
 });
 
-describe("W2-054, W2-153: the icon picker's tabs", () => {
+describe("the icon picker's tabs", () => {
   it("are 'Colors' and 'More families'", () => {
     const names = ICON_SHEETS.map((sheet) => sheet.name);
     expect(names).toContain("Colors");
@@ -309,13 +309,13 @@ describe("W2-054, W2-153: the icon picker's tabs", () => {
   });
 });
 
-describe("W2-058, W2-063, W2-066..W2-076, W2-155: the Hall's words", () => {
-  it("W2-058: the belt's rule days", () => {
+describe("the Hall's words", () => {
+  it("the belt's rule days", () => {
     expect(everyDays(7)).toBe("7 days");
     expect(everyDays(1)).toBe("day");
   });
 
-  it("W2-068, W2-069: how long", () => {
+  it("how long", () => {
     expect(timeLeft(inMinutes(3 * 24 * 60 + 5), NOW)).toBe("3 days");
     expect(timeLeft(inMinutes(100), NOW)).toBe("2 hours");
     expect(timeLeft(inMinutes(30), NOW)).toBe("one hour");
@@ -323,7 +323,7 @@ describe("W2-058, W2-063, W2-066..W2-076, W2-155: the Hall's words", () => {
     expect(heldFor(minutesAgo(24 * 60 + 5), NOW)).toBe("Held for one day");
   });
 
-  it("W2-151: the On Fire chip says its name; the run is in its tooltip, in words", () => {
+  it("the On Fire chip says its name; the run is in its tooltip, in words", () => {
     const badge = { key: "on-fire", label: "On Fire: 6 wins in a row" };
     expect(badgeName(badge)).toBe("On Fire");
     expect(badgeName({ label: "On Fire · 6" })).toBe("On Fire");
@@ -331,11 +331,11 @@ describe("W2-058, W2-063, W2-066..W2-076, W2-155: the Hall's words", () => {
     expect(badgeTip(badge)).toBe("6 wins in a row (a loss or a draw ends the run).");
   });
 
-  it("W2-070..W2-073: the badges' tooltips", () => {
+  it("the badges' tooltips", () => {
     expect(badgeTip({ key: "on-fire", label: "On Fire · 3" })).toBe(
       "3 wins in a row (a loss or a draw ends the run).",
     );
-    // Read the same when the server writes the run in words (W2-151).
+    // Read the same when the server writes the run in words.
     expect(badgeTip({ key: "on-fire", label: "On Fire: 5 wins in a row" })).toBe(
       "5 wins in a row (a loss or a draw ends the run).",
     );
@@ -346,7 +346,7 @@ describe("W2-058, W2-063, W2-066..W2-076, W2-155: the Hall's words", () => {
     expect(badgeTip({ key: "deck-master", label: "" })).toBe("Won with 5 different decks.");
   });
 
-  it("W2-155: the American date order", () => {
+  it("the American date order", () => {
     // "This year" is 2026, whatever year the tests run in.
     vi.useFakeTimers({ toFake: ["Date"] });
     onTestFinished(() => void vi.useRealTimers());

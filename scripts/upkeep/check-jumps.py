@@ -129,7 +129,7 @@ def thing_of(key, stack_card):
     if k.startswith("door:"):
         return None
     # "mark:" -- a prepared spell drawn as its mark on its creature.
-    # "merge:" -- a merged card's old face (A-10), the same
+    # "merge:" -- a merged card's old face, the same
     # card as its new face, pulled into the merge where it stood.
     # "show:" -- a pile card risen out of its tile and
     # shown while its trigger lifts off it (the ghost "show:card:N").

@@ -29,7 +29,7 @@ import { shooter, still } from "./game-kit";
 type Frame = Record<string, unknown>;
 const SHOTS = process.env.PROXIC_SHOTS ?? join(process.cwd(), "test-results", "seen");
 
-test("0266: the taste notes, seen on the game page", async ({ browser }) => {
+test("the taste notes, seen on the game page", async ({ browser }) => {
   test.setTimeout(300_000);
   mkdirSync(SHOTS, { recursive: true });
   const hostContext = await browser.newContext({ viewport: { width: 1920, height: 1080 } });

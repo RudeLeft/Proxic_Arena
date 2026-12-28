@@ -1,8 +1,6 @@
-// The card being cast stays in its place; what it covers is reachable
-// (owner 2026-11-09, A · Stay centred, see-through). Supersedes
-// owner 2026-11-01 item 4 (it moved up and toward the stack whenever
-// something to click was under it). Spec 0110 (owner 2026-11-20) moved its
-// place from the middle of the window to the stack's next slot
+// The card being cast stays in its place; what it covers is reachable through
+// it (the owner's choice: it goes see-through rather than moving off whenever
+// something to click is under it). Its place is the stack's next slot
 // (castingStackBox); castCentre measures from there.
 //
 // Checked at every payment step in a real game: the big card's centre is
@@ -10,8 +8,8 @@
 // under the mouse at its own visible point -- and, when the big card
 // covers that point, pointing there makes the big card see-through. The
 // Elf is then tapped with a REAL mouse click, through the card when it is
-// under it. Once, the window is made 2560x1440: the card is at the new
-// place (B; the place as spec 0110).
+// under it. Once, the window is made 2560x1440: the card is at the new window's
+// place.
 //
 // Uses the landing test deck (protocol/fixtures/landing-deck): Forests and
 // creatures, with Llanowar Elves and Elvish Mystic to pay with.

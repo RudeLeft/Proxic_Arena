@@ -1,14 +1,13 @@
 /* The pointer over what a spell aims at. */
 
-/* The owner's choice (Canvas 18 D "pointer above"): what the
-   stack item in focus targets (and what you have chosen for your own spell)
-   wears a small glowing arrow bobbing just above it, pointing down, and a
-   thin outline round it, in the item's owner's colour: gold yours, red
-   theirs (spec 0181's stack edges: --c-gold-edge, --c-theirs). It replaced
-   spec 0088's four sight corners and the beam's ripple. The canvas's numbers
-   on its 128-high card (TargetPointer.tsx): a 22 x 14 arrow, its point 10 px
-   above the card, bobbing 5 px every 1.4 s; a 2 px outline. Spec 0090's
-   rule: the glow is a still drop shadow and only transform animates. */
+/* The owner's choice (a pointer above): what the stack item in focus targets
+   (and what you have chosen for your own spell) wears a small glowing arrow
+   bobbing just above it, pointing down, and a thin outline round it, in the
+   item's owner's colour: gold yours, red theirs (the stack edges':
+   --c-gold-edge, --c-theirs). The numbers on a 128-high card
+   (TargetPointer.tsx): a 22 x 14 arrow, its point 10 px above the card, bobbing
+   5 px every 1.4 s; a 2 px outline. The glow is a still drop shadow and only
+   transform animates. */
 .bf-tpointer {
   --pointer: var(--c-gold-edge);
   /* The arrow's own scale: the card's height, at most a table card's and a
@@ -26,7 +25,7 @@
 .bf-tpointer-outline {
   position: absolute;
   inset: 0;
-  /* Spec 0264 item 5e -- round only the strip in sight of a buried stack card. */
+  /* Round only the strip in sight of a buried stack card. */
   bottom: calc(100% * (1 - var(--tp-shown, 1)));
   border-radius: calc(var(--card-h) * 0.045);
   box-shadow: 0 0 0 calc(2px / var(--tp-scale, 1)) var(--pointer);
@@ -49,7 +48,7 @@
   height: 100%;
   overflow: visible;
   fill: var(--pointer);
-  /* Spec 0264 item 5e (A-11) -- a dark rim: it shows on a red card too. */
+  /* A dark rim: it shows on a red card too. */
   stroke: var(--c-slate-4);
   stroke-width: 2;
   stroke-linejoin: round;
@@ -62,7 +61,7 @@
   }
 }
 /* Its share of divided damage, beside the arrow,
-   in the one number bubble (Decision 117). */
+   in the one number bubble. */
 .bf-tpointer-share {
   position: absolute;
   left: calc(50% + var(--tp-h) * 0.125);
@@ -75,11 +74,11 @@
   line-height: var(--lh-1-5);
   text-align: center;
 }
-/* (Phase 12 Decision 86 F-B, Canvas 35 A) on a table card the
-   arrow stands inside its target, just under its name bar (or the tap mark's
-   foot), within its outline: never over the card in the row above. Its top
-   (--tp-top, card heights) and these numbers are TargetPointer.tsx's
-   pointerTop / POINTER_LEFT / SHARE_*; the share stands right of it. */
+/* The owner's choice: on a table card the arrow stands inside its target, just
+   under its name bar (or the tap mark's foot), within its outline: never over
+   the card in the row above. Its top (--tp-top, card heights) and these numbers
+   are TargetPointer.tsx's pointerTop / POINTER_LEFT / SHARE_*; the share stands
+   right of it. */
 .bf-tpointer-inside .bf-tpointer-arrow {
   left: calc(var(--card-h) * 0.31);
   top: calc(var(--card-h) * var(--tp-top, 0.186));

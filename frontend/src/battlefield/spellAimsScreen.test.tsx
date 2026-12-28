@@ -5,17 +5,17 @@
 //
 //  Meren's end-step trigger on Llanowar Elves (card:28) in Alice's
 //            graveyard: the Elves peek out of the Graveyard tile wearing the
-//            pointer (no beam since spec 0190), and opening the pile shows
-//            the pointer on them there -- on both seats.
+//            pointer (no beam), and opening the pile shows the pointer on them
+//            there -- on both seats.
 //  Bob's Curse on Alice: a row on Alice's plate, the card still in
 //            Bob's rows; the tab glows when its trigger rises.
-//  the screen's part of item 1 and the close-up: the X medallion
+//  The screen and the close-up: the X medallion
 //            on the card flying to the stack; "X is 6", the modes and the
 //            extra costs in the close-up.
-//  item 9    the life shield follows the stack entry pointed at, not the
+//  The life shield follows the stack entry pointed at, not the
 //            front one; its pointer above the shield in the item's
 //            owner's colour, gold on a player you chose.
-//  item 8    a spell's target changed: the board is held RETARGET_HOLD_MS so
+//  A spell's target changed: the board is held RETARGET_HOLD_MS so
 //            its pointer is seen on the new target (no swing).
 
 import { withLookTokens } from "./look/lookTokens";
@@ -416,7 +416,7 @@ describe("item 9 · the life shield follows the stack card pointed at", () => {
 
 // --- item 8 (the owner's choice): held so the pointer is seen on the new target ---
 
-describe("item 8 · a spell's target changed: held while its pointer shows the new target (0190)", () => {
+describe("item 8 · a spell's target changed: held while its pointer shows the new target", () => {
   const goblin = card("card:30", 2, "Goblin Guide", { power: 2, toughness: 2 });
   const skite = card("card:22", 2, "Spellskite", { power: 0, toughness: 4 });
   const bolt = (target: string) => ({

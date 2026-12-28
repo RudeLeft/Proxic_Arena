@@ -11,7 +11,7 @@ import kotlin.test.assertNull
  */
 class AdminMatchesTest {
     @Test
-    fun `a stopped match sends its code, never the worker's own words (spec 0115, W3-022)`() {
+    fun `a stopped match sends its code, never the worker's own words`() {
         // The worker's detail (a class name) is in the server log and the
         // record; the page words the code (games.ts REASON_WORDS).
         assertEquals("Stopped: WORKER_STOPPED", AdminMatches.endingOf("FAILED_RUNTIME", null, "WORKER_STOPPED"))
@@ -45,14 +45,14 @@ class AdminMatchesTest {
     }
 
     @Test
-    fun `W3-023 a winner with no name is Someone, never Seat 2`() {
+    fun `a winner with no name is Someone, never Seat 2`() {
         fun ended(summary: String) = AdminMatches.endingOf("ENDED", summary, null, emptyMap())
         assertEquals("Someone won on turn 9", ended("winner:seat 2 on turn 9"))
         assertEquals("Someone won on turn 4 · Someone conceded", ended("winner:seat 1 on turn 4 (seat 2 conceded)"))
     }
 
     @Test
-    fun `spec 0139 a finished game's turns for the Lasted column, none for any other`() {
+    fun `a finished game's turns for the Lasted column, none for any other`() {
         assertEquals(19, AdminMatches.turnsOf("ENDED", "winner:seat 1 on turn 19"))
         assertEquals(4, AdminMatches.turnsOf("ENDED", "winner:seat 1 on turn 4 (seat 2 conceded)"))
         assertEquals(17, AdminMatches.turnsOf("ENDED", "draw on turn 17"))

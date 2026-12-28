@@ -9,8 +9,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Spec 0011's STANDINGS message. It carries the season's
- * places (HallTest proves the order); this proves the message's shape.
+ * The STANDINGS message. It carries the season's places (HallTest proves
+ * the order); this proves the message's shape.
  */
 class StandingsTest {
     private fun player(

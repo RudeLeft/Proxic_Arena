@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-// Spec 0198 (the owner's choice) -- the component catalog: the page mounts every
-// family in the standards' order, draws every entry with the game's own
-// component without one failing, and every entry and family has its row in
-// the compliance matrix (and no row names a piece the page doesn't draw).
+// The component catalog (the owner's choice): the page mounts every family in
+// the standards' order, draws every entry with the game's own component without
+// one failing, and every entry and family has its row in the compliance matrix
+// (and no row names a piece the page doesn't draw).
 
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";

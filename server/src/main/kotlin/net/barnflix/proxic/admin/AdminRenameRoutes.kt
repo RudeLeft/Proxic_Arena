@@ -16,8 +16,7 @@ import net.barnflix.proxic.auth.signin.authEvent
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
 
-// An administrator renames a player (owner
-// 2026-11-04, canvas choices A/A).
+// An administrator renames a player (canvas choices A/A).
 //
 //   PUT /api/admin/accounts/{userId}/display-name   {"displayName": "…"}
 //
@@ -47,7 +46,7 @@ fun Route.adminRenameRoutes(admin: AdminServices) {
             try {
                 renames.rename(userId, name, tell = userId != by.user.userId)
             } catch (_: Renames.Taken) {
-                // Spec 0154 decision 1.
+                // A display name belongs to one player only.
                 return@put call.respondError(HttpStatusCode.Conflict, "DISPLAY_NAME_TAKEN", DisplayNames.TAKEN)
             } ?: return@put call.respondError(HttpStatusCode.NotFound, "ACCOUNT_NOT_FOUND", ErrorWords.NO_ACCOUNT)
         admin.records.actions.record(

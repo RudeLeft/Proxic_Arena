@@ -17,7 +17,7 @@ import net.barnflix.proxic.worker.game.ask.GeneratedControllerBase;
  *
  * 40 cost types at this pin.
  *
- * PHASE_06 §6.105 is the whole design. A cost this adapter cannot
+ * A cost this adapter cannot
  * represent must not be paid by guessing -- not randomly, not the
  * first option, not automatically. It throws, the match becomes
  * FAILED_RUNTIME, and the exception names the cost type so the next

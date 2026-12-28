@@ -23,10 +23,9 @@
 //
 // Scope: frontend/src/battlefield (its code and its sheets), the report
 // dialog (ReportDialog.tsx, report.css), the Hourglass, every shared piece the game draws
-// from outside the folder, and since spec 0260 part 2 (spec 0259 item 2's
-// leftover; the owner's choice) the page sheets whole: every rule of frontend/src/shell/*.css, the sheets app.css brings in and styles.css,
-// gated, no longer counted. A page's own `--pa-*` name stays, its value a
-// `var(--c-...)`. (B-04) every page component too: each .tsx
+// from outside the folder, and the page sheets whole (the owner's choice): every rule of
+// frontend/src/shell/*.css, the sheets app.css brings in and styles.css. A page's own
+// `--pa-*` name stays, its value a `var(--c-...)`. Every page component too: each .tsx
 // under frontend/src.
 //
 // And the list holds no dead name: a name no code or sheet
@@ -36,7 +35,7 @@
 // Not seen: a listed name used for another meaning (block's blue on an
 // attacker); look.test.ts and the catalog hold the meanings.
 //
-// The list as CSS (spec 0260 part 2c): frontend/src/battlefield/look/colours.css, the
+// The list as CSS: frontend/src/battlefield/look/colours.css, the
 // `--c-<name>` and `--c-<name>-rgb` names on :root, is WRITTEN from colours.ts by
 // `--write-css` and read by styles.css, so the very first paint has the colours
 // before any script runs. It is never edited by hand; the check fails when it
@@ -59,7 +58,7 @@ const LIST_CSS = gameFile(BATTLEFIELD, "colours.css");
 const EXTRA = [...new Set(["report/ReportDialog.tsx", "ui/Hourglass.tsx", ...sharedPieces(SRC)])].map((f) =>
     join(SRC, f),
 );
-/** Spec 0260 part 2 (spec 0259 item 2's leftover): the page sheets, whole (game-scope.mjs pageSheets). */
+/** The page sheets, whole (game-scope.mjs pageSheets). */
 const PAGES = pageSheets(root).map((s) => join(root, s.file));
 const SKIP =
     /(?:\.test\.tsx?|[\\/]colours\.(?:ts|css)|[\\/]Dev(?:Board|Bench)Page\.tsx|[\\/]fixture\.ts)$/;
@@ -472,7 +471,7 @@ function selfTest() {
         0,
         "a mix of names",
     );
-    // Spec 0260 part 2 (spec 0259 item 2's leftover): every page sheet is read whole; a colour in any rule, or in a
+    // Every page sheet is read whole; a colour in any rule, or in a
     // page name's value, fails; names pass.
     const scope = scopeFiles().map((f) => relative(root, f).replace(/\\/g, "/"));
     for (const sheet of ["lobby/lobby.css", "shell/base.css", "report/report.css", "styles.css"]) {
@@ -511,7 +510,7 @@ function selfTest() {
         console.error("self-test: colours.css does not write a colour and its channels");
         process.exit(1);
     }
-    // A page component is read; (B-05) a name nothing draws fails.
+    // A page component is read; a name nothing draws fails.
     cases += 1;
     if (!scope.includes("frontend/src/lobby/LobbyVoice.tsx")) {
         console.error("self-test: the page component LobbyVoice.tsx is not read");
@@ -556,7 +555,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
             for (const f of faults)
                 console.error(`${f.file}:${f.line}: ${f.why}\n    ${f.text}`);
             console.error(
-                `\ncheck-colours: ${faults.length} fault(s). Every colour on the game screen and in the page sheets is a name from frontend/src/battlefield/look/colours.ts (specs 0171 and 0260, AGENTS UI-010).`,
+                `\ncheck-colours: ${faults.length} fault(s). Every colour on the game screen and in the page sheets is a name from frontend/src/battlefield/look/colours.ts (AGENTS UI-010).`,
             );
             process.exit(1);
         }

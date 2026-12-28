@@ -217,7 +217,7 @@ describe("late, missed, resume, CAUGHT_UP", () => {
   });
 });
 
-describe("the silence check (owner answer 4; decision 7)", () => {
+describe("the silence check", () => {
   it("5 s of silence marks the connection stalled; a message clears it; 10 s closes it and comes back with resume", () => {
     const g = game();
     g.now().opened();

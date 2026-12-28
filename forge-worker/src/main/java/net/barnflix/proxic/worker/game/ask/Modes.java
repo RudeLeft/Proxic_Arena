@@ -76,7 +76,7 @@ final class Modes {
     }
 
     /**
-     * "Choose one —" §6.50, FORGE-RULE.
+     * "Choose one —" (AGENTS FORGE-RULE).
      *
      * Modal cards: Abrade either destroys an artifact or burns a
      * creature, and which one is the entire decision the card
@@ -110,8 +110,8 @@ final class Modes {
         // The owner's choice: no shortcut: Izzet Charm with nothing
         // to counter and no small creature offers one mode, and that mode
         // is asked, lit alone. When the card's own text takes every mode
-        // the modes are still asked one by one (decision default)
-        // , so the player sees and clicks each.
+        // the modes are still asked one by one,
+        // so the player sees and clicks each.
 
         List<forge.game.spellability.AbilitySub> remaining =
                 new java.util.ArrayList<>(possible);

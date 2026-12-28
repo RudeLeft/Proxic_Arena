@@ -51,13 +51,12 @@ sealed interface ReprintResult {
 }
 
 /**
- * The owner's choice: a printing picked in the print window from Deck
- * Depot, saved: the lines take the new printing with the engine's answer for
- * it (CardResolver, as Put in Deck Depot asks) and its pictures (BuiltPictures,
- * from the picture copy); the deck's version stays, so its wins and losses
- * stay (the cards are the same; Decision 155 narrows Decision 140 Q7). The
- * working deck made from it follows, so it shows no change. Only the deck's
- * owner or an administrator saves such a pick.
+ * The owner's choice: a printing picked in the print window from Deck Depot,
+ * saved: the lines take the new printing with the engine's answer for it
+ * (CardResolver, as Put in Deck Depot asks) and its pictures (BuiltPictures,
+ * from the picture copy); the deck's version stays, so its wins and losses stay
+ * (the cards are the same). The working deck made from it follows, so it shows
+ * no change. Only the deck's owner or an administrator saves such a pick.
  */
 class DepotReprint(
     private val dataSource: DataSource,

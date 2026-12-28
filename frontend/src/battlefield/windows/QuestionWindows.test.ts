@@ -110,7 +110,7 @@ describe("group 2 windows", () => {
   });
 });
 
-// W-11: the dial's words, as the owner approved them.
+// The dial's words, as the owner approved them.
 describe("the dial's words", () => {
   const ask = (kind: string, number: object, extra: Partial<Decision> = {}): Decision =>
     ({

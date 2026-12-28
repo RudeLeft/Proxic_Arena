@@ -1,5 +1,5 @@
-// Spec 0243 (the owner's choice) in two real
-// games, every act a real click (AGENTS TEST-011, TEST-012):
+// Costs, damage to kill and votes, each in one move (the owner's choice), in two
+// real games, every act a real click (AGENTS TEST-011, TEST-012):
 //
 //   costs  Polluted Delta: one window names both parts; Cancel there has paid
 //          nothing (life 20, the land untapped), Pay both pays both. Yawgmoth:
@@ -107,7 +107,7 @@ async function castThrough(pages: Page[], page: Page) {
   await onTo(pages, quiet(page));
 }
 
-test("0243: a cost is one move, and the damage that kills is on the card", async ({ browser }) => {
+test("a cost is one move, and the damage that kills is on the card", async ({ browser }) => {
   const { host, guest, cleanUp } = await seats(browser, {
     host: {
       hand: ["Lightning Bolt", ...n("Island", 6)],
@@ -216,7 +216,7 @@ test("0243: a cost is one move, and the damage that kills is on the card", async
   }
 });
 
-test("0243: whose vote it is, and how many extra", async ({ browser }) => {
+test("whose vote it is, and how many extra", async ({ browser }) => {
   const { host, guest, cleanUp } = await seats(browser, {
     host: {
       hand: [

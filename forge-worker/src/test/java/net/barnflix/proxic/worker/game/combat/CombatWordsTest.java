@@ -41,7 +41,7 @@ class CombatWordsTest {
     @Test
     void engineWordsAreRecordedOnce() {
         // Proposal 3d rule 4.
-        String text = "Spec 0172 test words " + System.nanoTime();
+        String text = "Test words " + System.nanoTime();
         String line = EngineWords.recordFallback("confirmAction", "Mogg Flunkies", text);
         assertEquals("proxic: engine words: kind=confirmAction, card=Mogg Flunkies, text=" + text, line);
         assertNull(EngineWords.recordFallback("confirmAction", "Mogg Flunkies", text));

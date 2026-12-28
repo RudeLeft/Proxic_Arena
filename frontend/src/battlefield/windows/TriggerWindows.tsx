@@ -1,6 +1,5 @@
 // The yes/no question, a trigger's target for many copies, and putting
-// different triggers in order group 1 (W-04, W-05, W-06; owner
-// 2026-10-30), in the W-00 frame (GameWindow.tsx).
+// different triggers in order group 1, in the W-00 frame (GameWindow.tsx).
 
 import { useState } from "react";
 import type { Snapshot, SnapshotCard } from "../../match/board";
@@ -50,7 +49,7 @@ function triggerTitle(effect: string | null | undefined, name: string): string |
 }
 
 /**
- * W-04 — a yes/no question, beside the stack: the card asking, its
+ * A yes/no question, beside the stack: the card asking, its
  * question as a title, what it would hit. The owner's choice: one of
  * several copies of one trigger asks once for them all -- "Yes to both" /
  * "Yes to all 3", "No to both", or "Choose each one" to be asked per copy.
@@ -76,7 +75,7 @@ export function ConfirmWindow({
   artUrl: (art: string) => string;
   onAnswer: (actionId: string) => void;
   onYesToAll: (count: number, actionId: string) => void;
-  /** Spec 0043 "Skip all N", spec 0172 "No to both": no to this one and the rest of the batch. */
+  /** "Skip all N", "No to both": no to this one and the rest of the batch. */
   onSkipAll: (count: number, actionId: string) => void;
   /** The owner's choice: the small picture opens the close-up. */
   onInspect?: ((id: string) => void) | null;
@@ -210,8 +209,8 @@ export function ConfirmWindow({
               <ManaText text={decision.about.effect} />
             </p>
           )
-        : // A trigger keeps its sentence (it has no big card). Spec
-          // 0221: the prompt is the title now, never said twice.
+        : // A trigger keeps its sentence (it has no big card):
+          // the prompt is the title, never said twice.
           (effect ?? rest) && (
             <p className="gs-win-prompt">
               <ManaText text={effect ?? rest ?? ""} />
@@ -222,7 +221,7 @@ export function ConfirmWindow({
 }
 
 /**
- * W-06 — the target of several copies of one trigger, beside the stack.
+ * The target of several copies of one trigger, beside the stack.
  * The owner's choice (canvas option c; no tick box): one window for
  * all the copies -- "BOGGART SHENANIGANS · 2 TRIGGERS", "Deal 1 damage,
  * twice" -- where the target chosen aims every copy (a copy that can't
@@ -360,7 +359,7 @@ export function CopyTargetWindow({
 }
 
 /**
- * W-05 — different triggers at once: their cards in the tray, clicked in
+ * Different triggers at once: their cards in the tray, clicked in
  * the order they should resolve (the first clicked resolves first), then
  * Done. Forge then asks "which first" once per pick; the page answers each
  * from the order clicked.
@@ -470,9 +469,9 @@ export function OrderTray({
               {at >= 0 && <PickGem n={at + 1} />}
               {many && <span className="gs-win-tile-many">{many.trim()}</span>}
               <BigCard card={card} name={name} words={words} artUrl={artUrl} named />
-              {/* Every tile's card named under it. Item 8:
-                  its ability too, in words, for a mutated creature's; spec 0245:
-                  also where another tile is the same card (two pictures alike). */}
+              {/* Every tile's card named under it, and
+                  its ability too, in words, for a mutated creature's, or
+                  where another tile is the same card (two pictures alike). */}
               <span className="gs-win-tile-says">
                 <b>{name}</b>
                 {(source || sameCard(group, name)) && (

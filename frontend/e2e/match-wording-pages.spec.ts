@@ -1,26 +1,24 @@
-// Plain words on the player pages -- spec 0114, AGENTS TEST-012.
+// Plain words on the player pages (AGENTS TEST-012).
 //
 // 1. Deck import. The Deck Depot has no upload box, so the two packages go
 //    through the import route with the player's own session
 //    (as decks.spec.ts does), and the reply's words are read: a card Arena
 //    doesn't know ("Line 2, Mistyped Goblin: Arena doesn't know this card
-//    yet.", W2-001) and a picture that is not one ("The picture for
-//    Lightning Bolt is not a WebP file.", W2-086 / W2-087; "not a PNG, JPEG
-//    or WebP file" before spec 0165). The import stops at the first of the
-//    two (cards are checked before pictures), so they are two packages.
+//    yet.") and a picture that is not one ("The picture for Lightning Bolt is
+//    not a WebP file."). The import stops at the first of the two (cards are
+//    checked before pictures), so they are two packages.
 // 1b. A package with PNG pictures is refused whole, in one
 //    sentence.
 // 2. The lobby. The host's deck has five Lightning Bolts (an import refuses
 //    five copies itself, so the stored deck is given a fifth in the database,
 //    which needs PROXIC_E2E_CONTAINER, as match-concurrency does). Both
 //    players REALLY click into the room and Ready; the host REALLY clicks
-//    Start game and reads the one sentence on its own deck's notice
-//    (W2-105, W2-106).
-// 3. Signing in too often (W2-114): a made-up email fails ten times on the
-//    sign-in page (the throttle is per email and address, so no real
-//    account is touched) and the eleventh says "about 15 minutes".
-// 4. Admin (W2-082): a player lands in the Lobby and
-//    no engine words; the administrator sees "Rules engine".
+//    Start game and reads the one sentence on its own deck's notice.
+// 3. Signing in too often: a made-up email fails ten times on the sign-in page
+//    (the throttle is per email and address, so no real account is touched) and
+//    the eleventh says "about 15 minutes".
+// 4. Admin: a player lands in the Lobby and reads no engine words; the
+//    administrator sees "Rules engine".
 //
 // Words are read from roles and data attributes and compared in one place
 // each (PROTO-006). Stills go to PROXIC_E2E_STILLS when it is set. Decks:
@@ -57,7 +55,7 @@ const guestDeck = join(decks, "ci-deck.zip");
 const STILLS = process.env.PROXIC_E2E_STILLS;
 const container = process.env.PROXIC_E2E_CONTAINER;
 
-/** The new words (docs/features/wording/0114-wording-table.md). */
+/** The new words. */
 const WORDS = {
   unknown: "Line 2, Mistyped Goblin: Arena doesn't know this card yet.",
   picture: "The picture for Lightning Bolt is not a WebP file.",

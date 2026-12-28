@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from "react";
 /**
  * Something to click for the question being asked (Board marks it, a stack
  * card the question lets you choose included).
- * The owner's choice: only that: spec 0110 added every stack card, choosable or
- * not, so crossing the stack column under the card faded it for nothing.
+ * The owner's choice: only that. With every stack card, choosable or not,
+ * crossing the stack column under the card would fade it for nothing.
  */
 const CHOOSABLE = '[data-choosable="true"]';
 

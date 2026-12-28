@@ -28,13 +28,13 @@ inferred:
                move says "fizzled", both seats get the report window
                ("Alice's Lightning Bolt did nothing: its target was
                gone." / "Your ...") and a play-log line
-  storm-split  spec 0082: the same storm, two copies at Bob and two at his
+  storm-split  the same storm, two copies at Bob and two at his
                Grizzly Bears -- two groups of one batch; the Bears die
-  resonator    spec 0082: Strionic Resonator copies Flametongue Kavu's
+  resonator    Strionic Resonator copies Flametongue Kavu's
                trigger; the copy (a trigger entry) is `copy`, names the
                trigger's entry, carries its batch, and aims at the Bears
 
-Spec 0082, in fork, storm and storm-split: the copies on their way onto the
+In fork, storm and storm-split: the copies on their way onto the
 stack are never in `casting`; they are in `copying`, counting up 1 -> N
 with the one asked "new target?" marked `aiming`, each naming the
 original's entry, one batch (`group`) the same on the way and on the stack.

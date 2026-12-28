@@ -1,13 +1,12 @@
-// The owner's choice ("a: gold gem"): the
-// one "chosen" mark: a faceted gold gem with its number in the card-title
-// lettering (1 = chosen first), popping in with a small burst of golden light
-// (game.css `.bf-gem`; still under reduced motion). The same gem on a card on
-// the battlefield, in the hand, on the stack, on a life total and on a
-// window's tile; the window says "1 of 2". A pick is never drawn like a state
-// (Standard 6 item 1): it is a gem, never a word tag.
+// The owner's choice: the one "chosen" mark: a faceted gold gem with its number
+// in the card-title lettering (1 = chosen first), popping in with a small burst
+// of golden light (game.css `.bf-gem`; still under reduced motion). The same
+// gem on a card on the battlefield, in the hand, on the stack, on a life total
+// and on a window's tile; the window says "1 of 2". A pick is never drawn like
+// a state (Standard 6 item 1): it is a gem, never a word tag.
 //
-// Chosen with no number (Phase 9 Amendment
-// 17's "Target", a window's "Chosen"): the same gem with a tick.
+// Chosen with no number (a target, a window's "Chosen"): the same gem with a
+// tick.
 
 import { createContext, useContext } from "react";
 import { COLOUR } from "../look/colours";

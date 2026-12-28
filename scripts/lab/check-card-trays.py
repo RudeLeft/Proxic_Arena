@@ -1,4 +1,4 @@
-"""The cards a tray question shows, and how it lays them out. PHASE_09 W-07..W-10.
+"""The cards a tray question shows, and how it lays them out.
 
     python -I scripts/lab/check-card-trays.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
@@ -26,8 +26,8 @@ Each scenario is a small game that reaches the question and checks it:
   scry        Preordain's scry 2: the cards, the other row "to" the bottom
   opt         Opt's scry 1: the card, the other row "to" the bottom
   surveil     Consider's surveil 1: the other row "to" the graveyard
-  piles       Fact or Fiction: the caster is not asked who splits
-              ; the opponent's split shows the five cards
+  piles       Fact or Fiction: the caster is not asked who splits;
+              the opponent's split shows the five cards
               ("split"); the caster's choice carries both piles by card
 
 A scenario whose game never reached its question is played once

@@ -1,6 +1,6 @@
 /* The lines on the table: arrows, beams, and the tethers of blocks. */
 
-/* --- lines and combat effects (PHASE 7 AMENDMENTS 4 and 7) ------ */
+/* --- lines and combat effects ------ */
 
 .bf-lines {
   position: absolute;
@@ -60,9 +60,9 @@
 .bf-line-out .bf-line-thread {
   opacity: var(--o-80);
 }
-/* The owner's choice (Canvas 51 look A · Fire arrow): it fades in from
-   its attacker; a light runs along it toward its head. The pointer's copy
-   (CombatAim.tsx) is drawn at once. */
+/* The owner's choice (the fire arrow): it fades in from its attacker; a light
+   runs along it toward its head. The pointer's copy (CombatAim.tsx) is drawn at
+   once. */
 .bf-line .bf-fire,
 .bf-beam {
   animation: bf-arrow-in calc(var(--t-220) * var(--pa-pace, 1)) ease-out both;
@@ -183,9 +183,9 @@
 /* The owner's choice: the blue tether that ties each
    blocked attacker to the blockers in line with it: a short line from each
    blocker's foot to one small blue shield just above the attacker, its soft
-   blue glow under it. It replaced spec 0186's clasp. It arrives once the
-   cards have glided into line (only opacity moves; spec 0069) and fades when
-   combat ends; pointing at one of the fight brightens it and dims the rest. */
+   blue glow under it. It arrives once the cards have glided into line (only
+   opacity moves) and fades when combat ends; pointing at one of the fight
+   brightens it and dims the rest. */
 .bf-block-tether {
   fill: none;
   stroke-linecap: round;

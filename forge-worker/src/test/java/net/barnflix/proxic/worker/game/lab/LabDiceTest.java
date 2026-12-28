@@ -87,7 +87,7 @@ class LabDiceTest {
         List<RegisteredPlayer> regs = List.of(
                 new RegisteredPlayer(new Deck()).setPlayer(aliceSeat),
                 new RegisteredPlayer(new Deck()).setPlayer(bobSeat));
-        Match match = new Match(GameHost.matchRules(), regs, "spec 0219");
+        Match match = new Match(GameHost.matchRules(), regs, "test");
         Game game = new Game(regs, GameHost.matchRules(), match);
         Player alice = game.getPlayers().get(0);
         // The worker's own controllers, as in a game: Forge tells each player each roll.

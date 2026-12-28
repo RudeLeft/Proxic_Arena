@@ -15,38 +15,38 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * What each seat has seen of another player's hand (rebuilt by spec 0245; the owner's choice).
+ * What each seat has seen of another player's hand (the owner's choice).
  *
- *Forge shows a hand card to a player through PlayerController.reveal,
+ * Forge shows a hand card to a player through PlayerController.reveal,
  * called on the controller of EACH player it is shown to and only those
  * (Duress, Peek, a card revealed to pay a cost). Forge's own permission to
  * see a hand for good (Telepathy, Mindslaver) is not this: that is
- * otherHands, as before.
+ * otherHands.
  *
- *Two things are kept.
+ * Two things are kept.
  *
- *1. For the hand's OWNER: which of its cards another seat has seen, card by
+ * 1. For the hand's OWNER: which of its cards another seat has seen, card by
  * card, until the card changes zone (the eye on your own cards).
  *
- *2. For the seat that LOOKED: a {@link Look}, the hand as it was seen. It
- * must never tell that seat which card left when nobody at the table could
- *    say (CR 708.5: a face-down card's identity). Until spec 0245 it listed
- *    the very cards still in the hand, so the one missing named a card cast
- *    face down. Now a Look holds what was seen, and is changed only by what
+ * 2. For the seat that LOOKED: a {@link Look}, the hand as it was seen. It
+ *    must never tell that seat which card left when nobody at the table could
+ *    say (CR 708.5: a face-down card's identity). A list of the very cards
+ *    still in the hand would: the one missing would name a card cast
+ *    face down. So a Look holds what was seen, and is changed only by what
  *    EVERYBODY saw ({@link Fact}): never by which card it really was.
  *
- *- LIVE while everything that left is certain: the cards are shown face
- *    up in the hand, as before. A card that leaves in sight and can only be
+ *    - LIVE while everything that left is certain: the cards are shown face
+ *      up in the hand. A card that leaves in sight and can only be
  *      the one on the list comes off it; one that is not on the list was
  *      drawn since.
- *      - FROZEN as soon as one leaves in a way the looker can't be sure of:
- *    unseen (face down, into the library), or in sight but there may be a
+ *    - FROZEN as soon as one leaves in a way the looker can't be sure of:
+ *      unseen (face down, into the library), or in sight but there may be a
  *      second of it (an Opt is cast while a card drawn since could be an Opt
  *      too). From then on the hand is card backs, and the list stays as it
  *      was seen, with the events since ("1 card played face down"). It
  *      freezes whether or not the card that left was on the list.
  *
- *The facts wait in order and are read together ({@link #settle}): some
+ * The facts wait in order and are read together ({@link #settle}): some
  * cards are turned face down only after they have moved. Pure, so it is
  * tested without a game.
  */

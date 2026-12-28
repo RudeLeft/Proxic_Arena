@@ -248,14 +248,14 @@ const COLOURS: EntryDef[] = [
   colourEntry(
     "colour-theirs",
     "Dark red: the other player's",
-    "Their stack edge, their pointer, their names (Decision 64).",
+    "Their stack edge, their pointer, their names.",
     starts("theirs"),
     MEANING_NAMES,
   ),
   colourEntry(
     "colour-lose",
     "Dark violet: something you lose",
-    "Sacrifice, discard, can't / must sigils (Decision 64).",
+    "Sacrifice, discard, can't / must sigils.",
     starts("lose"),
     MEANING_NAMES,
   ),
@@ -283,7 +283,7 @@ const COLOURS: EntryDef[] = [
   colourEntry(
     "colour-sigil",
     "The sigil tile",
-    "The tile's metal, face, bevel and ivory (spec 0193).",
+    "The tile's metal, face, bevel and ivory.",
     starts("sigil"),
     MEANING_NAMES,
   ),
@@ -305,7 +305,7 @@ const COLOURS: EntryDef[] = [
   colourEntry(
     "colour-window",
     "The window family",
-    "Surface, edge, inner line, title, body, raised controls (Decision 24).",
+    "Surface, edge, inner line, title, body, raised controls.",
     starts("window"),
     MEANING_NAMES,
   ),
@@ -319,7 +319,7 @@ const COLOURS: EntryDef[] = [
   colourEntry(
     "colour-quiet",
     "Quiet words",
-    "Small words that stay in the background: passed steps, zero counts, the waiting button's second line (Decision 105 S4 A).",
+    "Small words that stay in the background: passed steps, zero counts, the waiting button's second line.",
     starts("quiet"),
     MEANING_NAMES,
   ),
@@ -375,7 +375,7 @@ const COLOURS: EntryDef[] = [
   colourEntry(
     "colour-palette-stats",
     "Palette: the deck stats",
-    "The Deck Builder's mana curve split by card type and by color (spec 0277).",
+    "The Deck Builder's mana curve split by card type and by color.",
     starts("stat"),
     PALETTE_NAMES,
   ),
@@ -423,7 +423,7 @@ const LAYER_WHAT: Partial<Record<LayerName, string>> = {
   table: "The felt, zones and divider.",
   rail: "Player plates, life shields, pile tiles, the act button.",
   cards: "Battlefield cards.",
-  arrows: "The one arrow drawing: over every card, under windows (Decision 21).",
+  arrows: "The one arrow drawing: over every card, under windows.",
   chat: "Chat, over the game.",
   closeups: "A card's close-up.",
   dev: "The dev pages' own notes.",
@@ -463,7 +463,7 @@ const LAYERS: EntryDef[] = [
   {
     id: "layer-keys",
     name: "Key owners: Escape, Enter, Space",
-    what: "One key, one owner (Decision 22): who gets Escape, Enter and Space first.",
+    what: "One key, one owner: who gets Escape, Enter and Space first.",
     file: "battlefield/look/layers.ts",
     component: "ESCAPE_ORDER, ENTER_ORDER, SPACE_ORDER",
     example: "the three orders",
@@ -677,7 +677,7 @@ const SIGILS_FAMILY: EntryDef[] = [
   {
     id: "sigil-column",
     name: "The sigil column on a card",
-    what: 'A card\'s sigils up its left column, by group, folding into a "…" mark when they don\'t fit; pointing at it says "Also on this card" and names each (spec 0257).',
+    what: 'A card\'s sigils up its left column, by group, folding into a "…" mark when they don\'t fit; pointing at it says "Also on this card" and names each.',
     file: "battlefield/board/Board.tsx, battlefield/sigils/marks.tsx",
     component: "<Board> (columnSigils)",
     example: "a creature with flying, first strike, trample, hexproof, vigilance and lifelink",
@@ -724,7 +724,7 @@ const SIGILS_FAMILY: EntryDef[] = [
   {
     id: "sigil-tap-mark",
     name: "The tap mark",
-    what: "Spec 0211 (Decision 85): every tapped card, however it was tapped, wears the grey tapped sigil on its top-left corner; the name starts after it.",
+    what: "Every tapped card, however it was tapped, wears the grey tapped sigil on its top-left corner; the name starts after it.",
     file: "battlefield/sigils/SigilParts.tsx",
     component: "<TapMark> (through Board)",
     example: "a tapped creature",
@@ -912,7 +912,7 @@ const MARKS: EntryDef[] = [
   {
     id: "marks-seen-sign",
     name: 'The "seen" eye',
-    what: "A hand card the other player has seen: the eye on the cut-corner mark tile, a bone rim, no ring (spec 0216); its top bar starts after it.",
+    what: "A hand card the other player has seen: the eye on the cut-corner mark tile, a bone rim, no ring; its top bar starts after it.",
     file: "battlefield/sigils/SigilParts.tsx",
     component: "<SeenMark> (through Board hand)",
     example: "the middle card of three, seen",
@@ -932,7 +932,7 @@ const MARKS: EntryDef[] = [
   {
     id: "marks-pay-on-card",
     name: "A pay sign on its card",
-    what: "A card picked to pay a cost: the sign at its top right and a thin outline. Tapped to pay (spec 0211): no sign, the gold edge and the tap mark.",
+    what: "A card picked to pay a cost: the sign at its top right and a thin outline. Tapped to pay: no sign, the gold edge and the tap mark.",
     file: "battlefield/board/Board.tsx",
     component: "<Board payPicks>",
     example: "tapped to pay",
@@ -994,7 +994,7 @@ const MARKS: EntryDef[] = [
   {
     id: "card-words",
     name: "A card with no picture (its words)",
-    what: "Spec 0220 (Decision 95 S4 A): a card or token the deck brought no picture for shows its name, type and rules text, mana symbols drawn, in the picture's place.",
+    what: "A card or token the deck brought no picture for shows its name, type and rules text, mana symbols drawn, in the picture's place.",
     file: "battlefield/card/CardFace.tsx, battlefield/card/RulesWords.tsx",
     component: "<CardFace> (text)",
     example: "Llanowar Elves, {T}: Add {G}.",
@@ -1029,7 +1029,7 @@ const MARKS: EntryDef[] = [
   {
     id: "marks-pile-fan",
     name: "Cards in the pile fan, and their marks",
-    what: "Spec 0087: a card you may still use from a graveyard or an exile stands in a small fan beside its plate, with its pile's corner sign (tombstone or exile star) and, where it has one, its mark on the mark tile with the bone rim, the seen eye's size (foretold an eye, plotted a clock, an ability usable from there a bolt; spec 0227, Decision 98 S4 A, was the gold-rimmed square) or a suspended card's round time badge.",
+    what: "A card you may still use from a graveyard or an exile stands in a small fan beside its plate, with its pile's corner sign (tombstone or exile star) and, where it has one, its mark on the mark tile with the bone rim, the seen eye's size (foretold an eye, plotted a clock, an ability usable from there a bolt; spec 0227, Decision 98 S4 A, was the gold-rimmed square) or a suspended card's round time badge.",
     file: "battlefield/board/FanCards.tsx",
     component: "<FanCardView> (Board fans)",
     example: "Think Twice (flashback), a foretold, a plotted, an unearth and a suspended card",
@@ -1166,7 +1166,7 @@ const ARROWS: EntryDef[] = [
   {
     id: "block-tether",
     name: "Block tether",
-    what: "A short blue line from each blocker's foot to a small blue shield above its attacker (Decision 56).",
+    what: "A short blue line from each blocker's foot to a small blue shield above its attacker.",
     file: "battlefield/casting/Arrows.tsx, battlefield/board/layout.ts",
     component: "<Board combat> (block lines)",
     example: "Grizzly Bears blocks Hill Giant",
@@ -1181,7 +1181,7 @@ const ARROWS: EntryDef[] = [
   {
     id: "target-pointer",
     name: "Target pointer",
-    what: "A small glowing arrow inside what a stack item targets, just under its name, in the item owner's colour (Decisions 62 and 86; above a stack card).",
+    what: "A small glowing arrow inside what a stack item targets, just under its name, in the item owner's colour.",
     file: "battlefield/casting/TargetPointer.tsx",
     component: "<TargetPointer>",
     example: "Lightning Bolt at Grizzly Bears",
@@ -1524,7 +1524,7 @@ const WINDOWS: EntryDef[] = [
   {
     id: "win-library",
     name: "Search your library",
-    what: "Spec 0251: the cards a search shows, centered, with even space left and right; more than a few scroll.",
+    what: "The cards a search shows, centered, with even space left and right; more than a few scroll.",
     file: "battlefield/windows/CardTrays.tsx",
     component: "<HiddenZoneTray>",
     example: "one card found",
@@ -2101,7 +2101,6 @@ const WINDOWS: EntryDef[] = [
       />
     ),
   },
-  // Spec 0218 (the owner's choice: Canvas 39 Q1 A / Q2 A).
   {
     id: "win-sticker",
     name: "Stickers",
@@ -2188,7 +2187,7 @@ const WINDOWS: EntryDef[] = [
     ),
     states: [
       {
-        label: "where the word goes (Q2 A)",
+        label: "where the word goes",
         draw: () => (
           <WindowTable
             focus=".gs-win"
@@ -2219,7 +2218,7 @@ const WINDOWS: EntryDef[] = [
   {
     id: "win-pop-up",
     name: "The action pop-up (a pointing window)",
-    what: "A window beside its card with the pointing notch (Decision 43, UI-012).",
+    what: "A window beside its card with the pointing notch.",
     file: "battlefield/windows/GameWindow.tsx",
     component: "<Bubble>",
     example: "Sacrifice Elvish Eulogist?",
@@ -2242,7 +2241,7 @@ const WINDOWS: EntryDef[] = [
   {
     id: "win-report-column",
     name: "The report column",
-    what: "Reports wait for CLOSE in a column at the top left, 440 px wide, cards centred (Decisions 30, 63).",
+    what: "Reports wait for CLOSE in a column at the top left, 440 px wide, cards centred.",
     file: "battlefield/windows/RevealTray.tsx",
     component: "<RevealTray>",
     example: "RudeLeft searched their library",
@@ -2446,7 +2445,7 @@ const WINDOWS: EntryDef[] = [
   {
     id: "win-control-note",
     name: "The hover note on a control",
-    what: "Pointing at a control (or Tab to it): the game's note with a title and a line, never the browser's grey box (Decision 101).",
+    what: "Pointing at a control (or Tab to it): the game's note with a title and a line, never the browser's grey box.",
     file: "battlefield/sigils/ControlNote.tsx",
     component: "<ControlNotes>, <ControlNote>, noteAttrs",
     example: "the graveyard tile, 3 cards",
@@ -2501,7 +2500,7 @@ const WINDOWS: EntryDef[] = [
   {
     id: "win-wrong-note",
     name: "The wrong-click note",
-    what: "A wrong click shakes, then says why, at the card (Decision 40).",
+    what: "A wrong click shakes, then says why, at the card.",
     file: "battlefield/windows/ActionPopup.tsx",
     component: "<WrongNote>",
     example: '"Wait for your turn to act"',
@@ -2518,7 +2517,7 @@ const WINDOWS: EntryDef[] = [
   {
     id: "win-nothing-note",
     name: "The nothing-to-do note",
-    what: "A clicked card that can't do anything says so (Decision 59).",
+    what: "A clicked card that can't do anything says so.",
     file: "battlefield/windows/ActionPopup.tsx",
     component: "<NothingNote>",
     example: '"This card can\'t do anything right now"',
@@ -2577,7 +2576,7 @@ const WINDOWS: EntryDef[] = [
   {
     id: "win-companion",
     name: "Your companion, before the opening hands",
-    what: 'Spec 0215 (Decision 90, S2 B): a deck that meets a companion\'s condition is offered it before the opening hands, in the choosing tray -- "Use Lurrus of the Dream-Den" or "Not this game" -- with the rule in plain words.',
+    what: 'Spec 0215: a deck that meets a companion\'s condition is offered it before the opening hands, in the choosing tray -- "Use Lurrus of the Dream-Den" or "Not this game" -- with the rule in plain words.',
     file: "battlefield/windows/CardTrays.tsx",
     component: "<HiddenZoneTray> (companion)",
     example: "Lurrus of the Dream-Den",
@@ -2642,7 +2641,7 @@ const WINDOWS: EntryDef[] = [
   {
     id: "win-pause",
     name: "The connection dropped",
-    what: "Spec 0120: the other player's connection dropped -- the away window's look and place, OK to close it.",
+    what: "The other player's connection dropped -- the away window's look and place, OK to close it.",
     file: "battlefield/windows/pause.tsx",
     component: "<PauseWindow>",
     example: "Pat's connection dropped",
@@ -2722,7 +2721,7 @@ const WINDOWS: EntryDef[] = [
   {
     id: "win-concede",
     name: "Concede this game?",
-    what: "Spec 0242 (Decision 105 S2 A): beside the gear; Escape, Enter and the gold button keep playing, and it says who wins.",
+    what: "Beside the gear; Escape, Enter and the gold button keep playing, and it says who wins.",
     file: "battlefield/windows/GameMenu.tsx",
     component: "<EndAsk>",
     example: "you clicked Concede in the gear's menu",
@@ -2738,7 +2737,7 @@ const WINDOWS: EntryDef[] = [
   {
     id: "win-abandon",
     name: "End this game for both players?",
-    what: "Spec 0242 (Decision 105 S2 A): the same window for Abandon game; nobody wins.",
+    what: "The same window for Abandon game; nobody wins.",
     file: "battlefield/windows/GameMenu.tsx",
     component: "<EndAsk>",
     example: "you clicked Abandon game in the gear's menu",
@@ -2754,7 +2753,7 @@ const WINDOWS: EntryDef[] = [
   {
     id: "win-action-popup",
     name: "What a card can do",
-    what: "The action pop-up: a card's abilities, each with its cost first, beside its card with the pointing notch (Decision 43); Look closer and Close.",
+    what: "The action pop-up: a card's abilities, each with its cost first, beside its card with the pointing notch; Look closer and Close.",
     file: "battlefield/windows/ActionPopup.tsx",
     component: "<ActionPopup>",
     example: "Grizzly Bears: a pump, and a mana ability it can't pay for now",
@@ -2969,7 +2968,7 @@ const STACK: EntryDef[] = [
   {
     id: "stack-next",
     name: "The Next label",
-    what: "Under the act button: what resolves next, whose it is and every target (Decision 123).",
+    what: "Under the act button: what resolves next, whose it is and every target.",
     file: "battlefield/board/NextLabel.tsx",
     component: "<NextLabel>",
     example: "Next: Your Lightning Bolt → Grizzly Bears",
@@ -3366,7 +3365,7 @@ const PLATE: EntryDef[] = [
   {
     id: "plate-attack-glow",
     name: "Attack the player: the shield's glow",
-    what: "A player being attacked: the life shield glows in its own shape and breathes (Decision 60).",
+    what: "A player being attacked: the life shield glows in its own shape and breathes.",
     file: "battlefield/board/Board.tsx",
     component: "<Board combat> (bf-attacked-life)",
     example: "Hill Giant attacks the player",
@@ -3391,7 +3390,7 @@ const PLATE: EntryDef[] = [
   {
     id: "plate-marks",
     name: "A player's marks",
-    what: "Spec 0250 (Decision 115): a row each, its own box, the number in a shaded end; violet hurts you, ice protects you, bone the rest. At most six rows, five while mana floats; the rest behind See all.",
+    what: "A row each, its own box, the number in a shaded end; violet hurts you, ice protects you, bone the rest. At most six rows, five while mana floats; the rest behind See all.",
     file: "battlefield/plate/PlateRows.tsx",
     component: "<PlateRows>",
     example: "poison, energy and the monarch, with mana floating",
@@ -3426,7 +3425,7 @@ const PLATE: EntryDef[] = [
   {
     id: "ladder-skipped",
     name: "A skipped step",
-    what: "Spec 0213 (Decision 87): a step a card skipped this turn, hatched on the turn bar; pointing at it names the card.",
+    what: "A step a card skipped this turn, hatched on the turn bar; pointing at it names the card.",
     file: "battlefield/plate/TurnBar.tsx",
     component: "<TurnBar> (skippedRows)",
     example: "Eon Hub: Upkeep skipped",
@@ -3435,7 +3434,7 @@ const PLATE: EntryDef[] = [
   {
     id: "ladder-extra-combat",
     name: "Extra combat next",
-    what: "Spec 0252 (Decision 117): another combat phase still waits this turn, said under the turn bar; how many, past one.",
+    what: "Another combat phase still waits this turn, said under the turn bar; how many, past one.",
     file: "battlefield/plate/TurnBar.tsx",
     component: "<TurnBar> (gs-more-combats)",
     example: "Relentless Assault",
@@ -3467,7 +3466,7 @@ const PLATE: EntryDef[] = [
   {
     id: "plate-name",
     name: "A player's name and the line under it",
-    what: "Spec 0242 (Decision 105 S1 A), spec 0254: the This turn button under the name, or the connection's pill while the game waits for them; a long name shrinks and is never cut.",
+    what: "The This turn button under the name, or the connection's pill while the game waits for them; a long name shrinks and is never cut.",
     file: "battlefield/plate/Rail.tsx, battlefield/plate/SeatBlock.tsx",
     component: "<Rail> (SeatBlock, gs-seat-who)",
     example: "Pat",
@@ -3478,7 +3477,7 @@ const PLATE: EntryDef[] = [
   {
     id: "plate-zones",
     name: "Library, graveyard and exile tiles",
-    what: "The piles in one row; the library a light violet edge and number when nearly empty (3 or fewer), the full violet when empty; never gold (spec 0216, Decision 91 Q2 A).",
+    what: "The piles in one row; the library a light violet edge and number when nearly empty (3 or fewer), the full violet when empty; never gold.",
     file: "battlefield/plate/Rail.tsx, battlefield/plate/SeatBlock.tsx",
     component: "<Rail> (SeatBlock, gs-zones)",
     example: "3 cards left in the library",
@@ -3493,7 +3492,7 @@ const PLATE: EntryDef[] = [
   {
     id: "plate-sideboard",
     name: "Your Sideboard tile",
-    what: "Spec 0215 (Decision 90, S3 A): your own sideboard's count, the fourth pile beside your Library, Graveyard and Exile, on your plate only (the other player never sees it); a click opens it to look.",
+    what: "Your own sideboard's count, the fourth pile beside your Library, Graveyard and Exile, on your plate only (the other player never sees it); a click opens it to look.",
     file: "battlefield/plate/Rail.tsx, battlefield/plate/SeatBlock.tsx",
     component: "<Rail> (SeatBlock, gs-zones)",
     example: "a sideboard of three",
@@ -3513,7 +3512,7 @@ const PLATE: EntryDef[] = [
   {
     id: "plate-companion",
     name: "A companion waiting beside its plate",
-    what: 'Spec 0215 (Decision 90, S2 B): a chosen companion waits face up beside its owner\'s plate, seen by both players; on your own, "Pay {3}" under it, and it glows gold while you can pay to put it into your hand.',
+    what: 'Spec 0215: a chosen companion waits face up beside its owner\'s plate, seen by both players; on your own, "Pay {3}" under it, and it glows gold while you can pay to put it into your hand.',
     file: "battlefield/plate/plateIcons.tsx, battlefield/plate/SeatBlock.tsx",
     component: "<CompanionCard> (SeatBlock)",
     example: "Lurrus of the Dream-Den, yours",
@@ -3533,8 +3532,8 @@ const PLATE: EntryDef[] = [
 // ------------------------------------------------------- 9. buttons and act bar
 
 /**
- * Spec 0264 item 5g (B-03) -- the Discard act on the rail at the rail's scale,
- * as the game draws it (and the other act entries, on their table): 259 x 70 at 1920.
+ * The Discard act on the rail at the rail's scale, as the game draws it (and the
+ * other act entries, on their table): 259 x 70 at 1920.
  */
 function DiscardStage({ children }: { children: ReactNode }) {
   const ctx = useCtx();
@@ -3626,7 +3625,7 @@ const BUTTONS: EntryDef[] = [
   {
     id: "act-countdown",
     name: "The act button: the countdown",
-    what: "Your own spell on top: it resolves when the ring runs out; click to resolve now (Decision 41).",
+    what: "Your own spell on top: it resolves when the ring runs out; click to resolve now.",
     file: "battlefield/plate/Rail.tsx",
     component: "<Rail> (gs-act-window)",
     example: "Lightning Bolt, 5 seconds",
@@ -3644,7 +3643,7 @@ const BUTTONS: EntryDef[] = [
   {
     id: "act-your-move",
     name: "The act bar: your move",
-    what: "A window holds your choice: whose move it is and what the window asks, quiet (spec 0255, Decision 122).",
+    what: "A window holds your choice: whose move it is and what the window asks, quiet.",
     file: "battlefield/plate/Rail.tsx",
     component: "<Rail ask> (gs-waiting)",
     example: "Your move / Keep this hand?",
@@ -3718,7 +3717,7 @@ const BUTTONS: EntryDef[] = [
   {
     id: "act-combat",
     name: "The act button in combat",
-    what: "Choosing attackers: attack orange, the dark sword. Choosing blockers: block blue, the light shield. Never red (spec 0216, Decision 91 Q3 A).",
+    what: "Choosing attackers: attack orange, the dark sword. Choosing blockers: block blue, the light shield. Never red.",
     file: "battlefield/plate/Rail.tsx",
     component: "<Rail combat> (gs-act-combat gs-act-attack / gs-act-block)",
     example: "attack with two",
@@ -3838,7 +3837,7 @@ BUTTONS.push(
   {
     id: "btn-chat",
     name: "The game chat's buttons",
-    what: "The chat's buttons are the game's set: Send the main gold, the others outlined (Decision 102).",
+    what: "The chat's buttons are the game's set: Send the main gold, the others outlined.",
     file: "lobby/LobbyChat.tsx",
     component: '<ChatPanel look="game">',
     example: "the empty game chat with Close",
@@ -3862,7 +3861,7 @@ BUTTONS.push(
   {
     id: "btn-page",
     name: "The page buttons",
-    what: "Every page's buttons in the game's look: its gold, 8 px corners, the white ring, the outlined second; the pages' own 40 px and 32 px sizes (Decision 102).",
+    what: "Every page's buttons in the game's look: its gold, 8 px corners, the white ring, the outlined second; the pages' own 40 px and 32 px sizes.",
     file: "shell/base.css",
     component: "pa-btn, pa-btn-main, pa-btn-second, pa-btn-sm",
     example: "Open a room, Invite, Sign out",
@@ -3887,7 +3886,7 @@ const WORDS: EntryDef[] = [
   {
     id: "words-list",
     name: "The word list",
-    what: '"Choose" for every decision, "battlefield" for the zone, names never "Seat N", straight apostrophes, one middle dot (Decision 29). The retired words are ci/look/check-words.mjs RULES.',
+    what: '"Choose" for every decision, "battlefield" for the zone, names never "Seat N", straight apostrophes, one middle dot. The retired words are ci/look/check-words.mjs RULES.',
     file: "battlefield/casting/choosing.ts, battlefield/plate/stops.ts, battlefield/GameScreen.tsx, battlefield/windows/questionWords.ts",
     component: "the fixed sentences",
     example: "every fixed sentence, read from the code",

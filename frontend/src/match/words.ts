@@ -50,7 +50,7 @@ export function awayEndText(
 
 /**
  * The reasons the GAME gives for refusing "End the game" (after it
- * was sent). Not NOT_STARTED: since spec 0128 that ends the game with no winner
+ * was sent). Not NOT_STARTED: that ends the game with no winner
  * (the server's MatchDecisions.concedeRefused), and the server never sends it here.
  */
 const AWAY_END_GAME_REFUSALS = new Set(["GAME_OVER", "NO_SEAT", "NO_GAME"]);
@@ -77,7 +77,7 @@ export function awayEndReport(awayEnd: string | null | undefined): SnapshotRevea
   return { ...report, said: "The game couldn't be ended.", why: LEAVE_FROM_MENU };
 }
 
-/** §6.104 and friends, in words a player can act on. */
+/** Why an answer was refused, in words a player can act on. */
 export function refusalText(reason: string | null): string {
   switch (reason) {
     case "STALE_STATE":

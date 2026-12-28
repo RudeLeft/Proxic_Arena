@@ -1,6 +1,5 @@
-// The owner's choice: the states the
-// game now sends, and (the owner's choice) the blue block tether, in a
-// real game page on the real server (TEST-003):
+// The states the game sends, and the blue block tether (the owner's choice), in
+// a real game page on the real server (TEST-003):
 //
 //  - a permanent's `states` as sigils in its left column: can't attack or
 //    block, goaded (naming who), borrowed (violet, naming the owner and how
@@ -12,14 +11,13 @@
 //    never over a card's name, on both pages (each sees the fight from its
 //    own side); pointing at an attacker brightens its tether and dims the
 //    other; no clasp, no shield-and-swords mark anywhere;
-//  - spec 0196: a permanent that named a card (Pithing Needle) wears the bone
-//    "chosen" sigil; pointing at it says the name on both pages, and the
-//    close-up's "Sigils on this card" lists it (a real right-click);
-//  - spec 0197 (the owner's choice): a solved Case, a harnessed card, a
-//    used exhaust ability and a battle's protector wear their bone sigils on
-//    both pages; each note says it (the protector "Protected by you" on its
-//    protector's page, the other's name in their colour on the other), and
-//    the close-ups list them.
+//  - a permanent that named a card (Pithing Needle) wears the bone "chosen"
+//    sigil; pointing at it says the name on both pages, and the close-up's
+//    "Sigils on this card" lists it (a real right-click);
+//  - a solved Case, a harnessed card, a used exhaust ability and a battle's
+//    protector wear their bone sigils on both pages; each note says it (the
+//    protector "Protected by you" on its protector's page, the other's name in
+//    their colour on the other), and the close-ups list them.
 //
 // What the worker sends was proven by its own tests (CardStatesTest) and the
 // Mechanics Lab (check-states.py: Pacifism, Act of Treason, a goad and its
@@ -32,6 +30,7 @@ import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import { clearEverything, sharedDeck, startAMatch, relay, takeOver } from "./match-helpers";
 import { still, shot } from "./game-kit";
+import { motionOver } from "./waits";
 
 type Frame = Record<string, unknown>;
 const SHOTS = join(process.cwd(), "test-results", "seen", "0186");
@@ -39,7 +38,7 @@ const SHOTS_0196 = join(process.cwd(), "test-results", "seen", "0196");
 const SHOTS_0197 = join(process.cwd(), "test-results", "seen", "0197");
 const QUICK = { timeout: 5_000 };
 
-test("0186: states as sigils with their notes; 0188: the blue block tether; 0196: a chosen name; 0197: five statuses", async ({
+test("states as sigils with their notes; the blue block tether; a chosen name; five statuses", async ({
   browser,
 }) => {
   const hostContext = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
@@ -371,8 +370,10 @@ test("0186: states as sigils with their notes; 0188: the blue block tether; 0196
     // Pointing at the borrowed sigil: whose it is, and for how long.
     const note = (page: Page) => page.locator(".bf-sigil-note");
     const point = async (page: Page, id: string, sigil: string) => {
+      // The place is read once nothing moves, and the mouse travels there as a hand's does.
+      await motionOver(page);
       const box = (await card(page, id).locator(`[data-sigil="${sigil}"]`).boundingBox())!;
-      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 5 });
     };
     await point(guest, BORROWED, "borrowed");
     await expect(note(guest)).toContainText(`Owned by ${theirName}`, QUICK);

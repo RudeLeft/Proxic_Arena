@@ -36,7 +36,7 @@ const QUICK = { timeout: 5_000 };
 
 /** A picture once the page is still: cards landed, the gem's pop and burst done. */
 
-test("0175: the gold gem, one click for one pick, Done for several, take-back; the other seat sees a ring", async ({
+test("the gold gem, one click for one pick, Done for several, take-back; the other seat sees a ring", async ({
   browser,
 }) => {
   test.setTimeout(300_000);

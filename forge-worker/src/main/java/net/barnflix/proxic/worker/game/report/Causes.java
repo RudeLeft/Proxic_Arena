@@ -155,13 +155,13 @@ public final class Causes {
                 settleReveals();
             } else if (event instanceof forge.game.event.GameEventTurnBegan) {
                 settleReveals();
-                // A plain reveal is no longer cleared at the turn
+                // A plain reveal is not cleared at the turn
                 // line: it stays until its seat closes it (#closed), as the
-                // report windows have since spec 0088. Appetite for Brains on a
-                // hand with nothing to take showed Alice Bob's hand, and her
-                // turn passing at once took it away unread. Spec 0083 (17)'s
+                // report windows do. Appetite for Brains on a
+                // hand with nothing to take shows Alice Bob's hand, and her
+                // turn passing at once would take it away unread. A
                 // reveal made before the game began (Chancellor of the Annex
-                // from an opening hand) is kept as it was: through the first
+                // from an opening hand) is kept through the first
                 // turn, until the second begins.
                 int now = game.getPhaseHandler().getTurn();
                 reveals.values().removeIf(reveal -> reveal.turn == 0 && now > 1);
@@ -312,7 +312,7 @@ public final class Causes {
         try {
             Object player = sa.getTriggeringObject(AbilityKey.Player);
             Object card = sa.getTriggeringObject(AbilityKey.Card);
-            // (Decision 74's open point) a move into a hand or a
+            // A move into a hand or a
             // library, or of a face-down card, is no one else's to read: the
             // engine's note names the card ("Zone Changer: ..."), and this
             // sentence is sent to both seats. Said not at all.
@@ -368,7 +368,7 @@ public final class Causes {
             }
             // Forge's card numbers ("Soul Warden (65)") are not for players.
             String plain = forge.replaceAll("\\s*\\(\\d+\\)", "").trim();
-            // (W1-163, W1-265, W1-321..W1-327) never Forge's labels.
+            // Never Forge's labels.
             Player controller = sa.getActivatingPlayer();
             return whyWords(sa.getTrigger().getMode().name(), labelled(plain),
                     "True".equalsIgnoreCase(sa.getTrigger().getParam("CombatDamage")),
@@ -451,7 +451,7 @@ public final class Causes {
     }
 
     /**
-     * (W1-163, W1-321..W1-327) why a trigger triggered, from the
+     * Why a trigger triggered, from the
      * objects Forge stored, in our words: "Grizzly Bears dealt combat damage
      * to Bob", "A counter was removed from Invasion of Zendikar", "Alice
      * unlocked a door of Grand Entryway", "Bob took the initiative", "It is
@@ -736,7 +736,7 @@ public final class Causes {
             if (reveal.told.why() != null) {
                 out.addProperty("why", reveal.told.why());
             }
-            // The owner's choice: the chosen colour's plate (spec 0075's picture).
+            // The owner's choice: the chosen colour's plate.
             if (reveal.told.colour() != null) {
                 JsonArray marks = new JsonArray();
                 JsonObject mark = new JsonObject();
@@ -772,7 +772,7 @@ public final class Causes {
             JsonObject entry = face.deepCopy();
             // NOT the card's own id: a revealed card can go back into a hand,
             // and its id there would let this viewer follow that very card
-            // (the hidden-hand gate caught it, 2026-10-31). The tray needs
+            // (the hidden-hand gate caught it). The tray needs
             // only its face and where it went.
             entry.addProperty("id", "revealed:" + reveal.key + ":" + n++);
             // A card that changed in place went nowhere: no "-> battlefield".

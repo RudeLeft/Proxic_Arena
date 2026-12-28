@@ -32,7 +32,7 @@ interface DecisionAnnouncer {
         state: kotlinx.serialization.json.JsonObject,
     )
 
-    /** §6.99 - ask the one user authorised to answer. */
+    /** Ask the one user authorised to answer. */
     suspend fun ask(
         matchId: java.util.UUID,
         userId: java.util.UUID,
@@ -40,17 +40,15 @@ interface DecisionAnnouncer {
     )
 
     /**
-     * Nothing is being asked of you — §6.38's fourth line.
+     * Nothing is being asked of you.
      *
-     * Sent to every participant who is NOT the one being asked,
-     * every time the pending decision changes. Without it a
-     * player who has just been asked something keeps their
-     * question on screen after priority has passed to the other
-     * seat: only one player holds priority in Magic, but the
-     * server was telling only the new holder and leaving the
-     * previous one looking at a live-seeming prompt. Clicking it
-     * is refused, which is safe but reads as the game being
-     * broken.
+     * Sent to every participant who is NOT the one being asked, every time
+     * the pending decision changes. Without it a player who has just been
+     * asked something keeps their question on screen after priority has
+     * passed to the other seat: only one player holds priority in Magic,
+     * but telling only the new holder would leave the previous one looking
+     * at a live-seeming prompt. Clicking it is refused, which is safe but
+     * reads as the game being broken.
      */
     suspend fun cleared(
         matchId: java.util.UUID,

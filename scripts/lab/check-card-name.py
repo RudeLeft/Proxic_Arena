@@ -1,8 +1,7 @@
 """Naming any card: search, then pick.
 
-PHASE_06 §6.73-§6.74, acceptance P6-AG.
-The owner's choice: the player searches Forge's allowed names and picks one; the answer
-is still one of Forge's options.
+The owner's choice: the player searches Forge's allowed names and picks one;
+the answer is still one of Forge's options.
 
     python -I scripts/lab/check-card-name.py <worker.jar> <res-root> [trace.jsonl]
 
@@ -20,9 +19,10 @@ activated unless they're mana abilities." Checked off the protocol:
   the effect     the named card's ability is offered BEFORE the
                  Needle and NOT AFTER: Forge applied the name, and
                  the worker does not offer what Forge's "can't be
-                 activated" check forbids (the owner's choice: it used to be offered, clicked, and rolled back)
-                 the window     Phase 9 W-12: the question names its
-  card (about: Pithing Needle), carries the title "Name a
+                 activated" check forbids (the owner's choice: offered,
+                 it would be clicked and rolled back)
+  the window     the question names its
+                 card (about: Pithing Needle), carries the title "Name a
                  card" and the card's sentence about the name, and lists
                  the asker's Evolving Wilds on the battlefield among the
                  cards that may be named (arrange.name.objects); a search

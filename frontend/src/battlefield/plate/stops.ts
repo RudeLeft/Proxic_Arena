@@ -52,15 +52,15 @@ export function unblockedPower(board: Snapshot): number | null {
  * A name with whose it is: "your Shock", "Pat's Shock". A name that already
  * starts with "The" takes no whose: "The Monarch" (the monarch's end-of-turn
  * draw), never "your The Monarch" (CI run 44910790927's trace; decided while
- * owner away, 2026-11-21). `whose` carries its own trailing space.
+ * owner away). `whose` carries its own trailing space.
  */
 export function owned(whose: string, name: string): string {
   return /^The\s/.test(name) ? name : `${whose}${name}`;
 }
 
 /**
- * "Pat's Lightning Bolt at you": whose it is, and its first
- * target; spec 0256 (the owner's choice) names every target, never "and N more".
+ * "Pat's Lightning Bolt at you": whose it is, and every target, never "and N
+ * more" (the owner's choice).
  */
 function stackLine(board: Snapshot, mySeat: number): string {
   const top = board.stack[0]!;
@@ -122,11 +122,10 @@ function stackWhose(board: Snapshot, mySeat: number): string {
 }
 
 /**
- * What passing does, in the player's words (§7.53 extra) — the way MTG
- * Arena's button says "Next", "Resolve" or "End turn". Words only: the
- * pass itself is the same answer whatever the button says.
- * Where it really lands, whose spell it is, and the power in combat.
- * The line is short; the note says it whole.
+ * What passing does, in the player's words — the way MTG Arena's button says
+ * "Next", "Resolve" or "End turn". Words only: the pass itself is the same
+ * answer whatever the button says. Where it really lands, whose spell it is,
+ * and the power in combat. The line is short; the note says it whole.
  */
 export function passWords(board: Snapshot, mySeat: number): ActWords {
   if (board.stack[0]) {
@@ -236,7 +235,7 @@ export const STEPS: { label: string; phases: string[] }[] = [
  *
  * `resting`: the top of the stack rests before it resolves,
  * nobody able to answer it, its card landed on this screen: "One moment /
- * Nobody can respond" (W1-037; its note "Resolving.
+ * Nobody can respond" (its note "Resolving.
  * Nobody can respond."), whoever's it is.
  */
 export function waitingLine(
@@ -295,7 +294,7 @@ function movesLine(
   const player = board.players.find((p) => p.seat === seat);
   const name = player?.name;
   // Before the first turn, they are choosing their hand;
-  // how many times they mulliganed is public (owner 2026-11-03).
+  // how many times they mulliganed is public.
   const mulligans = player?.mulligans ?? 0;
   // Not while they answer something else the server names (who
   // plays first): only a plain "Choosing" may be the hand.
@@ -381,7 +380,7 @@ function subjectNamed(
     : null;
 }
 
-/** W-25 — the step, and whose turn it is: "Main 1, their turn" (W1-039). */
+/** The step, and whose turn it is: "Main 1, their turn". */
 function stepLine(board: Snapshot, mySeat: number): Said {
   const step = STEPS.find((s) => s.phases.includes(board.phase))?.label;
   if (!step) return said("");
@@ -429,8 +428,8 @@ interface Loser {
 }
 
 /**
- * Forge's reasons for a loss, in a player's words; spec 0113
- * (W1-125..W1-130) as whole sentences: "Bob's life reached zero".
+ * Forge's reasons for a loss, in a player's words, as whole sentences: "Bob's
+ * life reached zero".
  */
 const LOSS_WORDS: Record<string, (who: Loser) => string> = {
   Milled: (w) => `${w.you ? "You" : w.name} had to draw from an empty library`,
@@ -442,7 +441,7 @@ const LOSS_WORDS: Record<string, (who: Loser) => string> = {
     `${w.you ? "You" : w.name} lost because a card made ${w.you ? "your" : "their"} opponent win`,
 };
 
-/** "Pat's " for a name, "Their " without one (W1-290: never "Their's"). */
+/** "Pat's " for a name, "Their " without one (never "Their's"). */
 function nameWhose(name: string | undefined): string {
   return name ? `${name}'s ` : "Their ";
 }

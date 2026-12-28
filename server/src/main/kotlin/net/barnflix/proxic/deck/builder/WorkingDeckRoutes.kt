@@ -30,20 +30,20 @@ import javax.sql.DataSource
 //
 //   GET    /api/working-decks                 the player's working decks
 //   POST   /api/working-decks                 a new one ("New Deck", or the next free name)
-//   PUT    /api/working-decks/tabs            spec 0284: the open tabs, in order
-//   POST   /api/working-decks/{id}/copy       spec 0284: Make a copy: the new working deck
-//   GET    /api/working-decks/columns         spec 0286: the List's columns, as the player set them
-//   PUT    /api/working-decks/columns         spec 0286: keep them; none puts the starting ones back
-//   POST   /api/working-decks/rules-texts     spec 0286: the rules texts of {ids}, for the List's column
-//   PUT    /api/working-decks/{id}/format     spec 0287: the format it is built for, {format} (none: any)
-//   PUT    /api/working-decks/{id}/token      spec 0294: the picture of one token it brings
-//   POST   /api/working-decks/details         spec 0287: the cards of {lines} in full, for the .json download
+//   PUT    /api/working-decks/tabs            the open tabs, in order
+//   POST   /api/working-decks/{id}/copy       Make a copy: the new working deck
+//   GET    /api/working-decks/columns         the List's columns, as the player set them
+//   PUT    /api/working-decks/columns         keep them; none puts the starting ones back
+//   POST   /api/working-decks/rules-texts     the rules texts of {ids}, for the List's column
+//   PUT    /api/working-decks/{id}/format     the format it is built for, {format} (none: any)
+//   PUT    /api/working-decks/{id}/token      the picture of one token it brings
+//   POST   /api/working-decks/details         the cards of {lines} in full, for the .json download
 //   GET    /api/working-decks/{id}            one, with its "changed since" count and the pictures it waits for
 //   PUT    /api/working-decks/{id}/lines      autosave: the whole list, with the revision the page saw
 //   PUT    /api/working-decks/{id}/name       rename; a taken name is refused with the next free one offered
 //   DELETE /api/working-decks/{id}
 //   POST   /api/working-decks/{id}/put        Put in Deck Depot: {update} or a new deck {displayName}
-//   POST   /api/working-decks/check           spec 0275: the deck column's check of {lines}, at once as they change,
+//   POST   /api/working-decks/check           the deck column's check of {lines}, at once as they change,
 //                                             and of the {format} the deck is built for
 //   POST   /api/decks/{deckId}/edit           Edit (own deck) or Edit a copy (shared): the working deck's id
 

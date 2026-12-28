@@ -1,6 +1,6 @@
-// Avatars (owner 2026-10-24).
+// Avatars.
 //
-// The owner's own set of 132 portraits (the second set, owner 2026-10-28), bundled with the app (they are not
+// The owner's own set of 132 portraits (the second set), bundled with the app (they are not
 // card art, so GIT-001 does not apply), and a default for anybody who has
 // not chosen. A player's choice is saved with their account and reaches
 // everybody in the Players list; this module only turns a name

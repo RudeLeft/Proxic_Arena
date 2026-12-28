@@ -5,20 +5,19 @@
 // replaced, handed the frames the worker sent each seat in a Lab game (Lab
 // check-modes.py escalate, cut into castingCardWaits.round.json): Alice casts
 // Collective Brutality (two modes, escalated), aims it at Bob's Grizzly
-// Bears (alone in its line, so in the middle of the table, where the old
-// middle card covered it) and at Bob, and pays with Swamps and a discard.
+// Bears (alone in its line, so in the middle of the table) and at Bob, and pays
+// with Swamps and a discard.
 //
 // The card is at castingStackBox for the target and payment
-//   questions and between them; the aim line starts from it; spec 0091's
-//   step aside still fires for a card under it that is tapped (the Lab
-//   board, with a line of creatures added so one stands under it).
-//   The mode questions come while the board still has the card in the hand
-//   (RUN: no `casting` entry until the modes are chosen), so no big card is
-//   drawn for them, as before.
+//   questions and between them; the aim line starts from it; the step aside
+//   still fires for a card under it that is tapped (the Lab board, with a line
+//   of creatures added so one stands under it). The mode questions come while
+//   the board still has the card in the hand (RUN: no `casting` entry until the
+//   modes are chosen), so no big card is drawn for them, as before.
 // See-through at the new place (a stack entry pointed at under it
-//   fades the card -- since spec 0174, only one the question lets you
-//   choose); a real click on the Bears answers the target question.
-// Spec 0109's short target window ('s case) is beside the
+//   fades the card -- only one the question lets you choose); a real click on
+//   the Bears answers the target question.
+// A short target window is beside the
 //   card, not over it.
 // Bob's view of Alice's cast (and a spectator's): the back, the
 //   flip and the hold are at the same castingStackBox, never the middle; the
@@ -260,7 +259,7 @@ describe("Alice's Collective Brutality, from a Lab game: at the stack spot for t
     expect(String(settle[0]!.frames[0]!.transform)).toContain("translate(0px, 0px)");
   });
 
-  it("spec 0091's step aside still fires for a card under it that is tapped", () => {
+  it("the step aside still fires for a card under it that is tapped", () => {
     const c = open();
     // The Lab board, with a line of Alice's creatures added so the last one
     // (an Elf with a mana ability) stands under the card at the stack spot.
@@ -349,8 +348,7 @@ describe("see-through at the stack spot; a click on the creature the old card co
     expect(entry).not.toBeNull();
     expect(card.dataset["seeThrough"]).toBeUndefined();
     const box = castingStackBox(g, 1, STACK_READ_SCALE);
-    // (E0 0.5) a stack entry the question does not let you choose
-    // no longer fades it (spec 0110 counted every stack card).
+    // A stack entry the question does not let you choose does not fade it.
     expect(entry.dataset["choosable"]).toBeUndefined();
     pointerAt(entry, box.x + box.w / 2, box.y + box.h / 2);
     expect(card.dataset["seeThrough"]).toBeUndefined();
@@ -380,8 +378,8 @@ describe("see-through at the stack spot; a click on the creature the old card co
   });
 });
 
-describe("spec 0109's short target window, beside the card at its new place", () => {
-  it("Victim of Night at Gryff Vanguard (F-0109-A's case): the heading alone, the window not over the card", () => {
+describe("a short target window, beside the card at its new place", () => {
+  it("Victim of Night at Gryff Vanguard: the heading alone, the window not over the card", () => {
     const c = open();
     const a80 = A[80]!["state"] as Rec;
     const victim = {
@@ -441,7 +439,7 @@ describe("Bob's view of Alice's cast, and a spectator's: the same stack spot", (
       expect(back.textContent).not.toContain("Collective Brutality");
       expect(back.querySelector(".gs-cast-picture, .gs-cast-plain")).toBeNull();
       atPlace(back);
-      // It rose to it (spec 0072's Glide), ending there.
+      // It rose to it (the Glide), ending there.
       const rise = played.find((p) => p.el === back);
       expect(rise).toBeDefined();
       const end = /translate\((-?[\d.e-]+)px,\s*(-?[\d.e-]+)px\)/.exec(

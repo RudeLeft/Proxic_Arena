@@ -4,7 +4,7 @@ import net.barnflix.proxic.deck.builder.WhereItCanBePlayed
 import java.sql.ResultSet
 import javax.sql.DataSource
 
-// (P13-04) the exact look-ups stay on the server, from the live
+// The exact look-ups stay on the server, from the live
 // card list: every printing under a card's exact name, and a pasted list's
 // lines. Both as the Windows Deck Builder answers them (its
 // mtgdb/database/queries.py printings_named / get_by_name and mtgdb/deck/io.py

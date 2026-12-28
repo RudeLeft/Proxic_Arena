@@ -19,7 +19,7 @@ round (one stateRevision), what each seat was sent:
              top card, under ANY key (a move, a payment, a play log line, a
              report, or as text in Forge's own wording, "Name (48)", a stack
              entry's description): an id is a live handle on a card in a library
-  known top  spec 0103: the cards a player put on top of its own library in
+  known top  the cards a player put on top of its own library in
              its own order (`knownTop`) reach that player alone -- never the
              other seat, never the public view (seat 0) -- every one its own
              card, `known`, under a stand-in id ("known:SEAT:I", never a
@@ -33,24 +33,24 @@ round (one stateRevision), what each seat was sent:
              in the snapshot's own anonymous shape: "Face-down", "unknown");
              the gathered reports are each their own (distinct keys), oldest
              first, all older than the one in full
-  table link spec 0103, items 1-2 (owner option A, 2026-11-18): a report card
+  table link (the owner's choice) a report card
              may carry `table`, the id of that card on the table -- only when
              the same snapshot's own board lists (battlefield, hand,
              otherHands, casting, graveyard, exile, command, libraryTop) hold
              that card, and never on a card hidden from the reader; any other
              card id in a report's cards is still a leak
-  reasons    spec 0104: a question's `arrange.why` (why each card shown with
+  reasons    a question's `arrange.why` (why each card shown with
              it cannot be chosen: "mana value 1") names only cards in that
              question's own `looking`, each another seat's card the asked
              seat was shown (its last board's otherHands, seen, or Forge's delayed
              reveal in the prompt); no board, for any seat, carries such
              reasons (they travel with the question, to the chooser alone)
-  rests      spec 0105: a stack entry's `rest` (the top of the stack resting,
+  rests      a stack entry's `rest` (the top of the stack resting,
              nobody able to answer it) is {ms, arriveMs} and nothing else --
              no card, no reason, no seat -- only on the top entry, and every
              seat's board of that round carries the same rest on the same
              entry (it does not vary with what any player holds, HID-005)
-  trample    spec 0107: a kept trample split's report ("... trampled over.")
+  trample    a kept trample split's report ("... trampled over.")
              reaches the defending player only -- never the seat that chose
              it (its `by`), never the public view (seat 0); "Change split"
              is offered only to the seat whose turn it is, at declare
@@ -101,7 +101,7 @@ def ids_in(node, skip=("libraryTop",)):
             found.add(n)
         elif isinstance(n, str):
             # Forge's own wording names a card by its id as text ("Sensei's
-            # Divining Top (48) - Look at..."): the same handle (2026-11-16).
+            # Divining Top (48) - Look at..."): the same handle.
             found.update(f"card:{m.group(1)}" for m in TEXT_ID.finditer(n))
 
     walk(node)
@@ -387,9 +387,9 @@ def main(paths):
         reasons += n
         problems.extend(f"{path} v{version}: {p}" for p in found)
     print(json.dumps({"library top cards sent": tops, "known top cards sent": known,
-                      "gathered reports": gathered, "report cards": cards, "reasons sent (spec 0104)": reasons,
-                      "rest boards (spec 0105)": rested,
-                      "Change split questions (spec 0107)": len(SPLITS), "kept trample reports (spec 0107)": kept,
+                      "gathered reports": gathered, "report cards": cards, "reasons sent": reasons,
+                      "rest boards": rested,
+                      "Change split questions": len(SPLITS), "kept trample reports": kept,
                       "problems": problems[:40]}, indent=1))
     if problems:
         return 1

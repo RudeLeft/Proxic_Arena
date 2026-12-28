@@ -14,7 +14,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-// (Phase 12 Decision 101 S3c, S3d) one date and time style, the
+// One date and time style, the
 // same on every computer: "Dec 17", "Sun, Dec 20", "4:07 PM".
 describe("the game's one date style", () => {
   const now = new Date(2026, 11, 18, 9, 0);

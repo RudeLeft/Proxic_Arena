@@ -2,10 +2,10 @@
 
 // The owner's choice: the print window
 // against a stand-in server with the canvas's Rakdos Goblins: the red block
-// for Mogg Fanatic's printing with no picture and its pictured printings
-// (Q4 A), Make the PDF off until it is picked, the ticks recounting the pages
-// (Q2 A), the tokens filling the last page (Q3 B), the progress's two steps
-// and the finished PDF (Q5 A), closing the window stopping the job, and a
+// for Mogg Fanatic's printing with no picture and its pictured printings,
+// Make the PDF off until it is picked, the ticks recounting the pages,
+// the tokens filling the last page, the progress's two steps
+// and the finished PDF, closing the window stopping the job, and a
 // Deck Depot pick by someone not the owner used for this PDF only. The sheet
 // itself is counted and made on the server (ProxyPdfTest, ProxyPrintsTest).
 

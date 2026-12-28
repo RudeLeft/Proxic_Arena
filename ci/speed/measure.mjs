@@ -1,6 +1,5 @@
-// Phase 11's measuring kit, run and compared (PHASE_11 "The measuring kit":
-// P11-C1 redraw, P11-D1 wire, P11-E1 loading). Each measure runs three times
-//  into its own folder, then the runs are compared: every number of
+// The speed measuring kit, run and compared (redraw, wire, loading). Each measure
+// runs three times into its own folder, then the runs are compared: every number of
 // every row, its median, and whether each run is within 10% of the median
 // (or a small absolute step: half a render or millisecond, a frame for a
 // page's load times, 256 bytes), which
@@ -36,7 +35,7 @@
 // `redraw` is frontend/tools/measure/redraw.spec.ts (the replayed table and
 // the real game, which also writes the wire numbers); `repaint` is
 // repaint.spec.ts (what one update draws again, from the
-// compositor's layer snapshots, and P11-B2's busy board); `loading` is
+// compositor's layer snapshots, and the busy board); `loading` is
 // loading.spec.ts, once per engine; `timeline` is timeline.spec.ts (four moments, click to both screens, every step timed; the stack must run
 // with PROXIC_TEST_TIMING=true), which also writes DIR/timeline-chart.html,
 // one page per moment (ci/speed/timeline-chart.mjs). DIR defaults to

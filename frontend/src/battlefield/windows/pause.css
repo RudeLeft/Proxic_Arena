@@ -70,7 +70,7 @@
 }
 
 /* The owner's choice: the moves missed while away, in the
-   play log (it was spec 0119's window): a mark above the first of them, in
+   play log: a mark above the first of them, in
    the play log's own looks -- the turn heading's band and gold, the step
    label's small capitals for "While you were away", the log's text below. */
 .gs-log-away {
@@ -135,7 +135,7 @@
 .gs-paused-catching .gs-coin {
   --coin-ring: var(--c-gold);
 }
-/* "Bob is back / The game goes on": green, for a second (Q4 B). */
+/* "Bob is back / The game goes on": green, for a second. */
 .gs-waiting.gs-paused-back {
   margin: 0;
   font: inherit;
@@ -165,7 +165,7 @@
 .gs-paused-mine .gs-waiting-sub {
   color: var(--c-quiet);
 }
-/* A move tried while paused: the act button nudges (canvas "Q1", 5.2 s). */
+/* A move tried while paused: the act button nudges (5.2 s). */
 .gs-paused-nudge {
   animation: gs-paused-nudge var(--t-420) ease-out;
 }

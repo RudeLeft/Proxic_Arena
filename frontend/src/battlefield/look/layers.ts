@@ -6,7 +6,7 @@
 // AGENTS UI-009). The tree is unchanged (direction A): the game screen stays
 // one flat stacking context, no new box on any card.
 //
-//Bottom to top. "Marks on a card" (tabs, counters, badges, seals, pay
+// Bottom to top. "Marks on a card" (tabs, counters, badges, seals, pay
 // ribbons) are part of the card: they follow it and are never a layer here.
 export const LAYER = Object.freeze({
   /** The felt, zones, divider: the background; nothing carries it. */
@@ -53,7 +53,7 @@ export const LAYER = Object.freeze({
   decision: 30000,
   /** Game-state windows: the result, the pause window, the away window. */
   state: 30001,
-  /** The gear menu and the Report button (Phase 9 W-00 rule 5: over wide trays). */
+  /** The gear menu and the Report button (over wide trays). */
   gear: 31000,
   /** The chat and play log: docked `chat`, floating `chat + 1`. On top of every game window
    *  (the owner's choice). */

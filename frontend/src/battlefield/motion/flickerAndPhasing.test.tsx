@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 
-// Spec 0080 -- flicker, phasing, and survivors (F-0080-A..F; owner on the
-// canvas survive-1112: Q1 A blink via exile, Q2 A ghost in place with the
-// report window, Q3 B shield mark, Q4b F1 hex dome with the mark at rest, Q5
-// A a shield absorbs it with a grey "0"). The real Board, handed one board
+// Flicker, phasing, and survivors. The owner's choices of look: a blink
+// goes by way of exile; a phased-out card is a ghost in place, with the
+// report window; a shield mark; a hex dome with the mark at rest; a shield
+// absorbs a hit with a grey "0". The real Board, handed one board
 // and then the next, as the game screen hands them; and fromSnapshot, from
 // the snapshots the worker sends.
 
@@ -557,7 +557,7 @@ describe("a click hurries it; reduce motion keeps the marks; marks never cover t
 
   it("every square fits between the bottom bar and the name bar, clear of the state word", () => {
     const room = { pile: false, mana: false, state: true, zzz: false, zone: false };
-    // Tapped, a counter and a square: spec 0178's one column holds them, one
+    // Tapped, a counter and a square: the marks' one column holds them, one
     // each side of the strip; a third piece does not fit (it folds).
     const placed = placeBadges([0.15, MARK_H], room);
     expect(placed).not.toBeNull();

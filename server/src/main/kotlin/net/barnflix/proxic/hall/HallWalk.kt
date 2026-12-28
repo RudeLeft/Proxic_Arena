@@ -5,16 +5,14 @@ import java.time.YearMonth
 import java.time.ZoneId
 import java.util.UUID
 
-// The Hall's one walk over the finished games (Phase 11 limits,
-// "one pass").
+// The Hall's one walk over the finished games.
 //
 // Everything the Hall works out game by game is worked out here, in one pass
 // over the games oldest first, with per-player running counts: each season's
 // table as it was played (the gains Latest shows, the past seasons' places,
 // this season's board), the all-time table, the badges and the records.
-// Never one filter over all games per player or per month (that was the
-// cost in Highlights.badges and in Latest's and Past seasons' month filters,
-// and they are gone).
+// Never one filter over all games per player or per month: that costs more
+// with every game kept.
 
 class HallWalk(
     games: List<HallGame>,
@@ -182,7 +180,7 @@ class Run(
 
 /**
  * Each player's running counts, game by game, and the badges they earn.
- * Spec 0134's rule: a game ended by a concession earns nothing; in a run
+ * The owner's rule: a game ended by a concession earns nothing; in a run
  * (On Fire, the longest streak, Nemesis) a conceded win is passed over and
  * a conceded loss ends it, as a loss.
  */
@@ -320,7 +318,7 @@ class PlayerCounts(
         }
     }
 
-    /** On Fire's run and the longest streak (spec 0134's rule for concessions). */
+    /** On Fire's run and the longest streak (concessions as [PlayerCounts] says). */
     private fun runOf(
         game: HallGame,
         who: UUID,
@@ -351,7 +349,7 @@ class PlayerCounts(
         const val IRON_MAN = 5
         const val NEMESIS = 5
 
-        // Spec 0141.
+        // What each of these badges asks for.
         const val HAT_TRICK = 3
         const val OLD_RIVALS = 25
         const val GRAND_SLAM = 5

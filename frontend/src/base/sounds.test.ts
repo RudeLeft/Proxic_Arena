@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Spec 0050 — the Sounds switch (the tab title's count: tabTitle.test.ts).
+// The Sounds switch (the tab title's count: tabTitle.test.ts).
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { setSoundsOn, soundsOn } from "./sounds";

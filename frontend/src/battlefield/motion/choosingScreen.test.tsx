@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
 
-// Spec 0176 (the rest; the owner's choice) on the
+// The owner's choice: how choosing answers a click and a key, on the
 // real game screen (its socket replaced, handed the questions the worker
 // sends; harness as choosingLook's).
 //
-// a wrong click: the card shakes, then the game's reason at it; the
-//           picks so far are kept and nothing is answered.
-// a chosen target clicked again sends its take-back.
-// Enter presses the window's gold button, Esc its decline or the
-//           act button's Cancel; no number keys.
-// a "may" asked once, as it resolves, named for the effect.
-// attackers selected wear the gem, keeping combat's own ring.
+// - a wrong click: the card shakes, then the game's reason at it; the
+//   picks so far are kept and nothing is answered.
+// - a chosen target clicked again sends its take-back.
+// - Enter presses the window's gold button, Esc its decline or the
+//   act button's Cancel; no number keys.
+// - a "may" asked once, as it resolves, named for the effect.
+// - attackers selected wear the gem, keeping combat's own ring.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -340,7 +340,7 @@ describe("Enter and Esc, no number keys", () => {
   });
 });
 
-describe('F-0176-C · Esc presses every window\'s "no" (owner, 2026-12-26, Canvas 74 section 14)', () => {
+describe('Esc presses every window\'s "no"', () => {
   const escape = () => fireEvent.keyDown(document.body, { key: "Escape", code: "Escape" });
   const said = (c: HTMLElement) =>
     [...c.querySelectorAll(".gs-win .gs-win-btn")].map((b) => b.textContent);
@@ -378,7 +378,7 @@ describe('F-0176-C · Esc presses every window\'s "no" (owner, 2026-12-26, Canva
   });
 });
 
-describe('F-0176-D · a "may" is asked once, as it resolves, named for the effect (Decision 53)', () => {
+describe('a "may" is asked once, as it resolves, named for the effect', () => {
   it("Boggart Shenanigans resolving: Deal 1 damage / Don't deal 1 damage, Esc declines, Enter deals", () => {
     const c = open();
     send(board());

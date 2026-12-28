@@ -1,6 +1,5 @@
-// Spec 0182 (Phase 12 Standard 6 step (b); the owner's choice) -- given
-// abilities and the size on the card, in a real game page on the real
-// server (TEST-003):
+// Given abilities and the size on the card (the owner's choice), in a real game
+// page on the real server (TEST-003):
 //
 //  - a given sigil wears the plain "+" corner; its note says where it came
 //    from ("From Rancor, while attached.");
@@ -41,7 +40,7 @@ async function point(page: Page, el: ReturnType<Page["locator"]>) {
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
 }
 
-test("0182: the + corner, pointing lights the source, 7/5 in orange and its cleanup, words and defense", async ({
+test("the + corner, pointing lights the source, 7/5 in orange and its cleanup, words and defense", async ({
   browser,
 }) => {
   test.setTimeout(240_000);

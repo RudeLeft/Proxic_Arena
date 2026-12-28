@@ -1,8 +1,7 @@
-/* The Report button and the form it opens (canvas
-   https://claude.ai/artifact/Wmfu4cPwY6yH3Qr73buB8D). */
+/* The Report button and the form it opens. */
 
 /* The header's Report is a small "second" button of the page family
-   (.pa-btn, spec 0132); the game's coin keeps its own look. */
+   (.pa-btn); the game's coin keeps its own look. */
 .pa-report-button:disabled {
   cursor: progress;
 }
@@ -287,7 +286,7 @@
 /* The owner's choice: on the game screen the
    Report dialog is one of the game's windows: the green window family, and
    the game's button set (the main button gold, the others outlined gold).
-   Other pages keep the page style (spec 0132). */
+   Other pages keep the page style. */
 .gs-screen .pa-report,
 .gs-screen .pa-report-sent {
   border: 1px solid var(--c-window-edge);

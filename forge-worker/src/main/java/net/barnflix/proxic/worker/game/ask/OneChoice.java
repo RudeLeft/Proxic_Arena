@@ -26,7 +26,7 @@ public final class OneChoice {
     }
 
     /**
-     * Which replacement applies first — §6.105, AGENTS FORGE-RULE.
+     * Which replacement applies first (AGENTS FORGE-RULE).
      *
      * When two effects both want to change the same event, the
      * affected player picks the order. It is MANDATORY: the game
@@ -160,7 +160,7 @@ public final class OneChoice {
     }
 
     /**
-     * Which KIND of counter §6.50, FORGE-RULE.
+     * Which KIND of counter (AGENTS FORGE-RULE).
      *
      * Reached by cards that put, move or remove a counter without
      * naming which one, and it is a real decision with real
@@ -180,10 +180,9 @@ public final class OneChoice {
      * because it is the only thing that says WHY the choice is
      * being made.
      *
-     * The survey found this one. Three decks drove 1,814 decisions
-     * and reached exactly one unimplemented kind, this — Legion
+     * It is easily reached: Legion
      * Warboss's mentor trigger on a creature already carrying
-     * counters.
+     * counters asks it.
      */
     public forge.game.card.CounterType chooseCounterType(
             List<forge.game.card.CounterType> options,
@@ -238,7 +237,7 @@ public final class OneChoice {
      * Which of several static abilities applies -- a port of Forge's
      * own human controller: one, or a cost reduction (Thoughtcast's
      * affinity), needs no question and takes the first; otherwise the
-     * player chooses. Was a loud stub: Thoughtcast stopped the match.
+     * player chooses.
      */
     public forge.game.staticability.StaticAbility chooseSingleStaticAbility(
             java.util.List<forge.game.staticability.StaticAbility> possible) {
@@ -275,8 +274,7 @@ public final class OneChoice {
      * `num` abilities out of several, all different -- Mind Bend's
      * "a colour word or a basic land type", Forge's GenericChoice. A
      * port of Forge's human controller (exactly `num`), asked one at a
-     * time. Was a loud stub: Mind Bend stopped the match (found
-     * 2026-10-20).
+     * time.
      */
     public java.util.List<SpellAbility> chooseSpellAbilitiesForEffect(
             java.util.List<SpellAbility> spells, SpellAbility sa, String title, int num,
@@ -454,7 +452,7 @@ public final class OneChoice {
      * decision travels to ONE seat: the frame carries
      * authorisedSeat and the server sends every other participant
      * a bare "cleared" with no options on it (MatchDecisionsTest
-     * asserts exactly that). §6.42's rule is kept the same way the
+     * asserts exactly that). Hidden information is kept the same way the
      * snapshots keep it — by what is put on the wire, not by what
      * a page chooses to draw.
      */
@@ -480,17 +478,17 @@ public final class OneChoice {
      * [zones] Sideboard), Mountain Mover's trigger, Wizened Arbiter's
      * "reveal a white card you own from outside the game" (a choice from
      * ChoiceZone Sideboard). The player is told why, in the standard report
-     * window, about their own card (the owner's choice: "say why"; spec 0124's
-     * ante report is the same kind of report). Nothing in the game changes:
+     * window, about their own card (the owner's choice: "say why").
+     * Nothing in the game changes:
      * the engine resolves the card exactly as before. Only when the offer is
      * empty -- a learn (Lesson or
      * discard, Player#learnLesson) that offers hand cards is not this.
      */
     void foundNothingOutside(
             SpellAbility sa, java.util.Collection<forge.game.zone.ZoneType> zones, java.util.Collection<?> offered) {
-        // The owner's choice: a deck may have a sideboard now:
+        // The owner's choice: a deck may have a sideboard:
         // an empty offer from one says no card in it fits (GameHost#foundNothing
-        // picks the words); a deck with none keeps spec 0214's sentence.
+        // picks the words); a deck with none says it has no sideboard.
         if (sa == null || offered == null || !offered.isEmpty() || zones == null
                 || !zones.contains(forge.game.zone.ZoneType.Sideboard)) {
             return;
@@ -529,8 +527,8 @@ public final class OneChoice {
      *
      * An empty list is no choice, as in Forge's own human
      * controller. Forge's other short-circuit -- a single candidate
-     * you are REQUIRED to pick, taken without asking -- is not ported
-     * : it is asked like any other choice, except
+     * you are REQUIRED to pick, taken without asking -- is not ported:
+     * it is asked like any other choice, except
      * Forge's "Chooser:" step offering this player alone (see
      * chooseOne) and a token's only defender (onlyDefenderForAToken).
      *
@@ -590,7 +588,7 @@ public final class OneChoice {
         }
         java.util.List<T> candidates = new java.util.ArrayList<>();
         optionList.forEach(candidates::add);
-        // (Gate 9 G9-B2-D02) the engine's source chooser
+        // The engine's source chooser
         // (ChooseSourceEffect: Harm's Way, the Circles of Protection) puts its
         // list's section headings in as fake cards ("--PERMANENTS:--"), which
         // it never accepts as an answer (it asks again). They are never
@@ -722,8 +720,8 @@ public final class OneChoice {
      * A required choice whose one candidate is a target this
      * very ability already holds (the player clicked it for "Attach to a
      * creature you control"; Forge's AttachEffect then asks over its own
-     * targets): answered by that click. Anything else is asked as before
-     * : a choice from a hand, an edict, an optional one, a
+     * targets): answered by that click. Anything else is asked as before:
+     * a choice from a hand, an edict, an optional one, a
      * candidate the ability did not target.
      */
     static boolean answeredByTheTargetClick(SpellAbility sa, java.util.List<?> candidates, boolean isOptional) {

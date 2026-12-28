@@ -12,7 +12,7 @@ export function kindOf(card: LayoutCard): Kind {
 }
 
 /**
- * (owner 2026-12-04, "Tokens by the lands") the order in which a
+ * ("Tokens by the lands") the order in which a
  * side's other (noncreature) permanents reach the land row's right end, from
  * the lands outward: 0 tokens (Treasure, Food, Clue...), 1 the other
  * noncreature artifacts and enchantments (an uncrewed Vehicle, a face-down
@@ -108,8 +108,8 @@ function identity(card: LayoutCard): string {
 /**
  * Which stack a card belongs to, or null for a card that stands alone.
  *
- * (owner 2026-10-29, replacing §7.58 / §7.52a L5 / L8's "basic
- * lands and tokens only") any identical cards stack -- `identity` says
+ * The owner's choice: any identical cards stack, not only basic lands and
+ * tokens -- `identity` says
  * what identical means. Alone: a face-down card, anything with an
  * attachment or attached, and a blocker that faces no attacker.
  *

@@ -5,21 +5,16 @@ import net.barnflix.proxic.base.hiddenAccount
 import org.slf4j.Logger
 import java.util.UUID
 
-// Security-relevant authentication events.
-//
-// Deferred at the Phase 3 gate and carried through Phases 4 and 5.
-// What was there instead: two lines about WebSockets opening and
-// closing, and nothing at all about signing in, signing out,
-// changing a password, or an administrator disabling an account.
+// Security-relevant authentication events: signing in and out, changing a
+// password, an administrator disabling an account.
 //
 // The point of these is the question you cannot answer afterwards.
 // "Did somebody sign in as RudeLeft at 3am?" has no answer without
 // a record, and the moment you want the answer is the moment it is
 // too late to start keeping one.
 //
-// WHAT IS NEVER WRITTEN HERE — §3.95, and this is the whole reason
-// the events go through one function rather than being scattered as
-// log calls:
+// WHAT IS NEVER WRITTEN HERE, and this is the whole reason the events go
+// through one function rather than being scattered as log calls:
 //
 //   password        not even its length
 //   session token   the raw one; the id is fine, the token is not
@@ -31,7 +26,7 @@ import java.util.UUID
 // and `AuthEventsTest` asserts the chokepoint holds.
 
 /**
- * The events §3.94 names, plus the ones Phases 4 and 5 added.
+ * Every authentication event that is recorded.
  *
  * An enum rather than free text: a log you intend to search needs
  * stable tokens, and "login failed" / "failed login" / "LOGIN_FAIL"
@@ -59,10 +54,10 @@ enum class AuthEvent {
 /**
  * Write one event.
  *
- * [account] is the email that was used or tried, and
- * spec 0246 writes it hidden ([hiddenAccount], "p***@example.com"):
- * enough to see one account being tried again and again. The whole
- * address is on Admin → Sign-ins, with where it came from.
+ * [account] is the email that was used or tried, and is written hidden
+ * ([hiddenAccount], "p***@example.com"): enough to see one account being
+ * tried again and again. The whole address is on Admin → Sign-ins, with
+ * where it came from.
  *
  * [userId] and [sessionId] are null where they are not known, which
  * is the honest state for a failed login: there may be no such user
@@ -99,7 +94,7 @@ fun Logger.authEvent(
     }
 }
 
-/** Did it work? §3.95 asks for a result alongside the event. */
+/** Did it work? Every event is written with its result. */
 enum class AuthResult {
     SUCCESS,
     FAILURE,

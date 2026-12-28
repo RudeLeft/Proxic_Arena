@@ -1,4 +1,4 @@
-// Phase 11 P11-D0, "where the time goes, end to end": one moment's
+// Where the time goes, end to end: one moment's
 // timeline, from a player's click to both screens showing the result,
 // every step timed. Pure functions over what the probes collected; the
 // spec (timeline.spec.ts) gathers it and writes the rows.
@@ -99,7 +99,7 @@ export const SLICES = [
   [
     "paced",
     "paced",
-    "deliberate waits so the eye can follow: the stack's rest (spec 0105) and a passed step's pause (spec 0061)",
+    "deliberate waits so the eye can follow: the stack's rest and a passed step's pause",
   ],
   ["prep", "worker", "a board round's shared work (damage, moves, hidden zones, the public log)"],
   ["view", "board", "each seat's view of the game, asked of Forge (ViewerSnapshot)"],

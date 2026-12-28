@@ -3,8 +3,7 @@
 // Every notice is the same card, top right: a coloured edge, a label, a
 // title, one line saying what can be done next, and its buttons. Gold for
 // invitations and rooms, red for problems, blue for the connection and new
-// versions (grey was the game's own messages, removed with spec 0124's
-// Q4; its tone went 2026-12-06). Newest on top, three at a
+// versions. Newest on top, three at a
 // time, the rest named under them ("Waiting: A · B"); nothing replaces anything. News
 // fades; questions and problems stay until answered or closed.
 
@@ -80,7 +79,7 @@ export function inArrival(list: readonly Notice[], seen: Map<string, number>): N
   return [...list].sort((a, b) => (seen.get(a.key) ?? 0) - (seen.get(b.key) ?? 0));
 }
 
-// --- the words (spec 0050's table) ---------------------------------------------------
+// --- the words -----------------------------------------------------------------------
 
 /** A lobby event that is news: said once, then fading. */
 export interface NewsItem {
@@ -105,7 +104,7 @@ export function newsOf({ kind, text }: LobbyNews): NewsItem {
         title,
         line: "You can ask again, or open your own room.",
       };
-    // Spec 0114 W2-156: told to the host, who did not ask -- nothing to ask again.
+    // Told to the host, who did not ask -- nothing to ask again.
     case "takenBack":
       return { label: "Request to Join", title };
     // Renamed by an administrator: the one sentence.
@@ -156,7 +155,7 @@ export function lobbyNoticeOf(
 }
 
 /**
- * Spec 0114 W2-081 -- the line under "Your Deck Needs Attention", from the
+ * The line under "Your Deck Needs Attention", from the
  * problem's code (the server's codes, room/MatchSetupService.kt and
  * room/MatchPreflight.kt's DeckVerdict). A deck's own rule problem (too
  * few cards, too many copies, a card that can't be played) names the
@@ -218,8 +217,7 @@ export function updateWaitingNotice(): Notice {
 }
 
 /**
- * The card, on every page while the update waits (spec 0056
- * showed it only in a game). It goes when the hold ends: the server says
+ * The card, on every page while the update waits. It goes when the hold ends: the server says
  * UPDATE_WAITING off, or a restarted server says it on connect.
  */
 export function updateNoticeFor(updateWaiting: boolean): Notice | null {

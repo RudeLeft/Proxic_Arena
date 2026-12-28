@@ -2,7 +2,7 @@
 //
 // Playwright's own --shard splits by test count in file order, and the game
 // specs sit together alphabetically, so one machine got every real game
-// (~24 min) while another was done in under one (2026-11-05). This deals
+// (~24 min) while another was done in under one. This deals
 // whole files by their measured time instead, longest first, each to the
 // machine with the least so far.
 //

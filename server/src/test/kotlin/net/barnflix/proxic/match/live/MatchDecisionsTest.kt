@@ -18,12 +18,11 @@ import kotlin.test.assertTrue
 /**
  * Who is told what
  *
- * §6.38's four lines are the whole subject of this class, and the
- * last of them is the one a real game caught: "viewer receiving
- * private decision data". The first build told the new holder and
- * nobody else, so the PREVIOUS holder kept a prompt on screen for
- * a question that no longer existed. Both players appeared to
- * have priority at once, which cannot happen in Magic.
+ * A question goes to the one user who may answer it, and everybody else is
+ * told nothing is asked of them. Tell only the new holder, and the PREVIOUS
+ * holder keeps a prompt on screen for a question that no longer exists:
+ * both players appear to have priority at once, which cannot happen in
+ * Magic.
  */
 class MatchDecisionsTest {
     private val alice = UUID.randomUUID()

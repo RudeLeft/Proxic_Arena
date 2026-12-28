@@ -101,7 +101,7 @@ export function playResolved(
 
   for (const { s, box } of before.stack) {
     if (stillThere.has(s.id) || (s.card && merged.has(s.card))) continue;
-    // A-17: an Aura resolving onto its creature is chained into its tab.
+    // An Aura resolving onto its creature is chained into its tab.
     const ontoTab = s.card ? tabs.get(s.card) : undefined;
     if (s.card && ontoTab && !before.tabs.has(s.card)) {
       chains.push({
@@ -127,7 +127,7 @@ export function playResolved(
     if (s.card && now.has(s.card)) continue;
     const side = s.seat === undefined || s.seat === viewerSeat ? "viewer" : "opponent";
     const centreBox = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
-    // A-14: a spell sent back -- onto a library (Memory Lapse), into the
+    // A spell sent back -- onto a library (Memory Lapse), into the
     // other player's hidden hand -- did not resolve: no spark, no glow
     // first; it lifts off the stack and glides there, turning face down.
     const ret = s.card ? returns?.get(s.card) : undefined;

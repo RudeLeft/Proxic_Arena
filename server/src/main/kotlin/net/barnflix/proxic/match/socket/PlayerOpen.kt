@@ -12,9 +12,9 @@ import net.barnflix.proxic.match.worker.MatchTiming
 import net.barnflix.proxic.web.Limits
 import java.util.UUID
 
-// A player's game connection §6.110-§6.112, specs 0119 and 0120.
-// Split from MatchSocket.kt when two addresses came to run it:
-// the id route there, and `/ws/matches/current` (EarlyMatchSockets.kt).
+// A player's game connection. Split from MatchSocket.kt because two
+// addresses run it: the id route there, and `/ws/matches/current`
+// (EarlyMatchSockets.kt).
 
 /**
  * One player's connection to a game they are seated in, as the
@@ -31,8 +31,8 @@ internal data class PlayerOpen(
 )
 
 /**
- * A player's game connection, from the pings to the last close: the hello,
- * the board, the question, then every message the page sends (spec 0119's queue and catch-up, spec 0120's seat links).
+ * A player's game connection, from the pings to the last close: the hello, the board, the question, then every message
+ * the page sends (with its queue, its catch-up and its seat links).
  */
 internal suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.player(
     open: PlayerOpen,

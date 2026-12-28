@@ -1,4 +1,4 @@
-// Confirm your new email (the owner's choice) (owner 2026-12-05).
+// Confirm your new email (the owner's choice).
 //
 // The page the "Confirm your new email" message opens (/confirm-email#<code>).
 // A player's new address takes effect only here, so a typo on the Account

@@ -10,11 +10,11 @@ import java.util.UUID
 // another. "Burn" and "burn " are the same name to a person reading a
 // list, so the comparison ignores case and surrounding spaces.
 //
-// Not a database constraint, deliberately: §7.65 leaves any duplicates
-// that already exist as they are, and a unique index cannot be added
-// over rows that break it. The check runs inside the writing
-// transaction under a per-owner lock instead, so two imports racing
-// each other cannot both take the same name.
+// Not a database constraint, deliberately: duplicates that already exist
+// are left as they are, and a unique index cannot be added over rows that
+// break it. The check runs inside the writing transaction under a per-owner
+// lock instead, so two imports racing each other cannot both take the same
+// name.
 
 object DeckNames {
     /** Long enough for any real deck name, short enough for a list row. */

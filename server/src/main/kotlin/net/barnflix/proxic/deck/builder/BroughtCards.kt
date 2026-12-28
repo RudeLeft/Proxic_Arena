@@ -31,7 +31,8 @@ data class Brought(
 internal object BroughtCards {
     private val JSON = Json { ignoreUnknownKeys = true }
 
-    /** What the cards of [rows] (the deck's lines, in order) bring, read through [cards]; [picks]: spec 0294. */
+    /** What [rows] (the deck's lines, in order) bring, read through [cards]; [picks]: the chosen token
+     * pictures. */
     fun of(
         rows: List<CheckRow>,
         cards: CheckCards,

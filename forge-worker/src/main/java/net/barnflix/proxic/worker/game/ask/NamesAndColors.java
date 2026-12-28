@@ -62,8 +62,7 @@ final class NamesAndColors {
      * One card face out of a list Forge supplies -- which dungeon to
      * venture into (White Plume Adventurer takes the initiative, so
      * Forge offers the Undercity alone). A port of Forge's human
-     * controller; one face is not a question. Was a loud stub: taking
-     * the initiative stopped the match (found 2026-10-20).
+     * controller; one face is not a question.
      */
     public forge.card.ICardFace chooseSingleCardFace(
             SpellAbility sa, java.util.List<forge.card.ICardFace> faces, String message) {
@@ -95,7 +94,7 @@ final class NamesAndColors {
     /**
      * "Your choice of deathtouch or lifelink" -- Alchemist's Gift and the
      * other KWChoice pumps. A port of Forge's human controller: one answer
-     * per keyword; a lone option needs no question. Was a loud stub.
+     * per keyword; a lone option needs no question.
      */
     public String chooseKeywordForPump(List<String> options, SpellAbility sa, String prompt,
             forge.game.card.Card tgtCard) {
@@ -112,7 +111,6 @@ final class NamesAndColors {
      * Which door of a Room -- Keys to the House and Ghostly Dancers' "lock
      * or unlock a door". A port of Forge's human controller: one answer per
      * door, saying whether it is locked now; a lone door needs no question.
-     * Was a loud stub.
      */
     public forge.game.card.CardState chooseSingleCardState(SpellAbility sa, List<forge.game.card.CardState> states,
             String message, java.util.Map<String, Object> params) {
@@ -135,7 +133,7 @@ final class NamesAndColors {
 
     // ---- values that are not game objects ------------------------------
     //
-    // PHASE_06 §6.105, P6-AG/AH/AI. Everything above chooses a
+    // Everything above chooses a
     // THING on the board; these choose a word. Pithing Needle names
     // a card that may not be in the game at all, Adaptive Automaton
     // names a creature type, Mind Bend names a colour.
@@ -144,9 +142,8 @@ final class NamesAndColors {
     // (see announceRequirements): one option per value, with the
     // value in the id (a whole-pool card name is the exception: its
     // id is its place in the list, name:N). Nothing here invents the list — Forge says
-    // which types and which colours are allowed, which is the whole
-    // of P6-AH's "authoritative allowed values rather than a
-    // hand-maintained frontend rules list".
+    // which types and which colours are allowed: its authoritative values
+    // rather than a hand-maintained frontend rules list.
 
     /**
      * Name a type — creature, land, artifact, whatever Forge asks.
@@ -420,7 +417,7 @@ final class NamesAndColors {
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
         for (String value : values) {
             // The value IS the id. These are not game objects, so
-            // there is no object id to carry (§6.46 types it all
+            // there is no object id to carry (the protocol types it all
             // the same way regardless).
             labels.put("value:" + value, value);
         }

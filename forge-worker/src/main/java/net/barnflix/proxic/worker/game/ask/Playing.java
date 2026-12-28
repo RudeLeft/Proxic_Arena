@@ -31,7 +31,7 @@ final class Playing {
     /**
      * Far more than a real game needs, far less than forever.
      *
-     * §6.191 measured ~240 priority windows in a twelve-turn game.
+     * Measured: ~240 priority windows in a twelve-turn game.
      * A deck-out game is ~60 turns, so a few thousand is generous;
      * 50,000 means something is wrong rather than long.
      */
@@ -52,7 +52,7 @@ final class Playing {
         // constructed, started, past mulligans and asking a player
         // what they want to do — which is as alive as a game gets.
         //
-        // Signalled on the FIRST window only. §6.191 measured ~240
+        // Signalled on the FIRST window only. Measured: ~240
         // of these in a twelve-turn game, so anything done here
         // unconditionally is done 240 times.
         if (seat.priorityWindows.incrementAndGet() == 1) {
@@ -60,7 +60,7 @@ final class Playing {
         }
         // THE WORKER'S OWN LOOP GUARD.
         //
-        // Phase 0A added that section because Forge's safety valve
+        // It is needed because Forge's safety valve
         // is AI-only: PhaseHandler's priority loop ends with
         //
         //     } while (loopCount < 999 || !pPlayerPriority.getController().isAI());
@@ -85,7 +85,7 @@ final class Playing {
         // CostPartMana.canPay returns true unconditionally, with
         // the comment "this should probably be checked at some
         // point" -- and writing one here would mean deciding what
-        // a board can pay, which is §6.50's second rules engine
+        // a board can pay, which is a second rules engine
         // and would hide legal plays the moment anything reduces
         // a cost.
         //
@@ -98,8 +98,7 @@ final class Playing {
         // Measured: without this, a Staggershock offered on turn
         // one with no lands was chosen, targeted and cancelled
         // 50,000 times -- Forge's own loop guard is AI-only, so
-        // it re-offered for ever. The counters named it exactly
-        // as §6.189 predicted: chooseSpellAbilityToPlay=50000
+        // it re-offered for ever: chooseSpellAbilityToPlay=50000
         // against chooseTargetsFor=50000, with mana payment never
         // reached at all.
         String signature = stateSignature();
@@ -180,7 +179,7 @@ final class Playing {
                 // stack-instance ids share a number space and a bare
                 // integer cannot say which it means. The index keeps
                 // two abilities of ONE card distinct, which is
-                // §6.51's invariant: an object can expose zero, one
+                // the rule here: an object can expose zero, one
                 // or several actions.
                 // The ability's own id, Forge's: one action keeps one id
                 // across questions, and two never share one. A position in
@@ -270,7 +269,7 @@ final class Playing {
         });
         seat.host.questionFacts.offerUses(uses);
 
-        // B7 (owner 2026-10-21) -- a card in hand with nothing offered:
+        // The owner's choice: a card in hand with nothing offered:
         // why, read off Forge's facts, for when the player clicks it.
         java.util.Set<Integer> offeredCards = new java.util.HashSet<>();
         for (SpellAbility sa : byId.values()) {
@@ -349,7 +348,7 @@ final class Playing {
             // be played: its steps then move where the player can see them
             // (a short pause at each). Said on the act
             // button (the boards carry it, PriorityStops#passingFor), never
-            // as a grey notice. (Q1 "Every step") re-checked at
+            // as a grey notice. Re-checked at
             // each such point; the boards are sent whenever it changed (on,
             // a fresh reason, or gone: something to play that is not a stop).
             if (seat.host.stops().passedTurn(seat.actedForSeat, player, player.getGame(),
@@ -375,7 +374,7 @@ final class Playing {
             seat.host.holdThePass();
             return null;
         }
-        // (Q1 "Every step") asked: something to play, so this
+        // Asked: something to play, so this
         // seat's turn is no longer passed for it. The boards the question
         // brings (publishDecision) say so; nothing else about it changes.
         seat.host.stops().asked(seat.actedForSeat);
@@ -447,18 +446,15 @@ final class Playing {
      * Actually play what the player chose
      *
      * `chooseSpellAbilityToPlay` only NAMES an ability; Forge then
-     * calls this to play it, and until now the adapter refused
-     * loudly here. That is why a real game stopped the moment
-     * somebody did anything: picking was implemented and doing
-     * was not.
+     * calls this to play it, so refusing here would stop a real game
+     * the moment somebody did anything.
      *
      * FORGE'S OWN HUMAN PATH, deliberately, and not the AI one.
      * `PlayerControllerAi.playChosenSpellAbility` resolves lands
      * directly and hands everything else to
      * `ComputerUtil.handlePlayingSpellAbility`, which CHOOSES
      * TARGETS for the player. That is the engine inventing
-     * answers, which is what §6.105 forbids and what Phase 0A
-     * called a second rules engine.
+     * answers, which is forbidden: that would be a second rules engine.
      *
      * This path instead calls back into this controller for
      * every sub-decision -- targets, modes, costs, mana -- so
@@ -505,13 +501,13 @@ final class Playing {
      * WHICH ability of this card
      *
      * Forge asks this while playing something, when the object
-     * the player pointed at can do more than one thing. §6.51's
-     * invariant is exactly that: an object may expose zero, one
+     * the player pointed at can do more than one thing: an
+     * object may expose zero, one
      * or several actions.
      *
      * Zero is nothing to play, and one is not a choice -- it is
      * the only thing Forge offers, and returning it is not
-     * "choose the first option" in §6.105's sense, which forbids
+     * "choose the first option", which is forbidden:
      * picking one of SEVERAL to avoid asking. Several is a real
      * decision and goes to the player through the gate like any
      * other.
@@ -523,7 +519,7 @@ final class Playing {
         if (abilities == null || abilities.isEmpty()) {
             return null;
         }
-        // (owner 2026-11-19, "Ask her too") one exception: a free
+        // One exception (the owner's choice): a free
         // cast (Forge's Play effect: cascade, "you may cast it without paying")
         // of an adventure card asks for the half even when only one can be
         // cast. Everywhere else one ability is the card the player clicked.

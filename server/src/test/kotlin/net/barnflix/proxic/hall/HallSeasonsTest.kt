@@ -11,9 +11,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * The Belt's clock is three days, and a season is two
- * months from December 2026; the Hall's kept walk is
- * worked out again when a two-month season ends (Phase 11 limits).
+ * The Belt's clock is three days, and a season is two months from December
+ * 2026; the Hall's kept walk is worked out again when a two-month season
+ * ends.
  */
 class HallSeasonsTest {
     private val ids = HashMap<String, UUID>()
@@ -108,7 +108,7 @@ class HallSeasonsTest {
     // --- The three days count from 4 December 2026 -----------------
 
     @Test
-    fun `Amendment 1 when the Belt falls due -- seven days before the switch, never past three days after it`() {
+    fun `when the Belt falls due -- seven days before the switch, never past three days after it`() {
         assertEquals(Instant.parse("2026-12-04T00:00:00Z"), Belt.THREE_DAYS_FROM)
 
         fun due(active: String) = Belt.dueAt(Instant.parse(active)).toString()
@@ -121,7 +121,7 @@ class HallSeasonsTest {
     }
 
     @Test
-    fun `Amendment 1 a holder idle five days in November keeps the Belt, as with seven days`() {
+    fun `a holder idle five days in November keeps the Belt, as with seven days`() {
         val taken = Instant.parse("2026-11-10T20:00:00Z")
         val played =
             listOf(game("RudeLeft", "Ash", taken)) +
@@ -132,7 +132,7 @@ class HallSeasonsTest {
     }
 
     @Test
-    fun `Amendment 1 a holder last active on 2 December must play by 7 December, not the 9th`() {
+    fun `a holder last active on 2 December must play by 7 December, not the 9th`() {
         val taken = Instant.parse("2026-12-02T00:00:00Z")
         val played =
             listOf(game("Pat", "Ash", taken)) +
@@ -167,7 +167,7 @@ class HallSeasonsTest {
         )
 
     @Test
-    fun `Amendment 1 the Belt's history before the switch is the seven-day rule's, reigns, records and badges`() {
+    fun `the Belt's history before the switch is the seven-day rule's, reigns, records and badges`() {
         val games = history()
         val seasons = Seasons(games, ZoneOffset.UTC)
         val now = Instant.parse("2026-12-03T23:00:00Z")
@@ -299,7 +299,7 @@ class HallSeasonsTest {
         assertTrue("speed-demon" in pat.badges.map { it.key }, "a December turn-four win is this season's")
     }
 
-    // --- Phase 11 limits: the kept walk and the season's end ---------------------
+    // --- the kept walk and the season's end --------------------------------------
 
     @Test
     fun `the kept walk holds until the two-month season ends, not the end of December`() {

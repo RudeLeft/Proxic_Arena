@@ -36,10 +36,10 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * Spec 0154 on the Admin page, through the real server, started from a
- * database as a live server held it before V045: an account without an
- * email; an administrator's email change (the owner's choice)
- * and the uniqueness of emails and display names (the owner's choice).
+ * Signing in by email, on the Admin page, through the real server, started
+ * from a database as a live server held it before V045: an account without
+ * an email; an administrator's email change, and the uniqueness of emails
+ * and display names (the owner's choice).
  */
 class AdminEmailSignInTest {
     private var container: FreshDatabase? = null
@@ -211,7 +211,7 @@ class AdminEmailSignInTest {
             assertEquals(HttpStatusCode.OK, signIn("pat.new@example.com").status, "the new address, at once")
             assertEquals(HttpStatusCode.Unauthorized, signIn("pat@example.com").status, "the old one is done")
 
-            // Decision 1, on Admin's create and rename alike.
+            // One name, one player: on Admin's create and rename alike.
             val accounts = "/api/admin/accounts"
             val sameName = """{"email":"kim@example.com","displayName":" sam ","password":"$password"}"""
             val named = call(admin, "POST", accounts, sameName)

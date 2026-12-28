@@ -21,17 +21,13 @@ import net.barnflix.proxic.start.BuildInfo
 import org.slf4j.LoggerFactory
 import java.util.UUID
 
-// Spectating -- spec 0047, made whole by spec 0067 (owner 2026-11-09).
+// Spectating: a non-player watches the public view.
 //
-// Spec 0047 let a non-player watch the public view. 0067 found what that
-// left out, by reading the code: spectators were never told the result
-// (their board froze; a 5-second poll said "The game is over."), their
-// connections were never closed at the end, the players saw a count but
-// not who, and the lobby showed Watch while the game was still choosing
-// hands. What is here closes those: the ending goes to the spectators on
-// the match socket and their sockets close normally; a spectator who
-// comes back just after is still told; the players get the watchers'
-// names; the lobby's Spectate waits for a running game.
+// What spectators need beyond the board: the ending goes to them on the
+// match socket, and their sockets close normally (or their board would
+// freeze with no result); a spectator who comes back just after is still
+// told; the players get the watchers' names, not only a count; the lobby's
+// Spectate waits for a running game, past the choosing of hands.
 
 private val log = LoggerFactory.getLogger("net.barnflix.proxic.match.Spectating")
 
@@ -56,7 +52,7 @@ fun mayWatch(
  */
 fun MatchRuntime.spectatableRoom(roomId: UUID): Boolean = spectatable(games, roomId) { it.worker.isAlive() }
 
-/** [roomId]'s game among [games] is past its opening hands and [alive] (spectatableRoom; spec 0260 tests it). */
+/** [roomId]'s game among [games] is past its opening hands and [alive] (spectatableRoom). */
 internal fun spectatable(
     games: List<LiveMatch>,
     roomId: UUID,

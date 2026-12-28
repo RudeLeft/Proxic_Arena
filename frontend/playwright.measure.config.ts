@@ -1,5 +1,5 @@
-// Phase 11's measuring kit (frontend/tools/measure/, PHASE_11 "The measuring
-// kit"). Its own config so the browser suite never runs it: the measures play
+// The measuring kit (frontend/tools/measure/).
+// Its own config so the browser suite never runs it: the measures play
 // real games with the shared test accounts and take minutes each. Run them
 // through ci/speed/measure.mjs, which runs each three times and compares the files.
 //

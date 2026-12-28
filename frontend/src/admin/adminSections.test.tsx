@@ -118,7 +118,7 @@ const OVERVIEW = {
     forgeWorker: "ok",
     gamesRunning: 0,
     uptimeSeconds: 3 * 86_400 + 60,
-    // Spec 0161's line, as a 1.89 server sends it: since spec 0165 not shown.
+    // Card pictures' own line, which an older server (1.89) still sends: not shown.
     pictures: { state: "DONE", done: 0, total: 0 },
   },
 };
@@ -314,7 +314,7 @@ describe("the page", () => {
       "Belt and Records",
       "Reports",
       "Server and Checks",
-      // (Canvas 73 q1 A) between Server and Checks and Email Account.
+      // Between Server and Checks and Email Account.
       "Cards and Pictures",
       "Email Account",
     ]);
@@ -383,8 +383,8 @@ describe("the page", () => {
     expect(server.textContent).toContain("PostgreSQL 18.7");
     expect(server.textContent).toContain("Java 25.0.5.1");
     expect(server.textContent).toContain("Lobby and games");
-    // Spec 0161's Card pictures line is gone (its one-time job
-    // is), even when the server still sends its field.
+    // The one-time "Card pictures" line is not shown,
+    // even when the server still sends its field.
     expect(server.textContent).not.toContain("Card pictures");
     expect(server.textContent).not.toContain("WebP");
     expect(asked.filter((a) => a === "/api/version")).toHaveLength(1);

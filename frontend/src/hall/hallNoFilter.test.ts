@@ -30,7 +30,7 @@ function medalRules(): { selector: string; body: string }[] {
 describe("the Hall's medallions and Linux WebKit", () => {
   it("finds the medallion rules (the test reads the real stylesheet)", () => {
     expect(medalRules().length).toBeGreaterThan(5);
-    // Spec 0141's new pieces are among them.
+    // The tier dot, the badge's tip and its face are among them.
     const selectors = medalRules().map((r) => r.selector);
     for (const piece of [".pa-hp-tier-dot", ".pa-hp-chip-tip", ".pa-hp-face"]) {
       expect(

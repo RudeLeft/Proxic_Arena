@@ -1,13 +1,13 @@
-// The lobby's chat panel (owner 2026-10-24), on the 0006 layout.
+// The lobby's chat panel (the owner's choice).
 // The game's chat is the same panel with its own lines, title
 // and a Close beside Send.
 //
 // The time beside the name, your own lines marked, a run of lines under one
 // name, reactions, an emoji panel by Send, and a "New" divider for what came in while you were away.
-// (owner 2026-12-06, canvas chat-history-edit-compact.html) the
+// The owner's choice: the
 // server keeps the chat (the lobby's last 100, a game's while it exists), so
 // a refresh brings it back; you can edit and delete your own lines (an
-// administrator may delete anybody's); and look A, compact rows: no bubbles,
+// administrator may delete anybody's); and compact rows: no bubbles,
 // 28 px pictures, name, belt and time on one line with the words under it,
 // your own lines with a thin gold edge.
 
@@ -514,7 +514,7 @@ function ChatMessage({
             </span>
           </>
         ) : (
-          // React escapes this (AMENDMENT 3's "escaped"), and the CSP forbids
+          // React escapes this, and the CSP forbids
           // inline script behind it.
           <span className="pa-chat-text">
             {line.text}

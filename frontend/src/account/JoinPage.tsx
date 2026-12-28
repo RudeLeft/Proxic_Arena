@@ -1,4 +1,4 @@
-// Create your account (owner 2026-10-25).
+// Create your account.
 //
 // The page an invitation link opens (/join#<code>). Like Sign in it is
 // open to a stranger and carries nothing of the signed-in pages. The code

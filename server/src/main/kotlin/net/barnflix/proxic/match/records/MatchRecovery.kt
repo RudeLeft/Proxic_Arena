@@ -8,10 +8,9 @@ import javax.sql.DataSource
 
 // A restart ends every match it finds
 //
-// §6.157 demands one of two things be proven honestly: either the
-// worker survives a Ktor restart and the server safely reattaches,
-// or it cannot and the match becomes FAILED_RUNTIME. "Do not claim
-// reattachment without evidence."
+// After a restart one of two things must be true: either the worker
+// survives and the server safely reattaches, or it cannot and the match
+// becomes FAILED_RUNTIME. Reattachment is never claimed without evidence.
 //
 // THE EVIDENCE HERE IS THE ARCHITECTURE. A worker is a CHILD
 // PROCESS of this server (MatchWorker spawns it with
@@ -20,14 +19,13 @@ import javax.sql.DataSource
 // stdin writer and a reader thread -- lived only in memory. There
 // is nothing left to reattach to, so the second branch applies.
 //
-// WHY THIS IS NOT MERELY TIDY. Found in production: after a
-// restart, `match` rows still said RUNNING. /api/matches/current
-// handed those back, both browsers opened a match socket for a
-// game whose Forge died with the previous container, and sat on
-// "Waiting for the game" for ever -- a decision that was never
-// going to arrive, for a match nobody could leave, in a room
-// still locked IN_MATCH. The players had no way to tell that from
-// a slow opponent.
+// WHY THIS IS NOT MERELY TIDY. Without it, `match` rows still say RUNNING
+// after a restart. /api/matches/current hands those back, both browsers
+// open a match socket for a game whose Forge died with the previous
+// container, and sit on "Waiting for the game" for ever -- a decision that
+// is never going to arrive, for a match nobody can leave, in a room still
+// locked IN_MATCH. The players have no way to tell that from a slow
+// opponent.
 
 class MatchRecovery(
     private val dataSource: DataSource,
@@ -62,9 +60,9 @@ class MatchRecovery(
     /**
      * FAILED_RUNTIME, and NO RESULT.
      *
-     * Not ENDED, because no game finished; not a win for anybody,
-     * because §6.149 gives Forge sole authority over who won and
-     * Forge is gone. `result_summary` is left null on purpose.
+     * Not ENDED, because no game finished; not a win for anybody, because
+     * Forge alone says who won, and Forge is gone. `result_summary` is left
+     * null on purpose.
      *
      * LAUNCHING counts too: a match whose worker was still
      * starting when the server stopped is in exactly the same

@@ -69,7 +69,7 @@ export interface MatchSocket {
   reportsClosed(upTo: number): void;
   /**
    * The table is live again after a catch-up (CAUGHT_UP).
-   * Nothing else is said; the server only notes it (spec 0120 reads it).
+   * Nothing else is said; the server only notes it.
    */
   caughtUp(): void;
   close(): void;
@@ -92,12 +92,11 @@ export function resumeUrl(url: string, base: Record<string, unknown> | null | un
 /**
  * Connect to a match -- and stay connected.
  *
- * §6.111's reconnect is a real sequence (re-authenticate, re-verify
+ * Coming back is a real sequence (re-authenticate, re-verify
  * participation, re-send the snapshot and the still-valid pending
  * question), and the server performs all of it on every fresh
- * connection; reloading the page did exactly that. So a dropped
- * connection now simply opens a fresh one, on its own (owner report
- * 2026-10-21). The question on screen is set aside meanwhile -- the
+ * connection. So a dropped connection simply opens a fresh one, on its own,
+ * as reloading the page would. The question on screen is set aside meanwhile -- the
  * server re-sends it if it is still the question -- so nothing is
  * answered against a question that has moved on.
  */
@@ -166,7 +165,7 @@ export function connectMatch(
       caughtUpSent = true;
       current.send(JSON.stringify({ type: "CAUGHT_UP" }));
     };
-    // The silence check (owner answer 4; decision 7's late rule).
+    // The silence check: a quiet connection is marked stalled, then replaced.
     let heard = Date.now();
     let looked = Date.now();
     let stalled = false;
@@ -276,7 +275,7 @@ export function connectMatch(
       }
       if (type === "CONCEDE_ACCEPTED" || type === "CONCEDE_REFUSED") unheard.delete("concession");
       if (type === "AWAY_END_ACCEPTED" || type === "AWAY_END_REFUSED") unheard.delete("awayEnd");
-      logLine("game", summarise("in", parsed)); // spec 0039
+      logLine("game", summarise("in", parsed)); // the game's log, sent with a report
       onState((previous) => {
         const next = arrive(previous, parsed, how);
         // A delta that does not fit: ask once for the whole board.
@@ -308,7 +307,7 @@ export function connectMatch(
         return;
       }
       // A refresh closes it on the way out: not a lost connection, and
-      // the game screen says nothing (owner 2026-10-24).
+      // the game screen says nothing (the owner's choice).
       if (pageIsLeaving()) return;
       for (const what of [...unheard]) notSent(what);
       // 1008: not signed in, or not a player in this match. A retry
@@ -346,7 +345,7 @@ export function connectMatch(
       // omitting the field, so "I choose to do nothing" and "this message
       // lost a field" are not the same message.
       const response = { type: "DECISION_RESPONSE", decisionId, actionId };
-      logLine("game", summarise("out", response)); // spec 0039
+      logLine("game", summarise("out", response)); // the game's log, sent with a report
       socket.send(JSON.stringify(response));
     },
     search(decisionId, query) {

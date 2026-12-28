@@ -1,7 +1,8 @@
-// The Deck Builder page (the owner's choice), on spec 0272's working decks and spec 0273's search. Every signed-in
-// player since Gate A (the owner's choice). Three columns at 1920 x 1080 (540 / the rest / 440)
-// : the filters, the results, and the deck (spec 0272's deck column, with
-// the player's working decks at its top). The page itself does not scroll;
+// The Deck Builder page, for every signed-in player (the owner's choice), over
+// the working decks (workingDecks.ts) and the card search (search/).
+// Three columns at 1920 x 1080 (540 / the rest / 440): the filters, the
+// results, and the deck (with the player's working decks at its top).
+// The page itself does not scroll;
 // each column scrolls inside itself. The search runs in a background worker
 // that downloads the card file the first time (kept by the browser until the
 // next card list update); while it loads, the filter column says how much has

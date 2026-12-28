@@ -16,8 +16,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 
-// The daily check for half-finished sends (owner 2026-12-18:
-// "Do a daily check for these and clean them out").
+// The daily check for half-finished sends ("Do a daily check for these and clean them out").
 //
 // A deck being sent is written to temp/uploads, unpacked in
 // temp/deck-imports/<id>, and each of its pictures goes into the art folder
@@ -96,7 +95,7 @@ class UploadCleanup(
         private val PICTURE_FOLDERS = listOf("original", "display", "zoom")
         private val FAN = Regex("[0-9a-f]{2}")
 
-        /** `<hash>.<kind>.<id>.part` ([partialOf]), and `<hash>.<kind>.part` as it was before spec 0241. */
+        /** `<hash>.<kind>.<id>.part` ([partialOf]), and `<hash>.<kind>.part` as older versions wrote it. */
         private val PART = Regex("[0-9a-f]{64}\\.[A-Za-z0-9.-]+\\.part|[0-9a-f]{64}\\.part")
     }
 }

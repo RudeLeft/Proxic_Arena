@@ -31,7 +31,7 @@ export function lockedHalves(
  * game's link, never a name) that is in exile, as this viewer may know it
  * (a face-down card the viewer may not see is a back: no name, no picture).
  * [found] is each of its `holds` as found in exile (undefined: not there);
- * P11-C2's `tableCards` looks them up once per board.
+ * `tableCards` looks them up once per board.
  */
 function heldOf(found: readonly (SnapshotCard | undefined)[]): HeldCard[] {
   return found.flatMap((c) => {
@@ -80,9 +80,9 @@ export function sameRefs<T>(a: readonly T[], b: readonly T[]): boolean {
 
 /**
  * The table's cards as the board draws them, each derived once (above), with
- * spec 0101's outcomes: in combat (item 3: an attacker, a blocker, or a
+ * their outcomes: in combat (an attacker, a blocker, or a
  * creature the game offers as a blocker, `blockerCandidates`, while the step
- * is a combat one), and its "prevent the next N" (row 7) -- used up on this
+ * is a combat one), and its "prevent the next N" -- used up on this
  * board when a hit on it was stopped by it (`by` "prevent-next"): the count it
  * had, to tick away. A card with a count used up is drawn afresh (it reads the
  * board before), and not kept.

@@ -91,11 +91,11 @@ export function ladderOf(board: Snapshot): LadderBoard {
 }
 
 /**
- * The owner's choice (in place of spec 0030's list of steps): the turn,
- * between the plates: whose it is, day or night and the turn's number; a bar of
- * eight pieces, one a step, filled as far as the game is; the step in large
- * words with combat's part, or the step that comes next; and one line below for
- * the combats still waiting this turn, "Game 2" and who is watching.
+ * The owner's choice: the turn, between the plates: whose it is, day or night
+ * and the turn's number; a bar of eight pieces, one a step, filled as far as
+ * the game is; the step in large words with combat's part, or the step that
+ * comes next; and one line below for the combats still waiting this turn, "Game
+ * 2" and who is watching.
  */
 function TurnBarView({
   board,
@@ -173,7 +173,7 @@ function TurnBarView({
   const mine = board.activeSeat === mySeat;
   // Owner 2026-10-29: "Your turn" and "Opponent's turn", not a name --
   // except to a spectator, whose turn it is nobody's.
-  // "Your opponent's turn" (W1-351) did not fit
+  // "Your opponent's turn" did not fit
   // the head's line at 1920x1080 and was cut to "YOUR OPPONENT'S T" with no
   // sign; the approved words are back (the owner's choice).
   const whose = board.spectator
@@ -296,9 +296,8 @@ function TurnBarView({
             Game {board.gameEpoch}
           </span>
         )}
-        {/* Players see how many are watching (spec 0067 item 2:
-            a spectator no longer sees "You are watching"; the chip says it);
-            pointing at it lists who. */}
+        {/* Players see how many are watching (a spectator does not see "You are
+            watching"; the chip says it); pointing at it lists who. */}
         {!board.spectator && watching > 0 && (
           <span
             ref={pill}

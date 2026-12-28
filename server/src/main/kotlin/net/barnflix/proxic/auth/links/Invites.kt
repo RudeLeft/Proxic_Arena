@@ -21,16 +21,15 @@ import java.util.Locale
 import java.util.UUID
 import javax.sql.DataSource
 
-// Accounts by invitation (owner 2026-10-25).
+// Accounts by invitation (the owner's choice).
 //
-// "No self-registration" became "by invitation only": an administrator
-// invites an email address, and the person behind it chooses a display
-// name and password; since spec 0154 the invited address is what they sign
-// in with. The link's code is 256 random bits; only its
-// SHA-256 is kept (as with session tokens). A link works once,
-// for 48 hours, and is dead the moment it is used, cancelled or replaced.
-// Every way a link can fail answers the same "no longer valid", so a
-// guesser learns nothing.
+// There is no self-registration: an administrator invites an email address,
+// and the person behind it chooses a display name and password; the invited
+// address is what they sign in with. The link's code is 256 random bits;
+// only its SHA-256 is kept (as with session tokens). A link works once, for
+// 48 hours, and is dead the moment it is used, cancelled or replaced. Every
+// way a link can fail answers the same "no longer valid", so a guesser
+// learns nothing.
 
 /** One invitation, as the Admin page lists it. */
 @Serializable
@@ -254,7 +253,7 @@ class Invites(
             }
 
     companion object {
-        /** G2 — how long a link works. */
+        /** How long a link works. */
         val LIFETIME: Duration = Duration.ofHours(48)
         private const val RECENT = 50
     }

@@ -4,8 +4,7 @@ import java.util.UUID
 import javax.sql.DataSource
 
 /**
- * An administrator renames a player (owner
- * 2026-11-04). Only the display name changes, never the email the player
+ * An administrator renames a player. Only the display name changes, never the email the player
  * signs in with, and the player is told once (V038's `renamed_notice`).
  */
 class Renames(

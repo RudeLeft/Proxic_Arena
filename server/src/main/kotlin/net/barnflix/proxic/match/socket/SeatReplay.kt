@@ -5,12 +5,12 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import net.barnflix.proxic.match.board.SNAPSHOT_TYPE
 
-// P11-D6 (catch-up after a stall; owner 2026-11-26, "Approve both").
+// Catch-up after a stall (the owner's choice).
 //
 // A page whose connection dropped comes back saying which board it holds
-// (`?resume=<gameEpoch>.<stateRevision>`, its delta base). Before this, a
-// reconnect was always sent the seat's latest board whole, with the whole
-// play log, and every moment in between was lost: the table jumped.
+// (`?resume=<gameEpoch>.<stateRevision>`, its delta base). Being sent only
+// the seat's latest board would lose every moment in between: the table
+// would jump.
 //
 // So each seat keeps the last [REPLAY_KEPT] boards it was sent, and the steps
 // between them, AS THEY WERE SENT: the hub's own messages (one messageId each,
@@ -18,8 +18,8 @@ import net.barnflix.proxic.match.board.SNAPSHOT_TYPE
 // pictures (MatchArt.annotate), with that round's play log lines only. A
 // resume finds the page's board among them and sends the ones after it, in
 // order, through the new connection's BoardStream (the first whole: a new
-// connection has no base; then deltas, D4's one rule). The page replays them
-// (catchUp.ts), or jumps to now past its limit.
+// connection has no base; then deltas, BoardStream's one rule). The page
+// replays them (catchUp.ts), or jumps to now past its limit.
 //
 // Hidden information: a seat's list holds only messages that seat
 // was sent; a resume reads only its own seat's list (MatchResume.kt playerResume: the seat is

@@ -1,5 +1,5 @@
 // No report window for a mana colour, no priority dot
-// (owner 2026-11-16, items 1 and 5), .
+// (items 1 and 5), .
 //
 // A real game, both players with the mana colours test deck: every land is
 // a two-colour land (gain lands and guildgates, all with {B}), so every
@@ -9,8 +9,8 @@
 // window for the other seat; now none does, for anyone, and no grey line
 // says it either. Both plates, all game long: no priority dot.
 //
-// Each seat is dealt two untapped guildgates and two one-mana creatures
-// : the lands all enter tapped, so it casts both on its first turn.
+// Each seat is dealt two untapped guildgates and two one-mana creatures:
+// the lands all enter tapped, so it casts both on its first turn.
 //
 // Uses protocol/fixtures/mana-colours-deck. CI builds it; locally:
 //

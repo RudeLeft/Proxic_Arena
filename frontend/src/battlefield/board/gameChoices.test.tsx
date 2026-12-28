@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 
-// (Phase 12 Decision 107 S8 to S10) the game choices of Canvas 45.
+// The owner's choices for four parts of the game:
 //
-// a long stack rolls by the wheel, a drag and its arrow marks; what it marks and when.
-// a hand you have seen: backs on the table, and the list as it was, with what everybody saw since.
-// MTG Arena's rebalanced card: its real name, one line in its window, still its own card.
-// two triggers of one card say their words; "target player draw a card".
+// - a long stack rolls by the wheel, a drag and its arrow marks; what it marks and when.
+// - a hand you have seen: backs on the table, and the list as it was, with what everybody saw since.
+// - MTG Arena's rebalanced card: its real name, one line in its window, still its own card.
+// - two triggers of one card say their words; "target player draw a card".
 // How far it rolls: stackRoll.test.ts. The real-click games: e2e/match-game-choices.spec.ts.
 
 import { act, fireEvent, render } from "@testing-library/react";

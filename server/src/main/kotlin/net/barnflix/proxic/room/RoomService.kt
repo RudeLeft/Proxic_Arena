@@ -7,11 +7,10 @@ import javax.sql.DataSource
 
 // The room service.
 //
-// Every room rule lives here, for the reason §4.45 gave about decks
-// and §5.x repeats: a rule enforced in three routes is a rule that
-// one route will forget, and the forgetful one is never the tested
-// one. Routes and socket handlers call this; neither decides
-// anything itself.
+// Every room rule lives here, for one reason: a rule enforced in three
+// routes is a rule that one route will forget, and the forgetful one is
+// never the tested one. Routes and socket handlers call this; neither
+// decides anything itself.
 //
 // Each mutation runs in ONE transaction that re-reads the room,
 // checks the rule and bumps `revision`. Reading state, deciding
@@ -27,10 +26,9 @@ private const val OPEN_FORMAT_PLAYERS = 2
  * anywhere else it is a guess: between an unlocked read and the
  * write, the revision this compares against can change again.
  *
- * Null means the caller did not say, which is allowed (§5.136
- * says requests MAY include it). The socket's invitation accept
- * is the honest case: the joiner never saw a revision, so there
- * is nothing for them to be stale about.
+ * Null means the caller did not say, which is allowed. The socket's
+ * invitation accept is the honest case: the joiner never saw a revision, so
+ * there is nothing for them to be stale about.
  */
 internal fun stale(
     room: Room,
@@ -46,7 +44,7 @@ internal fun stale(
  * The room, locked, if [userId] is in it; null otherwise. A non-member
  * changing a room is told "no such room" (404), as for an id never
  * issued, before a host or revision check could answer 403 or 409 and
- * say the room is there (owner 2026-11-04). Joining and asking to join
+ * say the room is there. Joining and asking to join
  * are the calls a non-member is meant to make, and do not use this.
  */
 internal fun RoomStore.lockedRoomFor(
@@ -71,9 +69,9 @@ class RoomService(
      * The room, or null.
      *
      * Deliberately does NOT check membership: callers decide what a
-     * non-member may know, because that differs per route. A
-     * non-member asking for a room gets 404 at the route (§4.65's
-     * lesson), not a different shape of truth here.
+     * non-member may know, because that differs per route. A non-member
+     * asking for a room gets 404 at the route, not a different shape of
+     * truth here.
      */
     fun find(roomId: UUID): Room? = store.withConnection { connection -> store.load(connection, roomId) }
 
@@ -112,8 +110,8 @@ class RoomService(
      * transaction that writes both rows: a room with a host who is
      * not seated is a state nothing else in this service expects.
      *
-     * [name] is PHASE_07 Amendment 9's optional room name, already
-     * cleaned by [RoomNames.typed]; null for "<host>'s room".
+     * [name] is the optional room name, already cleaned by
+     * [RoomNames.typed]; null for "<host>'s room".
      */
     fun create(
         hostUserId: UUID,
@@ -197,9 +195,8 @@ class RoomService(
     /**
      * A member leaves; if the HOST leaves, the room closes.
      *
-     * Phase 5 implements no host transfer, so a host leaving is the
-     * end of that room rather than a succession puzzle. Everyone
-     * else is removed with it, which is what §5.18 asks for.
+     * There is no host transfer, so a host leaving is the end of that room
+     * rather than a succession puzzle. Everyone else is removed with it.
      *
      * No `expectedRevision`, unlike the edits below, and the
      * omission is deliberate: leaving and closing are statements of
@@ -314,11 +311,10 @@ class RoomService(
     /**
      * The host changes the player count.
      *
-     * Open Format is two players, so today this can only ever be
-     * asked for as 2. The path exists because §5.35's rule — never
-     * shrink below the occupied seats — is the kind of check that is
-     * much easier to write now than to remember when a preset with a
-     * range arrives.
+     * Open Format is two players, so today this can only ever be asked for
+     * as 2. The path exists because its rule — never shrink below the
+     * occupied seats — is the kind of check that is much easier to write
+     * now than to remember when a preset with a range arrives.
      */
     fun setPlayerCount(
         roomId: UUID,

@@ -103,7 +103,7 @@ describe("the one list (Standard 1, items 1 and 2)", () => {
       "state",
     ] as const)
       expect(LAYER[over], over).toBeGreaterThan(LAYER.arrows);
-    // Decision 21's answer to the owner: damage numbers and slashes stay over the arrows.
+    // The owner's choice: damage numbers and slashes stay over the arrows.
     expect(LEVEL.effectsBox).toBeGreaterThan(LAYER.arrows);
     expect(LEVEL.effectsBox).toBeLessThan(LAYER.marks);
   });
@@ -148,7 +148,7 @@ describe("the one list (Standard 1, items 1 and 2)", () => {
   }, 30_000);
 });
 
-describe("one arrow drawing (move 1; Decision 21)", () => {
+describe("one arrow drawing", () => {
   const s8 = combatScript(8);
   const geo = geometry(size);
   const from = { x: 838, y: 365, w: 244, h: 350, scale: 2.5, rotation: 0, z: 0 };

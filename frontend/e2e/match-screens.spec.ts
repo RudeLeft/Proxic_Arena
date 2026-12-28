@@ -1,5 +1,5 @@
-// Phase 12 Gate 9 closure (master prompt §12 bullet 8; AGENTS UI-006, UI-007) -- the Phase 12
-// pieces in real games on the bigger supported screens and in another engine.
+// The battlefield's pieces (AGENTS UI-006, UI-007) in real games on the bigger supported
+// screens and in another engine.
 //
 //   PROXIC_SCREENS=2560x1440,3840x2160 \
 //   PROXIC_GROUP_SHOTS=<main checkout>/local/notes/phase-12/shots/gate-9-closure/<folder> \
@@ -10,7 +10,7 @@
 // WebKit (Safari's engine): the same with PROXIC_E2E_ENGINES=webkit and --project=webkit
 // (playwright.config.ts lists this spec among the engines' specs).
 //
-// Each size plays three real games with real clicks (groups-driver.ts, as the Gate 9 group
+// Each size plays three real games with real clicks (groups-driver.ts, as the card group
 // recipes are played), on the stack's test deals:
 //
 //   stack   Shock, then your Giant Growth, then Pat's Giant Growth in answer: three stack

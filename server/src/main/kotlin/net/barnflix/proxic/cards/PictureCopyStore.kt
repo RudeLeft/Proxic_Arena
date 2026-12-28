@@ -12,7 +12,7 @@ import java.time.Instant
 import java.util.UUID
 import javax.sql.DataSource
 
-// (P13-02) the picture copy in PostgreSQL (V053__picture_copy.sql):
+// The picture copy in PostgreSQL (V053__picture_copy.sql):
 // which printings of the live card list still need their pictures, what was
 // copied (card_picture, its files in the picture store with an art_asset row
 // each), and the copy's own state (picture_copy_state).

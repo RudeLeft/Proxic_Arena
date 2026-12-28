@@ -1,4 +1,4 @@
-// P11-D0's timeline joins: a hand-made step whose every time is known.
+// The timeline joins: a hand-made step whose every time is known.
 import { describe, expect, it } from "vitest";
 import {
   SLICES,

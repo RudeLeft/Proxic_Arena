@@ -1,8 +1,8 @@
-# Development stack — PHASE_01 §1.54.
+# Development stack.
 #
 # PostgreSQL only. The server and Vite run on the host, where a
 # rebuild is seconds rather than an image build, and the Vite dev
-# server proxies /api and /ws to the host Ktor (§1.28).
+# server proxies /api and /ws to the host Ktor.
 #
 # Its own project name, so `docker compose -f docker-compose.dev.yml`
 # can never touch the production stack's containers -- see the note in
@@ -21,7 +21,7 @@ services:
       # PostgreSQL 18's layout: one mount, data in 18/docker under it
       # (see docker-compose.yml).
       - postgres-dev-data:/var/lib/postgresql
-    # Localhost-only mapping, which §1.39 permits in development.
+    # Localhost-only mapping, for development only.
     # Bound to 127.0.0.1 explicitly: "5432:5432" would expose the
     # database to the LAN.
     ports:

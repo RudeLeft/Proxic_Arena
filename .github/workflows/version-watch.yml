@@ -24,7 +24,7 @@ permissions:
 
 jobs:
   watch:
-    # Named, not ubuntu-latest: the runner moves when we say (owner 2026-11-02).
+    # Named, not ubuntu-latest: the runner moves when we say.
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:

@@ -80,8 +80,8 @@ export async function postJson(path: string, body: unknown): Promise<Response | 
 }
 
 /**
- * Told when any API answers 401 (§3.74's message was written and
- * never reached) or 403 (the role may have been taken away).
+ * Told when any API answers 401 (the session ended) or 403 (the role may
+ * have been taken away).
  */
 const refusedTo = new Set<(status: number) => void>();
 
@@ -103,7 +103,7 @@ export async function fetchAuthState(fetchFn: typeof fetch = fetch): Promise<Aut
   try {
     const response = await fetchFn("/api/auth/me", { credentials: "same-origin" });
     // 204: not signed in -- the server tells a stranger nothing more
-    // (owner 2026-10-24).
+    // (the owner's choice).
     //
     // With the CSRF cookie still here, somebody WAS signed in and
     // the session has ended since: signing out takes both cookies away
@@ -154,7 +154,7 @@ export async function login(
     detail?: string;
   } | null;
 
-  // Spec 0114 W2-018: the wrong-password words only for a 401. Any other
+  // The wrong-password words only for a 401. Any other
   // reply without a sentence (a 500, a proxy's error page) is a fault on
   // our side, never the player's password.
   const refused = response.status === 401;

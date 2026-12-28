@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
 
-// The owner's choice: the Deck Builder's placeholder
-// page against a stand-in server: the "Saved" line through a change, a failed
-// save and its retry; "changed since"; the greyed button and its waiting
-// lines; a refusal's lines under the button; the Update window and its note.
-// Spec 0275 adds the deck column (its own block at the end). Read as a
+// The Deck Builder's page against a stand-in server: the "Saved" line through
+// a change, a failed save and its retry; "changed since"; the greyed button and
+// its waiting lines; a refusal's lines under the button; the Update window and
+// its note; and the deck column (its own block at the end). Read as a
 // player reads the page: its words.
 
 import { act, fireEvent, render, screen } from "@testing-library/react";

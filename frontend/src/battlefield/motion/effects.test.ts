@@ -39,9 +39,8 @@ import { anchors, LIFE_R, plateRects } from "./motion";
 import { SCENARIO_NAMES, scenarioBoard } from "../dev/scenarios";
 
 /**
- * Lines — BATTLEFIELD_RENDERING.md §7 step 5, PHASE 7 AMENDMENTS 4 and 7
- * (the combat swoop is gone: Phase 10 A-13's fights are fights.test.ts). Pure geometry; the Playwright bridge checks the
- * browser draws it.
+ * Lines (combat's lunges and slashes are fights.test.ts). Pure geometry; the
+ * Playwright tests check the browser draws it.
  */
 
 describe("the blade and the beam at a player", () => {
@@ -104,7 +103,7 @@ describe("the blade and the beam at a player", () => {
   });
 });
 
-describe("the stack, as cards (owner 2026-10-21)", () => {
+describe("the stack, as cards", () => {
   const g = layout(combatScript(0).board, { width: 1920, height: 1080 }).geometry;
 
   it("sits at the play area's right edge, centred on the middle line (one card)", () => {
@@ -173,8 +172,7 @@ describe("the stack, as cards (owner 2026-10-21)", () => {
 });
 
 /**
- * (owner 2026-11-08, A · Soft arc; replaces spec 0063's ride
- * along the middle) an arrow is one smooth curve that rises off the table
+ * The owner's choice: an arrow is one smooth curve that rises off the table
  * and comes down onto its target -- every one bending the same way (up the
  * screen), with no corner, higher the further it travels, a fixed-size
  * head along its own direction. Measured on the standard boards (the
@@ -266,7 +264,7 @@ describe("soft arcs", () => {
       const turn = Math.atan2(cross, (a.x * b.x + a.y * b.y) / (la * lb));
       // No corner: the drawn body (it stops under the arrowhead, the last
       // 0.2 card heights) nowhere bent tighter than a circle 0.1 of
-      // a card high (spec 0063's knuckles: under 0.01, measured).
+      // a card high (a real corner measures under 0.01).
       const tipNear = Math.hypot(e.x - pts[i]!.x, e.y - pts[i]!.y) < cardH * 0.2;
       if (Math.abs(turn) > 1e-9 && !tipNear && !tight)
         expect(lb / Math.abs(turn), `${where}: a corner at step ${i}`).toBeGreaterThan(cardH * 0.1);
@@ -467,7 +465,7 @@ describe("soft arcs", () => {
     expect(pathOf(routeOf(l, id, 1).route)).toBe(pathOf(routeOf(l, id, 1).route));
   }, 60_000);
 
-  // Owner, 2026-11-08 (folded into 0066 items 2-3): an arrow at a player
+  // The owner's choice: an arrow at a player
   // never passes behind a stack card -- its own or another:
   // it leaves the stud away from the stack and goes round it.
   it("a stack card's arrow at a player goes round the stack, never behind a stack card", () => {

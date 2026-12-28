@@ -57,12 +57,10 @@ class Accounts(
     internal val dataSource: DataSource,
     private val sessions: Sessions = Sessions(dataSource),
 ) {
-    // The account-changing events live HERE rather than at
-    // each caller. These operations have one implementation and
-    // several callers (the admin CLI, the account page, and
-    // whatever Phase 6 adds), and an event attached to callers is
-    // an event some caller forgets. Seven defects this phase were
-    // that exact shape.
+    // The account-changing events live HERE rather than at each caller.
+    // These operations have one implementation and several callers (the
+    // admin CLI, the account page, the Admin page), and an event attached
+    // to callers is an event some caller forgets.
     internal val log: org.slf4j.Logger = org.slf4j.LoggerFactory.getLogger(Accounts::class.java)
 
     /**

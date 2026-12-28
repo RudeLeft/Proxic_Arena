@@ -12,7 +12,7 @@ import net.barnflix.proxic.auth.signin.SignInLog
 
 // The sweep of ended sessions, old sign-in records and dead links, on its timer.
 
-/** Expired rows are swept on a timer; PHASE_07 adds old sign-in records. */
+/** Expired rows are swept on a timer, old sign-in records with them. */
 internal fun Route.startSessionMaintenance(
     sessions: Sessions,
     throttle: LoginThrottle,

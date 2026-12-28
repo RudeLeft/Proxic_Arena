@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The second local stack (owner 2026-11-21): its own project, database
+# The second local stack: its own project, database
 # and test accounts on 127.0.0.1:8081, so two test runs can go at once
 # (one per stack). Run from the project folder:
 #

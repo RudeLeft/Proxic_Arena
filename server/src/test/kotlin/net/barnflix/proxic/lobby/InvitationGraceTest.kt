@@ -131,12 +131,10 @@ class InvitationGraceTest {
         }
 
     /**
-     * Maintenance fix 2026-12-06 (owner, by prompt) -- a player who has
-     * gone offline is still named by their display name: in the "Invited"
-     * the host's reload re-sends (InvitationDesk.resend) and in the ending
-     * when the grace runs out (InvitationDesk.end). Spec 0154 dropped the
-     * username from PresenceEntry and InvitationDesk.entry still passed
-     * "" first, so the name arrived empty (and sat in the avatar field).
+     * A player who has gone offline is still named by their display name:
+     * in the "Invited" the host's reload re-sends (InvitationDesk.resend)
+     * and in the ending when the grace runs out (InvitationDesk.end). The
+     * name must not arrive empty, nor in the avatar field.
      */
     @Test
     fun `an invitation to a player gone offline names them by display name`() =

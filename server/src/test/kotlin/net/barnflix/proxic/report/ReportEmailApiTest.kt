@@ -161,7 +161,7 @@ class ReportEmailApiTest {
                     """{"host":"127.0.0.1","port":1,"security":"starttls","from":"Proxic Arena <arena@example.com>"}""",
                 )
             assertEquals(HttpStatusCode.OK, saved.status, saved.bodyAsText())
-            // (RudeLeft's address is the one it signs in with: every account has one since spec 0154.)
+            // (RudeLeft's address is the one it signs in with.)
             val sent =
                 call(
                     pat,

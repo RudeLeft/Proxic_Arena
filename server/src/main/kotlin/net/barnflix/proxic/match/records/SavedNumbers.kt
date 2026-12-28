@@ -6,7 +6,7 @@ import java.util.UUID
 /** The first of the numbers' columns in the insert (after match and user). */
 private const val FIRST_NUMBER = 3
 
-/** One batch: a row per player (match_player_numbers, V040; spec 0141's four counts, V041). */
+/** One batch: a row per player (match_player_numbers, V040; the four board counts, V041). */
 internal fun saveNumbers(
     connection: Connection,
     matchId: UUID,

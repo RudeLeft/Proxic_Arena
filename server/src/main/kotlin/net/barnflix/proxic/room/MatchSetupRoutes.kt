@@ -13,10 +13,10 @@ import net.barnflix.proxic.web.respondError
 
 // Preparing a match
 //
-// Two host-only endpoints and one read. Everything they decide is
-// decided in MatchSetupService; what lives here is §5.101, because
-// privacy is a property of WHERE an answer is sent and the service
-// cannot see the sockets.
+// Two host-only endpoints and one read. Everything they decide is decided
+// in MatchSetupService; what lives here is who is told what, because
+// privacy is a property of WHERE an answer is sent and the service cannot
+// see the sockets.
 //
 // The division: the host is told WHICH seats need attention, each
 // affected player is told WHAT is wrong with their own deck, and
@@ -143,9 +143,9 @@ fun Route.matchSetupRoutes(
         }
     }
 
-    // What the lobby shows once a match is prepared. Members only,
-    // on §4.65's rule: a non-member asking gets the same 404 as
-    // somebody naming a room that does not exist.
+    // What the lobby shows once a match is prepared. Members only: a
+    // non-member asking gets the same 404 as somebody naming a room that
+    // does not exist.
     get("/rooms/{$ROOM_ID}/match-setup") {
         val roomId = roomIdOrNull() ?: return@get respondBadRoomId()
         val room = rooms.find(roomId)

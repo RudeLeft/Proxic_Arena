@@ -307,7 +307,7 @@ export function YourRoom({
                     <option key={deck.deckId} value={deck.deckId}>
                       {/* The room's word for the chosen deck wins: it is the server's
                         current name, and the list here was read when the page
-                        opened (P7-AA: renamed while chosen). */}
+                        opened (it may be renamed while chosen). */}
                       {deck.deckId === myMember?.selectedDeckId && myMember.selectedDeckName
                         ? myMember.selectedDeckName
                         : deck.displayName}{" "}
@@ -406,7 +406,7 @@ export function YourRoom({
             <div className="pa-room-actions">
               {iHost ? (
                 <>
-                  {/* With the other host actions (owner, 2026-10-22): it had sat at the
+                  {/* With the other host actions (the owner's choice): it had sat at the
                     end of the help sentence, where it read as part of the note. */}
                   {guest && !preparing && !starting && (
                     <button

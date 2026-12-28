@@ -61,7 +61,7 @@ class DeckRulesTest {
         val first = DeckRules(root, counting, forgeCommit = "cccc")
         first.document()
         first.document()
-        assertEquals(1, asked, "F-0021-D: the second request is served from memory")
+        assertEquals(1, asked, "the second request is served from memory")
 
         val restarted = DeckRules(root, counting, forgeCommit = "cccc")
         val again = restarted.document()!!

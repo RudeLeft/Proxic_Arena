@@ -1,13 +1,11 @@
 # The art-crop test deck
 
-Sixty Mountains, with a picture AND an art crop (spec 0051): the package
-the Windows Deck Builder sent from 1.4.1 (retired, spec 0295), in
-miniature.
+Sixty Mountains, with a picture AND an art crop.
 
 ```text
 Crop Test Deck.txt   60 Mountain
 real_cards/          the Mountain's picture (a solid colour, as every CI deck's)
-art_crops/           its art crop: a small yellow-and-blue checker, a WebP (a JPEG before spec 0165)
+art_crops/           its art crop: a small yellow-and-blue checker, a WebP
 ```
 
 The folder holds only the deck list; the pictures are made when the

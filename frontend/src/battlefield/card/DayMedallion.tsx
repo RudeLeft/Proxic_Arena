@@ -1,8 +1,8 @@
-// (owner 2026-11-13, canvas gaps-polish-1113, 14 C) the
+// (canvas gaps-polish-1113, 14 C) the
 // sun/moon medallion by the turn ladder. When day becomes night (or back)
 // it turns over -- growing a little and glowing gold as it does -- and stays,
 // showing which it is (the table's wash says "it changed"). A click hurries
-// it (A-00); with reduce motion it simply shows the new face.
+// it; with reduce motion it simply shows the new face.
 
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { paced, hurry } from "../motion/motion";

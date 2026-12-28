@@ -1,8 +1,7 @@
-// Spec 0103, item 5 (owner 2026-11-17) put "this turn" on each plate, under
-// the name, with the list in words beside the plate (everything the
-// game keeps of the turn). The owner's choice: the three
-// small pictures could not stand for the eight lines, so one "This turn"
-// button opens the list instead. It stays open until the button is clicked
+// "This turn" on each plate, with the list in words beside the plate
+// (everything the game keeps of the turn). The owner's choice: small
+// pictures could not stand for the eight lines, so one "This turn"
+// button opens the list. It stays open until the button is clicked
 // again, a click lands elsewhere, or Esc is pressed. Both plates, both
 // players: public. Forge's own numbers (players[i].thisTurn); nothing is
 // counted here.

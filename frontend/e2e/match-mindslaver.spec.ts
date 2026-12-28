@@ -12,7 +12,7 @@
 //   withheld   the guest's page is asked nothing
 //   sight      the host's page shows the guest's hand, labelled as
 //              the guest's -- and did not before
-//   told       spec 0102, item 2: the guest's page gets the window "<host>
+//   told       the guest's page gets the window "<host>
 //              is playing your turn." and a gold chain round its plate (the
 //              host's page shows the chain round the guest's plate, and no
 //              window); the host really clicks a land for the guest, and it

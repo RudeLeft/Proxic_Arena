@@ -1,38 +1,32 @@
-// The spell being cast, in the middle of the table (owner
-// 2026-10-30, look C · Embers).
+// The spell being cast, big, over the table (the owner's choice).
 //
 // Clicked in hand, a card used to vanish until it was paid for: a player
 // who forgot its cost had to cancel and look again. Now it floats out of
-// the hand to the middle, large, swaying, sparks in its own colour
+// the hand to the stack's next slot, large, swaying, sparks in its own colour
 // drifting up around it, its cost under it lighting up as it is paid; the
 // questions about it sit beside it. Paid, it flies to where it lands (the
-// stack, or the battlefield); cancelled, back to the hand. Both players
-// see it: casting is public from its first step (CR 601.2a), and the
-// snapshot names only what this viewer may know.
+// stack, or the battlefield); cancelled, back to the hand. Both players see it:
+// casting is public from its first step (CR 601.2a), and the snapshot names
+// only what this viewer may know.
 //
 // The owner's choice: the opponent sees its back while it is
 // paid for (no caption under it); committed, it flips to the face,
 // holds, and flies to the stack.
 //
-// (owner 2026-11-09, A · Stay centred, see-through) it never
-// moves: the middle of the SCREEN, full size, for every spell and every
-// question. It no longer slides aside (owner 2026-11-01, item 4), docks
-// beside the stack or keeps its last spot.
-// Instead, when the pointer (or the keyboard's focus) is on something to
-// click for the question that the card covers, the card fades almost
-// away; clicks always went through it (pointer-events: none).
+// The owner's choice: it keeps one place, full size, for every spell and every
+// question; it never docks elsewhere or keeps a last spot. When the pointer (or
+// the keyboard's focus) is on something to click for the question that the card
+// covers, the card fades almost away; clicks always went through it
+// (pointer-events: none).
 //
-// (owner 2026-11-20, A · at its stack place through targeting and
-// paying) the place is no longer the middle: it is the stack's next slot
-// at the same big size (stepAside.ts castingStackBox), for every question of
-// the cast and for both seats ("Yes, same spot"), so the middle of the table
-// is never covered. Paid, it settles into its slot (a short move); the other
-// player's back rises there, flips there and is held there.
+// That place is the stack's next slot at the same big size (stepAside.ts
+// castingStackBox), for every question of the cast and for both seats, so the
+// middle of the table is never covered. Paid, it settles into its slot (a short
+// move); the other player's back rises there, flips there and is held there.
 //
-// The owner's choice (47 E1 A+ and 46
-// E6 C): one card, one journey: once paid (or cancelled), THIS card calms
-// (its sway eases straight, its sparks die down, its cost folds in) and
-// glides at full strength onto its place ([leave]); no second drawing takes
+// The owner's choice: one card, one journey: once paid (or cancelled), THIS
+// card calms (its sway eases straight, its sparks die down, its cost folds in)
+// and glides at full strength onto its place ([leave]); no second drawing takes
 // over. The other player's back turns face up on this same card, where it
 // waits, then glides the same way. CastingFlight is left for a hidden card
 // going home (a cancelled cast seen as a back).
@@ -128,8 +122,7 @@ export function CastingCard({
   cost?: readonly string[] | null;
   /**
    * Each mana the game says paid this cost, in order: its pip
-   * lights in its colour, and its ball (manaBalls) flies to it. Replaces
-   * spec 0058's one spark from the land just tapped.
+   * lights in its colour, and its ball (manaBalls) flies to it.
    */
   paid?: readonly PaidStep[] | null;
   artUrl: (art: string) => string;
@@ -207,7 +200,7 @@ export function CastingCard({
   // aside together, are held while what it uncovered plays, and glide back
   // (added to its rise, never replacing it). Reduce motion: no slide, the
   // card goes see-through for that moment instead. A Web Animation inside
-  // the board, so a click hurries it (A-00).
+  // the board, so a click hurries it.
   const doneRef = useRef(onAsideDone);
   doneRef.current = onAsideDone;
   const stepRef = useRef<Animation | null>(null);
@@ -284,7 +277,7 @@ export function CastingCard({
       return () => window.clearTimeout(held);
     }
     const moves: Animation[] = [];
-    // It calms as it sets off (E1 A): the sway eases to straight from where
+    // It calms as it sets off: the sway eases to straight from where
     // it is, the sparks die down, the cost folds into the card.
     const sway = swayRef.current;
     if (sway) {
@@ -422,15 +415,15 @@ export function CastingCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per journey
   }, [leave?.key]);
   const turning = hidden && !!leave?.reveal;
-  // Spec 0216 fix -- a card that rises from a place (the hand, or its
-  // graveyard, exile or library tile) is moved by its Web Animation alone:
-  // the CSS `gs-cast-in` animates transform too, and a CSS animation made in
-  // the same frame overrides a script one, so it would hold the card at its
-  // resting place for its first frames (CI: Panglacial Wurm first drawn 826
-  // px from the Library tile). It stays for a card with nothing to rise from.
-  // Decided once, as it arrives: `from` goes null later (the target picked,
-  // paying), and taking the class off then would start gs-cast-in again --
-  // the card dipped and shrank while being paid (CI, Victim of Night).
+  // A card that rises from a place (the hand, or its graveyard, exile or
+  // library tile) is moved by its Web Animation alone: the CSS `gs-cast-in`
+  // animates transform too, and a CSS animation made in the same frame
+  // overrides a script one, so it would hold the card at its resting place for
+  // its first frames (CI: Panglacial Wurm first drawn 826 px from the Library
+  // tile). It stays for a card with nothing to rise from. Decided once, as it
+  // arrives: `from` goes null later (the target picked, paying), and taking the
+  // class off then would start gs-cast-in again -- the card dipped and shrank
+  // while being paid (CI, Victim of Night).
   const [rising] = useState(() => !theirs && !!from && !leave);
   return (
     <div
@@ -486,8 +479,8 @@ export function CastingCard({
               "data-paid-by": pip.paid ? (pip.colour ?? "") : undefined,
             };
             // A point of generic mana: a plain grey pip;
-            // spec 0258 item 9 (the owner's choice) -- once paid, the paying mana's
-            // symbol, as an ability's (Board PayPips).
+            // once paid (the owner's choice), the paying mana's symbol, as an
+            // ability's (Board PayPips).
             const paidBy =
               pip.generic && pip.paid && pip.colour ? symbolUrl(pip.colour) : undefined;
             if (paidBy)

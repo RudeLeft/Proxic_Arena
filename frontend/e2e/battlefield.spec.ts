@@ -1,5 +1,5 @@
-// The battlefield bridge — BATTLEFIELD_RENDERING.md §6 tier 2, §7 steps 3
-// and 4; PHASE_07 §7.42, §7.44, PHASE 7 AMENDMENTS 4, 5 and 6.
+// The battlefield bridge — the second tier of
+// docs/architecture/BATTLEFIELD_RENDERING.md's "Verification, cheapest first".
 //
 // layout() is proven by its Vitest suite (tier 1). This proves the
 // RENDERER obeys it, through the real path: the real server, a real
@@ -8,12 +8,11 @@
 // computes for that same board and window -- so the maths and the pixels
 // cannot drift apart without this failing.
 //
-// It then checks, on the boxes the browser actually drew, what Amendment 4
-// promised the owner: no card covers a card in another line, and nothing
-// crosses the divider -- and, spec 0040, that a tapped card's corners stay
-// inside its line with nothing clipped. And, step 4,
-// that after any change the board MOVES and then settles exactly there;
-// step 5, that the lines and combat effects follow the game.
+// It then checks, on the boxes the browser actually drew, what the owner was
+// promised: no card covers a card in another line, and nothing crosses the
+// divider -- and that a tapped card's corners stay inside its line with nothing
+// clipped. And that after any change the board MOVES and then settles exactly
+// there, and that the lines and combat effects follow the game.
 
 import { expect, test, type Page } from "@playwright/test";
 import { signIn } from "./helpers";
@@ -128,7 +127,7 @@ function readBoard(page: Page): Promise<Seen> {
     const board = document.querySelector<HTMLElement>('[data-testid="battlefield"]')!;
     const name = document.querySelector<HTMLElement>(".bf-name");
     const slot = document.querySelector<HTMLElement>(".bf-slot");
-    // Not the stack's cards (owner 2026-10-21): those are drawn beside the
+    // Not the stack's cards: those are drawn beside the
     // layout, at the play area's right edge, and checked with the lines.
     const drawn = [
       ...board.querySelectorAll<HTMLElement>(
@@ -268,8 +267,8 @@ async function differences(
       `${drawnCards} cards drawn, layout() has ${expected.slots.length + board.hand.length}`,
     );
 
-  // AMENDMENT 4, measured: no card covers a card of another line, and no
-  // card reaches past the divider.
+  // Measured: no card covers a card of another line, and no card reaches past
+  // the divider.
   const half = viewport.height / 2;
   for (let i = 0; i < placed.length; i++) {
     const a = placed[i]!;
@@ -317,10 +316,10 @@ async function differences(
           x += e.offsetLeft;
           y += e.offsetTop;
           // Each box's own translate on the way up: the mana pill is centred
-          // by one, and spec 0178's middle strip by translateY(-50%) on its
-          // box, not on its sigils. Read from the sigil alone, the strip
-          // was half a sigil lower than drawn (CI run 48819142537: "a badge
-          // covers bf-mark-strip" where the two stood clear).
+          // by one, and the middle strip by translateY(-50%) on its box, not on
+          // its sigils. Read from the sigil alone, the strip was half a sigil
+          // lower than drawn (CI run 48819142537: "a badge covers
+          // bf-mark-strip" where the two stood clear).
           const m = new DOMMatrix(getComputedStyle(e).transform);
           x += m.e;
           y += m.f;
@@ -419,7 +418,7 @@ function watchErrors(page: Page): string[] {
   return problems;
 }
 
-test("the drawn battlefield is exactly layout()'s, and keeps Amendment 4 and spec 0040", async ({
+test("the drawn battlefield is exactly layout()'s, and no card covers another line or is clipped", async ({
   page,
 }) => {
   test.setTimeout(120_000);
@@ -474,11 +473,11 @@ test("the drawn battlefield is exactly layout()'s, and keeps Amendment 4 and spe
       }
     }
   }
-  expect(shrunk, "some board exercised the scale floor (§7.51)").toBeGreaterThan(0);
-  expect(badgesSeen, "the sweep measured counter badges (F-0076-D)").toBeGreaterThan(0);
-  expect(landsSeen, "the sweep measured lands against the anchor (F-0093-C)").toBeGreaterThan(0);
+  expect(shrunk, "some board exercised the scale floor").toBeGreaterThan(0);
+  expect(badgesSeen, "the sweep measured counter badges").toBeGreaterThan(0);
+  expect(landsSeen, "the sweep measured lands against the anchor").toBeGreaterThan(0);
   expect(kwMarksSeen, "the sweep measured protection and gained squares").toBeGreaterThan(0);
-  expect(heldTabsSeen, "the sweep measured held cards' tabs (F-0085-E)").toBeGreaterThan(0);
+  expect(heldTabsSeen, "the sweep measured held cards' tabs").toBeGreaterThan(0);
   expect(problems, "browser reported errors").toEqual([]);
 });
 
@@ -662,7 +661,7 @@ test("the fans stand where pileFan says, inside the table, covering no hand card
     }
   }
   expect(fansSeen, "the sweep measured fan cards").toBeGreaterThan(0);
-  expect(moreSeen, 'the sweep measured "+N" places (spec 0106)').toBeGreaterThan(0);
+  expect(moreSeen, 'the sweep measured "+N" places').toBeGreaterThan(0);
   // TEST-007: the fan's size really changed with the screen.
   expect(heights.size, `fan heights seen: ${[...heights].join(", ")}`).toBeGreaterThan(1);
   console.log(`the nearest a fan comes to a table card: ${nearest.toFixed(1)}px clear`);
@@ -681,8 +680,8 @@ test("after every change the board moves, then settles exactly where layout() sa
   await page.goto("/dev/board?permanents=40&faces=30&seed=1");
   await page.locator(".bf-slot").first().waitFor();
   // The longest a change takes: a card leaving the table first shows it
-  // was defeated or exiled, after a wipe's flash
-  // (A-07), then Glides.
+  // was defeated or exiled, after a wipe's flash,
+  // then Glides.
   const settled = MOVE_MS + Math.max(fateMs("defeated"), fateMs("exiled")) + SWEEP_MS + 250;
 
   let moved = 0;
@@ -710,8 +709,8 @@ test("after every change the board moves, then settles exactly where layout() sa
   // nothing to do (say, no tapped land to untap).
   expect(moved, "changes that moved something").toBeGreaterThanOrEqual(steps - 2);
 
-  // A pointed-at hand card rises a little and its reading card shows over
-  // the fan (it was AMENDMENT 6's zoom), then both go.
+  // A pointed-at hand card rises a little and its reading card shows over the
+  // fan, then both go.
   const board = applyChanges(start, steps, 1).board;
   const expected = layout({ ...board, previousLands: rows }, viewport);
   const card = board.hand[Math.floor(board.hand.length / 2)]!;
@@ -812,7 +811,7 @@ test("along the hand, the reading card is handReadBox's and covers no hand card"
       expect(seen.box, where).not.toBeNull();
       // The reading card takes the pointer only
       // to hand a click to its own hand card; the pointer itself stays on the
-      // hovered card (checked above), as spec 0094 asked.
+      // hovered card (checked above).
       expect(seen.pointerEvents).toBe("auto");
       const want = handReadBox(rest, g);
       for (const [got, w] of [
@@ -990,8 +989,8 @@ test("lines and combat effects follow the game", async ({ page }) => {
         .filter((b) => blocksOf(b.blocker) > 1 && !faces(b))
         .map((b) => `block ${b.blocker}>${b.attacker}`),
       // The owner's choice: no stack item draws a line to its targets
-      // (they wear the pointer, checked below); spec 0189 (the owner's choice): no
-      // thread back to an ability's permanent.
+      // (they wear the pointer, checked below), and no thread back to an ability's
+      // permanent.
     ];
     // A spell's target line is drawn once its stack card has landed, which
     // can be a moment after the last movement stops (CI run 46801173685, step
@@ -1102,9 +1101,9 @@ test("lines and combat effects follow the game", async ({ page }) => {
       `${what}: no badges`,
     ).toBe(0);
     const leadOf = (id: string) => expected.slots.find((s) => s.ids.includes(id))!.ids[0]!;
-    // Spec 0186 (D8b), 0188: every fighting pair, as drawn (one per pile and
-    // blocker), all combat long: tied by its attacker's blue tether when the
-    // blocker stands in line with it, else its block line.
+    // Every fighting pair, as drawn (one per pile and blocker), all combat
+    // long: tied by its attacker's blue tether when the blocker stands in line
+    // with it, else its block line.
     const pairs = new Set(blocks.map((b) => `${leadOf(b.attacker)}x${leadOf(b.blocker)}`));
     const tied = await page.evaluate(() => [
       ...[...document.querySelectorAll<SVGGElement>("[data-block-tether]")].flatMap((m) =>

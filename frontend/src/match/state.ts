@@ -6,8 +6,8 @@
 // here and in the readers beside it, and none of it should need a
 // browser to test.
 //
-// ONE RULE runs through it all, inherited from §5.73 and
-// sharpened by §6.39: FORGE OWNS THE GAME. This module never
+// ONE RULE runs through it all, as it does through the lobby:
+// FORGE OWNS THE GAME. This module never
 // decides whether an action is legal, never removes an option it
 // thinks has become invalid, never guesses what a choice will do
 // and never answers on the player's behalf. It renders the
@@ -32,7 +32,7 @@ import { refusalText } from "./words";
 /** "reconnecting": dropped and being retried on its own; "closed": refused, reload. */
 type MatchConnection = "connecting" | "open" | "reconnecting" | "closed";
 
-/** Fixed while building spec 0102 -- the boards kept for carry.ts (a hold is never longer). */
+/** The boards kept for carry.ts (a hold is never longer). */
 const RECENT_KEPT = 50;
 
 export interface MatchState {
@@ -45,7 +45,7 @@ export interface MatchState {
    * An answer that has been sent and not yet resolved.
    *
    * Held so the buttons can be disabled without removing the
-   * question: §6.112 says a decision stays pending until it is
+   * question: a decision stays pending until it is
    * answered, and a page that cleared it optimistically would
    * show an empty game if the gate refused.
    */
@@ -73,7 +73,7 @@ export interface MatchState {
    */
   spotlight: Snapshot | null;
   /**
-   * Fixed while building spec 0102 (carry.ts) -- the last boards this seat
+   * For carry.ts: the last boards this seat
    * was sent, in order: one never drawn (skipped while another was held)
    * gives its one-time moments to the board that is drawn.
    */

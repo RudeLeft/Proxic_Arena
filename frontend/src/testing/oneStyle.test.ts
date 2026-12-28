@@ -7,8 +7,8 @@
 // tab, a choice, a fold, a whole-row opener...). The old button classes are
 // gone from the page files and from the page stylesheets.
 //
-// is typeScale.test.ts. The card-title font's trim check (scripts/lab/check-card-title-font.py) went with Amendment 1: the full font is
-// kept, so there is no trim to check.
+// The text sizes' check is typeScale.test.ts. The card-title font is the full
+// file, kept untrimmed, so there is no trim to check.
 
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";

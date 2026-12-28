@@ -1,5 +1,5 @@
-// The audit, kept: every question the game can put
-// to a player (the Phase 8 record, forge-worker's forge-questions.tsv, the
+// Every question the game can put
+// to a player (forge-worker's forge-questions.tsv is the
 // one list of them) has its own window title and its own help line or
 // none: never the "Your move" fallback title, never the filler that a kind
 // the page has never seen gets ("Choose one of these."). A new

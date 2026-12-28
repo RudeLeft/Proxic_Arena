@@ -44,7 +44,6 @@ import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 
 /**
  * Presence, invitations and chat on the authenticated socket.
- * PHASE_05 §5.66–§5.70, AMENDMENTS 1, 2 and 3.
  *
  * Driven through the real socket rather than against the hub,
  * because the thing worth proving is what ANOTHER connection
@@ -167,8 +166,8 @@ class LobbySocketTest {
     // --- invitations -------------------------------------------------------
 
     /**
-     * The whole of AMENDMENT 1 in one test: no code is typed
-     * anywhere, and the invitation is what admits the guest.
+     * Getting into a room, whole, in one test: no code is typed anywhere,
+     * and the invitation is what admits the guest.
      */
     @Test
     fun `a host invites someone online and they join by accepting`() =
@@ -205,10 +204,9 @@ class LobbySocketTest {
                     val roomId = createRoom("RudeLeft")
 
                     // Creating one announces it to the host's own
-                    // connections — §5.6, a second tab is the same
-                    // player and must see the room too. Consume it,
-                    // so the ROOM awaited below is the one that
-                    // carries the guest.
+                    // connections — a second tab is the same player and
+                    // must see the room too. Consume it, so the ROOM
+                    // awaited below is the one that carries the guest.
                     assertEquals(
                         1,
                         host
@@ -264,12 +262,12 @@ class LobbySocketTest {
     }
 
     /**
-     * Spec 0154, AGENTS HID-001/HID-005: every lobby, room, invitation
-     * and chat payload that reaches ANOTHER player names people by user
-     * id and display name only. Their email is what they sign in with, so
-     * it must never be sent; and nothing carries a "username" any more.
-     * Read from both sides (HID-003): the guest and a bystander, who are
-     * other players to the host, and the host, to whom the guest is.
+     * AGENTS HID-001/HID-005: every lobby, room, invitation and chat
+     * payload that reaches ANOTHER player names people by user id and
+     * display name only. Their email is what they sign in with, so it must
+     * never be sent; and nothing carries a "username". Read from both sides
+     * (HID-003): the guest and a bystander, who are other players to the
+     * host, and the host, to whom the guest is.
      */
     @Test
     fun `no lobby, room, invitation or chat payload carries anyone's email or a username`() =
@@ -330,9 +328,9 @@ class LobbySocketTest {
     /**
      * The reason invitations are recorded server-side.
      *
-     * Without it, knowing a room id would be enough to walk in — and
-     * a room id passed between users is a join code with extra
-     * steps, which is what AMENDMENT 1 removed.
+     * Without it, knowing a room id would be enough to walk in — and a room
+     * id passed between users is a join code with extra steps, and Arena
+     * has no join codes.
      */
     @Test
     fun `an uninvited user cannot join by knowing the room id`() =
@@ -351,9 +349,9 @@ class LobbySocketTest {
                 say("""{"type":"INVITE_ACCEPT","roomId":"$roomId"}""")
 
                 val error = await("ERROR")!!
-                // PHASE_07 §7.64 lists every room, so a room id is no
-                // secret any more; the consumed invitation is the only
-                // thing between a list and a seat, and it says so.
+                // Every room is listed, so a room id is no secret; the
+                // consumed invitation is the only thing between a list and
+                // a seat, and it says so.
                 assertEquals("INVITATION_GONE", error["errorCode"]!!.jsonPrimitive.content)
             }
         }
@@ -376,7 +374,7 @@ class LobbySocketTest {
             }
         }
 
-    /** D2 — invitations reach people who are here. */
+    /** Invitations reach people who are here. */
     @Test
     fun `inviting someone offline is refused`() =
         testApplication {
@@ -462,9 +460,9 @@ class LobbySocketTest {
      * The regression this guards: one Frame instance handed to
      * several connections. A Frame is backed by a buffer the writer
      * consumes, so the second connection received an EMPTY frame —
-     * silently, since nothing throws. Two tabs is the everyday shape
-     * of it (§5.6 makes several sessions one player), and a chat
-     * line is the cheapest way to see it.
+     * silently, since nothing throws. Two tabs is the everyday shape of it
+     * (several sessions are one player), and a chat line is the cheapest
+     * way to see it.
      */
     @Test
     fun `a message reaches every one of a player's connections`() =

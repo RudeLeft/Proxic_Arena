@@ -9,12 +9,11 @@ import java.util.UUID
 
 // Validated, de-duplicated card art
 //
-// Art is CONTENT-ADDRESSED: one file per distinct image, shared by
-// every deck that uses it. §2.57 describes art living under each
-// deck's directory; §2.135 (added 2026-10-15) supersedes that for
-// storage, because every deck containing Lightning Bolt would
-// otherwise carry its own copy and five players with several decks
-// each is tens of gigabytes of identical files.
+// Art is CONTENT-ADDRESSED: one file per distinct image, shared by every
+// deck that uses it. It does not live under each deck's directory, because
+// every deck containing Lightning Bolt would otherwise carry its own copy
+// and five players with several decks each is tens of gigabytes of
+// identical files.
 //
 // De-duplication is STORAGE ONLY. Access stays per match and per
 // viewer; nothing here grants a player the ability
@@ -51,10 +50,10 @@ class ArtStore(
     /**
      * Display derivative width.
      *
-     * §2.134 measured the problem: sources are 745x1040 and a card
-     * draws at 97.5x136.5 on a 1920x1080 battlefield. The cost being
-     * avoided is DECODE, not disk — the old project spent 82 ms a
-     * frame rebuilding card faces and capped the client at 12 fps.
+     * The problem, measured: sources are 745x1040 and a card draws at
+     * 97.5x136.5 on a 1920x1080 battlefield. The cost being avoided is
+     * DECODE, not disk — the old project spent 82 ms a frame rebuilding
+     * card faces and capped the client at 12 fps.
      *
      * The sizes that matter:
      *
@@ -75,11 +74,8 @@ class ArtStore(
      * The ORIGINAL is kept for the zoom view, which is the one place
      * the extra pixels are actually seen.
      *
-     * The copy is a JPEG now (ZoomCopy's writer, scaled), not
-     * a PNG: 384 wide either way, a fraction of the bytes.
-     *
-     * A WebP at quality 80 now, 384 wide (or the picture's own
-     * width when it is narrower), about a third lighter again.
+     * The copy is a WebP at quality 80, 384 wide (or the picture's own
+     * width when it is narrower): a fraction of a PNG's bytes.
      */
     private val displayWidth = 384
 
@@ -99,13 +95,12 @@ class ArtStore(
      * recognised by its hash before anything is decoded: identical bytes
      * were decoded and checked when they first came.
      *
-     * (owner 2026-12-07, step 2 of spec 0161) a WebP is the only
-     * kind taken. A package with a PNG or a JPEG never gets here (refused
-     * whole by [PackageInspector], `OLD_PICTURE_FORMAT`); this checks the
-     * first bytes, so a PNG or a JPEG renamed `.webp` is refused as not a
-     * WebP. Pictures sent as PNG or JPEG before spec 0161 are WebP on the
-     * server now (its one-time job) and keep their address, the hash of the
-     * bytes as first sent.
+     * A WebP is the only kind taken (the owner's choice). A package with a
+     * PNG or a JPEG never gets here (refused whole by [PackageInspector],
+     * `OLD_PICTURE_FORMAT`); this checks the first bytes, so a PNG or a
+     * JPEG renamed `.webp` is refused as not a WebP. Pictures sent as PNG
+     * or JPEG by older versions were made WebP on the server once, and keep
+     * their address, the hash of the bytes as first sent.
      */
     fun store(
         source: File,
@@ -198,8 +193,8 @@ class ArtStore(
     internal val copies = PictureCopies(display, encoder, displayWidth)
 
     /**
-     * The table's copy, only when missing: a WebP at quality 80, 384 wide
-     * . Every original is its own close-up.
+     * The table's copy, only when missing: a WebP at quality 80, 384 wide.
+     * Every original is its own close-up.
      */
     internal fun makeCopies(
         sha: String,
@@ -218,21 +213,21 @@ class ArtStore(
     internal fun needsCopies(original: File): Boolean = copies.needed(original)
 
     /**
-     * The stored original: since spec 0165 always `<sha>.webp`, fanned out
-     * by the hash's first two characters so no directory holds 100,000
-     * files. (Spec 0161's one-time job turned every PNG and JPEG original
-     * into a WebP under the same hash.)
+     * The stored original: always `<sha>.webp`, fanned out by the hash's
+     * first two characters so no directory holds 100,000 files. (Every
+     * older PNG and JPEG original was turned into a WebP under the same
+     * hash.)
      */
     fun originalPath(sha256: String): File = File(File(originals, sha256.substring(0, 2)), "$sha256.$WEBP")
 
-    /** The table's copy (a WebP since spec 0121); it may not exist. */
+    /** The table's copy (a WebP); it may not exist. */
     fun displayPath(sha256: String): File = copies.table(sha256)
 
     /**
-     * The file to serve, for every picture address (spec 0052's one address
-     * and the old per-match and per-deck ones). The close-up is the original
-     * (and since spec 0161 every original); the table gets its
-     * WebP copy, or the original when no copy was made or none was lighter.
+     * The file to serve, for every picture address (the one address,
+     * /api/pictures/<sha>, and the old per-match and per-deck ones). The
+     * close-up is the original; the table gets its WebP copy, or the
+     * original when no copy was made or none was lighter.
      */
     fun fileFor(
         sha256: String,

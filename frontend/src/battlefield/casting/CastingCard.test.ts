@@ -27,10 +27,10 @@ describe("the cost under the card being cast", () => {
 
 describe("the sparks' colour", () => {
   it("is the card's one colour, gold for several or none", () => {
-    expect(emberColour("{R}")).toBe("#ff7a3d"); // spec 0171: one name with the attack glow's #ff7a3d
-    expect(emberColour("{1}{W}{W}")).toBe("#f2e6b0"); // spec 0171: one name with #f2e6b0
-    expect(emberColour("{W}{U}")).toBe("#f2c46a"); // spec 0171: COLOUR.gold
-    expect(emberColour(null)).toBe("#f2c46a"); // spec 0171: COLOUR.gold
+    expect(emberColour("{R}")).toBe("#ff7a3d"); // one name with the attack glow's #ff7a3d
+    expect(emberColour("{1}{W}{W}")).toBe("#f2e6b0"); // one name with #f2e6b0
+    expect(emberColour("{W}{U}")).toBe("#f2c46a"); // COLOUR.gold
+    expect(emberColour(null)).toBe("#f2c46a"); // COLOUR.gold
   });
 });
 
@@ -68,6 +68,5 @@ describe("a click on an attacker or blocker", () => {
   });
 });
 
-// Spec 0068's (always the middle of the screen) is superseded by
-// spec 0110: the card waits at the stack's next slot, big. Its geometry is
-// proven in stepAside.test.ts.
+// The card waits at the stack's next slot, big. Its geometry is proven in
+// stepAside.test.ts.

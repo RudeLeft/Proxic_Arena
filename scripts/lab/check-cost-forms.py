@@ -3,7 +3,7 @@
     python -I scripts/lab/check-cost-forms.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is its own small game, dealt with the cards its moment
-needs (the Lab's deal, spec 0195's battlefield), pays the cost the way
+needs (the Lab's deal, its battlefield too), pays the cost the way
 Forge's own screen asks it (HumanCostDecision), and checks the board:
 
   top-library    Arc-Slogger ({R}, exile the top ten cards of your library):
@@ -45,28 +45,30 @@ Forge's own screen asks it (HumanCostDecision), and checks the board:
                  graveyard on the bottom of their owner's library): paid from
                  the other player's graveyard -- two cards fewer there, the
                  Grunt stays
-  cant-pay-yet   The safety net (Decision 81 A), forced by the
+  cant-pay-yet   The safety net (the owner's choice), forced by the
                  test deal's cantPayYet: Royal Herbalist's ability is taken
-                 back -- no match failure, the {2} never paid (every other part is asked before the mana),
-                 nothing exiled, no life gained, the report "Proxic can't do
-                 this yet: ..." to seat 1 alone, nothing to seat 2
-                 rd-001         RD-001, fixed by forge_patches/0003 (the owner's choice): Propaganda, Mogg Flunkies (can't attack alone)
-  and Grizzly Bears attack; the Flunkies' tax paid, the Bears'
+                 back -- no match failure, the {2} never paid (every other
+                 part is asked before the mana), nothing exiled, no life
+                 gained, the report "Proxic can't do this yet: ..." to
+                 seat 1 alone, nothing to seat 2
+  rd-001         RD-001, fixed by forge_patches/0003 (the owner's
+                 choice): Propaganda, Mogg Flunkies (can't attack alone)
+                 and Grizzly Bears attack; the Flunkies' tax paid, the Bears'
                  declined, so the attack is illegal and starts over -- the
                  {2} paid for the Flunkies is given back: both Mountains
                  untapped when the declaration is asked again, no mana left
                  floating, and still untapped when nobody attacks. Without
                  the patch the two Mountains stay tapped (WRONG).
-                 rd-001-block   The block half (payRequiredBlockCosts): Archangel of Tithes
+  rd-001-block   The block half (payRequiredBlockCosts): Archangel of Tithes
                  (blocking costs {1} per creature) and Grizzly Bears attack;
-  Mogg Flunkies (can't block alone) and Grizzly Bears block the
+                 Mogg Flunkies (can't block alone) and Grizzly Bears block the
                  Bears; one Mountain: the Flunkies' {1} paid, the Bears' not
                  (no mana left, or declined), so the
                  Flunkies may not block alone and leave the block -- the {1}
                  is given back: the Mountain untapped, no mana floating.
                  Without the patch it stays tapped (WRONG).
 
-                 Only the paying player is asked; the cross-game checks read these traces
+Only the paying player is asked; the cross-game checks read these traces
 in CI. A scenario whose game never reached its moment is played once more, on a
 fresh shuffle; a wrong answer is final. Exit 0 when every scenario held,
 1 when one did not or never reached its moment.
@@ -209,7 +211,7 @@ def top_library():
     if st["asked"][0][0] != "Exile the top 10 cards of your library?":
         problems.append(f"the question should be Forge's yes or no in our words: {st['asked'][0]}")
     if st["asked"][0][1] != "Exile 10":
-        problems.append(f"the yes button reads 'Exile 10' (Canvas 32 v2, spec 0232 digits): {st['asked'][0]}")
+        problems.append(f"the yes button reads 'Exile 10', the number a digit: {st['asked'][0]}")
     a, b = st["after"], st["before"]
     if not a:
         problems.append("the Bears never died")

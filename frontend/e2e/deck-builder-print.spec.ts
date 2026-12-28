@@ -1,19 +1,19 @@
-// The owner's choice: Print proxies by
-// real clicks, as the administrator RudeLeft, from the Deck Builder and from
-// Deck Depot: the print window's ticks recount the pages, a printing with no
-// picture shows the red block and one click clears it, Make the PDF shows its
-// two steps, then Download PDF gives a PDF with the right page count; Cancel
-// mid-way leaves no PDF. At 1920 x 1080 and 1920 x 947, the window on screen.
+// Print proxies, as the owner chose it, by real clicks, as the administrator
+// RudeLeft, from the Deck Builder and from Deck Depot: the print window's ticks
+// recount the pages, a printing with no picture shows the red block and one
+// click clears it, Make the PDF shows its two steps, then Download PDF gives a
+// PDF with the right page count; Cancel mid-way leaves no PDF. At 1920 x 1080
+// and 1920 x 947, the window on screen.
 //
 // No test touches Scryfall: the pictures come from a stand-in on the host
 // (this file's own, at the stack's port + 2000, where PROXIC_TEST_SCRYFALL_URL
 // points the stack: ci/run/local-stack.sh, docker-compose.ci.yml), and every
 // printing this file prints is its own, pointing there. CI's stack holds no
 // card list, so this file puts its printings in it (psql in the stack's
-// database, PROXIC_E2E_CONTAINER, as specs 0274 to 0278 do): made-up cards
-// in made-up sets, one with two faces, one making a token, one printing with
-// no picture beside one with, a sideboard card; and the CI deck in Deck Depot
-// with its lands moved onto this file's printings. All of it is taken out
+// database, PROXIC_E2E_CONTAINER, as the other Deck Builder tests do): made-up
+// cards in made-up sets, one with two faces, one making a token, one printing
+// with no picture beside one with, a sideboard card; and the CI deck in Deck
+// Depot with its lands moved onto this file's printings. All of it is taken out
 // afterwards. Screenshots to PROXIC_SHOTS.
 
 import { test, expect, type Page } from "@playwright/test";

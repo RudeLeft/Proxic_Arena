@@ -65,7 +65,7 @@ class MovesTest {
 
     @Test
     void aMeldPartnerAndAMutatingCardSayWhatTheyMergedInto() {
-        // Phase 10 A-10, as the Lab measured it: Midnight Scavengers (28)
+        // As the Lab measured it: Midnight Scavengers (28)
         // exiled and Graf Rats (12) out and back as Chittering Host;
         // Gemrazer (24) from the stack into the merged zone over card 30.
         List<Moves.Move> moves = Moves.withInto(List.of(

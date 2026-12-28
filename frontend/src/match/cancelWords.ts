@@ -5,9 +5,9 @@ import { andList } from "../base/words";
 import { fitted } from "../battlefield/plate/actFit";
 
 /**
- * What Cancel says (owner 2026-10-22: "cancel all, by name"): backing out
+ * What Cancel says ("cancel all, by name"): backing out
  * undoes the whole thing -- Forge returns the card where it came from and
- * refunds any mana paid. (W1-046..W1-048) whole sentences, no
+ * refunds any mana paid. whole sentences, no
  * " · ". The owner's choice ("saying what comes
  * back", Gate 6 I-6): what the mana paid so far does, from the game's own
  * facts -- what was tapped for mana untaps, and mana that can't be undone (a

@@ -1,5 +1,5 @@
-# The test stack -- GitHub's and every local test stack's (spec 0280, Decision 156,
-# docs/build-and-test/TESTING.md T9): one file, started one way, by ci/run/test-stack.sh.
+# The test stack -- GitHub's and every local test stack's (docs/build-and-test/TESTING.md T9): one
+# file, started one way, by ci/run/test-stack.sh.
 #
 #   bash ci/run/test-stack.sh ci                    on a GitHub machine (port 8080)
 #   bash ci/run/test-stack.sh <letter> [--no-build] on this PC, stacks b-z (port 8080 + n)
@@ -21,7 +21,7 @@ services:
     image: ${PROXIC_CI_IMAGE:-ghcr.io/rudeleft/proxic_arena:latest}
     # Never pull, never build: the machine already has it.
     pull_policy: never
-    # Spec 0155 -- the stand-in Discord listens on the runner itself.
+    # The stand-in Discord listens on the runner itself.
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
@@ -32,62 +32,62 @@ services:
       # browser will not keep a Secure cookie over that -- the same
       # finding that produced owner decision D2 for the LAN port.
       PROXIC_SECURE_COOKIES: "false"
-      # Spec 0146 — a test stack never asks GitHub for releases (a newer
+      # A test stack never asks GitHub for releases (a newer
       # release would hold every test's rooms), and a stop or restart never
       # waits for games (a browser test restarts the server mid-game).
       PROXIC_RELEASE_CHECK_MINUTES: "0"
       PROXIC_STOP_WAIT_MINUTES: "0"
-      # Spec 0268 — the card list's own daily check is off: the browser tests
-      # don't need it (a choice, not a rule; Decision 145). A local stack may
+      # The card list's own daily check is off: the browser tests
+      # don't need it (a choice, not a rule). A local stack may
       # turn it on (PROXIC_CARD_LIST_HOURS=24 bash ci/run/test-stack.sh d).
       PROXIC_CARD_LIST_HOURS: "${PROXIC_CARD_LIST_HOURS:-0}"
       PROXIC_CARD_LIST_ZONE: "${PROXIC_CARD_LIST_ZONE:-America/Denver}"
-      # Spec 0270 — no picture copy unless the shell turns it on; the floor of
+      # No picture copy unless the shell turns it on; the floor of
       # free space it keeps can be moved to try it on a big disk.
       PROXIC_PICTURE_COPY: "${PROXIC_PICTURE_COPY:-false}"
       PROXIC_PICTURE_FLOOR_GB: "${PROXIC_PICTURE_FLOOR_GB:-50}"
-      # TEST ONLY -- spec 0098. Browser tests may deal set cards: the
+      # TEST ONLY. Browser tests may deal set cards: the
       # server starts the worker with --lab-deal and mounts
       # POST /api/matches/test-deal. NEVER in docker-compose.yml,
       # docker-compose.unraid.yml or the Dockerfile; CI fails if they
       # name it (scripts/records/check-test-switch.py).
       PROXIC_TEST_DEALS: "true"
-      # TEST ONLY -- Phase 11 P11-D4 (spec 0117). Every delta also carries the
+      # TEST ONLY. Every delta also carries the
       # whole board, and any page whose rebuilt board differs logs
-      # DELTA_MISMATCH, which fails its test (e2e/match-helpers.ts): P11-R4's
+      # DELTA_MISMATCH, which fails its test (e2e/match-helpers.ts): the deltas'
       # browser gate, over every browser game. NEVER in production
       # (scripts/records/check-test-switch.py).
       # The measuring kit turns it off locally (it doubles the bytes).
       PROXIC_TEST_DELTA_CHECK: "${PROXIC_TEST_DELTA_CHECK:-true}"
-      # TEST ONLY -- Phase 11 P11-D0. Timing marks in the server's and each
+      # TEST ONLY. Timing marks in the server's and each
       # worker's log, for the kit's timeline measure (`node ci/speed/measure.mjs
       # timeline`); off unless the shell says so. NEVER in production
       # (scripts/records/check-test-switch.py).
       PROXIC_TEST_TIMING: "${PROXIC_TEST_TIMING:-false}"
-      # TEST ONLY -- spec 0154. With a folder, every email the server would
+      # TEST ONLY. With a folder, every email the server would
       # send is written there instead (the real-click run:
       # PROXIC_TEST_MAIL_DIR=/data/test-mail bash ci/run/test-stack.sh d); off
       # unless the shell names one. NEVER in production
       # (scripts/records/check-test-switch.py).
       PROXIC_TEST_MAIL_DIR: "${PROXIC_TEST_MAIL_DIR:-}"
-      # TEST ONLY -- spec 0155. Discord at a stand-in on the machine, 1000
+      # TEST ONLY. Discord at a stand-in on the machine, 1000
       # above the stack's port (9080 on GitHub; ci/run/test-stack.sh names it for
       # a local stack), started by the one test that wants Discord
       # (e2e/match-voice.spec.ts); down otherwise. NEVER in production
       # (scripts/records/check-test-switch.py).
       PROXIC_TEST_DISCORD_URL: "${PROXIC_TEST_DISCORD_URL:-http://host.docker.internal:9080}"
-      # TEST ONLY -- spec 0279. Scryfall at a stand-in on the machine, 2000
+      # TEST ONLY. Scryfall at a stand-in on the machine, 2000
       # above the stack's port (10080 on GitHub; ci/run/test-stack.sh names it
       # for a local stack, empty when a local stack checks Scryfall itself),
       # started by the one test that prints proxies
       # (e2e/deck-builder-print.spec.ts), whose printings point there. NEVER
       # in production (scripts/records/check-test-switch.py).
       PROXIC_TEST_SCRYFALL_URL: "${PROXIC_TEST_SCRYFALL_URL-http://host.docker.internal:10080}"
-      # P11-D4 -- spectators' deltas, the server's default since spec 0246, so
+      # Spectators' deltas, the server's default, so
       # the gate covers the spectators' view too (match-watching,
       # match-history). Off sends whole boards, which the server's tests hold
       # (BoardDeltaTest).
       PROXIC_SPECTATOR_DELTAS: "${PROXIC_SPECTATOR_DELTAS:-true}"
-      # P11-D4 -- players' deltas, the server's default; a local run may try
-      # whole boards (F-0117-H).
+      # Players' deltas, the server's default; a local run may try
+      # whole boards.
       PROXIC_MATCH_DELTAS: "${PROXIC_MATCH_DELTAS:-true}"

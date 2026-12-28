@@ -28,7 +28,7 @@ const QUICK = { timeout: 5_000 };
 
 /** A picture once the page is still. */
 
-test("0178: sigils in the left column, the +N, the middle strip, haste; no words across cards", async ({
+test("sigils in the left column, the +N, the middle strip, haste; no words across cards", async ({
   browser,
 }) => {
   test.setTimeout(240_000);
@@ -85,7 +85,7 @@ test("0178: sigils in the left column, the +N, the middle strip, haste; no words
     const HASTY = "card:9203";
     const CROWDED = "card:9204";
     const TAPPED = "card:9205";
-    // Decision 49 D1's own example: an attacking Vampire Nighthawk.
+    // The owner's own example: an attacking Vampire Nighthawk.
     const NIGHTHAWK = ["Flying", "Deathtouch", "Lifelink"];
     const COMPACT_ATTACKER = "card:9480";
     const table: Frame[] = [
@@ -140,8 +140,8 @@ test("0178: sigils in the left column, the +N, the middle strip, haste; no words
       snap.state["activeSeat"] = you;
       snap.state["priority"] = you;
       snap.state["combat"] = {
-        // As the worker sends combat: each attacker {id, target} (spec 0186
-        // found {attacker, defender} here, a shape the page drops).
+        // As the worker sends combat: each attacker {id, target} (the page
+        // drops any other shape, such as {attacker, defender}).
         attackers: [{ id: ATTACKER, target: { player: them } }],
         blocks: [{ blocker: BLOCKER, attacker: ATTACKER }],
       };

@@ -14,8 +14,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 /**
- * The server checks WHAT it launched before it trusts it with a
- * match §6.26, acceptance P6-AU and P6-AV.
+ * The server checks WHAT it launched before it trusts it with a match.
  *
  * Run, not reasoned about: each test launches a real process, an
  * impostor worker compiled here, that greets the server with an

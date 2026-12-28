@@ -1,4 +1,4 @@
-"""The player's words follow the owner's rules, over whole games. Spec 0113, safety net 1.
+"""The player's words follow the owner's rules, over whole games.
 
     python -I scripts/traces/check-wording.py [--res <forge res dir>] [--report-only] <trace.jsonl>...
     python -I scripts/traces/check-wording.py --self-test
@@ -41,11 +41,12 @@ with card and player names replaced by placeholders first, and fails on
   placeholder  Forge's "CARDNAME" or "NICKNAME" left in (Petals of
            Insight's choices said "return CARDNAME to its owner's hand"),
            read in EVERY string of those frames, names and printed text too
-  glued    a word glued to "from" ("Remove a counter fromBoot Nipper.")
-           , read in every string as well
+  glued    a word glued to "from" ("Remove a counter fromBoot Nipper."),
+           read in every string as well
   note     the engine's note after a trigger's words, "[Label: value]"
            ("[Number Attackers: [Raffine, Scheming Seer, Grizzly Bears]]",
-           "[Zone Changer: Goblin Token]"; the owner's choice: the worker cuts it where the words are made), read in every
+           "[Zone Changer: Goblin Token]"; the owner's choice: the worker cuts it
+           where the words are made), read in every
            string as well; a card's own brackets ("[+1]: Draw a card.") are
            not a label
 
@@ -378,7 +379,7 @@ def self_test():
     return 1 if failed else 0
 
 
-# --- Spec 0114 the source mode ------------------------------------------
+# --- the source mode ----------------------------------------------------
 #
 # The player pages' strings (frontend/src, read by scripts/upkeep/page-strings.mjs with
 # the frontend's own TypeScript) and the server's sentences (every string in

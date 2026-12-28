@@ -13,10 +13,10 @@ import net.barnflix.proxic.web.respondError
 import java.time.Instant
 import java.time.format.DateTimeParseException
 
-// (P13-02; Canvas 73 q3 A, Canvas 75 q4 A) the Admin page's Card
-// pictures panel: how far the copy has got, the disk, the last top-up, the
-// printings copied on first look since the viewer's midnight (`since`), the
-// printings with no picture, and Stop / Resume. Administrators only.
+// The Admin page's Card pictures panel: how far the copy has got, the disk,
+// the last top-up, the printings copied on first look since the viewer's
+// midnight (`since`), the printings with no picture, and Stop / Resume.
+// Administrators only.
 
 internal fun Route.adminPictureRoutes(admin: AdminServices) {
     get("/pictures") {

@@ -16,11 +16,11 @@ import java.sql.Connection
 import java.util.UUID
 import javax.sql.DataSource
 
-// Accounts, as the Admin page manages them (the owner's choice).
-// Amendment 9's "the administrator types a new
-// password" is gone: spec 0026 sends the player a reset link instead.
+// Accounts, as the Admin page manages them (the owner's choice). An
+// administrator never types a player's new password: the player is sent a
+// reset link instead.
 //
-// The one rule here that is not Phase 3's: THE LAST ACTIVE
+// The one rule that is this page's own: THE LAST ACTIVE
 // ADMINISTRATOR CANNOT BE DISABLED OR DEMOTED, by anyone, themselves
 // included. The page does not offer the control; this refuses it
 // anyway, because a page is not the protection. It is checked
@@ -77,7 +77,7 @@ sealed interface AdminChange {
 
 class AdminAccounts(
     private val dataSource: DataSource,
-    /** Phase 3's accounts: creating one, and its email, name and password rules. */
+    /** The accounts themselves: creating one, and its email, name and password rules. */
     val accounts: Accounts,
     private val sessions: Sessions,
 ) {
@@ -126,7 +126,7 @@ class AdminAccounts(
                 }
         }
 
-    /** Enable or disable. Disabling ends every session (§3.110's tool did the same). */
+    /** Enable or disable. Disabling ends every session (`arena-admin` does the same). */
     fun setStatus(
         userId: UUID,
         status: AccountStatus,

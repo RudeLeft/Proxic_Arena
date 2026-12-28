@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// Lands that stay put when tapped, nearer the hand (owner
-// 2026-11-16, canvas sections 2 C and 4 L-1). The real game screen, its
+// Lands that stay put when tapped, nearer the hand (canvas sections 2 C and 4 L-1). The real game
+// screen, its
 // socket replaced, handed the boards and questions the worker sends; the
 // lands are clicked as a player clicks them (TEST-003: nothing is handed
 // the board as props). ; layout.test.ts "lands that stay put"
@@ -325,7 +325,7 @@ describe("the row grows left from a 7-card hand's edge, and stays there", () => 
   });
 });
 
-describe("picking a land to pay (0070) moves only that land", () => {
+describe("picking a land to pay moves only that land", () => {
   it("picked, it leans at the row's far left; clicked again it is taken back, to its own place", () => {
     const c = open();
     board({});

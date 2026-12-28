@@ -1,12 +1,9 @@
 // @vitest-environment jsdom
 
-// Spec 0265 item 5d (the owner's choice) -- "Not playable yet"
-// leaves the card's picture in Deck Depot: the words end the card's name line,
-// in red, and the picture is greyed a little. Read off the real page, with its
+// "Not playable yet" is not on the card's picture in Deck Depot (the owner's
+// choice): the words end the card's name line, in red, and the picture holds no
+// words and is greyed a little. Read off the real page, with its
 // own style sheets, as a player sees it (TEST-014).
-//
-// F-0265-5d  the picture holds no words; the name line ends in red "Not
-//            playable yet"; the picture is greyed.
 
 import { act, render } from "@testing-library/react";
 import { readFileSync } from "node:fs";
@@ -66,7 +63,7 @@ const entry = (lineNumber: number, cardName: string, notPlayable: boolean) => ({
   notPlayable,
 });
 
-describe("F-0265-5d · Deck Depot: 'Not playable yet' under the picture, not on it", () => {
+describe("Deck Depot: 'Not playable yet' under the picture, not on it", () => {
   it("the picture holds no words; the name line ends in red; the picture is greyed", async () => {
     vi.stubGlobal("fetch", (url: string) =>
       url === "/api/decks"

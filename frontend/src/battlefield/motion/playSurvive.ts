@@ -70,7 +70,7 @@ export function playSurvive({
   elements: RefObject<Map<string, HTMLDivElement>>;
 }) {
   playedSurvive.current = survive.key;
-  if (!previous.current) return; // spec 0239 (G11)
+  if (!previous.current) return; // a refreshed page replays nothing
   const handled = fightSurvivors.current;
   fightSurvivors.current = new Set();
   if (reducedMotion()) return;
@@ -116,12 +116,12 @@ export function playSurvive({
     } else if (how === "shield") {
       // A destroy stopped by a shield
       // counter: the silver shield cracks and shatters; the badge pops as
-      // its count ticks (0078's tick). No number on the destroy path.
+      // its count ticks. No number on the destroy path.
       added.push(...asMarks(silverShieldMarks(key, box, blow, item)));
       pulseSquare(item, '.bf-badge[data-counter="SHIELD"]', blow + paced(T[100]));
     } else {
       // Regenerated: the green shield over the card
-      // takes the hit and bursts; the badge bursts and goes (0080); a grey number.
+      // takes the hit and bursts; the badge bursts and goes; a grey number.
       added.push(...asMarks(regenShieldMarks(key, box, blow, item)));
       added.push(...asMarks(shieldBreakMarks(key, box, MARK_H, BADGE_FLOOR, blow, item)));
       added.push(

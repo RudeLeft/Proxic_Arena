@@ -1,5 +1,4 @@
-// The owner's choice (AGENTS
-// UI-019): one style name means one thing.
+// The owner's choice (AGENTS UI-019): one style name means one thing.
 //
 // A class name two different pieces of the game screen both use gets both
 // sets of style rules on both pieces. `.gs-popout` was the plate's pop-outs
@@ -146,7 +145,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         for (const f of faults) console.error(f);
         if (faults.length > 0) {
             console.error(
-                `\ncheck-style-names: ${faults.length} fault(s). A style name means one thing: give the second piece a name of its own (spec 0239, AGENTS UI-019).`,
+                `\ncheck-style-names: ${faults.length} fault(s). A style name means one thing: give the second piece a name of its own (AGENTS UI-019).`,
             );
             process.exit(1);
         }

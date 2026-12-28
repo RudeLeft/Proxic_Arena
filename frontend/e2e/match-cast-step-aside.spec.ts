@@ -1,21 +1,19 @@
 // The casting card steps aside while a card under it is tapped to pay, then
-// comes back (owner 2026-11-13, C · the casting card steps
-// aside; 0068 Amendment 1). TEST-012: in a real game, the player really
+// comes back (the owner's choice). TEST-012: in a real game, the player really
 // pays with a covered card.
 //
-// The owner's choice: the casting card waits at the stack's next
-// slot now, not the middle, so only the right-hand end of a line is under
-// it -- and identical cards stack, so a line reaches it only with many
-// different cards. The game is dealt (the step-aside deck,
+// The casting card waits at the stack's next slot, so only the right-hand end of
+// a line is under it -- and identical cards stack, so a line reaches it only with
+// many different cards. The game is dealt (the step-aside deck,
 // protocol/fixtures/step-aside-deck): the host begins with thirteen different
 // cheap green creatures in play, Llanowar Elves last (the line's right-hand end),
-// and five Forests, and casts Craw Wurm on the first turn. At a payment step where an Elf is under the big
-// casting card, the payer clicks it with the REAL mouse, through the card
-// (spec 0068's see-through). Both screens record where the casting card is
-// drawn on every frame from just before the click: the payer's card (with
-// its cost pips) moves up and aside while the Elf taps and its mana flies,
-// and comes back to its exact place; the other player's face-down back,
-// when the Elf is under it too, moves down instead. The Elf is then tapped.
+// and five Forests, and casts Craw Wurm on the first turn. At a payment step
+// where an Elf is under the big casting card, the payer clicks it with the REAL
+// mouse, through the card (it is see-through there). Both screens record where
+// the casting card is drawn on every frame from just before the click: the
+// payer's card (with its cost pips) moves up and aside while the Elf taps and its
+// mana flies, and comes back to its exact place; the other player's face-down
+// back, when the Elf is under it too, moves down instead. The Elf is then tapped.
 //
 // CI builds the deck; locally:
 //
@@ -89,8 +87,8 @@ async function coveredElf(page: Page) {
 
 /**
  * Every frame from now: where the casting card is drawn (its centre from
- * where it was when the recording began: its place, spec 0110's stack
- * spot), and whether aside.
+ * where it was when the recording began: its place, the stack's next slot), and
+ * whether aside.
  */
 async function record(page: Page) {
   await page.evaluate(() => {
@@ -224,9 +222,9 @@ test("paying with an Elf under the casting card: it steps aside, the Elf taps in
               ).toFixed(0)}, sideways ${Math.max(...mine.map((s) => Math.abs(s.dx))).toFixed(0)}`,
             );
             // It went up (the payer's cards are below it) and aside...
-            // How long it stood aside, not how many frames were drawn meanwhile
-            // (P11 test sweep, habit 1): "more than 10 frames" was 170 ms at 60
-            // fps, and a stalled runner draws far fewer frames in the same time.
+            // How long it stood aside, not how many frames were drawn meanwhile:
+            // "more than 10 frames" was 170 ms at 60 fps, and a stalled runner
+            // draws far fewer frames in the same time.
             expect(asideMine.length, "frames with the card stepping aside").toBeGreaterThan(1);
             expect(
               asideMine.at(-1)!.t - asideMine[0]!.t,

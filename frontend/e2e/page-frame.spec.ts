@@ -1,23 +1,19 @@
-// One page frame (owner, 2026-12-07, by prompt), with its
-// Amendment 1 (owner, 2026-12-07), against the real stack.
+// One page frame for every page (the owner's choice), against the real stack.
 //
 // At 1920x1080 the Lobby, the Hall of Champions and the Deck Depot
 // put their page title and their first box at exactly the same left and top
 // (not even 1 px apart), 24 px below the header and 20 px from the window's
-// left (20, the margin they had before 0160); the title row is
-// the same height on all five pages, and Account's and Admin's title and
-// first box are at the same height as theirs.
-// The Lobby, the Hall and the Deck Depot are the same width, the
-// full width inside the 20 px margins, at any window size (no
-// 1,856 px stop). Admin keeps its 1,800 px and Account its 1,400 px (nothing
-// stretches), each centred: the space on its left and on its right equal.
-// The scrollbar never moves things -- a page that scrolls (the
-// Hall, Admin) is as wide as one that does not (the Lobby).
-// At 2560x1440 the same: the Lobby, the Hall and the Depot share
-// one left edge, 20 px in, and fill the window inside it; Account and Admin
-// centred; all five share one title top.
-// The sign-in page and the test board (the game
-// screen's board) keep no place for a scrollbar: the frame is not theirs.
+// left; the title row is the same height on all five pages, and Account's and
+// Admin's title and first box are at the same height as theirs. The Lobby, the
+// Hall and the Deck Depot are the same width, the full width inside the 20 px
+// margins, at any window size (no 1,856 px stop). Admin keeps its 1,800 px and
+// Account its 1,400 px (nothing stretches), each centred: the space on its left
+// and on its right equal. The scrollbar never moves things -- a page that
+// scrolls (the Hall, Admin) is as wide as one that does not (the Lobby). At
+// 2560x1440 the same: the Lobby, the Hall and the Depot share one left edge, 20
+// px in, and fill the window inside it; Account and Admin centred; all five
+// share one title top. The sign-in page and the test board (the game screen's
+// board) keep no place for a scrollbar: the frame is not theirs.
 //
 // Positions only, never text widths.
 

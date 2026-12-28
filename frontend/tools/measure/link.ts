@@ -8,8 +8,7 @@
 // after its turn on the link, which carries one chunk at a time at the
 // link's speed in each direction (shared by every connection, as a home
 // line is). TLS is not modelled (the local stack is plain HTTP). Compression
-// is the server's own since P11-E4 (gzip), so every link, "poor" included,
-// now carries it as P11-R6 asks.
+// is the server's own (gzip), so every link, "poor" included, carries it.
 
 import { createServer, connect, type Server, type Socket } from "node:net";
 

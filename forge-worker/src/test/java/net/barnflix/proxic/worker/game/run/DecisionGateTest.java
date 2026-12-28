@@ -12,16 +12,16 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The decision boundary §6.101–§6.104, PHASE_0A §0A.8.
+ * The decision boundary.
  *
- * Every test here is a measured failure from Phase 0A rather than a
+ * Every test here is a measured failure rather than a
  * hypothetical. The requirement is that a response is rejected
  * BEFORE it reaches the blocked waiter, because an answer that
  * slips through is not ignored — it becomes the answer to whatever
  * Forge asks NEXT. That is a silent wrong move in a real game.
  *
- * Phase 0A measured 203 such leaks in one game with both duplicate
- * defences removed, and noted that removing either one ALONE looked
+ * Measured: 203 such leaks in one game with both duplicate
+ * defences removed, while removing either one ALONE looked
  * safe. The gate keeps both, but since `submit` writes the ledger in
  * the same locked step that fills the slot, every duplicate meets the
  * LEDGER first: the slot's own "already full" refusal cannot be
@@ -150,7 +150,7 @@ class DecisionGateTest {
      * Written for the SINGLE-SLOT defence, while the waiter has not
      * woken. `submit` now writes the ledger the moment it accepts an
      * answer, so today the ledger check in `submit` refuses this
-     * duplicate before the slot is reached. Phase 0A found that
+     * duplicate before the slot is reached. Measured:
      * removing either defence alone still looked safe.
      */
     @Test
@@ -183,7 +183,7 @@ class DecisionGateTest {
     }
 
     /**
-     * §6.103 again, in the gap BETWEEN the two defences: the waiter
+     * A duplicate again, in the gap BETWEEN the two defences: the waiter
      * has taken the first answer out of the slot (so the slot is
      * empty again) but has not yet written the ledger. A second,
      * different answer arriving then found nothing in its way and

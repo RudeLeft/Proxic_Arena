@@ -14,11 +14,10 @@ import javax.sql.DataSource
 
 // Deck authorization.
 //
-// ONE place that answers "may this user touch this deck". §4.45
-// forbids scattering ownership comparisons across routes, and the
-// reason is §4.67: horizontal authorization fails when one route out
-// of eight forgets, and the forgetful route is never the one anybody
-// tests.
+// ONE place that answers "may this user touch this deck". Ownership
+// comparisons are never scattered across routes, because horizontal
+// authorization fails when one route out of eight forgets, and the
+// forgetful route is never the one anybody tests.
 
 /**
  * What a user may do with a deck.
@@ -43,7 +42,7 @@ enum class DeckAccess {
     /** Owner and recipient alike may play it. */
     fun mayView(): Boolean = this != NO_ACCESS
 
-    /** The answer Phase 5/6 will ask for. */
+    /** May they play with it? What a room and a match ask. */
     fun mayUse(): Boolean = this != NO_ACCESS
 
     /** Share, revoke, delete. Owner only. */
@@ -158,7 +157,7 @@ class DeckAuthorization(
         return dataSource.connection.use { connection ->
             // A deck's back faces are its pictures too;
             // and its token pictures; and its art
-            // crops (2026-11-04: left out, while ownedPictures counted
+            // crops (left out, while ownedPictures counted
             // them).
             connection
                 .prepareStatement(

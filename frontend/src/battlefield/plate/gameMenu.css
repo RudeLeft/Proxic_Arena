@@ -8,7 +8,7 @@
   left: 20px;
   bottom: 16px;
   /* Above the windows (.gs-win, 30000): a wide tray must never cover the
-     gear, Report or "List choices" (PHASE_09 W-00 rule 5). */
+     gear, Report or "List choices". */
   z-index: var(--layer-gear);
 }
 .gs-dock {
@@ -52,7 +52,7 @@
   border-radius: var(--radius-round);
 }
 /* Somebody said something while the chat was closed: its button pulses
-   (owner 2026-10-28) and says how many. */
+    and says how many. */
 .gs-win-btn.gs-chat-button-unread {
   border-color: var(--c-gold-edge);
   color: var(--c-gold-88b);
@@ -120,9 +120,8 @@
    pointer bobs above the life shield (TargetPointer, sized as on a 96-high
    card), and a thin outline follows the shield's own shape (still drop
    shadows on its picture, nothing animated), in the item's owner's colour.
-   Until 0190 the whole banner pulsed a gold glow. Spec 0250: the pointer
-   stands on the shield's top edge, never over the number. Spec 0189's breathing
-   glow (choosable, not targeted) is its own. */
+   The pointer stands on the shield's top edge, never over the number. The
+   breathing glow (choosable, not targeted) is its own. */
 .gs-life .bf-tpointer {
   --card-h: 96px;
 }

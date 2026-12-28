@@ -13,12 +13,12 @@ import net.barnflix.proxic.room.DirectoryRoom
 import net.barnflix.proxic.room.Room
 import java.util.UUID
 
-// The Lobby's PHASE_07 messages.
+// The Lobby's messages about rooms and players.
 //
-// In their own file because LobbyMessages is Phase 5's vocabulary and
-// these are additions to it: the room list, the list of players, and
-// the endings an invitation can have. Additive only: a client
-// that ignores them still works the Phase 5 way.
+// In their own file because LobbyMessages is the socket's first vocabulary
+// and these are additions to it: the room list, the list of players, and
+// the endings an invitation can have. Additive only: a client that ignores
+// them still works.
 
 private val directoryJson = Json { encodeDefaults = true }
 
@@ -61,10 +61,10 @@ fun playersMessage(players: List<PresenceEntry>): JsonObject =
     }
 
 /**
- * An invitation (or, spec 0016, a request to join) stopped being one,
- * told to both sides. [direction] is from the reader's side: FROM_YOU
- * is one you began (an invitation you sent, a request you made), TO_YOU
- * one that came to you. [other] is the person on the other side.
+ * An invitation (or a request to join) stopped being one, told to both
+ * sides. [direction] is from the reader's side: FROM_YOU is one you began
+ * (an invitation you sent, a request you made), TO_YOU one that came to
+ * you. [other] is the person on the other side.
  */
 fun invitationEndedMessage(
     invitation: Invitation,

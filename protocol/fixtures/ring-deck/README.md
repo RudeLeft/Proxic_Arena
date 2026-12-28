@@ -1,7 +1,7 @@
 # The Ring and dungeon test deck
 
 A legal 60-card Open Format deck that puts the Ring and a dungeon on
-the board (PHASE_06 §6.96-6.97, P6-AO): the Ring-bearer marked on its
+the board: the Ring-bearer marked on its
 card, how many times the Ring has tempted a player, and the dungeon
 room a player's venture marker is in.
 

@@ -11,7 +11,7 @@ import kotlin.math.roundToInt
 // and the loser down by K times how unexpected the result was. Playing
 // more never raises a rating by itself; only winning does, and beating
 // a stronger player is worth more than beating a weaker one. A draw
-// changes nothing (owner, 2026-10-26).
+// changes nothing (owner).
 
 object Elo {
     const val START = 1000
@@ -54,8 +54,8 @@ class RatingLine(
     val games get() = wins + losses + draws
 
     /**
-     * The deck played most; on a tie, the one played latest (owner
-     * 2026-12-06, "Latest played": the first maximum had been kept, the
+     * The deck played most; on a tie, the one played latest ("Latest played": the first maximum had
+     * been kept, the
      * deck played longest ago).
      */
     val favourite: HallDeck? get() {

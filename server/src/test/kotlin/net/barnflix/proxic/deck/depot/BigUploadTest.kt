@@ -56,10 +56,10 @@ import kotlin.test.assertTrue
  * in `handleImport`, a 105 MiB package is a 500 here (RUN 2026-12-01).
  *
  * No Forge here: the package's deck list is 40 cards, which Arena refuses
- * itself (`DECK_NOT_LEGAL`) after the package has been opened and its
- * deck list read -- an answer that needs the whole file, since a zip's
- * table of contents is at its end. The real acceptance, with Forge, is
- * the stack-B upload in spec 0130's As built.
+ * itself (`DECK_NOT_LEGAL`) after the package has been opened and its deck
+ * list read -- an answer that needs the whole file, since a zip's table of
+ * contents is at its end. A package this big accepted with Forge is not
+ * tested here.
  */
 class BigUploadTest {
     private var container: FreshDatabase? = null

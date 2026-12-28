@@ -4,17 +4,17 @@
 // picture, and the trigger popup. On the real game screen (its socket
 // replaced, handed the worker's frames), read as a player reads it (TEST-014).
 //
-// F-0265-1  a modal spell's card shows only its picture; the Next label names
+// a modal spell's card shows only its picture; the Next label names
 //           its chosen modes and its target, in the caster's colour, from both
 //           seats; a long mode is cut, and pointing at the label shows it whole.
-// F-0265-2  no TRIGGER / ABILITY panel: on the stack, as it leaves, being paid.
-// F-0265-3  pointing (or Tab) at a trigger or an ability opens its popup: the
+// no TRIGGER / ABILITY panel: on the stack, as it leaves, being paid.
+// pointing (or Tab) at a trigger or an ability opens its popup: the
 //           heading, the name in its owner's colour, the words with mana
 //           symbols; its pointer 8 px clear; over no card, side column or Next.
-// F-0265-4  every note about a card has the popup's look and pointer; the
+// every note about a card has the popup's look and pointer; the
 //           others keep theirs.
-// F-0265-5a the library's top card: no name over its picture; pointing names it.
-// F-0265-6  the copy mark: a gold-rimmed square up on the picture.
+// the library's top card: no name over its picture; pointing names it.
+// the copy mark: a gold-rimmed square up on the picture.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -211,7 +211,7 @@ const CRYPTIC = [
 ];
 const BOLT = { id: "stack:3", name: "Lightning Bolt", kind: "spell", controller: 1 };
 
-describe("F-0265-1 · a modal spell: its picture alone; the Next label names its modes", () => {
+describe("a modal spell: its picture alone; the Next label names its modes", () => {
   const cast = (over = {}) =>
     send({
       ...over,
@@ -295,7 +295,7 @@ describe("F-0265-1 · a modal spell: its picture alone; the Next label names its
 const STORM =
   "Storm (When you cast this spell, copy it for each other spell that was cast before it this turn. You may choose new targets for the copies.)";
 
-describe("F-0265-2 · no TRIGGER / ABILITY panel over a card's picture", () => {
+describe("no TRIGGER / ABILITY panel over a card's picture", () => {
   it("on the stack, and as it leaves the stack", () => {
     const c = open();
     send({ stack: [entry("stack:7", "Grapeshot", "trigger", 1, { description: STORM })] });
@@ -328,7 +328,7 @@ describe("F-0265-2 · no TRIGGER / ABILITY panel over a card's picture", () => {
   });
 });
 
-describe("F-0265-3 · pointing at a trigger or an ability opens its popup", () => {
+describe("pointing at a trigger or an ability opens its popup", () => {
   const popup = (c: HTMLElement) => {
     const note = noteOn(c)!;
     expect(note.classList.contains("gs-card-note")).toBe(true);
@@ -408,7 +408,7 @@ describe("F-0265-3 · pointing at a trigger or an ability opens its popup", () =
   });
 });
 
-describe("F-0265-3 · where the popup stands (cardNotePlace)", () => {
+describe("where the popup stands (cardNotePlace)", () => {
   const overlaps = (a: NoteRect, b: NoteRect) =>
     a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
   for (const [w, h] of [
@@ -441,7 +441,7 @@ describe("F-0265-3 · where the popup stands (cardNotePlace)", () => {
   });
 });
 
-describe("F-0265-4 · one look for a note about a card", () => {
+describe("one look for a note about a card", () => {
   /** Points at [el]: the note drawn is the card note, pointing at it, naming [name]. */
   function cardNoteOn(c: HTMLElement, el: Element, name: string) {
     point(el);
@@ -523,7 +523,7 @@ describe("F-0265-4 · one look for a note about a card", () => {
   });
 });
 
-describe("F-0265-5a · the library's top card", () => {
+describe("the library's top card", () => {
   it("Grapeshot on top (Courser of Kruphix): no name over its picture; pointing names it", () => {
     const c = open();
     send({
@@ -538,7 +538,7 @@ describe("F-0265-5a · the library's top card", () => {
   });
 });
 
-describe("F-0265-6 · the copy mark: a gold-rimmed square up on the picture", () => {
+describe("the copy mark: a gold-rimmed square up on the picture", () => {
   const css = gameText("battlefield.css");
   const rule = (sel: string) => {
     const at = css.indexOf(`${sel} {`);

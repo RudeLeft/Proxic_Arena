@@ -1,6 +1,6 @@
 # The capitals standard
 
-Approved by the owner 2026-12-25 (Decision 166, Canvas 89, spec 0290). AGENTS UI-022 points here.
+This standard is the owner's choice: ask before changing it. AGENTS UI-022 points here.
 
 **What names a thing or does something has its main words capitalized. What is read starts with a capital, like any
 sentence.** All capitals are only for the 12 px labels.
@@ -31,7 +31,8 @@ sentence.** All capitals are only for the 12 px labels.
 
 - **The pages** write their words with their capitals.
 - **A game window's title and buttons** are capitalized where they are drawn, by `Titled`
-  (`frontend/src/battlefield/windows/Titled.tsx`, `mainWords` in `words.ts`), because the same words are also said inside a
+  (`frontend/src/battlefield/windows/Titled.tsx`, `mainWords` in
+  `frontend/src/base/words.ts`), because the same words are also said inside a
   sentence. It leaves sentences, quoted words, a card's printed words and the game's players and cards alone.
 - `node ci/look/check-capitals.mjs` in CI's checks job reads every button, title, heading, column, menu choice and
   label of the pages. Notes, statuses and sentences are checked by eye.

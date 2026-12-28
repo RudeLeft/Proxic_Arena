@@ -1,10 +1,9 @@
-// The owner's choice (closes Canvas 12
-// sub-question 5b): a card or token with no picture shows its words in the
-// picture's place: its rules text as the game sent it (`rulesText`, Forge's
-// own current text, sent only for a card the server put no picture on), line
-// by line, with every mana symbol drawn as its picture (ManaText). The words
-// are the card's own, never changed (UI-011); a card with a picture never
-// gets them (the server keeps them off it).
+// The owner's choice: a card or token with no picture shows its words in the
+// picture's place: its rules text as the game sent it (`rulesText`, Forge's own
+// current text, sent only for a card the server put no picture on), line by
+// line, with every mana symbol drawn as its picture (ManaText). The words are
+// the card's own, never changed (UI-011); a card with a picture never gets them
+// (the server keeps them off it).
 //
 // The owner's choice: on the table (`fit`)
 // the words keep their size and, when the window can't hold them all, end

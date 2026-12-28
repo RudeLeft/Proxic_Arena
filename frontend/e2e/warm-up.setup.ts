@@ -4,12 +4,11 @@
 // On a cold stack, and more so with the CPU slowed 4x (ci/speed/ci-speed.mjs), the
 // first pages a run asks for are slow: the sign-in, the lobby's and the Admin
 // page's code chunks, the first database reads. admin.spec.ts and auth.spec.ts
-// ran first on CI's one "other" machine (two since spec 0152, each with this
-// warm-up) and paid that cost against their 15 s
-// checks: a blank page "Checking your session…" with the Lobby link not yet
-// there, or still on `/` after signing in (ROADMAP's flakes). This signs in
-// once and loads those pages with room to spare, so no real test is the
-// first.
+// ran first on CI's one "other" machine (there are two, each with this warm-up)
+// and paid that cost against their 15 s checks: a blank page "Checking your
+// session…" with the Lobby link not yet there, or still on `/` after signing in
+// (ROADMAP's flakes). This signs in once and loads those pages with room to spare,
+// so no real test is the first.
 //
 // Best effort: a warm-up that fails says why and lets the tests run (and
 // fail, by name, if the stack really is down), rather than skipping them all.

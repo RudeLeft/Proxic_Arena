@@ -123,7 +123,7 @@ class HallTriggersTest {
 
     private fun database(): Database = Database.connect(config())!!.also { it.migrate() }
 
-    /** The Hall straight from the database, as before P11-E10. */
+    /** The Hall straight from the database, nothing kept. */
     private fun fresh(): Hall = database().use { HallGameSource(it.dataSource()).hall() }
 
     private fun freshStandings(): JsonObject {
@@ -249,7 +249,7 @@ class HallTriggersTest {
     @Test
     fun `an account disabled is never answered from the kept Hall`() =
         afterChange { admin ->
-            // The season's leader leaves the boards (spec 0011's rule).
+            // The season's leader leaves the boards (a disabled account has no place).
             val leader = firstOf(freshStandings())
             val status =
                 client.put("/api/admin/accounts/$leader/status") {

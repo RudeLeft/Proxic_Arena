@@ -1,7 +1,7 @@
 # The interaction test deck
 
 A legal 60-card Open Format deck for clicking on the board in a real
-game (PHASE_07 P7-G, P7-H).
+game.
 
 ```text
 Interaction Test Deck.txt   24 Mountain

@@ -1,11 +1,10 @@
-// (owner 2026-11-17, deep dive 3, canvas "deep3-round2-1117") what a spell's caster chose, drawn on the spell itself.
+// What a spell's caster chose, drawn on the spell itself (the owner's choice).
 //
-// Round 2 Q1 B: the X paid is a gold round medallion, "X=6", on the card's
-// top-right corner -- popped on the casting card, flown with it to the stack
-// (CastingFlight), and kept on the stack card at 0.8 size until the spell
-// leaves. Spec 0265 item 1 (the owner's choice) replaced round 2 Q2 B's mode
-// lines on the card: no words over its picture; the Next label and its note
-// name the chosen modes, and the close-up lists every mode.
+// The X paid is a gold round medallion, "X=6", on the card's top-right corner
+// -- popped on the casting card, flown with it to the stack (CastingFlight),
+// and kept on the stack card at 0.8 size until the spell leaves. The chosen
+// modes are not written on the card, no words over its picture: the Next label
+// and its note name the chosen modes, and the close-up lists every mode.
 
 import { NOTCH_GAP } from "../casting/pointing";
 import { UI_BASE_HEIGHT } from "../board/uiScale";

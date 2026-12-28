@@ -1,4 +1,4 @@
-"""P11-R4's Lab gate for P11-D4: each page is sent only what changed.
+"""The Lab gate for the delta wire: each page is sent only what changed.
 
     python -I scripts/traces/check-deltas.py <traces folder> <out folder>
     python -I scripts/traces/check-deltas.py --self-test
@@ -14,7 +14,7 @@ connection a MATCH_DELTA made from the board THAT connection was last sent
 its own (frontend delta.ts, state.ts). Lab games never pass through the
 server, so this replays every seat's stream and the public one through the
 Python copy of the server's rule (`measure-wire.py` `Stream`: full board
-first, deltas after, the checkpoint at each new turn, the epoch rule, P11-D3's
+first, deltas after, the checkpoint at each new turn, the epoch rule, the
 history trimming) and the page's (`PageModel`), and for every board:
 
   (a) the board the page rebuilds must equal the worker's board: 0 mismatches;
@@ -28,7 +28,7 @@ history trimming) and the page's (`PageModel`), and for every board:
   (d) HID-004: a game with boards and no delta fails (a gate that compared
       nothing would pass). The deltas per stream are printed.
 
-P11-D6 adds a RESUME pass: on every stream, at every
+There is also a RESUME pass: on every stream, at every
 RESUME_EVERY-th board, the page's line dies and it misses the next MISSED
 boards (the server still sent them: they are in that seat's kept boards,
 the last REPLAY_KEPT, SeatReplay.kt); then it comes back naming the board it

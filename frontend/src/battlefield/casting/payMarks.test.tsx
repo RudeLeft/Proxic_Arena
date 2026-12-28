@@ -1,24 +1,19 @@
 // @vitest-environment jsdom
 
-// Spec 0070 as amended -- click-to-pay marks: every card chosen to pay a
-// cost is marked at once; a tap leans 5 degrees, never sideways; a picked
-// card clicked again is taken back; the other player is shown nothing; and
-// Reduce motion keeps the mark but does not animate the lean (F-0070-A..E).
-// Since Amendment 1 (owner 2026-11-11, "C · Corner sign") the mark is a
-// small round sign of the cost's kind in the card's corner, with no words
-// anywhere on the card (the worded Ribbon is gone): `ribbonOf` and the
-// older tests' names ("Ribbon", "its word") read the sign's kind, upper-
-// cased. Amendment 1 also adds the seen eye, both ways (F-0070-F..H).
-// Spec 0211 (Phase 12 Decision 85): a card picked to TAP wears no corner sign
-// any more -- its gold edge (`data-pay-picked`, `bf-pay-tap`) says it is in the
-// payment and, once tapped, the tap mark on its top-left corner says so;
-// `payPickedOf` reads that edge. The other costs keep their signs.
-// Spec 0216 (Phase 12 Decision 91 Q4 A): the seen eye is no longer a round
-// corner sign but the mark tile (SigilParts `SeenMark`, `.bf-seen`);
-// `seenOf` reads it.
-// The real game screen, its socket
-// replaced: the test hands it the server's messages itself. The worker side
-// is CostPicksTest and scripts/lab/check-pay-picks.py.
+// Click-to-pay marks (the owner's choice): every card chosen to pay a cost is
+// marked at once; a tap leans 5 degrees, never sideways; a picked card clicked
+// again is taken back; the other player is shown nothing; and Reduce motion
+// keeps the mark but does not animate the lean. The mark is a small round sign
+// of the cost's kind in the card's corner, with no words anywhere on the card:
+// `ribbonOf` and the tests' names ("Ribbon", "its word") read the sign's kind,
+// upper-cased. The seen eye is here too, both ways. A card picked to TAP wears
+// no corner sign -- its gold edge (`data-pay-picked`, `bf-pay-tap`) says it is
+// in the payment and, once tapped, the tap mark on its top-left corner says so;
+// `payPickedOf` reads that edge. The other costs keep their signs. The seen eye
+// is not a round corner sign but the mark tile (SigilParts `SeenMark`,
+// `.bf-seen`); `seenOf` reads it. The real game screen, its socket replaced:
+// the test hands it the server's messages itself. The worker side is
+// CostPicksTest and scripts/lab/check-pay-picks.py.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

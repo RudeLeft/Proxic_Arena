@@ -31,9 +31,8 @@ export function counterSource(from: string, cardName?: string): string | null {
 
 /**
  * What pointing at a card's counters says: each kind, and
- * where the last ones came from (spec 0187's sentence, counterSource):
- * "two +1/+1 counters, the last from Ajani's Pridemate's trigger, when Pat
- * gained 1 life (Soul Warden)".
+ * where the last ones came from (counterSource): "two +1/+1 counters, the last
+ * from Ajani's Pridemate's trigger, when Pat gained 1 life (Soul Warden)".
  */
 export function counterWords(
   card: {

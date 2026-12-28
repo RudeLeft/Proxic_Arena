@@ -24,7 +24,7 @@ final class Numbers {
     }
 
     /**
-     * How big is the X §6.91, §6.105, FORGE-RULE.
+     * How big is the X (AGENTS FORGE-RULE).
      *
      * Fireball asks it, and so does every other number a spell or
      * ability announces on the way to being cast (Forge's Announce$
@@ -393,12 +393,12 @@ final class Numbers {
     private static final int OFFER_LIMIT = 64;
 
     /**
-     * How many times to pay a keyword's extra cost -- Phase 8, 104 cards:
+     * How many times to pay a keyword's extra cost (104 cards):
      * Multikicker (Everflowing Chalice), Replicate, Squad; and, for "up to
      * once" (Offspring, Casualty, Conspire -- Forge's addKeywordCost
      * routes here with max 1), yes or no. A port of Forge's human
      * controller: a pass is none. The counts offered grow with what the
-     * board can pay, as for X (ceilingFor). Was a loud stub.
+     * board can pay, as for X (ceilingFor).
      */
     public int chooseNumberForKeywordCost(SpellAbility sa, forge.game.cost.Cost cost,
             forge.game.keyword.KeywordInterface keyword, String prompt, int max) {
@@ -454,8 +454,7 @@ final class Numbers {
      * there is only one answer, otherwise every value from min to max,
      * with the same ceiling as an announced X when max is unbounded
      * (see {@link #ceilingFor}). Forge's prompt cannot be cancelled,
-     * so neither can this one. Was a loud stub: the first Harnessed
-     * Lightning stopped the match (found 2026-10-20).
+     * so neither can this one.
      */
     public int chooseNumber(SpellAbility sa, String title, int min, int max) {
         if (min >= max) {
@@ -532,8 +531,7 @@ final class Numbers {
      * card script in Forge 2.0.16 uses either (Urza's Filter, Mana Matrix
      * and Planar Gate are a flat {2} less), so no card reaches this today.
      * Forge's human controller asks only in its full-control mode;
-     * otherwise the whole reduction, no question. The same here. Was a
-     * loud stub.
+     * otherwise the whole reduction, no question. The same here.
      */
     public int chooseNumberForCostReduction(SpellAbility sa, int min, int max) {
         return max;
@@ -542,8 +540,7 @@ final class Numbers {
     /**
      * Bid life -- Mages' Contest: top the bid, or let it stand. A port of
      * Forge's human controller: a yes or no, naming the highest bid and
-     * bidder; yes is followed by "by how much" (chooseNumber). Was a loud
-     * stub.
+     * bidder; yes is followed by "by how much" (chooseNumber).
      */
     public boolean confirmBidAction(SpellAbility sa, forge.game.player.PlayerActionConfirmMode bidlife, String string,
             int bid, Player winner) {

@@ -29,7 +29,7 @@ export function HexDome({ id }: { id: string }) {
 }
 
 /**
- * (Q4 B, variant b) the umbra's gold heater shield, the
+ * (variant b) the umbra's gold heater shield, the
  * canvas's shape (100 x 122), with the umbra's own picture inside (a gold
  * gradient when it has none), an inner rim, and the crack drawn across it at
  * the blow (CSS, delayed to --crack-at on the board's clock).

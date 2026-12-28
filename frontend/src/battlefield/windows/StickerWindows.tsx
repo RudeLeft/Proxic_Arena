@@ -144,7 +144,7 @@ export function StickerSheets({
   );
 }
 
-/** Q1 A -- the three sheets as on paper; one click on a glowing sticker answers. */
+/** The three sheets as on paper; one click on a glowing sticker answers. */
 export function StickerWindow(props: Common) {
   const { decision, board, busy, artUrl, onAnswer } = props;
   const facts: StickerLayout = decision.arrange!.stickers!;
@@ -189,7 +189,7 @@ export function StickerWindow(props: Common) {
   );
 }
 
-/** Q2 A -- where a name sticker's word goes: each finished name a button. */
+/** Where a name sticker's word goes: each finished name a button. */
 export function StickerNameWindow(props: Common) {
   const { decision, board, busy, artUrl, onAnswer } = props;
   const word = decision.arrange?.stickerName?.word ?? "";

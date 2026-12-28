@@ -1,4 +1,4 @@
-// A page open across an update reloads itself (owner 2026-11-06).
+// A page open across an update reloads itself.
 //
 // The page loads some parts only when first needed, and each build renames
 // them. A tab opened before the server was updated asks for the OLD names,

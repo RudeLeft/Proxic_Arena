@@ -25,12 +25,11 @@ import java.util.UUID
 // Starting a match and finding the one you are in; also abandoning one,
 // watching a room's game, one match by id, and its pictures.
 //
-// §6.10 is the rule that shapes the request body: the browser
-// supplies ONLY the setup reference. Not participants, not seats,
-// not deck ids, not the player count, not the preset, not Forge
-// options. All of those come from the immutable Phase 5 setup,
-// because a client that can name its own seat can name somebody
-// else's — and because the whole value of freezing a setup is lost
+// One rule shapes the request body: the browser supplies ONLY the setup
+// reference. Not participants, not seats, not deck ids, not the player
+// count, not the preset, not Forge options. All of those come from the
+// immutable setup, because a client that can name its own seat can name
+// somebody else's — and because the whole value of freezing a setup is lost
 // if the launch can contradict it.
 //
 // Everything about WHO MAY lives in MatchLauncher, inside the
@@ -103,24 +102,21 @@ fun Route.matchRoutes(
         }
 
         /*
-         * (TERMINATED) the escape hatch.
+         * The escape hatch (TERMINATED).
          *
-         * A match that has stopped responding leaves its room
-         * locked IN_MATCH: §6.152 means no lobby action can end
-         * it, so until this existed the players could not leave,
-         * close, or prepare again until the 24-hour sweep. That
-         * happened twice in testing.
+         * A match that has stopped responding leaves its room locked
+         * IN_MATCH, and no lobby action can end it: without this the
+         * players could not leave, close, or prepare again until the
+         * 24-hour sweep.
          *
-         * ANY PARTICIPANT may do it, not just the host. The
-         * trapped case is precisely the one where somebody's
-         * browser or connection is gone, and a host-only hatch
-         * would be shut exactly when it is needed. The tradeoff
-         * is that one player can end the other's game, and it is
-         * worth taking because nothing is at stake in the
-         * result: §6.153 forbids declaring the opponent the
-         * winner, so an abandoned match records no winner at all.
-         * There is nothing to gain by abandoning a game you are
-         * losing.
+         * ANY PARTICIPANT may do it, not just the host. The trapped case is
+         * precisely the one where somebody's browser or connection is gone,
+         * and a host-only hatch would be shut exactly when it is needed.
+         * The tradeoff is that one player can end the other's game, and it
+         * is worth taking because nothing is at stake in the result: the
+         * opponent is never declared the winner, so an abandoned match
+         * records no winner at all. There is nothing to gain by abandoning
+         * a game you are losing.
          */
         post("/{$MATCH_ID}/abandon") {
             val matchId =
@@ -159,8 +155,7 @@ fun Route.matchRoutes(
                     ?: return@get respondBadRequest(ErrorWords.NO_GAME)
 
             val match = matches.find(matchId)
-            // §4.65's lesson for the fifth phase running: a match
-            // you are not in and a match that does not exist are
+            // A match you are not in and a match that does not exist are
             // the same answer.
             if (match == null || match.participants.none { it.userId == callerId() }) {
                 return@get call.respondError(HttpStatusCode.NotFound, "MATCH_NOT_FOUND", ErrorWords.NO_GAME)

@@ -1,5 +1,5 @@
-// Spells: what they chose and what they aim at, in a real game
-// , AGENTS TEST-012.
+// Spells: what they chose and what they aim at, in a real game (AGENTS
+// TEST-012).
 //
 // 1. The guest casts Arc Lightning, really clicking the host's Gray Ogre and
 //    the host's life shield as its targets, and splits it 2 / 1 in the split
@@ -8,18 +8,16 @@
 //    REALLY points at the stack card (the mouse moves onto it): on the host's
 //    page no beam is drawn; the Ogre and the host's life shield wear the
 //    red pointer, the guest's colour, a 2 beside the
-//    Ogre's and a 1 beside the shield's (item 4), and the Ogre -- its target
-//    -- lifts (item 9).
+//    Ogre's and a 1 beside the shield's, and the Ogre -- its target -- lifts.
 // 2. The host casts Lightning Bolt at the guest's Ogre; the guest REALLY
 //    clicks Spellskite to take it, and chooses its target from "List
-//    choices": one button names the Bolt, "Lightning Bolt on the stack"
-//    , and the guest really clicks it. (The board
-//    click of a spell on the stack sends the same answer, target:stack:,
-//    and is covered by the page's board tests.) On the host's page the
-//    Bolt's pointer moves to Spellskite, gold (the host's Bolt; no beam to
-//    swing since spec 0190), and the host -- the caster -- gets the report
-//    window "... changed your Lightning Bolt's target to Spellskite." (the
-//    guest gets none).
+//    choices": one button names the Bolt, "Lightning Bolt on the stack", and
+//    the guest really clicks it. (The board click of a spell on the stack sends
+//    the same answer, target:stack:, and is covered by the page's board tests.)
+//    On the host's page the Bolt's pointer moves to Spellskite, gold (the
+//    host's Bolt; there is no beam), and the host -- the caster -- gets the
+//    report window "... changed your Lightning Bolt's target to Spellskite."
+//    (the guest gets none).
 // 3. The guest casts Reanimate at the host's Ogre in the host's graveyard:
 //    on the host's page the Ogre peeks out of the Graveyard tile wearing the
 //    red pointer.
@@ -115,7 +113,7 @@ const aimsOf = (page: Page) =>
 const saidOf = (page: Page) =>
   page.evaluate(() => (window as unknown as { __said: string[] }).__said);
 
-// hitPoint and realClick: match-helpers.ts (spec 0104 moved them there).
+// hitPoint and realClick: match-helpers.ts.
 
 /** The stack card whose words start so, on this page. */
 const onStack = (page: Page, name: string) =>
@@ -142,7 +140,7 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
         // The host: an Ogre on its third land, a Bolt kept for the guest's.
         // Nothing else to cast: when Spellskite's ability resolves the game
         // passes for the host and the Bolt resolves about a third of a
-        // second later (since spec 0190 no board is held for a swing).
+        // second later (no board is held for a swing).
         host: {
           hand: [
             "Mountain",
@@ -244,8 +242,8 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
           continue;
         }
 
-        // The split (step 1, the guest): 2 to the Ogre, 1 to the host --
-        // spec 0177, dealt by REAL clicks on them (an orange gem each).
+        // The split (step 1, the guest): 2 to the Ogre, 1 to the host -- dealt
+        // by REAL clicks on them (an orange gem each).
         const tray = panel.locator(SPLIT).first();
         if ((await tray.count()) > 0) {
           const offer = await dealOffer(page);
@@ -329,8 +327,8 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
           const id = await idOf(reOnStack);
           // No beam; what it aims at is the card peeking out
           // wearing the pointer. Polled, not read once: the other player's
-          // spell lands later since spec 0106's pace (CI 2026-11-20 read
-          // before it had its target), so wait for the aim itself.
+          // spell lands later at the table's pace (CI 2026-11-20 read before it
+          // had its target), so wait for the aim itself.
           let to = null as string | null;
           await until(async () => {
             to = await page

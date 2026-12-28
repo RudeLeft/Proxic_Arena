@@ -85,8 +85,8 @@ class AccountsTest {
 
     @Test
     fun `sign-in by email takes any capitals and spaces round it`() {
-        // (as §3.4, §3.5 for usernames) sign-in compares the
-        // normalized email; the display name is kept as typed.
+        // Sign-in compares the normalized email; the display name is kept
+        // as typed.
         accounts.createUser("RudeLeft", password, Role.ADMIN)
         for (attempt in listOf("rudeleft@example.test", "RUDELEFT@EXAMPLE.TEST", "  RudeLeft@Example.Test  ")) {
             assertTrue(accounts.login(attempt, password) is LoginResult.Success, "failed: $attempt")

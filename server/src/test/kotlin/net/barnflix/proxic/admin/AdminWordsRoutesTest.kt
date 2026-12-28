@@ -51,7 +51,7 @@ import kotlin.test.assertTrue
 
 /**
  * The Admin API's sentences, exact, on a
- * real server and database (docs/features/wording/0115-wording-table.md).
+ * real server and database.
  * Codes are unchanged except W3-029's, where the code and the words
  * disagreed.
  */
@@ -139,13 +139,13 @@ class AdminWordsRoutesTest {
     private fun detail(body: String) = Regex(""""detail":"([^"]*)"""").find(body)?.groupValues?.get(1)
 
     @Test
-    fun `W3-017 to W3-021 and W3-030 the Admin API answers in sentences`() =
+    fun `the Admin API answers in sentences`() =
         testApplication {
             application { module(config()) }
             val admin = session("RudeLeft")
             val pat = userId("Pat")
 
-            // W3-018: sentences, never the audit text or the enum's name.
+            // Sentences, never the audit text or the enum's name.
             val disabled = call(admin, "PUT", "/api/admin/accounts/$pat/status", """{"status":"DISABLED"}""")
             assertEquals("Pat is now disabled.", detail(disabled.bodyAsText()), disabled.bodyAsText())
             val enabled = call(admin, "PUT", "/api/admin/accounts/$pat/status", """{"status":"ACTIVE"}""")
@@ -160,7 +160,7 @@ class AdminWordsRoutesTest {
                 assertFalse(Regex("[A-Z]{2,}_[A-Z]+|=").containsMatchIn(detail(body)!!), body)
             }
 
-            // W3-020, W3-021: what to choose, not the enum or the JSON.
+            // What to choose, not the enum or the JSON.
             val badStatus = call(admin, "PUT", "/api/admin/accounts/$pat/status", """{"status":"maybe"}""")
             assertEquals("Choose Active or Disabled.", detail(badStatus.bodyAsText()))
             assertTrue(badStatus.bodyAsText().contains("INVALID_REQUEST"))
@@ -171,7 +171,7 @@ class AdminWordsRoutesTest {
             val badInvite = call(admin, "POST", "/api/admin/invites", """{"email":"x@example.com","role":"KING"}""")
             assertEquals("Enter an email address and choose Player or Admin.", detail(badInvite.bodyAsText()))
 
-            // W3-017: a sentence, not "closed; the match ended with no winner".
+            // A sentence, not "closed; the match ended with no winner".
             val roomId =
                 database().use { db ->
                     val source = db.dataSource()
@@ -188,7 +188,7 @@ class AdminWordsRoutesTest {
             assertEquals(HttpStatusCode.OK, closed.status, closed.bodyAsText())
             assertEquals("Closed.", detail(closed.bodyAsText()))
 
-            // W3-030: a fresh start waits for a game being played, and says what to do.
+            // A fresh start waits for a game being played, and says what to do.
             database().use { seedRunningMatch(it) }
             val waits =
                 call(admin, "POST", "/api/admin/purge", """{"scope":"everything","confirm":"PURGE"}""").bodyAsText()

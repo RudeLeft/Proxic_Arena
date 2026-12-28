@@ -5,7 +5,7 @@
 // (Proxic_Deck_Builder/tests/test_deck_architecture.py: the double-faced
 // statistics, the probability guards and main()'s domain deck;
 // test_review_fixes_cluster5.py: the shared land-odds formula) over the same
-// lists, then Canvas 79's Rakdos Goblins, and the window as a player reads it.
+// lists, then the example deck, Rakdos Goblins, and the window as a player reads it.
 
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -170,7 +170,7 @@ describe("the Windows app's analysis tests, ported", () => {
   });
 });
 
-// Canvas 79's example deck: 60 real cards, the card file's facts (masks W 1, U 2, B 4, R 8, G 16, C 32).
+// The example deck: 60 real cards, the card file's facts (masks W 1, U 2, B 4, R 8, G 16, C 32).
 const RAKDOS: [string, number, string, number, string, number, number][] = [
   ["Goblin Bushwhacker", 4, "{R}", 1, "Creature — Goblin Warrior", 8, 0],
   ["Goblin Guide", 4, "{R}", 1, "Creature — Goblin Scout", 8, 0],

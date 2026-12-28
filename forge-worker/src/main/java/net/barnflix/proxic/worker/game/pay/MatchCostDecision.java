@@ -24,8 +24,8 @@ import net.barnflix.proxic.worker.game.view.CardNames;
  * That looks drastic and is the smaller risk. A cost silently
  * "paid" by picking the first legal option is a game that looks
  * fine and is not Magic — the exact class of defect the old project
- * shipped, and the reason §6.105 lists "do not choose first option"
- * alongside "do not choose randomly".
+ * shipped, and the reason neither the first option nor
+ * a random one is ever chosen here.
  */
 public final class MatchCostDecision extends GeneratedCostDecisionBase {
 
@@ -55,7 +55,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
         this.authorisedSeat = authorisedSeat;
     }
 
-    // ---- spec 0243 (the owner's choice): a cost is one move --------------------------------
+    // ---- the owner's choice: a cost is one move ---------------------------------------------
 
     /**
      * What a visit is for. LIVE: one part, asked and paid at once. SCOUT: what
@@ -478,9 +478,9 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
     }
 
     /**
-     * Draw cards as a cost -- Phase 8, 52 cards (Academy Wall, Daring
+     * Draw cards as a cost -- 52 cards (Academy Wall, Daring
      * Saboteur's loot, Baral). A port of Forge's human path: a yes or no,
-     * "Academy Wall: draw a card?". Was a loud stub.
+     * "Academy Wall: draw a card?".
      */
     @Override
     public PaymentDecision visit(forge.game.cost.CostDraw cost) {
@@ -515,7 +515,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
      * 36), so this is Forge's human path for that: a yes or no. Any other
      * form stays the loud stub, so a new card is noticed. (Exerting as a
      * creature attacks is not asked here: Forge pays that from the creature
-     * after "Exert which attackers?".) Was a loud stub.
+     * after "Exert which attackers?".)
      */
     @Override
     public PaymentDecision visit(forge.game.cost.CostExert cost) {
@@ -553,7 +553,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
     /**
      * Take damage as a cost -- Blazing Salvo, Browbeat, Book Burning: "unless
      * that player has it deal 5 damage to them". A port of Forge's human
-     * path: a yes or no, asked of whoever may pay. Was a loud stub.
+     * path: a yes or no, asked of whoever may pay.
      */
     @Override
     public PaymentDecision visit(forge.game.cost.CostDamage cost) {
@@ -574,7 +574,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
 
     /**
      * Mill as a cost -- Sinister Concoction, Deranged Assistant: a yes or no
-     * (Forge's human path). Was a loud stub.
+     * (Forge's human path).
      */
     @Override
     public PaymentDecision visit(forge.game.cost.CostMill cost) {
@@ -591,7 +591,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
     /**
      * "Have an opponent gain 3 life" as a cost -- Invigorate, Skyshroud
      * Cutter. A port of Forge's human path: which opponent, or none to
-     * cancel; "each other player" needs no choice. Was a loud stub.
+     * cancel; "each other player" needs no choice.
      */
     @Override
     public PaymentDecision visit(forge.game.cost.CostGainLife cost) {
@@ -613,7 +613,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
     /**
      * Promise a gift (Bloomburrow, 27 cards) -- which opponent receives it.
      * Forge's human path asks a "choose one" that needs no question with a
-     * single opponent, so a two-player game asks nothing. Was a loud stub.
+     * single opponent, so a two-player game asks nothing.
      */
     @Override
     public PaymentDecision visit(forge.game.cost.CostPromiseGift cost) {
@@ -757,7 +757,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
         REACHED_COSTS.merge(costType, 1, Integer::sum);
         System.err.println("[COST TAKEN BACK] " + costType + GeneratedControllerBase.about(source)
                 + " -- not built yet; the player's spell or ability was taken back and refunded"
-                + " (spec 0208), the match goes on");
+                + ", the match goes on");
         host.cantPayYet(player, ability, source, cantPayWords(ability, costType));
         return null;
     }
@@ -831,7 +831,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
      * Gain control of permanents as a cost. Its only card, Herald of
      * Leshrac, pays it in cumulative upkeep, where Forge asks
      * chooseCardsForCost; this asks the same question, so there is one way
-     * it reads. Was a loud stub.
+     * it reads.
      */
     @Override
     public PaymentDecision visit(forge.game.cost.CostGainControl cost) {
@@ -937,7 +937,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
     }
 
     /**
-     * The same; spec 0175 (the owner's choice): with [needed] above zero the
+     * The same (the owner's choice): with [needed] above zero the
      * picking says how many the cost needs ("1 of 2" in the window).
      */
     Pick pick(forge.game.card.CardCollectionView cards, java.util.List<Card> chosen, CostPicks.Pay pay,
@@ -964,7 +964,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
         }
         java.util.List<String> picked = new java.util.ArrayList<>();
         chosen.forEach(card -> picked.add("card:" + card.getId()));
-        // What backing out of this cost undoes (owner 2026-10-22).
+        // What backing out of this cost undoes (the owner's choice).
         host.questionFacts.offerSubject(ability);
         if (pay != null) {
             host.questionFacts.offerPicking(needed > 0 ? CostPicks.picking(pay, chosen, player.getView(), needed, needed)
@@ -995,9 +995,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
     /**
      * Pay energy — Aether Hub's "{T}, Pay {E}: Add one mana of any
      * colour", Aetherworks Marvel. A port of Forge's human path: if
-     * the player has the energy, confirm, and pay. It was a loud stub,
-     * so the first time a player tapped Aether Hub for a colour the
-     * match ended (found by the P6-AO check).
+     * the player has the energy, confirm, and pay.
      */
     @Override
     public PaymentDecision visit(forge.game.cost.CostPayEnergy cost) {
@@ -1032,8 +1030,8 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
     /**
      * Exactly N cards out of a list Forge built, one question each.
      *
-     * One at a time for the same reason every multi-select is
-     * : each answer is one option the gate can check. A
+     * One at a time for the same reason every multi-select is:
+     * each answer is one option the gate can check. A
      * pass at any point cancels the cost, as Forge's own input
      * allows.
      */

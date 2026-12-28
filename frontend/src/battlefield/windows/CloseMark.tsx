@@ -1,8 +1,8 @@
-// (Canvas 6 "common") close drawn ONE
+// The owner's choice: close is drawn ONE
 // way on the game screen: this × (two strokes on a 24 grid, the act pill's
-// cancel coin's own drawing), in the colour of the button it sits in. It
-// replaced the "×" and "✕" letters (font-dependent) and the zone tray's
-// round letter button. A window with a foot says CLOSE in words instead
+// cancel coin's own drawing), in the colour of the button it sits in, never
+// a "×" or "✕" letter (those look different in each font).
+// A window with a foot says CLOSE in words instead
 // (the second button); that is a button, not a drawing.
 
 /** The × on a 24 × 24 grid: the act pill's cancel coin draws the same path. */

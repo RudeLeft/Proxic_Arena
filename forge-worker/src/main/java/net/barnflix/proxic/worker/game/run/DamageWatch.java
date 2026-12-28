@@ -123,7 +123,7 @@ final class DamageWatch {
 
         /**
          * Every life change, with its kind and source (LifeChanges);
-         * and, in a combat damage step, lifelink's gains for the fights (A-13).
+         * and, in a combat damage step, lifelink's gains for the fights.
          */
         private void lifeChanged(forge.game.event.GameEventPlayerLivesChanged lives) {
             Integer changedSeat = gameHost.seatOfPlayer(lives.player());

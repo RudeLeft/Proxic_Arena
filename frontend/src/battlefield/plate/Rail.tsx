@@ -97,16 +97,16 @@ export function Rail({
   /**
    * Why the game took back the spell just cast (a "must target
    * ... if able" rule broken): on your next priority, in the combat button's
-   * note (spec 0097's refusal, the same look).
+   * note (as a combat refusal's, the same look).
    */
   refused?: string | null;
-  /** W-14 -- what the selected creatures can be pointed at. */
+  /** What the selected creatures can be pointed at. */
   aim?: ReadonlySet<string> | null;
   /** Dealing damage: the points each life total has (orange gems). */
   dealGems?: ReadonlyMap<string, number> | null;
   /** Dealing damage: the life totals a click gives a point to. */
   dealable?: ReadonlySet<string> | null;
-  /** Each seat's plate while its connection is down or just back (W-26's pill). */
+  /** Each seat's plate while its connection is down or just back (pill). */
   link?: (seat: number) => PlateLink | null;
   /** The act button while the game is paused (pause.tsx PauseAct), or null. */
   pauseAct?: ReactNode;
@@ -142,7 +142,7 @@ export function Rail({
   /** Your plate has a Sideboard pile. */
   sideboardPile?: boolean;
   /**
-   * The game is over (W-24): who won and why, for the column; `aside`
+   * The game is over: who won and why, for the column; `aside`
    * once the banner is put away, when the button here leaves instead.
    */
   over: GameOver | null;
@@ -177,14 +177,14 @@ export function Rail({
   // (owner: A) your own turn passing for you, nothing
   // you can play: the act button says why, during that turn only (a step
   // moving on to the next turn takes it away before the next board does).
-  // (owner 2026-11-27, Q2 "Bob's move") while the other player
-  // acts during it (being asked, or anything on the stack), the normal
-  // waiting line ("Bob's move"); "Passing" is back once the stack is empty.
+  // The owner's choice: while the other player acts during it (being asked, or
+  // anything on the stack), the normal waiting line ("Bob's move"); "Passing"
+  // is back once the stack is empty.
   const passing =
     !over && !combat && !cancel && !myPriority && !question && !othersMove(board, mySeat, asking)
       ? passingOf(board, mySeat)
       : null;
-  // W-25 — whose move it is, when nothing is asked of you; their corner glows.
+  // Whose move it is, when nothing is asked of you; their corner glows.
   const waiting =
     !over && !combat && !cancel && !myPriority && (!question || toLand) && !passing
       ? waitingLine(board, board.spectator ? -1 : mySeat, asking, lastAsked, resolving, resting)
@@ -193,7 +193,7 @@ export function Rail({
   const chosen = markedWords(combat?.marked ?? 0, combat?.kind ?? "");
   const ticking = resolveWords(top?.name ?? null, countdown ?? 0);
   const act = over?.aside ? (
-    // W-24 — the banner put away to look at the board: this leaves.
+    // The banner put away to look at the board: this leaves.
     <div className="gs-act-group">
       <button
         type="button"
@@ -356,10 +356,10 @@ export function Rail({
   ) : myPriority ? (
     <div className="gs-act-group">
       {/* A spell the game took back says why, where the
-              player acts (the combat button's note, spec 0097). */}
+              player acts (the combat button's note). */}
       {refused && <MessageNote className="gs-refusal-note" text={refused} />}
-      {/* The same pass whatever it says (§7.53 extra): the words say
-              what happens next, as MTG Arena's button does. */}
+      {/* The same pass whatever it says: the words say what happens next, as
+              MTG Arena's button does. */}
       <button
         type="button"
         className={`gs-act${EMBLEM_TONE[passEmblem(words.word)] ?? ""}`}
@@ -392,9 +392,9 @@ export function Rail({
       </span>
     </div>
   ) : (
-    // W-25: whose move, in plain letters, and what they are doing.
-    // The owner's choice: a window holding your choice is "Your move" (it
-    // replaces Decision 41 D7's "nothing"), quiet as their move is.
+    // Whose move, in plain letters, and what they are doing.
+    // The owner's choice: a window holding your choice is "Your move", quiet as
+    // their move is.
     <QuietAct
       words={waiting ?? { word: "Your move", sub: ask?.sub ?? "", note: ask?.note ?? "" }}
       emblem={waiting ? "wait" : "ask"}
@@ -462,9 +462,9 @@ export function Rail({
 
       <TurnBar board={ladderOf(board)} mySeat={mySeat} watching={watching} watchers={watchers} />
 
-      {/* The act button keeps its canvas place. The stack is drawn as cards
-          on the board (owner 2026-10-22: the column's Stack box is gone).
-          Spec 0058, item 5: held steady between questions. */}
+      {/* The act button keeps its place. The stack is drawn as cards on the
+          board (the owner's choice: the column has no Stack box). Held steady
+          between questions. */}
       {catchingUp ? (
         <CatchUpAct progress={catchingUp.progress} onSkip={catchingUp.onSkip} />
       ) : (

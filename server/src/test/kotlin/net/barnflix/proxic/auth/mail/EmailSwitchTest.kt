@@ -236,7 +236,7 @@ class EmailSwitchTest {
         assertEquals("pat@example.com", addresses.of(pat))
     }
 
-    // --- a clean database, and decision 4's rewrite ------------------------------
+    // --- a clean database, and the old records rewritten ------------------------
 
     @Test
     fun `on a clean database the switch runs, rewrites the old records to emails and drops the usernames`() {

@@ -183,7 +183,7 @@ function planLeft(
 }
 
 /**
- * (owner 2026-11-16, "let it continue right") a land
+ * ("let it continue right") a land
  * line no other permanents share keeps going RIGHT past the spot, over the
  * hand's side of the table, before the row wraps. Its places fill the
  * stretch left of the spot first, side by side (planLeft, nothing closed

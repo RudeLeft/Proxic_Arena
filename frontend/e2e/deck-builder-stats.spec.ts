@@ -1,18 +1,17 @@
-// The owner's choice: the deck stats by
-// real clicks, as the administrator RudeLeft: Canvas 79's Rakdos Goblins (60
-// cards) with two Duress in its sideboard, opened in the Deck Builder; Deck
-// stats opens the window; the numbers players read (types, the curve's bar
-// labels under each switch and its legend, Red's light mark, the land odds,
-// Krenko's draw odds row); nothing cut, wrapped or overlapping at 1920 x 1080
-// and 1920 x 947, only the draw odds rows scrolling; Show a sample hand shows
-// seven cards, none from the sideboard, Draw a Card eight, New Hand seven,
-// Back to stats the stats again; X and Escape close it.
+// The deck stats, as the owner chose them, by real clicks, as the administrator
+// RudeLeft: a Rakdos Goblins deck (60 cards) with two Duress in its sideboard,
+// opened in the Deck Builder; Deck stats opens the window; the numbers players
+// read (types, the curve's bar labels under each switch and its legend, Red's
+// light mark, the land odds, Krenko's draw odds row); nothing cut, wrapped or
+// overlapping at 1920 x 1080 and 1920 x 947, only the draw odds rows scrolling;
+// Show a sample hand shows seven cards, none from the sideboard, Draw a Card
+// eight, New Hand seven, Back to stats the stats again; X and Escape close it.
 //
 // CI's stack holds no card list, so this file puts the printings it needs in
-// it (psql in the stack's database, PROXIC_E2E_CONTAINER, as specs 0274 and
-// 0275 do): real cards in a made-up set, with the colors and mana they make.
-// The deck is written straight into the stack's database. All of it is taken
-// out afterwards. Screenshots to PROXIC_SHOTS.
+// it (psql in the stack's database, PROXIC_E2E_CONTAINER, as the other Deck
+// Builder tests do): real cards in a made-up set, with the colors and mana they
+// make. The deck is written straight into the stack's database. All of it is
+// taken out afterwards. Screenshots to PROXIC_SHOTS.
 
 import { test, expect, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";

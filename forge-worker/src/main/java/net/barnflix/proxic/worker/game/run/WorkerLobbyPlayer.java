@@ -17,14 +17,14 @@ import net.barnflix.proxic.worker.game.ask.MatchController;
  * controllers runs after Forge has already decided what each player
  * is, and misses `createMindSlaveController` entirely.
  *
- * §6.35 says not to overload one player id. This class is one of
- * the links in §6.36's chain:
+ * One player id is never overloaded. This class is one of
+ * the links in the chain:
  *
  *     Arena user → match participant → seat → FORGE PLAYER
  *
  * and `createMindSlaveController` is the exact hook where Forge
- * hands one player another's decisions — the case Phase 0A §0A.8
- * requires the protocol to carry as "acted for" separately from
+ * hands one player another's decisions — the case that
+ * requires the protocol to carry "acted for" separately from
  * "authorised to answer". FMT-005 keeps that distinction required
  * even though Open Format is two players: it is the same mechanism
  * multiplayer would need.
@@ -46,9 +46,8 @@ final class WorkerLobbyPlayer extends LobbyPlayer implements IGameEntitiesFactor
 
     @Override
     public void hear(LobbyPlayer other, String message) {
-        // In-game chat is not Phase 6's (§6.186 excludes match
-        // chat), and Phase 5's lobby channel is a different thing
-        // entirely. Deliberately nothing.
+        // Forge's in-game chat is not used: the server carries the
+        // players' chat itself. Deliberately nothing.
     }
 
     @Override
@@ -65,8 +64,8 @@ final class WorkerLobbyPlayer extends LobbyPlayer implements IGameEntitiesFactor
     public PlayerController createMindSlaveController(Player master, Player slave) {
         // WHERE THE TWO SEATS COME APART. The player being ACTED
         // FOR is `slave`; the human AUTHORISED to answer is this
-        // lobby player, the master's. §6.37 forbids collapsing
-        // them, so both travel in the decision rather than being
+        // lobby player, the master's. They are never collapsed
+        // into one, so both travel in the decision rather than being
         // resolved away here.
         return new MatchController(
                 slave.getGame(), slave, this, host,

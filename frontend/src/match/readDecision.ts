@@ -418,7 +418,6 @@ function asAbout(value: unknown): DecisionAbout | null {
     ...(pairs["line"] ? { line: pairs["line"] } : {}),
     ...(count("vote") ? { vote: count("vote")! } : {}),
     ...(pairs["effect"] ? { effect: pairs["effect"] } : {}),
-    // Spec 0061, item 5.
     ...(pairs["pay"] ? { pay: pairs["pay"] } : {}),
     ...(pairs["then"] ? { then: pairs["then"] } : {}),
     ...(pairs["keyword"] ? { keyword: pairs["keyword"] } : {}),

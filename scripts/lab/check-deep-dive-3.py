@@ -1,9 +1,9 @@
-"""The game bugs found at Gate 9, each made to happen in a real game and fixed.
+"""Game bugs, each made to happen in a real game and fixed.
 
     python -I scripts/lab/check-deep-dive-3.py <worker.jar> <res-root> <trace.jsonl | trace-dir> [scenario...]
 
-Every scenario states the CORRECT behaviour (card text, CR, HID-001); each one the spec
-calls confirmed failed on the worker before it. Judged by lab.play_scenarios (exit
+Every scenario states the CORRECT behaviour (card text, CR, HID-001); each one
+failed before its fix. Judged by lab.play_scenarios (exit
 0 OK, 1 wrong or the moment still never reached after one more game). One trace per game, beside
 the one named (CI's Lab list: deep-dive-3), and d26's board in d26.json there. Those in NOT_PLAYED
 run only when named.
@@ -203,7 +203,7 @@ def e4_nivmagus_cancel():
 @scenario
 def e4_dragons_approach_decline():
     """Backing out of Dragon's Approach's exile with all four chosen. Its own exile, from the
-    stack, is no question since spec 0243: it is named in the title with the four."""
+    stack, is no question: it is named in the title with the four."""
     d = "Dragon's Approach"
     s = Sc("e4_dragon", {"battlefield": lands(M, 15), "hand": [d] * 5}, fill1=M)
     for _ in range(5):
@@ -401,7 +401,7 @@ def e7_evidence_cancel():
     return ("WRONG", f"Cancel paid: exiled {names(g, 1, 'exile')}") if g.mine(1, "exile") else ("OK", "backed out")
 
 
-# --- The card defects found at Gate 9 (H-cards.md) -------------------------------
+# --- Card defects ----------------------------------------------------------------
 
 def offers_of(g, f, seat):
     """The names of the other player's cards a priority question offers [seat] something on."""
@@ -1008,9 +1008,9 @@ def e11_revealed_then_face_down():
 
 @scenario
 def e11_seen_hand_then_face_down():
-    """NOT in E-worker.md: the hand cards Alice has SEEN (spec 0070's eye) after Bob casts one of two seen
-    morphs face down. The other must not be left as the only one still shown: that names the face-down card. The owner's answer
-    (the owner's choice): the hand is closed, the list stays as it was seen, with what happened since."""
+    """The hand cards Alice has SEEN (the eye mark) after Bob casts one of two seen
+    morphs face down. The other must not be left as the only one still shown: that names the face-down card. The owner's
+    choice: the hand is closed, the list stays as it was seen, with what happened since."""
     a, b = "Battering Craghorn", "Krosan Cloudscraper"
     s = Sc("e11_seen", {"battlefield": [I], "hand": ["Peek"]},
            {"battlefield": lands(M, 3), "hand": [a, b]}, fill1=I, fill2=M)

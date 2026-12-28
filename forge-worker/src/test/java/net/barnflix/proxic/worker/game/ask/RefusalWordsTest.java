@@ -102,7 +102,7 @@ class RefusalWordsTest {
         List<RegisteredPlayer> regs = List.of(
                 new RegisteredPlayer(new Deck()).setPlayer(aliceSeat),
                 new RegisteredPlayer(new Deck()).setPlayer(bobSeat));
-        Match match = new Match(GameHost.matchRules(), regs, "spec 0221");
+        Match match = new Match(GameHost.matchRules(), regs, "test");
         game = new Game(regs, GameHost.matchRules(), match);
         alice = game.getPlayers().get(0);
         bob = game.getPlayers().get(1);

@@ -31,10 +31,8 @@ pool that asks `chooseCounterType` with more than one candidate:
 vigilance". Every other card that chooses a counter type sets
 `EachExistingCounter`, which loops over all of them and never asks.
 
-Her loyalty cost is also what exposed `CostPutCounter` — no
-planeswalker ability could be activated at all until that cost was
-implemented, and this deck is what made that fail loudly instead of
-never being tried.
+Her loyalty cost also covers `CostPutCounter`: without it no planeswalker
+ability can be activated at all.
 
 Twelve 0/4s (Steel Wall, Wall of Omens, Perimeter Captain), and every
 one of them is the point. The `+1` needs a
@@ -42,10 +40,10 @@ creature: with none in play it has no legal target, `TargetMin$ 0`
 means Forge does not ask, and the decision under test never
 happens.
 
-The first version of this fixture used 2/1s and 2/2s. They attack,
-they trade, and the board empties -- two runs in five reached the
-end of a game without ever once having a creature in play at the
-moment Elspeth was activated. A 0/4 survives everything these decks
+Do not use 2/1s and 2/2s here. They attack,
+they trade, and the board empties, so a game can end
+without a creature in play at the
+moment Elspeth is activated. A 0/4 survives everything these decks
 can attack with, and a Defender cannot attack at all, so a target
 is there from the first one cast until the game ends.
 
@@ -68,9 +66,6 @@ your library, then put them back in any order" is a sort, asked
 one card at a time. Elspeth's -3 cannot stand in for it: it puts
 the rest back in a RANDOM order and so never asks.
 
-It replaced four Yoked Oxen rather than four Plains. Elspeth costs
-`{3}{W}{W}` and the deck still has to cast her; twelve 0/4s are
-plenty to keep a target on the board.
 
 Secure the Wastes is the third: `announceRequirements`. It costs
 `{X}{W}`, so casting it asks how big X is before anything else

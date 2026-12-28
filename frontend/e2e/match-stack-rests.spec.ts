@@ -1,5 +1,4 @@
-// The stack always shows, in a real game -- spec 0105, AGENTS
-// TEST-012.
+// The stack always shows, in a real game (AGENTS TEST-012).
 //
 // 1. The host REALLY casts Raging Goblin (a real click on the hand card,
 //    clamped with hitPoint) and pays, the guest holding nothing it could
@@ -12,10 +11,9 @@
 //    board that said so, and at least 2.5 s after it landed on EACH page
 //    (the owner's choice: the guest's card lands about
 //    3.0 s after the rest board -- its mana balls, then the flip, hold and
-//    flight -- inside the 3400 ms allowance since Amendment 2, owner
-//    2026-11-20, after a slow runner's 3150.7 ms arrival) -- "at least",
-//    which slow CI frames cannot break. Each page's time after landing is
-//    logged.
+//    flight -- inside the 3400 ms allowance, set after a slow runner's 3150.7
+//    ms arrival) -- "at least", which slow CI frames cannot break. Each page's
+//    time after landing is logged.
 // 2. The guest casts Shock at the host, who holds Lightning Bolt with a
 //    Mountain up: the host is asked (no ring), passes, and it resolves with
 //    no rest on either page.
@@ -314,12 +312,12 @@ test("a creature nobody can answer rests on the stack with its ring on both page
     expect(goblin(hostSeen), "the host's page recorded the resting card").toBeTruthy();
     expect(goblin(guestSeen)!.ms).toBe(ARRIVE_SPELL_MS + REST_MS);
     // The least any seat sees is the owner's 2.5 s
-    // when its card arrived inside the server's 3400 ms allowance
-    // . A page whose card arrived later -- a very slow
+    // when its card arrived inside the server's 3400 ms allowance.
+    // A page whose card arrived later -- a very slow
     // computer -- gets what the server's hold leaves: the hold still has to
     // run out (the rest board's 5900 ms) before the card goes, so the rest
-    // after landing may be short by the lateness, never more (owner
-    // 2026-11-28, "Leave it": CI run 45906524872, the guest's card arrived
+    // after landing may be short by the lateness, never more ("Leave it": CI run 45906524872, the
+    // guest's card arrived
     // 3617 ms after the rest board and stayed 2318 ms). Less 100 ms for
     // when each board was drawn, so the full 2.5 s is owed up to 3300 ms.
     const owed = (r: Seen) => Math.min(REST_MS, r.ms - DRAWN_MS - (r.landed - r.seen));

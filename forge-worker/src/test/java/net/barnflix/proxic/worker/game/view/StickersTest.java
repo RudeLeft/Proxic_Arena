@@ -97,7 +97,7 @@ class StickersTest {
         List<RegisteredPlayer> regs = List.of(
                 new RegisteredPlayer(new Deck()).setPlayer(new TestSeat("Alice")),
                 new RegisteredPlayer(new Deck()).setPlayer(new TestSeat("Bob")));
-        Match match = new Match(GameHost.matchRules(), regs, "spec 0218");
+        Match match = new Match(GameHost.matchRules(), regs, "test");
         game = new Game(regs, GameHost.matchRules(), match);
         alice = game.getPlayers().get(0);
         bob = game.getPlayers().get(1);

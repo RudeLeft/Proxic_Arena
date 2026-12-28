@@ -1,12 +1,12 @@
-# The Gate 9 batch 3 decks (part a)
+# The card-group batch 3 decks (part a)
 
 The deck both seats bring to `frontend/e2e/match-groups.spec.ts` with
-`PROXIC_GROUP_BATCH=3` (Phase 12 Gate 9, `local/notes/phase-12/gate-9/GROUP_VERIFICATION_PLAN.md`).
+`PROXIC_GROUP_BATCH=3`.
 Every card a batch 3 recipe (`scripts/card-groups/recipes/groups-3.json`) deals -- to the hand, the
-top or the battlefield (spec 0195) -- must be in the deck that recipe is played with: the deal takes
+top or the battlefield -- must be in the deck that recipe is played with: the deal takes
 the named cards from the deck.
 
-Batch 3's 75 recipes name 88 different cards besides basic lands (a 76th, EF-SPEED, came with spec 0213 and brings
+Batch 3's 75 recipes name 88 different cards besides basic lands (a 76th, EF-SPEED, brings
 `groups-lasting`), more than one Open Format deck holds (60-100 cards, at
 most 4 of a card that is not a basic land), so the batch is split in two:
 

@@ -5,8 +5,7 @@
 // `data-hover-note` / `data-hover-note-line` attributes, drawn by ONE `ControlNotes` per
 // screen in the sigils' note window), never with the browser's small grey
 // `title` tooltip -- drawn by the operating system, in its own font, outside
-// the game's size and look, and on no touch screen at all. Canvas 42 found 28
-// places with the grey box; spec 0234 moved them all.
+// the game's size and look, and on no touch screen at all.
 //
 // Fails the build when a game-screen file (SCOPE below; tests, the Dev*Page
 // files and catalog/ aside):
@@ -62,22 +61,22 @@ export const ALLOW = [
     [
         "frontend/src/ui/FitName.tsx",
         /\{ title: name \}/,
-        "a name on the pages (the Hall, the lobby) keeps the browser's box; the game's plate passes `note` (spec 0234)",
+        "a name on the pages (the Hall, the lobby) keeps the browser's box; the game's plate passes `note`",
     ],
     [
         "frontend/src/hall/BeltMark.tsx",
         /title=/,
-        "the Belt beside a name on the pages; in the game only inside a note, which the pointer never reaches (spec 0250)",
+        "the Belt beside a name on the pages; in the game only inside a note, which the pointer never reaches",
     ],
     [
         "frontend/src/ui/avatars.tsx",
         /\{ title: RANK_WORDS\[rank\] \}/,
-        "a Hall medal on the pages; the game's faces are `noted` (spec 0234)",
+        "a Hall medal on the pages; the game's faces are `noted`",
     ],
     [
         "frontend/src/account/AccountPage.tsx",
         /pa-avatar-choice/,
-        "the avatar picker's pictures are the choice itself; no title was asked for (spec 0262 reported it to the owner)",
+        "the avatar picker's pictures are the choice itself; no title was asked for",
     ],
     [
         "frontend/src/ui/avatars.tsx",
@@ -397,7 +396,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         for (const f of all) console.error(`${f.file}:${f.line}: ${f.why}`);
         if (all.length > 0) {
             console.error(
-                `\ncheck-notes: ${all.length} fault(s). A game-screen control explains itself with the game's own note (noteAttrs, ControlNote.tsx), never the browser's title (spec 0234, AGENTS UI-017).`,
+                `\ncheck-notes: ${all.length} fault(s). A game-screen control explains itself with the game's own note (noteAttrs, ControlNote.tsx), never the browser's title (AGENTS UI-017).`,
             );
             process.exit(1);
         }

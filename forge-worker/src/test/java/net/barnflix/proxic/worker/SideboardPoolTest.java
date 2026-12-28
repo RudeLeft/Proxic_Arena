@@ -84,7 +84,7 @@ class SideboardPoolTest {
                 new ForgeRuntime.DeckRequest("Mountain", null, null, 56),
                 new ForgeRuntime.DeckRequest("Lava Axe", null, null, 2, ForgeRuntime.DeckRequest.SIDEBOARD),
                 new ForgeRuntime.DeckRequest("Lurrus of the Dream-Den", null, null, 1,
-                        ForgeRuntime.DeckRequest.SIDEBOARD)), "spec 0215");
+                        ForgeRuntime.DeckRequest.SIDEBOARD)), "the sideboard is handed over");
         assertTrue(built.unresolved.isEmpty(), built.unresolved.toString());
         assertEquals(60, built.deck.getMain().countAll());
         assertEquals(3, built.deck.get(DeckSection.Sideboard).countAll());

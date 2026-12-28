@@ -55,7 +55,7 @@ INDEX = "docs/operations/SOFTWARE_INDEX.md"
 
 # The newest Playwright tried on a side branch and refused: 1.65.2, whose
 # Firefox (build 1572) crashes our pages in CI (step 8e). 1.66.1
-# passed and is in use (step 8f). Raise this after each refused trial, so
+# passed and is in use. Raise this after each refused trial, so
 # the watch reports only versions nobody has tried yet.
 PLAYWRIGHT_REFUSED = "1.65.2"
 CRASHING_FIREFOX = "1572"
@@ -272,9 +272,9 @@ def playwright_issue(pinned, latest, firefox, prefix):
 {ff}
 
 **What to do**
-1. Try it on a side branch, as spec 0130 §8f did for 1.66.1: only `@playwright/test` and its lock file move, then run CI (`workflow_dispatch`) and read the "Other engines (firefox)" job.
+1. Try it on a side branch, as was done for 1.66.1: only `@playwright/test` and its lock file move, then run CI (`workflow_dispatch`) and read the "Other engines (firefox)" job.
 2. If Firefox passes, move it on main with `{INDEX}` (AGENTS ENV-005), push, and release as usual.
-3. If it still crashes, record the trial in spec 0130 and raise `PLAYWRIGHT_REFUSED` in `scripts/upkeep/version-watch.py` to {latest}.
+3. If it still crashes, record the trial in `{INDEX}` and raise `PLAYWRIGHT_REFUSED` in `scripts/upkeep/version-watch.py` to {latest}.
 
 Opened by the weekly version watch (`{WORKFLOW}`). Nothing updates by itself.
 """
@@ -452,7 +452,7 @@ def self_test():
         print(("PASS " if ok else "FAIL ") + "the issue lists every file holding the old digest")
         # The Playwright issue names the Firefox build and the trial to run.
         issues, _, _ = watch(root, Fake(today, tags_today, "1.66.0", ("1572", "159.0")), log=lambda _line: None)
-        ok = "build 1572 (the same build that crashes our pages)" in issues[0][1] and "§8f" in issues[0][1]
+        ok = "build 1572 (the same build that crashes our pages)" in issues[0][1] and "Try it on a side branch" in issues[0][1]
         failed += not ok
         print(("PASS " if ok else "FAIL ") + "the Playwright issue names its Firefox build and the trial to run")
         # A failed lookup is reported, and what was found is still returned.

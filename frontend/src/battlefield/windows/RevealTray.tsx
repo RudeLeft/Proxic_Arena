@@ -1,11 +1,10 @@
-// (owner 2026-10-31, report 3) the cards a player was shown.
+// The owner's choice: the cards a player was shown.
 //
-// Goblin Ringleader reveals the top four: today that was a line of text
-// that faded ("Looking at your library: …"). Now the cards themselves,
-// face up, in a tray along the bottom -- "Goblin Ringleader revealed:" --
+// Goblin Ringleader reveals the top four: the cards themselves,
+// face up, in a tray -- "Goblin Ringleader revealed:" --
 // each marked where it went once the effect has finished ("→ hand",
-// "→ bottom"). It stays until closed (since spec 0104 the worker no longer
-// clears it at the next turn). Only what Forge revealed, to whom it revealed
+// "→ bottom"). It stays until closed (the worker does not
+// clear it at the next turn). Only what Forge revealed, to whom it revealed
 // it: the worker fills this from the reveal Forge makes to each player.
 
 import { UI_BASE_HEIGHT } from "../board/uiScale";
@@ -159,9 +158,10 @@ function GameMedallion({ size = 44 }: { size?: number }) {
 }
 
 /**
- * Who a report is by, as its line says it. The owner's choice: WHO · CARD once, "RUDELEFT · SHOCK" (capitals by the
- * style), and the sentence under it does not say them again; the game's own
- * : "Your deck · Contract from Below", under its shield.
+ * Who a report is by, as its line says it. The owner's choice: WHO · CARD
+ * once, "RUDELEFT · SHOCK" (capitals by the
+ * style), and the sentence under it does not say them again; the game's own:
+ * "Your deck · Contract from Below", under its shield.
  */
 function reportWho(
   report: SnapshotReveal,
@@ -280,8 +280,7 @@ export function RevealTray({
   // coming in shows in full again.
   const [opened, setOpened] = useState<{ at: string; key: string | null }>({ at: "", key: null });
   const { full } = layoutOf(reveal, opened.at === reveal.key ? opened.key : null);
-  // Spec 0103, items 1-2, as spec 0109 item 13 (owner 2026-11-20, canvas
-  // "13" option A) left it -- the window points at the table only on a
+  // The owner's choice: the window points at the table only on a
   // click: a click on a picture dims the table to that card (where it lies
   // now); a second click on it, a click on the table outside any window, or
   // closing the window brings the table back; a click on another picture

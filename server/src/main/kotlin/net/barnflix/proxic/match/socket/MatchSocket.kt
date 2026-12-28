@@ -16,19 +16,17 @@ import kotlin.time.Duration
 
 // The match socket.
 //
-// A SEPARATE endpoint from /ws/user, which Phase 5 deliberately
-// was not. §6.107 names this one, and the reason to take it at its
-// word rather than reuse the lobby socket is §6.108: the
-// participation check is per MATCH, and a socket that is already
-// open for the lobby would have to acquire and drop that
-// authorisation as the user moves in and out of games. A
-// connection whose permissions change under it is the kind of
-// thing that is correct on the day it is written.
+// A SEPARATE endpoint from /ws/user, rather than a reuse of the lobby
+// socket: the participation check is per MATCH, and a socket that is
+// already open for the lobby would have to acquire and drop that
+// authorisation as the user moves in and out of games. A connection whose
+// permissions change under it is the kind of thing that is correct on the
+// day it is written.
 //
-// §6.113 is the other half: refreshing must not launch another
-// worker, create another match or lose the pending decision.
-// Nothing here creates anything — it attaches to a match that
-// already exists and asks the runtime what is outstanding.
+// The other half: refreshing must not launch another worker, create another
+// match or lose the pending decision. Nothing here creates anything — it
+// attaches to a match that already exists and asks the runtime what is
+// outstanding.
 
 internal val connectionSequence = AtomicLong()
 
@@ -97,4 +95,4 @@ fun Route.matchSocket(
 
 internal val socketLog = org.slf4j.LoggerFactory.getLogger("net.barnflix.proxic.match.MatchSocket")
 
-// §6.162's stopMatchesWithServer lives in ServerStopping.kt.
+// stopMatchesWithServer lives in ServerStopping.kt.

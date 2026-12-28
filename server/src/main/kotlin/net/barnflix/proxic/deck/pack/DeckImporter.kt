@@ -23,12 +23,11 @@ import javax.sql.DataSource
 
 // The import pipeline
 //
-// §2.18 is the rule everything here serves: a deck must not appear
-// imported when half its files copied, the insert failed, Forge
-// resolution failed or the manifest was not written. So the work
-// happens in a staging directory, the database write is one
-// transaction, and the deck becomes visible only when all of it
-// succeeded.
+// One rule everything here serves: a deck must not appear imported when
+// half its files copied, the insert failed, Forge resolution failed or the
+// manifest was not written. So the work happens in a staging directory, the
+// database write is one transaction, and the deck becomes visible only when
+// all of it succeeded.
 
 sealed interface ImportResult {
     data class Imported(
@@ -100,15 +99,13 @@ class DeckImporter(
     internal val artStore = ArtStore(dataRoot)
 
     /**
-     * @param ownerUserId PHASE_04 §4.52, the authenticated
-     *   caller, resolved from their session by the route. It is a
-     *   required parameter rather than an optional one so that an
-     *   ownerless import cannot be written by accident, and
-     *   it is never read from the request body: a client that can
-     *   name the owner can give a deck to somebody else.
-     * @param requestedName PHASE_07 §7.65 -- the name the player typed,
-     *   already cleaned by [DeckNames.typed]; null to take the
-     *   package's own name.
+     * @param ownerUserId the authenticated caller, resolved from their
+     * session by the route. It is a required parameter rather than an
+     * optional one so that an ownerless import cannot be written by
+     * accident, and it is never read from the request body: a client that
+     * can name the owner can give a deck to somebody else.
+     * @param requestedName the name the player typed, already cleaned by
+     * [DeckNames.typed]; null to take the package's own name.
      */
     fun import(
         upload: File,
@@ -167,7 +164,7 @@ class DeckImporter(
 
         // 4-6. Extract and parse.
         // The size a zip DECLARES is the uploader's word; what is read is
-        // capped at one byte past the limit whatever it says (2026-10-22).
+        // capped at one byte past the limit whatever it says.
         val deckText =
             ZipFile(upload).use { zip ->
                 val entry = zip.getEntry(inspected.deckTextEntry)
@@ -216,12 +213,11 @@ class DeckImporter(
             return ImportResult.NameTaken(displayName)
         }
 
-        // 7. Forge resolution. Asked BEFORE the rest of
-        // legality since Phase 8 Amendment 3: which cards are Contraptions
-        // or Attractions -- and so outside the 60–100 -- is Forge's reading
-        // of the card.
-        // By card AND printing: four Mountain printings are four
-        // answers, so each line keeps the printing Forge plays for it.
+        // 7. Forge resolution. Asked BEFORE the rest of legality: which
+        //    cards are Contraptions or Attractions -- and so outside the
+        //    60–100 -- is Forge's reading of the card. By card AND
+        //    printing: four Mountain printings are four answers, so each
+        //    line keeps the printing Forge plays for it.
         val resolutions = resolver.resolve(sent.allEntries).associateBy { it.key }
         // The owner's choice ("Leave them out"): a sideboard
         // nothing in the deck can use is dropped here, before its rules are
@@ -282,11 +278,11 @@ class DeckImporter(
                     false
                 }
             } catch (e: Exception) {
-                // A unique violation here is the duplicate rule
-                // winning a race: two uploads of one package by the
-                // SAME owner, both past the earlier check. The
-                // constraint is (owner, checksum) since PHASE 4
-                // AMENDMENT 4, so its name changed with it.
+                // A unique violation here is the duplicate rule winning a
+                // race: two uploads of one package by the SAME owner, both
+                // past the earlier check. The constraint is (owner,
+                // checksum); its older name, on the checksum alone, is
+                // known here too.
                 if (e.toString().contains("package_sha256", ignoreCase = true) ||
                     e.toString().contains("owner_package_unique", ignoreCase = true)
                 ) {
@@ -318,15 +314,13 @@ class DeckImporter(
     /**
      * Has THIS owner already imported this package?
      *
-     * Scoped to the owner, for two reasons
-     * measured on the running server: a global lookup told a second
-     * user the name and id of a private deck they had no access to
-     * , and it meant whoever imported a file first owned it
-     * forever.
+     * Scoped to the owner, for two reasons: a global lookup would tell a
+     * second user the name and id of a private deck they have no access to,
+     * and whoever imported a file first would own it forever.
      *
-     * The answer still names the deck, because for the owner it IS
-     * their deck -- being told "you already have this, here it is"
-     * is the whole value of the check (owner decision D3).
+     * The answer still names the deck, because for the owner it IS their
+     * deck -- being told "you already have this, here it is" is the whole
+     * value of the check (the owner's choice).
      */
     private fun existingDeck(
         checksum: String,

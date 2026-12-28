@@ -1,11 +1,9 @@
-// The game screen §7.60, over the board (Parts II-V).
+// The game screen, over the board.
 //
 // During a match the battlefield takes the whole window: the board, the
 // right-hand column (both players, the turn's steps between them, the act
 // button), the stack drawn as cards on the board, and whatever Forge is
-// asking. It replaces
-// Phase 6's text match panel; the questions are the same questions, the
-// answers the same server-issued actionIds.
+// asking. The answers are the server-issued actionIds.
 //
 // Nothing here decides a rule. The board draws the snapshot; a
 // click becomes an answer only through interaction.ts's rules over the
@@ -178,8 +176,8 @@ import { tableOverlay } from "./board/tableOverlay";
 /** A beat after the other player's card lands on the stack, before the board may move on. */
 export const LANDING_BEAT_MS = T[250]; // not paced: a wait
 /**
- * How long an opponent's spell nobody could answer stays on screen (owner
- * 2026-10-22). Derived from the flight it must cover -- their
+ * How long an opponent's spell nobody could answer stays on screen. Derived from the flight it must
+ * cover -- their
  * card's flip, face-up hold and flight to the stack (CastingCard.tsx) plus a
  * landing beat -- never a fixed number shorter than the flight (it was 1500
  * against a 1630 ms flight, so the card never reached the stack). With the
@@ -188,10 +186,9 @@ export const LANDING_BEAT_MS = T[250]; // not paced: a wait
  */
 export const THEIR_SPELL_HOLD_MS = FLIP_MS + REVEAL_HOLD_MS + FLY_MS + LANDING_BEAT_MS;
 /**
- * Spec 0100 item 8 (owner 2026-11-18), as spec 0190 left it -- how long a
- * board whose spell changed target is held, so its target pointer is seen on
- * the new target before the spell resolves on the next board (it was held
- * for the beam's swing, at most 1500 ms; Decision 62 took the beam away).
+ * The owner's choice: how long a board whose spell changed target is held, so
+ * its target pointer is seen on the new target before the spell resolves on the
+ * next board.
  */
 export const RETARGET_HOLD_MS = 1200; // not paced: a limit
 
@@ -204,7 +201,7 @@ function retargeted(was: Snapshot, now: Snapshot): boolean {
     return entry.targets.some((t, i) => targetKey(t) !== targetKey(before.targets[i]!));
   });
 }
-/** No card lit (W-17): one set, so a new question shows it without a new object. */
+/** No card lit: one set, so a new question shows it without a new object. */
 const NONE_LIT: ReadonlySet<string> = new Set();
 /** No card picked to discard. */
 const NO_PICKS: string[] = [];
@@ -229,7 +226,7 @@ export function GameScreen({
   const [game, setGame] = useState<MatchState>(EMPTY_MATCH);
   const socketRef = useRef<MatchSocket | null>(null);
   // LAUNCHING counts as live: the mulligans come before the match row
-  // turns RUNNING (Phase 6's three-layer deadlock).
+  // turns RUNNING (waiting for RUNNING there would deadlock).
   const live = match.status === "RUNNING" || match.status === "LAUNCHING";
   // A spectator is told the end on this socket (MATCH_ENDED),
   // not by the lobby: the result, by seat. A spectator's socket the server
@@ -255,23 +252,23 @@ export function GameScreen({
         mine?.seatNumber ?? null,
         watching ? (seat) => game.board?.players.find((p) => p.seat === seat)?.name : null,
       );
-  // W-24 — the result banner put away, to look at how the game ended.
+  // The result banner put away, to look at how the game ended.
   const [resultAside, setResultAside] = useState(false);
   // "Bigger text", from this browser (proxic.biggerText).
   const [bigger, setBigger] = useBiggerText();
-  // (Decision 86 F-D) the screen's one scale: height / 1080, never under 1.
+  // The screen's one scale: height / 1080, never under 1.
   const uiScale = useUiScale();
   // The keyboard ring on a typing box waits for the Tab key.
   useFocusBy();
-  // Shown only when it lasts: a refresh or a blip is not news (owner 2026-10-24).
+  // Shown only when it lasts: a refresh or a blip is not news.
   // (owner answer 4) or an open connection silent for
   // 5 s (connection.ts SILENCE_MS): the notice after the same settle, ~6.5 s.
   const reconnecting = useSettled(
     game.connection === "reconnecting" || game.stalled === true,
     1500,
   );
-  // The page's notices, top right of the table. (owner
-  // 2026-11-27, Q4 "Remove both") the game's own grey "GAME" notices are
+  // The page's notices, top right of the table. (Q4 "Remove both") the game's own grey "GAME"
+  // notices are
   // gone; what the game tells a player is a report window.
   const pageNotices = usePageNotices();
   const tableOrder = useRef(new Map<string, number>());
@@ -543,7 +540,7 @@ export function GameScreen({
       matchId: match.matchId,
       opponent: them?.name ?? "your opponent",
       turn: board.turn,
-      // Spec 0114 W2-080: never the raw phase, never "their's turn".
+      // Never the raw phase, never "their's turn".
       whose: whoseTurnWords(board.activeSeat === board.seat, them?.name),
       step: STEPS.find((s) => s.phases.includes(board.phase))?.label ?? "",
       cards: [...new Set(names)].sort(),
@@ -571,9 +568,8 @@ export function GameScreen({
     if (replaying && replaying.pair.next !== board) setReplaying(null);
   }, [replaying, board]);
   const replayN = useRef(0);
-  // Fixed while building spec 0102 (carry.ts) -- the boards this seat was
-  // sent: one never drawn (skipped while another was held) gives its
-  // one-time moments to the board that is.
+  // The boards this seat was sent: one never drawn (skipped while another was
+  // held) gives its one-time moments to the board that is.
   const received = useRef<readonly Snapshot[]>([]);
   received.current = game.recent ?? [];
   // The cards nothing happened to stay the same objects (keepCards).
@@ -664,7 +660,7 @@ export function GameScreen({
   );
   // The loading ring only once loading takes a moment: a refreshed game
   // draws its board in a few hundredths of a second, and the ring
-  // flashing first looked like a hiccup (owner 2026-10-24).
+  // flashing first looked like a hiccup.
   // (checklist 8) a spectator's page has shown the swirl since
   // the click, so it carries straight on -- one loading screen, not two.
   const ringWait = useSettled(!(data && board), 400);
@@ -676,7 +672,7 @@ export function GameScreen({
   // The loading screen stays on past the board's arrival for
   // its burst (BURST_MS), over the table, which is drawn at once.
   const vortex = useVortexHandover(drawn, ringDue);
-  // W-24 — said once: the banner, and the column's button under it. A
+  // Said once: the banner, and the column's button under it. A
   // spectator is nobody's "you"; a spectator goes back to the lobby, a
   // player to their room, which is open again with both still seated.
   const over: GameOver | null = finished
@@ -829,7 +825,7 @@ export function GameScreen({
   const asking = decision?.decisionId ?? null;
   const [selected, setSelected] = useQuestionState<string | null>(asking, null);
   const [offer, setOffer] = useQuestionState<DecisionOption[] | null>(asking, null);
-  // B7 (owner 2026-10-21): a card clicked that cannot act now says why,
+  // B7: a card clicked that cannot act now says why,
   // briefly, beside it -- not a window.
   // In the ability panel, until clicked away (it faded).
   const [why, setWhy] = useState<{ objectId: string; text: string } | null>(null);
@@ -859,7 +855,7 @@ export function GameScreen({
   const [chatOpen, setChatOpen] = useState(false);
   const [chatSlot, setChatSlot] = useState<HTMLElement | null>(null);
   // The chat icon flashes when somebody ELSE says something while the
-  // chat is closed (owner 2026-10-21). By the line's id, not a count: the
+  // chat is closed. By the line's id, not a count: the
   // log keeps only the latest lines, so its length stops growing.
   const { lobby } = useLobbyConnection();
   // The owner's choice: the other player has been away as long
@@ -927,8 +923,8 @@ export function GameScreen({
     !awayLong &&
     pauseOk !== goneSince &&
     keptWaiting !== goneSince;
-  // The plate (answer 4; canvas "Q1" B, "Bob's return", "Q4" B): on every
-  // dropped seat's plate but this page's own.
+  // The plate (the owner's choice): on every dropped seat's plate but this
+  // page's own.
   const plateLink = (seat: number): PlateLink | null => {
     if (!live) return null;
     if (pause.goesOn?.seat === seat) return { word: "Back", ok: true, grey: false, glow: true };
@@ -1114,10 +1110,10 @@ export function GameScreen({
       | typeof DISCARD_KIND;
     cards: string[];
   } | null>(null);
-  // PHASE_09 group 3 (W-07..W-10) -- the answers a card tray gave for the
-  // game's one-card-at-a-time questions still to come (cardPlans.ts).
-  // A question a step does not fit ends the plan. (Brainstorm's put-back is picked with gems and Done, then the order
-  // window asks; it is no longer numbered in the hand and answered here.)
+  // The answers a card tray gave for the game's one-card-at-a-time questions
+  // still to come (cardPlans.ts). A question a step does not fit ends the plan.
+  // (Brainstorm's put-back is picked with gems and Done, then the order window
+  // asks.)
   const [plan, setPlan] = useState<PlanStep[]>([]);
   // "Let it all resolve": the stack objects there when it was
   // pressed. The page passes while only those are left; anything new on
@@ -1144,10 +1140,10 @@ export function GameScreen({
       : null;
   // A spell cast with no payment step (Memnite, a cascade) is
   // never in `casting`: the game shows it first on the stack. Read once, on
-  // the board it first appears on, it rises as a cast spell does (spec
-  // 0072's Glide to the middle), then goes on to the stack as one that was
-  // paid for; its stack card waits for it. Not under reduce motion (it
-  // simply appears there, as before).
+  // the board it first appears on, it rises as a cast spell does (a Glide to
+  // its place), then goes on to the stack as one that was paid for; its stack
+  // card waits for it. Not under reduce motion (it simply appears there, as
+  // before).
   const freeSeen = useRef<Snapshot | null>(null);
   const free = useRef<{ card: SnapshotCard; done: boolean } | null>(null);
   const [, setFreeRisen] = useState(0);
@@ -1219,8 +1215,8 @@ export function GameScreen({
     (!flight || !!flight.landed || flight.hidden);
   const castingNow =
     board?.casting[0] ?? optionalFromHand ?? (announcedClear ? announced : null) ?? freeCasting;
-  // (E0 0.4) that card, still in the hand on the board, is not
-  // drawn there while it floats as the casting card: one card, one place.
+  // That card, still in the hand on the board, is not drawn there while it
+  // floats as the casting card: one card, one place.
   const castFromHand =
     castingNow && board?.hand.some((card) => card.id === castingNow.id) ? castingNow.id : null;
   // The balls: which steps flew, which landed (manaBalls). A
@@ -1412,16 +1408,13 @@ export function GameScreen({
   if (board?.sideboard?.length) hadSideboard.current = true;
   const sideboardPile = hadSideboard.current;
   // One place, for every question and between them: no
-  // sliding aside, no docking, no remembered spot (the old castingSpot /
-  // docks / heldSpot). The owner's choice: that place is the
-  // stack's next slot, big, for either seat's spell: keyed on the board's
-  // `casting` entry and the stack under it, never on the question.
-  // Spec 0174 (Gate 7a E0 0.3) placed the other player's card beside the
-  // readable stack. The owner's choice: every
-  // casting card, yours too: the stack keeps one size, so a spell cast while
-  // others are on the stack (an answer: Counterspell at Pat's Shock) waits
-  // beside it, never over the spell it answers; onto an empty
-  // stack it waits at the next slot, where it will land.
+  // sliding aside, no docking, no remembered spot. The owner's choice: that
+  // place is the stack's next slot, big, for either seat's spell: keyed on the
+  // board's `casting` entry and the stack under it, never on the question. The
+  // owner's choice for every casting card, yours and theirs: the stack keeps
+  // one size, so a spell cast while others are on the stack (an answer:
+  // Counterspell at Pat's Shock) waits beside it, never over the spell it
+  // answers; onto an empty stack it waits at the next slot, where it will land.
   const castBox = (geometry: Geometry, card: SnapshotCard): Box => {
     const under = stackUnder(board, card.id);
     return castingStackBox(geometry, under.count, CAST_PLACE, under.many);
@@ -1455,13 +1448,12 @@ export function GameScreen({
   }
   const theirOrigin =
     theirCast && originOf.current?.id === theirCast.id ? originOf.current.origin : null;
-  // (L3, checked live) your own spell cast from your graveyard
-  // or exile (flashback, escape, an adventure's creature, aftermath) is
-  // chosen from the question's list: nothing on the table was clicked, so
-  // it rose from nowhere. It rises out of the pile it was in, as the other
-  // player's does, with its pips as your own casts have.
-  // From its place in the fan, when it stood there (the replay,
-  // or a cast chosen from the question's list rather than clicked).
+  // Your own spell cast from your graveyard or exile (flashback, escape, an
+  // adventure's creature, aftermath) is chosen from the question's list:
+  // nothing on the table was clicked, so it rose from nowhere. It rises out of
+  // the pile it was in, as the other player's does, with its pips as your own
+  // casts have. From its place in the fan, when it stood there (the replay, or
+  // a cast chosen from the question's list rather than clicked).
   const ownPileRise = (card: SnapshotCard, geometry: Geometry): Box | null => {
     if (!board || board.spectator || card.seat !== board.seat || theirCast) return null;
     const zone = castOrigin(card, board, frames.current.previous).zone;
@@ -1534,11 +1526,11 @@ export function GameScreen({
       };
     }
   }
-  // W-17 -- the cards lit while a sector or sprocket choice is pointed at.
+  // The cards lit while a sector or sprocket choice is pointed at.
   // Kept with its question: a new one starts with none lit.
   const [lit, setLit] = useQuestionState<ReadonlySet<string>>(asking, NONE_LIT);
   const lightCards = useCallback((ids: readonly string[]) => setLit(new Set(ids)), [setLit]);
-  // W-17 -- the dice rolled: each tumbles once, when first seen; the ones
+  // The dice rolled: each tumbles once, when first seen; the ones
   // rolled before this page opened (a reload, a late join) don't.
   const rollsBefore = useRef<number | null>(null);
   const rollsArrived = useRef(new Map<number, number>());
@@ -1661,12 +1653,12 @@ export function GameScreen({
   const hiddenStack = castNow
     ? (board?.stack.find((entry) => spellOf(entry, castNow))?.id ?? null)
     : null;
-  // (Decision 47 E1 A+) one card, one journey: on the board that
-  // ends a cast, the card is no longer being cast, and its journey (`flight`)
-  // is set only once that board has been drawn. For that drawing the same
-  // card stays, exactly as it was (`going`), so it is never taken away and
-  // drawn again. Not a cancelled back going home (theirBack, or a hidden
-  // card back in its owner's hand: CastingFlight's).
+  // One card, one journey (the owner's choice): on the board that ends a cast,
+  // the card is no longer being cast, and its journey (`flight`) is set only
+  // once that board has been drawn. For that drawing the same card stays,
+  // exactly as it was (`going`), so it is never taken away and drawn again. Not
+  // a cancelled back going home (theirBack, or a hidden card back in its
+  // owner's hand: CastingFlight's).
   const goneNow = lastCasting.current;
   const departingHidden = !!goneNow?.hidden;
   const departing =
@@ -1722,7 +1714,7 @@ export function GameScreen({
     if (answered.current === decision.decisionId) return;
     // Paused: no step is used up, they go on once the game does.
     if (gamePaused) return;
-    // W-07..W-10 -- the next answer the player's tray gave, if it fits.
+    // The next answer the player's tray gave, if it fits.
     if (plan.length > 0) {
       const reply = stepAnswer(plan[0]!, decision);
       if (reply !== undefined) {
@@ -1785,7 +1777,7 @@ export function GameScreen({
     answer,
     gamePaused,
   ]);
-  // W-14 -- the plan the page is answering combat from (below).
+  // The plan the page is answering combat from (below).
   const planRef = useRef<CombatPlan | null>(null);
   const answeredForYou =
     !!decision &&
@@ -1799,7 +1791,7 @@ export function GameScreen({
           : decision.options.some((o) => o.label === modeQueue[0]))) ||
       (!!openingQueue && decision.kind === openingQueue.kind) ||
       (plan.length > 0 && stepAnswer(plan[0]!, decision) !== undefined) ||
-      // W-14: the game's "What does X attack?" while a plan answers it.
+      // The game's "What does X attack?" while a plan answers it.
       (planRef.current !== null && !DECLARE_KINDS.has(decision.kind)));
   // The owner's choice: damage dealt by clicking (dealing.ts): the
   // points given so far, in click order. Kept by what is being dealt (not
@@ -1874,7 +1866,7 @@ export function GameScreen({
     () => (declaring && board && marked.length > 0 ? combatTargets(declaring, board) : null),
     [declaring, board, marked.length],
   );
-  // W-12: the cards this question may name glow; a click
+  // The cards this question may name glow; a click
   // looks the name up and answers with it.
   const nameable = useMemo(
     () =>
@@ -2142,8 +2134,8 @@ export function GameScreen({
     setCombatNote(null);
   });
 
-  // Esc backs out of a target, a payment or an ability choice (owner
-  // 2026-10-22). The owner's choice: fifth in the Escape order, so an
+  // Esc backs out of a target, a payment or an ability choice. The owner's choice: fifth in the
+  // Escape order, so an
   // open close-up, the game menu, a plate pop-out or the action pop-up takes
   // the press instead (keys.ts decides; typing never reaches here).
   // The owner's choice: only where backing out is legal, never beside a "may"'s decline.
@@ -2185,8 +2177,8 @@ export function GameScreen({
   );
 
   // The response window. Your own spell or trigger is on top:
-  // the act button counts down and, if you let it run out, your page passes
-  // . Anything that shows you are acting or reading
+  // the act button counts down and, if you let it run out, your page passes.
+  // Anything that shows you are acting or reading
   // pauses it for good: an ordinary question from then on.
   const windowId =
     decision?.window && question?.context === "priority" && game.awaiting === null
@@ -2194,7 +2186,7 @@ export function GameScreen({
       : null;
   // A pause holds until the player passes (answer, above): not tied to one
   // question or one stack entry, which the game may change under it (CI
-  // 2026-11-03: a paused countdown ran out twice, once after the pause was
+  // A paused countdown ran out twice, once after the pause was
   // keyed to the question and the stack's top).
   const [paused, setPaused] = useState(false);
   const windowPaused = windowId !== null && paused;
@@ -2273,7 +2265,7 @@ export function GameScreen({
     [decisionId],
   );
 
-  // W-12: a card clicked to name it. Its exact name is
+  // A card clicked to name it. Its exact name is
   // searched, and the result with that name is the answer (below): the
   // answer is always one the game sent. A card on the table it may not
   // name says why.
@@ -2353,8 +2345,8 @@ export function GameScreen({
             return 0;
           }
         })();
-  // PHASE_09 group 3 -- a tray that shows the revealed cards itself (a
-  // hand to choose from, Fact or Fiction's five) takes the reveal's place.
+  // A tray that shows the revealed cards itself (a hand to choose from, Fact or
+  // Fiction's five) takes the reveal's place.
   const trayShowsReveal =
     !!decision &&
     (trayOf(decision) === "split" || trayOf(decision) === "piles" || trayOf(decision) === "hidden");
@@ -2455,8 +2447,8 @@ export function GameScreen({
   };
   const actingSeat = reveal?.by ?? null;
   const acting = actingAs(actingSeat);
-  // (Q3 A, Decided 5) the newest report may be played
-  // again while the table is unchanged since it: its pair is the board drawn.
+  // The newest report may be played again while the table is unchanged since
+  // it: its pair is the board drawn.
   const pairNow = replayPair.current;
   const replayOffered =
     !!reveal &&
@@ -2497,19 +2489,16 @@ export function GameScreen({
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  // PHASE_09 group 1 -- the questions in the W-00 frame: a yes/no, a
-  // trigger's target for many copies, different triggers to order. The
-  // old question bar steps aside for them, and while the page answers for
-  // the player; "List choices" still lists every option.
+  // The questions in the standard window: a yes/no, a trigger's target for many
+  // copies, different triggers to order. "List choices" still lists every
+  // option.
   //
-  // PHASE_09 group 2 -- every other question too (W-01, W-02), and "List
-  // choices" as the tray (W-03). Combat is the act button (owner 2026-10-22).
-  // The owner's choice (F-WIN-05): the old question bar is retired:
-  // naming a card with no name layout, cards you are looking at with no tray
-  // of their own, and your move with a refusal to show have the standard
-  // windows (questionWindow). Only your move with nothing to list and
-  // nothing to say has no window -- the table and the act button are the
-  // question.
+  // Every other question too, and "List choices" as the tray. Combat is the act
+  // button (the owner's choice). Naming a card with no name layout, cards you
+  // are looking at with no tray of their own, and your move with a refusal to
+  // show have the standard windows (questionWindow). Only your move with
+  // nothing to list and nothing to say has no window -- the table and the act
+  // button are the question.
   // The question window's title; what "Your move" says the window asks.
   const windowHeading =
     decision && board
@@ -2645,7 +2634,7 @@ export function GameScreen({
             className={`gs-screen${bigger ? " gs-bigger" : ""}`}
             // The style sheets' movements read the table's pace from here.
             // Three times as fast while catching up.
-            // (Decision 86 F-D) the whole screen at height / 1080 (uiScale.ts).
+            // The whole screen at height / 1080 (uiScale.ts).
             style={{
               ["--pa-pace" as string]: String(catching ? PACE / CATCH_UP_RATE : PACE),
               // And the effects whose times the page works out itself.
@@ -2804,9 +2793,8 @@ export function GameScreen({
                     <KeptNoticeStack notices={tableNotices} place="table" />
                   </>
                 }
-                // (Standard 1, move 3) the result and the pause window
-                // at the game-state layer, with the away window (spec 0169's B4 made
-                // structural).
+                // The result and the pause window at the game-state layer, with the
+                // away window.
                 state={
                   <>
                     {over && !over.aside && bannerDue && (
@@ -2882,7 +2870,7 @@ export function GameScreen({
                           ? {
                               kind: decision.kind,
                               ...combatWords(decision.kind, board, board.seat),
-                              // W-14: "All attack" selects; you then point.
+                              // "All attack" selects; you then point.
                               onAll:
                                 decision.options.some((o) => o.actionId === ALL_ATTACK) &&
                                 joinable(decision).some((id) => !marked.includes(id))
@@ -3063,13 +3051,12 @@ export function GameScreen({
               )}
             </div>
 
-            {/* Owner 2026-10-21: the game's controls at the bottom left, where no
-        card is drawn -- a gear (Bigger text, Join voice when the table has a channel, Concede,
-        Abandon; spec 0035 took Stops out). Spec 0256 item 3 -- and Chat & Log, which GameChat
-        draws into its slot here. */}
+            {/* The owner's choice: the game's controls at the bottom left, where no card is
+        drawn -- a gear (Bigger text, Join voice when the table has a channel, Concede,
+        Abandon) and Chat & Log, which GameChat draws into its slot here. */}
             <div className="gs-dock-anchor" hidden={!drawn && !longLoad}>
               {/* A spectator concedes nothing: they can only leave
-          (the chip, top left) or, spec 0067, turn the table round. */}
+          (the chip, top left) or turn the table round. */}
               {watching ? (
                 <div className="gs-dock-row">
                   <span ref={setChatSlot} />
@@ -3134,7 +3121,7 @@ export function GameScreen({
 
             {/* A stack object that has resolved is gone, and so is its close-up.
           After the zone viewer, so a card opened from it is on top
-          (Phase 9 W-19: it opened behind the list). */}
+          (never behind the list). */}
             {inspecting && board && !inspecting.startsWith("stack:") && (
               <Inspect
                 card={cardOf(board, inspecting)}

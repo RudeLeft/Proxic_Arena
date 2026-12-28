@@ -1,32 +1,28 @@
-// The owner's choice (Canvas 18 D "pointer above"): what a
-// spell or ability on the stack targets.
+// The owner's choice (a pointer above): what a spell or ability on the stack
+// targets.
 //
 // The target wears a small glowing arrow bobbing just above it, pointing
 // down at it, and a thin outline round it, in the stack item's owner's
-// colour: gold yours, red theirs (spec 0181's stack edges, the same
-// names). It replaced spec 0088's four sight corners and spec 0069's ripple
-// at the end of the aiming beam, which went with the beam.
+// colour: gold yours, red theirs (the stack edges' colours, by the same names).
 //
-// The canvas's numbers on its 128-high card: the arrow 22 px wide and 14 px
-// tall, its point 10 px above the card's top edge, bobbing 5 px up and back
-// every 1.4 s; the outline 2 px. Here in fractions of the card's height
-// (--card-h), so they scale with it. The bob moves by transform only and its
-// glow is a still drop shadow (composited, never repainted); with
-// reduced motion the arrow stands still (battlefield.css).
+// The numbers on a 128-high card: the arrow 22 px wide and 14 px tall, its
+// point 10 px above the card's top edge, bobbing 5 px up and back every 1.4 s;
+// the outline 2 px. Here in fractions of the card's height (--card-h), so they
+// scale with it. The bob moves by transform only and its glow is a still drop
+// shadow (composited, never repainted); with reduced motion the arrow stands
+// still (battlefield.css).
 //
 // A stack card is drawn at the table's card size and scaled up to be read
-// (spec 0181's pile): `scale` undoes that for the pointer, so the arrow and
-// outline on a stack card are the size they are on a table card.
+// (the pile): `scale` undoes that for the pointer, so the arrow and outline on
+// a stack card are the size they are on a table card.
 //
-// (Phase 12 Decision 86 F-B, Canvas 35 A) on a card on the
-// table (and one risen from a pile) the arrow stands INSIDE its target,
-// just under its name bar, within its outline: above it, it covered the
-// card in the row above when the rows touch. It never covers the target's
-// own marks: it starts right of the zZz, haste, the pile's count and the
-// gem; below the name bar and the tap mark's foot (its bob included); left
-// of nothing on the right; and the left column's roof steps down below it
-// (CardBadges `pointerRoof`). A stack card's pointer stays above (Decision
-// 66 left the pile's case as it is).
+// On a card on the table (and one risen from a pile) the arrow stands INSIDE
+// its target, just under its name bar, within its outline (the owner's choice):
+// above it, it would cover the card in the row above when the rows touch. It
+// never covers the target's own marks: it starts right of the zZz, haste, the
+// pile's count and the gem; below the name bar and the tap mark's foot (its bob
+// included); left of nothing on the right; and the left column's roof steps
+// down below it (CardBadges `pointerRoof`). A stack card's pointer stays above.
 
 import { NAME_BAR_H, sigilH, TAP_POKE } from "../sigils/SigilParts";
 
@@ -110,12 +106,11 @@ export function pointerFoot(drawnH: number, share = false): number {
 
 /**
  * The pointer, drawn over the card's slot (absolute: the outline on the
- * card's edges, the arrow inside under the name, spec 0212; or above them on
- * a stack card). `theirs`: aimed by the other player's spell or ability,
- * red. `share`: its part of divided damage, beside the
- * arrow. `scale`: the card's own drawn scale (a stack card's), undone for
- * the pointer. `drawnH`: the card's drawn height, inside (where its tap
- * mark's foot is).
+ * card's edges, the arrow inside under the name; or above them on a stack
+ * card). `theirs`: aimed by the other player's spell or ability, red. `share`:
+ * its part of divided damage, beside the arrow. `scale`: the card's own drawn
+ * scale (a stack card's), undone for the pointer. `drawnH`: the card's drawn
+ * height, inside (where its tap mark's foot is).
  */
 export function TargetPointer({
   theirs = false,
@@ -131,8 +126,8 @@ export function TargetPointer({
   inside?: boolean;
   drawnH?: number | undefined;
   /**
-   * Spec 0264 item 5e (A-11) -- a stack card under another shows only its top
-   * strip: the part of its height in sight, and the outline goes round that.
+   * A stack card under another shows only its top strip: the part of its height
+   * in sight, and the outline goes round that.
    */
   shown?: number | undefined;
 } = {}) {

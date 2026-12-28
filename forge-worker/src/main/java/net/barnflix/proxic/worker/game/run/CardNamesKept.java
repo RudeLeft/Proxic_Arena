@@ -16,7 +16,7 @@ public final class CardNamesKept {
     }
 
     /**
-     * Spec 0113, safety net 2 -- the game's card names the cleanup must not
+     * The game's card names the cleanup must not
      * touch: only those with a bracket or a spaced hyphen in them ("Hazmat
      * Suit (Used)"), read from Forge's cards. Empty before the game starts.
      */
@@ -47,7 +47,7 @@ public final class CardNamesKept {
     private volatile Object[] keptNames;
 
     /**
-     * Spec 0113, safety net 2 -- the cleanup run on every player-visible
+     * The cleanup run on every player-visible
      * sentence a board carries that the worker built from Forge's words: the
      * report window ({@code action}: its sentence, each gathered one's, a
      * card's "in Bob's hand"), the reveal tray ({@code reveal}: title,
@@ -87,7 +87,7 @@ public final class CardNamesKept {
     }
 
     /**
-     * Spec 0113, safety net 2 -- a question's {@code about} (what backing out
+     * A question's {@code about} (what backing out
      * undoes): its effect, "then", pay and act words, tidied. A copy: the
      * subject itself is left as it was. Null stays null.
      */

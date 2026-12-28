@@ -231,7 +231,7 @@ describe("the style sheets read the table's pace from the game screen", () => {
     const root = c.querySelector<HTMLElement>(".gs-screen")!;
     expect(Number(root.style.getPropertyValue("--pa-pace"))).toBeCloseTo(PACE / 3, 6);
     expect(Number(root.style.getPropertyValue("--pa-catch-up"))).toBeCloseTo(1 / 3, 6);
-    // (Which effects: boardHoldsStill.test.tsx, F-0256-21.)
+    // (Which effects: boardHoldsStill.test.tsx)
   });
 
   it("a movement in the sheets is 1.25x its canvas time; a looping glow is not", () => {

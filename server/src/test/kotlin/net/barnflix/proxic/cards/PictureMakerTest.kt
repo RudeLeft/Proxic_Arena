@@ -13,16 +13,15 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The owner's choice (AGENTS CARD-003): the real `cwebp`'s
- * three pictures from a PNG and an art crop drawn like Scryfall's (no card
- * artwork in git, GIT-001; `resources/pictures/README.md`), for a two-faced
- * card, a split card, a borderless card, a token and a white-bordered card: the
- * close-up keeps the PNG's size and its see-through corners, the table
- * picture is 384 wide with them too, the crop keeps the crop's size; and
- * inside the card every picture matches what the Windows Deck Builder makes
- * from the same files (its corners are filled in one colour: the one
- * difference Decision 147 chose). Needs `cwebp` and `dwebp` (CI installs
- * them; the image carries them).
+ * The owner's choice (AGENTS CARD-003): the real `cwebp`'s three pictures from
+ * a PNG and an art crop drawn like Scryfall's (no card artwork in git, GIT-001;
+ * `resources/pictures/README.md`), for a two-faced card, a split card, a
+ * borderless card, a token and a white-bordered card: the close-up keeps the
+ * PNG's size and its see-through corners, the table picture is 384 wide with
+ * them too, the crop keeps the crop's size; and inside the card every picture
+ * matches what the Windows Deck Builder makes from the same files (its corners
+ * are filled in one colour: the one difference, on purpose). Needs `cwebp` and
+ * `dwebp` (CI installs them; the image carries them).
  */
 class PictureMakerTest {
     private val folder = File("build/test-picture-maker/" + UUID.randomUUID())
@@ -88,7 +87,7 @@ class PictureMakerTest {
             assertEquals(
                 255,
                 alpha(windows, 0, 0),
-                "$card: the Windows app fills its corners (what Decision 147 drops)",
+                "$card: the Windows app fills its corners (what Arena drops)",
             )
 
             // Inside the card: as close to Scryfall's PNG as the Windows app's, and close to the Windows app's.

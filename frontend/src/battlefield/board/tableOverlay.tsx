@@ -606,7 +606,7 @@ export function tableOverlay({
         {gameWindow(geometry)}
       </WindowFacts.Provider>
       {awayLong && !finished && (
-        // W-26: a game window beside their plate.
+        // A game window beside their plate.
         // The owner's choice: in front of this player's
         // own windows (the opening questions), so End the game can
         // be pressed without answering first; Keep waiting puts it

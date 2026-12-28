@@ -1,26 +1,25 @@
 """A library search is asked in plain words, never Forge's.
 
-Maintenance, owner 2026-12-07 ("Check and fix"). Spec 0113 (W1-189),
-docs/game/PLAYER_WORDS.md.
+The word rules: docs/game/PLAYER_WORDS.md.
 
     python -I scripts/lab/check-search-words.py <worker.jar> <res-root> [trace.jsonl]
 
 Forge hands a library search's question a "delayed reveal" (the whole
 library, shown to the searcher) with its own prefix, "Evolving Wilds -
-Looking at cards in ". Until 2026-12-07 the worker kept that prefix: the
-question read "... then shuffle. Evolving Wilds: Looking at cards in
-Island, Forest and 40 more.", and the search tray, which cuts the list
-off (cardPlans.ts plainPrompt), showed "... then shuffle. Evolving
-Wilds:." -- Forge's words, half cut.
+Looking at cards in ". Kept, that prefix makes the question read "...
+then shuffle. Evolving Wilds: Looking at cards in Island, Forest and 40
+more.", and the search tray, which cuts the list off (cardPlans.ts
+plainPrompt), show "... then shuffle. Evolving Wilds:." -- Forge's
+words, half cut.
 
 Alice searches four ways: Evolving Wilds and Polluted Delta (lands that
 search), Rampant Growth (a spell onto the battlefield) and Demonic Tutor
 (any card to the hand). For every search question:
 
-  words   no "Looking at cards in"; and, spec 0267 (the owner's choice), no list of the library at all: it ended "... and 40
-          more." and the tray threw it away (the tray shows every card)
-          tray    the tray's line -- the prompt as cardPlans.ts plainPrompt cuts
-  it, mirrored below -- ends as a sentence, never on a card's
+  words   no "Looking at cards in"; and (the owner's choice) no
+          list of the library at all: the tray shows every card
+  tray    the tray's line -- the prompt as cardPlans.ts plainPrompt cuts
+          it, mirrored below -- ends as a sentence, never on a card's
           name and a colon
 
 Exit 0 when every search held, 1 when one did not, 2 when a search never
@@ -110,7 +109,7 @@ for who, seen in found.items():
     if "Looking at cards in" in prompt:
         problems.append(f"{who}: Forge's words in the question: {prompt!r}")
     if "You are looking at" in prompt or re.search(r"\bmore\.?$", prompt):
-        problems.append(f"{who}: the library's cards are said in the question (spec 0267: never): {prompt!r}")
+        problems.append(f"{who}: the question says the library's cards (it never should): {prompt!r}")
     if not tray or re.search(r":\.?$", tray) or any(tray.rstrip(".").endswith(n) for n in SEARCHERS):
         problems.append(f"{who}: the tray's line ends on a name or a colon: {tray!r}")
 verdict(found, problems, "every search is asked in plain words, and the tray's line is a whole sentence",

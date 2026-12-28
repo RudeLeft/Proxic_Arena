@@ -153,7 +153,7 @@ describe("arriving", () => {
     expect(pictures.filter((src) => src.includes("/api/"))).toEqual([]);
   });
 
-  it("titles the page, and groups the library (spec 0140: no counts beside the titles)", async () => {
+  it("titles the page, and groups the library (no counts beside the titles)", async () => {
     serve({ "/api/decks": () => json(library) });
     page();
     expect(await deckRow("green-deck")).toBeTruthy();
@@ -283,7 +283,7 @@ describe("opening a deck", () => {
     expect(hero.querySelector(".pa-deck-record")!.textContent).toBe("72");
     // Sharing on one line, under the header.
     expect(await within(hero).findByRole("heading", { name: "Shared with" })).toBeTruthy();
-    // Sections: creatures first (canvas 3), each with its count and the coin.
+    // Sections: creatures first, each with its count and the coin.
     const cards = panel("Cards");
     const heads = [...cards.querySelectorAll(".pa-band-head")].map((h) => [
       h.querySelector(".pa-band-title")!.textContent,

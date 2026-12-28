@@ -1,7 +1,8 @@
-"""Phase 12 discovery (read-only): card counts for Finding 4's nine keywords and the status backlog.
+"""Read-only: card counts for the nine rule-book keywords with no
+entry of the same name in Forge's keyword list, and for the status backlog.
 
-Kept as evidence: Phase 12 Gate 2's counts came from this run, and a rerun shows
-them again (the owner's choice). Nothing calls it.
+Kept as evidence: the counts the coverage work was planned on came from this run,
+and a rerun shows them again (the owner's choice). Nothing calls it.
 
 Counts card scripts (not token scripts) in the pinned Forge source whose text
 matches each pattern below. A count says how many cards USE the thing in their

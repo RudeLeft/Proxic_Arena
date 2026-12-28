@@ -89,7 +89,7 @@ const SNAPSHOT_ENVELOPE = 105;
 /**
  * The server's BoardStream, for tools and tests that play boards into a page
  * as the server sends them (the jumps check's JUMPS_DELTAS): a whole board
- * first and at every new game or turn, deltas between, P11-D3's history
+ * first and at every new game or turn, deltas between, the history lists
  * trimmed throughout. The page never uses it.
  */
 export class DeltaStream {
@@ -128,7 +128,7 @@ export class DeltaStream {
 
 /**
  * For browser tests that read or re-send boards off the match socket: the
- * page's own rebuild, kept per socket (P11-D3's history, P11-D4's base).
+ * page's own rebuild, kept per socket (the history lists, and the base of the next delta).
  * `take` gives a MATCH_SNAPSHOT or MATCH_DELTA frame's text back as a WHOLE
  * MATCH_SNAPSHOT (as the worker made it), so a test that clones the last
  * board and sends it again sends a whole board, never one trimmed against a

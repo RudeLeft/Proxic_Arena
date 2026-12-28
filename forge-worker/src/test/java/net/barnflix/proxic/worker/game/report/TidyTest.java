@@ -50,7 +50,7 @@ class TidyTest {
 
     @Test
     void forgesBrokenPluralsAreLeftToTheirOwnRows() {
-        // "Elfs" is Forge's own cost text; the table row for it (W1-338) fixes it,
+        // "Elfs" is Forge's own cost text; the table row for it fixes it,
         // not the cleanup, which never guesses at a word.
         assertEquals("Tap five untapped Elfs you control", PlainWords.tidy("Tap five untapped Elfs you control"));
     }

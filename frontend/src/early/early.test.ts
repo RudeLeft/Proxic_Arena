@@ -2,7 +2,7 @@
 
 // The start-up chain, started together. With a session
 // hint a signed-in page's data, code and lobby connection start beside "who
-// am I"; without one nothing more is asked than before (owner 2026-10-24: a
+// am I"; without one nothing more is asked (the owner's choice: a
 // stranger gets the sign-in files and nothing else).
 
 import { readFileSync } from "node:fs";
@@ -143,8 +143,8 @@ describe("with the hint", () => {
       "modulepreload /assets/hall.js",
     ]);
     expect(asked).toEqual([]);
-    // Each link leaves once its file is in (WebKit measured slower on later
-    // clicks while they stayed: PHASE_11 "As built: P11-E7 and P11-E8").
+    // Each link leaves once its file is in: while they stayed, WebKit measured
+    // slower on later clicks.
     for (const link of document.head.querySelectorAll("link"))
       link.dispatchEvent(new Event("load"));
     expect(document.head.querySelectorAll("link")).toHaveLength(0);
@@ -470,7 +470,7 @@ describe("the build's list of each page's files", () => {
     const routes = readFileSync(join(__dirname, "..", "shell/routes.tsx"), "utf8");
     const lazy = [...routes.matchAll(/lazyPage\(\(\) => import\("(\.\.?\/[\w/]+)"\)/g)]
       .map((m) => `${posix.join("shell", m[1]!)}.tsx`)
-      // The dev pages (/dev/board, /dev/bench, spec 0198's /dev/catalog, spec 0273's /dev/search) load nothing early.
+      // The dev pages (/dev/board, /dev/bench, /dev/catalog, /dev/search) load nothing early.
       .filter(
         (m) =>
           !m.startsWith("battlefield/dev/") &&
@@ -490,7 +490,7 @@ describe("the build's list of each page's files", () => {
   });
 });
 
-describe("a room's seats say their faces (owner 2026-11-22)", () => {
+describe("a room's seats say their faces", () => {
   const room = (avatar: string | null | undefined): RoomView => ({
     roomId: "r-1",
     name: "Pat's room",

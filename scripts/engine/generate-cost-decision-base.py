@@ -3,7 +3,7 @@
 Forge decides what a spell COSTS through
 ICostVisitor, which has one visit method per cost type -- forty of
 them at forge-2.0.16. Proxic implements the few that ordinary
-play needs and must refuse the rest LOUDLY: §6.105 forbids
+play needs and must refuse the rest LOUDLY: it may never answer by
 choosing randomly, choosing the first option, paying automatically
 or inventing an answer when an interaction cannot be represented
 safely.
@@ -62,7 +62,7 @@ import net.barnflix.proxic.worker.game.ask.GeneratedControllerBase;
  *
  * {len(seen)} cost types at this pin.
  *
- * PHASE_06 §6.105 is the whole design. A cost this adapter cannot
+ * A cost this adapter cannot
  * represent must not be paid by guessing -- not randomly, not the
  * first option, not automatically. It throws, the match becomes
  * FAILED_RUNTIME, and the exception names the cost type so the next
@@ -92,7 +92,7 @@ public abstract class GeneratedCostDecisionBase extends CostDecisionMakerBase {{
      * caught it inside its own effect code. A cost is paid deeper
      * inside Forge than a decision is asked, not shallower.
      *
-     * The card being paid for is named (PHASE_08 P8-G), as the
+     * The card being paid for is named, as the
      * controller stubs name theirs: the stack does not hold a spell
      * while its costs are being paid.
      */
@@ -109,7 +109,7 @@ public abstract class GeneratedCostDecisionBase extends CostDecisionMakerBase {{
     }}
 
     /**
-     * Spec 0208 (Phase 12 Decision 81) -- every cost this adapter does not
+     * The owner's choice: every cost this adapter does not
      * answer comes here, by name. The base refuses it loudly (above); a
      * subclass may take a player's own spell or ability back instead (the
      * safety net), and must still call loud() for a cost paid as an effect.

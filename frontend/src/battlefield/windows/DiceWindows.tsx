@@ -1,5 +1,5 @@
 // The owner's choice: dice, rolls and the
-// Un-set choices, each a bubble beside the card asking (W-00):
+// Un-set choices, each a bubble beside the card asking:
 //
 //   - a roll question draws the rolled dice in 3D (Die3D) and you click a
 //     die; it names the card that rolled and the card letting you change
@@ -52,7 +52,7 @@ const BINARY_TITLES: Record<string, string> = {
   IncreaseOrDecrease: "Raise or lower the roll?",
 };
 
-/** W-17 -- a two-way choice's title; null when the game didn't say which kind. */
+/** A two-way choice's title; null when the game didn't say which kind. */
 export function binaryTitle(decision: Decision): string | null {
   if (decision.kind !== "chooseBinary") return null;
   const kind = decision.arrange?.binary;
@@ -64,7 +64,7 @@ export function rollWords(rolls: readonly number[]): string {
   return andList(rolls.map(String));
 }
 
-/** W-17 -- the words of a roll window, by how the roll may change. */
+/** The words of a roll window, by how the roll may change. */
 export function diceWords(decision: Decision): {
   title: string;
   says: string | null;
@@ -126,7 +126,7 @@ export function diceWords(decision: Decision): {
   }
 }
 
-/** W-17 -- a roll question: the dice in 3D, the card asking, plain words. */
+/** A roll question: the dice in 3D, the card asking, plain words. */
 export function DiceWindow(props: Common) {
   const { decision, board, busy, artUrl, onAnswer } = props;
   const dice = decision.arrange!.dice!;
@@ -245,7 +245,7 @@ function sectorWords(board: Snapshot, cards: readonly SnapshotCard[]): string {
     .join(", ");
 }
 
-/** W-17 -- one choice of several places (a sector, a sprocket): what is there, lit when pointed at. */
+/** One choice of several places (a sector, a sprocket): what is there, lit when pointed at. */
 function PlaceChoices({
   options,
   words,
@@ -290,7 +290,7 @@ function PlaceChoices({
   );
 }
 
-/** W-17 -- Space Beleren's sectors: each says who is in it. */
+/** Space Beleren's sectors: each says who is in it. */
 export function SectorWindow(props: Common & { onLight: (ids: readonly string[]) => void }) {
   const { decision, board, busy, artUrl, onAnswer, onLight } = props;
   const source = sourceOf(board, decision);
@@ -335,7 +335,7 @@ export function SectorWindow(props: Common & { onLight: (ids: readonly string[])
   );
 }
 
-/** W-17 -- a sprocket for a Contraption: when it cranks and what is on it. */
+/** A sprocket for a Contraption: when it cranks and what is on it. */
 export function SprocketWindow(props: Common & { onLight: (ids: readonly string[]) => void }) {
   const { decision, board, busy, artUrl, onAnswer, onLight } = props;
   const source = sourceOf(board, decision);
@@ -383,7 +383,7 @@ export function SprocketWindow(props: Common & { onLight: (ids: readonly string[
   );
 }
 
-/** W-17 -- crank this turn's Contraptions: their pictures, Crank / Don't crank. */
+/** Crank this turn's Contraptions: their pictures, Crank / Don't crank. */
 export function CrankWindow(props: Common) {
   const { decision, board, busy, artUrl, onAnswer } = props;
   const cards = decision.options
@@ -600,7 +600,7 @@ export function DungeonWindow(props: Common) {
 
 /**
  * The title of a modes window: what to choose, and how far
- * along. (W1-081..W1-083) "Choose modes: 3 of 5 paw prints used",
+ * along. "Choose modes: 3 of 5 paw prints used",
  * "Choose 2 (one chosen)", "Choose one to 3 (2 chosen)"; nothing in
  * brackets before the first is chosen.
  */

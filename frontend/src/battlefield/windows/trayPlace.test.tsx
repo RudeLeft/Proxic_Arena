@@ -140,7 +140,7 @@ describe("the real Tray under the corner buttons", () => {
   });
 });
 
-describe('"Choose a type" A to Z (F-0205-H)', () => {
+describe('"Choose a type" A to Z', () => {
   const opts = (...labels: string[]): DecisionOption[] =>
     labels.map((label, i) => ({ actionId: `type:${i}`, label }) as DecisionOption);
 

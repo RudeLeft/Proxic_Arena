@@ -125,7 +125,7 @@ export function dealLeft(d: Dealing, clicks: readonly string[]): number {
 
 /**
  * A click on [id]: one more point there, while any is left (once all are
- * assigned, further clicks do nothing -- canvas 10 v4 "Rules kept").
+ * assigned, further clicks do nothing).
  */
 export function dealClick(d: Dealing, clicks: readonly string[], id: string): string[] {
   if (!dealIds(d).has(id) || dealLeft(d, clicks) <= 0) return [...clicks];
@@ -203,6 +203,6 @@ export function dealLine(d: Dealing, clicks: readonly string[]): string {
           ? `Choose a blocker or ${d.past ?? "the player"} to give it ${unit}. `
           : `Choose a blocker to give it ${unit}. `
         : `Choose a target to give it ${unit}; each target gets at least 1. `;
-  // Digits, as canvas 10 v4 ("3 left.") and spec 0172's numbers.
+  // Digits ("3 left."), as every count in a window.
   return `${lead}${left} left.`;
 }

@@ -117,8 +117,8 @@ public final class DiceAndUnsets {
     }
 
     /**
-     * Which sprocket a Contraption is assembled onto -- Unstable
-     * . A port of Forge's human controller: one answer
+     * Which sprocket a Contraption is assembled onto -- Unstable.
+     * A port of Forge's human controller: one answer
      * per sprocket, each saying how many Contraptions are on it already
      * and which one is cranked next turn. Was a loud stub.
      */
@@ -161,7 +161,7 @@ public final class DiceAndUnsets {
      * from `arrange.stickers` (Stickers#window): each sticker an answer, used,
      * or dimmed with the engine's own reason. A name sticker's report waits
      * for its place in the name (chooseStickerNamePosition); every other
-     * kind is reported to the other player here (Q6 A). Was a loud stub.
+     * kind is reported to the other player here. Was a loud stub.
      */
     public forge.game.card.sticker.Sticker chooseSticker(java.util.List<forge.game.card.sticker.Sticker> options,
             forge.game.card.Card target, SpellAbility sa, boolean isOptional) {
@@ -197,7 +197,7 @@ public final class DiceAndUnsets {
      * ("_____ Goblin") fills its blank with no question (CR 123.6a); any
      * other name is asked, each answer the finished name ("Hot Dog
      * Aerialephant", "Aerialephant Hot Dog"), never skipped (CR 123.6b).
-     * The other player's report goes from here, with the new name (Q6 A).
+     * The other player's report goes from here, with the new name.
      */
     public int chooseStickerNamePosition(forge.game.card.sticker.Sticker sticker, forge.game.card.Card target) {
         String name = target == null ? "" : target.getName();

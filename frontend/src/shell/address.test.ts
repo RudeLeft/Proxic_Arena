@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Spec 0302 A4 -- an address with a slash at its end is the same page to the
+// An address with a slash at its end is the same page to the
 // header, the notices and the tab title.
 
 import { describe, expect, it } from "vitest";

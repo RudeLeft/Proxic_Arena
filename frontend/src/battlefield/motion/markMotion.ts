@@ -1,4 +1,4 @@
-// (owner 2026-11-13, canvas gaps-marks-1113) how the marks and
+// (canvas gaps-marks-1113) how the marks and
 // the held-card tabs move. Pure, like motion.ts: the canvas's numbers and the
 // frames they make; the Board decides what changed (from the game's boards).
 //

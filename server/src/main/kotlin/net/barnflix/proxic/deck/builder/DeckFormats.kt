@@ -17,9 +17,9 @@ import net.barnflix.proxic.web.respondError
 import java.util.UUID
 import javax.sql.DataSource
 
-// The owner's choice (Phase 13 P13-14): the format a working deck is
-// built for (V058__working_deck_format.sql), to play elsewhere: it never
-// reaches Deck Depot or a room (FMT-001). And the .json download's card facts.
+// The owner's choice: the format a working deck is built for
+// (V058__working_deck_format.sql), to play elsewhere: it never reaches Deck
+// Depot or a room (FMT-001). And the .json download's card facts.
 
 class DeckFormats(
     private val dataSource: DataSource,

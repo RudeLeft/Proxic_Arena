@@ -34,9 +34,9 @@ test("the headers reach the browser on the page itself", async ({ page }) => {
 });
 
 test("nothing the app needs is blocked by the policy", async ({ page }) => {
-  // The failure this exists for, found by driving the real stack: a
-  // renderer (removed in spec 0260) refused under this policy
-  // while every server-side test passed.
+  // The failure this exists for, found by driving the real stack: a renderer
+  // (since removed) refused under this policy while every server-side test
+  // passed.
   const assertClean = watchViolations(page);
   await signIn(page);
   // Admin's own checks (the Server check page went).

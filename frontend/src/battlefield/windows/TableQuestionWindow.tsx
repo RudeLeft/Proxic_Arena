@@ -26,7 +26,7 @@ import {
 } from "./questionParts";
 
 /**
- * W-01 — the answer is a click on the table: a bubble beside the card
+ * The answer is a click on the table: a bubble beside the card
  * asking, saying what to click; the few choices the table cannot show
  * ("All attack", "Use floating {R}") as buttons in it.
  */
@@ -38,7 +38,7 @@ export function TableQuestionWindow(props: Common) {
   const title = props.heading;
   // A target window says what the card will do, and what to choose.
   const words = wordsOf(decision, name);
-  // (canvas "5", option A) beside your own spell's big
+  // (option A) beside your own spell's big
   // card the card says what it does: the window says only what to do.
   const short = words !== null && shortTargetWindow(decision, board);
   // The owner's choice: one "no": a "may" trigger's decline, named for

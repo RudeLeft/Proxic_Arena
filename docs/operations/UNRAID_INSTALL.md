@@ -1,20 +1,16 @@
 # Installing Proxic Arena on Unraid
 
-Three commands, then the GUI. Everything that used to be a manual
-step — creating directories, fixing their ownership, generating
-secrets, remembering `-f` flags, remembering to rebuild — is now done
-by the project instead of by a person.
+Three commands, then the GUI. The project makes the directories, fixes their
+ownership and generates the secrets itself.
 
-> **Verified on a real Unraid 6.12/7.x host.** The notes marked
-> *Found by deploying* are failures this document exists to prevent.
+> **Verified on a real Unraid 6.12/7.x host.**
 >
 > This gets the stack running, reachable on the LAN, and checked from
 > outside through `proxic.barnflix.net` (Step 9).
 
-**Everything requires a sign-in** (since 2026-10-24, the version and
-the health checks too -- those answer only from inside the container),
-and the first account is created by hand (everyone after it is
-invited from the Admin page). Between
+**Everything requires a sign-in**, the version too; the health checks
+answer only from inside the container. The first account is created by
+hand (everyone after it is invited from the Admin page). Between
 the stack starting and Step 5 below, the site shows a login nobody
 can get past. That is expected, not a fault.
 
@@ -38,11 +34,10 @@ A version number means yes. "docker: 'compose' is not a docker
 command" means the plugin did not install its binary — stop there.
 
 **Disk space:** about **1.5 GB** for the pulled image, and about **42
-GB** in the data folder for the server's own copy of the card pictures
-(spec 0270). The copy stops by itself below 50 GB free, so have about
+GB** in the data folder for the server's own copy of the card pictures.
+The copy stops by itself below 50 GB free, so have about
 95 GB free before the first start, or set `PROXIC_PICTURE_COPY=false`
-in `.env`. The host no longer builds, so the Forge clone and Maven
-cache that used to need ~4 GB of array are GitHub's problem now.
+in `.env`. The host builds nothing, so it needs no build space.
 
 ---
 
@@ -117,8 +112,7 @@ plain HTTP and wrong for anything reachable from outside.
 ## Step 4 — Compose Up
 
 Press it. The host **pulls** a published image rather than building
-one, so this takes about a minute rather than ten, and needs no
-build space on the array.
+one, so this takes about a minute.
 
 Three things happen without being asked:
 
@@ -139,12 +133,11 @@ Watch the `arena-server` log for `Successfully applied N migrations`
 (on a fresh database, every one in `server/src/main/resources/db/migration`;
 an update applies only the new ones).
 
-The image is public — an anonymous pull was verified — so nothing
-needs a login. If a pull is ever refused with `denied`, check the
+The image is public, so nothing needs a login. If a pull is ever refused with `denied`, check the
 package's visibility: GitHub → the repository's **Packages** →
 `proxic_arena` → **Package settings**.
 
-The §1.61 "Forge mismatch" guard runs where the image is built (GitHub
+The "Forge mismatch" guard runs where the image is built (GitHub
 Actions), so the host never sees it: a mismatched Forge fails that build
 and no image is published.
 
@@ -153,7 +146,7 @@ and no image is published.
 Only the first administrator is made here. Everyone after that is
 invited from the Admin page (**+ Invite**): they get a one-time link and
 choose a display name and password; they sign in with the email they
-were invited at (spec 0154). To have the server email those
+were invited at. To have the server email those
 links, see "Invitation email" below; without it, the Admin page gives
 you the link to send yourself.
 
@@ -170,8 +163,7 @@ It prompts for the password — twice, not echoed, never on a command
 line, never in shell history. **Minimum 12 characters** (at most 1024, and not only spaces), no
 other rules.
 
-A password passed as `--password=...` is **refused outright**
-(§3.58). Then:
+A password passed as `--password=...` is **refused outright**. Then:
 
 ```bash
 /app/bin/arena-admin list
@@ -198,9 +190,9 @@ dot.
 > **Signing in will not work on the LAN address, by design.** A browser
 > will not keep a `Secure` cookie delivered over plain HTTP, so the
 > login silently bounces back to the form. Use
-> `https://proxic.barnflix.net`. The LAN port is the tunnel's (owner
-> decision D2); without a session it shows only the sign-in page; `docs/operations/troubleshooting/AUTHENTICATION.md`
-> leads with this.
+> `https://proxic.barnflix.net`. The LAN port is the tunnel's (owner's
+> choice); without a session it shows only the sign-in page.
+> `docs/operations/troubleshooting/AUTHENTICATION.md` leads with this.
 
 If an indicator is not Ready:
 
@@ -219,12 +211,11 @@ docker compose ps
 `postgres` must show `5432/tcp` with **no** host binding, and from
 another machine `curl http://<unraid-ip>:5432` must fail.
 
-Port 8765 **will** answer — that is PHASE 1 AMENDMENT 2: the
+Port 8765 **will** answer: the
 Cloudflare tunnel, which runs outside this stack, reaches the server on
 it, so anything on your LAN can reach it too. Everything there needs a
 session except the sign-in page and its own routes (sign-in, joining by
-invitation, a password reset, confirming a new email (spec 0154)).
-The health checks
+invitation, a password reset, confirming a new email). The health checks
 answer only inside the container (404 from anywhere else).
 
 ## Step 8 — Survive a reboot
@@ -233,9 +224,8 @@ answer only inside the container (404 from anywhere else).
 itself. The Unraid-specific risk is Docker starting before the array
 mounts, leaving a bind mount under `/mnt/user` missing.
 
-**Verified on this host, 2026-10-15:** Docker started after the array
-mounted, the stack came back unattended, and readiness reported
-`database: ok`, `forgeWorker: ok` through the tunnel.
+Checked on this host: Docker started after the array mounted, and the
+stack came back unattended with the database and Forge ready.
 
 ---
 
@@ -251,13 +241,9 @@ The data lives under `appdata` so Unraid's backup routines and the
 Appdata Backup plugin find it. Named Docker volumes would work and
 would be invisible to all of it.
 
-The `v2/` level is not decoration. *Found by deploying:* Unraid's
-compose tooling writes `name` and `project_name` files into appdata
-subdirectories, and PostgreSQL's `initdb` **refuses a data directory
-that is not empty** — two 8-byte files were enough to restart-loop
-the database. (Under PostgreSQL 18 the database lives one folder
-further down, `v2/postgres/18/docker`, which `initdb` makes itself, so
-those files no longer matter; the `v2/` level stays.)
+Unraid's compose tooling writes small `name` and `project_name` files into
+appdata subdirectories. They do no harm there: PostgreSQL 18 makes its own
+folder below them, `v2/postgres/18/docker`.
 
 **Moving an existing install from PostgreSQL 16 to 18** is not an
 ordinary update: `POSTGRES_18_UPGRADE.md`.
@@ -270,12 +256,12 @@ that fails stops nothing else.
 
 | What | Where | When |
 |---|---|---|
-| A game's record and its engine log (spec 0246) | `data/match-records/`, `data/match-logs/` | Checked every hour; gone 30 days after the game was last written to (`PROXIC_MATCH_RECORD_DAYS` in `.env`; Admin's Server and Checks shows the days in use). Never a game being played; a log goes only once its record has |
-| Password reset links, email changes, and invitations that are used, cancelled or expired (spec 0246) | database: `password_reset`, `email_change`, `account_invite` | 5 minutes after a start, then every 6 hours; gone 30 days after they ended |
+| A game's record and its engine log | `data/match-records/`, `data/match-logs/` | Checked every hour; gone 30 days after the game was last written to (`PROXIC_MATCH_RECORD_DAYS` in `.env`; Admin's Server and Checks shows the days in use). Never a game being played; a log goes only once its record has |
+| Password reset links, email changes, and invitations that are used, cancelled or expired | database: `password_reset`, `email_change`, `account_invite` | 5 minutes after a start, then every 6 hours; gone 30 days after they ended |
 | Sessions and Admin's sign-in rows | database | With the links above; see `docs/architecture/AUTHENTICATION.md` |
-| What a killed server left of a deck being sent (spec 0246) | `data/temp/uploads/`, `data/temp/deck-imports/`, and `.part` files under `data/art/original`, `display` and `zoom` | 7 minutes after a start, then daily; only what nothing has written to for 24 hours |
-| What Print Proxies fetched and made (spec 0279) | `data/temp/print-png/`, `data/temp/print-pdf/` | With the row above: daily, once a day old |
-| Pictures neither a deck nor the picture copy has held for 30 days (specs 0052 and 0270) | `data/art/` | Weekly |
+| What a killed server left of a deck being sent | `data/temp/uploads/`, `data/temp/deck-imports/`, and `.part` files under `data/art/original`, `display` and `zoom` | 7 minutes after a start, then daily; only what nothing has written to for 24 hours |
+| What Print Proxies fetched and made | `data/temp/print-png/`, `data/temp/print-pdf/` | With the row above: daily, once a day old |
+| Pictures neither a deck nor the picture copy has held for 30 days | `data/art/` | Weekly |
 
 - Reports are not on this list: each keeps its own copies in `data/bug-reports/<number>/`, so it
   outlives the 30-day clean-up of game records, and stays until an administrator deletes it or
@@ -323,12 +309,12 @@ for the first and third):
    ```bash
    curl -sI https://proxic.barnflix.net | grep -i strict-transport-security
    ```
-   HSTS comes from Cloudflare, not the server (§1.49); if it is gone, a
+   HSTS comes from Cloudflare, not the server; if it is gone, a
    Cloudflare setting dropped it.
 
 `docs/operations/troubleshooting/FOUNDATION.md` covers each failure.
 
-## Invitation email (optional, spec 0014)
+## Invitation email (optional)
 
 The Admin page's **+ Invite** can email the invitation link itself. Set
 the account up on the Admin page's **Email Account** tab: the email
@@ -389,22 +375,21 @@ season's end can land in the other season, and trophies and badges already
 earned can change. The daily card list check has a zone of its own
 (`PROXIC_CARD_LIST_ZONE`) and does not follow `TZ`.
 
-## Discord voice for the tables (optional, spec 0155)
+## Discord voice for the tables (optional)
 
 A Discord bot can make a voice channel for every room, move everyone to a
 permanent Lobby channel a minute after the room closes (at once when its
-host closes it, spec 0156 Amendment 1), and show who is in
-Lobby voice on the Lobby page. It needs a Discord server and a bot of your
+host closes it), and show who is in Lobby voice on the Lobby page. It needs a Discord server and a bot of your
 own; **`docs/operations/DISCORD_SETUP.md`** has every click. The bot's
 key, the server's ID and the invitation link go into **Admin → Server and
-Checks → Discord** and **Save** (spec 0155 Amendment 1): no terminal, no
-restart. Its badge says Connected, Not set up, or what went wrong. Leave it
+Checks → Discord** and **Save**: no terminal, no restart. Its badge says Connected, Not set up, or what went wrong. Leave it
 empty and nothing about Discord shows.
 
-Spec 0156 adds players' **Link Discord** (Account page), so Join Room Voice
-Chat at a table (Join Voice in the game menu) moves a player in Lobby voice into the table's voice: the box's
-**Client Secret** field, and the **Redirect Address** it shows pasted into
-the Discord Developer Portal (DISCORD_SETUP.md, step 10). The server
+Players can also **Link Discord** (Account page). Then Join Room Voice
+Chat at a table (Join Voice in the game menu) moves a player in Lobby voice
+into the table's voice. It needs the box's **Client Secret** field, and the
+**Redirect Address** it shows pasted into the Discord Developer Portal
+(`DISCORD_SETUP.md`, step 10). The server
 uses `https://proxic.barnflix.net`, as for the email links; at any other
 address, add `PUBLIC_BASE_URL` to the compose file's `environment` list.
 
@@ -415,7 +400,7 @@ The bot's key is kept encrypted with a key made from
 `PROXIC_SESSION_SECRET`: if that secret is ever changed, paste the bot's key
 into the box again.)
 
-## Idle rooms (optional, spec 0054)
+## Idle rooms (optional)
 
 Rooms left sitting in the lobby close on their own, with a warning in the
 room first. A room with a game in it is never closed this way. The
@@ -434,13 +419,18 @@ PROXIC_ROOM_WARNING_MINUTES=5     how long before closing the room says so
 Leave them out to keep the defaults.
 
 
-## Never set: PROXIC_TEST_DEALS (spec 0098), PROXIC_TEST_TIMING (P11-D0), PROXIC_TEST_DELTA_CHECK (P11-D4), PROXIC_TEST_MAIL_DIR (spec 0154), PROXIC_TEST_DISCORD_URL (spec 0155), PROXIC_TEST_SCRYFALL_URL (spec 0268)
+## Never set the test switches
 
-`PROXIC_TEST_DEALS` is a switch for automated tests only: it lets a test choose the cards a game deals.
-`PROXIC_TEST_TIMING` is another: it writes a timing line to the logs for every board and message (Phase 11's
-measurements). `PROXIC_TEST_DELTA_CHECK` adds the whole board to every update so a test can compare the two
-(P11-D4). `PROXIC_TEST_MAIL_DIR` writes every email to a folder instead of sending it,
-`PROXIC_TEST_DISCORD_URL` points the Discord bot at a stand-in Discord, and `PROXIC_TEST_SCRYFALL_URL` points
-the card list and proxy printing at a stand-in Scryfall. None of them must **ever** be set on this server --
-not in the settings file, not in a compose file. The production compose files do not pass them to the
-container, and the project's checks fail if they ever do (`scripts/records/check-test-switch.py`).
+These are for automated tests only. None of them must **ever** be set on
+this server: not in the settings file, not in a compose file. The
+production compose files do not pass them to the container, and the
+project's checks fail if they ever do (`scripts/records/check-test-switch.py`).
+
+| Switch | What it does |
+| --- | --- |
+| `PROXIC_TEST_DEALS` | Lets a test choose the cards a game deals |
+| `PROXIC_TEST_TIMING` | Writes a timing line to the logs for every board and message |
+| `PROXIC_TEST_DELTA_CHECK` | Adds the whole board to every update, so a test can compare the two |
+| `PROXIC_TEST_MAIL_DIR` | Writes every email to a folder instead of sending it |
+| `PROXIC_TEST_DISCORD_URL` | Points the Discord bot at a stand-in Discord |
+| `PROXIC_TEST_SCRYFALL_URL` | Points the card list and proxy printing at a stand-in Scryfall |

@@ -111,7 +111,7 @@ class AwayEndBeforeStartTest {
         return deckId
     }
 
-    /** A room prepared through the real Phase 5 path, ready to launch. */
+    /** A room prepared through the real services, ready to launch. */
     private fun preparedRoom(): Pair<Room, UUID> {
         val rooms = rooms()
         val host = userId("RudeLeft")

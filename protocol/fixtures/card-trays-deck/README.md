@@ -1,7 +1,7 @@
 # The card trays test deck
 
 A legal 60-card Open Format deck for the trays where a player handles
-cards nobody else sees (PHASE_09 group 3, W-07..W-10, owner 2026-11-01).
+cards nobody else sees.
 
 ```text
 Card Trays Test Deck.txt   14 Island, 10 Swamp, 4 Evolving Wilds

@@ -23,20 +23,19 @@ final class OpeningChoices {
     // ---- pregame ------------------------------------------------------
 
     /**
-     * Keep this hand, or mulligan — §6.105, FORGE-RULE.
+     * Keep this hand, or mulligan (AGENTS FORGE-RULE).
      *
-     * The first decision of every game, and it used to answer
-     * itself: this method returned `true` unconditionally, so both
-     * players kept whatever they were dealt and neither was ever
-     * asked. A one-land hand was kept. A seven-land hand was kept.
+     * The first decision of every game, and it must be asked: a
+     * method here that returned `true` unconditionally would keep
+     * whatever was dealt, a one-land hand and a seven-land hand
+     * alike, and neither player would ever be asked.
      *
-     * It is worth saying how that survived so long. The survey
+     * Nothing would show it. The survey
      * measures decisions the adapter does NOT implement, because
      * an unimplemented one records itself and throws. A method
      * implemented as "return a sensible default" is invisible to
      * it — nothing throws, nothing is recorded, and the run looks
-     * clean. The Phase 6 acceptance audit found this by reading,
-     * not by measuring.
+     * clean. Only reading the code finds one.
      *
      * Keeping is the answer when nobody can be asked, because a
      * mulligan taken on a player's behalf cannot be given back.
@@ -81,9 +80,8 @@ final class OpeningChoices {
      *
      * You draw seven however many times you mulligan, and put that
      * many back. WHICH ones is the whole of the modern mulligan,
-     * and this was a loud stub: asking the question above without
-     * implementing this would have turned "always keeps" into
-     * "fails the match the moment anybody mulligans".
+     * and the question above depends on it: without this one the match
+     * would fail the moment anybody mulligans.
      *
      * One at a time, like every other several-of-something in this
      * adapter.
@@ -151,9 +149,6 @@ final class OpeningChoices {
      * multi-pick here is: each question offers the cards not yet
      * chosen, and a pass means "no more". Choosing none is a legal
      * answer to a "may", so the first question can be passed too.
-     *
-     * This was a loud stub, so any deck with a Leyline stopped the
-     * match before turn one.
      */
     public java.util.List<SpellAbility> chooseSaToActivateFromOpeningHand(
             java.util.List<SpellAbility> usable) {
@@ -197,13 +192,13 @@ final class OpeningChoices {
     }
 
     /**
-     * Play first, or draw first — §6.105, FORGE-RULE.
+     * Play first, or draw first (AGENTS FORGE-RULE).
      *
      * Won the die roll, and the choice that follows it is a real
      * one: on the play you are a turn ahead, on the draw you are a
-     * card ahead. This returned `player` unconditionally, so every
-     * game in this project so far has been on the play for
-     * whoever Forge asked, without anybody choosing it.
+     * card ahead. Returning `player` unconditionally would put
+     * whoever Forge asked on the play in every game, without
+     * anybody choosing it.
      *
      * Two seats is the Open Format case and gets the question
      * Forge's own client asks — play or draw. More than two is

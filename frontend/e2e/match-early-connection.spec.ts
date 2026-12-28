@@ -1,6 +1,5 @@
-// (TEST-012) the game's
-// connection starts early, beside "who am I", in a real game on the local
-// stack.
+// The game's connection starts early, beside "who am I", in a real game on the
+// local stack (TEST-012).
 //
 // One game of the green deck between the two local accounts, both pages
 // played by the redraw measure's bot (speed-kit `drive`), and a third account
@@ -10,8 +9,8 @@
 //    - the host reloads /game: the page's first game connection is
 //      `/ws/matches/current`, the page says it took it (the `pa-game-early`
 //      mark, HID-004: the run shows the path was used), and the table draws;
-//      play goes on over it, with deltas (P11-R4's browser gate watches
-//      every page: no DELTA_MISMATCH, no MATCH_RESYNC);
+//      play goes on over it, with deltas (the browser gate in match-helpers.ts
+//      watches every page: no DELTA_MISMATCH, no MATCH_RESYNC);
 //    - the guest opens the game in a second tab: the same, and closing that
 //      tab is no drop (the first tab still holds the seat);
 //    - the spectator reloads /watch/<room>: `/ws/matches/watch/<room>`, the

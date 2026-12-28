@@ -2,8 +2,8 @@
 //
 // A real game, played a little: questions asked, answered, and one answer
 // refused. Then the record is downloaded as the administrator and read:
-// every kind of thing §7.56 lists must be in it, from both seats. The
-// other player, who is not an administrator, is refused the download.
+// every kind of thing a record holds must be in it, from both seats. The other
+// player, who is not an administrator, is refused the download.
 
 import { test, expect } from "@playwright/test";
 import { existsSync } from "node:fs";

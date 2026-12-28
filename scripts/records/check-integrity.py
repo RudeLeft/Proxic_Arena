@@ -21,8 +21,7 @@ only with --record.
                checkouts (CRLF on a Windows checkout, LF in a worktree),
                so the committed bytes are what is hashed
   Forge        the pinned source tree's HEAD is the pin in
-               forge-pin.properties (forge.commit, what the build uses;
-               it read PHASE_00_ACCEPTED_DECISIONS.md until 2026-11-04)
+               forge-pin.properties (forge.commit, what the build uses)
                and it has no change of any kind against it. The tree is
                --forge <path>, else PROXIC_FORGE_SRC, else the first of
                spikes/forge-phase0a/forge-upstream and

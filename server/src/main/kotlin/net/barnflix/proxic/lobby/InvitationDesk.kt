@@ -10,18 +10,16 @@ import java.util.UUID
 
 // Asking somebody into a room.
 //
-// Split from LobbyService when Amendment 11 gave invitations endings
-// that both sides hear about: the service announces rooms and
-// matches, and this is the conversation between one host and one
-// player.
+// Split from LobbyService: the service announces rooms and matches, and
+// this is the conversation between one host and one player.
 //
 // Every ending is told to BOTH sides, the one who caused it included,
 // because a player with two tabs open is one player: the tab
 // that did not click must stop showing the invitation too.
 //
-// Spec 0016 (owner R3, 2026-10-26) added Ask to join: the same record
-// begun by the player, answered by the host. The rules are the
-// invitation's, mirrored, and so is the seating step.
+// Ask to join (the owner's choice) is the same record begun by the player,
+// answered by the host. The rules are the invitation's, mirrored, and so is
+// the seating step.
 
 class InvitationDesk(
     private val hub: LobbyHub,
@@ -37,9 +35,7 @@ class InvitationDesk(
      */
     private val activity: (UUID) -> Boolean = { false },
 ) {
-    // An offline player keeps their display name. Spec 0154 removed the
-    // username, the old first name field; the "" left here put the name in
-    // the avatar field and sent an empty name (fixed 2026-12-06).
+    // An offline player keeps their display name.
     private fun entry(userId: UUID): PresenceEntry? {
         val online = hub.entryFor(userId)
         return online ?: nameOf(userId)?.let { PresenceEntry(userId, it) }
@@ -114,7 +110,7 @@ class InvitationDesk(
 
                 targetId == me -> "CANNOT_INVITE_YOURSELF" to "You can't invite yourself."
 
-                // D2 — online only.
+                // Online only.
                 hub.entryFor(targetId) == null -> "USER_NOT_ONLINE" to "That player is not signed in."
 
                 // One room at a time: accepting would be refused,
@@ -164,9 +160,8 @@ class InvitationDesk(
     /**
      * Accepting is where an invitation becomes a seat.
      *
-     * The invitation is CONSUMED first: every room is listed now
-     * , so a room id is public, and without this check it
-     * would be a key.
+     * The invitation is CONSUMED first: every room is listed, so a room id
+     * is public, and without this check it would be a key.
      */
     suspend fun accept(
         user: User,

@@ -108,7 +108,7 @@ public final class Targets {
         String prompt = effect.startsWith(name) ? effect : name + ": " + effect;
         Integer x = countedX(ability);
         if (x != null) {
-            prompt = CostSentences.countedX(prompt, x, false); // Spec 0058, item 3
+            prompt = CostSentences.countedX(prompt, x, false);
         }
         if (!cost.isEmpty() && choosesForCost(ability)) {
             cost = PlainWords.named(cost, name); // "Sacrifice CARDNAME" (Sinister Concoction)
@@ -263,8 +263,7 @@ public final class Targets {
      * controller: the targets are cleared and chosen again through the
      * same question as casting, from Forge's candidates and its
      * `filter`; passing before enough are chosen keeps the OLD targets
-     * (Forge returns null for "unchanged"). Was a loud stub: the first
-     * copy Krark made stopped the match (found 2026-10-20).
+     * (Forge returns null for "unchanged").
      *
      * Known limit (STUB-005): a DIVIDED copy keeps its targets and its
      * division -- Forge carries the old division over, and re-dividing
@@ -382,8 +381,7 @@ public final class Targets {
             // card's SPELL instead (TargetSelection.chooseCardFromList).
             // The spells are ported here; until then no counterspell
             // could be cast at all -- the target list was empty and the
-            // cast rolled back silently (found by check-costs.py,
-            // 2026-10-20). And a card on the stack is not
+            // cast rolled back silently (found by check-costs.py). And a card on the stack is not
             // offered as well, so a spell is offered once, as
             // "Lightning Bolt on the stack" -- its card entry did nothing
             // (counter, change-target, copy and control effects act on
@@ -403,7 +401,7 @@ public final class Targets {
                     }
                 }
             }
-            // (Gate 9 B4-D4) "must target a Flagbearer if able"
+            // "must target a Flagbearer if able"
             // (Standard Bearer, Coalition Flag, Coalition Honor Guard): the
             // engine's own filter, under the engine's own client's condition
             // (PlayerControllerHuman.chooseTargetsForStep), so only the cards it
@@ -477,7 +475,7 @@ public final class Targets {
             // each player not offered can't be chosen, for a wrong click's note.
             java.util.Map<String, String> why = targetWhy(ability, byId.values());
             // A card or player left out only by the must-target rule
-            // says so at a wrong click (Decision 40's note), not "can't target it".
+            // says so at a wrong click, not "can't target it".
             if (leftOut != null && !leftOut.isEmpty()) {
                 why = new java.util.HashMap<>(why);
                 String must = mustChooseNote(candidates);
@@ -662,7 +660,7 @@ public final class Targets {
     }
 
     /**
-     * (Gate 9 B4-D4) the last spell or ability whose targets this
+     * The last spell or ability whose targets this
      * controller chose (its root): the engine's "Not all target requirements
      * are met." names no ability ({@link #notifyOfValue}), and this is the one
      * it checked (SpellAbility.setupTargets runs right after the choosing).
@@ -690,7 +688,7 @@ public final class Targets {
     }
 
     /**
-     * (Gate 9 B4-D4) applies the engine's
+     * Applies the engine's
      * StaticAbilityMustTarget.filterMustTargetCards to [candidates] (cards
      * the engine does not allow, and every player and spell, are removed, as
      * its own client offers them); returns what was left out, or null when
@@ -740,7 +738,7 @@ public final class Targets {
     }
 
     /**
-     * (Gate 9 B4-D4) why [ability] was not cast or used: a
+     * Why [ability] was not cast or used: a
      * must-target rule it broke. The kinds the rule names are read off the
      * engine's own MustTarget statics that apply to it ("Flagbearer"):
      * "Shock wasn't cast: you must choose a Flagbearer if you can."
@@ -776,7 +774,7 @@ public final class Targets {
      * The owner's choice: whether the player may back out
      * of choosing [ability]'s targets: yes for a spell or ability they
      * started and a copy's new targets; no for a trigger, a "may" trigger
-     * included since spec 0176.
+     * included.
      */
     public static boolean targetsCancellable(SpellAbility ability) {
         // The owner's choice (rule 603.3d): a trigger's targets are chosen
@@ -921,11 +919,11 @@ public final class Targets {
     }
 
     /**
-     * Which of a spell's targets to change -- Phase 8, 43 cards (Spellskite,
+     * Which of a spell's targets to change -- 43 cards (Spellskite,
      * Deflecting Swat: "change the target of target spell to this"). Forge's
      * human controller asks only when the spell has two or more; here one
      * is asked too, each option the targeted object itself,
-     * labelled "Savannah Lions (targeted by Arc Lightning)". Was a loud stub.
+     * labelled "Savannah Lions (targeted by Arc Lightning)".
      */
     public org.apache.commons.lang3.tuple.Pair<forge.game.spellability.SpellAbilityStackInstance, forge.game.GameObject>
             chooseTarget(SpellAbility sa,

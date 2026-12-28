@@ -14,7 +14,7 @@ const decision = (prompt: string, ids: string[]) =>
   }) as unknown as Decision;
 const card = (id: string) => ({ id }) as SnapshotCard;
 
-describe("the opening hand (W-15)", () => {
+describe("the opening hand", () => {
   it("finds a card's option by the game's own ids, never a near miss", () => {
     const d = decision("Choose a card to put back (2 to go).", ["tuck:card:12", "tuck:card:112"]);
     expect(optionFor(d, card("card:12"))?.actionId).toBe("tuck:card:12");

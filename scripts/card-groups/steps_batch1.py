@@ -1,4 +1,4 @@
-"""Phase 12 Gate 9, batch 1's own recipe steps (GROUP_VERIFICATION_PLAN.md, "Step kinds").
+"""Behaviour groups, batch 1's own recipe steps (GROUP_VERIFICATION_PLAN.md, "Step kinds").
 
     {"custom": "cast-from", "what": "<card name>", "contains": "<label part>"}
 

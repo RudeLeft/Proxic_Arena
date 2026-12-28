@@ -2,8 +2,8 @@
 // wears the numbered gem. The mark itself says it was a mana payment, so the
 // held marks (PAY_HOLD_MS) keep the fact after the question is gone.
 //
-// payMarks flags the mana payment's picks, and since spec 0210b
-//           (the owner's choice) Convoke, Improvise and Waterbend's; never a cost pick's.
+// payMarks flags the mana payment's picks, and (the owner's choice) Convoke, Improvise
+//           and Waterbend's; never a cost pick's.
 // the flag survives withPick (the card just clicked), and withoutPick.
 
 import { describe, expect, it } from "vitest";

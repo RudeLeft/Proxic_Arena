@@ -1,5 +1,4 @@
-// Spec 0187 (Phase 12 Standard 6 step (c); the owner's choice)
-// -- the close-up, reworked, in a real game page on the real server
+// The close-up (the owner's choice), in a real game page on the real server
 // (TEST-003), opened with a real right-click:
 //
 //  - "Power and toughness": printed, one line per source (Bonesplitter,
@@ -28,7 +27,7 @@ type Frame = Record<string, unknown>;
 const SHOTS = join(process.cwd(), "test-results", "seen", "0187");
 const QUICK = { timeout: 5_000 };
 
-test("0187: the close-up's sections, one item per line, damage in orange, Turn over", async ({
+test("the close-up's sections, one item per line, damage in orange, Turn over", async ({
   browser,
 }) => {
   test.setTimeout(240_000);
@@ -273,7 +272,7 @@ test("0187: the close-up's sections, one item per line, damage in orange, Turn o
     await open(PRIDEMATE);
     await expect(closeUp.getByRole("button", { name: "Turn Over" })).toHaveCount(0);
     // The picture keeps a card's shape however long the text column is
-    // (owner 2026-12-11: a stretched box cut the card's sides off).
+    // (a stretched box cut the card's sides off).
     const box = (await closeUp.locator(".gs-inspect-art").first().boundingBox())!;
     expect(box.width / box.height, "the close-up picture is card-shaped").toBeGreaterThan(0.69);
     expect(box.width / box.height, "the close-up picture is card-shaped").toBeLessThan(0.74);

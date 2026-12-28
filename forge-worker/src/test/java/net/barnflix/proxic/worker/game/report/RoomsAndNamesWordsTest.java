@@ -43,12 +43,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Gate 9's word, window and mark fixes, on Forge's own cards:
- * the glued "fromBoot Nipper" (B4-D2), a locked Room named "Face-down"
- * (B5-D3, both seats, a real face-down card still hidden), "CARDNAME" in a
+ * Words, windows and marks, on Forge's own cards:
+ * the glued "fromBoot Nipper", a locked Room named "Face-down"
+ * (both seats, a real face-down card still hidden), "CARDNAME" in a
  * "choose what it does" label (Petals of Insight), the put-back report's
- * place (B5-D2), and a dashed or blitzed creature's "leaves at end of turn"
- * state after a real cast and resolve (B4-D1).
+ * place, and a dashed or blitzed creature's "leaves at end of turn"
+ * state after a real cast and resolve.
  */
 class RoomsAndNamesWordsTest {
 
@@ -98,7 +98,7 @@ class RoomsAndNamesWordsTest {
         List<RegisteredPlayer> regs = List.of(
                 new RegisteredPlayer(new Deck()).setPlayer(aliceSeat),
                 new RegisteredPlayer(new Deck()).setPlayer(bobSeat));
-        Match match = new Match(GameHost.matchRules(), regs, "spec 0205");
+        Match match = new Match(GameHost.matchRules(), regs, "test");
         game = new Game(regs, GameHost.matchRules(), match);
         alice = game.getPlayers().get(0);
         bob = game.getPlayers().get(1);

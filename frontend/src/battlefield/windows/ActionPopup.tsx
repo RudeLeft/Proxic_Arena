@@ -56,11 +56,10 @@ export function ActionPopup({
       </span>
     ) : null;
   return (
-    // Space or Peek fades the ability menu too (owner 2026-11-06).
+    // Space or Peek fades the ability menu too.
     // The owner's choice: Escape closes the pop-up, after a close-up, the
-    // game menu and a plate pop-out. The owner's choice (replacing the
-    // owner's 2026-11-03 "centred over the card"): a window like any other:
-    // beside its card by Decision 35's order, its notch at the card with the
+    // game menu and a plate pop-out; and it is a window like any other:
+    // beside its card in the one order for windows (pointing.ts), its notch at the card with the
     // same gap, never off the table.
     <WindowShell
       frame="popup"
@@ -216,13 +215,13 @@ export function NothingNote({ box, text, onDone }: { box: Box; text: string; onD
 }
 
 /**
- * The owner's choice: a wrong click's note: the game's reason (or,
- * spec 0189, choosing.ts `nothingWords`), at the card once it has
+ * The owner's choice: a wrong click's note: the game's reason (or
+ * choosing.ts `nothingWords`), at the card once it has
  * shaken, for about three seconds (GameScreen's `wrong`).
  */
 export function WrongNote({ box, text }: { box: Box; text: string }) {
   const self = useRef<HTMLDivElement | null>(null);
-  // (the 0176 note fix) placed once measured: never over its
+  // Placed once measured: never over its
   // card or any gem (choosing.ts notePlace). Above the card until then.
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   useLayoutEffect(() => {

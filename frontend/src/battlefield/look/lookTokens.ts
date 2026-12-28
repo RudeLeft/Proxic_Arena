@@ -1,12 +1,12 @@
 // The owner's choice (AGENTS UI-015): the look tokens for code
-// that reads a style sheet's text (spec 0226 added spacing, corner radii, opacity, font
-// weights, line heights and border widths).
+// that reads a style sheet's text.
 //
-// The battlefield's sheets name every shadow, time and easing curve from
-// look-tokens.css (`var(--t-260)`, `var(--shadow-badge)` ...). A test that reads a
-// sheet to check a number the spec fixed (260 ms, a 1.8 s breath, a gold glow)
-// reads it through `withLookTokens`, which puts each token's value back in its
-// place, so the test still checks the number and not the name.
+// The battlefield's sheets name every shadow, time, easing curve, spacing, corner
+// radius, opacity, font weight, line height and border width from look-tokens.css
+// (`var(--t-260)`, `var(--shadow-badge)` ...). A test that reads a sheet to check a
+// fixed number (260 ms, a 1.8 s breath, a gold glow) reads it through `withLookTokens`,
+// which puts each token's value back in its place, so the test still checks the number
+// and not the name.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -26,9 +26,9 @@ export function lookTokens(): Map<string, string> {
 }
 
 /** A sheet's text with each `var(--t-...)`, `var(--ease-...)`, `var(--shadow-...)`,
- * `var(--text-shadow-...)` and `var(--drop-...)` -- and since spec 0226 each
- * `var(--space-...)`, `var(--radius-...)`, `var(--o-...)`, `var(--weight-...)`,
- * `var(--lh-...)` and `var(--border-...)` -- replaced by its value. */
+ * `var(--text-shadow-...)` and `var(--drop-...)` -- and each `var(--space-...)`,
+ * `var(--radius-...)`, `var(--o-...)`, `var(--weight-...)`, `var(--lh-...)` and
+ * `var(--border-...)` -- replaced by its value. */
 export function withLookTokens(css: string): string {
   const tokens = lookTokens();
   return css.replace(

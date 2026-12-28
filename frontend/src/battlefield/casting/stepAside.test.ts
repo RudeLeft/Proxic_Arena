@@ -1,6 +1,5 @@
-// (owner 2026-11-20, A · at its stack place through targeting and
-// paying) where the card being cast waits: the stack's next slot, at the
-// casting size, for every question of the cast and either seat.
+// The owner's choice: where the card being cast waits: the stack's next slot,
+// at the casting size, for every question of the cast and either seat.
 //
 // castingStackBox at 1920x1080, 1920x947, 2560x1440 and 3840x2160
 // with 0, 1, 3 and 9 entries already on the stack: inside the play area,
@@ -60,8 +59,8 @@ describe("the casting card waits at the stack's next slot", () => {
         expect(box.y).toBeGreaterThanOrEqual(height * 0.1 - 0.001);
         expect(box.y + box.h + 66).toBeLessThanOrEqual(g.handTop);
         // At the stack's next slot: its right edge, and its middle when it fits.
-        // Spec 0264 item 5f (A-12): over a stack, its right edge waits left
-        // of the stack's caster pictures and order numbers, by the one gap.
+        // Over a stack, its right edge waits left of the stack's caster pictures
+        // and order numbers, by the one gap.
         const slot = stackSpotBoxes(g, count + 1, STACK_SCALE)[0]!;
         if (count === 0) expect(box.x + box.w).toBeCloseTo(slot.x + slot.w, 6);
         else {
@@ -99,8 +98,8 @@ describe("the casting card waits at the stack's next slot", () => {
       const ys = COUNTS.map((n) => castingStackBox(g, n).y);
       // A taller stack centres lower: the next slot (the lowest, front) moves down.
       for (let i = 1; i < ys.length; i++) expect(ys[i]!).toBeGreaterThan(ys[i - 1]!);
-      // Over a stack it stands left of the badges (spec 0264 item 5f); its
-      // place across never changes with how many are on it, only its height.
+      // Over a stack it stands left of the badges; its place across never
+      // changes with how many are on it, only its height.
       expect(new Set(COUNTS.slice(1).map((n) => castingStackBox(g, n).x.toFixed(3))).size).toBe(1);
       expect(castingStackBox(g, 1).x).toBeLessThan(castingStackBox(g, 0).x);
     }
@@ -116,7 +115,7 @@ describe("the casting card waits at the stack's next slot", () => {
   });
 });
 
-describe("spec 0091's step aside at the new place", () => {
+describe("the step aside at the new place", () => {
   const g = geometry({ width: 1920, height: 1080 });
   const card = castingStackBox(g, 0);
 
@@ -153,7 +152,7 @@ describe("spec 0091's step aside at the new place", () => {
   });
 });
 
-describe("spec 0091 with spec 0106's pace: the casting card holds until the last ball has landed and popped", () => {
+describe("at the table's pace the casting card holds until the last ball has landed and popped", () => {
   it("actingMs counts the balls at the table's pace, as manaBalls flies them", () => {
     // The balls set off once the card is aside (ASIDE_MS), BALL_LAG_MS apart,
     // each BALL_MS in flight and POP_MS popping -- all paced (1.25x the canvas).

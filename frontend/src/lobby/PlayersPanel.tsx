@@ -132,7 +132,7 @@ export function PlayersPanel({
         </h3>
         <ul className="pa-player-list">
           {/* Not before the first list has come: "nobody" was a lie for the
-              moment a refresh takes (owner 2026-10-24). */}
+              moment a refresh takes. */}
           {loaded && rows.length === 0 && (
             <li className="pa-group-empty">Nobody else has an account yet.</li>
           )}

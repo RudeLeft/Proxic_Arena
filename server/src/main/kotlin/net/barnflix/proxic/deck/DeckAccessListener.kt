@@ -10,12 +10,12 @@ import java.util.UUID
 // that matter — a deck is about to go, and a share just went — and
 // it says so into an interface that does nothing by default.
 //
-// §5.51 is the rule behind both: "a share revoked a second ago is
-// already false". Phase 4 made `canUseDeck` compute that on the
-// asking, which covers every FUTURE question. It does not cover the
-// player sitting in a lobby right now, already ready, with a deck
-// they can no longer use. Somebody has to tell them, and this is
-// how the Deck Depot does it without learning what a room is.
+// The rule behind both: a share revoked a second ago is already false.
+// `canUseDeck` computes that on the asking, which covers every FUTURE
+// question. It does not cover the player sitting in a lobby right now,
+// already ready, with a deck they can no longer use. Somebody has to tell
+// them, and this is how the Deck Depot does it without learning what a room
+// is.
 
 fun interface DeckAccessListener {
     /**

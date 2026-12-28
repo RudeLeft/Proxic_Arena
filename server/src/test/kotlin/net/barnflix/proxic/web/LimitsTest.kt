@@ -35,11 +35,10 @@ import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 /**
  * Infrastructure limits
  *
- * Each limit is tested with its negative control: a request just
- * under the bound must still succeed. A limit that rejects everything
- * passes a "too large is refused" test perfectly while breaking the
- * application, and that failure would not show up until Phase 2 tried
- * to import a deck.
+ * Each limit is tested with its negative control: a request just under the
+ * bound must still succeed. A limit that rejects everything passes a "too
+ * large is refused" test perfectly while breaking the application, and that
+ * failure would not show up until somebody imported a deck.
  */
 class LimitsTest {
     private fun config() = ServerConfig("0.0.0.0", 0, null, null, "build/test-data")
@@ -144,12 +143,11 @@ class LimitsTest {
         }
 
     /**
-     * PHASE_02 carry-forward C1 — raised for ONE route, not globally.
+     * Raised for ONE route, not globally.
      *
-     * The deck importer needs 150 MB. Raising the global limit
-     * instead would let every endpoint accept a deck-sized body,
-     * which is the opposite of what PHASE_02 §2.30 asks for, and is
-     * the easy mistake to make when a 413 is in the way.
+     * The deck importer needs 150 MB. Raising the global limit instead
+     * would let every endpoint accept a deck-sized body, and is the easy
+     * mistake to make when a 413 is in the way.
      */
     @Test
     fun `the raised import limit applies to that route alone`() {
@@ -196,8 +194,8 @@ class LimitsTest {
     @Test
     fun `the websocket frame ceiling is bounded`() {
         assertTrue(Limits.MAX_WS_FRAME_BYTES in 1..(4L * 1024 * 1024))
-        // Phase 6 sends whole game-state snapshots; a ceiling below
-        // ~256 KB would start refusing legitimate frames.
+        // A game sends whole game-state snapshots; a ceiling below ~256 KB
+        // would start refusing legitimate frames.
         assertTrue(Limits.MAX_WS_FRAME_BYTES >= 256L * 1024)
     }
 

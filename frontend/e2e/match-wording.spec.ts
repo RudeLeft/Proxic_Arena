@@ -1,4 +1,4 @@
-// Plain-English wording, in a real game -- spec 0113, AGENTS TEST-012.
+// Plain-English wording, in a real game (AGENTS TEST-012).
 //
 // Dealt: the host (RudeLeft) holds Islands, Swamps, Nagging
 // Thoughts and Weaponcraft Enthusiast, and the rest of the host's library
@@ -7,17 +7,16 @@
 // Island and one Swamp. The guest (Pat) holds and draws Swamps only.
 //
 // 1. The host's first Main 1, no creature on the table: the act button reads
-//    "Next / To Main 2", its note "Nothing can attack, so this goes on to
-//    Main 2." (W1-036; spec 0255 put the sentence in the note).
+//    "Next / To Main 2", its note "Nothing can attack, so this goes on to Main
+//    2."
 // 2. The host REALLY clicks Nagging Thoughts and pays; of the two cards it
 //    looks at, the host picks the Swamp, so the Island goes to the graveyard
 //    (seen by the guest) and the hidden card is "the other card". The
-//    guest's report window reads W1-141's sentence.
+//    guest's report window says so.
 // 3. The host REALLY clicks Weaponcraft Enthusiast; its Fabricate 2 asks the
 //    host to pay its cost, and the cost window reads "Put two +1/+1 counters
-//    on Weaponcraft Enthusiast?" (W1-223's words; no card puts two CHARGE
-//    counters as a cost that asks, so Fabricate's +1/+1 counters are the
-//    closest).
+//    on Weaponcraft Enthusiast?" (no card puts two CHARGE counters as a cost
+//    that asks, so Fabricate's +1/+1 counters are the closest).
 // 4. The guest's play log has the Island's line with "an Island".
 //
 // Every read is from a window's role, class or data attribute, never by its
@@ -59,7 +58,7 @@ const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 const STILLS = process.env.PROXIC_E2E_STILLS;
 const CLIPS = process.env.PROXIC_CLIPS;
 
-/** The new words (docs/features/wording/0113-wording-table.md). */
+/** The new words. */
 const WORDS = {
   act: "To Main 2",
   actNote: "Nothing can attack, so this goes on to Main 2.",
@@ -85,9 +84,9 @@ type Seen = {
 };
 
 /**
- * Every word check of this test, in one place. On the old words (before
- * spec 0113 is built) flip LOG_ONLY to true to see the flow run and log
- * what each read point saw; it is false in the committed test.
+ * Every word check of this test, in one place. To write new checks, flip
+ * LOG_ONLY to true to see the flow run and log what each read point saw; it is
+ * false in the committed test.
  */
 const LOG_ONLY = false;
 function checkWords(seen: Seen) {

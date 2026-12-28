@@ -74,7 +74,7 @@ class QuestionLooksTest {
         List<RegisteredPlayer> seats = List.of(
                 new RegisteredPlayer(new Deck()).setPlayer(new TestSeat("Alice")),
                 new RegisteredPlayer(new Deck()).setPlayer(new TestSeat("Bob")));
-        Match match = new Match(GameHost.matchRules(), seats, "spec 0180");
+        Match match = new Match(GameHost.matchRules(), seats, "test");
         return new Game(seats, GameHost.matchRules(), match);
     }
 
@@ -102,7 +102,7 @@ class QuestionLooksTest {
         return PlayLines.castLine(sa, what);
     }
 
-    /** F-0266-1 -- a permanent spell's List choices row says what the card does. */
+    /** A permanent spell's List choices row says what the card does. */
     @Test
     void aPermanentSpellSaysItsWords() {
         Game game = game();
@@ -117,7 +117,7 @@ class QuestionLooksTest {
         assertNull(castWords(game, alice, "Lightning Bolt"));
     }
 
-    /** F-0266-4 -- every mode of Collective Brutality, as the stack sends it to both seats. */
+    /** Every mode of Collective Brutality, as the stack sends it to both seats. */
     @Test
     void collectiveBrutalitysModesSayAnInstant() {
         Game game = game();
@@ -128,7 +128,7 @@ class QuestionLooksTest {
                 + " That player discards that card.", first);
     }
 
-    /** F-0266-3 -- an Aura's target window: the game says what it enchants ("Choose a creature to enchant"). */
+    /** An Aura's target window: the game says what it enchants ("Choose a creature to enchant"). */
     @Test
     void anAurasTargetWindowSaysWhatItEnchants() {
         Game game = game();

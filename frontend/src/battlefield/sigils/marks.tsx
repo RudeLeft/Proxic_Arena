@@ -8,19 +8,18 @@
 //
 //   - Every combat ability and every can't / must state shows all the time
 //     (the owner's choice): the 31 glance kinds the game sends as keywords, so a
-//     printed deathtouch is there while attackers are chosen (spec 0101 item
-//     3's "in combat only" and spec 0085's "given ones only" are replaced).
+//     printed deathtouch is there while attackers are chosen.
 //   - Haste is not in the column: it stands where the zZz would be, on the
 //     turn it matters only (CardBadges' HasteSigil, from the worker's `hasty`).
 //   - Abilities that matter at one moment (prowess, exalted, the 37 summary
 //     kinds) share the one "more abilities" sigil with their number.
 //   - Indestructible, shields, prevention, phasing, the Ring, a copy, a
 //     prepared spell, a sector and a sprocket are sigils too
-//     (`columnSigils`), from their own fields, as before.
+//     (`columnSigils`), from their own fields.
 //
-// Spec 0085's motion is kept: `cardMarks` are the sigils that grow in their
-// place as they arrive, and shrink away as they end (the
-// Board compares them by `key` from one board to the next).
+// `cardMarks` are the sigils that grow in their place as they arrive, and shrink
+// away as they end (the Board compares them by `key` from one board to the
+// next).
 
 import {
   isSummaryKeyword,
@@ -69,7 +68,7 @@ export interface CardMark {
   theirs?: string;
   /** A sector's Greek letter, drawn in place of a picture. */
   letter?: string;
-  /** Spec 0101 item 3's in-place pop; no sigil sets it since spec 0178 (they show all the time). */
+  /** An in-place pop in combat; no sigil sets it (they show all the time). */
   combat?: boolean;
   /**
    * The owner's choice: given, not printed: the plain "+" corner.
@@ -357,9 +356,9 @@ function landOf(title: string): string {
 }
 
 /**
- * The sigils that rise and shrink as they come and go (spec 0085's motion):
- * every keyword sigil, lost abilities, the pair, a given "can't be blocked"
- * and "more abilities". In the column's order.
+ * The sigils that rise and shrink as they come and go: every keyword sigil,
+ * lost abilities, the pair, a given "can't be blocked" and "more abilities". In
+ * the column's order.
  */
 export function cardMarks(card: Marked): CardMark[] {
   const out: CardMark[] = [];
@@ -387,9 +386,8 @@ export function cardMarks(card: Marked): CardMark[] {
       words: "Lost all its abilities",
       meaning: SIGILS.lost.meaning,
     });
-  // (owner 2026-11-19b, canvas "1" A) a soulbond pair: the same
-  // chain-link sigil on both cards, from Forge's current pair (never the
-  // card's text, ARCH-006).
+  // The owner's choice: a soulbond pair: the same chain-link sigil on both
+  // cards, from Forge's current pair (never the card's text, ARCH-006).
   if (card.pairedWith)
     add({
       key: "paired",
@@ -488,7 +486,8 @@ export function columnSigils(card: ColumnFacts): CardMark[] {
   return sortMarks(out);
 }
 
-/** The state sigils (Decision 51 D8a): attacking or blocking, and tapped (the close-up lists all; the card's middle strip is `middleSigils`). */
+/** The state sigils: attacking or blocking, and tapped (the close-up lists all;
+ * the card's middle strip is `middleSigils`). */
 export function stripSigils(card: {
   attacking?: boolean;
   blocking?: boolean;

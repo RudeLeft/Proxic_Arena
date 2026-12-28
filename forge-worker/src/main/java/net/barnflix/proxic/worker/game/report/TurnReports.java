@@ -28,7 +28,7 @@ public final class TurnReports {
     }
 
     /**
-     * (Q2 A, with the window) "Bob's permanents phased out until
+     * "Bob's permanents phased out until
      * Bob's next turn.": whose they were (the first that is not the actor's,
      * else the actor's), and each one, public on the battlefield. They phase
      * in at their controller's next untap step (CR 702.26b).
@@ -94,12 +94,11 @@ public final class TurnReports {
     final java.util.Map<Player, java.util.Deque<Gift>> extraTurnsFrom = new java.util.HashMap<>();
 
     /**
-     * Spec 0089, Amendment 1 / spec 0086, Amendment 4 (owner 2026-11-15) -- a
-     * card that gave an extra turn or combat, and who played it: Forge's own
+     * A card that gave an extra turn or combat, and who played it: Forge's own
      * record of who activated the spell or ability that resolved
      * (SpellAbility#getActivatingPlayer), never a name. That player is not
-     * told; everyone else is -- also when it is an opponent's turn or combat
-     * they gave.
+     * told (the owner's choice); everyone else is -- also when it is an
+     * opponent's turn or combat they gave.
      */
     record Gift(Card card, Player by) {}
 
@@ -164,7 +163,8 @@ public final class TurnReports {
      * A combat phase begins and the turn has had one
      * already (Forge's PhaseHandler#getNumCombat: Forge counts a combat as it
      * begins, after this event): an extra combat. "Extra combat: Alice
-     * attacks again.", to every player but whoever played the card (0089 Amendment 1), with the card that gave it where it is now.
+     * attacks again.", to every player but whoever played the card, with the
+     * card that gave it where it is now.
      */
     void extraCombat() {
         forge.game.phase.PhaseHandler phases = reports.game.getPhaseHandler();
@@ -438,7 +438,7 @@ public final class TurnReports {
     final List<Card> skipEffects = new ArrayList<>();
 
     /**
-     * (owner, Decided 2) a skip effect resolved: Forge
+     * A skip effect resolved: Forge
      * put a turn or step replacement into the skipping player's command zone
      * (SkipTurnEffect, SkipPhaseEffect). "Bob's Fatespinner: you skip your
      * next combat.", "Bob's Meditate: Bob skips their next turn.", told now, to
@@ -533,7 +533,7 @@ public final class TurnReports {
     final Map<Player, List<forge.item.PaperCard>> anteWaiting = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
-     * (A5, owner Q3 "Report window") Forge took [cards] out of
+     * Forge took [cards] out of
      * [owner]'s deck before the game (MatchController#revealAnte, before the
      * opening hand): kept until the game's first turn (releaseAnte), so the
      * window never covers the opening hand's.

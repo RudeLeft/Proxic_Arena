@@ -1,7 +1,7 @@
 # The numbers test deck
 
 A legal 60-card Open Format deck for the questions whose answer is a
-number (PHASE_09 W-11, owner 2026-11-03).
+number.
 
 ```text
 Numbers Test Deck.txt   24 Mountain, 4 Gray Ogre, 4 Hill Giant (targets)

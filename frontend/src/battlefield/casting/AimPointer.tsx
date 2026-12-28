@@ -9,10 +9,9 @@
 // The owner's choice: ONE arrow drawing: the beam
 // is drawn inside the board's own arrow SVG (`svg.bf-lines`, its
 // `.bf-lines-aim` group, handed down by AimLayerContext), so it is at the
-// arrows' level while you aim and stays there once chosen. Until spec 0170
-// it was a second SVG at a level of its own (26000), far above the settled
-// beam (4800): the same arrow visibly changed level at the click (AC-02).
-// The tab preview is an HTML piece beside the SVG, at the same layer.
+// arrows' level while you aim and stays there once chosen. In a second SVG at a
+// level of its own the same arrow would visibly change level at the click. The
+// tab preview is an HTML piece beside the SVG, at the same layer.
 import { createContext, useContext, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { screenZoom, unzoomRect } from "../board/uiScale";

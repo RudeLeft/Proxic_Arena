@@ -26,7 +26,7 @@ test is by id:
               Lightning Bolt from the stack to its owner's hand,
               2026-11-08) is no exception: its name is history, but its id
               is a live handle on a card now hidden
-  seen        spec 0070, a card Forge revealed from another
+  seen        a card Forge revealed from another
               seat's hand stays in this seat's otherHands marked `seen` --
               but only while it is in that hand, in the same round (never
               after it has left, even if it comes back unseen); the public
@@ -82,7 +82,7 @@ def ids_in(node, skip=("otherHands",)):
             found.setdefault(n, []).append(where)
         elif isinstance(n, str):
             # Forge's own wording names a card by its id as text ("Sensei's
-            # Divining Top (48) - Look at..."): the same handle (2026-11-16).
+            # Divining Top (48) - Look at..."): the same handle.
             for m in TEXT_ID.finditer(n):
                 found.setdefault(f"card:{m.group(1)}", []).append(f"{where} (text)")
 
@@ -230,7 +230,7 @@ def own_ids(view, theirs):
 def main():
     totals, leaks = Counter(), []
     for path in sys.argv[1:]:
-        # Each game's own rounds: kept across games, a revision was compared in the first of them only (0245).
+        # Each game's own rounds: kept across games, a revision was compared in the first of them only.
         totals["_done"] = set()
         check(path, totals, leaks)
     totals.pop("_done", None)

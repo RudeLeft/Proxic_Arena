@@ -1,7 +1,6 @@
 # The spell-choices test deck
 
-A legal 60-card Open Format deck for spec 0100's real-click game
-(F-0100-G): divided damage at a creature and a player, a spell's target
+A legal 60-card Open Format deck for a real-click game: divided damage at a creature and a player, a spell's target
 changed by Spellskite, and a spell aimed at a card in a graveyard.
 
 ```text
@@ -17,7 +16,7 @@ Spell Choices Test Deck.txt   24 Mountain, 16 Swamp
                                 Ogre in the host's graveyard
 ```
 
-Both seats bring it; spec 0098's test deal gives each the cards for its
+Both seats bring it; the test deal gives each the cards for its
 half. Used by `frontend/e2e/match-spell-choices.spec.ts`. CI builds the
 package; locally:
 

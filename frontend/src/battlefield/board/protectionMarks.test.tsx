@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
 
-// Protection and gained-ability marks; what a card is holding
-// (and Amendment 1; owner on the canvas gaps-marks-1113: 2 B
-// rise then settle as a gold square, protection never folds first, 4 A a
-// picture tab on the holder; since spec 0254 item 7 a new mark grows in
-// place in its tile, nothing rising off the card). The real Board, handed one board and then the
+// Protection and gained-ability marks; what a card is holding. The owner's
+// choices: a new mark grows in place in its tile, nothing rising off the
+// card; protection never folds first; a picture tab on the holder. The real
+// Board, handed one board and then the
 // next, as the game screen hands them; CardBadges as the board draws it; and
 // fromSnapshot, from the snapshots the worker sends.
 
@@ -182,7 +181,7 @@ const fights = (c: HTMLElement, kind: string) => [
 ];
 const markOn = (c: HTMLElement, id: string, key: string) =>
   slotOf(c, id).querySelector<HTMLElement>(`.bf-mark[data-mark="${key}"]`);
-/** A square's grow in place (spec 0101's markIn). */
+/** A square's grow in place (markIn). */
 const growsOf = (square: Element) =>
   runsOf(square).filter((c) => Number(c.options.duration) === COMBAT_POP_MS);
 
@@ -288,7 +287,7 @@ describe("Heroic Intervention: hexproof and the hexagon grow in on all 3", () =>
     expect(slotOf(view.container, "card:1").querySelector(".bf-mark")).toBeNull();
   });
 
-  it("a click hurries the grow with everything else (A-00)", () => {
+  it("a click hurries the grow with everything else", () => {
     const bears = card("card:1", 1, "Grizzly Bears");
     const view = render(draw([bears]));
     view.rerender(draw([{ ...bears, ...HEXED }]));
@@ -388,7 +387,7 @@ describe("Run Amok: trample grows in over the ATTACKING word, and goes at the tu
       draw([{ ...bears, power: 5, toughness: 5, keywords: ["Trample"], gained: ["Trample"] }]),
     );
     expect(growsOf(markOn(view.container, "card:1", "kw:trample")!)).toHaveLength(1);
-    // 0076's placement: one square, stepping over the state word.
+    // The placement: one square, stepping over the state word.
     const placed = placeBadges([MARK_H], {
       pile: false,
       mana: false,
@@ -402,7 +401,7 @@ describe("Run Amok: trample grows in over the ATTACKING word, and goes at the tu
     expect(markOn(view.container, "card:1", "kw:trample")?.dataset["leaving"]).toBe("true");
   });
 
-  // Spec 0178 (the owner's choice) replaces 0085's "given ones only": printed and
+  // The owner's choice: printed and
   // given alike wear their sigil, all the time; haste is never in the column.
   it("printed and given keywords both wear their sigil, in the fixed order; haste is not in the column", () => {
     const printed = cardMarks({ keywords: ["Trample", "Flying", "Haste"] });
@@ -426,7 +425,7 @@ describe("Run Amok: trample grows in over the ATTACKING word, and goes at the tu
 
 // --- a crowded small attacking card ------------------------------------------------------
 
-// Spec 0178 (the owner's choice) replaces 0085's fold: too many fold into one "+N" at
+// The owner's choice: too many fold into one "+N" at
 // the top, "more abilities" first, then what it is, then combat, then can't /
 // must; protection and survival fold last; counters never fold. One column
 // only; an attacking card's one-sigil strip is centred and a sigil clears it.
@@ -549,7 +548,7 @@ describe("a crowded small attacking card: protection stays, combat folds before 
   });
 });
 
-// --- Amendment 1 · lost abilities --------------------------------------------------------------------
+// --- lost abilities ------------------------------------------------------------------------------
 
 describe("Humility or Turn to Frog: a grey square; its printed marks drop and come back", () => {
   it("the grey square grows in; the printed protection square goes while it lasts", () => {

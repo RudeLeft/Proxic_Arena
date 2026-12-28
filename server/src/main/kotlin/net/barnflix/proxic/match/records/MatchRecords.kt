@@ -113,9 +113,8 @@ internal class MatchRecords(
      * The game finished, and this is Forge's word.
      *
      * `result_summary` holds what FORGE reported and nothing Arena
-     * concluded. A failure writes FAILED_RUNTIME with no summary
-     * at all rather than a winner: §6.154 is explicit that a
-     * crashed match must not record a fake one.
+     * concluded. A failure writes FAILED_RUNTIME with no summary at all
+     * rather than a winner: a crashed match must not record a fake one.
      */
     fun recordEnded(
         matchId: UUID,
@@ -199,13 +198,11 @@ internal class MatchRecords(
         }
 
     /**
-     * §6.17, TERMINATED — somebody ended this match deliberately.
+     * TERMINATED — somebody ended this match deliberately.
      *
-     * "Intentional operational termination that is not itself a
-     * Forge game result", in §6.17's words, so `result_summary`
-     * stays NULL. §6.153 is explicit that Arena must not declare
-     * the opponent the winner without Forge's result, and an
-     * abandoned game has none: nobody won it.
+     * It is not itself a Forge game result, so `result_summary` stays NULL.
+     * Arena must not declare the opponent the winner without Forge's
+     * result, and an abandoned game has none: nobody won it.
      *
      * Conditional on the match still being live, which makes it
      * idempotent and stops a late abandon overwriting a real

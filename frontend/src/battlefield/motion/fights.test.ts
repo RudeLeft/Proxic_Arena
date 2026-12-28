@@ -98,7 +98,7 @@ function poseAt(poses: Pose[], at: number): Pose {
   return poses.filter((p) => p.at <= at + 1e-6).pop()!;
 }
 
-describe("the fights, in order (A-13)", () => {
+describe("the fights, in order", () => {
   it("each attacker with its blockers first, then each unblocked attacker; one at a time", () => {
     const { plan } = setup();
     expect(plan.fights.map((f) => f.attacker)).toEqual(["card:201", "card:203"]);
@@ -135,7 +135,7 @@ describe("the fights, in order (A-13)", () => {
   });
 });
 
-describe("where the fighters go (A-13)", () => {
+describe("where the fighters go", () => {
   it("they meet edge to edge, never overlapping", () => {
     const { plan, at } = setup();
     const fight = plan.fights[0]!;
@@ -273,7 +273,7 @@ describe("where the fighters go (A-13)", () => {
   });
 });
 
-describe("the frames (A-13)", () => {
+describe("the frames", () => {
   it("start and end exactly at rest, in time order, over the whole sequence", () => {
     const { plan, at } = setup();
     for (const item of plan.fighters.keys()) {

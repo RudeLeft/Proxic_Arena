@@ -6,22 +6,20 @@ import { UI_BASE_HEIGHT } from "./uiScale";
 // --- the lines ---------------------------------------------------
 
 /**
- * (owner 2026-10-30, replacing the contract's six fixed boxes a
- * side) each side of the table is a band of LINES running the whole play
+ * The owner's choice: each side of the table is a band of LINES running the whole play
  * width, and a line holds one kind only -- creatures nearest the middle,
  * then everything else, then lands at the player's own edge.
  *
  * The opponent's band, as fractions of the board's height; the viewer's is
- * its mirror about y = 0.5. It is what the contract's three rows covered,
- * so a full-size line is one of those rows -- except that since spec 0059
- * it reaches on to the land line's edge, LAND_GAP from the hand (BAND_EDGE),
- * so the land line sits lower; the lines from the middle are where they were.
+ * its mirror about y = 0.5. It covers what the layout contract's three rows
+ * cover, so a full-size line is one of those rows -- except that it reaches
+ * on to the land line's edge, LAND_GAP from the hand (BAND_EDGE),
+ * so the land line sits lower than the contract's row.
  *
  * The owner's choice: before a side shrinks for want of lines, the
  * other permanents share a line, each kind from its own end (planShared).
  *
- * (owner 2026-12-04, "D+F", "Tokens by the lands", "Normal +
- * Compact 75%") the other (noncreature) permanents no longer take a centred
+ * The other (noncreature) permanents take no centred
  * line of their own under the creatures. They gather at the RIGHT end of the
  * land row, as many as fit beside the lands without costing the lands any
  * room (planRegionSide); the rest stand right-aligned at the right end of the
@@ -41,16 +39,15 @@ export type Kind = "creature" | "land" | "other";
 export type RowId = `${Side}:${Kind}-${number}`;
 
 /**
- * (owner 2026-12-04, "Normal + Compact 75%", replacing spec 0040's
- * 100/90/80/75/70) a side's cards are Normal or Compact, nothing between.
+ * The owner's choice: a side's cards are Normal or Compact, nothing between.
  * 75% is where a fourth line opens, so Compact holds a whole line more.
  */
 export const SIZE_STEPS = [1, 0.75] as const;
 /** A side goes Compact when a Normal layout would show less than this share of a card. */
 export const SHOW_MIN = 0.5;
 /**
- * A side returns to Normal only when every card would show this much (spec
- * 0040's hysteresis, kept by spec 0150), so one card coming and going at the
+ * A side returns to Normal only when every card would show this much: more
+ * than SHOW_MIN, so one card coming and going at the
  * boundary never flips the size.
  */
 export const GROW_SHOW = 0.6;
@@ -64,7 +61,7 @@ export const SLIVER = 0.33; // of card width (the owner's choice): the least eve
 export const RAIL_X = 0.8529; // the rail starts here on the 16:9 board
 export const HAND_BASELINE = 0.9167; // of board height: the top of a resting hand card
 /**
- * (owner 2026-11-07, Option 1 "lands lower") the land
+ * (Option 1 "lands lower") the land
  * line's bottom edge sits this far above the hand's resting top (4 px at
  * 1920x1080, scaling with the board's height like everything else); the
  * other player's mirrors it. It was 0.0131 (14 px; a land's edge 18 px)

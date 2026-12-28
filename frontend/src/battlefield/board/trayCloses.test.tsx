@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 
-// Spec 0123 (the owner's choice: "As it leaves"; "Close it").
+// The owner's choice: numbers and glows change as each card leaves or lands.
 //
-// A2 -- a card drawn from a library lifts off its owner's Library tile and
-// glides to the hand; the tile's number drops by one as each card leaves;
-// a draw a resolving spell made waits for the spell (RESOLVE_MS), the cards
-// a beat apart (DRAW_BEAT_MS). Yours turns face up on the way; the other
-// player's is a back the whole way (its new back, by place, never an id).
-// A3 -- a Graveyard or Exile tile's "you can play this" glow never comes on
-// before the card has landed there (its number's landing tick).
+// - A card drawn from a library lifts off its owner's Library tile and
+//   glides to the hand; the tile's number drops by one as each card leaves;
+//   a draw a resolving spell made waits for the spell (RESOLVE_MS), the cards
+//   a beat apart (DRAW_BEAT_MS). Yours turns face up on the way; the other
+//   player's is a back the whole way (its new back, by place, never an id).
+// - A Graveyard or Exile tile's "you can play this" glow never comes on
+//   before the card has landed there (its number's landing tick).
 //
 // The real Board, handed one board and then the next; the plate's tiles in
 // the rail, as the game screen draws them. The opponent's case goes through
@@ -426,7 +426,7 @@ describe("the other player's draw: a back off their Library tile, never a face",
     for (const i of [0, 1, 2]) expect(arrivals.has(`hidden-hand:2:${i}`)).toBe(false);
   });
 
-  it("your own named draw: from your library; the opening deal is 0089's (none here)", () => {
+  it("your own named draw: from your library; the opening deal has its own movement (none here)", () => {
     const alice = { id: "card:30", seat: 1, name: "Island", faceDown: false, known: true };
     const move = {
       card: "card:30",

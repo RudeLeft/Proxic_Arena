@@ -228,7 +228,7 @@ final class TriggerOrder {
      * so the ability the player wants to resolve first has to go
      * on last. Copied spells take a different route onto the
      * stack, which is Forge's business and keeps Forge's steps;
-     * spec 0082 only wraps them in the board's copy batch
+     * Arena only wraps them in the board's copy batch
      * (Copies). Forge's teammate skip (playedByTeammate) is not
      * ported: no seat has a teammate.
      */

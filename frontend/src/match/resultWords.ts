@@ -85,9 +85,9 @@ export function resultText(
     outcome.reason ? `${winWords(who, outcome.reason, turn)}.` : `${who} won${turn}.`;
   if (outcome.winningSeat === mySeat) return won("You");
 
-  // The match participant list carries seats, not names (§5.47
-  // keeps other people's decks out of it, and names were never
-  // needed before). With two seats "your opponent" is exact; with
+  // The match participant list carries seats, not names (other
+  // people's decks are kept out of it, and nothing else needs
+  // the names). With two seats "your opponent" is exact; with
   // more it would not be, so the seat is named instead. FMT-005
   // keeps that case representable even though Open Format is two.
   return match.participants.length === 2 ? won("Your opponent") : won("Another player");

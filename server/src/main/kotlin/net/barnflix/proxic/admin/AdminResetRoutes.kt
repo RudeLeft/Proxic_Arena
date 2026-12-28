@@ -25,7 +25,7 @@ import net.barnflix.proxic.web.respondError
 //
 // An administrator starts a reset; Arena emails the player a link and the
 // player chooses their own password. The administrator never sees the link
-// or a password (owner 2026-10-28: "I don't want to manage people's
+// or a password ("I don't want to manage people's
 // passwords"), so a reset that cannot be emailed is refused with the
 // reason, never shown.
 //

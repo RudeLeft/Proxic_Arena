@@ -4,10 +4,9 @@ import java.util.UUID
 
 // Telling the members
 //
-// A room mutation that only answers the caller is half an answer:
-// §5.76 says the REMAINING members receive the update, and §5.81
-// says a removed user's view must stop being authoritative. The
-// lobby socket is how that reaches them.
+// A room mutation that only answers the caller is half an answer: the
+// REMAINING members must receive the update, and a removed user's view must
+// stop being authoritative. The lobby socket is how that reaches them.
 //
 // Declared here, in `room`, and implemented over in `lobby`. That
 // direction is the point: the room rules already have no idea a
@@ -36,11 +35,10 @@ interface RoomAnnouncer {
     /**
      * One player's own validation problem
      *
-     * Sent to THAT PLAYER and nobody else. §5.101 is explicit: the
-     * rest of the table learns that somebody needs attention, never
-     * what is wrong with their deck. Routing it here rather than
-     * returning it to the host is what makes that true by
-     * construction instead of by everyone remembering.
+     * Sent to THAT PLAYER and nobody else. The rest of the table learns
+     * that somebody needs attention, never what is wrong with their deck.
+     * Routing it here rather than returning it to the host is what makes
+     * that true by construction instead of by everyone remembering.
      */
     suspend fun setupProblem(
         userId: UUID,
@@ -60,12 +58,11 @@ interface RoomAnnouncer {
     ) = Unit
 
     /**
-     * A player chose to leave a room (Leave seat, or the host's
-     * Close room), as (userId, roomId): if linked and in that table's
-     * Discord voice, they go back to Lobby at once. Never waits. A property, not
-     * a function, so the lobby sets it from the Discord wiring. The third value
-     * (Amendment 1 (owner, by prompt, 2026-12-06: "Everyone at once")) is true when
-     * the host closed the room by it: everyone in its voice goes to Lobby at once.
+     * A player chose to leave a room (Leave seat, or the host's Close room), as
+     * (userId, roomId): if linked and in that table's Discord voice, they go back
+     * to Lobby at once. Never waits. A property, not a function, so the lobby sets
+     * it from the Discord wiring. The third value is true when the host closed the
+     * room by it: everyone in its voice goes to Lobby at once (the owner's choice).
      */
     val leftRoom: (UUID, UUID, Boolean) -> Unit get() = { _, _, _ -> }
 

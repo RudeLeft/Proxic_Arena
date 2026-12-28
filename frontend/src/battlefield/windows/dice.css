@@ -152,7 +152,7 @@
     animation: none;
   }
 }
-/* W-17: cards lit while a sector or sprocket choice is pointed at. */
+/* Cards lit while a sector or sprocket choice is pointed at. */
 .bf-lit {
   box-shadow: var(--shadow-lit);
 }
@@ -160,7 +160,7 @@
   display: flex;
   gap: var(--space-10);
 }
-/* W-17: sectors and sprockets, each saying what is in it. */
+/* Sectors and sprockets, each saying what is in it. */
 .gs-places {
   display: flex;
   flex-direction: column;

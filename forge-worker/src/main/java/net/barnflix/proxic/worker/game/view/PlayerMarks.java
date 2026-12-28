@@ -14,15 +14,15 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * (owner 2026-11-13, canvas gaps-players-1113) what the page
+ * (canvas gaps-players-1113) what the page
  * needs to draw the players' own marks, read from Forge's state, never from
  * a card's name or rules text:
  *
  *   manaFrom   each mana floating in a player's pool, by colour and the card
  *              that made it (Forge's own record, Mana#getSourceCard), in the
  *              pool's order: [{colour, from: "card:N", n}] -- so the page's
- *              balls fly from the land or spell that made each one
- *              . A mana with no source card has no `from`.
+ *              balls fly from the land or spell that made each one.
+ * A mana with no source card has no `from`.
  *   designation  a stack entry's trigger that is the monarch's or the
  *              initiative's own (the effect card Forge keeps for each in its
  *              command zone, Player#createMonarchEffect and

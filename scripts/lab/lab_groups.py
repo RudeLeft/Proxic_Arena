@@ -108,8 +108,8 @@ def validate(recipe, custom=()):
     out += [f"unknown field {k}" for k in recipe if k not in allowed]
     if recipe.get("first", 1) not in (1, 2):
         out.append("first must be 1 or 2")
-    if "fixture" in recipe and not re.fullmatch(r"groups-\d+[a-z]?", str(recipe["fixture"])):
-        out.append(f"fixture {recipe['fixture']!r} is not groups-N or groups-Nb")
+    if "fixture" in recipe and not re.fullmatch(r"groups-(\d+[a-z]?|lasting)", str(recipe["fixture"])):
+        out.append(f"fixture {recipe['fixture']!r} is not groups-N, groups-Nb or groups-lasting")
     for n in (1, 2):
         seat = recipe.get(f"seat{n}") or {}
         out += [f"seat{n}: unknown field {k}" for k in seat
@@ -371,7 +371,7 @@ class Runner:
             # The roll is answered below, as for every other step: returned DEFAULT here,
             # it took "Play first" for whoever won it, so when seat 2 won, a recipe whose
             # first step is a custom one had seat 2 play first (KW-FACE-DOWN's flake: seat 2
-            # played a Plains and was then asked to play on, 2026-12-14).
+            # played a Plains and was then asked to play on).
             if kind != "chooseStartingPlayer":
                 return DEFAULT
         if sk == "cast" and mine and kind == "chooseSpellAbilityToPlay":
@@ -750,7 +750,7 @@ def self_test():
     mf = {("s", "M", "Hand>Library", "Opt"): {0}, ("s", "M", "Library>Hand", "Brainstorm"): {0}}
     assert witness_of(moved, mf)["key"] == "Hand>Library", "Several> did not take the zone the card came from"
     assert move_key(mf, "Library>Hand", "Opt") is None, "another card's game was credited"
-    # KW-FACE-DOWN's flake (2026-12-14): a custom first step still lets seat 1 play first.
+    # KW-FACE-DOWN's flake: a custom first step still lets seat 1 play first.
     roll = {"kind": "chooseStartingPlayer", "authorisedSeat": 2,
             "options": [{"actionId": "start:play"}, {"actionId": "start:draw"}]}
     runner = Runner(dict(good, steps=[{"custom": "mine"}]), {"mine": lambda *a: NOT_MINE})

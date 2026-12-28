@@ -4,14 +4,14 @@ import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 
-// The Hall's records (today's four), spec 0135 (seven more),
-// spec 0136 (seven from each game's numbers).
+// The Hall's records: some from the games' results, some from each game's
+// numbers.
 //
 // Each player's best for each record is kept as the walk goes (HallWalk);
 // the record is the best of the players still on the boards. A tie goes to
 // whoever set it first: a player's best only moves when it is beaten, not
-// equalled, and between players the earlier date wins. (Today's Longest win
-// streak and Most decks won with keep their own tie rule, by player.) Only
+// equalled, and between players the earlier date wins. (Longest win streak
+// and Most decks won with keep their own tie rule, by player.) Only
 // played-out games set a record.
 
 /** A player's best for one record. */
@@ -54,7 +54,8 @@ class RecordCounts {
 
     /**
      * A played-out win: its turn, time, the rating gap it beat, the rating it
-     * reached, and its season ("2026-11", or "2026-12/2027-01" from spec 0142).
+     * reached, and its season ("2026-11", or "2026-12/2027-01" for a longer
+     * one).
      */
     fun win(
         game: HallGame,
@@ -117,7 +118,7 @@ class RecordCounts {
         }
     }
 
-    /** A "most" record of spec 0136: kept when it beats this player's best; a zero sets none. */
+    /** A "most" record: kept when it beats this player's best; a zero sets none. */
     private fun Array<Best?>.most(
         at: Int,
         value: Int,
@@ -242,7 +243,7 @@ class RecordCounts {
         const val ARMY = "biggest-army"
         private val LOWEST = setOf(FASTEST_WIN, CLOSEST_CALL)
 
-        /** Spec 0136's records, in the order [numberBests] keeps them. */
+        /** The records from a game's numbers, in the order [numberBests] keeps them. */
         private val NUMBER_KEYS =
             listOf(DAMAGE_GAME, DAMAGE_TURN, HIGHEST_LIFE, LIFE_GAINED, SPELLS_TURN, ARMY, CLOSEST_CALL)
         private const val DAMAGE_GAME_AT = 0

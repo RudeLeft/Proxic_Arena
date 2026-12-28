@@ -1,12 +1,12 @@
 // The print window (the owner's choice).
 // Print proxies on the Deck Builder's open deck and on a deck's Deck Depot
-// page opens it (Q1 A), in the printings window's frame, 1000 wide (Q2 A):
+// page opens it, in the printings window's frame, 1000 wide:
 // the line on paper and printing, three ticks with their proxies, the pages
 // drawn beside them and recounted on every tick, Cancel and Make the PDF.
 // A printing with no picture is a red block at its top with that card's
-// pictured printings (Q4 A); Make the PDF stays off while one is left.
+// pictured printings; Make the PDF stays off while one is left.
 // Make the PDF turns it into the progress, two named steps under a gold bar,
-// then the finished PDF with Download PDF and Open in a new tab (Q5 A).
+// then the finished PDF with Download PDF and Open in a new tab.
 // Closing the window, whichever way, stops a job still running.
 
 import { useEffect, useRef, useState } from "react";

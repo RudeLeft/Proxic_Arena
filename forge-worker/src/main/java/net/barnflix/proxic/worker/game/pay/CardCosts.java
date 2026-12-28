@@ -69,7 +69,7 @@ final class CardCosts {
         // TEST ONLY -- the Lab's or a browser test's deal may name
         // a card whose cost the safety net then takes back, so the net can be
         // seen in a real game while no real card reaches it (LabDeal, behind
-        // spec 0098's switch; never set in a real game).
+        // the test switch; never set in a real game).
         if (decision.host.labCantPayYet(source)) {
             return decision.refuse("CostExile (a test deal's cantPayYet)");
         }
@@ -295,13 +295,13 @@ final class CardCosts {
     }
 
     /**
-     * Reveal cards from your hand as a cost -- Phase 8, 76 cards (Charge of
+     * Reveal cards from your hand as a cost -- 76 cards (Charge of
      * the Forever-Beast, Draconic Roar, the reveal-a-Dragon cards). A port
      * of Forge's human path: the card itself, or the whole hand, without
      * asking; exactly as many as qualify, revealed without asking (Forge's
      * own shortcut); otherwise the player picks -- for "the same colour",
      * each pick sharing a colour with the first. Forge reveals them to the
-     * other player. Was a loud stub.
+     * other player.
      */
     public PaymentDecision visit(forge.game.cost.CostReveal cost) {
         PaymentDecision decided = revealing(cost);
@@ -357,7 +357,7 @@ final class CardCosts {
         while (true) {
             MatchCostDecision.Pick next;
             if (shown.size() < needed) {
-                // "Reveal 2 cards that share a color." Spec 0267 (A-06):
+                // "Reveal 2 cards that share a color.":
                 // the window shows its own count ("0 of 2"), so no "(1 of 2)" here.
                 next = decision.pick(left, shown, CostPicks.REVEAL, "CostReveal", said + ".", false, needed);
             } else if (CostPicks.waitsForDone(needed, shown.size(), true)) {
@@ -400,7 +400,7 @@ final class CardCosts {
      * reveal one from your hand (25 cards, Lorwyn Eclipsed); the champions'
      * "behold a Kithkin and exile it" is the same choice, then exiled. A
      * port of Forge's human path: exactly that many, one click each, from
-     * your battlefield and hand together. Was a loud stub.
+     * your battlefield and hand together.
      */
     public PaymentDecision visit(forge.game.cost.CostBehold cost) {
         int needed = cost.getAbilityAmount(ability);
@@ -429,7 +429,7 @@ final class CardCosts {
      * value N or more (25 cards, Murders at Karlov Manor). A port of
      * Forge's human path, in the crew form: one card at a time until the
      * total is enough, then more or Done. Cancelling, before it is enough,
-     * cancels the spell or ability. Was a loud stub.
+     * cancels the spell or ability.
      */
     public PaymentDecision visit(forge.game.cost.CostCollectEvidence cost) {
         forge.game.card.CardCollection left = decision.free(forge.game.card.CardLists.filter(
@@ -448,7 +448,7 @@ final class CardCosts {
      * Forage -- sacrifice a Food, or exile three cards from your graveyard
      * (Bloomburrow). A port of Forge's human path: with a Food, "sacrifice
      * a Food?" first (no means the graveyard instead); then which Food, or
-     * which three cards. Was a loud stub.
+     * which three cards.
      */
     public PaymentDecision visit(forge.game.cost.CostForage cost) {
         forge.game.card.CardCollection food = forge.game.card.CardLists.filter(
@@ -475,7 +475,7 @@ final class CardCosts {
      * Put cards on top of your library as a cost -- Leashling and Hidden
      * Retreat (from hand), the graveyard ones (Reito Lantern-style). A port
      * of Forge's human path for the card itself (a yes or no), the hand and
-     * your graveyard: exactly that many, one click each. Was a loud stub.
+     * your graveyard: exactly that many, one click each.
      *
      * The owner's choice: "from a single graveyard" (Jotun Grunt) is
      * Forge's putFromSame: whose graveyard, among those holding enough, then
@@ -535,8 +535,7 @@ final class CardCosts {
      * Put cards from exile into their owners' graveyards as a cost -- the
      * processors (Wasteland Strangler, Blight Herder; 16 cards). A port of
      * Forge's human path: exactly that many, one click each; a card whose
-     * face its chooser cannot see is offered as "Face-down". Was a loud
-     * stub.
+     * face its chooser cannot see is offered as "Face-down".
      */
     public PaymentDecision visit(forge.game.cost.CostExiledMoveToGrave cost) {
         int needed = cost.getAbilityAmount(ability);
@@ -556,8 +555,7 @@ final class CardCosts {
     /**
      * Exile spells from the stack as a cost -- Nivmagus Elemental, Dragon's
      * Approach (4 cards). A port of Forge's human path: one spell at a time,
-     * named by Forge's own stack description; "All" needs no choice. Was a
-     * loud stub.
+     * named by Forge's own stack description; "All" needs no choice.
      */
     public PaymentDecision visit(forge.game.cost.CostExileFromStack cost) {
         java.util.List<SpellAbility> spells = new java.util.ArrayList<>();
@@ -713,10 +711,9 @@ final class CardCosts {
 
     /**
      * Return permanents you control to their owner's hand as a cost --
-     * Phase 8, 94 cards: Daze and Gush (instead of their mana), the
+     * 94 cards: Daze and Gush (instead of their mana), the
      * bounce lands. A port of Forge's human path: the card itself is a yes
      * or no; otherwise exactly that many of Forge's list, one click each.
-     * Was a loud stub.
      */
     public PaymentDecision visit(forge.game.cost.CostReturn cost) {
         int needed = cost.getAbilityAmount(ability);
@@ -747,8 +744,7 @@ final class CardCosts {
      * looting, rummaging. A port of Forge's own HumanCostDecision:
      * the card itself; the whole hand (confirmed); the last drawn;
      * at random (Forge's randomness, not the player's); cards with
-     * different names; or N of a type, chosen one at a time. Was a
-     * loud stub: Collective Brutality's second mode stopped the match.
+     * different names; or N of a type, chosen one at a time.
      * "+WithSameName" still refuses loudly, by name.
      */
     public PaymentDecision visit(forge.game.cost.CostDiscard cost) {

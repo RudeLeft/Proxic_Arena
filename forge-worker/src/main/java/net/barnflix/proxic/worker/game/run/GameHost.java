@@ -39,13 +39,13 @@ import java.util.concurrent.atomic.AtomicReference;
  * back into a PlayerController on that same thread. So the game
  * gets a thread of its own and this class is the handle onto it.
  *
- * That single fact shapes the rest of Phase 6: a decision is not a
+ * That single fact shapes the rest: a decision is not a
  * message the engine sends and forgets, it is a blocked call stack
- * waiting for an answer. Phase 0A's binding constraints — reject a
+ * waiting for an answer. The binding constraints — reject a
  * response BEFORE it reaches the waiter, keep both duplicate
  * defences — are about this stack.
  *
- * §6.17's statuses map onto what this exposes:
+ * The match's statuses map onto what this exposes:
  *
  *   LAUNCHING        constructed, not yet past mulligans
  *   RUNNING          a seat has been offered priority
@@ -104,12 +104,11 @@ public final class GameHost {
     /**
      * How a game ending leaves this class.
      *
-     * Unprompted, because §6.151 is a sequence the SERVER has to
+     * Unprompted, because the end is a sequence the SERVER has to
      * run -- persist the result, release the room, shut the worker
      * down -- and it cannot run any of it if it only learns the
-     * game ended by asking. The first version had the result
-     * available on request and nothing ever requested it, so a
-     * finished game sat claiming to be running.
+     * game ended by asking: a finished game would sit claiming to
+     * be running.
      */
     volatile java.util.function.Consumer<Result> endSink = result -> { };
 
@@ -146,7 +145,7 @@ public final class GameHost {
         }
     }
 
-    /** §6.36's chain, the worker's link: Forge lobby player → seat. */
+    /** The chain from account to player, the worker's link: Forge lobby player → seat. */
     final java.util.Map<LobbyPlayer, Integer> seatOf =
             java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
 
@@ -164,7 +163,7 @@ public final class GameHost {
 
     /**
      * The rules every Proxic game is played under. One place, because
-     * Phase 8's proofs that some of Forge's questions cannot arise read
+     * the proofs that some of Forge's questions cannot arise read
      * them here (UnreachableQuestionsTest): no ante (Forge's default),
      * no legacy damage-assignment ordering of blockers (default off),
      * and one game per match, so Forge never offers sideboarding between
@@ -201,7 +200,7 @@ public final class GameHost {
             registered.add(new RegisteredPlayer(seat.deck).setPlayer(lobby));
         }
 
-        // §0.22's construction graph, as Phase 0A proved it.
+        // Forge's own order: rules, match, game.
         // GameType.Constructed because Open Format IS constructed
         // as far as Forge is concerned — the bounds Open Format adds
         // are Proxic's and were already enforced at import and at
@@ -303,10 +302,7 @@ public final class GameHost {
     private final java.util.Set<String> unsupported =
             java.util.Collections.synchronizedSet(new java.util.LinkedHashSet<>());
 
-    // (A5, owner 2026-11-27, Q4 "Remove both") the grey "GAME"
-    // notices (P6-AM's per-seat list, GameHost#note) are gone: their last
-    // line, the ante cards taken out, is a report window now
-    // (TurnReports#releaseAnte). The board's `notices` stays on the wire,
+    // The board's `notices` stays on the wire,
     // always empty, so the board's history lists and older traces
     // read the same (protocol/README.md).
 
@@ -425,7 +421,7 @@ public final class GameHost {
     /**
      * Counters' origins, triggers' causes, reveals;
      * who did it, and what they did: both listening to
-     * [created]. Start's own step; spec 0207's tests call it on a game of
+     * [created]. Start's own step; tests call it on a game of
      * their own.
      */
     public Causes watchCauses(Game created) {
@@ -471,7 +467,7 @@ public final class GameHost {
     /**
      * TEST ONLY -- whether a Lab or browser-test deal named
      * [card] as one whose cost the safety net takes back (LabDeal
-     * cantPayYet, accepted only behind spec 0098's switch). Always false in
+     * cantPayYet, accepted only behind the test switch). Always false in
      * a real game.
      */
     public boolean labCantPayYet(forge.game.card.Card card) {
@@ -876,10 +872,10 @@ public final class GameHost {
                 // The owner's choice: the other player is told, in a
                 // report window with the card that did it: the board they
                 // were looking at is gone, not rearranged. Whoever restarted
-                // it knows (0086 A4's rule). No grey line.
+                // it knows.
                 ActionReports reports = actions();
                 if (reports != null) {
-                    // (owner, Decided 1) game 1's reports
+                    // Game 1's reports
                     // are cleared for every reader, so the RESTART window
                     // shows alone (they never gather into it).
                     reports.forgetAll();
@@ -919,7 +915,7 @@ public final class GameHost {
      * [snapshot], for [seat], without the attackers or blockers
      * another seat is still choosing. [refused]: the declaration was sent and
      * the game refused it (menace's lone blocker): it was sent, so every seat
-     * sees what was refused (spec 0125's refusal names it).
+     * sees what was refused (the refusal names it).
      */
     void hideDeclaring(Game current, com.google.gson.JsonObject snapshot, int seat, boolean refused) {
         PrivateCombat.Declaring now = declaring;
@@ -947,7 +943,7 @@ public final class GameHost {
      * interaction referencing an object it cannot identify from
      * current state." A decision names objects by id; if the browser
      * has not been told what those ids are, the only thing it can do
-     * is guess by name, which §6.47 exists to forbid.
+     * is guess by name, which it must never do.
      *
      * Publishing here rather than at each call site is what makes
      * that an invariant instead of a convention: there is one

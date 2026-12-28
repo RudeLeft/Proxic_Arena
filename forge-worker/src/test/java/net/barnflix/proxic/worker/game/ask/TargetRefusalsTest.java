@@ -40,8 +40,8 @@ import java.util.List;
  * from the pinned resources): B2 the play log's countered check over an empty
  * stack, B3 a spell's cost is its mana cost, B5 the attach effect's second
  * ask answered by the target click. The games themselves are
- * scripts/engine/play-a-game.py (B2, B3) and the browser's match-attachments spec
- * (B5), on the local stack.
+ * scripts/engine/play-a-game.py and the browser's match-attachments spec,
+ * on the local stack.
  */
 class TargetRefusalsTest {
 
@@ -85,7 +85,7 @@ class TargetRefusalsTest {
         List<RegisteredPlayer> seats = List.of(
                 new RegisteredPlayer(new Deck()).setPlayer(new TestSeat("Alice")),
                 new RegisteredPlayer(new Deck()).setPlayer(new TestSeat("Bob")));
-        Match match = new Match(GameHost.matchRules(), seats, "spec 0169");
+        Match match = new Match(GameHost.matchRules(), seats, "test");
         return new Game(seats, GameHost.matchRules(), match);
     }
 
@@ -118,7 +118,7 @@ class TargetRefusalsTest {
         PlayLog log = new PlayLog(game, player -> 1);
         game.getStack().setResolving(true);
         assertTrue(game.getStack().isEmpty(), "the test's stack is empty");
-        // Before spec 0169: NullPointerException from MagicStack.peekAbility.
+        // Must not throw (a NullPointerException from MagicStack.peekAbility).
         assertFalse(log.moveLines.countered(7));
         game.getStack().setResolving(false);
         assertFalse(log.moveLines.countered(7), "nothing resolving: nothing countered");

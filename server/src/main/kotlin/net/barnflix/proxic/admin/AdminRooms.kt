@@ -15,7 +15,7 @@ import java.util.UUID
 // The same list everybody sees, plus when somebody last did
 // anything in each, and one action: FORCE CLOSE. A room with a match
 // running has the match ended first, with NO WINNER, exactly as
-// Abandon ends one (§6.17 TERMINATED): an administrator ending a game is
+// Abandon ends one (TERMINATED): an administrator ending a game is
 // not anybody conceding. Both players are then told the room closed
 // and that an administrator closed it.
 

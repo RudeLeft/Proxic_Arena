@@ -43,8 +43,8 @@ function requests(page: Page) {
 
 /**
  * The game page's own code, as the build names it in index.html (vite.config.ts
- * `earlyFiles`): its scripts that no header page also needs (those the
- * header pages' code ahead, P11-E7/E8, fetches anyway).
+ * `earlyFiles`): its scripts that no header page also needs (those the header
+ * pages fetch ahead anyway).
  */
 async function gameOnlyScripts(page: Page): Promise<string[]> {
   return page.evaluate(() => {
@@ -113,8 +113,8 @@ test("sitting in a room fetches the game's code and mana pictures ahead; Start g
         hostSeen.filter((r) => r.path === f),
         `${f} once`,
       ).toHaveLength(1);
-    // The game's links are gone once their files are in (WebKit)
-    // ; the start-up's own stay, as they always have.
+    // The game's links are gone once their files are in (WebKit); the
+    // start-up's own stay, as they always have.
     await expect
       .poll(() =>
         host.evaluate(

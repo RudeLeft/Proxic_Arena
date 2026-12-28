@@ -5,9 +5,8 @@
 // the `FRAMES` list there), the kicker and title (`WindowHead`,
 // `WindowKicker`), the footer with Peek and the window's buttons
 // (`WindowActions`, `PeekFoot`, `WindowButton`), the Tab hold,
-// Escape and a close-up's click-away, and the placement beside its card
-// . The second deep dive (2026-12-17) found about twelve windows
-// that copied that markup by hand, and copies drift.
+// Escape and a close-up's click-away, and the placement beside its card.
+// About twelve windows once copied that markup by hand, and copies drift.
 //
 // Fails the build when, in frontend/src/battlefield (tests, the Dev*Page
 // files and catalog/ aside), any file but GameWindow.tsx:
@@ -218,7 +217,7 @@ export function checkRepo(root = here) {
     const shellText = readFileSync(shellPath, "utf8");
     const frames = framesOf(shellText);
     const forbidden = new Set([...(frames ? [...frames.values()].flat() : []), ...PARTS]);
-    // Before spec 0231 there was no FRAMES list: judge the old tree by the frames it built.
+    // An old tree (--root) may have no FRAMES list: judge it by the frames it built.
     if (!frames)
         for (const c of [
             "gs-win", "gs-bubble", "gs-tray", "gs-away-win", "gs-pause-win", "gs-popup",
@@ -296,7 +295,7 @@ function selfTest() {
     );
     expect('<span className="gs-win-prompt gs-bubble-left gs-win-picture-open" />', 0, "the window's own body classes");
     expect("export function usePeek(active: boolean) {}", 0, "a definition is not a call");
-    // Each gap it found, planted (its role cases are check-spoken's since spec 0262).
+    // Each gap it found, planted (the role cases are check-spoken's).
     expect("const a = <dialog open />;", 1, "the browser's own dialog");
     expect('const a = <div className="gs-mywin"><h2>Choose a card</h2><button>Close</button></div>;', 1, "a window with no role");
     expect('const a = <span className="gs-my-win">2</span>;', 0, "a name with no button is not a window");
@@ -349,7 +348,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         for (const f of faults) console.error(`${f.file}:${f.line}: ${f.why}`);
         if (faults.length > 0) {
             console.error(
-                `\ncheck-windows: ${faults.length} fault(s). Every game window is drawn by the one shell, WindowShell in GameWindow.tsx (spec 0231, AGENTS UI-016).`,
+                `\ncheck-windows: ${faults.length} fault(s). Every game window is drawn by the one shell, WindowShell in GameWindow.tsx (AGENTS UI-016).`,
             );
             process.exit(1);
         }

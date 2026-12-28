@@ -16,12 +16,11 @@ import java.util.concurrent.ConcurrentHashMap
 
 // Who is watching which match.
 //
-// §6.109 is the rule that shapes this: one participant may have
-// several connections, and they remain ONE logical participant.
-// So the map is keyed by match and then by user, and a user holds
-// a SET of connections. Every one of them is told; the first valid
-// answer from any of them wins, which the gate enforces rather
-// than this.
+// One rule shapes this: one participant may have several connections, and
+// they remain ONE logical participant. So the map is keyed by match and
+// then by user, and a user holds a SET of connections. Every one of them is
+// told; the first valid answer from any of them wins, which the gate
+// enforces rather than this.
 
 class MatchHub(
     /** Who may be sent deltas (ServerConfig: PROXIC_MATCH_DELTAS, PROXIC_SPECTATOR_DELTAS). */

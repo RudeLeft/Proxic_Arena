@@ -12,16 +12,14 @@ import java.util.UUID
 
 // What the socket says about a ROOM
 //
-// Split from LobbyMessages, which speaks about the lobby: who is
-// here, who invited whom, who said what. These are about one room, its
-// membership and its match (UPDATE_WAITING, spec 0056, sits here too),
-// and detekt was right that one file was carrying both vocabularies.
+// Split from LobbyMessages, which speaks about the lobby: who is here, who
+// invited whom, who said what. These are about one room, its membership and
+// its match (UPDATE_WAITING sits here too).
 
 /**
- * Serializing the room view. `encodeDefaults` matches the socket's
- * own serializer for the reason PHASE_01 found the hard way: the
- * default Json drops a property that equals its default, and a
- * client parser is entitled to insist the field is there.
+ * Serializing the room view. `encodeDefaults` matches the socket's own
+ * serializer, because the default Json drops a property that equals its
+ * default, and a client parser is entitled to insist the field is there.
  */
 private val viewJson = Json { encodeDefaults = true }
 
@@ -37,13 +35,11 @@ private val viewJson = Json { encodeDefaults = true }
  * of one shape disagree eventually, in a way that surfaces as a
  * client bug long after the cause.
  *
- * Built PER RECIPIENT, which is why this takes a viewer. §5.47 says
- * another participant does not need your deck's display name, and
- * §5.140 forbids one overbroad payload when deck information
- * differs by viewer. The table learns that a seat has chosen; what
- * it chose is the chooser's business. The view is made by
- * `RoomService.views`, as the HTTP answers are (with each seat's
- * avatar).
+ * Built PER RECIPIENT, which is why this takes a viewer. Another
+ * participant does not need your deck's display name, so there is never one
+ * broad payload for everybody. The table learns that a seat has chosen;
+ * what it chose is the chooser's business. The view is made by
+ * `RoomService.views`, as the HTTP answers are (with each seat's avatar).
  */
 fun roomMessage(view: RoomView): JsonObject =
     envelope("ROOM") {
@@ -76,7 +72,7 @@ fun removedFromRoomMessage(
         put("reason", reason)
     }
 
-/** The room you were in is gone (§5.18 host departure, or expiry). */
+/** The room you were in is gone (the host left, or it expired). */
 fun roomClosedMessage(
     roomId: UUID,
     reason: String,
@@ -89,9 +85,9 @@ fun roomClosedMessage(
 /**
  * Your deck, your problem
  *
- * Addressed to one player. The detail is written for them and is
- * never broadcast: §5.101 says the rest of the table needs to know
- * that somebody requires attention and nothing more.
+ * Addressed to one player. The detail is written for them and is never
+ * broadcast: the rest of the table needs to know that somebody requires
+ * attention and nothing more.
  */
 fun setupProblemMessage(
     roomId: UUID,

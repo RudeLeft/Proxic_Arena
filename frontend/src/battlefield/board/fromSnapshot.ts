@@ -65,8 +65,8 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
   //
   // The owner's choice: and a TRIGGER of a card lying in a graveyard or
   // exile tile (Solemn Simulacrum's death draw, Gempalm's "when you cycle"):
-  // the tile glows, the card rises out of it and is shown (0074's rise and
-  // show), and the trigger lifts off it (`showFrom`: the card as this viewer
+  // the tile glows, the card rises out of it and is
+  // shown, and the trigger lifts off it (`showFrom`: the card as this viewer
   // saw it there, and whether it arrived there this update -- off the table,
   // or out of a hand -- so the show waits for it to land). A trigger of the
   // spell being cast (cascade, "when you cast") lifts off that spell on the
@@ -338,8 +338,8 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
     // comes off its owner's Library tile, as the game moved it. Your own is
     // named; the other player's is not (an id is a live handle on a hidden
     // card), so their draws go to their hand's new backs, the last ones, by
-    // place only -- as A-14's returns take the first new backs. The opening
-    // deal is spec 0089's (openingOf), never played twice.
+    // place only -- as cards returned to a hand take the first new backs. The
+    // opening deal is openingOf's, never played twice.
     if (!openingOf(snapshot, previous)) {
       const hiddenOf = (s: Snapshot, seat: number) =>
         Math.max(

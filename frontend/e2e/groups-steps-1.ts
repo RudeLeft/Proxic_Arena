@@ -1,4 +1,4 @@
-// Phase 12 Gate 9, batch 1's own recipe steps: the browser half of
+// The card groups' first batch's own recipe steps: the browser half of
 // scripts/card-groups/steps_batch1.py (same names, same meaning), played by real clicks.
 //
 //   {"custom": "cast-from", "what": <card>, "contains": <label part>}
@@ -30,18 +30,18 @@
 //     blockers, each then its attacker: [blocker, attacker, ...]), waiting for the page to
 //     take each click before the next, then confirms.
 //   {"custom": "refunded", "what": <card>, "lands": n}
-//     Spec 0199: an activation that could not be finished was taken back whole -- nothing
-//     cast or paid for, the stack empty, `what` on the table, none of the step's seat's
-//     lands tapped (the mana came back; the Lab counts `n` untapped, the page piles them).
+//     An activation that could not be finished was taken back whole -- nothing cast or paid for,
+//     the stack empty, `what` on the table, none of the step's seat's lands tapped (the mana came
+//     back; the Lab counts `n` untapped, the page piles them).
 //   {"custom": "became", "what": <new name>}
-//     Spec 0199: a card named `what` on both seats' tables (Skanos, White Dragon Vassal).
+//     A card named `what` on both seats' tables (Skanos, White Dragon Vassal).
 //   {"custom": "reported", "seat": 2, "said": <sentence>, "mark": <color>}
-//     Spec 0207 (the owner's choice): the step's seat (the other player) shows the
-//     standard report saying `said` -- the color's plate when `mark` is given, no
-//     "where it went" tag on its card -- and the seat who did it shows no such report.
+//     The owner's choice: the step's seat (the other player) shows the standard report saying
+//     `said` -- the color's plate when `mark` is given, no "where it went" tag on its card -- and
+//     the seat who did it shows no such report.
 //   {"custom": "close-up", "what": <card>, "moment": <shot>}
-//     Spec 0199: `what`'s close-up opened on each seat's page (a right click on the table
-//     card), shot as `moment`, then shut.
+//     `what`'s close-up opened on each seat's page (a right click on the table card), shot as
+//     `moment`, then shut.
 
 import { click } from "./groups-steps-4";
 import { expect, type Page } from "@playwright/test";

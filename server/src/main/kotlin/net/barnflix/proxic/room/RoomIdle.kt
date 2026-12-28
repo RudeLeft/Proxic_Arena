@@ -62,7 +62,7 @@ class RoomIdle(
             if (room.isHost(userId) || !room.isMember(userId) || !due(room)) return@inTransaction null
             store.removeMember(connection, roomId, userId)
             if (room.status == RoomStatus.READY_FOR_MATCH) {
-                // As leave and remove do (owner 2026-11-04): the prepared
+                // As leave and remove do: the prepared
                 // game goes with them, or Start match seats somebody gone.
                 reopenAfterLeaving(connection, roomId)
             } else {

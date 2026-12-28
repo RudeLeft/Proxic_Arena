@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 
-// Spec 0099 (Q2a, Q2b, Q2c; F-0099-C, D, E) -- a creature leaving the table
-// for a pile where it stands in the fan (spec 0099's Agent, sacrificed for
+// A creature leaving the table
+// for a pile where it stands in the fan (Grave Agent, sacrificed for
 // Village Rites; Uro): its fan card is not drawn until the creature has landed
 // on the tile, and rises only after; the tile's number waits for it too; a
 // dying token (gone, never counted) does not change it. Then the spells'
-// counts (F-0099-H..K): one resolving alone, two boards, exiled on
+// counts: one resolving alone, two boards, exiled on
 // resolution, countered or did nothing. The real Board, handed
 // one board and then the next, the plate's tiles in the rail.
 

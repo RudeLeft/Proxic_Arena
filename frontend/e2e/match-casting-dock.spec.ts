@@ -1,16 +1,14 @@
 // The card being cast: face down to the opponent until it is
-// committed, and shown for an optional cost asked while it is still in the
-// hand. Spec 0068 (owner 2026-11-09) supersedes its docking beside the
-// stack: the card stays in one place for a target too.
-// The owner's choice: that place is the stack's next slot, not the middle of the
-// screen (castCentre measures from there).
+// committed, and shown for an optional cost asked while it is still in the hand.
+// The owner's choice: the card stays in one place, for a target too, and that
+// place is the stack's next slot (castCentre measures from there).
 //
-// / a target question keeps the card at its place,
-//   pointing at the creature under it (if any) makes the card see-through,
-//   and a REAL mouse click on the creature reaches it.
-// / the opponent sees the card's back ("… is casting a
-//   spell") and never its name while it is paid for; once it is cast the
-//   back turns over to the face, held at the same place.
+// - a target question keeps the card at its place, pointing at the creature
+//   under it (if any) makes the card see-through, and a REAL mouse click on the
+//   creature reaches it.
+// - the opponent sees the card's back ("… is casting a spell") and never its
+//   name while it is paid for; once it is cast the back turns over to the face,
+//   held at the same place.
 // Archon's Glory's Bargain question shows the card being cast.
 // The game screen's pointer is the obsidian arrow.
 

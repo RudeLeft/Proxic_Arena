@@ -1,5 +1,4 @@
-// Looking at the top of your library, in a real game, through the page —
-// feature spec 0001, (Phase 8 Part 1).
+// Looking at the top of your library, in a real game, through the page.
 //
 // Surveil and scry show their cards as pictures, to the player looking
 // and nobody else. The owner's choice: the tray from the

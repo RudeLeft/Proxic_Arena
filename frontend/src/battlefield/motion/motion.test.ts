@@ -43,8 +43,7 @@ import { SCENARIO_NAMES, scenarioBoard } from "../dev/scenarios";
 import { gameFiles, gameModule } from "../../testing/gameFiles";
 
 /**
- * Movement geometry — BATTLEFIELD_RENDERING.md §7 step 4, PHASE 7
- * AMENDMENTS 4 and 6, spec 0040. Pure, like layout(): the browser only applies it.
+ * Movement geometry. Pure, like layout(): the browser only applies it.
  */
 
 const VIEWPORTS = [
@@ -555,7 +554,7 @@ describe("Lift and glide", () => {
   const at = (frames: Keyframe[], ms: number) =>
     frames.find((f) => Math.abs(Number(f["offset"]) - ms / RETURN_MS) < 1e-9)!;
 
-  it("is the canvas's numbers: 180 ms up, 520 ms across (at spec 0106's pace)", () => {
+  it("is the drawing's numbers: 180 ms up, 520 ms across (at the table's pace)", () => {
     expect(RETURN_RISE_MS).toBe(paced(180));
     expect(RETURN_GLIDE_MS).toBe(paced(520));
     expect(RETURN_MS).toBe(paced(180) + paced(520));
@@ -649,8 +648,8 @@ describe("Lift and glide", () => {
 
 type PaceClass = "move" | "wait" | "limit" | "loop" | "screen" | "derived";
 /**
- * Every timing constant on the battlefield, classified (spec 0106's As built):
- * a movement is written `paced(<the canvas's ms>)`; a wait, limit, loop or the
+ * Every timing constant on the battlefield, classified:
+ * a movement is written `paced(<the drawing's ms>)`; a wait, limit, loop or the
  * loading screen's own time is not paced and says so on its line; a derived one
  * is made of the others. A new constant fails until it is classified here.
  */
@@ -747,7 +746,7 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
   },
   "castOnItsWay.ts": {
     RISE_CAP_MS: "limit",
-    // (E0 0.1) the flight goes after a painted frame, or this at most.
+    // The flight goes after a painted frame, or this at most.
     AFTER_PAINT_CAP_MS: "limit",
   },
   "steadyAct.ts": {
@@ -1087,7 +1086,7 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
   },
 };
 
-/** The waits and limits spec 0106 lists by name: never paced. */
+/** The waits and limits that are never paced, by name. */
 const UNPACED: [string, string, number][] = [
   ["motion.ts", "HURRY_MS", 100],
   ["castingTimes.ts", "HOLD_MS", 650],
@@ -1167,7 +1166,7 @@ describe("the table's pace", () => {
     // over the 5 s default while both vitest halves run beside other builds.
   }, 30_000);
 
-  it("the waits and limits spec 0106 names keep their numbers", async () => {
+  it("the waits and limits that are never paced keep their numbers", async () => {
     for (const [file, name, ms] of UNPACED) {
       expect(PACE_TABLE[file]![name], `${file} ${name}`).toMatch(/wait|limit/);
       const d = declaration(sourceOf(file), name)!;

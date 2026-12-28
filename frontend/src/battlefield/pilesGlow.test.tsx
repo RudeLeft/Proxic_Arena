@@ -322,7 +322,7 @@ describe("at zero the suspended card is cast for free from the fan", () => {
   });
 });
 
-// (owner 2026-11-15, option A: "no window, the glowing card is
+// (option A: "no window, the glowing card is
 // the cue") on your move, a card you may cast from a pile is not asked
 // about in a window: its fan card breathes like a hand card and a click on
 // it casts it. An option the board draws nothing for still opens the window.

@@ -121,7 +121,7 @@ class DeckSchemaTest {
     private val checksumB = "b".repeat(64)
 
     @Test
-    fun `V002 applies and creates exactly the Phase 2 tables`() =
+    fun `V002 applies and creates exactly the deck tables`() =
         withConnection { connection ->
             val tables = mutableListOf<String>()
             connection
@@ -134,17 +134,15 @@ class DeckSchemaTest {
                     """.trimIndent(),
                 ).use { rows -> while (rows.next()) tables += rows.getString(1) }
 
-            // This test owns PHASE 2's tables; DatabaseTest owns the
-            // EXACT set for the whole schema and is where §1.36's
-            // no-speculative-schema rule is enforced.
-            //
-            // It used to assert the full list too, and the two copies
-            // drifted apart the moment Phase 5 added a table: one
-            // test failed for a reason that had nothing to do with
-            // decks. One invariant, one place.
+            // This test owns the deck tables; DatabaseTest owns the EXACT
+            // set for the whole schema and is where the
+            // no-speculative-schema rule is enforced. The full list is not
+            // asserted here too: two copies drift apart the moment a table
+            // is added, and one fails for a reason that has nothing to do
+            // with decks. One invariant, one place.
             assertTrue(
                 tables.containsAll(listOf("art_asset", "deck_entry", "imported_deck")),
-                "a Phase 2 table is missing: $tables",
+                "a deck table is missing: $tables",
             )
         }
 
@@ -171,7 +169,7 @@ class DeckSchemaTest {
         // Names are not identity, so the schema allows this. The
         // importer refuses a name its owner already has (DeckNames.taken); that is code, not a constraint.
         //
-        //A BLOCK body, not `= withConnection { ... }`. An expression
+        // A BLOCK body, not `= withConnection { ... }`. An expression
         // body here returns whatever the last statement returns, and
         // JUnit SILENTLY DOES NOT RUN a @Test method that returns a
         // value. This test and the next one vanished that way: not

@@ -49,7 +49,7 @@
 .gs-bubble {
   flex-direction: column;
 }
-/* The owner's choice (Canvas 10 v3 "a"): the notch: a 16 px square
+/* The owner's choice: the notch: a 16 px square
    turned 45 degrees, its centre ON the window's outer edge (the edge's 1 px
    border is why the offsets are 9, not 8), so its tip stands
    pointing.ts NOTCH_DEPTH (8 x root 2) out of the edge on every side. It
@@ -112,8 +112,8 @@
   z-index: var(--layer-decision);
 }
 /* The waiting player's ring: a light on the table, over the cards.
-   Spec 0189 (Decision 57, Canvas 15 A) -- in their colour, red (gold
-   means "you can click this"), as their stack edge is (spec 0181). A
+   The owner's choice: in their colour, red (gold
+   means "you can click this"), as their stack edge is. A
    spectator watching from the asker's seat sees it gold, as that
    spectator sees the asker's stack edge gold. */
 .gs-their-ring {
@@ -195,7 +195,7 @@
   contain: inline-size;
 }
 /* What is chosen (cards, piles, dice, colors, short answers) stands
-   in the middle, each wrapped row too. Spec 0266 item 1: not List choices' groups,
+   in the middle, each wrapped row too. Not List choices' groups,
    whose last row starts at the left in the columns above it. */
 :is(
   .gs-win-tiles,
@@ -429,7 +429,7 @@
   background: var(--c-moss-13b);
   font-size: var(--pa-size-md);
 }
-/* Cards to click in order (W-05): the first clicked resolves first. */
+/* Cards to click in order: the first clicked resolves first. */
 .gs-win-tiles {
   display: flex;
   flex-wrap: wrap;

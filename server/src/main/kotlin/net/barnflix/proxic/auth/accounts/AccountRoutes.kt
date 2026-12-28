@@ -38,7 +38,7 @@ import net.barnflix.proxic.web.respondError
 // complexity threshold. The answer to a route table that has outgrown
 // one function is a second function, not a higher threshold.
 
-/** The owner's set: avatar-01 .. avatar-132 (as the database's CHECK, V028; owner 2026-10-28). */
+/** The owner's set: avatar-01 .. avatar-132 (as the database's CHECK, V028). */
 private val AVATAR = Regex("^avatar-(0[1-9]|[1-9][0-9]|1[0-2][0-9]|13[0-2])$")
 
 fun Route.accountRoutes(
@@ -54,7 +54,7 @@ fun Route.accountRoutes(
     resets?.let { accountEmailRoutes(config, accounts, sessions, it, throttle) }
 
     post("/password") {
-        // §3.35, §3.36.
+        // The CSRF token first, then who is asking: a forged request is refused before anything is read.
         if (!call.csrfOk(config)) return@post
         val principal = call.requireAuth(sessions) ?: return@post
         val body =
@@ -136,7 +136,7 @@ fun Route.accountRoutes(
  * authenticated: a borrowed session must not be enough to take the account,
  * by a new password or a new email. It is checked without
  * opening a session, and every wrong guess counts against the same (address,
- * email) limit as signing in (2026-11-18: through login() it was neither, so
+ * email) limit as signing in (through login() it was neither, so
  * a session could guess without limit). False when the refusal is answered.
  */
 internal suspend fun ApplicationCall.provesPassword(

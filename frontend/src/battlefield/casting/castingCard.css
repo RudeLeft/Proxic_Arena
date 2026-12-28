@@ -1,9 +1,9 @@
 /* The card being cast, its cost, and the mana flying to it. */
 
 /* The spell being cast (CastingCard.tsx); at the stack's next slot.
-   Spec 0216 (Decision 91 Q1 F3) -- with no place to rise from (a card that
-   has one rises by CastingCard's Web Animation, with this one off:
-   gs-cast-rise), it rises a little into its place, solid: it never fades in. */
+   With no place to rise from (a card that has one rises by CastingCard's Web
+   Animation, with this one off: gs-cast-rise), it rises a little into its
+   place, solid: it never fades in. */
 .gs-cast {
   position: absolute;
   z-index: var(--layer-casting);
@@ -16,10 +16,10 @@
   }
 }
 /* The other player's card glides in from where it was cast
-   from, solid the whole way: no fade in on the spot. Spec 0216 fix -- your
-   own card rising from a place (gs-cast-rise) is moved by its Web Animation
-   only: this CSS one, made in the same frame, would override its transform
-   and hold it at its resting place. */
+   from, solid the whole way: no fade in on the spot. Your own card rising from
+   a place (gs-cast-rise) is moved by its Web Animation only: this CSS one, made
+   in the same frame, would override its transform and hold it at its resting
+   place. */
 .gs-cast.gs-cast-glide,
 .gs-cast.gs-cast-rise {
   animation: none;
@@ -222,8 +222,8 @@
   }
 }
 
-/* D · Obsidian arrow with a gold edge (canvas
-   casting-cursor-1109, its SVG unchanged; the tip, 2 2, is the click
+/* Obsidian arrow with a gold edge (the owner's
+   choice; the tip, 2 2, is the click
    point): one pointer for the whole game screen -- table, cards, buttons,
    and things that cannot be clicked now (no "not allowed" sign). Text
    boxes keep the text cursor; resizing the chat keeps its resize arrows.

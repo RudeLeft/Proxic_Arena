@@ -6,7 +6,7 @@
   --card-h: 223px;
 }
 
-/* Spec 0102, item 2 (owner, missed Q7 A; canvas deep3-missed-1117 "Q7" A) --
+/* The owner's choice:
    another player plays this player's turn (Mindslaver): a thin gold chain
    round the plate, the card that did it in a gold-rimmed square at its
    top-left corner. It comes in over 0.6 s, the square popping after it. */
@@ -118,7 +118,7 @@
 }
 
 /* "Bigger text", the gear menu's switch: power
-   and toughness, counters 25% larger (life totals are large already, spec 0288), the gold squares'
+   and toughness, counters 25% larger (life totals are large already), the gold squares'
    outlines 2.5px. One variable; no card box changes size. */
 .gs-screen.gs-bigger {
   --bf-text-scale: 1.25;

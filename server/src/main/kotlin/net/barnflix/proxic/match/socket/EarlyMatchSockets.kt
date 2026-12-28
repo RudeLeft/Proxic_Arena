@@ -19,19 +19,18 @@ import kotlin.time.Duration
 
 // The game's connection, started early.
 //
-// On a reload of /game or /watch/<room>, the page opens its game connection
-// beside "who am I" (frontend early.ts), before its code has run and so
-// before it knows which game it is in. These two addresses let the SERVER
-// say which (spec 0122 "Which game: the server decides"): the same question
-// `/api/matches/current` and `/api/matches/watch/{roomId}` answer, asked at
-// the moment of the connection. Each is a thin front on the id route's own
-// paths (`player` in PlayerOpen.kt, `spectate` in SpectatorSocket.kt): nothing about a seat, a
-// view, the pings, the queue or the seat links differs. A fresh page asks
-// for nothing, so `resume` is never read here (0119, owner answer 5); a
-// reconnect uses `/ws/matches/{matchId}` as before.
+// On a reload of /game or /watch/<room>, the page opens its game connection beside "who am I"
+// (frontend early.ts), before its code has run and so before it knows which game it is in.
+// These two addresses let the SERVER say which: the same question `/api/matches/current` and
+// `/api/matches/watch/{roomId}` answer, asked at the moment of the connection. Each is a thin
+// front on the id route's own paths (`player` in PlayerOpen.kt, `spectate` in
+// SpectatorSocket.kt): nothing about a seat, a view, the pings, the queue or the seat links
+// differs. A fresh page asks for nothing, so `resume` is never read here (the owner's choice);
+// a reconnect uses `/ws/matches/{matchId}` as before.
 //
 // No game for the address closes with 4003 "no game" (protocol/README.md),
-// and the page falls back to today's path.
+// and the page falls back to the usual path (`/api/matches/current`, then
+// the id route).
 
 /** The close code of an early address with no game behind it (protocol/README.md). */
 const val NO_GAME_CODE: Short = 4003

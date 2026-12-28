@@ -28,19 +28,18 @@ import net.barnflix.proxic.worker.game.run.QuestionFacts;
 /**
  * The Forge worker process.
  *
- * Phase 1 gave it bootstrap verification, version reporting,
- * startup, shutdown, a health handshake, and resource availability.
- * Later phases added card resolution and deck building, the
- * card pool and the game protocol (Phase 6 onward), all
- * on the same transport.
+ * It does the bootstrap verification, version reporting,
+ * startup, shutdown, a health handshake, resource availability,
+ * card resolution and deck building, the card pool and the game
+ * protocol, all on the same transport.
  *
  * TRANSPORT: line-delimited JSON on stdin/stdout, one object per
  * line. Chosen because it is the simplest thing a parent process can
- * supervise, and because Phase 0A proved process isolation is what
- * protects the server: one worker killed mid-run left the others
+ * supervise, and because process isolation is what
+ * protects the server: one worker killed mid-run leaves the others
  * untouched.
  *
- * Two Phase 0A lessons are implemented here rather than rediscovered:
+ * Two traps, measured, that this class must keep out of:
  *
  * 1. FORGE PRINTS TO STDOUT. Anything Forge or a dependency logs
  *    would land in the middle of the protocol stream and corrupt it.
@@ -49,8 +48,8 @@ import net.barnflix.proxic.worker.game.run.QuestionFacts;
  *    merely noisy instead of fatal.
  *
  * 2. STDOUT IS BLOCK-BUFFERED when it is a pipe, and an abrupt exit
- *    discards whatever is buffered. In Phase 0A a watchdog's entire
- *    report vanished this way, which looked identical to the watchdog
+ *    discards whatever is buffered. A watchdog's entire
+ *    report once vanished this way, which looked identical to the watchdog
  *    never running. Every protocol line is flushed explicitly, and
  *    shutdown never uses {@code Runtime.halt()}.
  */
@@ -151,7 +150,7 @@ public final class WorkerMain {
                 send(response);
             }
             case "RESOLVE_CARDS" -> {
-                // PHASE_02 2.46-2.49. The first request that needs
+                // The first request that needs
                 // the card database pays the ~2.8 s load; a worker
                 // only asked for its version never does.
                 JsonObject response = frame("CARDS_RESOLVED", messageId);
@@ -231,7 +230,7 @@ public final class WorkerMain {
                 }
             }
             case "BUILD_DECK" -> {
-                // PHASE_02 2.92-2.94: prove an imported deck becomes
+                // Prove an imported deck becomes
                 // a Forge deck, and report what FORGE sees.
                 try {
                     JsonArray requested = request.getAsJsonArray("cards");
@@ -267,7 +266,7 @@ public final class WorkerMain {
                 // its first priority window. A worker that replied
                 // as soon as the game was CONSTRUCTED would report
                 // RUNNING for a game that throws during its first
-                // upkeep, which is the §6.17 distinction between
+                // upkeep, which is the distinction between
                 // LAUNCHING and RUNNING made meaningless.
                 try {
                     JsonArray players = request.getAsJsonArray("players");
@@ -302,7 +301,7 @@ public final class WorkerMain {
                         // TEST ONLY -- the Mechanics Lab's deal. Accepted only
                         // from a worker started with --lab-deal (the Lab's
                         // command line, or the server's when
-                        // PROXIC_TEST_DEALS=true -- spec 0098's test switch).
+                        // PROXIC_TEST_DEALS=true -- the test switch).
                         LabDeal deal =
                                 LabDeal.read(seat);
                         if (deal != null) {
@@ -343,7 +342,7 @@ public final class WorkerMain {
                     }
 
                     // A deck Forge could not fully build is not a
-                    // deck to start a match with. Phase 5's
+                    // deck to start a match with. The server's
                     // preflight should have caught this; if it
                     // reaches here, something changed in between
                     // and starting anyway would be playing a game
@@ -508,7 +507,7 @@ public final class WorkerMain {
                         if (GAME.questionFacts.owing() != null) {
                             ask.addProperty("owing", GAME.questionFacts.owing());
                         }
-                        // What backing out of this question undoes (owner 2026-10-22).
+                        // What backing out of this question undoes (the owner's choice).
                         if (GAME.questionFacts.subject() != null) {
                             ask.add("about", GAME.cardNames.tidyAbout(GAME.questionFacts.subject()));
                         }
@@ -527,7 +526,7 @@ public final class WorkerMain {
                         if (GAME.questionFacts.looking() != null) {
                             ask.add("looking", GAME.questionFacts.looking());
                         }
-                        // Phase 9 W-07..W-10 -- how the tray lays the question out.
+                        // How the tray lays the question out.
                         if (GAME.questionFacts.arrange() != null) {
                             ask.add("arrange", GAME.questionFacts.arrange());
                         }
@@ -631,8 +630,7 @@ public final class WorkerMain {
                             // asked anything. A player thinking over a
                             // mulligan for three minutes is a player, not a
                             // hung start -- and counting it once failed a
-                            // real match mid-mulligan (CI, Delver spec,
-                            // 2026-10-20). Configurable for tests.
+                            // real match mid-mulligan (CI, Delver spec). Configurable for tests.
                             long budget = java.util.concurrent.TimeUnit.SECONDS.toNanos(
                                     Long.getLong("proxic.startBudgetSeconds", 120L));
                             long last = System.nanoTime();
@@ -862,7 +860,7 @@ public final class WorkerMain {
     /**
      * The game this worker is running, if any.
      *
-     * One per process, because Phase 0A chose one JVM per match and
+     * One per process, because a match has a JVM of its own and
      * nothing here should quietly make that untrue.
      */
     private static GameHost GAME;
@@ -910,7 +908,7 @@ public final class WorkerMain {
     /**
      * Write one frame.
      *
-     * SYNCHRONIZED since Phase 6: the game runs on its own thread
+     * SYNCHRONIZED: the game runs on its own thread
      * and publishes DECISION_REQUEST from inside Forge's blocked
      * call, while the main thread answers commands. Two unguarded
      * writers on one stdout interleave, and half a JSON object

@@ -35,8 +35,8 @@ needs to play each moment, never inferred:
               beside them, Bob's Savannah Lions); Bob's Wrath of God: both
               seats were told survived {Bears, "umbra", by the Umbra}, those
               Bears still there (the others and the Lions gone), the Umbra ->
-              graveyard (destroyed); NO report window for either seat (owner
-              2026-11-18, spec 0101's rule: the shield on the table shows
+              graveyard (destroyed); NO report window for either seat (the
+              owner's choice: the shield on the table shows
               it) -- no report from the Umbra, with its picture, or saying
               it was "destroyed instead of" the Bears
   krenko      Krenko, Mob Boss doubling: an activation that makes
@@ -422,7 +422,7 @@ def extra(name, deck, deal, card, cast_main2=None):
         found[f"phase{seat}"] = first.get("phase")
         if not (first.get("phase") or "").startswith("COMBAT"):
             problems.append(f"seat {seat}: told when the extra combat begins: {first.get('phase')}")
-    return result(problems, f"{card}: an extra combat, told at its start to Bob only (Amendment 1), with the card",
+    return result(problems, f"{card}: an extra combat, told at its start to Bob only, with the card",
                   found)
 
 
@@ -524,7 +524,7 @@ def umbra():
                 and m["from"]["zone"] == "battlefield" and m["to"]["zone"] == "graveyard"]
         if not gone or gone[0].get("why") != "destroyed":
             problems.append(f"seat {seat}: the Umbra is destroyed, to the graveyard: {gone}")
-        # Owner 2026-11-18 (spec 0101's rule for every survive look): no umbra report window, either seat.
+        # The owner's choice, for every card shown surviving: no umbra report window, either seat.
         reports = [a for a in w.actions(seat) if "instead of" in (a.get("said") or "")
                    or a.get("source") == "Hyena Umbra"
                    or any(c.get("name") == "Hyena Umbra" for c in a.get("cards") or [])]

@@ -252,7 +252,7 @@ describe("the Deck Depot's cards and tokens", () => {
   });
 });
 
-/** A words box ten words tall (as spec 0227's tests measure): each word drawn is a tenth of it. */
+/** A words box ten words tall: each word drawn is a tenth of it. */
 function tenWordsTall() {
   const said = (el: Element) =>
     [...el.querySelectorAll(".bf-rules-line")].map((l) => l.textContent).join(" ");
@@ -267,7 +267,7 @@ function tenWordsTall() {
   });
 }
 
-describe("spec 0227's cut", () => {
+describe("the rules text's cut", () => {
   afterEach(() => vi.restoreAllMocks());
 
   it("a card in the grid keeps the words that fit and ends in …; the close-up keeps every word", () => {

@@ -33,9 +33,9 @@ import kotlin.test.Test
  *
  * Every number is the median of [REPEAT] replays of the whole game after
  * [WARM] warm-up replays, in microseconds per board; printed as
- * `BOARD-MEASURE` lines. Phase 11's own per-board figure ("Arena
- * Server CPU per board", about 1.9-2.2 ms) is the whole server's CPU in a
- * real game divided by boards; this isolates the part spec 0136 changes.
+ * `BOARD-MEASURE` lines. The other per-board figure ("Arena Server CPU per
+ * board", about 1.9-2.2 ms) is the whole server's CPU in a real game
+ * divided by boards; this isolates the pump thread's part.
  */
 @EnabledIfSystemProperty(named = "proxic.measure.boards", matches = ".+")
 class BoardMeasure {

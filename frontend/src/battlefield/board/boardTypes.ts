@@ -20,7 +20,7 @@ export interface BoardCard extends LayoutCard {
   art: string | null;
   /** Its art crop, for the art window; null to zoom into `art`. */
   crop?: string | null;
-  /** Spec 0220 / 0230 -- its rules text: drawn in the picture's place when it has none or it fails to load. */
+  /** Its rules text: drawn in the picture's place when it has none or it fails to load. */
   rulesText?: string | undefined;
   /** Its printed mana cost: the colour of its face when it has no picture. */
   manaCost?: string | null;
@@ -43,7 +43,7 @@ export interface BoardCard extends LayoutCard {
   counterFrom?: readonly { counter: string; added: number; from: string }[] | undefined;
   /** The damage it dies at by its power (Zilortha), and what is left to deal. */
   dies?: { at: number; left?: number } | undefined;
-  /** (Phase 9 W-19's) its power and toughness as printed. */
+  /** Its power and toughness as printed. */
   basePower?: number | undefined;
   baseToughness?: number | undefined;
   /**
@@ -163,7 +163,7 @@ export interface StackView {
   riseFrom?: string | null;
   /**
    * A trigger whose card lies in a graveyard or exile
-   * tile: the tile glows, the card rises and is shown (0074), and the trigger
+   * tile: the tile glows, the card rises and is shown, and the trigger
    * lifts off it -- after the card has landed there, when it went there now.
    */
   showFrom?: ShowFrom;
@@ -371,7 +371,7 @@ export interface BoardProps {
    * over (GameScreen.tsx stackUnder), or null when nothing is being cast.
    */
   castCover?: number | null;
-  /** (E0 0.3) the stack size the casting card is placed for (castingStackBox's `seen`). */
+  /** The stack size the casting card is placed for (castingStackBox's `seen`). */
   castCoverSeen?: number;
   /** The digits of the biggest "×N" among them (castingStackBox's `many`). */
   castCoverMany?: number;
@@ -425,7 +425,7 @@ export interface BoardProps {
    */
   stackPayLive?: boolean;
   /**
-   * (Decision 47 E7 b) the activated ability being paid for, by
+   * The owner's choice: the activated ability being paid for, by
    * its source card ("card:N"), with its name and what it does, as the payer
    * is told (the other player: its name): drawn as its own card at
    * the stack's next spot, also over a stack that is not empty, paid like a
@@ -534,17 +534,17 @@ export interface BoardProps {
    * tile, and the card peeks out of it.
    */
   piled?: ReadonlyMap<string, PiledCard>;
-  /** Spec 0100, item 9 / 0190 -- the stack entry whose targets wear the pointer now (pointed at, else the front). */
+  /** The stack entry whose targets wear the pointer now (pointed at, else the front). */
   onStackFocus?: (id: string | null) => void;
   /** The right-hand column's contents, drawn inside the rail. */
   rail?: ReactNode;
   /** The notices over the play area (turn flash, pause dim, table notices): LAYER.notices. */
   top?: ReactNode;
   /**
-   * (Standard 1, move 3) the game-state windows over the play
+   * The game-state windows over the play
    * area (the result banner, the pause window), placed as `top` is but at
    * LAYER.state with the away window: over the decision and report windows,
-   * under the gear, the chat and the close-ups. Replaces spec 0169's raised top layer.
+   * under the gear, the chat and the close-ups.
    */
   state?: ReactNode;
   /** Things drawn beside an object (the action pop-up), given where each

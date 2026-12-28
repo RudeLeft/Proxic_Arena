@@ -12,14 +12,14 @@ import kotlin.test.assertTrue
 
 /**
  * The admin and owner-only sentences the server
- * writes that need no database (docs/features/wording/0115-wording-table.md).
+ * writes that need no database.
  * The routes' sentences are in `admin/AdminWordsRoutesTest`; the
  * command line's in `auth/AdminToolTest`; the reset and email-settings
  * refusals in `auth/PasswordResetTest` and `auth/MailSettingsTest`.
  */
 class AdminWordsTest {
     @Test
-    fun `W3-024 a refused message never names the exception class`() {
+    fun `a refused message never names the exception class`() {
         val refused = jakarta.mail.MessagingException("552 message too big")
         assertEquals(
             "The email server refused the message. Check the settings and try again.",
@@ -33,7 +33,7 @@ class AdminWordsTest {
     }
 
     @Test
-    fun `W3-018 and W3-032 signing out says how many devices, in words`() {
+    fun `signing out says how many devices, in words`() {
         assertEquals("Signed Pat out of one device.", signedOutWords("Pat", 1))
         assertEquals("Signed Pat out of 3 devices.", signedOutWords("Pat", 3))
         assertEquals("Signed Pat out of 12 devices.", signedOutWords("Pat", 12))
@@ -41,7 +41,7 @@ class AdminWordsTest {
     }
 
     @Test
-    fun `W3-034 a report's README says its status in lower-case words`() {
+    fun `a report's README says its status in lower-case words`() {
         fun readme(status: String) =
             ReportReadme.of(
                 ReportDetail(

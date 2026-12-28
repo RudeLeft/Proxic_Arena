@@ -1,8 +1,8 @@
-# A release goes to Unraid. Spec 0146, "Releases only" (owner 2026-12-04).
+# A release goes to Unraid, and only a release does (the owner's choice).
 #
-# Unraid's Compose stack pulls ghcr.io/rudeleft/proxic_arena:latest. Until
-# spec 0146 every green push to main moved :latest, so "Check for Updates"
-# offered work in progress. Now ci.yml's last job moves :main and :<sha>,
+# Unraid's Compose stack pulls ghcr.io/rudeleft/proxic_arena:latest. If every
+# green push to main moved :latest, "Check for Updates" would offer work in
+# progress. So ci.yml's last job moves :main and :<sha>,
 # and THIS moves :latest (and :<version>) when a release is published --
 # scripts/upkeep/release.py, with the owner's OK, which refuses any commit without
 # a full green CI run. Nothing is built: the release's commit's :<sha>,

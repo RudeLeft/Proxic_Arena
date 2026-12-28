@@ -33,14 +33,14 @@ import kotlin.test.assertTrue
  * A session check never holds the thread that asked (AuthGates
  * `authenticateOffLoop`).
  *
- * Found on spec 0119's slow-link test (RUN 2026-11-27, stack B): a WebSocket's
- * handler runs on its connection's Netty event loop, which other connections
- * share. Its session check (a query and an UPDATE, so a commit) ran on that
- * thread, so while the database was slow -- commits of 1-5 s in WALSync,
- * waits of 10 s for a pool connection -- a live game on the same loop got no
- * messages and no beats, and its page gave up on the silence (4001) and came
- * back. Here the "event loop" is one thread with a beat of its own on it, and
- * the database is made slow by holding the session's row.
+ * Found on a slow-link test: a WebSocket's handler runs on its connection's
+ * Netty event loop, which other connections share. If its session check (a
+ * query and an UPDATE, so a commit) runs on that thread, then while the
+ * database is slow -- commits of 1-5 s in WALSync, waits of 10 s for a pool
+ * connection -- a live game on the same loop gets no messages and no beats,
+ * and its page gives up on the silence (4001) and comes back. Here the "event
+ * loop" is one thread with a beat of its own on it, and the database is made
+ * slow by holding the session's row.
  */
 class SessionsOffLoopTest {
     private var container: FreshDatabase? = null

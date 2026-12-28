@@ -142,7 +142,7 @@ export function playLeavingTabs(update: TableUpdate, { leaving }: { leaving: Gho
   const { before, tabs, chains, centre, arriving, now, survive, departures, where, g, moments } =
     update;
 
-  // A-17: a tab that moved to another host (Equipment re-equipped) is
+  // A tab that moved to another host (Equipment re-equipped) is
   // chained across; one whose card left the table (an Aura with its
   // creature) goes as any permanent leaving does, from its tab.
   const umbrasGoing: { id: string; was: Tab; host: string }[] = [];

@@ -1,9 +1,8 @@
 /* Cards and players you can choose, have chosen, or pay with. */
 
 /* The board's own marks for choosable, selected and unpayable cards.
-   Amendment 13 (item 5, owner's option A) -- a card you can play or choose
-   breathes: a soft gold glow that slowly brightens and fades, in place of
-   the dashed outline and the CHOOSE tag. */
+   The owner's choice: a card you can play or choose breathes: a soft gold glow
+   that slowly brightens and fades (no dashed outline, no CHOOSE tag). */
 /* The same breath, cheaper. It was the card's own
    box-shadow, animated, so every marked card was repainted on every frame.
    Now the card keeps the breath's still part (its drop shadow; the breath
@@ -22,8 +21,8 @@
   animation: none;
 }
 /* A flyer you can choose hovers too (CI 2026-11-03, match-board-motion):
-   spec 0108, its wrapper bobs (battlefield.css `.bf-flight`), whatever the
-   card's own state. */
+   its wrapper bobs (battlefield.css `.bf-flight`), whatever the card's own
+   state. */
 @media (prefers-reduced-motion: no-preference) {
   .bf-card.bf-choosable.bf-breathes,
   .bf-tag.bf-choosable.bf-breathes,
@@ -56,7 +55,7 @@
   height: var(--card-h);
   border-radius: var(--radius-4);
 }
-/* A flyer's glow hovers with it: spec 0108, inside its wrapper (`.bf-flight`). */
+/* A flyer's glow hovers with it, inside its wrapper (`.bf-flight`). */
 .bf-breath::before,
 .bf-breath::after,
 .gs-ztray-card.gs-nameable::before,
@@ -105,14 +104,13 @@
     opacity: 1;
   }
 }
-/* The owner's choice (A's pace, B's breathing): the other
-   player's life shield you can choose: no box, a gold glow in the shield's
-   own shape, about twice as bright at its peak as a card's bright half, a
-   breath every 1.8 s, and the shield swelling about 8% and back. Spec 0090's
-   rule: each glow is the shield's picture with a still drop shadow, under
-   the shield; only opacity and transform animate (composited, never
-   repainted). The scale is round the shield's centre, so the number stays
-   centred and the plate does not move. */
+/* The owner's choice: the other player's life shield you can choose: no box, a
+   gold glow in the shield's own shape, about twice as bright at its peak as a
+   card's bright half, a breath every 1.8 s, and the shield swelling about 8%
+   and back. Each glow is the shield's picture with a still drop shadow, under
+   the shield; only opacity and transform animate (composited, never repainted).
+   The scale is round the shield's centre, so the number stays centred and the
+   plate does not move. */
 .gs-life.gs-choosable:not(.gs-targeted)::before,
 .gs-life.gs-choosable:not(.gs-targeted)::after {
   content: "";
@@ -123,7 +121,7 @@
   transform-origin: 50% 50%;
   pointer-events: none;
   /* Longhands, not a shorthand without a name: the CSS minifier turns that
-     into "animation: none" (spec 0130 step 8a). */
+     into "animation: none". */
   animation-duration: var(--t-1800);
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
@@ -366,7 +364,7 @@
     animation: none;
   }
 }
-/* (owner 2026-11-11, look "C · Corner sign") a
+/* (look "C · Corner sign") a
    card picked to pay a cost, not yet paid: a small round sign on its
    top-right corner, half over the felt (PaySign.tsx: the canvas's icons and
    colours), and a thin outline in the same colour. No words. A card picked
@@ -439,14 +437,14 @@
   width: 64%;
   height: 64%;
 }
-/* (Decision 36 "a: gold gem") the
-   one "chosen" mark: a gold edge on the card and a faceted gold gem with its
-   number in the card-title lettering, popping in with a small burst of
-   golden light. Spec 0258 item 13 (Decision 125): on the picture, at its
-   right, between the target pointer and the attack seal above and the left
-   column, middle strip and mana symbol around it (SigilParts GEM_LEFT,
-   GEM_TOP, GEM_SIZE), never over the name. On a hand card it sits in the middle (each card hides the right of
-   the one before it, and the left holds the pay sign). PickGem.tsx draws it. */
+/* The owner's choice: the one "chosen" mark: a gold edge on the card and a
+   faceted gold gem with its number in the card-title lettering, popping in with
+   a small burst of golden light. On the picture, at its right, between the
+   target pointer and the attack seal above and the left column, middle strip
+   and mana symbol around it (SigilParts GEM_LEFT, GEM_TOP, GEM_SIZE), never
+   over the name. On a hand card it sits in the middle (each card hides the
+   right of the one before it, and the left holds the pay sign). PickGem.tsx
+   draws it. */
 .bf-card.bf-gem-chosen,
 .bf-card.bf-choosable.bf-gem-chosen {
   animation: none;

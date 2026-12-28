@@ -2,15 +2,15 @@
  * History sent once.
  *
  * A board's history lists (`payments` and `rolls`: "the last N" as the
- * worker keeps them; `notices` too until 2026-12-07, always empty since
- * spec 0124 and an ordinary field now) are no longer sent whole on every board. The
+ * worker keeps them) are not sent whole on every board (`notices`, always
+ * empty, is no history list but an ordinary field). The
  * server remembers, per connection, the lists this page holds and sends
  * only the entries the page lacks, with `kept` saying how many of its own
  * the page keeps: `{ "payments": 23 }` = "keep the last 23 of your
  * payments, then add this board's" (server `BoardHistory.kt`).
  *
  * `withHistory` rebuilds the whole board before anything reads it, so every
- * part of the page sees the board the worker made, exactly as before. A
+ * part of the page sees the board the worker made. A
  * board without `kept` (a connection's first board, an older server, a test
  * or the jumps check feeding whole boards) carries its lists whole.
  */

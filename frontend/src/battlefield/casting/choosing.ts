@@ -1,20 +1,19 @@
 // The owner's choice: the
 // choosing look and the click / Done rules, in one place.
 //
-//   Decision 36  One choosing look: soft gold glow = you can choose it (the
+//   The look     One choosing look: soft gold glow = you can choose it (the
 //                board's breath, unchanged); chosen = a gold edge and a faceted
 //                GOLD GEM with its number (1, 2, 3 in the order chosen), and
 //                "1 of 2" in the window. A second click on a chosen card takes
 //                it back wherever the game holds the pick (costs, the cards a
-//                window picks several of, discards); targets and tapped lands
-//                are a later step.
-//   Decision 37  One pick needed: the click answers. Several or "up to": a gold
+//                window picks several of, discards, targets, tapped lands).
+//   The answer   One pick needed: the click answers. Several or "up to": a gold
 //                Done with the count, never sent at the count by itself (the
 //                game asks for Done, "picks:done" / a cost's "cost:done"). One
 //                "no": a "may" trigger's decline in its window, otherwise
 //                Cancel on the act button only where backing out is legal (a
 //                trigger that must happen has none: the game sends no cancel).
-//   Decision 39  The waiting player sees the card ringed; the picks
+//   The waiter   The waiting player sees the card ringed; the picks
 //                travel only on the question, which only the asker is sent, so
 //                the gems are drawn from the question alone and never on their
 //                screen.
@@ -222,8 +221,6 @@ export function mustChoose(decision: Decision): boolean {
   return decision.mandatory || cancelsCast(decision);
 }
 
-// Spec 0176 (the rest of it; the owner's choice).
-
 /**
  * The owner's choice: a second click on a chosen target takes it back: the game's
  * take-back answer for the first of [ids] (a pile's cards) that is a chosen
@@ -275,7 +272,7 @@ export function targetTray(
   return { cards: [...cards], scroll: held.scroll };
 }
 
-/** W-01 -- all but a few choices are on the table: a bubble asks, and the table is the answer. */
+/** All but a few choices are on the table: a bubble asks, and the table is the answer. */
 export function onTheTable(question: Pick<Question, "listed" | "onBoard">): boolean {
   return question.listed.length <= 3 && question.onBoard.size > 0;
 }
@@ -297,12 +294,11 @@ export function isWrongClick(
 }
 
 /**
- * The owner's choice: the game's reason at the card; spec 0189 --
- * when the game gave none, the words for whose move it is: the other
- * player's ([theirMove]: nothing is asked of you, the waiting line says
- * "Bob's move") "Wait for your turn to act", your own "This card can't do
- * anything right now". The one source of the words for the wrong-click note
- * and the nothing-to-do note (NothingNote).
+ * The owner's choice: the game's reason at the card; when the game gave none,
+ * the words for whose move it is: the other player's ([theirMove]: nothing is
+ * asked of you, the waiting line says "Bob's move") "Wait for your turn to
+ * act", your own "This card can't do anything right now". The one source of the
+ * words for the wrong-click note and the nothing-to-do note (NothingNote).
  */
 export function nothingWords(
   decision: Decision | null | undefined,

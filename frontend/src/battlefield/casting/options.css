@@ -195,7 +195,7 @@
    something: the play is the main choice, gold like a main button; the
    one that discards the card is red-tinted and says what is lost. */
 .gs-option.gs-ab-use {
-  /* No cost column: the words take the whole width (2026-11-06: in the
+  /* No cost column: the words take the whole width (in the
      ability grid's 52px cost column they wrapped one word a line). */
   grid-template-columns: 1fr;
 }

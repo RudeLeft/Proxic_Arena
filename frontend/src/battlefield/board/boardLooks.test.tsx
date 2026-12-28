@@ -4,8 +4,8 @@
 // the real Board, handed the boards the page makes from the worker's
 // snapshots (readBoard.ts, then fromSnapshot).
 //
-// F-0266-5  the X coin stays on the stack card, 8 px clear of the side column.
-// F-0266-9  a table card with no picture: its name on its colour, its marks, no small words.
+// the X coin stays on the stack card, 8 px clear of the side column.
+// a table card with no picture: its name on its colour, its marks, no small words.
 
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -136,7 +136,7 @@ function placed(slot: HTMLElement) {
   return { x: Number(m[1]), y: Number(m[2]), scale: Number(m[3]) };
 }
 
-describe("F-0266-5 · the X coin stays on the card, 8 px clear of the side column", () => {
+describe("the X coin stays on the card, 8 px clear of the side column", () => {
   for (const at of [
     { width: 1920, height: 1080 },
     { width: 2560, height: 1440 },
@@ -169,7 +169,7 @@ describe("F-0266-5 · the X coin stays on the card, 8 px clear of the side colum
   }
 });
 
-describe("F-0266-9 · a table card with no picture: its name on its colour, its marks, no small words", () => {
+describe("a table card with no picture: its name on its colour, its marks, no small words", () => {
   const permanent = (id: string, seat: number, name: string, extra: Record<string, unknown>) => ({
     id,
     seat,

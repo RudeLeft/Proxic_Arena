@@ -45,9 +45,9 @@ import kotlin.test.assertTrue
 import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 
 /**
- * Spec 0155 through the real server (TEST-010): opening a room through the
- * room route makes its channel and every lobby page is told (VOICE), closing
- * it takes the table off every page; and with Discord not answering at all, opening and
+ * Discord's table channels, through the real server (TEST-010): opening a room through
+ * the room route makes its channel and every lobby page is told (VOICE), closing it
+ * takes the table off every page; and with Discord not answering at all, opening and
  * closing rooms takes no longer than without it.
  */
 class DiscordLobbyTest {

@@ -1,7 +1,6 @@
-# The sticker deck (spec 0218)
+# The sticker deck
 
-The deck both seats bring to `frontend/e2e/match-stickers.spec.ts` (Phase 12 Decision 92,
-`docs/features/0218-stickers.md`): a card that uses stickers, so Arena gives the deck ten
+The deck both seats bring to `frontend/e2e/match-stickers.spec.ts`: a card that uses stickers, so Arena gives the deck ten
 sticker sheets at random and the game deals three of them.
 
 ```text

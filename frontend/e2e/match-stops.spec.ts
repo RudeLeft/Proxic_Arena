@@ -1,5 +1,4 @@
-// Priority stops, in the browser (was PHASE_07 §7.53)
-// .
+// Priority stops, in the browser.
 //
 // One rule for every player, nothing to set: the game passes for a player
 // wherever nothing can matter -- nobody is asked in an upkeep, a draw step
@@ -30,8 +29,8 @@ const pkg = existsSync(realExport) ? realExport : existsSync(ciFixture) ? ciFixt
 const turnOf = async (page: Page) =>
   Number((await page.locator(".gs-turn-value").allTextContents())[0] ?? 0);
 // The step the game is in -- not the highlight, which walks through the
-// steps passed (owner 2026-10-22) and so can still read "Cleanup" while the
-// game asks in the next turn's Main 1 (CI, 2026-10-22).
+// steps passed and so can still read "Cleanup" while the
+// game asks in the next turn's Main 1 (CI).
 
 test("with the one stops rule, turns flow to the main phases and nobody is asked at an empty step", async ({
   browser,
@@ -152,10 +151,10 @@ test("with the one stops rule, turns flow to the main phases and nobody is asked
     expect(await turnOf(host), "the game did not flow to turn 6").toBeGreaterThanOrEqual(6);
     const quiet = askedAt.filter((step) => ["Upkeep", "Draw", "Cleanup"].includes(step));
     expect(quiet, `asked at empty steps: ${askedAt.join(", ")}`).toEqual([]);
-    expect(skipSeen, "Skip to end of turn is gone (spec 0035)").toBe(0);
+    expect(skipSeen, "Skip to end of turn is gone").toBe(0);
 
-    // The game menu offers Concede and Abandon, no stop options
-    // (spec 0103 added the Bigger text switch above them).
+    // The game menu offers Concede and Abandon, no stop options (the Bigger
+    // text switch stands above them).
     const menu = matchPanel(host);
     await gameMenu(menu).click();
     const items = menu.locator(".gs-dock-menu .gs-dock-item-name");

@@ -1,6 +1,6 @@
 # The Next label test deck
 
-A legal 60-card Open Format deck for spec 0256's real-click game.
+A legal 60-card Open Format deck for a real-click game.
 
 ```text
 Next Label Test Deck.txt   20 Island, 12 Swamp

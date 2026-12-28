@@ -1,27 +1,26 @@
-// Reports and comfort, in a real game -- spec 0103, AGENTS TEST-012.
+// Reports and comfort, in a real game (AGENTS TEST-012).
 //
 // 1. The guest cracks Flooded Strand (an Island comes out). On the host's
 //    page the report window offers its replay: the host REALLY presses R
 //    (the pointer over the table), and the move plays again on a layer over
 //    the table, at half speed, then the live table is back, unchanged; then
-//    the host REALLY clicks the window's medallion and it plays again
-//    (item 3). The guest's plate says a permanent of theirs left (item 5).
+//    the host REALLY clicks the window's medallion and it plays again. The
+//    guest's plate says a permanent of theirs left.
 // 2. The host casts Brainstorm and REALLY chooses what to put back and in
 //    which order: Consider to be drawn first, then Swamp. The host REALLY
 //    points at its Library tile: the two slide out, numbered (1 Consider, 2
 //    Swamp). The guest's page has no such cards anywhere in its DOM, before
-//    or while pointing at the host's Library tile (item 4, (5)).
-//    The host's plate counts its spell (item 5).
+//    or while pointing at the host's Library tile. The host's plate counts its
+//    spell.
 // 3. The host REALLY clicks the gear and the "Bigger text" switch: kept in
 //    the browser, the life total as large as before.
 //
-// 4. Items 1 and 2 as spec 0109 item 13 left them (owner 2026-11-20, canvas
-//    "13" A; the read-through removed): the guest's second fetch gathers the
-//    host's window, numbered 1 and 2. The host REALLY moves the pointer over
-//    the row, the top part and the picture: the table never dims (and
-//    nothing lights it unasked while the window waits). The host REALLY
-//    opens row 1 and REALLY clicks its picture: all but the guest's Island
-//    dims; a click on the picture again brings the table back.
+// 4. Several reports in one window (the owner's choice): the guest's second
+//    fetch gathers the host's window, numbered 1 and 2. The host REALLY moves
+//    the pointer over the row, the top part and the picture: the table never
+//    dims (and nothing lights it unasked while the window waits). The host
+//    REALLY opens row 1 and REALLY clicks its picture: all but the guest's
+//    Island dims; a click on the picture again brings the table back.
 //
 // Dealt, so every moment comes on the first game. The deck is
 // protocol/fixtures/reports-comfort-deck. CI builds it; locally:
@@ -340,8 +339,8 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
           const numbers = await page.locator(".gs-report-n").allTextContents();
           // The owner's choice: the column as the game
           // draws it: its box, the GAME CHAT tab's, every card on the table
-          // it covers now and what it covered at spec 0172's 340, no ×, no
-          // corner picture; a shot of the page.
+          // it covers now and what it covered at 340 px wide, no ×, no corner
+          // picture; a shot of the page.
           await page.mouse.move(960, 700);
           await motionOver(page);
           column0191 = await page.evaluate(() => {
@@ -376,7 +375,7 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
           console.log(`0191 column: ${JSON.stringify(column0191)}`);
           await page.screenshot({ path: join(SHOTS, "0191-game-two-reports.png") });
           // The pointer across the row, the top part and the picture (the
-          // flicker's path, canvas "13"), the window left alone between.
+          // flicker's path), the window left alone between.
           await page.mouse.move(0, 0);
           moment(`host points across the window (item 13: nothing dims)`);
           for (const part of [

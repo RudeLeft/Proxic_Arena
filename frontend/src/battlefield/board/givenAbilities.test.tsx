@@ -1,26 +1,26 @@
 // @vitest-environment jsdom
 
-// Spec 0182 (Phase 12 Standard 6 step (b); the owner's choice) -- given
-// abilities, the size on the card, counters as words, a battle's defense.
+// The owner's choice: given abilities, the size on the card, counters as
+// words, a battle's defense.
 //
-// where a given keyword came from, in its note: "From Rancor, while
-//           attached." "From Goblin King." -- or "Given by an effect." when
-//           the game named no card (never a guess).
-// a given sigil wears the plain "+" corner; a printed one does not;
-//           a keyword counter's keyword wears the counter dot instead.
-// pointing at a given sigil lights the card that gives it: the
-//           attachment's tab (Rancor), else the card itself (Goblin King);
-//           leaving puts it out. Nothing is lit for "given by an effect".
-// pointing at a tab lights everything it gives: the host's sigils
-//           and number that name it.
-// the size: only the size it has now, uncoloured; damage shows as
-//           the toughness taken down, in orange ("7/5" on a 7/7 with 2
-//           damage), gone when the damage is.
-// a rare counter kind: a plain counter picture (once its word).
-// a keyword counter shows once: on its keyword's sigil, not as a
-//           badge too.
-// a battle's defense is its bottom bar's number, not a badge.
-// `givenBy` as the page reads it: ids only of cards, nothing else.
+// - where a given keyword came from, in its note: "From Rancor, while
+//   attached." "From Goblin King." -- or "Given by an effect." when
+//   the game named no card (never a guess).
+// - a given sigil wears the plain "+" corner; a printed one does not;
+//   a keyword counter's keyword wears the counter dot instead.
+// - pointing at a given sigil lights the card that gives it: the
+//   attachment's tab (Rancor), else the card itself (Goblin King);
+//   leaving puts it out. Nothing is lit for "given by an effect".
+// - pointing at a tab lights everything it gives: the host's sigils
+//   and number that name it.
+// - the size: only the size it has now, uncoloured; damage shows as
+//   the toughness taken down, in orange ("7/5" on a 7/7 with 2
+//   damage), gone when the damage is.
+// - a rare counter kind: a plain counter picture (not its word).
+// - a keyword counter shows once: on its keyword's sigil, not as a
+//   badge too.
+// - a battle's defense is its bottom bar's number, not a badge.
+// - `givenBy` as the page reads it: ids only of cards, nothing else.
 
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

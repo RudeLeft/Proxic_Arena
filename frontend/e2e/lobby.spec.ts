@@ -1,5 +1,4 @@
-// Two players, one room AMENDMENTS 1–4, and the PHASE_07
-// Lobby through real clicks.
+// Two players, one room: the Lobby through real clicks.
 //
 // The part of the lobby that cannot be faked from one browser. Two
 // contexts are two cookie jars and two sockets, which is the only
@@ -32,10 +31,10 @@ import { expectOneLine } from "./oneLine";
 /**
  * Leave or close whatever room this user is in.
  *
- * §5.5 is one room at a time, so a run that left a room behind
- * would fail the NEXT run at "Open a room" — and it would fail
- * with ALREADY_IN_A_ROOM, which looks like a bug in the code
- * rather than in the fixture.
+ * A player is in one room at a time, so a run that left a room behind would
+ * fail the NEXT run at "Open a room" — and it would fail with
+ * ALREADY_IN_A_ROOM, which looks like a bug in the code rather than in the
+ * fixture.
  */
 async function leaveAnyRoom(page: Page) {
   const csrf = (await page.context().cookies()).find((c) => c.name === "proxicarena_csrf")?.value;
@@ -53,7 +52,7 @@ async function openLobby(page: Page) {
   // Signing in lands in the lobby already. Loading it again opened a
   // second lobby connection while the first was still on the server
   // (up to 45 s) -- a second "tab", in use, so the away test never
-  // went away on CI (its socket log showed both, 2026-10-24).
+  // went away on CI (its socket log showed both).
   if (new URL(page.url()).pathname !== "/play") await page.goto("/play");
   await expect(page.getByRole("heading", { name: "Players" })).toBeVisible();
   // The heading renders before the lobby socket is open; the header's
@@ -195,7 +194,7 @@ test("a chat line reaches the other player", async ({ browser }) => {
 test("chat: the time by the name, your own lines, emoji, reactions and New, and no lobby news", async ({
   browser,
 }) => {
-  // Spec 0007, C1-C7, between two real players.
+  // Between two real players.
   await twoPlayers(browser, async (one, two) => {
     const stamp = Date.now();
     const message = (page: Page, text: string) =>
@@ -230,7 +229,7 @@ test("chat: the time by the name, your own lines, emoji, reactions and New, and 
     await laugh(two).click();
     await expect(laugh(one)).toHaveCount(0);
 
-    // C5 -- no lobby news in the chat (owner 2026-10-24): opening a room says nothing there.
+    // C5 -- no lobby news in the chat: opening a room says nothing there.
     await openRoom(one, `C ${stamp}`);
     // The other player's room list has it, so any news would have come by now.
     await expect(two.getByText(`C ${stamp}`).first()).toBeVisible();
@@ -267,16 +266,15 @@ test("chat: the time by the name, your own lines, emoji, reactions and New, and 
 test("a player idle for 5 minutes shows away to the other, on the list, the seat and in chat", async ({
   browser,
 }) => {
-  // Spec 0009, A1-A3, between two real players. The guest's clock runs
-  // ahead instead of the test waiting 5 minutes.
-  // The guest's lobby socket, and what it said -- printed if this fails,
-  // so a failure on CI explains itself.
+  // Between two real players. The guest's clock runs ahead instead of the test
+  // waiting 5 minutes. Below: the guest's lobby socket, and what it said --
+  // printed if this fails, so a failure on CI explains itself.
   let socket: WebSocket | null = null;
   const said: string[] = [];
   const prepareGuest = async (context: import("@playwright/test").BrowserContext) => {
     // The fake clock goes in before the guest's page ever loads: put in
     // with a reload, the old page's connection could still be open on
-    // the server -- a second tab, in use, so never away (CI, 2026-10-24).
+    // the server -- a second tab, in use, so never away (CI).
     await context.clock.install();
     context.on("page", (page) =>
       page.on("websocket", (ws) => {
@@ -309,8 +307,8 @@ test("a player idle for 5 minutes shows away to the other, on the list, the seat
       await guest.mouse.move(5, 5);
       // Twenty seconds at a time, each waiting for the server's PONG, as a
       // tab in use beats. (One jump of 5 minutes is a tab waking from a
-      // freeze: since P11-E13 it asks again rather than reconnecting;
-      // hidden-tab.spec.ts covers that.)
+      // freeze: it asks again rather than reconnecting; hidden-tab.spec.ts
+      // covers that.)
       try {
         for (let step = 0; step < 17; step++) {
           const pong = socket!.waitForEvent("framereceived", {
@@ -368,7 +366,7 @@ test("an invitation can be declined; the host is told and the seat stays open", 
 test("Ask to join: the host declines, then accepts, and everybody sees the held seat", async ({
   browser,
 }) => {
-  // Spec 0016 R2, R3 and the decline pop-up both ways.
+  // The held seat, Ask to join, and the decline pop-up both ways.
   await twoPlayers(browser, async (host, guest) => {
     await openRoom(host, "Knock Knock");
     const card = roomCard(guest, "Knock Knock");
@@ -625,8 +623,8 @@ test("Open a room sits in the Open Rooms title row, on one line, and Enter opens
 });
 
 /**
- * §5.228 "Add Play/lobby entry" — the lobby must be REACHABLE, and
- * navigating by URL is what once hid that it was not, so this clicks.
+ * The lobby must be REACHABLE, and navigating by URL is what once hid that it
+ * was not, so this clicks.
  */
 test("a signed-in player can find the lobby by clicking", async ({ browser }) => {
   const context = await browser.newContext();
@@ -672,10 +670,9 @@ test("an anonymous visitor is sent to sign in rather than shown a broken lobby",
 test("every room is listed for everybody, with seats, no decks and no way in unasked", async ({
   browser,
 }) => {
-  // §7.64 amends Phase 5's "no directory of rooms": rooms are visible
-  // to every signed-in player, and a seat still needs an invitation
-  // (the owner's choice) -- or, spec 0016 R3, the host's yes to a
-  // request. The room list shows seats, never decks.
+  // The owner's choice: rooms are visible to every signed-in player, and a seat
+  // still needs an invitation -- or the host's yes to a request. The room list
+  // shows seats, never decks.
   await twoPlayers(browser, async (host, other) => {
     await openRoom(host, "Seen Not Entered");
 
@@ -705,10 +702,10 @@ test("every room is listed for everybody, with seats, no decks and no way in una
 test("the Hall of Champions has its own page, fits one screen, and the season leader's ring follows them", async ({
   page,
 }) => {
-  // Spec 0018, . Whatever games this database holds: the page
-  // shows the server's season by name, the lobby shows no trophies, the
-  // desktop page never scrolls, and the season leader's gold ring is on
-  // their picture in the Players list (or beside your chat line).
+  // Whatever games this database holds: the page shows the server's season by
+  // name, the lobby shows no trophies, the desktop page never scrolls, and the
+  // season leader's gold ring is on their picture in the Players list (or
+  // beside your chat line).
   await signIn(page);
   await openLobby(page);
   await expect(section(page, "This Season")).toHaveCount(0);
@@ -757,9 +754,8 @@ test("the Hall of Champions has its own page, fits one screen, and the season le
 });
 
 test("the Hall: Belt hero, podium with First centred and tallest, one screen", async ({ page }) => {
-  // Owner 2026-10-28, laid out again by spec 0134 (canvas 2). At
-  // each size: the two leaderboard buttons stand apart, no place's name is
-  // cut off, and the page fits one screen (owner H6). The podium reads
+  // The owner's choice. At each size: the two leaderboard buttons stand apart,
+  // no place's name is cut off, and the page fits one screen. The podium reads
   // Second, First, Third, Last, with First in the middle and its trophy the
   // tallest; the Belt is the wide gold panel. A loss is red, not pink.
   await signIn(page);
@@ -808,12 +804,11 @@ test("the Hall: Belt hero, podium with First centred and tallest, one screen", a
     expect(seen.fits, at).toBe(true);
     // The loss red is red56, its near twin #e5594e merged into it.
     if (seen.loss) expect(seen.loss, at).toBe("rgb(224, 90, 74)");
-    // A place's name is never cut whatever this database's names are:
-    // spec 0041 -- the longest a name may be (12), with a space and without,
-    // on ONE line, made smaller if need be (all-W names may still be cut:
-    // owner 2026-10-30); and a short one in the
-    // fallback face shown until the font loads (RudeLeft was cut at 1366 that
-    // way, 2026-10-29). The place keeps its height.
+    // A place's name is never cut whatever this database's names are -- the
+    // longest a name may be (12), with a space and without, on ONE line, made
+    // smaller if need be (all-W names may still be cut: the owner's choice);
+    // and a short one in the fallback face shown until the font loads (RudeLeft
+    // was once cut at 1366 that way). The place keeps its height.
     const long = await page.evaluate(async () => {
       const frame = () => new Promise((done) => requestAnimationFrame(() => done(null)));
       const place = document.querySelector(".pa-hp-place");
@@ -1003,7 +998,7 @@ test("the Hall, round two: four tier sections of 12, every badge on the leaderbo
 test("the leaderboard the whole width, five rows showing; the Records box below it, then the Badges", async ({
   page,
 }) => {
-  // F-0149 (browser), at the supported screen. The Hall this database holds,
+  // At the supported screen. The Hall this database holds,
   // with nine ranked rows (one with every badge, one with a very long deck
   // name), 18 records and a rival served in its place, so every part of the
   // spec has something to show whatever games were played.
@@ -1052,7 +1047,7 @@ test("the leaderboard the whole width, five rows showing; the Records box below 
   await page.goto("/hall");
   const list = page.getByTestId("hall-board-rows");
   await list.locator("tbody tr").nth(8).waitFor({ state: "attached" });
-  // (6) The standings by the season's number (spec 0142's, the server's).
+  // The standings by the season's number, the server's.
   await expect(page.getByRole("heading", { name: `Season ${season} Standings` })).toBeVisible();
 
   // The order, each the whole width: the leaderboard, the Records box, the Badges.
@@ -1208,8 +1203,8 @@ test("a 12-letter name and its away line fit the players column, which grows wit
           return {
             nameCut: name.scrollWidth > name.clientWidth,
             room,
-            // Owner 2026-11-21 (spec 0114 W2-023, C): a row with an Invite
-            // button keeps the short form; its longest is this.
+            // The owner's choice: a row with an Invite button keeps the short
+            // form; its longest is this.
             away: Math.ceil(ctx.measureText("Away 59 min · in the lobby").width),
             whereCut: where.scrollWidth > where.clientWidth,
           };

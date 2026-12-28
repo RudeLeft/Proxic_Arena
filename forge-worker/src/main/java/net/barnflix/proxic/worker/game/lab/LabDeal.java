@@ -24,24 +24,24 @@ import java.util.function.Function;
  * BEFORE the opening hand is drawn; everything else stays as Forge
  * shuffled it.
  *
- * Spec 0195 (the owner's choice) adds {@code battlefield}: cards
+ * {@code battlefield} names cards
  * put onto the battlefield before turn 1, as if they had always been there
  * (no enters-the-battlefield triggers, no summoning sickness), taken from
- * the library after the shuffle like the rest. A Gate 9 check needs a board
+ * the library after the shuffle like the rest. A check may need a board
  * that already holds, say, the creature an Aura goes on; playing it out
  * first costs turns and a shuffle. Placed by {@link GameHost}'s dealer
  * through Forge's public game actions (GameAction.moveTo with the trigger
  * handler's suppression, as Forge's own puzzle mode does); no Forge patch.
  *
- * Spec 0219 (the owner's choice) adds the game's random picks a Gate 9
- * check needs fixed: {@code contraptions} and {@code attractions}, the top of
+ * The deal also fixes the game's random picks a check
+ * needs: {@code contraptions} and {@code attractions}, the top of
  * the seat's Contraption and Attraction decks after Forge shuffled them (which
  * Contraption Wrench-Rigger assembles, which Attraction Step Right Up opens),
  * and {@code dice}, the game's next die results ({@link LabDice}).
  *
  * Two locks keep it out of real games. The worker accepts the field only
  * when it was started with {@link #FLAG}, which the server's command line
- * carries only with spec 0098's test switch on (PROXIC_TEST_DEALS=true;
+ * carries only with the test switch on (PROXIC_TEST_DEALS=true;
  * TestDeals.kt workerCommand builds it: java -jar jar res); and the
  * server builds START_GAME field by field (WorkerFrames.startGameFrame,
  * labDeal only from its own test-deal store), so nothing a player sends

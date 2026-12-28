@@ -124,7 +124,7 @@ describe("target window words", () => {
   });
 });
 
-// (canvas "5", "The hint fixed") the target
+// ("The hint fixed") the target
 // hint names the whole kind of thing to click, not the words up to the
 // first comma ("Choose a target non-Vampire." was screenshot 4's).
 const hint = (prompt: string, name: string | null = null) => targetWords(prompt, name)?.hint;

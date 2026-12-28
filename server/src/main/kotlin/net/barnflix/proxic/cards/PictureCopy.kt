@@ -14,7 +14,7 @@ import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
-// (P13-02; Decisions 140 Q3/Q4, 141 and 147) the picture copy.
+// The picture copy.
 //
 // One background job copies every printing of the live card list that has a
 // picture and none in the copy, or whose Scryfall picture address (with its
@@ -24,7 +24,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 // copies everything (the first fill); later runs copy what each new card list
 // brings (a top-up). A run starts when the server starts, after a new card
 // list, and on Resume. [downloads] printings are fetched at once and
-// [conversions] converted at once (measured on this PC, the spec's As built).
+// [conversions] converted at once (why these numbers: at [DOWNLOADS]).
 //
 // Stop is kept in the database and takes effect after the printings in hand;
 // Resume carries on at the next printing (a copied one is never fetched
@@ -134,7 +134,7 @@ class PictureCopy(
         face: Int,
     ): LookResult = runBlocking { firstLooks.opened(printingId, face) }
 
-    /** The Admin page's panel (Canvas 73 q3 A, Canvas 75 q4 A); first looks counted since [since]. */
+    /** The Admin page's panel; first looks counted since [since]. */
     fun view(since: Instant): PictureCopyView {
         val now = clock()
         val counts =
@@ -291,7 +291,7 @@ class PictureCopy(
         const val ADMIN = "ADMIN"
         const val DISK_FLOOR = "DISK_FLOOR"
 
-        /** Measured on this PC (spec 0270 As built): 8 downloads at once kept up with 2 conversions. */
+        /** Measured on the owner's PC: 8 downloads at once kept up with 2 conversions. */
         const val DOWNLOADS = 8
         const val CONVERSIONS = 2
 

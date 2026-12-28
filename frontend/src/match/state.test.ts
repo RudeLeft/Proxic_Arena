@@ -3,7 +3,7 @@
 // Every test here is about a moment where the page could show
 // something that is not true: a question that has been answered,
 // an answer that was refused, an empty game where a decision is
-// still pending. §6.112 is the standard they are all measured
+// still pending. One standard they are all measured
 // against — a disconnect, a refusal or a race must never result
 // in a player being passed for.
 
@@ -247,7 +247,7 @@ describe("a decision that cannot be refused", () => {
 
 // The board
 //
-// What the page is allowed to believe about game state. §6.42 is
+// What the page is allowed to believe about game state. One rule is
 // the one that matters: hidden information is removed before
 // serialisation, so these tests are about handling what arrives,
 // never about concealing it afterwards.
@@ -1058,7 +1058,7 @@ describe("ending the game for an away player", () => {
     expect(awayEndText(refused.awayEnd, "Pat")).toBe(
       "Pat is back, or hasn't been gone 10 minutes yet.",
     );
-    // The server's own setting, not a fixed 10 (owner 2026-11-04).
+    // The server's own setting, not a fixed 10 (the owner's choice).
     expect(awayEndText(refused.awayEnd, "Pat", 20)).toBe(
       "Pat is back, or hasn't been gone 20 minutes yet.",
     );

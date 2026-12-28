@@ -16,9 +16,9 @@ import java.util.Locale
 /** The parts every account email shares. */
 object EmailFrame {
     /**
-     * (Phase 12 Decision 101 S3c, S3d) the game's one date and time style, as the
-     * pages write it (`frontend/src/base/dates.ts`): month first, the weekday for a deadline, the
-     * 12-hour clock with no leading zero, "Thu, Dec 17 at 8:19 PM UTC".
+     * The game's one date and time style, as the pages write it (`frontend/src/base/dates.ts`):
+     * month first, the weekday for a deadline, the 12-hour clock with no leading zero, "Thu, Dec
+     * 17 at 8:19 PM UTC".
      */
     private val WHEN = DateTimeFormatter.ofPattern("EEE, MMM d 'at' h:mm a z", Locale.US)
 

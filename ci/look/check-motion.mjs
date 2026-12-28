@@ -75,10 +75,10 @@ export const PART_OF = [
  * more call in that function fails, so it is looked at.
  */
 export const ALLOW_CODE = [
-    ["CardBadges.tsx", "playGone", 1, "Board.tsx makes `goneMarks` only past its reducedMotion() guard (spec 0085)"],
-    ["CardBadges.tsx", "playBadges", 4, "Board.tsx makes `sizePlaying` only past its reducedMotion() guard (spec 0078)"],
-    ["SizeFigure.tsx", "runSizeLooks", 4, "Board.tsx makes `sizePlaying` only past its reducedMotion() guard (spec 0078)"],
-    ["CastingCard.tsx", "CastingCard", 1, "the step aside: its run is made with reducedMotion() (`still`), see-through and no slide (spec 0091)"],
+    ["CardBadges.tsx", "playGone", 1, "Board.tsx makes `goneMarks` only past its reducedMotion() guard"],
+    ["CardBadges.tsx", "playBadges", 4, "Board.tsx makes `sizePlaying` only past its reducedMotion() guard"],
+    ["SizeFigure.tsx", "runSizeLooks", 4, "Board.tsx makes `sizePlaying` only past its reducedMotion() guard"],
+    ["CastingCard.tsx", "CastingCard", 1, "the step aside: its run is made with reducedMotion() (`still`), see-through and no slide"],
     ["plateEnd.tsx", "EndEnter", 1, "the end's start is -1 with reduced motion (GameScreen `setEndStart(-1)`)"],
     ["plateEnd.tsx", "usePlateEnd", 1, "the end's start is -1 with reduced motion (GameScreen `setEndStart(-1)`)"],
     ["OpeningHand.tsx", "OpeningGhost", 2, "ghosts are made only past useWindowMotion's reducedMotion() guard"],
@@ -493,7 +493,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         const faults = checkRepo(at > 0 ? process.argv[at + 1] : here);
         for (const f of faults) console.error(`${f.file}:${f.line}: ${f.why}`);
         if (faults.length) {
-            console.error(`\ncheck-motion: ${faults.length} fault(s). Every movement on the game screen obeys reduced motion (spec 0238, AGENTS UI-018).`);
+            console.error(`\ncheck-motion: ${faults.length} fault(s). Every movement on the game screen obeys reduced motion (AGENTS UI-018).`);
             process.exit(1);
         }
         console.log("check-motion: every movement on the game screen obeys the reduced-motion setting");

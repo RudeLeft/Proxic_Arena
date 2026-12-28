@@ -1,11 +1,8 @@
 // @vitest-environment jsdom
 
-// (Decision 46 E3 A and its
-// red side answer) the readable pile:
-// the red edge, (since spec 0190 no arrows; nothing moves
-// on pointing), (each strip's words: gone with the strip),
-// what does not fit is counted (since spec 0245
-// on an arrow mark, and it rolls: gameChoices.test.tsx). The real-click
+// The owner's choice: the readable pile: the other player's red edge, no
+// arrows, nothing moving on pointing; what does not fit is counted on an
+// arrow mark, and it rolls (gameChoices.test.tsx). The real-click
 // game is `e2e/match-stack-read.spec.ts`.
 
 import { withLookTokens } from "../look/lookTokens";
@@ -47,7 +44,7 @@ afterEach(() => {
 });
 
 const s8 = combatScript(8);
-// Four items from both players, as on Canvas 11 v2: Bree's Counterspell at
+// Four items from both players: Bree's Counterspell at
 // your Shock, your Shock at Bree, Bree's Serra Angel trigger at you, Bree's
 // Shock at White Knight (card:202).
 const counter: StackView = {
@@ -115,10 +112,10 @@ describe("theirs red", () => {
   });
 });
 
-// Spec 0190 (the owner's choice) overturned 0181's "every item's arrow":
-// no stack card draws a beam or a stud; the focused item's targets wear the
+// The owner's choice: no stack card draws a beam or a stud; the focused
+// item's targets wear the
 // pointer (targetPointer.test.tsx). Pointing still moves nothing.
-describe("no item's arrow (0190); pointing moves nothing", () => {
+describe("no item's arrow; pointing moves nothing", () => {
   it("no arrow and no stud on any item; the front's target wears the pointer", () => {
     const c = render(board(pile)).container;
     expect(c.querySelectorAll('[data-line="target"]')).toHaveLength(0);

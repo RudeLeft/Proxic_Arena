@@ -107,7 +107,7 @@ class CardCheckerSilenceTest {
     }
 
     @Test
-    fun `0248 a deck import whose checker crashed is asked once more, and the deck comes in`() {
+    fun `a deck import whose checker crashed is asked once more, and the deck comes in`() {
         val cards = resolver("crash,words").resolve(deck)
 
         assertEquals(CardResolution.Status.RESOLVED, cards.single().status)
@@ -116,7 +116,7 @@ class CardCheckerSilenceTest {
     }
 
     @Test
-    fun `0248 a checker silent to the end of its time is not asked again`() {
+    fun `a checker silent to the end of its time is not asked again`() {
         val cards = resolver("hang,words").resolve(deck, timeoutSeconds = 2)
 
         assertEquals(CardResolution.Status.UNAVAILABLE, cards.single().status)

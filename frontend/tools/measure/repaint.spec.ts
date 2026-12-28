@@ -1,4 +1,4 @@
-// Phase 11's repaint measure and the busy board's. Not
+// The repaint measure and the busy board's. Not
 // part of the browser suite: run it through ci/speed/measure.mjs (three runs,
 // compared), against the local stack on :8080, with nothing else using the
 // shared test accounts:
@@ -7,8 +7,8 @@
 //   node ci/speed/measure.mjs repaint --grep "repaint:"  only the repaint rows
 //
 // 1. "repaint": the replayed table (bench.ts, as the redraw measure's), at
-//    10, 40 and 100 permanents a side, and the busy board (B2: 40 a side,
-//    16 of each side's creatures flying, past spec 0090's FLY_SYNC_AT). Per
+//    10, 40 and 100 permanents a side, and the busy board (40 a side,
+//    16 of each side's creatures flying, past FLY_SYNC_AT). Per
 //    moment, from the compositor's own account (repaint.ts): the area drawn
 //    again per update, the part of it outside the moment's target (the
 //    cards the update changed, before and after, with the piles they leave
@@ -53,7 +53,7 @@ const pkg = join(process.cwd(), "..", "Test Deck", "green-deck.zip");
 const CPUS = (process.env.PROXIC_MEASURE_CPU ?? "1,4").split(",").map(Number);
 /** Permanents a side the repaint moments run on. */
 const SIDES = [10, 40, 100];
-/** Flyers a side on the busy board (spec 0090's FLY_SYNC_AT is 12 on the whole table). */
+/** Flyers a side on the busy board (FLY_SYNC_AT is 12 on the whole table). */
 const FLYERS = 16;
 
 test.skip(({ browserName }) => browserName !== "chromium", "Chrome's DevTools protocol only");
@@ -135,7 +135,7 @@ test("repaint: what one update draws again, at 10, 40 and 100 a side, and the bu
     bench.send({ ...bigTable(bench.base, 40, FLYERS), hand: [] });
     await still(host);
     const cards = await tableSize(host);
-    // On the busy board only the flyers loop (spec 0090's flight).
+    // On the busy board only the flyers loop (their flight).
     expect(
       (await loops(host)).filter((n) => n !== "bf-fly" && n !== "bf-fly-shadow"),
       "busy board: looping while idle besides the flyers",

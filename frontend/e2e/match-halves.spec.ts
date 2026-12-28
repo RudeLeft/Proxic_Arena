@@ -1,10 +1,11 @@
-// Spec 0230 (the owner's choice), in a real game on the real server
-// (TEST-003, TEST-012). The deck carries its pictures as Deck Builder sends
-// them: Bonecrusher Giant, Fire // Ice (one picture, under "Fire"), Akki
-// Lavarunner and Blazing Firesinger -- none for Stomp, Ice, Tok-Tok or Seething
-// Song. Spec 0195's test deal gives the host Akki Lavarunner, ten Mountains and
-// two Islands on the battlefield, Bonecrusher Giant, Fire // Ice and Blazing
-// Firesinger in hand; the guest a Hill Giant. With real clicks the host:
+// A half without a picture of its own wears its whole card's (the owner's
+// choice), in a real game on the real server (TEST-003, TEST-012). The deck
+// carries its pictures as Deck Builder sends them: Bonecrusher Giant, Fire //
+// Ice (one picture, under "Fire"), Akki Lavarunner and Blazing Firesinger --
+// none for Stomp, Ice, Tok-Tok or Seething Song. The test deal gives the host
+// Akki Lavarunner, ten Mountains and two Islands on the battlefield,
+// Bonecrusher Giant, Fire // Ice and Blazing Firesinger in hand; the guest a
+// Hill Giant. With real clicks the host:
 //
 // 1. casts Stomp (Bonecrusher Giant's adventure) at the Hill Giant: the casting
 //    card while it is paid, and Stomp on the stack on both pages, wear
@@ -28,7 +29,7 @@
 // production sends it: a delta without the test switch's `whole` board), up to
 // step 5, and of those the bytes of every `rulesText`, printed as
 // "[0230 bytes]". PROXIC_0230_MEASURE=1 plays the same game with none of the
-// checks (for an image from before this spec).
+// checks (for an older image of the server).
 //
 // The deck: CI builds it; locally (PROXIC_HALVES_DECK may name another path):
 //
@@ -156,7 +157,7 @@ async function payWith(page: Page, names: RegExp[]): Promise<boolean> {
   return false;
 }
 
-test("0230: a card half wears its whole card's picture, a flipped card is upside down, words when a picture fails", async ({
+test("a card half wears its whole card's picture, a flipped card is upside down, words when a picture fails", async ({
   browser,
 }) => {
   test.skip(!existsSync(pkg), "no halves deck package (CI builds it)");
@@ -278,8 +279,8 @@ test("0230: a card half wears its whole card's picture, a flipped card is upside
         return now.length + Number(seen.host) + Number(seen.guest) >= 2;
       };
       await until(bothSeen, 8_000);
-      // The guest's first: its view of the host's cast turns over and glides on
-      // ; each shot once that card has landed on the stack.
+      // The guest's first: its view of the host's cast turns over and glides
+      // on; each shot once that card has landed on the stack.
       for (const who of (["guest", "host"] as const).filter((w) => now.includes(w))) {
         seen[who] = true;
         if (MEASURE) continue;

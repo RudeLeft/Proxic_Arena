@@ -1,4 +1,4 @@
-// A player's name on one line, whole (owner 2026-10-30).
+// A player's name on one line, whole.
 //
 // Display names are at most 12 characters, and every place a name shows
 // must show 12 in full. Where a place is narrower than the name at its

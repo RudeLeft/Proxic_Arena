@@ -1,4 +1,4 @@
-// The bounded game loop (the owner's choice).
+// The bounded game loop.
 //
 // About forty game specs play a real game until the moment they test comes,
 // inside a whole-game budget of 10-22 minutes. When the moment never came
@@ -24,14 +24,12 @@
 //   length, what was seen so far and the table, never later than stepMs.
 //
 // Each spec's stepMs is about three times the longest step measured in a real
-// game on a local stack (spec 0228's runs), and at least 90 s (match-loyalty's
-// bound); in a game that is not dealt, where the next moment may
-// wait on a random draw, at least half the budget and five minutes (a first
-// run with 3 min failed match-sacrifice, waiting on a second creature; another
-// had a 199 s step where its first run had 90 s). PROXIC_E2E_CPU
-// (ci/speed/ci-speed.mjs's slowed pages) stretches every bound by the same factor.
-// The longest step a run took is written to the test's annotations ("longest
-// step"), so the headroom is visible in any report. It never clicks anything:
+// game on a local stack, and at least 90 s (match-loyalty's bound); in a game that is not dealt,
+// where the next moment may wait on a random draw, at least half the budget and five minutes (a
+// first run with 3 min failed match-sacrifice, waiting on a second creature; another had a 199 s
+// step where its first run had 90 s). PROXIC_E2E_CPU (ci/speed/ci-speed.mjs's slowed pages)
+// stretches every bound by the same factor. The longest step a run took is written to the test's
+// annotations ("longest step"), so the headroom is visible in any report. It never clicks anything:
 // a passing run is unchanged.
 
 import { setTimeout as beat } from "node:timers/promises";

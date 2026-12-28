@@ -1,9 +1,7 @@
-// Admin → Server and Checks, the Discord box (owner,
-// by prompt, 2026-12-06: "Build the Admin box"; canvas
-// local/canvases/discord-admin-settings.html).
+// Admin → Server and Checks, the Discord box (the owner's choice).
 //
-// The bot's key, the server ID and the invite link (and, since spec 0156, the
-// app's Client Secret), pasted here instead of into the server's settings
+// The bot's key, the server ID, the invite link and the
+// app's Client Secret, pasted here instead of into the server's settings
 // file: Save switches Discord on (or over) within a few seconds, with no
 // terminal and no restart. The key and the secret go one way, as the email
 // password does: the page only ever learns that one is saved ("Saved ✓

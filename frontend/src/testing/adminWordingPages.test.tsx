@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 // The Admin page's words as the owner reads them on
-// the page (docs/features/wording/0115-wording-table.md): the page is
+// the page: the page is
 // rendered from what the Admin API answers and the words are read off it.
 // The plain functions are in adminWording.test.ts.
 
@@ -184,7 +184,7 @@ const menuItem = (name: string, words: string) =>
 const said = () => document.querySelector(".pa-admin-message")!.textContent;
 
 describe("the Admin page", () => {
-  it("W3-011, W3-012: the Manage menu's words", async () => {
+  it("the Manage menu's words", async () => {
     page("/admin");
     await settle();
     fireEvent.click(manage("RudeLeft"));
@@ -199,7 +199,7 @@ describe("the Admin page", () => {
     expect(screen.queryByText(/Revoke/)).toBeNull();
   });
 
-  it("W3-010: a reset's own sentence, never the server's detail glued in", async () => {
+  it("a reset's own sentence, never the server's detail glued in", async () => {
     page("/admin");
     await settle();
     fireEvent.click(manage("Pat"));
@@ -211,7 +211,7 @@ describe("the Admin page", () => {
     expect(said()).not.toContain("Reset email sent");
   });
 
-  it("W3-009, W3-035: Force close's sentence, and closes now", async () => {
+  it("Force close's sentence, and closes now", async () => {
     page("/admin?tab=rooms");
     await settle();
     const rooms = screen.getByRole("heading", { name: "Rooms" }).closest("section")!;
@@ -228,7 +228,7 @@ describe("the Admin page", () => {
     expect(said()).not.toContain("Closed.");
   });
 
-  it("W3-013, W3-022: a game with no players is Nobody, its stop in words", async () => {
+  it("a game with no players is Nobody, its stop in words", async () => {
     page("/admin?tab=games");
     await settle();
     const records = screen.getByRole("heading", { name: "Games" }).closest("section")!; // The section's name
@@ -238,10 +238,10 @@ describe("the Admin page", () => {
     expect(outcome.getAttribute("title")).toBe("WORKER_STOPPED");
   });
 
-  it("W3-014: made to wait, never throttled", async () => {
+  it("made to wait, never throttled", async () => {
     page("/admin?tab=sign-ins");
     await settle();
-    const signIns = screen.getByRole("heading", { name: "Sign-Ins" }).closest("section")!; // spec 0139
+    const signIns = screen.getByRole("heading", { name: "Sign-Ins" }).closest("section")!;
     expect(within(signIns).getByText("Made to wait")).toBeTruthy();
     expect(signIns.textContent).toContain("2 made to wait (too many tries)");
     expect(signIns.textContent?.toLowerCase()).not.toContain("throttled");

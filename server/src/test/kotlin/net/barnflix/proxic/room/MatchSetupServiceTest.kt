@@ -58,9 +58,9 @@ import kotlin.test.assertTrue
  * moves underneath it — and a real worker would add ~2.8 s and a
  * JVM to every one of them without testing a single rule harder.
  *
- * What covers the real preflight instead: MatchPreflightTest for
- * Proxic's half, and PHASE_02's CardResolver tests for Forge's
- * BUILD_DECK, which is the call this would be making.
+ * What covers the real preflight instead: MatchPreflightTest for Proxic's
+ * half, and CardResolverTest for Forge's BUILD_DECK, which is the call this
+ * would be making.
  */
 class MatchSetupServiceTest {
     private var container: FreshDatabase? = null
@@ -118,9 +118,9 @@ class MatchSetupServiceTest {
     /**
      * A room with two seated, decked, ready players.
      *
-     * Decks are inserted directly: Phase 2's import needs a real
-     * package and a Forge worker, and what this file needs is a
-     * deck id the owner may use.
+     * Decks are inserted directly: the real import needs a real package and
+     * a Forge worker, and what this file needs is a deck id the owner may
+     * use.
      */
     private fun readyRoom(): Room {
         val rooms = rooms()
@@ -219,8 +219,8 @@ class MatchSetupServiceTest {
         assertEquals(RoomStatus.OPEN, ok.room.status)
         assertTrue(ok.room.members.none { it.ready }, "readiness should reset")
 
-        // Deck selections remain: §5.117 allows it, and re-picking
-        // a deck you already picked is a cost with no benefit.
+        // Deck selections remain: re-picking a deck you already picked is a
+        // cost with no benefit.
         assertTrue(ok.room.members.all { it.selectedDeckId != null })
 
         assertNull(service.readySetup(room.roomId), "the setup should be invalidated")
@@ -242,7 +242,7 @@ class MatchSetupServiceTest {
 
     /**
      * A stranger preparing or cancelling is told the room does not
-     * exist, even with an out-of-date revision (owner 2026-11-04: the
+     * exist, even with an out-of-date revision (the
      * revision check answered 409 first, the host check 403).
      */
     @Test
@@ -510,8 +510,8 @@ class MatchSetupServiceTest {
      */
     @Test
     fun `leaving or being removed from a prepared room cancels it`() {
-        // Taken out for being away (spec 0054's sweep) is a removal too.
-        // So is unticking ready (owner 2026-11-04).
+        // Taken out for being away (the idle-room sweep) is a removal too.
+        // So is unticking ready (the owner's choice).
         for (how in listOf("leave", "remove", "away", "unready")) {
             val removed = how
             val room = readyRoom()
@@ -545,7 +545,7 @@ class MatchSetupServiceTest {
 
         assertNull(
             service.readySetup(room.roomId),
-            "a closed room must not leave a setup Phase 6 could launch",
+            "a closed room must not leave a setup that could launch",
         )
     }
 

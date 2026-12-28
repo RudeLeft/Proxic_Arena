@@ -1,7 +1,7 @@
 # The stolen-creature test decks
 
 Two legal 60-card Open Format decks that exist to put one player's
-creature under the other player's control (spec 0049):
+creature under the other player's control:
 
 ```text
 Treason Test Deck.txt   40 Mountain
@@ -19,9 +19,8 @@ The host plays the Treason deck, the guest the Goblin deck. The guest
 casts creatures; the host takes one. A creature's picture is in its
 OWNER's deck, and the Treason deck carries no creature pictures at all,
 so a stolen creature that wears a picture can only have found it in the
-guest's deck. Before spec 0049 it was looked for in the controller's
-(the thief's) and came out bare. The spent steal spell, in the host's
-graveyard, wears its picture too: graveyards had none before 0049.
+guest's deck. The spent steal spell, in the host's
+graveyard, wears its picture too.
 
 Used by `frontend/e2e/match-stolen-picture.spec.ts` (both decks;
 `match-watching.spec.ts` also uses the goblin deck); the worker-level

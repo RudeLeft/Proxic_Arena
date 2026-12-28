@@ -1,8 +1,8 @@
-// The speed test's Phase 10 moments, for /dev/bench
-// (?scene=<name>). Each scene is a board drawn first, then the boards the
-// game would send for the moment, each at its time; the page records frame
-// times over `ms` (the moment's length, with a margin) and the benchmark
-// spec holds them to a budget (benchBudgets.ts BUDGETS).
+// The speed test's animated moments, for /dev/bench (?scene=<name>). Each scene
+// is a board drawn first, then the boards the game would send for the moment,
+// each at its time; the page records frame times over `ms` (the moment's
+// length, with a margin) and the benchmark spec holds them to a budget
+// (benchBudgets.ts BUDGETS).
 //
 // Synthetic, like the rest of /dev/bench: nothing here is a game and
 // nothing reaches the server. The boards are drawn by the real Board; the
@@ -246,7 +246,7 @@ function combat(): BenchScene {
       },
       {
         // The regular step's board comes while the first strike still
-        // plays: the board plays its wave after the first (A-13).
+        // plays: the board plays its wave after the first.
         at: 400,
         board: table(afterRegular, {
           combat: null,

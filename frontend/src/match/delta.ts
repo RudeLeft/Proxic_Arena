@@ -12,12 +12,12 @@
  *          changed item whole, `drop` the keys of items gone, `order` every
  *          key in the new order when it is not "kept items as they were, then
  *          the new ones"
- *   kept, payments, rolls   P11-D3's history, unchanged (history.ts)
+ *   kept, payments, rolls   the history lists, sent once (history.ts)
  *   whole  TEST ONLY (PROXIC_TEST_DELTA_CHECK): the full board, to compare
  *
  * `applyDelta` rebuilds the board from the base the page holds. Every item,
  * list and value the delta does not name is the SAME object as in the base,
- * which P11-C2 builds on. The history lists come from the delta as sent, and
+ * so the page redraws only what changed. The history lists come from the delta as sent, and
  * `withHistory` (history.ts) finishes them, as for a MATCH_SNAPSHOT.
  *
  * The server's half (`deltaOf`, `DeltaStream`), for tools and tests, is in

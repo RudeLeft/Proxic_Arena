@@ -23,7 +23,7 @@ function board(
   } as unknown as Snapshot;
 }
 
-/** A creature on the battlefield, for spec 0034's words. */
+/** A creature on the battlefield, for the combat words. */
 const creature = (id: string, seat: number, power: number, more: object = {}) => ({
   id,
   seat,
@@ -178,7 +178,7 @@ describe("gameOverWords", () => {
     });
     expect(gameOverWords(lives(5, 5), 1, outcome(1, { concededSeat: 2 })).sub).toBe("Bob conceded");
     expect(gameOverWords(lives(5, 5), 1, outcome(2, { concededSeat: 1 })).sub).toBe("You conceded");
-    // Nothing to say why: the turn alone, never said twice (W-24).
+    // Nothing to say why: the turn alone, never said twice.
     expect(gameOverWords(lives(5, 5), 1, outcome(1)).sub).toBe("");
   });
 
@@ -230,7 +230,7 @@ describe("gameOverWords", () => {
     });
   });
 
-  it("a spectator is nobody's you (W-24)", () => {
+  it("a spectator is nobody's you", () => {
     expect(gameOverWords(lives(5, 0), -1, outcome(1))).toEqual({
       word: "Alice won",
       sub: "Bob's life fell to 0",
@@ -399,7 +399,7 @@ describe("waitingLine", () => {
     });
   });
 
-  it("before the first turn, says they are choosing their hand, and how many mulligans (W-15)", () => {
+  it("before the first turn, says they are choosing their hand, and how many mulligans", () => {
     const pregame = (mulligans: number) =>
       ({
         ...table(2),

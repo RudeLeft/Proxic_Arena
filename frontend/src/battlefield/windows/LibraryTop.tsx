@@ -1,11 +1,11 @@
-// (owner 2026-11-13, Q4 C, canvas "deep2-triggers-reports-1113") the top of a library, on its tile.
+// The owner's choice: the top of a library, on its tile.
 //
 // When the top card is public (Courser of Kruphix, Future Sight) or the
 // viewer may look at it or play it (Bolas's Citadel), the game sends it
 // (`libraryTop`). Each new top card rises out of the Library tile and shows
-// enlarged for a moment (0074's rise and show), then settles small on the
+// enlarged for a moment, then settles small on the
 // tile's right end, clear of the count. It glows when it may be played from
-// there, and a cast rises from it as from 0087's fan. A card only its owner
+// there, and a cast rises from it as from a pile's fan. A card only its owner
 // may look at is sent to the owner only: the other player sees nothing new.
 //
 // The canvas's C, in its own numbers (1920 x 1080 board pixels): the small
@@ -239,7 +239,7 @@ function LibraryTopView({
           data-choosable={choosable ? "true" : undefined}
           disabled={busy && choosable}
           onClick={() => onPick(card.id)}
-          // Spec 0265 item 5a (the owner's choice) -- its picture is clean; pointing names it.
+          // The owner's choice: its picture is clean; pointing names it.
           {...cardNoteAttrs({ name: card.name, seat: card.seat, line: `Top of ${whose} library` })}
         >
           <span

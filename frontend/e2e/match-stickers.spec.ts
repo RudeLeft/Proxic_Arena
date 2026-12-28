@@ -4,14 +4,14 @@
 // with a card that uses stickers, so Arena gives it ten sheets and the game deals three.
 //
 // 1. The host REALLY casts _____ Goblin and REALLY says yes to its "may" trigger.
-// 2. The sticker window (Q1 A): the three sheets as on paper, the name stickers glowing,
+// 2. The sticker window: the three sheets as on paper, the name stickers glowing,
 //    every other kind dimmed with its reason. Shot at 1920x1080 and at 3840x2160, all of
-//    it on screen at both. The other seat is not shown it, and sees no sheet anywhere (Q4 C).
+//    it on screen at both. The other seat is not shown it, and sees no sheet anywhere.
 // 3. The host REALLY clicks a name sticker: the Goblin's blank is filled (no position
 //    question), the word is drawn as a little sticker on its name bar on both pages, with
-//    the bone Stickers sigil (Q5 A).
+//    the bone Stickers sigil.
 // 4. The guest is told in the standard report window ("RudeLeft · _____ Goblin" over "Put a
-//    name sticker on _____ Goblin. It's now <word> Goblin."). The host is told nothing (Q6 A).
+//    name sticker on _____ Goblin. It's now <word> Goblin."). The host is told nothing.
 //
 // Every screen is shot (PROXIC_SHOTS, default test-results/seen/stickers). The deck: CI
 // builds it with scripts/decks/make-ci-deck.mjs "Test Deck/stickers-deck.zip"
@@ -78,7 +78,7 @@ test("stickers: _____ Goblin gets a name sticker from the sheets, and the other 
     await expect(gameRunning(host)).toBeVisible({
       timeout: 600_000,
     });
-    // Q4 C: no sheet anywhere on the table, either page.
+    // No sheet anywhere on the table, either page.
     for (const page of [host, guest])
       await expect(page.locator("[data-sticker-sheets]")).toHaveCount(0);
 

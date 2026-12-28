@@ -270,7 +270,7 @@ describe("the game ends: banner after the last hit; the shield breaks; the winne
     expect(shards).toHaveLength(3);
     // Each delay is counted from the end's start, so it is its moment less the
     // time that has passed since. That time is measured, not guessed: a fixed
-    // 30 ms allowance failed under a loaded full run (776.8 > 783, 2026-11-22).
+    // 30 ms allowance failed under a loaded full run (776.8 > 783).
     const passed = performance.now() - before + 1;
     for (const shard of shards) {
       const delay = Number(runsOn(shard)[0]?.options.delay);
@@ -306,7 +306,7 @@ describe("the game ends: banner after the last hit; the shield breaks; the winne
     expect(plate(c, 2).dataset.end).toBe("lost:poison");
     expect(plate(c, 2).querySelectorAll(".gs-life-shard")).toHaveLength(0);
     // The glow's delay is its moment less the time passed since the end began
-    // (measured: a fixed 30 ms failed under load, "392.52 > 408", 2026-11-20).
+    // (measured: a fixed 30 ms failed under load, "392.52 > 408").
     const glow = Number(
       runsOn(plate(c, 2).querySelector('[data-mark="poison"]')).at(-1)?.options.delay,
     );

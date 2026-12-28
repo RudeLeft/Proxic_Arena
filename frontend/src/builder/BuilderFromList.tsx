@@ -1,7 +1,7 @@
-// The From a list window (the owner's choice). From a list in Your decks opens it (Q1 C): the new deck's name, a big
-// box for the list, the live reading beside it (Q3 A), Upload a .txt file, and
-// Make the deck, which always makes a new deck (Q2 A). A .txt file dropped on
-// the box is read as Upload reads it (Q5 B). Each line that names no card is
+// The From a list window (the owner's choice). From a list in Your decks opens it: the new deck's name, a big
+// box for the list, the live reading beside it, Upload a .txt file, and
+// Make the deck, which always makes a new deck. A .txt file dropped on
+// the box is read as Upload reads it. Each line that names no card is
 // marked red on its line in the box, each swapped printing gold.
 
 import { useEffect, useRef, useState, type DragEvent } from "react";

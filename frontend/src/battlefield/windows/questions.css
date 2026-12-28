@@ -1,6 +1,6 @@
 /* The windows that ask: order, numbers, names, searches and lists. */
 
-/* Scry and surveil (W-08): the top row and the other. */
+/* Scry and surveil: the top row and the other. */
 .gs-win-rows,
 .gs-win-piles {
   display: flex;
@@ -62,7 +62,7 @@
 .gs-win-chip-btn:hover:not(:disabled) {
   border-color: var(--c-hover);
 }
-/* W-11 -- one number on a dial: large, with - and +. */
+/* One number on a dial: large, with - and +. */
 .gs-dial {
   display: flex;
   align-items: center;
@@ -93,7 +93,7 @@
 .gs-dial-over {
   color: var(--c-orange-71);
 }
-/* W-12 -- naming a card: the results, each with its cost
+/* Naming a card: the results, each with its cost
    and type; a card in an open zone that may be named breathes. */
 /* A refused name, in red, in the naming window. */
 .gs-name-refused {
@@ -133,7 +133,7 @@
   color: var(--c-grey-66);
 }
 /* Its breath is its ::before and ::after (above).
-   Amendment 1: a card you may cast from the pile viewer breathes the same. */
+   A card you may cast from the pile viewer breathes the same. */
 .gs-ztray-card.gs-nameable,
 .gs-ztray-card.gs-castable {
   cursor: pointer;
@@ -169,7 +169,7 @@
   color: var(--c-gold-line);
   text-align: center;
 }
-/* A search (W-09): search and filters above, the cards scroll. */
+/* A search: search and filters above, the cards scroll. */
 .gs-win-filters {
   display: flex;
   flex-wrap: wrap;
@@ -191,7 +191,7 @@
 .gs-ztray {
   scrollbar-gutter: stable both-edges;
 }
-/* PHASE_09 group 2 -- the everyday questions (W-01, W-02, W-03). */
+/* The everyday questions. */
 .gs-win-list {
   display: flex;
   flex-direction: column;

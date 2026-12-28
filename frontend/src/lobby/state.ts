@@ -1,4 +1,4 @@
-// The lobby, as DATA §5.66–§5.70, AMENDMENTS 1–4: what the page
+// The lobby, as DATA: what the page
 // holds of it, and what it holds before the server has said anything.
 //
 // UI-free on purpose, like status.ts and decks.ts. Everything that
@@ -198,7 +198,7 @@ export interface Notice {
 export interface MatchSeatView {
   userId: string;
   seatNumber: number;
-  /** §5.47 again: your own deck by name, nobody else's. */
+  /** Your own deck by name, nobody else's. */
   deckName: string | null;
 }
 

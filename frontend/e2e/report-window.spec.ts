@@ -1,7 +1,6 @@
-// The report window (the owner's choice: Canvas 19 B), in a
-// real browser at 1920x1080 on /dev/bench's reports scene (not a game; the
-// game's own column is the same RevealTray, read in
-// match-reports-comfort.spec.ts):
+// The report window (the owner's choice), in a real browser at 1920x1080 on
+// /dev/bench's reports scene (not a game; the game's own column is the same
+// RevealTray, read in match-reports-comfort.spec.ts):
 //
 // The column is 440 px wide; no report has a ×; a folded line has
 // no small picture; the sentences are 16 px in the text font (Inter),

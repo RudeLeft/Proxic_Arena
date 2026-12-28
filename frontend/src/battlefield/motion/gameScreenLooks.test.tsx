@@ -4,15 +4,15 @@
 // screen (its socket replaced, handed the worker's frames), read as a player
 // reads it (TEST-014).
 //
-// F-0266-1   List choices: the last row starts at the left.
-// F-0266-2   "Choose X" opens at 0.
-// F-0266-3   target windows say what and how many.
-// F-0266-6   the other player's arriving spell wears their red from the start.
-// F-0266-4   a modal spell's later target windows use their mode's words.
-// F-0266-7   Resolve and the Next label appear together.
-// F-0266-9   a table card with no picture: its name on its colour, its marks.
-// F-0266-10  the Next label names targets with whose, in their owner's colour.
-// F-0266-12  small pictures in windows show the whole name.
+// - List choices: the last row starts at the left.
+// - "Choose X" opens at 0.
+// - target windows say what and how many.
+// - the other player's arriving spell wears their red from the start.
+// - a modal spell's later target windows use their mode's words.
+// - Resolve and the Next label appear together.
+// - a table card with no picture: its name on its colour, its marks.
+// - the Next label names targets with whose, in their owner's colour.
+// - small pictures in windows show the whole name.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -195,7 +195,7 @@ function actOf(c: HTMLElement): HTMLElement {
   return boxes[0]!;
 }
 
-describe("F-0266-2 · Choose X opens at 0", () => {
+describe("Choose X opens at 0", () => {
   const values = Array.from({ length: 9 }, (_, i) => i);
   it("Fireball with nine lands: 0, the minus greyed, the button and the most you can pay", () => {
     const c = open();
@@ -247,7 +247,7 @@ const buttonsOf = (c: HTMLElement) =>
     gold: b.className.includes("gs-win-btn-main"),
   }));
 
-describe("F-0266-3 · target windows say what and how many", () => {
+describe("target windows say what and how many", () => {
   const bears = card("card:62", 2, "Grizzly Bears");
   const fireball = (chosen: string[]) => ({
     kind: "chooseTargetsFor",
@@ -349,7 +349,7 @@ describe("F-0266-3 · target windows say what and how many", () => {
   });
 });
 
-describe("F-0266-4 · a modal spell's every target window uses its mode's words", () => {
+describe("a modal spell's every target window uses its mode's words", () => {
   const bears = card("card:62", 2, "Grizzly Bears");
   const brutality = (prompt: string) => ({
     kind: "chooseTargetsFor",
@@ -379,7 +379,7 @@ describe("F-0266-4 · a modal spell's every target window uses its mode's words"
   });
 });
 
-describe("F-0266-7 · Resolve and the Next label appear together", () => {
+describe("Resolve and the Next label appear together", () => {
   it("Bob's Fireball still arriving: no Resolve and no label; on landing both, in one render", () => {
     const c = open();
     send();
@@ -397,7 +397,7 @@ describe("F-0266-7 · Resolve and the Next label appear together", () => {
   });
 });
 
-describe("F-0266-10 · the Next label names each target with whose it is, in its owner's colour", () => {
+describe("the Next label names each target with whose it is, in its owner's colour", () => {
   /** The label's target parts: each name's words and its colour. */
   const toned = (c: HTMLElement) =>
     [...nextLabel(c)!.querySelectorAll<HTMLElement>(".gs-next-at span[class^='bf-said']")].map(
@@ -484,7 +484,7 @@ const declared = (el: Element, prop: string) =>
     .map((r) => new RegExp(`(?:^|[;\\s])${prop}:\\s*([^;]+)`).exec(r.body)?.[1]?.trim())
     .filter(Boolean);
 
-describe("F-0266-1 · List choices: every row starts at the left, the last too", () => {
+describe("List choices: every row starts at the left, the last too", () => {
   it("seven cards' groups: the wrapped last row is not centred", () => {
     const c = open();
     const names = ["Bonesplitter", "Pacifism", "Grizzly Bears", "Shock", "Opt", "Duress", "Ponder"];
@@ -505,7 +505,7 @@ describe("F-0266-1 · List choices: every row starts at the left, the last too",
   });
 });
 
-describe("F-0266-6 · the other player's arriving spell wears their red from the start", () => {
+describe("the other player's arriving spell wears their red from the start", () => {
   const shock = (faceUp: boolean) =>
     card("card:61", 2, "Shock", {
       kind: "instant",
@@ -538,7 +538,7 @@ describe("F-0266-6 · the other player's arriving spell wears their red from the
       board({ stack: [entry("stack:61", "Shock", "spell", 2, { source: "card:61" })] });
       const arriving = c.querySelector<HTMLElement>(".gs-cast")!;
       expect(edgeOf(arriving)).toBe(edge);
-      // The stack card it lands on: the same colour (spec 0181's stack edge).
+      // The stack card it lands on: the same colour at its edge.
       const slot = c.querySelector<HTMLElement>('button[data-zone="stack"]')!;
       expect(slot.className).toContain(seat === 1 ? "bf-stack-theirs" : "bf-stack-mine");
     });

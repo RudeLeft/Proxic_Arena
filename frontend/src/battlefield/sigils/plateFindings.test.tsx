@@ -1,19 +1,18 @@
 // @vitest-environment jsdom
 
-// (Phase 12 Decision 95 S1-S4) the last Gate 2
-// findings on cards and plates:
+// Words and counts on cards and plates (the owner's choice):
 //
-// S1 A: a protection or hexproof sigil holds what it names -- a
+// A protection or hexproof sigil holds what it names -- a
 //           colour's mana symbol (hexproof from black holds black, as
 //           protection from red holds red), a claw for creatures, a gear for
 //           artifacts, a star for everything; anything else the plain picture.
-// S2 A: several regeneration shields are one sigil with the count
+// Several regeneration shields are one sigil with the count
 //           drawn on it, as prevent damage and a sprocket draw theirs.
-// S3 A: dungeons completed on the plate (plateRows.test.tsx).
-// S4 A: a card or token with no picture shows its rules text, with
-//           mana symbols, in the picture's place -- on the table (the real
-//           game screen), in the close-up and in a report's big card; a card
-//           with a picture is unchanged.
+// Dungeons completed on the plate (plateRows.test.tsx).
+// A card or token with no picture shows its rules text, with
+//           mana symbols, in the picture's place in the close-up and in a
+//           report's big card, and only its name on the table (the real game
+//           screen); a card with a picture is unchanged.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -267,8 +266,8 @@ const FOOD = {
 };
 
 describe("no picture: the card's words in the picture's place (S4 A)", () => {
-  // Spec 0266 item 9 (the owner's choice) replaced S4 A on the table: its name on its face, no
-  // small words (the close-up and the stack keep them).
+  // The owner's choice for the table: its name on its face, no small words (the close-up and
+  // the stack keep them).
   it("on the table: its name in the art window, not its words", () => {
     const c = open(1).container;
     send(state(1, { battlefield: [FOOD] }));

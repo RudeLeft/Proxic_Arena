@@ -83,7 +83,7 @@ export function asNamed(value: unknown): { userId: string; displayName: string }
   return userId && displayName ? { userId, displayName } : null;
 }
 
-/** A match message's result (MATCH, and spec 0067's MATCH_ENDED for spectators). */
+/** A match message's result (MATCH, and MATCH_ENDED for spectators). */
 export function asOutcome(message: Record<string, unknown>): MatchOutcome | null {
   const kind = asFilled(message["outcome"]);
   if (!kind) return null;

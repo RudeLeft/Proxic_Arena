@@ -5,13 +5,13 @@
 PROXIC_TEST_DEALS=true lets a browser test deal set cards (the server then
 starts the worker with --lab-deal and mounts POST /api/matches/test-deal).
 PROXIC_TEST_TIMING=true writes timing marks to the server's log and each
-match's worker log (P11-D0's timeline measure). PROXIC_TEST_DELTA_CHECK=true
-adds the whole board to every MATCH_DELTA for the page to compare (P11-D4's
-browser gate). PROXIC_TEST_MAIL_DIR=<folder> writes every email to that
+match's worker log (the timeline measure). PROXIC_TEST_DELTA_CHECK=true
+adds the whole board to every MATCH_DELTA for the page to compare (the
+browser's delta gate). PROXIC_TEST_MAIL_DIR=<folder> writes every email to that
 folder instead of sending it (the real-click run).
 PROXIC_TEST_DISCORD_URL=<a stand-in> points the Discord bot at a stand-in
 Discord. PROXIC_TEST_SCRYFALL_URL=<a stand-in> points the card
-list's check, and since spec 0279 the proxy sheet's pictures, at a stand-in
+list's check, and the proxy sheet's pictures, at a stand-in
 Scryfall. Each belongs only in the
 test overrides. This fails if the production compose files or the
 Dockerfile (the image's defaults) mention any of them at all -- not just

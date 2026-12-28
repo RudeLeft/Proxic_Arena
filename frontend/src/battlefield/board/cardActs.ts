@@ -68,7 +68,7 @@ export function cardActs({
     const isChosen = ids.some((one) => chosenTargets?.has(one));
     const isLit = ids.some((one) => lit?.has(one));
     const isPairPointed = pointedPair !== null && ids.includes(pointedPair);
-    // W-14: how many of these are selected for the attack or block.
+    // How many of these are selected for the attack or block.
     const marks = marked ? ids.filter((one) => marked.includes(one)).length : 0;
     const isPicked = ids.some((one) => picked?.has(one));
     const pay = ids.map((one) => payPicks?.get(one)).find((mark) => mark !== undefined);
@@ -85,8 +85,7 @@ export function cardActs({
       // The owner's choice: the pointer goes on it: a target of the
       // stack item in focus, or one you have chosen for your own spell.
       targeted: isTargeted || isChosen,
-      // Spec 0100, item 7 / 0190 -- in the other player's red (one
-      // you chose is yours: gold).
+      // In the other player's red (one you chose is yours: gold).
       theirs: isTargeted && !isChosen && focusTheirs,
       // Its share of divided damage, beside the pointer.
       share:
@@ -97,7 +96,7 @@ export function cardActs({
       // It breathes "you can pick this" (the soft layer,
       // Breath): choosable and not dimmed (a tab, always then). A card
       // picked to pay holds still, and one picked or marked -- except a
-      // flyer, whose hover and breath went on: as the CSS before 0090 had it.
+      // flyer, whose hover and breath go on.
       breathing: canChoose && !dim,
       still: marks > 0 || isPicked,
       data: {

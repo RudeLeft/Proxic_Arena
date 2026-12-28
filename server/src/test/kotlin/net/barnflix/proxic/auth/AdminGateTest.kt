@@ -40,11 +40,9 @@ import kotlin.test.assertTrue
 /**
  * The admin gate ("add admin-route helper").
  *
- * Tested against a route mounted here for the purpose, so the gate's
- * own shape is pinned apart from any one route. Phase 3 had no admin
- * HTTP surface at all; PHASE_07 §7.67's Admin API now stands on this
- * gate, and AdminApiTest proves every one of its routes refuses a
- * player.
+ * Tested against a route mounted here for the purpose, so the gate's own
+ * shape is pinned apart from any one route. The Admin API stands on this
+ * gate, and AdminApiTest proves every one of its routes refuses a player.
  *
  * Its own file because `io.ktor.server.routing.get` and
  * `io.ktor.client.request.get` cannot both be imported, and the rest

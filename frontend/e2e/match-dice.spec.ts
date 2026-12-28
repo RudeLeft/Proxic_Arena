@@ -205,8 +205,8 @@ test("dice tumble on the stack; the roll, sector, sprocket and crank windows say
       ),
     );
     const card = (await stackCard.boundingBox())!;
-    // Spec 0264 item 5h (B-04) -- in the game's 1080-tall units: the screen
-    // is drawn at height / 1080 on a bigger screen (uiScale.ts).
+    // In the game's 1080-tall units: the screen is drawn at height / 1080 on a
+    // bigger screen (uiScale.ts).
     const zoom = Math.max(1, guest.viewportSize()!.height / 1080);
     expect(
       Math.abs(dieBox.x + dieBox.width / 2 - card.x) / zoom,

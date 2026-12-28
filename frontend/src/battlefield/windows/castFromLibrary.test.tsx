@@ -191,7 +191,7 @@ describe("your card cast out of your library rises from your Library tile", () =
     expect(Math.hypot(at!.x - 1920 / 2, at!.y - 947 / 2)).toBeGreaterThan(300);
   });
 
-  it("the shown top card (Bolas's Citadel) still rises from the small card on the tile (0088)", () => {
+  it("the shown top card (Bolas's Citadel) still rises from the small card on the tile", () => {
     const c = open();
     const bolt = card("card:75", "Lightning Bolt", {
       kind: "other",

@@ -23,7 +23,7 @@ export interface ReportGame {
   matchId: string;
   opponent: string;
   turn: number;
-  /** "Your turn", "Pat's turn" or "the other player's turn" (spec 0114 W2-080). */
+  /** "Your turn", "Pat's turn" or "the other player's turn". */
   whose: string;
   /** "Main 1", "Combat"... */
   step: string;
@@ -73,15 +73,15 @@ const MATTERS = ["Nice to Have", "I'd Use It Every Game", "I'd Play More with It
 export const SCREEN_QUALITY = 0.92;
 
 /**
- * The largest picture a report takes, in bytes: 10 MB (owner 2026-12-06,
- * by prompt), the server's `Reports.MAX_PICTURE`. A bigger one chosen or
+ * The largest picture a report takes, in bytes: 10 MB (the owner's
+ * choice), the server's `Reports.MAX_PICTURE`. A bigger one chosen or
  * pasted is refused here, before anything is sent, in the server's words.
  */
 export const MAX_PICTURE_BYTES = 10_000_000;
 export const PICTURE_TOO_LARGE = "That picture is too large. Pictures can be up to 10 MB.";
 
 /**
- * Spec 0114 W2-080 -- whose turn, for a report's facts: "Your turn",
+ * Whose turn, for a report's facts: "Your turn",
  * "Sam's turn", or "the other player's turn" when the name is missing
  * (never "their's turn").
  */

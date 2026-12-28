@@ -15,7 +15,7 @@ const SHEETS = ["battlefield.css", "game.css"];
 describe("the sheets read the one list", () => {
   it("the list is imported once, and every name each sheet uses is in it", () => {
     const tokens = lookTokens();
-    // (fix 5) battlefield.css only, so its block ships once.
+    // battlefield.css only, so its block ships once.
     expect(sheet("battlefield.css")).toMatch(/@import "[./]+look\/look-tokens\.css";/);
     expect(sheet("game.css")).not.toMatch(/@import "[./]+look\/look-tokens\.css";/);
     for (const name of SHEETS) {
@@ -29,7 +29,8 @@ describe("the sheets read the one list", () => {
   it("one value, one name; a time is its own number of milliseconds", () => {
     const tokens = lookTokens();
     // Within a family -- its spacing, radius and border names may share a value
-    // (an 8px gap and an 8px corner are two meanings); spec 0223's own names never do.
+    // (an 8px gap and an 8px corner are two meanings); shadow, time and curve names
+    // never do.
     const values = [...tokens]
       .filter(([name]) => !/^--(?:space|radius|o|weight|lh|border)-/.test(name))
       .map(([, value]) => value);

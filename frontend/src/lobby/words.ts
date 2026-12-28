@@ -58,7 +58,7 @@ export function terminatedWords(
   return "The game was abandoned. Nobody won it, and the room is open again.";
 }
 
-/** Spec 0114 W2-156 — what the host hears when a request ended before they answered it. */
+/** What the host hears when a request ended before they answered it. */
 export const REQUEST_TAKEN_BACK = "The player took back their request to join.";
 
 /** Why your request to join ended, when that needs saying; null when it does not. */
@@ -106,7 +106,7 @@ export function closedBecause(reason: string | null): string {
       return "An administrator closed this room.";
     case "CLOSED_BY_HOST":
       return "The host closed the room.";
-    // Spec 0054 (it replaced the 24-hour EXPIRED, which nothing sends).
+    // The room's host was gone too long.
     case "HOST_AWAY":
       return "The host went offline, so the room closed.";
     case "AWAY":
@@ -131,7 +131,7 @@ export function closedBecause(reason: string | null): string {
 /** "30 minutes", "2 hours", "90 minutes". */
 export function idleWords(minutes: number): string {
   if (!Number.isFinite(minutes) || minutes <= 0) return "a while";
-  // Spec 0114 W2-031: counted as the word list says ("2 hours", "30 minutes").
+  // Counted as the word list says ("2 hours", "30 minutes").
   if (minutes % 60 === 0) return countWords(minutes / 60, "hour");
   return countWords(minutes, "minute");
 }

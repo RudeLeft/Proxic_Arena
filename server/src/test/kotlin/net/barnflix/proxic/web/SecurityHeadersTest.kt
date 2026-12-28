@@ -15,12 +15,12 @@ import kotlin.test.assertTrue
 /**
  * Security headers and CSP.
  *
- * The failure these guard against is quiet: a header that stops being
- * sent is invisible until something exploits its absence. So these
- * tests detect the headers going missing, and §3.100 asks for a
- * policy no stricter than the app can actually run under — so the
- * relaxations are asserted too, and a change that silently widens the
- * policy fails here rather than in production.
+ * The failure these guard against is quiet: a header that stops being sent
+ * is invisible until something exploits its absence. So these tests detect
+ * the headers going missing, and the policy must be no stricter than the
+ * app can actually run under — so the relaxations are asserted too, and a
+ * change that silently widens the policy fails here rather than in
+ * production.
  */
 class SecurityHeadersTest {
     private fun withStatic(dir: File): ServerConfig =
@@ -143,7 +143,7 @@ class SecurityHeadersTest {
      * The tunnel terminates TLS and owns HSTS. Sending our own HSTS
      * from behind it would either duplicate Cloudflare's or, worse,
      * contradict it — and an HSTS header served over the plain-HTTP
-     * LAN port (owner decision D2) is ignored anyway.
+     * LAN port (the owner's choice) is ignored anyway.
      */
     @Test
     fun `no HSTS is sent from behind the tunnel`() =

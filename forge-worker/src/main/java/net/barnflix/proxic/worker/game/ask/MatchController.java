@@ -19,13 +19,13 @@ import java.util.concurrent.atomic.AtomicInteger;
  * Every decision Forge asks of this seat goes to the player through
  * the gate (host.gate().ask) and the page; nothing here chooses for
  * them. The first priority window marks the match RUNNING
- * (host.markRunning, in chooseSpellAbilityToPlay), §6.17's "Forge is
- * alive and authoritative; viewer state exists and gameplay input may
- * occur". Forge ends the game and says who lost.
+ * (host.markRunning, in chooseSpellAbilityToPlay): Forge is
+ * alive and authoritative, viewer state exists and gameplay input may
+ * occur. Forge ends the game and says who lost.
  *
  * EVERYTHING ELSE INHERITS THE LOUD FAILURE from the generated
- * base, and that is the design rather than an omission. §6.105
- * requires an unsupported required decision to be visible; a
+ * base, and that is the design rather than an omission. An
+ * unsupported required decision must be visible; a
  * controller that guessed would produce a game that looks fine and
  * is subtly not Magic, which is the class of defect the old
  * project shipped.
@@ -903,9 +903,8 @@ public final class MatchController extends GeneratedControllerBase {
 
     @Override
     public void autoPassCancel() {
-        // Auto-pass is Phase 7's (§6.191 records why it is needed
-        // and warns it must not hide a real response opportunity).
-        // Nothing here has one to cancel.
+        // Passing priority for a player is PriorityStops' (it must not
+        // hide a real response opportunity). Nothing here has one to cancel.
     }
 
     @Override

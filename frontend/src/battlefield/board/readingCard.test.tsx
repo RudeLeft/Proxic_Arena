@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// (owner 2026-11-16, A) pointing at a hand card shows the whole
+// (A) pointing at a hand card shows the whole
 // printed card, 2.6x, lifted clear of the fan, as a reading card that can't
 // be clicked; the hand card's marks show on it. The
 // real game screen, its socket replaced: the test hands it the server's
@@ -262,7 +262,7 @@ describe("the reading card along a 7-card hand", () => {
 });
 
 describe("the hand card's marks show on the reading card", () => {
-  it("cost now (0058): the lower cost, over the printed one", () => {
+  it("cost now: the lower cost, over the printed one", () => {
     const c = open();
     board({ hand: HAND.map((x) => (x.id === "card:2" ? { ...x, costNow: "{G}" } : x)) });
     fireEvent.pointerEnter(handButton(c, "card:2"));
@@ -288,7 +288,7 @@ describe("the hand card's marks show on the reading card", () => {
     expect(reading(c)!.querySelector(".bf-breath")).toBeNull();
   });
 
-  it("discard pick (0061): the red outline", () => {
+  it("discard pick: the red outline", () => {
     const c = open();
     board();
     ask(DISCARD_KIND, ["card:7"], { prompt: "Discard a card" });

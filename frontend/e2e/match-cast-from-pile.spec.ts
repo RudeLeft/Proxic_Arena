@@ -1,5 +1,5 @@
 // A card cast from your graveyard by clicking it, in a real game
-// (owner 2026-11-15, option A: "no window, the
+// (option A: "no window, the
 // glowing card is the cue"), AGENTS TEST-012.
 //
 // On your move, a card you may cast from a pile (Think Twice's flashback)

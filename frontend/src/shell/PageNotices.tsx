@@ -137,7 +137,7 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
   const [newer, setNewer] = useState(false);
   useEffect(() => onServerNewer(() => setNewer(true)), []);
   const [versionClosed, setVersionClosed] = useState(false);
-  // Shown only when it lasts: a refresh or a blip is not news (owner 2026-10-24).
+  // Shown only when it lasts: a refresh or a blip is not news (the owner's choice).
   const reconnecting = useSettled(lobby.connection === "reconnecting", 1500);
   // Questions put aside with ×: still answerable from the Lobby.
   const [asideInvite, setAsideInvite] = useState<string | null>(null);
@@ -322,7 +322,7 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
         fadeMs: NEWS_MS,
       });
     }
-    // Spec 0056 / 0153 — while the owner waits to update: said on every page, and kept.
+    // While the owner waits to update: said on every page, and kept.
     const update = updateNoticeFor(lobby.updateWaiting);
     if (update) list.push(update);
     // A new version during a game waits until the game is over.

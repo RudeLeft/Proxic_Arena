@@ -1,4 +1,4 @@
-// A card's close-up in the Deck Depot (owner 2026-10-24).
+// A card's close-up in the Deck Depot.
 //
 // Click a card and it opens large: the close-up (?size=full, the same
 // check as the grid's copy), its name and how many copies. ← / → step

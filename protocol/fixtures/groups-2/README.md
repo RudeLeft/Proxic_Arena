@@ -1,9 +1,9 @@
-# The Gate 9 batch 2 deck
+# The card-group batch 2 deck
 
 The deck both seats bring to `frontend/e2e/match-groups.spec.ts` with
-`PROXIC_GROUP_BATCH=2` (Phase 12 Gate 9, `local/notes/phase-12/gate-9/GROUP_VERIFICATION_PLAN.md`).
+`PROXIC_GROUP_BATCH=2`.
 Every card a batch 2 recipe (`scripts/card-groups/recipes/groups-2.json`) deals -- to the hand, the
-top or the battlefield (spec 0195) -- must be in it: the deal takes the named cards from the deck.
+top or the battlefield -- must be in it: the deal takes the named cards from the deck.
 
 ```text
 Groups 2 Deck.txt   88 cards: 26 basic lands and the 62 cards the TGT, CH and TR recipes deal
@@ -14,6 +14,6 @@ Grizzly Bears, seven Mountains for Karn Liberated); each game is its own, so not
 Open Format: 60-100 cards, at most 4 of a card that is not a basic land.
 
 One recipe is not in it: TR-UNSET (Wrench-Rigger and Goblin Slingshot) needs a Contraption deck, so
-it brings `groups-5d` (its `"fixture"`, since spec 0219).
+it brings `groups-5d` (its `"fixture"`).
 
 CI builds the package with `scripts/decks/make-ci-deck.mjs "Test Deck/groups-2-deck.zip" protocol/fixtures/groups-2`.

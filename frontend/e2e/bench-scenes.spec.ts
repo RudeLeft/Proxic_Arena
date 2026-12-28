@@ -1,27 +1,26 @@
-// Speed checks for Phase 10's animations.
+// Speed checks for the table's animated moments.
 //
 //   npx playwright test e2e/bench-scenes.spec.ts [--headed]
 //   [PROXIC_BENCH_OUT=file.json]  every frame time, with the machine named
 //   [PROXIC_BENCH_CPU=4]          the page's CPU slowed that many times (CDP),
 //                                 as a slower laptop would run it
 //
-// Each of the speed test's Phase 10 scenes (/dev/bench?scene=,
-// benchScenes.ts) is played RUNS times at 1920x1080 and its frame intervals
-// recorded; the slowest are held to the scene's budget (benchBudgets.ts).
-// It runs in the browser suite, so CI's machine is held to it on every run
-// (headless there; the budget is set loose enough for that, see the spec's
-// As built). Nothing polls the page while a scene plays (polling is
-// main-thread work): the spec waits out the scene, then reads the result.
+// Each of the speed test's moment scenes (/dev/bench?scene=, benchScenes.ts) is
+// played RUNS times at 1920x1080 and its frame intervals recorded; the slowest
+// are held to the scene's budget (benchBudgets.ts). It runs in the browser
+// suite, so CI's machine is held to it on every run (headless there; the budget
+// is set loose enough for that). Nothing polls the page while a scene plays
+// (polling is main-thread work): the spec waits out the scene, then reads the
+// result.
 //
-// Item 4, on the same scenes: a key pressed while the moment plays hurries
-// every animation then running to its end (A-00: about a tenth of a second),
-// and with reduce motion the moment plays nothing that lasts or loops.
+// On the same scenes: a key pressed while the moment plays hurries every
+// animation then running to its end (about a tenth of a second), and with
+// reduce motion the moment plays nothing that lasts or loops.
 //
 // The glow is the same, by screenshot -- the board's breath now
-// against the breath as it was before 0090 (its box-shadow keyframes, put
-// back on the same cards), at the same moments of the breath -- and only an
-// opacity animates for it. Flyers in step above 12, paused while
-// the tab is hidden.
+// against an older one drawn with box-shadow keyframes (put back on the same
+// cards), at the same moments of the breath -- and only an opacity animates for
+// it. Flyers in step above 12, paused while the tab is hidden.
 
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -71,7 +70,7 @@ async function showScene(page: Page, scene: SceneName): Promise<number> {
 
 const report: Record<string, unknown>[] = [];
 
-test.describe("Phase 10's moments, timed", () => {
+test.describe("Moments, timed", () => {
   test.describe.configure({ timeout: 10 * 60_000 });
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
@@ -131,7 +130,7 @@ test.describe("Phase 10's moments, timed", () => {
     });
   }
 
-  test("A-00 · a key hurries what each moment is playing; reduce motion plays nothing that lasts", async ({
+  test("a key hurries what each moment is playing; reduce motion plays nothing that lasts", async ({
     page,
   }) => {
     // The moment's animations then running (finite ones: a glow or a hover
@@ -298,9 +297,9 @@ test.describe("Phase 10's moments, timed", () => {
     // keyframes put back on the cards and their glow layers hidden.
     const card = page.locator('.bf-card.bf-choosable:not(.bf-fly)[data-zone^="viewer"]').first();
     const box = (await card.boundingBox())!;
-    // 30 px around it, kept on the page: a card near the table's edge (spec
-    // 0150 fills rows from the left) would otherwise be clipped by the
-    // browser while the edges below were measured from the unclipped corner.
+    // 30 px around it, kept on the page: a card near the table's edge (rows
+    // fill from the left) would otherwise be clipped by the browser while the
+    // edges below were measured from the unclipped corner.
     const x0 = Math.max(0, box.x - 30);
     const y0 = Math.max(0, box.y - 30);
     const clip = {

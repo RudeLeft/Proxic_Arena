@@ -10,12 +10,12 @@ import java.time.Instant
 import java.util.UUID
 import javax.sql.DataSource
 
-// The owner's choice: the Admin purge: one player's finished
-// games, finished games before a date, or a fresh start for production
-// that keeps the accounts and clears everything else the owner listed
-// (games and their recordings, decks and their pictures, rooms, reports,
-// sign-in history, belt resets; and since spec 0158 the kept lobby chat --
-// a game's chat goes with its game).
+// The Admin purge (the owner's choice): one player's finished games,
+// finished games before a date, or a fresh start for production that keeps
+// the accounts and clears everything else the owner listed (games and their
+// recordings, decks and their pictures, rooms, reports, sign-in history,
+// belt resets, and the kept lobby chat -- a game's chat goes with its
+// game).
 //
 // The Hall, ratings and Belt are worked out from the games that remain, so
 // deleting games is all a player or date purge needs. A game being played

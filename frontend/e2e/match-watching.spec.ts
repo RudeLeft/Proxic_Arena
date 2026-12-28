@@ -229,7 +229,7 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     expect(asked, "a spectator is never asked anything").toBe(0);
     // With spectator deltas on, the public view came as deltas (and
     // each rebuilt one equalled the server's whole board: watchDeltas); off,
-    // whole boards only, as before P11-D4.
+    // whole boards only.
     const switches = deltaSwitches();
     if (switches?.spectators)
       expect(viewed.deltas, "the spectator was sent deltas").toBeGreaterThan(0);
@@ -553,9 +553,9 @@ test("life steps down at each hit, and a life below zero shows on the shield and
     await viewer
       .locator(".gs-seat-opponent .gs-life")
       .screenshot({ path: picturePath("13-shield-final-life.png") });
-    // , item 8 A: three characters shrink to fit. A game rarely ends
-    // that low, so the real shield is copied and given "-12" and the class
-    // the plate gives a three-character life (lifeIsLong), to look at.
+    // Three characters shrink to fit. A game rarely ends that low, so the real
+    // shield is copied and given "-12" and the class the plate gives a
+    // three-character life (lifeIsLong), to look at.
     await viewer.evaluate(() => {
       const real = document.querySelector(".gs-seat-opponent .gs-life")!;
       const copy = real.cloneNode(true) as HTMLElement;

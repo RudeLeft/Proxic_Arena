@@ -146,7 +146,7 @@ class MatchRoutesTest {
 
     private fun userId(username: String) = Accounts(source()).findByName(username)!!.userId
 
-    /** A prepared setup, built through the real Phase 5 path. */
+    /** A prepared setup, built through the real routes. */
     private fun preparedSetup(): String {
         val roomId = readyRoom()
         // `preflight =` by name: the trailing-lambda form binds to
@@ -256,11 +256,8 @@ class MatchRoutesTest {
                     "POST /api/matches" to client.post("/api/matches"),
                     "GET /api/matches/current" to client.get("/api/matches/current"),
                     "GET /api/matches/{id}" to client.get("/api/matches/${UUID.randomUUID()}"),
-                    // Spec 0018.
                     "GET /api/hall" to client.get("/api/hall"),
-                    // Spec 0039.
                     "POST /api/reports" to client.post("/api/reports"),
-                    // Specs 0155 and 0156 (added 2026-12-07).
                     "GET /api/voice/faces/{id}" to client.get("/api/voice/faces/1"),
                     "GET /api/voice/link" to client.get("/api/voice/link"),
                 )
@@ -484,8 +481,8 @@ class MatchRoutesTest {
         }
 
     /**
-     * P6-BJ, one step earlier — a ROOM rewritten to Two-Headed Giant
-     * cannot even be prepared, so no setup for it exists to launch.
+     * One step earlier than the launch: a ROOM rewritten to Two-Headed
+     * Giant cannot even be prepared, so no setup for it exists to launch.
      */
     @Test
     fun `a room rewritten to Two-Headed Giant cannot be prepared`() =
@@ -564,7 +561,7 @@ class MatchRoutesTest {
         }
 
     /**
-     * §5.47's rule, carried into the match.
+     * Your own deck by name, nobody else's.
      *
      * The lobby settled that an opponent's deck NAME is not yours
      * to see, and a match is not a reason to unsettle it — if

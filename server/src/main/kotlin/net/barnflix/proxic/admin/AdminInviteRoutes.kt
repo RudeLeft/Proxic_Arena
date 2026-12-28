@@ -22,7 +22,7 @@ import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
 import java.util.UUID
 
-// Inviting someone (owner 2026-10-25). Administrators only.
+// Inviting someone. Administrators only.
 //
 // The link's code is shown once, to the administrator who made it, so a
 // link that did not arrive (no email account set up, a spam folder) can

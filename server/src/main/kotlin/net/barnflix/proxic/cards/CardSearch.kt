@@ -22,7 +22,7 @@ import java.sql.ResultSet
 import java.util.zip.GZIPInputStream
 import javax.sql.DataSource
 
-// (P13-04) the search file (SearchFile.kt), made once per card
+// The search file (SearchFile.kt), made once per card
 // list update and kept in memory, and its two routes:
 //
 //   GET /api/cards/search        where the current file is: its address

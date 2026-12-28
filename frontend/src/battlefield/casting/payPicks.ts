@@ -1,9 +1,9 @@
-// The owner's choice: click-to-pay Ribbons. A cost paid by
-// picking cards one at a time (tap five Elves, sacrifice two Mountains,
-// return an Island...) marks each card the moment it is picked: a Ribbon in
-// the cost's colour (since Amendment 1 a corner sign, PaySign.tsx), and a card picked to tap leans 5 degrees
-// (TAPPED_TILT) -- never sideways before the cost is paid. Clicking a picked
-// card again takes it back.
+// The owner's choice: click-to-pay marks. A cost paid by picking cards one at a
+// time (tap five Elves, sacrifice two Mountains, return an Island...) marks
+// each card the moment it is picked: a corner sign in the cost's colour
+// (PaySign.tsx), and a card picked to tap leans 5 degrees (TAPPED_TILT) --
+// never sideways before the cost is paid. Clicking a picked card again takes it
+// back.
 //
 // What is picked, and what the cost does, is the game's
 // (`decision.picking`); the page only draws it. The other player is never
@@ -22,12 +22,11 @@ export interface PayMark {
   actionId: string;
   /**
    * Picked for a mana payment (a land, mana rock or mana
-   * creature tapped while "Pay the mana" is asked; since spec 0210b a
-   * creature or artifact tapped for Convoke, Improvise or Waterbend). Spec
-   * 0183's call (Decision 84 for the convoked): such a
-   * card wears its TAP sign and never a numbered gem. Kept on the mark, so
-   * it holds while the answer travels and through PAY_HOLD_MS, when there is
-   * no question left to read it from.
+   * creature tapped while "Pay the mana" is asked; or a creature or artifact
+   * tapped for Convoke, Improvise or Waterbend). The owner's choice: such a
+   * card wears its TAP sign and never a numbered gem. Kept on the mark, so it
+   * holds while the answer travels and through PAY_HOLD_MS, when there is no
+   * question left to read it from.
    */
   mana: boolean;
 }
@@ -69,12 +68,11 @@ export function payMarks(decision: Decision | null | undefined): ReadonlyMap<str
 
 /**
  * Whether [decision] pays a cost's mana: the mana payment ("Pay
- * the mana") or, since spec 0210b (the owner's choice), the creatures and artifacts
- * tapped to help pay it (Convoke, Improvise, Waterbend: the worker's
- * `chooseCardsForConvokeOrImprovise`, asked for nothing else). Their picks
- * wear the TAP sign and no numbered gem. A cost that taps as a cost
- * ("Tap an untapped creature you control", `CostTapType`) is a counted pick
- * and keeps its gems.
+ * the mana") or (the owner's choice) the creatures and artifacts tapped to help pay
+ * it (Convoke, Improvise, Waterbend: the worker's
+ * `chooseCardsForConvokeOrImprovise`, asked for nothing else). Their picks wear the
+ * TAP sign and no numbered gem. A cost that taps as a cost ("Tap an untapped
+ * creature you control", `CostTapType`) is a counted pick and keeps its gems.
  */
 export function paysMana(decision: Decision | null | undefined): boolean {
   return (

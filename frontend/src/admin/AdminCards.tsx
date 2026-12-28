@@ -1,5 +1,5 @@
-// The Admin page's "Cards and Pictures" section (P13-01;
-// the owner's choice: its own section in the Server group, q1 A; the
+// The Admin page's "Cards and Pictures" section (the owner's choice: its own section in the Server
+// group, q1 A; the
 // card list as one line plus Check Now, q2 C), and the picture copy under it
 // (q3 A).
 //
@@ -101,9 +101,9 @@ export function CardsPanel() {
 const COPYING_MS = 5_000;
 
 /**
- * (P13-02; Canvas 73 q3 A, Decision 147 q4 A) the picture copy
- * under the card list: one line of how far it has got with a bar, Stop /
- * Resume, the floor's red notice, and its three lines in full words.
+ * The picture copy under the card list: one line of how far it has got with
+ * a bar, Stop / Resume, the floor's red notice, and its three lines in full
+ * words.
  */
 export function PicturesPanel() {
   const [state, setState] = useState<PictureCopyState | null>(null);

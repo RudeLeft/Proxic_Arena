@@ -37,15 +37,14 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Must-target and choose-a-source follow the rules (Phase 12
- * Gate 9 defects B4-D4 and G9-B2-D02).
+ * Must-target and choose-a-source follow the rules.
  *
- * B4-D4: with an opponent's Standard Bearer ("must choose at least one
- * Flagbearer if able"), the worker offered every legal target; the engine
- * then refused a target list without the Flagbearer and took the spell back,
- * and the worker dropped the engine's message, so the spell went back to the
- * hand with no reason. G9-B2-D02: the engine's source chooser put its list
- * headings ("--PERMANENTS:--") in as fake cards and the worker offered them
+ * Must-target: with an opponent's Standard Bearer ("must choose at least one
+ * Flagbearer if able"), offering every legal target would be wrong: the engine
+ * refuses a target list without the Flagbearer and takes the spell back, and
+ * with its message dropped the spell goes back to the hand with no reason.
+ * Choose-a-source: the engine's source chooser puts its list
+ * headings ("--PERMANENTS:--") in as fake cards, which must never be offered
  * as buttons; the engine re-asks on one, forever for the Lab's default answer.
  */
 class MustTargetTest {
@@ -96,7 +95,7 @@ class MustTargetTest {
         List<RegisteredPlayer> regs = List.of(
                 new RegisteredPlayer(new Deck()).setPlayer(aliceSeat),
                 new RegisteredPlayer(new Deck()).setPlayer(bobSeat));
-        Match match = new Match(GameHost.matchRules(), regs, "spec 0206");
+        Match match = new Match(GameHost.matchRules(), regs, "test");
         game = new Game(regs, GameHost.matchRules(), match);
         alice = game.getPlayers().get(0);
         bob = game.getPlayers().get(1);

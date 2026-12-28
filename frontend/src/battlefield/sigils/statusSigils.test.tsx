@@ -5,8 +5,8 @@
 //
 // the wire: `solved`, `harnessed`, `protector` (a seat) and
 //           `onceOnly` ({kind, text, used}) kept to their shapes.
-// the four new sigils: group 5, bone, a state, their own emblem
-//           (Canvas 23's pictures), after saddled in the column's order.
+// the four new sigils: group 5, bone, a state, their own emblem, after saddled
+//           in the column's order.
 // exhaust / power-up used: one sigil per card, its title naming
 //           the kind, its line naming the spent ability (and any still
 //           ready), a number when two are spent; none while none is spent.
@@ -84,7 +84,7 @@ describe("the wire", () => {
   });
 });
 
-describe("four bone sigils with Canvas 23's emblems", () => {
+describe("four bone sigils with their own emblems", () => {
   it("group 5, bone, a state, drawn, after saddled", () => {
     for (const id of ["casesolved", "harnessed", "used", "protector"] as const) {
       expect(SIGILS[id].group).toBe(5);

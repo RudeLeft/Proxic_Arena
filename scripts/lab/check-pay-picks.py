@@ -14,11 +14,11 @@
             the first Mountain picked is taken back, then two others --
             those two are sacrificed, the first stays; the list says
             SACRIFICE and does not lean.
-  escape    spec 0071 (window_picks): Uro, Titan of Nature's Wrath cast
+  escape    (window_picks) Uro, Titan of Nature's Wrath cast
             from the graveyard for its escape cost, five other graveyard
             cards picked, the first taken back and offered again; exactly
             the picked cards end in exile.
-  delve     spec 0071 (window_picks): Treasure Cruise from the hand with
+  delve     (window_picks) Treasure Cruise from the hand with
             four lands, four graveyard cards picked the same way.
 
 In voice and fireblast, only the paying seat is ever sent the picks (a
@@ -356,7 +356,7 @@ def fireblast():
 
 def window_picks(name, deck, hand, top, lands, cast_name, cast_zone, picks, word="EXILE", mana=0):
     """A window's picks from the graveyard (chooseEntitiesForEffect for delve;
-    CostExile for escape since spec 0243, so that backing out of it pays nothing).
+    CostExile for escape, so that backing out of it pays nothing).
 
     Seat 1 plays `lands` in that order, casts Glimpse the Unthinkable at
     itself (ten cards into its graveyard), then -- once it can -- casts

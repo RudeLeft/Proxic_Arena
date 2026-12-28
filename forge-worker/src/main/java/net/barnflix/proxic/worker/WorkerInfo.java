@@ -51,9 +51,9 @@ public final class WorkerInfo {
     }
 
     /**
-     * The worker jar's own version (its pom), since spec 0152: the app's
-     * release number moved to VERSION, so that a release no longer
-     * rebuilds the worker. Nothing compares it; the commit is what the
+     * The worker jar's own version (its pom). The app's
+     * release number is in VERSION, so that a release does not
+     * rebuild the worker. Nothing compares this one; the commit is what the
      * server checks.
      */
     public static String workerVersion() {

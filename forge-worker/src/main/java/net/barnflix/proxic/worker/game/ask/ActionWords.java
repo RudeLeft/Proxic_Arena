@@ -81,23 +81,23 @@ public final class ActionWords {
                 + m.group(2).toLowerCase(java.util.Locale.ROOT);
     }
 
-    /** W1-178 -- "Keep this hand of 7 cards, or mulligan?" */
+    /** "Keep this hand of 7 cards, or mulligan?" */
     public static String keepWords(int cards) {
         return "Keep this hand of " + PlainWords.count(cards, "card") + ", or mulligan?";
     }
 
-    /** W1-179 -- "Choose a card to put on the bottom (2 to go)." */
+    /** "Choose a card to put on the bottom (2 to go)." */
     public static String tuckWords(int toGo) {
         return "Choose a card to put on the bottom (" + PlainWords.number(toGo) + " to go).";
     }
 
-    /** W1-220 -- "Costs {1} less (Goblin Electromancer and Baral)"; no cards named: the change alone. */
+    /** "Costs {1} less (Goblin Electromancer and Baral)"; no cards named: the change alone. */
     public static String costWhyWords(String change, java.util.List<String> by) {
         return by == null || by.isEmpty() ? change : change + " (" + PlainWords.and(by) + ")";
     }
 
     /**
-     * W1-182 -- "New target for the copy of Lightning Bolt (now targeting
+     * "New target for the copy of Lightning Bolt (now targeting
      * Bob). Or pass to keep its targets." ([copy] a copy's; [now] its targets
      * by name; [optional] a pass keeps them.)
      */
@@ -107,7 +107,7 @@ public final class ActionWords {
                 + (optional ? " Or pass to keep its targets." : "");
     }
 
-    /** W1-003 -- a spell or an ability on the stack, as a target: "Lightning Bolt on the stack", "Prodigal Pyromancer's ability". */
+    /** A spell or an ability on the stack, as a target: "Lightning Bolt on the stack", "Prodigal Pyromancer's ability". */
     public static String onStackWords(String card, boolean spell) {
         if (card == null || card.isBlank()) {
             return spell ? "A spell on the stack" : "An ability on the stack";
@@ -115,7 +115,7 @@ public final class ActionWords {
         return spell ? card + " on the stack" : card + "'s ability";
     }
 
-    /** W1-184 -- "How much damage goes to Bob? (Five left to divide.)", by the ability's kind (Forge's ApiType). */
+    /** "How much damage goes to Bob? (Five left to divide.)", by the ability's kind (Forge's ApiType). */
     public static String divideWords(String api, String target, int left) {
         String asked = switch (api) {
             case "DealDamage" -> "How much damage goes to " + target + "?";
@@ -126,7 +126,7 @@ public final class ActionWords {
         return asked + " (" + PlainWords.capitalNumber(left) + " left to divide.)";
     }
 
-    /** W1-193 -- "First of 2 mana from Manamorphose: which color?" ([source] null: no card). */
+    /** "First of 2 mana from Manamorphose: which color?" ([source] null: no card). */
     public static String manaComboWords(String source, int n, int of, boolean different) {
         String from = source == null || source.isBlank() ? "" : " from " + source;
         if (of == 1) {
@@ -140,12 +140,12 @@ public final class ActionWords {
     private static final String[] ORDINALS = {"First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh",
         "Eighth", "Ninth", "Tenth"};
 
-    /** W1-212, W1-260 -- Forge's "Kicker – {2}{R}" (OptionalCostValue's en dash) as "Kicker {2}{R}". */
+    /** Forge's "Kicker – {2}{R}" (OptionalCostValue's en dash) as "Kicker {2}{R}". */
     public static String optionalCostWords(String forge) {
         return forge == null ? null : forge.replaceAll("\\s*[–—]\\s*", " ").replaceAll("\\s+-\\s+", " ").trim();
     }
 
-    /** W1-198 -- "Fact or Fiction: choose a pile."; no card: "Choose a pile.", never "Choose: choose ...". */
+    /** "Fact or Fiction: choose a pile."; no card: "Choose a pile.", never "Choose: choose ...". */
     public static String asked(String card, String question) {
         return card == null || card.isBlank() ? PlainWords.capital(question) : card + ": " + question;
     }

@@ -1,16 +1,12 @@
-// A creature nobody can answer is drawn once -- owner 2026-11-01, item 2
-// (canvas https://claude.ai/artifact/GXixi5Eb5b43KELUTGjn81), as spec 0105
-// (the stack always shows) changed it.
+// A creature nobody can answer is drawn once (the owner's choice).
 //
-// Before 0105 the game resolved a creature nobody could answer the moment it
-// was cast, and the big card flew straight onto its battlefield place. Since
-// 0105 the worker rests an unanswered spell on the stack (StackRests), so
-// the card always flies to the stack, rests there with the ring, and the
-// creature then glides out of the stack card to its place. The straight
-// landing (`flyingOnto`, `data-landing`) stays only as the fallback for a
-// board that arrives already resolved (a dropped snapshot, a reconnect; 0105
-// As built, "The caster's card flies to the stack"); a real game with the
-// stops rule never takes it, so this test does not look for it.
+// The stack always shows: the worker rests an unanswered spell on the stack
+// (StackRests), so the card always flies to the stack, rests there with the
+// ring, and the creature then glides out of the stack card to its place. A
+// straight landing on the battlefield place (`flyingOnto`, `data-landing`)
+// stays only as the fallback for a board that arrives already resolved (a
+// dropped snapshot, a reconnect); a real game with the stops rule never takes
+// it, so this test does not look for it.
 //
 // What still holds, watched frame by frame from the click that pays: while
 // the cast card is in the air the creature is not on the battlefield; the
@@ -201,7 +197,7 @@ test("a creature nobody can answer goes by the stack, drawn once", async ({ brow
         await clickNow(creature);
         // The cast shows a moment after the click: wait for it, or the
         // paying loop below saw nothing to pay for and left at once, and
-        // a creature that did land was never counted (CI, 2026-11-04).
+        // a creature that did land was never counted (CI).
         await page
           .locator(".gs-cast")
           .first()

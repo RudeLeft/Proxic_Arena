@@ -1,4 +1,4 @@
-// (owner 2026-11-13, canvas "gaps-moves-1113", 6 B ·
+// (6 B ·
 // "Power flows in") a permanent becoming a creature, and back.
 //
 // Pure, like motion.ts: the canvas's numbers and the marks they make. The

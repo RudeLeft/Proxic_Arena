@@ -8,7 +8,7 @@
 // the status list AND cancelled the spell).
 import { useEffect, useRef } from "react";
 
-/** The keys with one owner each (Enter since spec 0176). */
+/** The keys with one owner each. */
 type OwnedKey = "Escape" | "Space" | "Enter";
 
 type Owner = {

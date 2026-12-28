@@ -4,7 +4,7 @@
 
   krark  Krark, the Thumbless: every instant or sorcery its controller
          casts is flipped for. The player CALLS (heads or tails) and
-         FORGE flips; spec 0075 (owner 2026-11-12): the outcome is told to
+         FORGE flips; the owner's choice: the outcome is told to
          both players in the report window ("Alice flipped a coin and
          won." / "You flipped a coin and won.", a coin picture), no grey
          line to anyone; a lost flip
@@ -13,8 +13,8 @@
          is answered TWICE -- the first answer, then a different call
          -- and the second must be refused: an answer cannot reroll.
 
-Reconnecting is P6-S/P6-T's (the pending call stays the same question,
-answered once); this check covers the duplicate.
+Reconnecting is not checked here (the pending call stays the same
+question, answered once); this check covers the duplicate.
 
 Exit 0 when the scenario held, 1 when it did not, 2 when it never
 reached its card.
@@ -141,7 +141,7 @@ def krark():
     if [n.split()[-1] for n in told[1]] != [n.split()[-1] for n in told[2]][:len(told[1])]:
         problems.append(f"a flip is public: both read the same outcome: {told}")
     if GREY[1] or GREY[2]:
-        problems.append(f"no grey line repeats a flip (spec 0075): {GREY}")
+        problems.append(f"no grey line repeats a flip: {GREY}")
     if any(not re.match(r"^Alice flipped a coin and (won|lost)\.$", n or "") for n in told[2]):
         problems.append(f"the window says who flipped and how it went: {told[2]}")
     if any(not any(m.get("kind") == "coin" for m in a.get("marks") or []) for a in flips(g, 2)):

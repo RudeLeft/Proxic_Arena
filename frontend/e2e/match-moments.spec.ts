@@ -1,4 +1,4 @@
-// Moments no browser game had clicked P11-B6, AGENTS TEST-012.
+// Moments no other browser game clicks (AGENTS TEST-012).
 //
 // Dealt. The host (Alice) holds the moments; the guest (Bob)
 // lands and Grizzly Bears. With REAL clicks (TEST-003) the host:
@@ -75,7 +75,7 @@ const pileCount = async (page: Page, side: "viewer" | "opponent", pile: string) 
       .innerText({ timeout: 2_000 })
       .catch(() => "0")) || "0",
   );
-/** Which side's plate wears the monarch's crown (spec 0086 (8)), on this page. */
+/** Which side's plate wears the monarch's crown, on this page. */
 const monarchSide = async (page: Page): Promise<"viewer" | "opponent" | null> => {
   for (const side of ["viewer", "opponent"] as const) {
     if ((await page.locator(`.gs-seat-${side} [data-holder="monarch"]`).count()) > 0) return side;

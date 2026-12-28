@@ -1,6 +1,6 @@
 /* The cards usable from a pile, fanned beside it. */
 
-/* ---- Spec 0087: the fan of cards still usable from a pile, beside its plate ---- */
+/* ---- The fan of cards still usable from a pile, beside its plate ---- */
 /* Sized by its own --card-h (pileFan.ts FAN_H: 88 px at 1080), so the card face,
    its sign and its badge are drawn at the fan's size, as the canvas's. */
 .bf-fan-card {
@@ -25,10 +25,10 @@
   pointer-events: none;
 }
 /* Its pile's corner sign: the exile's star on blue, the graveyard's stone on grey.
-   Spec 0106 (Q4 B) -- inside the card's top-right corner, 0.2 of its height
-   (pileFan.ts FAN_SIGN), never over the next card. Amendment 1 (owner
-   2026-11-19, the whole name): just under the name bar (0.132 of the
-   height), so the bar's whole width is the name's. */
+   Inside the card's top-right corner, 0.2 of its height
+   (pileFan.ts FAN_SIGN), never over the next card, and just under the name
+   bar (0.132 of the height), so the bar's whole width is the name's (the
+   owner's choice). */
 .bf-fan-sign {
   position: absolute;
   right: calc(var(--card-h) * 0.03);
@@ -70,10 +70,9 @@
 .bf-fan-sign-graveyard {
   background: var(--c-grey-43);
 }
-/* Foretold, plotted, an ability usable from there.
-   (Phase 12 Decision 98 S4 A, Canvas 41): the mark tile with the bone rim
-   (SigilParts FanMark), the seen eye's size, where 0087's gold-rimmed square
-   stood (left 0.04, bottom 0.2 of the card); gold is for what you can click. */
+/* Foretold, plotted, an ability usable from there. The owner's choice: the
+   mark tile with the bone rim (SigilParts FanMark), the seen eye's size;
+   gold is for what you can click. */
 .bf-fan-mark {
   position: absolute;
   left: calc(var(--card-h) * 0.04);
@@ -130,7 +129,7 @@
   right: calc(var(--card-h) * 0.104);
   margin: 0;
 }
-/* The rising -N off the time badge (0077's float, the canvas's red). */
+/* The rising -N off the time badge (the life shield's float, in red). */
 .bf-fan-float {
   position: absolute;
   z-index: calc(var(--layer-fans) + 800);

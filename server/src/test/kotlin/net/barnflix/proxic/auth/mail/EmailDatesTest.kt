@@ -5,9 +5,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * (Phase 12 Decision 101 S3c, S3d) the emails write the game's one date and time
- * style, as the pages do (`frontend/src/base/dates.ts`): month first, the weekday for a deadline, the
- * 12-hour clock with no leading zero, in UTC.
+ * The emails write the game's one date and time style, as the pages do
+ * (`frontend/src/base/dates.ts`): month first, the weekday for a deadline, the 12-hour clock with no
+ * leading zero, in UTC.
  */
 class EmailDatesTest {
     @Test

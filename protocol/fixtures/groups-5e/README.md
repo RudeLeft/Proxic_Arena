@@ -1,10 +1,9 @@
-# The Gate 9 batch 5 fifth deck: creatures to mill and reveal
+# The card-group batch 5 fifth deck: creatures to mill and reveal
 
 The deck both seats bring to `frontend/e2e/match-groups.spec.ts` for the batch 5 recipes
 (`scripts/card-groups/recipes/groups-5.json`) marked `"fixture": "groups-5e"`: ZMALL:Several>Battlefield (Random
-Encounter) and ZMALL:Several>Hand (Cantankerous Keepers), whose moves the groups-5b deck did not
-show on screen (the Canvas 36 tool gaps, Phase 12
-Decision 88).
+Encounter) and ZMALL:Several>Hand (Cantankerous Keepers), whose moves the groups-5b deck does not
+show on screen.
 
 ```text
 Groups 5e Deck.txt  63 cards: 8 Mountain, 8 Forest, Random Encounter, Cantankerous Keepers,

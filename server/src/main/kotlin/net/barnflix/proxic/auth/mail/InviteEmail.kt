@@ -5,13 +5,13 @@ import java.time.Instant
 // The words and the page of an invitation email.
 
 /**
- * The invitation itself, in plain text and HTML — spec 0014, redone by the owner 2026-10-28.
+ * The invitation itself, in plain text and HTML.
  *
- * The welcome and the sign-up link, nothing more (the owner's choice: decks
- * are built in Arena itself). The HTML is tables and inline styles, which is what
- * mail programs (Outlook above all) draw reliably; the logo travels inside
- * the email as [LOGO_ID], so it shows without fetching anything. It
- * does not name who sent the invitation (owner 2026-10-28).
+ * The welcome and the sign-up link, nothing more (the owner's choice: decks are built in
+ * Arena itself). The HTML is tables and inline styles, which is what mail programs (Outlook
+ * above all) draw reliably; the logo travels inside the email as [LOGO_ID], so it shows
+ * without fetching anything. It does not name who sent the invitation (the owner's choice
+ * too).
  */
 object InviteEmail {
     const val LOGO_ID = EmailFrame.LOGO_ID

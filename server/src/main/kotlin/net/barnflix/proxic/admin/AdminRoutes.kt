@@ -18,16 +18,14 @@ import java.util.UUID
 
 // The Admin page's API.
 //
-// AMENDS PHASE 3, which kept account administration on the host only
-// (`arena-admin`, which stays). Every route here asks the SESSION
-// whether the caller is an administrator, every time: the
-// page hiding its link from players is the courtesy, this is the
+// Accounts can also be managed on the host (`arena-admin`). Every route
+// here asks the SESSION whether the caller is an administrator, every time:
+// the page hiding its link from players is the courtesy, this is the
 // protection. A player gets 403 from every one of them.
 //
-// Accepted trade-off, owner decision 15, recorded so it is a decision
-// and not a discovery: no password re-entry and no home-network
-// restriction, so a browser left signed in as an administrator can
-// change accounts.
+// Accepted trade-off (the owner's choice), written down so nobody takes it
+// for an oversight: no password re-entry and no home-network restriction,
+// so a browser left signed in as an administrator can change accounts.
 
 /** An account's email address, from the Admin page. */
 @Serializable

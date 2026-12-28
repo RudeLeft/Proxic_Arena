@@ -34,7 +34,7 @@ class MailConfigTest {
     }
 
     @Test
-    fun `the email carries the link, escapes it, and names no one (owner 2026-10-28)`() {
+    fun `the email carries the link, escapes it, and names no one`() {
         val at = Instant.parse("2026-10-27T20:15:00Z")
         val link = "https://proxic.barnflix.net/join#abc"
         assertEquals("Your invitation to Proxic Arena", InviteEmail.SUBJECT)
@@ -61,7 +61,7 @@ class MailConfigTest {
     }
 
     @Test
-    fun `the logo travels inside the email and the HTML shows it by content id (owner 2026-10-28)`() {
+    fun `the logo travels inside the email and the HTML shows it by content id`() {
         val logo = InviteEmail.logo
         val png = byteArrayOf(0x89.toByte(), 'P'.code.toByte(), 'N'.code.toByte(), 'G'.code.toByte())
         assertTrue(logo.bytes.size in 1_000..100_000, "a real picture, small enough to email: ${logo.bytes.size}")

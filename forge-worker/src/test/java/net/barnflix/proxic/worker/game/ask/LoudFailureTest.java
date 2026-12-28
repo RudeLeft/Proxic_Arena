@@ -17,8 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * A reached stub must fail the MATCH §6.105, §6.106,
- * AGENTS STUB-002.
+ * A reached stub must fail the MATCH (AGENTS STUB-002).
  *
  * Measured, not hypothetical. A creature deck played through the
  * worker reached {@code chooseCounterType} twice, threw twice,
@@ -38,7 +37,7 @@ class LoudFailureTest {
      * A GameHost reads Forge's phase names through the Localizer. This
      * test set nothing up and passed only when a test that loads Forge
      * happened to run first in the same JVM; in the Docker build it ran
-     * first (CI, 2026-11-04). It initialises the languages itself, as
+     * first (CI). It initialises the languages itself, as
      * UnreachableQuestionsTest does.
      */
     @BeforeAll

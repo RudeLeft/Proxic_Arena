@@ -173,7 +173,7 @@ export interface TileMove {
   face: TileFace;
   /** It went where this viewer cannot see it (a library, the other player's hidden hand). */
   hidden: boolean;
-  /** Into a library: where, when the game says (A-14). */
+  /** Into a library: where, when the game says. */
   where: "top" | "bottom" | "shuffled" | null;
 }
 

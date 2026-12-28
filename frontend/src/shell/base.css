@@ -1,7 +1,7 @@
 /* The basics every page shares, Sign in included Part X and
  * the UI design canvas: colours, type, the header, fields, buttons,
  * notices and the sign-in page. Everything else is in app.css's sheets,
- * loaded only with the signed-in pages (owner 2026-10-24: a stranger
+ * loaded only with the signed-in pages (the owner's choice: a stranger
  * gets the sign-in screen and nothing else). The display face is
  * declared once, in styles.css. */
 
@@ -15,7 +15,7 @@
   --pa-header: var(--c-slate-4);
   --pa-panel: var(--c-slate-7);
   --pa-field: var(--c-slate-7);
-  /* (Decision 147 q1 E) a printed card's own corner curve,
+  /* A printed card's own corner curve,
      measured on Scryfall's pictures (4.3% of its width, 3.1% of its height):
      every frame that holds a card picture on a page rounds by it. */
   --pa-card-curve: 4.3% / 3.1%;
@@ -35,7 +35,7 @@
   --pa-ok-line: var(--c-green-47);
   --pa-bad: var(--c-red-78);
   --pa-warn: var(--c-gold-84d);
-  /* The shared page style (canvas 0). */
+  /* The shared page style. */
   --pa-ink-hi: var(--c-gold-95c);
   --pa-brass-hi: var(--c-gold-81e);
   --pa-brass-soft: var(--c-gold-65b);
@@ -115,7 +115,7 @@ body {
   color: var(--pa-ink-hi);
 }
 /* Wide screens: the tabs run the header's full height, so the underline
-   sits on its bottom edge (the phone menu, spec 0006, stacks them). */
+   sits on its bottom edge (the phone menu stacks them). */
 @media (min-width: 721px) {
   .pa-header .pa-nav {
     align-self: stretch;
@@ -159,7 +159,7 @@ body {
 
 /* --- page body ---------------------------------------------------------- */
 
-/* main.pa-main, not .pa-main: the Phase 1 stylesheet caps every
+/* main.pa-main, not .pa-main: styles.css caps every
  * <main> at 760px and centres it, which squeezed the Deck Depot's two
  * columns into one. */
 main.pa-main {
@@ -174,13 +174,13 @@ main.pa-main {
   padding: var(--space-28) var(--space-20) var(--space-48);
 }
 
-/* --- one page frame (spec 0160 and its Amendment 1, owner 2026-12-07) ------
+/* --- one page frame (the owner's choice) -----------------------------------
  * The Lobby, the Hall of Champions, the Deck Depot, Account and Admin
  * (main.pa-frame) share one frame, so a page's title and first box never
  * jump in height when you switch pages: 24 px below the header, with the
  * same title row. The Lobby, the Hall and the Deck Depot fill the window
- * 20 px from each side, at any width (the margin they had
- * before 0160, no 1,856 px stop), so those three share one left edge too.
+ * 20 px from each side, at any width (no widest stop), so those three
+ * share one left edge too.
  * Account (1,400 px) and Admin (1,800 px) keep their own widths and are
  * centred: the same space on their left and right (at least the 20 px).
  * The scrollbar's place is always kept, so a page that scrolls is as wide
@@ -246,7 +246,7 @@ html:has(main.pa-frame) {
   background: var(--pa-panel);
   overflow: hidden;
 }
-/* Explicit, because the Phase 1 stylesheet makes every <form> a flex
+/* Explicit, because styles.css makes every <form> a flex
  * column and every <button> carry a left margin. */
 .pa-form {
   display: block;
@@ -305,16 +305,16 @@ html:has(main.pa-frame) {
   color: var(--pa-sub);
   cursor: default;
 }
-/* --- one button family (review #15; canvas 0, section C) ------
+/* --- one button family ----------------------------------------
  * Every button outside the game screen is one of these: main (filled gold,
  * one per panel), second (gold outline), plain (grey outline, the default),
  * quiet (no outline) and danger (red outline, never beside a main one); in
  * two sizes, 40 px and 32 px (pa-btn-sm), all Inter but the gold one.
- * The owner's choice (Canvas 42 S1 A / Canvas 43 S2 A): the game's button look -- the game's gold, 8 px corners, the white focus
- * ring with its dark halo, the outlined second button and the game's letter
- * spacing -- by the same names game.css's .gs-win-btn reads (look-tokens.css
- * and colours.ts); the pages keep their own two sizes. The game chat's old
- * slate button is gone: the chat uses the game's own buttons. */
+ * The owner's choice: the game's button look -- the game's gold, 8 px corners,
+ * the white focus ring with its dark halo, the outlined second button and the
+ * game's letter spacing -- by the same names game.css's .gs-win-btn reads
+ * (look-tokens.css and colours.ts); the pages keep their own two sizes. The
+ * game chat uses the game's own buttons. */
 .pa-btn {
   appearance: none;
   box-sizing: border-box;
@@ -395,11 +395,11 @@ html:has(main.pa-frame) {
 .pa-btn-quiet.pa-btn-sm {
   padding: 0 var(--space-8);
 }
-/* --- choosing one of a few (Canvas 45 section 6 A) ------------
+/* --- choosing one of a few ------------------------------------
    Card size, deck icon groups, who an invitation is for, the report form's
    tabs and answers, the Hall's tabs and filters, Admin's kinds and filters:
    each choice a button, the chosen one softly gold, as the game's graveyard
-   and exile tabs are (Canvas 44). */
+   and exile tabs are. */
 .pa-choice {
   appearance: none;
   box-sizing: border-box;
@@ -467,7 +467,7 @@ html:has(main.pa-frame) {
 }
 
 /* --- notices: never colour alone (a mark and words) -----------------------
- * Spec 0132 (review #17): the mark is a real symbol, drawn in CSS -- "x" for
+ * The mark is a real symbol, drawn in CSS -- "x" for
  * an error, "!" for a warning (and a plain notice), a tick for done. No icon
  * font, no picture. */
 
@@ -553,7 +553,7 @@ html:has(main.pa-frame) {
 }
 
 /* --- headings, panels, names, status words and tags ----------
- * The type roles (canvas 0, section B): page title and panel title in the
+ * The type roles: page title and panel title in the
  * card-title face, players' and decks' names in it too; labels, numbers and
  * reading text in Inter. Headings keep a fixed line height,
  * so the swap from the fallback face (font-display: swap) moves nothing. */
@@ -596,8 +596,7 @@ html:has(main.pa-frame) {
 
 /* The panel top: title, a grey note, the panel's own buttons; a hair line.
    Keyed on its title: the older .pa-panel-head (the lobby's small capitals,
-   and the game's chat, which must not change) keeps its look until each
-   page adopts the title (specs 0133-0139). */
+   and the game's chat, which must not change) keeps its look. */
 .pa-panel-head:has(> .pa-panel-title) {
   display: flex;
   flex-wrap: wrap;

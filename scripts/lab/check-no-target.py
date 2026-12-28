@@ -110,7 +110,7 @@ def result(problems, ok, found, w=None):
     if w is not None:
         bad = notes(w)
         if bad:
-            problems = problems + [f"F-0108-E: Forge's note reached a seat: {bad[:4]}"]
+            problems = problems + [f"Forge's note reached a seat: {bad[:4]}"]
     return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
 
 
@@ -171,9 +171,9 @@ def rebuke_none():
         return "inconclusive", "Alice never had three untapped Plains with Rebuke in hand", found
     problems = []
     if st["offered"]:
-        problems.append(f"F-0108-C: Rebuke offered with nothing attacking: {st['offered'][:3]}")
+        problems.append(f"Rebuke offered with nothing attacking: {st['offered'][:3]}")
     if any(r != NO_ATTACKER for r in st["reasons"]):
-        problems.append(f"F-0108-C: the reason is {NO_ATTACKER!r}: {sorted(set(map(str, st['reasons'])))}")
+        problems.append(f"the reason is {NO_ATTACKER!r}: {sorted(set(map(str, st['reasons'])))}")
     return result(problems, f"Rebuke with nothing attacking: never offered; each copy's reason {NO_ATTACKER!r} "
                             f"({st['checked']} questions)", found, w)
 
@@ -242,7 +242,7 @@ def rebuke_attacker():
     if st["early"]:
         problems.append(f"Rebuke offered before anything attacked: {st['early'][:3]}")
     if st["cast"] is None:
-        problems.append("F-0108-C: with the Bears attacking, Rebuke was never offered")
+        problems.append("with the Bears attacking, Rebuke was never offered")
     elif not until(g):
         problems.append(f"the Bears are not in Bob's graveyard (target question: {st['target']})")
     return result(problems, "Bears attacking: Rebuke offered, cast at them, the Bears destroyed", found, w)
@@ -331,9 +331,9 @@ def aura_none():
         return "inconclusive", "Alice never had two lands with Pacifism in hand", found
     problems = []
     if st["offered"]:
-        problems.append(f"F-0108-C: Pacifism offered with no creature to enchant: turns {st['offered'][:3]}")
+        problems.append(f"Pacifism offered with no creature to enchant: turns {st['offered'][:3]}")
     if any(not (r or "").startswith(NO_TARGET_WORDS) for r in st["why"]):
-        problems.append(f"F-0108-C: the reason is a no-target sentence: {found['why']}")
+        problems.append(f"the reason is a no-target sentence: {found['why']}")
     return result(problems, f"Pacifism with no creature: not offered, {found['why']}", found, w)
 
 
@@ -385,9 +385,9 @@ def rebuke_stops():
         return "inconclusive", "the game ended before turn 6", found
     problems = []
     if st["theirs"]:
-        problems.append(f"F-0108-D: Alice was stopped on Bob's turn for a Rebuke she can't cast: {st['theirs'][:4]}")
+        problems.append(f"Alice was stopped on Bob's turn for a Rebuke she can't cast: {st['theirs'][:4]}")
     if st["offered"]:
-        problems.append(f"F-0108-D: Rebuke offered with nothing attacking: {st['offered'][:3]}")
+        problems.append(f"Rebuke offered with nothing attacking: {st['offered'][:3]}")
     if not st["asked"]:
         problems.append("Alice was never asked at all (her own main phase stops are the rule's)")
     return result(problems, f"Rebuke and Plains only: never stopped on Bob's turn ({st['asked']} questions, "
@@ -495,7 +495,7 @@ def slayer():
         for d in plates[seat]:
             text = (d or "").split(" [")[0]
             if not text.endswith(SLAYER_SAYS):
-                problems.append(f"F-0108-E: seat {seat}'s plate reads the sentence whole: {d!r}")
+                problems.append(f"seat {seat}'s plate reads the sentence whole: {d!r}")
     if not any((b.get("copying") or []) or any(e.get("copy") for e in b.get("stack") or [])
                for b in w.boards(1)):
         problems.append("the trigger was never copied (no copy entry)")

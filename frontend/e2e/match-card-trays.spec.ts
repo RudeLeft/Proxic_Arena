@@ -1,6 +1,4 @@
-// The card trays, in a real game, through the page group 3
-// (W-07..W-10, owner 2026-11-01, canvas
-// https://claude.ai/artifact/YYJjyLHDPYwmv5cRyxCDSR).
+// The card trays, in a real game, through the page (the owner's choice).
 //
 //   order   Ponder, Impulse's rest, Brainstorm: the cards as pictures,
 //           clicked in the order they go (a gold number each), Done.
@@ -13,7 +11,7 @@
 //   hidden  Demonic Tutor, Impulse, Evolving Wilds, Thoughtseize: one
 //           picture per card, named without the game's numbers, the
 //           tray naming the card asking -- never another card its words
-//           contain (2026-11-01: "Sensei's Divining Top" on a search).
+//           contain ("Sensei's Divining Top" on a search).
 //   split   Fact or Fiction's split: a card clicked moves to pile 2, Done.
 //   piles   The caster's choice: the two piles as pictures, Choose this pile.
 //
@@ -151,8 +149,8 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
             const shuffle = tray.getByRole("button", { name: "Shuffle Instead" });
             const anyOrder = tray.getByRole("button", { name: "Any Order" });
             // Brainstorm's is the order with neither (Ponder has Shuffle
-            // instead, Impulse's rest Any order): spec 0264 item 3, asked
-            // here after its put-back, ordered as any other.
+            // instead, Impulse's rest Any order), asked here after its
+            // put-back, ordered as any other.
             if (
               lastCast.get(page) === "Brainstorm" &&
               (await shuffle.count()) === 0 &&

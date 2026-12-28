@@ -18,7 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 
 /**
- * Attacking and blocking §6.94, §6.50, FORGE-RULE.
+ * Attacking and blocking (AGENTS FORGE-RULE).
  *
  * Combat is the part of Magic with the most choices per turn and
  * the fewest that a client may make on a player's behalf. Who
@@ -43,8 +43,8 @@ import java.util.List;
  * And it checks the WHOLE declaration when the player says "done",
  * as Forge's human input does (CombatUtil.validateAttackers and
  * validateBlocks) -- Forge's game loop does not check blocks again.
- * Without it one creature could block a creature with menace (owner
- * report, 2026-10-21). A declaration Forge refuses is not taken:
+ * Without it one creature could block a creature with menace.
+ * A declaration Forge refuses is not taken:
  * Forge's reason goes to the player, who is asked again and may take
  * any creature back out of combat ("unattack:" / "unblock:" options,
  * also a click on that creature on the board).
@@ -89,8 +89,8 @@ public final class CombatChoices {
      * a menace attacker blocked by one creature ([menace] the attackers with
      * menace, by name): "Boggart Brute has menace: block it with two or more
      * creatures." Too few blockers otherwise: "... can't be blocked by just
-     * one creature." (or "by only two creatures"); any other reason
-     * : "That block isn't allowed: " and Forge's reason, recorded.
+     * one creature." (or "by only two creatures"); any other reason:
+     * "That block isn't allowed: " and Forge's reason, recorded.
      */
     public static String blockRefused(String problem, java.util.Set<String> menace) {
         String plain = problem.replaceAll("\\s\\(\\d+\\)", "").trim();
@@ -242,7 +242,7 @@ public final class CombatChoices {
     }
 
     /**
-     * (Decided 1) while blockers are to be declared
+     * While blockers are to be declared
      * ([open]: attackers declared, blocks not yet), the creatures the game
      * offers the defending player as blockers, as the declare-blockers
      * decision offers them ({@link #offered}), and those already blocking:

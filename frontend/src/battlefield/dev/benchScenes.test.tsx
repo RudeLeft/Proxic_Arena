@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 
-// Speed checks for Phase 10's animations: the bench's scenes
-// (their shapes; the timings are e2e/bench-scenes.spec.ts), the
-// cheaper glow (a soft layer beside the card whose opacity alone
-// animates, following the card's own movements), calmer flyers (in step above 12, paused while the tab is hidden). The real Board.
+// Speed checks for the table's animated moments: the bench's scenes (their
+// shapes; the timings are e2e/bench-scenes.spec.ts), the cheaper glow (a soft
+// layer beside the card whose opacity alone animates, following the card's own
+// movements), calmer flyers (in step above 12, paused while the tab is hidden).
+// The real Board.
 
 import { act, render } from "@testing-library/react";
 import { withLookTokens } from "../look/lookTokens";
@@ -94,7 +95,7 @@ const breathOf = (c: ParentNode, id: string) => {
 
 // --- the bench's scenes ------------------------------------------------------------------
 
-describe("the speed test's Phase 10 moments", () => {
+describe("the speed test's moments", () => {
   it("every scene is there, with a budget, and records over its whole moment", () => {
     expect([...SCENES]).toEqual([
       "wipe",
@@ -244,16 +245,15 @@ describe("the glow is a soft layer whose opacity alone animates", () => {
     expect(c.querySelectorAll(".bf-breath")).toHaveLength(0);
   });
 
-  it("a flyer marked to attack kept breathing and hovering before 0090: it still does", () => {
+  it("a flyer marked to attack breathes and hovers", () => {
     const angel = flyer("card:5", 1, "Serra Angel");
     const c = render(
       draw([angel], { choosable: new Set(["card:5"]), marked: ["card:5"] }),
     ).container;
     const breath = breathOf(c, "card:5")!;
     expect(breath).not.toBeNull();
-    // It hovers with its card: spec 0108, in the card's own bobbing wrapper
-    // (one clock), and breathes from the same offset as the card's one
-    // animation list had.
+    // It hovers with its card, in the card's own bobbing wrapper (one clock),
+    // and breathes from the same offset as the card's own movements.
     const flight = cardOf(c, "card:5").closest<HTMLElement>(".bf-flight")!;
     expect(flight.classList.contains("bf-fly")).toBe(true);
     expect(breath.parentElement).toBe(flight);
@@ -434,7 +434,7 @@ describe("flyers in step above 12, still while the tab is hidden", () => {
     expect(list.map((a) => a.startTime)).toEqual([-3800, -3800, null]); // (one 5 s bob back: never ahead of the clock)
   });
 
-  it("F-0256-18: a flyer already hovering falls into step over one bob, never hopping", () => {
+  it("a flyer already hovering falls into step over one bob, never hopping", () => {
     vi.useFakeTimers();
     const LOOP = 5000;
     // Started at 777, 1200 ms into its bob.

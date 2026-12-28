@@ -4,18 +4,16 @@ import kotlinx.serialization.Serializable
 import net.barnflix.proxic.start.BuildInfo
 
 /**
- * Phase 1 infrastructure protocol only — no Magic concepts
- * (`PHASE_01` §1.31).
+ * Infrastructure protocol only — no Magic concepts.
  *
- * The envelope is fixed now because every later phase inherits it, and
- * because two Phase 0A findings are structural rather than
- * game-specific:
+ * Every message of every socket uses this envelope, and two of its parts
+ * are structural rather than game-specific:
  *
  *   - `protocolVersion` on every message, so a mismatch fails loudly
  *     instead of being interpreted.
- *   - `messageId` on every message. Phase 0A's decision gate rejects
- *     duplicate and stale responses by identity, and that only works
- *     if identity exists from the first message.
+ * - `messageId` on every message. The worker's decision gate rejects
+ *   duplicate and stale responses by identity, and that only works if
+ *   identity exists from the first message.
  *
  * Canonical JSON fixtures live in `protocol/fixtures/` and are parsed
  * by BOTH the Kotlin and TypeScript test suites, so the two
@@ -83,9 +81,9 @@ data class SystemStatus(
 /**
  * The single error shape.
  *
- * `detail` is for humans and must never carry a stack trace, a
- * connection string or anything else §1.26 and §2.76 prohibit. Clients
- * branch on `errorCode`, never on `detail` (AGENTS PROTO-006).
+ * `detail` is for humans and must never carry a stack trace, a connection
+ * string or any other server internals. Clients branch on `errorCode`,
+ * never on `detail` (AGENTS PROTO-006).
  */
 @Serializable
 data class ErrorResponse(

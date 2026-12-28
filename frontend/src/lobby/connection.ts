@@ -19,7 +19,7 @@ const RECONNECT_DELAYS: readonly number[] = [500, 1000, 2000, 4000, 8000, 15000]
 
 /**
  * How often an open connection says PING, and how long it may hear
- * nothing at all before it counts as lost (2026-10-24). A network that
+ * nothing at all before it counts as lost. A network that
  * vanishes without closing the connection -- Wi-Fi off, a laptop asleep
  * -- gives the browser no "close" for minutes; the header said
  * "Connected" all that time. The server answers PING with PONG.
@@ -81,7 +81,7 @@ function onlyStanding(state: LobbyState, said: ReadonlySet<unknown>): LobbyState
  * which is also why this takes no credentials.
  *
  * A dropped connection is retried on its own (owner report
- * 2026-10-21: after a server update every page went quietly deaf
+ * After a server update every page went quietly deaf
  * until each player reloaded, so players saw each other offline).
  * The server re-sends who is online, the players, the rooms and
  * your room on every connection; [onReopen] catches up on what a
@@ -234,7 +234,7 @@ export function connectLobby(
     socket.addEventListener("close", (event: CloseEvent) => {
       if (beat !== null) clearInterval(beat);
       // A refresh closes it on the way out: that is not a lost
-      // connection, and the page says nothing (owner 2026-10-24).
+      // connection, and the page says nothing.
       if (pageIsLeaving()) {
         dropped = true;
         return;

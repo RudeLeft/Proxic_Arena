@@ -12,23 +12,23 @@ import java.time.Instant
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-// Presence AMENDMENTS 1 and 2.
+// Presence: who is online.
 //
-// Join codes are gone, so this is how somebody gets into a room: the
-// host sees who is online and clicks a name (or, spec 0016 R3, a player
-// asks the host). That makes presence a feature rather than a diagnostic.
+// There are no join codes, so this is how somebody gets into a room: the
+// host sees who is online and clicks a name (or a player asks the host).
+// That makes presence a feature rather than a diagnostic.
 //
-// Everything here is in MEMORY on purpose. Presence is connection
-// state, and owner decision D2 limits invitations to users
-// who are online, so an invitation is a message to a live connection
-// rather than a row with five states and an expiry policy.
+// Everything here is in MEMORY on purpose. Presence is connection state,
+// and only users who are online can be invited (the owner's choice), so an
+// invitation is a message to a live connection rather than a row with five
+// states and an expiry policy.
 //
 // The pending invitations themselves, recorded server-side so that a
 // room id alone is not a join code, are no longer held here: see
 // Invitations (Invitations.kt), split from this class.
 
 /**
- * Someone connected, as everyone else may see them (§4.31's rule): an id
+ * Someone connected, as everyone else may see them (never an email): an id
  * and a display name. (HID-001) never their email, and no
  * username (there is none); other players see display names only.
  */
@@ -112,7 +112,7 @@ class LobbyHub(
         // connection and all -- was dropped from the map. The player
         // was connected and, to everyone else, offline; and nothing
         // reached them until they reloaded again. Owner report
-        // 2026-10-21: "I had to refresh multiple times".
+        // "I had to refresh multiple times".
         var wasEmpty = false
         connections.compute(connection.user.userId) { _, existing ->
             val set = existing ?: ConcurrentHashMap.newKeySet()
@@ -174,9 +174,8 @@ class LobbyHub(
     /**
      * Send to every connection a user has.
      *
-     * All of them, not one: §5.6 says several sessions are one
-     * player, and a player watching in two tabs should see the same
-     * room in both.
+     * All of them, not one: several sessions are one player, and a player
+     * watching in two tabs should see the same room in both.
      */
     suspend fun sendTo(
         userId: UUID,

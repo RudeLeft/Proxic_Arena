@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Mana costs as symbols (owner 2026-10-21).
+// Mana costs as symbols.
 
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -40,7 +40,7 @@ describe("mana costs", () => {
 });
 
 describe("game words with mana in them", () => {
-  it("draws each symbol as its picture among the words (spec 0113, W1-271)", () => {
+  it("draws each symbol as its picture among the words", () => {
     const { container } = render(<p>{<ManaText text="{T}: Add {R}. Still owing {1}{R}" />}</p>);
     const pips = [...container.querySelectorAll("img.bf-pip")];
     expect(pips.map((pip) => pip.getAttribute("src"))).toEqual(

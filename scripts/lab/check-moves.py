@@ -8,8 +8,8 @@ card put into a library was drawn going to exile). Now each snapshot round
 carries `moves`: where from, where to, and why a card left the battlefield.
 
   destroy    Murder on a Grizzly Bears: both seats are told card, from the
-             battlefield, to its owner's graveyard, why "destroyed" (and,
-             spec 0066, no tag: no "said", the shatter shows it).
+             battlefield, to its owner's graveyard, why "destroyed" (and
+             no tag: no "said", the shatter shows it).
   sacrifice  Innocent Blood (each player sacrifices a creature): both
              leave as "sacrificed", never "destroyed".
   bounce     Unsummon on Bob's Grizzly Bears: both seats told it went from

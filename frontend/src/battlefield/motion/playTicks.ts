@@ -31,7 +31,7 @@ export function playTicks(update: TableUpdate, { ticks }: { ticks: Map<string, T
     if (run) tileRuns.current.set(tile, { run, changes: all, end: shown });
     else tileRuns.current.delete(tile);
   }
-  // Spec 0108 follow-up (2026-11-21) -- a board that changes a tile still
+  // A board that changes a tile still
   // ticking without timing the change (the player's draw while Thought
   // Scour's second card is still on top): the change shows at once, as
   // it does on a tile at rest, and the numbers the last run still owes

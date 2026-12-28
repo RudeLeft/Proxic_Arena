@@ -688,10 +688,9 @@ game("tardis-no-time-lord", ["TARDIS"], SPELLS, BOB,
       ("do", 1, "Craw Wurm"), STACKED, is_("what waits on the stack (no cascade)", 1, lambda g: len(g.state[1]["stack"])),
       DONE, count(1, "Craw Wurm", 1), count(1, "Llanowar Elves", 0), *goes_on()], 3)
 
-# --- a cost paid to ignore an effect (CR 116.2d) -- see DEFECT -----------------------------------------
+# --- a cost paid to ignore an effect (CR 116.2d) --------------------------------------------------------
 
 # The action is offered on a permanent of your own, and never on an opponent's, where these cards matter.
-DEFECT = "P12-G9-IGNORE"
 
 
 def engine_holds(game, frame):

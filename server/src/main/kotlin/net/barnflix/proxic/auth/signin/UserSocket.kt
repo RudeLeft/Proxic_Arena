@@ -26,7 +26,7 @@ import java.util.concurrent.atomic.AtomicLong
 //
 // A proof that the session cookie authenticates an upgrade, and
 // that an authorised connection does not stay authorised forever.
-// No gameplay messages; those are Phase 6's.
+// No gameplay messages: a game has its own socket (MatchSocket.kt).
 
 private val userConnectionSequence = AtomicLong(0)
 
@@ -54,16 +54,13 @@ private val wireJson =
 private const val REVALIDATE_SECONDS = 30L
 
 /**
- * @param lobby PHASE_05 — presence, invitations and chat ride on
- *   THIS socket rather than a second endpoint. §5.66 permits it
- *   ("may follow established project conventions"), and the reason
- *   to take that permission is above: authentication and the
- *   30-second revalidation already live here, and a second socket
- *   would have to reimplement both. One of them would eventually
- *   drift.
+ * @param lobby presence, invitations and chat ride on THIS socket rather
+ * than a second endpoint. The reason: authentication and the 30-second
+ * revalidation already live here, and a second socket would have to
+ * reimplement both. One of them would eventually drift.
  *
- *   Optional so Phase 3's socket tests still describe a socket with
- *   no lobby attached.
+ * Optional so the sign-in socket's tests can describe a socket with no
+ * lobby attached.
  */
 fun Route.userSocket(
     sessions: Sessions,
@@ -116,13 +113,11 @@ fun Route.userSocket(
                 // a CLOSED result means the peer has gone, and
                 // anything else is a frame.
                 //
-                // The first version caught the close as an exception
-                // and returned null, so the loop treated a dead
-                // connection as a quiet one: it spun immediately,
-                // re-queried the session on every pass, and never
-                // reached its own cleanup. Found by a Phase 5
-                // presence test waiting for a departure that was
-                // never announced.
+                // A close must never be read as null: the loop would treat
+                // a dead connection as a quiet one, spin at once, ask for
+                // the session again on every pass and never reach its own
+                // cleanup, and the player's departure would never be
+                // announced.
                 val received =
                     withTimeoutOrNull(REVALIDATE_SECONDS * 1000) {
                         incoming.receiveCatching()
@@ -132,7 +127,7 @@ fun Route.userSocket(
                 val frame = received?.getOrNull()
 
                 if (!stillAuthorised(sessions, token, principal.sessionId)) {
-                    // §3.81.
+                    // The session has ended: say so, then close.
                     sendFrame("SESSION_ENDED", buildJsonObject { put("reason", "revoked") })
                     close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "session ended"))
                     return@webSocket

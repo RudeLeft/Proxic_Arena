@@ -121,7 +121,7 @@ describe("the lobby connection", () => {
   });
 
   /**
-   * 2026-10-24: a network that vanishes without closing the connection
+   * A network that vanishes without closing the connection
    * left the header saying "Connected" for minutes. It pings; silence
    * past QUIET_MS is a drop like any other, and it reconnects.
    */

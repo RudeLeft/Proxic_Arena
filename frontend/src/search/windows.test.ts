@@ -38,7 +38,7 @@ const asciiLower = (s: string) => s.replace(/[A-Z]/g, (c) => c.toLowerCase());
  * Printings the Windows app reads a number into that Arena's filter does not
  * ("+1" power): Windows counted them for the number range only, so a range it
  * reported could hold printings that picking it did not return. Arena counts
- * what picking returns (spec 0273 As built).
+ * what picking returns.
  */
 const signedStats = new Set(
   searchFile.printings.card

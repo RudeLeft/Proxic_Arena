@@ -108,7 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     forgetAvatars();
     // The pages' kept data goes with the person.
     forgetKept();
-    clearLog(); // spec 0239 (G21)
+    clearLog(); // the report log is about the person who left
     endEarly();
     setState({ status: "anonymous", ...(reason === "expired" ? { reason } : {}) });
     return true;
@@ -130,7 +130,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setState({ status: "anonymous", reason: "expired" });
   }, []);
 
-  // §3.74, reached since spec 0240: an API said 401. Asked once more before
+  // An API said 401. Asked once more before
   // anybody is sent away -- "who am I" is the one answer that settles it (a
   // wrong current password is a 401 too, and the session lives).
   //
@@ -190,11 +190,11 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   const { pathname, search } = useLocation();
 
   // A blank page for the moment the session check takes: the page then
-  // appears as it is, not after a line of text (owner 2026-10-24).
+  // appears as it is, not after a line of text (the owner's choice).
   if (state.status === "loading") return null;
   // Straight to Sign in: after signing in everybody lands in the lobby
-  // (owner 2026-10-24) -- except someone signed out while on a page
-  // , who goes back to it. Kept in the history entry, never in
+  // (the owner's choice) -- except someone signed out while on a page,
+  // who goes back to it. Kept in the history entry, never in
   // the address, so no link can bounce a fresh sign-in anywhere.
   if (state.status === "anonymous") {
     const back = state.reason === "expired" ? { back: pathname + search } : undefined;

@@ -143,24 +143,24 @@ const tray = (d: Decision, b: Snapshot) => ({
 const text = (c: Element, sel: string) => c.querySelector(sel)?.textContent ?? null;
 
 describe("W1 the match's words: headings, hints, targets, Cancel, the result", () => {
-  it("W1-001: the non-Vampire hint names the creature", () => {
+  it("the non-Vampire hint names the creature", () => {
     const w = targetWords(
       "Destroy target non-Vampire, non-Werewolf, non-Zombie creature.",
       "Victim of Night",
     );
     expect(w!.hint).toBe("Choose a target creature that isn't a Vampire, Werewolf or Zombie.");
   });
-  it("W1-023: a digit count in the card's words is a number word", () => {
+  it("a digit count in the card's words is a number word", () => {
     expect(targetWords("Arc Trail deals 2 damage to 2 target creatures.", "Arc Trail")!.hint).toBe(
       "Choose 2 target creatures.",
     );
   });
-  it("W1-357: 'copies' is made an instruction", () => {
+  it("'copies' is made an instruction", () => {
     expect(targetWords("Twincast copies target spell.", "Twincast")!.title).toBe(
       "Copy target spell",
     );
   });
-  it("W1-004..W1-008, W1-368: the headings", () => {
+  it("the headings", () => {
     expect(headingFor("chooseTarget")).toBe("Choose a new target");
     expect(headingFor("chooseCardsForSplice")).toBe("Splice a card onto it?");
     expect(headingFor("chooseCardsToDiscardUnlessType")).toBe("Choose a card to discard");
@@ -174,7 +174,7 @@ describe("W1 the match's words: headings, hints, targets, Cancel, the result", (
     expect(headingFor("chooseCardName")).toBe("Name a card");
     expect(headingFor("chooseBinary")).toBe("Heads or tails?");
   });
-  it("W1-010..W1-022: the hints", () => {
+  it("the hints", () => {
     expect(hintFor("chooseNumber", 0)).toBe(
       "There is nothing you can do right now. Pass to go on.",
     );
@@ -212,7 +212,7 @@ describe("W1 the match's words: headings, hints, targets, Cancel, the result", (
       "Each extra time costs more and does more. You can also choose None.",
     );
   });
-  it("W1-046..W1-048: Cancel", () => {
+  it("Cancel", () => {
     const about = { copy: null, copies: null, from: "hand" };
     expect(cancelWords({ ...about, name: "Shock", kind: "spell" })).toEqual({
       word: "Cancel",
@@ -227,7 +227,7 @@ describe("W1 the match's words: headings, hints, targets, Cancel, the result", (
       "The trigger does nothing.",
     );
   });
-  it("W1-131, W1-132: who won and why, never 'The winner' or a seat", () => {
+  it("who won and why, never 'The winner' or a seat", () => {
     const outcome = {
       kind: "WINNER",
       winningSeat: 1,
@@ -258,14 +258,14 @@ describe("W1 stops.ts: the act button, the waiting line, game over", () => {
       stack: [{ id: "stack:1", name: "Lightning Bolt", controller: 2, targets }] as never,
       ...(players ? { players: players as never } : {}),
     });
-  it("W1-034: Resolve names every target", () => {
+  it("Resolve names every target", () => {
     expect(passWords(bolt([{ player: 1 }, { player: 2 }]), 1)).toEqual({
       word: "Resolve",
       sub: "Their ability",
       note: "Bob's Lightning Bolt at you and Bob",
     });
   });
-  it("W1-290: no 'Their's'", () => {
+  it("no 'Their's'", () => {
     const b = bolt([], [{ seat: 1, name: "Alice", life: 20 }]);
     expect(passWords(b, 1).note).toBe("Their Lightning Bolt");
     const over = board({
@@ -284,7 +284,7 @@ describe("W1 stops.ts: the act button, the waiting line, game over", () => {
     } as unknown as MatchOutcome;
     expect(gameOverWords(over, 1, won).sub).toBe("Their life fell to -3");
   });
-  it("W1-035: the attackers coming", () => {
+  it("the attackers coming", () => {
     const b = board({
       activeSeat: 2,
       phase: "COMBAT_DECLARE_ATTACKERS",
@@ -299,19 +299,19 @@ describe("W1 stops.ts: the act button, the waiting line, game over", () => {
       note: "2 attackers with 5 power coming",
     });
   });
-  it("W1-036: nothing can attack", () => {
+  it("nothing can attack", () => {
     expect(passWords(board(), 1)).toEqual({
       word: "Next",
       sub: "To Main 2",
       note: "Nothing can attack, so this goes on to Main 2.",
     });
   });
-  it("W1-356: Pat goes on to attack", () => {
+  it("Pat goes on to attack", () => {
     expect(passWords(board({ activeSeat: 2, phase: "COMBAT_BEGIN" }), 1).note).toBe(
       "Bob goes on to attack",
     );
   });
-  it("W1-037: resting on the stack", () => {
+  it("resting on the stack", () => {
     expect(RESTING_WORDS).toBe("Resolving. Nobody can respond.");
     const b = board({
       stack: [{ id: "stack:1", name: "Bear", controller: 1, rest: true }] as never,
@@ -323,7 +323,7 @@ describe("W1 stops.ts: the act button, the waiting line, game over", () => {
       seat: null,
     });
   });
-  it("W1-038: mulliganed 3 times", () => {
+  it("mulliganed 3 times", () => {
     const b = board({
       turn: 0,
       players: [
@@ -333,10 +333,10 @@ describe("W1 stops.ts: the act button, the waiting line, game over", () => {
     });
     expect(waitingLine(b, 1, { seat: 2 }, 2, false).sub).toBe("Mulliganed 3 times");
   });
-  it("W1-039: the step, a comma, whose turn", () => {
+  it("the step, a comma, whose turn", () => {
     expect(waitingLine(board(), 1, { seat: 2 }, 2, false).sub).toBe("Main 1, your turn");
   });
-  it("W1-125..W1-130: why the loser lost, as a sentence", () => {
+  it("why the loser lost, as a sentence", () => {
     const lost = (lossReason: string, mySeat = 1) =>
       gameOverWords(board(), mySeat, {
         kind: "WINNER",
@@ -354,7 +354,7 @@ describe("W1 stops.ts: the act button, the waiting line, game over", () => {
     expect(lost("OpponentWon")).toBe("Bob lost because a card made their opponent win");
     expect(lost("OpponentWon", 2)).toBe("You lost because a card made your opponent win");
   });
-  it("W1-131: game over with Forge's reason", () => {
+  it("game over with Forge's reason", () => {
     const won = {
       kind: "WINNER",
       winningSeat: 1,
@@ -368,7 +368,7 @@ describe("W1 stops.ts: the act button, the waiting line, game over", () => {
 });
 
 describe("W1 discard.ts", () => {
-  it("W1-049..W1-051: counts in words", () => {
+  it("counts in words", () => {
     expect(discardWords([], 2)).toEqual({
       word: "Discard 2",
       sub: "Choose 2 cards",
@@ -388,7 +388,7 @@ describe("W1 QuestionWindows: targets, the dial, the lists", () => {
       arrange: { targets: { chosen, enough, more, cancel: "target:cancel" } },
     });
   const table = board({ battlefield: [card("card:7", "Hill Giant")] });
-  it("W1-009 (and the 0109 note): how many more, in words", () => {
+  it("how many more, in words", () => {
     expect(targetsTitle(asked(["card:7"], 1), "Choose a target")).toBe(
       "Choose up to one more target",
     );
@@ -396,7 +396,7 @@ describe("W1 QuestionWindows: targets, the dial, the lists", () => {
       "Choose up to 2 more targets",
     );
   });
-  it("W1-024, W1-026: chosen so far; never 'Seat 3'", () => {
+  it("chosen so far; never 'Seat 3'", () => {
     // One per line, with whose each card is (the Next label's words).
     expect(chosenTargets(asked(["player:2", "card:7"], 1), table)).toEqual([
       "Bob",
@@ -404,14 +404,14 @@ describe("W1 QuestionWindows: targets, the dial, the lists", () => {
     ]);
     expect(chosenTargets(asked(["player:3"], 1), table)).toEqual(["a player"]);
   });
-  it("W1-025: Done with 2 targets", () => {
+  it("Done with 2 targets", () => {
     const d = asked(["player:2", "card:7"], 1);
     const c = render(<ChoiceWindow {...common(d, table)} />).container;
     expect(text(c, ".gs-targets-done")).toBe("Done with 2 Targets");
     const none = render(<ChoiceWindow {...common(asked([], 1), table)} />).container;
     expect(text(none, ".gs-targets-done")).toBe("Done with No Target");
   });
-  it("W1-028: the list's line", () => {
+  it("the list's line", () => {
     const cave = card("card:5", "Forgotten Cave", { kind: "land", types: "Land" });
     const d = decision({
       kind: "chooseSpellAbilityToPlay",
@@ -445,7 +445,7 @@ describe("W1 QuestionWindows: targets, the dial, the lists", () => {
     expect(close).toHaveBeenCalledTimes(2);
     expect(under).not.toHaveBeenCalled();
   });
-  it("W1-029 (kept), W1-030, W1-296, W1-297: the dial's words", () => {
+  it("the dial's words", () => {
     const ask = (kind: string, number: Record<string, unknown>, over = {}) =>
       decision({ kind, arrange: { number: { values: [0, 1, 2], ...number } }, ...over });
     const x = dialWords(ask("announceRequirements", { canMake: 3 }), "Fireball", null);
@@ -470,7 +470,7 @@ describe("W1 QuestionWindows: targets, the dial, the lists", () => {
     expect(energy.says).toBe("You have 3 energy.");
     expect(energy.button(2)).toBe("Pay 2 energy");
   });
-  it("W1-031: more than you can pay, in one sentence", () => {
+  it("more than you can pay, in one sentence", () => {
     const d = decision({
       kind: "chooseNumber",
       options: [option("n:0", { payable: false, cost: "{3}" })],
@@ -480,7 +480,7 @@ describe("W1 QuestionWindows: targets, the dial, the lists", () => {
     expect(text(c, ".gs-dial-over")).toBe(", which is more than you can pay now");
     expect(text(c, ".gs-dial-cost")!.startsWith("Cost: ")).toBe(true);
   });
-  it("W1-032: the name window", () => {
+  it("the name window", () => {
     const d = decision({
       kind: "chooseCardName",
       arrange: { name: { title: "Name a card", says: null, objects: [] } },
@@ -492,7 +492,7 @@ describe("W1 QuestionWindows: targets, the dial, the lists", () => {
     fireEvent.change(c.querySelector("input")!, { target: { value: "zz" } });
     expect(c.textContent).toContain("No card has that name.");
   });
-  it("W1-298: an option with no words is 'This choice', never its id", () => {
+  it("an option with no words is 'This choice', never its id", () => {
     expect(optionWords(option("choose:7"), null)).toBe("This choice");
   });
 });
@@ -530,7 +530,7 @@ describe("W1 TriggerWindows", () => {
       />,
     ).container;
   };
-  it("W1-052, W1-054, W1-057: 7 copies, Yes to all 7, at the other player", () => {
+  it("7 copies, Yes to all 7, at the other player", () => {
     const c = confirm("confirmTrigger", board({ stack: goblin(7, [{ player: 3 }]) as never }));
     // The owner's choice: WHO · CARD and digits, "Yes to all 7".
     expect(text(c, ".gs-win-from")).toBe("Goblin Arsonist · 7 triggers");
@@ -539,7 +539,7 @@ describe("W1 TriggerWindows", () => {
     expect(c.textContent).toContain("No to All 7");
     expect(text(c, ".gs-win-target")).toBe("Targeting the other player");
   });
-  it('spec 0232 (Decision 101 S3a): three targets read "A, B and C", never "A and B and C"', () => {
+  it('three targets read "A, B and C", never "A and B and C"', () => {
     const stack = [
       ...goblin(1, [{ object: "stack:8" }, { object: "stack:9" }, { player: 3 }]),
       { ...goblin(1)[0]!, id: "stack:8", name: "Grizzly Bears" },
@@ -550,11 +550,11 @@ describe("W1 TriggerWindows", () => {
       "Targeting Grizzly Bears, Llanowar Elves and the other player",
     );
   });
-  it("W1-053: Don't pay for all 7 (spec 0172: \"Don't\" for a decline)", () => {
+  it("Don't pay for all 7 (\"Don't\" for a decline)", () => {
     const c = confirm("confirmPayment", board({ stack: goblin(7) as never }));
     expect(c.textContent).toContain("Don't Pay for All 7");
   });
-  it("W1-055, W1-056, W1-301, W1-358: the copy's target window", () => {
+  it("the copy's target window", () => {
     const d = decision({
       kind: "chooseTargetsFor",
       prompt: "Goblin Arsonist deals 1 damage to any target.",
@@ -585,7 +585,7 @@ describe("W1 TriggerWindows", () => {
       "This choice",
     ]);
   });
-  it("W1-058, W1-059: the order tray", () => {
+  it("the order tray", () => {
     const d = decision({
       kind: "orderSimultaneousAbilities",
       options: [
@@ -621,14 +621,14 @@ describe("W1 CardTrays and cardPlans", () => {
       arrange,
       ...over,
     });
-  it("W1-060, W1-063: to the graveyard in order; only you can see these", () => {
+  it("to the graveyard in order; only you can see these", () => {
     const c = render(
       <OrderCardsTray {...tray(asking("orderMoveToZoneList", { to: "graveyard" }), board())} />,
     ).container;
     expect(text(c, ".gs-win-title")).toBe("Choose the Order They Go to Your Graveyard");
     expect(text(c, ".gs-win-from")).toBe("Only you can see these");
   });
-  it("W1-061, W1-062: the bottom prompts", () => {
+  it("the bottom prompts", () => {
     const bottom = (first: string) =>
       render(
         <OrderCardsTray
@@ -642,32 +642,32 @@ describe("W1 CardTrays and cardPlans", () => {
       "Choose them in order: 1 ends up nearest the top. Or choose Any order. Click a numbered card to take it back.",
     );
   });
-  it("W1-064: where a numbered card ends up", () => {
+  it("where a numbered card ends up", () => {
     expect(placeWords(1, "top", "top")).toBe("Second from the top");
     expect(placeWords(1, "bottom", "bottom")).toBe("Second from the bottom");
     expect(placeWords(0, "bottom", "top")).toBe("Nearest the top");
     expect(placeWords(1, "bottom", "top")).toBe("Second down");
     expect(placeWords(1, null, null)).toBe("Second");
   });
-  it("W1-065, W1-066: the scry tray", () => {
+  it("the scry tray", () => {
     const c = render(<RowsTray {...tray(asking("arrangeForScry", {}), board())} />).container;
     expect(text(c, ".gs-win-prompt")).toBe(
       "Choose a card to move it to the other row. In the top row, card 1 is drawn first. Sooner moves a card up.",
     );
     expect(c.textContent).toContain("Top of library, in draw order");
   });
-  it("W1-067: no full stop in the hand tray's title", () => {
+  it("no full stop in the hand tray's title", () => {
     const d = asking("chooseSingleEntityForEffect", { zone: "hand", owner: 2 });
     const c = render(<HiddenZoneTray {...tray(d, board())} />).container;
     expect(text(c, ".gs-win-title")).toBe("Look at Bob's Hand");
   });
-  it("W1-068: a split pile's label", () => {
+  it("a split pile's label", () => {
     const c = render(<SplitTray {...tray(asking("chooseCardsPile", {}), board())} />).container;
     expect([...c.querySelectorAll(".gs-win-row-name")].map((r) => r.textContent)).toContain(
       "Pile 1: 3 cards",
     );
   });
-  it("W1-069, W1-361: a pile to choose", () => {
+  it("a pile to choose", () => {
     const d = asking("chooseCardsPile", {
       piles: [
         { cards: ["card:1", "card:2"], count: 3 },
@@ -679,7 +679,7 @@ describe("W1 CardTrays and cardPlans", () => {
   });
   // The owner's choice: the damage and divide trays are gone: damage
   // is dealt by clicking on the table (dealing.ts, DealWindow). Their lines:
-  it("W1-070..W1-072: dealing combat damage by clicking", () => {
+  it("dealing combat damage by clicking", () => {
     const fight = (trample: boolean) =>
       decision({
         kind: "assignCombatDamage",
@@ -709,7 +709,7 @@ describe("W1 CardTrays and cardPlans", () => {
       "Trample: each blocker needs enough to be destroyed before the player gets any.",
     );
   });
-  it("W1-073: dividing by clicking", () => {
+  it("dividing by clicking", () => {
     const d = decision({
       kind: "divideAsYouChoose",
       arrange: {
@@ -749,13 +749,13 @@ describe("W1 DiceWindows", () => {
     roller: null,
     ...over,
   });
-  it("W1-074: Reroll for {1}", () => {
+  it("Reroll for {1}", () => {
     expect(
       diceWords(decision({ kind: "chooseDiceToReroll", arrange: { dice: dice({ price: "{1}" }) } }))
         .main,
     ).toBe("Reroll for {1}");
   });
-  it("W1-075, W1-360: the die's caption, no '(?)'", () => {
+  it("the die's caption, no '(?)'", () => {
     const d = decision({
       kind: "chooseRollSwapValue",
       options: [option("s:p", { label: "Power" }), option("s:t", { label: "Toughness" })],
@@ -768,7 +768,7 @@ describe("W1 DiceWindows", () => {
       "Toughness",
     ]);
   });
-  it("W1-076, W1-077: the sprocket window", () => {
+  it("the sprocket window", () => {
     const d = decision({
       kind: "chooseSprocket",
       prompt: "Assemble Boomflinger onto a sprocket",
@@ -785,7 +785,7 @@ describe("W1 DiceWindows", () => {
       "On each of your turns, one sprocket cranks: 1, then 2, then 3, then 1 again.",
     );
   });
-  it("W1-078, W1-079: the crank window", () => {
+  it("the crank window", () => {
     const gadget = (id: string, name: string) =>
       card(id, name, { kind: "artifact", types: "Artifact — Contraption", sprocket: 1 });
     const b = board({
@@ -811,7 +811,7 @@ describe("W1 DiceWindows", () => {
       "Choose each one you want to crank, then choose Don't crank for the rest.",
     );
   });
-  it("W1-080: a dungeon in words", () => {
+  it("a dungeon in words", () => {
     const room = (name: string, says: string, next: string[]) => ({ name, says, next });
     expect(
       dungeonWords({
@@ -827,7 +827,7 @@ describe("W1 DiceWindows", () => {
       "4 rooms, 4 deep: Yawning Portal (gain 1 life) to Throne of the Dead Three (reveal the top 10 cards)",
     );
   });
-  it("W1-081..W1-084: the modes window's title and button", () => {
+  it("the modes window's title and button", () => {
     const modes = {
       num: 2,
       min: 2,
@@ -856,7 +856,7 @@ describe("W1 DiceWindows", () => {
     fireEvent.click(c.querySelector(".gs-mode")!);
     expect(text(c, ".gs-modes-done")).toBe("Choose One More");
   });
-  it("W1-085: a Season mode's paw prints in brackets", () => {
+  it("a Season mode's paw prints in brackets", () => {
     const d = decision({
       kind: "chooseModeForAbility",
       options: [option("m:1", { label: "Draw a card." })],
@@ -879,10 +879,10 @@ describe("W1 DiceWindows", () => {
 });
 
 describe("W1 the opening hand, the away window", () => {
-  it("W1-086: times in words", () => {
+  it("times in words", () => {
     expect([1, 2, 3].map(times)).toEqual(["once", "twice", "3 times"]);
   });
-  it("W1-133..W1-135: away words", () => {
+  it("away words", () => {
     expect(awayEndText("NOT_AWAY", "Pat")).toBe("Pat is back, or hasn't been gone 10 minutes yet.");
     const c = render(
       <AwayWindow
@@ -930,7 +930,7 @@ describe("W1 the opening hand window", () => {
         onBegin={vi.fn()}
       />,
     ).container;
-  it("W1-086..W1-089: keep or mulligan", () => {
+  it("keep or mulligan", () => {
     const c = opening(
       decision({
         kind: "mulliganKeepHand",
@@ -945,7 +945,7 @@ describe("W1 the opening hand window", () => {
     expect(buttons[0]).toBe("Keep These 7");
     expect(buttons[1]).toContain("Draw 7 again and put one back");
   });
-  it("W1-090, W1-091: the cards to put back", () => {
+  it("the cards to put back", () => {
     const d = decision({
       kind: "tuckCardsViaMulligan",
       prompt: "Choose cards to put on the bottom (2 to go)",
@@ -957,7 +957,7 @@ describe("W1 the opening hand window", () => {
       "Choose the cards that go to the bottom of your library. 2 more to go.",
     );
   });
-  it("W1-092, W1-093: keep these 5", () => {
+  it("keep these 5", () => {
     const d = decision({
       kind: "tuckCardsViaMulligan",
       prompt: "Choose cards to put on the bottom (2 to go)",
@@ -971,7 +971,7 @@ describe("W1 the opening hand window", () => {
     expect(button).toContain("Keep These 5");
     expect(button).toContain("The 2 you chose go to the bottom");
   });
-  it("W1-094: begin with 2 on the battlefield", () => {
+  it("begin with 2 on the battlefield", () => {
     const d = decision({
       kind: "chooseSaToActivateFromOpeningHand",
       options: hand.map((h) => option(`opening:${h.id}`, { objectId: h.id })),
@@ -985,7 +985,7 @@ describe("W1 the opening hand window", () => {
 });
 
 describe("W1 the play log's turn line", () => {
-  it("W1-138: Turn 3, Bob (your turn)", () => {
+  it("Turn 3, Bob (your turn)", () => {
     const c = render(
       <PlayLogView
         lines={

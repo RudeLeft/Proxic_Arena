@@ -250,14 +250,13 @@ const SCENARIOS: Record<string, { label: string; you: SideSpec; them: SideSpec }
 export const SCENARIO_NAMES = Object.keys(SCENARIOS);
 
 /**
- * Two more boards for the dev page only (not the owner's ten,
- * so not in SCENARIO_NAMES): the canvas "table-1107"'s. With `&combat=1`
- * the dev page makes their attackers attack (DevBoardPage). Spec 0063 added
- * a third, `arrows` (below).
+ * Two more boards for the dev page only (not the owner's ten, so not in
+ * SCENARIO_NAMES). With `&combat=1` the dev page makes their attackers attack
+ * (DevBoardPage). The third is `arrows` (below).
  */
 const DEV_BOARDS: Record<string, { label: string; you: SideSpec; them: SideSpec }> = {
   attack8: {
-    label: "Spec 0059: Bob attacks you with 8",
+    label: "Bob attacks you with 8",
     you: {
       lands: [["Forest", 5]],
       creatures: ["Grizzly Bears", "Llanowar Elves", "Elvish Archer"],
@@ -282,7 +281,7 @@ const DEV_BOARDS: Record<string, { label: string; you: SideSpec; them: SideSpec 
     },
   },
   fight7: {
-    label: "Spec 0059: a 7-card side in combat",
+    label: "a 7-card side in combat",
     you: {
       lands: [["Forest", 2], "Mountain"],
       creatures: ["Grizzly Bears", "Hill Giant", "Llanowar Elves"],
@@ -291,11 +290,11 @@ const DEV_BOARDS: Record<string, { label: string; you: SideSpec; them: SideSpec 
     },
     them: { lands: [["Plains", 4]], creatures: ["Serra Angel", "White Knight"] },
   },
-  // The canvas "arrows-1107"'s board: two Grizzly Bears (one
-  // card, "×2"), a Hill Giant, Llanowar Elves and a Raging Goblin attack
-  // (`&pw=1`: the Goblin at Chandra); `&blocked=N` has Bob block.
+  // For the arrows: two Grizzly Bears (one card, "×2"), a Hill Giant, Llanowar
+  // Elves and a Raging Goblin attack (`&pw=1`: the Goblin at Chandra);
+  // `&blocked=N` has Bob block.
   arrows: {
-    label: "Spec 0063: you attack Bob with 5",
+    label: "you attack Bob with 5",
     you: {
       lands: [["Forest", 4], "Mountain"],
       creatures: [

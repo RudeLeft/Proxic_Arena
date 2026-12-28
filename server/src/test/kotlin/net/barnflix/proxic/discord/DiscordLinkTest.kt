@@ -63,10 +63,10 @@ import kotlin.test.assertTrue
 import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 
 /**
- * Spec 0156 through the real server and a stand-in Discord: Admin's box
- * keeps the Client Secret sealed and shows the redirect address; Link
- * Discord asks only for `identify`, its state is single-use and tied to the
- * session, the code exchange sends the client ID and secret and keeps no
+ * Linking a Discord account, through the real server and a stand-in Discord:
+ * Admin's box keeps the Client Secret sealed and shows the redirect address;
+ * Link Discord asks only for `identify`, its state is single-use and tied to
+ * the session, the code exchange sends the client ID and secret and keeps no
  * token; one Discord account per Arena account; nobody moves without their
  * own click, and a click moves only the clicker, only out of Lobby or a
  * table's channel; leaving a room moves a linked player in its channel to

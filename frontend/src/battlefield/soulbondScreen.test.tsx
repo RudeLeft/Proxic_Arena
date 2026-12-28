@@ -18,7 +18,7 @@
 //   page the same for Alice's pairs; a face-down partner is named only as the
 //   reader may know it (HID-005).
 // The mark leaves both cards when `pairedWith` goes: it shrinks
-//   away (spec 0085's ending mark), the card stays the same card.
+//   away (the ending mark), the card stays the same card.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -276,7 +276,7 @@ describe("the pair ends: the mark leaves both cards, shrinking away", () => {
       // The same card (never redrawn from nothing), with no live link mark.
       expect(cardButton(c, LOOKOUT)).toBe(button);
       expect(link(c, LOOKOUT)).toBeNull();
-      // Its mark shrinks away (spec 0085's ending mark), on its card's clock.
+      // Its mark shrinks away (the ending mark), on its card's clock.
       const leaving = cardButton(c, LOOKOUT).querySelector(
         '[data-mark="paired"][data-leaving="true"]',
       );

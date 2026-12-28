@@ -101,7 +101,7 @@ public final class SpellChoices {
     }
 
     /**
-     * Spec 0100, Decided 1 -- the permanents an overloaded spell would
+     * The permanents an overloaded spell would
      * affect if it resolved now: its overloaded effect's own `Defined`
      * filter (CardFactoryUtil's overload turns "target" into "Valid ..."),
      * asked of Forge, battlefield only. Nothing when the filter has X in it

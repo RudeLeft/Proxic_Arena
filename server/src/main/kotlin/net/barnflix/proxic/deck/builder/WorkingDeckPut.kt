@@ -29,7 +29,7 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import javax.sql.DataSource
 
-// The owner's choice (Phase 13 P13-03): Put in Deck Depot.
+// Put in Deck Depot.
 //
 // The deck is built from the working deck's lines, the card list's printings
 // and the picture copy (no package upload), and then passes the same checks as

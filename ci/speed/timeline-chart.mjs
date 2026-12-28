@@ -1,4 +1,4 @@
-// P11-D0's chart: one page per moment, which slice of the click-to-screen
+// The timeline measure's chart: one page per moment, which slice of the click-to-screen
 // time is biggest. Made by `node ci/speed/measure.mjs timeline` after its runs are
 // compared (from DIR/summary.json, the medians of the runs, and the slice
 // list the spec wrote into each run's file), or again by
@@ -159,7 +159,7 @@ td.words{color:var(--muted)}
 @media (max-width:700px){td.words{display:none}th:nth-child(2){display:none}.bar-label{width:80px}}
 </style></head><body>
 <h1>Where the time goes, end to end</h1>
-<p class="intro">Phase 11 P11-D0. Each moment from the player's click to both screens showing the result, every step timed: the page, the network, the server, the pipe, the worker and Forge, each seat's board (its view, history, hidden cards removed), and on each page its parse, handler, React and the frame's style, layout and paint. Hover a segment for its name and time. Each total is the median of the runs' totals; each segment is the median of that slice, so the segments of a bar can add up to a little more or less than its total. "!" marks a total whose runs were not all within 10% of the median. Folder: ${esc(dir)}.</p>
+<p class="intro">Each moment from the player's click to both screens showing the result, every step timed: the page, the network, the server, the pipe, the worker and Forge, each seat's board (its view, history, hidden cards removed), and on each page its parse, handler, React and the frame's style, layout and paint. Hover a segment for its name and time. Each total is the median of the runs' totals; each segment is the median of that slice, so the segments of a bar can add up to a little more or less than its total. "!" marks a total whose runs were not all within 10% of the median. Folder: ${esc(dir)}.</p>
 ${pages.join("\n")}
 </body></html>`;
   const file = join(dir, "timeline-chart.html");

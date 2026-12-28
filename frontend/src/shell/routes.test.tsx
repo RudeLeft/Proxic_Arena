@@ -7,8 +7,8 @@ import { AppRoutes } from "./routes";
 import { AuthProvider } from "../account/AuthContext";
 
 /**
- * Client-side routing §1.109, and the client half of
- * §1.27's SPA fallback.
+ * Client-side routing, and the client half of
+ * the server's single-page fallback.
  *
  * The server serves index.html for every unmatched path, so an
  * unknown route reaches React. If React then rendered one of its
@@ -62,14 +62,9 @@ describe("routes", () => {
   });
 
   /**
-   * /play is the lobby now.
+   * /play is the lobby.
    *
-   * This test used to assert the §1.105 placeholder ("no fake
-   * gameplay"). That rule has not gone away: the 404 test above
-   * is about where an unknown address goes, and the lobby is not a
-   * mock — it renders what the server says and nothing else.
-   *
-   * What is worth asserting here instead is the gate. Every room
+   * What is worth asserting here is the gate. Every room
    * endpoint requires a session, so an anonymous visitor must meet
    * a login form rather than a page of 401s.
    */
@@ -114,7 +109,7 @@ describe("routes", () => {
   );
 
   // Admin is a page loaded on demand, as the Lobby above: the same 15 s wait in a 20 s test
-  // (the 1 s default ran out with every core busy, 2026-12-23).
+  // (the 1 s default ran out with every core busy).
   it("shows an administrator Server and Checks, with 'Rules engine' in plain words", async () => {
     signedInAs("ADMIN");
     at("/admin?tab=server");

@@ -14,16 +14,15 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * The owner's choice: the proxy sheet measured from
- * the PDF file itself, as the Windows Deck Builder's renderer tests do
- * (its tests/test_printing_architecture.py, ported): the fixed Rakdos Goblins
- * deck of Canvas 81 gives 8 US Letter pages and 72 card places, each 180 x 252
- * points on the 3 x 3 grid with its 2.88-point gaps; both faces of Fell the
- * Profane; the two Goblin tokens apart, filling page 8 (4 and 3); unticking
- * the sideboard and the tokens gives 7 pages; a deck of 9 gives 1 page; no
- * picture is stretched. The pictures are drawn test cards (GIT-001 keeps
- * card artwork out of git), each a different colour so the file tells them
- * apart.
+ * The owner's choice: the proxy sheet measured from the PDF file itself, as
+ * the Windows Deck Builder's renderer tests do (its
+ * tests/test_printing_architecture.py, ported): a fixed Rakdos Goblins deck
+ * gives 8 US Letter pages and 72 card places, each 180 x 252 points on the 3 x
+ * 3 grid with its 2.88-point gaps; both faces of Fell the Profane; the two
+ * Goblin tokens apart, filling page 8 (4 and 3); unticking the sideboard and
+ * the tokens gives 7 pages; a deck of 9 gives 1 page; no picture is stretched.
+ * The pictures are drawn test cards (GIT-001 keeps card artwork out of git),
+ * each a different colour so the file tells them apart.
  */
 class ProxyPdfTest {
     private val dir = File("build/test-proxy-pdf/" + UUID.randomUUID()).apply { mkdirs() }
@@ -69,7 +68,7 @@ class ProxyPdfTest {
         )
     }
 
-    /** Canvas 81's Rakdos Goblins: 60 cards (Fell the Profane's two faces), a sideboard of 3, two different Goblins. */
+    /** The Rakdos Goblins deck: 60 cards (Fell the Profane's two faces), a sideboard of 3, two different Goblins. */
     private fun rakdos(): PrintPlan {
         val main =
             listOf(

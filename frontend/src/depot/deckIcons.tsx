@@ -1,4 +1,4 @@
-// Deck icons (owner 2026-10-25).
+// Deck icons (the owner's choice).
 //
 // The owner's 100 round icons, cut from their ten sheets and bundled
 // with the app like the avatars (they are not card art, so GIT-001 does
@@ -174,7 +174,7 @@ export const ICON_SHEETS: { name: string; icons: string[] }[] = [
   },
 ];
 
-/** Spec 0012's table: one colour, a pair, three or more, none. */
+/** The icon by the deck's colours: one colour, a pair, three or more, none. */
 const ONE: Record<string, string> = { W: "sun", U: "water", B: "skull", R: "fire", G: "tree" };
 const PAIR: Record<string, string> = {
   WU: "wings-and-shield",

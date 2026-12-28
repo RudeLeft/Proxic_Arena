@@ -44,8 +44,6 @@ const NOW = Date.parse("2026-12-15T12:00:00Z");
 const pat = { userId: "u-pat", displayName: "Pat", role: "PLAYER" };
 const ash = { userId: "u-ash", displayName: "Ash" };
 
-// Spec 0141 re-tiered four of them (Back from the Brink and Against the Odds to
-// Legendary, Library Burner to Epic, Swarm to Common).
 const NEW = [
   ["haymaker", "Haymaker", "Epic", "burst"],
   ["overkill", "Overkill", "Rare", "overkill"],

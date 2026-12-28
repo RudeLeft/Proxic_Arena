@@ -124,7 +124,7 @@ export function playMoves(
     }
     return before.at.get(id);
   };
-  // Flickered (Ephemerate): Banished (A-05) to its
+  // Flickered (Ephemerate): Banished to its
   // exile, then risen and shown (0074) straight back to its place. Once
   // per board: pointing at a card re-runs this.
   const flickering =
@@ -205,8 +205,8 @@ export function playMoves(
     // A-10 (the owner's choice): two cards become one -- the
     // table dims, both are pulled together and slam at the merged card's
     // spot, a flash with sparks and a ring, and the merged card rises
-    // out of the light and settles. Its new face is NOT also flipped
-    // (A-09), and its partner does not also Glide to exile or resolve.
+    // out of the light and settles. Its new face is NOT also flipped,
+    // and its partner does not also Glide to exile or resolve.
     // Once per board: pointing at a card re-runs this, and must not merge again.
     const merge = merges !== playedMerges.current ? merges?.get(item.id) : undefined;
     const oldLook = before.drawn.get(item.id);
@@ -302,7 +302,7 @@ export function playMoves(
       });
       continue;
     }
-    // A-09: a card that changed form -- transformed, day or night, turned
+    // A card that changed form -- transformed, day or night, turned
     // face up -- lifts, flips over in the air and settles: its old face a
     // ghost turning away, the card itself turning round.
     const oldFace = before.drawn.get(item.id);
@@ -353,7 +353,7 @@ export function playMoves(
     const start = moving && was === before.at.get(item.id) ? placedNow(element) : null;
     // A fight's moves are on its card, not its place: they play on.
     if (moving) for (const a of animationsOf(element)) if (a.id !== "fight") a.cancel();
-    // A-14: off the table and back into a hand it can be seen in (yours,
+    // Off the table and back into a hand it can be seen in (yours,
     // or a card shown to you): the same card lifts and glides into its
     // place there -- a card of that hand, no pop.
     const goingBack = returns?.get(item.id);
@@ -367,7 +367,7 @@ export function playMoves(
       markReturn(item.id, goingBack, hold);
       continue;
     }
-    // A-08: a permanent that changed sides is pulled across.
+    // A permanent that changed sides is pulled across.
     const was_ = before.drawn.get(item.id);
     if (item.drawn.table && was_ && was_.side !== item.drawn.side) {
       const taker = before.stack.find(

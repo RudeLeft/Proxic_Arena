@@ -267,7 +267,6 @@ export const MARK_PICTURES: Record<Exclude<MarkKind, "dungeon" | "emblem" | "cur
     </>,
   ),
   noMaxHand: HAND,
-  // Spec 0252.
   cantGainLife: line(<path d={`${HEART}M4 21L20 3`} />),
   cantCast: line(<path d={`${SPELL}M3 20L21 4`} />),
   castLimit: line(<path d={`${SPELL}M10.5 9.5l2-1.5v8`} />),

@@ -8,7 +8,7 @@
 }
 
 /* What a land makes: its mana symbols in a dark pill, low on
-   the picture, so a dual reads at a glance (owner 2026-10-31). */
+   the picture, so a dual reads at a glance. */
 .bf-makes {
   position: absolute;
   left: 50%;
@@ -36,19 +36,16 @@
 img.bf-makes-pip {
   background: none;
 }
-/* (canvas counters-1112, option A) counters and the
-   Ring-bearer as badges, stacked upward from the lower-left corner just
-   above the bottom bar (the strip a crowded row still shows). A round
-   badge (picture + number) is counted; a gold-rimmed square is something
-   the card is. Sizes follow --card-h, as on the canvas. Where each stands
-   is CardBadges.placeBadges: up the column, stepping over the middle strip
-   and the zZz (or haste), below the name (or a pile's x N), above a
-   land's mana symbols -- one column only (spec 0178: the rest fold into
-   the "+N" at its top) -- so a badge never covers anything, nor is
-   covered. The column spans the card's
-   height; each badge sits at its height by its margin below. Pointing at
-   one shows its own note (spec 0178, SigilParts); the card's click works through it (it
-   is inside the card's button). */
+/* Counters and the Ring-bearer as badges, stacked upward from the lower-left corner
+   just above the bottom bar (the strip a crowded row still shows). A round badge
+   (picture + number) is counted; a gold-rimmed square is something the card is. Sizes
+   follow --card-h. Where each stands is CardBadges.placeBadges: up the column,
+   stepping over the middle strip and the zZz (or haste), below the name (or a pile's
+   x N), above a land's mana symbols -- one column only (the rest fold into the "+N"
+   at its top) -- so a badge never covers anything, nor is covered. The column spans
+   the card's height; each badge sits at its height by its margin below. Pointing at
+   one shows its own note (SigilParts); the card's click works through it (it is
+   inside the card's button). */
 .bf-badges {
   position: absolute;
   left: calc(var(--card-h) * 0.03);
@@ -103,12 +100,12 @@ img.bf-makes-pip {
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
-/* The owner's choice: a sigil: its tile (spec 0193 below), its
-   picture in one light ink, rimmed by its group -- ice (protection and
-   survival), orange (combat and evasion), violet (can't / must), bone (the
-   rest); blue only for blocking, grey for tapped. Never gold (gold means
-   "you can choose"). 0.17 of the card's height (23 px on a Normal card at
-   1080), never under 20 px: --sigil-h is SigilParts.sigilH. */
+/* The owner's choice: a sigil: its tile (below), its picture in one light ink,
+   rimmed by its group -- ice (protection and survival), orange (combat and
+   evasion), violet (can't / must), bone (the rest); blue only for blocking,
+   grey for tapped. Never gold (gold means "you can choose"). 0.17 of the card's
+   height (23 px on a Normal card at 1080), never under 20 px: --sigil-h is
+   SigilParts.sigilH. */
 .bf-mark {
   --rim: var(--c-bone);
   position: relative;
@@ -330,7 +327,7 @@ img.bf-makes-pip {
 }
 /* Pointing at a sigil: its own note, in the window family,
    beside it, over the cards (the pop-out layer); never takes the pointer.
-   Spec 0255 (Decision 122): every hover note has the windows' 12 px corners. */
+   Every hover note has the windows' 12 px corners. */
 .bf-sigil-note {
   position: absolute;
   display: flex;
@@ -370,8 +367,8 @@ img.bf-makes-pip {
   color: var(--c-window-title);
 }
 
-/* Mana costs as symbols, at the right of a card's name bar (owner
- * 2026-10-21): hand and stack cards, and close up. The cost the cast would
+/* Mana costs as symbols, at the right of a card's name bar.
+ * Hand and stack cards, and close up. The cost the cast would
  * take right now; a green edge when it is less than printed, red when more. */
 .bf-bar-top {
   gap: var(--space-4);

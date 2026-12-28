@@ -19,7 +19,7 @@ import net.barnflix.proxic.auth.mail.MailSettingsInput
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
 
-// The Email tab (owner 2026-10-25). Administrators
+// The Email tab. Administrators
 // only. The password goes one way: saved or replaced here, never sent back
 // (the view says only whether one is saved), never in the action record.
 

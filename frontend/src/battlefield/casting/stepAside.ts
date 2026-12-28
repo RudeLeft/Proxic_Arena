@@ -1,15 +1,11 @@
-// (owner 2026-11-13, C · the casting card steps aside) while
-// a card under the casting card is spent, sacrificed or tapped to pay for
-// the spell, the casting card and its cost pips (or, for the other player,
-// the face-down back, with no line under it since spec 0097 item 8) slide
-// aside just far enough to uncover
-// it, the card's own movement plays in full view, and the casting card
-// glides back to its place once it is over. It never stays aside
-// .
+// The owner's choice: while a card under the casting card is spent, sacrificed
+// or tapped to pay for the spell, the casting card and its cost pips (or, for
+// the other player, the face-down back, with no line under it) slide aside just
+// far enough to uncover it, the card's own movement plays in full view, and the
+// casting card glides back to its place once it is over. It never stays aside.
 //
-// (owner 2026-11-20, A · at its stack place through targeting
-// and paying) that place is the stack's next slot, not the middle of the
-// screen (spec 0068's castingBox, gone): castingStackBox.
+// The owner's choice: that place is the stack's next slot, through targeting
+// and paying: castingStackBox.
 //
 // Everything here is pure: where the casting card is (castingStackBox),
 // what it covers, which way and how far it steps, and where it is at any
@@ -34,21 +30,20 @@ import { EASE, O, T } from "../look/lookValues";
 
 /** The turn track's band at the top of the play area (effects.ts stackSpotBoxes keeps under it too). */
 const TRACK = 0.1;
-/** The line under the card -- the cost pips (yours; theirs has no caption since spec 0097 item 8). */
+/** The line under the card -- the cost pips (yours; theirs has no caption). */
 export const UNDER = 66;
 
 /**
- * (owner 2026-11-20, "the card sits at its stack spot, big,
- * through targeting and paying") where the card being cast is drawn,
- * for every question of the cast and for either seat: the stack's next
- * slot ([stack] entries already there, not counting this spell), at spec
- * 0068's casting size (2.5 table cards, at most half the screen tall).
- * It keeps the slot's right edge and middle, growing left from the stack
- * column, kept inside the play area: under the turn track, its cost pips
- * above the hand, never right of the stack column (so never under the
- * rail, which holds the act panel). A pure function of the board's size
- * and the stack's count (UI-003). [many]: the digits of the stack's biggest
- * "×N" (0: none), so the place is the same whichever card is rolled into view.
+ * The owner's choice: where the card being cast is drawn, for every question of
+ * the cast and for either seat: the stack's next slot ([stack] entries already
+ * there, not counting this spell), at the casting size (2.5 table cards, at
+ * most half the screen tall). It keeps the slot's right edge and middle,
+ * growing left from the stack column, kept inside the play area: under the turn
+ * track, its cost pips above the hand, never right of the stack column (so
+ * never under the rail, which holds the act panel). A pure function of the
+ * board's size and the stack's count (UI-003). [many]: the digits of the
+ * stack's biggest "×N" (0: none), so the place is the same whichever card is
+ * rolled into view.
  */
 export function castingStackBox(
   g: Geometry,
@@ -83,8 +78,8 @@ export function castingStackBox(
   const y = Math.min(Math.max(slot.y + slot.h / 2 - h / 2, top), bottom - h);
   let right = slot.x + slot.w;
   if (n > 0) {
-    // Spec 0264 item 5f (A-12) -- over a stack, it waits just left of the stack
-    // cards' caster pictures and order numbers (they stay in sight).
+    // Over a stack, it waits just left of the stack cards' caster pictures and
+    // order numbers (they stay in sight).
     const spots = stackSpotBoxes(g, n, STACK_SCALE);
     const badges = Math.min(
       ...spots.map((b) => b.x),
@@ -99,8 +94,8 @@ export function castingStackBox(
 
 /**
  * The owner's choice: where the activated ability being paid for is
- * drawn, at ABILITY_PAY_SCALE: onto an empty stack, the stack's next spot
- * ; over [stack] entries, where a spell being cast waits beside them
+ * drawn, at ABILITY_PAY_SCALE: onto an empty stack, the stack's next spot; over
+ * [stack] entries, where a spell being cast waits beside them
  * (`castingStackBox` for the readable stack, as GameScreen's CAST_PLACE): its
  * side nearest the stack and its middle, so it never covers another stack card
  * and its pips have the casting card's room under it.
@@ -118,7 +113,7 @@ export function abilityPayBox(g: Geometry, stack: number, many: number): Box {
 /** The room a long stack's arrow mark takes beside its badges, in card heights. */
 export const STACK_MARK_W = 0.88;
 
-/** (E0 0.3) the room between the waiting card and the readable stack's badges. */
+/** The room between the waiting card and the readable stack's badges. */
 export const BESIDE_GAP = 12;
 
 /** The slide aside, and the glide back (about 0.25 s each). */
@@ -139,8 +134,7 @@ const COVERED_SHARE = 0.2;
 /**
  * What the casting card hides: the card itself ([card], where it is drawn:
  * castingStackBox) and the line under it (its cost pips; the
- * other player's card has had no caption since spec 0097, item 8, and
- * keeps the same room).
+ * other player's card has no caption, and keeps the same room).
  */
 export function castCoverBox(card: Box): Box {
   return { ...card, x: card.x - SIDE_PAD, w: card.w + 2 * SIDE_PAD, h: card.h + UNDER };

@@ -1,14 +1,12 @@
-// PHASE_09 group 3 (owner 2026-11-01, canvas
-// https://claude.ai/artifact/YYJjyLHDPYwmv5cRyxCDSR) -- the trays where you
-// handle cards nobody else sees, all in the W-00 tray from the bottom, the
+// The owner's choice: the trays where you
+// handle cards nobody else sees, all in one tray from the bottom, the
 // cards as pictures:
 //
 // W-07  putting cards back in order (Ponder, Sensei's Divining Top,
-//       Impulse's rest): click them in the order they go -- a gold number
-//       each; a numbered card clicked again is taken back, with the ones
-//       after it. Ponder: "Shuffle instead". The bottom: "Any order".
-//       The owner's choice: the number is the gold gem, "2 of 3",
-//       Start over, and the last card is clicked too.
+//       Impulse's rest): click them in the order they go -- the gold gem with
+//       a number each, "2 of 3", the last card clicked too; a numbered card
+//       clicked again is taken back, with the ones after it, and Start over.
+//       Ponder: "Shuffle instead". The bottom: "Any order".
 // W-08  scry and surveil: two rows, top and bottom (or graveyard); a click
 //       moves a card across; two or more on top are numbered in draw
 //       order, "Sooner" moves one up. One window for the cards and their
@@ -19,8 +17,8 @@
 //       dimmed, with why.
 // W-10  Fact or Fiction: the split (click a card to move it between the
 //       piles) and the choice (the two piles, "Take this pile").
-// (W-11's split "divided as you choose" and the damage tray are gone: spec
-// 0177, Decision 38, deals them by clicking on the table -- dealing.ts.)
+// (Damage and counters "divided as you choose" have no tray: they are dealt
+// by clicking on the table -- dealing.ts.)
 //
 // Where the game asks one card at a time, the tray asks once and hands
 // the page a plan (cardPlans.ts) that answers the rest.
@@ -161,7 +159,7 @@ function StartOver({
   );
 }
 
-/** W-07 -- put cards in order: click them in the order they go. */
+/** Put cards in order: click them in the order they go. */
 export function OrderCardsTray(props: TrayProps) {
   const { decision, board, busy, artUrl } = props;
   const { cards, open } = cardsOf(decision);
@@ -274,7 +272,7 @@ export function OrderCardsTray(props: TrayProps) {
   );
 }
 
-/** W-08 -- scry and surveil: two rows, top and the other. */
+/** Scry and surveil: two rows, top and the other. */
 export function RowsTray(props: TrayProps) {
   const { decision, board, busy, artUrl } = props;
   const { cards, open } = cardsOf(decision);
@@ -391,7 +389,7 @@ export function RowsTray(props: TrayProps) {
   );
 }
 
-/** W-09 -- choosing from a hidden zone: one picture per card, with a count. */
+/** Choosing from a hidden zone: one picture per card, with a count. */
 export function HiddenZoneTray(props: TrayProps) {
   const { decision, board, busy, artUrl } = props;
   const { cards, open } = cardsOf(decision);
@@ -524,7 +522,7 @@ export function HiddenZoneTray(props: TrayProps) {
       wide={zone === "hand"}
       // A library search stands left of its stack card (Demonic Tutor).
       beside={zone === "library" ? (props.beside ?? null) : null}
-      // Spec 0264 item 5b -- another player's hand: the act button says the game's question.
+      // Another player's hand: the act button says the game's question.
       asked={zone === "hand" && said && shortAsk(said) ? said : null}
       actions={
         // One companion: "Not this game" and "Use Lurrus".
@@ -625,7 +623,7 @@ export function HiddenZoneTray(props: TrayProps) {
   );
 }
 
-/** W-10 -- Fact or Fiction's split: click a card to move it between the piles. */
+/** Fact or Fiction's split: click a card to move it between the piles. */
 export function SplitTray(props: TrayProps) {
   const { decision, board, busy, artUrl } = props;
   const { cards, open } = cardsOf(decision);
@@ -696,7 +694,7 @@ export function SplitTray(props: TrayProps) {
   );
 }
 
-/** W-10 -- choose a pile: both as pictures, "Choose this pile" under each. */
+/** Choose a pile: both as pictures, "Choose this pile" under each. */
 export function PilesTray(props: TrayProps) {
   const { decision, board, busy, artUrl } = props;
   const piles = decision.arrange?.piles ?? [];

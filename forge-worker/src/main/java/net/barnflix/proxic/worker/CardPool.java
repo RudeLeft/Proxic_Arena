@@ -21,7 +21,6 @@ import java.util.TreeSet;
 /**
  * Every card Forge can play, and every printing of it Forge accepts.
  *
- *
  * The Deck Builder warns about a card Arena cannot play and picks a
  * printing Arena accepts. It used to do both from a list it rebuilt
  * itself by reading Forge's files with its own copy of Forge's rules,
@@ -32,7 +31,7 @@ import java.util.TreeSet;
  * codes are found by asking Forge's own edition lookup, the same call
  * {@code CardDb.tryGetCard} makes for a decklist line.
  *
- * <p>Spec 0022: each card's printings come in an order Forge itself
+ * <p>Each card's printings come in an order Forge itself
  * defines -- its {@code CardArtPreference} "latest art, core, expansion
  * and reprint editions only": those editions first, newest first -- so
  * the Deck Builder needs no preference of its own. Forge's default
@@ -40,20 +39,22 @@ import java.util.TreeSet;
  * Bolt's first printing would be a Secret Lair one (measured). Ties keep
  * the edition code and collector number order.
  *
- * <p>Spec 0024: import accepts any printing of a listed card, so the
+ * <p>Import accepts any printing of a listed card, so the
  * printings matter only for a card marked {@code printingMatters}, whose
  * printing changes what it does; for the rest they are what Forge has.
- * The order is real now that Forge reads each edition's own
- * type (it read every one as a custom set).
+ * The order is real because Forge reads each edition's own type (with a
+ * custom-editions folder that holds the editions, it reads every one as a
+ * custom set).
  *
  * <p>Contraptions and Attractions are filed with Forge's variant cards;
  * they are included, as {@code ForgeRuntime.lookup} includes them, and
  * no other variant card is (a plane or a scheme stays unplayable).
  *
- * <p>Spec 0129 left a card that uses stickers out; spec 0218 (the owner's choice) puts them back: Arena gives a sticker deck its sheets, so the
+ * <p>A card that uses stickers is in the pool (the owner's choice): Arena
+ * gives a sticker deck its sheets, so the
  * 45 cards are playable and the Deck Builder learns it from the pool.
  *
- *<p>Spec 0215: {@code sideboard} on a card that uses one -- USES (it reaches
+ * <p>{@code sideboard} on a card that uses one -- USES (it reaches
  * outside the game, or puts a card there) or COMPANION -- so the Deck Builder
  * sends a deck's sideboard only when something in the deck can use it.
  */

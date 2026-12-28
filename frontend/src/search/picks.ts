@@ -60,7 +60,7 @@ export const numberOf = (text: string): number | null => {
 };
 export const shownNumber = (n: number) => (n < 0 ? `−${-n}` : String(n));
 
-// -- the search as it was left (Q4 A) -------------------------------------------------
+// -- the search as it was left -------------------------------------------------
 
 export interface KeptSearch {
   criteria: Criteria;

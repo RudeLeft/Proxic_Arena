@@ -26,10 +26,9 @@ import kotlin.test.assertTrue
 /**
  * The room service.
  *
- * Four accounts, because a two-player room plus a host plus somebody
- * who should see none of it needs four. Phase 4 learned that with
- * three users and two of them involved, the "outsider" turns out to
- * be a participant.
+ * Four accounts, because a two-player room plus a host plus somebody who
+ * should see none of it needs four. With three users and two of them
+ * involved, the "outsider" easily turns out to be a participant.
  */
 class RoomServiceTest {
     private var container: FreshDatabase? = null
@@ -173,7 +172,7 @@ class RoomServiceTest {
     /**
      * Two tabs clicking "Open a room" at the same instant. Both
      * passed the service's check and both inserted until V036 put a
-     * one-room index on the database (docs audit, 2026-11-04).
+     * one-room index on the database (docs audit).
      */
     @Test
     fun `tabs racing to open rooms get one room`() {
@@ -218,7 +217,7 @@ class RoomServiceTest {
 
     /**
      * A room whose match is being played is still the
-     * players' room. Found on the live site's check (2026-10-20): a
+     * players' room. Found on the live site's check: a
      * page refreshed mid-game was told it had no room ("Host a game"),
      * and a player in a running match could host or join another one,
      * because IN_MATCH was missing from "which room am I in".
@@ -237,8 +236,8 @@ class RoomServiceTest {
         assertEquals(RoomError.AlreadyInARoom, refusal(rooms.create(host)))
         val other = ok(rooms.create(stranger))
         assertEquals(RoomError.AlreadyInARoom, refusal(rooms.join(other.roomId, guest)))
-        // Nor is the ready tick changed mid-game (owner
-        // 2026-11-04: unticking was accepted and changed nothing).
+        // Nor is the ready tick changed mid-game.
+        // Unticking was once accepted and changed nothing.
         assertEquals(RoomError.MatchInProgress, refusal(rooms.setReady(room.roomId, guest, false)))
         assertEquals(RoomError.MatchInProgress, refusal(rooms.setReady(room.roomId, guest, true)))
     }
@@ -327,10 +326,9 @@ class RoomServiceTest {
     }
 
     /**
-     * §4.65's lesson: a stranger learns nothing about a room. Every
-     * change answers "no such room", before the host check (403) or the
-     * revision check (409) could say it is there (owner 2026-11-04: host
-     * actions answered 403, and a stale revision 409, first).
+     * A stranger learns nothing about a room. Every change answers "no such
+     * room", before the host check (403) or the revision check (409) could
+     * say it is there.
      */
     @Test
     fun `a stranger acting on a room is told it does not exist`() {
@@ -432,8 +430,8 @@ class RoomServiceTest {
         val after = watch.revalidate(room.roomId)!!
         assertEquals(null, after.member(guest)!!.selectedDeckId)
         assertFalse(after.member(guest)!!.ready)
-        // The member is still seated: §5.50 invalidates a choice,
-        // not a person.
+        // The member is still seated: a lost deck invalidates a choice, not
+        // a person.
         assertEquals(2, after.members.size)
     }
 

@@ -12,16 +12,13 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Match-time artwork, and who may fetch it §6.121–§6.131.
+ * Match-time artwork, and who may fetch it.
  *
- * Acceptance tests P6-X, P6-Y and P6-Z in one place, because they
- * are three questions about one rule: a viewer may fetch exactly
- * the images they have been shown.
+ * One rule: a viewer may fetch exactly the images they have been shown.
  *
- * The privacy half is not tested by inspecting a page. §6.42's
- * standard is what reaches the wire, so these assert on the
- * annotated snapshot itself and on the authorization that goes
- * with it.
+ * The privacy half is not tested by inspecting a page. What counts is what
+ * reaches the wire, so these assert on the annotated snapshot itself and on
+ * the authorization that goes with it.
  */
 class MatchArtTest {
     private val alice = 1
@@ -35,8 +32,8 @@ class MatchArtTest {
         MatchArt(
             mapOf(
                 alice to mapOf("Lightning Bolt" to bolt, "Plains" to plains),
-                // In Bob's deck and never played: the asset that
-                // P6-Z says Alice must not be able to reach.
+                // In Bob's deck and never played: the asset that Alice must
+                // not be able to reach.
                 bob to mapOf("Black Lotus" to secret, "Plains" to plains),
             ),
         )
@@ -53,11 +50,11 @@ class MatchArtTest {
     }
 
     /**
-     * P6-X, and the reason §6.122 is a MATCH route.
+     * The reason a game's pictures have a MATCH route.
      *
-     * Bob's card on the battlefield is Alice's to look at, and the
-     * art comes from BOB's deck. A Deck Depot check would refuse
-     * this, which is the whole point of the section.
+     * Bob's card on the battlefield is Alice's to look at, and the art
+     * comes from BOB's deck. A Deck Depot check would refuse this, which is
+     * the whole point.
      */
     @Test
     fun `an opponent's visible card carries the opponent's art`() {
@@ -111,9 +108,9 @@ class MatchArtTest {
     }
 
     /**
-     * The cards Forge revealed to this seat carry their pictures
-     * (Goblin Ringleader's four), and so does the card being cast (missed in
-     * spec 0042); only for the seat the snapshot is for.
+     * The cards Forge revealed to this seat carry their pictures (Goblin
+     * Ringleader's four), and so does the card being cast; only for the seat
+     * the snapshot is for.
      */
     @Test
     fun `revealed cards and the card being cast carry their art`() {
@@ -173,9 +170,9 @@ class MatchArtTest {
     }
 
     /**
-     * A report's older reports gathered with it (Q3 C) carry
+     * A report's older reports gathered with it carry
      * their cards' pictures, as the newest does; so does a library's top
-     * card the viewer was sent (Q4 C). Only for the seat the snapshot is for.
+     * card the viewer was sent. Only for the seat the snapshot is for.
      */
     @Test
     fun `gathered reports and a library's top card carry their art`() {
@@ -229,7 +226,7 @@ class MatchArtTest {
         val seen =
             art.annotate(snapshot(card("card:4", bob, "Black Lotus", known = false)), alice)
 
-        assertNull(artOf(seen), "§6.124 — no real reference for a hidden identity")
+        assertNull(artOf(seen), "no real reference for a hidden identity")
         assertFalse(art.mayFetch(alice, secret))
     }
 
@@ -267,12 +264,11 @@ class MatchArtTest {
         art.annotate(snapshot(card("card:9", bob, "Plains")), alice)
 
         assertTrue(art.mayFetch(alice, plains))
-        assertFalse(art.mayFetch(alice, secret), "§6.129 — not enumerable")
+        assertFalse(art.mayFetch(alice, secret), "not enumerable")
     }
 
     /**
-     * §6.129 again, from the other side: authorization is PER
-     * VIEWER, not per match.
+     * From the other side: authorization is PER VIEWER, not per match.
      *
      * Bob being shown his own card does not let Alice fetch it.
      * Both are participants, so a check that only asked "is this
@@ -462,10 +458,10 @@ class MatchArtTest {
     }
 
     /**
-     * And not by its back. The stored image is the FRONT, so a
-     * transformed card showing it would be showing the wrong card;
-     * no art is the honest answer when the package carried no back
-     * (§7.59's own back-face picture is the test above).
+     * And not by its back. The stored image is the FRONT, so a transformed
+     * card showing it would be showing the wrong card; no art is the honest
+     * answer when the package carried no back (a back face with its own
+     * picture is the test above).
      */
     @Test
     fun `a transformed card does not borrow its front's art`() {

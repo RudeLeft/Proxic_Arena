@@ -197,7 +197,8 @@ describe("the ring runs from landing; the stack card leaves with the next board"
     send(state(2, { battlefield: [bears], stack: [victim] }));
     expect(c.querySelector('[data-object-id="stack:6"]')).toBeTruthy();
     expect(ring(c)).toBeNull();
-    // It slides in (STACK_IN_MS, paced by spec 0106) and has landed this long after the board came.
+    // It slides in (STACK_IN_MS, at the table's pace) and has landed this long after the board
+    // came.
     const landing = STACK_IN_MS + 40;
     advance(landing);
     const r = ring(c);
@@ -288,7 +289,7 @@ describe("a permanent spell with a rest flies to the stack, then glides out of i
     advance(200); // DECIDE_MS: it sets off
     const flight = animations.filter((a) => a.element === leaving).at(-1);
     expect(flight).toBeTruthy();
-    // (E0 0.1) it lands solid on its stack card too (it faded to 0.35 before).
+    // It lands solid on its stack card too, not faded.
     expect(flight!.frames.at(-1)!["opacity"]).toBe(1);
     expect(ring(c)).toBeNull();
     act(() => {

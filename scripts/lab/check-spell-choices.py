@@ -11,7 +11,7 @@ are choices announced as it is cast, CR 601.2b-c):
              extra ["kicked"], the Bears its target
   overload   Cyclonic Rift, overloaded: extra ["overloaded"], no targets,
              `hits` = every nonland permanent Bob controls (Forge's own
-             filter for the overloaded effect, Decided 1)
+             filter for the overloaded effect)
   evoke      Mulldrifter, evoked: extra ["evoked"]
   curse      Bob's Curse of the Pierced Heart on Alice: on the battlefield
              its card carries attachedToPlayer 1 for both seats; at Alice's
@@ -32,7 +32,7 @@ are choices announced as it is cast, CR 601.2b-c):
              creature"): offered Bob's Bears and the Bolt on the stack, no
              Bolt card; the Bolt goes back to Alice's hand
 
-Spec 0116, in every scenario where Bob answers the Bolt (spellskite, swat,
+In every scenario where Bob answers the Bolt (spellskite, swat,
 counter, remand, unsubstantiate): the target question naming the Bolt has
 exactly ONE option for it, "Lightning Bolt on the stack" (target:stack:),
 and no target question offers a card that is on the stack (target:card: of
@@ -348,7 +348,7 @@ def once(found, problems):
 
 
 def redirect(name, by, aim_self=False):
-    """Alice's Bolt at Bob's Bears; then `by` changes its target (or, spec 0116, answers it)."""
+    """Alice's Bolt at Bob's Bears; then `by` changes its target (or answers it)."""
     answer = by in ANSWERS
     swat = by != "Spellskite" and not answer
     own = by == "own"

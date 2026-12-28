@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * No seat is sent a live id for a card in a zone hidden from it -- the
- * round Krark, the Thumbless lost his flip (2026-11-08): Alice's (seat 1)
+ * round Krark, the Thumbless lost his flip: Alice's (seat 1)
  * Lightning Bolt, card:7, went from the stack back to her hand.
  */
 class HiddenIdsTest {

@@ -146,7 +146,7 @@ class WorkerFramesTest {
         val sent = decisionMessage(request).toString()
         val mountain = "\"actionId\":\"action:0:card:7\",\"label\":\"Mountain\",\"objectId\":\"card:7\"}"
         assertTrue(sent.contains(mountain), sent)
-        // And what it costs right now (owner 2026-10-21), as the worker said.
+        // And what it costs right now, as the worker said.
         assertTrue(sent.contains("\"objectId\":\"card:9\",\"payable\":false,\"cost\":\"{R}\"}"), sent)
         // Absent stays absent: no object invented, payable not written.
         assertTrue(sent.contains("{\"actionId\":\"mode:0\",\"label\":\"Mode\"}"), sent)
@@ -307,7 +307,7 @@ class WorkerFramesTest {
         assertTrue(!decisionMessage(request.copy(looking = emptyList())).toString().contains("looking"))
     }
 
-    /** Phase 9 W-07..W-10 -- how the tray lays a question out reaches the browser, as sent. */
+    /** How the tray lays a question out reaches the browser, as sent. */
     @Test
     fun `the tray layout of a question reaches the browser`() {
         val request =
@@ -433,9 +433,8 @@ class WorkerFramesTest {
                 java.util.UUID.randomUUID(),
                 listOf(
                     WorkerSeat("Pat", 1, listOf(entry("Mountain", 30))),
-                    // The SAME display name, which Arena permitted
-                    // until spec 0154 made them unique. The seat
-                    // numbers are what keep these two apart.
+                    // The SAME display name on purpose: the seat numbers
+                    // are what keep these two apart.
                     WorkerSeat("Pat", 2, listOf(entry("Forest", 30))),
                 ),
             )
@@ -578,19 +577,18 @@ class WorkerFramesTest {
     /**
      * The EVIDENCE survives the trip.
      *
-     * A real game stopped after one land was played and the only
-     * record of why went to the worker's stderr, which the
-     * server was discarding. The players got "the game stopped",
-     * which is true and useless. §6.106 requires the source
-     * method and message to be recorded, and for the adapter's
-     * own loud failure the exception message names the exact
-     * interaction that is not implemented yet.
+     * A real game stopped after one land was played and the only record of
+     * why went to the worker's stderr, which the server did not keep. The
+     * players got "the game stopped", which is true and useless. The source
+     * method and message are recorded, and for the adapter's own loud
+     * failure the exception message names the exact interaction that is not
+     * implemented yet.
      */
     @Test
     fun `a failure carries the reason it failed`() {
         val detail =
             "UnsupportedOperationException: " +
-                "Phase 0A adapter does not implement chooseTargets"
+                "This adapter does not implement chooseTargets"
         val outcome =
             readOutcomeFrame(
                 frame("""{"outcome":"FAILED","turn":2,"detail":"$detail"}"""),

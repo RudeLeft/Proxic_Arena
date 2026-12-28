@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
- * The Phase 8 record cannot drift from the code.
+ * The record of Forge's questions cannot drift from the code.
  *
  * The record (forge-questions.tsv) is a row per question Forge's
  * PlayerController can put to a player, and per cost kind its cost

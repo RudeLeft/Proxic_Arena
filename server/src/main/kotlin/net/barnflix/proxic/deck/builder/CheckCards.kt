@@ -162,7 +162,7 @@ internal class CheckCards(
         )
 
     private companion object {
-        /** Decision 141 Q2's order: a card before a token, a picture, paper, English, newest. */
+        /** The printing taken when none is named: a card before a token, a picture, paper, English, newest. */
         val DEFAULT_FIRST: Comparator<CheckRow> =
             compareByDescending<CheckRow> { it.contentKind == "card" }
                 .thenByDescending { it.hasPicture }

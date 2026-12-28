@@ -13,7 +13,7 @@ export interface AdminMatch {
   endedAt: string | null;
   players: string;
   recordBytes: number | null;
-  /** How it ended: Forge's result, or why it stopped (owner 2026-10-22). */
+  /** How it ended: Forge's result, or why it stopped. */
   ending: string | null;
   /** (review #14) the turns a finished game lasted; absent or null when unknown. */
   turns?: number | null;
@@ -85,7 +85,7 @@ export const REASON_WORDS: Record<string, string> = {
  * start · couldn't reach the rules engine", "Stopped · the server
  * restarted", "Abandoned". [code] is the tooltip: the raw reason, when
  * there was one, and "Problem (CODE)" for a code with no words yet
- * (W3-004: the text then says "reason not known").
+ * (the text then says "reason not known").
  */
 export function outcomeText(match: AdminMatch): {
   text: string;

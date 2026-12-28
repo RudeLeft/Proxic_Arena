@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-// The Lobby redesign, drawn from a lobby state: the title row
-// (its count line gone since spec 0140), Players in two groups that never
-// fold (with "(you)", "Last seen ..." since spec 0144, and a word instead of
+// The Lobby, drawn from a lobby state: the title row (no count
+// line), Players in two groups that never
+// fold (with "(you)", "Last seen ...", and a word instead of
 // a faded Invite), the invitation as the gold
 // card at the top of Open rooms (and nowhere else on the Lobby), Games being
 // played apart from Open rooms, Around the Arena from STANDINGS alone, and the
@@ -104,7 +104,7 @@ const lateGame = room({
   ],
 });
 
-/** Pat's lobby just after RudeLeft invites him, as on canvas 1. */
+/** Pat's lobby just after RudeLeft invites him. */
 function patsLobby(over: Partial<LobbyState> = {}): LobbyState {
   const withStandings = reduceLobby(
     { ...EMPTY_LOBBY, players: [me, rude, ash, cole, dana, bree, eli] },
@@ -113,7 +113,7 @@ function patsLobby(over: Partial<LobbyState> = {}): LobbyState {
       podium: [],
       belt: me.userId,
       // Five days from now, never a fixed date: a fixed one made the "defend by
-      // tomorrow" reminder appear the day before it, and test 6 failed (2026-12-08).
+      // tomorrow" reminder appear the day before it, and test 6 failed.
       beltDefendBy: new Date(NOW + 5 * 86_400_000).toISOString(),
       beltDefences: 2,
       results: [
@@ -212,7 +212,7 @@ const panel = (title: string) =>
   screen.getByRole("heading", { name: title }).closest("section") as HTMLElement;
 
 describe("the Lobby page", () => {
-  it("1: one title row; no 'Play a game' panel (spec 0140: no count line; spec 0159: Open a room in Open Rooms)", async () => {
+  it("1: one title row; no 'Play a game' panel (no count line; Open a room in Open Rooms)", async () => {
     held.lobby = patsLobby({ invitation: null });
     await lobbyPage();
     expect(screen.getByRole("heading", { level: 1, name: "Lobby" })).toBeTruthy();
@@ -232,12 +232,12 @@ describe("the Lobby page", () => {
       "pa-btn pa-btn-main pa-btn-sm",
     );
     const name = within(form).getByPlaceholderText<HTMLInputElement>("Room name (optional)");
-    expect(name.maxLength).toBe(17); // spec 0259 item 7
+    expect(name.maxLength).toBe(17);
     expect(screen.getAllByRole("button", { name: "Open a Room" })).toHaveLength(1);
     expect(screen.queryByText("Play a game")).toBeNull();
   });
 
-  it("0159: the form in the Open Rooms title row opens a room with its name, then empties", async () => {
+  it("the form in the Open Rooms title row opens a room with its name, then empties", async () => {
     held.lobby = patsLobby({ invitation: null });
     await lobbyPage();
     const rooms = panel("Open Rooms");
@@ -391,7 +391,7 @@ describe("the Lobby page", () => {
   });
 });
 
-describe("the invitation's pop-up (spec 0133, question A; UI-004)", () => {
+describe("the invitation's pop-up (UI-004)", () => {
   it("is not shown on the Lobby, and is on every other page", () => {
     expect(invitationPopUpOn("/play")).toBe(false);
     for (const path of ["/hall", "/decks", "/account", "/admin", "/game", "/watch/r"]) {

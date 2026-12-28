@@ -82,7 +82,7 @@ class ConfigAndStaticTest {
     }
 
     @Test
-    fun `development starts unconfigured, because Phase 1 legitimately is`() {
+    fun `development starts unconfigured, because that is legitimate`() {
         assertEquals(emptyList(), env(emptyMap()).startupProblems())
     }
 
@@ -125,7 +125,7 @@ class ConfigAndStaticTest {
         assertEquals("unconfigured", HealthChecks(config, null).readiness().checks["database"])
     }
 
-    // --- §1.27 static serving and SPA fallback ----------------------
+    // --- static serving and SPA fallback ----------------------------
 
     private fun withStatic(dir: File): ServerConfig =
         ServerConfig(

@@ -182,7 +182,7 @@ const go = (c: HTMLElement) => c.querySelector<HTMLButtonElement>(".gs-dial-go")
 const buttons = (el: Element) =>
   [...el.querySelectorAll("button")].map((b) => b.textContent.trim());
 
-describe("the starting bid (Decision 71, Canvas 26 A)", () => {
+describe("the starting bid", () => {
   it("says what it is, opens at 0, bids N life, and has no Pass", () => {
     const c = open();
     send(state({ stack: [painsReward] }));

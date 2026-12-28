@@ -20,7 +20,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.zip.GZIPInputStream
 
-// (P13-01) the daily card update.
+// The daily card update.
 //
 // Every day at 04:00 in PROXIC_CARD_LIST_ZONE, America/Denver (the owner's choice: PROXIC_CARD_LIST_HOURS, 24, counted
 // from 04:00; 0 = never, the default for the Kotlin tests and the test stacks), a minute after the server starts,

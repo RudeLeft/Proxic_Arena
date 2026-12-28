@@ -1,6 +1,5 @@
-// The Admin page's "Update waiting" (owner 2026-11-06); since
-// spec 0139 (review #13) the switch reads "Hold new games"; since spec 0146
-// ("Update coming", owner 2026-12-04) it also turns on by itself.
+// The Admin page's "Update waiting" panel, with its "Hold new games" switch
+// (the owner's choice).
 //
 // The server asks GitHub for the newest release every few minutes; when it
 // is newer than the server, the hold goes on by itself: games being played

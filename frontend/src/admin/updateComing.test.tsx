@@ -3,8 +3,7 @@
 // "Update coming": an update never ends a game. The Admin
 // panel's lines (a release ready and safe, still waiting, cancelled, a hold
 // by hand), the rooms it waits for, the lobby's words (no room opens, a room
-// with no game closes for the update), and the notice (on every page since
-// spec 0153).
+// with no game closes for the update), and the notice (on every page).
 
 import { act, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";

@@ -5,8 +5,7 @@ import net.barnflix.proxic.base.PlayerWords
 //
 // The Deck Builder decklist, parsed.
 //
-// Grammar, observed from a real export rather than assumed
-// (`docs/history/phases/phase-02/research/DECK_BUILDER_EXPORT_INSPECTION.md`):
+// Grammar, observed from a real export rather than assumed:
 //
 // ```text
 // // Basic_Mono_Red_65_Card_Deck (commander)

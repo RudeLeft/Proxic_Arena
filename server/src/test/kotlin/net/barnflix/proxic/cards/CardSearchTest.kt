@@ -50,7 +50,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * (P13-04) the Deck Builder's search file: what it carries, that
+ * The Deck Builder's search file: what it carries, that
  * it is made once per card list update with the update in its address, the
  * engine's playable names, and its routes (every signed-in player since Gate A; the owner's choice).
  */

@@ -32,7 +32,7 @@ import net.barnflix.proxic.web.respondError
 //   POST /api/auth/reset/peek   whether the link still works, and the
 //                               account's email, which the page shows above
 //                               the boxes (until then it said
-//                               nothing of whose it was, owner 2026-10-28)
+//                               nothing of whose it was)
 //   POST /api/auth/reset        the new password; signs the player in
 
 @Serializable

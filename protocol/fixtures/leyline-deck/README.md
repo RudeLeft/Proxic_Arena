@@ -1,8 +1,7 @@
 # The opening-hand test deck
 
 A legal 60-card Open Format deck that exists to reach one pregame
-decision: **beginning the game with a card on the battlefield**
-(PHASE_06 §6.68, P6-AC).
+decision: **beginning the game with a card on the battlefield**.
 
 ```text
 Leyline Test Deck.txt   40 Swamp

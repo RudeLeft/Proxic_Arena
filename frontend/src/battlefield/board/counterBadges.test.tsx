@@ -1,12 +1,11 @@
 // @vitest-environment jsdom
 
-// Spec 0076 -- counters and the Ring-bearer as picture badges (owner
-// 2026-11-12, option A on the canvas counters-1112): one round badge per
-// kind, picture + colour + number ("1" too), stacked up from the lower-left
-// corner; four or more kinds fold past the third into "··· N"; the
-// Ring-bearer is a gold ring in a gold-rimmed square, no word; the words
-// stay in pointing and the close-up (F-0076-A..E). The real geometry at
-// every card size is the e2e sweep's (battlefield.spec.ts, F-0076-D).
+// Counters and the Ring-bearer as picture badges (the owner's choice): one
+// round badge per kind, picture + colour + number ("1" too), stacked up from
+// the lower-left corner; four or more kinds fold past the third into
+// "··· N"; the Ring-bearer is a gold ring in a gold-rimmed square, no word;
+// the words stay in pointing and the close-up. The real geometry at every
+// card size is the browser sweep's (battlefield.spec.ts).
 
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -326,7 +325,7 @@ describe("counters and the Ring-bearer as pictures", () => {
     });
     const s = cardOf(draw([sick]), sick.id);
     expect(s.querySelector(".bf-zz")).not.toBeNull();
-    // The zZz's box sits above the strip. Spec 0178's one column:
+    // The zZz's box sits above the strip. The marks' one column:
     // a counter at its foot, then a sigil-wide square, below the zZz; nothing
     // covered. Tapped is the corner's tap mark, so no strip here.
     expect(s.querySelector(".bf-strip")).toBeNull();
@@ -362,7 +361,7 @@ describe("counters and the Ring-bearer as pictures", () => {
     ).toBeNull();
   });
 
-  it("pointing and the close-up keep spec 0045's words", () => {
+  it("pointing and the close-up keep the counters' words", () => {
     const from = [
       {
         counter: "P1P1",

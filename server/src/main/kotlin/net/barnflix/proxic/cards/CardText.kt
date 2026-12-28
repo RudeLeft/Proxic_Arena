@@ -5,7 +5,7 @@ import kotlinx.serialization.json.JsonObject
 import java.text.Normalizer
 import java.util.Locale
 
-// (P13-01) the card list's folded text and whole type lines, as
+// The card list's folded text and whole type lines, as
 // the Windows Deck Builder works them out (its semantics.py). See CardRow.
 
 // -- text folding ---------------------------------------------------------

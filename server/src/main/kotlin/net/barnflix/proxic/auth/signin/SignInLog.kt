@@ -19,10 +19,9 @@ import javax.sql.DataSource
 // page is for the person who runs the server from a browser. The log
 // line is still written; this never replaces it.
 //
-// Never stores a password in any form. The email is the
-// normalized one that was TRIED, which §3.96 permits on a failure (the
-// username until spec 0154; the column keeps its old name, and V045
-// rewrote its old rows to emails; the owner's choice). Only administrators read it.
+// Never stores a password in any form. The email is the normalized one that was
+// TRIED, on a failure too (its column is still named for the username it once
+// held). Only administrators read it.
 
 enum class SignInKind { SIGNED_IN, FAILED, THROTTLED }
 

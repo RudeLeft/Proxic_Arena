@@ -1,7 +1,6 @@
 /* The Deck Builder. */
 
-/* The deck column's parts; spec
-   0274 (Decision 150, Canvas 77) put them in the page's right column. */
+/* The deck column's parts, in the page's right column. */
 .pa-builder-deck {
   position: relative;
   padding: var(--space-20) var(--space-22);
@@ -235,7 +234,7 @@
 
 /* --- The owner's choice: the Deck
    Builder page. Three columns at 1920 x 1080: filters 540, results the rest
-   (845), deck 440 (spec 0297), 20 apart, as Deck Depot's page padding. The page
+   (845), deck 440, 20 apart, as Deck Depot's page padding. The page
    itself does not scroll: each column scrolls inside itself. */
 main.pa-main.pa-db {
   display: flex;
@@ -265,7 +264,7 @@ main.pa-main.pa-db {
 }
 /* The owner's choice: the deck column does not scroll as a
    whole: its top stays, its list scrolls inside it. With no deck open the
-   page's list of decks fills it and scrolls (spec 0284: with one open, the + beside the
+   page's list of decks fills it and scrolls (with one open, the + beside the
    tabs holds them). */
 .pa-db-deck {
   display: flex;
@@ -961,7 +960,7 @@ main.pa-main.pa-db {
   flex-wrap: wrap;
   gap: var(--space-6);
 }
-/* Q7 B: each count in a small dark box after the choice's name; a choice
+/* Each count in a small dark box after the choice's name; a choice
    that would leave nothing is faded and can't be picked. */
 .pa-db-chip {
   display: inline-flex;
@@ -1045,7 +1044,7 @@ main.pa-main.pa-db {
   gap: var(--space-6);
   margin-top: var(--space-8);
 }
-/* Q7 B: a grey round-ended tag with an x. */
+/* A grey round-ended tag with an x. */
 .pa-db-tag {
   display: inline-flex;
   align-items: center;
@@ -1282,7 +1281,7 @@ main.pa-main.pa-db {
   cursor: pointer;
   box-shadow: 0 6px 16px rgb(var(--c-black-rgb) / 50%);
 }
-/* Q3 A: pointing at a card, a gold edge and the two round buttons. */
+/* Pointing at a card, a gold edge and the two round buttons. */
 .pa-db-tile:hover .pa-db-card,
 .pa-db-tile:has(:focus-visible) .pa-db-card {
   border-color: var(--pa-brass);
@@ -1375,7 +1374,7 @@ main.pa-main.pa-db {
   padding: 0 var(--space-6);
   font-size: var(--pa-size-xs);
 }
-/* Q3 A: a dark band across the picture; the name and art stay visible. */
+/* A dark band across the picture; the name and art stay visible. */
 .pa-db-band {
   position: absolute;
   left: 0;
@@ -1940,7 +1939,7 @@ main.pa-main.pa-db {
   color: var(--c-gold-80b);
 }
 
-/* The printings window (Q5 B): in the middle of the page, over a veil. */
+/* The printings window: in the middle of the page, over a veil. */
 .pa-db-veil {
   position: fixed;
   inset: 0;
@@ -2214,11 +2213,11 @@ main.pa-main.pa-db {
 }
 
 /* --- The owner's choice: the deck
-   column: its top never moves (Q6 A), the main deck scrolls under it in Deck
-   Depot's groups with the group in view staying at the top (Q2 A), lines 32
+   column: its top never moves, the main deck scrolls under it in Deck
+   Depot's groups with the group in view staying at the top, lines 32
    high with five 28-pixel buttons on pointing and the picture beside the
-   column (Q1 A), warnings under Put in Deck Depot with marks on their lines
-   (Q4 A), folded bars at the bottom (Q3 C, Q5 C, each 42 high). */
+   column, warnings under Put in Deck Depot with marks on their lines,
+   folded bars at the bottom (each 42 high). */
 .pa-db-deck > .pa-builder-deck {
   flex: 1;
   min-height: 0;
@@ -2383,7 +2382,7 @@ main.pa-main.pa-db {
   background: var(--pa-raised);
   box-shadow: inset 2px 0 0 var(--pa-brass);
 }
-/* Q1 A: a long name fades at its end while the buttons show. */
+/* A long name fades at its end while the buttons show. */
 .pa-builder-pointed .pa-builder-card {
   text-overflow: clip;
   mask-image: linear-gradient(90deg, var(--c-black) 80%, transparent);
@@ -2608,9 +2607,9 @@ main.pa-main.pa-db {
 }
 
 /* The owner's choice: the print window: 1000 wide in the
-   printings window's frame (Q2 A), as tall as what it shows; the ticks on the
+   printings window's frame, as tall as what it shows; the ticks on the
    left, the pages (sheets 8.5 x 11 at 6.4 px an inch) in a 290 column beside
-   them, the red blocks above both (Q4 A), the buttons in a bar at its foot. */
+   them, the red blocks above both, the buttons in a bar at its foot. */
 .pa-db-window.pa-print-window {
   width: min(1000px, calc(100vw - 48px));
   height: auto;
@@ -2976,8 +2975,8 @@ main.pa-main.pa-db {
 }
 
 /* The owner's choice: the deck stats window: 1600 x 900 in
-   the printings window's frame (Q1 B), a top line 44 high, then three columns
-   of about 496, 32 apart (Q2 A). */
+   the printings window's frame, a top line 44 high, then three columns
+   of about 496, 32 apart. */
 .pa-db-window.pa-db-stats {
   width: min(1600px, calc(100vw - 48px));
 }
@@ -3256,7 +3255,7 @@ main.pa-main.pa-db {
   overflow-y: auto;
   scrollbar-width: thin;
 }
-/* Q7 A: the sample hand in the stats' place, cards 200 wide, 16 apart; the row wraps. */
+/* The sample hand in the stats' place, cards 200 wide, 16 apart; the row wraps. */
 .pa-db-hand {
   flex: 1;
   min-height: 0;

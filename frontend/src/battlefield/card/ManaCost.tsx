@@ -1,4 +1,4 @@
-// Mana costs as mana symbols (owner 2026-10-21).
+// Mana costs as mana symbols.
 //
 // A cost arrives in Forge's notation ("{1}{R}", "{X}{W}{W}", "{W/U}",
 // "{2/W}", "{R/P}"). On a card it is drawn as the symbols in the name bar,
@@ -85,7 +85,7 @@ export const ManaCost = memo(ManaCostView, sameProps);
 
 /**
  * Game words with every mana symbol in them ("{T}: Add {R}.", "still
- * owing {1}") drawn as its picture (owner 2026-10-30: icons wherever mana
+ * owing {1}") drawn as its picture (icons wherever mana
  * is named).
  */
 export function ManaText({ text }: { text: string }) {

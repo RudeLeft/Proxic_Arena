@@ -156,7 +156,7 @@ export const EMBLEMS: Record<string, ReactNode> = {
       <circle className="d" cx="12" cy="4" r="1.6" />
     </>
   ),
-  // (Canvas 36 Q4 1 A) a shield with an exclamation mark -- it must block.
+  // A shield with an exclamation mark -- it must block.
   mustblock: (
     <>
       <path
@@ -511,8 +511,7 @@ export const EMBLEMS: Record<string, ReactNode> = {
       <path className="s" d="M7 16v4M17 16v4" />
     </>
   ),
-  // The owner's choice: lifted from Canvas 23 (canvas-23-five-statuses.html,
-  // its `G` additions): Case solved a case file with a tick; used (exhaust or
+  // The owner's choice: Case solved a case file with a tick; used (exhaust or
   // power-up) an empty battery; harnessed the card's own ∞ with an over-under
   // crossing; a battle's protector a knight's helm with a T-shaped slit.
   casesolved: (
@@ -540,7 +539,7 @@ export const EMBLEMS: Record<string, ReactNode> = {
       <path className="s" strokeWidth="3" strokeLinecap="butt" d="M10.1 9.4L13.9 14.6" />
     </>
   ),
-  // (Canvas 36 Q4 2 A) a card inside a circling arrow -- changed for good.
+  // A card inside a circling arrow -- changed for good.
   perpetual: (
     <>
       <path className="s" d="M19.6 8.4A8.4 8.4 0 1 0 20.4 13" strokeWidth="1.8" />
@@ -620,7 +619,7 @@ export const EMBLEMS: Record<string, ReactNode> = {
     </>
   ),
   // The owner's choice: the "seen" eye: an ivory eye with a dark
-  // pupil cut in it (spec 0070's eye, bigger, no ring).
+  // pupil cut in it (no ring).
   seen: (
     <>
       <path
@@ -633,7 +632,7 @@ export const EMBLEMS: Record<string, ReactNode> = {
   ),
   // The owner's choice: the pile fan's marks as ivory
   // emblems: foretold the seen eye, plotted a clock, an ability usable from
-  // there its bolt (spec 0087's pictures, off the gold square).
+  // there its bolt.
   foretold: (
     <>
       <path

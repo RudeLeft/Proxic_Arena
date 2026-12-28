@@ -33,12 +33,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A picture answers as `image/webp` at its one address
- * , its close-up and the old per-deck address, under the same
- * cache rule; no session is refused and an unknown picture is not found, as
- * before. The close-up is the WebP original, the table its WebP
- * copy or else the original; the older JPEG and PNG copies are no longer
- * served, even when left on disk (`ArtStore.fileFor`, `respondPicture`).
+ * A picture answers as `image/webp` at its one address, its close-up and
+ * the old per-deck address, under the same cache rule; no session is
+ * refused and an unknown picture is not found, as before. The close-up is
+ * the WebP original, the table its WebP copy or else the original; the
+ * older JPEG and PNG copies are no longer served, even when left on disk
+ * (`ArtStore.fileFor`, `respondPicture`).
  *
  * The per-match address answers through the same `respondPicture`; it needs a
  * running game to be shown a picture, so its WebP answer is checked in a real
@@ -158,7 +158,7 @@ class WebpRoutesTest {
             val deck = deckWithPicture()
             val original = art("original", "webp", ORIGINAL, 1)
             val table = art("display", "webp", TABLE, 3)
-            // Left behind by an earlier version: never served since spec 0165.
+            // Left behind by an earlier version: never served.
             art("display", "png", OLD_TABLE, 2)
             art("zoom", "jpg", OLD_CLOSE_UP, 4)
             art("zoom", "webp", OLD_CLOSE_UP + 1, 5)

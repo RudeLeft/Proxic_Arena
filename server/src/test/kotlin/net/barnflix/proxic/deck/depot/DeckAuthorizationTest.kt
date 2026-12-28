@@ -23,8 +23,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * The deck authorization service §4.41–§4.47, §4.67,
- * and PHASE 4 AMENDMENT 2.
+ * The deck authorization service.
  *
  * Three users, because two cannot express the case that matters:
  * a deck shared with B must still be invisible to C.
@@ -293,12 +292,11 @@ class DeckAuthorizationTest {
     }
 
     /**
-     * The measured hole, closed.
+     * An asset is only served through a deck that holds it.
      *
-     * Before Phase 4 the route validated the SHAPE of the asset id
-     * and served the file, never consulting the deck: a valid asset
-     * id under a deck id that did not exist returned 200 and 377 KB
-     * of image.
+     * A route that checked only the SHAPE of the asset id and never
+     * consulted the deck would return the whole image for a valid asset id
+     * under a deck id that does not exist.
      */
     @Test
     fun `an asset cannot be fetched through a deck that does not contain it`() {
@@ -316,7 +314,7 @@ class DeckAuthorizationTest {
 
     /**
      * A deck's art crop is one of its pictures, under the
-     * same rule as its art (2026-11-04: the check left crops out).
+     * same rule as its art (the check left crops out).
      */
     @Test
     fun `an art crop is visible like the deck's art`() {
@@ -377,7 +375,7 @@ class DeckAuthorizationTest {
         val shared = library.sharedWithMe.map { UUID.fromString(it.deckId) }
 
         assertTrue(owned.containsAll(listOf(mine, alsoMine)))
-        assertFalse(owned.contains(theirs), "a shared deck must not appear as owned (§4.60)")
+        assertFalse(owned.contains(theirs), "a shared deck must not appear as owned")
         assertEquals(listOf(theirs), shared)
     }
 }

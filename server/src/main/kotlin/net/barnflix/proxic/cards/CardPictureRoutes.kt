@@ -11,13 +11,13 @@ import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
 import java.util.UUID
 
-// (P13-02; Decision 140 Q4, Decision 147 q3 B) a printing's
-// picture from the copy, for any signed-in player (behind the sign-in gate
-// every /api route has). A copied printing answers with a redirect to its
-// picture's own address (/api/pictures/<sha>, kept a year by the browser);
-// one not copied yet is fetched, made and kept there and then (a second or
-// two, while the page shows an empty frame with a spinning ring), and then
-// answers the same way. A printing Scryfall has no picture for is 404.
+// A printing's picture from the copy, for any signed-in player (behind the
+// sign-in gate every /api route has). A copied printing answers with a
+// redirect to its picture's own address (/api/pictures/<sha>, kept a year
+// by the browser); one not copied yet is fetched, made and kept there and
+// then (a second or two, while the page shows an empty frame with a
+// spinning ring), and then answers the same way. A printing Scryfall has no
+// picture for is 404.
 //
 //   GET /api/card-pictures/{printingId}?face=1&size=full|crop
 

@@ -140,8 +140,8 @@ export function playStack({
     return;
   }
   const still0 = reducedMotion();
-  // (owner C) copies put straight onto the stack: each card
-  // of them peels off the entry it copies (0079's peel, gold mark) and
+  // The owner's choice: copies put straight onto the stack: each card
+  // of them peels off the entry it copies (with the gold copy mark) and
   // waits beside it while targets are picked, its "xN" counting up as each
   // copy peels on; landing, it glides to its place on the stack (the same
   // element: its box changes); it ticks down as each resolves. A copy that
@@ -331,7 +331,7 @@ export function playStack({
   };
   /**
    * Where the middle back of the other player's fan
-   * was drawn (the card they cycled left from there: spec 0072's rule, by
+   * was drawn (the card they cycled left from there, as a cast one does: by
    * place only, never an id).
    */
   const middleBack = (seat: number): Box | undefined => {
@@ -344,7 +344,7 @@ export function playStack({
    * A trigger whose card is in a graveyard or exile
    * tile: once the card has landed there (its fate off the table, or its
    * drop out of a hand, when it went there now), the tile glows and the
-   * card rises out of it and is shown (0074's rise and show); the trigger
+   * card rises out of it and is shown; the trigger
    * lifts off it while it is shown; the card sinks back. The shown card is
    * a ghost of the board (a click hurries it). Returns the shown card's
    * box, and when the trigger lifts (after the board's own hold).
@@ -396,9 +396,8 @@ export function playStack({
     });
     // The tile glows while its card is shown: up 0.2 s, held, then down from
     // paced(T[120]) before the show ends to paced(T[300]) after it -- 0.42 s of
-    // canvas time, about 0.53 s at the table's pace (PACE 1.25). The canvas
-    // said 0.3 s down; the longer fade is kept (owner 2026-12-07, noted in
-    // spec 0088).
+    // canvas time, about 0.53 s at the table's pace (PACE 1.25): the longer
+    // fade is the owner's choice.
     const tileEl =
       typeof document === "undefined"
         ? null

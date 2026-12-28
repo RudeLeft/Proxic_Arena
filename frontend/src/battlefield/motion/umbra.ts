@@ -1,4 +1,4 @@
-// (Q4 B, variant b -- owner 2026-11-13, canvas deep2-gameflow-1113) an umbra saves its creature. As the effect that would destroy the
+// (variant b -- owner 2026-11-13, canvas deep2-gameflow-1113) an umbra saves its creature. As the effect that would destroy the
 // creature resolves, the umbra's side tab swings out and unfolds into a gold
 // heater shield with the umbra's picture inside, covering the creature; the
 // blow (a wipe's flash, the spell's beam) cracks it and it shatters, and a
@@ -6,7 +6,7 @@
 //
 // Pure, like survive.ts: from where the tab and its creature stood and when
 // the blow lands, the marks to play -- each one animation on the board's
-// clock (A-00: a click hurries it). The Board only applies them. Nothing here
+// clock (a click hurries it). The Board only applies them. Nothing here
 // decides that an umbra saved anything: the game says so (`survived` "umbra",
 // `by` the Aura -- Forge's own replacement record, never a card's name).
 

@@ -10,7 +10,7 @@
 //   - an extra turn (Time Warp) lights the same plate again; its report
 //     window comes from the game (the worker's EXTRA_TURN report).
 //
-// Each is a Web Animation, so a click hurries it (A-00); with reduce motion
+// Each is a Web Animation, so a click hurries it; with reduce motion
 // nothing runs, rolls or sweeps -- the edge, the number and the words simply
 // change.
 

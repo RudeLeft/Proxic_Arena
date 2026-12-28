@@ -37,7 +37,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * (P13-02; AGENTS CARD-002, CARD-003) the picture copy, against
+ * (AGENTS CARD-002, CARD-003) the picture copy, against
  * a stand-in picture server and a real PostgreSQL: each printing fetched once,
  * the downloads gone, a 429 waits, Stop and Resume, the disk floor, a
  * changed picture and new printings (a top-up), "No picture", and a first

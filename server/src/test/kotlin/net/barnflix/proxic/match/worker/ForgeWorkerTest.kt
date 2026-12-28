@@ -21,15 +21,13 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Forge worker handshake and failure handling §1.65,
- * §1.66, and acceptance tests P1-J / P1-K.
+ * Forge worker handshake and failure handling.
  *
- * §1.66 lists five failures the server must survive: worker could
- * not start, worker exited unexpectedly, worker incompatible, Forge
- * resources missing, protocol mismatch. Each one is asserted here to
- * produce a DISTINCT state, because "the worker is unhappy" is not
- * an operator-actionable answer — a wrong jar and a stopped jar
- * need different responses.
+ * Five failures the server must survive: worker could not start, worker
+ * exited unexpectedly, worker incompatible, Forge resources missing,
+ * protocol mismatch. Each one is asserted here to produce a DISTINCT state,
+ * because "the worker is unhappy" is not an operator-actionable answer — a
+ * wrong jar and a stopped jar need different responses.
  *
  * Tests needing the built worker jar are SKIPPED with a reason when
  * it is absent (`cd forge-worker && mvn package`), never silently
@@ -60,7 +58,7 @@ class ForgeWorkerTest {
         assertEquals("unconfigured", worker.state())
     }
 
-    /** §1.66 "worker could not start". */
+    /** "Worker could not start". */
     @Test
     fun `a configured jar that does not exist is missing`() {
         val worker = ForgeWorker(config("/no/such/worker.jar", null))
@@ -68,7 +66,7 @@ class ForgeWorkerTest {
         assertEquals("missing", worker.state())
     }
 
-    /** §1.66 "worker exited unexpectedly" / never spoke. */
+    /** "Worker exited unexpectedly" / never spoke. */
     @Test
     fun `a jar that is not a worker does not hang the server`() {
         // A valid jar file that exits immediately: `java -jar` on a
@@ -126,13 +124,13 @@ class ForgeWorkerTest {
         val result = worker.probe()
         assertTrue(result is ForgeWorker.Result.Ready, "got $result")
         result as ForgeWorker.Result.Ready
-        // The point of §1.61: the worker's OWN claim is compared, not
-        // assumed equal to ours.
+        // The point: the worker's OWN claim is compared, not assumed equal
+        // to ours.
         assertEquals(BuildInfo.FORGE_COMMIT, result.forgeCommit)
         assertEquals("ok", worker.state())
     }
 
-    /** §1.66 "Forge resources missing". */
+    /** "Forge resources missing". */
     @Test
     fun `a worker without Forge data reports resources-missing, not ok`() {
         requireWorker()
@@ -143,13 +141,12 @@ class ForgeWorkerTest {
     }
 
     /**
-     * §1.61, §1.66 "worker incompatible".
+     * "Worker incompatible".
      *
-     * Builds a worker jar whose declared commit differs by one
-     * character. This is the scenario §1.61 names: a jar built
-     * against another checkout is otherwise indistinguishable from a
-     * current one, and must not silently become the production
-     * build.
+     * Builds a worker jar whose declared commit differs by one character.
+     * The scenario: a jar built against another checkout is otherwise
+     * indistinguishable from a current one, and must not silently become
+     * the production build.
      */
     @Test
     fun `a worker built against another Forge commit is refused`() {
@@ -166,7 +163,7 @@ class ForgeWorkerTest {
         assertTrue((result as ForgeWorker.Result.Incompatible).detail.contains("commit"))
     }
 
-    /** §1.66 "protocol mismatch", same mechanism. */
+    /** "Protocol mismatch", same mechanism. */
     @Test
     fun `a worker speaking another protocol version is refused`() {
         requireWorker()

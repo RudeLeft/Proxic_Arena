@@ -1,26 +1,24 @@
-// The owner's choice: the Deck Builder
-// page by real clicks, at 1920 x 1080 and in a browser window (1920 x 947),
-// as the administrator RudeLeft (and Pat, who may not open it): type
-// "goblin", tick Red, read the count beside Creature, click it, Search, open
-// Zzyzx Goblin Chieftain's printings, pick one, see it big, Add 1 to the deck; the
-// result's +, the magnifier's close-up, List's six columns and a heading's
-// sort, a faded choice that can't be clicked, Advanced filters' tag, and
-// nothing cut, wrapped or overlapping. Spec 0283 adds comparing printings side
-// by side. Spec 0287 adds the formats: a deck built for Commander, and Search by it.
-// Spec 0292 adds the sideboard's +, adding every picked card, a search with no
-// card in it, and the search kept for the next visit.
+// The Deck Builder page, as the owner chose it, by real clicks, at 1920 x 1080 and
+// in a browser window (1920 x 947), as the administrator RudeLeft (and Pat, who may
+// not open it): type "goblin", tick Red, read the count beside Creature, click it,
+// Search, open Zzyzx Goblin Chieftain's printings, pick one, see it big, Add 1 to
+// the deck; the result's +, the magnifier's close-up, List's six columns and a
+// heading's sort, a faded choice that can't be clicked, Advanced filters' tag, and
+// nothing cut, wrapped or overlapping. Then comparing printings side by side; the
+// formats: a deck built for Commander, and Search by it; and the sideboard's +,
+// adding every picked card, a search with no card in it, and the search kept for the
+// next visit.
 //
 // CI's stack holds no card list, so this file puts the cards it needs in it
-// for the run (psql in the stack's database, PROXIC_E2E_CONTAINER, as spec
-// 0272's does): three printings of Zzyzx Goblin Chieftain (one with no picture)
-// and Zzyzx Goblin Tester, a card the engine does not know, so "Can't be
-// played yet" (made-up names: a real card's own printings would be another
-// card beside these), and Zzyzx Spark, a red instant with no "goblin" in its
-// name, so the Instant choice is faded once "goblin" is typed. The filters'
-// Card type choices come from the card list's own list of card types, so
-// Creature and Instant are put in that list too when it lacks them (CI's is
-// empty). A stack with the full card list keeps it; these are added beside
-// it. All of it is taken out afterwards. Screenshots to PROXIC_SHOTS.
+// for the run (psql in the stack's database, PROXIC_E2E_CONTAINER): three printings
+// of Zzyzx Goblin Chieftain (one with no picture) and Zzyzx Goblin Tester, a card
+// the engine does not know, so "Can't be played yet" (made-up names: a real card's
+// own printings would be another card beside these), and Zzyzx Spark, a red instant
+// with no "goblin" in its name, so the Instant choice is faded once "goblin" is
+// typed. The filters' Card type choices come from the card list's own list of card
+// types, so Creature and Instant are put in that list too when it lacks them (CI's
+// is empty). A stack with the full card list keeps it; these are added beside it.
+// All of it is taken out afterwards. Screenshots to PROXIC_SHOTS.
 
 import { test, expect, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";

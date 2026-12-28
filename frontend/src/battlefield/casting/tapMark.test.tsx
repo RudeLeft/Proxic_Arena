@@ -191,8 +191,8 @@ function boxes(H: number, c: Combo): Box[] {
       w: GEM_SIZE * H,
       h: GEM_SIZE * H,
     });
-  // (Decision 86 F-B) a table card's pointer stands inside it,
-  // under the name bar (TargetPointer.pointerBoxes, its bob included).
+  // A table card's pointer stands inside it, under the name bar
+  // (TargetPointer.pointerBoxes, its bob included).
   if (c.pointer)
     for (const p of pointerBoxes(H, Boolean(c.share)))
       out.push({ name: p.name, x: p.x * H, y: p.y * H, w: p.w * H, h: p.h * H });
@@ -587,7 +587,7 @@ describe("on the board", () => {
     expect(cardOf(c, land.id).className).toContain("bf-pay-tap");
     expect(placeOf(c, land.id).querySelector(".bf-pay-sign")).toBeNull();
     expect(c.querySelector('.bf-pay-sign[data-sign="tap"]')).toBeNull();
-    // The flame stays on the top-right; the tap mark sits right of the gem.
+    // The flame stays on the top-right; the tap mark sits on the top-left.
     expect(
       placeOf(c, victim.id).querySelector(':scope > .bf-pay-sign[data-sign="sacrifice"]'),
     ).not.toBeNull();

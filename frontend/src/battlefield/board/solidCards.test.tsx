@@ -2,24 +2,23 @@
 
 // The owner's choice: four small looks.
 //
-// Q1, the six fades spec 0209 found: no stack or casting card goes
-//           see-through. F1 a stack card with nothing flying it in slides in
-//           solid; F2 a stack card under its own flying copy switches at
-//           once (no opacity ease); F3 a casting card with no place to rise
-//           from rises solid, and one cast from a pile rises solid from its
-//           tile; F4 out of the hand, solid; F5 and F6 a spell gone before it
-//           was shown glides, solid, to its owner's graveyard (or exile) tile,
-//           and with no tile is gone at once. The gate's PENDING list is
-//           empty.
-// Q2 A, a nearly empty library: a light violet edge and number at
-//           3 or fewer, the full violet when empty, no gold; the graveyard and
-//           exile "playable" gold stays.
-// Q3 A, combat on the act button: attack orange with the dark sword,
-//           block blue with the light shield, never red.
-// Q4 A, the "seen" eye: the cut-corner mark tile with a bone rim,
-//           no ring, never gold, never under 20 px, on your hand card's
-//           top-left and their hand card's bottom-left, never over the hand's
-//           pick gem nor any other mark, the bar starting after it.
+// - No stack or casting card goes see-through: a stack card with nothing
+//   flying it in slides in solid; a stack card under its own flying copy
+//   switches at once (no opacity ease); a casting card with no place to rise
+//   from rises solid, and one cast from a pile rises solid from its
+//   tile; out of the hand, solid; a spell gone before it
+//   was shown glides, solid, to its owner's graveyard (or exile) tile,
+//   and with no tile is gone at once. The gate's PENDING list is
+//   empty.
+// - A nearly empty library: a light violet edge and number at
+//   3 or fewer, the full violet when empty, no gold; the graveyard and
+//   exile "playable" gold stays.
+// - Combat on the act button: attack orange with the dark sword,
+//   block blue with the light shield, never red.
+// - The "seen" eye: the cut-corner mark tile with a bone rim,
+//   no ring, never gold, never under 20 px, on your hand card's
+//   top-left and their hand card's bottom-left, never over the hand's
+//   pick gem nor any other mark, the bar starting after it.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -360,7 +359,7 @@ describe("Q1: no stack or casting card goes see-through", () => {
   });
 });
 
-describe("Q2 A: a nearly empty library is light violet, never gold", () => {
+describe("a nearly empty library is light violet, never gold", () => {
   it("3 or fewer: the light violet edge and number; empty: the full violet", () => {
     expect(libraryWarning(4)).toBeNull();
     expect(libraryWarning(3)).toBe("low");
@@ -381,7 +380,7 @@ describe("Q2 A: a nearly empty library is light violet, never gold", () => {
   });
 });
 
-describe("Q3 A: attack orange, block blue, never red", () => {
+describe("attack orange, block blue, never red", () => {
   it("the tone by what is being chosen", () => {
     expect(combatTone("declareAttackers")).toBe("gs-act-attack");
     expect(combatTone("declareBlockers")).toBe("gs-act-block");
@@ -409,7 +408,7 @@ describe("Q3 A: attack orange, block blue, never red", () => {
   });
 });
 
-describe("Q4 A: the seen eye on the mark tile", () => {
+describe("the seen eye on the mark tile", () => {
   it("is a state sigil with the bone rim: never gold, never theirs", () => {
     expect(SIGILS.seen.rim).toBe("bone");
     expect(SIGILS.seen.group).toBeNull();
@@ -529,7 +528,7 @@ describe("Q4 A: the seen eye on the mark tile", () => {
   });
 });
 
-describe("the catalog draws the four (spec 0198's /dev/catalog)", () => {
+describe("the catalog (/dev/catalog) draws the four", () => {
   it("act-combat orange then blue, plate-zones violet, marks-seen-sign the tile", async () => {
     const page = render(
       <MemoryRouter initialEntries={["/dev/catalog?all=1"]}>

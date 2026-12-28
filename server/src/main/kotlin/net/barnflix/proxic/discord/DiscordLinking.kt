@@ -249,7 +249,7 @@ class DiscordLinking(
     }
 }
 
-/** A Discord user's picture: their own, else Discord's default for their ID (spec 0155's rule). */
+/** A Discord user's picture: their own, else Discord's default for their ID. */
 internal fun discordPicture(
     cdnBase: String,
     userId: String,

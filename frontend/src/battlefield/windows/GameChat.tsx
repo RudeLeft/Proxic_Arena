@@ -1,6 +1,6 @@
-// (owner 2026-11-07, canvas "chat-1107") the game chat window:
+// The owner's choice: the game chat window:
 // two tabs, Chat and Play log, each with an unread count (gold for chat,
-// grey for plays). Docked it is spec 0013's drawer on the left edge;
+// grey for plays). Docked it is a drawer on the left edge;
 // undocked it floats on the table (dragged by its top bar, resized from its
 // corner, remembered in this browser, kept clear of your hand and the
 // column with the action button); popped out it is the same window drawn
@@ -8,8 +8,8 @@
 // game and its socket), which closes when the game page goes.
 //
 // The lobby chat does not change: Chat is the lobby's panel (ChatPanel)
-// with this game's lines, as before. Spectators have no game chat; spec
-// 0067 gives them the public play log alone, read-only (`logOnly`).
+// with this game's lines, as before. Spectators have no game chat; they get
+// the public play log alone, read-only (`logOnly`).
 
 import { Sign } from "../../ui/Sign";
 import { arrowKeys } from "../../ui/arrowKeys";
@@ -52,7 +52,7 @@ type Tab = "chat" | "log";
 /**
  * The owner's choice: the moves missed while away: the
  * play log opens at the first of them ([from], a line's `n`), marked "While
- * you were away" with how many ([count]). It was spec 0119's window.
+ * you were away" with how many ([count]).
  */
 export interface AwayMark {
   from: number;

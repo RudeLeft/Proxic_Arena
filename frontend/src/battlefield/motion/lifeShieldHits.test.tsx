@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0077 -- damage, life and poison on a player's life shield (F-0077-A..F).
+// Damage, life and poison on a player's life shield.
 // The real Board, handed one board and then the next as the game screen hands
 // them (the stack, then the round's damage wave and life changes), with a
 // plate in the rail reading the life the way the game screen's plate does

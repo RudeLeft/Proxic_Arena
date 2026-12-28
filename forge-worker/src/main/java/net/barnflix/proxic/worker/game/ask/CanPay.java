@@ -73,7 +73,7 @@ public final class CanPay {
      * assist step asks "who helps pay?" even in its own test mode
      * (CostAdjustment.adjustCostByAssist ignores `test`), so without this
      * an assist card in hand asked both players at every priority (found
-     * proving Huddle Up, 2026-10-23).
+     * proving Huddle Up).
      */
     static final ThreadLocal<Boolean> CHECKING = ThreadLocal.withInitial(() -> false);
 
@@ -101,7 +101,7 @@ public final class CanPay {
         // Not while a cost is already being checked: a check can ask a
         // question, which sends a snapshot, which would check again -- a
         // convoke card in hand did that until the stack overflowed (Lab
-        // costs convoke/improvise/delve, 2026-11-07). And not for costs paid
+        // costs convoke/improvise/delve). And not for costs paid
         // partly by chosen cards (convoke, improvise, delve): what they cost
         // depends on the choice, so there is no one cost to show.
         if (CHECKING.get()

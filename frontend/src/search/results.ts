@@ -85,7 +85,7 @@ export class Results {
     return names;
   }
 
-  // -- Spec 0277: the deck stats' facts -------------------------------------------
+  // -- The deck stats' facts -------------------------------------------
 
   private byName: Map<string, number> | null = null;
 

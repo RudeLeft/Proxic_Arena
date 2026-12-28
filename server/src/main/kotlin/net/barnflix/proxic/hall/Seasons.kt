@@ -6,7 +6,7 @@ import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 
-// Seasons (owner 2026-12-03): two months.
+// Seasons: two months.
 //
 // A season is a calendar month by the server's clock, up to November 2026;
 // from December 2026 it is two calendar months (Dec-Jan, Feb-Mar, Apr-May,

@@ -1,4 +1,4 @@
-# The Gate 9 batch 3 deck, part b
+# The card-group batch 3 deck, part b
 
 Part b of batch 3's deck (see `../groups-3/README.md` for why there are two): 60 cards, 37 names,
 for these 24 recipes of `scripts/card-groups/recipes/groups-3.json`:

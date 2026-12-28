@@ -59,10 +59,10 @@ class DeckImportTest {
             runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
             "SKIPPED: Docker is not available (ADR 0001)",
         )
-        // Every picture is a WebP, read by libwebp's `dwebp`; the
-        // real export used is the WebP one (Test Deck/, re-zipped for spec 0165).
+        // Every picture is a WebP, read by libwebp's `dwebp`; the real export
+        // used is the WebP one (in Test Deck/).
         assumeTrue(dwebpHere, "SKIPPED: dwebp is not installed here (CI's server-tests job installs it)")
-        assumeTrue(realExport.isFile, "SKIPPED: no real export (PHASE_02 §2.3)")
+        assumeTrue(realExport.isFile, "SKIPPED: no real export")
         assumeTrue(workerJar.isFile, "SKIPPED: build the worker first")
         assumeTrue(resRoot.isDirectory, "SKIPPED: no Forge resource checkout")
 
@@ -207,7 +207,7 @@ class DeckImportTest {
      * With the card checker down, a deck with
      * Contraptions is "could not be checked", never "too large": without
      * Forge's reading its fifteen Contraptions would count as main-deck
-     * cards (code review, 2026-10-23).
+     * cards (code review).
      */
     @Test
     fun `a contraption deck is not called illegal when the card checker is down`() {
@@ -257,7 +257,7 @@ class DeckImportTest {
         assertEquals(0, rowCount("imported_deck"))
     }
 
-    /** §2.47, owner decision D2 — one unresolvable card rejects the deck. */
+    /** The owner's choice: one unresolvable card rejects the deck. */
     @Test
     fun `a deck with an unknown card is refused entirely`() {
         val bogus = File("build/bogus-card.zip")
@@ -309,11 +309,10 @@ class DeckImportTest {
     }
 
     /**
-     * A card Forge knows, in a printing it does not,
-     * is kept as the player picked it: their printing and picture are on
-     * the entry, Forge's own printing is recorded beside them, and that is
-     * the deck Forge builds for a game (as the room's check and the match
-     * read it). Refused before spec 0024.
+     * A card Forge knows, in a printing it does not, is kept as the player
+     * picked it: their printing and picture are on the entry, Forge's own
+     * printing is recorded beside them, and that is the deck Forge builds
+     * for a game (as the room's check and the match read it).
      */
     @Test
     fun `a printing Forge does not have is kept as the player picked it`() {
@@ -378,7 +377,7 @@ class DeckImportTest {
         result as ImportResult.Rejected
         assertEquals("CARDS_NOT_RESOLVED", result.code)
         val problem = result.problems.single()
-        // Spec 0114 (W2-102).
+        // The whole refusal: the line, the card, and why.
         assertEquals(
             "Line 4, Everythingamajig: This card works differently in each printing, and Arena doesn't have this one.",
             problem,
@@ -464,10 +463,9 @@ class DeckImportTest {
      * Missing artwork is NOT a failure.
      *
      * Deck Builder omits art it could not fetch and still exports,
-     * deliberately and with a comment saying so. A package with
-     * fewer images than cards is therefore valid, and §2.62's
-     * "missing required PNG" must mean "render the fallback", never
-     * "reject the import".
+     * deliberately and with a comment saying so. A package with fewer
+     * images than cards is therefore valid, and a missing picture must mean
+     * "render the fallback", never "reject the import".
      *
      * Asserted here because every other test in this file uses a
      * package where every card has art, so the path was reasoned
@@ -669,7 +667,7 @@ class DeckImportTest {
         val fill = categoryFill()
         assertEquals(1, fill.fillAll())
         assertEquals(atImport, backFaces())
-        assertEquals("U", deckColors(), "F-0012-D: older decks get their colours in the background")
+        assertEquals("U", deckColors(), "older decks get their colours in the background")
         assertEquals(0, fill.fillAll(), "asked once")
     }
 

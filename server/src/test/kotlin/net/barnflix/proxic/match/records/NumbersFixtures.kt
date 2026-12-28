@@ -17,10 +17,10 @@ import java.io.File
  * and the battlefield, stack and graveyards on the boards with a life change),
  * and the GAME_ENDED where the game reached one. Made from the traces of
  * `scripts/lab/check-life-changes.py`, `check-game-flow.py krenko`,
- * `check-mulligan.py` and `check-combat-choices.py trample-two-blockers`.
- * Spec 0141 added the `board-*` games (only the fields the tally reads), cut
- * from the Lab's `wipes-wrath`, `combat-choices` trample-two-blockers and
- * `player-state` traces.
+ * `check-mulligan.py` and `check-combat-choices.py trample-two-blockers`. The
+ * `board-*` games (only the fields the tally reads) are cut from the Lab's
+ * `wipes-wrath`, `combat-choices` trample-two-blockers and `player-state`
+ * traces.
  */
 object NumbersFixtures {
     private val folder = File("../protocol/fixtures/numbers")

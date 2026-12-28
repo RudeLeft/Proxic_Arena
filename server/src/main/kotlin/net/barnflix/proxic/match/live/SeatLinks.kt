@@ -16,7 +16,7 @@ package net.barnflix.proxic.match.live
 // (CAUGHT_UP) at least 2 s ago and the connection is at least 2 s
 // old -- or, a cap, the connection is 8 s old; and no other seat is dropped.
 //
-// The away clock (D8) and the budget (Q6 B): "End the game · you win" is
+// The away clock (D8) and the budget: "End the game · you win" is
 // offered `away` after the drop, or sooner once the seat's paused time this
 // game reaches `away` in all (budget); [awayAt].
 
@@ -159,7 +159,7 @@ class SeatLinks(
     @Synchronized
     fun usedMs(seat: Int): Long = seats[seat]?.let { s -> s.usedMs + (s.droppedSince?.let { clock() - it } ?: 0) } ?: 0
 
-    /** The away clock from the drop (D8), or sooner when the budget runs out (Q6 B). */
+    /** The away clock from the drop (D8), or sooner when the budget runs out. */
     private fun awayAt(
         s: Seat,
         since: Long,

@@ -1,8 +1,8 @@
 # The pace-fan test deck
 
-A legal 60-card Open Format deck for spec 0106's real-click game (F-0106-I): a
+A legal 60-card Open Format deck for a real-click game: a
 graveyard holding more cards you may cast than the fan has places, so the fan
-shows six and an "Open Pile" card (a "+N" before spec 0257).
+shows six and an "Open Pile" card.
 
 ```text
 Pace Fan Test Deck.txt   24 Island, 20 Swamp
@@ -12,7 +12,7 @@ Pace Fan Test Deck.txt   24 Island, 20 Swamp
                            with three lands
 ```
 
-Both seats bring it; spec 0098's test deal stacks the host's library so
+Both seats bring it; the test deal stacks the host's library so
 Glimpse mills nine or ten flashback cards (whoever goes first). Used by
 `frontend/e2e/match-pace-fan.spec.ts`. CI builds the package with
 `scripts/decks/make-ci-deck.mjs`:

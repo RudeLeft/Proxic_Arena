@@ -1,9 +1,8 @@
 # The casting test deck
 
-A legal 60-card Open Format deck for spec 0044 (the card being cast,
-face down to the opponent until committed; since spec 0068 it stays in
-one place instead of docking beside the stack, and since spec 0110 that
-place is the stack's next slot, not the middle of the screen).
+A legal 60-card Open Format deck for the card being cast: face down to
+the opponent until committed, and staying in one place, the stack's next
+slot.
 
 ```text
 Casting Test Deck.txt  24 Plains

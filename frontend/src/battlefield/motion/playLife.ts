@@ -57,7 +57,7 @@ export function playLife({
   setMarks: Dispatch<SetStateAction<FightMark[]>>;
 }) {
   lifeRound.current = life.key;
-  if (!previous.current) return; // spec 0239 (G11)
+  if (!previous.current) return; // a refreshed page replays nothing
   const root = ref.current;
   const changes = life.changes.filter((c) => !c.combat);
   if (changes.length === 0 || reducedMotion() || !root || typeof root.animate !== "function")

@@ -37,11 +37,8 @@ import java.util.*;
 import java.util.function.Predicate;
 
 /**
- * The Strategy A adapter base §6.20, from PHASE_0A §0A.6.
- *
- * PORTED from the Phase 0A spike, not rewritten. §6.20 requires the
- * ACCEPTED Forge architecture, and this is it: the file Phase 0A
- * generated and proved a real game against.
+ * The adapter base: every question Forge can put to a player, refused
+ * loudly until a subclass answers it.
  *
  * ISO-003 asks whether copied code still matches. It does: when the
  * pin moved to forge-2.0.16 (583714b8) these signatures were
@@ -49,7 +46,7 @@ import java.util.function.Predicate;
  * build fails loudly if Forge ever disagrees, which is the check
  * that matters more than reading.
  *
- * GENERATED Strategy A adapter base.
+ * GENERATED below the hand-kept top.
  *
  * Every one of Forge's 112 abstract PlayerController declarations is
  * overridden here with a LOUD failure. Generated from `javap` output
@@ -145,12 +142,11 @@ public abstract class GeneratedControllerBase extends PlayerController {
         // be swallowed.
         watcher.accept(asked);
         throw new UnsupportedOperationException(
-                "Phase 0A adapter does not implement " + asked);
+                "This adapter does not implement " + asked);
     }
 
     /**
-     * The card a question is about, from the question's own arguments
-     * P8-G, "names the card that asked".
+     * The card a question is about, from the question's own arguments.
      *
      * The stack alone is not enough: a question asked as a creature
      * enters (Space Beleren's sectors) comes after its spell has left

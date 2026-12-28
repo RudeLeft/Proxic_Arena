@@ -1,13 +1,13 @@
-// The Lobby and 11, over Phase 5 and 6.
+// The Lobby.
 //
 // The owner's choice: players on the left, your room as the
 // main area with the other rooms under it, chat on the right; stacked on
 // a phone. While you are in a game, its own page (/game) is shown instead.
 //
-// Two rules from Phase 5 still shape every handler. The page does not
+// Two rules shape every handler. The page does not
 // predict: it sends a request and draws the room the server
-// sends back. And what it shows about other people is the safe list
-// : names, seats, readiness — the room list carries no deck at
+// sends back. And what it shows about other people is the safe list:
+// names, seats, readiness — the room list carries no deck at
 // all, and your own deck is the only one ever named.
 //
 // The owner's choice: every room is a card anybody can read (seats, who a seat is
@@ -71,7 +71,7 @@ export default function LobbyPage() {
   decksAgain.current = decks.refresh;
   const [roomName, setRoomName] = useState("");
 
-  // A refresh lands you back in the room, and §6.114 back in
+  // A refresh lands you back in the room, and back in
   // the match. Asked over HTTP as well as awaited on the socket,
   // because the socket only tells you once.
   useEffect(() => {
@@ -156,9 +156,8 @@ export default function LobbyPage() {
     <main className="pa-main pa-frame pa-lobby">
       {/* In a game you go to /game: nothing of the lobby is shown on the way. */}
       <div className="pa-lobby-page" hidden={!!lobby.match}>
-        {/* One title row. The title
-            stands alone -- no count line under it. Spec 0159: Open a room
-            moved into the Open Rooms title row, so "Lobby" is alone. */}
+        {/* One title row. The title stands alone, with no count line
+            under it; Open a room is in the Open Rooms title row. */}
         <header className="pa-page-head pa-lobby-head">
           <div>
             <h1 className="pa-page-title">Lobby</h1>

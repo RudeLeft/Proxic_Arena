@@ -5,9 +5,9 @@ import java.util.UUID
 
 // Launching a match.
 //
-// Phase 5 ends at a frozen setup. This is the vocabulary for
-// consuming one, kept separate from the service so the rules below
-// read as rules rather than as column juggling.
+// Getting a room ready ends at a frozen setup. This is the vocabulary for
+// consuming one, kept separate from the service so the rules below read as
+// rules rather than as column juggling.
 
 /** The match lifecycle, as the database CHECK enforces it. */
 enum class MatchStatus {
@@ -43,18 +43,17 @@ data class Match(
 /**
  * Why a launch was refused.
  *
- * §6.12 lists what must be revalidated immediately before claiming.
- * Every one of these is an expected answer a host must be shown,
- * not a fault — and the detail is written for them.
+ * What a launch needs is checked again immediately before claiming. Every
+ * one of these is an expected answer a host must be shown, not a fault —
+ * and the detail is written for them.
  */
 sealed interface LaunchError {
     val code: String
     val detail: String
 
     /**
-     * §4.65's lesson, carried forward for the fourth phase running:
-     * a setup you may not launch and one that does not exist are
-     * the same answer.
+     * A setup you may not launch and one that does not exist are the same
+     * answer.
      */
     data object SetupNotFound : LaunchError {
         override val code = "SETUP_NOT_FOUND"
@@ -88,10 +87,9 @@ sealed interface LaunchError {
     /**
      * Something changed between preparation and launch.
      *
-     * A deck deleted, a share revoked, an account disabled. The
-     * detail names which seat so the host can act, and §5.101's
-     * split still applies: it does not say WHY that player's deck
-     * failed.
+     * A deck deleted, a share revoked, an account disabled. The detail
+     * names which seat so the host can act, and no more: it does not say
+     * WHY that player's deck failed.
      */
     data class RevalidationFailed(
         override val detail: String,
@@ -234,7 +232,7 @@ fun interface MatchAnnouncer {
         awaySeat: Int?,
     )
 
-    /** Every match change but spec 0128's ending before the first turn. */
+    /** Every match change but an ending before the first turn. */
     suspend fun matchChanged(
         match: Match,
         failureCode: String?,

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// (owner 2026-11-29, Option B, and the part common to both
+// (Option B, and the part common to both
 // options) "End the game" before the first turn. Alice is waiting at the
 // opening hands and Bob has been gone the away time. The real game screen,
 // its socket replaced and handed the server's messages as connectMatch hands
@@ -222,7 +222,7 @@ const button = (away: HTMLElement, name: string) =>
 const prompt = (away: HTMLElement) =>
   away.querySelector(".gs-win-prompt:not(.gs-win-notice)")?.textContent;
 /** A rule's z-index in game.css (jsdom does not load the sheet): a layer name
- * from layers.ts since spec 0170, with a sibling offset where one is written. */
+ * from layers.ts, with a sibling offset where one is written. */
 const css = gameText("game.css").replace(/\r\n/g, "\n");
 const zOf = (selector: string) => {
   const at = css.indexOf(`\n${selector} {`);

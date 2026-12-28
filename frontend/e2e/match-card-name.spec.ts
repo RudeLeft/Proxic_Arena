@@ -133,7 +133,7 @@ test("naming a card is a search over Forge's names, and the pick is one of them"
       ).toBe(0);
       // The cards on the table it may name glow; a Mountain for the Needle,
       // not for the Revoker -- and a click on one there says why. On the
-      // battlefield: a Mountain in hand is drawn first since spec 0256 (C-16).
+      // battlefield: a Mountain in hand is drawn first.
       const mountain = boardCards(page, "viewer")
         .or(boardCards(page, "opponent"))
         .filter({ hasText: /^Mountain/ })
@@ -202,7 +202,7 @@ test("naming a card is a search over Forge's names, and the pick is one of them"
       if (/Choose a creature to (attack|block) with/i.test(prompt)) {
         // Bounded, every click in this loop: an element that goes between
         // finding and clicking otherwise waits out the whole test (CI,
-        // 2026-10-21 -- 15 minutes, no word of which one).
+        // 15 minutes, no word of which one).
         await passes(live)
           .click({ timeout: 10_000 })
           .catch(() => undefined);

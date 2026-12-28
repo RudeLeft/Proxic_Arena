@@ -91,9 +91,8 @@ public final class ReportWords {
     }
 
     /**
-     * Spec 0214, and spec 0215 for a deck that has a sideboard with no card
-     * the effect can take: "Burning Wish found nothing: your sideboard has no
-     * card it can take."
+     * "Burning Wish found nothing: your sideboard has no card it can take.",
+     * and other words for a deck that has no sideboard.
      */
     public static String foundNothingWords(String card, boolean hasSideboard) {
         return (card == null || card.isBlank() ? "Your card" : card) + " found nothing: "
@@ -164,7 +163,7 @@ public final class ReportWords {
         String its = w.whose(r.subject);
         String cards = cardWords(named, hidden);
         String then = r.shuffled ? ", then shuffled" : "";
-        // (W1-140..W1-157) counts as words, "an Island", "the other card", "putting".
+        // Counts as words, "an Island", "the other card", "putting".
         return switch (r.kind) {
             case SEARCH -> r.moves.isEmpty()
                     ? who + " searched " + its + " library and found nothing" + then + "."
@@ -201,9 +200,9 @@ public final class ReportWords {
             case PHASE -> phasedWords(r, w, named, hidden) + (r.lifeHeld
                     ? " " + lifeWords(r.subject == w.reader ? null : r.subject.getName()) : "");
             case EMPTY_LOOK -> who + " looked at " + its + " " + r.zone + ". It has no cards.";
-            // Spec 0208, Canvas 32 v2 (A, the backstop of C), its own reader only.
+            // A cost that can't be paid yet, taken back: its own reader only.
             case CANT_PAY_YET -> r.cantPay;
-            // Spec 0214 (the owner's choice), its own reader only.
+            // The owner's choice: its own reader only.
             case FOUND_NOTHING -> r.cantPay;
             // The other players only.
             case COMPANION -> r.cantPay;
@@ -211,19 +210,13 @@ public final class ReportWords {
             case STICKER -> r.cantPay;
             // Rendered on its own (render), never through here.
             case NO_COMPANION -> noCompanionWords(names(r.ante));
-            // The canvas's words.
             case EXTRA_TURN -> extraTurnWords(r.actor == w.reader ? null : r.actor.getName());
             case DUNGEON -> who + " completed " + r.source + ".";
-            // The canvas's words.
             case EXTRA_COMBAT -> extraCombatWords(r.actor == w.reader ? null : r.actor.getName());
-            // The canvas's words.
             case RESTART -> restartWords(r.actor == w.reader ? null : r.actor.getName(), r.count);
-            // The spec's words.
             case RETARGET -> retargetWords(who, r.retargeted, targetWords(r.newTarget, w));
             case COUNTER_ABILITY -> abilityCounteredWords(who, r.retargeted, r.source);
-            // The spec's words.
             case CONTROL -> controlWords(r.actor == w.reader ? null : r.actor.getName());
-            // The canvas's words.
             case SEARCH_CONTROL -> searchControlWords(r.actor.getName());
             case SEARCHED_FOR -> searchedForWords(r.actor.getName(), r.moves.isEmpty() ? null : cards,
                     hidden == 0 && r.moves.stream().allMatch(m -> "exile".equals(r.where.get(m.cardId())))
@@ -232,9 +225,7 @@ public final class ReportWords {
                     r.moves.stream().anyMatch(m -> m.from() == ZoneType.Stack && m.cardId() != r.hostId));
             case SKIP -> skipWords(r.actor.getName(), r.source, r.subject == w.reader ? null : r.subject.getName(),
                     r.skipped, r.count);
-            // The spec's words.
             case HAND_EXILE -> handExileWords(who, its, cards, r.moves.isEmpty() ? null : r.moves.get(0).to());
-            // (Q5c A) the spec's words.
             case TRAMPLE_KEPT -> trampleKeptWords(who, its, r);
             // Rendered on its own (render), never through here.
             case ANTE -> ActionWords.anteWords(names(r.ante));
@@ -357,10 +348,9 @@ public final class ReportWords {
 
     /**
      * Whether [reader] is shown the report.
-     * (owner, the 0086 A4 / 0089 A1 rule) a mill, a counter, a
-     * return or a phasing is told to everyone but the player who did it (it
-     * was told to both when the subject was the other player); the others as
-     * before (not to the one who chose).
+     * The owner's choice: a mill, a counter, a
+     * return or a phasing is told to everyone but the player who did it;
+     * the others, to everyone but the one who chose.
      */
     public static <P> boolean tells(ActionReports.Kind kind, P reader, P actor, P subject, P chooser) {
         return switch (kind) {
@@ -371,11 +361,11 @@ public final class ReportWords {
             case CHOICE, EMPTY_LOOK, CANT_PAY_YET, FOUND_NOTHING, COMPANION, STICKER -> false;
             // The owner's choice: a fizzle is told to both players, its caster too.
             case FIZZLE -> true;
-            // Spec 0086 (10 B), Amendment 4 (owner 2026-11-15): all but whoever played the card.
+            // The owner's choice: all but whoever played the card.
             case EXTRA_TURN -> reader != chooser;
             // A completed dungeon is told to the other player.
             case DUNGEON -> reader != actor;
-            // Spec 0089 (Q3 A), Amendment 1 (owner 2026-11-15): all but whoever played the card.
+            // The owner's choice: all but whoever played the card.
             case EXTRA_COMBAT -> reader != chooser;
             // The owner's choice: a restart is told to the other player only.
             case RESTART -> reader != actor;
@@ -501,7 +491,7 @@ public final class ReportWords {
     /**
      * "Bob returned your Grizzly Bears to your hand.", "Bob put
      * your Serra Angel on top of your library.", "Bob shuffled your Serra
-     * Angel into your library." Spec 0113 (W1-152): a place unknown is "Bob
+     * Angel into your library." A place unknown is "Bob
      * moved your Grizzly Bears.", never "somewhere"; counts as words.
      */
     private static String bounced(ActionReports.Report r, Words w, java.util.Set<Integer> visible) {

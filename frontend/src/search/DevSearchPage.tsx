@@ -1,5 +1,5 @@
-// /dev/search -- spec 0273's measuring page: opens the card search the way
-// the Deck Builder page will (worker, search file, index), then makes a
+// /dev/search -- the card search's measuring page: opens the card search the way
+// the Deck Builder page does (worker, search file, index), then makes a
 // fixed run of picks and times each one until every count is back.
 // Results on screen and on `window.__search` for tools/measure/search.spec.ts.
 //

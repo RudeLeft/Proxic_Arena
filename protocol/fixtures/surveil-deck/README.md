@@ -1,7 +1,7 @@
 # The surveil test deck
 
 A legal 60-card Open Format deck for looking at the top of your library
-in a real game (feature spec 0001, F-0001-H and D3).
+in a real game.
 
 ```text
 Surveil Test Deck.txt   25 Island, 15 Swamp
@@ -12,8 +12,7 @@ Surveil Test Deck.txt   25 Island, 15 Swamp
 ```
 
 Each player casts whatever of these they can. Whoever is looking sees
-the cards as pictures, alone, in the tray from the bottom (PHASE_09
-W-08): two rows, top and bottom (surveil: graveyard); a click moves a
+the cards as pictures, alone, in the tray from the bottom: two rows, top and bottom (surveil: graveyard); a click moves a
 card across, the ones on top are numbered in draw order, then Done. No
 Cancel.
 

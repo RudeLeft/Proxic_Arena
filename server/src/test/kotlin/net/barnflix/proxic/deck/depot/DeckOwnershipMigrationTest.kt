@@ -90,7 +90,7 @@ class DeckOwnershipMigrationTest {
             .migrate()
     }
 
-    /** An account as V003 made them: a username, no email (createUser needs one since spec 0154). */
+    /** An account as V003 made them: a username, no email (createUser needs one). */
     private fun legacyUser(
         dataSource: DataSource,
         name: String,
@@ -120,7 +120,7 @@ class DeckOwnershipMigrationTest {
         dataSource.connection.use(body)
     }
 
-    /** A deck row, as Phase 2 left them: no owner column yet. */
+    /** A deck row, as they were before decks had owners: no owner column yet. */
     private fun insertLegacyDeck(
         dataSource: DataSource,
         name: String,
@@ -185,7 +185,7 @@ class DeckOwnershipMigrationTest {
     }
 
     /**
-     * §4.13–§4.15, owner decision D1.
+     * The owner's choice.
      *
      * The decks that existed before ownership did are assigned to the
      * named account, and to no other.
@@ -230,7 +230,7 @@ class DeckOwnershipMigrationTest {
         // It must say what is wrong and what to do, not just violate
         // a constraint.
         assertTrue(text.contains("RudeLeft"), text)
-        assertTrue(text.contains("§4.14") || text.contains("4.14"), text)
+        assertTrue(text.contains("Create the account, or delete the decks"), text)
     }
 
     /**
@@ -449,10 +449,9 @@ class DeckOwnershipMigrationTest {
     }
 
     /**
-     * The negative control. Per-owner does not mean "no rule": the
-     * same owner importing the same package twice is still refused,
-     * which is owner decision D3 from Phase 2 and the reason the
-     * check exists at all.
+     * The negative control. Per-owner does not mean "no rule": the same
+     * owner importing the same package twice is still refused, which is the
+     * owner's choice and the reason the check exists at all.
      */
     @Test
     fun `one owner still cannot import the same package twice`() {

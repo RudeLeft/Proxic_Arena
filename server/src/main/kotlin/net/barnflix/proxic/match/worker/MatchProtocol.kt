@@ -91,7 +91,7 @@ data class DecisionRequest(
     val stateVersion: Long,
     val options: List<DecisionOption>,
     /**
-     * Some decisions have no "no" — §6.105's other side.
+     * Some decisions have no "no".
      *
      * Discarding to hand size is the plain case: the rules say
      * discard, so only WHICH is open. Forge's own input disables
@@ -181,11 +181,11 @@ data class DecisionRequest(
      */
     val looking: List<JsonObject> = emptyList(),
     /**
-     * Phase 9 W-07..W-10 — how the tray lays the question out: where the
-     * cards go ("to"), which end the first pick lands at ("first"), a
-     * shuffle that may follow, the hidden zone the cards are in, a Fact or
-     * Fiction split or its two piles. The worker's facts, passed through
-     * untouched, to the asking seat only, as the whole question goes.
+     * How the tray lays the question out: where the cards go ("to"), which
+     * end the first pick lands at ("first"), a shuffle that may follow, the
+     * hidden zone the cards are in, a Fact or Fiction split or its two
+     * piles. The worker's facts, passed through untouched, to the asking
+     * seat only, as the whole question goes.
      */
     val arrange: JsonObject? = null,
     /**
@@ -231,7 +231,7 @@ data class DecisionRequest(
                 }.toSet()
 }
 
-/** Why the worker refused an answer. §6.101's list, as it comes back. */
+/** Why the worker refused an answer. The worker's own list, as it comes back. */
 enum class DecisionRefusal {
     NOT_PENDING,
     WRONG_SEAT,

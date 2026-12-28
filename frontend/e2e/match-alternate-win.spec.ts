@@ -161,15 +161,15 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
     }
 
     // The result, as each player sees it: Forge's winner, and Forge's
-    // reason (W1-131: "won because of Laboratory Maniac").
+    // reason ("won because of Laboratory Maniac").
     const why = "won because of Laboratory Maniac.";
     // What the page said, so a failure names how the game DID end.
     const said = async () =>
       (await matchPanel(host).locator(".gs-seat, .gs-over").allTextContents())
         .filter((text) => /won|draw|stopped|life/i.test(text))
         .join(" | ");
-    // The banner says it once -- who won, Forge's reason
-    // (reworded by spec 0113, W1-131), and the turn.
+    // The banner says it once -- who won, Forge's reason in Arena's words, and
+    // the turn.
     const banner = host.locator(".gs-over");
     await expect(
       banner.getByRole("heading", { name: "You Won" }),

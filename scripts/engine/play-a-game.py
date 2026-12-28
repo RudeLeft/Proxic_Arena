@@ -1,6 +1,6 @@
 """Play a real Forge game through the worker and report what stops it.
 
-Phase 6's remaining work is a loop: play
+Teaching the adapter Forge's questions is a loop: play
 until Forge asks for an interaction the adapter does not implement,
 read which one, implement it, repeat. This runs one turn of that
 loop in about a minute, locally, without a server, a database, a
@@ -37,7 +37,7 @@ confident report of a bug that did not exist. The lands were
 simply all tapped.
 
 Decisions answered and stubs reached are printed, and the final
-GAME_ENDED carries §6.106's evidence: the Forge method that is not
+GAME_ENDED carries the evidence: the Forge method that is not
 implemented yet.
 """
 import io
@@ -135,8 +135,8 @@ for frame in frames():
         print("game started, turn", frame.get("turn"))
 
     elif kind == "MATCH_SNAPSHOT":
-        # The ratio between decision kinds localises a runaway
-        # , and the biggest board tells you whether a
+        # The ratio between decision kinds localises a runaway,
+        # and the biggest board tells you whether a
         # game actually happened or merely finished.
         most_permanents = max(
             most_permanents, len(frame.get("state", {}).get("battlefield", []))

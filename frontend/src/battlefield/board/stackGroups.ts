@@ -10,7 +10,7 @@ import { copyThing, joinsAimed, sameCopy } from "./copies";
  * hand, any library) given the card it was on the board drawn before.
  *
  * The game sends no id for a card now in a zone hidden from the viewer
- * (2026-11-08, Krark, the Thumbless returning a Lightning Bolt to its
+ * (Krark, the Thumbless returning a Lightning Bolt to its
  * owner's hand: an id is a live handle on a card wherever it goes), only
  * "a card went from Alice's battlefield to her hand". The page still holds
  * the board it drew, so it knows which card is gone from there: animation

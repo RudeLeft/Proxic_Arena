@@ -1,12 +1,11 @@
 // @vitest-environment jsdom
 
-// The owner's choice (Canvas 24 A; Gate 9 defect G9-B3-D01): the screen says who is choosing. While the top of the stack resolves and
-// asks its question (scry, search, discard...), the act button (since spec
-// 0256 the one place whose move it is stands) reads "Your move" on the asked
-// player's screen and "<name>'s move" on the other -- never from the priority
-// seat, which Forge leaves on whoever passed last for the whole resolution. The real game
-// screen, its socket replaced, handed the boards and questions the worker
-// sends (TEST-003).
+// The owner's choice: the screen says who is choosing. While the top of the stack
+// resolves and asks its question (scry, search, discard...), the act button (the one
+// place whose move it is stands) reads "Your move" on the asked player's screen and
+// "<name>'s move" on the other -- never from the priority seat, which Forge leaves on
+// whoever passed last for the whole resolution. The real game screen, its socket
+// replaced, handed the boards and questions the worker sends (TEST-003).
 //
 // The asked player's screen, both pass orders.
 // The other player's screen, both pass orders.
@@ -230,7 +229,7 @@ function scryAsked(viewer: number) {
   advance(500);
 }
 
-describe('F-0202-A · the asked player reads "Your move"', () => {
+describe('the asked player reads "Your move"', () => {
   for (const passedLast of [2, 1]) {
     it(`with priority left on seat ${passedLast}`, () => {
       const c = open("u-1");
@@ -241,7 +240,7 @@ describe('F-0202-A · the asked player reads "Your move"', () => {
   }
 });
 
-describe('F-0202-B · the other player reads "Alice\'s move"', () => {
+describe('the other player reads "Alice\'s move"', () => {
   for (const passedLast of [2, 1]) {
     it(`with priority left on seat ${passedLast}`, () => {
       const c = open("u-2");

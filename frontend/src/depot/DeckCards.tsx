@@ -1,5 +1,5 @@
-// The open deck's cards in Deck Depot: their sections, size and close-up
-// , and the tokens the deck brought.
+// The open deck's cards in Deck Depot: their sections, size and close-up,
+// and the tokens the deck brought.
 
 import { useState } from "react";
 import {
@@ -23,7 +23,7 @@ const SIZE_KEY = "proxic.depot.cardSize";
 
 /**
  * The size this computer chose; Large when none, or when storage cannot be
- * read (spec 0145 (2); Medium before it).
+ * read.
  */
 export function savedSize(): CardSize {
   try {
@@ -34,7 +34,7 @@ export function savedSize(): CardSize {
   }
 }
 
-/** (canvas 3) creatures first, then spells, then lands. */
+/** Creatures first, then spells, then lands. */
 const SHOWN_ORDER = ["Creatures", "Spells", "Lands"];
 
 /** The sections in the order the page shows them; any other band (not sorted yet) last. */
@@ -130,8 +130,8 @@ export function CardsPanel({ detail, bands }: { detail: DeckDetail; bands: CardB
                       <span className="pa-card-noart">No Art</span>
                     )}
                   </button>
-                  {/* The copy count on a gold-ringed coin over the corner
-                      (spec 0137); outside the picture's clipped box. */}
+                  {/* The copy count on a gold-ringed coin over the corner,
+                      outside the picture's clipped box. */}
                   <span className="pa-card-qty">{entry.quantity}</span>
                   {/* The owner's choice: not on the picture: the name line's end, in red. */}
                   <figcaption>

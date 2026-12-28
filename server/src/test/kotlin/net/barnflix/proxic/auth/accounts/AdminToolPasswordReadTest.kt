@@ -10,7 +10,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 
 /**
- * How arena-admin reads a new password (owner 2026-11-29). No Docker:
+ * How arena-admin reads a new password. No Docker:
  * reading happens before anything touches the database, and these call
  * the reads themselves; `AdminToolTest` drives `create` and
  * `set-password` end to end.

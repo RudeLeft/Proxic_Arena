@@ -144,7 +144,7 @@ export function questionWindowAt({
     // The owner's choice: the window's small picture opens the close-up.
     onInspect: setInspecting,
   };
-  // W-12: naming a card, beside the card asking.
+  // Naming a card, beside the card asking.
   // (F-WIN-05) also with no name layout from the game, list or no list.
   if (decision.searchable && (decision.kind === "chooseCardName" || !decision.arrange?.name)) {
     return <NameWindow key={decision.decisionId} {...common} onSearch={search} naming={naming} />;
@@ -156,7 +156,7 @@ export function questionWindowAt({
   if (decision.kind === DISCARD_KIND) return null;
   // The opening is its own window (openingWindow, above).
   if (OPENING_KINDS.has(decision.kind)) return null;
-  // W-17 -- dice, sectors, sprockets, cranking.
+  // Dice, sectors, sprockets, cranking.
   if (DICE_KINDS.has(decision.kind) && decision.arrange?.dice) {
     return <DiceWindow key={decision.decisionId} {...common} />;
   }
@@ -245,7 +245,7 @@ export function questionWindowAt({
       />
     );
   }
-  // PHASE_09 group 3 -- the card trays (W-07..W-10).
+  // The card trays (CardTrays.tsx: W-07 to W-10).
   const tray = trayOf(decision);
   if (tray) {
     const trayProps = {
@@ -275,7 +275,7 @@ export function questionWindowAt({
     if (tray === "split") return <SplitTray key={decision.decisionId} {...trayProps} />;
     return <PilesTray key={decision.decisionId} {...trayProps} />;
   }
-  // W-11 -- one number, on the dial.
+  // One number, on the dial.
   if (NUMBER_KINDS.has(decision.kind) && decision.arrange?.number) {
     return <NumberWindow key={decision.decisionId} {...common} />;
   }
@@ -366,7 +366,7 @@ export function questionWindowAt({
     return <ChoiceWindow key={decision.decisionId} {...common} tray={targetCards.current} />;
   }
   // Everything asked is on the table (a target, a land to tap): a
-  // bubble asking, the table is the answer (W-01).
+  // bubble asking, the table is the answer.
   if (onTheTable(question)) {
     return <TableQuestionWindow key={decision.decisionId} {...common} />;
   }

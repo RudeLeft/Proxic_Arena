@@ -2,7 +2,7 @@
 
 The owner's Basic Mono Green 60-card deck (`Test Deck/To export/
 Basic_Mono_Green_60_Card_Deck.txt`), without its printings, so CI can
-build it with generated pictures. Spec 0095's real-game speed test plays
+build it with generated pictures. The real-game speed test plays
 it on both seats to a table of 28+ permanents and times five moments.
 
 ```text

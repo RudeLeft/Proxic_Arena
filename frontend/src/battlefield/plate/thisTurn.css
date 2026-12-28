@@ -1,8 +1,7 @@
 /* "This turn" under a name, and the known top card. */
 
-/* The owner's choice: "This turn" under the name: one
-   button (spec 0103's three small counts are gone); gold while its list is
-   open beside the plate. */
+/* The owner's choice: "This turn" under the name: one button; gold while its
+   list is open beside the plate. */
 .gs-thisturn {
   display: inline-flex;
   align-items: center;

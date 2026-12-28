@@ -28,7 +28,7 @@ export function headingFor(kind: string): string {
     case "chooseManaAbility":
       return "Choose which mana to make";
     case "applyManaToCost":
-      // Phase 9 Amendment 13 (item 9, owner-approved words).
+      // The owner's words.
       return "Pay the mana";
     case "chooseCardsToDiscardToMaximumHandSize":
       return "Discard a card";
@@ -185,7 +185,6 @@ export function headingFor(kind: string): string {
       return "Choose a sector";
     case "chooseSprocket":
       return "Choose a sprocket";
-    // Spec 0218 (the owner's choice).
     case "chooseSticker":
       return "Choose a sticker";
     case "chooseStickerNamePosition":
@@ -310,7 +309,7 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
     case "choosePermanentsToDestroy":
       // An edict asks YOU about your own, even on the
       // other player's spell -- so this says whose choice it is.
-      // Asked even with one to choose (0001 D2): you see what you
+      // Asked even with one to choose: you see what you
       // lose before it goes.
       return "It is your choice: choose one of yours on the battlefield.";
     case "announceRequirements":
@@ -436,7 +435,7 @@ export function headingOf(decision: {
   arrange?: { modes?: { min: number; num: number } | null } | null;
   prompt?: string | null;
 }): string | null {
-  // (Decision 95 S6-S7, F-WIN-06) the game's own question as the title.
+  // The game's own question as the title.
   const asked = askedTitle(decision);
   if (asked) return asked.title;
   if (decision.kind !== "chooseModeForAbility") return null;
@@ -588,7 +587,7 @@ export function promptOf(decision: {
 }
 
 /**
- * Spec 0264 item 5b (the owner's choice) -- the short form of a window's
+ * The owner's choice: the short form of a window's
  * question too long for the act button, so its line says what the window asks
  * instead of "Choose from these": "Put 2 cards from your hand on top of your
  * library" is "Put 2 cards back"; "Discard one card from Pat's hand." (Thoughtseize,

@@ -22,7 +22,7 @@ export function combatTone(kind: string): "gs-act-attack" | "gs-act-block" {
  * A window's "no": Pass where the rules allow one; none on your move (the
  * act button passes) or when the rules give no "no". Backing out
  * of a target or a payment is the act button and Esc, not
- * the window (owner 2026-10-30) -- except in "List choices", which the act
+ * the window -- except in "List choices", which the act
  * button steps aside for.
  */
 export function passWordFor(
@@ -84,7 +84,7 @@ export interface CombatButton {
   note: string;
   /** "All attack": select every creature that can attack. */
   onAll: (() => void) | null;
-  /** W-14 -- how many are selected and not yet pointed: the button waits. */
+  /** How many are selected and not yet pointed: the button waits. */
   marked: number;
   canPass: boolean;
   notice: string | null;

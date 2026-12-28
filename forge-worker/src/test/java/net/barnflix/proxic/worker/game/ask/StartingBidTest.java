@@ -43,8 +43,8 @@ import java.util.concurrent.atomic.AtomicReference;
  *
  * Forge's BidLifeEffect asks the caster's opening bid with
  * announceRequirements while the spell resolves, and unboxes the answer into
- * an int: a pass (null) was a NullPointerException that failed the match
- * (Gate 9 defect G9-B2-D03). The question is now mandatory, worded as a bid;
+ * an int: a pass (null) was a NullPointerException that failed the match.
+ * The question is mandatory, worded as a bid;
  * topping the bid stays an optional yes/no for each player.
  */
 class StartingBidTest {
@@ -95,7 +95,7 @@ class StartingBidTest {
         List<RegisteredPlayer> regs = List.of(
                 new RegisteredPlayer(new Deck()).setPlayer(aliceSeat),
                 new RegisteredPlayer(new Deck()).setPlayer(bobSeat));
-        Match match = new Match(GameHost.matchRules(), regs, "spec 0201");
+        Match match = new Match(GameHost.matchRules(), regs, "test");
         game = new Game(regs, GameHost.matchRules(), match);
         alice = game.getPlayers().get(0);
         bob = game.getPlayers().get(1);

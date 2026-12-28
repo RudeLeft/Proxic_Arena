@@ -3,12 +3,11 @@
 // says "Away" from the moment they drop, Peek fades it, Keep waiting puts
 // it away. A real game on the real server; only the away time is said
 // again shorter (MATCH_HELLO's awayMinutes, 1), so the test waits one
-// minute and not ten. Ending the game is spec 0054's own test.
-// "away" is now the game connection's drop, and the server
-// says when the window opens (MATCH_PAUSED's awayAt): that is said shorter
-// too (one minute after the drop). Until then the pause shows (answer 2:
-// its window, replaced by this one in the same place) and the plate says
-// "Dropped" for the first minute (answer 4).
+// minute and not ten. Ending the game is another test. "Away" is the game
+// connection's drop, and the server says when the window opens (MATCH_PAUSED's
+// awayAt): that is said shorter too (one minute after the drop). Until then the
+// pause shows (its window, replaced by this one in the same place) and the
+// plate says "Dropped" for the first minute.
 
 import { expect, test, type Page } from "@playwright/test";
 import { join } from "node:path";

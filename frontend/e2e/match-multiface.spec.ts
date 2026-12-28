@@ -101,8 +101,8 @@ ${await screens()}`);
       }
       quietSince = Date.now();
       const panel = matchPanel(live);
-      // A window's title too (.gs-win-title): spec 0221 put a yes-or-no's question there,
-      // its buttons saying only what happens.
+      // A window's title too (.gs-win-title): a yes-or-no's question stands there, its
+      // buttons saying only what happens.
       const heading = [
         await askedWords(live),
         ...(await panel.locator(".gs-win-title:not(.gs-question-title)").allTextContents()),

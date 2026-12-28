@@ -1,11 +1,9 @@
 # Software index
 
-**The one place that lists every piece of software Proxic Arena uses**,
-so nothing is lost again. Three platform audits on 2026-12-02 each found
-something the one before had missed; this page holds what all three
-found, and how to check each layer again.
+**The one place that lists every piece of software Proxic Arena uses**, so
+nothing is missed, and how to check each layer again.
 
-**Last checked: 2026-12-02** (the third audit, against Maven Central, the
+**Last checked in full: 2026-12-02** (against Maven Central, the
 Gradle Plugin Portal, services.gradle.org, npm, nodejs.org, Adoptium,
 Docker Hub, Alpine's package index, GitHub releases and the GitHub
 Advisory Database).
@@ -44,14 +42,14 @@ the `Dockerfile`'s `runtime` stage.
 | Java runtime (Temurin JRE on Alpine) | `25.0.5.1_2-jre-alpine` @ `69c2a26e9894` | `Dockerfile` `runtime` stage, `eclipse-temurin` image | Yes | Current. Temurin 25.0.5.1+2 (2026-11-17), the newest Java 25. Java 25 is supported to 2033. |
 | Alpine Linux | 3.24.4 | comes with the JRE image | Yes | Current. Supported to 2028-06-01. |
 | Alpine's packages (55: OpenSSL 3.5.10, zlib 1.4, expat 2.11.0, BusyBox 1.37.0-r35 (Alpine's 2026-12-17 fix), musl 1.2.6, fontconfig, freetype, libpng, libjpeg-turbo, tzdata 2026f and the rest) | newest Alpine 3.24 builds at build time | `Dockerfile` `runtime` stage, `apk upgrade` (AGENTS ENV-003's exception) | Yes | Current: `ci/run/check-os-fixes.sh` fails CI if any is left `apk list --upgradable`. |
-| WebP picture tools (`cwebp`, `dwebp`) | `1.6.0-r0` | `Dockerfile` `apk add` `libwebp-tools` | Yes | Current (libwebp 1.6.0). Since spec 0165 `dwebp` is required: every card picture is a WebP, and a server without it takes no deck with pictures (it logs an error at start). `cwebp` makes the table copies. |
+| WebP picture tools (`cwebp`, `dwebp`) | `1.6.0-r0` | `Dockerfile` `apk add` `libwebp-tools` | Yes | Current (libwebp 1.6.0). `dwebp` is required: every card picture is a WebP, and a server without it takes no deck with pictures (it logs an error at start). `cwebp` makes the table copies. |
 | Java's own trusted certificates | the JRE's own list (2026-11-17) | comes with the JRE image | Yes | Follows the JRE. Java's mail and web connections trust this list, not Alpine's `ca-certificates`, so `apk upgrade` does not refresh it; a new JRE does. |
 
 ## 2. The database
 
 | Software | Version we use | Where it's set | Shipped? | Status |
 | --- | --- | --- | --- | --- |
-| PostgreSQL (image) | `18.7-alpine` @ `8b91ad9fee48` | `docker-compose.yml`, `docker-compose.dev.yml` and `server/src/test/kotlin/net/barnflix/proxic/TestPostgres.kt`: `postgres` image | Yes (it holds the players' data) | Held on 18 (owner decision 3, spec 0130: "the most recent version that is stable and supported"; 19.0 came out 2026-11-23 and has no bug-fix release yet). Lifts when PostgreSQL 19.1 is out; a major move is a runbook, `POSTGRES_18_UPGRADE.md`. |
+| PostgreSQL (image) | `18.7-alpine` @ `8b91ad9fee48` | `docker-compose.yml`, `docker-compose.dev.yml` and `server/src/test/kotlin/net/barnflix/proxic/TestPostgres.kt`: `postgres` image | Yes (it holds the players' data) | Held on 18 (owner's choice: "the most recent version that is stable and supported"; 19.0 came out 2026-11-23 and has no bug-fix release yet). Lifts when PostgreSQL 19.1 is out; a major move is a runbook, `POSTGRES_18_UPGRADE.md`. |
 | Alpine's packages in the database image (53) | as Docker built them on 2026-12-17, on Alpine 3.25.1 | comes with the image | Yes | Current with Docker's rebuild (moved 2026-12-25): OpenSSL 3.5.10-r0, libxml2 2.13.9-r5, zstd 1.6.0, BusyBox 1.38.0, apk-tools 3.0.12, libffi 3.8.3, which carry the fixes the build before lacked. We use the image as published (no `apk upgrade`). |
 | gosu (inside the database image) | 1.20, built with Go 1.24.6 | comes with the image | Yes | **Waiting** on Docker. It only switches the database to its own user at start. Go 1.24 is no longer supported by the Go team (1.26 and 1.27 are), so an image scanner will list Go library CVEs against it. Nothing we can change. |
 | Live Unraid database | 18.7 | the host's compose files | Yes | Current (moved 2026-12-02). |
@@ -64,13 +62,13 @@ the `Dockerfile`'s `runtime` stage.
 | --- | --- | --- | --- | --- |
 | Gradle (build tool) | `9.9.3` | `gradle/wrapper/gradle-wrapper.properties` `distributionUrl` | Build | Current. |
 | Gradle download checksum | `4f2135b741f2` | `gradle/wrapper/gradle-wrapper.properties` `distributionSha256Sum` | Build | Matches services.gradle.org. The wrapper jar itself (`gradle/wrapper/gradle-wrapper.jar`) also matches Gradle's published 9.9.3 checksum. |
-| Kotlin (compiler and Gradle plugin) | `2.0.21` | `build.gradle.kts` `org.jetbrains.kotlin.jvm` | Build | **Held** (owner decision 2, spec 0130): detekt has no stable release for newer Kotlin. Kotlin 2.5.0 is out (2026-12-02); JetBrains no longer fixes 2.0. Lifts when detekt 2.0 is stable (only 2.0.0-alpha.7 today). |
+| Kotlin (compiler and Gradle plugin) | `2.0.21` | `build.gradle.kts` `org.jetbrains.kotlin.jvm` | Build | **Held** (owner's choice): detekt has no stable release for newer Kotlin. Kotlin 2.5.0 is out (2026-12-02); JetBrains no longer fixes 2.0. Lifts when detekt 2.0 is stable (only 2.0.0-alpha.7 today). |
 | Kotlin serialization plugin | `2.0.21` | `build.gradle.kts` `org.jetbrains.kotlin.plugin.serialization` | Build | Held, with Kotlin. |
 | ktlint Gradle plugin | `14.2.0` | `build.gradle.kts` `org.jlleitschuh.gradle.ktlint` | Build | Current. |
 | ktlint (Kotlin formatting check) | `1.8.0` | `server/build.gradle.kts` `ktlint.version` | Build | Current. It brings its own logback-core 1.3.16 (3 low advisories, never shipped; nothing for us to pin). |
 | detekt (Kotlin code check) | `1.23.8` | `build.gradle.kts` `io.gitlab.arturbosch.detekt` | Build | Current stable. |
 | Java the server is compiled with | `25` | `server/build.gradle.kts` `jvmToolchain` | Build | Current. |
-| Java level of the server's compiled code | `17` | `server/build.gradle.kts` `jvmTarget` (Kotlin and detekt) and `options.release` (Java) | Build | **Held** (spec 0130 "Later"): Kotlin 2.0 cannot produce Java 25 code. Moves to 25 with Kotlin. |
+| Java level of the server's compiled code | `17` | `server/build.gradle.kts` `jvmTarget` (Kotlin and detekt) and `options.release` (Java) | Build | **Held**: Kotlin 2.0 cannot produce Java 25 code. Moves to 25 with Kotlin. |
 | Java that Gradle itself runs on | `17.0.21.1_2-jdk-alpine` @ `c4ca466f9ff2` | `Dockerfile` `server` stage, `COPY --from=` `eclipse-temurin` image; CI `java-version` | Build | **Held** with Kotlin: Kotlin 2.0.21 cannot run inside Java 25. Java 17 is supported to 2029. |
 | Server build image | `25.0.5.1_2-jdk-alpine` @ `22edbb102142` | `Dockerfile` `server` stage, `eclipse-temurin` image | Build | Current. |
 | Kotlin compiler's own parts (compiler, daemon, scripting; also Gson 2.8.9 and trove4j in the Gradle plugin) | 2.0.21 | `server/gradle.lockfile` (the plugins' own parts are not locked: no buildscript lockfile) | Build | Follows Kotlin. |
@@ -82,7 +80,7 @@ Direct versions are in `gradle.properties`; the whole graph is locked in
 
 | Software | Version we use | Where it's set | Shipped? | Status |
 | --- | --- | --- | --- | --- |
-| Ktor (web server: pages, API, game sockets; 22 jars) | `3.2.4` | `gradle.properties` `ktorVersion` | Yes | **Held**: Ktor 3.3+ needs Kotlin 2.2 (spec 0130 step 4). 3.6.2 is newest. 3.2.4 is JetBrains' security back-port of the 3.2 line. Ktor lists its security fixes in its own tracker (YouTrack), not as GitHub advisories. Lifts with Kotlin. |
+| Ktor (web server: pages, API, game sockets; 22 jars) | `3.2.4` | `gradle.properties` `ktorVersion` | Yes | **Held**: Ktor 3.3+ needs Kotlin 2.2. 3.6.2 is newest. 3.2.4 is JetBrains' security back-port of the 3.2 line. Ktor lists its security fixes in its own tracker (YouTrack), not as GitHub advisories. Lifts with Kotlin. |
 | Netty (network engine under Ktor; 14 jars) | `4.2.21.Final` | `gradle.properties` `nettyVersion` | Yes | Current. The two macOS-only `kqueue` jars ride along unused. |
 | Kotlin standard library and reflection (at run time) | 2.1.21 | `server/gradle.lockfile`, through Ktor | Yes | Held, follows Ktor. |
 | kotlinx-coroutines | 1.10.2 | `server/gradle.lockfile`, through Ktor | Yes | Held: 1.11 needs Kotlin 2.2. |
@@ -107,7 +105,7 @@ Direct versions are in `gradle.properties`; the whole graph is locked in
 
 | Software | Version we use | Where it's set | Shipped? | Status |
 | --- | --- | --- | --- | --- |
-| JUnit Jupiter (and platform launcher 1.14.5) | `5.14.5` | `gradle.properties` `junitVersion` | Test | **Held**: JUnit 6 needs Kotlin 2.2 (spec 0130 step 6). Lifts with Kotlin. |
+| JUnit Jupiter (and platform launcher 1.14.5) | `5.14.5` | `gradle.properties` `junitVersion` | Test | **Held**: JUnit 6 needs Kotlin 2.2. Lifts with Kotlin. |
 | Testcontainers (real PostgreSQL in Docker for tests) | `2.0.5` | `gradle.properties` `testcontainersVersion` | Test | Current. |
 | Ryuk (Testcontainers' clean-up container, `testcontainers/ryuk`) | 0.14.0, by tag | chosen by Testcontainers 2.0.5 | Test | Current (newest). Pulled by tag, not digest: Testcontainers picks it. |
 | Docker API version the tests ask for | 1.44 | `server/build.gradle.kts` `api.version` | Test | 1.44 is the oldest API Docker 29 still accepts. |
@@ -150,43 +148,43 @@ libraries packed inside it, plus Forge's data files in `/app/forge/res`.
 | React DOM | `19.3.1` | `frontend/package.json` `react-dom` | Yes | Current. |
 | React Router (page addresses) | `8.5.3` | `frontend/package.json` `react-router` | Yes | Current. Brings `@remix-run/route-pattern` 0.22.1 (1.0.0 exists; React Router asks for 0.22) and `cookie-es` 3.1.1. |
 | html-to-image (page parts as pictures) | `1.11.13` | `frontend/package.json` `html-to-image` | Yes | Current. |
-| Inter (the reading font; 4 files: Regular, italic, Semibold, Bold; and 4 `-latin` files cut from them, spec 0296) | `4.1` | `frontend/src/assets/fonts/inter-*.woff2`, licence `OFL-inter.txt` (github.com/rsms/inter) | Yes | Stored in the repository; replaced Barlow Condensed (spec 0288). |
-| Card-title font (Beleren 2016 Bold, `card-title.woff2`) | the owner's file | `frontend/src/assets/fonts/` | Yes | The owner's choice (spec 0032), with Wizards of the Coast's notice kept inside it. |
+| Inter (the reading font; 4 files: Regular, italic, Semibold, Bold; and 4 `-latin` files cut from them) | `4.1` | `frontend/src/assets/fonts/inter-*.woff2`, licence `OFL-inter.txt` (github.com/rsms/inter) | Yes | Stored in the repository. |
+| Card-title font (Beleren 2016 Bold, `card-title.woff2`) | the owner's file | `frontend/src/assets/fonts/` | Yes | The owner's choice, with Wizards of the Coast's notice kept inside it. |
 | Mana symbol pictures (68) | copied from the Proxic Deck Builder | `frontend/src/assets/mana/` | Yes | Ours. |
 
 ### Building and checking the pages
 
 | Software | Version we use | Where it's set | Shipped? | Status |
 | --- | --- | --- | --- | --- |
-| Node.js (builds the pages; runs the checks) | `24.24.0` | `.nvmrc`, CI `node-version` | Build | **Held** on 24 (owner decision 5). Node 24 is in maintenance to 2028-04-30; Node 26 is the active LTS. |
+| Node.js (builds the pages; runs the checks) | `24.24.0` | `.nvmrc`, CI `node-version` | Build | **Held** on 24 (owner's choice). Node 24 is in maintenance to 2028-04-30; Node 26 is the active LTS. |
 | Node build image (with npm 11.21.3) | `24.24.0-alpine` @ `deb5d6677935` | `Dockerfile` `frontend` stage, `node` image | Build | Current. |
 | Vite (builds and bundles the pages) | `8.4.1` | `frontend/package.json` `vite` | Build | Current. Brings Rolldown 1.3.4 (1.4.0 exists; Vite 8.4.1 asks for 1.3), lightningcss and PostCSS. |
 | @vitejs/plugin-react | `6.3.1` | `frontend/package.json` `@vitejs/plugin-react` | Build | Current. |
-| TypeScript | `5.9.3` | `frontend/package.json` `typescript` | Build | **Held** on 5.9 (owner decision 4). 7.0.2 is newest; typescript-eslint 8.74.0 also accepts only TypeScript below 6.1. |
+| TypeScript | `5.9.3` | `frontend/package.json` `typescript` | Build | **Held** on 5.9 (owner's choice). 7.0.2 is newest; typescript-eslint 8.74.0 also accepts only TypeScript below 6.1. |
 | @types/node | `24.19.4` | `frontend/package.json` `@types/node` | Build | Held: matches Node 24. |
 | @types/react | `19.3.3` | `frontend/package.json` `@types/react` | Build | Current. |
 | @types/react-dom | `19.3.0` | `frontend/package.json` `@types/react-dom` | Build | Current. |
 | ESLint | `10.16.0` | `frontend/package.json` `eslint` | Build | Current. |
 | @eslint/js | `10.0.1` | `frontend/package.json` `@eslint/js` | Build | Current. |
 | typescript-eslint | `8.74.0` | `frontend/package.json` `typescript-eslint` | Build | Current. |
-| eslint-plugin-react-hooks | `7.1.1` | `frontend/package.json` `eslint-plugin-react-hooks` | Build | Current; two rules only (owner, spec 0131). Brings Babel 7.29.17 (Babel 8 exists; the plugin takes 7). |
+| eslint-plugin-react-hooks | `7.1.1` | `frontend/package.json` `eslint-plugin-react-hooks` | Build | Current; two rules only (owner's choice). Brings Babel 7.29.17 (Babel 8 exists; the plugin takes 7). |
 | Prettier (formatting) | `3.10.1` | `frontend/package.json` `prettier` | Build | Current. |
 | Vitest (page unit tests) | `5.1.2` | `frontend/package.json` `vitest` | Test | Current. |
 | jsdom (fake browser for unit tests) | `31.0.1` | `frontend/package.json` `jsdom` | Test | Current. |
 | @testing-library/react | `16.3.3` | `frontend/package.json` `@testing-library/react` | Test | Current. |
 | @testing-library/dom | `10.4.2` | `frontend/package.json` `@testing-library/dom` | Test | Current. |
-| Playwright (drives real browsers) | `1.66.1` | `frontend/package.json` `@playwright/test` | Test | Current. Moved from 1.64.1 on 2026-12-26 (owner) after a full CI trial passed (spec 0130, step 8f). 1.65.x was refused: its Firefox (159, rev 1572) crashes our pages in CI on Linux (step 8e). Try each newer one on a side branch first; the weekly version watch opens an issue for it (`scripts/upkeep/version-watch.py`; raise `PLAYWRIGHT_REFUSED` after a refused trial). |
+| Playwright (drives real browsers) | `1.66.1` | `frontend/package.json` `@playwright/test` | Test | Current. 1.65.x was refused: its Firefox (159, rev 1572) crashes our pages in CI on Linux. Try each newer one on a side branch first, through a full CI run; the weekly version watch opens an issue for it (`scripts/upkeep/version-watch.py`; raise `PLAYWRIGHT_REFUSED` after a refused trial). |
 | Playwright's browsers | Chromium 161, Firefox 162, WebKit 27.2 | follow Playwright | Test | Current with Playwright 1.66.1 (rev 1260, 1589 and 2413). |
 | The rest of `frontend/package-lock.json` (229 packages) | as locked | `frontend/package-lock.json` | mostly Build | Follow their parents. `npm audit`: 0. |
 
 ## 6. CI (GitHub Actions)
 
-Workflows: `.github/workflows/ci.yml` (every change, on its test branch, then on main; spec 0280),
-`.github/workflows/speed-daily.yml` (daily: the speed test on 5 machines, and what is overdue; spec 0280),
-`.github/workflows/release.yml` (a published release: moves `latest`, spec 0146),
+Workflows: `.github/workflows/ci.yml` (every change, on its test branch, then on main),
+`.github/workflows/speed-daily.yml` (daily: the speed test on 5 machines, and what is overdue),
+`.github/workflows/release.yml` (a published release: moves `latest`),
 `.github/workflows/forge-watch.yml` (Mondays: is there a newer Forge?),
 `.github/workflows/scryfall-weekly.yml` (Mondays: does Scryfall use a word
-Arena doesn't know? Spec 0268) and
+Arena doesn't know?) and
 `.github/workflows/version-watch.yml` (Mondays: has a pinned image been
 rebuilt or got a newer tag, or is there a newer Playwright? See "How to
 check each layer for updates").
@@ -216,9 +214,9 @@ Actions are pinned by exact tag, not by commit.
 
 | Software | Version we use | Where it's set | Shipped? | Status |
 | --- | --- | --- | --- | --- |
-| Our app image | `latest` | `docker-compose.yml` and `docker-compose.ci.yml` (default), `ghcr.io/rudeleft/proxic_arena` | Yes | Floating on purpose: `latest` moves only when a release is published (`.github/workflows/release.yml`, spec 0146 "Releases only"), to the image CI tested on that release's commit; every fully green push to main moves `main` and `<sha>` instead. |
+| Our app image | `latest` | `docker-compose.yml` and `docker-compose.ci.yml` (default), `ghcr.io/rudeleft/proxic_arena` | Yes | Floating on purpose: `latest` moves only when a release is published (`.github/workflows/release.yml`), to the image CI tested on that release's commit; every fully green push to main moves `main` and `<sha>` instead. |
 | Folder-owner helper (`init-data`, Unraid only) | `3.25.1` @ `deacde40308b` | `docker-compose.unraid.yml` `alpine` image | Yes (runs on the host at each start) | Current tag and digest. Docker rebuilds `alpine` only at point releases, so its own packages lag Alpine's fixes (it only runs `chown`, then stops). |
-| Local stacks (a, the owner's, on 8080, `docker-compose.local.yml`; test stacks b-z on 8081 up, `ci/run/test-stack.sh`, the same `docker-compose.ci.yml` as GitHub's, spec 0280) | built from the tree | `docker-compose.local.yml`, `docker-compose.ci.yml` | PC | Built locally (`proxic-arena-local`). |
+| Local stacks (a, the owner's, on 8080, `docker-compose.local.yml`; test stacks b-z on 8081 up, `ci/run/test-stack.sh`, the same `docker-compose.ci.yml` as GitHub's) | built from the tree | `docker-compose.local.yml`, `docker-compose.ci.yml` | PC | Built locally (`proxic-arena-local`). |
 | Unraid and its Docker Compose Manager plugin | the host's | not in the repository | Yes (the host) | Not checkable from here; `UNRAID_INSTALL.md` was verified on Unraid 6.12/7.x. |
 | Email (SMTP), Discord, Scryfall (card list and pictures), GitHub (the release check) and Cloudflare (DNS, tunnel) | services, not software we version | Admin's Email Account tab and Discord box (or `.env`, `PROXIC_SMTP_*`, `PROXIC_DISCORD_*`); `PROXIC_CARD_LIST_*`, `PROXIC_PICTURE_COPY`, `PROXIC_RELEASE_CHECK_MINUTES` | Yes | Outside services. |
 
@@ -230,7 +228,7 @@ Actions are pinned by exact tag, not by commit.
 | Node scripts (`ci/**/*.mjs`, `scripts/**/*.mjs`) | Node 24 | | Build | Node's own modules, plus the project's TypeScript and Playwright. |
 | `scripts/upkeep/run-production-check.ps1` | Windows PowerShell 5.1 | | PC | |
 | `scripts/upkeep/unraid-setup.sh` | the host's shell | | Host | Uses `openssl` if the host has it. |
-| Phase 0A harnesses (`spikes/forge-phase0a/*/pom.xml`: shade 3.5.3, Java 17) | historical | `spikes/` | No | Not built by anything; kept as evidence. Only the folder's `forge-upstream` path is still used, as where local tools look for Forge's files. |
+| The first Forge measurements' harnesses (`spikes/forge-phase0a/*/pom.xml`: shade 3.5.3, Java 17) | historical | `spikes/` | No | Not built by anything; kept as evidence. Only the folder's `forge-upstream` path is still used, as where local tools look for Forge's files. |
 
 ## 9. A developer's PC
 
@@ -255,10 +253,10 @@ owner's call. Nothing here ships.
 
 | Hold | Why | What lifts it |
 | --- | --- | --- |
-| Kotlin 2.0.21 (and with it: Ktor 3.2.4, kotlinx, Kotlin stdlib 2.1.21, JUnit 5, the server's Java 17 code level, Gradle on Java 17) | Owner decision 2 (spec 0130): detekt 1.23.8, the newest stable, reads only Kotlin 2.0; JetBrains no longer fixes Kotlin 2.0. | A stable detekt for newer Kotlin (2.0.0-alpha.7 on 2026-11-29). Then all of it moves together, proved by all local gates, the image built and running on a second local stack, and one game played with real clicks. |
-| PostgreSQL 18.7 (not 19) | Owner decision 3: the newest that is stable and supported; 19 has no bug-fix release. | PostgreSQL 19.1, then a runbook like `POSTGRES_18_UPGRADE.md`. |
-| Node 24 | Owner decision 5. | The owner's word. |
-| TypeScript 5.9 | Owner decision 4; typescript-eslint also stops below 6.1. | The owner's word and a typescript-eslint for the newer TypeScript. |
+| Kotlin 2.0.21 (and with it: Ktor 3.2.4, kotlinx, Kotlin stdlib 2.1.21, JUnit 5, the server's Java 17 code level, Gradle on Java 17) | Owner's choice: detekt 1.23.8, the newest stable, reads only Kotlin 2.0; JetBrains no longer fixes Kotlin 2.0. | A stable detekt for newer Kotlin (2.0.0-alpha.7 on 2026-11-29). Then all of it moves together, proved by all local gates, the image built and running on a second local stack, and one game played with real clicks. |
+| PostgreSQL 18.7 (not 19) | Owner's choice: the newest that is stable and supported; 19 has no bug-fix release. | PostgreSQL 19.1, then a runbook like `POSTGRES_18_UPGRADE.md`. |
+| Node 24 | Owner's choice. | The owner's word. |
+| TypeScript 5.9 | Owner's choice; typescript-eslint also stops below 6.1. | The owner's word and a typescript-eslint for the newer TypeScript. |
 | The database image's packages | We use Docker's image as published. | Each time Docker rebuilds `postgres:18.7-alpine` (last taken 2026-12-25), its new digest here. |
 | Guava and Forge's other libraries | Forge's choice (VEND rules). | A Forge release that moves them, taken by owner decision. |
 
@@ -356,10 +354,9 @@ setting in backticks (`ktorVersion`, `react-router`, `postgres`,
 value in backticks (a digest as its first 12 characters). It also fails
 when such a row's version cell holds a backticked value the code does not
 set, so an old version cannot linger. Our own release number
-(`VERSION`; spec 0152 moved it out of `forge-pin.properties`) is not listed: it
-changes with every release. Versions in the code that the check does not
-read (the lockfiles' transitive versions, CI's unpinned tools) are kept
-here by hand at each audit.
+(`VERSION`) is not listed: it changes with every release. Versions in
+the code that the check does not read (the lockfiles' transitive
+versions, CI's unpinned tools) are kept here by hand at each full check.
 
 ```text
 python -I scripts/records/check-software-index.py              check the tree

@@ -221,8 +221,8 @@ class UpdateComingRoomsTest {
         val addresses = EmailAddresses(source())
         addresses.set(userId("RudeLeft"), "owner@example.com")
         addresses.set(userId("Player1"), "player@example.com")
-        // Players are left out. (An administrator with no address was too;
-        // since spec 0154 every account has one, Second's from the fixture.)
+        // Players are left out. (Every administrator has an address,
+        // Second's from the fixture.)
         assertEquals(listOf("owner@example.com", net.barnflix.proxic.emailOf("Second")), addresses.administrators())
     }
 }

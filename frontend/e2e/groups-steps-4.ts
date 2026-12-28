@@ -244,8 +244,8 @@ const mustTarget: StepHandler = async (ctx: Ctx, step: Step) => {
 
 /**
  * A real click on a card the rule leaves out (Grizzly Bears) shows the wrong-click
- * note at it with the rule's words (Decision 40's note), shot here as it shows ("wrong"): the
- * note fades in about three seconds, before a "shoot" step's wait for a still page ends.
+ * note at it with the rule's words, shot here as it shows ("wrong"): the note fades in about
+ * three seconds, before a "shoot" step's wait for a still page ends.
  */
 const wrongClick: StepHandler = async (ctx: Ctx, step: Step) => {
   const s = step as Batch4Step;

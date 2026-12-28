@@ -179,7 +179,7 @@ fun Route.authRoutes(
                     call.respondError(
                         HttpStatusCode.Unauthorized,
                         "INVALID_CREDENTIALS",
-                        // Spec 0154 (owner's wording).
+                        // The owner's wording; it never says which of the two was wrong.
                         "The email or password you entered is incorrect.",
                     )
                 }
@@ -192,8 +192,8 @@ fun Route.authRoutes(
             // says more than it needs to, and the client's job is
             // the same either way.
             //
-            // With a session it is behind CSRF like every other change
-            // (owner 2026-11-04): a page elsewhere could otherwise sign
+            // With a session it is behind CSRF like every other change:
+            // a page elsewhere could otherwise sign
             // the player out. Without one there is nothing to protect.
             val principal = call.principal(sessions)
             if (principal != null && !call.csrfOk(config)) return@post
@@ -278,7 +278,7 @@ internal fun User.view() =
 
 /**
  * The one answer to a throttled password guess, wherever it is
- * made: signing in, and the Account page's current password (2026-11-18).
+ * made: signing in, and the Account page's current password.
  */
 internal suspend fun ApplicationCall.respondThrottled(seconds: Long) {
     response.headers.append("Retry-After", seconds.toString())

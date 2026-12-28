@@ -80,8 +80,8 @@ export function handCard(k: HandCardKey): { drawn: Drawn; content: ReactNode } {
         {k.act.pay ? (
           <PaySign tone={k.act.pay.tone} corner="top-left" />
         ) : (
-          // The other player has seen this card -- the eye,
-          // until it leaves your hand; spec 0216, on its mark tile.
+          // The other player has seen this card -- the eye on its mark tile,
+          // until it leaves your hand.
           card.seen && <SeenMark h={sigilH(k.drawnH)} corner="top-left" />
         )}
       </>

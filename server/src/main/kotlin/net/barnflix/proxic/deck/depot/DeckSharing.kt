@@ -59,12 +59,11 @@ class DeckSharing(
 ) {
     /**
      * Share a deck with a user, picked by id from the owner's list of
-     * players (by username until spec 0154).
+     * players.
      *
-     * The caller must own the deck; the route checks that first and
-     * this re-checks, because §4.45's "one authorization service"
-     * only holds if the service itself does not take permission on
-     * trust from its caller.
+     * The caller must own the deck; the route checks that first and this
+     * re-checks, because "one authorization service" only holds if the
+     * service itself does not take permission on trust from its caller.
      */
     fun share(
         deckId: UUID,
@@ -114,13 +113,12 @@ class DeckSharing(
                         statement.setObject(4, ownerId)
                         statement.executeUpdate()
                     }
-            // ON CONFLICT DO NOTHING rather than a second check:
-            // two share requests racing both pass a check-then-insert,
-            // and §4.104 asks for that case to end in one row rather
-            // than an error. Only the request whose row went in says
-            // Created; the one that lost the race says AlreadyShared, as
-            // a repeat does (it said Created too until 2026-11-04). The
-            // row is read back so the answer describes what IS.
+            // ON CONFLICT DO NOTHING rather than a second check: two share
+            // requests racing both pass a check-then-insert, and that must
+            // end in one row rather than an error. Only the request whose
+            // row went in says Created; the one that lost the race says
+            // AlreadyShared, as a repeat does. The row is read back so the
+            // answer describes what IS.
             val stored = existingShare(deckId, recipient.userId)
             when {
                 stored == null -> ShareResult.Rejected("SHARE_FAILED", "That share could not be created.")
@@ -189,12 +187,10 @@ class DeckSharing(
         }
 
     /**
-     * Who the owner could share this deck
-     * with: every active account except the owner and the people who
-     * already hold it. Ids and display names only, which every
-     * signed-in player may see (owner decision, 2026-10-21; usernames until
-     * spec 0154); never an email, a role, a status or anything about their
-     * decks.
+     * Who the owner could share this deck with: every active account except
+     * the owner and the people who already hold it. Ids and display names
+     * only, which every signed-in player may see (the owner's choice);
+     * never an email, a role, a status or anything about their decks.
      */
     fun candidatesFor(
         deckId: UUID,

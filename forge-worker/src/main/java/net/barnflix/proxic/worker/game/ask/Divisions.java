@@ -62,7 +62,7 @@ final class Divisions {
     /**
      * How much of a divided amount goes to `target` -- Forge's own
      * question (InputSelectTargets' "Select how much damage to deal
-     * to ..."), in divideWords' words (spec 0113 W1-184): 1 up to [most].
+     * to ..."), in divideWords' words: 1 up to [most].
      * One possible answer is not asked. Returns false if the player
      * backs out.
      */
@@ -140,7 +140,6 @@ final class Divisions {
      * once and the shield cannot cover it all. A port of Forge's human
      * controller (its "assign" dialog): how much of the shield each one
      * gets, up to the damage it would take; the last takes what is left.
-     * Was a loud stub.
      */
     public java.util.Map<forge.game.GameEntity, Integer> divideShield(forge.game.card.Card effectSource,
             java.util.Map<forge.game.GameEntity, Integer> affected, int shieldAmount) {

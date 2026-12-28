@@ -32,10 +32,10 @@ import java.util.Map;
  *   survived  [{card, how}] -- how "regenerated" (Forge's
  *             GameEventCardRegenerated: a shield was used instead of the
  *             card being destroyed), "indestructible" (something tried to
- *             destroy an indestructible permanent: see below) or, spec 0089,
+ *             destroy an indestructible permanent: see below) or
  *             "umbra" with by "card:N": an Aura's umbra armor was destroyed
  *             instead (the replacement Forge chose, Survivors#umbraSave), or,
- *             spec 0101, "shield": a shield counter was removed instead of
+ *             "shield": a shield counter was removed instead of
  *             the card being destroyed (Survivors#shieldSave).
  *
  * and a damage wave's hits gain prevented hits, {source, target, amount: 0,
@@ -204,7 +204,7 @@ public final class Survivors {
     }
 
     /**
-     * Spec 0101, rows 3 and 7 -- which survive kind a damage prevention is:
+     * Which survive kind a damage prevention is:
      * "shield" for a shield counter's (its overriding ability removes a
      * Shield counter, Card#updateReplacementEffects), "prevent-next" for a
      * "prevent the next N damage" shield (DamagePreventEffect's

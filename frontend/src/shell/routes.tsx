@@ -3,7 +3,7 @@
 // Every page is behind Sign in except Sign in itself and the pages its
 // emailed links open (Join, Reset, Confirm email). An address that
 // is not a page goes where "/" goes -- Sign in, or the Lobby when signed
-// in -- and shows nothing of its own (owner 2026-10-24: no developer
+// in -- and shows nothing of its own (the owner's choice: no developer
 // placeholder for a stranger to read).
 
 import { useLayoutEffect } from "react";
@@ -21,8 +21,7 @@ import { lazyPage } from "../early/lazyPage";
 import { pageTitleOf, setTitlePage } from "./tabTitle";
 
 // Every signed-in page is its own download, fetched after signing in
-// and refused by the server to anybody without a session (owner
-// 2026-10-24: a stranger gets the sign-in screen and nothing else).
+// and refused by the server to anybody without a session. (A stranger gets the sign-in screen and nothing else).
 const AdminPage = lazyPage(() => import("../admin/AdminPage"));
 const DecksPage = lazyPage(() => import("../depot/DecksPage"));
 const DeckBuilderPage = lazyPage(() => import("../builder/DeckBuilderPage"));
@@ -35,7 +34,7 @@ const AccountPage = lazyPage(() =>
 );
 const Shell = lazyPage(() => import("./Shell").then((m) => ({ default: m.Shell })));
 
-// BATTLEFIELD_RENDERING.md §6: a synthetic board for development. Loaded
+// Synthetic boards for development (BATTLEFIELD_RENDERING.md, "Verification"). Loaded
 // on demand so the board's code and fonts are not in every page's bundle.
 const DevBoardPage = lazyPage(() => import("../battlefield/dev/DevBoardPage"));
 const DevBenchPage = lazyPage(() => import("../battlefield/dev/DevBenchPage"));
@@ -52,7 +51,7 @@ const DevSearchPage = lazyPage(() => import("../search/DevSearchPage"));
 function Home() {
   const { state } = useAuth();
   // A blank page for the moment the session check takes: the page then
-  // appears as it is, not after a line of text (owner 2026-10-24).
+  // appears as it is, not after a line of text (the owner's choice).
   if (state.status === "loading") return null;
   return <Navigate to={state.status === "authenticated" ? "/play" : "/login"} replace />;
 }
@@ -70,10 +69,9 @@ export function AppRoutes() {
       {/* The link that confirms a player's new email. */}
       <Route path="/confirm-email" element={<ConfirmEmailPage />} />
       {/* Every signed-in page, inside the shared header and the one
-          live connection (PHASE_07 §7.62). Protected because every API
+          live connection. Protected because every API
           behind them requires a session: an anonymous visitor would
-          otherwise meet a page of 401s rather than a login form
-          (PHASE_03 §3.67, PHASE_05 AMENDMENT 4). */}
+          otherwise meet a page of 401s rather than a login form. */}
       <Route
         element={
           <RequireAuth>
@@ -92,7 +90,7 @@ export function AppRoutes() {
         <Route path="/account" element={<AccountPage />} />
         {/* Administrators only (the owner's choice): anybody else
             lands in the Lobby, with nothing of Admin fetched or shown; the
-            API refuses them whatever they do (PHASE_07 §7.67). */}
+            API refuses them whatever they do. */}
         <Route
           path="/admin"
           element={
@@ -101,12 +99,11 @@ export function AppRoutes() {
             </RequireAdmin>
           }
         />
-        {/* The Deck Builder, every signed-in
-            player since Gate A (spec 0282, Decision 158). */}
+        {/* The Deck Builder, for every signed-in player (the owner's choice). */}
         <Route path="/deck-builder" element={<DeckBuilderPage />} />
       </Route>
       {/* Unlinked, signed-in only, and labelled synthetic on screen
-          (BATTLEFIELD_RENDERING.md §6). Not a game: no match, no
+          (BATTLEFIELD_RENDERING.md, "Verification"). Not a game: no match, no
           server traffic beyond the session check. */}
       <Route
         path="/dev/bench"

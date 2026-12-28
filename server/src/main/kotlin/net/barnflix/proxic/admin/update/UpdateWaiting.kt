@@ -32,7 +32,7 @@ import kotlin.concurrent.write
 // Switching it off on the Admin page ends the manual hold and cancels the
 // automatic one for THAT release ([cancelled]); a newer release holds again.
 //
-// In memory only, as spec 0056's switch was: the update it waits for
+// In memory only: the update it waits for
 // replaces the server, and the new server asks GitHub again.
 
 class UpdateWaiting(

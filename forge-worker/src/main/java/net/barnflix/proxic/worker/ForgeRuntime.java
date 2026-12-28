@@ -19,7 +19,7 @@ import java.util.Map;
  * Forge's card database, loaded once per worker process.
  *
  * The bootstrap order is not negotiable and was established by
- * measurement in Phase 0A, not by reading documentation. Two of
+ * measurement, not by reading documentation. Two of
  * these steps fail LATE and confusingly when skipped:
  * {@code ImageKeys.initializeDirs} makes {@code PaperCard.hasImage()}
  * throw a NullPointerException, and a missing {@code tokenscripts}
@@ -34,7 +34,7 @@ public final class ForgeRuntime {
 
     private final File res;
     private boolean loaded;
-    /** Spec 0023's empty custom-editions folder; gone once Forge has read it. */
+    /** An empty custom-editions folder for Forge to read; gone once it has. */
     private File customEditions;
 
     public ForgeRuntime(File res) {
@@ -51,7 +51,7 @@ public final class ForgeRuntime {
         Localizer.getInstance().initialize("en-US", root + "/languages");
         Lang.createInstance("en-US");
 
-        // Eight empty strings and an empty map, not null: Phase 0A found that passing
+        // Eight empty strings and an empty map, not null: passing
         // null here is what makes hasImage() fail later.
         ImageKeys.initializeDirs("", Collections.emptyMap(), "", "", "", "", "", "", "");
 
@@ -67,8 +67,8 @@ public final class ForgeRuntime {
 
         CardStorageReader cards = new CardStorageReader(root + "/cardsfolder", null, false);
         CardStorageReader tokens = new CardStorageReader(root + "/tokenscripts", null, false);
-        // loadNonLegalCards TRUE -- owner, 2026-10-23
-        // : Open Format's pool is unrestricted, joke sets included.
+        // loadNonLegalCards TRUE (the owner's choice):
+        // Open Format's pool is unrestricted, joke sets included.
         // Forge otherwise leaves out every silver-bordered card, and
         // Unstable's Contraptions and the cards that assemble them could
         // not even be imported.
@@ -89,8 +89,7 @@ public final class ForgeRuntime {
                 "Latest", false, true, false, false);
         // Read once, above, and empty: removed now rather than at exit,
         // because the server ends a worker with destroyForcibly() and
-        // deleteOnExit never runs -- one folder a game piled up in /tmp
-        // (owner 2026-11-04).
+        // deleteOnExit never runs -- one folder a game piled up in /tmp.
         if (!customEditions.delete()) {
             customEditions.deleteOnExit();
         }
@@ -184,8 +183,7 @@ public final class ForgeRuntime {
      * The same construction, returning the DECK rather than a
      * summary of it
      *
-     * Phase 2 only ever needed to know whether a deck builds; Phase
-     * 6 needs the object to hand to Forge. One method does the
+     * A match needs the object to hand to Forge. One method does the
      * resolving so the deck a match is played with is the same deck
      * import said was fine, built the same way. Two code paths here
      * would mean "it imported" and "it plays" could disagree.
@@ -439,7 +437,7 @@ public final class ForgeRuntime {
         static Resolution notFound(String name) {
             // A player reads this after "Line 12, Foo: ",
             // so it names neither the card again nor the rules engine. The
-            // server maps the status to its own fixed words anyway (W2-101).
+            // server maps the status to its own fixed words anyway.
             return new Resolution("NOT_FOUND", NOT_FOUND_WORDS,
                     null, null, null, null, null, null, false);
         }
@@ -573,8 +571,7 @@ public final class ForgeRuntime {
          * on the variant's face; that one plays the same, so it does not
          * count. Measured on forge-2.0.15: 24 cards -- 21 Attractions,
          * Everythingamajig, Garbage Elemental, Sly Spy; forge-2.0.16 adds
-         * Costume Shop (25), an Attraction that uses stickers (playable since
-         * spec 0218).
+         * Costume Shop (25), an Attraction that uses stickers.
          */
         static boolean printingMatters(forge.card.CardRules rules) {
             if (!rules.hasFunctionalVariants()) {
@@ -728,8 +725,7 @@ public final class ForgeRuntime {
      * plays like another. For Proxic it is not: the printing is what
      * the player chose and what their artwork is keyed to. So the
      * returned card is CHECKED against what was asked for, and a
-     * mismatch is an import outcome rather than a silent success
-     * .
+     * mismatch is an import outcome rather than a silent success.
      */
     public Resolution resolve(String requestedName, String setCode, String collectorNumber) {
         ensureLoaded();

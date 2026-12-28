@@ -4,9 +4,9 @@ import net.barnflix.proxic.auth.accounts.Renames
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.match.records.MatchStore
 
-// Wiring for PHASE_07 §7.67's Admin API and the sign-in records it
-// reads. Split from Application.kt, which detekt counts by function;
-// it is the same kind of code as the rest of that file.
+// Wiring for the Admin API and the sign-in records it reads. Split from
+// Application.kt, to keep that file short; it is the same kind of code as
+// the rest of that file.
 
 /** The Admin API's dependencies, and the server state it reports. */
 internal fun adminServices(

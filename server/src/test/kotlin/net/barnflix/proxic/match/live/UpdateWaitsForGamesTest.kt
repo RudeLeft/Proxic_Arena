@@ -126,7 +126,7 @@ class UpdateWaitsForGamesTest {
         return deckId
     }
 
-    /** A room prepared through the real Phase 5 path, ready to launch. */
+    /** A room prepared through the real services, ready to launch. */
     private fun preparedRoom(): Pair<Room, UUID> {
         val rooms = RoomService(source(), DeckAuthorization(source()))
         val host = userId("RudeLeft")
@@ -430,10 +430,10 @@ class UpdateWaitsForGamesTest {
     }
 
     /**
-     * The safety net, through the real runtime and a real
-     * process: told to stop while a game runs, the server switches the
-     * hold on and waits (here a 1-second cap; 2 hours in production) before
-     * spec 0056's stop. With no wait set, it stops at once as before.
+     * The safety net, through the real runtime and a real process: told to
+     * stop while a game runs, the server switches the hold on and waits
+     * (here a 1-second cap; 2 hours in production) before it stops. With no
+     * wait set, it stops at once.
      */
     @Test
     fun `a stop while a game runs holds and waits for it, up to the cap`() {

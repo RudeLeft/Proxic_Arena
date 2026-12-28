@@ -15,18 +15,18 @@ import java.util.zip.GZIPOutputStream
 
 // The game record.
 //
-// Every frame between the server and a match's worker, in order, with
-// the milliseconds since the match started: every question to whom
-// with every option, every answer and whether it was taken (the
-// worker's DECISION_ACCEPTED or its refusal, and the server's own
-// refusals, written as notes), every snapshot each seat was sent,
-// Forge's game log (GAME_LOG frames) and the timings. The worker's
-// stderr stays where Phase 6 put it, beside this.
+// Every frame between the server and a match's worker, in order, with the
+// milliseconds since the match started: every question to whom with every
+// option, every answer and whether it was taken (the worker's
+// DECISION_ACCEPTED or its refusal, and the server's own refusals, written
+// as notes), every snapshot each seat was sent, Forge's game log (GAME_LOG
+// frames) and the timings. The worker's stderr is kept beside this
+// (WorkerLaunch.kt).
 //
-// It holds BOTH players' hidden information, so nothing here is ever
-// sent to a player: the only way out is the administrator's download
+// It holds BOTH players' hidden information, so nothing here is ever sent
+// to a player: the only way out is the administrator's download
 // (AdminRoutes). It is the production equivalent of the Mechanics Lab
-// traces that found most of Phase 6's bugs.
+// traces.
 //
 // One gzip file per match. Each line is flushed as it is written, so a
 // match whose server died still has its record up to that moment.

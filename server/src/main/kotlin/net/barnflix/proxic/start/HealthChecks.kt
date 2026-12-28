@@ -7,17 +7,15 @@ import net.barnflix.proxic.web.SystemStatus
 import java.io.File
 
 /**
- * Liveness, readiness and status (PHASE_01 1.23-1.26, 1.69).
+ * Liveness, readiness and status.
  *
- * 1.69 says status must be REAL. These checks therefore report what
- * they actually observe, and a dependency that is not configured is
- * reported as "unconfigured" rather than "ok" -- a green light nobody
- * earned is worse than a red one.
+ * Status must be REAL. These checks therefore report what they actually
+ * observe, and a dependency that is not configured is reported as
+ * "unconfigured" rather than "ok" -- a green light nobody earned is worse
+ * than a red one.
  *
- * Phase 1 began with no database and no worker wired up, and these
- * checks said so. Both are real now (a SELECT 1 round trip,
- * Database.health; a worker handshake at startup, ForgeWorker.probe),
- * and the shape did not change when they became so.
+ * The database's answer is a SELECT 1 round trip (Database.health), the
+ * worker's a handshake at startup (ForgeWorker.probe).
  */
 class HealthChecks(
     private val config: ServerConfig,
@@ -78,10 +76,9 @@ class HealthChecks(
      * The worker's state as OBSERVED by a real handshake,
      * not inferred from a file existing.
      *
-     * An earlier version reported "ok" when the jar was present,
-     * which was a false green of exactly the kind §1.69 forbids: a
-     * jar can exist, start, and report an incompatible Forge commit
-     * or missing card data. Those are now distinct states.
+     * "ok" because the jar is present would be a false green: a jar can
+     * exist, start, and report an incompatible Forge commit or missing card
+     * data. Those are distinct states.
      */
     private fun forgeWorkerState(): String {
         if (worker != null) return worker.state()

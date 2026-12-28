@@ -1,11 +1,11 @@
-// (owner 2026-11-12, on the canvas "piles-1112") cards and
+// (on the canvas "piles-1112") cards and
 // tokens visibly join a pile, and peel off it.
 //
 // Pure, like motion.ts: the numbers of the approved canvas and the frames
 // they make. The Board decides who joins and who leaves (from the game's
 // moves and the board it drew before); these say how it looks.
 //
-//   Joining, A · Glide onto the pile: the card Glides (A-00) from where it
+//   Joining, A · Glide onto the pile: the card Glides from where it
 //   came from onto the pile; the pile's "×N" ticks up as it lands, never
 //   before.
 //   Tokens, from their source, one by one: a spark on the spell or ability
@@ -41,7 +41,7 @@ const easeOut = curveOf(EASE.cubicOut);
 
 /**
  * One card peeling off a pile, then its fate -- one animation, so a click
- * hurries all of it (A-00). `dx`, `dy`: where the lift ends, in pixels from
+ * hurries all of it. `dx`, `dy`: where the lift ends, in pixels from
  * the pile. Run linear over the returned duration; the last frame is
  * exactly `placement(to, ..., toOrigin)`.
  */

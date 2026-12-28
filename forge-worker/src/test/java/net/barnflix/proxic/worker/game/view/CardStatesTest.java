@@ -38,7 +38,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * (Phase 12 Standard 6 step e) the states the worker now sends
+ * The states the worker sends
  * (States), read from Forge's own state in a real Forge game with Forge
  * 2.0.16's own cards: can't attack / block, must attack, lure, goaded,
  * detained, exerted, doesn't untap, borrowed (with how long and from what,
@@ -92,7 +92,7 @@ class CardStatesTest {
         List<RegisteredPlayer> regs = List.of(
                 new RegisteredPlayer(new Deck()).setPlayer(new TestSeat("Alice")),
                 new RegisteredPlayer(new Deck()).setPlayer(new TestSeat("Bob")));
-        Match match = new Match(GameHost.matchRules(), regs, "spec 0186");
+        Match match = new Match(GameHost.matchRules(), regs, "test");
         game = new Game(regs, GameHost.matchRules(), match);
         alice = game.getPlayers().get(0);
         bob = game.getPlayers().get(1);
@@ -386,7 +386,7 @@ class CardStatesTest {
         Card goaded = onBattlefield(alice, "Grizzly Bears");
         goaded.addGoad(game.getNextTimestamp(), bob);
         int goad = States.of(goaded, seats, true).toString().getBytes(StandardCharsets.UTF_8).length;
-        System.out.println("spec 0186 bytes: pacifism " + pacifism + ", borrowed " + borrowed + ", goaded " + goad);
+        System.out.println("bytes: pacifism " + pacifism + ", borrowed " + borrowed + ", goaded " + goad);
         // "states" plus its key and quotes is 9 more; each well under 80 bytes.
         assertTrue(pacifism < 80 && borrowed < 80 && goad < 80, pacifism + " " + borrowed + " " + goad);
     }

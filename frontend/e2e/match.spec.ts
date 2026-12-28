@@ -15,8 +15,7 @@
 // that are Arena's and have broken: that exactly one player is
 // asked at a time, that the other is told it is not theirs, that
 // an answer reaches Forge and the game moves, and that a match can
-// always be ended. What the game DOES with the answer is Forge's,
-// and §6.149 says so.
+// always be ended. What the game DOES with the answer is Forge's.
 
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
@@ -72,7 +71,7 @@ test("two players reach a real Forge game and one of them is asked to act", asyn
   await clearEverything(guest);
 
   try {
-    // --- a shared deck, as Phase 5 leaves it ----------------------
+    // --- a shared deck --------------------------------------------
     await host.goto("/decks", { timeout: 60_000 });
     // THIS package's deck, by name (a deck's display name is its package
     // filename), as sharedDeck takes it. "The host's first deck" was the
@@ -279,11 +278,11 @@ test("two players reach a real Forge game and one of them is asked to act", asyn
 });
 
 /**
- * (TERMINATED) and there is always a way out.
+ * A match can be ended (TERMINATED): there is always a way out.
  *
- * Built after the owner was trapped twice by a room whose match
- * had stopped: §6.152 means no lobby action can end a running
- * match, so without this the room stayed locked for 24 hours.
+ * Built after the owner was trapped twice by a room whose match had stopped: no
+ * lobby action can end a running match, so without this the room stayed locked
+ * for 24 hours.
  */
 // UNFINISHED, and marked rather than deleted or left red.
 //

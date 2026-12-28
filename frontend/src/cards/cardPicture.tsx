@@ -47,7 +47,7 @@ export function CardWords({
 }
 
 /**
- * (Decision 147 q3 B) a printing Arena has not copied yet is
+ * A printing Arena has not copied yet is
  * fetched from Scryfall the first time someone looks (a second or two):
  * meanwhile its frame stays empty with a small spinning ring.
  */

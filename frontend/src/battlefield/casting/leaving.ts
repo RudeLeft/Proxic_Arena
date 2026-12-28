@@ -1,36 +1,37 @@
-// (Decisions 46 E5 A and 47 E7 b) leaving the stack, and an ability paid like a spell: the pure parts.
+// Leaving the stack, and an ability paid like a spell (the owner's choice): the
+// pure parts.
 
 import { STACK_SCALE } from "../motion/stackPlaces";
 import { EASE, T } from "../look/lookValues";
 
 /**
- * E7 b -- an activated ability's own card while it is paid: about 1.5 times
+ * An activated ability's own card while it is paid: about 1.5 times
  * the old small paying card (2.25 table cards against a spell's big card's
  * 2.5), so landing on the readable stack (3) is almost a pure move.
  */
 export const ABILITY_PAY_SCALE = STACK_SCALE * 1.5;
 
 /**
- * E7 b -- a stack card rises from the ability's paying card only when that
+ * A stack card rises from the ability's paying card only when that
  * card was drawn this recently (the board that put it on the stack follows
  * the last payment step at once; anything later is a new ability).
  */
 export const PAY_RISE_FRESH_MS = T[4000]; // not paced: a wait
 
 /**
- * E7 b -- how long the ability's paying card stays once nothing holds it any
+ * How long the ability's paying card stays once nothing holds it any
  * more (the question over, its last ball landed): the stack card's board
  * comes within it, so there is never a frame with neither.
  */
 export const PAY_LINGER_MS = T[400]; // not paced: a wait
 
-/** E5 A -- how high a resolving spell's card lifts off the stack while its spark runs, as a share of a card. */
+/** How high a resolving spell's card lifts off the stack while its spark runs, as a share of a card. */
 export const LIFT_SHARE = 0.06;
-/** E5 A -- and how much it swells meanwhile. */
+/** And how much it swells meanwhile. */
 export const LIFT_GROW = 1.04;
 
 /**
- * E5 A -- the resolving spell's card (inside its ghost, transform only):
+ * The resolving spell's card (inside its ghost, transform only):
  * it lifts and swells a little over [liftMs] while it waits on the stack,
  * holds that for the first part of its glide, and is back to itself as it
  * lands in its pile ([moveMs]).
@@ -48,7 +49,7 @@ export function liftFrames(liftMs: number, moveMs: number, cardH: number): Keyfr
 }
 
 /**
- * E7 b -- the activated ability being paid for, as Board draws it: only while
+ * The activated ability being paid for, as Board draws it: only while
  * its payment question is asked ([asked]), only an activated ability (a
  * trigger or a spell is not paid this way), and only with its card known.
  */

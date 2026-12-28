@@ -55,7 +55,7 @@ public final class ManaPayment {
      * Forge's 999-iteration safety valve is AI-only, so a
      * human-shaped controller that fails to make progress is
      * re-offered the same thing for ever: full CPU, no exception,
-     * no log line. Phase 0A measured 679,963 identical attempts
+     * no log line. Measured: 679,963 identical attempts
      * from exactly this shape of bug. If the remaining cost has
      * not changed after this many answered choices, something is
      * wrong with the payment and the match must say so rather
@@ -114,14 +114,14 @@ public final class ManaPayment {
      * Goblin War Buggy: pay it, or pass and Goblin War Buggy is sacrificed."
      * (MatchController#payCostToPreventEffect). Without it
      * a payment no spell was cast for read as bare "tap something for
-     * mana" (found proving Phase 8's payCostToPreventEffect).
+     * mana".
      */
     public boolean pay(ManaCostBeingPaid toPay, SpellAbility paidFor, boolean effect, String prompt)
             throws InterruptedException {
         String lastRemaining = toPay.toString();
         int stalled = 0;
         tappedByCost = host.questionFacts.takeTappedByCost();
-        // P6-AN, Dismember: a Phyrexian symbol may be paid with 2 life
+        // Dismember: a Phyrexian symbol may be paid with 2 life
         // instead of its colour -- a port of Forge's own human input,
         // where clicking your life total does it. The life is LOST only
         // when the whole cost is paid (Forge's done()), so cancelling
@@ -294,7 +294,7 @@ public final class ManaPayment {
      *
      * FORGE decides "could pay": `isManaAbilityFor` against the
      * colours the remaining cost can accept. Nothing here reasons
-     * about lands, colours or types, which is §6.50 — an adapter
+     * about lands, colours or types: an adapter
      * that worked out for itself what a permanent can produce
      * would be a second rules engine, and would be wrong first on
      * exactly the cards people build decks around.
@@ -324,7 +324,7 @@ public final class ManaPayment {
      *
      * Mana already in the pool -- Sol Ring's second {C} after a {1} spell,
      * a Dark Ritual's -- was never offered: a spell Forge called affordable
-     * then cancelled itself once every permanent was tapped (2026-10-22).
+     * then cancelled itself once every permanent was tapped.
      * Forge's own human input spends it when the player clicks the pool;
      * this is that click, offered. Forge decides whether the mana may pay
      * (restrictions, `isAnyPartPayableWith`), as for permanents.

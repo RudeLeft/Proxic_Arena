@@ -1,9 +1,9 @@
 /* Phased out, prevented, protected, prepared, and a resting stack. */
 
-/* --- Spec 0080 (owner 2026-11-12, canvas survive-1112) ------------------ */
+/* --- Flicker, phasing and survivors ------------------------------------- */
 
-/* Q2 A -- phased out: a ghost in its place, see-through and grey with a
-   soft pale shimmer, its square mark; never clicked or aimed at. Solid
+/* The owner's choice: phased out: a ghost in its place, see-through and grey
+   with a soft pale shimmer, its square mark; never clicked or aimed at. Solid
    again when it phases in. The transition is the look's only movement
    (reduce motion: it simply changes). */
 .bf-card[data-phased="true"] {
@@ -62,8 +62,7 @@
   stroke-width: 14;
   opacity: var(--o-60);
 }
-/* (C) prepared: the sigil holds the spell's picture (bone rim,
-   spec 0178: never gold). */
+/* Prepared: the sigil holds the spell's picture (bone rim, never gold). */
 /* The spell's picture fills the tile's face, cut to its shape. */
 .bf-mark-prepared img {
   position: absolute;
@@ -75,7 +74,7 @@
   clip-path: polygon(24% 0, 76% 0, 100% 24%, 100% 76%, 76% 100%, 24% 100%, 0 76%, 0 24%);
 }
 
-/* Q5 A -- prevented damage: a pale, see-through round shield in front of
+/* Prevented damage: a pale, see-through round shield in front of
    what was hit, soaking the blow up (it ripples); the number is a grey 0. */
 .bf-fight-ward {
   position: absolute;
@@ -125,7 +124,7 @@
   background: var(--c-green-90);
   box-shadow: var(--shadow-fight-spark-fight-green);
 }
-/* Q3 B -- the shield mark breaking: it bursts in green. */
+/* The shield mark breaking: it bursts in green. */
 .bf-fight-shieldbreak {
   position: absolute;
   pointer-events: none;
@@ -140,9 +139,9 @@
   height: 80%;
 }
 
-/* --- Spec 0083 (owner 2026-11-13, canvas gaps-polish-1113) ---------------- */
+/* --- What a spell on the stack is ---------------------------------------- */
 
-/* 18 B -- what a spell on the stack is: 0076's gold-rimmed square, low on
+/* The owner's choice: a gold-rimmed square, low on
    the left (above a copy's mark on a copy); it pops in as the card lands. */
 .bf-spell-mark {
   position: absolute;

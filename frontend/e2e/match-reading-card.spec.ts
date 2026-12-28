@@ -1,6 +1,6 @@
-// The reading card (owner 2026-11-16, A · whole card, 2.6x,
-// lifted clear). TEST-012: in a real game, the player really slides the
-// mouse along a 7-card hand and then casts by clicking a hand card.
+// The reading card (the owner's choice: the whole card, 2.6x, lifted clear).
+// TEST-012: in a real game, the player really slides the mouse along a 7-card
+// hand and then casts by clicking a hand card.
 //
 // A real game with the landing test deck (Forests, one-mana elves); each seat
 // is dealt a Forest and Llanowar Elves in hand. The first player
@@ -12,7 +12,7 @@
 // from the reading card's box.
 //
 // READING_CLIPS=<dir> films both seats (normal speed) and writes the
-// moments to <dir>/marks.json, for cutting the clip (spec 0094 As built).
+// moments to <dir>/marks.json, for cutting the clip.
 
 import { expect, test, type Page } from "@playwright/test";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";

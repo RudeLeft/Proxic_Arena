@@ -104,7 +104,7 @@ class SpecializeTest {
         List<RegisteredPlayer> regs = List.of(
                 new RegisteredPlayer(new Deck()).setPlayer(aliceSeat),
                 new RegisteredPlayer(new Deck()).setPlayer(new TestSeat("Bob")));
-        Match match = new Match(GameHost.matchRules(), regs, "spec 0199");
+        Match match = new Match(GameHost.matchRules(), regs, "test");
         game = new Game(regs, GameHost.matchRules(), match);
         alice = game.getPlayers().get(0);
         host = new GameHost();
@@ -194,7 +194,7 @@ class SpecializeTest {
         run.setDaemon(true);
         run.start();
         DecisionGate.Pending q = waitForQuestion();
-        assertNotNull(q, "the colour was asked (before spec 0199 the match failed here)");
+        assertNotNull(q, "the colour was asked");
         assertEquals("chooseColors", q.kind());
         assertEquals(1, q.authorisedSeat());
         assertEquals(1, q.actedForSeat());

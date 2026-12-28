@@ -49,9 +49,9 @@ import kotlin.test.assertTrue
 /**
  * The Admin API.
  *
- * §7.68 asks two things of these tests in particular: that a player
- * cannot reach ANY admin route, and that the last-admin rule holds
- * against the API, not only the page.
+ * These tests prove two things in particular: that a player cannot reach
+ * ANY admin route, and that the last-admin rule holds against the API, not
+ * only the page.
  */
 class AdminApiTest {
     private var container: FreshDatabase? = null
@@ -255,7 +255,7 @@ class AdminApiTest {
     }
 
     @Test
-    fun `an administrator creates an account, and the rules of Phase 3 still apply`() =
+    fun `an administrator creates an account, and the account rules still apply`() =
         testApplication {
             application { module(config()) }
             val admin = session("RudeLeft")

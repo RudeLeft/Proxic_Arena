@@ -29,14 +29,14 @@ import kotlinx.serialization.json.intOrNull
 // or a face-down card's identity; and no card id is kept: the tally holds
 // only counts.
 //
-// Spec 0141 adds four counts, from the same boards and as public: the turns a
+// Four more counts come from the same boards and as public: the turns a
 // player attacked in (`combat.attackers`, whose by the attacker's seat on the
 // battlefield), the most creatures that died in one go (a board's moves from
 // the battlefield to a graveyard carrying `last`, which only a creature's
 // does), and each player's lands on the battlefield and their basic land
 // types (a card's `types` line). A face-down permanent is passed over: its
-// controller's board carries its real card, which the other player cannot
-// see (and it is never a land).
+// controller's board carries its real card, which the other player cannot see
+// (and it is never a land).
 //
 // Runs on the pump thread (MatchDecisions), and is read there at the end
 // (MatchEndings.finish, from the same thread's GAME_ENDED).
@@ -89,7 +89,7 @@ class GameNumbers(
         var tokens = 0
         var mulligans = 0
 
-        // Spec 0141.
+        // For the four counts read off the board.
         var attackedThisTurn = false
         var attackTurns = 0
         var lands = 0

@@ -5,7 +5,7 @@ owner made; it changes only on the owner's word.
 
 Code: the server in `server/src/main/kotlin/net/barnflix/proxic/hall/`, with `lobby/Standings.kt` and
 `lobby/StandingsDesk.kt`; the page in `frontend/src/hall/`, `hall.ts`, `hallBadges.ts`, `hallChips.tsx` and
-`hallSymbols.tsx`. Message fields: `LOBBY_PROTOCOL.md`.
+`hallSymbols.tsx`. Message fields: `docs/architecture/LOBBY_PROTOCOL.md`.
 
 ## Which games count
 
@@ -64,12 +64,11 @@ Code: the server in `server/src/main/kotlin/net/barnflix/proxic/hall/`, with `lo
 - Earlier history stays as it was made **(owner)**. Before 28 December 2026, 07:00 UTC (`Belt.PLAYING_FROM`) it went to
   the season's best rated other player, however long ago they had played. For a holder last active before 4 December
   2026 (UTC) the limit is 7 days, and never later than 7 December.
-- An administrator can reset it. Then nobody holds it and the next game's winner takes it.
 - The holder's small Belt picture shows beside their name in the Players list, rooms, chat and the game **(owner)**.
 - The Lobby reminds the holder from one day before it is due.
-- An administrator can reset the Belt (RESET must be typed): from then nobody holds it, and the
-  next game's winner takes it. The reset is saved as a dated row and no game is removed, so the
-  Hall still works out the same past from the saved games (owner's choice).
+- An administrator can reset the Belt (RESET must be typed): from then nobody holds it, and the next game's winner takes
+  it. The reset is saved as a dated row and no game is removed, so the Hall still works out the same past from the saved
+  games **(owner)**.
 
 ## Badges
 
@@ -82,7 +81,7 @@ Epic, silver for Rare, bronze for Common, and the tier is also written in words 
 | Season Champion | finished a season first |
 | Flawless | won without losing a life |
 | Nemesis | beat the same player 5 times in a row |
-| Iron Wall | 3 defences in one reign |
+| Iron Wall | 3 defenses in one reign |
 | Against the Odds | won after two or more mulligans (5 cards) |
 | Back from the Brink | won after falling to 3 life or less |
 | Perfect Season | no loss in a finished season of 5 games or more |

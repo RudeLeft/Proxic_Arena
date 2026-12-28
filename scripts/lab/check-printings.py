@@ -1,9 +1,9 @@
 """The printing a deck asked for is the printing Forge built.
 
 "Where exact printing identity is part of the accepted
-deck contract, verify Forge construction preserves it." §6.33 freezes
-the printing at setup; the server sends each entry's resolved set and
-collector number in START_GAME. Required evidence: a run.
+deck contract, verify Forge construction preserves it." The printing
+is fixed at setup; the server sends each entry's resolved set and
+collector number in START_GAME.
 
     python -I scripts/lab/check-printings.py <worker.jar> <res-root> [trace.jsonl]
 

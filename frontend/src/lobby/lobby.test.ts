@@ -1,5 +1,3 @@
-// PHASE_05 §5.66–§5.70, AMENDMENTS 1–4.
-//
 // The lobby's rules, tested without a browser. What is worth
 // proving here is what a client is allowed to BELIEVE: which
 // message changes what, which must be ignored, and which must not
@@ -289,7 +287,7 @@ describe("invitations", () => {
    * it history.
    */
   it("clears a stale notice when the room arrives", () => {
-    // INVITATION_SENT makes no notice since Amendment 11, so the stale
+    // INVITATION_SENT makes no notice, so the stale
     // notice is a refusal; it must be on screen before the room comes.
     const before = apply([
       { type: "ERROR", errorCode: "USER_NOT_ONLINE", detail: "That player is not signed in." },
@@ -462,7 +460,7 @@ describe("the match", () => {
 
 // How a game finishes
 //
-// §6.149 is the rule every test here is really about: FORGE owns
+// One rule every test here is really about: FORGE owns
 // the result. The page never derives one from life totals, a
 // dropped connection or a worker exiting, and the winner arrives
 // as a SEAT because a display name is not an identity.
@@ -595,7 +593,7 @@ describe("a finished match", () => {
 // Abandoning
 //
 // The escape hatch for a match that has stopped responding.
-// §6.152 means no lobby action can end a running match, so
+// No lobby action can end a running match, so
 // without this a wedged game left its room locked (the idle sweep,
 // RoomMaintenance, never touches a room with a game in it).
 describe("an abandoned match", () => {

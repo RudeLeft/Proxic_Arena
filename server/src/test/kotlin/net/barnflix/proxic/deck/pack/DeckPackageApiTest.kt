@@ -53,8 +53,7 @@ import kotlin.test.assertTrue
 
 /**
  * A deck package with card pictures, sent to the Deck Depot over HTTP, with
- * a real PostgreSQL and a real Forge worker. Until spec 0291 the Windows
- * Deck Builder sent these through its own routes.
+ * a real PostgreSQL and a real Forge worker.
  *
  * The package is built here (basics and Lightning Bolt, with generated
  * pictures) rather than taken from the real export, which is gitignored:
@@ -309,9 +308,8 @@ class DeckPackageApiTest {
     }
 
     /**
-     * A 100-card deck of pictures and art
-     * crops (WebP since spec 0165; JPEG when written) is accepted; its crops count as pictures the sender holds, so
-     * a re-send may name them instead; 101 cards are refused.
+     * A 100-card deck of pictures and art crops (WebP) is accepted; its crops count as pictures the sender holds,
+     * so a re-send may name them instead; 101 cards are refused.
      */
     @Test
     fun `a 100-card deck of pictures and art crops is accepted, and 101 cards are not`() =
@@ -376,7 +374,7 @@ class DeckPackageApiTest {
             val sha = images.values.map(::sha256).single { address.endsWith(it) }
             assertEquals("/api/pictures/$sha", address)
 
-            // Sam was never shown Pat's deck, and may still load the picture by its address (D1).
+            // Sam was never shown Pat's deck, and may still load the picture by its address.
             val loaded = client.get(address) { header(HttpHeaders.Cookie, sam.cookies) }
             assertEquals(HttpStatusCode.OK, loaded.status)
             assertEquals("private, max-age=31536000, immutable", loaded.headers[HttpHeaders.CacheControl])
@@ -482,10 +480,10 @@ class DeckPackageApiTest {
         }
 
     /**
-     * Spec 0161, , end to end: a deck with a WebP art crop (as Deck
-     * Builder 1.4.9 sends) is accepted; the crop is kept as it came and
-     * answers at its address as `image/webp`, as does each card picture.
-     * Needs the real WebP tools (CI installs them; the Docker image has them).
+     * End to end: a deck with a WebP art crop (as Deck Builder 1.4.9 sends) is
+     * accepted; the crop is kept as it came and answers at its address as
+     * `image/webp`, as does each card picture. Needs the real WebP tools (CI
+     * installs them; the Docker image has them).
      */
     @Test
     fun `a WebP art crop is accepted and served as sent`() =
@@ -526,12 +524,11 @@ class DeckPackageApiTest {
         }
 
     /**
-     * Spec 0165, end to end, through the Deck Builder's own route: a
-     * deck from Deck Builder 1.4.8 (WebP card pictures, a JPEG art crop) or
-     * older (PNG pictures), or one naming such pictures in `pictures.json`,
-     * is refused whole, 422, with the one sentence and no list of problems --
-     * what the Deck Builder shows in the red box at the top of its Proxic
-     * Arena Export window -- and nothing of it is kept.
+     * End to end: a deck from Deck Builder 1.4.8 (WebP card pictures, a JPEG
+     * art crop) or older (PNG pictures), or one naming such pictures in
+     * `pictures.json`, is refused whole, 422, with the one sentence and no
+     * list of problems -- what the Deck Builder shows in the red box at the
+     * top of its Proxic Arena Export window -- and nothing of it is kept.
      */
     @Test
     fun `a deck with PNG or JPEG pictures is refused whole with one sentence`() =

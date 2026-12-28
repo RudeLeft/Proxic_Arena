@@ -189,7 +189,7 @@ class WorkingDeckCheck(
             return DeckStops(violations + refused, leftOut, violations.isNotEmpty())
         }
 
-        /** Spec 0024's words for a card whose printing changes what it does, in a printing the engine lacks. */
+        /** The words for a card whose printing changes what it does, in a printing the engine lacks. */
         const val PRINTING_MATTERS = "This card works differently in each printing, and Arena doesn't have this one."
 
         private val PERMANENT = setOf("artifact", "battle", "creature", "enchantment", "land", "planeswalker")

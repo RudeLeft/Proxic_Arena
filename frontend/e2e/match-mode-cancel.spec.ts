@@ -1,8 +1,8 @@
-// Cancel at a spell's mode step, in a real game -- spec 0180,
-// AGENTS TEST-012. The owner's choice: no engine change.
+// Cancel at a spell's mode step, in a real game (AGENTS TEST-012). The owner's
+// choice: no engine change.
 //
 // Dealt: the host holds Mountains and Abrade; the guest Islands,
-// a Mountain and Raging Goblin (the deck of spec 0174's real-click game).
+// a Mountain and Raging Goblin.
 //
 // 1. The guest plays Raging Goblin. The host REALLY clicks Abrade: its
 //    "Choose one" is asked, and the act button reads "Cancel / Back to your

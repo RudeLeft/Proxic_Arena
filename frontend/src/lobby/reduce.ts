@@ -132,7 +132,7 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
       const roomId = asFilled(message["roomId"]);
       const from = asPresenceUser(message["from"]);
       if (!roomId || !from) return state;
-      // Ignored while you are already in a room: §5.5 means you
+      // Ignored while you are already in a room: you
       // would have to leave to accept, and a dialog you cannot say
       // yes to is a dialog that should not appear.
       if (state.room) return state;
@@ -371,7 +371,7 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
       const detail = asFilled(message["detail"]);
       if (!errorCode || !detail) return state;
       // Answering a request that has just ended.
-      // Spec 0114 W2-156: the host did not ask, so the server's "That
+      // The host did not ask, so the server's "That
       // request is no longer open." is the wrong reader's sentence.
       if (errorCode === "INVITATION_GONE" && state.askedBy && !state.invitation) {
         return {

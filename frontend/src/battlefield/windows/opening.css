@@ -57,7 +57,7 @@
 }
 .gs-opening-still {
   /* Only to read (keeping, or a card not to put back): not greyed; Tab still
-     reaches it for its name note (spec 0264 item 5c). */
+     reaches it for its name note. */
   opacity: 1;
   filter: none;
   cursor: default;

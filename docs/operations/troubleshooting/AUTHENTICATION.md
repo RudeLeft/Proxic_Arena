@@ -1,6 +1,6 @@
 # Troubleshooting — authentication
 
-PHASE_03 §3.154. Each entry names what you see, what it means, and
+Each entry names what you see, what it means, and
 what to do about it.
 
 The mechanism is `docs/architecture/AUTHENTICATION.md`; who may do
@@ -18,7 +18,7 @@ history line afterwards.
 ## Read this first: sign in through the tunnel, not the LAN address
 
 **Logging in at `http://<unraid-ip>:8765` will not work, and that is
-by design** (owner decision D2).
+by design** (owner's choice).
 
 In production the session cookie carries `Secure`, and a browser
 refuses to keep a `Secure` cookie delivered over plain HTTP. The
@@ -34,7 +34,7 @@ the tunnel's port  http://<unraid-ip>:8765
 
 The LAN port is there for the tunnel. Without a session it answers the
 sign-in page, `/api/auth/me` (204), the open account POSTs (sign in, sign
-out, join, reset, confirming a new email since spec 0154); `/api/health/*`
+out, join, reset, confirming a new email); `/api/health/*`
 is 404 from outside the container, and every other `/api` address is 401. The health checks are
 read from inside the container:
 
@@ -60,12 +60,12 @@ When it fails, it is almost always one of these:
 
 | What you see | What it means |
 |---|---|
-| `The database could not be reached. Check that it is running.`, after about 10 seconds | Postgres is not reachable, or `POSTGRES_PASSWORD` is wrong. See *Database unavailable* below. The tool's log line names the error's kind, the database's SQL state and the class of the error underneath, as the server's own log line does, printed just above it on the same terminal (`arena-admin` logs to its own console, not to the server's log), e.g. `arena-admin: database unreachable: SQLTransientConnectionException (SQL state 08001; caused by ConnectException)` (`Database.describeFailure`). Never the driver's message, which can carry the address or the password: until spec 0115 that message was printed after the colon, and until 2026-11-29 it was logged. (Until 2026-11-04 this was a Java stack trace naming `proxic-pool`.) |
-| `The two passwords don't match.` | The password and its repeat differed. Nothing was created or changed; run it again. (Until 2026-11-29 a mismatch said `A password must be at least 12 characters long.`) |
-| `Give a display name with --name <display name>.`, or `Choose a display name: it is what other players see.` or `A display name can be at most 12 characters.` | `create` needs `--name` (spec 0154), and keeps sign-up's 1-12 character name (`AdminTool`, `DisplayNames.rejectionReason`). |
+| `The database could not be reached. Check that it is running.`, after about 10 seconds | Postgres is not reachable, or `POSTGRES_PASSWORD` is wrong. See *Database unavailable* below. The tool's log line names the error's kind, the database's SQL state and the class of the error underneath, as the server's own log line does, printed just above it on the same terminal (`arena-admin` logs to its own console, not to the server's log), e.g. `arena-admin: database unreachable: SQLTransientConnectionException (SQL state 08001; caused by ConnectException)` (`Database.describeFailure`). Never the driver's message, which can carry the address or the password. |
+| `The two passwords don't match.` | The password and its repeat differed. Nothing was created or changed; run it again. |
+| `Give a display name with --name <display name>.`, or `Choose a display name: it is what other players see.` or `A display name can be at most 12 characters.` | `create` needs `--name`, and keeps sign-up's 1-12 character name (`AdminTool`, `DisplayNames.rejectionReason`). |
 | `No database configured. Set PROXIC_DATABASE_URL.` | The container has no database setting at all. |
 | `A password must be at least 12 characters long.` | Exactly that. No composition rules otherwise; a password may not be only spaces, nor over 1024 characters. |
-| `An account with the email "..." already exists.`, or `Someone already uses that name. Try another.` | Emails and display names are each one account's, compared ignoring capitals — `Pat@Example.com` and `pat@example.com` are one account (spec 0154). `list` will show it. |
+| `An account with the email "..." already exists.`, or `Someone already uses that name. Try another.` | Emails and display names are each one account's, compared ignoring capitals — `Pat@Example.com` and `pat@example.com` are one account. `list` will show it. |
 | `No account with the email "...".` | The other commands name the account by its email, as `list` shows it. |
 | the usage text (`arena-admin <command>` and the command list) | The command was not recognised. The argument order is `create <email> --name <display name> [--admin] --password-stdin`. |
 | nothing happens, no output | `docker compose exec` without `-T` gives the tool no stdin to read. |
@@ -97,10 +97,10 @@ The page says the same thing for every failure:
 
 > The email or password you entered is incorrect.
 
-That wording is deliberate (§3.44). An unknown user, a wrong
+That wording is deliberate. An unknown user, a wrong
 password and a disabled account are **indistinguishable from the
 outside**, because telling them apart tells an attacker which
-emails are accounts here. (Spec 0154: you sign in with your email; for an
+emails are accounts here. (You sign in with your email; for an
 account that has none, see *An account without an email* below.)
 
 Work through it in this order:
@@ -116,10 +116,9 @@ Work through it in this order:
 
 ---
 
-## An account without an email (spec 0246)
+## An account without an email
 
-Only with a database from before email sign-in (spec 0154), such as an old
-backup. The server log says `N accounts had no email and cannot sign in
+Only with a database from before email sign-in, such as an old backup. The server log says `N accounts had no email and cannot sign in
 until given one` (`err=ACCOUNT_WITHOUT_EMAIL`); everyone else signs in as
 always. Admin, Accounts and `arena-admin list` show such an account with
 an address like `no-email-<id>@proxic.invalid`. Give it a real one
@@ -150,7 +149,7 @@ connection closes within 30 seconds. Re-enabling does **not** restore
 revoked sessions — the user signs in again.
 
 If `disable` refuses with `Refusing: <display name> is the only active
-administrator.`, that is §3.110 doing its job. Create or promote another
+administrator.`, that is the rule working. Create or promote another
 administrator first.
 
 ---
@@ -232,15 +231,12 @@ readable; that asymmetry is the mechanism, not a bug.
 
 The request did not echo the CSRF cookie in the `X-CSRF-Token`
 header. The player reads "That request could not be verified. Reload
-the page and try again." — the same words as `BAD_ORIGIN` below since
-spec 0229 (it said "That request came from an unexpected origin."
-there); tell the two apart by `errorCode`, and find the request in the
+the page and try again." — the same words as `BAD_ORIGIN` below.
+Tell the two apart by `errorCode`, and find the request in the
 log by the reply's `requestId` (`req=`).
 
 In the browser this means the call bypassed `apiFetch` in
-`frontend/src/account/auth.ts` — every mutating call must go through it. This
-exact fault shipped once: the deck client posted directly, and every
-import answered 403.
+`frontend/src/account/auth.ts` — every mutating call must go through it.
 
 Outside the browser (curl, a script, a test), send both:
 
@@ -266,10 +262,9 @@ origin nor the request's own `Host`.
 - From a tool: send an `Origin` header matching the site, or make the
   request without one.
 
-Found in the first browser run of Phase 3, when the check refused the
-application's **own** requests because only one of its several names
-was configured. It now accepts the request's own Host for that
-reason.
+The check accepts the request's own Host because the application answers to
+several names; with only the configured one it would refuse its **own**
+requests.
 
 ---
 
@@ -298,8 +293,7 @@ Work through it as a cookie problem first (above), because the socket
 authenticates with the same cookie as everything else: if `/api/decks`
 works in that browser, the socket will too.
 
-The one refusal that is not about the cookie: since a 2026-10-22
-review the upgrade's `Origin` must pass the same check as a mutating
+The one refusal that is not about the cookie: the upgrade's `Origin` must pass the same check as a mutating
 request (`BAD_ORIGIN` above), and a foreign one closes with
 `VIOLATED_POLICY` and the reason `unexpected origin` rather than
 `authentication required`. The game socket (`/ws/matches/...`) checks
@@ -310,7 +304,7 @@ different thing, and usually correct: the revalidation loop found the
 session revoked, disabled or expired. Something ended that session —
 a sign-out elsewhere, a password change, or `arena-admin disable`.
 
-`/ws/system` needs a session too since 2026-10-24, so it is no longer
+`/ws/system` needs a session too, so it is not
 a test of the connection without one; check the health from inside the
 container instead (`docker compose exec arena-server wget -qO-
 http://127.0.0.1:8080/api/health/ready`; a 503 means a check failed --
@@ -320,7 +314,7 @@ http://127.0.0.1:8080/api/health/ready`; a 503 means a check failed --
 
 ## Password reset
 
-The everyday way (spec 0026): on the Admin page, open the player's
+The everyday way: on the Admin page, open the player's
 **Manage** menu and choose **Send Password Reset**. Arena emails them a
 link that works once, for an hour, and they choose their own password.
 It needs an email account set up on the Admin page's Email Account tab.

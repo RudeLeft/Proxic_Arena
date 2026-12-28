@@ -1,7 +1,6 @@
-# The optional sideboard deck (spec 0215)
+# The optional sideboard deck
 
-The deck both seats bring to `frontend/e2e/match-sideboard.spec.ts` (Phase 12 Decision 90,
-`docs/features/0215-optional-sideboard.md`): a wish, a companion, and the sideboard they use.
+The deck both seats bring to `frontend/e2e/match-sideboard.spec.ts`: a wish, a companion, and the sideboard they use.
 
 ```text
 Sideboard Deck.txt  60 cards: 50 basic lands (20 Mountain, 20 Plains, 10 Swamp), four

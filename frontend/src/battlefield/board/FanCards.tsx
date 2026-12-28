@@ -1,12 +1,10 @@
-// (owner 2026-11-13, A · glow and a fan beside the plate; canvas
-// gaps-marks-1113 sections 6-9) one card standing in a fan
-// beside a plate: the card, its pile's corner sign (graveyard or exile, the
-// canvas's), the mark it wears (foretold: an eye; plotted: a clock;
-// Amendment 1's ability from a graveyard: a bolt) -- since spec 0227
-// (the owner's choice) on the mark tile with the bone rim, no longer
-// spec 0087's gold-rimmed square -- and a suspended card's round time badge. It is drawn where pileFan.ts
-// puts it; Board.tsx moves it (rising out of its tile, back into it, closing
-// the gap) on the board's clock, so a click hurries it (A-00).
+// The owner's choice: one card standing in a fan beside a plate: the card,
+// its pile's corner sign (graveyard or exile), the mark it wears (foretold:
+// an eye; plotted: a clock; an ability usable from a graveyard: a bolt) on
+// the mark tile with the bone rim, and a suspended card's round time badge.
+// It is drawn where pileFan.ts puts it; Board.tsx moves it (rising out of
+// its tile, back into it, closing the gap) on the board's clock, so a click
+// hurries it.
 
 import { Breath } from "../motion/Breath";
 import { TargetPointer } from "../casting/TargetPointer";

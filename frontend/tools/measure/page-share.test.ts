@@ -1,4 +1,4 @@
-// P11-C6 follow-up -- the speed test's split of a CPU profile into the
+// The speed test's split of a CPU profile into the
 // page's own JavaScript and the test's (e2e/page-share.ts).
 import { describe, expect, it } from "vitest";
 import { pageShare, type CpuProfile } from "../../e2e/page-share";

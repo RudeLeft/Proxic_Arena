@@ -1,24 +1,22 @@
 // @vitest-environment jsdom
 
-// Phase 12 Gate 7a, Standard 5 step 2: one card, one journey; no
-// fades; the other player's back turns in place (the owner's choice: 47 E1 A+). The real game screen, its socket replaced, handed the boards and
-// questions the worker sends.
+// One card, one journey; no fades; the other player's back turns in place (the
+// owner's choice). The real game screen, its socket replaced, handed the boards
+// and questions the worker sends.
 //
-//(E1 A+) the casting card is ONE element from its place to the
-// stack: never removed and drawn again; it calms (sway, sparks, cost) and
-//   glides at once, solid the whole way, onto its stack card's box.
-//   (E1 A+, answer case) a spell cast while another is on the stack
-// waits beside the readable stack, never over the spell it answers, and
-//   glides onto the top of the stack once paid.
-//   No fades, no jumps, one size: a question does not shrink
-// the stack (only a choosable card under its column does); pointing at a
-//   stack card fades nothing and brings nothing forward.
-//   The other player's back turns face up on the same element,
-// where it waits, and that same card glides in; its face is not drawn
-//   before (HID).
-//   (HID-005, Decision 39; added at Gate 9) no target
-// pointer on a card or a life shield while the other player's cast is
-//   still a back on its way; there once it lands.
+// - The casting card is ONE element from its place to the stack: never removed
+//   and drawn again; it calms (sway, sparks, cost) and glides at once, solid
+//   the whole way, onto its stack card's box.
+// - A spell cast while another is on the stack waits beside the readable stack,
+//   never over the spell it answers, and glides onto the top of the stack once
+//   paid.
+// - No fades, no jumps, one size: a question does not shrink the stack (only a
+//   choosable card under its column does); pointing at a stack card fades
+//   nothing and brings nothing forward.
+// - The other player's back turns face up on the same element, where it waits,
+//   and that same card glides in; its face is not drawn before (HID).
+// - No target pointer on a card or a life shield while the other player's cast
+//   is still a back on its way; there once it lands (HID-005).
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -391,7 +389,7 @@ describe("(E1 A+, the answer case) · a spell answering one on the stack waits b
 
 // --- ---------------------------------------------------------------------------------
 
-describe("(E2 B) · no fades, no jumps, one size", () => {
+describe("no fades, no jumps, one size", () => {
   it("a question keeps the stack readable; pointing at a stack card fades nothing and brings nothing forward", () => {
     const c = open("u-1");
     const first = entry("stack:3", "card:40", 2, "Shock");
@@ -452,7 +450,7 @@ describe("(E2 B) · no fades, no jumps, one size", () => {
 
 // --- ---------------------------------------------------------------------------------
 
-describe("(E6 C) · the other player's back turns face up in place, and that same card goes in", () => {
+describe("the other player's back turns face up in place, and that same card goes in", () => {
   it("Bob sees Alice's Counterspell back turn over on the same element, held, then glide onto his stack", () => {
     const c = open("u-2");
     const bolt = entry("stack:3", "card:40", 2, "Lightning Bolt");
@@ -519,7 +517,7 @@ describe("(E6 C) · the other player's back turns face up in place, and that sam
 
 // --- (HID-005; the owner's choice) -------------------------------------------------
 
-// Gate 9 (2026-12-12): the target pointer never runs ahead of the table. While
+// Gate 9: the target pointer never runs ahead of the table. While
 // Bob's Shock is still a back turning over and flying in, Alice sees no pointer
 // on the Bears it aims at, nor above her life shield; once his card has landed
 // she does. Before he sends his target there is nothing to draw: the casting

@@ -1,5 +1,4 @@
-// Karn Liberated restarts the game, in the browser
-// §6.69-§6.72, P6-AD.
+// Karn Liberated restarts the game, in the browser.
 //
 // The worker-level check (scripts/lab/check-karn.py) proves the protocol:
 // a new epoch, the old ids dead. This proves what a PLAYER sees: the
@@ -8,11 +7,10 @@
 // the player who did not restart it is told so in a report window ("Bob
 // restarted the game. This is game 2."); no grey notice for anyone.
 //
-// (round 2 Q6 B) on the guest's page the window comes
-// first and holds game 1's table -- no card moves before the guest really
-// clicks Close; then the cards sweep into the libraries (ghosts gliding to
-// the Library tiles) and game 2's deal plays (the opening-hand window). The
-// host, who restarted it, gets no window.
+// On the guest's page the window comes first and holds game 1's table -- no
+// card moves before the guest really clicks Close; then the cards sweep into
+// the libraries (ghosts gliding to the Library tiles) and game 2's deal plays
+// (the opening-hand window). The host, who restarted it, gets no window.
 //
 // The deck is protocol/fixtures/karn-deck: 56 Plains, 4 Karn. CI
 // builds it; locally:

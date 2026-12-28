@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 
-// The owner's choice: P11-A4 and A5 on the page. The real game
+// Who is acting and what the game tells you (the owner's choice). The real game
 // screen, its socket replaced, handed the boards and frames the worker sends:
-// "Bob's move" over "Passing" while the other player acts during
-// your passing turn (Q2), and "Passing" back once the stack is empty;
-// the ante cards in the standard report window, under the game's
-// own medallion (Q3); the grey "GAME" notices are gone (popUps).
+// "Bob's move" over "Passing" while the other player acts during your passing
+// turn, and "Passing" back once the stack is empty; the ante cards in the
+// standard report window, under the game's own medallion; there are no grey
+// "GAME" notices (popUps).
 
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

@@ -57,7 +57,7 @@ class Highlights(
 ) {
     private val counts get() = walk.counts
 
-    /** Every badge [userId] has now, best tier first, then the newest (spec 0135's leaderboard order). */
+    /** Every badge [userId] has now, best tier first, then the newest (the leaderboard's order). */
     fun earned(userId: UUID): List<Earned> =
         buildList {
             addAll(counts.ledger.of(userId))
@@ -107,7 +107,7 @@ class Highlights(
             towards(BadgeKind.NEMESIS, counts.nemesisRun(userId), PlayerCounts.NEMESIS)
             towards(BadgeKind.IRON_MAN, counts.bestDay[userId] ?: 0, PlayerCounts.IRON_MAN)
             towards(BadgeKind.ON_FIRE, counts.run[userId]?.count ?: 0, ON_FIRE)
-            // Spec 0141.
+            // How far along the badges that count up to a number are.
             towards(BadgeKind.GRAND_SLAM, counts.monoColours[userId]?.size ?: 0, PlayerCounts.GRAND_SLAM)
             towards(BadgeKind.OLD_RIVALS, counts.mostWithOne[userId] ?: 0, PlayerCounts.OLD_RIVALS)
             towards(BadgeKind.DYNASTY, walk.seasonsWon[userId] ?: 0, HallWalk.DYNASTY)

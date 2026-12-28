@@ -45,11 +45,11 @@ import java.util.concurrent.atomic.AtomicLong;
 /**
  * The owner's choice: the optional sideboard in a game.
  *
- * R4: a player's sideboard is hidden from the other player (CR 400.11 says
+ * A player's sideboard is hidden from the other player (CR 400.11 says
  * nothing makes it public); its cards reach the board only for their owner,
  * and their ids never reach the other seat. A wish that finds nothing in a
- * sideboard says so in its own words (Decision 88's report, kept for decks
- * with no sideboard). S2: a chosen companion is revealed (CR 702.139a): the
+ * sideboard says so in its own words (another sentence is for decks
+ * with no sideboard). A chosen companion is revealed (CR 702.139a): the
  * other player is told, with the card face up, and both see it.
  *
  * The games themselves are scripts/lab/check-sideboard.py (Burning Wish takes a
@@ -104,7 +104,7 @@ class SideboardTest {
         List<RegisteredPlayer> regs = List.of(
                 new RegisteredPlayer(new Deck()).setPlayer(aliceSeat),
                 new RegisteredPlayer(new Deck()).setPlayer(new TestSeat("Bob")));
-        Match match = new Match(GameHost.matchRules(), regs, "spec 0215");
+        Match match = new Match(GameHost.matchRules(), regs, "test");
         game = new Game(regs, GameHost.matchRules(), match);
         alice = game.getPlayers().get(0);
         bob = game.getPlayers().get(1);
@@ -151,7 +151,7 @@ class SideboardTest {
         assertEquals("Burning Wish found nothing: your sideboard has no card it can take.",
                 host.lastFoundNothing().said());
         assertEquals("Burning Wish found nothing: this deck has no sideboard.",
-                ReportWords.foundNothingWords("Burning Wish", false), "Decision 88's words stay for no sideboard");
+                ReportWords.foundNothingWords("Burning Wish", false), "the usual words stay for no sideboard");
     }
 
     /** The sideboard's ids are hidden from the other seat, shown to the owner (R4). */

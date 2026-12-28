@@ -32,9 +32,8 @@ internal fun notSupported(reasons: List<String>) =
     ImportResult.Rejected("CARDS_NOT_RESOLVED", "Some cards in this deck are not supported yet.", reasons)
 
 /**
- * The cards Forge could not answer for, or null when every one plays.
- * Split from [runImport] (detekt's return count) when spec 0114 gave the
- * card checker being down its own one sentence.
+ * The cards Forge could not answer for, or null when every one plays. The
+ * card checker being down has its own one sentence.
  */
 internal fun cardsRefused(
     deck: ParsedDeck,
@@ -49,7 +48,7 @@ internal fun cardsRefused(
     // player's, unless its printing changes what it does.
     val unresolved = deck.allEntries.filter { resolutions[it.resolutionKey]?.playable != true }
     if (unresolved.isEmpty()) return null
-    // Owner decision D2: one unresolvable card rejects the
+    // The owner's choice: one unresolvable card rejects the
     // whole import. Never a degraded or flagged deck, and
     // never a substitution -- of a CARD. A printing
     // is no longer one: the entry keeps the
@@ -57,7 +56,7 @@ internal fun cardsRefused(
     return notSupported(unresolved.map { entry -> notPlayable(entry, resolutions[entry.resolutionKey]) })
 }
 
-/** One refused line, naming the card; spec 0024's printing case in game words. */
+/** One refused line, naming the card, and a printing Arena lacks in game words. */
 private fun notPlayable(
     entry: DeckEntry,
     resolution: CardResolution?,

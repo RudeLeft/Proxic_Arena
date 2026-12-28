@@ -100,8 +100,7 @@ test("conceding is a real loss: Forge names the other player the winner, and bot
     await expect(chatButton(host)).toBeVisible();
     await expect(chatButton(host)).toHaveText("Chat & Log");
 
-    // The gear holds Bigger text, Concede and Abandon game (spec 0035 took Stops out);
-    // its note names it.
+    // The gear holds Bigger text, Concede and Abandon game; its note names it.
     expect((await noteOf(host, gameMenu(menu)))?.title).toBe("Game menu");
     await gameMenu(menu).click();
     await host.screenshot({ path: "test-results/seen/game-menu.png", fullPage: true });

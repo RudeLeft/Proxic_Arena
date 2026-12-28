@@ -8,7 +8,7 @@ import kotlinx.serialization.json.JsonObjectBuilder
  * nobody else, [decisionMessage]).
  */
 internal fun JsonObjectBuilder.putLayout(request: DecisionRequest) {
-    // Phase 9 W-07..W-10 -- how the tray lays the question out.
+    // How the tray lays the question out.
     request.arrange?.let { put("arrange", it) }
     // The cards picked so far for a cost, and what it does to
     // them; the other player and spectators are told nothing until it is paid.

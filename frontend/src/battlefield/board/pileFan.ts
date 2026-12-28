@@ -1,5 +1,4 @@
-// (owner 2026-11-13, A · glow and a fan beside the plate; canvas
-// gaps-marks-1113 sections 6-9) the cards a player may still
+// Glow and a fan beside the plate: the cards a player may still
 // use from a graveyard or an exile stand in a small fan on the table just
 // left of that player's plate, level with its Graveyard and Exile tiles (the
 // bottom-right corner for your own, the top-right for the other player's),
@@ -218,7 +217,7 @@ function fanName(card: FanCard): string {
 
 /**
  * The card in a side's last place, past its places: how many it
- * stands for, their names as this viewer may know them (spec 0257's "Open
+ * stands for, their names as this viewer may know them ("Open
  * pile" names each), and the pile it opens.
  */
 export interface FanMore {

@@ -1,9 +1,8 @@
-// The battlefield, drawn §7.15–§7.20, BATTLEFIELD_RENDERING.md
-// §5, §7 steps 2 and 4.
+// The battlefield, drawn (docs/architecture/BATTLEFIELD_RENDERING.md).
 //
 // Draws what layout() decides and nothing else: every position comes from
 // it, every card is a real <button> placed by transform, and each carries
-// its Phase 6 id and state as data attributes so a test reads the board
+// its id and state as data attributes so a test reads the board
 // the way a player sees it. No game logic: what a card IS
 // is Forge's, from the snapshot; where it is, is layout()'s.
 //
@@ -16,16 +15,18 @@
 // fades. None of it gates input: the board's state is always the
 // newest snapshot's, and an animation only decorates the way there.
 //
-// Lines and effects (step 5, PHASE 7 AMENDMENTS 4 and 7; restyled MTG
-// Arena-fashion, owner 2026-10-21): glowing arrows from attackers to what
-// they attack and from blockers to what they block, from a spell's card on
-// the stack (drawn large at the right edge of the play area) to what it
-// targets, which glows, and a chain while an Aura or Equipment's host is
-// chosen -- in one SVG layer that takes no clicks. Combat damage plays one
+// Lines and effects (in the style of MTG Arena, the owner's choice):
+// glowing arrows from attackers to what
+// they attack and from blockers to what they block, from a card of copies
+// still choosing (at the stack, the right edge of the play area) to what it
+// targets, and a chain while an Aura or Equipment's host is
+// chosen -- in one SVG layer that takes no clicks. A spell on the stack
+// has no arrow: its targets wear the pointer. Combat damage plays one
 // fight at a time (fights.ts): the table dims, the fighters
 // rear back and lunge, slash marks and numbers land; other damage shows a
-// burst and the amount. All of it is drawn from data Forge supplies (§7.61
-// B2-B4, B13, and the damage wave's fights); none of it is inferred here.
+// burst and the amount. All of it is drawn from data Forge supplies (the
+// combat, the stack's targets and the damage wave's fights); none of it is
+// inferred here.
 
 import { UI_BASE_HEIGHT } from "./uiScale";
 import { useScreenTabOrder } from "./tabOrder";
@@ -349,7 +350,7 @@ export function Board({
   useEffect(() => {
     if (aimedSet !== null && aimed === null) setAimed(null);
   }, [aimedSet, aimed]);
-  // (Decision 120 B) an attack just declared strikes,
+  // The owner's choice: an attack just declared strikes,
   // then fades: when each attacker was first seen attacking (those already
   // attacking when the board first drew, long ago), and a redraw when the
   // last strike is over (its line then fades out as every line does).
@@ -667,8 +668,9 @@ export function Board({
   // Each side's land row last time, so a land that taps (or is
   // picked to pay) leaves every other pile in its place; it re-packs once at
   // that side's untap step. Kept here, so layout() itself stays pure.
-  // The same ref keeps each side's noncreatures on a middle line (one moves back only with a card's room to spare) and its piles' order
-  // . A ref: it changes nothing drawn by itself, so it costs no render.
+  // The same ref keeps each side's noncreatures on a middle line (one moves back only with a
+  // card's room to spare) and its piles' order. A ref: it changes nothing drawn by itself, so it
+  // costs no render.
   // With whose view it was, so Switch sides lays each
   // player's side from that player's own rows.
   const laidBefore = useRef<{ seat: number; out: Layout } | null>(null);
@@ -768,8 +770,8 @@ export function Board({
   );
   // Paying for an ability no longer shrinks
   // the stack: the ability's card pays at ABILITY_PAY_SCALE and lands on the
-  // readable stack with only a slight grow (lands to tap under the column
-  // still step it back, spec 0179's chooseUnder).
+  // readable stack with only a slight grow. A card to choose that lies under
+  // the column still steps the stack back (chooseUnderStack).
   // The owner's choice: the front spell's
   // targets in a graveyard stand beside it at table size while it waits: it
   // steps down to its 1.5 size at the top of its big space. Not while a card
@@ -822,8 +824,8 @@ export function Board({
     const s = (stack ?? []).find((e) => e.id === stackFocus(stack, pointedOnStack ?? pointedStack));
     return new Map(Object.entries(s?.shares ?? {}));
   }, [stack, pointedStack, pointedOnStack]);
-  // Spec 0100, item 7 / 0190 -- whose the focused entry is: the pointer on
-  // its targets is the other player's red, or your gold.
+  // Whose the focused entry is: the pointer on its targets is the other
+  // player's red, or your gold.
   const focusTheirs = useMemo(() => {
     const s = (stack ?? []).find((e) => e.id === stackFocus(stack, pointedOnStack ?? pointedStack));
     return s?.seat !== undefined && s.seat !== viewerSeat;
@@ -1427,9 +1429,9 @@ export function Board({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per stack
   }, [stack, copying]);
 
-  // (owner C) a creature that enters prepared (or becomes
+  // The owner's choice: a creature that enters prepared (or becomes
   // prepared): it pulses gold and the gold square with its spell's picture
-  // settles on it (0076's grow), once it has arrived. Nothing goes to the
+  // settles on it, once it has arrived. Nothing goes to the
   // exile pile. Reduce motion: the square is simply there.
   const preparedThen = useRef<Map<string, string> | null>(null);
   useLayoutEffect(() => {
@@ -1460,14 +1462,14 @@ export function Board({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per board
   }, [battlefield]);
 
-  // (owner 2026-11-12, canvas life-1112) every life change
+  // (canvas life-1112) every life change
   // that is not combat's (combat's play with the fights above), once per
   // round: damage and loss look alike (A · Impact: the shield shakes, a
   // crack flashes, a red "−N" rises), a gain rises green with a soft glow,
   // poison counts up on the badge with a green "+N"; each steps point by
   // point. It lands when the resolving spell's beam does (its spark reaches
   // the shield), at once with no beam, and after any fights still playing.
-  // All on one clock on the board, so a click hurries it (A-00).
+  // All on one clock on the board, so a click hurries it.
   const lifeRound = useRef<string | null>(null);
   const lifeClock = useRef<Animation | null>(null);
   useLayoutEffect(() => {
@@ -1556,14 +1558,14 @@ export function Board({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per stack
   }, [stack]);
 
-  // (owner 2026-11-12, canvas pt-1112) a permanent's number
+  // (canvas pt-1112) a permanent's number
   // and badges changing (sizeTicks.ts), once per round, all on one clock on
-  // the board so a click hurries it (A-00): together (an Anthem's creatures
+  // the board so a click hurries it: together (an Anthem's creatures
   // all at once, 4 A), when the resolving spell's beam lands on it (a
   // permanent spell: when it has flown onto the table; a trigger: when it
   // has gone back into its card), after any fights still playing. Damage
   // left by a fight shows as its fight ends (6 A): the fight keeps its own
-  // red number (A-13).
+  // red number.
   const sizeRound = useRef<string | null>(null);
   const sizeClock = useRef<Animation | null>(null);
   useLayoutEffect(() => {
@@ -1587,14 +1589,13 @@ export function Board({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per round
   }, [sizes0078, result]);
 
-  // (owner 2026-11-13, canvas gaps-marks-1113) marks and held
+  // The owner's choice: marks and held
   // cards changing, once per board, on the board's clock (a click hurries
-  // them, A-00). A mark a permanent did not have grows in place in its tile
-  // (spec 0085's riser rose off the card in a gold square):
+  // them). A mark a permanent did not have grows in place in its tile:
   // all its new marks together, several cards a beat apart (Heroic
   // Intervention's three at once). It starts with the round's number changes: when the
   // resolving spell's beam lands (after any fights). A mark that ends shrinks
-  // away then. 4 A: a card it now holds shows its tab once that card has
+  // away then. A card it now holds shows its tab once that card has
   // gone into exile, with a glow, and the holder glows. A card new to the
   // table simply wears its marks. Reduce motion: they are simply there.
   const marksThen = useRef<Map<string, { marks: CardMark[]; holding: string[] }> | null>(null);
@@ -1631,7 +1632,7 @@ export function Board({
    * their own), the dimming, the slash marks and numbers -- so a
    * click hurries all of it together and nothing waits on a timer.
    */
-  /** A square on a drawn card ([selector] inside it) pulses once at [delay] (0085's why-pulse). */
+  /** A square on a drawn card ([selector] inside it) pulses once at [delay]. */
   function pulseSquare(
     item: string,
     selector: string,
@@ -1763,9 +1764,9 @@ export function Board({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per board
   }, [stack, result]);
 
-  // (owner 2026-11-27, "At the refusal") a lone block
+  // The owner's choice: a lone block
   // the game refused because the attacker has menace: the attacker's menace
-  // square pops (0101's combat pulse), on both screens, once per board. The
+  // square pops (a combat pulse), on both screens, once per board. The
   // block stays where the defender put it (nothing moves). Reduce motion:
   // no pop, as for every combat square.
   const menacePopped = useRef<string | null>(null);
@@ -1773,7 +1774,7 @@ export function Board({
     const refused = moments?.menaceRefused;
     if (!moments || !refused || menacePopped.current === moments.key) return;
     menacePopped.current = moments.key;
-    if (!previous.current || reducedMotion()) return; // spec 0239 (G11)
+    if (!previous.current || reducedMotion()) return; // a refreshed page replays nothing
     const at = holdLeft();
     for (const attacker of refused) {
       const p = positions.get(attacker);
@@ -1782,11 +1783,11 @@ export function Board({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per board
   }, [moments]);
 
-  // (owner 2026-11-12, canvas survive-1112) once per update:
-  // a regeneration shield breaking instead of its card (Q3 B), the hex dome
+  // (canvas survive-1112) once per update:
+  // a regeneration shield breaking instead of its card, the hex dome
   // round an indestructible card something tried to destroy (Q4b F1: a
   // Wrath, a Murder; a lethal fight plays its dome with the blow, above),
-  // and a permanent turning solid again as it phases in (Q2 A). When the
+  // and a permanent turning solid again as it phases in. When the
   // blow lands: after any fights, after the resolving spell's beam, after a
   // wipe's flash. Declared before the movement effect: the board drawn
   // before is still `previous`. Reduce motion: none of it (the marks show).
@@ -2119,7 +2120,7 @@ export function Board({
         backGhost,
       } = readHands(update, { hold });
 
-      // (owner 2026-11-12, canvas "grave-1112") discards, mills,
+      // Discards, mills,
       // and cards out of a graveyard or exile, each from where the game moved
       // it; after the spell that did it has glowed (it leaves at RESOLVE_MS).
       const graveGhosts: Ghost[] = [];
@@ -2767,7 +2768,7 @@ export function Board({
   const sizes = effectSizes(g);
 
   // The lines: every end is a drawn object or a rail point.
-  // (A · Soft arc, replacing spec 0063's ride along the middle) every arrow is one smooth curve that rises off the table and comes
+  // The owner's choice: every arrow is one smooth curve that rises off the table and comes
   // down onto the top of what it points at. An attack leaves its
   // attacker's edge facing the middle (on its frame, never inside its
   // picture); a stack card's arrow leaves its stud.
@@ -2826,8 +2827,8 @@ export function Board({
     for (const id of [w.id, ...(w.members ?? [])]) waitingBox.set(id, box);
   }
   // One line per DRAWN thing, not per object: a pile of 300 Goblin tokens
-  // attacking is one card on the table, so it is one fire line (owner
-  // report 2026-10-23: 300 lines, each blurred and fanned into its own
+  // attacking is one card on the table, so it is one fire line (once
+  // 300 lines, each blurred and fanned into its own
   // lane, buried the screen and stalled the page).
   const drawn = (id: string) => positions.get(id)?.item ?? id;
   const byKey = new Map<string, Line>();
@@ -2874,10 +2875,10 @@ export function Board({
   // The owner's choice: ONE fire arrow per place
   // attacked, from every unblocked attacker going there (one stud each, a
   // pile one card), their lines joined into one with one head.
-  // A blocked one has none -- its fights are tied by the blue tether
-  // . It shows as the attack is declared, then fades; pointing at
-  // (focusing, tapping) one of its attackers shows it again
-  // . An attack at a planeswalker or battle shows all the time
+  // A blocked one has none -- its fights are tied by the blue tether.
+  // It shows as the attack is declared, then fades; pointing at
+  // (focusing, tapping) one of its attackers shows it again.
+  // An attack at a planeswalker or battle shows all the time
   // -- it is the unusual one, and the count at the player does not cover it.
   const strikeNow = performance.now();
   const groups = new Map<string, { to: TargetRef; ids: string[] }>();
@@ -2920,10 +2921,8 @@ export function Board({
       fire,
     });
   }
-  // (Decision 51 D8b) each blocked attacker is tied to the
-  // blockers standing in line with it; since spec 0188
-  // (the owner's choice) by a blue tether (below), which replaced 0186's clasp and
-  // spec 0069's shield-and-swords marks. Gone when combat ends. A blocker not
+  // The owner's choice: each blocked attacker is tied to the blockers
+  // standing in line with it by a blue tether (below). Gone when combat ends. A blocker not
   // in line with its attacker (one blocking several) keeps its block line.
   const lined = new Map<string, string[]>();
   const blockPairs = new Set<string>();
@@ -2981,8 +2980,8 @@ export function Board({
     const pile = piled?.get(id);
     return pile ? { name: pile.faceDown ? "a face-down card" : pile.name, seat: pile.seat } : null;
   };
-  // The owner's choice: past what fits even as name bars (spec 0181
-  // counted them, "+N"): an arrow mark at each end that has more, its count on
+  // The owner's choice: past what fits even as name bars, an arrow mark
+  // at each end that has more, its count on
   // it, gold when one of them can be chosen, ringed when one is aimed at.
   const rollMarks = (["above", "below"] as const).flatMap((side) => {
     const count = places[side];
@@ -3054,9 +3053,8 @@ export function Board({
     const box = peekBox(p.side, taken, fans.filter((c) => c.side === p.side).length, g);
     return { ...p, tile, box, label: undefined };
   });
-  // The owner's choice: no beam from a stack
-  // card to what it targets (spec 0069's look, every item's since spec
-  // 0181): its targets wear the pointer instead (TargetPointer, `targeted`),
+  // The owner's choice: no beam from a stack card to what it targets: its
+  // targets wear the pointer instead (TargetPointer, `targeted`),
   // and the words under the stack say what it aims at. So no stud either
   // (where the beams left). Kicked, overloaded and evoked
   // are said in the stack card's close-up (SpellMarks' words); a share of
@@ -3076,8 +3074,8 @@ export function Board({
       add("target", w.id, refKey(t), route, aimOf(t, route));
     }
   }
-  // The owner's choice: no thread back to the permanent it came from
-  // : pointing at the stack card lights that card.
+  // The owner's choice: no thread back to the permanent it came from:
+  // pointing at the stack card lights that card.
   const lines = [...byKey.values()];
   // Each player attacked by unblocked attackers: how many.
   const underAttack: { seat: number; at: Point; count: number; hot: boolean }[] = [];
@@ -3198,8 +3196,8 @@ export function Board({
             the fan beside that pile's plate. */}
         {fanViews({ fans, fanBoxesNow, act, artUrl })}
         {(splits ?? []).map((split) => {
-          // On its attacker, as drawn now; spec 0256 (item 17): over its
-          // picture, no wider than it (its side tabs show), below the names of its line and
+          // On its attacker, as drawn now: over its picture, no wider than it
+          // (its side tabs show), below the names of its line and
           // above its attack sign.
           const at = positions.get(split.attacker);
           if (!at) return null;
@@ -3231,7 +3229,7 @@ export function Board({
           />
         ))}
         {/* The owner's choice: a tax's pips at the foot of the
-            creature paid for: the coins go with their card (spec 0066). */}
+            creature paid for: the coins go with their card. */}
         {payFoot && !!stackPay && stackPay.length > 0 && (
           <div
             key="pay-foot"
@@ -3413,11 +3411,11 @@ export function Board({
           className="bf-lines"
           width={g.width}
           height={g.height}
-          // The owner's choice (place 2): the ONE arrow drawing, over
+          // The owner's choice: the ONE arrow drawing, over
           // every card: the table's, the stack's, the fans' and the hand's;
-          // under the casting card, pop-outs, notices and every window. Spec
-          // 0066's routing round the stack stays (it was "under the stack"
-          // until 0170). The aiming beam (AimPointer) draws in here too.
+          // under the casting card, pop-outs, notices and every window. An
+          // arrow still goes round the stack. The aiming beam (AimPointer)
+          // draws in here too.
           style={{ zIndex: LAYER.arrows }}
         >
           <defs>
@@ -3460,7 +3458,7 @@ export function Board({
           {effectViews({ effects, sizes })}
         </div>
         {tethers.length > 0 && (
-          // A-08: the gold line a stolen creature is pulled along.
+          // The gold line a stolen creature is pulled along.
           <svg
             className="bf-tethers"
             width={g.width}
@@ -3487,7 +3485,7 @@ export function Board({
           </svg>
         )}
         {sweep !== null && (
-          // A-07: a board wipe's flash across the table.
+          // A board wipe's flash across the table.
           <div
             key={sweep}
             className="bf-sweep"

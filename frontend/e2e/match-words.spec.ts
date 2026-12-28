@@ -38,7 +38,7 @@ const pkg = join(process.cwd(), "..", "Test Deck", "late-words-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? join("test-results", "seen", "0221");
 const REFUSED = "Mogg Flunkies can't attack alone";
 
-test("0221: Mogg Flunkies' refusal names it; a may-draw asks in our words", async ({ browser }) => {
+test("Mogg Flunkies' refusal names it; a may-draw asks in our words", async ({ browser }) => {
   test.skip(!existsSync(pkg), "no late-words deck package (CI builds it)");
   mkdirSync(SHOTS, { recursive: true });
   const viewport = { width: 1920, height: 1080 };

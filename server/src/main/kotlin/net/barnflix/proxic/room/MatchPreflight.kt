@@ -16,29 +16,25 @@ import javax.sql.DataSource
 //
 // Two checks, and the split between them is the Forge boundary.
 //
-//   Open Format legality  →  PROXIC's, by the amended §2.45
+//   Open Format legality  →  PROXIC's own policy
 //   the deck builds       →  FORGE's, and only Forge's
 //
-// §5.95 forbids Arena from implementing Magic deck-format rules and
-// §5.96 requires a Forge preflight. The amended §2.45 settles which
-// is which: Forge's `DeckFormat.Constructed` has no maximum deck
-// size, so Open Format's bounds (60–100 cards, a sideboard of up to
-// 15) CANNOT be delegated — they are Proxic's policy,
-// not Magic's rules. Everything from the first untap step onward
-// stays Forge's, exclusively.
+// Arena never implements Magic's deck-format rules, and Forge builds each
+// deck before a match. Which is which: Forge's `DeckFormat.Constructed` has
+// no maximum deck size, so Open Format's bounds (60–100 cards, a sideboard
+// of up to 15) CANNOT be delegated — they are Proxic's policy, not Magic's
+// rules. Everything from the first untap step onward stays Forge's,
+// exclusively.
 //
-// NO §5.97 CONFLICT TO REPORT. §5.97 asks for a stop-and-report if
-// the accepted Forge boundary cannot do a required pre-match check
-// without launching a real game. It can: the Phase 2 worker already
-// answers BUILD_DECK, which constructs the deck from Forge's own
-// card pool and names what it could not resolve, with no game
-// started. What it costs is a JVM — see [validate].
+// Forge's check needs no real game: the worker answers BUILD_DECK, which
+// constructs the deck from Forge's own card pool and names what it could
+// not resolve, with no game started. What it costs is a JVM — see
+// [validate].
 //
-// §2.45 says Open Format is enforced "at import and again at match
-// setup". This is that second place, and it re-reads the stored
-// deck rather than trusting the import verdict: a Forge pin can
-// change between the two, and a deck that imported last year is not
-// evidence about today.
+// Open Format is enforced "at import and again at match setup". This is
+// that second place, and it re-reads the stored deck rather than trusting
+// the import verdict: a Forge pin can change between the two, and a deck
+// that imported last year is not evidence about today.
 
 /** The per-player answer, in that section's vocabulary. */
 enum class DeckVerdict {
@@ -47,14 +43,14 @@ enum class DeckVerdict {
     /** Proxic's Open Format bounds. The detail says which one. */
     INVALID_FOR_PRESET,
 
-    /** The deck could not be checked right now (no answer, even asked again: spec 0126). */
+    /** The deck could not be checked right now (no answer, even asked again). */
     FORGE_RESOLUTION_ERROR,
 
     /**
      * The rules engine could not build some of its cards.
      * Those lines are marked in Deck Depot (`deck_entry.not_playable`), and
      * the Lobby's card says so and opens Deck Depot on the deck. Was
-     * FORGE_RESOLUTION_ERROR, with the cards named in the detail (W2-107).
+     * FORGE_RESOLUTION_ERROR, with the cards named in the detail.
      */
     NOT_PLAYABLE_YET,
 
@@ -97,12 +93,10 @@ class MatchPreflight(
     /**
      * Check one player's deck, from stored state only.
      *
-     * Spawns a Forge worker, which costs ~611 MB and ~2.8 s
-     * . That is a real price and it is paid deliberately: this
-     * runs once when a host prepares a match, not per request, and
-     * §5.93 is explicit that preparation must revalidate rather
-     * than trust an earlier answer. Phase 6 owns per-match worker
-     * lifecycle and will have one running anyway.
+     * Spawns a Forge worker, which costs ~611 MB and ~2.8 s. That is a real
+     * price and it is paid deliberately: this runs once when a host
+     * prepares a match, not per request, and preparation must check again
+     * rather than trust an earlier answer.
      */
     override fun validate(deckId: UUID): DeckCheck {
         val entries = dataSource.connection.use { linesAsPlayed(it, deckId) }
@@ -116,11 +110,10 @@ class MatchPreflight(
             return DeckCheck(DeckVerdict.INVALID_FOR_PRESET, sentences(certain))
         }
 
-        // Then Forge's, since Phase 8 Amendment 3: which cards are
-        // Contraptions or Attractions -- outside the 60–100 -- is Forge's
-        // reading of the card. The message that reaches a
-        // browser is ours; Forge's own diagnostics, paths and traces are
-        // not forwarded.
+        // Then Forge's: which cards are Contraptions or Attractions --
+        // outside the 60–100 -- is Forge's reading of the card. The message
+        // that reaches a browser is ours; Forge's own diagnostics, paths
+        // and traces are not forwarded.
         val built = buildWithOneRetry(deckId, entries) ?: return notChecked()
 
         val violations = OpenFormat.validate(deck, built.sections)
@@ -215,8 +208,7 @@ class MatchPreflight(
 
     companion object {
         /**
-         * (W2-107 since Decision 125) the
-         * Lobby's card names no cards; Deck Depot marks them.
+         * The Lobby's card names no cards; Deck Depot marks them.
          */
         const val NOT_PLAYABLE_YET = "Some cards in this deck can't be played yet. They're marked in Deck Depot."
     }

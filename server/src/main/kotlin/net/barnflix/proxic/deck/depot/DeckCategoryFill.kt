@@ -13,17 +13,15 @@ import kotlin.concurrent.thread
 
 // The one-time fill of card categories.
 //
-// Decks imported before V011 have no LAND / CREATURE / SPELL on their
-// entries. The engine decides what is playable; the card list is for search
-// only (CARD-001, ARCH-001), so the answer is asked of Forge, the same way an import asks it: one worker
-// per deck, one deck at a time, in the background after startup. A
-// worker costs ~600 MB while it runs, so never two at once.
+// Decks imported before V011 have no LAND / CREATURE / SPELL on their entries. The engine decides what
+// is playable; the card list is for search only (CARD-001, ARCH-001), so the answer is asked of Forge,
+// the same way an import asks it: one worker per deck, one deck at a time, in the background after
+// startup. A worker costs ~600 MB while it runs, so never two at once.
 //
-// Spec 0008 adds the back face (the face a card turns over to, for the
-// Depot's zoom) to the same one question, and spec 0233 the card's type
-// line and rules text (imported_deck.words_checked, V050): a deck not yet
-// asked about its faces (imported_deck.faces_checked, V020) or its words is
-// filled the same way.
+// The same one question also asks for the back face (the face a card turns
+// over to, for the Depot's zoom) and the card's type line and rules text
+// (imported_deck.words_checked, V050): a deck not yet asked about its faces
+// (imported_deck.faces_checked, V020) or its words is filled the same way.
 //
 // Once every entry has a category and every deck its faces this finds
 // nothing and costs one query per start. A deck Forge cannot sort is left as it is:

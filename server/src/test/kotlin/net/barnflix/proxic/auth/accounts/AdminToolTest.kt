@@ -26,11 +26,8 @@ import kotlin.test.assertTrue
 /**
  * The administration tool.
  *
- * In Phase 3 this tool was the only way an account came into
- * existence, and the only way to recover one (the Admin page and
- * invites came later). It is still the host's way in when no admin
- * can sign in, which makes its refusals more important than its
- * successes.
+ * It is the host's way in when no admin can sign in, which makes its
+ * refusals more important than its successes.
  */
 class AdminToolTest {
     private var container: FreshDatabase? = null
@@ -142,9 +139,9 @@ class AdminToolTest {
 
     @Test
     fun `without a terminal the tool refuses rather than reading a pipe`() {
-        // A prompt that cannot reach a terminal returns null. Piping
-        // a password in is exactly the case §3.58 excludes, because
-        // it means the password came from a file or a script.
+        // A prompt that cannot reach a terminal returns null. Piping a
+        // password in is exactly the case that is excluded, because it
+        // means the password came from a file or a script.
         val piped = toolWith { null }
         val result = piped.run(listOf("create", emailOf("RudeLeft"), "--name", "RudeLeft", "--admin"))
         assertEquals(1, result.exitCode)
@@ -209,7 +206,7 @@ class AdminToolTest {
 
     @Test
     fun `duplicates, bad names and weak passwords are refused`() {
-        // §3.60.
+        // The email is taken now, whatever its case: a second account is refused.
         assertEquals(0, tool.run(listOf("create", emailOf("RudeLeft"), "--name", "RudeLeft", "--admin")).exitCode)
 
         assertEquals(
@@ -292,7 +289,7 @@ class AdminToolTest {
         val changed = toolWith(ScriptedPrompt("a different long passphrase", "a different long passphrase"))
         val result = changed.run(listOf("set-password", emailOf("Player")))
         assertEquals(0, result.exitCode, result.message)
-        // Spec 0115 (W3-032).
+        // It names the player and says their devices were signed out.
         assertEquals("Password changed for Player, and they are signed out everywhere.", result.message)
 
         assertNull(sessions.authenticate(token))
@@ -332,7 +329,7 @@ class AdminToolTest {
         assertTrue(!result.message.contains(goodPassword), result.message)
     }
 
-    /** The tool keeps sign-up's 1-12 character name (2026-11-04). */
+    /** The tool keeps sign-up's 1-12 character name. */
     @Test
     fun `create refuses a display name sign-up would refuse`() {
         val long = tool.run(listOf("create", emailOf("pat"), "--name", "Patricia Longname"))
@@ -345,7 +342,7 @@ class AdminToolTest {
         assertEquals(0, tool.run(listOf("create", emailOf("averyveryverylongname"), "--name", "Avery")).exitCode)
     }
 
-    /** The host's way to give an account its email (decision 2's fix). */
+    /** The host's way to give an account its email. */
     @Test
     fun `set-email moves the address an account signs in with, and refuses one in use`() {
         tool.run(listOf("create", emailOf("RudeLeft"), "--name", "RudeLeft", "--admin"))

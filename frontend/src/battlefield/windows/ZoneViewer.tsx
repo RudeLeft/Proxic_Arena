@@ -36,7 +36,7 @@ export function ZoneViewer({
   onCast,
 }: {
   /**
-   * (owner 2026-11-19, "cast from the viewer") the
+   * ("cast from the viewer") the
    * cards here this player may play now (the game's options, as the fan
    * offers them): they breathe as on the table, and a click plays it.
    */
@@ -51,7 +51,7 @@ export function ZoneViewer({
    * player's.
    */
   aimed?: { ids: ReadonlySet<string>; theirs: boolean } | null;
-  /** W-12: while a card is being named, the cards here it may name, and naming one. */
+  /** While a card is being named, the cards here it may name, and naming one. */
   nameable?: ReadonlySet<string> | null;
   onName?: (id: string) => void;
   /** -1 for a spectator: every pile is somebody else's. */

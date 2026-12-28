@@ -21,12 +21,12 @@ function share<T>(slots: readonly T[], n: number): T[][] {
 }
 
 /**
- * (owner 2026-12-04, "D+F": fill-first) a kind's slots over n
+ * The owner's choice ("fill-first"): a kind's slots over n
  * lines, in arrival order, each of the first n - 1 lines taking as many as
  * stand on it side by side (`holds`), the last the rest. So an arrival only
  * ever joins the last line: no card moves between lines for it. Null when
  * the last line would not hold its share side by side either: the even
- * split (share) is used then, as before spec 0150.
+ * split (share) is used then.
  */
 function fillFirst<T>(
   slots: readonly T[],
@@ -152,7 +152,7 @@ function planSide(
   // would squeeze -- its tapped group closes up at the row's far end first.
   const showingOf = (k: LineKind, n: number) =>
     Math.min(...plansOf(k, n).map((p) => (k === "land" ? (p.plan.fit ?? 1) : p.plan.showing)));
-  // (owner 2026-12-07, "B for both sides") in combat, the lands
+  // ("B for both sides") in combat, the lands
   // keep the lines they have out of it -- every creature on the creatures'
   // lines, as before and after the combat -- so no land moves. The creatures
   // that stay home (not attacking, not blocking) take a line of their own
@@ -260,7 +260,7 @@ function planSide(
 // --- the noncreature region -----------------------------------------
 
 /**
- * (owner 2026-12-04, "D+F") a side's lines at size s when it has
+ * ("D+F") a side's lines at size s when it has
  * other (noncreature) permanents. `fill` is their slots in regionRank order.
  *
  * 1. The lands are laid exactly as with no other permanents (planSide without
@@ -442,13 +442,13 @@ function planRegionSide(
   // The lines between the front line and the lands (`alone` fitting gives
   // the creatures at least one; never fewer on a band of three lines or more).
   const middle = total - landCount - (front ? 1 : 0);
-  // (owner 2026-12-07, "B for both sides") in combat with no middle
+  // ("B for both sides") in combat with no middle
   // line (the lands keep the lines they have out of it, planSide), the
   // creatures that stay home stand at the right end of the front line.
   const homeBeside = front && creatures.length > 0 && middle < 1;
   if (creatures.length > 0 && middle < 1 && !front) return null;
   let squeezed = false;
-  // (owner 2026-12-07, option B "Nothing moves") a side in combat
+  // (option B "Nothing moves") a side in combat
   // at Normal, its lands on two lines, no creatures behind the front line,
   // has no middle line. Its overflow keeps the right end of the front line --
   // the same line, the same places as on the creatures' line before the
@@ -456,8 +456,7 @@ function planRegionSide(
   const besideFront = rest.length > 0 && middle < 1 && front;
   if (rest.length > 0 && middle < 1 && !front) {
     // No middle line and no front line (a side of lands on every line): every
-    // other squeezes into the land row's end, as the lands would let them
-    // (spec 0059's land sharing).
+    // other squeezes into the land row's end, as the lands would let them.
     k = fill.length;
     rest = [];
     squeezed = true;
@@ -698,7 +697,7 @@ function planRegionSide(
 }
 
 /**
- * Spec 0040 as amended by spec 0150 — a side's size: Normal (100%) when every
+ * A side's size: Normal (100%) when every
  * card shows at least SHOW_MIN of itself, GROW_SHOW to come back from
  * Compact (75%); at Compact, whatever it takes, overcrowded below the sliver.
  * A side with other permanents is laid by planRegionSide, else by planSide.

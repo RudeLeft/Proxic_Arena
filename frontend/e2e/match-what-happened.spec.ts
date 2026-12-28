@@ -96,9 +96,9 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
         const other = page === host ? guest : host;
         // Pridemate's trigger, held while the other player may
         // respond, close up -- on the side of whoever it belongs to.
-        // The trigger, not the creature spell: spec 0265 left no words on its
-        // picture, so it is told apart as a player tells it, by its note
-        // ("Your Ajani's Pridemate's trigger"; the spell's says only its name).
+        // The trigger, not the creature spell: there are no words on its
+        // picture, so it is told apart as a player tells it, by its note ("Your
+        // Ajani's Pridemate's trigger"; the spell's says only its name).
         const trigger = page.locator(
           `[data-zone="stack"][data-hover-note$=${JSON.stringify("Ajani's Pridemate's trigger")}]`,
         );
@@ -176,10 +176,9 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
             /^\d+$/,
           );
           await expect(chip).not.toContainText("+1/+1");
-          // The badge's own note (what pointing at it says), in
-          // spec 0187's counter sentence (item 10, P-04): "A +1/+1 counter,
-          // the last from Ajani's Pridemate's trigger, when Pat gained 1 life
-          // (Soul Warden)".
+          // The badge's own note (what pointing at it says), in the counter's
+          // own sentence: "A +1/+1 counter, the last from Ajani's Pridemate's
+          // trigger, when Pat gained 1 life (Soul Warden)".
           await expect(
             chip.locator('.bf-badge-at:has([data-counter="P1P1"])').first(),
           ).toHaveAttribute(
@@ -199,11 +198,10 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
         // (TEST-013.4, 2026-11-16; again CI run 43234673430). Gone before
         // the read: the next pass.
         // Ringleader's own report, found by its WHO line ("<name> · Goblin
-        // Ringleader"), never the column's first one: since specs 0074 and
-        // 0172 the reports column (`.gs-reveal`) gathers every report -- a
-        // mill, a counter, a return -- the newest in full, the older folded
-        // into rows. Folded, it is opened as a player opens it (a click on
-        // its row) and read on the next pass.
+        // Ringleader"), never the column's first one: the reports column
+        // (`.gs-reveal`) gathers every report -- a mill, a counter, a return --
+        // the newest in full, the older folded into rows. Folded, it is opened
+        // as a player opens it (a click on its row) and read on the next pass.
         const seenTray = revealed
           ? null
           : await page
@@ -257,7 +255,7 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
             // screenshots took long enough on CI for that to happen mid-click,
             // and a click with no timeout then waited the whole 15 minutes
             // for a Close button that was never coming back. (Close closes
-            // the whole column, spec 0191.)
+            // the whole column.)
             const close = page.locator(".gs-reveal .gs-reveal-close");
             const closed = await close
               .click({ timeout: 10_000 })
@@ -342,8 +340,8 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
         } else {
           // Whatever else is asked (discarding down to seven, ...): the
           // first choice offered, as a list, a tile or a card in hand.
-          // PHASE_09 group 3: Goblin Ringleader's other cards go to the
-          // bottom through the order tray.
+          // Goblin Ringleader's other cards go to the bottom through the order
+          // tray.
           if (await answerCardTray(page)) continue;
           const list = matchPanel(page).locator(
             ".gs-question li button, .gs-win li button, button.gs-win-tile:not(:disabled)",

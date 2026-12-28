@@ -98,7 +98,7 @@ describe("the Card pictures panel", () => {
     expect(alertWords(null, null)).toBeNull();
   });
 
-  it("complete, with Decision 147's three lines in full words", () => {
+  it("complete, with the three lines in full words", () => {
     const state = asPictureCopy({
       ...base,
       done: 118305,

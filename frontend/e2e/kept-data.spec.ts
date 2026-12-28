@@ -1,9 +1,9 @@
-// Pages keep their data (Admin at once) and P11-E8.
+// Pages keep their data between visits (Admin's lists at once).
 //
-// A page now keeps the last answer it read for the tab and draws it at once
-// on the next visit, reading again behind. Each test holds the page's reads
-// back at the server's door (`page.route`), so what is on screen while they
-// are held can only be what was kept:
+// A page keeps the last answer it read for the tab and draws it at once on the
+// next visit, reading again behind. Each test holds the page's reads back at
+// the server's door (`page.route`), so what is on screen while they are held
+// can only be what was kept:
 // - a revisit draws the kept Deck Depot, Hall and Admin lists at once, and an
 //   Admin tab click its list read ahead;
 // - two people in one tab: after signing out, the next person is never
@@ -186,7 +186,7 @@ test("Admin asks nothing while its browser tab is hidden, and reads again on com
       (window as unknown as { __hidden: boolean }).__hidden = true;
       document.dispatchEvent(new Event("visibilitychange"));
     });
-    // Ten minutes hidden, a minute at a time: before P11-E7 it re-read 8 lists every 30 s.
+    // Ten minutes hidden, a minute at a time: it once re-read 8 lists every 30 s.
     for (let minute = 0; minute < 10; minute++) await page.clock.fastForward("01:00");
     await page.waitForTimeout(500);
     expect(asked).toEqual([]);

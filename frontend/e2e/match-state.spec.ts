@@ -126,7 +126,7 @@ test("poison, energy and the monarch show on the board as Forge's state", async 
       const monarch = shown.monarch;
 
       let pick = -1;
-      // Combat is the act button (owner 2026-10-22): its list picks, the button declares.
+      // Combat is the act button: its list picks, the button declares.
       const combat = panel.locator("button.gs-act-combat");
       if (/Declare blockers/i.test(heading)) {
         // Never block: every infect attacker connects, so the game poisons

@@ -205,9 +205,9 @@ describe("the hand-size discard needs a pick and Discard", () => {
 
 // --- item 4: every card going to a graveyard says why -------------------------------
 
-// The owner's choice: the tag was retired -- no page showed
-// it since 0074/0075 -- and the worker no longer sends one. The why stays.
-describe("a card going to a graveyard carries no word tag (F-0061-D, retired by spec 0097)", () => {
+// The owner's choice: no tag -- the page shows none and the worker sends
+// none. The why stays.
+describe("a card going to a graveyard carries no word tag", () => {
   it("a move's why reaches the board; a stray word tag is not read", () => {
     const snap = {
       ...(fromSnapshotInput() as object),

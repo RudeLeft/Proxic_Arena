@@ -1,14 +1,14 @@
-// The owner's choice: the last two "not built" parts,
-// in a real game page on the real server:
+// Several modes at once, what the other player is doing, and a spell's chosen
+// modes (the owner's choice), in a real game page on the real server:
 //
 //  - several modes: one window, ticked, "Choose two · 1 of 2", then Done;
 //    the page then answers the game's one-mode-at-a-time questions itself,
 //    in the order ticked, and says "no more" when the ticks run out;
 //  - the other player's waiting line says what they are doing
 //    ("Splitting the cards"), never "May respond" when they aren't;
-//  - spec 0100, item 2 (round 2 Q2 B): Cryptic Command on the stack shows
-//    all four modes as its text, the two chosen lit, the other two struck
-//    through (the board the server sends, said again with the spell on it).
+//  - Cryptic Command on the stack shows all four modes as its text, the two
+//    chosen lit, the other two struck through (the board the server sends, said
+//    again with the spell on it).
 //
 // What the game sends was proven by the Mechanics Lab (check-modes: the
 // count on every mode question; the server's AskingWordsTest: the word

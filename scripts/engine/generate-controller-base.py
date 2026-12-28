@@ -5,12 +5,12 @@
         forge-worker/src/main/java/net/barnflix/proxic/worker/game/ask/GeneratedControllerBase.java \\
         [spikes/forge-phase0a/gen/pc.json]
 
-Phase 0A generated GeneratedControllerBase from `javap` output
-: one LOUD override (AGENTS STUB-002) for every abstract method of
+GeneratedControllerBase is generated from `javap` output:
+one LOUD override (AGENTS STUB-002) for every abstract method of
 Forge's PlayerController. The file says "Regenerate if the Forge pin
 moves", but the script that did it was never kept; this is it, written for
 the move to forge-2.0.16 and checked by regenerating the 2.0.15 file from
-the 2.0.15 `javap` output byte for byte (As built).
+the 2.0.15 `javap` output byte for byte.
 
 The file's hand-kept top -- `loud`, `about`, the watcher, the survey mode
 -- is everything before the first generated `@Override`, and is kept as

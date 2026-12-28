@@ -107,7 +107,7 @@ public final class PlayLines {
      * what a board can pay, which Forge does not offer outside
      * its AI (CostPartMana.canPay returns true unconditionally)
      * and which hides legal plays the moment anything reduces a
-     * cost, grants convoke, or plays for free. §6.50's second
+     * cost, grants convoke, or plays for free. A second
      * rules engine is wrong in exactly the cases people build
      * decks around, so the player is told the cost and left to
      * judge.
@@ -505,9 +505,8 @@ public final class PlayLines {
     /**
      * The FACE this spell is cast from, when it has one: Fire's {1}{R},
      * Stomp's {1}{R}, a Room door's own cost. The card's mana cost is
-     * the combined one ({2}{R}{U} for Fire // Ice), which put the
-     * wrong price on every half (found by the P6-AJ scenarios,
-     * 2026-10-20). A fused cast's state is the whole card, so it keeps
+     * the combined one ({2}{R}{U} for Fire // Ice), which is the
+     * wrong price for either half. A fused cast's state is the whole card, so it keeps
      * the combined cost, which is what fusing costs.
      */
     private static String faceManaCost(SpellAbility sa) {

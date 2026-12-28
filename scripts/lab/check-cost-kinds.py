@@ -1,4 +1,4 @@
-"""Costs built in Phase 8: what the player picks is what pays.
+"""Costs of many kinds: what the player picks is what pays.
 
     python -I scripts/lab/check-cost-kinds.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
@@ -689,7 +689,7 @@ def charge():
     if st["name"] not in st["after"]["told"]:
         problems.append(f"a revealed card is shown to the other player: seat 2 was not shown {st['name']}")
     if st["after"]["lines"]:
-        problems.append(f"no 'Looking at ...' line repeats the window (spec 0075): {st['after']['lines']}")
+        problems.append(f"no 'Looking at ...' line repeats the window: {st['after']['lines']}")
     if st["after"]["damage"] != st["power"]:
         problems.append(f"revealed power {st['power']}, but the Ancients took {st['after']['damage']}")
     return outcome(problems, f"Charge of the Forever-Beast: the creature revealed (power {st['power']}) dealt "
@@ -1143,8 +1143,8 @@ def signaler():
 def concoction(yes):
     """Sinister Concoction: {B}, pay 1 life, mill a card, discard a card,
     sacrifice it: destroy target creature. The mill (CostMill) is named with
-    the rest, in the card's order, in the one question: which card to discard
-    . Yes: the library is one card smaller and the Bears is
+    the rest, in the card's order, in the one question: which card to
+    discard. Yes: the library is one card smaller and the Bears is
     destroyed. No: nothing is milled, the Bears lives, the Concoction is
     still there and no card was discarded."""
     g = game(f"mill-{'yes' if yes else 'no'}", [("Swamp", 36), ("Sinister Concoction", 24)])

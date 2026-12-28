@@ -1,10 +1,9 @@
-// The Deck Depot, through the real UI §2.81–§2.87.
+// The Deck Depot, through the real UI.
 //
-// A deck arrives from a linked Deck Builder, and the
-// Depot's upload box is gone. These tests send a package through the
-// import route with the page's own session (uploadPackage), so the
-// import pipeline is still the real one, then check the page. Everything
-// here runs against the actual running stack.
+// A deck arrives from a linked Deck Builder, and the Depot has no upload box.
+// These tests send a package through the import route with the page's own
+// session (uploadPackage), so the import pipeline is still the real one, then
+// check the page. Everything here runs against the actual running stack.
 
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import {
@@ -44,10 +43,9 @@ const realExport = join(process.cwd(), "..", "Test Deck", "Basic_Mono_Red_65_Car
  * developer has one, otherwise the generated CI fixture.
  *
  * The one test that asserts an export's SPECIFICS (11 distinct
- * cards, 11 images) stays tied to the real thing, because §2.3 asks
- * for a real export and a fixture cannot stand in for one. Tests
- * that only need "a valid package" use this, so they run on CI
- * instead of skipping.
+ * cards, 11 images) stays tied to the real thing, because a fixture cannot
+ * stand in for a real export. Tests that only need "a valid package" use this,
+ * so they run on CI instead of skipping.
  */
 function anyPackage(): string | null {
   if (existsSync(realExport)) return realExport;
@@ -93,7 +91,7 @@ test("an empty Deck Depot leads to the Deck Builder with a new deck", async ({ p
   await expect(page.getByRole("heading", { name: "Your Library Is Empty" })).toBeVisible();
   await expect(page.getByText("Build your first deck and put it in Deck Depot.")).toBeVisible();
   await expect(page.locator('input[type="file"]')).toHaveCount(0);
-  // The format rules are not spelled out here (owner 2026-10-24).
+  // The format rules are not spelled out here.
   await expect(page.getByText(/60.65 cards/)).toHaveCount(0);
   await page.getByRole("button", { name: "Build a New Deck" }).click();
   await expect(page).toHaveURL(/\/deck-builder\?deck=/);
@@ -125,7 +123,7 @@ test("a real package imports and its artwork renders", async ({ page }) => {
   const cards = panel.locator(".pa-card-art img");
   await expect(cards).toHaveCount(11);
   // Banded the way Forge sorted them; the bands add
-  // up to the deck. (canvas 3) creatures first, lands last.
+  // up to the deck. Creatures first, lands last.
   const bands = cardBands(panel);
   await expect(bands.first().locator(".pa-band-title")).toHaveText("Creatures");
   await expect(bands.last().locator(".pa-band-title")).toHaveText("Lands");
@@ -156,8 +154,7 @@ test("a real package imports and its artwork renders", async ({ page }) => {
     images.map((image) => (image as HTMLImageElement).naturalWidth),
   );
   expect(widths.every((width) => width > 0)).toBe(true);
-  // Served from the display derivative, not the 745px original
-  // .
+  // Served from the display derivative, not the 745px original.
   expect(widths.every((width) => width <= 384)).toBe(true);
 });
 
@@ -251,7 +248,7 @@ function delverPackage(directory: string) {
 test("a card opens large, steps through the deck, turns over, and the size is remembered", async ({
   page,
 }) => {
-  // Spec 0008 Z1 and S1, through real clicks and keys.
+  // Through real clicks and keys.
   test.setTimeout(240_000);
   const pkg = delverPackage(mkdtempSync(join(tmpdir(), "proxic-e2e-")));
   await page.goto("/decks");
@@ -287,7 +284,7 @@ test("a card opens large, steps through the deck, turns over, and the size is re
   await expect(zoom).toHaveCount(0);
   await expect(delver).toBeFocused();
 
-  // S1 -- Large by default (spec 0145 (2)); a pick survives a reload.
+  // Large by default; a pick survives a reload.
   await expect(page.getByRole("button", { name: "Large" })).toHaveClass(/pa-choice-on/);
   await page.getByRole("button", { name: "Small" }).click();
   await page.reload();
@@ -327,9 +324,8 @@ function mountainPackage(directory: string, file: string, name: string, mountain
 test("one name per player: a clash asks for another, rename refuses one, delete asks first", async ({
   page,
 }) => {
-  // PHASE_07 §7.65 and Amendment 10, through real clicks.
-  // Two DIFFERENT packages (so not the duplicate-package rule) that
-  // declare the SAME name.
+  // Through real clicks. Two DIFFERENT packages (so not the duplicate-package
+  // rule) that declare the SAME name.
   test.setTimeout(240_000);
   const directory = mkdtempSync(join(tmpdir(), "proxic-e2e-"));
   const first = mountainPackage(directory, "clash-a", "Clash Deck", 60);
@@ -394,7 +390,7 @@ test("a deck selected in a room can be renamed, and the other player sees the ne
 
   // Both browsers are closed at the end: left open, Pat stayed in the
   // lobby -- a second tab, in use -- and the lobby's away test, next in
-  // the same run, never saw Pat go away (CI, 2026-10-24).
+  // the same run, never saw Pat go away (CI).
   const hostContext = await browser.newContext();
   const guestContext = await browser.newContext();
   try {
@@ -501,7 +497,6 @@ function apePackage(directory: string) {
 }
 
 test("a deck's token pictures show in their own band, outside the card count", async ({ page }) => {
-  // Spec 0022, .
   test.setTimeout(240_000);
   const pkg = apePackage(mkdtempSync(join(tmpdir(), "proxic-e2e-")));
   await page.goto("/decks");

@@ -197,7 +197,7 @@ class Belt(
     }
 
     companion object {
-        /** When the Belt began (spec 0018's release). */
+        /** When the Belt began: no game before it counts for it. */
         val START: Instant = Instant.parse("2026-10-27T00:00:00Z")
 
         /** A holder who plays nothing for this long hands it on (owner H7; 3 days). */
@@ -214,7 +214,7 @@ class Belt(
         val PLAYING_FROM: Instant = Instant.parse("2026-12-28T07:00:00Z")
 
         /**
-         * (owner 2026-12-03, "Keep history, 3 days from
+         * ("Keep history, 3 days from
          * now on") the three days apply from this moment. The Belt's history
          * before it stays as the seven-day rule made it.
          */

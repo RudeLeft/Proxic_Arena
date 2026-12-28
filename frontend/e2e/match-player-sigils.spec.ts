@@ -1,6 +1,5 @@
-// (Decisions 50
-// D6 and 115) what cards do to a player, as rows on their plate, in a real game on the real server, played by
-// real clicks (TEST-003):
+// What cards do to a player, as rows on their plate (the owner's choice), in a real
+// game on the real server, played by real clicks (TEST-003):
 //
 //  - the host begins with Leyline of Sanctity: a "Can't be targeted" row on
 //    the host's plate, on both pages; pointing at it (a real mouse move) says what it

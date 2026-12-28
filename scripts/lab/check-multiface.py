@@ -1,7 +1,5 @@
 """A two-faced card turns over: same object, Forge's other face.
 
-PHASE_06 §6.79, §6.81, acceptances P6-BF and P6-AJ.
-
     python -I scripts/lab/check-multiface.py <worker.jar> <res-root> [trace.jsonl]
 
 Delver of Secrets: "At the beginning of your upkeep, look at the top
@@ -26,7 +24,7 @@ protocol:
             Found missing while building this check: reveals were a
             no-op, and the question was answered about a card nobody
             had shown.
-  exactly   P6-J: seat 1 reveals only an instant, as a player would,
+  exactly   seat 1 reveals only an instant, as a player would,
             and declines otherwise. Seat 2 is shown every reveal
             and nothing else -- one new reveal window per "yes",
             none for a "no".
@@ -203,7 +201,7 @@ looked = [n for n in found["seen_when_asked"] if n]
 if len(looked) != found["reveal_questions"]:
     problems.append(f"asked to reveal a card it was not shown: {found['seen_when_asked']}")
 if found["looking_lines"]:
-    problems.append(f"no 'Looking at ...' line repeats a reveal window (spec 0075): {found['looking_lines']}")
+    problems.append(f"no 'Looking at ...' line repeats a reveal window: {found['looking_lines']}")
 revealed = [looked for looked, yes in found["answered"] if yes]
 told = found["opponent_told"]
 if back is None:

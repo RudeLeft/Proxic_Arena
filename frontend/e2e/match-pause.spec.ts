@@ -1,12 +1,12 @@
-// (TEST-012) the game pauses while a
-// player's connection is down, in a real game on the local stack.
+// The game pauses while a player's connection is down, in a real game on the local stack
+// (TEST-012).
 //
 // One game of the green deck between the two local accounts, both pages
 // played by the redraw measure's bot (speed-kit `drive`), and a third account
 // watching. The guest's match socket goes through the test's relay
 // (slow-link.ts): `stall()` reads nothing and answers no ping, as a line that
 // died silently does (a browser's own offline switch does not reach a page's
-// open WebSocket: spec 0119).
+// open WebSocket).
 //
 //  1. A silent drop: the server's 2 s pings go unanswered and it closes the
 //     guest's connection when one has had no pong for 5 s: the host is told

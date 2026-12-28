@@ -1,8 +1,7 @@
-// The owner's choice: Admin's "Cards and Pictures": the
-// card list line in each state the canvas drew, on a 1920 x 1080 screen, and
-// the red dot on the Admin menu word after three failed days.
-// (Canvas 73 q3 A, Decision 147 q4 A) the Card pictures panel's lines in
-// each state, and the dot when the copy stopped on the disk floor.
+// Admin's "Cards and Pictures", as the owner chose it: the card list line in
+// each of its states, on a 1920 x 1080 screen, and the red dot on the Admin
+// menu word after three failed days; the Card pictures panel's lines in each
+// state, and the dot when the copy stopped on the disk floor.
 //
 // The owner: "make sure the lines dont awkwardly cut to a second line". Each
 // line is measured in the browser: drawn on one line, and all of it inside
@@ -176,7 +175,7 @@ const PICTURES_BASE = {
   noPicture: 162,
   noPictureArtSeries: 162,
 };
-/** The picture copy's answer in each drawn state (Canvas 73 q3 A), the longest numbers each can show. */
+/** The picture copy's answer in each state, the longest numbers each can show. */
 const PICTURES: Record<string, Record<string, unknown>> = {
   "first-fill": { ...PICTURES_BASE, running: true, secondsLeft: 7400 },
   stopped: { ...PICTURES_BASE, stoppedBy: "ADMIN", stoppedAt: on(0, 14) },
@@ -245,7 +244,7 @@ test("each Card pictures line fits on one line at 1920 x 1080", async ({ page })
     if (process.env.PROXIC_E2E_SHOTS)
       await page.screenshot({ path: join(process.env.PROXIC_E2E_SHOTS, `pictures-${name}.png`) });
   }
-  // Decision 147 q4 A, worded as Decision 157: the lines under the bar, in order.
+  // The lines under the bar, in order.
   await pictures(page, PICTURES["complete"]!);
   await page.goto("/admin?tab=cards");
   await expect(page.locator(".pa-admin-pictures-line")).toHaveText(

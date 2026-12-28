@@ -1,5 +1,4 @@
-// A spark of mana for every payment (owner 2026-11-07, canvas
-// "mana-1107", look C · Spark arc).
+// A spark of mana for every payment (look C · Spark arc).
 //
 // Every mana paid sends a small ball on a high arc, dropping twinkling
 // sparks, from what paid it -- the land, creature or artifact tapped, the
@@ -418,7 +417,7 @@ export function ManaBalls({
       return el ? centre(el) : null;
     }
     // "unseen": a card now somewhere this viewer can't see (the game sends
-    // no id for it, 2026-11-08) -- no place to fly from.
+    // no id for it) -- no place to fly from.
     if (from !== "pool" && from !== "life") return null;
     const life = document.querySelector(`.gs-life[data-object-id="player:${seat}"]`);
     if (from === "pool") {

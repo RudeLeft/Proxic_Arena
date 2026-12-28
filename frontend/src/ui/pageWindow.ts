@@ -1,5 +1,5 @@
-// A page window and the keyboard -- spec 0240, as spec 0231 did for the
-// game's windows (which have their own shell, battlefield/windows/GameWindow.tsx).
+// A page window and the keyboard. (The game's windows have their own shell
+// with the same rules, battlefield/windows/GameWindow.tsx.)
 //
 // While a window is open: the focus goes into it, Tab stays in it, Escape
 // closes it wherever the focus is, and when it closes the focus goes back to

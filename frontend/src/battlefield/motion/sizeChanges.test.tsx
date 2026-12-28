@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// Spec 0078 -- creatures getting bigger or smaller, damage left, loyalty
-// (F-0078-A..G). The real Board, handed one board and then the next as the
+// Creatures getting bigger or smaller, damage left, loyalty.
+// The real Board, handed one board and then the next as the
 // game screen hands them, with the round's size changes worked out from the
 // two boards as the game screen works them out (sizeChanges). The board's
 // clocks are the test's: each animation records its call, and a test moves
@@ -534,7 +534,7 @@ describe("No counting on cards", () => {
 });
 
 describe("Hurry, reduce motion, hidden information", () => {
-  it("a click hurries the count with everything else (A-00)", () => {
+  it("a click hurries the count with everything else", () => {
     const bears = permanent({});
     const grown = { ...bears, power: 5, toughness: 5 };
     const view = render(draw([bears], [GROWTH(bears.id)]));

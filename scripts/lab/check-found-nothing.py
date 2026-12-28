@@ -6,8 +6,8 @@
 Plays, against the real worker, each a game of its own (its trace beside the one named:
 found-nothing.jsonl -> found-nothing-wish.jsonl ...):
 
-  wish       seat 1 casts Burning Wish with no sideboard (Gate 9's ZM:Sideboard>Hand recipe
-             before spec 0215 gave that group a real sideboard).
+  wish       seat 1 casts Burning Wish with no sideboard (the
+             ZM:Sideboard>Hand group's own recipe has a real one).
              Seat 1's report reads "Burning Wish found nothing: this deck has no sideboard."
              with the card; seat 2 is never told; the game goes on to the next turn
              (TEST-009: a later turn, not just another snapshot).
@@ -15,8 +15,8 @@ found-nothing.jsonl -> found-nothing-wish.jsonl ...):
              "Lurrus of the Dream-Den can't be your companion: this deck has no sideboard.",
              once, its picture by printing (never the card's own id).
 
-Research, Mountain Mover and Wizened Arbiter took the same report until spec 0215; groups-5
-now plays them with a sideboard (check-sideboard.py the wish, the companion and the Arbiter). Exit 0 when every game holds, 1 when one is WRONG, 2 when one never
+Research, Mountain Mover and Wizened Arbiter would take the same report; groups-5
+plays them with a sideboard (check-sideboard.py the wish, the companion and the Arbiter). Exit 0 when every game holds, 1 when one is WRONG, 2 when one never
 reached its moment (INCONCLUSIVE).
 """
 import json
@@ -31,7 +31,7 @@ LURRUS = "Lurrus of the Dream-Den can't be your companion: this deck has no side
 
 
 def wish():
-    """Spec 0214's game: Burning Wish with no sideboard (deck groups-5c's cards)."""
+    """Burning Wish with no sideboard (deck groups-5c's cards)."""
     return {"group": "SPEC-0214-WISH", "card": "Burning Wish",
             "seat1": {"hand": ["Burning Wish"], "battlefield": ["Mountain", "Mountain"], "fill": "Mountain"},
             "steps": [{"cast": "Burning Wish"}, {"pass": "resolved"}, {"shoot": "after"}, {"pass": "turn"}],

@@ -1,13 +1,12 @@
-// The battlefield layout §7.5–§7.12, §7.52a, §7.58;
-// docs/architecture/BATTLEFIELD_LAYOUT_CONTRACT.md as amended by spec 0040;
-// docs/architecture/BATTLEFIELD_RENDERING.md §3–§4.
+// The battlefield layout: docs/architecture/BATTLEFIELD_LAYOUT_CONTRACT.md
+// and docs/architecture/BATTLEFIELD_RENDERING.md.
 //
 //   layout(input, viewport) -> where every object sits
 //
 // PURE. No DOM, no clock, no randomness, no stored state: the same
 // (state, viewport, viewer) always gives the same boxes. It
-// positions what it is handed and decides nothing about the game
-// : which line a card is in follows Forge's own `kind`, and the
+// positions what it is handed and decides nothing about the game:
+// which line a card is in follows Forge's own `kind`, and the
 // order within a line follows Forge's own entry timestamp.
 //
 // The renderer applies it, the overlays read it, the tests assert it.
@@ -96,9 +95,8 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
   const isAttachment = (card: LayoutCard): boolean =>
     card.attachedTo !== null && byId.has(card.attachedTo) && card.attachedTo !== card.id;
 
-  // (replacing spec 0037's riding) a blocker
-  // stands facing the attacker it blocks, in its own side's front line --
-  // never on it. (an attacker's twins blocked by twins stack.)
+  // A blocker stands facing the attacker it blocks, in its own side's front
+  // line -- never on it. (An attacker's twins blocked by twins stack.)
   const ridersOf = new Map<string, LayoutCard[]>();
   for (const card of [...input.battlefield].sort(arrival)) {
     const host = card.blocks ? byId.get(card.blocks) : undefined;
@@ -297,7 +295,7 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
         ...(line.shared ? { shared: true } : {}),
       });
       const top = line.rect.y + (line.rect.h - h) / 2;
-      // A-12: the blockers' places, each group facing its attacker.
+      // The blockers' places, each group facing its attacker.
       let xs = line.plan.xs;
       if (line.kind === "front" && facingOf.length > 0) {
         const slotsHere = line.slots.map((i) => kinds.get("front")![i]!);
@@ -330,8 +328,7 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
       line.slots.forEach((slotIndex, i) => {
         const members = kinds.get(line.kind)![slotIndex]!;
         const lead = members[0]!;
-        // (replacing PHASE 7 AMENDMENT 4's "an attacker keeps
-        // its place") attackers are the front line, nearest the middle.
+        // Attackers are the front line, nearest the middle.
         const box: Box = {
           x: xs[i]!,
           y: top,
@@ -352,9 +349,8 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
           boxes.set(member.id, box);
           rowOf.set(member.id, rowId);
         }
-        // An Aura or Equipment is drawn as a tab on its host
-        // (a side tab since Phase 10 A-17), so it is where its
-        // host is.
+        // An Aura or Equipment is drawn as a side tab on its host, so it is
+        // where its host is.
         for (const card of attachedCards) {
           boxes.set(card.id, box);
           rowOf.set(card.id, rowId);

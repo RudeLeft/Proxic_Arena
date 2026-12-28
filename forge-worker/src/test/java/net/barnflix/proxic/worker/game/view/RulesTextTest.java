@@ -85,7 +85,7 @@ class RulesTextTest {
         List<RegisteredPlayer> regs = List.of(
                 new RegisteredPlayer(new Deck()).setPlayer(new TestSeat("Alice")),
                 new RegisteredPlayer(new Deck()).setPlayer(new TestSeat("Bob")));
-        Match match = new Match(GameHost.matchRules(), regs, "spec 0220");
+        Match match = new Match(GameHost.matchRules(), regs, "test");
         game = new Game(regs, GameHost.matchRules(), match);
         alice = game.getPlayers().get(0);
         bob = game.getPlayers().get(1);
@@ -188,7 +188,7 @@ class RulesTextTest {
     }
 
     /**
-     * CI 50076178219 (the first full run after spec 0220) -- the words are a
+     * The words are a
      * player's (check-wording): no developer's note from Forge's script, no
      * double space or line-end space where Forge joins a card's parts, and
      * Forge's built cost English put right ("creaturess").

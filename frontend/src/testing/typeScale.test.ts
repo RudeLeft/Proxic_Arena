@@ -4,7 +4,7 @@
 // steps (styles.css), and every typeface is one of the shared ones.
 // The only sizes allowed outside the scale are text drawn ON a card,
 // which grows with the card (`--card-h`): it is part of the measured
-// board, and spec 0017 leaves it alone.
+// board, so the scale leaves it alone.
 
 import { readFileSync } from "node:fs";
 import { withLookTokens } from "../battlefield/look/lookTokens";
@@ -111,7 +111,7 @@ describe("the type scale", () => {
           value !== '"Inter"',
       );
       // Only styles.css itself names the faces, in their variables (and the
-      // shipped faces' own @font-face rules: the card title, spec 0032, and
+      // shipped faces' own @font-face rules: the card title and
       // Inter).
       expect(typed, `hand-typed typeface in ${sheet}`).toEqual([]);
     });

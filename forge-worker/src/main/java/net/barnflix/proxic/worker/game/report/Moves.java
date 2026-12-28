@@ -98,10 +98,9 @@ public final class Moves {
      * From the hand: discarded for its cycling cost ("cycled"), any other
      * discard ("discarded"). From the stack, while another card's spell or
      * ability resolves: "countered". From the battlefield: sacrificed, a
-     * creature that died (why "destroyed" kept when Forge destroyed it, as
-     * Phase 10 A-00 has it), any other destroyed permanent. Null when none of
-     * these is known (a spell that resolved, a mill). The
-     * word tag each once carried ("Countered by Counterspell") is gone.
+     * creature that died (why "destroyed" kept when Forge destroyed it),
+     * any other destroyed permanent. Null when none of
+     * these is known (a spell that resolved, a mill).
      */
     public static String graveReason(GraveFacts f) {
         switch (f.from()) {
@@ -121,7 +120,7 @@ public final class Moves {
                 // No words from the battlefield: the
                 // shatter already shows a card dying, so no
                 // "Died", "Destroyed" or "Sacrificed" tag and no message.
-                // The why stays (A-00 and A-04 play from it).
+                // The why stays (the page's animations play from it).
                 if (f.sacrificed()) {
                     return "sacrificed";
                 }

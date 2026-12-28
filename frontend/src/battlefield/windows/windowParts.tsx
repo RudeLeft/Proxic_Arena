@@ -45,8 +45,8 @@ export function cardOf(board: Snapshot, id: string | null | undefined): Snapshot
 
 /**
  * What one target is called: a player's name (or "you", where the window
- * says so for your own seat), a spell's, a card's -- never a seat number
- * (W1-026 and W1-057), never the name of a face-down card this
+ * says so for your own seat), a spell's, a card's -- never a seat number,
+ * never the name of a face-down card this
  * player may not know.
  */
 export function targetName(
@@ -141,7 +141,7 @@ export function cardNote(
 }
 
 /**
- * The card itself, large enough to read (owner 2026-10-30): its sharp
+ * The card itself, large enough to read: its sharp
  * picture; or, with no picture (a token, a deck imported without art), its
  * name, type and -- where the window gives them -- the ability's words on a
  * plain card. A card this player may not know is its back.

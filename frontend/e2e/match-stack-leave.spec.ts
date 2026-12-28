@@ -1,6 +1,5 @@
-// Leaving the stack, and an ability paid like a spell, in a real game
-// (Decisions 46 E5 A and 47
-// E7 b), AGENTS TEST-012.
+// Leaving the stack, and an ability paid like a spell, in a real game (the
+// owner's choice; AGENTS TEST-012).
 //
 // Dealt: the host holds Mountains, Shock, two Raging Goblins and
 // Bonesplitter; the guest a Mountain, Islands, Raging Goblin and Counterspell.
@@ -830,8 +829,8 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
     expect(j["guest:ability"], "the guest sees the Equip on the stack").toBeTruthy();
     // The ring stays on its card.
     expect(st.ringOut, "frames where the resting ring runs past its stack card").toEqual([]);
-    // The owner's choice (was spec 0181c's thread): the
-    // Equip has no dotted thread back to Bonesplitter in any frame.
+    // The owner's choice: the Equip has no dotted thread back to Bonesplitter
+    // in any frame.
     expect(st.threadFrames, "frames with a source thread drawn").toEqual([]);
   } finally {
     console.log(`0184 game: ${JSON.stringify({ ...st, journeys: undefined })}`);

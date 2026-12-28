@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
 // The owner's choice: a spell's paid
-// plain circle shows the paying land's symbol, as an ability's has since
-// spec 0254. Reads the pictures drawn.
+// plain circle shows the paying land's symbol, as an ability's does. Reads the
+// pictures drawn.
 
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";

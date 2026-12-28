@@ -498,7 +498,7 @@ export function handSubjectId(
 ): string | null {
   if (!decision || !board || decision.resolving) return null;
   const id = decision.about?.card ?? null;
-  // (E0 0.4) not the card already up as the casting card.
+  // Not the card already up as the casting card.
   if (id !== null && id === castingFromHand) return null;
   return id && board.hand.some((c) => c.id === id) ? id : null;
 }

@@ -4,21 +4,17 @@ import kotlinx.serialization.Serializable
 
 // The room list everybody sees.
 //
-// Phase 5 had no directory of rooms on purpose: a room id was as good
-// as a join code until AMENDMENT 1 made an invitation the only door.
-// With that door in place, §7.64 lets every signed-in player see every
-// room -- its name, its seats and who sits in them -- because seeing a
-// room no longer lets you into it. Taking a seat still needs an
-// invitation, and the server's consumed-invitation check is what says
-// so, not this list.
+// An invitation is the only door into a room, so every signed-in player may
+// see every room -- its name, its seats and who sits in them -- because
+// seeing a room lets nobody into it. Taking a seat needs an invitation, and
+// the server's consumed-invitation check is what says so, not this list.
 //
-// ONE shape for every viewer, which is only safe because of what it
-// leaves out: no deck, not even whether one is chosen ("the
-// room list shows seats, never decks"). Who an open seat is held for
-// was left out too, until spec 0016 (owner R2, 2026-10-26) made it
-// public: "Held for Pat" tells everyone why the seat is not free.
-// Readiness IS here: it is on Phase 5's safe list, and the
-// canvas's seat dots carry it so a stalled table explains itself.
+// ONE shape for every viewer, which is only safe because of what it leaves
+// out: no deck, not even whether one is chosen ("the room list shows seats,
+// never decks"). Who an open seat is held for IS here (the owner's choice):
+// "Held for Pat" tells everyone why the seat is not free. Readiness is here
+// too: it gives nothing away, and the seat dots carry it so a stalled table
+// explains itself.
 
 @Serializable
 data class DirectorySeat(
@@ -64,7 +60,7 @@ data class DirectoryRoom(
     val updateClosesAt: String? = null,
 )
 
-/** Who an open seat is held for (owner R2: public, by name). */
+/** Who an open seat is held for (the owner's choice: public, by name). */
 @Serializable
 data class DirectoryHold(
     val userId: String,

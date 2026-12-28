@@ -1,5 +1,6 @@
-// Phase 12 Gate 9, batch 2's own recipe steps (TGT, CH, TR): the browser half of
-// scripts/card-groups/steps_batch2.py, by the same names. Loaded by groups-driver.ts loadSteps.
+// The card groups' second batch's own recipe steps (targets, choices, triggers): the browser
+// half of scripts/card-groups/steps_batch2.py, by the same names. Loaded by groups-driver.ts
+// loadSteps.
 //
 //   {"custom": "onStack", "name": "<card>"}
 //       true once an entry of that name shows on a seat's stack (a trigger waiting to be
@@ -23,20 +24,20 @@
 //       otherwise answer before the shot that follows), or a button of that name (any case);
 //       with "contains", only once its window says those words.
 //   {"custom": "bid", "n": N}
-//       spec 0201: Pain's Reward's starting bid -- the window reads "Your starting bid", opens
-//       at 0 with "Bid 0 life" and has no Pass; "+" clicked N times, then "Bid N life". Not done
-//       (the recipe stalls and fails) while any of that is not so.
+//       Pain's Reward's starting bid -- the window reads "Your starting bid", opens at 0 with
+//       "Bid 0 life" and has no Pass; "+" clicked N times, then "Bid N life". Not done (the
+//       recipe stalls and fails) while any of that is not so.
 //   {"custom": "extra", "n": N}
-//       spec 0204: an optional extra cost paid N times -- the window reads "Pay the extra cost
-//       how many times?", opens at 0 with "Cast <card>" and keeps its Pass; "+" clicked N times,
-//       then "Pay it once" / "Pay it twice". Not done while any of that is not so.
+//       an optional extra cost paid N times -- the window reads "Pay the extra cost how many
+//       times?", opens at 0 with "Cast <card>" and keeps its Pass; "+" clicked N times, then
+//       "Pay it once" / "Pay it twice". Not done while any of that is not so.
 //   {"custom": "clash"[, "seat": N]}
-//       spec 0204: a clash's tray reads "Clash: top or bottom?" and "both players saw these
-//       cards", never "Scry" or "only you can see"; Done (the card stays on top).
+//       a clash's tray reads "Clash: top or bottom?" and "both players saw these cards", never
+//       "Scry" or "only you can see"; Done (the card stays on top).
 //   {"custom": "noHeadings", "kind": "<question kind>", "name": "<card>"}
-//       spec 0206: the source chooser's window (Harm's Way) has no button starting "--" (the
-//       engine's list headings) and the card is offered (lit on the battlefield, or a button);
-//       not done while a heading shows (the recipe stalls and fails). The next step answers it.
+//       the source chooser's window (Harm's Way) has no button starting "--" (the engine's list
+//       headings) and the card is offered (lit on the battlefield, or a button); not done while
+//       a heading shows (the recipe stalls and fails). The next step answers it.
 
 import {
   answer,

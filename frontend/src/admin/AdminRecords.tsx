@@ -1,4 +1,4 @@
-// The Belt and records tab (owner 2026-11-01).
+// The Belt and records tab.
 //
 // The Champion's Belt as it stands, and Reset the Belt (from then nobody
 // holds it; the next game's winner takes it). Then the purge: one player's

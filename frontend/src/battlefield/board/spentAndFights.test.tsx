@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-// Spec 0084 -- spent not killed, library shuffles, coming alive, fights
-// (F-0084-A..F; owner on the canvas gaps-moves-1113: 1 A fold and go, 5 A
-// the existing riffle, 6 B power flows in, 9 A the combat fight). The real
+// Spent not killed, library shuffles, coming alive, fights. The owner's
+// choices of look: a spent card folds and goes, a library riffles, power
+// flows in, two creatures fight as in combat. The real
 // Board, handed one board and then the next, as the game screen hands them;
 // fromSnapshot and the page's own parser, from the snapshots the worker
 // sends.

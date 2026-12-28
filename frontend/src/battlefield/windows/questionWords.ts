@@ -85,9 +85,9 @@ export function sourceOf(board: Snapshot, decision: Decision): SnapshotCard | nu
     return seen.find((c) => c.name === name) ?? null;
   }
   const prompt = decision.prompt ?? "";
-  // Phase 9 group 3 (2026-11-01): a spell on the stack the words name
-  // first -- a search's words list the library, and the first card name
-  // in them ("Sensei's Divining Top") was shown as the card asking.
+  // A spell on the stack the words name comes
+  // first: a search's words list the library, and the first card name
+  // in them ("Sensei's Divining Top") is not the card asking.
   // An optional cost is asked about a card still in your hand, never the stack's.
   const named =
     decision.kind === "chooseOptionalCosts"
@@ -214,8 +214,8 @@ export function payLine(decision: Decision): string | null {
 
 /**
  * A target question's title once something is
- * chosen: how many more may be ("Choose up to one more target", spec 0113
- * W1-009: the count in words).
+ * chosen: how many more may be ("Choose up to one more target", the count
+ * in words).
  */
 export function targetsTitle(decision: Decision, heading: string): string {
   const t = decision.arrange?.targets;
@@ -341,14 +341,14 @@ export function costHint(decision: Decision): string {
     : plainHint(decision.kind, decision.options.length, mustChoose(decision));
 }
 
-/** W-11 -- the questions whose answer is one number, when the game sent the dial's layout. */
+/** The questions whose answer is one number, when the game sent the dial's layout. */
 export const NUMBER_KINDS = new Set([
   "announceRequirements",
   "chooseNumberForKeywordCost",
   "chooseNumber",
 ]);
 
-/** W-11 -- the dial's words for one question (Amendment 14's table). */
+/** The dial's words for one question. */
 export function dialWords(
   decision: Decision,
   name: string | null,

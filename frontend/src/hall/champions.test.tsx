@@ -7,7 +7,7 @@ import { EMPTY_LOBBY, type LobbyState } from "../lobby/state";
 import { reduceLobby } from "../lobby/reduce";
 import { rankOf } from "../lobby/lobbyView";
 
-/** Spec 0011 STANDINGS (since spec 0018 the season's places), and the rings they hand out. */
+/** STANDINGS (the season's places), and the rings they hand out. */
 
 const players = ["Pat", "RudeLeft", "Ash", "Bree", "Dana"].map((name) => ({
   userId: `id-${name}`,

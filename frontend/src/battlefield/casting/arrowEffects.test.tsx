@@ -1,12 +1,11 @@
 // @vitest-environment jsdom
 
-// Arrows with effects. Here: the beam and its ripple on a card
-// , something on the stack as the target, the pointer's
-// beam while choosing targets, the tab preview for an Aura or
-// Equipment and the still pictures of "reduce motion".
-// The attack arrow (spec 0254's, attackArrow.test.tsx) and the block marks are Board.test.tsx (-F, -G);
-// the beam at a player is effects.test.ts. No
-// stack card draws a beam: the target wears the pointer (targetPointer.test.tsx).
+// Arrows with effects. Here: the beam and its ripple on a card, something on the
+// stack as the target, the pointer's beam while choosing targets, the tab preview
+// for an Aura or Equipment and the still pictures of "reduce motion". The attack
+// arrow is attackArrow.test.tsx, the block marks are Board.test.tsx; the beam at
+// a player is effects.test.ts. No stack card draws a beam: the target wears the
+// pointer (targetPointer.test.tsx).
 
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -80,7 +79,7 @@ const g = out.geometry;
 // The owner's choice: no beam from a stack card to what it
 // targets; the target wears the pointer (targetPointer.test.tsx). The beam's
 // look is still a copy's on its way, drawn here alone.
-describe("the beam and its ripple (F-0069-B; since 0190 a waiting copy's only)", () => {
+describe("the beam and its ripple (a waiting copy's only)", () => {
   it("no beam from a stack card at a card: the target wears the pointer instead", () => {
     const c = render(board([shock, bolt])).container;
     expect(c.querySelectorAll('[data-line="target"]')).toHaveLength(0);
@@ -114,7 +113,7 @@ describe("the beam and its ripple (F-0069-B; since 0190 a waiting copy's only)",
   });
 });
 
-describe("something on the stack as the target (F-0069-D; 0190)", () => {
+describe("something on the stack as the target", () => {
   it("a counterspell: no beam; the targeted stack card wears the pointer, above it", () => {
     const counter: StackView = {
       ...shock,

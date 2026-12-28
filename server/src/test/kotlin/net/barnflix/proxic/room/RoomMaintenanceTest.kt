@@ -25,10 +25,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Idle rooms close §5.124–§5.126, and spec 0054 (owner
- * 2026-11-03), which replaced D4's 24 hours: 30 minutes with the host
- * alone, 2 hours with two players, a host offline 10 minutes closes the
- * room, a guest offline 10 minutes leaves it.
+ * Idle rooms close (the owner's choice): 30 minutes with the host alone, 2
+ * hours with two players, a host offline 10 minutes closes the room, a
+ * guest offline 10 minutes leaves it.
  *
  * These drive the sweep directly, backdating a room's activity and
  * giving it a presence that says who is offline since when. What is
@@ -157,10 +156,10 @@ class RoomMaintenanceTest {
         }
 
     /**
-     * A room with a match in it is never closed, however idle it looks
-     * and whoever is offline: these are lobby rules, not game rules
-     * . A long game looks exactly like an abandoned room to
-     * the clock, because nothing touches the room while it is played.
+     * A room with a match in it is never closed, however idle it looks and
+     * whoever is offline: these are lobby rules, not game rules. A long
+     * game looks exactly like an abandoned room to the clock, because
+     * nothing touches the room while it is played.
      */
     @Test
     fun `a room that is in a match is not swept, however idle it looks`() {
@@ -425,8 +424,7 @@ class RoomMaintenanceTest {
         val room = (rooms.create(host) as RoomResult.Ok).room
         check(rooms.close(room.roomId, host) is RoomResult.Ok)
 
-        // Inside the window: kept, because §5.126 wants it for
-        // diagnostics.
+        // Inside the window: kept, for diagnostics.
         maintenance(Recorder()).sweep()
         assertEquals("CLOSED", statusOf(room.roomId))
 

@@ -25,7 +25,7 @@ import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.Refusal
 import net.barnflix.proxic.web.respondError
 
-// The sign-up page's two questions (owner 2026-10-25).
+// The sign-up page's two questions.
 //
 // Two of the account routes a stranger can reach (SignedInGate's
 // OPEN_POSTS): "is this link alive?" and "make my account". Both are

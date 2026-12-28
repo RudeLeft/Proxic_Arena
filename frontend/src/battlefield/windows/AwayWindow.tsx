@@ -1,8 +1,7 @@
 // The owner's choice: the other player has
 // been gone the away time: a game window like every other,
 // beside their plate and pointing at it, with their picture, Keep waiting
-// and End the game, and Peek. (It used to be a centred card of its own
-// look, never reviewed in Phase 9 -- found by the Phase 9 audit.)
+// and End the game, and Peek.
 
 import type { ReactNode } from "react";
 import { WindowActions, WindowButton, WindowHead, WindowShell } from "./GameWindow";

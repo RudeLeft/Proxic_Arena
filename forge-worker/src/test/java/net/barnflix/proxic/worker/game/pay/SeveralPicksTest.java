@@ -38,8 +38,8 @@ import java.util.Map;
 /**
  * The owner's choice: the worker's half of
  * the choosing rules: several picks wait for Done at the count, the picking
- * says how many are needed, and a trigger that must happen offers no Cancel
- * . The game itself: scripts/lab/check-pay-picks.py,
+ * says how many are needed, and a trigger that must happen offers no Cancel.
+ * The game itself: scripts/lab/check-pay-picks.py,
  * check-numbers.py and the browser's match-choosing spec.
  */
 class SeveralPicksTest {
@@ -83,7 +83,7 @@ class SeveralPicksTest {
         List<RegisteredPlayer> seats = List.of(
                 new RegisteredPlayer(new Deck()).setPlayer(new TestSeat("Alice")),
                 new RegisteredPlayer(new Deck()).setPlayer(new TestSeat("Bob")));
-        Match match = new Match(GameHost.matchRules(), seats, "spec 0175");
+        Match match = new Match(GameHost.matchRules(), seats, "test");
         return new Game(seats, GameHost.matchRules(), match);
     }
 
@@ -156,7 +156,7 @@ class SeveralPicksTest {
         assertEquals(2, out.get("most").getAsInt());
         assertEquals("card:" + elf.getId(),
                 out.getAsJsonArray("picked").get(0).getAsJsonObject().get("objectId").getAsString());
-        // Without the count, as before (spec 0070's windows that say none).
+        // Without the count (the windows that say none).
         assertFalse(CostPicks.picking(CostPicks.TAP, Map.of()).has("most"));
         assertEquals(0, CostPicks.counted(new JsonObject(), -1, 0).get("least").getAsInt());
     }

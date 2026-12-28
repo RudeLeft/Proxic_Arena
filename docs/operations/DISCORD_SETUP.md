@@ -1,12 +1,11 @@
-# Discord voice for the tables (spec 0155): setting it up
+# Discord voice for the tables: setting it up
 
 With this done, the Arena makes a Discord voice channel for every room,
 named after the room, under a **Proxic Tables** category in your Discord
 server. Each room gets a **Join Room Voice Chat** button, and the game
-screen's menu a **Join Voice** (spec 0157's words). One minute after a room closes, everyone still in its channel is
+screen's menu a **Join Voice**. One minute after a room closes, everyone still in its channel is
 moved to the permanent **Lobby** voice channel and the table's channel is
-deleted; when the host closes it (**Close Room**), at once (spec 0156
-Amendment 1). The Lobby page gets a **Voice Chat** box above Chat that shows
+deleted; when the host closes it (**Close Room**), at once. The Lobby page gets a **Voice Chat** box above Chat that shows
 who is in the Lobby voice channel.
 
 Without it (or with Discord down), the Arena works exactly as before: no
@@ -55,7 +54,7 @@ called **Lobby** outside Proxic Tables, it uses yours.)
 4. **Public Bot**: switch it **off** (so only you can add it to servers).
 5. **Privileged Gateway Intents**: leave all three **off** (Presence
    Intent, Server Members Intent, Message Content Intent). The Arena does
-   not need any of them; see "What was checked" below. If you switched
+   not need any of them; see "What Discord allows" below. If you switched
    Server Members on earlier, it does no harm, but you can switch it off.
 6. **Save Changes**.
 
@@ -146,7 +145,7 @@ hides everywhere at once, as if it was never set up. The channels already
 made stay in Discord until you delete them. (It also empties the Client
 Secret of step 10.)
 
-## 10. Let players link their Discord (spec 0156, about two minutes)
+## 10. Let players link their Discord (about two minutes)
 
 With this, players get a **Link Discord** button on their Account page.
 Once linked, a player who is in **Lobby** voice and clicks **Join Room
@@ -184,10 +183,9 @@ file's `environment` list (as for the email links).
 
 ---
 
-## What was checked (Discord's documentation, 2026-12-05; Link Discord 2026-12-06)
+## What Discord allows
 
-From <https://docs.discord.com/developers/> (Discord moved its developer
-docs there from discord.com/developers/docs):
+From Discord's documentation, <https://docs.discord.com/developers/>:
 
 - Making and deleting channels needs **Manage Channels**; listing them
   only shows channels the bot can **View**. A category holds at most
@@ -201,10 +199,10 @@ docs there from discord.com/developers/docs):
   privileged**: the Server Members intent is not needed.
 - Discord does **not** say who is talking on that connection; only a bot
   that joins the voice channel itself (with Discord's end-to-end voice
-  encryption, required since 1 March 2026) hears that. So the box does not
-  show who is talking (owner, 2026-12-06: dropped).
+  encryption, which Discord requires) hears that. So the box does not
+  show who is talking (owner's choice).
 - Rate limits are read from each answer, never assumed, as Discord asks.
-- Link Discord (2026-12-06, `topics/oauth2`): Discord's authorization code
+- Link Discord (`topics/oauth2`): Discord's authorization code
   grant starts at `https://discord.com/oauth2/authorize`; the code is
   exchanged at Discord's token address, form-encoded only, with the app's
   client ID and Client Secret; the **identify** scope "allows /users/@me

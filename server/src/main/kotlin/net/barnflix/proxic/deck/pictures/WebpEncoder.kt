@@ -104,7 +104,7 @@ class CwebpEncoder(
     }
 
     companion object {
-        /** The owner's quality for the table copies (2026-11-27). */
+        /** The owner's quality for the table copies. */
         const val QUALITY = 80
 
         /** libwebp's default effort; 6 saved about 2% for 70% more time. */
@@ -169,12 +169,11 @@ class DecoderMissing(
 ) : Exception(message)
 
 /**
- * Libwebp's `dwebp`, one child process per picture, for the
- * WebP card pictures the Deck Builder sends (since spec 0165 the only kind
- * Arena takes, so a server without it takes no picture at all) (Java's ImageIO cannot read
- * WebP). Run as [CwebpEncoder] runs `cwebp` and for the same reasons: a
- * crash stays in its own process, at a low priority, with a time limit. The
- * pixels come back as a PNG in the temporary folder, which ImageIO reads.
+ * Libwebp's `dwebp`, one child process per picture, for the WebP card pictures the Deck
+ * Builder sends (the only kind Arena takes, so a server without it takes no picture at
+ * all; Java's ImageIO cannot read WebP). Run as [CwebpEncoder] runs `cwebp` and for the
+ * same reasons: a crash stays in its own process, at a low priority, with a time limit.
+ * The pixels come back as a PNG in the temporary folder, which ImageIO reads.
  */
 class DwebpDecoder(
     private val command: String = "dwebp",

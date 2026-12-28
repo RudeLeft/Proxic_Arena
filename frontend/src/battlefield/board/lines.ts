@@ -48,10 +48,10 @@ export interface LinePlan {
  * plus the tilt room a tapped card needs (while a line
  * has room, a tapped card overlaps nothing); past the line's width every
  * gap squeezes by one factor, so cards overlap evenly -- except the step
- * after a card with tabs, which keeps that card and its tabs whole (spec
- * 0085 4 A), the others squeezing further. Creature and front lines are
- * centred on the table (`centred`); the rest stand right-aligned
- * ; lands are laid by planLandLine.
+ * after a card with tabs, which keeps that card and its tabs whole,
+ * the others squeezing further. Creature and front lines are
+ * centred on the table (`centred`); the rest stand right-aligned;
+ * lands are laid by planLandLine.
  */
 export function planLine(
   tapped: readonly boolean[],
@@ -85,7 +85,7 @@ export function planLine(
   }
   const lead = tapped[0] ? L : 0;
   const avail = x1 - x0;
-  // Spec 0085 (4 A) and A-17 -- a card with tabs is never overlapped by
+  // A card with tabs is never overlapped by
   // the card after it, squeezed or not: that step keeps the whole card and
   // its tabs (its floor); the other steps squeeze further to make room.
   const floor = at.map((a, i) => {
@@ -189,7 +189,7 @@ interface LinePart {
 /**
  * The owner's choice: a front line shared with what
  * stands at its right end in combat, so no land moves for it: `right`'s parts
- * from left to right (spec 0164's creatures that stay home, then spec 0163's
+ * from left to right (the creatures that stay home, then the
  * noncreatures), the last ending at the line's right end, SHARE_GAP between
  * each two; the front's cards stand as they would with the line to
  * themselves while they keep SHARE_GAP clear of them, else centred in their

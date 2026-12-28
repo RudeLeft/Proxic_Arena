@@ -8,7 +8,7 @@
   aspect-ratio: 5 / 7;
   overflow: hidden;
   border: 1px solid var(--c-slate-23);
-  /* (Decision 147 q1 E) the card's own curve, so the picture's
+  /* The card's own curve, so the picture's
      see-through corners, the edge, the hover edge, the keyboard outline and
      the shadow all hug the card. */
   border-radius: var(--pa-card-curve);
@@ -31,7 +31,7 @@
   height: 100%;
   object-fit: cover;
 }
-/* (Decision 147 q3 B) a printing being copied on first look:
+/* A printing being copied on first look:
    the empty frame and a small spinning ring until its picture is in. */
 .pa-card-art img.pa-card-waiting {
   visibility: hidden;
@@ -60,9 +60,9 @@
 }
 
 /* A card picture that failed to load: the card's words in its
-   place, as a picture-less card shows them in the game (spec 0220): the
+   place, as a picture-less card shows them in the game: the
    name at the top, the rules text (mana as symbols, cut with "…" where the
-   card is short, spec 0227), the type line at the foot. Sized off the card's
+   card is short), the type line at the foot. Sized off the card's
    own height, so every card size reads the same. */
 .pa-card-words {
   position: absolute;

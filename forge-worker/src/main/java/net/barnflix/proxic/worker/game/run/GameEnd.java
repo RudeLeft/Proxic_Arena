@@ -82,8 +82,8 @@ public final class GameEnd {
      * decisions are still asked and answered, and the match fails
      * when the game thread finishes. Interrupting mid-effect would
      * unwind Forge from inside its own resolution, and a controller
-     * that then threw at every subsequent decision is the §6.189
-     * spin this project measures rather than invites.
+     * that then threw at every subsequent decision would spin for
+     * ever at full CPU.
      */
     public void failUnsupported(String method) {
         gameHost.failure.compareAndSet(null, new UnsupportedOperationException(
@@ -91,7 +91,7 @@ public final class GameEnd {
     }
 
     /**
-     * When and from what a failure came, for the record (owner 2026-10-22).
+     * When and from what a failure came, for the record (the owner's choice).
      *
      * A game that stopped at Eldrazi Monument's upkeep trigger said only
      * "choosePermanentsToSacrifice"; finding the card took the game log.
@@ -148,7 +148,7 @@ public final class GameEnd {
      * problem later"): where a failure happened, for the admins' record:
      * the turn and whose it was, the step, the card (the one resolving or on
      * top, and the card the last question was about), and the whole stack,
-     * top first. Was (owner 2026-10-22) the top of the stack only. Admins and
+     * top first. Admins and
      * logs only, never a player's screen.
      */
     public static String whereWords(int turn, String activePlayer, String step, java.util.List<String> stack,
@@ -223,7 +223,7 @@ public final class GameEnd {
                 // this player lost.
                 // By the ORIGINAL lobby player: getLobbyPlayer() is the
                 // current controller's, so a concession during a Mindslaver
-                // turn was filed under the master's seat (2026-12-07).
+                // turn was filed under the master's seat.
                 if (each.conceded()) {
                     concededSeat = gameHost.seatOf(each.getOriginalLobbyPlayer());
                 }
@@ -271,10 +271,10 @@ public final class GameEnd {
      *
      * The exception's CLASS and MESSAGE. For the adapter's own
      * loud failure that message is "... does not implement
-     * <method>", which is exactly §6.106's "source Forge
-     * method/message" and is the single most useful fact there
-     * is. No stack trace and no game state: §6.99 keeps Forge's
-     * internals out of anything a player could see, and the
+     * <method>", which is exactly the source Forge
+     * method and is the single most useful fact there
+     * is. No stack trace and no game state: Forge's
+     * internals stay out of anything a player could see, and the
      * stack trace is in the worker's stderr log for whoever
      * needs it.
      */
@@ -338,7 +338,7 @@ public final class GameEnd {
         }
         Player player = null;
         // The seat's OWN player, by its ORIGINAL lobby player. Owner
-        // 2026-12-07: a concession counts for the player who pressed it.
+        // A concession counts for the player who pressed it.
         // getLobbyPlayer() is the CURRENT controller's: during Bob's
         // Mindslaver turn Bob was filed under Alice's seat, so Alice
         // conceding conceded Bob (and Alice won), and Bob conceding was

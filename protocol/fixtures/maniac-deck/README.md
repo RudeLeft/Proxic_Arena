@@ -1,8 +1,7 @@
 # The alternate-win test deck
 
 A legal 60-card Open Format deck that exists to reach one event:
-**Laboratory Maniac winning the game** with both players on 20 life
-(PHASE_06 §6.149, P6-AP).
+**Laboratory Maniac winning the game** with both players on 20 life.
 
 ```text
 Maniac Test Deck.txt   40 Island
@@ -21,6 +20,5 @@ guest plays lands and nothing else. Nobody attacks, so life never
 moves and could not have decided the game.
 
 Used by `frontend/e2e/match-alternate-win.spec.ts`. CI builds the
-package with `scripts/decks/make-ci-deck.mjs`, which generates placeholder
-art. The worker-level check (`scripts/lab/check-alternate-win.py`) uses
+package with `scripts/decks/make-ci-deck.mjs`, which generates placeholder art. The worker-level check (`scripts/lab/check-alternate-win.py`) uses
 its own non-legal ten-card deck, so it never depends on the draw.

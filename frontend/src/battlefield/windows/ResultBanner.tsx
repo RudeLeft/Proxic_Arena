@@ -8,7 +8,7 @@ import { gameOverWords } from "../plate/stops";
 import { Titled } from "./Titled";
 
 /**
- * W-24 — the banner's words for a finished game. A game the
+ * The banner's words for a finished game. A game the
  * server stopped under says so plainly, never a result and never "Game
  * over"; otherwise Forge's result, from the board when there is one.
  */
@@ -66,7 +66,7 @@ export function ResultBanner({
   );
 }
 
-/** W-24 — the end of the game, as the banner and the column say it. */
+/** The end of the game, as the banner and the column say it. */
 export interface GameOver {
   word: string;
   sub: string;

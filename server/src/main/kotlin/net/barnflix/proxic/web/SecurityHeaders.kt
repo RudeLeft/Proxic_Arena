@@ -5,15 +5,14 @@ import io.ktor.server.response.header
 
 // Security headers and CSP.
 //
-// §3.99 says to PRESERVE existing Cloudflare behaviour and add
-// protection against content-type sniffing, clickjacking and
-// referrer leakage. Cloudflare already terminates TLS and sets
-// HSTS; nothing here touches that.
+// Cloudflare's own behaviour is left alone, and this adds protection
+// against content-type sniffing, clickjacking and referrer leakage.
+// Cloudflare already terminates TLS and sets HSTS; nothing here touches
+// that.
 //
-// §3.100 requires a CSP that works with React, Vite's production
-// output, same-origin APIs and WebSockets, and the card
-// images Arena serves — and forbids disabling CSP globally because
-// one dependency is awkward.
+// The CSP has to work with React, Vite's production output, same-origin
+// APIs and WebSockets, and the card images Arena serves. It is never
+// switched off globally because one dependency is awkward.
 
 /**
  * The policy, with the reason for each relaxation.
@@ -48,8 +47,8 @@ private val CONTENT_SECURITY_POLICY =
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",
-        // §3.99 clickjacking, in its modern form. X-Frame-Options is
-        // also sent below for older browsers.
+        // Clickjacking, in its modern form. X-Frame-Options is also sent
+        // below for older browsers.
         "frame-ancestors 'none'",
     ).joinToString("; ")
 

@@ -53,19 +53,17 @@ data class CardResolution(
     val key: String get() = resolutionKey(name, requestedSet, requestedNumber)
 
     /**
-     * A deck may hold this card as the entry asks. Forge knows the
-     * printing, or knows the card and the printing does not change it: the
-     * player's printing and picture are kept and Forge plays the one it
-     * recorded (`actualSet`/`actualNumber`). Supersedes PHASE_02 D2/§2.94 for
-     * printings, by owner decision 2026-10-27.
+     * A deck may hold this card as the entry asks. Forge knows the printing,
+     * or knows the card and the printing does not change it: the player's
+     * printing and picture are kept and Forge plays the one it recorded
+     * (`actualSet`/`actualNumber`). The owner's choice.
      */
     val playable: Boolean
         get() = status == Status.RESOLVED || (status == Status.PRINTING_MISMATCH && !printingMatters)
 
     /**
-     * Spec 0129 added USES_STICKERS (a card that uses stickers, refused);
-     * spec 0218 (the owner's choice) took it out: a sticker deck is given
-     * its sheets and plays.
+     * A card that uses stickers has no status of its own (the owner's
+     * choice): a sticker deck is given its sheets and plays.
      */
     enum class Status { RESOLVED, NOT_FOUND, PRINTING_MISMATCH, UNAVAILABLE }
 

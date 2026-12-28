@@ -90,11 +90,10 @@ data class ShareRequest(
 /**
  * The Deck Depot library
  *
- * Two named lists rather than one flat array with a flag: §4.60 asks
- * that the UI never let someone assume they may manage a deck that
- * is merely shared with them, and a shape that cannot express
- * "mixed" is a better guarantee of that than a field the page has to
- * remember to read.
+ * Two named lists rather than one flat array with a flag: the page must
+ * never let someone assume they may manage a deck that is merely shared
+ * with them, and a shape that cannot express "mixed" is a better guarantee
+ * of that than a field the page has to remember to read.
  */
 @Serializable
 data class DeckLibrary(

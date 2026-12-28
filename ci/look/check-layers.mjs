@@ -276,7 +276,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
             for (const f of faults)
                 console.error(`${f.file}:${f.line}: ${f.why}\n    ${f.text}`);
             console.error(
-                `\ncheck-layers: ${faults.length} fault(s). Every layer number on the game screen is a name from frontend/src/battlefield/look/layers.ts (spec 0170, AGENTS UI-009).`,
+                `\ncheck-layers: ${faults.length} fault(s). Every layer number on the game screen is a name from frontend/src/battlefield/look/layers.ts (AGENTS UI-009).`,
             );
             process.exit(1);
         }

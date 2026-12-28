@@ -62,10 +62,10 @@ class DeckApiTest {
             runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
             "SKIPPED: Docker is not available (ADR 0001)",
         )
-        // Every picture is a WebP, read by libwebp's `dwebp`; the
-        // real export used is the WebP one (Test Deck/, re-zipped for spec 0165).
+        // Every picture is a WebP, read by libwebp's `dwebp`; the real export
+        // used is the WebP one (in Test Deck/).
         assumeTrue(dwebpHere, "SKIPPED: dwebp is not installed here (CI's server-tests job installs it)")
-        assumeTrue(realExport.isFile, "SKIPPED: no real export (PHASE_02 §2.3)")
+        assumeTrue(realExport.isFile, "SKIPPED: no real export")
         assumeTrue(workerJar.isFile, "SKIPPED: build the worker first")
         assumeTrue(resRoot.isDirectory, "SKIPPED: no Forge resource checkout")
 
@@ -194,9 +194,8 @@ class DeckApiTest {
                 "art must be an Arena URL, not a filesystem path",
             )
 
-            // The asset serves as a picture, cacheable: a WebP since
-            // spec 0165 (the table's copy, or the WebP original where no
-            // copy could be made).
+            // The asset serves as a picture, cacheable: a WebP (the table's
+            // copy, or the WebP original where no copy could be made).
             val asset = client.get(withArt.first().artUrl!!) { authed() }
             assertEquals(HttpStatusCode.OK, asset.status)
             assertEquals(

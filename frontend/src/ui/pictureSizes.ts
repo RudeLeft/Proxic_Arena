@@ -3,7 +3,7 @@
 //
 // Every player picture (avatar) and deck icon in the Arena is one of these
 // five sizes, measured as the PICTURE ITSELF: a rank ring, a border, an edge
-// or a badge goes outside it, never inside (owner 2026-12-07, "the edge
+// or a badge goes outside it, never inside ("the edge
 // should always be on the outside"). A new place uses one of them too; a new size needs
 // the owner's approval and a spec. The stylesheets read the same five as
 // --pa-picture-xs ... --pa-picture-xl (styles.css), and avatarSizes.test.ts
@@ -11,8 +11,8 @@
 //
 // The game screen is drawn as one picture that scales with the screen's
 // height (the right-hand column in 900-pixel units, ×1.2 at 1080). Its faces
-// are the standard size at 1920×1080 and grow with the table above that
-// : inRail() turns a standard size into the column's units.
+// are the standard size at 1920×1080 and grow with the table above that:
+// inRail() turns a standard size into the column's units.
 
 /** XS 28 -- chat faces, report-window rows. */
 export const PICTURE_XS = 28;

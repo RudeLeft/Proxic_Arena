@@ -180,8 +180,8 @@ class HallTest {
         val games =
             (1..5).map { game("Pat", "Ash", "Pat", turn = 4 + it, deckA = "deck $it") } +
                 (1..5).map { game("Ash", "Bree", "Bree", turn = 20) } +
-                // Played out: since spec 0134 a conceded game counts for no record or badge
-                // (HallConcessionTest), and this test is about the badges and records themselves.
+                // Played out: a conceded game counts for no record or badge (HallConcessionTest),
+                // and this test is about the badges and records themselves.
                 listOf(game("Bree", "Pat", "Bree", turn = 30))
         val view = hall(games).view(clock, id("Ash"))
 

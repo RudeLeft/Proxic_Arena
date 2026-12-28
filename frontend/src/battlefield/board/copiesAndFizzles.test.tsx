@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-// Spec 0079 -- creature copies, copied spells, and spells that fizzle
-// (F-0079-A..E; owner on the canvas copies-1112: Q1 A, Q2 A, Q3 B, Q4 A, and
-// the HELD SPOT). The real Board, handed one board and then the next, as the
+// Creature copies, copied spells, and spells that fizzle (each look the
+// owner's choice), with the held spot. The real Board, handed one board and
+// then the next, as the
 // game screen hands them: a copy's `copy` / `copyOf` from the game, a stack
 // copy's `copyOf` entry, and the spells that fizzled (from the round's
 // moves, "fizzled").
@@ -253,7 +253,7 @@ describe("a creature copy: the ghost lifts off the original; a token copy sparks
       ghost.style.transformOrigin,
     );
     expect(near(landed, restCentre(slotOf(view.container, "card:61")), 3)).toBe(true);
-    // The Clone's own card turns round (A-09) at the same moment, unseen till then.
+    // The Clone's own card turns round at the same moment, unseen till then.
     const face = slotOf(view.container, "card:61").querySelector(":scope > .bf-card")!;
     expect(runsOf(face).some((c) => delayOf(c) === flipAt && c.options.fill === "backwards")).toBe(
       true,

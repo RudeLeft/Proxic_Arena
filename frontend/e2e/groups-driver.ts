@@ -449,7 +449,7 @@ async function trayMore(page: Page): Promise<boolean> {
 /**
  * Batches 1-2: the combat button was clicked before the page had counted the attackers
  * ("No attacks" still on it), and the attack went through empty. It is clicked once it
- * says "Attack with one" / "Block with one" and is not waiting for a target (W-14).
+ * says "Attack with one" / "Block with one" and is not waiting for a target.
  */
 async function counted(combat: Locator, words: RegExp) {
   await expect(combat.first()).toHaveText(words, { timeout: 10_000 });
@@ -458,7 +458,7 @@ async function counted(combat: Locator, words: RegExp) {
 
 /**
  * The words of each listed choice ([wordsOf]): a colour choice is a mana symbol with no
- * text, named by its hover note ("white"), spec 0199's Specialize colour.
+ * text, named by its hover note ("white"), as Specialize's colour is.
  */
 export const labelsOf = (options: Locator): Promise<string[]> => wordsOf(options);
 
@@ -558,10 +558,10 @@ async function act(ctx: Ctx, seat: 1 | 2, step: Step): Promise<boolean> {
  * first one instead can make the spell unaffordable (Capsize's buyback with three Islands).
  */
 async function declineOptionalCost(page: Page, kinded = false): Promise<boolean> {
-  // Its window carries data-kind "chooseOptionalCosts" (the rerun's Capsize: the routine
-  // took that for any question and paid the buyback); a kind-less one is known by being
-  // asked while the spell is cast (spec 0044's casting card is up), which the other
-  // kind-less yes/no ("weren't blocked") never is.
+  // Its window carries data-kind "chooseOptionalCosts" (Capsize: the routine once took
+  // that for any question and paid the buyback); a kind-less one is known by being asked
+  // while the spell is cast (the casting card is up), which the other kind-less yes/no
+  // ("weren't blocked") never is.
   if (!kinded && (await page.locator(".gs-cast:not(.gs-cast-leaving)").count()) === 0) return false;
   const no = page.locator(".gs-win").getByRole("button", { name: "No", exact: true });
   if ((await no.count()) > 0) return answer(no.first());

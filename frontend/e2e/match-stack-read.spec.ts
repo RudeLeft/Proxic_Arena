@@ -1,5 +1,4 @@
-// The readable pile, in a real game
-// TEST-012.
+// The readable pile, in a real game (TEST-012).
 //
 // Dealt: each seat holds two Mountains, Islands, two Shocks and
 // Counterspell. Once both have two Mountains and two Islands on the table, in
@@ -14,15 +13,14 @@
 //
 // With all four landed, on both pages:
 // - every item is drawn, numbered 1-4, the other player's with the red
-//   edge and yours with the gold one (Decision 46's side answer);
+//   edge and yours with the gold one (the owner's choice);
 // - no stack card has a line of words saying what it aims at
-//   (the owner's choice: was E3 A's strip): the pointer and the Next label say it;
-// - no item draws an arrow or a stud (the owner's choice: was E3 A's
-//   arrows): the front item's target -- the other Counterspell -- wears the
-//   pointer above it, gold on the page of the one whose Counterspell it is,
-//   red on the other;
-// - the Next label under the act button names the front item and its target
-//   (was the plaque); the act button says whose move it is;
+//   (the owner's choice): the pointer and the Next label say it;
+// - no item draws an arrow or a stud (the owner's choice): the front item's target
+//   -- the other Counterspell -- wears the pointer above it, gold on the page of
+//   the one whose Counterspell it is, red on the other;
+// - the Next label under the act button names the front item and its target; the
+//   act button says whose move it is;
 // - the stack is one size on both pages.
 // Screenshots of both seats go to PROXIC_SHOTS (0181-pile-*.png), at two
 // moments: the guest to move (its own countdown), then the host to move.
@@ -77,7 +75,7 @@ type Pile = {
     w: number;
   }[];
   studs: number;
-  /** Every stack beam's source (none since spec 0190). */
+  /** Every stack beam's source (there must be none). */
   beams: string[];
   /** Each target pointer: the card it is on, its colour, its arrow above the card. */
   pointers: { on: string; tone: string; above: boolean; arrowColour: string }[];
@@ -392,8 +390,7 @@ test("four spells from both players: every number readable, no line of words, th
         // The owner's choice: no line of words on a stack card.
         for (const item of p.items)
           expect(item.words, `${at}: item ${item.order} says what it aims at`).not.toContain("→");
-        // No arrow and no stud; the front's target (item
-        // 2, the other Counterspell) wears the pointer above it -- gold on the
+        // No arrow and no stud; the front's target (the other Counterspell) wears the pointer above it -- gold on the
         // page whose Counterspell is in front (the guest's), red on the other.
         expect(p.beams, `${at}: no stack beam`).toEqual([]);
         expect(p.studs, `${at}: no stud`).toBe(0);
@@ -414,7 +411,7 @@ test("four spells from both players: every number readable, no line of words, th
         const moverIsMe = (moment === "guest to move") === (seat === "guest");
         if (moverIsMe) expect(p.act, `${at}: your move`).toMatch(/Resolve/);
         else expect(p.act, `${at}: their move`).toContain(`${them}'s move`);
-        // (F-0181b-C) every number seen.
+        // Every number seen.
         expect(p.hiddenNumbers, `${at}: stack numbers half hidden`).toEqual([]);
         // One size: every item the same width, and the same on both pages.
         expect(new Set(p.items.map((i) => Math.round(i.w))).size, `${at}: one size`).toBe(1);

@@ -50,9 +50,9 @@ internal fun Application.installRoutes(
                 call.respond(code, result)
             }
 
-            // The engine fields go to an administrator
-            // only. With no database there are no accounts and no gate
-            // (Phase 1's foundation server), so everything is answered.
+            // The engine fields go to an administrator only. With no
+            // database there are no accounts and no gate (a server run
+            // without a database), so everything is answered.
             get("/version") {
                 val signedIn = call.attributes.getOrNull(SIGNED_IN)
                 if (signedIn == null || signedIn.user.role == Role.ADMIN) {
@@ -68,12 +68,11 @@ internal fun Application.installRoutes(
             }
         }
 
-        // Infrastructure WebSocket. No Magic messages.
-        // §1.29 handler lives in its own function: detekt was
-        // right that installRoutes had grown past readable.
+        // Infrastructure WebSocket. No Magic messages. Its handler lives in
+        // its own function, to keep installRoutes readable.
         systemWebSocket(config)
 
-        // PHASE_02 onwards — everything that needs a database.
+        // Everything that needs a database.
         // Registered only when one exists: every route in there
         // needs it, and a 404 is a better answer than a 500 for a
         // server that was never configured to store anything.
@@ -128,8 +127,8 @@ internal fun Application.installRoutes(
             } else if (indexHtml.isFile) {
                 // The page names THIS build's scripts by their hashed
                 // names; a cached copy names the last build's, and a
-                // player kept the old screens after an update
-                // (2026-10-21). Always asked for again; the hashed
+                // player kept the old screens after an update.
+                // Always asked for again; the hashed
                 // scripts themselves may be kept for ever.
                 // With an ETag, so an unchanged page is a 304.
                 call.respondPage(indexHtml)

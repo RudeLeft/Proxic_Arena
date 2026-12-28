@@ -1,4 +1,4 @@
-"""Phase 12 discovery (read-only): the coverage register, first real version.
+"""Read-only: the coverage register, made from Forge's card scripts.
 
 Reads <out-dir>/population.jsonl (made by population.py) and maps every rules
 line of every card script to BEHAVIOUR GROUPS: groups defined by what the game
@@ -406,7 +406,7 @@ MECHANIC_APIS = {
  "ClassLevelUp": "Class level up", "Haunt": "Haunt",
 }
 PLANAR_APIS = {"Abandon", "Planeswalk", "RollPlanarDice", "ChaosEnsues", "RunChaos", "SetInMotion"}
-# Gate 9, the last 24 cards worked through by hand (the owner's choice: scripts/lab/check-worked-cards.py plays each).
+# The last 24 cards worked through by hand (the owner's choice: scripts/lab/check-worked-cards.py plays each).
 # Numbered after every other group, so the ids of the first 389 (and the evidence on them) never move: add at the end.
 LATE = ["SA-VOTE-OPTIONAL", "SA-VOTE-EXTRA", "SA-VOTE-CONTROL", "SA-VILLAIN-EXTRA", "SA-IGNORE-COST", "SA-SEARCH-CONTROL",
         "SA-LETHAL-POWER", "ZM-OUTSIDE-REVEAL", "MECH-COOLNESS", "MECH-PLANAR-IDLE", "ACT-OTHER-PLAYER"]
@@ -883,8 +883,8 @@ def main():
     notes_path = os.path.join(here, "group-notes.json")
     if os.path.exists(notes_path):
         NOTES.update(json.load(open(notes_path, encoding="utf-8")))
-    # Gate 9 Batch 0: group-notes.json's "_screen" corrects a group's screen
-    # column once its piece is built (the defaults above predate specs 0185/0186).
+    # group-notes.json's "_screen" corrects a group's screen column once its
+    # piece is built (the defaults above are older than some pieces).
     screen_fixes = {k: v for k, v in NOTES.pop("_screen", {}).items() if not k.startswith("_")}
     for code, fix in screen_fixes.items():
         if code not in G:
@@ -953,7 +953,7 @@ def main():
                     lu = []
                     codes = line_groups(line, types, lu)
                     if rec["kind"] == "card" and not types & set(EXCLUDED_TYPES):
-                        # Gate 9: on a card a deck may hold, with no planar deck, these do nothing (played in
+                        # On a card a deck may hold, with no planar deck, these do nothing (played in
                         # scripts/lab/check-worked-cards.py); the same effects on planes stay with the Planechase groups.
                         idle = {c for c in codes if c in IDLE_OF} | ({"RP-UNSET-PLANAR"} & codes if line["key"] == "Planeswalk" else set())
                         if idle:

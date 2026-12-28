@@ -1,12 +1,12 @@
-// Spec 0184 fix d (Gate 9 live reshoot, 2026-12-17) -- an activated ability's paid pips, in
-// a real game, on the payer's own screen. AGENTS TEST-012, UI-013.
+// An activated ability's paid pips, in a real game, on the payer's own screen. AGENTS
+// TEST-012, UI-013.
 //
-// The fault: once the ability had landed on the stack, its paid pips stood in a tall column
-// over the ability's words (Gemstone Array's charge, The Mind Stone's harness, Fleecemane
-// Lion's monstrosity). They now sit under the card, side by side, as a spell's cost row sits
-// under its casting card. Each game is a Gate 9 batch-4 recipe (scripts/card-groups/recipes/
-// groups-4.json, its deck protocol/fixtures/groups-4), played by real clicks through
-// groups-driver.ts, with two steps of its own:
+// The fault this guards against: once the ability had landed on the stack, its paid pips
+// stood in a tall column over the ability's words (Gemstone Array's charge, The Mind Stone's
+// harness, Fleecemane Lion's monstrosity). They sit under the card, side by side, as a
+// spell's cost row sits under its casting card. Each game is a recipe
+// (scripts/card-groups/recipes/groups-4.json, its deck protocol/fixtures/groups-4), played
+// by real clicks through groups-driver.ts, with two steps of its own:
 //
 //   watchPips  before the click: a frame watcher on the payer's page records, every frame,
 //              where each cost pip is drawn -- the paying card's, the landed stack card's
@@ -220,9 +220,7 @@ async function sitDown(browser: Browser, recipe: Recipe) {
 }
 
 for (const recipe of cases) {
-  test(`0184 fix d: ${recipe.card}'s paid pips under its card, side by side`, async ({
-    browser,
-  }) => {
+  test(`${recipe.card}'s paid pips under its card, side by side`, async ({ browser }) => {
     test.skip(!existsSync(pkg), "no groups-4 deck package (CI builds it)");
     const custom = { ...(await loadSteps("4")), ...own };
     const table = await sitDown(browser, recipe);

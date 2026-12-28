@@ -1,7 +1,6 @@
 # The small-fixes test deck
 
-A legal 78-card Open Format deck for spec 0108's real-click games
-(F-0108-G, F-0108-H, F-0108-I).
+A legal 78-card Open Format deck for real-click games.
 
 ```text
 Small Fixes Test Deck.txt   20 Plains, 6 Forest, 6 Swamp, 14 Island
@@ -13,7 +12,7 @@ Small Fixes Test Deck.txt   20 Plains, 6 Forest, 6 Swamp, 14 Island
                             4 Screeching Skaab, 4 Thought Scour: the two mills
 ```
 
-Both seats bring it; spec 0098's test deal gives each seat its cards,
+Both seats bring it; the test deal gives each seat its cards,
 whoever goes first. Used by `frontend/e2e/match-small-fixes.spec.ts`. CI
 builds the package with `scripts/decks/make-ci-deck.mjs`:
 

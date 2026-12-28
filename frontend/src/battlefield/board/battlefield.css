@@ -1,7 +1,6 @@
-/* The battlefield §7.15-§7.20, the UI design canvas, and
- * BATTLEFIELD_RENDERING.md §5. Sizes follow the card height (--card-h,
- * set by Board from layout()'s geometry), so a card reads the same at
- * every window size.
+/* The battlefield (docs/architecture/BATTLEFIELD_RENDERING.md). Sizes
+ * follow the card height (--card-h, set by Board from layout()'s
+ * geometry), so a card reads the same at every window size.
  *
  * A file for each part, in the order they load: a later file wins over an earlier one. */
 

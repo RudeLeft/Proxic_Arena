@@ -4,8 +4,7 @@ import kotlinx.serialization.Serializable
 import java.util.UUID
 import javax.sql.DataSource
 
-// The email account, set on the Admin page
-// (owner 2026-10-25).
+// The email account, set on the Admin page.
 //
 // The Email tab's settings win over the server's settings file
 // (PROXIC_SMTP_*), which stays as a fallback. The password goes one way:
@@ -40,7 +39,7 @@ data class MailSettingsInput(
 
 private const val DEFAULT_PORT = 587
 
-/** The mail password's key's purpose; unchanged since spec 0014, so saved passwords still open. */
+/** The mail password's key's purpose; never change it, or saved passwords no longer open. */
 internal const val MAIL_PURPOSE = "proxic mail settings v1"
 
 sealed interface MailSave {

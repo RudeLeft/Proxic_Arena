@@ -48,7 +48,7 @@ internal suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.spec
                     behind = { stuck, waiting, oldest -> fellBehind(matchId, stuck, waiting, oldest) },
                 )
             opened.offer(Outgoing.Message(matchHelloMessage(matchId, PUBLIC_SEAT)))
-            // (D11, answer 6) spectators are told every pause under way too.
+            // Spectators are told every pause under way too.
             hub.pauses.greeting(live).forEach { opened.offer(Outgoing.Message(it)) }
             // With the public play log so far. Or, coming
             // back (the switch on), the public boards missed: the public view's
@@ -64,7 +64,7 @@ internal suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.spec
         askingFor(runtime, matchId)?.let { asking -> connection.offer(Outgoing.Message(asking)) }
         for (frame in incoming) {
             // A spectator changes nothing: whatever arrives is dropped, but for
-            // P11-D4's MATCH_RESYNC (the public view again, whole).
+            // MATCH_RESYNC (the public view again, whole).
             val text = (frame as? Frame.Text)?.readText() ?: continue
             if (resyncs.asked(text, connection)) {
                 connection.offer(Outgoing.Resend(runtime.liveMatch(matchId)?.publicSnapshotWithLog()))

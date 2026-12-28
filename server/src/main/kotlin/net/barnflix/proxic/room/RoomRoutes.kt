@@ -16,23 +16,21 @@ import net.barnflix.proxic.web.respondError
 
 // Room routes.
 //
-// Thin on purpose. Every rule about who may do what lives in
-// RoomService, inside the transaction that does the writing, for the
-// reason §4.45 gave about decks: a rule enforced in a route is a
-// rule the next route forgets, and the forgetful one is never the
-// tested one. These handlers parse, call, map the answer to a status
-// code, and tell the other members.
+// Thin on purpose. Every rule about who may do what lives in RoomService,
+// inside the transaction that does the writing, for one reason: a rule
+// enforced in a route is a rule the next route forgets, and the forgetful
+// one is never the tested one. These handlers parse, call, map the answer
+// to a status code, and tell the other members.
 //
-// What a route DOES decide is privacy, because that differs per
-// route. The rule is §4.65's, carried forward as C2: a room you may
-// not see and a room that does not exist give the same 404. A
-// signed-in stranger must not be able to learn which room ids are
+// What a route DOES decide is privacy, because that differs per route. The
+// rule: a room you may not see and a room that does not exist give the same
+// 404. A signed-in stranger must not be able to learn which room ids are
 // real by watching the shape of a refusal.
 //
 // Authentication is not here either. /api/rooms is gated by the same
-// intercept as /api/decks (carry-forward C4): requireAuth, then
-// csrfOk, then the principal is stashed. Every handler below may
-// assume a caller, and none of them may assume anything else.
+// intercept as /api/decks: requireAuth, then csrfOk, then the principal is
+// stashed. Every handler below may assume a caller, and none of them may
+// assume anything else.
 
 internal const val ROOM_ID = "roomId"
 private const val EXPECTED_REVISION = "expectedRoomRevision"
@@ -50,7 +48,7 @@ data class CurrentRoomResponse(
 
 @Serializable
 data class SelectDeckRequest(
-    /** Null clears the selection, which §5.59 then de-readies. */
+    /** Null clears the selection, and the player is then no longer ready. */
     val deckId: String? = null,
     val expectedRoomRevision: Long? = null,
 )
@@ -129,8 +127,8 @@ private fun Route.lifecycleRoutes(
     rooms: RoomService,
     announcer: RoomAnnouncer,
 ) {
-    // Create a room and sit down in it. The host is a player
-    // , so there is no separate "take a seat" step.
+    // Create a room and sit down in it. The host is a player, so there is
+    // no separate "take a seat" step.
     post {
         val request = runCatching { call.receive<CreateRoomRequest>() }.getOrNull()
         val name = RoomNames.typed(request?.name)
@@ -204,8 +202,8 @@ private fun Route.lifecycleRoutes(
 
             is RoomResult.Ok -> {
                 announcer.roomClosed(roomId, before, "CLOSED_BY_HOST")
-                // The host chose to leave by closing it: they go to Lobby at once;
-                // Amendment 1 (owner, by prompt, 2026-12-06: "Everyone at once"): so does everybody else in it.
+                // The host chose to leave by closing it: they go to Lobby at once, and so does everybody else
+                // in it (the owner's choice).
                 announcer.leftRoom(callerId(), roomId, true)
                 call.respond(RoomResponse(rooms.views.of(result.room, callerId())))
             }
@@ -214,12 +212,12 @@ private fun Route.lifecycleRoutes(
 
     // The host chooses the player count.
     //
-    // Open Format is two players (FMT-001), so the only accepted
-    // value today is 2 and this endpoint cannot change anything. It
-    // exists because §5.35's rule — never shrink below the seats
-    // already taken — is far easier to write now than to remember
-    // when a preset with a range arrives. For a later format; no page
-    // reads it yet (the owner's choice).
+    // Open Format is two players (FMT-001), so the only accepted value
+    // today is 2 and this endpoint cannot change anything. It exists
+    // because its rule — never shrink below the seats already taken — is
+    // far easier to write now than to remember when a preset with a range
+    // arrives. For a later format; no page reads it yet (the owner's
+    // choice).
     put("/{$ROOM_ID}/player-count") {
         val roomId = roomIdOrNull() ?: return@put respondBadRoomId()
         val body =
@@ -267,9 +265,8 @@ private fun Route.memberRoutes(
         }
     }
 
-    // Each member chooses their OWN deck. There is no
-    // parameter for whose, and that is how §5.44 is enforced: the
-    // host cannot assign a deck because the endpoint cannot say it.
+    // Each member chooses their OWN deck. There is no parameter for whose,
+    // so the host cannot assign a deck because the endpoint cannot say it.
     put("/{$ROOM_ID}/my-deck") {
         val roomId = roomIdOrNull() ?: return@put respondBadRoomId()
         val body =
@@ -282,9 +279,9 @@ private fun Route.memberRoutes(
             return@put call.respondError(HttpStatusCode.BadRequest, "INVALID_DECK_ID", ErrorWords.NO_DECK)
         }
 
-        // §5.42 is deliberately NOT checked here. canUseDeck runs
-        // inside the service's transaction, where the answer cannot
-        // go stale between the check and the write.
+        // Whether they may use the deck is deliberately NOT checked here.
+        // canUseDeck runs inside the service's transaction, where the
+        // answer cannot go stale between the check and the write.
         respondRoom(
             rooms,
             rooms.selectDeck(roomId, callerId(), deckId, body.expectedRoomRevision),

@@ -20,28 +20,24 @@ import kotlin.system.exitProcess
 
 // Account administration.
 //
-// §3.57 forbids shipping or auto-creating default credentials, and
-// §3.112 forbids an open registration API, so this tool was the
-// registration path. An account can also come from an
-// invitation link's sign-up page (InviteRoutes.kt); there is still no
-// open registration.
+// Default credentials are never shipped or created, and there is no open
+// registration API, so an account comes from this tool or from an
+// invitation link's sign-up page (InviteRoutes.kt).
 //
 // Run in the deployed container, e.g.:
 //
 //   docker compose exec arena-server /app/bin/arena-admin create <email> --name <display name>
 //
-// §3.58 is the rule that shapes it: a password must never appear in
-// command-line arguments, shell history, Compose YAML or Git. So it
-// is never accepted as an argument — only read interactively, and
-// only from a real terminal.
+// One rule shapes it: a password must never appear in command-line
+// arguments, shell history, Compose YAML or Git. So it is never accepted as
+// an argument — only read interactively, and only from a real terminal.
 
 /**
  * The outcome of one command, as a value.
  *
  * Returning rather than exiting lets the whole tool be tested
- * without a subprocess, which is what makes §3.139's "a password on
- * the command line is refused" a real assertion instead of a
- * promise.
+ * without a subprocess, which is what makes "a password on the command line
+ * is refused" a real assertion instead of a promise.
  */
 data class AdminResult(
     val exitCode: Int,
@@ -252,10 +248,10 @@ class AdminTool(
     }
 
     /**
-     * Spec 0154 decision 2, from the host: give an account its email, the
-     * Admin page's "Change email" for an operator at a terminal. An account
-     * that had none is named by its stand-in address, as [list] shows it
-     * ([NoEmailYet]). Nobody is emailed from here.
+     * Give an account its email: the Admin page's "Change email address",
+     * for an operator at a terminal. An account that had none is named by
+     * its stand-in address, as [list] shows it ([NoEmailYet]). Nobody is
+     * emailed from here.
      */
     private fun setEmail(args: List<String>): AdminResult {
         val (user, refused) = accounts.named(args, "set-email <email> <new email>")
@@ -294,20 +290,18 @@ class AdminTool(
      * say instead.
      *
      * With `--password-stdin` it is read from stdin, for automation.
-     * §3.58 forbids a password in command-line ARGUMENTS, shell
-     * history, Compose YAML and Git, and PREFERS interactive input.
-     * It does not forbid stdin, and stdin is the established secure
-     * automation channel — `docker login --password-stdin` exists
-     * for exactly this reason.
+     * A password must never be in command-line ARGUMENTS, shell history,
+     * Compose YAML or Git, and interactive input is preferred. Stdin is
+     * allowed: it is the established secure automation channel — `docker
+     * login --password-stdin` exists for exactly this reason.
      *
      * The difference matters: an argument is visible in `ps`, in
      * shell history and in any process-listing log. A pipe is
      * visible to nothing but the two processes.
      *
-     * This exists because the browser end-to-end tests
-     * need an account, and the alternative was a test-only
-     * bootstrap credential — which §3.57 forbids outright, and
-     * rightly.
+     * This exists because the browser end-to-end tests need an account, and
+     * the alternative was a test-only bootstrap credential — which must
+     * never exist.
      */
     private fun passwordFor(args: List<String>): PasswordChoice {
         val read =
@@ -375,7 +369,7 @@ class AdminTool(
               revoke-sessions <email>
 
             Passwords are typed when asked for, and are never
-            accepted as arguments (PHASE_03 §3.58).
+            accepted as arguments.
 
             For automation, `--password-stdin` reads the password
             from a pipe. An argument is visible in `ps` and in shell

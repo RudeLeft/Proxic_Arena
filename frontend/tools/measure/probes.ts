@@ -17,7 +17,7 @@
 //   paint layer's (a composited layer's is unbounded, counted as the whole
 //   window), not the damaged rectangle: a coarse area, for before/after on
 //   the same scene. The damaged area itself needs the trace's invalidation
-//   tracking, which P11-C5 adds.
+//   tracking (repaint.ts).
 // - Frames: requestAnimationFrame intervals and React commits, from
 //   speed-kit's RECORDER (put in the page before its scripts).
 //

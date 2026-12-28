@@ -158,7 +158,7 @@ export function playFightsOf({
           .find((x) => x !== undefined && alive.has(x));
     const frames = fighterFrames(plan, item, stand.box, !alive.has(item) && !heir);
     if (!alive.has(item) && !heir) {
-      // It died: its ghost fights, then shatters (A-04) after the beat.
+      // It died: its ghost fights, then shatters after the beat.
       const fight = plan.fights[plan.fighters.get(item)!]!;
       fightGhosts.current.set(item, {
         frames,

@@ -1,10 +1,10 @@
 // PROBE (by hand: PROXIC_FROZEN_PROBE=1, Windows Edge, headed):
 // can a hidden or frozen game tab be cut off by the server (the queue's 10 s
-// rule, the pings)? Owner decision 7 says it must not be. RUN 2026-11-27 on
-// main 736fac6c: a tab hidden 10.5 min in a live game kept its connection;
-// a frozen tab's sockets were failed by the browser at the freeze ("Page
-// entered Back-Forward Cache.") and the server closed it ~30 s later.
-// Durations: PROBE_HIDDEN_MS, PROBE_FROZEN_MS, PROBE_ALONE_MS.
+// rule, the pings)? It must not be (the owner's choice). RUN 2026-11-27 on main
+// 736fac6c: a tab hidden 10.5 min in a live game kept its connection; a frozen
+// tab's sockets were failed by the browser at the freeze ("Page entered
+// Back-Forward Cache.") and the server closed it ~30 s later. Durations:
+// PROBE_HIDDEN_MS, PROBE_FROZEN_MS, PROBE_ALONE_MS.
 //
 // The game is set up by two Playwright pages (host, guest). The tab under
 // test is a SECOND tab of the guest's seat, opened in a plain Edge

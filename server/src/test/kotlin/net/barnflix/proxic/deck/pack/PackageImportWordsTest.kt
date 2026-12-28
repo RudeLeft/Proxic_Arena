@@ -45,10 +45,10 @@ class PackageImportWordsTest {
             runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
             "SKIPPED: Docker is not available (ADR 0001)",
         )
-        // Every picture is a WebP, read by libwebp's `dwebp`; the
-        // real export used is the WebP one (Test Deck/, re-zipped for spec 0165).
+        // Every picture is a WebP, read by libwebp's `dwebp`; the real export
+        // used is the WebP one (in Test Deck/).
         assumeTrue(dwebpHere, "SKIPPED: dwebp is not installed here (CI's server-tests job installs it)")
-        assumeTrue(realExport.isFile, "SKIPPED: no real export (PHASE_02 §2.3)")
+        assumeTrue(realExport.isFile, "SKIPPED: no real export")
         assumeTrue(workerJar.isFile, "SKIPPED: build the worker first")
         assumeTrue(resRoot.isDirectory, "SKIPPED: no Forge resource checkout")
         container = TestPostgres.fresh()
@@ -113,7 +113,7 @@ class PackageImportWordsTest {
     }
 
     @Test
-    fun `W2-001 a card Arena does not know`() {
+    fun `a card Arena does not know`() {
         val result =
             refused(zipOf("unknown.zip", "Deck.txt" to "// Words\n\n59 Mountain [FRA:287]\n1 Foo\n".toByteArray()))
         assertEquals("CARDS_NOT_RESOLVED", result.code)
@@ -122,12 +122,12 @@ class PackageImportWordsTest {
     }
 
     /**
-     * The owner's choice: a card that uses stickers is
-     * no longer refused (spec 0129's refusal undone). The deck below is still
-     * refused, for its unknown card alone: _____ Goblin is not named.
+     * The owner's choice: a card that uses stickers is not refused. The deck
+     * below is still refused, for its unknown card alone: _____ Goblin is not
+     * named.
      */
     @Test
-    fun `0218 a card that uses stickers is not refused`() {
+    fun `a card that uses stickers is not refused`() {
         val deck = "// Words\n\n58 Mountain [FRA:287]\n1 _____ Goblin\n1 Foo\n"
         val result = refused(zipOf("stickers.zip", "Deck.txt" to deck.toByteArray()))
         assertEquals("CARDS_NOT_RESOLVED", result.code)
@@ -135,7 +135,7 @@ class PackageImportWordsTest {
     }
 
     @Test
-    fun `W2-086 and W2-136 a picture that is not a picture, with no code in front`() {
+    fun `a picture that is not a picture, with no code in front`() {
         val result =
             refused(
                 zipOf(
@@ -150,7 +150,7 @@ class PackageImportWordsTest {
     }
 
     @Test
-    fun `W2-088 a picture named but not sent, and not held`() {
+    fun `a picture named but not sent, and not held`() {
         val sha = "ab".repeat(32)
         val named = """{"real_cards/Lightning Bolt [M10].webp": "$sha"}"""
         val result =
@@ -173,7 +173,7 @@ class PackageImportWordsTest {
     }
 
     @Test
-    fun `W2-089 a list of pictures that cannot be read`() {
+    fun `a list of pictures that cannot be read`() {
         val result =
             refused(
                 zipOf(
@@ -191,7 +191,7 @@ class PackageImportWordsTest {
     }
 
     @Test
-    fun `W2-090 too many pictures named`() {
+    fun `too many pictures named`() {
         val named =
             (1..PackageLimits.MAX_IMAGE_COUNT).joinToString(",", "{", "}") {
                 "\"real_cards/Card $it.webp\": \"${"cd".repeat(32)}\""
@@ -210,14 +210,14 @@ class PackageImportWordsTest {
     }
 
     @Test
-    fun `W2-091 an empty list says no line number`() {
+    fun `an empty list says no line number`() {
         val result = refused(zipOf("empty-list.zip", "Deck.txt" to "// Nothing\n".toByteArray()))
         assertEquals("INVALID_DECK_LIST", result.code)
         assertEquals("The deck list has no cards in it.", result.detail)
     }
 
     @Test
-    fun `W2-091 and W2-092 a bad line says its number`() {
+    fun `a bad line says its number`() {
         val result = refused(zipOf("bad-line.zip", "Deck.txt" to "// Words\n\nLightning Bolt\n".toByteArray()))
         assertEquals("INVALID_DECK_LIST", result.code)
         assertEquals(
@@ -227,7 +227,7 @@ class PackageImportWordsTest {
     }
 
     @Test
-    fun `W2-098 a deck list too long`() {
+    fun `a deck list too long`() {
         // Lines that do not compress, so the deck file's own checks pass and the list's does not.
         val random = java.util.Random(114)
         val filler = (1..60_000).joinToString("") { "// ${java.lang.Long.toHexString(random.nextLong())}\n" }
@@ -238,7 +238,7 @@ class PackageImportWordsTest {
     }
 
     @Test
-    fun `W2-099 and W2-100 the card checker down is said once`() {
+    fun `the card checker down is said once`() {
         val down = config.copy(forgeWorkerJar = File(dataRoot, "no-such-worker.jar").path)
         val result =
             refused(

@@ -52,7 +52,6 @@ final class TapCosts {
      * attack); the enlisting attacker gets its power. A port of Forge's
      * human path: one click, from Forge's list. Cancelling means the
      * attacker doesn't enlist and, as Forge has it, doesn't attack.
-     * Was a loud stub.
      */
     public PaymentDecision visit(forge.game.cost.CostEnlist cost) {
         forge.game.card.CardCollectionView list = forge.game.cost.CostEnlist.getCardsForEnlisting(player);
@@ -67,8 +66,7 @@ final class TapCosts {
     /**
      * Untap permanents as a cost -- Halo Fountain ("untap a tapped creature
      * you control"), Benthic Explorers, Crackleburr. A port of Forge's human
-     * path: exactly that many, one click each, from what can untap. Was a
-     * loud stub.
+     * path: exactly that many, one click each, from what can untap.
      */
     public PaymentDecision visit(forge.game.cost.CostUntapType cost) {
         forge.game.card.CardCollection list = forge.game.card.CardLists.filter(
@@ -89,7 +87,7 @@ final class TapCosts {
     /**
      * Unattach as a cost -- Heartseeker, Blinding Powder ("unattach this
      * Equipment"; 9 cards). A port of Forge's human path: one card is a yes
-     * or no; several, exactly that many, one click each. Was a loud stub.
+     * or no; several, exactly that many, one click each.
      */
     public PaymentDecision visit(forge.game.cost.CostUnattach cost) {
         forge.game.card.CardCollection attached = cost.findCardToUnattach(source, player, ability);
@@ -106,7 +104,7 @@ final class TapCosts {
     }
 
     /**
-     * Tap untapped permanents you control as a cost -- Phase 8, 239 cards
+     * Tap untapped permanents you control as a cost -- 239 cards
      * (Springleaf Drum, Hecatomb, Glare of Subdual) and every Vehicle's
      * crew. A port of Forge's human path, three forms:
      *   a number of them      exactly that many, one click each
@@ -114,7 +112,6 @@ final class TapCosts {
      *   total power (crew)    until the power is enough, then Done (more
      *                         may be tapped; Forge allows it)
      * Cancelling, where Forge allows it, cancels the spell or ability.
-     * Was a loud stub.
      */
     public PaymentDecision visit(forge.game.cost.CostTapType cost) {
         String type = cost.getType();
@@ -197,8 +194,8 @@ final class TapCosts {
         while (true) {
             MatchCostDecision.Pick next;
             if (tapped.size() < count) {
-                // "Tap 2 creatures that share a creature type." Spec 0267
-                // (A-06): the window shows its own count, so no "(1 of 2)" here.
+                // "Tap 2 creatures that share a creature type.":
+                // the window shows its own count, so no "(1 of 2)" here.
                 next = decision.pick(left, tapped, CostPicks.TAP, "CostTapType", said + ".", false, count);
             } else if (CostPicks.waitsForDone(count, tapped.size(), true)) {
                 // The owner's choice: Done at the count, as every cost of several cards.

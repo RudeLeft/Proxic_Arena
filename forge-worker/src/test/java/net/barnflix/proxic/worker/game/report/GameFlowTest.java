@@ -42,7 +42,7 @@ class GameFlowTest {
 
     @Test
     void anUmbraDestroyedInsteadHasNoReportWindow() {
-        // Owner 2026-11-18 (spec 0101's rule for every survive look): the umbra's
+        // The owner's choice for every survive look: the umbra's
         // shield on the table shows it; no report window for either player. The
         // game itself (no "instead of" report to either seat) is
         // scripts/lab/check-game-flow.py's umbra scenario.

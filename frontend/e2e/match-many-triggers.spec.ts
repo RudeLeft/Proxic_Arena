@@ -1,5 +1,4 @@
-// Many triggers at once, in the browser group 1 (W-04, W-05,
-// W-06; owner 2026-10-30, "answer once for all the copies").
+// Many triggers at once, in the browser group 1 ("answer once for all the copies").
 //
 // The host builds a board of Goblins with Boggart Shenanigans out, then
 // casts Pyroclasm: every Goblin dies at once, and Boggart Shenanigans
@@ -48,13 +47,11 @@ const MAKERS: [name: string, mana: number][] = [
   ["Goblin Arsonist", 1],
 ];
 // What each wipe costs, cheapest first: it is cast only when this many
-// Mountains are untapped. Until 2026-11-05 the hand's "not enough mana"
-// mark never showed on a card that could be clicked, so the hand filter
-// below let an unaffordable wipe through (it now dims them, §7.54; the
-// count stays, as a second check):
-// CI 41978649343 clicked Sweltering Suns with 2 of 4 Mountains untapped,
-// the cast went back to the hand, and with "cast" already set the host
-// never tried again -- the Goblins lived for the rest of the game.
+// Mountains are untapped. The hand dims a card there is not enough mana for;
+// this count is a second check. Without either, CI 41978649343 clicked
+// Sweltering Suns with 2 of 4 Mountains untapped, the cast went back to the
+// hand, and with "cast" already set the host never tried again -- the Goblins
+// lived for the rest of the game.
 const WIPES: [name: string, mana: number][] = [
   ["Pyroclasm", 2],
   ["Sweltering Suns", 3],
@@ -275,7 +272,7 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
         // Discarding to hand size is pick, then Discard.
         if (await discardIfAsked(page)) continue;
 
-        // W-05: the order tray -- click its cards in order, then Done.
+        // The order tray -- click its cards in order, then Done.
         const tray = orderTray(page);
         if ((await tray.count()) > 0) {
           const tiles = tray.locator("button.gs-win-tile");
@@ -291,7 +288,7 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
           continue;
         }
 
-        // W-06: the first copy's target (the owner's choice): one window
+        // The first copy's target (the owner's choice): one window
         // for all of them ("BOGGART SHENANIGANS · 7 TRIGGERS", "Deal 1 damage,
         // 7 times"), "Choose each one" beside it, no tick box.
         const target = page.locator(
@@ -319,9 +316,9 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
 
         // A lone trigger's own target window (one Goblin Arsonist dying on its
         // own: no copies, so no "choose a target" window above): its "Don't".
-        // Never the copies window's "Don't": since spec 0172 it declines every
-        // copy, and that window can open between the look above and this one
-        // (the turn-108 run of 2026-12-10: all four declined, never asked yes).
+        // Never the copies window's "Don't": it declines every copy, and that
+        // window can open between the look above and this one (the turn-108 run
+        // of 2026-12-10: all four declined, never asked yes).
         const lone = panel.locator(
           '.gs-win[data-kind="chooseTargetsFor"]:not(:has(button.gs-copies-each)) button.gs-win-decline',
         );
@@ -330,7 +327,7 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
           continue;
         }
 
-        // W-04: the yes -- "Yes to all N" when it is one of N copies.
+        // The yes -- "Yes to all N" when it is one of N copies.
         const all = page.getByRole("button", { name: /^Yes to (both|all \w+)$/i });
         if ((await all.count()) > 0) {
           const card = await bubbleCard(page);

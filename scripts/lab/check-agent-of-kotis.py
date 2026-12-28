@@ -1,14 +1,13 @@
 """Agent of Kotis: Renew is Forge's, found where Forge says it is.
 
-PHASE_06 §6.60, acceptance P6-AA. Required evidence: a real Forge
-run and a protocol trace.
+Checked on a real Forge run and its protocol trace.
 
     python -I scripts/lab/check-agent-of-kotis.py <worker.jar> <res-root> [trace.jsonl]
 
 Agent of Kotis is a 2/1 for {1}{U} with Renew -- "{3}{U}, Exile
 this card from your graveyard: Put two +1/+1 counters on target
 creature. Activate only as a sorcery." The ability exists only in
-the graveyard. P6-AA asks that:
+the graveyard. What must hold:
 
   ON THE BATTLEFIELD
     it is a creature object                     snapshot kind
@@ -24,7 +23,7 @@ the graveyard. P6-AA asks that:
     Forge does the rest                         exiled, two +1/+1 counters
 
 A FOCUSED DECK, so the scenario is reached by play rather than by
-luck (§6.6 Layer B): Islands and Swamps, Agents, and Village Rites,
+luck: Islands and Swamps, Agents, and Village Rites,
 whose additional cost sacrifices a creature. Each player casts two
 Agents, sacrifices one to Village Rites, and Renews it onto the
 other. Nobody attacks, so the board is only what the scenario puts
@@ -180,8 +179,8 @@ for line in Frames(proc):
         for o, label in zip(options, labels):
             cid = card_of(o.get("actionId"))
             by_zone.setdefault(zone_of(seat, cid), []).append((o, label, cid))
-        # What is offered for an Agent ON THE BATTLEFIELD: P6-AA
-        # wants nothing -- no Renew, no "attack".
+        # What is offered for an Agent ON THE BATTLEFIELD: it
+        # must be nothing -- no Renew, no "attack".
         for o, label, cid in by_zone.get("battlefield", []):
             card = next((c for c in state[seat]["battlefield"] if c.get("id") == cid), {})
             if card.get("name") == AGENT:
@@ -260,7 +259,7 @@ if trace:
     trace.close()
 
 
-# --- the source half of P6-AA: nothing knows this card -----------
+# --- the source half: nothing knows this card --------------------
 #
 # "Verify no Agent-specific client rule, card-text parsing, or
 # Creature = Attack mapping exists." Searched, not asserted from

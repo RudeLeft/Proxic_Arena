@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 
-// The owner's choice (Canvas 40 sections 5-7): the last word leftovers, the label titles as questions or commands, and
-// the later words work: the game's own question as the title of the vague
+// The owner's choice: label titles as questions or commands, the
+// game's own question as the title of the vague
 // windows, a yes-or-no in our words with buttons that say what happens, the
-// missed moves in the play log. .. (the page half; the
+// missed moves in the play log (the page half; the
 // worker half is RefusalWordsTest).
 
 import { fireEvent, render } from "@testing-library/react";
@@ -101,7 +101,7 @@ describe("the word leftovers (S5)", () => {
 });
 
 describe("label titles are questions or commands (S6)", () => {
-  it("as Canvas 40 section 6 writes them", () => {
+  it("as the owner chose them", () => {
     expect(headingFor("chooseBinary")).toBe("Heads or tails?");
     expect(headingFor("chooseStartingPlayer")).toBe("Play first or draw first?");
     expect(headingFor("mulliganKeepHand")).toBe("Keep this hand?");
@@ -323,7 +323,7 @@ describe("missed moves in the play log (S7)", () => {
   });
 });
 
-describe("the sigil notes' words (S5, left by spec 0220)", () => {
+describe("the sigil notes' words", () => {
   const note = (keyword: string) => cardMarks({ keywords: [keyword] })[0]!;
 
   it("a protection from a card type reads in the plural", () => {

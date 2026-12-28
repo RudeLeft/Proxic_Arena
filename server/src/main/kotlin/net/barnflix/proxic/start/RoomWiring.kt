@@ -9,12 +9,11 @@ import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.match.records.GameRecords
 
-// Wiring for spec 0054's idle-room sweep. Split from Application.kt, which
-// detekt counts by function; it is the same kind of code as the rest of
-// that file.
+// Wiring for the idle-room sweep. Split from Application.kt, to keep that
+// file short; it is the same kind of code as the rest of that file.
 
 /**
- * §5.124-§5.126, idle rooms close. Not housekeeping: nothing
+ * Idle rooms close. Not housekeeping: nothing
  * else closes a room, so without it they stay forever. Split out of
  * Application.kt's databaseRoutes at detekt's limits.
  */
@@ -35,10 +34,10 @@ internal fun Route.startRoomMaintenance(
             lobby,
             application.log,
             presence = presence,
-            // The lobby's chat limiter and spec 0158's game-chat
-            // sweep (a game's lines deleted once its end screen is
-            // over, LobbyService.sweep) ride this tick rather than
-            // owning a second scheduled executor.
+            // The lobby's chat limiter and the game-chat sweep (a game's
+            // lines deleted once its end screen is over,
+            // LobbyService.sweep) ride this tick rather than owning a
+            // second scheduled executor.
             alsoSweep = {
                 lobby.sweep()
                 // Game records are kept for a bounded time;

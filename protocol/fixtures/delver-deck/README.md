@@ -1,8 +1,7 @@
 # The two-faced test deck
 
 A legal 60-card Open Format deck that exists to turn one card over:
-**Delver of Secrets // Insectile Aberration** (PHASE_06 §6.79, §6.81,
-P6-BF, P6-AJ).
+**Delver of Secrets // Insectile Aberration**.
 
 ```text
 Delver Test Deck.txt   32 Island

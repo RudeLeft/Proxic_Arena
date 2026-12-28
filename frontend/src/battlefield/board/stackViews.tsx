@@ -142,7 +142,7 @@ export function stackViews({
       s.seat === undefined ? "" : s.seat === viewerSeat ? " bf-stack-mine" : " bf-stack-theirs";
     // (combat Q3 C) pointing at one no longer fades
     // the others: nothing dims; its source and targets lift instead.
-    // W-20: the whole card, readable, when it has a picture this
+    // The whole card, readable, when it has a picture this
     // viewer may see; a trigger or ability with its own words on it.
     const whole = drawnWhole(s, box.scale);
     const kind = STACK_KIND[s.kind ?? "spell"] ?? "Spell";
@@ -208,15 +208,15 @@ export function stackViews({
             : {}),
         }}
       >
-        {/* A spell a spell targets (Counterspell's) wears the pointer too, above it
-                  (spec 0212 left the pile's case as it was, Decision 66). */}
+        {/* A spell a spell targets (Counterspell's) wears the pointer too, above it,
+                  not inside it as a table card does. */}
         {a.targeted && (
           <TargetPointer
             theirs={a.theirs}
             share={a.share}
             scale={box.scale}
             inside={false}
-            // Spec 0264 item 5e -- under the card in front: its strip in sight.
+            // Under the card in front: its strip in sight.
             shown={i > 0 && !covered && box.h > 0 ? strip / box.h : undefined}
           />
         )}

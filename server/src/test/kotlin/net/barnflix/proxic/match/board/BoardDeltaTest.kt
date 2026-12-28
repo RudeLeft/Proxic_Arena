@@ -329,7 +329,7 @@ class BoardDeltaTest {
     }
 
     @Test
-    fun `deltas off (the switch, the page did not ask, spectators while off) -- every board whole, as P11-D3`() {
+    fun `deltas off (the switch, the page did not ask, spectators while off) -- every board whole`() {
         val off = BoardStream(deltas = false)
         val d3 = BoardStream()
         for (rev in 1..5) {
@@ -635,7 +635,7 @@ class BoardDeltaTest {
             ServerConfig
                 .fromEnvironment { null }
         assertTrue(none.matchDeltas)
-        assertTrue(none.spectatorDeltas, "spec 0246: the live default")
+        assertTrue(none.spectatorDeltas, "on by default")
         assertEquals(DeltaSettings(), DeltaSettings(none.matchDeltas, none.spectatorDeltas))
         assertFalse(none.testDeltaCheck)
         val set =

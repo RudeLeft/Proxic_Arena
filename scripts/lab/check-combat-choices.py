@@ -9,15 +9,15 @@ Each scenario is its own small game (Mechanics Lab, Layer B):
                   (assignCombatDamage) and puts every point on the LAST
                   Bears offered -- that one dies, the other is untouched.
                   Each question carries the whole fight for the page's one
-                  window (owner item 5): 3 damage, both Bears needing 2.
+                  window: 3 damage, both Bears needing 2.
                   The damage wave says so -- "regular",
                   one fight (the Giant, both Bears), every hit
-  trample-auto    spec 0107: a Colossal Dreadmaw (6/6 trample) blocked by one
+  trample-auto    a Colossal Dreadmaw (6/6 trample) blocked by one
                   Grizzly Bears; its seat follows the stops rule and is asked
                   at declare blockers only for "Change split" (the option
                   carries the fight: 6, the Bears needing 2, the usual 2 and
                   4); passed: no damage question, the Bears dies, the player
-                  loses 4, nobody is told anything; the wave as A-13's
+                  loses 4, nobody is told anything; the damage wave says the same
   trample-kept    the same, "Change split" chosen and every point put on the
                   Bears (the player offered only once it has lethal, CR
                   702.19c): asked at declare blockers, never at damage; the
@@ -41,17 +41,17 @@ Each scenario is its own small game (Mechanics Lab, Layer B):
   exert-last      two Glory-Bound Initiates attack: "Exert which
                   attackers?" (exertAttackers) -- the LAST one, then Done:
                   7 damage, 4 life, and next turn that one alone stays tapped
-                  (A-13: unblocked, each hits the player; the 4 gained is
+                  (unblocked, each hits the player; the 4 gained is
                   told as lifelink from the exerted one)
   exert-none      the same, Done at once: 6 damage, nothing gained, both untap
-  first-strike    Phase 10 A-13: a White Knight (first strike) blocked by a
+  first-strike    a White Knight (first strike) blocked by a
                   Grizzly Bears: a "first-strike" wave with the Knight's 2 to
                   the Bears and the fight; the dead Bears deals nothing after
-  planeswalker    Phase 10 A-13: a Grizzly Bears attacks Liliana of the Veil,
+  planeswalker    a Grizzly Bears attacks Liliana of the Veil,
                   unblocked: the wave's fight is at her, and her 2 damage is
                   a hit (Forge sends no event for it; the worker reads it
                   from Forge's damage history)
-  deathtouch      Phase 10 A-13: a Vampire Nighthawk (deathtouch, lifelink)
+  deathtouch      a Vampire Nighthawk (deathtouch, lifelink)
                   blocked by a Giant Spider: its hit is marked deathtouch, the
                   2 life gained names it, and the Spider dies
   enlist-last     a Faithbonder attacks: "Enlist with which attackers?" --
@@ -984,7 +984,7 @@ def prison(pay):
     if not st["prompts"] or st["after"] is None:
         return "inconclusive", "a Bears never attacked into Ghostly Prison", found
     problems = []
-    # Spec 0203 / Decision 72: the tax names its source and says what passing does.
+    # The owner's choice: the tax names its source and says what passing does.
     if not st["prompts"][0].startswith("Ghostly Prison: pay it, or pass and Grizzly Bears doesn't attack."):
         problems.append(f"the payment should name the attacker and say what passing does: {st['prompts'][0]!r}")
     lost = st["life"] - st["after"]

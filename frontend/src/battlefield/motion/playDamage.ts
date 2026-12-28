@@ -135,7 +135,7 @@ export function playDamage({
   // spark has reached the fighters (it resolved on this board).
   const hold = damage.fight ? Math.max(holdLeft(), RESOLVE_MS) : holdLeft();
   if (plan && ref.current && typeof ref.current.animate === "function") {
-    // (Q4b F1) the blow bounces off an indestructible card's
+    // The blow bounces off an indestructible card's
     // dome -- it is knocked, but never flashes red as if it were hurt.
     for (const [id, how] of survive?.survived ?? [])
       if (how === "indestructible")
@@ -172,7 +172,7 @@ export function playDamage({
   }
   const added: Effect[] = [];
   const cracks: FightMark[] = [];
-  // 0077's timing: a hit lands when the resolving
+  // The timing: a hit lands when the resolving
   // spell's spark reaches it (RESOLVE_MS after it starts), as the life
   // shield's crack does; at once with no spark, and after any fights.
   const stackNow = new Set((stack ?? []).map((s) => s.id));
@@ -239,7 +239,7 @@ export function playDamage({
     );
   }
   if (wards.length > 0) setMarks((list) => [...list, ...wards]);
-  // Spec 0101, rows 1-2 -- a card that lived through the hit
+  // A card that lived through the hit
   // (regenerated, indestructible) shows its shield and a grey number (the
   // survive effect), never the red "−N" and crack of a wound.
   const lived = (k: string) => {
@@ -257,8 +257,8 @@ export function playDamage({
     if (lived(k)) continue;
     // The owner's choice: one hit look: a spell or ability hitting
     // anything cracks it -- on a creature exactly as on a life shield
-    // (0077's crack, its red flash and shake, its timing). Combat still
-    // slashes (A-13, above). The old orange starburst is gone.
+    // (the same crack, red flash, shake and timing). Combat
+    // slashes instead (above).
     if (!still) {
       const box =
         "object" in ref
@@ -288,8 +288,8 @@ export function playDamage({
             composite: "add",
           });
       }
-      // The red "−N" rises off what was hit with the crack (the canvas's
-      // B: off the card's right, as 0077's rises off a shield's left), on
+      // The red "−N" rises off what was hit with the crack (off the
+      // card's right, as a life shield's rises off its left), on
       // the board's clock, so a slowed or hurried clock keeps it with the
       // crack (a page timer cut it short on a slowed clock).
       const w = box ? box.w : 46 * unit;

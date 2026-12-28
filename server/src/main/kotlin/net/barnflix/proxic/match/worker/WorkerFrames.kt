@@ -58,7 +58,7 @@ fun readDecisionFrame(frame: JsonObject): DecisionRequest? =
             searchable = frame["searchable"]?.jsonPrimitive?.contentOrNull?.toBoolean() ?: false,
             optionCount = frame["optionCount"]?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: 0,
             gameEpoch = frame["gameEpoch"]?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: 1,
-            // B7 -- object id to reason; anything not a string pair is dropped.
+            // Object id to reason; anything not a string pair is dropped.
             unavailable =
                 (frame["unavailable"] as? JsonObject)
                     .orEmpty()
@@ -161,9 +161,8 @@ fun readRefusal(frame: JsonObject): DecisionRefusal =
 /**
  * What the worker is told to start.
  *
- * Card NAMES and printings, not deck ids: the worker has no
- * database, and its decks are built from the stored resolution
- * .
+ * Card NAMES and printings, not deck ids: the worker has no database, and
+ * its decks are built from the stored resolution.
  */
 fun startGameFrame(
     matchId: UUID,
@@ -258,9 +257,9 @@ fun decisionSearchFrame(
 /**
  * An answer the SERVER authorised.
  *
- * `seat` and `stateVersion` are the server's, never the browser's.
- * A client that could name its own state version could defeat
- * §6.104's staleness check simply by naming the current one.
+ * `seat` and `stateVersion` are the server's, never the browser's. A client
+ * that could name its own state version could defeat the staleness check
+ * simply by naming the current one.
  */
 fun decisionResponseFrame(
     decisionId: Long,

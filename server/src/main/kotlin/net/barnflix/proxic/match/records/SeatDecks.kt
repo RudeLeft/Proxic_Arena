@@ -14,10 +14,10 @@ import java.util.UUID
 /**
  * Each seat's deck, as card entries.
  *
- * Null when ANY seat's deck cannot be read, rather than a
- * partial list: starting a game with one player's deck missing
- * is worse than not starting. §6.12 already refused this at
- * launch, so reaching here means something changed in between.
+ * Null when ANY seat's deck cannot be read, rather than a partial list:
+ * starting a game with one player's deck missing is worse than not
+ * starting. The launch already refused this, so reaching here means
+ * something changed in between.
  */
 internal fun MatchRecords.seatsFor(match: Match): List<WorkerSeat>? =
     dataSource.connection.use { connection ->

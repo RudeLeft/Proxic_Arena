@@ -1,10 +1,8 @@
 # Troubleshooting — Foundation
 
-PHASE_01 §1.98. Every entry here is a failure that was actually hit
-while building Phase 1, or one the specification names. Where a cause
-was non-obvious, the symptom is written as it appears — because the
-expensive part is never the fix, it is the hour spent looking in the
-wrong place.
+Failures of starting, connecting and staying up. Each symptom is written
+as it appears, because the expensive part is never the fix, it is the hour
+spent looking in the wrong place.
 
 **First question, always: what did it actually say?** This project's
 status endpoints are built not to lie. They answer only from inside
@@ -16,7 +14,7 @@ that reads `unconfigured`, such as no database on a bare development
 run, does not count as failing). When one fails the server answers 503, and the image's wget (BusyBox) prints
 just `wget: server returned error: HTTP/1.1 503 Service Unavailable`,
 not the body. Sign in as an administrator and open **Server and Checks**
-in Admin (`/admin?tab=server`; the old Status page went with spec 0244): it
+in Admin (`/admin?tab=server`): it
 reads `/api/system/status`, which answers 200 even when a check fails,
 and shows the database and the Forge worker in its own words --
 the Rules engine row "Ready", "Not configured", "Missing", "Unreachable",
@@ -29,7 +27,7 @@ and Rules engine "Ready" means `/data` is not writable (see
 `DECK_IMPORT.md`, "`dataRoot` is not `ok`"). The Forge worker's state
 is also in the server log: `forge worker probe: <state>`, and when it
 can't be used a warning `WORKER_PROBE_FAILED` follows with the reason and
-the last of what the worker wrote (spec 0241).
+the last of what the worker wrote.
 
 ---
 
@@ -97,12 +95,12 @@ the database's own log (`docker compose logs postgres`) and check
 recovers is picked up automatically — no server restart.
 
 **A database that goes down while the server runs does not stop it.**
-That is by design: liveness does not depend on dependencies (§1.23), so
+That is by design: liveness does not depend on dependencies, so
 Docker will not restart a healthy server because PostgreSQL blinked.
 Readiness answers 503 and the log names the kind of error.
 
-**A database update that fails stops the server at startup** (owner
-2026-12-06). Every start applies the waiting updates (Flyway
+**A database update that fails stops the server at startup** (owner's
+choice). Every start applies the waiting updates (Flyway
 migrations) first; if one fails -- or the database cannot be reached
 within the pool's 10 seconds to apply them -- the log's last line is
 
@@ -118,8 +116,7 @@ be applied" (that file's SQL failed; Flyway's own line above it says
 which statement), "the updates already applied do not match this
 version's" (see the checksum mismatch below), "the database refused the
 sign-in" (the credentials in `.env`), "the database could not be
-reached", or "an unexpected error". The server used to carry on
-"degraded" against a half-updated schema instead.
+reached", or "an unexpected error".
 
 **Flyway reports a checksum mismatch** — a migration that already ran
 has been edited. Never edit an applied migration; add a new one. In
@@ -132,7 +129,7 @@ development, reset the volume (README, *Database reset*).
 - **In production**, there is no proxy: Ktor serves the page and the
   API from the same origin. If `/api` 404s from the page but works
   from `curl`, something is rewriting the path.
-- **Never hardcode a host in frontend source** (§1.47). Same-origin
+- **Never hardcode a host in frontend source.** Same-origin
   `/api` and `/ws` are the contract, and a hardcoded `localhost:8080`
   works on your machine and nowhere else.
 
@@ -142,7 +139,7 @@ development, reset the volume (README, *Database reset*).
 working right now. Try again in a moment."; `/api` still
 answers). The server is
 looking at `PROXIC_STATIC_ROOT` and finding no `index.html`; the log's
-`FRONTEND_NOT_BUILT` line names the folder (spec 0241). Either
+`FRONTEND_NOT_BUILT` line names the folder. Either
 the frontend was never built (`cd frontend && npm run build`) or the
 path is wrong. The error is deliberate: an unbuilt frontend is a
 different problem from a missing route, and a 404 would have told you
@@ -154,7 +151,7 @@ bundle.** A missing asset under `/assets/` returns a JSON 404, never
 syntax error in your JavaScript. Its words are "That file is no longer
 available. Reload the page." ("That picture is no longer available."
 for a missing picture there), the only 404 the global "That page
-doesn't exist." does not replace (owner 2026-11-29,
+doesn't exist." does not replace (owner's choice,
 `PlayerWords.missingAsset`). Usually a stale cached page asking for a hashed
 file that a rebuild replaced. Hard-refresh.
 
@@ -173,8 +170,7 @@ fallback serves `index.html` for them. If one 404s:
 - Admin's **Live connection** row (Server and Checks) reads
   `Reconnecting…` while the page retries a dropped socket by itself, and
   `Disconnected` only when the session is over and no retry can help
-  (`lobby/state.ts`, `ConnectionState`; *2026-12-21, a documentation check:* the
-  old indicator's `Unavailable` is gone). The browser's network panel
+  (`lobby/state.ts`, `ConnectionState`). The browser's network panel
   shows what the upgrade answered.
 - A proxy in front must forward the `Upgrade` and `Connection`
   headers. A proxy that handles plain HTTP perfectly and silently
@@ -183,17 +179,14 @@ fallback serves `index.html` for them. If one 404s:
 - `wss://` is required from an `https://` page. A browser refuses a
   plain `ws://` from a secure page and says little about why.
 
-**Frames arrive but are rejected as malformed.** Every frame must
-carry `protocolVersion`. This was a real bug: the default JSON
-serializer omits properties equal to their default, so the server's
-own HELLO was rejected by its own client parser. Both sides use
-`encodeDefaults = true`. *(2026-12-22, a documentation check: the page's
-envelope parser is gone since spec 0260 item 9. The server's `/ws/system`
-socket still answers `MALFORMED_MESSAGE` and `PROTOCOL_VERSION_MISMATCH`;
-the game and Lobby pages act on no frame of another `protocolVersion` and
-show "Proxic Arena Has Been Updated" with Reload instead (`protocol.ts`
-`otherProtocol`). A player who sees that notice after an update only needs
-to reload.)*
+**Frames arrive but nothing happens.** Every frame must
+carry `protocolVersion`. The server encodes with `encodeDefaults = true`,
+because the default JSON serializer leaves out properties equal to their
+default. The game and Lobby pages act on no frame of another
+`protocolVersion` and show "Proxic Arena Has Been Updated" with Reload
+instead (`protocol.ts` `otherProtocol`): a player who sees that notice after
+an update only needs to reload. The server's `/ws/system` socket answers a
+bad frame with `MALFORMED_MESSAGE` or `PROTOCOL_VERSION_MISMATCH`.
 
 ## The Forge runtime is not ready
 
@@ -202,7 +195,7 @@ action differs for each:
 
 | State | Meaning | What to do |
 | --- | --- | --- |
-| `unconfigured` | No worker jar configured | Expected in Phase 1. Set `PROXIC_FORGE_WORKER_JAR`. |
+| `unconfigured` | No worker jar configured | Set `PROXIC_FORGE_WORKER_JAR`. |
 | `missing` | Configured, file not there | Build it: `cd forge-worker && mvn package`. Check the path. |
 | `unreachable` | Started and never spoke, or died first | Run it by hand (below) and read stderr. |
 | `incompatible` | Answered with the wrong commit or protocol | You are running a jar built against a different Forge. Rebuild. |
@@ -216,10 +209,10 @@ probes once at start-up (`ForgeWorker.probe`, `HealthChecks`).
 Readiness and Server and Checks carry only the state's word, never a
 detail; the server log adds the reason on its `WORKER_PROBE_FAILED`
 warning (for `incompatible` the two commits, for `resources-missing`
-what is missing), with the last of the worker's stderr (spec 0241).
+what is missing), with the last of the worker's stderr.
 Or run the worker directly — it is a normal program and will tell you
-what it thinks (with a Java 25 `java`: the worker is Java 25 bytecode
-since spec 0130 step 3b, and an older Java stops it at once with
+what it thinks (with a Java 25 `java`: the worker is Java 25 bytecode,
+and an older Java stops it at once with
 `UnsupportedClassVersionError`):
 
 ```bash
@@ -247,7 +240,7 @@ send you debugging the wrong machine.
 commits; readiness shows only the word).
 
 The server compares the worker's reported commit against
-`forge-pin.properties` and refuses a mismatch (§1.61). A jar built
+`forge-pin.properties` and refuses a mismatch. A jar built
 months ago against another checkout is otherwise indistinguishable
 from a current one, and would quietly become the production build.
 
@@ -277,9 +270,16 @@ not empty
 `initdb` will not touch a non-empty data directory — correctly, since
 the alternative is destroying a database it does not recognise.
 
-On Unraid this happens with a directory you believe is empty.
-Something in the compose tooling writes `name` and `project_name`
-files into appdata subdirectories, and two 8-byte files are enough.
+With today's PostgreSQL 18 the folder is mounted at `/var/lib/postgresql`
+and `initdb` makes its own subfolder in it, `18/docker`, so files at the top
+of `v2/postgres` do not stop it. This message then means `18/docker` itself
+holds something that is not a whole database.
+
+With an older PostgreSQL, whose database sits at the top of the mount,
+Unraid's compose tooling is the usual cause: it writes small `name` and
+`project_name` files into appdata subdirectories. Give the database a
+dedicated subdirectory rather than clearing them, because whatever wrote
+them will write them again.
 
 **Look before deleting.** If the directory holds `PG_VERSION`,
 `base/`, `global/` or `pg_wal/`, that is a real database — possibly
@@ -288,14 +288,6 @@ another deployment's — and clearing it is unrecoverable.
 ```bash
 ls -la /mnt/user/appdata/proxic_arena/v2/postgres
 ```
-
-If it holds only those two metadata files, use a dedicated
-subdirectory rather than clearing them, because whatever wrote them
-will write them again.
-
-Since PostgreSQL 18 (spec 0130 step 10) the folder is mounted at
-`/var/lib/postgresql` and `initdb` makes its own subfolder in it,
-`18/docker`, so files at the top of `v2/postgres` no longer stop it.
 
 ## PostgreSQL 18 will not start: "Error: in 18+, these Docker images are configured to store database data in a format..."
 
@@ -314,7 +306,7 @@ waits for a healthy database, so the site is down.
 
 Cause: the compose files were updated to 18 (a `git pull`) without the
 upgrade steps. Before refusing, the image made one empty folder,
-`18/docker`, inside the 16 folder (seen in the rehearsal); after
+`18/docker`, inside the 16 folder; after
 `docker compose down`, `rmdir` it (`v2/postgres/18/docker`, then
 `v2/postgres/18`) so the 16 folder is as it was. Either do them now, from the start
 (`docs/operations/POSTGRES_18_UPGRADE.md`: back up, move the 16 folder
@@ -332,22 +324,15 @@ test accounts (`ci/run/local-stack-b.sh` for stack B) is quicker.
 Symptom: `docker compose -f docker-compose.dev.yml up` succeeds, and
 the production server immediately reports `database: unreachable`.
 
-Compose derives its project name from the DIRECTORY, so both files
-shared one project, and both define a service called `postgres`.
-Starting the development stack therefore **replaced** the production
-`postgres` container rather than creating a second one.
+The two share one Compose project name. Both files define a service called
+`postgres`, so starting one **replaces** the other's container. Each file
+sets its own `name:` (`proxic-arena` and `proxic-arena-dev`) so they run
+side by side: keep those lines, and do not override them with `-p`. Without
+a `name:`, Compose takes the project name from the directory, the same for
+both.
 
-Fixed by giving each file an explicit `name:` — `proxic-arena` and
-`proxic-arena-dev`. They now run side by side.
-
-No data was lost when this happened: the volumes were always
-distinct (`postgres-data` vs `postgres-dev-data`), so only the
-containers collided. If you are on an older checkout, remove the
-stale project first:
-
-```bash
-docker compose -p proxic_arena down
-```
+No data is lost: the volumes are distinct (`postgres-data` and
+`postgres-dev-data`), so only the containers collide.
 
 **After this, force-recreate the server if its port looks
 unpublished** (`docker ps` shows `8080/tcp` rather than
@@ -361,8 +346,7 @@ docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --force-r
 
 ## Nothing is listening on 8080
 
-`docker compose up` with the base file alone publishes no host port
-(§1.51). Live on Unraid, the setup script's `COMPOSE_FILE` adds
+`docker compose up` with the base file alone publishes no host port. Live on Unraid, the setup script's `COMPOSE_FILE` adds
 `docker-compose.unraid.yml`, which publishes host port 8765, and the
 Cloudflare tunnel runs as its own container outside the stack reaching
 that port. To drive it locally, add the override:
@@ -393,8 +377,8 @@ settings are kept there, never in this repository.
 ## proxic.barnflix.net does not reach Arena Server
 
 - On the live host the tunnel's `cloudflared` runs **outside** this
-  stack and reaches the server on the host's port 8765 (PHASE 1
-  AMENDMENT 2, `docker-compose.unraid.yml`). The tunnel's public
+  stack and reaches the server on the host's port 8765
+  (`docker-compose.unraid.yml`). The tunnel's public
   hostname must point there.
 - `docker compose ps` — the server must be `healthy`, not merely
   `Up`.
@@ -414,7 +398,7 @@ upgrade never happened.
 
 ## A player says the page refused something
 
-Every error reply has the same shape (spec 0229, `ErrorReplies.kt`):
+Every error reply has the same shape (`ErrorReplies.kt`):
 `errorCode` (what the page branches on), `detail` (the sentence the
 player read) and `requestId`, which is the request's id in the server
 log. Ask for the words, or read the reply in the browser's Network tab,
@@ -431,5 +415,4 @@ error code (`warnCoded`/`errorCoded` in `LogContext.kt`). So
 `grep "err=EMAIL_NOT_SENT"` finds every email that did not go, and
 `grep "match=<game id>"` everything about one game. A 404 always reaches
 the page as `NOT_FOUND` "That page doesn't exist.", whatever the route
-said (carry-forward C2: a missing thing and one you may not see are the
-same answer).
+said: a missing thing and one you may not see are the same answer.

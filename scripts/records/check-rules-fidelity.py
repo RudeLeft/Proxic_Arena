@@ -7,8 +7,9 @@
 The Comprehensive Rules are the yardstick for every battlefield change (ARCH-007).
 This gate holds the two registers in docs/register/ to their form:
 
-  1. Every spec in docs/features/ numbered 0169 or later (0181b included) has a
-     row in RULES_FIDELITY.md's "Every spec" table whose "Rules touched" cell
+  1. Every spec that stands in docs/features/, numbered 0169 or later, has a
+     row (the older specs are gone and their rows stay; none standing is no fault)
+     in RULES_FIDELITY.md's "Every spec" table whose "Rules touched" cell
      names at least one CR rule number, says "presentation only", or says
      "see the careful rows" for a spec with a row in the careful table that
      names one.
@@ -335,8 +336,6 @@ def check(fidelity, discrepancies, specs, index_text):
     faults = []
     if not known:
         return [f"{INDEX}: empty"]
-    if not specs:
-        return [f"{FEATURES}: no spec found: nothing was checked"]
     if version and version not in fidelity:
         faults.append(f"RULES_FIDELITY.md: its rules version is not the index's ({version}); regenerate one or the other")
     if version and version not in discrepancies:
@@ -515,7 +514,7 @@ def main():
         print(
             f"\ncheck-rules-fidelity: {len(faults)} fault(s). Every spec from 0169 names the Comprehensive Rules"
             " it touches in docs/register/RULES_FIDELITY.md, and every rules discrepancy is recorded"
-            " in full (AGENTS ARCH-007, spec 0209)."
+            " in full (AGENTS ARCH-007)."
         )
         return 1
     print(f"check-rules-fidelity: {len(specs_on_disk(root))} specs from 0169 have rows; every cited rule exists; every RD entry is complete")

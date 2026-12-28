@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 
-// Spec 0091 -- the casting card steps aside while a card under it is spent,
-// sacrificed or tapped to pay, then comes back (F-0091-A..D). Spec 0110: it
-// waits at the stack's next slot now (castingStackBox), so what it covers is
-// the right-hand end of the rows: each board puts a dozen other permanents
-// first, so the cards that act are drawn there. The real game
-// screen, its socket replaced: the test hands it the server's messages, so
-// the board, its layout and the casting card are the game's own.
+// The casting card steps aside while a card under it is spent, sacrificed or
+// tapped to pay, then comes back. It waits at the stack's next slot
+// (castingStackBox), so what it covers is the right-hand end of the rows: each
+// board puts a dozen other permanents first, so the cards that act are drawn
+// there. The real game screen, its socket replaced: the test hands it the
+// server's messages, so the board, its layout and the casting card are the
+// game's own.
 
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -103,7 +103,7 @@ beforeEach(() => {
     animations.push({ element: this, frames, options: options as KeyframeAnimationOptions, anim });
     return anim as unknown as Animation;
   };
-  // A click's hurry (A-00) asks the board for its running animations.
+  // A click's hurry asks the board for its running animations.
   Element.prototype.getAnimations = function (this: Element) {
     return animations
       .filter((a) => this.contains(a.element))
@@ -371,7 +371,7 @@ describe("three Treasures under the casting card pay for Hill Giant", () => {
     // The card's own place never changes: still the stack's next slot, under the movement.
     expectNearPx(styleBox(card), { x: place.x, y: place.y });
     // Held until the fold is done (its pile's peel, the fold and the move,
-    // at the table's pace: spec 0106), then 0.25 s later back.
+    // at the table's pace), then 0.25 s later back.
     const backAt = Number(first!.frames[2]!.offset) * total;
     expect(backAt).toBeGreaterThanOrEqual(
       ASIDE_MS + PEEL_MS + SPENT_FOLD_MS + MOVE_MS + BACK_AFTER_MS,
@@ -500,7 +500,7 @@ describe("Village Rites' covered Bears; Llanowar Elves under it tapping", () => 
     expect(start.dy).toBeCloseTo(away.dy, 0);
     // Into the stack slot beside it, a straight settle (no arc).
     expect(fly.frames.length).toBe(2);
-    // (E0 0.1) it lands solid (it faded to 0.35 before).
+    // It lands solid, not faded.
     expect(fly.frames.at(-1)!.opacity).toBe(1);
     // The stack card that leaves waits, unseen, until the flight has landed.
     const stackGhost = ghost(c, "stack:1")!;
@@ -643,7 +643,7 @@ describe("reduce motion, and a click", () => {
     expect(castCard(c)!.dataset["stepAside"]).toBe("see-through");
   });
 
-  it("a click hurries the step aside (A-00)", () => {
+  it("a click hurries the step aside", () => {
     const c = open();
     board({
       casting: [giant()],

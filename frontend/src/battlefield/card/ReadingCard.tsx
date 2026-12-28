@@ -36,7 +36,7 @@ export interface Reading {
 }
 
 /**
- * (owner 2026-11-16, A) the reading card: the whole printed
+ * (A) the reading card: the whole printed
  * card at HAND_READ times the card's size, clear of the fan, with the hand
  * card's marks. It can't be clicked or pointed at. Drawn at its real size, not
  * scaled, so the scan is sharp; its marks size off its own height.

@@ -1,5 +1,4 @@
-// Combat damage among two or more blockers, in one tray -- owner
-// 2026-11-01, item 5 (canvas https://claude.ai/artifact/GXixi5Eb5b43KELUTGjn81).
+// Combat damage among two or more blockers, in one tray (the owner's choice).
 //
 // The game asks the attacker's player one point at a time ("Assign damage
 // 1 of 6 from Craw Wurm."). Now one tray shows the attacker's blockers as
@@ -154,7 +153,7 @@ test("two blockers: the damage is one window, dealt by clicking the blockers", a
             if ((await mine.count()) === 0) break;
             await clickNow(mine.first());
             await page.waitForTimeout(300);
-            // W-14: selected, then pointed at the attacker.
+            // Selected, then pointed at the attacker.
             await clickNow(attacker);
             await page.waitForTimeout(900);
           }
@@ -172,9 +171,8 @@ test("two blockers: the damage is one window, dealt by clicking the blockers", a
           );
           const listed = panel.locator(".gs-question li button, .gs-win li button");
           // "Discard a card" at the end of a turn with eight in hand is
-          // answered above (pick, then Discard: spec 0061).
-          // Never the damage tray (read above): it can open between that look
-          // and these clicks.
+          // answered above (pick, then Discard). Never the damage tray (read
+          // above): it can open between that look and these clicks.
           if ((await listed.count()) > 0) await clickUnlessCombat(listed, DAMAGE_KIND);
           else if ((await mana.count()) > 0) await clickUnlessCombat(mana, DAMAGE_KIND);
           else await clickNow(passButton(page));

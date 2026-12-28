@@ -2,14 +2,14 @@
 //
 // With a session hint, a signed-in page's code, its data and the lobby
 // connection start beside "who am I" (`/api/auth/me`) instead of after it,
-// one after another (earlyPages.ts has the chain as it was).
+// one after another.
 //
 // The hint is the CSRF cookie, the one cookie the page can read
 // (AUTHENTICATION.md "Cookies"): the server sets it with the session and
 // clears it at sign-out. It is only a hint. The page still draws nothing
 // until "who am I" answers (AuthContext.tsx `RequireAuth`), so no wrong page
-// flashes. And a stranger gets the sign-in files and nothing else (owner
-// 2026-10-24): one who never signed in has no hint and asks for nothing
+// flashes. And a stranger gets the sign-in files and nothing else (the
+// owner's choice): one who never signed in has no hint and asks for nothing
 // more; one whose session ended elsewhere (the cookie outlives it) is
 // refused each thing -- a 404 for a signed-in file, a 401 for the data,
 // the lobby connection closed with "authentication required" -- and each
@@ -19,8 +19,8 @@
 // - Code: each script is asked with `<link rel="modulepreload">`, each
 //   style with `<link rel="preload" as="style">` -- the browser's own
 //   preloads, which the lazy import in routes.tsx and Vite's style link then
-//   use, one download each. Chosen by measuring each way in both engines
-//   (RUN, 2026-11-22; PHASE_11 "As built: P11-E5"): a `fetch()` into the
+//   use, one download each. Chosen by measuring each way in both engines:
+// a `fetch()` into the
 //   cache is downloaded twice by WebKit and fetched again on its reloads; a
 //   failed `preload as=script` is remembered by Chromium and a failed
 //   `preload as=style` by WebKit, so after signing in the shell would never
@@ -34,12 +34,12 @@
 // - The lobby connection's messages are kept until the shell takes it
 //   (lobbySocket.ts `takeEarlySocket`), then replayed to it in order, so nothing said
 //   before the shell's code arrived is lost.
-// - Spec 0122: on /game and /watch/<room> the game's own
+// - On /game and /watch/<room> the game's own
 //   connection starts here too, at an address where the server says which
 //   game (`/ws/matches/current`, `/ws/matches/watch/<room>`). Its events are
 //   kept with the times they arrived, handed to the game screen once
 //   (gameSocket.ts `takeEarlyGame`), and applied only once its hello names the page's game;
-//   otherwise the page opens its own connection, as before.
+//   otherwise the page opens its own connection.
 
 import { csrfToken, type AuthUser } from "../account/auth";
 import { earlyPageFor } from "./earlyPages";

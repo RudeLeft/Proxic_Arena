@@ -82,7 +82,7 @@ export interface PaidMana {
   /**
    * "card:12" (tapped, or convoked), "pool" (mana already made), "life"
    * (Phyrexian), or "unseen": a card now in a hand or a library this viewer
-   * can't see, whose id the game no longer sends (2026-11-08).
+   * can't see, whose id the game no longer sends.
    */
   from: string;
 }
@@ -340,7 +340,7 @@ export interface SnapshotCard {
   table?: string | undefined;
 }
 
-/** Specs 0103 (item 5) and 0252 -- what a player did this turn (no mana spent: Decided 3). */
+/** What a player did this turn (the mana spent is left out on purpose). */
 export interface ThisTurn {
   spells: number;
   /** How many cards; never which. */
@@ -537,7 +537,7 @@ export interface SnapshotReveal {
    * The owner's choice: the open reports older than the ones
    * sent, oldest first, each named by its card: the column's footer "Earlier:
    * Ponder and Opt, in the play log". The page adds the ones it does not
-   * show itself. Was spec 0172's count, "N earlier".
+   * show itself.
    */
   earlierCards?: string[];
 }
@@ -747,9 +747,9 @@ export interface Snapshot {
   players: SnapshotPlayer[];
   /**
    * What Forge TOLD this viewer, oldest first. Always
-   * empty now (the grey "GAME" notices are gone; their last line, the ante
-   * cards, is a report window), still sent by the worker; no history list
-   * since 2026-12-07 (spec 0124's trigger). Nothing on the page reads it.
+   * empty now, still sent by the worker (the last of these lines, the ante
+   * cards, is a report window); not a history list (history.ts), but an
+   * ordinary field. Nothing on the page reads it.
    */
   notices: string[];
   /**
@@ -899,7 +899,7 @@ export interface SnapshotMove {
   /**
    * "card:N"; absent when this viewer can't see where the card is now (the
    * other player's hand, any library): the game never sends an id for a card
-   * in a zone hidden from the viewer (2026-11-08). The page pairs such a move
+   * in a zone hidden from the viewer. The page pairs such a move
    * with the card gone from the board it drew before (fromSnapshot).
    */
   card: string | null;

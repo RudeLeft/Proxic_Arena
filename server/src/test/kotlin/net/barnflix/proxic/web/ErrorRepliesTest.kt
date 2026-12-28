@@ -25,7 +25,7 @@ import kotlin.test.assertTrue
  * production code does, not a copy of it). Each was bite-checked: an
  * `ErrorResponse(` written in a route, a second sentence for
  * `DECK_NOT_FOUND`, a "No such deck." and a bare `log.warn(` each turn its
- * test red (docs/features/0229-server-error-replies.md).
+ * test red.
  */
 class ErrorRepliesTest {
     private val sources: List<Pair<String, String>> =

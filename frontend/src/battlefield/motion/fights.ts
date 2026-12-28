@@ -1,5 +1,4 @@
-// Combat damage, one fight at a time (owner 2026-11-06,
-// PHASE_10_ANIMATION_LOCKED.md Amendment 15, "B2 · Claw slash").
+// Combat damage, one fight at a time, with claw slashes (the owner's choice).
 //
 // Pure, like layout() and motion.ts: from what the game says a combat
 // damage step dealt (the damage wave's `fights`, `hits` and `gains`) and
@@ -16,7 +15,7 @@
 // flash on it, sparks, a small shake, and knocks it back; the numbers slash
 // in. An unblocked attacker lunges at the player's plate; a trampler, past
 // its blockers, drives on to the plate. They step back;
-// after a beat the dead shatter (A-04) and the next fight begins.
+// after a beat the dead shatter and the next fight begins.
 
 import type { Box } from "../board/layoutTypes";
 import type { Point } from "./motion";

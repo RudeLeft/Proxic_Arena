@@ -6,41 +6,43 @@ The page's dial and split tray build on what the worker sends with each
 question; these games read it off the protocol and check the board after:
 
   x        Fireball (waits on the stack; its entry says the X
-           paid to both seats, and no per-target share): arrange.number.values is each option's number, in
+           paid to both seats, and no per-target share):
+           arrange.number.values is each option's number, in
            order; canMake is sent; each option costs "{X}{R}" with X
            filled in; an option is unpayable exactly when its cost is more
-           than canMake. The X answered is the X then owed, and (from the retired check-x-announcement.py) the X Bob then loses,
-           on both seats' boards: one target, so the even split is all of it.
-           kicker   Everflowing Chalice: multikicker {2} -- values, keyword
-  "Multikicker", each "{2}", costs {0}, {2}, {4}...; kicked once,
+           than canMake. The X answered is the X then owed, and the X Bob
+           then loses, on both seats' boards: one target, so the even
+           split is all of it.
+  kicker   Everflowing Chalice: multikicker {2} -- values, keyword
+           "Multikicker", each "{2}", costs {0}, {2}, {4}...; kicked once,
            one charge counter.
-           split    Arc Lightning at Bob and a Gray Ogre (each stack
-  target carries its share, for both seats): no share is asked until
+  split    Arc Lightning at Bob and a Gray Ogre (each stack
+           target carries its share, for both seats): no share is asked until
            both targets are chosen (the targets first, rule 601.2d); then
            one question, its arrange.divide the whole split (3 damage, the
            two targets in order, the Ogre needing 2, values [1, 2]); 1 to
            Bob -- Bob loses 1, the Ogre dies.
-           targets  Arc Lightning, each target question
-  carries arrange.targets -- chosen (in order), enough, more,
+  targets  Arc Lightning: each target question
+           carries arrange.targets -- chosen (in order), enough, more,
            cancel -- with the cancel answer as the last option; its words
            name the card, never "CARDNAME". With Bob and an Ogre chosen,
            cancel backs out (Arc Lightning back in hand, Bob's life and
            the lands untouched); cast again, a pass after Bob is "no
            more": Bob takes all 3.
-           gempalm  spec 0058, item 3: with three Goblins out, Gempalm Incinerator's
-  cycle option says "... draw a card, then deal 3 damage to a
+  gempalm  with three Goblins out, Gempalm Incinerator's
+           cycle option says "... draw a card, then deal 3 damage to a
            creature (3 Goblins)", its target window "Gempalm Incinerator
            may deal 3 damage to target creature (3 Goblins on the
            battlefield)."; the Ogre dies.
-           energy   Harnessed Lightning: chooseNumber names its card (about) and
-  carries the card's sentence ("... deals that much damage ...");
+  energy   Harnessed Lightning: chooseNumber names its card (about) and
+           carries the card's sentence ("... deals that much damage ...");
            pay all 3 -- the Ogre dies.
-           thisturn spec 0103, item 5: Alice cracks Evolving Wilds (a permanent of
-  hers left), casts Opt, Lightning Bolt at Bob and Healing Salve on
+  thisturn Alice cracks Evolving Wilds (a permanent of
+           hers left), casts Opt, Lightning Bolt at Bob and Healing Salve on
            herself: every player entry of hers, in BOTH seats' boards, says
            thisTurn 3 spells, 2 drawn, a land played, 3 life gained, a
            permanent left, a crime -- Forge's numbers, no mana spent
-           (Decided 3) -- and Bob's only his 3 life lost; at Bob's turn hers
+           -- and Bob's only his 3 life lost; at Bob's turn hers
            are back to nothing.
 
 Each scenario that never reaches its moment is played once
@@ -195,7 +197,7 @@ def fireball():
     if st["chosen"].get("cost") != st["owing"]:
         problems.append(f"the X chosen costs {st['chosen'].get('cost')}, but {st['owing']} was owed")
     # The stack entry says the X paid, to both seats;
-    # Fireball's even split has no per-target share (Decided 2).
+    # Fireball's even split has no per-target share.
     x = int(st["chosen"]["actionId"][7:])
     seen = st.get("seen") or {}
     if set(seen) != {1, 2} or any(e.get("x") != x for e in seen.values()):

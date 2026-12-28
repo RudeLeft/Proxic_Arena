@@ -1,13 +1,13 @@
-"""The opening hand and mulligans show the other
-player card backs only, over whole games.
+"""The opening hand and mulligans show the other player
+card backs only, over whole games.
 
     python -I scripts/traces/check-hidden-mulligans.py <trace.jsonl>...
     python -I scripts/traces/check-hidden-mulligans.py --self-test
 
 Before the first turn each player is dealt seven, may sweep them back into
 the library and be dealt seven again, and puts cards on the bottom. The page
-deals, sweeps and puts back the other player's cards as backs
-, from the round's moves. Reads worker protocol traces (every
+deals, sweeps and puts back the other player's cards as backs,
+from the round's moves. Reads worker protocol traces (every
 Mechanics Lab scenario script writes one when given a trace path, as
 CI gives it) and holds, for every board sent before the
 first turn, from BOTH seats (HID-003):
@@ -24,7 +24,7 @@ first turn, from BOTH seats (HID-003):
               the one exception to both: a card Forge itself revealed to
               this seat as it was drawn -- a deal drawn with the top of the
               library revealed (Future Sight dealt onto the battlefield by
-              the Lab, spec 0195; Forge's Player.doDraw reveals each drawn
+              the Lab; Forge's Player.doDraw reveals each drawn
               card another player could look at). It may be in otherHands
               only with `seen` (Forge's reveal, SeenHands) AND named by a
               `reveal` report BY that hand's owner that this seat was sent,

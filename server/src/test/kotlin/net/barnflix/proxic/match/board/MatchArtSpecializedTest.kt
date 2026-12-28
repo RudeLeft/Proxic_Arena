@@ -12,15 +12,15 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * The owner's choice (Arena's half): a specialized card wears
- * its own picture when the deck brought it. The Deck Builder sends a
- * Specialize card's five faces as pictures no deck line names
- * (`real_cards/Skanos, White Dragon Vassal [HBG].webp`), which the import keeps
- * by the face's name, lowercase (`deck_face_art`, PHASE_07 §7.59, as a back
- * face). Arena needs no change: the table and the report window look a card
- * up by its printing (filed under the FRONT face's name, so it never matches a
- * specialized face), then its name, then `face:<name>`; a face the deck did
- * not bring has no picture, never the front's.
+ * The owner's choice (Arena's half): a specialized card wears its own picture
+ * when the deck brought it. The Deck Builder sends a Specialize card's five
+ * faces as pictures no deck line names (`real_cards/Skanos, White Dragon Vassal
+ * [HBG].webp`), which the import keeps by the face's name, lowercase
+ * (`deck_face_art`, as a back face). Arena needs no change: the table and the
+ * report window look a card up by its printing (filed under the FRONT face's
+ * name, so it never matches a specialized face), then its name, then
+ * `face:<name>`; a face the deck did not bring has no picture, never the
+ * front's.
  */
 class MatchArtSpecializedTest {
     private val alice = 1

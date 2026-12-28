@@ -45,12 +45,12 @@ public final class DamageSplits {
      * widget would be, and it needs no new protocol shape, and
      * every answer is final on its own.
      *
-     * Spec 0107 (owner Q5b, 2026-11-19) is the one exception: a
+     * There is one exception (the owner's choice): a
      * trampler's split is made for its player (lethal to each
      * blocker, the rest to the defender) unless they changed it
      * with "Change split" at declare blockers; the button is there
      * whenever trample can carry damage over, so the choice stays
-     * theirs. Every other split is asked as before.
+     * theirs. Every other split is asked.
      */
     public java.util.Map<Card, Integer> assignCombatDamage(
             Card attacker,
@@ -202,8 +202,8 @@ public final class DamageSplits {
     /**
      * What [attacker]'s damage is split among, as Forge will
      * hand it over at damage: its blockers, then the planeswalker it
-     * tramples over (spec 0107's split covered the blockers only, so a plan
-     * made at declare blockers never fit and the player was asked again).
+     * tramples over. (With the blockers only, a plan made at declare
+     * blockers would never fit, and the player would be asked again.)
      */
     static forge.game.card.CardCollection damageOrder(Card attacker, Combat combat) {
         forge.game.card.CardCollection order = new forge.game.card.CardCollection(combat.getBlockers(attacker));
@@ -269,9 +269,9 @@ public final class DamageSplits {
      * own turn, at declare blockers, each of its attackers with trample that
      * is blocked and whose damage beats its blockers' total lethal (it can
      * trample over). Only the public board: trample, the blocks, power and
-     * damage marked -- never a hand (Risks 2).
+     * damage marked -- never a hand.
      *
-     * (owner 2026-12-07, "Add the choice") a trampler over
+     * The owner's choice: a trampler over
      * planeswalkers attacking a planeswalker too, blocked or NOT: blocked,
      * when its damage beats its blockers' total lethal (some can go past
      * them, to the walker or beyond); unblocked, when it beats the walker's
@@ -355,7 +355,7 @@ public final class DamageSplits {
     }
 
     /**
-     * (Q5c A) trample was possible and the extra was kept on
+     * Trample was possible and the extra was kept on
      * the blockers (only by a split the player made, never the usual
      * one): the defending player's report (ActionReports, TRAMPLE_KEPT).
      */

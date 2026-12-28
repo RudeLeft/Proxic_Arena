@@ -1,4 +1,4 @@
-// One look for every game window (owner 2026-10-30).
+// One look for every game window.
 //
 // Quick questions are a BUBBLE beside the card asking (on the stack, on the
 // board, in the hand), pointing at it; big ones with many cards are a TRAY
@@ -71,9 +71,9 @@ const watchPeek = (watcher: () => void) => {
 };
 
 /**
- * Phase 9 second audit -- what every question window shows,
- * whichever window it is: the game's refusal of the last answer (W-23:
- * "refusals stay inside their question window") and, under Mindslaver,
+ * What every question window shows,
+ * whichever window it is: the game's refusal of the last answer (it
+ * stays inside its question window) and, under Mindslaver,
  * that the answer is for another seat. Given once, by the game screen,
  * around the window; the frame (Bubble, Tray, the opening hand) draws it,
  * so a window built later can't leave it out.
@@ -109,7 +109,7 @@ export function usePeek(active: boolean): boolean {
     () => false,
   );
   // The owner's choice: Space's owners in order: typing in the chat,
-  // spec 0035's countdown ("resolve now"), then Peek (keys.ts decides).
+  // a countdown ("resolve now"), then Peek (keys.ts decides).
   useKeyOwner("Space", SPACE_ORDER.peek, active, () => setPeeking(true));
   useEffect(() => {
     if (!active) return undefined;
@@ -326,7 +326,7 @@ const SIDED: Partial<Record<Frame, string>> = { bubble: "gs-bubble-" };
  */
 export type Holds = "window" | "closeUp" | "none";
 
-/** A window placed by Decision 35's order (pointing.ts), at its measured height. */
+/** A window placed by the one order for windows (pointing.ts), at its measured height. */
 interface Placement {
   anchor: Anchor;
   geometry: Geometry;
@@ -678,7 +678,7 @@ export function trayNotch(card: Rect, top: number, height: number): number | nul
 }
 
 /**
- * Amendment 22's lift: how far above the table's bottom a tray must sit to
+ * A tray's lift: how far above the table's bottom it must sit to
  * clear the corner buttons (`dock`), or null when it doesn't reach under
  * them. Sideways only: lifted, it no longer overlaps upwards, and must stay
  * lifted.
@@ -736,7 +736,7 @@ export function Tray({
    */
   beside?: TrayBeside | null;
   /**
-   * Spec 0264 item 5b -- what the act button's line is made from, when not the
+   * What the act button's line is made from, when not the
    * title: another player's hand shown for a discard says the game's question
    * ("Discard a card from Pat's hand."), not "Look at Pat's hand".
    */
@@ -745,7 +745,7 @@ export function Tray({
   onClose?: () => void;
 }) {
   useAskedTitle(asked ?? title);
-  // As wide as its cards need (owner 2026-10-30: no dead space), centred
+  // As wide as its cards need (no dead space), centred
   // on the table, never wider than the room left of the stack.
   const centre = geometry.play.x + geometry.play.w * 0.45;
   const maxWidth = geometry.play.w * (wide ? 0.88 : 0.82);
@@ -797,7 +797,7 @@ export function Tray({
       rootRef={self}
       className={by ? "gs-tray-beside" : undefined}
       pointer={by && notch !== null ? "" : undefined}
-      // Spec 0264 item 5a (A-06) -- a tray that closes (List choices) closes on
+      // A tray that closes (List choices) closes on
       // Escape too, as the pile viewer does; at the action pop-up's place.
       escape={onClose ? { rank: ESCAPE_ORDER.actionPopup, on: onClose } : undefined}
       style={{

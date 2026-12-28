@@ -1,5 +1,4 @@
-// A printing Forge does not have, kept as the player picked it — spec
-// 0024, .
+// A printing Forge does not have, kept as the player picked it.
 //
 // The deck is sixty Mountains in "ZZZ 1", a printing no Forge has. The
 // server-level tests prove import keeps it and the room's check passes;
@@ -46,7 +45,7 @@ test("a printing Forge does not have plays, wearing the deck's own picture", asy
   await clearEverything(guest);
 
   try {
-    // Refused at import before spec 0024; the room's check refused it too.
+    // Neither the import nor the room's check may refuse it.
     const deckName = await sharedDeck(host, guest, ownPrinting);
     // luck: an all-Mountain deck: any land played is a Mountain, by either seat
     await startAMatch(host, guest, deckName, { settle: false });

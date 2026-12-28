@@ -67,7 +67,7 @@ export function ordinalWord(n: number): string {
 
 /**
  * A place in figures, for a standing ("1st", "2nd", "3rd", "11th", "23rd"):
- * spec 0145 (7), Account's place in a ring, beside the Hall's "#1".
+ * Account's place in a ring, beside the Hall's "#1".
  */
 export function ordinalNumber(n: number): string {
   const tens = Math.abs(n) % 100;

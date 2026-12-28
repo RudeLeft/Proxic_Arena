@@ -174,10 +174,9 @@ export function CastingFlight({
     const oy = fromOffset?.dy ?? 0;
     const timer = window.setTimeout(() => {
       // Already resolved before this viewer saw it on the stack (and not on
-      // the battlefield): spec 0216 (the owner's choice) -- shown face up all
-      // the same, then it glides, solid, onto its owner's graveyard (or
-      // exile) tile; with none to go to, it is gone at once (it used to fade
-      // where it stood).
+      // the battlefield): shown face up all the same (the owner's choice), then
+      // it glides, solid, onto its owner's graveyard (or exile) tile; with none
+      // to go to, it is gone at once.
       const there = toRef.current ?? goneRef.current;
       if (!there) {
         onDone();

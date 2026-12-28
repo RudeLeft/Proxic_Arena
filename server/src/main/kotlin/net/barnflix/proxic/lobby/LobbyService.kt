@@ -167,10 +167,10 @@ class LobbyService(
      * The lobby's timers (an invitation's offline grace, [departed]),
      * cancelled when the server stops, before the database closes
      * (DatabaseRoutes.kt). A timer that fails (its database gone mid-query)
-     * is logged here rather than left to the thread's default handler.
-     * Found at spec 0130 step 4: a grace timer outliving its server read
-     * the closed pool, and Ktor 3's test host reports any such uncaught
-     * failure as a later test's.
+     * is logged here rather than left to the thread's default handler. A
+     * grace timer that outlived its server would read the closed pool, and
+     * Ktor 3's test host reports any such uncaught failure as a later
+     * test's.
      */
     val timers: Job = SupervisorJob()
     private val scope =
@@ -204,7 +204,7 @@ class LobbyService(
 
     init {
         // A name or avatar changed, or an administrator created, disabled
-        // or enabled an account: the Players list, and the Hall (spec 0011
+        // or enabled an account: the Players list, and the Hall (which
         // leaves disabled accounts out), change for everybody.
         accountChanges?.onChange(standingsDesk::accountsChanged)
         // Renamed by an administrator while here:
@@ -223,10 +223,9 @@ class LobbyService(
     }
 
     /**
-     * The room list, to everybody, whenever any room
-     * changes (and, spec 0016, whenever a seat is held or freed). The
-     * same list for every viewer: it carries seats and never decks
-     * (RoomDirectory), so there is nothing to tailor.
+     * The room list, to everybody, whenever any room changes (and whenever
+     * a seat is held or freed). The same list for every viewer: it carries
+     * seats and never decks (RoomDirectory), so there is nothing to tailor.
      */
     private val publishRooms: suspend () -> Unit = {
         hub.broadcast(listed())
@@ -236,19 +235,18 @@ class LobbyService(
 
     // --- RoomAnnouncer: what the HTTP routes cannot say themselves ----
     //
-    // §5.76 and §5.81 both describe people OTHER than the caller
-    // learning that a room changed. An HTTP response reaches one
-    // client; this reaches the rest of them.
+    // People OTHER than the caller must learn that a room changed. An HTTP
+    // response reaches one client; this reaches the rest of them.
 
     override suspend fun roomChanged(room: Room) {
-        // A room that just filled is no longer inviting anybody
-        // : leaving its invitations live would let somebody
+        // A room that just filled is no longer inviting anybody:
+        // leaving its invitations live would let somebody
         // accept into a room with no seat, and be refused for a
         // reason they could not have known about.
         if (room.isFull()) desk.endAll(invitations.forgetRoom(room.roomId), InvitationEnd.SEAT_FILLED)
         // One message PER MEMBER, not one message to all of them:
-        // §5.47 and §5.140 make the room a personalized snapshot,
-        // so each player's copy names only their own deck.
+        // The room is a personalized snapshot: each player's copy names
+        // only their own deck.
         for (member in room.members) hub.sendTo(member.userId, roomMessage(rooms.views.of(room, member.userId)))
         publishRooms()
     }
@@ -428,7 +426,7 @@ class LobbyService(
         val nowAway = hub.entryFor(user.userId)?.awaySince
         if (!last && wasAway == null && nowAway != null) hub.broadcast(awayMessage(user.userId, nowAway))
         if (last) {
-            // D2 — an invitation waiting for somebody who has gone
+            // An invitation waiting for somebody who has gone
             // is not waiting for anything. "gone" means
             // gone for [offlineGrace], so a reload does not end one.
             goneSince[user.userId] =
@@ -452,12 +450,9 @@ class LobbyService(
     /**
      * Housekeeping, on the room sweep's timer.
      *
-     * `ChatLimiter.evictIdle` said in its own comment that it was
-     * "called by the same sweep as session cleanup", and nothing
-     * called it at all — the §5.228 audit's third instance of code
-     * that exists, is tested and is wired to nothing (AGENTS
-     * TEST-010). The leak was small, one map entry per user who
-     * ever spoke, and small is not the same as fixed.
+     * `ChatLimiter.evictIdle` is called here: left uncalled it leaks one
+     * map entry per user who ever spoke, and small is not the same as fixed
+     * (AGENTS TEST-010).
      */
     fun sweep() {
         chat.evictIdle()

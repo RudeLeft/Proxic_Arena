@@ -1,13 +1,13 @@
-"""Declining a mana ability is a choice, not a crash. §6.189 regression.
+"""Declining a mana ability is a choice, not a crash.
 
     python -I scripts/lab/check-mana-choice.py <worker.jar> <res-root> [trace.jsonl]
 
-Found by the P6-AO check: a player paying with a land that has two
+A player paying with a land that has two
 mana abilities is asked which one. Passing there -- "never mind, not
 this land" -- returned to the payment, which is right. But the loop
-guard of §6.189 counted each pass as the payment "making no progress"
+guard once counted each pass as the payment "making no progress"
 and ENDED THE MATCH after eight. The guard exists for automation that
-spins without a person (Phase 0A measured 679,963 identical attempts);
+spins without a person (679,963 identical attempts were measured);
 a person declining is waited for every time and is not that.
 
 Shivan Reef ("{T}: Add {C}." and "{T}: Add {U} or {R}.") pays the {1}

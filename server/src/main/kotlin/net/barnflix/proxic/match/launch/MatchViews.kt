@@ -16,10 +16,9 @@ data class MatchParticipantView(
     val seatNumber: Int,
     val displayName: String,
     /**
-     * §5.47's rule, carried into the match: your own deck by name,
-     * everybody else's as a fact. The lobby settled this and a
-     * match is not a reason to unsettle it — if anything the stakes
-     * are higher, because this is the moment somebody would most
+     * Your own deck by name, everybody else's as a fact. The lobby settled
+     * this and a match is not a reason to unsettle it — if anything the
+     * stakes are higher, because this is the moment somebody would most
      * like to know what they are about to face.
      */
     val deckName: String? = null,
@@ -32,7 +31,7 @@ data class MatchView(
     val status: String,
     val presetId: String,
     val participants: List<MatchParticipantView>,
-    /** Why it stopped, when it failed: spec 0056's SERVER_RESTARTED is said as the update. */
+    /** Why it stopped, when it failed: SERVER_RESTARTED is said as the update. */
     val failureCode: String? = null,
 )
 

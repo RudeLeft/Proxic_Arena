@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
 
-// Spec 0083 -- polish (F-0083-A..G; owner on the canvas gaps-polish-1113:
-// 13 B one hit look, 14 C wash and medallion, 15 A the door swings open,
-// 16 A the "-N" pill, 17 drop / report window, 18 B the squares and the
-// stack lock, leftovers fixed). The real Board, handed one board and then
+// The owner's choices of look: one hit look everywhere, the wash and
+// medallion, the door that swings open, the "-N" pill, drop / report window,
+// the squares and the stack lock. The real Board, handed one board and then
 // the next, as the game screen hands them; fromSnapshot and the page's own
 // parser, from the snapshots the worker sends.
 
@@ -200,7 +199,7 @@ describe("Lightning Bolt: a crack, never the old starburst; combat still slashes
     expect(marks(c, "hitflash").some((m) => m.dataset["of"] === "card:30")).toBe(true);
     // The number still rises.
     expect(c.querySelector('[data-damage-number="card:30"]')!.textContent).toBe("−3");
-    // The card shakes (0077's small shake), added to whatever else it does.
+    // The card shakes (the small shake), added to whatever else it does.
     const shake = calls.find(
       (x) => x.element === faceOf(c, "card:30") && Number(x.options.duration) === SHAKE_MS,
     )!;
@@ -424,7 +423,7 @@ describe("unlocking a Room's second door: only that half opens", () => {
     expect(half("bottom").querySelector(".bf-room-door")).toBeNull();
   });
 
-  it("any other card that changes its name still turns over (A-09)", () => {
+  it("any other card that changes its name still turns over", () => {
     const kn = card("card:40", 1, "Kessig Naturalist");
     const view = render(draw([kn]));
     view.rerender(draw([{ ...kn, name: "Lord of the Ulvenwald" }]));

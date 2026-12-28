@@ -15,10 +15,9 @@
 // A headless page is never hidden by the browser, so "hidden" here is the
 // page told so (`document.hidden`, `visibilityState`, a `visibilitychange`
 // event), as a real hidden tab's code sees it; the browser's own slowing of
-// hidden tabs is not in it. So this lists what OUR code does while
-// hidden, which is what the item asks.
+// hidden tabs is not in it. So this lists what OUR code does while hidden.
 //
-// It also counts the lobby connection's lists (P11-E10's question): every
+// It also counts the lobby connection's lists: every
 // PLAYERS, ROOMS and STANDINGS the page read over the whole session, with
 // their bytes, beside the game's own messages.
 //
@@ -273,7 +272,7 @@ test("session: half an hour in the lobby, then three games, heap and timers", as
       await hiddenFor(`${name} page`, 60);
     }
 
-    // P11-E10's counts: the lobby connection's messages over the session, by type.
+    // The lobby connection's messages over the session, by type.
     const userIn = wire.frames.filter((f) => f.socket === "user" && f.dir === "in");
     const matchIn = wire.frames.filter((f) => f.socket === "match" && f.dir === "in");
     const byType = new Map<string, { n: number; bytes: number }>();

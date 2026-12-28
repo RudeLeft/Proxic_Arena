@@ -1,15 +1,14 @@
 /* The Account page. The Hall's panels and its gold one share two rules here. */
 
-/* --- Account, spec 0138 (canvas 4 of the 2026-12-03 redesign) ------------
+/* --- Account ----------------------------------------------------------------
    Two columns: you on the left (Profile, Your season, Sounds), keeping your
-   account safe on the right (Email, Password, Sign out everywhere). Panels as the other pages' (10 px corners, the soft top);
-   Profile is the gold hero. No filter anywhere here: the picker repeats its
-   132 tiles, and Linux WebKit draws filters in software (spec 0135's Hall).
-   At 1920x1080 the page fits without scrolling (F-0138-B), so its spacing is
-   a little tighter than the canvas's. */
+   account safe on the right (Email, Password, Sign out everywhere). Panels as
+   the other pages' (10 px corners, the soft top); Profile is the gold hero.
+   No filter anywhere here: the picker repeats its 132 tiles, and Linux WebKit
+   draws filters in software. At 1920x1080 the page fits without scrolling, so
+   its spacing is a little tight. */
 
-/* The shared page frame (base.css) places it: 1,400 px wide (it
-   was 1,464 with its own 32 px sides), centred (Amendment 1). */
+/* The shared page frame (base.css) places it: 1,400 px wide, centred. */
 main.pa-main.pa-account {
   padding-bottom: var(--space-12);
 }
@@ -45,13 +44,13 @@ main.pa-main.pa-account {
 .pa-account .pa-panel-head {
   padding: var(--space-12) var(--space-20) var(--space-10);
 }
-/* Explicit: the Phase 1 stylesheet makes every <form> a flex column. */
+/* Explicit: styles.css makes every <form> a flex column. */
 .pa-account-body {
   display: block;
   margin: 0;
   padding: var(--space-12) var(--space-20) var(--space-14);
 }
-/* The Phase 1 stylesheet gives a form's labels a top margin. */
+/* styles.css gives a form's labels a top margin. */
 .pa-account .pa-label {
   margin: 0 0 var(--space-6);
 }
@@ -177,7 +176,7 @@ main.pa-main.pa-account {
 }
 
 /* 3 · Your season: three tiles; their values keep their height while the
-   Hall is read, so nothing moves when it lands (F-0138-C). */
+   Hall is read, so nothing moves when it lands. */
 .pa-season-tiles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -272,8 +271,7 @@ main.pa-main.pa-account {
 /* The Hall's own mini medallions, at the Hall's own
    size (.pa-hp-badges, .pa-hp-chip: 22 px, overlapped by 5, rows 3 px
    apart), every badge shown: one line holds 36, so all 48 take two lines
-   and the page still fits 1920x1080 (F-0138-B, F-0167-A). They were 30 px,
-   6 px apart (17 a line, three lines for 48). Nothing here resizes them. */
+   and the page still fits 1920x1080. Nothing here resizes them. */
 .pa-season-badges .pa-hp-badges {
   min-width: 0;
 }
@@ -307,7 +305,7 @@ main.pa-main.pa-account {
 }
 
 /* The avatar picker: the 132 open on request, in a scrolling
-   box, and are fetched only then (P11-E2). */
+   box, and are fetched only then. */
 .pa-avatar-toggle-mark {
   font-size: var(--pa-size-md);
 }
@@ -333,7 +331,7 @@ main.pa-main.pa-account {
   display: grid;
   place-items: center;
   /* Square, so the round ring hugs the picture instead of stretching
-     into an oval across the grid cell (owner 2026-10-28). */
+     into an oval across the grid cell (the owner's choice). */
   justify-self: center;
   width: calc(var(--pa-picture-l) + 12px);
   height: calc(var(--pa-picture-l) + 12px);

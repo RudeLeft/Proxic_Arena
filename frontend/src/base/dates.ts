@@ -1,5 +1,5 @@
 /**
- * (Phase 12 Decision 101 S3c and S3d) the game's one date and
+ * The game's one date and
  * time style, written by the game itself so every viewer reads the same
  * words whatever language their computer is set to:
  *

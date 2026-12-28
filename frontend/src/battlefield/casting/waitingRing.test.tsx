@@ -1,13 +1,12 @@
 // @vitest-environment jsdom
 
 // The owner's choice: the ring on the waiting
-// player's screen while the other player chooses (the owner's choice) is
-// red, their colour, and absent on a card shown on the stack, which
-// already wears its red outline. The real game screen, its
-// socket replaced, with spec 0112's Lab frames (barterScreen.round.json): on
-// Bob's board (seat 2) at revision 139, Alice's Barter in Blood is
-// "stack:17" (its card "card:5") and her Walking Corpse "card:60" is on the
-// battlefield.
+// player's screen while the other player chooses is red, their colour, and
+// absent on a card shown on the stack, which already wears its red outline. The
+// real game screen, its socket replaced, with a Lab game's frames
+// (barterScreen.round.json): on Bob's board (seat 2) at revision 139, Alice's
+// Barter in Blood is "stack:17" (its card "card:5") and her Walking Corpse
+// "card:60" is on the battlefield.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { withLookTokens } from "../look/lookTokens";
@@ -174,7 +173,7 @@ describe("the waiting line never names their spell shown as its back", () => {
   });
 });
 
-describe("a spectator: spec 0181's rule", () => {
+describe("a spectator: the stack edge's rule", () => {
   const watching = (viewFrom: number) => {
     const s = snap(ROUND.barter.seat2, 139);
     const state: Rec = { ...(s["state"] as Rec), spectator: true, viewFrom };
@@ -223,8 +222,6 @@ describe("what counts as shown on the stack", () => {
   });
 });
 
-// --- Decision 59 ---------------------------------------------------------------------------
-
 describe("the words when a clicked card can't do anything", () => {
   const asked = (unavailable: Record<string, string>) => ({ unavailable }) as never;
   it("their move: wait for your turn; your own: this card can't; the game's reason wins", () => {
@@ -264,8 +261,6 @@ describe("the words when a clicked card can't do anything", () => {
     );
   });
 });
-
-// --- Decision 60 ---------------------------------------------------------------------------
 
 describe("the life shield glows in its own shape and breathes", () => {
   const flat = css.replace(/\r\n/g, "\n").replace(/\/\*[\s\S]*?\*\//g, "");

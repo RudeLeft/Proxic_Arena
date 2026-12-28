@@ -1,4 +1,4 @@
-// Tests only. Spec 0130 step 8c: jsdom 31 has no AnimationEvent, but its
+// Tests only. jsdom 31 has no AnimationEvent, but its
 // element style now knows `WebkitAnimation`. React picks the event it listens
 // for from those two: with no AnimationEvent and a WebkitAnimation style it
 // listens for "webkitAnimationEnd", and an `onAnimationEnd` never hears the

@@ -5,9 +5,9 @@
 // what they say with pictures. On the real game screen (its socket replaced,
 // handed the worker's frames), read as a player sees it (TEST-014).
 //
-// F-0265-5b  a quest counter's badge: its number and a plain counter picture,
+// a quest counter's badge: its number and a plain counter picture,
 //            no word; pointing at it names the kind.
-// F-0265-5c  the opening hand: no words on any card; a card going to the
+// the opening hand: no words on any card; a card going to the
 //            bottom wears the "to the bottom" mark, a card picked to start on
 //            the battlefield the gold tick gem; the window's line asks.
 
@@ -169,7 +169,7 @@ const open = () => render(<GameScreen match={match} me="u-1" onLeave={() => {}} 
 /** A card picture, by its content hash, as the game sends it. */
 const ART = "f0".repeat(32);
 
-describe("F-0265-5b · a rare counter's badge: its number and a picture, no word", () => {
+describe("a rare counter's badge: its number and a picture, no word", () => {
   it("3 quest counters on Young Wolf: the badge shows 3 and a picture; pointing names the kind", () => {
     const c = open();
     send({
@@ -191,7 +191,7 @@ describe("F-0265-5b · a rare counter's badge: its number and a picture, no word
   });
 });
 
-describe("F-0265-5c · the opening hand: no words on a card, a mark for each pick", () => {
+describe("the opening hand: no words on a card, a mark for each pick", () => {
   const hand = ["Leyline of Sanctity", "Grizzly Bears", "Forest"].map((n, i) =>
     card(`card:${30 + i}`, 1, n, { zone: "hand", art: ART }),
   );

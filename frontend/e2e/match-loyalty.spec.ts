@@ -1,5 +1,4 @@
-// A planeswalker, activated in a browser §6.91, §6.105,
-// AGENTS TEST-011, FORGE-RULE.
+// A planeswalker, activated in a browser (AGENTS TEST-011, FORGE-RULE).
 //
 // WHY A SECOND MATCH SPEC. match.spec.ts asserts what is Arena's:
 // one player asked at a time, the other told it is not theirs, an
@@ -131,7 +130,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
     //
     // DEALT. In about one game in forty neither seat drew
     // Elspeth in 36 turns and nothing under test was ever asked
-    // (TEST-013.4, ROADMAP's flakes, 2026-11-16); a mulligan for her
+    // (TEST-013.4, ROADMAP's flakes); a mulligan for her
     // made that rarer, not impossible. Now both seats open with her, a
     // creature for her +1, the modal spell, the Top and the X spell --
     // whoever goes first, every question is reachable.
@@ -533,8 +532,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
       // Never what cannot be paid for (an unpaid cast rolls back to
       // the same question), and never Sensei's Divining Top once its
       // ordering has been seen: its "look at the top three" was taken
-      // again and again, spending the turns Elspeth needed
-      // (2026-11-16).
+      // again and again, spending the turns Elspeth needed.
       const worth = (label: string) =>
         !label.includes("(not enough mana right now)") &&
         !(seen.has("the library ordering") && label.trim().startsWith("Sensei's Divining Top"));
@@ -612,10 +610,10 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
     // --- And cannot walk the rest of the deck -----------
     //
     // A well-formed reference this viewer was never shown. Through the
-    // match's own route (kept for open pages), §4.65's rule says it
-    // answers the same way a nonexistent one does. The
-    // deck's other pictures stay unknown because their addresses are
-    // never named to this viewer, not because the route refuses them.
+    // match's own route (kept for open pages), it answers the same way a
+    // nonexistent one does. The deck's other pictures stay unknown because
+    // their addresses are never named to this viewer, not because the route
+    // refuses them.
     const unseen = "b".repeat(64);
     const current = (await (await host.request.get("/api/matches/current")).json()) as {
       match: { matchId: string };
@@ -623,7 +621,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
     const refused = await host.request.get(
       `/api/matches/${current.match.matchId}/assets/${unseen}`,
     );
-    expect(refused.status(), "§6.129 — one visible card is not the package").toBe(404);
+    expect(refused.status(), "one visible card is not the package").toBe(404);
   } finally {
     await clearEverything(host).catch(() => undefined);
     await hostContext.close();

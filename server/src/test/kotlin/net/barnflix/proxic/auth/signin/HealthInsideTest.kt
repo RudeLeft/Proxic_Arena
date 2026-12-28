@@ -22,8 +22,8 @@ import kotlin.test.assertTrue
 
 /**
  * The health checks answer inside the box and are "not found" outside,
- * decided by the peer's address as the socket wrote it (owner
- * 2026-11-29; `remoteHost` could look it up in reverse DNS first).
+ * decided by the peer's address as the socket wrote it (`remoteHost` could look it up in reverse
+ * DNS first).
  *
  * A real server on a real socket: Ktor's test engine names every peer
  * "localhost", so it cannot stand outside. Listening on 127.0.0.1 only

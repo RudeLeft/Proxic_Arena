@@ -6,7 +6,7 @@ import java.sql.Timestamp
 import java.time.Instant
 import javax.sql.DataSource
 
-// (P13-01) card_list_state: which slot is live, what that list
+// card_list_state: which slot is live, what that list
 // is, and how the last check went; what GET /api/admin/card-list answers.
 
 /** What the Admin page's card list line shows (the owner's choice). */

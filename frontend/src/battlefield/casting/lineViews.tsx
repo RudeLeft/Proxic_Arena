@@ -131,16 +131,16 @@ export function lineViews({
         data-end={`${tip.x.toFixed(1)},${tip.y.toFixed(1)}`}
       >
         {line.fire ? (
-          // The owner's choice (Canvas 51 look A): the fire arrow.
+          // The owner's choice: the fire arrow.
           <FireArrow shape={line.fire} uid={lookId(line.key)} tone="attack" reduced={still} />
         ) : line.kind === "target" ? (
-          // (T4 · Beam, L3 · Ripple and sparks) the beam stops at the card's top edge, never over its name.
-          // Only a card of copies on its way.
+          // The beam stops at the card's top edge, never over its name. Only a
+          // card of copies on its way.
           <TargetBeam route={route} aim={line.aim} w={w} reduced={still} />
         ) : (
           // The short bar of a blocker not facing its
-          // attacker: faint and dotted, no end. (Spec 0066's thread
-          // back to an ability's source went in spec 0189.)
+          // attacker: faint and dotted, no end. (An ability has no thread back
+          // to its source.)
           <g className="bf-line-thread">
             <path
               d={d}

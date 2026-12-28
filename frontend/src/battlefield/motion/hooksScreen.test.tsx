@@ -224,8 +224,8 @@ describe("a new question is drawn without the last one's list, selection or offe
   });
 });
 
-// Spec 0172 (the owner's choice) took the tick box away: the copies window offers
-// "Choose Each One" instead. The same rule holds -- a new batch's first copy
+// The owner's choice: the copies window has no tick box, it offers
+// "Choose Each One". A new batch's first copy
 // is drawn as the one window for all of them from its first frame, never
 // with the last batch's "Choose Each One" still chosen.
 describe("a new first copy is the window for all of them from its first frame", () => {

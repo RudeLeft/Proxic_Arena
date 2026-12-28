@@ -2,9 +2,8 @@
 
 "Controller/opponent receive the correct asymmetric
 view. Unauthorized opponent does not receive true identity or
-front-face art." Required evidence: a run. The §6.44 checks had only
-ever been exercised by deliberately breaking them; no morph had been
-played.
+front-face art." Checked by playing a
+real morph, not only by breaking the hidden-card checks on purpose.
 
     python -I scripts/lab/check-face-down.py <worker.jar> <res-root> [trace.jsonl]
 
@@ -251,7 +250,7 @@ if ctl.get("name") != NAME or not ctl.get("known"):
     problems.append(f"the controller is not shown its own face-down card: {ctl}")
 labels = found["controller_labels"]
 # Named, wherever the label puts it: "Stop attacking — Willbender (face
-# down) — 2/2" is a take-back, offered since spec 0042.
+# down) — 2/2" is a take-back.
 if not labels or any(f"{NAME} (face down)" not in label for label in labels):
     problems.append(f"the controller's own questions do not name it: {labels}")
 if found.get("face_down_use") != {"kind": "facedown", "title": "Cast face down · 3 mana",

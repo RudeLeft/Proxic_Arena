@@ -13,7 +13,7 @@ import "./styles.css";
 
 // The page's own log, for a report: from the first moment.
 installReportLog();
-// A page open across an update reloads itself, once (owner 2026-11-06).
+// A page open across an update reloads itself, once (the owner's choice).
 installUpdateReload();
 
 // With a session hint, this page's code, data and lobby
@@ -37,7 +37,7 @@ createRoot(host).render(
     <ErrorBoundary>
       <BrowserRouter>
         {/* Inside the router, because RequireAuth answers a stranger
-            with the router's Navigate to /login (§3.67). */}
+            with the router's Navigate to /login. */}
         <AuthProvider>
           <AppRoutes />
         </AuthProvider>

@@ -23,20 +23,17 @@ private fun isWindows(): Boolean = System.getProperty("os.name").orEmpty().start
 /**
  * Where the worker's stderr goes.
  *
- * NOT /dev/null, which is where it went until a real game
- * stopped mid-turn and the only evidence of why had already
- * been thrown away. Forge's own stack traces and the
- * adapter's "[STUB REACHED] PlayerController.<method>" lines
- * are written there, and §6.106 requires exact evidence to
- * be recorded for future implementation.
+ * NOT /dev/null: when a real game stops mid-turn, the only evidence of why
+ * would be thrown away. Forge's own stack traces and the adapter's "[STUB
+ * REACHED] PlayerController.<method>" lines are written there, the exact
+ * evidence for implementing what is missing.
  *
- * One file per match, named by match id, so a failure can be
- * read without untangling three concurrent games. Falls back
- * to discarding if the directory cannot be made: a worker
- * that refused to start because a log file could not be
- * opened would be a worse failure than the one this exists
- * to diagnose. Deleted with the game's record ([GameRecords.sweepLogs])
- * .
+ * One file per match, named by match id, so a failure can be read without
+ * untangling three concurrent games. Falls back to discarding if the
+ * directory cannot be made: a worker that refused to start because a log
+ * file could not be opened would be a worse failure than the one this
+ * exists to diagnose. Deleted with the game's record
+ * ([GameRecords.sweepLogs]).
  */
 internal fun stderrTarget(
     dataRoot: String,
@@ -58,9 +55,9 @@ internal fun stderrTarget(
     }
 
 /**
- * The worker's command line: `java -jar <jar> [res]`, and -- only with
- * spec 0098's test switch on -- `--lab-deal`, without which the worker
- * refuses any deal (LAB_DEAL_REFUSED).
+ * The worker's command line: `java -jar <jar> [res]`, and -- only with the
+ * test switch PROXIC_TEST_DEALS on -- `--lab-deal`, without which the
+ * worker refuses any deal (LAB_DEAL_REFUSED).
  */
 internal fun workerCommand(
     config: ServerConfig,

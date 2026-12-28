@@ -1,5 +1,5 @@
 // Every player-facing word about the Belt says three
-// days now (spec 0048's seven, owner 2026-12-03). A scan of the page code and
+// days (the owner's choice; it was seven). A scan of the page code and
 // the server's Hall: no "seven days" or "7 days" about the Belt is left (but
 // the server's comments and IDLE_BEFORE), and
 // the numbers the words come from are three days and one day.
@@ -42,8 +42,6 @@ describe("the Belt's 3 days, in every word", () => {
             /^(Belt\.kt|hall\/beltWords\.ts):/.test(where)
           );
         })
-        // The history of the rule ("it was 7") is not a player's word.
-        .filter(({ line }) => !/it was 7|made it 7|spec 0048 made/.test(line))
         // The server keeps the seven days for what fell due
         // before 4 December 2026, in a comment and IDLE_BEFORE; no player reads them.
         .filter(

@@ -1,13 +1,10 @@
-// Big combats, in the browser (owner 2026-10-29),
-// and Phase 9 W-14 (the owner's choice).
+// Big combats, in the browser (the owner's choice).
 //
 // Both players flood the board with identical 1/1 Goblin tokens (the swarm
-// deck). They stack (0036). The host selects everything ("All attack") and
-// points it at the guest. The guest clicks its own Goblin stack once per
-// Goblin to select ("✓ 2"), then the attacking stack: one blocker on each
-// (W-14, replacing 0037's "Block how many?" box). Each blocker then stands
-// facing the attacker it blocks (replacing 0037's riding): no
-// block lines.
+// deck). They stack. The host selects everything ("All attack") and points it
+// at the guest. The guest clicks its own Goblin stack once per Goblin to select
+// ("✓ 2"), then the attacking stack: one blocker on each. Each blocker then
+// stands facing the attacker it blocks: no block lines.
 
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
@@ -119,7 +116,7 @@ test("a stack blocks a stack: select from the pile, point at theirs, and blocker
         }
 
         if (kind === "declareBlockers" && page === guest && attacked) {
-          // W-14: our Goblin stack, once per Goblin, then theirs.
+          // Our Goblin stack, once per Goblin, then theirs.
           const mine = page
             .locator('.bf-cards button[data-controller="viewer"][data-pile][data-choosable="true"]')
             .filter({ hasText: "Goblin" })

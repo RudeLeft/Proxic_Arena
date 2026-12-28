@@ -1,8 +1,7 @@
 # The always-choose test deck
 
-A legal 60-card Open Format deck for spec 0104's real-click game
-(F-0104-I): Appetite for Brains at a hand holding one card of mana value 4
-or more, which the caster is now asked to click.
+A legal 60-card Open Format deck for a real-click game: Appetite for Brains at a hand holding one card of mana value 4
+or more, which the caster is still asked to click.
 
 ```text
 Always Choose Test Deck.txt   14 Swamp, 14 Island, 4 Forest
@@ -16,10 +15,10 @@ Always Choose Test Deck.txt   14 Swamp, 14 Island, 4 Forest
                               4 Giant Killer: an adventure card cascade
                                 may cast only as the creature (Chop Down
                                 is mana value 3): the half is still asked
-                                (owner 2026-11-19)
+                                (owner's choice)
 ```
 
-Both seats bring it; spec 0098's test deal gives each the cards for its
+Both seats bring it; the test deal gives each the cards for its
 half. Used by `frontend/e2e/match-always-choose.spec.ts`. CI builds the
 package; locally:
 

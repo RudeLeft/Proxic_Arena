@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
-// Spec 0171 Standard 2, the look of the game screen
-// (the owner's choice: Canvas 6 A + Canvas 7): one named colour list, one colour one
-// meaning, one window family, one button set, one keyboard ring, one number
-// bubble, close drawn one way, corners from a short list. .
+// The look of the game screen (the owner's choice): one named colour list, one
+// colour one meaning, one window family, one button set, one keyboard ring, one
+// number bubble, close drawn one way, corners from a short list.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -149,7 +148,6 @@ describe("one colour, one meaning", () => {
     for (const m of text.matchAll(/([^{}]*:hover[^{}]*)\{([^{}]*)\}/g)) {
       const sel = m[1]!.trim();
       // The gold buttons brighten their own gold; the act pill is gold already.
-      // (The whole battlefield sheet was skipped here until spec 0237.)
       if (/gs-win-btn|gs-act\b|gs-act:|gs-ab-play/.test(sel)) continue;
       expect(m[2], sel).not.toMatch(/--c-gold/);
     }
@@ -163,7 +161,6 @@ describe("one window family", () => {
     ".gs-status-list",
     ".gs-thisturn-list",
     ".gs-watching-list",
-    // (".gs-question", the old question bar, retired by spec 0222.)
     ".gs-popup",
     ".gs-inspect",
     ".gs-viewer",
@@ -327,7 +324,7 @@ const over = (top: string, alpha: number, under: string): string =>
     .map((v) => v.toString(16).padStart(2, "0"))
     .join("");
 
-describe("F-0242 the quiet words are readable", () => {
+describe("the quiet words are readable", () => {
   it("quiet is at least 4.5:1 on the lightest ground behind each of its words, and dimmer than a step to come", () => {
     // The plate and the waiting button end in slate12, the steps' rail and the chat are darker.
     for (const ground of [COLOUR.slate12, COLOUR.slate7, COLOUR.slate4, COLOUR.window])
@@ -342,7 +339,7 @@ describe("F-0242 the quiet words are readable", () => {
   });
 });
 
-describe("F-0192 their dark red and the lose violet are readable", () => {
+describe("their dark red and the lose violet are readable", () => {
   it("words in their colour use theirsText, at least 4.5:1 on the window", () => {
     expect(contrast(COLOUR.theirsText, COLOUR.window)).toBeGreaterThanOrEqual(4.5);
     // The stack strip's aim band: the window at 88% over the card -- at worst over white.
@@ -372,7 +369,7 @@ describe("F-0192 their dark red and the lose violet are readable", () => {
     expect(act).toContain("var(--c-violet-12) 0%, var(--c-mauve-7) 100%");
     expect(contrast(COLOUR.loseText, COLOUR.violet12)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(COLOUR.loseText, COLOUR.mauve7)).toBeGreaterThanOrEqual(4.5);
-    expect(rule(GAME, ".gs-act-discard .gs-coin")).toContain("--coin-ring: var(--c-lose);"); // spec 0254
+    expect(rule(GAME, ".gs-act-discard .gs-coin")).toContain("--coin-ring: var(--c-lose);");
   });
 
   it("their dark red and the lose violet never look alike (and neither is the attack orange)", () => {

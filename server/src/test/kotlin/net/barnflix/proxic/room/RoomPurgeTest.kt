@@ -27,8 +27,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 /**
- * Finished rooms go after seven days, games and all (owner
- * 2026-11-04, V037): a room that played a game was kept forever, because
+ * Finished rooms go after seven days, games and all (V037): a room that played a game was kept
+ * forever, because
  * its match held RESTRICT references to the room and its setup.
  */
 class RoomPurgeTest {

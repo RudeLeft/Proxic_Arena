@@ -46,7 +46,7 @@ const FAN_AFTER_LAND_MS = T[150]; // not paced: a wait
 
 /**
  * (the canvas's movements) once per board, on the board's clock
- * (a click hurries every part, A-00):
+ * (a click hurries every part):
  *   - a card that may now be used rises out of its tile into its place in
  *     the fan (0.45 s), once what the board brings to that tile has landed
  *     (Stomp's card on its adventure, Think Twice into the graveyard), its

@@ -1,11 +1,11 @@
 // The deck stats window (the owner's choice). Deck stats in the results header opens a window 1600 x 900 in the
-// printings window's frame (Q1 B): the deck's cards, average mana value and
+// printings window's frame: the deck's cards, average mana value and
 // lands on a top line with Show a sample hand, then three columns, all in view
-// at 1920 x 1080 (Q2 A): card types with the mana symbols against the cards
-// that make them (Q4 A); the curve with its Total / By type / By color switch
-// (Q3 A) and the lands in the opening hand (Q5 B); the draw odds of every card
-// (Q6 A). Show a sample hand puts seven cards of the main deck in the stats'
-// place (Q7 A). The numbers are the Windows app's (deckStats.ts), worked out
+// at 1920 x 1080: card types with the mana symbols against the cards
+// that make them; the curve with its Total / By type / By color switch
+// and the lands in the opening hand; the draw odds of every card.
+// Show a sample hand puts seven cards of the main deck in the stats'
+// place. The numbers are the Windows app's (deckStats.ts), worked out
 // when the window opened, main deck only.
 
 import { useMemo, useState } from "react";
@@ -79,7 +79,7 @@ const ONE: Record<string, string> = {
   Lands: "a land",
 };
 
-/** Curve chart: 170 high, bars 62% of each slot (Canvas 79 q3); the land chart 150. */
+/** Curve chart: 170 high, bars 62% of each slot; the land chart 150. */
 const CURVE_H = 170;
 const LANDS_H = 150;
 /** The bar labels' and the axis' room in a chart. */

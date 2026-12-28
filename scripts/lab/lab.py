@@ -290,7 +290,7 @@ class Game:
 
     def run(self, policy, until=lambda g: False, max_turn=20, on_options=None):
         """[on_options](game, frame), when given, hears each DECISION_OPTIONS
-        frame (a search's answer, spec 0196's chosen name): it may answer the
+        frame (a search's answer, such as a card name): it may answer the
         question it searched for with Game.answer."""
         if self.stderr_file.closed:
             # A Game plays once: run() ends by killing the worker and closing

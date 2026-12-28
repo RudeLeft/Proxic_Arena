@@ -27,17 +27,17 @@ import java.util.Map;
  * ones. This class is called once per seat, and the seat it is
  * called for is the only thing that decides what it contains.
  *
- * §6.42 is the rule that shapes it: hidden information is
+ * One rule shapes it (AGENTS HID-001): hidden information is
  * REMOVED HERE, not hidden in the browser. A client that receives
  * an opponent's hand and declines to draw it has already lost the
  * information — anybody can open a developer console.
  *
- * §6.43 forbids the simplified version everyone writes first
+ * Never the simplified version everyone writes first
  * ("hand is hidden, battlefield is visible"). Forge's own
  * visibility is used instead, through the view layer its own
  * clients use.
  *
- * §6.44 IS THE DANGEROUS PART, and Phase 0A measured both ways of
+ * FACE-DOWN CARDS ARE THE DANGEROUS PART. Measured, both ways of
  * getting it wrong:
  *
  *   canBeShownTo          zone-level, and returns TRUE
@@ -66,7 +66,7 @@ public final class ViewerSnapshot {
      * Build the snapshot one seat is allowed to see.
      *
      * @param seatOf maps a Forge player to the Arena seat number,
-     *               because §6.46 forbids identifying anything by
+     *               because nothing may be identified by
      *               name and a display name is not unique.
      */
     public static JsonObject of(
@@ -154,8 +154,8 @@ public final class ViewerSnapshot {
             entry.addProperty("life", player.getLife());
             // "this turn" counts, Forge's own: spells this
             // player cast, life it gained, and whether a permanent it controlled
-            // left the battlefield (revolt). Public. No mana spent (Decided 3:
-            // Forge keeps none per player). And the rest of the list.
+            // left the battlefield (revolt). Public. No mana spent:
+            // Forge keeps none per player. And the rest of the list.
             entry.add("thisTurn", CardFacts.thisTurn(player));
             // "prevent the next N damage" to this player (public).
             int preventNext = player.getView().getPreventNextDamage();
@@ -189,7 +189,7 @@ public final class ViewerSnapshot {
             entry.addProperty("libraryCount", player.getCardsIn(ZoneType.Library).size());
             entry.addProperty("graveyardCount", player.getCardsIn(ZoneType.Graveyard).size());
             // How many times this player has mulliganed:
-            // public, as in paper Magic (owner 2026-11-03).
+            // public, as in paper Magic (the owner's choice).
             entry.addProperty("mulligans", player.getStats().getMulliganCount());
 
             // Forge's PLAYER state beyond the zones,
@@ -242,7 +242,7 @@ public final class ViewerSnapshot {
                 // Mamba (62)'s Regeneration", which no player put there.
                 // The Ring is one of those pieces to Forge, but to the
                 // rules it is an emblem the player has (701.54a), and
-                // it is public (Call of the Ring, 2026-10-20).
+                // it is public (Call of the Ring).
                 if (CardNames.effectPiece(card)) {
                     continue;
                 }
@@ -255,7 +255,7 @@ public final class ViewerSnapshot {
                 // A dungeon with the room its venture marker is in:
                 // "Undercity" alone does not say what the next venture
                 // does (found by the White Plume Adventurer scenario,
-                // check-tracked-state.py, 2026-10-20).
+                // check-tracked-state.py).
                 String room = card.getType().isDungeon() ? card.getCurrentRoom() : null;
                 command.add(room == null || room.isBlank() ? card.getName() : card.getName() + " (room: " + room + ")");
                 commandWords.add(CardFacts.commandWords(card, room));
@@ -310,7 +310,7 @@ public final class ViewerSnapshot {
         // Forge's own isDay()/isNight(), NOT getDayTime(): its field is
         // TRUE FOR NIGHT, and reading it as "true = day" showed every
         // player day at night and night by day (found by the daybound
-        // scenario, check-shapes.py, 2026-10-20).
+        // scenario, check-shapes.py).
         if (!game.isNeitherDayNorNight()) {
             snapshot.addProperty("dayTime", game.isDay() ? "day" : "night");
         }
@@ -547,8 +547,8 @@ public final class ViewerSnapshot {
             JsonObject entry = new JsonObject();
             // TYPED, and typed for a measured reason: a
             // stack instance's id counts from 1 independently of
-            // Card.getId(), entirely inside the card range. One
-            // Phase 0A run caught a stack instance whose id
+            // Card.getId(), entirely inside the card range: a run
+            // caught a stack instance whose id
             // equalled its own source card's.
             entry.addProperty("id", "stack:" + instance.getId());
             Card source = instance.getSourceCard();
@@ -629,8 +629,8 @@ public final class ViewerSnapshot {
                     if (printed != null && !printed.isNoCost()) {
                         entry.addProperty("manaCost", printed.toString());
                     }
-                    // The owner's choice: its words, as any card's
-                    // , shown only where its picture does not load.
+                    // The owner's choice: its words, as any card's,
+                    // shown only where its picture does not load.
                     String words = CardFacts.rulesText(source.getView(), source.getView().getCurrentState(), source.getName());
                     if (words != null) {
                         entry.addProperty("rulesText", words);

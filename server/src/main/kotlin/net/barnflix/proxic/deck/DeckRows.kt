@@ -8,9 +8,9 @@ import net.barnflix.proxic.deck.pictures.pictureFor
 import java.util.UUID
 
 // A deck's rows in Deck Depot, on the caller's transaction: the import's
-// (DeckImporter, all of them or none) and, since spec 0272,
-// the Deck Builder's Put in Deck Depot (WorkingDeckPut), which writes the same
-// rows from the card list and the picture copy, and an Update's again in place.
+// (DeckImporter, all of them or none) and the Deck Builder's Put in Deck Depot
+// (WorkingDeckPut), which writes the same rows from the card list and the
+// picture copy, and an Update's again in place.
 
 /** The manifest shape, so a change can be detected later. */
 private const val MANIFEST_SCHEMA_VERSION = 1
@@ -164,8 +164,8 @@ private fun insertTokens(
 
 /**
  * A picture that is no entry's front face: the back of a card that
- * turns over, kept by that face's name. Not a printing's own picture
- * : its line has it.
+ * turns over, kept by that face's name. Not a printing's own picture:
+ * its line has it.
  */
 private fun insertFaceArt(
     connection: java.sql.Connection,

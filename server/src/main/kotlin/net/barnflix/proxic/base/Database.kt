@@ -23,11 +23,10 @@ import javax.sql.DataSource
  * [ServerConfig], which reads the environment and refuses to default
  * a secret to a working value.
  *
- * An unconfigured database is NOT an error and NOT "ok". The
- * server starts without one and reports "unconfigured", because
- * during Phase 1 that is the honest state. A database that IS
- * configured and does not answer is a different thing entirely, and
- * is reported as such.
+ * An unconfigured database is NOT an error and NOT "ok". The server starts
+ * without one and reports "unconfigured", which is the honest state. A
+ * database that IS configured and does not answer is a different thing
+ * entirely, and is reported as such.
  */
 class Database private constructor(
     private val dataSource: HikariDataSource,
@@ -173,7 +172,7 @@ class Database private constructor(
         /**
          * The one log line for a database update (a Flyway migration)
          * that failed at startup, after which the server stops
-         * (owner 2026-12-06, by prompt: "Stop with a clear error").
+         * (by prompt: "Stop with a clear error").
          *
          * "Database update failed: the update V049__x.sql could not be
          * applied (FlywayMigrateException (SQL state 42601; caused by

@@ -1,10 +1,9 @@
-// Movement on the battlefield — BATTLEFIELD_RENDERING.md §5.1, §5.7 and §7
-// step 4; PHASE_07 §7.34-§7.36, PHASE 7 AMENDMENTS 4 and 6.
+// Movement on the battlefield (docs/architecture/BATTLEFIELD_RENDERING.md).
 //
 // Pure geometry, like layout(): where each card is drawn (as a CSS
 // transform), where the zones in the rail are (cards travel to and from
-// them), and where a pointed-at hand card rises to. (Spec 0040 removed the
-// clip that cut a tilted card's corners: a 5-degree tilt fits its line.) The Board only applies
+// them), and where a pointed-at hand card rises to. (Nothing clips a tilted
+// card's corners: a 5-degree tilt fits its line.) The Board only applies
 // what these return; the timing is CSS's and the Web Animations API's.
 
 import { UI_BASE_HEIGHT } from "../board/uiScale";
@@ -37,8 +36,8 @@ export const PACE = 1.25;
 export const paced = (ms: number) => Math.round(ms * PACE);
 
 /**
- * How long a move takes: Phase 10 A-00, "A · Glide" (the owner's choice) -- 450 ms, a gentle arc, the card lifting as it travels.
- * It replaced Phase 7 Amendment 6's 250 ms straight line.
+ * How long a move takes (the owner's choice, "Glide"): 450 ms, a gentle arc,
+ * the card lifting as it travels.
  */
 export const MOVE_MS = paced(T[450]);
 /** Glide's curve: eases in and out. */
@@ -62,9 +61,8 @@ export const HURRY_MS = T[100]; // not paced: a wait
 /** How small a card is at a rail zone, as it arrives there or leaves it. */
 export const AT_ZONE_SCALE = 0.3;
 /**
- * (owner 2026-11-16, A) pointing at a hand card shows the whole
- * printed card this many times the card's size (it was AMENDMENT 6's 2x
- * zoom of the card itself, over the fan).
+ * The owner's choice: pointing at a hand card shows the whole
+ * printed card this many times the card's size.
  */
 export const HAND_READ = 2.6;
 /** The pointed-at hand card itself only rises this much of its height. */
@@ -575,7 +573,7 @@ const SPENT = `brightness(0.6) grayscale(0.55) drop-shadow(0px 0px 0px ${tint(CO
 
 /**
  * One animation for the whole leaving -- the fate, then the Glide -- so a
- * click hurries all of it (A-00). Run linear over the returned duration;
+ * click hurries all of it. Run linear over the returned duration;
  * the last frame is exactly `placement(to, ..., toOrigin)`.
  */
 export function fateFrames(

@@ -113,8 +113,8 @@ export function playLeaving(
   const leaving: Ghost[] = [];
   // A creature killed by shrinking (Grasp of
   // Darkness on a 4/4): the game says the size it last stood at, so it
-  // visibly shrinks to it (0/0, the red float) and THEN breaks (A-04).
-  // Not one killed in a fight: the fight shows its own number (A-13).
+  // visibly shrinks to it (0/0, the red float) and THEN breaks.
+  // Not one killed in a fight: the fight shows its own number.
   const shrinks: PlayedSize[] = [];
   const shrinkFirst = (id: string, look: Drawn, delay: number): [Drawn, number] => {
     const was = before.cards.get(id);
@@ -172,7 +172,7 @@ export function playLeaving(
       ? { ...at, box: boxOfPlaced(seen, g.cardW, g.cardH, at.origin, at.box.z) }
       : at;
   };
-  // A-14: one card going back to a hidden hand or a library, as a ghost.
+  // One card going back to a hidden hand or a library, as a ghost.
   const returnGhost = (
     id: string,
     ret: Return,
@@ -334,7 +334,7 @@ export function playLeaving(
       ? { frames: fought.frames, duration: fought.duration, delay: fought.delay - elapsed }
       : undefined;
     const dest = departures?.get(id) ?? `${d.side}:graveyard`;
-    // A-14: back into the other player's hidden hand, or onto or into a
+    // Back into the other player's hidden hand, or onto or into a
     // library: it lifts and glides there, turning face down on the way
     // -- handing over to the hand's new card back, or sinking into the
     // library pile.
@@ -357,7 +357,7 @@ export function playLeaving(
           : dest.endsWith(":exile")
             ? "exiled"
             : undefined;
-    // A-17: equipped -- chained into its tab on the host.
+    // Equipped -- chained into its tab on the host.
     const into = tabs.get(id);
     if (into && !before.tabs.has(id)) {
       chains.push({
@@ -410,7 +410,7 @@ export function playLeaving(
           },
     );
   }
-  // A-14: a card going back out of a pile (Hallowed Burial's Bears from
+  // A card going back out of a pile (Hallowed Burial's Bears from
   // a pile of five) has no element of its own -- only the pile's count
   // changed. Each leaves as its own ghost from the pile, in its look.
   for (const [id, ret] of returns ?? []) {

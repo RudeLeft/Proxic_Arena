@@ -1,4 +1,4 @@
-// (owner 2026-11-12, on the canvas "grave-1112") discards,
+// (on the canvas "grave-1112") discards,
 // mills, countered spells, and cards leaving a graveyard or exile.
 //
 // Pure, like motion.ts and piles.ts: the approved canvas's numbers and the
@@ -472,7 +472,7 @@ export function showAt(railX: number, height: number, top: boolean): Point {
 }
 
 /**
- * (the canvas "deep2-triggers-reports-1113", its showSpot) where a
+ * (its showSpot) where a
  * pile card stops to be shown while its trigger lifts off it, or a library's
  * new top card shows: just left of the column (82 of the canvas's 1080 pixels),
  * level with the tile it rose from (30 above its middle), kept on the board.

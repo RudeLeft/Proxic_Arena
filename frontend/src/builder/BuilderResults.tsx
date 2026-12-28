@@ -4,11 +4,11 @@
 // results are held in the search worker; the rows are read from it a
 // stretch at a time as they come into view.
 //
-//Pictures (Q2 A, Q3 A): one result per card, five a row at first,
+// Pictures: one result per card, five a row at first,
 // the name under each. Pointing at a card gives a gold edge and its round
 // buttons at its top right (Side +, +, the close-up, Compare); a plain click opens its printings. A card Arena
 // can't play has a dark band across its picture: "Can't be played yet".
-// List (Q4 B): one row per printing, in the player's own columns (BuilderList).
+// List: one row per printing, in the player's own columns (BuilderList).
 // A third round button, Compare (at a List row's end); a picked card
 // keeps a gold mark. The compare bar sits under the results.
 // The card-size slider, two to eight pictures a row. The cards

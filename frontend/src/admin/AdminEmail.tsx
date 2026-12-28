@@ -1,4 +1,4 @@
-// The Email account tab (owner 2026-10-25).
+// The Email account tab.
 //
 // The account invitations are sent from, filled in here instead of in the
 // server's settings file, so changing provider is a form. The password goes

@@ -11,7 +11,7 @@ import { T } from "../look/lookValues";
 // the layer too, so the glow goes where the card goes, as it did when it was
 // the card's shadow.
 //
-// Flyers (owner 2026-11-01, item 3) bob on their own; above FLY_SYNC_AT on
+// Flyers (item 3) bob on their own; above FLY_SYNC_AT on
 // the table they bob in step on one clock (the page's timeline), and while
 // the tab is hidden they do not bob at all.
 

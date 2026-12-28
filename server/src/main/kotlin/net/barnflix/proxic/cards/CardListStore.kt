@@ -9,7 +9,7 @@ import java.time.Instant
 import java.util.Locale
 import javax.sql.DataSource
 
-// (P13-01) the card list in PostgreSQL (V052__card_list.sql).
+// The card list in PostgreSQL (V052__card_list.sql).
 //
 // Two slots, one live. A new list is loaded into the other, checked, and
 // switched to by one UPDATE of card_list_state.live_slot; until then the live

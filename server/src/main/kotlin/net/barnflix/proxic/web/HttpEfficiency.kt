@@ -25,24 +25,23 @@ import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 
 // What the server sends, and for how
-// long anyone may keep it. The game and lobby sockets are not here (D2).
+// long anyone may keep it. The game and lobby sockets are not here.
 //
-// E4 -- gzip for text: the built JavaScript, CSS, SVG and the page, and
+// Gzip for text: the built JavaScript, CSS, SVG and the page, and
 // the JSON lists. Never pictures or fonts (WebP, JPEG, PNG and woff2 are
 // compressed already: gzip would cost CPU for nothing).
 //
 // BREACH (a secret beside attacker-chosen text in one compressed body,
-// guessed from the compressed size) is checked per route in the phase
-// paper's E4 As built. In short: no body we compress carries a secret.
-// The session and CSRF tokens travel only in cookies and headers, never a
-// body. The bodies that DO carry one -- an invitation
-// link, a reset -- are all answers to a POST, or under
+// guessed from the compressed size) was checked per route: no body we
+// compress carries a secret. The session and CSRF tokens travel only in
+// cookies and headers, never a body. The bodies that DO carry one -- an
+// invitation link, a reset -- are all answers to a POST, or under
 // /api/auth, and none of those is compressed. Only a GET is.
 
 /**
  * Never compressed here, whatever their type: sign-in and account answers and mail settings. And the
- * search file: its route sends its own gzip, and compressing it again would send it
- * gzipped twice, which nothing could read (spec 0147 found that).
+ * search file: its route sends its own gzip, and compressing it again would send it gzipped twice,
+ * which nothing could read.
  */
 private val NEVER_COMPRESSED =
     listOf(
@@ -167,7 +166,7 @@ internal fun pageBytes(
 /**
  * The app's page (index.html): asked for again every time
  * (`no-cache`: it names this build's scripts, and a kept copy named the
- * last build's, 2026-10-21), but with a validator, so an unchanged page
+ * last build's), but with a validator, so an unchanged page
  * is a 304 and no body. The page is the same for everyone: it carries
  * nothing of the person asking.
  */

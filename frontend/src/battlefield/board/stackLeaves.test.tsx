@@ -374,7 +374,7 @@ describe("an ability paid like a spell, at 1.5 times", () => {
     expect(view.container.querySelector("[data-face]")).toBeTruthy();
   });
 
-  it("spec 0262 (A-03): no hover note on it, which the pointer passing through could never show", () => {
+  it("no hover note on it, which the pointer passing through could never show", () => {
     const view = render(
       <AbilityPaying
         ability={{
@@ -486,14 +486,14 @@ describe("leaving.ts · which payment is an ability's card", () => {
   });
 });
 
-// 0184 fix d (Gate 9 live reshoot, 2026-12-17) -- Gemstone Array's charge ability, The Mind
-// Stone's harness and Fleecemane Lion's monstrosity: once the ability had landed on the
-// stack, its paid pips stood in a tall column over the ability's words on the payer's
-// screen. The quiet pill kept the trigger pill's place inside the card's foot, and a pill
-// centred at left 50% may take only half the card's width, so the pips wrapped one per row.
-// Now: under the card, side by side, as a spell's cost row sits under its casting card, and
-// as the paying card already held them. The real layout: e2e/match-ability-pips.spec.ts.
-describe("0184 fix d · a landed ability's paid pips under the card, side by side", () => {
+// Gemstone Array's charge ability, The Mind Stone's harness and Fleecemane
+// Lion's monstrosity: once such an ability has landed on the stack, its paid
+// pips stand under the card, side by side, as a spell's cost row sits under
+// its casting card and as the paying card holds them. The trap: with the
+// trigger pill's place inside the card's foot, a pill centred at left 50% may
+// take only half the card's width, so the pips wrap one per row, a tall
+// column over the ability's words. The real layout: e2e/match-ability-pips.spec.ts.
+describe("a landed ability's paid pips under the card, side by side", () => {
   const css = gameText("battlefield.css");
   /** Every declaration of the rules whose selector list names `selector`, in order. */
   const declsOf = (selector: string) => {

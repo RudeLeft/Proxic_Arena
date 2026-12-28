@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 
-// Sign in says why you were signed out. The message was written
-// in Phase 3 and nothing ever turned it on.
+// Sign in says why you were signed out.
 
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

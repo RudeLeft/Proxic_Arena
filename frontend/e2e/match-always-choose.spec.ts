@@ -1,5 +1,5 @@
 // You always choose: Appetite for Brains with ONE card that fits, in a real
-// game -- spec 0104, AGENTS TEST-012.
+// game (AGENTS TEST-012).
 //
 // 1. The host casts Appetite for Brains at the guest, whose hand holds one
 //    card of mana value 4 or more (Hill Giant). The host's tray shows the
@@ -15,7 +15,7 @@
 //    after the next turn begins, until the host really clicks Close.
 // 4. The host casts Shardless Agent; cascade offers Giant Killer, of which
 //    only the creature can be cast (Chop Down is mana value 3): the host is
-//    asked which half all the same (owner 2026-11-19) and really clicks it.
+//    asked which half all the same (the owner's choice) and really clicks it.
 //
 // Waits on states (the tray there, the window there, the turn number
 // changed), never on an animation frame. Dealt. The deck is
@@ -251,7 +251,7 @@ test("Appetite for Brains with one card that fits: the host clicks it; the guest
           }
         }
         // Step 4 -- the cascade's offer, then the half to cast (getAbilityToPlay):
-        // asked although only Giant Killer itself can be cast (owner 2026-11-19).
+        // asked although only Giant Killer itself can be cast.
         if (isHost && agentCast && !killerDown) {
           if (
             (await boardCards(page, "viewer")
@@ -460,7 +460,7 @@ test("Appetite for Brains with one card that fits: the host clicks it; the guest
     expect(revealLater, "the reveal is still there after the next turn begins").toBe(true);
     expect(revealClosed, "the host really closed it").toBe(true);
     await expect(windowSaying(host, /Revealed by Appetite for Brains/)).toHaveCount(0);
-    // Step 4 (owner 2026-11-19, "Ask her too"): the half, asked with one option, clicked.
+    // Step 4 ("Ask her too"): the half, asked with one option, clicked.
     expect(agentCast, "the host cast Shardless Agent").toBe(true);
     expect(half, "the host was asked which half of Giant Killer to cast").not.toBeNull();
     expect(half!.options, "one half can be cast (Chop Down is mana value 3)").toHaveLength(1);

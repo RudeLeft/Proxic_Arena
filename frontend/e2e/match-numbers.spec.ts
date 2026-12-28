@@ -1,6 +1,5 @@
-// The questions whose answer is a number, in a real game, through the page
-// (owner 2026-11-03, canvas
-// https://claude.ai/artifact/FSPaHn8XrLy4a5egPdiVuM: option A twice).
+// The questions whose answer is a number, in a real game, through the page (the
+// owner's choice).
 //
 //   X          Fireball, Rolling Thunder, Comet Storm: the dial, "Choose X",
 //              the card's sentence, what can be made, the cost as it
@@ -278,7 +277,7 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
                 chosen: await bubble.locator(".gs-targets-chosen").textContent(),
                 done: await done.textContent(),
                 cancel: await cancel.getAttribute("data-hover-note"),
-                // Never textContent: it waits for a line spec 0109 may have taken out.
+                // Never textContent: it waits for a line the window may not have.
                 says: (await bubble.locator(".gs-win-prompt").allTextContents()).join(" / "),
               });
               await click(cancel);
@@ -294,8 +293,8 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
           const listed = panel.locator(
             ".gs-question li button, .gs-win li button, .gs-win button.gs-win-btn-main",
           );
-          // Never a target already chosen: since spec 0176 a click on one
-          // takes it back (the owner's choice).
+          // Never a target already chosen: a click on one takes it back (the
+          // owner's choice).
           const fresh = ':not([data-chosen-target="true"])';
           const them = panel.locator(`.gs-seat-opponent .gs-life.gs-choosable${fresh}`);
           const creature = page.locator(
@@ -356,10 +355,10 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
           .filter({ hasText: /^(Gray Ogre|Hill Giant)/ })
           .count();
         const unseen = (kind: string) => !seen.has(kind);
-        // A split spell while the split or Amendment 17's two-target step
-        // is unseen; for the latter only with a creature on the table, so
-        // a third target is possible and the game asks for more after two
-        // (with only the two players it stops asking by itself).
+        // A split spell while the split or the two-target step is unseen; for
+        // the latter only with a creature on the table, so a third target is
+        // possible and the game asks for more after two (with only the two
+        // players it stops asking by itself).
         const split =
           (unseen("divideAsYouChoose") || unseen("chooseTargetsFor")) &&
           (creatures > 0 || !unseen("chooseTargetsFor"));

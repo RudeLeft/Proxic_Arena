@@ -17,11 +17,9 @@ import java.io.File
  * and the original is served at the table too, and it is logged: a missing
  * copy is a performance problem, not a failed send.
  *
- * (step 2 of spec 0161) every original is a WebP and its own
- * close-up, so this makes the table's copy only. The close-up copies (spec
- * 0015's JPEG, spec 0121's WebP) and the JPEG and PNG table copies of
- * earlier specs are no longer made or looked for: spec 0161's one-time job
- * retired every one of them.
+ * Every original is a WebP and its own close-up, so this makes the table's
+ * copy only. The JPEG and PNG copies of older versions are no longer made
+ * or looked for: none is left on the server.
  */
 internal class PictureCopies(
     private val display: File,
@@ -68,7 +66,7 @@ internal class PictureCopies(
      */
     fun needed(original: File): Boolean = !original.isFile || !done(original.nameWithoutExtension)
 
-    /** Spec 0121's WebP table copy. */
+    /** The table copy, a WebP. */
     fun table(sha: String): File = file(sha, WEBP)
 
     /** Done: its WebP exists, or one was found no lighter than the original. */

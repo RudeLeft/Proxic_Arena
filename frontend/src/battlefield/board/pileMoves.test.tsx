@@ -67,7 +67,7 @@ beforeEach(() => {
     calls.push(call);
     return animation;
   };
-  // A click hurries what is moving on the board (A-00): the board's
+  // A click hurries what is moving on the board: the board's
   // animations, as a browser lists them.
   (Element.prototype as unknown as { getAnimations: unknown }).getAnimations = function (
     this: Element,

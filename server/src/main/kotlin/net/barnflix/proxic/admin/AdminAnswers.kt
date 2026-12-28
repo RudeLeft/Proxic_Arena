@@ -33,7 +33,7 @@ private val LIST_CHANGES = setOf(AdminAction.DISABLE_ACCOUNT, AdminAction.ENABLE
  * Turn an account change into an answer, recording it when it happened.
  *
  * [detail] is the audit log's text ("sessions=3"); the reply's `detail`
- * is [said]'s sentence for the account's display name (W3-018),
+ * is [said]'s sentence for the account's display name,
  * never the audit text or the action's enum name.
  */
 internal suspend fun ApplicationCall.answer(

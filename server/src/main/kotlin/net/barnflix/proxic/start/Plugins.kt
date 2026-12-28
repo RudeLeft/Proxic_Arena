@@ -34,15 +34,11 @@ import kotlin.time.Duration.Companion.seconds
 private val REQUEST_ID = Regex("[A-Za-z0-9-]{1,64}")
 
 internal fun Application.installPluginsAndDependencies(config: ServerConfig): Dependencies {
-    // WHICH BUILD IS THIS? — carried unresolved from the Phase 3 and
-    // Phase 4 gates.
+    // WHICH BUILD IS THIS?
     //
-    // `/api/version` has answered this since Phase 4, but answering
-    // it needs a reachable server, a session for the page, and
-    // somebody who knows the endpoint exists. `docker logs` is
-    // where anyone actually looks first, and it said nothing at
-    // all: the Phase 4 deployment was diagnosed by comparing
-    // frontend bundle hashes, and it cost an hour.
+    // `/api/version` answers this, but it needs a reachable server, a
+    // session for the page, and somebody who knows the endpoint exists.
+    // `docker logs` is where anyone actually looks first.
     //
     // First line of the log, before anything can fail, because the
     // build identity is most valuable precisely when startup is
@@ -150,28 +146,26 @@ internal fun Application.installPluginsAndDependencies(config: ServerConfig): De
             )
         }
         status(HttpStatusCode.NotFound) { call, _ ->
-            // A missing /assets/ file keeps its own words (owner
-            // 2026-11-29); every other 404 is said one way.
+            // A missing /assets/ file keeps its own words; every other 404 is said one way.
             if (call.attributes.contains(OWN_NOT_FOUND_WORDS)) return@status
             call.respondError(HttpStatusCode.NotFound, "NOT_FOUND", ErrorWords.NO_PAGE)
         }
     }
 
-    // Null when no database is configured, which is a
-    // supported Phase 1 state, not a failure.
+    // Null when no database is configured, which is a supported state, not
+    // a failure.
     val database = Database.connect(config)
 
     if (database != null) {
         // A database update (a Flyway migration) that fails stops the
-        // server (owner 2026-12-06, by prompt: "Stop with a clear
-        // error"). Phase 1 carried on "degraded" here because it stored
-        // nothing; every page now reads tables, and a server running on
-        // a half-updated schema fails in ways nobody can read. One
-        // plain line says why (Database.updateFailedLine), then main
-        // exits non-zero; Compose's restart policy starts it again, and
-        // each start says the same line until it is fixed. A database
-        // that answers late is waited for by the pool (connectionTimeout)
-        // and, under Compose, by postgres's health check first.
+        // server (the owner's choice). It does not carry on "degraded":
+        // every page reads tables, and a server running on a half-updated
+        // schema fails in ways nobody can read. One plain line says why
+        // (Database.updateFailedLine), then main exits non-zero; Compose's
+        // restart policy starts it again, and each start says the same line
+        // until it is fixed. A database that answers late is waited for by
+        // the pool (connectionTimeout) and, under Compose, by postgres's
+        // health check first.
         runCatching { database.migrate() }
             .onFailure {
                 val line = Database.updateFailedLine(it)
@@ -183,9 +177,9 @@ internal fun Application.installPluginsAndDependencies(config: ServerConfig): De
 
     monitor.subscribe(ApplicationStopped) { database?.close() }
 
-    // One handshake at startup. A worker costs ~611 MB and
-    // ~2.8 s, so probing per readiness request would be a
-    // self-inflicted load generator; Phase 6 owns per-match spawning.
+    // One handshake at startup. A worker costs ~611 MB and ~2.8 s, so
+    // probing per readiness request would be a self-inflicted load
+    // generator. A match's own worker is spawned when it starts.
     val forgeWorker = ForgeWorker(config)
     forgeWorker.probe()
 

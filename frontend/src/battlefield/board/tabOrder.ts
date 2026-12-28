@@ -66,7 +66,6 @@ const shown = (el: Element) =>
  * controls -- whatever sits in the page between it and the next card (an
  * Aura's or Equipment's tab), or a control naming it (`data-split`: "Change
  * split" on its attacker). What comes after the last card stays outside.
- * Spec 0262 (A-01).
  */
 function stopsOf(board: HTMLElement): HTMLElement[] {
   const all = [...board.querySelectorAll<HTMLElement>(TABBABLE)].filter(shown);
@@ -115,7 +114,7 @@ function outside(stops: readonly HTMLElement[], back: boolean): HTMLElement | nu
  * page's record says the keyboard moved it (`useFocusBy`, `<html
  * data-focus-by>`, reset by any pointer) and the Tab key went down in this
  * same turn of the page (cleared on the next), so a lost key-up cannot leave
- * it stuck (C-01) and a focus the code gives later is not moved.
+ * it stuck and a focus the code gives later is not moved.
  */
 export function useScreenTabOrder(board: RefObject<HTMLElement | null>): void {
   useEffect(() => {

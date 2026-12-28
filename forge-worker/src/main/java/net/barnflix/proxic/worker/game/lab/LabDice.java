@@ -10,7 +10,7 @@ import java.util.Optional;
 import java.util.Random;
 
 /**
- * TEST ONLY (the owner's choice): the Lab's dice. A Gate 9
+ * TEST ONLY: the Lab's dice. A
  * check of a card that waits on a die (Pick-a-Beeble's prize needs six luck
  * counters from its visit rolls) reaches its moment by chance, or not at all,
  * unless the Lab may say what the dice show. This lets a {@link LabDeal}
@@ -23,7 +23,7 @@ import java.util.Random;
  * puts another source behind it. {@link #install} puts this one there, and
  * only {@link GameHost} calls it, only for a game whose deal names dice --
  * which only a worker started with {@link LabDeal#FLAG} accepts (the Lab, or
- * the server with spec 0098's test switch on). Every draw is fair
+ * the server with its test switch on, PROXIC_TEST_DEALS). Every draw is fair
  * ({@link SecureRandom}, as Forge's own default) except a die roll the deal
  * fixed.
  *

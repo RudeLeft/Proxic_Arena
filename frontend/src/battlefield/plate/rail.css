@@ -43,12 +43,11 @@
   border-top-color: var(--c-gold-edge);
 }
 /* You are waiting for this player: their plate glows,
-   softly, so it shows from anywhere on the screen. Spec 0095 -- as 0090's
-   breath: the glow's two looks are two still shadows on layers the plate's
-   size (a shadow is drawn only outside its box, so they never cover the
-   plate), and only their opacity animates, one fading out as the other
-   fades in -- no repaint on any frame. The plate's own inset line is not
-   drawn while it glows, as before (the old animation replaced it). */
+   softly, so it shows from anywhere on the screen. As the choosable cards'
+   breath: the glow's two looks are two still shadows on layers the plate's size
+   (a shadow is drawn only outside its box, so they never cover the plate), and
+   only their opacity animates, one fading out as the other fades in -- no
+   repaint on any frame. The plate's own inset line is not drawn while it glows. */
 .gs-seat-deciding {
   box-shadow: none;
 }
@@ -65,7 +64,7 @@
   z-index: var(--inside-behind);
   /* Longhands, not a shorthand without a name: Vite 8's CSS minifier
      (Lightning CSS) turned "animation: 2.4s ease-in-out infinite" into
-     "animation: none", and the glow stood still (spec 0130 step 8a). */
+     "animation: none", and the glow stood still. */
   animation-duration: var(--t-2400);
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
@@ -143,8 +142,8 @@
 }
 /* The life banner: a button (it can be chosen as a target), its picture
    drawn by ::before so the chosen outline and the target glow are not
-   clipped by the shape. Spec 0032: the owner's banner redrawn (canvas L2):
-   gold frame, red velvet, rubies; on your turn it glows gold. */
+   clipped by the shape. The owner's banner: gold frame, red velvet, rubies; on
+   your turn it glows gold. */
 .gs-life {
   position: relative;
   isolation: isolate;
@@ -166,8 +165,8 @@
   line-height: var(--lh-1);
   letter-spacing: -0.05em;
 }
-/* The shield's picture (an element since spec 0089, so it can dim, glow
-   and break apart at the end of the game). */
+/* The shield's picture (an element, so it can dim, glow and break apart at the
+   end of the game). */
 .gs-life-shield {
   position: absolute;
   inset: 0;
@@ -179,7 +178,7 @@
   filter: var(--drop-life-shield);
 }
 
-/* ---- Spec 0089 (Q1 A): the end of the game, on the plates ---- */
+/* ---- The end of the game, on the plates ---- */
 /* The loser's plate and shield dim; broken, the shield is its three pieces
    (each the shield's picture, cut), apart, with the crack across them. */
 .gs-seat-lost {
@@ -397,10 +396,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   left: 3px;
 }
 /* A library nearly empty is marked; empty, violet (something you
-   lose), and says so. Spec 0216 (Phase 12 Decision 91 Q2 A, Canvas 38) -- nearly empty (3 or
-   fewer) is the first step of the same violet: a light violet edge and number, no gold (gold is
-   "you can click this", Decision 26; the tile can't be clicked). The graveyard and exile tiles'
-   "playable from here" gold (gs-zone-playable) is right and stays. */
+   lose), and says so. The owner's choice: nearly empty (3 or fewer) is the first step of the
+   same violet: a light violet edge and number, no gold (gold is "you can click this"; the tile
+   can't be clicked). The graveyard and exile tiles' "playable from here" gold
+   (gs-zone-playable) is right and stays. */
 .gs-zone-low {
   border-color: var(--c-lose-text);
   box-shadow: var(--shadow-zone-low);
@@ -456,8 +455,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   background: linear-gradient(180deg, var(--c-slate-12) 0%, var(--c-slate-4) 100%);
   box-shadow: var(--shadow-act);
 }
-/* (Canvas 55 A) what resolves next, as wide as the act
-   button and 10 under its foot (NextLabel.tsx keeps it off your plate). */
+/* What resolves next, as wide as the act button and 10 under its foot
+   (NextLabel.tsx keeps it off your plate). */
 .gs-next {
   position: absolute;
   left: calc(9.7px * var(--rail-scale, 1));
@@ -630,11 +629,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   height: 34px;
 }
 /* The owner's choice: combat on the act
-   button wears combat's own colours (Standard 2, Decision 26): attack orange
-   with the dark sword while choosing attackers, block blue with the light
-   shield while choosing blockers. No red: dark red is the other player's
-   (Decision 64). Was red for both (spec 0034, "Combat is red"). Spec 0253:
-   a pass with the sword or the shield ("To damage", "To blocks") wears them too. */
+   button wears combat's own colours (Standard 2): attack orange with the dark sword
+   while choosing attackers, block blue with the light shield while choosing blockers.
+   No red: dark red is the other player's. A pass with the sword or the shield ("To
+   damage", "To blocks") wears them too. */
 .gs-act.gs-act-attack {
   border-color: var(--c-attack);
 }
@@ -651,9 +649,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-color: var(--c-grey-48);
   color: var(--c-slate-96);
 }
-/* (way a) "Discard Elvish Warrior": violet (something you lose; spec
-   0192, Decision 64; was red) once a card is picked; grey and unclickable until then ("Click a
-   card to pick it"). Its words `loseText` on the dark violet; its coin's ring violet (spec 0254). */
+/* "Discard Elvish Warrior": violet (something you lose) once a card is picked; grey and
+   unclickable until then ("Click a card to pick it"). Its words `loseText` on the dark
+   violet; its coin's ring violet. */
 .gs-act.gs-act-discard {
   border-color: var(--c-lose);
   background: linear-gradient(180deg, var(--c-violet-12) 0%, var(--c-mauve-7) 100%);
@@ -731,9 +729,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-act-pause:hover {
   box-shadow: var(--shadow-act-pause-hover);
 }
-/* §7.53 extra — under the act button, in the gap above your seat: the
- * act button and the seats keep their canvas places. */
-/* Combat on the act button (owner 2026-10-22): "All attack" in the space
+/* Under the act button, in the gap above your seat: the act button and the
+ * seats keep their places. */
+/* Combat on the act button: "All attack" in the space
  * above it, where the Stack box was, and a refusal's reason above that. */
 .gs-combat-options {
   position: absolute;
@@ -757,9 +755,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-weight: var(--weight-600);
   font-size: var(--pa-size-base);
 }
-/* Spec 0043's "Let it all resolve", beside the act button: in "All
-   attack"'s place above it. Unplaced, it sat at the top of the column over
-   the opponent's plate (found 2026-11-02, Phase 9 W-20). */
+/* "Let it all resolve", beside the act button: in "All attack"'s place above
+   it. Unplaced, it would sit at the top of the column over the opponent's
+   plate. */
 .gs-act-group > .gs-act-all {
   position: absolute;
   left: 9.7px;
@@ -826,8 +824,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   color: var(--c-grey-59);
 }
 /* The owner's choice: what they are doing is never cut off --
-   spec 0255: said short enough for one line in the widest letters (actFit.ts),
-   the whole of it in the hover note. */
+   said short enough for one line in the widest letters (actFit.ts), the whole
+   of it in the hover note. */
 .gs-waiting-sub {
   font-size: var(--pa-size-xs);
   line-height: var(--lh-1-3);
@@ -842,8 +840,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   color: var(--c-slate-81);
 }
 /* Your turn passing for you: "Passing / Nothing to
-   play", why in its hover note (spec 0255: the same box, no longer a pill).
-   The gold edge: the canvas's option A. */
+   play", why in its hover note (the same box, with a gold edge: the owner's
+   choice). */
 .gs-passing {
   border-color: var(--c-gold-66b);
 }
@@ -855,7 +853,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 
 /* Choosable and selected, in the column too (a life total to target):
-   Amendment 13 (item 5) -- the same breathing glow as the board. */
+   the same breathing glow as the board. */
 .gs-choosable {
   cursor: pointer;
 }

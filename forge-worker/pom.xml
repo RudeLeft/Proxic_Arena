@@ -9,25 +9,18 @@
   <packaging>jar</packaging>
 
   <!--
-    PHASE_01 §1.63-§1.67 — the PERMANENT Forge worker.
-
-    Not the Phase 0A spike renamed (§1.63 forbids exactly that). The
-    spike was a measuring instrument: 109 generated overrides, loud
-    failure on every unimplemented path, adversarial probes. This is
-    the production skeleton, and its Phase 1 scope is deliberately
-    tiny (§1.64): bootstrap, version reporting, resource checks,
-    handshake, clean shutdown. No gameplay.
+    The Forge worker: one process per match, running Forge's rules
+    and speaking to the server in lines of JSON.
 
     Forge is Maven and the server is Gradle on purpose. The server
     must not depend on Forge (AGENTS ARCH-001), and a process
     boundary is the one dependency boundary that cannot be violated
     by accident.
 
-    Strategy A (PHASE_00_ACCEPTED_DECISIONS): forge-core + forge-game
-    only. forge-gui is Swing-coupled and a browser cannot speak it.
+    forge-core, forge-game and forge-ai (below). forge-gui is Swing-coupled and a browser cannot speak it.
   -->
   <properties>
-    <!-- Java 25 bytecode (spec 0130 step 3b, owner 2026-12-01): the
+    <!-- Java 25 bytecode: the
          worker only ever runs on Java 25 (the image, CI's Lab jobs, a
          developer's Lab scripts), so it may use Java 25's language.
          Forge 2.0.16's own jars stay Java 17 bytecode, which 25 runs.
@@ -65,11 +58,9 @@
     <!-- For three checks: Forge's "can this be paid now?", each spell's
          current cost (ComputerUtilMana canPayManaCost, calculateManaCost,
          in test mode), so the board can dim what cannot be afforded
-         (PHASE_07 §7.61 B8), and which cards could convoke or
+         (the owner's choice), and which cards could convoke or
          improvise a cost (ComputerUtilMana getConvokeOrImproviseFromList,
-         from MatchController couldConvoke). No computer player is created or used.
-         Owner decision 2026-10-21; Strategy A's line was forge-gui
-         (Swing), and forge-ai has no GUI coupling. -->
+         from MatchController couldConvoke). No computer player is created or used. forge-ai has no GUI coupling. -->
     <dependency>
       <groupId>forge</groupId>
       <artifactId>forge-ai</artifactId>
@@ -83,10 +74,8 @@
       <artifactId>gson</artifactId>
       <version>2.15.0</version>
     </dependency>
-    <!-- PHASE_06 — the worker gained testable logic.
-
-         The decision gate holds a blocked Forge call stack and
-         decides which answers reach it. Phase 0A measured 203
+    <!-- The decision gate holds a blocked Forge call stack and
+         decides which answers reach it. A trial measured 203
          leaked answers when its two duplicate defences were
          removed, so "it compiles" is not evidence here.
 
@@ -105,7 +94,7 @@
   <build>
     <!-- The pin is filtered in from the SAME file the Gradle build
          reads, so the worker cannot claim a different commit than
-         the server (§1.25). -->
+         the server. -->
     <filters>
       <filter>${project.basedir}/../forge-pin.properties</filter>
     </filters>

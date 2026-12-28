@@ -178,7 +178,7 @@ function drawnAt(where: (el: HTMLElement) => string | null, hover = "none") {
   );
 }
 
-describe("F-0256-4 · an attacking creature shows no zZz", () => {
+describe("an attacking creature shows no zZz", () => {
   it("a creature that came in this turn drifts them, until it attacks", () => {
     const goblin = card("card:1", 1, "Goblin", { sick: true });
     const view = render(draw([goblin]));
@@ -189,7 +189,7 @@ describe("F-0256-4 · an attacking creature shows no zZz", () => {
   });
 });
 
-describe("F-0256-5 · an attacker's swords stand whole in the part of it that shows", () => {
+describe("an attacker's swords stand whole in the part of it that shows", () => {
   it("where the next attacker overlaps it", () => {
     const attackers = Array.from({ length: 42 }, (_, i) =>
       card(`card:${i}`, 1, `Soldier ${i}`, { attacking: true }),
@@ -211,7 +211,7 @@ describe("F-0256-5 · an attacker's swords stand whole in the part of it that sh
   });
 });
 
-describe("F-0256-8 · a click hurries moving cards, never a countdown", () => {
+describe("a click hurries moving cards, never a countdown", () => {
   it("the glide finishes at once, the rings keep their time", () => {
     const run = (animationName?: string) => {
       const a = {
@@ -241,7 +241,7 @@ describe("F-0256-8 · a click hurries moving cards, never a countdown", () => {
   });
 });
 
-describe("F-0256-9 · the window changing size mid-move", () => {
+describe("the window changing size mid-move", () => {
   it("a card on its way goes on from where it is drawn, in the time it had left", () => {
     const bears = card("card:1", 1, "Grizzly Bears");
     const view = render(draw([bears]));
@@ -282,7 +282,7 @@ describe("F-0256-9 · the window changing size mid-move", () => {
   });
 });
 
-describe("F-0256-12 · Switch sides", () => {
+describe("Switch sides", () => {
   it("each player's lands are laid from that player's own row", () => {
     const names = ["Forest", "Island", "Swamp", "Plains"];
     const lands = names.flatMap((name, i) => [
@@ -311,7 +311,7 @@ describe("F-0256-12 · Switch sides", () => {
   });
 });
 
-describe("F-0256-14 · a card leaves from where it is drawn", () => {
+describe("a card leaves from where it is drawn", () => {
   const gone = (id: string) => ({ departures: new Map([[id, "viewer:graveyard"]]) }) as Extra;
 
   it("a flyer that dies sets off from where it floats", () => {
@@ -338,7 +338,7 @@ describe("F-0256-14 · a card leaves from where it is drawn", () => {
   });
 });
 
-describe("F-0256-16 · two targets in one graveyard", () => {
+describe("two targets in one graveyard", () => {
   const dead = (id: string, name: string): PiledCard => ({
     id,
     seat: 1,
@@ -421,7 +421,7 @@ describe("F-0256-16 · two targets in one graveyard", () => {
   });
 });
 
-describe("F-0256-17 · Change split covers no card's name", () => {
+describe("Change split covers no card's name", () => {
   it("it stands on its attacker's picture, between its name and its attack sign", () => {
     const trampler = card("card:1", 1, "Craw Giant", { attacking: true, tapped: true });
     const c = render(
@@ -441,7 +441,7 @@ describe("F-0256-17 · Change split covers no card's name", () => {
   });
 });
 
-describe("F-0256-18 · an attack does not restart the other flyers", () => {
+describe("an attack does not restart the other flyers", () => {
   /** The slots the browser moved in the page: a moved one's animations restart. */
   function movedBy(c: HTMLElement, change: () => void) {
     const watch = new MutationObserver(() => {});
@@ -483,7 +483,7 @@ describe("F-0256-18 · an attack does not restart the other flyers", () => {
   });
 });
 
-describe("F-0256-19 · a land played by mouse", () => {
+describe("a land played by mouse", () => {
   it("glides from the hand though the pointer is on it", () => {
     const forest = {
       id: "card:5",
@@ -505,7 +505,7 @@ describe("F-0256-19 · a land played by mouse", () => {
   });
 });
 
-describe("F-0256-21 · in catch-up the effects run at the cards' speed", () => {
+describe("in catch-up the effects run at the cards' speed", () => {
   // The times the page works out itself and hands the sheet.
   const HANDED =
     /var\(--(fx-delay|late|tether-ms|pull-ms|sweep-ms|merge-ms|merge-flash-ms|merge-ring-ms|merge-slam|spark-ms|crack-at|gone-at|step-at|step-ms)\b/;

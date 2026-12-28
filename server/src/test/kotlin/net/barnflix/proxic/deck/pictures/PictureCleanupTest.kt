@@ -317,7 +317,7 @@ class PictureCleanupTest {
         assertTrue(stored(failedNew))
     }
 
-    /** Spec 0121's files: both WebP copies and the mark that one was no lighter. */
+    /** A picture's WebP files: both copies and the mark that one was no lighter. */
     private fun webpFiles(
         hash: String,
         age: Duration,

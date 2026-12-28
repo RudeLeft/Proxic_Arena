@@ -43,11 +43,11 @@ import java.util.concurrent.atomic.AtomicReference;
  *
  * An optional extra cost paid any number of times (Taste of Paradise, the
  * Adversaries, Primitive Justice) is announced through announceRequirements
- * with the engine's own variable name, not X: the worker now says it counts
- * "extra", words each count ("Pay it twice") and prices it (G9-B2-D01). A
+ * with the engine's own variable name, not X: the worker says it counts
+ * "extra", words each count ("Pay it twice") and prices it. A
  * clash's top-or-bottom (the engine's willPutCardOnTop, asked by ClashEffect
  * after both top cards were revealed to both players) is marked `clash`, a
- * scry of one card is not (G9-B2-D05).
+ * scry of one card is not.
  */
 class ExtraCostTest {
 
@@ -97,7 +97,7 @@ class ExtraCostTest {
         List<RegisteredPlayer> regs = List.of(
                 new RegisteredPlayer(new Deck()).setPlayer(aliceSeat),
                 new RegisteredPlayer(new Deck()).setPlayer(bobSeat));
-        Match match = new Match(GameHost.matchRules(), regs, "spec 0204");
+        Match match = new Match(GameHost.matchRules(), regs, "test");
         game = new Game(regs, GameHost.matchRules(), match);
         alice = game.getPlayers().get(0);
         bob = game.getPlayers().get(1);

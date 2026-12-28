@@ -6,12 +6,11 @@ import java.sql.Connection
 
 /**
  * A pasted list, line by line (Windows deck_from_text, with its
- * whole-library defaults). Spec 0278 adds: the deck's name from a
- * "// Name" first line; every line that names nothing, by its place;
- * each skipped section with its line count; Attractions and
- * Contraptions read into the deck (the card's own type puts it in its
- * side deck); and a printing with no picture swapped for one with a
- * picture (the owner's choice).
+ * whole-library defaults). Arena adds: the deck's name from a "// Name"
+ * first line; every line that names nothing, by its place; each skipped
+ * section with its line count; Attractions and Contraptions read into the
+ * deck (the card's own type puts it in its side deck); and a printing with
+ * no picture swapped for one with a picture (the owner's choice).
  */
 fun CardLookup.read(text: String): ReadList =
     dataSource.connection.use { c ->

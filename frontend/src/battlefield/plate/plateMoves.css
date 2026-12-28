@@ -200,8 +200,8 @@
 .gs-flight-pill {
   position: absolute;
 }
-/* Spec 0086 (8) raised the whole rail while a dungeon's map lifted; since
-   spec 0170 the stepping map is a pop-out (PopOut.tsx, --layer-popouts). */
+/* A dungeon's stepping map is a pop-out, not a raised rail (PopOut.tsx,
+   --layer-popouts). */
 
 /* A Graveyard or Exile tile holding a card someone may still
    play from there glows gold (the canvas's tileGlow at 0.7). */

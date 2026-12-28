@@ -19,15 +19,14 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Card pictures as WebP only, step 2 (step 1 was spec 0161's).
+ * Card pictures as WebP only.
  *
- * A deck with a PNG or a JPEG card picture or art crop is refused
- * whole, with one sentence, before anything is unpacked (it was
- * such a picture was kept as a WebP made from it). A PNG or a JPEG
- * renamed `.webp` is refused by its first bytes. A WebP card
- * picture or art crop is kept as it came, its own close-up, with only its
- * table copy made; a picture stored before (spec 0161 made it a WebP under the
- * hash of the bytes first sent) is still found and served.
+ * A deck with a PNG or a JPEG card picture or art crop is refused whole, with
+ * one sentence, before anything is unpacked. A PNG or a JPEG renamed `.webp`
+ * is refused by its first bytes. A WebP card picture or art crop is kept as it
+ * came, its own close-up, with only its table copy made; an older picture
+ * (made a WebP on the server, under the hash of the bytes first sent) is still
+ * found and served.
  *
  * The decoding runs with a stand-in here (this PC has no `dwebp`); the test
  * with the real tools runs in CI (the server-tests job installs Ubuntu's
@@ -187,9 +186,10 @@ class WebpOnlyTest {
     }
 
     @Test
-    fun `a picture spec 0161 made a WebP is served under the hash of the bytes first sent`() {
-        // As spec 0161's job left a PNG sent by Deck Builder 1.3: the WebP
-        // under the PNG's hash, its table copy, and a close-up mark.
+    fun `a picture made a WebP is served under the hash of the bytes first sent`() {
+        // As the server's one-time job left a PNG sent by Deck Builder 1.3:
+        // the WebP under the PNG's hash, its table copy, and a close-up
+        // mark.
         val sha = ArtStore.sha256Of(File(dir, "old.png").also { it.writeBytes(pngBytes()) })
         val original = File(data, "art/original/${sha.take(2)}/$sha.webp").also { TestWebp.write(it) }
         File(data, "art/zoom/${sha.take(2)}/$sha.nowebp").also { it.parentFile.mkdirs() }.createNewFile()

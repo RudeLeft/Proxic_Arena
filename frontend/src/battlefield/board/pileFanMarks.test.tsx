@@ -271,7 +271,7 @@ const ELSPETH =
   "You may choose a permanent card with mana value 3 or less to put on the battlefield (up to one, or pass)";
 
 /**
- * Real long questions from the Mechanics Lab's traces (spec 0227's survey), as
+ * Real long questions from the Mechanics Lab's traces, as
  * the page has them, with the short title each gets (null: none can be made).
  */
 const REAL: [string, string | null][] = [

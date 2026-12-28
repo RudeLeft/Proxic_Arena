@@ -1,4 +1,4 @@
-// (owner 2026-11-09, canvas batch-1109 "A · Step per hit") the life on a plate steps down as each attacker hits.
+// (canvas batch-1109 "A · Step per hit") the life on a plate steps down as each attacker hits.
 //
 // The board the game sends already holds the life after the whole damage
 // step, but the fights play one at a time (fights.ts) and an attacker
@@ -12,7 +12,7 @@
 // the board, not a second count). A pile of identical tokens fights as one
 // drawn card (fights.ts), so it is one step for the pile's total.
 //
-// (owner 2026-11-12, canvas life-1112) every other life change
+// (canvas life-1112) every other life change
 // steps too: damage and loss (one look, "A · Impact"), gain (a green rise)
 // and poison (the badge by the shield), point by point, on a clock of their
 // own that starts when the spell's beam lands (or at once, with no beam).
@@ -218,7 +218,7 @@ interface Run {
   steps: LifeStep[];
 }
 
-/** The fights' clock, and spec 0077's for every other change. */
+/** The fights' clock, and the life shield's for every other change. */
 type LifeClock = "fights" | "life";
 
 const runs = new Map<LifeClock, Run>();

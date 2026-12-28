@@ -47,7 +47,7 @@ export async function tap(target: URL): Promise<Tap> {
             ? "user"
             : "other";
         // PROXIC_MEASURE_NO_DEFLATE=1: drop the browser's offer, as a proxy that
-        // strips the header would (the same build, compression off, P11-D2's A/B).
+        // strips the header would (the same build, compression off, to compare the two).
         if (socket !== "other" && process.env.PROXIC_MEASURE_NO_DEFLATE === "1") {
           const head = chunk.toString("latin1");
           const stripped = head.replace(/\r\nSec-WebSocket-Extensions:[^\r]*/gi, "");

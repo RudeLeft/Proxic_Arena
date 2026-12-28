@@ -101,9 +101,9 @@
   /* It pops from here (the canvas's). */
   transform-origin: 30% 55%;
 }
-/* Spec 0182 (the owner's choice: replacing 0078's green and red against
-   printed) -- at rest only the size it has now; the toughness damage took
-   down, orange ("7/5"), until cleanup. */
+/* The owner's choice: at rest only the size it has now, not coloured against
+   the printed one; the toughness damage took down, orange ("7/5"), until
+   cleanup. */
 .bf-pt .dmg {
   color: var(--c-attack);
 }
@@ -287,16 +287,15 @@
   padding: 0.22em 0.4em;
   pointer-events: none;
 }
-/* (Decision 51 D8a) the middle strip: attacking (orange sword)
-   or blocking (blue shield) as a state sigil, centred on the card (tapped,
-   the grey turned arrow, stood beside them until spec 0211 moved it to the
-   top-left corner, .bf-tap below). No word is written across a card: the
-   ATTACKING / BLOCKING / TAPPED / TARGET tags are gone (TARGET is the gold
-   gem with a tick, PickGem). */
+/* The middle strip: attacking (orange sword) or blocking (blue shield) as a
+   state sigil, centred on the card (tapped, the grey turned arrow, is on the
+   top-left corner, .bf-tap below). The owner's choice: no word is written
+   across a card, no ATTACKING, BLOCKING, TAPPED or TARGET tag (a target wears
+   the gold gem with a tick, PickGem). */
 .bf-strip {
   position: absolute;
   /* Centred, or moved right just enough to clear the left column's
-     sigils (SigilParts.stripPlace, Decision 49 D1's attacking Nighthawk). */
+     sigils (SigilParts.stripPlace: an attacking Vampire Nighthawk). */
   left: calc(var(--card-h) * var(--strip-left, 0.2722));
   top: 50%;
   transform: translateY(-50%);
@@ -356,14 +355,14 @@
   pointer-events: auto;
   cursor: help;
 }
-/* Haste on the turn it matters: where the zZz would be (spec 0092's box). */
+/* Haste on the turn it matters: where the zZz would be (its box). */
 .bf-haste {
   position: absolute;
   left: calc(var(--card-h) * 0.045);
   top: calc(var(--card-h) * 0.15);
 }
 /* A blocker standing facing its attacker: it glows blue,
-   as an attacker glows red (Amendment 15). */
+   as an attacker glows red. */
 .bf-blocking {
   border-color: var(--c-blue-69b);
   box-shadow:
@@ -380,7 +379,7 @@
   color: var(--c-moss-3);
 }
 
-/* (owner 2026-11-07, R2 "the target glows") no badge, no name
+/* (R2 "the target glows") no badge, no name
    pill. An attacker wears its ATTACKING tag and warm edge; pointed at (its
    arrow drawn), the edge brightens. A blocked attacker's blockers light up
    blue while it is pointed at. What is attacked glows: a planeswalker's

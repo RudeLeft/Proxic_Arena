@@ -104,7 +104,7 @@ test.describe("the component catalog", () => {
     }
   });
 
-  test("spec 0264 item 5g: windows at the game's own scale, the Discard act the size of the others", async ({
+  test("windows at the game's own scale, the Discard act the size of the others", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });

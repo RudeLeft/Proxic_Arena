@@ -1,5 +1,4 @@
-// (owner 2026-11-17, Q4 A; canvas "deep3-reports-comfort-
-// 1117", section Q4, option A) the cards you know are on top of your
+// (section Q4, option A) the cards you know are on top of your
 // library. After Brainstorm (or a scry kept on top) the worker remembers the
 // cards you put there, in your order, and sends them to you alone
 // (`knownTop`, KnownTops). Point at your Library tile: they slide out beside

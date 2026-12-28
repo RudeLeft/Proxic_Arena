@@ -26,12 +26,11 @@ internal fun Route.matchAssetRoute(
 ) {
     // Match-scoped artwork.
     //
-    // A player may legally see an opponent's card during a
-    // match without gaining any access to that opponent's
-    // deck, so this cannot be the Deck Depot route with a
-    // different name. What it serves is decided by what the
-    // viewer's own snapshots have already shown them, which is
-    // §6.129: seeing one card does not open the package.
+    // A player may legally see an opponent's card during a match without
+    // gaining any access to that opponent's deck, so this cannot be the
+    // Deck Depot route with a different name. What it serves is decided by
+    // what the viewer's own snapshots have already shown them, so seeing
+    // one card does not open the package.
     //
     // The reference is a content hash, never a path,
     // a deck id or an index into anything. The shape is
@@ -46,11 +45,9 @@ internal fun Route.matchAssetRoute(
             call.parameters["matchId"]?.let { runCatching { UUID.fromString(it) }.getOrNull() }
                 ?: return@get call.respondError(HttpStatusCode.BadRequest, "INVALID_MATCH_ID", ErrorWords.NO_GAME)
 
-        // §4.65's rule, for the sixth phase running: an asset
-        // you may not see and one that does not exist are the
-        // same answer. A 403 here would confirm that a
-        // particular image is in an opponent's deck, which is
-        // most of what §6.129 is protecting.
+        // An asset you may not see and one that does not exist are the same
+        // answer. A 403 here would confirm that a particular image is in an
+        // opponent's deck, which is most of what this rule protects.
         if (!assets.mayFetch(matchId, callerId(), assetId)) {
             return@get call.respondError(HttpStatusCode.NotFound, "ASSET_NOT_FOUND", ErrorWords.NO_PICTURE)
         }

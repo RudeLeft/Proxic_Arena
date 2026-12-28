@@ -1,19 +1,18 @@
-// The owner's choice: the Deck Builder's
-// deck column by real clicks, as the administrator RudeLeft: a 101-card deck
-// warned at once and refused by Put in Deck Depot in the same words, left in
-// the builder; five Lightning Bolts' red mark on its line; two Krenkos' gold
-// warning that does not stop the deck; Brisela, a Role sheet and five
-// Specialize faces brought with the deck; a line's five buttons each ending
-// "Saved"; the sideboard bar opening and closing; a 100-card deck scrolling
-// under a top that stays, its group heading staying; nothing cut, wrapped or
-// overlapping at 1920 x 1080 and 1920 x 947.
+// The Deck Builder's deck column, as the owner chose it, by real clicks, as the
+// administrator RudeLeft: a 101-card deck warned at once and refused by Put in
+// Deck Depot in the same words, left in the builder; five Lightning Bolts' red
+// mark on its line; two Krenkos' gold warning that does not stop the deck;
+// Brisela, a Role sheet and five Specialize faces brought with the deck; a
+// line's five buttons each ending "Saved"; the sideboard bar opening and
+// closing; a 100-card deck scrolling under a top that stays, its group heading
+// staying; nothing cut, wrapped or overlapping at 1920 x 1080 and 1920 x 947.
 //
 // CI's stack holds no card list, so this file puts the printings it needs in
-// it (psql in the stack's database, PROXIC_E2E_CONTAINER, as spec 0274's
-// does): real cards in made-up sets (the engine plays them by name), and a
-// made-up Specialize card with its five faces. The decks are written straight
-// into the stack's database. All of it is taken out afterwards. Screenshots
-// to PROXIC_SHOTS.
+// it (psql in the stack's database, PROXIC_E2E_CONTAINER, as
+// deck-builder-page.spec.ts does): real cards in made-up sets (the engine plays
+// them by name), and a made-up Specialize card with its five faces. The decks
+// are written straight into the stack's database. All of it is taken out
+// afterwards. Screenshots to PROXIC_SHOTS.
 
 import { test, expect, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";

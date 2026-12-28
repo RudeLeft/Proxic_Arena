@@ -1,4 +1,4 @@
-// The game's own page (owner 2026-10-25).
+// The game's own page.
 //
 // The board used to be drawn over the lobby page, so a refresh drew the
 // lobby first and covered it once the server said "you are in a game".

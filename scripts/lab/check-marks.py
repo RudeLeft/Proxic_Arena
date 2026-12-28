@@ -32,14 +32,14 @@ from the snapshots both seats were sent -- a permanent's `keywords`,
   hideaway    Alice's Mosswort Bridge hides a card face down: it `holds` it,
               both seats; for Bob that exiled card is not known (no name),
               for Alice it is
-  given       Spec 0182 (the owner's choice): Alice's Grizzly Bears enchanted by
+  given       (the owner's choice) Alice's Grizzly Bears enchanted by
               Rancor and equipped with Bonesplitter, and her Raging Goblin
               beside Goblin King: each card's `givenBy` names what gives it
               what, from Forge's own records -- Rancor (attached, trample,
               +2/+0), Bonesplitter (attached, +2/+0), Goblin King (not
               attached, mountainwalk, +1/+1) -- both seats, the ids the
               board's own; Goblin King names no source on itself
-  closeup     Spec 0187 (the owner's choice): Alice's Grizzly Bears equipped with
+  closeup     (the owner's choice) Alice's Grizzly Bears equipped with
               Bonesplitter, then Giant Growth: `pt.pumps` is +3/+3 "from Giant
               Growth", "until end of turn" (recorded as it resolved), 7/5,
               Bonesplitter stays in `givenBy`; after the turn no `pt` at all.

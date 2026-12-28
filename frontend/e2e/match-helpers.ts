@@ -54,8 +54,7 @@ export type Point = { x: number; y: number };
  * the visible part and confirmed with elementFromPoint; if the clipped part
  * has none (an ancestor that clips in style but not in fact: a positioned
  * child escapes it), the window-clipped box is tried as before. Null when no
- * point hits it. Moved here from match-spell-choices; clipping
- * to ancestors added in P11-B7.
+ * point hits it.
  */
 export const hitPoint = (l: Locator): Promise<Point | null> =>
   l
@@ -375,7 +374,7 @@ export async function settle(
 // (CI run 44920299488: two target clicks never took, and the bot waited for
 // a "Chosen so far" line with nothing chosen).
 
-/** How many targets the page marks as chosen now (spec 0109's TARGET tags). */
+/** How many targets the page marks as chosen now (the TARGET tags). */
 export const chosenTargets = (page: Page) => page.locator('[data-chosen-target="true"]').count();
 
 export async function csrfOf(page: Page): Promise<string> {
@@ -388,8 +387,8 @@ export async function clearEverything(page: Page) {
   const csrf = await csrfOf(page);
   const headers = { "X-CSRF-Token": csrf };
 
-  // A match first: while one is running the room cannot be left
-  // , which is the whole reason the abandon route exists.
+  // A match first: while one is running the room cannot be left, which is the
+  // whole reason the abandon route exists.
   const match = (await (await page.request.get("/api/matches/current")).json()) as {
     match: { matchId: string } | null;
   };
@@ -578,9 +577,9 @@ export const gameResult = (page: Page) => matchPanel(page).locator(".gs-over-tit
 /** Whether this player is being asked something now. */
 export async function isAsked(page: Page): Promise<boolean> {
   // On your move the question has no bar, only the act button
-  // ([PRIORITY]); combat is the act button too (owner 2026-10-22).
+  // ([PRIORITY]); combat is the act button too.
   // A yes/no, a trigger's target or an order is a window (.gs-win);
-  // the start of the game is the opening hand (.gs-opening, W-15).
+  // the start of the game is the opening hand (.gs-opening).
   // Discarding to hand size is the act button (.gs-discard), no
   // window; "List choices" still lists the cards.
   return (
@@ -622,7 +621,7 @@ export async function orLookAgain(step: () => Promise<unknown>): Promise<boolean
 /**
  * What a listed choice does, for a step that picks it by its words. A
  * permanent spell's plain cast carries the card's own words after it ("Mardu Scout · {R}{R}
- * · Cast Mardu Scout. Dash {1}{R}"), so "Dash" is looked for without them.
+ * Cast Mardu Scout. Dash {1}{R}"), so "Dash" is looked for without them.
  */
 export function doing(line: string): string {
   const cast = `Cast ${line.split(" · ")[0]}.`;
@@ -829,13 +828,13 @@ export async function cardNameOf(card: Locator): Promise<string> {
 }
 
 /**
- * PHASE_09 group 3 -- answer a card tray (CardTrays.tsx) the plain way, for
- * the scripted game loops that meet one in passing: two rows (scry,
- * surveil) or a split -- Done; the piles -- the first; an order -- each
- * card not yet numbered, then Done; a hidden zone -- the first card that can
- * be chosen, or its pass. True if there was one to answer. A numbered card
- * clicked again is taken back, so a loop clicking "the first card" would
- * never finish an order; this never clicks a numbered one.
+ * Answer a card tray (CardTrays.tsx) the plain way, for the scripted game loops
+ * that meet one in passing: two rows (scry, surveil) or a split -- Done; the
+ * piles -- the first; an order -- each card not yet numbered, then Done; a
+ * hidden zone -- the first card that can be chosen, or its pass. True if there
+ * was one to answer. A numbered card clicked again is taken back, so a loop
+ * clicking "the first card" would never finish an order; this never clicks a
+ * numbered one.
  *
  * [except]: a selector for the trays the caller reads and answers itself
  * (e.g. `[data-kind="chooseSingleEntityForEffect"]`). It is part of the
@@ -904,7 +903,7 @@ export async function answerCardTray(
  * clicked now -- never wait for it. The loop reads the screen again on its
  * next pass, which is the right thing whenever the click did not land.
  *
- * Why (CI, 2026-10-23): after a click the page disables every option until
+ * Why (CI): after a click the page disables every option until
  * the server replies (`busy`), so a loop can read a question that is
  * already answered. It then clicked a disabled "Island -- still owing {1}";
  * the next question (Declare attackers) has no `.gs-question` list, and the
@@ -932,7 +931,7 @@ export async function answer(target: Locator): Promise<boolean> {
  *
  * Nothing there is not waited for. The seat that is not being asked has no
  * Pass, and every loop pass used to wait 5 s for one: ~115 such waits were
- * 575 of the sacrifice test's 600 s in CI (2026-10-23), a turn every ~90 s,
+ * 575 of the sacrifice test's 600 s in CI, a turn every ~90 s,
  * and the game never reached Innocent Blood.
  */
 export async function clickNow(target: Locator): Promise<void> {
@@ -999,10 +998,10 @@ export const MODES = '[data-kind="chooseModeForAbility"]';
  * question nor this player's move ([PRIORITY]) is on screen at that very
  * moment. The branch runs when the page showed neither, but the next one
  * can arrive between that look and the click:
- * - a click on a creature during "Declare attackers" SELECTS it
- *   , the combat button locks until it is pointed somewhere, and a bot
- *   that only passes combat waits forever (match-sacrifice, 2026-11-08:
- *   "Declare attackers" stuck for 120 s with "1 chosen");
+ * - a click on a creature during "Declare attackers" SELECTS it, the combat
+ *   button locks until it is pointed somewhere, and a bot that only passes
+ *   combat waits forever (match-sacrifice, 2026-11-08: "Declare attackers"
+ *   stuck for 120 s with "1 chosen");
  * - a click on a board card on your move ACTIVATES it (CI 45050944578:
  *   Mogg Fanatic, whose "Sacrifice Mogg Fanatic?" no branch answered).
  * The check and the click are one step in the page, so nothing can arrive
@@ -1109,7 +1108,7 @@ export async function clickIf(target: Locator, planned: string): Promise<boolean
 
 /**
  * Declare no attack (or no block): the combat button. If something is
- * selected and not pointed (W-14), that button is locked until it is
+ * selected and not pointed, that button is locked until it is
  * pointed or unselected: Esc unselects first, as a player would. For a
  * bot that only ever passes combat.
  */
@@ -1250,8 +1249,7 @@ export async function cardCount(cards: Locator): Promise<number> {
  *
  * Only one player holds priority, so exactly one of these has
  * actions — and which one depends on who Forge chose to go first,
- * which is not ours to decide or predict (§6.149's spirit: the
- * engine owns the game).
+ * which is not ours to decide or predict (the engine owns the game).
  */
 export async function whoseTurn(a: Page, b: Page): Promise<{ asked: Page; waiting: Page }> {
   let asked: Page | undefined;
@@ -1266,7 +1264,7 @@ export async function whoseTurn(a: Page, b: Page): Promise<{ asked: Page; waitin
   return { asked, waiting: asked === a ? b : a };
 }
 
-// --- Every browser game is P11-R4's browser gate ---------
+// --- Every browser game is the deltas' browser gate ------
 //
 // The CI and local stacks run with PROXIC_TEST_DELTA_CHECK on: every delta the
 // server sends also carries the whole board, and the page compares the board
@@ -1278,7 +1276,7 @@ export async function whoseTurn(a: Page, b: Page): Promise<{ asked: Page; waitin
 // game), fails the test. The deltas each page was sent are counted (HID-004:
 // the gate is seen running) and printed as the page closes.
 
-/** What one page's match sockets carried, for P11-D4's gate. */
+/** What one page's match sockets carried, for that gate. */
 export type DeltaTally = {
   who: string;
   deltas: number;
@@ -1296,7 +1294,7 @@ const watchedContexts = new WeakSet<BrowserContext>();
 function deltaProblem(text: string) {
   try {
     test.info();
-    expect.soft(text, "P11-R4's browser gate (spec 0117)").toBe("");
+    expect.soft(text, "the deltas' browser gate").toBe("");
   } catch {
     console.log(`[deltas] after the test: ${text}`);
   }
@@ -1417,7 +1415,7 @@ export async function startAMatch(
     deal?: { host?: SeatDeal; guest?: SeatDeal };
   } = {},
 ) {
-  // Both players' pages are P11-R4's browser gate.
+  // Both players' pages are watched by the browser gate above (watchDeltas).
   watchDeltas(host, "host");
   watchDeltas(guest, "guest");
   await host.goto("/play");
@@ -1496,8 +1494,8 @@ export async function openChatOn(page: Page, tab: RegExp): Promise<Locator> {
 
 /**
  * One seat's deal: its opening hand, then the draws after it, in order;
- * spec 0195 (the owner's choice) -- and the cards on its battlefield before turn 1
- * (taken from its deck, untapped, no summoning sickness, no enters triggers).
+ * and (the owner's choice) the cards on its battlefield before turn 1 (taken from
+ * its deck, untapped, no summoning sickness, no enters triggers).
  */
 export type SeatDeal = {
   hand?: string[];
@@ -1587,8 +1585,8 @@ export async function settlePregame(host: Page, guest: Page) {
 }
 
 /**
- * A deck the host owns and the guest can select — Phase 5's
- * starting point for every match test.
+ * A deck the host owns and the guest can select: the starting point for every
+ * match test.
  *
  * Checked through the API rather than page wording: what matters is
  * that the guest CAN select it, which is the server's fact.
@@ -1645,7 +1643,7 @@ export async function sharedDeck(
 
 /**
  * Fail fast on a game that has ended or stopped moving (Faster CI Plan,
- * step 2, 2026-11-05). A scripted game loop that misses the moment it
+ * step 2). A scripted game loop that misses the moment it
  * waits for used to watch a finished or stuck table until its 10-20
  * minute deadline, then fail with a bare "expected true"; dee3667,
  * 87103a2, 6127e05 and 77119d7 each added this guard to one spec. Call
@@ -1717,7 +1715,7 @@ export function watchGame(
 
 // --- The card being cast, in its place (the stack's next slot); screenshots with the pointer ---
 
-/** Screenshots go here (spec 0068's evidence); test-results/seen by default. */
+/** Screenshots go here; test-results/seen by default. */
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 
 /**

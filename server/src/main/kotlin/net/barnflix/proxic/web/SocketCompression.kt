@@ -22,13 +22,12 @@ import java.util.zip.Inflater
 // doesn't (or a proxy that strips the header) gets no reply header and
 // plain frames, exactly as before.
 //
-// Why not Ktor's WebSocketDeflateExtension: its inflate has no output
-// limit (2.3.13 `inflateFully`), so a client could send a 1 MB frame
-// (the plugin's ceiling, checked BEFORE inflating) that grows to about a
-// gigabyte -- what §1.100 forbids. This one inflates at most
-// [Config.maxMessageBytes] and ends the session past it. It
-// also appends the RFC's empty-block tail once per message, not per
-// fragment.
+// Why not Ktor's WebSocketDeflateExtension: its inflate has no output limit
+// (2.3.13 `inflateFully`), so a client could send a 1 MB frame (the
+// plugin's ceiling, checked BEFORE inflating) that grows to about a
+// gigabyte. This one inflates at most [Config.maxMessageBytes] and ends the
+// session past it. It also appends the RFC's empty-block tail once per
+// message, not per fragment.
 //
 // HID-001: one compressor per connection, fed only what that connection
 // is sent. Each seat's stream is that seat's own view (hidden cards

@@ -9,7 +9,7 @@
 #     run: sh ci/run/ghcr-login.sh
 #
 # Replaces docker/login-action, which tries once: in the 1.79.0 release
-# run (CI 46936177219, 2026-12-02) jobs died signing in with `Error
+# run (CI 46936177219) jobs died signing in with `Error
 # response from daemon: Get "https://ghcr.io/v2/": EOF` while ghcr.io
 # was dropping connections (ROADMAP Flakes).
 #

@@ -1,20 +1,20 @@
 <configuration>
-    <!-- PHASE_01 §1.41 structured logging.
+    <!-- Structured logging.
 
-         The ten fields §1.41 names, and where each comes from:
+         The ten fields of every line, and where each comes from:
 
            timestamp      %d
            level          %-5level
            service        the `service` property below
-           request_id     MDC, Ktor CallId      (§1.43)
-           connection_id  MDC, per WebSocket    (§1.30)
-           session_id     MDC, Phase 3
-           match_id       MDC, Phase 6
-           player_id      MDC, Phase 6
+           request_id     MDC, Ktor CallId
+           connection_id  MDC, per WebSocket
+           session_id     MDC
+           match_id       MDC
+           player_id      MDC
            message        %msg
            error_code     MDC, set when a failure is reported
 
-         The not-yet-used fields are in the pattern NOW. A field added
+         Every field is in the pattern, used by a line or not. A field added
          later is a field some code paths set and others do not, and
          the gap only shows up the day a match misbehaves and the
          lines that matter carry no match_id. `:-` renders an unset
@@ -24,13 +24,13 @@
     <property name="service" value="arena-server"/>
 
     <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
-        <!-- Spec 0246: no whole email address leaves in a line. -->
+        <!-- No whole email address leaves in a line. -->
         <encoder class="net.barnflix.proxic.base.AddressHidingEncoder">
             <pattern>%d{HH:mm:ss.SSS} %-5level ${service} [req=%X{requestId:-} conn=%X{connectionId:-} sess=%X{sessionId:-} match=%X{matchId:-} player=%X{playerId:-} err=%X{errorCode:-}] %logger{24} - %msg%n</pattern>
         </encoder>
     </appender>
 
-    <!-- Spec 0039: the newest lines, kept in memory, so a player's report
+    <!-- The newest lines, kept in memory, so a player's report
          can carry the ones about their game and themselves. -->
     <appender name="RECENT" class="net.barnflix.proxic.report.RecentLogLines"/>
 

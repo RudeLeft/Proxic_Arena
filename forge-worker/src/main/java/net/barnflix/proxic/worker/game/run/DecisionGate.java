@@ -13,8 +13,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
 /**
- * The decision boundary §6.101-§6.104, from PHASE_0A
- * §0A.8 (P0A-G, P0A-H).
+ * The decision boundary.
  *
  * Sits between Forge's SYNCHRONOUS PlayerController call and
  * whatever answers it. `Match.startGame` blocks for the whole game,
@@ -28,7 +27,7 @@ import java.util.function.Consumer;
  * whatever Forge asks NEXT. That is a silent wrong move in a real
  * game, not an error anybody sees.
  *
- * Phase 0A measured it: with both duplicate defences removed, 203
+ * Measured: with both duplicate defences removed, 203
  * answers leaked into the following question in one game. Removing
  * either one ALONE looked safe. So both are here:
  *
@@ -47,8 +46,8 @@ import java.util.function.Consumer;
  * `authorisedSeat` is the seat whose human may answer it. They are
  * the same number in every ordinary decision and they come apart
  * under Mindslaver, which is precisely why the protocol carries
- * both rather than deriving one from the other. §6.37 forbids
- * hardcoding "the decision concerns seat N, so seat N's owner
+ * both rather than deriving one from the other. Never
+ * hardcode "the decision concerns seat N, so seat N's owner
  * answers".
  *
  * They are SEAT NUMBERS, not names. Forge identifies a player by
@@ -70,7 +69,7 @@ public final class DecisionGate {
         this.nanoTime = nanoTime;
     }
 
-    /** Why an answer was refused. §6.101's list, as outcomes. */
+    /** Why an answer was refused. */
     public enum Reject {
         NOT_PENDING,
         WRONG_SEAT,
@@ -116,7 +115,7 @@ public final class DecisionGate {
     private final AtomicLong nextDecisionId = new AtomicLong(1);
 
     /**
-     * §6.46's sibling: server-authoritative and MONOTONIC.
+     * Server-authoritative and MONOTONIC.
      *
      * Bumped whenever the game has moved, so an answer composed
      * against an older view is refused rather than applied to a
@@ -208,7 +207,7 @@ public final class DecisionGate {
      * Runs on Forge's thread, inside the controller. A seat that
      * has disconnected has simply not answered yet: the worker
      * stays alive and the question stands, which is what makes
-     * §6.111's reconnect possible at all.
+     * a reconnect possible at all.
      */
     public String ask(int actedForSeat, int authorisedSeat, String kind,
                       java.util.List<String> options, Consumer<Pending> deliver)
@@ -366,7 +365,7 @@ public final class DecisionGate {
         }
     }
 
-    // ---- Spec 0120 (G2): HOLD / GO -- the game is paused (a player's
+    // ---- HOLD / GO -- the game is paused (a player's
     // connection dropped). Only OUR waits stop: the not-asked pass, the
     // passed step's pause and the stack's rest. A question already open is
     // untouched (the server refuses its answers meanwhile), and a concession

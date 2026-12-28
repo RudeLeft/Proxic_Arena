@@ -1,9 +1,8 @@
 // The badge and record symbols, drawn in the page
-// (the owner's choice: "drawn medallions"): one hidden <svg> of <symbol>s, defined once on the
-// page that shows them (the Hall; Account), and each medallion or
-// record card draws one with <use>. No picture
-// file, so no request (Phase 11 limits). Most shapes are canvas 2's own (the
-// spoon has a fuller bowl).
+// (the owner's choice: "drawn medallions"): one hidden <svg> of <symbol>s,
+// defined once on the page that shows them (the Hall; Account), and each
+// medallion or record card draws one with <use>. No picture
+// file, so no request.
 
 import { memo } from "react";
 
@@ -38,7 +37,7 @@ const SYMBOLS: Record<string, string> = {
     "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1 2.1V11l-5.4 5.4A8 8 0 0 1 11 4.1zm2 0a8 8 0 0 1 5.4 12.3L13 11zm-2 9.7v6.1a8 8 0 0 1-4.1-1.7zm2 0 4.1 4.4a8 8 0 0 1-4.1 1.7z",
   clock:
     "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm-1 2v6l5 3 1-1.7-4-2.4V7z",
-  // The ten badges from each game's numbers (the swarm is canvas 2's).
+  // The ten badges from each game's numbers.
   burst:
     "M12 1l2.2 5.1L19.8 4l-1.9 5.4L23 12l-5.1 2.6 1.9 5.4-5.6-2.1L12 23l-2.2-5.1L4.2 20l1.9-5.4L1 12l5.1-2.6L4.2 4l5.6 2.1z",
   overkill: "M10 2h4v10h4.5L12 19.5 5.5 12H10zM3 21h18v2H3z",

@@ -4,8 +4,7 @@
 // mark a row, in one order, the same in the list; at most six rows, five while
 // mana floats; a note when pointed at; the sticker sheets; floating mana on its
 // own line; nothing jumps. The real game screen, its socket replaced, handed
-// the boards the worker sends, from both seats and a spectator. (What the rows
-// say came from specs 0038, 0185, 0213, 0220 and 0242; their tests moved here.)
+// the boards the worker sends, from both seats and a spectator.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

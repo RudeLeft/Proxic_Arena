@@ -1,5 +1,5 @@
 """The shape of every board a seat is sent, over whole games;
-AGENTS HID-001, HID-003. P11-B4 (2026-11-22).
+AGENTS HID-001, HID-003.
 
     python -I scripts/traces/check-hidden-information.py <trace.jsonl>...
     python -I scripts/traces/check-hidden-information.py --self-test
@@ -36,10 +36,8 @@ The rules that compare one seat's board with another's -- a card in the
 other seat's hand, the library's top, the play log, the opening deal, the
 question before its board -- are the other hidden checks'
 (check-hidden-hands, check-hidden-tops, check-hidden-log,
-check-hidden-mulligans, check-snapshot-first). Until P11-B4 this script
-played its own 400-decision game (burn or green, the first option every
-time) and checked only the battlefield and the hand; every Lab game's
-trace is far wider, so it reads those instead.
+check-hidden-mulligans, check-snapshot-first). It reads every Lab game's
+trace, far wider than any one game it could play itself.
 
 A page receives the boards rewritten (history lists sent once;
 deltas). `scripts/traces/as-sent-traces.py` writes a trace folder again
@@ -69,7 +67,7 @@ UNKNOWN_KEYS = {
 }
 # The states a card the viewer may not identify may carry (States.of with
 # `known` false): each is announced or seen as it happens to a permanent on
-# the battlefield (Standard 6 item 11). Not here, so failing: a Class's level,
+# the battlefield. Not here, so failing: a Class's level,
 # a chosen colour, creature type or card name, a Case solved,
 # harnessed, a battle's protector or a used exhaust / power-up,
 # a perpetual change or a text change (sent only to who may look
@@ -252,7 +250,7 @@ def self_test():
         "a card id on the stack fails": fails(1, stack=[{"id": "card:3"}]),
         "another seat's board fails": fails(1, seat=2),
     }
-    # Spec 0186's face-down branch (HID-004): a disguised 2/2 under Pacifism,
+    # The face-down branch (HID-004): a disguised 2/2 under Pacifism,
     # goaded, borrowed and leaving at end of turn, with its ward -- all public.
     disguised = dict(morph, keywords=["Ward {2}", "Trample"], states={
         "cantAttack": True, "cantBlock": True, "goadedBy": [1], "detained": True,

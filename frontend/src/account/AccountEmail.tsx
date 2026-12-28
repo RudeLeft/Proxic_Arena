@@ -1,6 +1,6 @@
-// The Account page's "Email" panel; laid out by spec 0138.
+// The Account page's "Email" panel.
 //
-// Where a password reset goes, and since spec 0154 what you sign in with.
+// The email is what you sign in with, and where a password reset goes.
 // The owner's choice: a new address gets a link first, and nothing changes until
 // it is clicked (one use, one hour), so a typo cannot lock anyone out. The
 // old address is told when it changes. It asks for the current password

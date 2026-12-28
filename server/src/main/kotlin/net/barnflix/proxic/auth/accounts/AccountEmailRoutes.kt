@@ -95,7 +95,7 @@ internal fun Route.accountEmailRoutes(
                 )
         val old = addresses.of(principal.user.userId)
         if (old == email) return@post call.respond(EmailView(old))
-        // (owner 2026-12-27; Amendment 1 of spec 0026 had asked for none) before anything is told or sent.
+        // The current password too (the owner's choice), before anything is told or sent.
         if (!call.provesPassword(principal, body.currentPassword, accounts, throttle, "email")) return@post
         when (val sent = withContext(Dispatchers.IO) { resets.requestEmailChange(principal.user, email) }) {
             is EmailChangeSend.Sent -> {

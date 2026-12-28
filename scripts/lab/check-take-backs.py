@@ -7,18 +7,18 @@ Each scenario is its own small game (Mechanics Lab, Layer B):
   recast        seat 1 casts a Hill Giant and passes (Cancel) at its first
                 payment question: the very next "your move" still offers
                 the same card, and casting it then puts it on the
-                battlefield. Before spec 0042 the worker's loop guard held
-                a cancelled card back until priority passed.
-  retarget      spec 0058, item 1: seat 1 casts a Shock and presses Cancel
+                battlefield. The worker's loop guard must not hold a
+                cancelled card back until priority passes.
+  retarget      seat 1 casts a Shock and presses Cancel
                 at its target question ("target:cancel", not a pass): the
                 very next "your move" still offers the same Shock, and
-                cast again at Bob it deals 2. Before 0058 that Cancel was
-                not counted as the player's "no" and the loop guard hid
-                the card until the game changed.
+                cast again at Bob it deals 2: that Cancel counts as the
+                player's "no", or the loop guard would hide the card
+                until the game changed.
   attack-one    seat 1's ONE ready Grizzly Bears attacks, is taken back
                 (unattack), attacks again, then seat 1 passes: the Bears
-                attacks and seat 2 loses 2. Before spec 0042 the first
-                attack ended the question: one attacker could not be taken
+                attacks and seat 2 loses 2. The first attack must not end
+                the question, or one attacker could not be taken
                 back. The owner's choice: while it is chosen and not yet
                 sent, seat 1's board shows the Bears attacking and seat 2's
                 does not; once sent, seat 2's does.
@@ -26,7 +26,7 @@ Each scenario is its own small game (Mechanics Lab, Layer B):
                 taken back (unblock), blocks again, then seat 2 passes: the
                 attack is blocked and seat 2 loses nothing. The
                 block is seat 2's alone until sent, as the attack is.
-  untarget      spec 0176 (the owner's choice): seat 1 casts Ghostly Flicker
+  untarget      (the owner's choice) seat 1 casts Ghostly Flicker
                 (two target lands it controls), picks a land, takes it back
                 with the question's own take-back ("unpick:card:N", from
                 targets.back), then picks the two others and presses Done:

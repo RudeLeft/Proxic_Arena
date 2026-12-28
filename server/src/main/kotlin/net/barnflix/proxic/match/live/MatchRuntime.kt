@@ -28,17 +28,16 @@ import javax.sql.DataSource
 // MatchLauncher writes a match in LAUNCHING. This is what makes it
 // RUNNING, or records why it never will be.
 //
-// The split matters. Claiming a setup is a database transaction
-// measured in milliseconds; starting Forge is a JVM, 611 MB and the
-// best part of a minute. Doing the second inside the first would
-// hold a row lock across a process spawn, and §6.9's race would be
-// decided by whoever's Forge loaded faster.
+// The split matters. Claiming a setup is a database transaction measured in
+// milliseconds; starting Forge is a JVM, 611 MB and the best part of a
+// minute. Doing the second inside the first would hold a row lock across a
+// process spawn, and two launches at once would be decided by whoever's
+// Forge loaded faster.
 //
-// One match per process, so a crash takes one match with
-// it. The map is the only thing that knows they exist, which is
-// also why §6.157 (a restart invalidates running matches,
-// MatchRecovery) matters: after a restart there are no processes, and any match
-// still claiming to be RUNNING is lying.
+// One match per process, so a crash takes one match with it. The map is the
+// only thing that knows they exist, which is also why a restart ends every
+// running match (MatchRecovery): after a restart there are no processes, and
+// any match still claiming to be RUNNING is lying.
 
 class MatchRuntime(
     private val dataSource: DataSource,
@@ -63,7 +62,7 @@ class MatchRuntime(
     /** What is written down, and who is told, when a match stops. */
     private val endings = MatchEndings(records, announcer, rooms, roomAnnouncer, clock, spectatorsTold)
 
-    /** Every match this process is running. §6.159 bounds the size. */
+    /** Every match this process is running: a handful at once, one worker each. */
     private val live = ConcurrentHashMap<UUID, LiveMatch>()
 
     /**
@@ -103,10 +102,9 @@ class MatchRuntime(
     /**
      * Only what this viewer has been shown.
      *
-     * A match this process is not running answers false rather
-     * than looking anything up: §6.130 means a finished match
-     * grants nothing, and `live` is exactly the set of matches
-     * that still exist.
+     * A match this process is not running answers false rather than looking
+     * anything up: a finished match grants nothing, and `live` is exactly
+     * the set of matches that still exist.
      */
     override fun mayFetch(
         matchId: java.util.UUID,
@@ -179,10 +177,9 @@ class MatchRuntime(
     /**
      * The board, before any decision.
      *
-     * "Send complete viewer snapshot" on connect, and §6.48 is
-     * why the order matters: a decision names objects by id, and
-     * a client that has not been told what those ids are can
-     * only guess by name.
+     * The whole board is sent on connect, before the question, and the
+     * order matters: a decision names objects by id, and a client that has
+     * not been told what those ids are can only guess by name.
      */
     fun snapshotFor(
         matchId: UUID,
@@ -196,9 +193,9 @@ class MatchRuntime(
     ): DecisionRequest? {
         val running = live[matchId] ?: return null
         val question = running.unanswered ?: return null
-        // Only to the user who may answer it. A pending decision
-        // sent to the other seat is private information about what
-        // their opponent is being asked (§6.39 onward).
+        // Only to the user who may answer it. A pending decision sent to
+        // the other seat is private information about what their opponent
+        // is being asked.
         return question.takeIf { running.authorisedUser() == userId }
     }
 

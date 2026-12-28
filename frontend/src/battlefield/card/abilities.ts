@@ -35,7 +35,7 @@ export function abilityParts(
       break;
     }
   }
-  // " · " since Amendment 13 (item 11); " — " from an older worker.
+  // " · " from the worker; " — " from an older one.
   const segments = rest.split(/ [·—] /);
   // "no cost — Play land": nothing to pay.
   if (segments.length > 1 && /^no cost$/i.test(segments[0]!.trim())) {

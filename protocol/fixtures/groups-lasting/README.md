@@ -1,8 +1,7 @@
-# The spec 0213 shots deck
+# The lasting-effects shots deck
 
 The deck both seats bring to `frontend/e2e/match-groups.spec.ts` with `PROXIC_GROUP_BATCH=lasting`:
-the six things Phase 12 Decision 87 shows (spec 0213, `docs/features/0213-six-more-things-shown.md`),
-each played in a real game by a recipe in `scripts/card-groups/recipes/groups-lasting.json`.
+six lasting effects the game screen marks, each played in a real game by a recipe in `scripts/card-groups/recipes/groups-lasting.json`.
 
 ```text
 Groups 0213 Deck.txt  62 cards: 50 basic lands (10 of each) and the 12 other cards the recipes

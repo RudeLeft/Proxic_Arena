@@ -779,8 +779,8 @@ Release-blocking. Treat every rule here as security, not presentation.
     with a number; every card state (goaded, detained, exerted, borrowed,
     chosen, solved, exhausted, ...) a state sigil; attacking and blocking in
     the middle strip. Tapped is ONE grey tap mark at the card's top-left
-    corner, however it was tapped, just right of the gem when both are
-    there, never over another mark. A hand card the other player has seen
+    corner, however it was tapped, never over another mark; the gem stands
+    on the picture, at its right. A hand card the other player has seen
     wears ONE "seen" eye on the mark tile (bone rim, no ring). A pile-fan
     card's foretold, plotted or usable-from-there mark is the same tile.
   - **No words across a card**; picks are gold gems, never a sigil.

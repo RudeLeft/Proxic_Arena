@@ -1,4 +1,4 @@
-// Choose a new password (owner 2026-10-28).
+// Choose a new password.
 //
 // The page a password reset email opens (/reset#<code>). Like the join
 // page it is open to a stranger and carries nothing of the signed-in

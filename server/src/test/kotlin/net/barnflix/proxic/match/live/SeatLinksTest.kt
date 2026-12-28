@@ -74,7 +74,7 @@ class SeatLinksTest {
     fun `paused time adds up across drops, and once it reaches the away setting the window opens at once`() {
         val links = links()
         links.opened(2, "a")
-        // Bob's drops: 4, 3, 2.5 minutes, each resumed (canvas "Q6", option B).
+        // Bob's drops: 4, 3, 2.5 minutes, each resumed (option B).
         for ((i, minutes) in listOf(4.0, 3.0, 2.5).withIndex()) {
             links.closed(2, "c$i")
             links.closed(2, if (i == 0) "a" else "r${i - 1}")

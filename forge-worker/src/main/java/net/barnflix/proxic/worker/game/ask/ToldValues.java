@@ -44,8 +44,8 @@ public final class ToldValues {
      * used to be a no-op, which meant the game acted on a flip the
      * player never saw. Today nothing goes on a notice list: a die roll
      * tumbles in its own window (host.rolled), any other value becomes a
-     * report window for the other player (ActionReports#valueTold)
-     * . A value with no report window is only logged; the colour a
+     * report window for the other player (ActionReports#valueTold).
+     * A value with no report window is only logged; the colour a
      * mana ability made is dropped (Forge's own client puts
      * it only in its game log).
      */
@@ -70,7 +70,7 @@ public final class ToldValues {
         // Forge's own wording (forge-game's MessageUtil, which its
         // human controller uses): "You win the flip." / "Alice loses
         // the flip." rather than "Krark, the Thumbless: lose", which
-        // did not say who flipped or that it was a flip (2026-10-20).
+        // did not say who flipped or that it was a flip.
         String message = forge.util.MessageUtil.formatNotificationMessage(sa, player, realtimeTarget, value);
         // The owner's choice: no grey line: a die tumbles in its
         // own window (below), and a choice or a coin flip is the report
@@ -134,7 +134,7 @@ public final class ToldValues {
         if (api == forge.game.ability.ApiType.NameCard && !said.isEmpty()) {
             return new ActionReports.Value(who, name + " named " + said + ".", null, null);
         }
-        // (W1-159, W1-316..W1-320) the values Forge only has its
+        // The values Forge only has its
         // own words for, in ours; never "X effect's value for Y is Z".
         String card = sa.getHostCard() == null ? null
                 : sa.getHostCard().isFaceDown() ? "a face-down card" : sa.getHostCard().getName();
@@ -166,7 +166,7 @@ public final class ToldValues {
             java.util.regex.Pattern.compile("([^=,{}\\[\\]]+?)=\\[([^\\]]*)\\]");
 
     /**
-     * (W1-316..W1-320) a value Forge told in its own words
+     * A value Forge told in its own words
      * ("win", "Alice reveals Bob", "Alice chooses Pile 2: ...", "topped bid
      * with 3 life", a vote with its tally), as our sentence; null for any
      * other value. [name] the player as the reader names them ("You", "Bob");

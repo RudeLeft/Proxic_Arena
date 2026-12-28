@@ -1,4 +1,4 @@
-// A real game's speed, in the browser (owner 2026-11-16, item 3:
+// A real game's speed, in the browser (item 3:
 // "the game needs to be very snappy").
 //
 // Two players play the mono-green deck (protocol/fixtures/green-deck) until
@@ -92,11 +92,11 @@ async function measure(
   paints?: Probe,
 ): Promise<Row> {
   const page = main.page;
-  // P11-C6 follow-up: the 4x cast and combat are always profiled, for the
-  // page's own JavaScript per update (pageShare). Started before the frames
-  // are marked, given a moment, and stopped after they are read: a profiler
-  // starting stalls the page's next frame (183-367 ms at 4x the first time
-  // in a page, measured), which is not the game's (and see warmProfiler).
+  // The 4x cast and combat are always profiled, for the page's own JavaScript
+  // per update (pageShare). Started before the frames are marked, given a
+  // moment, and stopped after they are read: a profiler starting stalls the
+  // page's next frame (183-367 ms at 4x the first time in a page, measured),
+  // which is not the game's (and see warmProfiler).
   const split = cpu === 4 && (scene === "cast" || scene === "combat");
   if (PROFILE || split) {
     await startProfiler(main);
@@ -282,9 +282,8 @@ async function startProfiler(p: Probe) {
 }
 
 /**
- * P11-C6 follow-up: a profiler started and stopped once as the game begins,
- * so the first start's stall (the page's code listed for it) lands there and
- * not in a timed moment.
+ * A profiler started and stopped once as the game begins, so the first start's
+ * stall (the page's code listed for it) lands there and not in a timed moment.
  */
 async function warmProfiler(p: Probe) {
   await startProfiler(p);
@@ -293,16 +292,15 @@ async function warmProfiler(p: Probe) {
 }
 
 /**
- * P11-C6 follow-up (owner 2026-11-25, "Measure one page"): the game's end as
- * one player sees it. Both players' pages run in this one browser and share
- * its GPU process (at the end the other page's drawing held up this
- * page's frame), while a player's browser draws only their own page. So the
- * other page is paused for the moment and woken only while the bot acts on it
- * ([act]); the boards it is sent, the game's end among them, wait until it is
- * woken after the moment. Paused by the debugger (Debugger.pause): its script,
- * its timers and its frames all stop. Page.setWebLifecycleState "frozen" does
- * nothing to a page that is not hidden, and a headless page is never hidden
- * (measured, P11-C6 follow-up).
+ * The owner's choice, to measure one page: the game's end as one player sees
+ * it. Both players' pages run in this one browser and share its GPU process (at
+ * the end the other page's drawing held up this page's frame), while a player's
+ * browser draws only their own page. So the other page is paused for the moment
+ * and woken only while the bot acts on it ([act]); the boards it is sent, the
+ * game's end among them, wait until it is woken after the moment. Paused by the
+ * debugger (Debugger.pause): its script, its timers and its frames all stop.
+ * Page.setWebLifecycleState "frozen" does nothing to a page that is not hidden,
+ * and a headless page is never hidden (measured).
  */
 async function guestPaused(
   guest: Probe,

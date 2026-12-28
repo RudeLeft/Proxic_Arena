@@ -1,14 +1,14 @@
 /* The Admin page (its Reports are in adminReports.css). */
 
 /* --- Admin (the owner's choice) ------------------
-   Spec 0139: the full width (up to 1,800 px), the title row with the server's
+   The full width (up to 1,800 px), the title row with the server's
    health on the right, five tiles, and the sections down the left in four
    titled groups beside the open section. Rows are tables with set columns.
    No CSS filter anywhere here (Linux WebKit draws filters in software): a
    disabled account is greyed with colours and opacity. */
 
 /* The top and sides are the shared page frame's (base.css), and
-   (Amendment 1) the 1,800 px is centred in it, equal space left and right. */
+   the 1,800 px is centred in it, equal space left and right. */
 .pa-admin {
   padding-bottom: var(--space-40);
 }
@@ -91,7 +91,7 @@
   align-items: center;
 }
 
-/* The five tiles (canvas 5, number 2). */
+/* The five tiles. */
 .pa-admin-tiles {
   margin: 0;
   display: grid;
@@ -132,7 +132,7 @@
   color: var(--pa-muted);
 }
 
-/* The sections down the left, beside the open one (canvas 5, number 3). */
+/* The sections down the left, beside the open one. */
 .pa-admin-layout {
   display: grid;
   grid-template-columns: 250px minmax(0, 1fr);
@@ -344,8 +344,8 @@
 .pa-admin-table-head,
 .pa-admin-account-line {
   display: grid;
-  /* The Status column holds "Disabled" with a fifth to spare. Spec 0145 (9):
-     Sessions its own column, wide enough for its title with a fifth to spare. */
+  /* The Status column holds "Disabled" with a fifth to spare.
+     Sessions is its own column, wide enough for its title with a fifth to spare. */
   grid-template-columns: minmax(0, 2.4fr) 110px 130px minmax(0, 1.4fr) 100px 140px;
   align-items: center;
   gap: var(--space-12);
@@ -414,7 +414,7 @@
 }
 .pa-admin-manage {
   position: relative;
-  /* Under its column's title, like every other cell (owner 2026-10-27). */
+  /* Under its column's title, like every other cell (the owner's choice). */
   justify-self: start;
 }
 .pa-admin-manage > .pa-btn {
@@ -602,7 +602,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  /* One size whatever the file's (owner 2026-10-25), so the column
+  /* One size whatever the file's (the owner's choice), so the column
      beside it lines up too. */
   width: 200px;
   box-sizing: border-box;
@@ -911,7 +911,7 @@
 }
 
 /* Every Admin list has named columns, in Accounts' style
-   (spec 0139: small labels in capitals). */
+   (small labels in capitals). */
 .pa-admin-list-head {
   min-height: 0;
   padding-top: var(--space-12);
@@ -1018,7 +1018,7 @@
   color: var(--pa-muted);
   white-space: nowrap;
 }
-/* (Canvas 73 q3 A) the picture copy's bar: gold while it
+/* The picture copy's bar: gold while it
    copies, grey when stopped, green when every printing is in. */
 .pa-picture-progress {
   display: grid;

@@ -1,4 +1,4 @@
-// (Phase 13 P13-04) the Deck Builder's search, in the browser.
+// The Deck Builder's search, in the browser.
 //
 // A port of the Windows Deck Builder's bitset facet index
 // (Proxic_Deck_Builder mtgdb/search/facet_index.py, with the filters of

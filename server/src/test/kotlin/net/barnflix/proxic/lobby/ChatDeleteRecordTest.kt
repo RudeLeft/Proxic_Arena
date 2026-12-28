@@ -24,7 +24,7 @@ import kotlin.test.assertTrue
  * The record is written with the delete, before anybody's page hears of it,
  * and a page that closes in between does not lose it.
  *
- * Found by ChatKeptTest failing once (2026-12-25): it read the record
+ * Found by ChatKeptTest failing once: it read the record
  * right after CHAT_DELETED arrived, and it was not written yet.
  */
 class ChatDeleteRecordTest {

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
 // Every stack number is drawn over the sight corners a targeted
-// stack card wears (F-0181b-B). The real-click game is
-// `e2e/match-stack-read.spec.ts` (F-0181b-C).
+// stack card wears. The real-click game is
+// `e2e/match-stack-read.spec.ts`.
 
 import { withLookTokens } from "../look/lookTokens";
 import { render } from "@testing-library/react";
@@ -46,7 +46,7 @@ afterEach(() => {
 });
 
 const s8 = combatScript(8);
-// Four items from both players, as on Canvas 11 v2: Bree's Counterspell at
+// Four items from both players: Bree's Counterspell at
 // your Shock, your Shock at Bree, Bree's Serra Angel trigger at you, Bree's
 // Shock at White Knight (card:202).
 const counter: StackView = {
@@ -110,8 +110,8 @@ const rule = (sel: string) => {
   return found.join("\n");
 };
 
-describe("F-0181b-B · every stack number fully seen", () => {
-  it("the number and caster tag is drawn over a targeted stack card's pointer outline (0190)", () => {
+describe("every stack number fully seen", () => {
+  it("the number and caster tag is drawn over a targeted stack card's pointer outline", () => {
     expect(rule(".bf-tpointer")).toMatch(/z-index: var\(--inside-low\);/);
     expect(rule(".bf-stack-tag")).toMatch(/z-index: var\(--inside-high\);/);
     expect(INSIDE.high).toBeGreaterThan(INSIDE.low);
@@ -124,7 +124,7 @@ describe("F-0181b-B · every stack number fully seen", () => {
   });
 });
 
-describe("F-0181b-E · the resting ring inside the stack card's corner", () => {
+describe("the resting ring inside the stack card's corner", () => {
   it("the ring and its 3 px dark edge sit inside the card's rounded corner", () => {
     const g = geometry(size);
     const W = g.cardW;

@@ -1,5 +1,5 @@
-// The card being cast waits at its stack spot, in a real game
-// , AGENTS TEST-012.
+// The card being cast waits at its stack spot, in a real game,
+// AGENTS TEST-012.
 //
 // Dealt: the host (Alice) holds Swamps, Victim of Night and
 // Disfigure; the guest (Bob) Plains, Islands, Elite Vanguard and Gryff Vanguard. With
@@ -346,7 +346,7 @@ test("the card being cast waits big at its stack spot through target and payment
         }
 
         // Victim of Night aimed, Disfigure not yet cast: the host never passes,
-        // in either branch below. CI 51732601330 (2026-12-25, both attempts):
+        // in either branch below. CI 51732601330 (both attempts):
         // the host's countdown button ("Resolves in 5") came ~2.5 s after the
         // payment, between the priority read below and the not-my-move branch's
         // pass, which then clicked it -- Victim resolved alone. If it resolves
@@ -383,7 +383,7 @@ test("the card being cast waits big at its stack spot through target and payment
         // said no; priority then arrived, and this pass fell through to the
         // Pass below -- Victim resolved alone and the game ran to turn 109.
         // Back to the top instead, where the Disfigure check now succeeds.
-        // (2026-12-25: read from the test's own state, not the stack's count,
+        // (read from the test's own state, not the stack's count,
         // which can still say 0 just after the payment.)
         if (holding) continue;
 

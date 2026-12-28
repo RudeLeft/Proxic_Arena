@@ -2,7 +2,6 @@
 // the whole of ci.yml on GitHub, on a test branch, and main is moved to that same commit
 // only when the run is green. Main never goes red from a new change, and this PC never
 // replays GitHub's tests (the local preflight is the quick check, ci/run/preflight.mjs).
-// Spec 0269's Lab-first run (ci/lab-first.mjs, the Mechanics Lab alone) grew into this.
 //
 //   node ci/run/test-first.mjs              commit first; then: its turn in the line, the run
 //                                       (or a passed one of this commit, reused), and main

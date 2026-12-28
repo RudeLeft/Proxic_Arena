@@ -250,7 +250,7 @@ function selfTest() {
     expect(`0150: ${s}`, has(s0150, [s]));
   expect("0150: the board measures", board.length === 4 && board.every((m) => m in s0150.measures));
   expect("0150: nothing unmapped", s0150.unmapped.length === 0);
-  // The same without the specs 0150 edited itself: the layout alone still selects them.
+  // The same without the spec files that change edited itself: the layout alone still selects them.
   const layout = select(["frontend/src/battlefield/board/layout.ts"]);
   expect("layout.ts alone: bench-scenes and battlefield", has(layout, ["bench-scenes.spec.ts", "battlefield.spec.ts"]));
   expect("layout.ts alone: every game spec", has(layout, game));

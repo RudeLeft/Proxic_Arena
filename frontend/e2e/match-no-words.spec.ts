@@ -64,7 +64,7 @@ async function popupOn(page: Page, card: Locator) {
   };
 }
 
-test("0265: clean cards on the stack, the trigger popup, the Next label's modes, the smaller marks", async ({
+test("clean cards on the stack, the trigger popup, the Next label's modes, the smaller marks", async ({
   browser,
 }) => {
   test.setTimeout(300_000);

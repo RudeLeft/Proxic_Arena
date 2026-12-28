@@ -1,5 +1,5 @@
 // Four moves of a cast, watched frame by frame in a real game
-// with real clicks (owner 2026-12-19):
+// with real clicks:
 //
 //   1  a card cast from the hand is drawn once: no copy of it goes to the graveyard
 //   2  cancelled, only the big card goes back to the hand

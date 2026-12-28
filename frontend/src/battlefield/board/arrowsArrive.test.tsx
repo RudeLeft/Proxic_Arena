@@ -103,7 +103,7 @@ const bolt = s8.stack[1]!;
 // The owner's choice: no arrow at all from a stack card; the target's
 // pointer never runs ahead of the table (HID-005) -- not while the card is
 // still hidden on its way.
-describe("arrows wait for their card (F-0066-A; no arrows since 0190)", () => {
+describe("arrows wait for their card (no arrows now: the pointer does)", () => {
   it("your cast: no pointer while the card flies hidden, then on its target; never an arrow", () => {
     vi.useFakeTimers();
     const view = render(board([bolt]));
@@ -216,7 +216,7 @@ describe("arrows wait for their card (F-0066-A; no arrows since 0190)", () => {
   });
 });
 
-describe("no thread back to an ability's source (spec 0189, Decision 61; was spec 0066)", () => {
+describe("no thread back to an ability's source", () => {
   it("a trigger from a permanent on the table: no dotted line to it, its aim still drawn", () => {
     const s9 = combatScript(9);
     const c = render(
@@ -245,9 +245,8 @@ describe("the pay pips keep their size until they go", () => {
   const scaleOf = (c: Element, id: string) =>
     c.querySelector(`[data-object-id="${id}"]`)!.closest<HTMLElement>(".bf-slot")!.style.transform;
 
-  // Spec 0184 (Standard 5 item 9, Decision 47 E7 b) overturns the step back
-  // while paying: the stack keeps its one readable size, the
-  // ability's own card paying at ABILITY_PAY_SCALE instead.
+  // The stack keeps its one readable size while an ability is paid for; the
+  // ability's own card pays at ABILITY_PAY_SCALE instead.
   it("the stack keeps its readable size while the pill is held after the question", () => {
     const ability: StackView = { ...shock, id: "stack:5", kind: "ability", targets: [] };
     // Asked (paying): readable.
@@ -330,7 +329,7 @@ describe("no Died, Destroyed or Sacrificed on the table", () => {
     known: true,
   };
 
-  it("a creature that died carries no tag (the game sends its why only); nor, spec 0075, a cycled card", () => {
+  it("a creature that died carries no tag (the game sends its why only); nor a cycled card", () => {
     const before = snapshot(1, { battlefield: [bears] });
     const after = snapshot(2, {
       graveyard: [bears],

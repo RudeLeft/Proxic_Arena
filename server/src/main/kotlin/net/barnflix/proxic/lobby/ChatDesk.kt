@@ -12,9 +12,8 @@ import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 
-// The chat's half of the lobby socket: CHAT and REACT
-// , and since spec 0158 kept lines, CHAT_EDIT and
-// CHAT_DELETE, and the history a page is sent when it connects.
+// The chat's half of the lobby socket: CHAT, REACT, CHAT_EDIT and
+// CHAT_DELETE, and the kept lines a page is sent when it connects.
 //
 // Every rule is the server's, whatever the page drew:
 // - the words: 1 to 500 characters, through the rate limit (edits,
@@ -108,9 +107,9 @@ class ChatDesk(
     }
 
     /**
-     * One of the six on a line, or taken back. A line that is
-     * gone, deleted or not the asker's to see: nothing happens (spec 0007's
-     * "an id nobody has is harmless").
+     * One of the six on a line, or taken back. A line that is gone, deleted
+     * or not the asker's to see: nothing happens ("an id nobody has is
+     * harmless").
      */
     private suspend fun react(
         user: User,

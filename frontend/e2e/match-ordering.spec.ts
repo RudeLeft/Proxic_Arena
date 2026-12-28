@@ -42,7 +42,7 @@ type Rect = { x: number; y: number; width: number; height: number };
 const overlaps = (a: Rect, b: Rect) =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
-test("0177: ordering and damage by clicking; the note clear of gems; the title at the count", async ({
+test("ordering and damage by clicking; the note clear of gems; the title at the count", async ({
   browser,
 }) => {
   test.setTimeout(300_000);

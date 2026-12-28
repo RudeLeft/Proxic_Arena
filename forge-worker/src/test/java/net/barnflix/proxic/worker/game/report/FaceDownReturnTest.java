@@ -92,11 +92,11 @@ class FaceDownReturnTest {
         List<RegisteredPlayer> regs = List.of(
                 new RegisteredPlayer(new Deck()).setPlayer(aliceSeat),
                 new RegisteredPlayer(new Deck()).setPlayer(bobSeat));
-        Match match = new Match(GameHost.matchRules(), regs, "spec 0200");
+        Match match = new Match(GameHost.matchRules(), regs, "test");
         game = new Game(regs, GameHost.matchRules(), match);
         alice = game.getPlayers().get(0);
         bob = game.getPlayers().get(1);
-        // Each seat answering its own decisions, as WorkerLobbyPlayer makes them (spec 0199's test).
+        // Each seat answering its own decisions, as WorkerLobbyPlayer makes them.
         GameHost host = new GameHost();
         alice.setFirstController(new MatchController(game, alice, aliceSeat, host, 1, 1));
         bob.setFirstController(new MatchController(game, bob, bobSeat, host, 2, 2));

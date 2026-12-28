@@ -17,7 +17,7 @@ import javax.sql.DataSource
 // face with its own picture its own proxy (PRN-005, the Windows app's
 // service.py expand_faces), then what the deck brings (its tokens, apart by
 // look, and Role sheets): one of each, then the last page's empty places
-// filled with more of them in turn, never a page more (Q3 B). A printing with
+// filled with more of them in turn, never a page more. A printing with
 // no picture is never printed (the owner's choice): its card waits for a pick, or,
 // with no pictured printing at all, is left out and named.
 
@@ -79,7 +79,7 @@ data class LeftOutView(
     val why: String,
 )
 
-/** The print window's reading of a deck (Q2 A). */
+/** The print window's reading of a deck. */
 @Serializable
 data class PrintPlanView(
     val deckName: String,
@@ -163,7 +163,7 @@ object ProxySheet {
      * The pages one set of ticks makes from [main] and [side] proxies and
      * the brought things' face counts [brought]: one of each brought thing,
      * then the empty places left on the cards' last page dealt to them in
-     * turn while one fits (Q3 B: never a page more).
+     * turn while one fits (never a page more).
      */
     @Suppress("LongParameterList") // the three parts' counts and their three ticks
     fun layout(

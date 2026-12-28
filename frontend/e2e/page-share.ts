@@ -1,6 +1,5 @@
-// P11-C6 follow-up (owner 2026-11-25, "Work per update") -- the measured
-// page's own JavaScript, out of a CPU profile of it, with the test's own work
-// taken out.
+// The owner's choice, to budget the work per update: the measured page's own
+// JavaScript, out of a CPU profile of it, with the test's own work taken out.
 //
 // Every sample is given to whoever's script was running at its top: walking
 // from the sample's leaf toward the root, the first frame that belongs to a

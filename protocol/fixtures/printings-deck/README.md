@@ -1,6 +1,6 @@
 # The printings test deck
 
-Sixty Mountains in four printings (spec 0053): Duel Decks: Elves vs.
+Sixty Mountains in four printings: Duel Decks: Elves vs.
 Goblins' Mountains 59, 60, 61 and 62, fifteen of each, as the owner's
 Goblins deck holds them.
 
@@ -14,8 +14,7 @@ real_cards/Mountain [DD1-60].webp, [DD1-61], [DD1-62]
 The folder holds only the deck list; the pictures are made when the
 package is built (`scripts/decks/make-ci-deck.mjs --printings`).
 
-That is what the Windows Deck Builder sent from 1.4.3 (retired, spec
-0295): the deck's first printing of a name is the name's picture, and each
+The deck's first printing of a name is the name's picture, and each
 other printing comes as a picture of its own. In a game each Mountain
 wears its own printing's picture, so an opening hand shows more than one
 colour.

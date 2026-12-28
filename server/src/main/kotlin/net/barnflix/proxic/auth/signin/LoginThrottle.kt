@@ -8,20 +8,18 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * Login attempt throttling.
  *
- * In-process and in-memory. §3.45 says so explicitly: at this
- * project's scale — five concurrent matches, two players — adding
- * Redis to count login failures would be more moving parts than the
- * thing they protect.
+ * In-process and in-memory: at this project's scale — five concurrent
+ * matches, two players — adding Redis to count login failures would be more
+ * moving parts than the thing they protect.
  *
- * §3.47 forbids permanent lockout. A failed-login counter that
- * locks an account is a denial-of-service tool handed to anyone who
- * knows an email: they cannot get in, but they can keep the owner
- * out indefinitely. This throttles and then forgets.
+ * Never a permanent lockout. A failed-login counter that locks an account
+ * is a denial-of-service tool handed to anyone who knows an email: they
+ * cannot get in, but they can keep the owner out indefinitely. This
+ * throttles and then forgets.
  *
- * Counted per (source, normalized email) pair, per §3.45 (the username
- * until spec 0154), so one
- * attacker hammering one account cannot lock out everyone else from
- * that address, and cannot lock one account from every address.
+ * Counted per (source, normalized email) pair, so one attacker hammering
+ * one account cannot lock out everyone else from that address, and cannot
+ * lock one account from every address.
  */
 class LoginThrottle(
     private val maxAttempts: Int = 10,

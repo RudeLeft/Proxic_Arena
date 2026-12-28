@@ -24,11 +24,11 @@ final class YesOrNo {
     }
 
     /**
-     * A vote -- Phase 8, 37 cards (Council's Judgment, Expropriate, the
+     * A vote -- 37 cards (Council's Judgment, Expropriate, the
      * Will of the council and Council's dilemma cards). A port of Forge's
      * human controller: a vote between named choices is "choose what it
      * does", one between things on the board is "choose one" -- both already
-     * answered. Forge counts the votes and tells everyone. Was a loud stub.
+     * answered. Forge counts the votes and tells everyone.
      */
     public Object vote(SpellAbility sa, String prompt, List<Object> options,
             com.google.common.collect.ListMultimap<Object, Player> votes, Player forPlayer, boolean optional) {
@@ -151,8 +151,8 @@ final class YesOrNo {
      * Deliberately NOT modelled as "one option, and passing
      * means no". A pass is "I decline to act"; "no" is an
      * answer. Collapsing them would mean a disconnected player
-     * silently answering no to everything, which §6.112 forbids
-     * for exactly this reason.
+     * silently answering no to everything: a disconnect must
+     * never answer for a player.
      *
      * @param fallback what to assume if the worker is shutting
      *                 down mid-question. Chosen by the caller,
@@ -161,7 +161,7 @@ final class YesOrNo {
      *                 a mandatory payment is not.
      */
     boolean askYesNo(String kind, String question, boolean fallback) {
-        // (W1-254, W1-343..W1-346) Forge's question in our words, tidied.
+        // Forge's question in our words, tidied.
         String said = seat.host.cardNames.tidy(EngineWords.forgeWords(question));
         if ("chooseNumberForKeywordCost".equals(kind)) {
             // An "up to once" extra cost (Offspring, Casualty): the window

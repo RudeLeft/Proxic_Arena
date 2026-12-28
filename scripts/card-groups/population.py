@@ -1,4 +1,4 @@
-"""Phase 12 discovery (read-only): the card population from Forge's card scripts.
+"""Read-only: the card population from Forge's card scripts.
 
 Reads every card script and token script in the pinned Forge source (never
 writes there) and writes one JSON line per script: its faces and, per face,

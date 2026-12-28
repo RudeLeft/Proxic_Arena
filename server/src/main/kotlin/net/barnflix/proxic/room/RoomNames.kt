@@ -5,13 +5,12 @@ package net.barnflix.proxic.room
 /** Optional room names. */
 object RoomNames {
     /**
-     * The owner's choice: the most letters that
-     * stay on one line in the Lobby's Players box, measured with the widest
-     * letter (W) at 1920 x 1080 in Chrome, Edge and Firefox: 17 in all three,
-     * set by the narrowest row, a room member's as a third player sees it with
-     * its button beside it (22 in a member's own row; was Amendment 9's 40,
-     * which ran out of the box). A room already open
-     * keeps its name; the limit holds for a new one.
+     * The owner's choice: the most letters that stay on one line in the
+     * Lobby's Players box, measured with the widest letter (W) at 1920 x 1080
+     * in Chrome, Edge and Firefox: 17 in all three, set by the narrowest row,
+     * a room member's as a third player sees it with its button beside it (22
+     * in a member's own row). A room already open keeps its name; the limit
+     * holds for a new one.
      */
     const val MAX_LENGTH = 17
 

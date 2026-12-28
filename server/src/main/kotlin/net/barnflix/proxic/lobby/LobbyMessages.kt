@@ -13,9 +13,8 @@ import java.util.UUID
 
 // What the lobby socket says.
 //
-// Built as JSON objects rather than serialized classes because the
-// socket already speaks in envelopes (protocolVersion, type,
-// messageId) and the Phase 1 foundation established that shape.
+// Built as JSON objects rather than serialized classes because the socket
+// already speaks in envelopes (protocolVersion, type, messageId).
 //
 // Everything here is SERVER to client. The client's vocabulary is
 // small and handled in the socket itself: PING, INVITE,
@@ -23,11 +22,10 @@ import java.util.UUID
 // JOIN_CANCEL, JOIN_ACCEPT, JOIN_DECLINE, CHAT, REACT, ACTIVITY,
 // CHAT_EDIT, CHAT_DELETE.
 //
-// Nothing in a message tells the client what it may DO. §5.67 is
-// explicit that identity is never a client claim, and the inverse
-// holds too: a client learning it is the host is being told what to
-// render, not what it is allowed to ask for. Every rule is
-// re-checked server-side when it asks.
+// Nothing in a message tells the client what it may DO. Identity is never a
+// client claim, and the inverse holds too: a client learning it is the host
+// is being told what to render, not what it is allowed to ask for. Every
+// rule is re-checked server-side when it asks.
 
 internal fun envelope(
     type: String,
@@ -75,8 +73,8 @@ fun awayMessage(
 /**
  * One person arrived or left.
  *
- * Sent only when a user's FIRST connection opens or LAST one closes
- * : opening a second tab is not an arrival.
+ * Sent only when a user's FIRST connection opens or LAST one closes:
+ * opening a second tab is not an arrival.
  */
 fun presenceChange(
     entry: PresenceEntry,

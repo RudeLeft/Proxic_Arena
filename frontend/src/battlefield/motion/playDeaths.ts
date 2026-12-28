@@ -26,7 +26,7 @@ export function playDeaths(
 ) {
   const { setSweep, before, stack, now, departures, g, where, elements, result, setMarks } = update;
 
-  // A-07: several leaving the table at once is a board wipe -- a pale
+  // Several leaving the table at once is a board wipe -- a pale
   // flash sweeps the table first, then they all go together.
   // Spent cards never count toward a wipe, and never wait for its flash.
   const killed = (ghost: Ghost) => !!ghost.fate && ghost.fate !== "spent";
@@ -39,7 +39,7 @@ export function playDeaths(
     setSweep(performance.now());
     for (const ghost of leaving) if (killed(ghost)) ghost.delay = Math.max(ghost.delay, SWEEP_MS);
   }
-  // (Q4 B, variant b) when the blow lands (the survivors'
+  // (variant b) when the blow lands (the survivors'
   // moment, after any fights, the resolving spell's beam, a
   // wipe's flash), the umbra's shield takes it: the tab swings out and
   // unfolds into the shield before it, the shield cracks and shatters, and

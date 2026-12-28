@@ -1,4 +1,4 @@
-"""Trample over planeswalkers: the split is the attacking player's to change. Spec 0162 (CR 702.19c).
+"""Trample over planeswalkers: the split is the attacking player's to change (CR 702.19c).
 
     python -I scripts/lab/check-trample-walkers.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
@@ -13,27 +13,26 @@ when there is something to do there.
                   blocks. Seat 1 is stopped at declare blockers with "Change
                   split" (its fight: 7, Liliana needing 3, the usual 3 and 4)
                   and passes: no damage question, Liliana takes 3 and dies,
-                  seat 2 loses 4, nobody is told anything. Before spec 0162:
-                  no "Change split" for an unblocked attacker.
+                  seat 2 loses 4, nobody is told anything.
+                  An unblocked attacker too has "Change split".
   walker-all      B: the same, "Change split" chosen and all 7 put on Liliana
                   (seat 2 offered only once she has 3): asked at declare
                   blockers, never at damage; seat 2 loses nothing, and seat 2
-                  alone is told none trampled over (spec 0107's Q5c report).
-                  Before spec 0162: no button, so no way to do it.
+                  alone is told none trampled over.
   walker-blocked  C: Thrasta blocked by a Hill Giant (3/3), attacking Tibalt,
                   the Fiend-Blooded (2 loyalty). "Change split" chosen; the
                   window's fight is the Giant needing 3, then Tibalt needing
                   2, the usual 3, 2 and 2 (Wizards' Thrasta ruling); the
                   player answers it as filled in: asked ONCE, at declare
-                  blockers -- never again at damage. Before spec 0162 the
-                  window held the Giant alone and the plan never fit, so the
-                  player was asked a second time at damage.
+                  blockers -- never again at damage. A window holding
+                  the Giant alone would make a plan that never fits, and the
+                  player would be asked a second time at damage.
   walker-short    the same block, attacking Chandra Nalaar (6 loyalty): nothing
                   can get past her, and the planeswalker is not a second
                   blocker, so the usual split (3 to the Giant, 4 to Chandra)
                   is still made with no question when seat 1 passes at the
-                  stop. Before spec 0162 the two were counted as two blockers
-                  with no excess, and the player was asked at damage.
+                  stop. Counted as two blockers with no excess, they would
+                  have the player asked at damage.
   walker-no-over  D: Pelakka Wurm (7/7 trample, no trample over planeswalkers)
                   attacks Liliana, nobody blocks: no "Change split", no
                   question, all 7 to Liliana, 0 to seat 2 (CR 702.19f).
@@ -399,7 +398,7 @@ def walker_short():
     """C2 -- blocked by a Hill Giant, at Chandra Nalaar (6): not enough to get
     past her, so the usual split is 3 to the Giant and 4 to Chandra, made
     for the player with no question (the planeswalker is not a second
-    blocker: spec 0107's "two or more blockers, no excess" question is not
+    blocker: the "two or more blockers, no excess" question is not
     asked)."""
     st, s, found = play("walker-short", THRASTA, THRASTA_DECK, THRASTA_DEAL, CHANDRA, CHANDRA_DECK, CHANDRA_DEAL,
                         blocker=GIANT)

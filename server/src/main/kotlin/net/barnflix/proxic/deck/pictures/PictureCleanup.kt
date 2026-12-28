@@ -16,7 +16,7 @@ import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 import javax.sql.DataSource
 
-// The weekly picture clean-up (owner D4, 2026-11-01).
+// The weekly picture clean-up (owner D4).
 //
 // Pictures are shared by content hash, and nothing ever deleted one:
 // deleting a deck left its pictures (the foreign keys are RESTRICT and
@@ -190,16 +190,15 @@ class PictureCleanup(
         }
 
     companion object {
-        /** How long a picture nothing uses is kept (owner D4). */
+        /** How long a picture nothing uses is kept (the owner's choice). */
         val KEEP: Duration = Duration.ofDays(30)
 
         private val SHA = Regex("[0-9a-f]{64}")
 
         /**
-         * A picture's files in each folder: the original (PNG, JPEG or, since
-         * spec 0147, WebP), the
-         * older copies, and since spec 0121 the WebP copies and the mark that
-         * one was no lighter than the original.
+         * A picture's files in each folder: the original (a WebP; a PNG or
+         * JPEG from an older version), the older copies, the WebP copies and
+         * the mark that one was no lighter than the original.
          */
         private val FILE_KINDS = listOf("png", "jpg", "webp", PictureCopies.NO_WEBP)
 

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 // The player pages' words as a player reads them
-// on the page (docs/features/wording/0114-wording-table.md): each page
+// on the page: each page
 // is rendered from what its server answers, and the words -- visible, or
 // in a hover note -- are read off it.
 // The words built in plain functions are in playerWording.test.ts.
@@ -111,8 +111,8 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("the account pages (W2-008..W2-017)", () => {
-  it("W2-008, W2-014, W2-015, W2-016: the Account page", async () => {
+describe("the account pages", () => {
+  it("the Account page", async () => {
     serve({});
     page(<AccountPage />);
     // (review #10) the hint replaced "Needed, up to 12 characters".
@@ -128,7 +128,7 @@ describe("the account pages (W2-008..W2-017)", () => {
     ).toBeTruthy();
   });
 
-  it("W2-014: one session", async () => {
+  it("one session", async () => {
     held.signOutEverywhere = () => Promise.resolve(1);
     serve({});
     page(<AccountPage />);
@@ -140,7 +140,7 @@ describe("the account pages (W2-008..W2-017)", () => {
     held.signOutEverywhere = () => Promise.resolve(3);
   });
 
-  it("W2-009, W2-010, W2-011: the join page's rules", async () => {
+  it("the join page's rules", async () => {
     held.auth = { status: "anonymous" };
     window.location.hash = "#a-token";
     serve({
@@ -155,7 +155,7 @@ describe("the account pages (W2-008..W2-017)", () => {
     expect(screen.getByLabelText<HTMLInputElement>("Email").value).toBe("a@b.c");
   });
 
-  it("W2-012: a dead invitation", async () => {
+  it("a dead invitation", async () => {
     held.auth = { status: "anonymous" };
     serve({});
     page(<JoinPage />);
@@ -166,7 +166,7 @@ describe("the account pages (W2-008..W2-017)", () => {
     ).toBeTruthy();
   });
 
-  it("W2-013: a dead reset link", async () => {
+  it("a dead reset link", async () => {
     held.auth = { status: "anonymous" };
     serve({});
     page(<ResetPage />);
@@ -177,7 +177,7 @@ describe("the account pages (W2-008..W2-017)", () => {
     ).toBeTruthy();
   });
 
-  it("spec 0132 (review #18): Sign in's title, its notice in the form's kept slot, the forgot line", async () => {
+  it("Sign in's title, its notice in the form's kept slot, the forgot line", async () => {
     held.auth = { status: "anonymous" };
     held.signIn = () =>
       Promise.resolve({
@@ -203,7 +203,7 @@ describe("the account pages (W2-008..W2-017)", () => {
     expect(slot!.contains(notice)).toBe(true);
   });
 
-  it("W2-017: signing in too often", async () => {
+  it("signing in too often", async () => {
     held.auth = { status: "anonymous" };
     held.signIn = () =>
       Promise.resolve({
@@ -275,8 +275,8 @@ const lobbyWithRoom = (over: Partial<LobbyState> = {}): LobbyState => ({
 
 const library = (decks: unknown[] = []) => ({ mine: decks, sharedWithMe: [] });
 
-describe("the lobby (W2-033..W2-040)", () => {
-  it("W2-033, W2-034, W2-036, W2-037, W2-038, W2-039: your room and the players", async () => {
+describe("the lobby", () => {
+  it("your room and the players", async () => {
     held.lobby = lobbyWithRoom();
     serve({ "/api/decks": () => json(library()) });
     page(<LobbyPage />);
@@ -295,7 +295,7 @@ describe("the lobby (W2-033..W2-040)", () => {
     expect(screen.getByText("Last seen 2 hours ago")).toBeTruthy();
   });
 
-  it("W2-038: nobody else online", async () => {
+  it("nobody else online", async () => {
     held.lobby = lobbyWithRoom({ presence: [me], outgoing: null });
     serve({ "/api/decks": () => json(library()) });
     page(<LobbyPage />);
@@ -305,7 +305,7 @@ describe("the lobby (W2-033..W2-040)", () => {
     expect(screen.getByRole("heading", { name: "Online 1" })).toBeTruthy();
   });
 
-  it("W2-035: a deck in the room's list", async () => {
+  it("a deck in the room's list", async () => {
     held.lobby = lobbyWithRoom();
     serve({
       "/api/decks": () =>
@@ -327,7 +327,7 @@ describe("the lobby (W2-033..W2-040)", () => {
     expect(screen.getByRole("option", { name: "Burn (60 cards)" })).toBeTruthy();
   });
 
-  it("W2-040, spec 0267 item 7: Remove a player is asked in place, Keep them first; no floating box", async () => {
+  it("Remove a player is asked in place, Keep them first; no floating box", async () => {
     const guest = {
       ...pat,
       seatNumber: 2,
@@ -359,7 +359,7 @@ describe("the lobby (W2-033..W2-040)", () => {
   });
 });
 
-describe("the chat (W2-041..W2-043, W2-157)", () => {
+describe("the chat", () => {
   const line = (id: string, from = pat, reactions?: Record<string, string[]>) => ({
     id,
     fromUserId: from.userId,
@@ -398,7 +398,7 @@ describe("the chat (W2-041..W2-043, W2-157)", () => {
 
 // --- the Deck Depot ---------------------------------------------------------------
 
-describe("the Deck Depot (W2-045..W2-053)", () => {
+describe("the Deck Depot", () => {
   const summary = (deckId: string, name: string, shareCount: number) => ({
     deckId,
     displayName: name,
@@ -466,7 +466,7 @@ describe("the Deck Depot (W2-045..W2-053)", () => {
     ]);
     const coins = [...document.querySelectorAll(".pa-card-qty")].map((c) => c.textContent);
     expect(coins).toEqual(["1", "4", "24"]);
-    // (canvas 3, approved) the stats bar's label is "Different".
+    // The stats bar's label is "Different".
     expect(screen.getByText("Different")).toBeTruthy();
     expect(screen.queryByText("Distinct")).toBeNull();
 
@@ -479,7 +479,7 @@ describe("the Deck Depot (W2-045..W2-053)", () => {
     expect(await screen.findByText("Sharing could not be stopped. Try again.")).toBeTruthy();
   });
 
-  it("W2-053: a share that never reached the server", async () => {
+  it("a share that never reached the server", async () => {
     const outcome = await shareDeck("d-1", "pat", () => Promise.reject(new Error("down")));
     expect(outcome).toEqual({ ok: false, message: "The deck could not be shared. Try again." });
   });
@@ -487,7 +487,7 @@ describe("the Deck Depot (W2-045..W2-053)", () => {
 
 // --- the Hall ---------------------------------------------------------------------
 
-describe("the Hall (W2-055..W2-067, W2-154)", () => {
+describe("the Hall", () => {
   const row = (userId: string, rank: number, move: number | null) => ({
     userId,
     rank,
@@ -589,7 +589,7 @@ describe("the Hall (W2-055..W2-067, W2-154)", () => {
     );
   });
 
-  it("W2-057, W2-060: defended once, and nobody ranked yet", async () => {
+  it("defended once, and nobody ranked yet", async () => {
     held.lobby = { ...EMPTY_LOBBY, players: [me, pat, sam] };
     const base = hall();
     serve({
@@ -605,7 +605,7 @@ describe("the Hall (W2-055..W2-067, W2-154)", () => {
     expect(document.querySelectorAll(".pa-hp-q").length).toBe(1);
   });
 
-  it("W2-056: a place's ring says its words in its hover note", () => {
+  it("a place's ring says its words in its hover note", () => {
     render(<Avatar avatar={null} size={40} rank={3} noted />);
     expect(document.querySelector('[data-hover-note="Third place"]')).toBeTruthy();
   });
@@ -613,8 +613,8 @@ describe("the Hall (W2-055..W2-067, W2-154)", () => {
 
 // --- the report dialog ------------------------------------------------------------
 
-describe("the report dialog (W2-077..W2-080)", () => {
-  it("W2-077, W2-078, W2-080: the form's words, and the facts without a raw phase", async () => {
+describe("the report dialog", () => {
+  it("the form's words, and the facts without a raw phase", async () => {
     serve({ "/api/version": () => json({ proxicVersion: "1.75.0" }) });
     page(
       <ReportDialog
@@ -657,7 +657,7 @@ describe("the report dialog (W2-077..W2-080)", () => {
     expect(screen.getByText(/Which Cards\?/)).toBeTruthy();
   });
 
-  it("W2-079: the sent note names the report's number once", async () => {
+  it("the sent note names the report's number once", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn((url: string) =>

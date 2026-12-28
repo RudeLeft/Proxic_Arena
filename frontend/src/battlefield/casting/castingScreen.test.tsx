@@ -1,18 +1,18 @@
 // @vitest-environment jsdom
 
-// The five plain bugs of Canvas 11 E0
-// (the owner's choice). The real game screen, its socket
-// replaced, handed the boards and questions the worker sends.
+// How the casting card and the stack hand over (the owner's choice). The real
+// game screen, its socket replaced, handed the boards and questions the worker
+// sends.
 //
-// (0.1) the flight lands solid, and its stack card is drawn whole
-//   UNDER it before it goes: never a frame with neither.
-// (0.2) the response countdown (ring and 5 s) starts when the stack
-//   card has landed, not when the question came; the auto-pass is 5 s after.
-// (0.3) the other player's waiting card is placed for the stack this
-//   viewer sees: beside the readable stack, never over the card it answers.
-// (0.4) a modal spell is the big casting card from its mode question
-//   on; the hand card is not drawn twice; the window points at the big card;
-//   the same element carries on once the game casts it.
+// - the flight lands solid, and its stack card is drawn whole UNDER it before
+//   it goes: never a frame with neither.
+// - the response countdown (ring and 5 s) starts when the stack card has
+//   landed, not when the question came; the auto-pass is 5 s after.
+// - the other player's waiting card is placed for the stack this viewer sees:
+//   beside the readable stack, never over the card it answers.
+// - a modal spell is the big casting card from its mode question on; the hand
+//   card is not drawn twice; the window points at the big card; the same
+//   element carries on once the game casts it.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -266,7 +266,7 @@ function aliceCastsShock(c: HTMLElement) {
 
 // --- ---------------------------------------------------------------------------------
 
-describe("(E0 0.1) · no blank frame: the stack card is drawn whole under the flight before it goes", () => {
+describe("no blank frame: the stack card is drawn whole under the flight before it goes", () => {
   it("the flight lands solid; on landing the stack card shows at once (no fade from 0), the flight goes a frame later", () => {
     const c = open("u-1");
     const flight = aliceCastsShock(c);
@@ -306,7 +306,7 @@ describe("(E0 0.1) · no blank frame: the stack card is drawn whole under the fl
 
 // --- ---------------------------------------------------------------------------------
 
-describe("(E0 0.2) · the response countdown starts when the card has landed", () => {
+describe("the response countdown starts when the card has landed", () => {
   it("no ring and no 'Resolves in' while the card is in the air; then a whole 5 s, and the pass only after it", () => {
     const c = open("u-1");
     const flight = aliceCastsShock(c);
@@ -339,7 +339,7 @@ describe("(E0 0.2) · the response countdown starts when the card has landed", (
 
 // --- ---------------------------------------------------------------------------------
 
-describe("(E0 0.3) · the other player's waiting card, for the stack the viewer sees", () => {
+describe("the other player's waiting card, for the stack the viewer sees", () => {
   it("castingStackBox at the readable size: beside the stack, clear of every card and badge, for 1-5 items", () => {
     for (let n = 1; n <= 5; n += 1) {
       const box = castingStackBox(g, n, STACK_READ_SCALE);
@@ -356,10 +356,8 @@ describe("(E0 0.3) · the other player's waiting card, for the stack the viewer 
     expect(castingStackBox(g, 0, STACK_READ_SCALE)).toEqual(castingStackBox(g, 0));
   });
 
-  // Spec 0179 (Standard 5 items 3-4) replaced 0174's `seenFor` (your own
-  // card placed for the half size): every casting card is placed for the
-  // readable stack, the stack's one size.
-  it("every casting card is placed for the readable stack (spec 0179 CAST_PLACE)", () => {
+  // Every casting card is placed for the readable stack, the stack's one size.
+  it("every casting card is placed for the readable stack (CAST_PLACE)", () => {
     expect(CAST_PLACE).toBe(STACK_READ_SCALE);
   });
 
@@ -381,7 +379,7 @@ describe("(E0 0.3) · the other player's waiting card, for the stack the viewer 
 
 // --- ---------------------------------------------------------------------------------
 
-describe("(E0 0.4) · a modal spell is the big casting card from its mode question on", () => {
+describe("a modal spell is the big casting card from its mode question on", () => {
   const abrade = spell("card:9", 1, "Abrade", { manaCost: "{1}{R}" });
   const modes = {
     prompt: "Choose a mode for Abrade.",

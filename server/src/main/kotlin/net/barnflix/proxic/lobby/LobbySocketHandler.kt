@@ -8,17 +8,15 @@ import net.barnflix.proxic.auth.accounts.User
 import java.util.UUID
 
 // The lobby's half of the authenticated socket.
-// PHASE_05 §5.66–§5.70, AMENDMENTS 1 and 2.
-//
 // The socket owns authentication and revalidation; this owns what a
-// signed-in connection may say. The split keeps Phase 3's security
-// in one place and stops this file from growing a second copy of it.
+// signed-in connection may say. The split keeps the session's security in
+// one place and stops this file from growing a second copy of it.
 //
-// One rule runs through everything here: the connection's identity
-// comes from the session the socket already authenticated, and
-// never from the message. §5.67 says so for authentication, and the
-// same applies to every action -- a message asking to invite
-// somebody cannot also claim who is doing the inviting.
+// One rule runs through everything here: the connection's identity comes
+// from the session the socket already authenticated, and never from the
+// message. That holds for every action, not only for signing in -- a
+// message asking to invite somebody cannot also claim who is doing the
+// inviting.
 
 /** What the socket calls. Kept small so auth does not depend on much. */
 interface LobbySocketHandler {

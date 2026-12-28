@@ -23,7 +23,7 @@ public final class WhoChooses {
     /**
      * The kinds that hide nothing Forge shows (a
      * mill, a counter, a return, a fizzle, a phasing). Who is told is
-     * {@link #tells}: since spec 0097, item 7, never the one who did it,
+     * {@link #tells}: never the one who did it,
      * except a fizzle (both).
      */
     static boolean toBoth(ActionReports.Kind kind) {
@@ -199,7 +199,7 @@ public final class WhoChooses {
     }
 
     /**
-     * (Gate 9 B5-D2) where a hand-to-library ability puts the
+     * Where a hand-to-library ability puts the
      * cards, from its own script: "shuffled" when it shuffles them in (its
      * Shuffle$ True, or a shuffle right after it: Winds of Change, Perish the
      * Thought), "bottom" for LibraryPosition$ -1 (Seek New Knowledge), else

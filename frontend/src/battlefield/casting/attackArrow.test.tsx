@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
 
-// The owner's choice (Canvas 51 look A "Fire arrow"): the
-// attack arrow's shape (its stud on the edge facing where it goes,
-// never inside its card; smooth, joined curves; one head), the pointer's
-// arrow while choosing attackers or blockers, and the settled
-// attack: it strikes, fades, and shows again on pointing.
+// The owner's choice (the fire arrow): the attack arrow's shape (its stud on
+// the edge facing where it goes, never inside its card; smooth, joined curves;
+// one head), the pointer's arrow while choosing attackers or blockers, and the
+// settled attack: it strikes, fades, and shows again on pointing.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { useState, type ReactNode } from "react";

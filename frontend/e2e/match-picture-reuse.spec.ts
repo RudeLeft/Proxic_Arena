@@ -1,13 +1,13 @@
-// A second game downloads no picture again -- spec 0052, .
+// A second game downloads no picture again.
 //
 // Two games in a row, the same two players in the same browsers, the same
 // deck. The first game downloads each picture (the table copy, the
 // close-up fetched ahead, the art crop) from its one address,
 // /api/pictures/{sha}. The second finds every one in the browser's own
 // cache: the browser's network log shows no picture request reaching the
-// server. Before spec 0052 each game had its own addresses
-// (/api/matches/{id}/assets/{sha}), so the second game downloaded them all
-// again. And no page asks for a per-match or per-deck address any more.
+// server. With an address per game (/api/matches/{id}/assets/{sha}) the second
+// game would download them all again, so no page asks for a per-match or
+// per-deck address.
 //
 // The deck is protocol/fixtures/crop-deck (a picture and an art crop). CI
 // builds it; locally:

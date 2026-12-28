@@ -1,7 +1,5 @@
 """Player and global state beyond the zones.
 
-PHASE_06 §6.95-§6.97, acceptance P6-AO. Required evidence: a run.
-
     python -I scripts/lab/check-player-state.py <worker.jar> <res-root> [trace.jsonl]
 
 The snapshot carries Forge's state generically -- every counter on a
@@ -184,7 +182,7 @@ for line in Frames(proc):
         pick = None
     # chooseManaAbility too: Aether Hub asks which of its two abilities,
     # and "no" cancels the spell -- which this script then cast again, for
-    # ever (1.1 million questions in one CI run, 2026-10-21).
+    # ever (1.1 million questions in one CI run).
     elif dkind in ("applyManaToCost", "mulliganKeepHand", "chooseStartingPlayer", "confirmPayment",
                    "chooseCardsToDiscardToMaximumHandSize", "chooseManaAbility"):
         pick = options[0] if options else None

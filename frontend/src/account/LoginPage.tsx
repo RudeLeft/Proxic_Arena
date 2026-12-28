@@ -1,5 +1,4 @@
-// Sign in §3.65–§3.71; PHASE_07 §7.63 and the canvas's Login
-// artboard. The only page a stranger is sent (owner 2026-10-24): it
+// The Sign in page. The only page a stranger is sent (the owner's choice): it
 // carries the basics' styles and nothing of the signed-in pages.
 
 import { useState, type FormEvent } from "react";
@@ -32,8 +31,8 @@ function SignInNotice({ expired, failure }: { expired: boolean; failure: LoginFa
     return (
       <div className="pa-notice pa-notice-bad">
         <span className="pa-notice-mark" />
-        {/* The server's own sentence: the page never says "no such user"
-            (§3.44). */}
+        {/* The server's own sentence: the page never says "no such user",
+            which would tell a stranger who has an account. */}
         <span className="pa-notice-text">{failure.detail}</span>
       </div>
     );
@@ -71,7 +70,7 @@ export function LoginPage() {
   const [busy, setBusy] = useState(false);
 
   // An already-authenticated visitor goes to the app, not a
-  // login form they do not need: the lobby (owner 2026-10-24), or the page
+  // login form they do not need: the lobby (the owner's choice), or the page
   // a player was signed out on, never an address a link
   // carries. A sign-in lands here too, before submit's own navigate.
   if (state.status === "authenticated") return <Navigate to={backTo(location.state)} replace />;

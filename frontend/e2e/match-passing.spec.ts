@@ -451,12 +451,12 @@ test("the ante window, Bob's move over Passing, and Passing re-checked after a m
   }
 });
 
-// Spec 0124, owner answer 2026-11-28 ("Ordinary button", Option B) -- in a
-// real game, with real clicks: the host has Islands and Air Elemental in
-// hand. Earlier turns pass for it ("Passing", the Elemental not yet payable).
-// Once it can pay for the Elemental (the page's own mark: not unpayable) it
-// presses Pass / End turn instead (a real click), at Main 1 and Main 2. For the rest of that turn the
-// button never says "Passing"; the End step is the ordinary button.
+// The owner's choice (the ordinary button), in a real game, with real clicks:
+// the host has Islands and Air Elemental in hand. Earlier turns pass for it
+// ("Passing", the Elemental not yet payable). Once it can pay for the Elemental
+// (the page's own mark: not unpayable) it presses Pass / End turn instead (a
+// real click), at Main 1 and Main 2. For the rest of that turn the button never
+// says "Passing"; the End step is the ordinary button.
 
 test("passing up a playable card keeps Passing away for the rest of the turn", async ({
   browser,

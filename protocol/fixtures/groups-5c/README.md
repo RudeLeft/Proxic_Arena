@@ -1,10 +1,9 @@
-# The Gate 9 batch 5 third deck: cards that reach outside the game
+# The card-group batch 5 third deck: cards that reach outside the game
 
 The deck both seats bring to `frontend/e2e/match-groups.spec.ts` for the batch 5 recipes
 (`scripts/card-groups/recipes/groups-5.json`) marked `"fixture": "groups-5c"`: the four groups that
 reach outside the game, ZM:Sideboard>Hand, ZM:Sideboard>Library, ZM:Sideboard>Exile and
-ZM:Hand>Sideboard. Spec 0214 (Decision 88) showed them finding nothing; spec 0215 (Decision 90,
-the optional sideboard) gives the deck a sideboard, so each makes its real move.
+ZM:Hand>Sideboard. The deck has a sideboard, so each makes its real move.
 
 ```text
 Groups 5c Deck.txt  60 cards: 52 basic lands (12 Forest, 12 Island, 14 Mountain, 14 Plains),

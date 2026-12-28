@@ -99,7 +99,7 @@ export function playerRows(lobby: LobbyState, me: string, now: number = Date.now
     else control = { kind: "invite", needsRoom: false };
 
     // Away, and where: "Away for 7 minutes · in the lobby".
-    // Owner 2026-11-21 (spec 0114 W2-023, option C): a row with an Invite
+    // The owner's choice: a row with an Invite
     // button has room for one line only, so it keeps the short form, "Away 7
     // min · in the lobby"; the seat and the chat keep the words.
     if (status.kind === "away") {

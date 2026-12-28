@@ -101,7 +101,7 @@ beforeEach(() => {
     calls.push(call);
     return animation;
   };
-  // A click hurries what is moving on the board (A-00): the board's
+  // A click hurries what is moving on the board: the board's
   // animations, as a browser lists them.
   (Element.prototype as unknown as { getAnimations: unknown }).getAnimations = function (
     this: Element,
@@ -299,7 +299,7 @@ describe("many tokens at once: waves of 8, each with its +8", () => {
     ]);
   });
 
-  it("up to 8 at once: one by one as spec 0073 has it, no +N", () => {
+  it("up to 8 at once: one by one, no +N", () => {
     const made = goblins(3);
     const view = render(draw([mountain, krenko], { stack: [ability] }));
     calls.length = 0;
@@ -430,7 +430,7 @@ describe("an umbra destroyed instead: its tab unfolds into a shield that shatter
     expect(of("umbratab")[0]!.textContent).toContain("Hyena Umbra");
     expect(of("umbrashield").length).toBe(1);
     expect(of("shard").length).toBe(18);
-    // Not the other survivors' looks (0080's dome or shield mark).
+    // Not the other survivors' looks (a dome or a shield mark).
     expect(of("dome").length).toBe(0);
     expect(of("shieldbreak").length).toBe(0);
     const ghost = view.container.querySelector<HTMLElement>('.bf-ghost[data-ghost-of="card:45"]')!;

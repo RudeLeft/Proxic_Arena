@@ -1,6 +1,6 @@
 /* The stack. */
 
-/* The stack, as cards (owner 2026-10-21): a spell waiting to resolve is
+/* The stack, as cards: a spell waiting to resolve is
  * drawn large at the right edge of the play area, the next under it.
  * The owner's choice: a stack card with nothing flying it in
  * slides in solid (bf-stack-in moves it, never fades it). */
@@ -27,7 +27,7 @@
   pointer-events: none;
 }
 /* The mana still due for the trigger or ability
-   being paid for. Spec 0254 (Decision 120, Canvas 51 section 4 A) -- small
+   being paid for (the owner's choice): small
    circles under its own card, a casting spell's cost row (`.gs-cast-cost`,
    `.gs-cast-pip`: the same size, spacing and frame on the screen), no words;
    never inside the card, so its words show. Inside a stack card or the
@@ -49,7 +49,7 @@
   white-space: nowrap;
   pointer-events: none;
 }
-/* (Decision 47 E7 b) an activated ability paid like a spell: its
+/* The owner's choice: an activated ability paid like a spell: its
    own card at the stack's next spot (ABILITY_PAY_SCALE), swaying with sparks
    (CastingCard's sway and embers), its cost pips under it, no words. */
 .bf-pay-ability,
@@ -67,9 +67,9 @@
   pointer-events: none;
 }
 
-/* Every symbol of the cost kept, each lit as it is paid (look C):
+/* Every symbol of the cost kept, each lit as it is paid:
    unlit dim, lit full in the colour of the mana that paid it (set inline).
-   Spec 0254 -- a paid generic circle shows that mana's symbol (Board's PayPips). */
+   A paid generic circle shows that mana's symbol (Board's PayPips). */
 .bf-owe-pip {
   display: inline-block;
   width: 30px;
@@ -95,8 +95,8 @@
 /* The cascade. Whose it is: a gold edge for yours, red for
    theirs. Its place: a numbered badge (1 resolves next). Its caster: a
    small picture on the other corner. Pointing at one lights its source and
-   targets (bf-lifted, spec 0100 item 9); nothing on the stack fades.
-   Spec 0216 (Decision 91 Q1 F2) -- a stack card hidden under its own flying
+   targets (bf-lifted); nothing on the stack fades.
+   A stack card hidden under its own flying
    copy switches at once (no 160 ms opacity ease): only its place glides. */
 .bf-stack-slot {
   transition: transform calc(var(--move-ms, var(--t-320)) * var(--pa-pace, 1))
@@ -106,7 +106,7 @@
   outline: var(--border-2) solid var(--c-gold-edge);
   outline-offset: -1px;
 }
-/* (Decision 46 side answer) theirs red, as their aim is. */
+/* Theirs red, as their aim is. */
 .bf-stack-theirs {
   outline: var(--border-2) solid var(--c-theirs);
   outline-offset: -1px;
@@ -156,7 +156,7 @@
   background: var(--c-gold-edge);
   color: var(--c-gold-6);
 }
-/* (Q5 A, owner 2026-12-07: S 40; AGENTS UI-008) who cast it:
+/* (S 40; AGENTS UI-008) who cast it:
    S 40 on a 1080-high screen, growing with the table. The tag is drawn at 1.5
    times its own size whatever the card's (.bf-stack-tag: the slot's scale
    times 1.5 over it), so the face is sized at a third less inside it. Its
@@ -203,7 +203,7 @@
   }
 }
 /* Names in their owner's colour: yours gold (as on the stack edge), theirs red -- the lighter
-   red for words, `theirsText` (spec 0192, Decision 64: at least 4.5:1 on the window). */
+   red for words, `theirsText` (at least 4.5:1 on the window). */
 .bf-said-mine {
   color: var(--c-gold-edge);
 }

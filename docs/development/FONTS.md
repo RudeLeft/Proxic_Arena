@@ -1,6 +1,6 @@
 # The font standard
 
-Approved by the owner 2026-12-25 (Decision 165, Canvas 88 version 2, spec 0288). AGENTS UI-021 points here.
+The two tables of looks below are the owner's choice: ask before changing them. AGENTS UI-021 points here.
 
 **Beleren gives something its name. Inter is for everything you read, count or type.** There is no third font.
 
@@ -31,7 +31,7 @@ A player's, deck's or card's name inside a sentence, a chat line or a long list 
 | A text box or pick-list, on every page (Sign In too) | 40 high, 8 px corners |
 | A window | Its own name first ("Deck Stats: New Deck"), a line under the title, one boxed × (`WindowClose.tsx`); Cancel first, the gold button last |
 
-Canvas 94 (spec 0298), checked by `deck-builder-looks.spec.ts`.
+Checked by `deck-builder-looks.spec.ts`.
 
 ## The rules
 

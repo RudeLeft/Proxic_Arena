@@ -92,7 +92,7 @@ public final class Looking {
     }
 
     /**
-     * Phase 9 W-07..W-10 -- ask while this player looks at [cards] (as
+     * Ask while this player looks at [cards] (as
      * {@link #looking}: Forge's own human controller shows the cards it
      * asks about, tempShowCards) and [how] says how the tray lays the
      * question out. The layout before is put back after, so an outer one

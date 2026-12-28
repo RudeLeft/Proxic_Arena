@@ -76,7 +76,7 @@ const confirm = (name = BOGGART) =>
     ],
   });
 
-describe("many copies of one trigger (W-06)", () => {
+describe("many copies of one trigger", () => {
   it("knows a target question for one of several copies", () => {
     expect(isCopyTarget(target(1))).toBe(true);
     expect(isCopyTarget(target(1, 1))).toBe(false);
@@ -223,14 +223,14 @@ describe("Yes to both answers only the copies it was said about", () => {
   });
 });
 
-describe("yes/no questions in plain words (W-04)", () => {
+describe("yes/no questions in plain words", () => {
   it("finds the yes and the no", () => {
     expect(yesNo(confirm())?.yes.actionId).toBe("confirm:yes");
     expect(yesNo(confirm())?.no.actionId).toBe("confirm:no");
     expect(yesNo(target(1))).toBeNull();
   });
 
-  it("finds them by role, whatever they say (spec 0221: the worker's own words)", () => {
+  it("finds them by role, whatever they say (the worker's own words)", () => {
     const words = confirm();
     words.options = [
       { actionId: "confirm:no", label: "Don't draw", role: "no" } as DecisionOption,
@@ -241,7 +241,7 @@ describe("yes/no questions in plain words (W-04)", () => {
   });
 });
 
-describe("an order question's words (W-05)", () => {
+describe("an order question's words", () => {
   it("keeps the ability's words, without the card, the cost or the cause", () => {
     expect(
       abilityWords(
@@ -255,7 +255,7 @@ describe("an order question's words (W-05)", () => {
   });
 });
 
-describe("the order tray groups copies (W-05)", () => {
+describe("the order tray groups copies", () => {
   const boggart = (n: number) =>
     option(
       `trigger:${n}:card:81`,
@@ -268,7 +268,7 @@ describe("the order tray groups copies (W-05)", () => {
     "card:5",
   );
 
-  it("shows other copies of the same card as one card too (owner 2026-10-30)", () => {
+  it("shows other copies of the same card as one card too", () => {
     const arsonist2 = option(
       "trigger:7:card:6",
       "Goblin Arsonist — When it dies, deal 1 damage.",

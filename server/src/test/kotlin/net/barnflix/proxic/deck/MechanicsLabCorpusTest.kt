@@ -19,7 +19,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * The Mechanics Lab corpus, whole Layer A, P6-AS.
+ * The Mechanics Lab corpus, whole (Layer A).
  *
  * PASSING THIS DOES NOT MEAN ALL MECHANICS IN THE CORPUS ARE
  * SUPPORTED. It proves the corpus is read as written, every card is
@@ -126,10 +126,9 @@ class MechanicsLabCorpusTest {
     /**
      * "card identities resolve as required".
      *
-     * As required means §2.46-§2.49 and owner decision D2: a card
-     * resolves to the printing that was asked for, or it is refused
-     * BY NAME with a reason. Never a substitute, and never
-     * silently dropped.
+     * As required (the owner's choice): a card resolves to the printing
+     * that was asked for, or it is refused BY NAME with a reason. Never a
+     * substitute, and never silently dropped.
      *
      * The refused list is pinned. A Forge upgrade that starts or
      * stops supporting one of these cards fails this test and names
@@ -244,11 +243,10 @@ class MechanicsLabCorpusTest {
          * names, promo and List printings included. Measured again
          * 2026-11-29 at forge-2.0.16 (583714b8): NONE.
          *
-         * PHASE_02 recorded "roughly 26 unsupported cards in the
-         * Mechanics Lab corpus"; that number is the Deck Builder's
-         * whole-pool gap, not this deck's, and it does not hold here.
-         * Empty is a measurement, not a default: a card Forge stops
-         * supporting fails the test that pins this, by name.
+         * The "roughly 26 unsupported cards" sometimes quoted is the Deck
+         * Builder's whole-pool gap, not this deck's. Empty is a
+         * measurement, not a default: a card Forge stops supporting fails
+         * the test that pins this, by name.
          */
         val REFUSED: List<String> = emptyList()
 

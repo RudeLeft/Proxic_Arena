@@ -1,5 +1,5 @@
-// (Phase 12 Decision 107 S8 to S10) the game choices of Canvas 45, as the two
-// players see them. Real clicks and a real mouse wheel, 1920x1080, AGENTS TEST-011 and TEST-012.
+// The game choices the owner picked, as the two players see them. Real clicks and a real mouse
+// wheel, 1920x1080, AGENTS TEST-011 and TEST-012.
 //
 //   S8   18 spells and abilities on the stack: the wheel, a drag and the arrow marks roll the
 //        name strips, the card in front never moves, no frame jumps; the mark turns gold while

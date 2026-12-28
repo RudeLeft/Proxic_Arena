@@ -1,8 +1,8 @@
-// (owner 2026-11-13, canvas "deep2-triggers-reports-1113") reports that stay and gather.
+// Reports that stay and gather.
 //
-//   Q2 A: a report window is no longer cleared at the turn line; it stays
+//   A report window is no longer cleared at the turn line; it stays
 //   until the player closes it, or a newer report gathers it.
-//   Q3 C: a new report arriving while one is open folds the older ones into
+//   A new report arriving while one is open folds the older ones into
 //   one-line rows at the top of the same window (medallion, WHO · CARD, the
 //   sentence); the newest shows in full; a click on a row opens it; closing
 //   the window clears the gathered set.
@@ -73,14 +73,14 @@ export function layoutOf(
 }
 
 /**
- * The owner's choice (owner's version): at most this many
+ * The owner's choice: at most this many
  * older reports, folded under the newest: the last 10 in the column; older
- * ones are named in the footer (the play log has them). Was spec 0172's two.
+ * ones are named in the footer (the play log has them).
  */
 export const ROWS = 9;
 /**
- * The report column's width at 1920 x 1080: spec 0191 (the owner's choice: Canvas 19 B) 440, so most sentences fit on one or two lines at the 16 px
- * reading size; was spec 0172's 340 (canvas 9 v3, Q1).
+ * The report column's width at 1920 x 1080 (the owner's choice), so most
+ * sentences fit on one or two lines at the 16 px reading size.
  */
 export const COLUMN_W = 440;
 /** A report folding into its row, and the newest coming in (the canvas's 0.3 s). */

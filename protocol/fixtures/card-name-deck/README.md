@@ -1,7 +1,7 @@
 # The card-naming test deck
 
 A legal 60-card Open Format deck that exists to reach one decision:
-**naming any card** (PHASE_06 P6-AG).
+**naming any card**.
 
 ```text
 Card Name Test Deck.txt   52 Mountain
@@ -11,7 +11,7 @@ Card Name Test Deck.txt   52 Mountain
 
 Both cards ask Forge's open-form `chooseCardName`: every name in the
 card database that Forge's predicate allows, ~34,000 of them. That is
-answered by searching (owner decision 2026-10-20) -- the question
+answered by searching (owner's choice): the question
 arrives searchable, the browser sends what the player types, and the
 player picks one of the names the server sent back.
 

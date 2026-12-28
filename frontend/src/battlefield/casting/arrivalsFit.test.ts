@@ -4,8 +4,8 @@
 // (forge-worker StackRests: ARRIVE_SPELL_MS, ARRIVE_ABILITY_MS), so each
 // seat's ring runs at least REST_MS after its card lands. That holds only
 // while the page's slowest arrival fits the allowance: the other player's
-// spell (flip, face-up hold, flight) and a trigger's rise. Spec 0106 scales
-// those; this test re-runs against its pace.
+// spell (flip, face-up hold, flight) and a trigger's rise. The table's pace
+// scales those; this test runs against it.
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -31,7 +31,7 @@ function worker(name: string): number {
 }
 
 describe("the page's arrivals fit the worker's allowances", () => {
-  it("the worker's numbers are the owner's (Q2 B)", () => {
+  it("the worker's numbers are the owner's", () => {
     expect(worker("REST_MS")).toBe(2500);
     expect(worker("REST_NEXT_MS")).toBe(800);
     expect(worker("ARRIVE_SPELL_MS")).toBe(3400);
@@ -48,9 +48,9 @@ describe("the page's arrivals fit the worker's allowances", () => {
     expect(PACE).toBe(1.25);
     expect(theirArrival).toBe(paced(620) + paced(420) + 650 + paced(560) + paced(176));
     expect(theirArrival).toBeLessThanOrEqual(worker("ARRIVE_SPELL_MS"));
-    // (owner 2026-11-20, "Wait 0.3 s longer") a slow CI runner's
-    // card arrived at 3150.7 ms against the paper 2870, so the allowance keeps
-    // 530 ms spare over the paper arrival (was 230).
+    // The owner's choice, to wait a little longer: a slow CI runner's card
+    // arrived at 3150.7 ms against the paper 2870, so the allowance keeps 530
+    // ms spare over the paper arrival (was 230).
     expect(theirArrival).toBe(2870);
     expect(worker("ARRIVE_SPELL_MS") - theirArrival).toBe(530);
     // ...and even were the hold paced too (the worst case 0105 first sized 3100 for).

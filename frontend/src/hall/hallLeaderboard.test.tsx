@@ -5,7 +5,7 @@
 // order, "Season N Standings" (the server's number), the leaderboard as tall
 // as its header and five rows (useFiveRows), the rival as one pill. The look
 // itself (heights, widths, scrolling) is measured in the browser:
-// lobby.spec.ts's spec 0149 test.
+// e2e/lobby.spec.ts.
 
 import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
@@ -151,7 +151,7 @@ describe("the order: leaderboard, Records box, Badges", () => {
   });
 });
 
-describe("spec 0149 (6) · the standings by the season's number", () => {
+describe("the standings by the season's number", () => {
   it("a two-month season: Season 3 Standings", async () => {
     await open(hall());
     expect(screen.getByRole("heading", { name: "Season 3 Standings" })).toBeTruthy();
@@ -174,7 +174,7 @@ describe("spec 0149 (6) · the standings by the season's number", () => {
   });
 });
 
-describe("spec 0149 (4) · the leaderboard shows five players, the rest scroll", () => {
+describe("the leaderboard shows five players, the rest scroll", () => {
   it("eight players: the list ends at the fifth row's foot", async () => {
     drawRows();
     await open(hall({ board: [1, 2, 3, 4, 5, 6, 7, 8].map(row) }));
@@ -234,7 +234,7 @@ describe("spec 0149 (4) · the leaderboard shows five players, the rest scroll",
   });
 });
 
-describe("spec 0149 (3) · Your rival, one compact pill", () => {
+describe("Your rival, one compact pill", () => {
   it("the label beside one pill: You, the score, the rival", async () => {
     await open(
       hall({

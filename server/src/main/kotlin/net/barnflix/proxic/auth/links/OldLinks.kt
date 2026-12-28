@@ -7,7 +7,7 @@ import java.time.Instant
 import javax.sql.DataSource
 
 /**
- * One-time links that ended long ago (owner 2026-12-18, "After
+ * One-time links that ended long ago ("After
  * 30 days"). Password resets, address changes, invitations each
  * left a row for ever, two kinds with an email address in it.
  *

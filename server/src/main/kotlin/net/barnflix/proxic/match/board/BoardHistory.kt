@@ -10,15 +10,13 @@ import kotlinx.serialization.json.put
 
 // History sent once.
 //
-// A board carries two history lists that the worker builds as "the last
-// N" and sends whole on every board: `payments` (the last 24 payment steps,
-// about a sixth of every byte sent) and `rolls` (the last six dice). A
-// third, `notices`, was one until 2026-12-07: always empty since spec 0124,
-// it is an ordinary field now (spec 0124's trigger, met by Phase 11's
-// documentation audit). On most boards the list is the one the board
-// before had, so the page was sent the same entries again and again.
+// A board carries two history lists that the worker builds as "the last N"
+// and sends whole on every board: `payments` (the last 24 payment steps,
+// about a sixth of every byte sent) and `rolls` (the last six dice). On
+// most boards the list is the one the board before had, so the page would
+// be sent the same entries again and again.
 //
-// Now each connection remembers the lists its page holds, and a board sent
+// So each connection remembers the lists its page holds, and a board sent
 // on it carries only the entries the page does not have, with `kept`
 // saying how many of the page's own to keep: {"payments": 23} = "keep the
 // last 23 of your payments, then add this board's". The page rebuilds the

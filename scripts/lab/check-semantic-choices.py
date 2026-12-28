@@ -16,8 +16,7 @@ of the Lab's corpus) is the one card that asks it as it enters:
              Goblin as well as a Construct, and the Raging Goblin is a 2/2
              (the Automaton's +1/+1 to other creatures of the chosen type)
 
-Until P11-B4 this script played up to six shuffled games of four cards and
-only reported whether each question was ever asked. Its other three are
+The other questions of this kind are
 held in CI by focused, dealt scenarios that check what follows the answer:
 a colour (`check-text-effects.py` Mind Bend, `check-you-choose.py` brave),
 a coin call and the flip told to the other player (`check-coin-flip.py`

@@ -1,4 +1,4 @@
-// Trample, in a real game -- spec 0107, AGENTS TEST-012.
+// Trample, in a real game (AGENTS TEST-012).
 //
 // The host attacks with a Garruk's Companion (3/2, trample); the guest
 // REALLY declares a block with a 1/1 Elf (a click on the Elf, then on the

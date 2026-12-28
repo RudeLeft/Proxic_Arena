@@ -16,8 +16,7 @@ import java.util.concurrent.atomic.AtomicLong
 // Who is in voice in the owner's server, as the live connection
 // (DiscordGateway) tells it: Guild Create's voice_states and members, then
 // each Voice State Update. Discord's names and pictures only: nobody here is
-// matched to an Arena account (spec 0156's linked players are matched in
-// VoicePlayers).
+// matched to an Arena account (linked players are matched in VoicePlayers).
 
 /** One person in a voice channel of the owner's server. */
 data class VoiceState(

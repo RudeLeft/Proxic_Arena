@@ -42,7 +42,7 @@ export function CatchUpAct({ progress, onSkip }: { progress: number; onSkip: () 
   );
 }
 
-/** (canvas "Q1", 5.2 s) a move tried while paused: the card's little shake. */
+/** (5.2 s) a move tried while paused: the card's little shake. */
 export const PAUSE_SHAKE_MS = T[360]; // not paced: a reply to a click
 export const PAUSE_SHAKE_FRAMES: Keyframe[] = [
   { transform: "translateX(0)" },
@@ -139,7 +139,7 @@ export function HeldAct({ children }: { children: ReactNode }) {
 /**
  * The owner's choice: the quiet act button: whose move it is ("Pat's
  * move", "Your move", "One moment"), the short line under it, and its note.
- * Not clickable. Plain letters (W-25); [caps] for "One moment" while
+ * Not clickable. Plain letters; [caps] for "One moment" while
  * triggers go on the stack.
  */
 export function QuietAct({

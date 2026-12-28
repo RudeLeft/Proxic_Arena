@@ -8,9 +8,8 @@ import java.util.concurrent.TimeUnit
 
 // Expired-session cleanup
 //
-// Found during the Phase 3 gate audit: `purgeExpiredSessions()` and
-// `LoginThrottle.evictExpired()` both existed, were both tested, and
-// NEITHER was ever called. A cleanup function nothing runs is not
+// This sweep is what calls `purgeExpiredSessions()` and
+// `LoginThrottle.evictExpired()`. A cleanup function nothing runs is not
 // cleanup; it is a function that looks like cleanup in a review.
 
 /**
@@ -35,7 +34,7 @@ class SessionMaintenance(
     private val intervalHours: Long = DEFAULT_INTERVAL_HOURS,
     /**
      * More rows past their time, each kind by its name for the log:
-     * PHASE_07 §7.67's sign-in records, spec 0246's ended links.
+     * sign-in records, ended invitation and reset links.
      */
     private val alsoSweep: Map<String, () -> Unit> = emptyMap(),
 ) {

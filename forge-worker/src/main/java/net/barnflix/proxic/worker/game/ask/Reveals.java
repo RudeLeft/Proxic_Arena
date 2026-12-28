@@ -69,8 +69,7 @@ final class Reveals {
      *
      * Shown to this seat alone, through tellRevealed: the cards face
      * up in a tray or the report window, never a
-     * grey notice; with no tray (before the game) it is only logged
-     * .
+     * grey notice; with no tray (before the game) it is only logged.
      */
     public void reveal(
             forge.game.card.CardCollectionView cards,
@@ -128,7 +127,7 @@ final class Reveals {
      * for ante" (Contract from Below, Darkpact, Jeweled Bird...) and
      * announces it here. Was a loud stub, so a deck holding one could not
      * even start a game. Each player is told about their OWN cards only:
-     * less than Forge shows, never more. (owner 2026-11-27, Q3
+     * less than Forge shows, never more. (Q3
      * "Report window") in the standard report window, with each card's
      * picture, once the opening hands are kept (TurnReports#releaseAnte);
      * it was the last grey "GAME" notice.
@@ -180,7 +179,7 @@ final class Reveals {
         String whose = own ? "your" : (ownerName == null ? "a player's" : ownerName + "'s");
         String text;
         {
-            // (W1-161, W1-328..W1-330, W1-366, W1-367) our own
+            // Our own
             // zone words, and Forge's reveal messages in ours.
             String said = EngineWords.revealTitle(message, addSuffix, whose, ReportWords.zoneWords(zone));
             text = said + ": " + String.join(", ", names);

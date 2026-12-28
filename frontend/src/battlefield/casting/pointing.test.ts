@@ -171,7 +171,7 @@ function wrong(ask: PointAsk, placed: Placed): string | null {
   return null;
 }
 
-describe("every pointing window at every place (F-0173-A: 13 families x 8 places)", () => {
+describe("every pointing window at every place (13 families x 8 places)", () => {
   it("has no wrong cell", () => {
     const bad: string[] = [];
     for (const family of families) {

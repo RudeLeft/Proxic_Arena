@@ -1,4 +1,4 @@
-// The "nothing jumps" check, kept from A-01's audit.
+// The "nothing jumps" check.
 //
 // Replays Mechanics Lab games' boards into a real game page, one board
 // after another, and records where every card is drawn on every frame
@@ -10,7 +10,7 @@
 // ends still running and no deliberate hold pending (holdTimers, settled).
 //
 // Not part of the browser suite: it needs a REAL window (headless Edge
-// drops frames by itself, BATTLEFIELD_RENDERING.md §6) and a folder of Lab
+// drops frames by itself, BATTLEFIELD_RENDERING.md, "Verification") and a folder of Lab
 // traces. Run against the local stack on :8080:
 //
 //   python -I scripts/lab/check-<scenario>.py <jar> <res> <traces>/<name>.jsonl
@@ -22,12 +22,12 @@
 // 250 ms, into <out>/clips/. A clip's "more": N films the N boards after it
 // too, each "every" shots after the one before, or at the shots in "at"
 // (a whole payment, the last boards a moment apart).
-// JUMPS_HISTORY_ONCE=1 sends each board as the server now does,
+// JUMPS_HISTORY_ONCE=1 sends each board with
 // its history lists trimmed to what the page holds (test-boards.ts trimHistory),
-// so the page's rebuild is what is drawn; unset, whole boards as before.
-// JUMPS_DELTAS=1 sends each board as the server now sends it: the
+// so the page's rebuild is what is drawn; unset, whole boards.
+// JUMPS_DELTAS=1 sends each board as the server sends it: the
 // first whole, then a MATCH_DELTA from the board before (test-boards.ts DeltaStream,
-// the server's rule, with the turn checkpoint and D3's trimming), so the page
+// the server's rule, with the turn checkpoint and the trimmed history), so the page
 // draws what it rebuilt through applyDelta. A page that asks for a whole board
 // (MATCH_RESYNC) fails the run. The clips always send whole boards.
 import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
@@ -170,7 +170,7 @@ function recorder() {
 // flip-and-hold, a report window, the fights' clock, a held spot, a float)
 // until it fires or is cleared. A real game's next board comes after such a
 // hold; sending it in the middle replayed several boards as one change and
-// the check flagged jumps no game shows (builders of specs 0072-0080). Only
+// the check flagged jumps no game shows. Only
 // the window of a hold counts: under HOLD_MIN a timer is a frame's
 // housekeeping, and from HOLD_MAX up it is a safety net that fires after
 // its animation's own end (the page's `ms * 20` fall-backs) or a clean-up
@@ -367,7 +367,7 @@ test("record every Lab board, frame by frame", async ({ browser }) => {
         await p.page.waitForTimeout(250);
         await p.page.screenshot({
           // Three digits: a clip of 100 or more shots read in name order
-          // put shots 100-109 between 10 and 11 (A-13's fight looked
+          // put shots 100-109 between 10 and 11 (a fight looked
           // interrupted by its own ending).
           path: join(dir, `${String(k).padStart(3, "0")}.jpg`),
           type: "jpeg",

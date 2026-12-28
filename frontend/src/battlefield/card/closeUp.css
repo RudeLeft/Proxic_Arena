@@ -268,9 +268,8 @@
   margin: var(--space-12) 0 var(--space-16);
 }
 /* The owner's choice: the tabs are the game's buttons; the open one
-   is softly tinted (solid gold is a question's main answer). Spec 0262
-   (Decision 128 S1 A): the one "this one is on" -- pile tabs, the card filters,
-   the open game menu. */
+   is softly tinted (solid gold is a question's main answer). The one "this one
+   is on" -- pile tabs, the card filters, the open game menu. */
 .gs-win-btn.gs-btn-on {
   border-color: var(--c-gold-line);
   background: rgb(var(--c-gold-line-rgb) / 18%);

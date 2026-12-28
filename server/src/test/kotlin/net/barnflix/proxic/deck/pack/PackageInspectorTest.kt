@@ -11,11 +11,9 @@ import kotlin.test.assertTrue
 /**
  * Deck package safety.
  *
- * These matter more than they would otherwise: PHASE 2 AMENDMENT 1
- * put import on a public endpoint with no authentication.
- * It needs a session, but any signed-in player
- * can send a package, so these checks still stand between an
- * uploader and the disk.
+ * These matter more than they would otherwise: import is on a public
+ * endpoint. It needs a session, but any signed-in player can send a
+ * package, so these checks stand between an uploader and the disk.
  *
  * Every hostile case is paired with the negative control that says
  * the inspector has not simply become "reject everything" — the
@@ -59,7 +57,7 @@ class PackageInspectorTest {
 
     @Test
     fun `the real Deck Builder export is accepted`() {
-        assumeTrue(realExport.isFile, "SKIPPED: no real export (see PHASE_02 §2.3)")
+        assumeTrue(realExport.isFile, "SKIPPED: no real export")
 
         val result = PackageInspector.inspect(realExport)
         assertTrue(result is PackageResult.Ok, "the real export was rejected: $result")
@@ -76,7 +74,7 @@ class PackageInspectorTest {
         assertTrue(result is PackageResult.Ok, "got $result")
     }
 
-    // --- §2.27 archive type -----------------------------------------
+    // --- archive type -----------------------------------------------
 
     @Test
     fun `a file named zip that is not a zip is refused`() {
@@ -84,7 +82,7 @@ class PackageInspectorTest {
         assertEquals("NOT_A_ZIP", rejection(notZip).code)
     }
 
-    // --- §2.28, §2.29 path safety -----------------------------------
+    // --- path safety ------------------------------------------------
 
     @Test
     fun `entries that escape the staging directory are refused`() {
@@ -107,7 +105,7 @@ class PackageInspectorTest {
         }
     }
 
-    // --- §2.34, §2.35 duplicate and case-colliding paths -------------
+    // --- duplicate and case-colliding paths --------------------------
 
     @Test
     fun `two entries differing only by case are refused`() {
@@ -123,7 +121,7 @@ class PackageInspectorTest {
         assertEquals("DUPLICATE_PATH", rejection(archive).code)
     }
 
-    // --- §2.31 compression ratio ------------------------------------
+    // --- compression ratio ------------------------------------------
 
     @Test
     fun `a zip bomb is refused by its ratio, not its size`() {
@@ -142,7 +140,7 @@ class PackageInspectorTest {
         assertEquals("COMPRESSION_RATIO", rejection(archive).code)
     }
 
-    // --- §2.32 nested archives and stray files -----------------------
+    // --- nested archives and stray files -----------------------------
 
     @Test
     fun `a nested archive is refused rather than extracted`() {
@@ -206,7 +204,7 @@ class PackageInspectorTest {
         assertEquals("TOO_MANY_ENTRIES", rejection(zipOf("many.zip", *members.toTypedArray())).code)
     }
 
-    // --- §2.76 error safety -----------------------------------------
+    // --- error safety -----------------------------------------------
 
     @Test
     fun `rejection detail never leaks a filesystem path`() {

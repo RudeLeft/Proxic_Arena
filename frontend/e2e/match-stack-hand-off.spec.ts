@@ -1,5 +1,4 @@
-// The casting card hands off to the stack, in a real game
-// , AGENTS TEST-012.
+// The casting card hands off to the stack, in a real game (AGENTS TEST-012).
 //
 // Dealt: the host holds Mountains, Shock and Abrade; the guest
 // Islands, a Mountain, Raging Goblin and Counterspell.
@@ -7,18 +6,18 @@
 // 1. The guest plays Raging Goblin. The host REALLY clicks Shock, the Goblin
 //    and a Mountain. Every painted frame of both pages is read from then on
 //    (requestAnimationFrame): once the flight is gone the stack card is drawn
-//    solid at once (E0 0.1, no blank frame), and the host's countdown ring
-//    shows only after the flight has landed and stays a whole 5 s (E0 0.2).
+//    solid at once (no blank frame), and the host's countdown ring shows only
+//    after the flight has landed and stays a whole 5 s.
 // 2. The guest REALLY clicks Counterspell, the Shock on the stack and two
 //    Islands. While it pays, the host's stack is readable (not asked) and the
-//    guest's card back waits beside it, never over the Shock (E0 0.3).
+//    guest's card back waits beside it, never over the Shock.
 // 3. Shock is countered. The host REALLY clicks Abrade: from its mode
-//    question on, the big casting card is drawn (E0 0.4) and the hand does not
-//    draw it twice. The mode, the Goblin and two Mountains are real clicks.
+//    question on, the big casting card is drawn and the hand does not draw it
+//    twice. The mode, the Goblin and two Mountains are real clicks.
 //
-// E0 0.5 (only choosable stack cards fade the big card) is a pointer rule
-// held by the unit test ; here the shots show the guest's
-// Counterspell aiming at the Shock.
+// That only choosable stack cards fade the big card is a pointer rule held by
+// the unit test; here the shots show the guest's Counterspell aiming at the
+// Shock.
 //
 // The same game, every painted
 // frame of both pages from the Shock's payment to the Counterspell's landing:
@@ -33,7 +32,7 @@
 // - their back turns in place: on the host's page the Counterspell's back
 //   turns face up where it waits, on the same element that then glides in.
 // With PROXIC_STRIP set, a few screenshots of each hand-off from both seats
-// go to PROXIC_STRIP (spec 0179's frame strip).
+// go to PROXIC_STRIP (a frame strip).
 //
 // Every wait is on a state, never an animation's length. The deck is
 // protocol/fixtures/stack-hand-off-deck. CI builds it; locally:
@@ -68,7 +67,7 @@ import { choosableOn, lit, onBoard, priorityHere, stackCount, stepOf, untapped }
 
 test.describe.configure({ timeout: 900_000 });
 // Every painted frame is the evidence here, and Playwright's
-// trace snapshots stalled both pages for about 0.7 s at once (2026-12-11, stack
+// trace snapshots stalled both pages for about 0.7 s at once (stack
 // B: no frame drawn through a whole glide). The game writes its own frames
 // (0179-frames-*.json) and screenshots instead.
 test.use({ trace: "off" });
@@ -437,7 +436,7 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
     modePicked: false,
     abradeAimed: false,
     done: false,
-    // Spec 0179.
+    // The one-journey checks' own marks.
     shockStrip: false,
     counterStrip: false,
     aimSeen: null as null | {
@@ -789,7 +788,7 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
           (await stackCount(guest)) === 1 &&
           (await lit(guest, /Counterspell/).count()) > 0
         ) {
-          // Let the host's whole countdown run first (E0 0.2's evidence).
+          // Let the host's whole countdown run first (evidence).
           if (!st.shockLanded) {
             await guest.waitForTimeout(200);
             continue;

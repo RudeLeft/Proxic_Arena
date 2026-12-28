@@ -12,7 +12,7 @@
   align-items: flex-start;
 }
 .pa-depot-side {
-  /* (canvas 3) the library column, about 420 px. */
+  /* The library column, about 420 px. */
   flex: 1 1 420px;
   max-width: 460px;
   min-width: 0;
@@ -277,9 +277,8 @@
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
-/* Spec 0259 item 9, moved off the picture by spec 0265
-   (Decision 132 Q3 A, Canvas 63) -- a card the Lobby's deck check could not
-   build: its picture greyed a little, "Not playable yet" in red at the end of
+/* A card the Lobby's deck check could not build (the owner's choice, off the
+   picture): its picture greyed a little, "Not playable yet" in red at the end of
    its name line, and the deck's name line naming each one. */
 .pa-card-art-not-playable img {
   filter: saturate(0.55) brightness(0.8);
@@ -342,11 +341,11 @@
   stroke-linejoin: round;
 }
 
-/* --- Deck Depot, spec 0137 (canvas 3 of the 2026-12-03 redesign) ---------
+/* --- Deck Depot --------------------------------------------------------------
    Panels as the Lobby's and the Hall's (10 px corners, the soft top); the
    library's whole rows open a deck; the open deck's gold header. No filter
    anywhere here: rows, icons and pictures repeat, and Linux WebKit draws
-   filters in software (spec 0135's Hall). Dimming is opacity. */
+   filters in software. Dimming is opacity. */
 
 .pa-depot .pa-depot-layout {
   gap: var(--space-24);

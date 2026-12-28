@@ -469,10 +469,10 @@ describe("milled: a stream off the library, face up, into the graveyard", () => 
     ]);
   });
 
-  // Spec 0108 follow-up (2026-11-21; CI run 44887421289) -- Thought Scour mills
+  // Thought Scour mills
   // two (library 68 -> 66, ticking as each leaves), and a board with the
   // player's draw (65, a change the board does not time) arrives while the
-  // second card is still on top: the tile read 68, 67, 65 -- 66 never shown.
+  // second card is still on top: without care the tile reads 68, 67, 65 -- 66 never shown.
   it("a draw arriving mid-mill: every number shown once, in order -- 68, 67, 66, 65", () => {
     const lib = "viewer:library";
     const scour = { ...mindRot(2), name: "Thought Scour", targets: [{ player: 1 }] };
@@ -571,8 +571,7 @@ describe("countered: struck by the beam, grey ash, to the graveyard", () => {
     );
     expect(runOf(strike.querySelector(".bf-strike-pulse")!)).toBeTruthy();
     expect(runOf(strike.querySelector(".bf-strike-ring")!)).toBeTruthy();
-    // The owner's choice: Bob's strike flares in his colour, not gold --
-    // dark red since spec 0192 (the owner's choice: magenta from spec 0171, blue-violet #8f9cff before).
+    // The owner's choice: Bob's strike flares in his colour, dark red, not gold.
     expect(strike.dataset["tone"]).toBe("theirs");
     expect(strike.querySelector("path")!.getAttribute("stroke")).toBe("#a81c1c");
     // Giant Growth: no resolve glow, no spark to the Bears.

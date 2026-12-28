@@ -1,4 +1,4 @@
-"""Is every piece of evidence the Phase 8 record names real, and run?
+"""Is every piece of evidence the question record names real, and run?
 
     python3 -I scripts/records/check-question-record.py
 
@@ -18,8 +18,7 @@ to the repository:
       -> <entry>              ROUTES-TO: the entry Forge forwards to, which
                               must have a row of its own
       -                       NOT-A-QUESTION only
-  - PENDING: <why> stands for proof still to come (Phase 8 P8-E closes
-    them; its exit gate needs none). Counted and printed, never hidden.
+  - PENDING: <why> stands for proof still to come. Counted and printed, never hidden.
 
 Exit 0 when the record holds, 1 when it does not.
 """
@@ -59,8 +58,7 @@ def rows(path=RECORD):
 def lab_list(path=CI):
     """The scenarios CI's Mechanics Lab runs, from the workflow's own list."""
     text = open(path, encoding="utf-8").read()
-    # The list ends where it is piped to the dealer (ci/tests/lab-shard.py since
-    # spec 0152 Amendment 1; awk's round-robin before it).
+    # The list ends where it is piped to the dealer (ci/tests/lab-shard.py).
     block = re.search(r"printf '%s\\n' \\\n(.*?)\|\s*python3 -I ci/tests/lab-shard\.py", text, re.S)
     if not block:
         sys.exit(f"{path}: cannot find the Mechanics Lab list")

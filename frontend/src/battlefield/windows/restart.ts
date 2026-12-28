@@ -1,4 +1,4 @@
-// (owner 2026-11-17: missed Q6 + round 2 Q6 B; canvases
+// (missed Q6 + round 2 Q6 B; canvases
 // deep3-missed-1117 "Q6" A and deep3-round2-1117 "Q6" B) Karn Liberated
 // restarts the game.
 //

@@ -1,21 +1,21 @@
-// Take back one land tapped for mana, in a real game -- spec 0183
-// (F-0183-A..E), AGENTS TEST-012. Phase 12 Decision 54, and two fixes.
+// Take back one land tapped for mana, in a real game (the owner's choice; AGENTS
+// TEST-012).
 //
-// Dealt (spec 0098): the host holds Mountains and Abrade; the guest Islands,
-// a Mountain and Raging Goblin (the deck of spec 0174's real-click game).
+// Dealt: the host holds Mountains and Abrade; the guest Islands, a Mountain and
+// Raging Goblin.
 //
 // 1. The guest plays Raging Goblin. The host REALLY clicks Abrade. With no
 //    artifact anywhere only its damage mode is legal: the "Choose one"
-//    window shows it as a button (fix a), and the act button's Cancel shows
-//    its line, nothing cut off, its whole sentence in the note (fix b, spec 0255).
+//    window shows it as a button, and the act button's Cancel shows its line,
+//    nothing cut off, its whole sentence in the note.
 // 2. The host clicks that mode button and REALLY clicks the Goblin.
 // 3. Paying {1}{R}: the host REALLY clicks a Mountain; it wears the TAP sign
 //    and lights a symbol. The host REALLY clicks it again: it untaps and the
-//    symbol goes dark (the symbols count back down). The Cancel's 0176
-//    sentence ("What you tapped untaps...") is its note while a land is tapped.
+//    symbol goes dark (the symbols count back down). The Cancel's sentence ("What
+//    you tapped untaps...") is its note while a land is tapped.
 // 4. The host pays with two Mountains: the Goblin dies.
-// Spec 0210: no Mountain paying mana ever wears a numbered gem -- counted at
-// once after every payment click, and once Abrade has resolved.
+// No Mountain paying mana ever wears a numbered gem -- counted at once after every
+// payment click, and once Abrade has resolved.
 //
 // Every wait is on a state, never an animation's length. The deck is
 // protocol/fixtures/stack-hand-off-deck. CI builds it; locally:

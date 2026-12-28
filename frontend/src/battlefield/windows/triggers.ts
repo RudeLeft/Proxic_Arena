@@ -1,5 +1,5 @@
 // Many copies of one trigger, answered once
-// (owner 2026-10-30, "answer once for all the copies").
+// ("answer once for all the copies").
 //
 // Seven Goblins die with Boggart Shenanigans out: seven copies of one
 // trigger. The worker no longer asks their order (they are copies) and
@@ -21,8 +21,8 @@ export interface Copies {
   /** "Yes to all": how many more yes questions to answer for the player. */
   yesLeft: number;
   /**
-   * Spec 0043 "Skip all": how many more "pay?" questions to answer no;
-   * spec 0172, "No to both" / "No to all 3": how many more trigger questions.
+   * "Skip all": how many more "pay?" questions to answer no;
+   * "No to both" / "No to all 3": how many more trigger questions.
    */
   noLeft: number;
   /**
@@ -112,7 +112,7 @@ export function withoutNote(words: string): string {
  * The words copies share: Forge's description without its cause ("...
  * [Zone Changer: Goblin Token (155)]") and without its card numbers
  * ("Goblin Arsonist (65)"), so copies of one card's trigger, or of other
- * copies of that card, read the same (owner 2026-10-30).
+ * copies of that card, read the same.
  */
 const copyWords = (words: string) => withoutNote(words).replace(/\s*\(\d+\)/g, "");
 
@@ -242,7 +242,7 @@ export function stackWords(description: string, name: string): string {
   );
 }
 
-/** W-05 — one card in the order tray: an ability, and its copies. */
+/** One card in the order tray: an ability, and its copies. */
 interface OrderGroup {
   key: string;
   options: DecisionOption[];

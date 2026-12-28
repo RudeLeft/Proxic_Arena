@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Spec 0254 item 7 (the owner's choice: "fix both"):
+// The owner's choice:
 // nothing gold rises off a card when a counter lands. Mushroom Watchdogs'
 // ability puts a +1/+1 counter on it and gives it vigilance: the vigilance
 // square grows in place in its own tile (no gold square rising off the
@@ -173,7 +173,7 @@ describe("a new mark grows in place; nothing rises off the card", () => {
   it("vigilance: no square drawn off the card, its own tile grows in as the ability arrives", () => {
     const { view } = resolve();
     const c = view.container;
-    // Nothing drawn over the board for it (spec 0085's gold riser).
+    // Nothing drawn over the board for it.
     expect(c.querySelector(`[data-fight][data-of="${WATCHDOGS.id}"]`)).toBeNull();
     const tile = vigilance(c)!;
     expect(tile).toBeTruthy();

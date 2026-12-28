@@ -6,7 +6,7 @@
 // while its connection stays open. The lobby's liveness check ran on such a
 // timer and read "nothing heard for 45 s" as a lost connection, so a tab
 // hidden for long dropped and reopened its connection about once a minute.
-// The owner's rule (2026-11-19): a hidden or frozen tab counts as connected
+// The owner's rule: a hidden or frozen tab counts as connected
 // while its connection is open.
 //
 // A headless browser never hides or throttles a tab by itself, so the first

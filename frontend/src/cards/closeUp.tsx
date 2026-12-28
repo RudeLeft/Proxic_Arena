@@ -1,4 +1,4 @@
-// Close-ups without the paint-in (owner 2026-10-26).
+// Close-ups without the paint-in.
 //
 // A zoomed card used to fetch the original scan and the browser painted it
 // top to bottom as it arrived. Now: the table's small copy shows at once,

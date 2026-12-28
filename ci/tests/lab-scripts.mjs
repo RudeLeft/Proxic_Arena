@@ -1,6 +1,5 @@
 // The Mechanics Lab's scripts, read from ci.yml's own Lab job: the scenarios it lists and
-// the checks it runs over their games. Kept from spec 0269's ci/lab-first.mjs when spec 0280
-// (the owner's choice) folded the Lab-first run into ci/run/test-first.mjs; ci/tests/check-luck.mjs uses it.
+// the checks it runs over their games. ci/tests/check-luck.mjs uses it.
 
 /** The Mechanics Lab job's part of ci.yml (from its key to the next job's). */
 function labJob(ciText) {

@@ -1,5 +1,4 @@
-// Beginning the game with a card on the battlefield §6.68,
-// acceptance P6-AC (the Leyline-style half).
+// Beginning the game with a card on the battlefield (the Leyline kind).
 //
 // "If Leyline of the Void is in your opening hand, you may begin the
 // game with it on the battlefield." A PREGAME question, asked after

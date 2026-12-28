@@ -4,17 +4,16 @@
 // what they aim at. The real Board, handed the boards the page makes from the
 // worker's snapshots (readBoard.ts, then fromSnapshot):
 //
-//  X medallion on the stack card (the modes left the card in spec
-//            0265: the Next label names them); divided damage's number
-//            beside each target's pointer. (the owner's choice) no
-//            beam at all: kicked, evoked and overloaded draw none (the
-//            pointer goes on all an overload hits).
-//  the pointer's colour: the other player's red, yours gold; a
-//            new target simply moves it (no swing since 0190); pointing at a
-//            stack card lifts its source and targets and dims nothing.
-//  item 5    a target in a graveyard: the card peeking out of its tile,
-//            wearing the pointer (the game screen's half is
-//            spellAimsScreen.test.tsx).
+// - the X medallion on the stack card (no modes on it: the Next label names
+//   them); divided damage's number beside each target's pointer. No
+//   beam at all: kicked, evoked and overloaded draw none (the
+//   pointer goes on all an overload hits).
+// - the pointer's colour: the other player's red, yours gold; a
+//   new target simply moves it; pointing at a
+//   stack card lifts its source and targets and dims nothing.
+// - a target in a graveyard: the card peeking out of its tile,
+//   wearing the pointer (the game screen's half is
+//   spellAimsScreen.test.tsx).
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Snapshot } from "../../match/board";
@@ -197,8 +196,8 @@ describe("what the caster chose, on the spell", () => {
     expect(render(draw(bolt.data)).container.querySelector(".bf-xmed")).toBeNull();
   });
 
-  // Spec 0265 item 1 (the owner's choice) replaced the mode lines on the card: the Next
-  // label names the chosen modes (triggerPopup.test.tsx, F-0265-1).
+  // The owner's choice: no mode lines on the card; the Next
+  // label names the chosen modes (triggerPopup.test.tsx).
 
   it("Arc Lightning 2 / 1: a 2 beside the Ogre's pointer (Alice's shield's 1 is the game screen's)", () => {
     const { data } = boardOf({
@@ -282,7 +281,7 @@ describe("what the caster chose, on the spell", () => {
     );
   });
 
-  it("evoked Mulldrifter: no grey beam to Bob's graveyard (spec 0190; the close-up says Evoked)", () => {
+  it("evoked Mulldrifter: no grey beam to Bob's graveyard (the close-up says Evoked)", () => {
     const { data } = boardOf({
       stack: [spell("stack:4", "Mulldrifter", 2, { extra: ["evoked"] })],
     });
@@ -294,7 +293,7 @@ describe("what the caster chose, on the spell", () => {
 
 // --- item 5 (the Board's half) ---------------------------------------------------------------------
 
-describe("item 5 · a target in a graveyard: the card peeking out, wearing the pointer (no beam, 0190)", () => {
+describe("item 5 · a target in a graveyard: the card peeking out, wearing the pointer (no beam)", () => {
   const wurm: PiledCard = {
     id: "card:28",
     seat: 1,
@@ -425,7 +424,7 @@ describe("whose pointer, a new target, pointing lifts", () => {
     ).toEqual([KAVU.id]);
   });
 
-  it("their trigger lights its source red; yours gold; a spectator as 0181", () => {
+  it("their trigger lights its source red; yours gold; a spectator sees the same", () => {
     const kavu = (controller: number) =>
       boardOf({
         stack: [
@@ -457,7 +456,7 @@ describe("whose pointer, a new target, pointing lifts", () => {
     point(c);
     expect(at(c, KAVU.id).className).toContain("bf-lifted");
     expect(at(c, KAVU.id).className).not.toContain("bf-lifted-theirs");
-    // Seen from seat 2 (a spectator watching from seat 2 too, spec 0181's rule): Bob's own, gold.
+    // Seen from seat 2 (as for a spectator watching from seat 2): Bob's own, gold.
     c = render(draw(kavu(2), 2)).container;
     point(c);
     expect(at(c, KAVU.id).className).not.toContain("bf-lifted-theirs");

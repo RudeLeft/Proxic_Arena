@@ -1,7 +1,6 @@
-// The owner's choice: and spec 0250: on a plate,
-// the name and the line under it never cover another thing, leave the plate or
-// are cut, for a plain and the fullest player, each connection word, and the
-// same with Bigger text on.
+// The owner's choice: on a plate, the name and the line under it never cover
+// another thing, leave the plate or are cut, for a plain and the fullest
+// player, each connection word, and the same with Bigger text on.
 //
 // Read from the component catalog (`plate-name`), which draws the game's own
 // rail: what is measured is the ink (the letters),

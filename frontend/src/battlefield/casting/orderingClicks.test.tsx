@@ -2,7 +2,6 @@
 
 // Ordering by clicking (the owner's choice), damage dealt by clicking
 // (the owner's choice), the wrong-click note's place and the "targets chosen" title.
-// (docs/features/0177-ordering-damage-private-combat.md).
 
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";

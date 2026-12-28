@@ -67,13 +67,13 @@ import java.io.File
 val PRINCIPAL_KEY: io.ktor.util.AttributeKey<Principal> =
     io.ktor.util.AttributeKey("proxic.principal")
 
-/** Said once at startup when the test-only deals are on (spec 0229 gave it the TEST_SWITCH_ON code). */
+/** Said once at startup when the test-only deals are on (with the TEST_SWITCH_ON code). */
 private const val TEST_DEALS_ON = "PROXIC_TEST_DEALS is on: tests may deal set cards. Never in production."
 
 /**
- * The /api paths that need a session and put its principal in
- * PRINCIPAL_KEY (see databaseRoutes). Spec 0018 added /api/hall;
- * spec 0039 /api/reports, where any signed-in player sends a report.
+ * The /api paths that need a session and put its principal in PRINCIPAL_KEY
+ * (see databaseRoutes). In /api/reports any signed-in player sends a
+ * report.
  */
 private val GUARDED_API =
     listOf(
@@ -109,22 +109,21 @@ internal fun Route.databaseRoutes(
     startSessionMaintenance(sessions, throttle, signIns, OldLinks(database.dataSource()))
     // Owner 2026-10-24: a stranger gets the sign-in screen and nothing else.
     application.installSignedInGate(sessions, File(config.staticRoot))
-    val accountChanges = AccountChanges() // spec 0006
+    val accountChanges = AccountChanges()
 
-    val reach = accountReach(config, database, accounts, sessions) // specs 0014, 0021, 0026
+    val reach = accountReach(config, database, accounts, sessions)
     route("/api") { authRoutes(config, accounts, sessions, throttle, signIns, accountChanges, reach.resets) }
 
     // The authenticated WebSocket. Outside
     // /api, beside /ws/system, the infrastructure socket,
-    // which carries no Magic but since the sign-in gate (owner
-    // 2026-10-24, auth/signin/SignedInGate.kt installSignedInGate) also
+    // which carries no Magic but since the sign-in gate (auth/signin/SignedInGate.kt
+    // installSignedInGate) also
     // needs a session.
     //
-    // Presence, invitations and chat ride on this
-    // socket rather than a second endpoint (and
-    // carry-forward C3): authentication and the 30-second
-    // revalidation already live here, and a second socket
-    // would have to reimplement both.
+    // Presence, invitations and chat ride on this socket rather than a
+    // second endpoint: authentication and the 30-second revalidation
+    // already live here, and a second socket would have to reimplement
+    // both.
     // "Update waiting", off at every start: the lobby tells
     // everybody, the launcher refuses new games, the Admin page switches it.
     // "Update coming": a newer release switches it on too, and
@@ -135,14 +134,12 @@ internal fun Route.databaseRoutes(
     val lobby = lobbyService(database, roomService, lobbyHub, accountChanges, updateWaiting)
     // Before ApplicationStopped closes the database.
     application.monitor.subscribe(ApplicationStopping) { lobby.timers.cancel() }
-    // Where a decision reaches a
-    // human, and the runtime that publishes into it. Both live
-    // out here with the other sockets rather than inside
-    // /api: §6.107 names the endpoint /ws/matches/{matchId},
-    // and a socket nested in the /api block would be served at
-    // /api/ws/... behind the REST auth gate, which answers an
-    // upgrade with a 401 the browser reports as "connection
-    // failed".
+    // Where a decision reaches a human, and the runtime that publishes into
+    // it. Both live out here with the other sockets rather than inside
+    // /api: the endpoint is /ws/matches/{matchId}, and a socket nested in
+    // the /api block would be served at /api/ws/... behind the REST auth
+    // gate, which answers an upgrade with a 401 the browser reports as
+    // "connection failed".
     // Only what changed (MATCH_DELTA), behind its switches.
     val matchHub = matchHubFor(config, application.log)
     // TEST ONLY. Null unless PROXIC_TEST_DEALS=true (the local
@@ -179,39 +176,24 @@ internal fun Route.databaseRoutes(
     )
 
     route("/api") {
-        // (owner decision D1) every
-        // deck endpoint requires a session. This ends the
-        // anonymous access PHASE 2 AMENDMENT 1 allowed,
-        // which existed only because there was no
-        // authentication to require.
+        // Every deck endpoint requires a session (the owner's choice).
         //
         // Each deck belongs to one player. Others see it
         // only when it is shared with them.
         //
-        // PHASE_05 carry-forward C4: /api/rooms is gated the
-        // same way rather than growing its own copy. Two
-        // authentication gates is one gate and one future
+        // /api/rooms is gated the same way rather than growing its own
+        // copy. Two authentication gates is one gate and one future
         // oversight.
         intercept(io.ktor.server.application.ApplicationCallPipeline.Plugins) {
             val path = call.routedPath().orEmpty()
-            // /api/match-presets is in here too, and was
-            // not at first. It answered 200 to anybody, which was
-            // caught by probing the DEPLOYED server rather than by
-            // any test: LOBBY_PROTOCOL.md said it was gated, the
-            // README says everything but health, version and status
-            // needs a session, and the code agreed with neither.
-            //
-            // Nothing sensitive leaked -- one preset name and a
-            // player count. The reason to fix it is that a claim in
-            // a document and the behaviour of the server must not
-            // disagree, which is a Phase 5 exit criterion.
-            // /api/matches joins the list. The last
-            // addition, /api/match-presets, was open to the world
-            // because it did not share a prefix with anything here
-            // and nothing noticed until the deployed server was
-            // probed. The route test enumerates every one of these
-            // now, so the next omission fails a build rather than
-            // reaching production.
+            // /api/match-presets is in here too: everything but health,
+            // version and status needs a session, as the README says, even
+            // where nothing sensitive would leak -- a claim in a document
+            // and the behaviour of the server must not disagree. A new
+            // address that shares no prefix with anything here is open to
+            // the world until it is added, and is easy to miss, so the
+            // route test enumerates every one of these: an omission fails a
+            // build rather than reaching production.
             if (GUARDED_API.none { path.startsWith(it) }) return@intercept
             val principal = call.requireAuth(sessions) ?: return@intercept finish()
             if (!call.csrfOk(config)) return@intercept finish()
@@ -236,9 +218,9 @@ internal fun Route.databaseRoutes(
         lobby.watchStandings()
 
         startRoomMaintenance(config, database, lobby, lobbyHub.offline, updateWaiting, matchRuntime::isLive)
-        val discord = startDiscord(roomService, lobby, config, database) // spec 0155
-        startPictureCleanup(database.dataSource(), File(config.dataRoot)) { matchRuntime.picturesInPlay } // spec 0052
-        val cardList = startDataKeeping(config, database) // specs 0246, 0268
+        val discord = startDiscord(roomService, lobby, config, database)
+        startPictureCleanup(database.dataSource(), File(config.dataRoot)) { matchRuntime.picturesInPlay }
+        val cardList = startDataKeeping(config, database)
 
         // The
         // lobby is the announcer: an HTTP response reaches
@@ -250,10 +232,8 @@ internal fun Route.databaseRoutes(
             RoomIdle(database.dataSource()),
         )
 
-        // Prepare and cancel a
-        // match setup. Preparation starts nothing; it
-        // validates and freezes the snapshot Phase 6 will
-        // launch from.
+        // Prepare and cancel a match setup. Preparation starts nothing; it
+        // validates and freezes the snapshot a match is launched from.
         matchSetupRoutes(
             MatchSetupService(
                 database.dataSource(),
@@ -313,11 +293,9 @@ internal fun Route.databaseRoutes(
         deckRoutes(
             config = config,
             dataSource = database.dataSource(),
-            // A deck deleted or a share
-            // revoked reaches whoever is sitting in a lobby with it
-            // selected. The §5.228 audit found RoomDeckWatch
-            // written, tested and called by nothing; this is the
-            // call it was missing.
+            // A deck deleted or a share revoked reaches whoever is sitting
+            // in a lobby with it selected: this is what calls
+            // RoomDeckWatch.
             deckAccess = deckAccess,
             importer = importer,
             importEnabled = config.deckImportEnabled,
@@ -369,11 +347,9 @@ private fun Route.startCategoryFill(
     database: Database,
     hallCache: HallCache?,
 ) {
-    // Every card picture is a WebP, read by libwebp's `dwebp`:
-    // asked once at start, so a server without it says so in its log at
-    // once (an error naming the fix), not at the first deck sent. Spec
-    // 0161's one-time job and spec 0121's copy pass are gone (their work is
-    // done on every server since 1.89.0).
+    // Every card picture is a WebP, read by libwebp's `dwebp`: asked once
+    // at start, so a server without it says so in its log at once (an error
+    // naming the fix), not at the first deck sent.
     kotlin.concurrent.thread(name = "picture-tools-check", isDaemon = true, priority = Thread.MIN_PRIORITY) {
         DwebpDecoder.shared.available
         CwebpEncoder.shared.available

@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { abilityParts } from "./abilities";
 
-describe("an ability's cost, first (W-16)", () => {
+describe("an ability's cost, first", () => {
   it("splits a planeswalker's loyalty abilities", () => {
     expect(
       abilityParts(

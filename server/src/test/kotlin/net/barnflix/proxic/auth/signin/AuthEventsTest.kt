@@ -35,16 +35,14 @@ import kotlin.test.assertTrue
 /**
  * Authentication events.
  *
- * Deferred at the Phase 3 gate and carried through two more. What
- * existed instead was two lines about sockets opening and closing,
- * and nothing about signing in, signing out, changing a password,
- * or an administrator disabling an account.
+ * They cover signing in, signing out, changing a password, and an
+ * administrator disabling an account.
  *
- * The last test is the one that matters. §3.95 forbids logging a
- * password, a raw session token, a CSRF token or a password hash,
- * and a prohibition nothing checks is a prohibition until somebody
- * adds a helpful `log.info("login for $u with $p")`. This captures
- * what the server ACTUALLY wrote and reads it back.
+ * The last test is the one that matters. A password, a raw session token, a
+ * CSRF token or a password hash is never logged, and a prohibition nothing
+ * checks is a prohibition until somebody adds a helpful `log.info("login
+ * for $u with $p")`. This captures what the server ACTUALLY wrote and reads
+ * it back.
  */
 class AuthEventsTest {
     private var container: FreshDatabase? = null

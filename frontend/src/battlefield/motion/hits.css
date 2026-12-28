@@ -100,8 +100,8 @@
   }
 }
 
-/* Combat damage, one fight at a time ("B2 · Claw slash",
-   Amendment 15). Every mark's movement is its own animation (fights.ts,
+/* Combat damage, one fight at a time, with claw slashes (the owner's
+   choice). Every mark's movement is its own animation (fights.ts,
    Board's FightMarkView), on the board's clock; these are their looks. */
 .bf-fight-dim {
   position: absolute;

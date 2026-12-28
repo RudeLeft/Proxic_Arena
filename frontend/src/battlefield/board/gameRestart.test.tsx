@@ -503,7 +503,7 @@ describe("Mindslaver: 'Playing for Alice'; the chain round the controlled plate"
 
 // --- Fixed while building: a skipped board's one-time moments -------------------------------------
 
-describe("fixed while building 0102 · a board skipped during a hold gives its moments to the board drawn", () => {
+describe("a board skipped during a hold gives its moments to the board drawn", () => {
   it("Bob's Murder held on the stack; the shield-counter save arrives and is passed at once by combat: the silver shield still plays", () => {
     const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     const c = view.container;

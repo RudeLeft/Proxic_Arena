@@ -5,26 +5,20 @@ import java.util.UUID
 
 // Invalidating a match setup.
 //
-// One function, because there are several ways a setup stops being
-// launchable — the host cancels, the room closes (by the host, by spec 0054's idle sweep, or by an administrator),
-// a player leaves it (reopenAfterLeaving), the server restarts
-// (RoomRecovery) — and all of them must do the SAME thing.
-// A copy of this statement per way is a place for the next rule to
-// be missed.
+// One function, because there are several ways a setup stops being launchable — the host cancels, the room closes
+// (by the host, by the idle sweep, or by an administrator), a player leaves it (reopenAfterLeaving), the server
+// restarts (RoomRecovery) — and all of them must do the SAME thing. A copy of this statement per way is a place
+// for the next rule to be missed.
 //
-//WHY THE SEATS GO TOO. `match_setup_player.deck_id` is ON DELETE
-// RESTRICT, so a seat row holds its deck in place. That is right
-// for a setup that could still launch and wrong for one that never
-// will: leaving the rows behind meant a player who prepared a match
-// once and cancelled it could NEVER delete that deck again. Their
-// Deck Depot delete just failed, permanently, for a reason nothing
-// on screen could explain.
+// WHY THE SEATS GO TOO. `match_setup_player.deck_id` is ON DELETE RESTRICT,
+// so a seat row holds its deck in place. That is right for a setup that
+// could still launch and wrong for one that never will: left behind, the
+// rows would mean that a player who prepared a match once and cancelled it
+// could NEVER delete that deck again. Their Deck Depot delete would fail,
+// permanently, for a reason nothing on screen could explain, and importing
+// the deck again would be refused as a duplicate.
 //
-//Found by the end-to-end match-setup test on its second run: the
-// first run had left an invalidated setup behind, the deck could
-// not be cleared, and the re-import was refused as a duplicate.
-//
-//A setup that was launched is not touched here. Its seats were
+// A setup that was launched is not touched here. Its seats were
 // deleted at launch, because the match's own participants hold
 // everything worth keeping.
 
@@ -65,8 +59,8 @@ internal fun invalidateReadySetups(
 }
 
 /**
- * A player is gone from a room whose game was prepared (owner
- * 2026-11-04): the setup goes, nobody stays ready and the room is OPEN
+ * A player is gone from a room whose game was prepared.
+ * The setup goes, nobody stays ready and the room is OPEN
  * again -- else Start match seated somebody who had left. Bumps the
  * revision and the activity stamp, so no `touch` after it.
  */

@@ -40,9 +40,9 @@
     opacity: var(--o-85);
   }
 }
-/* Item 9 (combat Q3 C) -- pointing at a stack card: its source and its
-   targets glow gold. Nothing dims. Spec 0254 item 7 (owner 2026-12-20): they
-   glow where they are; they no longer lift (and snap back down as it resolves). */
+/* Pointing at a stack card: its source and its targets glow gold. Nothing dims.
+   The owner's choice: they glow where they are; they do not lift (they would
+   snap back down as it resolves). */
 .bf-card.bf-lifted {
   box-shadow:
     0 0 0 2px var(--c-gold-81b),
@@ -55,14 +55,14 @@
   z-index: var(--inside-high);
 }
 /* The owner's choice: the source of THEIR stack item lights in their
-   colour, red, as their stack edge (spec 0181); yours stays gold. */
+   colour, red, as their stack edge; yours stays gold. */
 .bf-card.bf-lifted.bf-lifted-theirs {
   box-shadow:
     0 0 0 2px var(--c-theirs),
     0 0 calc(var(--card-h) * 0.18) calc(var(--card-h) * 0.04) rgb(var(--c-theirs-rgb) / 70%);
 }
-/* (canvas "1" A) pointing at one of a soulbond pair: its
-   partner lights (bf-lifted, above) and both link marks glow. Nothing dims. */
+/* Pointing at one of a soulbond pair: its partner lights (bf-lifted, above) and
+   both link marks glow. Nothing dims. */
 .bf-mark-pair .bf-tile-glow {
   transition:
     stroke-width calc(var(--t-180) * var(--pa-pace, 1)) ease-out,
@@ -75,8 +75,8 @@
 }
 .bf-card.bf-lifted .bf-mark-pair .bf-tile-glow,
 .bf-card[data-pair-pointed="true"] .bf-mark-pair .bf-tile-glow {
-  /* White, never gold (gold means "you can choose"); spec 0193:
-     round the tile, as its glow. */
+  /* White, never gold (gold means "you can choose"); round the tile, as its
+     glow. */
   stroke: var(--c-white);
   stroke-width: 16;
   opacity: var(--o-70);

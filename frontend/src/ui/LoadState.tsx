@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-/** "Your decks could not be loaded." and Try again (spec 0008's line, everywhere). */
+/** "Your decks could not be loaded." and Try again (the same line everywhere). */
 export function LoadFailed({
   text,
   onRetry,

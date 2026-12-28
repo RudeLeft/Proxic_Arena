@@ -1,14 +1,14 @@
 // The owner's choice: one hover
 // note. Every control on the game screen that explains itself when pointed
 // at does it with the game's own note -- the dark window the sigils and the
-// Monarch mark use (spec 0178's `.bf-sigil-note`), with a title and a line --
-// never with the browser's small grey `title` tooltip. The 28 places that had
-// the grey box (the plate's tiles, name, Belt, counters, dungeon, emblem,
-// poison and damage prevented; the gear and the chat window's buttons; Peek,
-// Replay, "Look at …", a colour choice, a sticker; power and toughness,
-// "Makes …", a card held in exile, a curse's tab, Cancel and "The game was
-// restarted") and the companion card on the plate carry their note as two
-// attributes (`noteAttrs`), and ONE `ControlNotes` per screen draws it:
+// Monarch mark use (`.bf-sigil-note`), with a title and a line -- never with the
+// browser's small grey `title` tooltip. The places that explain themselves (the
+// plate's tiles, name, Belt, counters, dungeon, emblem, poison and damage prevented;
+// the gear and the chat window's buttons; Peek, Replay, "Look at …", a colour choice,
+// a sticker; power and toughness, "Makes …", a card held in exile, a curse's tab,
+// Cancel and "The game was restarted") and the companion card on the plate carry
+// their note as two attributes (`noteAttrs`), and ONE `ControlNotes` per screen draws
+// it:
 //
 //   - pointing (mouse or pen; a touch has no pointing) shows it, leaving or
 //     pressing hides it, as the browser's box did;
@@ -299,8 +299,8 @@ export function ControlNote({
   const [style, setStyle] = useState<CSSProperties | null>(null);
   const self = useRef<HTMLDivElement | null>(null);
   useLayoutEffect(() => {
-    // Spec 0264 item 5d (A-09) -- a List choices row's piece too: beside the
-    // whole row, never over its choices' words.
+    // A List choices row's piece too: beside the whole row, never over its
+    // choices' words.
     const plate = anchor.closest(".gs-seat, .gs-win-group");
     // In the screen's own units (its zoom undone).
     const z = screenZoom(holder);

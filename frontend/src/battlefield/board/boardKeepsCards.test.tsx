@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// The board keeps its cards between game updates (owner
-// 2026-11-16, item 3: "the game needs to be very snappy"). The real game
+// The board keeps its cards between game updates (item 3: "the game needs to be very snappy"). The
+// real game
 // screen, its socket replaced, handed the boards the worker sends (TEST-003:
 // nothing is handed the board as props). A card nothing happened to keeps its
 // drawing: React does not walk into it, so its button keeps the very props it

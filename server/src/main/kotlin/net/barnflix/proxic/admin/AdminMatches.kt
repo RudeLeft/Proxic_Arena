@@ -162,7 +162,7 @@ class AdminMatches(
         private const val RECENT = 50
 
         /**
-         * How a match ended, for the Admin list (owner 2026-10-22): a game
+         * How a match ended, for the Admin list: a game
          * that stopped at Eldrazi Monument's trigger said only "Stopped".
          *
          * The stored code only, which the page turns

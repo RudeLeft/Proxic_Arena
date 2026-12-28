@@ -11,9 +11,8 @@
 //   docker compose exec arena-server /app/bin/arena-admin create pat@proxic.test --name Pat
 //
 // The deck is sent through the import route with the owner's own session
-// (importPackage; the Depot has no upload box since spec 0022), so this
-// also covers §4.51 (authenticated upload) and §4.52 (ownership bound at
-// import).
+// (importPackage; the Depot has no upload box), so this also covers that an upload needs a
+// signed-in user and that ownership is bound at import.
 
 import { test, expect, type Page } from "@playwright/test";
 import { readdirSync } from "node:fs";
@@ -83,10 +82,9 @@ test("a deck is private until shared, visible once shared, and gone once revoked
   const guestContext = await browser.newContext();
   const guest = await guestContext.newPage();
   await signInAs(guest, secondUser, secondPassword);
-  // The guest may own decks of their own -- since PHASE 4 AMENDMENT 4
-  // they may even own their own copy of this very package. Clear
-  // them, so "can the guest see it" is about the OWNER's deck and
-  // not about a same-named deck of the guest's.
+  // The guest may own decks of their own -- they may even own their own copy of
+  // this very package. Clear them, so "can the guest see it" is about the
+  // OWNER's deck and not about a same-named deck of the guest's.
   await clearOwnDecks(guest);
   await guest.goto("/decks");
 
@@ -118,7 +116,7 @@ test("a deck is private until shared, visible once shared, and gone once revoked
   await guest.reload();
   const sharedPanel = section(guest, "Shared with Me");
   await expect(sharedPanel.locator(".pa-deck-name", { hasText: deckName })).toBeVisible();
-  // And it says whose it is (spec 0145 (5): "60 cards · shared by RudeLeft").
+  // And it says whose it is ("60 cards · shared by RudeLeft").
   await expect(sharedPanel.getByText(new RegExp(` cards · shared by ${testUser}$`))).toBeVisible();
 
   // The recipient may open it, artwork and all.

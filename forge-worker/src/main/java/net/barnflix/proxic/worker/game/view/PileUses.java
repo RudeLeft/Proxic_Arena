@@ -16,8 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * (owner 2026-11-13, canvas gaps-marks-1113 sections 6-9, and
- * Amendment 1) the cards each player may still use from a graveyard or
+ * The cards each player may still use from a graveyard or
  * an exile, so the page can light those piles and stand the cards in a fan
  * beside the plate.
  *
@@ -198,7 +197,7 @@ public final class PileUses {
         // Card#getAllPossibleAbilities gathers them -- but NOT filtered by whether they can be used right
         // now: that asks timing, and Faithless Looting dropped out of the fan
         // at each combat step and on the other player's turn (RUN,
-        // check-piles unearth trace, 2026-11-14). Only the zone is asked.
+        // check-piles unearth trace). Only the zone is asked.
         List<SpellAbility> abilities = new ArrayList<>();
         try {
             for (SpellAbility sa : card.getSpellAbilities()) {

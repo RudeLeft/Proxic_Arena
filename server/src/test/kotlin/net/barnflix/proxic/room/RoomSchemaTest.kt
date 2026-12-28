@@ -21,10 +21,9 @@ import kotlin.test.assertTrue
 /**
  * The V006 room schema.
  *
- * These assert the rules the DATABASE enforces, not the ones the
- * service will. The distinction matters: a rule in code is a rule
- * every future caller must remember, and Phase 4 has already shown
- * what happens when two requests race a check-then-insert.
+ * These assert the rules the DATABASE enforces, not the ones the service
+ * will. The distinction matters: a rule in code is a rule every future
+ * caller must remember, and two requests can race a check-then-insert.
  *
  * Each test here is a thing that should be impossible to represent,
  * not merely impossible to do through the API.
@@ -189,9 +188,8 @@ class RoomSchemaTest {
      * One membership per user per room, and several
      * browser sessions are one player.
      *
-     * Enforced by the primary key because two tabs racing would both
-     * pass a check-then-insert, which is how Phase 4's duplicate
-     * share nearly happened.
+     * Enforced by the primary key because two tabs racing would both pass a
+     * check-then-insert.
      */
     @Test
     fun `a user cannot hold two seats in one room`() {

@@ -1,4 +1,4 @@
-# The Gate 9 batch 1 second deck
+# The card-group batch 1 second deck
 
 The browser half of four batch 1 recipes cannot use the main deck (`../groups-1/`):
 
@@ -10,7 +10,7 @@ The browser half of four batch 1 recipes cannot use the main deck (`../groups-1/
   "Do you want to play Panglacial Wurm?", which the other recipes' searches (Invasion of
   Zendikar, Evolving Wilds...) do not expect. So the Wurm, and the Evolving Wilds that finds
   it, live here.
-- Skanos, Dragon Vassal and two Plains, for FACE-SPECIALIZE (spec 0199: Specialize asks its
+- Skanos, Dragon Vassal and two Plains, for FACE-SPECIALIZE (Specialize asks its
   colour; White discards a Plains, Black finds no card of its colour and is taken back).
 
 ```text

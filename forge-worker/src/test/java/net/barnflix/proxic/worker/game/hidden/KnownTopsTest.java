@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Spec 0103, item 4 ((1)-(4)) -- the cards a player put
+ * The cards a player put
  * on top of its own library in its own order. Alice is seat 1, Bob seat 2.
  * Alice's Brainstorm put back Forest (card:30) and then Lightning Bolt
  * (card:31): Bolt on top. The game itself is scripts/lab/check-known-top.py.
@@ -110,7 +110,7 @@ class KnownTopsTest {
     @Test
     void aDrawBeforeAnyBoardStillPops() {
         // Brainstorm at the end of the other player's turn, then the draw step:
-        // no board is sent between (the real-click game, 2026-11-18).
+        // no board is sent between (the real-click game).
         KnownTops tops = new KnownTops();
         tops.chose(1, List.of(BOLT, FOREST));
         tops.movedIn(1, FOREST);

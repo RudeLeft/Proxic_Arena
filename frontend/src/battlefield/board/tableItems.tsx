@@ -272,7 +272,7 @@ export function tableItems({
     if (!rest) continue;
     // Pointed at, it only rises a little; the reading card
     // above the fan shows the whole card (ReadingCard, below).
-    // (E0 0.4) the hand card being shown as the big casting
+    // The hand card being shown as the big casting
     // card neither rises nor has a reading card: it is drawn once, there.
     const zoomed = card.id !== castFromHand && (pointed === card.id || liftHand === card.id);
     const key: HandCardKey = {
@@ -306,7 +306,7 @@ export function tableItems({
   opponentHand.forEach((card, i) => {
     const rest = result.boxes.get(card.id);
     if (!rest) return;
-    // Spec 0071, item 2, as spec 0094 has it -- a card you may see comes
+    // A card you may see comes
     // down a little while pointed at, and the reading card under their
     // hand shows the whole card; a hidden back never moves.
     const slid = !!card.shown && pointed === card.id;

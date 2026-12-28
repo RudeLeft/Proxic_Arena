@@ -1,5 +1,4 @@
-// Small fixes, in real games -- spec 0108,
-// AGENTS TEST-012.
+// Small fixes, in real games (AGENTS TEST-012).
 //
 // Game 1 (dealt): the host (Alice) holds Rebuke and Plains; the
 // guest (Bob) has Grizzly Bears, Butcher Ghoul and Mist Raven, and draws
@@ -14,20 +13,20 @@
 //    guest's graveyard.
 // 3. The host casts Slayer of the Wicked, its trigger aimed at the guest's
 //    Butcher Ghoul (a Zombie): both pages' stack plates read the trigger's
-//    sentence and carry no "Targeting" ('s words, on the page).
+//    sentence and carry no "Targeting".
 // 4. The guest's Mist Raven carries the Pitchfork: on the host's page the
 //    tab's place on the card (CDP's drawn corners, in the card's own frame)
 //    stays within 1 px over six looks across a bob, while the card moves.
 // 5. The Raven attacks: through the combat damage neither page shows words
-//    over the fight, only numbers, .
+//    over the fight, only numbers.
 //
-// Game 2 (item 4 re-checked): the host's Screeching Skaab mills
-// two of the host's cards; then the host's Thought Scour mills two of the
-// guest's. From the seat whose library mills, every milled card streams
-// exactly once (its back, then its face: one card), its library tile counts
-// down by one per card and its graveyard up by one, and nothing streams
-// again at the next passed step. PROXIC_MILL_SLOW=0.25 plays the table's
-// animations at a quarter (CDP) for the quarter-speed clip; never set by CI.
+// Game 2: the host's Screeching Skaab mills two of the host's cards; then the
+// host's Thought Scour mills two of the guest's. From the seat whose library
+// mills, every milled card streams exactly once (its back, then its face: one
+// card), its library tile counts down by one per card and its graveyard up by
+// one, and nothing streams again at the next passed step. PROXIC_MILL_SLOW=0.25
+// plays the table's animations at a quarter (CDP) for the quarter-speed clip;
+// never set by CI.
 //
 // Every wait is on a state (the card lit, the window there, the graveyard
 // count, the stack plate there). The deck is protocol/fixtures/small-fixes-deck.
@@ -73,12 +72,11 @@ const handCard = (page: Page, name: RegExp) =>
   page.locator('[data-zone="viewer:hand"]').filter({ hasText: name });
 /**
  * One of the viewer's creatures that can attack now: untapped and not
- * summoning sick (since spec 0113 the board says "came in this turn" in its
- * name; CI run 44898320006 stalled again on the old words). The Raven
- * is cast and equipped in one main phase, so on that turn's combat it is
- * sick; the undying Ghoul may still make the game ask for attackers. CI run
- * 44827945861 clicked the sick Raven for 120 s: it is only selected, and the
- * other player's life never lights for it.
+ * summoning sick (the board says "came in this turn" in its name). The Raven is
+ * cast and equipped in one main phase, so on that turn's combat it is sick; the
+ * undying Ghoul may still make the game ask for attackers. CI run 44827945861
+ * clicked the sick Raven for 120 s: it is only selected, and the other player's
+ * life never lights for it.
  */
 const canAttack = (page: Page, name: RegExp) =>
   onBoard(page, "viewer", name).and(
@@ -88,9 +86,9 @@ const canAttack = (page: Page, name: RegExp) =>
 const tileN = async (page: Page, tile: string) =>
   Number((await page.locator(`[data-zone-tile="${tile}"] .gs-zone-n`).allTextContents())[0] ?? NaN);
 /**
- * Slayer of the Wicked's trigger on the stack, not the spell: spec 0265 left no
- * words on its picture, so it is found as a player finds it, by its note
- * ("Your Slayer of the Wicked's trigger").
+ * Slayer of the Wicked's trigger on the stack, not the spell: there are no
+ * words on its picture, so it is found as a player finds it, by its note ("Your
+ * Slayer of the Wicked's trigger").
  */
 const slayerTrigger = (page: Page) =>
   page.locator(
@@ -684,19 +682,19 @@ test("the mill re-checked: Screeching Skaab's two and Thought Scour's two each s
         const w = window as unknown as { __mill: Row[] };
         w.__mill = [];
         const seen = new WeakSet<Element>();
-        // The numbers a player sees, read from the tile's own run: spec 0074
+        // The numbers a player sees, read from the tile's own run: the tile
         // holds each earlier number over the newest while it ticks, each shown
         // for its own stretch of one clock (graves.ts tileSpells/tileFrames).
         // Not "the digit most opaque in this frame": the digits' opacity is
-        // played by the compositor, so a number can be on the screen while
-        // this script misses its whole stretch (a CI runner's busy main
-        // thread). CI run 44987413439's screencast drew the host's 68 for a
-        // frame that no frame of this script saw ([69,67]). So each frame
-        // lists every number the run has started since the last one, in
-        // order, by the run's own clock; a run cancelled for a new one
-        // (Board's carry-over) counts only what it showed, and a number the
-        // page wrote over one still owed (discardsAndMills ) is read as it
-        // is now -- a real skip still shows as one.
+        // played by the compositor, so a number can be on the screen while this
+        // script misses its whole stretch (a CI runner's busy main thread). CI
+        // run 44987413439's screencast drew the host's 68 for a frame that no
+        // frame of this script saw ([69,67]). So each frame lists every number
+        // the run has started since the last one, in order, by the run's own
+        // clock; a run cancelled for a new one (Board's carry-over) counts only
+        // what it showed, and a number the page wrote over one still owed
+        // (discardsAndMills) is read as it is now -- a real skip still shows as
+        // one.
         type Spell = { n: number; start: number };
         type Run = { a: Animation; spells: Spell[]; at: number };
         const runs = new Map<string, Run>();

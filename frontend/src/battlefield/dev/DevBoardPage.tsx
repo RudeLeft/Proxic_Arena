@@ -1,24 +1,23 @@
-// /dev/board — a synthetic battlefield (BATTLEFIELD_RENDERING.md §6:
-// "a dev route that generates a synthetic board: ?permanents=N&faces=M&
-// seed=S. The route is also how an agent inspects the board
-// reproducibly.").
+// /dev/board — a synthetic battlefield
+// (docs/architecture/BATTLEFIELD_RENDERING.md: "a dev route that generates a
+// synthetic board: ?permanents=N&faces=M&seed=S. The route is also how an
+// agent inspects the board reproducibly.").
 //
 // Not a game and not linked from anywhere: it draws a seeded board so the
 // renderer can be looked at, measured and tested without a match. It says
-// so on screen, because a page that looks like a game and is not one is
-// exactly what §1.105 warns against.
+// so on screen, because a page that looks like a game and is not one misleads.
 //
 // `&change=N` applies N seeded changes (a land taps, a creature dies, a
 // spell resolves...), and "Next change" applies one more, so movement can
 // be watched -- and tested -- step by step.
 //
-// `&scenario=<name>` draws one of spec 0040's ten named boards instead
-// (scenarios.ts: early, mid, landsheavy, wide, tokens, artifacts, combat,
-// stress, horde, commander).
+// `&scenario=<name>` draws one of the ten named boards instead (scenarios.ts:
+// early, mid, landsheavy, wide, tokens, artifacts, combat, stress, horde,
+// commander).
 //
 // `&script=combat` instead plays a fixed little game, step by step: an
 // attack, blocks, first-strike and regular damage, a Bolt and a response
-// on the stack, an Equip choice (§7 step 5's lines and effects).
+// on the stack, an Equip choice (the lines and combat effects).
 
 import { useMemo } from "react";
 import { useSearchParams } from "react-router";

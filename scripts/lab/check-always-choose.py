@@ -37,7 +37,7 @@ from the questions and the snapshots both seats were sent, never inferred:
   adventure      Shardless Agent cascades into Giant Killer: only the
                  creature half (mana value 1, not Chop Down's 3) can be
                  cast, and the half is asked all the same (getAbilityToPlay,
-                 owner 2026-11-19); a card cast from hand with one ability is
+                 the owner's choice); a card cast from hand with one ability is
                  never asked (reckoning)
   bladehold-one  Hero of Bladehold attacks, Bob the one possible defender: the
                  one exception (the owner's choice) -- nobody is
@@ -230,12 +230,12 @@ def appetite(which):
             key = r.get("key")
             kept = [b for b in after if (b.get("reveal") or {}).get("key") == key]
             if not kept:
-                problems.append("F-0104-F: the reveal is gone at the next turn line; it stays until closed")
+                problems.append("the reveal is gone at the next turn line; it stays until closed")
             if not st["sent"] and not problems:
                 return "inconclusive", "the reveal was never there to close in the next turn", found
             later = [b for b in after if (b.get("turn") or 0) >= st["cast"] + 2]
             if later and any((b.get("reveal") or {}).get("key") == key for b in later):
-                problems.append("F-0104-F: the reveal is still sent after Alice closed it")
+                problems.append("the reveal is still sent after Alice closed it")
             if not later and not problems:
                 return "inconclusive", "no board after the close", found
         return result(problems, "nothing to choose: no question; the reveal stays past the turn line until "
@@ -246,11 +246,11 @@ def appetite(which):
     q = hand[0]
     found["question"] = q
     if len(q["options"]) != want or any(label != "Hill Giant" for _, label in q["options"]):
-        problems.append(f"F-0104-A: {want} option(s), Hill Giant: {q['options']}")
+        problems.append(f"{want} option(s), Hill Giant: {q['options']}")
     if q["mandatory"] is not True:
-        problems.append("F-0104-A: the choice is required")
+        problems.append("the choice is required")
     if "mana value 4 or greater" not in (q["prompt"] or ""):
-        problems.append(f"F-0104-A: the prompt is the card's words: {q['prompt']!r}")
+        problems.append(f"the prompt is the card's words: {q['prompt']!r}")
     if q["arrange"].get("owner") != 2:
         problems.append(f"whose hand: {q['arrange'].get('owner')}")
     names = sorted(n for _, n in q["looking"])
@@ -263,19 +263,19 @@ def appetite(which):
                 problems.append("an offered card has no reason")
             continue
         if why.get(cid) != WHY_WANT[name]:
-            problems.append(f"F-0104-C: {name}'s reason is {WHY_WANT[name]!r}: {why.get(cid)!r}")
+            problems.append(f"{name}'s reason is {WHY_WANT[name]!r}: {why.get(cid)!r}")
     # Bob's window, and none for Alice.
     told = [(b, a) for b in boards2 for a in windows(b) if "exiled your" in (a.get("said") or "")]
     if not told:
-        problems.append("F-0104-D: Bob has no window for his card")
+        problems.append("Bob has no window for his card")
     else:
         b, a = told[0]
         found["said2"] = a.get("said")
         if a.get("said") != "Alice exiled your Hill Giant.":
-            problems.append(f"F-0104-D: Bob's window: {a.get('said')!r}")
+            problems.append(f"Bob's window: {a.get('said')!r}")
         cards = [(c.get("name"), c.get("to")) for c in a.get("cards") or []]
         if cards != [("Hill Giant", "exile")]:
-            problems.append(f"F-0104-E(3): Bob's window shows his own exiled card only: {cards}")
+            problems.append(f"Bob's window shows his own exiled card only: {cards}")
         if a.get("by") != 1:
             problems.append(f"by Alice: {a.get('by')}")
         key = a.get("key")
@@ -292,10 +292,10 @@ def appetite(which):
         lines = [x for x in log_lines(w.boards(seat), seat) if "exiled Hill Giant" in x]
         found[f"log{seat}"] = lines
         if "Alice exiled Hill Giant from Bob's hand (Appetite for Brains)" not in lines:
-            problems.append(f"F-0104-D: seat {seat}'s play log: {lines}")
-    # (1): Bob's boards carry no reasons, no question about his hand.
+            problems.append(f"seat {seat}'s play log: {lines}")
+    # Bob's boards carry no reasons, no question about his hand.
     if any("mana value 1" in json.dumps(b) for b in boards2):
-        problems.append("F-0104-E: Bob's boards carry the reasons")
+        problems.append("Bob's boards carry the reasons")
     return result(problems, f"{which}: Alice asked ({want} option{'s' if want > 1 else ''}), the whole hand "
                             "shown with reasons; Bob's window kept past the turn line; none for Alice", found)
 

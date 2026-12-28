@@ -1,14 +1,13 @@
-// Canvas 45's pages, with real clicks and the keyboard.
+// What the pages ask and say (the owner's choice), with real clicks and the
+// keyboard.
 //
-// S1: each risky button asks first, in one look: "no" first with the
-// keyboard on it, "yes" last, red or gold; Escape is "no". (What "yes" does
-// is proved where the button is: auth, admin and lobby specs;
-// Make admin here.)
-// S3: a tab is named page first, and a role taken away while Admin is open
-// lands in the Lobby. S5: the waiting line, after a reload. S6: the chosen
-// one is softly gold. S7: the room's orange line keeps the box's margin.
-// And at 1366x768, 1920x1080 and 2560x1440 no page is cut off or scrolls
-// sideways.
+// Each risky button asks first, in one look: "no" first with the keyboard on
+// it, "yes" last, red or gold; Escape is "no". (What "yes" does is proved where
+// the button is: auth, admin and lobby specs; Make admin here.) A tab is named
+// page first, and a role taken away while Admin is open lands in the Lobby. The
+// waiting line, after a reload. The chosen one is softly gold. The room's
+// orange line keeps the box's margin. And at 1366x768, 1920x1080 and 2560x1440
+// no page is cut off or scrolls sideways.
 //
 // Stills go to PROXIC_E2E_STILLS when it is set. No real email address is in
 // any of them: the test accounts' are @proxic.test, the others example.com.

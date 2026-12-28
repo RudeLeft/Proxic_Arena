@@ -13,7 +13,7 @@
 // where they are read below. Every
 // picture is a WebP, drawn by hand below. Any further arguments are face names to draw a picture for besides the
 // decklist's -- the back of a card that turns over, as Deck Builder
-// bundles it (spec 0008's Turn over: "Insectile Aberration" beside a
+// bundles it (for its Turn over button: "Insectile Aberration" beside a
 // list of "Delver of Secrets").
 //
 // Produces a minimal, legal Deck Builder package. Defaults to the
@@ -100,7 +100,7 @@ function u32(value) {
  *
  * Artwork is optional, but leaving it out means CI never exercises
  * the art pipeline -- decode, dimension check, content-addressed
- * store, display derivative, and the Phase 4 authorization that
+ * store, display derivative, and the authorization that
  * guards it. That is a lot of surface to leave untested because the
  * only real images are copyrighted.
  *
@@ -145,7 +145,7 @@ function png(width, height, rgb) {
 
 /**
  * A lossless WebP (VP8L), written by hand as the PNG above is:
- * since spec 0165 Arena takes WebP card pictures and art crops only.
+ * Arena takes WebP card pictures and art crops only.
  *
  * No transforms, no colour cache, one group of five prefix codes (green, red,
  * blue, alpha, distance), each a "simple" code (VP8L's own shortcut for one
@@ -226,7 +226,7 @@ function u32be(value) {
 }
 
 const members = readdirSync(fixtureDir)
-  // README.md is documentation for humans, and §2 of the package
+  // README.md is documentation for humans, and the package
   // format permits exactly one .txt at the root and nothing else.
   // Shipping the README inside the package would make it invalid.
   .filter((name) => name.endsWith(".txt"))
@@ -241,8 +241,8 @@ if (members.length !== 1) {
 // READ OFF THE DECKLIST rather than listed here, so a new fixture
 // needs no edit to this file and cannot be half-added -- a deck
 // whose artwork list was written separately is a deck with a
-// missing image, and §5 makes artwork optional in a way that
-// would hide it.
+// missing image, and artwork is optional in the package format, so
+// nothing would report it.
 //
 // The set bracket is dropped because the importer matches on the
 // NAME and ignores it, which is also why "[CI]" is honest here:
@@ -259,13 +259,13 @@ const withPrintings = extra.includes("--printings");
 // this alone): Arena refuses the whole deck with one sentence asking for
 // Deck Builder 1.4.9 or later (OLD_PICTURE_FORMAT; the refusal test in
 // frontend/e2e/match-wording-pages.spec.ts). Without it every picture is a
-// WebP, the only kind Arena takes since spec 0165.
+// WebP, the only kind Arena takes.
 const oldPictures = extra.includes("--old-pictures");
 const pictureKind = oldPictures ? "png" : "webp";
 const picture = (rgb) =>
   oldPictures ? png(60, 84, rgb) : webp(60, 84, () => rgb);
 // With --not-a-picture=<Name>, that card's picture is a few
-// bytes of text under its picture name (.webp since spec 0165), so the
+// bytes of text under its picture name (.webp), so the
 // import refuses it as "not a WebP file" (frontend/e2e/match-wording-pages.spec.ts).
 const notPictures = new Set(
   extra.filter((arg) => arg.startsWith("--not-a-picture=")).map((arg) => arg.slice(16)),
@@ -302,8 +302,8 @@ const cardNames = [
 
 /**
  * --pictures: the real picture of each name that has one in `dir`, as a WebP
- * made the Deck Builder's way (Proxic_Deck_Builder mtgdb/arena/pictures.py,
- * Arena spec 0147/0165): full size, see-through corners filled with the
+ * made the Deck Builder's way (Proxic_Deck_Builder mtgdb/arena/pictures.py):
+ * full size, see-through corners filled with the
  * border's colour, quality 90, method 4. Arena keeps a WebP as it came and
  * makes its own table copy, so nothing is resized (the 745x1040 scans are
  * inside ArtStore's 50..4000). The match is on the name before " [SET]"; a

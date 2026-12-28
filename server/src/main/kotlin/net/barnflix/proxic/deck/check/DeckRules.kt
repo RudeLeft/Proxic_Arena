@@ -14,10 +14,10 @@ import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 
-// The deck rules the Deck Builder follows (owner 2026-10-27).
+// The deck rules the Deck Builder follows.
 //
-// The Deck Builder page's card search and deck check read these
-// , so a Forge update reaches both by itself: the Forge worker's
+// The Deck Builder page's card search and deck check read these,
+// so a Forge update reaches both by itself: the Forge worker's
 // CARD_POOL answer, the cards this Forge loaded and the set codes its own
 // lookup accepts (ARCH-001: no Forge in this process). Open Format's numbers
 // stay in OpenFormat, which the check asks; here they only make the version.

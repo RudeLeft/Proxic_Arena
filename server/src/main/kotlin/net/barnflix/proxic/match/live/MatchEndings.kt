@@ -28,10 +28,9 @@ import java.time.Instant
 //   a FINISH         Forge played one and reported a result, or
 //                    the worker died under it
 //
-// Both share a tail -- give the room back, say so -- and that
-// shared tail is why this is one class. The room coming back is
-// the owner's D4 amendment to §6.151: OPEN with both players
-// still seated and readiness reset, not CLOSED.
+// Both share a tail -- give the room back, say so -- and that shared tail
+// is why this is one class. The room coming back is the owner's choice:
+// OPEN with both players still seated and readiness reset, not CLOSED.
 
 /** The waits between tries of one write (8 seconds in all): a database that restarts is back by then. */
 private val WRITE_AGAIN_MS = listOf(500L, 2_500L, 5_000L)
@@ -146,14 +145,14 @@ internal class MatchEndings(
     /**
      * (TERMINATED) a match somebody ended on purpose.
      *
-     * NOT a concession and NOT a result. §6.153 forbids declaring
-     * the opponent the winner without Forge's, and Forge did not
-     * report one, so nobody won: TERMINATED with no summary.
+     * NOT a concession and NOT a result. The opponent is never declared the
+     * winner without Forge's word, and Forge did not report one, so nobody
+     * won: TERMINATED with no summary.
      *
-     * The room comes back the same way it does after a real
-     * ending, which is the entire point of the feature -- a room
-     * whose match has wedged was previously unleavable,
-     * unclosable and unpreparable until the 24-hour sweep.
+     * The room comes back the same way it does after a real ending, which
+     * is the entire point of the feature -- a room whose match has wedged
+     * could otherwise not be left, closed or prepared until the 24-hour
+     * sweep.
      */
     fun abandoned(
         match: Match,
@@ -170,7 +169,7 @@ internal class MatchEndings(
         if (awaySeat == null) {
             log.info("match ${match.matchId}: TERMINATED by a participant")
         } else {
-            log.info("match ${match.matchId}: TERMINATED before the first turn, seat $awaySeat away (spec 0128)")
+            log.info("match ${match.matchId}: TERMINATED before the first turn, seat $awaySeat away")
         }
         giveTheRoomBack(match.copy(status = MatchStatus.TERMINATED), null, null, awaySeat)
     }
@@ -261,11 +260,9 @@ internal class MatchEndings(
         // Ended before the first turn for this away seat (MatchAnnouncer.matchChanged).
         awaySeat: Int? = null,
     ) {
-        // D4 (lock review) — OPEN, both players still seated with
-        // their decks, readiness reset. The locked §6.151 says
-        // CLOSED; the owner decision in the same document
-        // supersedes it, because two people who have just
-        // finished a game are the likeliest to want another.
+        // OPEN, both players still seated with their decks, readiness
+        // reset, and not CLOSED (the owner's choice), because two people
+        // who have just finished a game are the likeliest to want another.
         written(match) { records.releaseRoom(match.roomId) }
 
         tell("match") { announcer.matchChanged(match, failureCode, outcome, awaySeat) }

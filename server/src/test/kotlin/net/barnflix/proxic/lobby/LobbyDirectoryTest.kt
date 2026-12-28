@@ -45,10 +45,9 @@ import kotlin.test.assertTrue
 import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 
 /**
- * The PHASE_07 Lobby on the socket: the room list everybody sees
- * , optional room names, the list of players and
- * invitations that last until something ends them.
- * Split from [LobbySocketTest], same harness.
+ * The Lobby on the socket: the room list everybody sees, optional room
+ * names, the list of players and invitations that last until something ends
+ * them. Split from [LobbySocketTest], same harness.
  */
 class LobbyDirectoryTest {
     private var container: FreshDatabase? = null

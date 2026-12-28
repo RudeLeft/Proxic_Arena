@@ -84,7 +84,7 @@ class ChoosingTargetsTest {
         List<RegisteredPlayer> seats = List.of(
                 new RegisteredPlayer(new Deck()).setPlayer(new TestSeat("Alice")),
                 new RegisteredPlayer(new Deck()).setPlayer(new TestSeat("Bob")));
-        Match match = new Match(GameHost.matchRules(), seats, "spec 0176");
+        Match match = new Match(GameHost.matchRules(), seats, "test");
         return new Game(seats, GameHost.matchRules(), match);
     }
 

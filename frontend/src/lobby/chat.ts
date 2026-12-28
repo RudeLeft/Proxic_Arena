@@ -6,7 +6,7 @@ import { asFilled } from "../base/read";
 import { asChatLine, asPresenceUser } from "./readMessages";
 import type { LobbyState, ChatLine } from "./state";
 
-/** A game's chat in the page (and, spec 0158, the most of it a page is sent again). */
+/** A game's chat in the page (and the most of it a page is sent again). */
 export const MAX_CHAT_LINES = 200;
 /** The lobby keeps its last 100 messages: the server, and the page alike. */
 export const LOBBY_CHAT_LINES = 100;

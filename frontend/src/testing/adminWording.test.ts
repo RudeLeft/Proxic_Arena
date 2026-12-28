@@ -1,5 +1,5 @@
 // The Admin page's words built in plain
-// functions (docs/features/wording/0115-wording-table.md). The words read
+// functions. The words read
 // off the rendered page are in adminWordingPages.test.tsx.
 
 import { describe, expect, it } from "vitest";
@@ -32,13 +32,13 @@ const match = (over: Partial<AdminMatch>): AdminMatch => ({
 });
 
 describe("the Admin page's words", () => {
-  it("W3-001 a player with no games is This player, never They has", () => {
+  it("a player with no games is This player, never They has", () => {
     const scope = { scope: "player", userId: "u" } as const;
     expect(purgeText(scope, counts())).toBe("This player has no finished games to delete.");
     expect(purgeText(scope, counts(), "Pat")).toBe("Pat has no finished games to delete.");
   });
 
-  it("W3-002 every worker state in words, Problem as the last resort", () => {
+  it("every worker state in words, Problem as the last resort", () => {
     const state = { version: "v", database: "PostgreSQL 16", uptimeSeconds: 0, gamesRunning: 0 };
     const words = (forgeWorker: string, gamesRunning = 0) =>
       workerText({ ...state, forgeWorker, gamesRunning });
@@ -49,7 +49,7 @@ describe("the Admin page's words", () => {
     expect(words("something-new", 1)).toBe("Problem · 1 game");
   });
 
-  it("W3-003 an unknown match status is Unknown state, the status in the tooltip", () => {
+  it("an unknown match status is Unknown state, the status in the tooltip", () => {
     expect(outcomeText(match({ status: "PAUSED" }))).toEqual({
       text: "Unknown state",
       tone: "plain",
@@ -57,7 +57,7 @@ describe("the Admin page's words", () => {
     });
   });
 
-  it("W3-004 an unmapped reason says reason not known; Problem (code) only in the tooltip", () => {
+  it("an unmapped reason says reason not known; Problem (code) only in the tooltip", () => {
     expect(
       outcomeText(match({ status: "FAILED_STARTUP", ending: "Did not start: BRAND_NEW" })),
     ).toEqual({
@@ -73,13 +73,13 @@ describe("the Admin page's words", () => {
     expect(outcomeText(match({ status: "FAILED_STARTUP" })).text).toBe("Didn't start");
   });
 
-  it("W3-005 a finished game shows the server's words, which carry no codes", () => {
+  it("a finished game shows the server's words, which carry no codes", () => {
     expect(outcomeText(match({ ending: "Someone won on turn 9" })).text).toBe(
       "Finished · Someone won on turn 9",
     );
   });
 
-  it("W3-022 every code the server can store has words", () => {
+  it("every code the server can store has words", () => {
     // Server: MatchWorker, MatchRuntime, MatchRecords, MatchRecovery; worker: WorkerMain.
     const stored = [
       "WORKER_UNREACHABLE",
@@ -124,7 +124,7 @@ describe("the Admin page's words", () => {
     expect(forceClosedText("Pat's room", false, [])).toBe("Pat's room is closed.");
   });
 
-  it("W3-009 and W3-017 Force close's own sentence, the game said when there was one", () => {
+  it("Force close's own sentence, the game said when there was one", () => {
     expect(forceClosedText("Pat's room", false, ["Pat", "Ash"])).toBe(
       "Pat's room is closed. Both players were told an administrator closed it.",
     );
@@ -133,7 +133,7 @@ describe("the Admin page's words", () => {
     );
   });
 
-  it("W3-035 closes now, never closes in now; hours and min in words", () => {
+  it("closes now, never closes in now; hours and min in words", () => {
     const now = Date.parse("2026-11-21T12:00:00Z");
     expect(closesText(now, "2026-11-21T12:00:20Z")).toBe("closes now");
     expect(closesText(now, "2026-11-21T11:59:00Z")).toBe("closes now");

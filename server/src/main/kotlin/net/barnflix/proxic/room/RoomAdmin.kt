@@ -3,10 +3,9 @@ package net.barnflix.proxic.room
 // What an administrator may do to a room.
 
 /**
- * An administrator's force close: any room, no host
- * check. Refused while a match is still recorded as running, so the
- * caller ends the match first (with no winner) rather than orphaning
- * a worker and a game (§6.152's reason).
+ * An administrator's force close: any room, no host check. Refused while a
+ * match is still recorded as running, so the caller ends the match first
+ * (with no winner) rather than orphaning a worker and a game.
  */
 class RoomAdmin internal constructor(
     private val store: RoomStore,

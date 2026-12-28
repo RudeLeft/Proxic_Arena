@@ -1,4 +1,4 @@
-// (Q1 A -- owner 2026-11-13, canvas deep2-gameflow-1113) the end
+// (canvas deep2-gameflow-1113) the end
 // of the game: hold the banner, break the loser's shield, flare the winner.
 //
 // The result banner waits until the last hit has landed and the count reads
@@ -13,7 +13,7 @@
 // Pure, like fights.ts: who lost and how (from the game's own result: the
 // winner, the seat that conceded, Forge's loss reason), when the end may
 // begin, and the moments, in ms from when it began. Each part is a Web
-// Animation (A-00: a click hurries it); with reduce motion nothing moves and
+// Animation (a click hurries it); with reduce motion nothing moves and
 // the end states simply show, then the banner.
 
 import type { MatchOutcome } from "../../lobby/state";

@@ -125,7 +125,7 @@ class GameNumbersSavedTest {
         return deckId
     }
 
-    /** A room prepared through the real Phase 5 path, ready to launch. */
+    /** A room prepared through the real services, ready to launch. */
     private fun preparedRoom(): Pair<Room, UUID> {
         val rooms = RoomService(source(), DeckAuthorization(source()))
         val host = userId("RudeLeft")
@@ -220,8 +220,9 @@ class GameNumbersSavedTest {
                 .single()
         assertEquals("Poisoned", game.lossReason)
         // The Hall reads them back in its one query: Alice's game, as the tally counted it.
-        // Spec 0141's board counts are saved too: zero here (this cut of the
-        // game keeps no card's types and no combat; uses fuller cuts).
+        // The board counts are saved too: zero here (this cut of the game
+        // keeps no card's types and no combat; GameNumbersBoardCountsTest
+        // uses fuller cuts).
         assertEquals(
             net.barnflix.proxic.hall
                 .HallNumbers(

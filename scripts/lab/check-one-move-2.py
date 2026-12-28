@@ -1,4 +1,4 @@
-"""Spec 0243, quarter 2 of scripts/lab/check-one-move.py's games as one Lab scenario (CI's Lab list: one-move-2).
+"""Quarter 2 of scripts/lab/check-one-move.py's games as one Lab scenario (CI's Lab list: one-move-2).
 
     python -I -X utf8 scripts/lab/check-one-move-2.py <worker.jar> <res> [trace.jsonl]
 """

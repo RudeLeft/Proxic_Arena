@@ -42,7 +42,7 @@ export function closeCalls(report) {
   });
 }
 
-export function table(rows, title = "Close calls (spec 0280): passed, but used half or more of the time allowed") {
+export function table(rows, title = "Close calls: passed, but used half or more of the time allowed") {
   if (!rows.length) return `### ${title}\n\nNone.\n`;
   const sorted = [...rows].sort((a, b) => b.used / b.limit - a.used / a.limit);
   return [
@@ -102,7 +102,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
         return [];
       }
     });
-    write(table(rows, "Close calls of the whole run (spec 0280)"));
+    write(table(rows, "Close calls of the whole run"));
   } else {
     const at = args.indexOf("--out");
     const out = at >= 0 ? args[at + 1] : null;

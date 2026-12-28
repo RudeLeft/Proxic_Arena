@@ -57,10 +57,10 @@ class DeckImportWordsTest {
 
     private val deckText = "Deck.txt" to "// Deck\n\n60 Mountain [FRA:287]\n".toByteArray()
 
-    // --- the deck list (W2-092..W2-097) ------------------------------
+    // --- the deck list ------------------------------
 
     @Test
-    fun `W2-092 a line that is not a count and a name`() {
+    fun `a line that is not a count and a name`() {
         val bad = invalid("// Deck\n\nLightning Bolt\n")
         assertEquals(
             "This line should be a number of copies and then a card name, for example \"4 Lightning Bolt\".",
@@ -70,28 +70,28 @@ class DeckImportWordsTest {
     }
 
     @Test
-    fun `W2-093 a count too long to be a number`() {
+    fun `a count too long to be a number`() {
         assertEquals("The number of copies is missing or is not a number.", invalid("99999999999 Mountain\n").reason)
     }
 
     @Test
-    fun `W2-094 no copies`() {
+    fun `no copies`() {
         assertEquals("A card needs at least one copy.", invalid("0 Mountain\n").reason)
     }
 
     @Test
-    fun `W2-095 too many copies on one line`() {
+    fun `too many copies on one line`() {
         assertEquals("5,000 copies is too many; a line can have at most 1,000.", invalid("5000 Mountain\n").reason)
     }
 
     @Test
-    fun `W2-091 and W2-097 a list with no cards`() {
+    fun `a list with no cards`() {
         val empty = invalid("// Nothing here\n")
         assertEquals("The deck list has no cards in it.", empty.reason)
         assertEquals(0, empty.line)
     }
 
-    // --- Open Format (W2-103..W2-105) ---------------------------------
+    // --- Open Format ---------------------------------
 
     private fun entry(
         quantity: Int,
@@ -100,7 +100,7 @@ class DeckImportWordsTest {
     ) = DeckEntry(quantity, name, null, null, "$quantity $name", line)
 
     @Test
-    fun `W2-105 five copies of a card`() {
+    fun `five copies of a card`() {
         val deck = ParsedDeck(null, listOf(entry(55, "Mountain", 1), entry(5, "Lightning Bolt", 2)))
         val violation = OpenFormat.validate(deck).single()
         assertEquals("TOO_MANY_COPIES", violation.code)
@@ -118,7 +118,7 @@ class DeckImportWordsTest {
     }
 
     @Test
-    fun `W2-103 and W2-104 a Contraption deck`() {
+    fun `a Contraption deck`() {
         val deck =
             ParsedDeck(
                 null,
@@ -143,10 +143,10 @@ class DeckImportWordsTest {
         assertEquals("An Attraction deck needs at least 10 Attractions, or none. This deck has one.", detail)
     }
 
-    // --- the rules engine's answers (W2-001, W2-101) ------------------
+    // --- the rules engine's answers ------------------
 
     @Test
-    fun `W2-001 and W2-101 fixed words for each status, never the engine's`() {
+    fun `fixed words for each status, never the engine's`() {
         assertEquals("Arena doesn't know this card yet.", CardResolution.wordsFor(CardResolution.Status.NOT_FOUND))
         assertEquals(
             "Arena doesn't have this printing of this card.",
@@ -157,14 +157,14 @@ class DeckImportWordsTest {
             CardResolution.wordsFor(CardResolution.Status.UNAVAILABLE),
         )
         assertEquals(null, CardResolution.wordsFor(CardResolution.Status.RESOLVED))
-        // The owner's choice: spec 0129's sticker status is gone.
+        // The owner's choice: there is no status for a card that uses stickers.
         assertEquals(
             listOf("RESOLVED", "NOT_FOUND", "PRINTING_MISMATCH", "UNAVAILABLE"),
             CardResolution.Status.entries.map { it.name },
         )
     }
 
-    // --- pictures (W2-086, W2-087) ------------------------------------
+    // --- pictures ------------------------------------
 
     // WebP only; a stand-in reads them where `dwebp` is missing,
     // and here it is also the decoder that fails, for "could not be opened".
@@ -187,7 +187,7 @@ class DeckImportWordsTest {
         height: Int,
     ): File = TestWebp.write(tmp("pic-${width}x$height.webp"), width, height)
 
-    /** A WebP (VP8X) header claiming [width] x [height], and nothing after it (a PNG's IHDR before spec 0165). */
+    /** A WebP (VP8X) header claiming [width] x [height], and nothing after it. */
     private fun headerOnly(
         width: Int,
         height: Int,
@@ -217,7 +217,7 @@ class DeckImportWordsTest {
     ) = assertIs<ArtResult.Rejected>(store.store(file, member))
 
     @Test
-    fun `W2-087 not a picture, named by its card`() {
+    fun `not a picture, named by its card`() {
         val result = refused(tmp("script.webp").apply { writeText("<script>") }, "real_cards/Lightning Bolt [M10].webp")
         assertEquals("NOT_A_PICTURE", result.code)
         // WebP only ("... is not a PNG, JPEG or WebP file." before).
@@ -225,7 +225,7 @@ class DeckImportWordsTest {
     }
 
     @Test
-    fun `W2-087 too big and too small, in pixels`() {
+    fun `too big and too small, in pixels`() {
         val big = refused(headerOnly(9000, 9000), "real_cards/Foo.webp")
         assertEquals("UNREASONABLE_DIMENSIONS", big.code)
         assertEquals("The picture for Foo is too big (9000 by 9000 pixels).", big.detail)
@@ -234,7 +234,7 @@ class DeckImportWordsTest {
     }
 
     @Test
-    fun `W2-087 no size, and a picture that will not open`() {
+    fun `no size, and a picture that will not open`() {
         val header = "RIFF".toByteArray() + ByteArray(4) + "WEBP".toByteArray()
         val noSize = refused(tmp("short.webp").apply { writeBytes(header) }, "x/Foo.webp")
         assertEquals("UNREASONABLE_DIMENSIONS", noSize.code)
@@ -244,17 +244,17 @@ class DeckImportWordsTest {
         assertEquals("The picture for Foo could not be opened.", broken.detail)
     }
 
-    // --- the deck file (W2-121..W2-134) --------------------------------
+    // --- the deck file --------------------------------
 
     @Test
-    fun `W2-134 no deck file`() {
+    fun `no deck file`() {
         val result = inspected(File(root, "never-sent.zip"))
         assertEquals("NOT_A_FILE", result.code)
         assertEquals("No deck file arrived. Try sending it again.", result.detail)
     }
 
     @Test
-    fun `W2-127 not a zip`() {
+    fun `not a zip`() {
         val result = inspected(tmp("plain.zip").apply { writeText("hello") })
         assertEquals("NOT_A_ZIP", result.code)
         assertEquals(
@@ -264,7 +264,7 @@ class DeckImportWordsTest {
     }
 
     @Test
-    fun `W2-121 too big a deck file, in MB`() {
+    fun `too big a deck file, in MB`() {
         val file = tmp("huge.zip")
         java.io.RandomAccessFile(file, "rw").use { it.setLength(PackageLimits.MAX_ARCHIVE_BYTES + 20L * 1024 * 1024) }
         try {
@@ -277,7 +277,7 @@ class DeckImportWordsTest {
     }
 
     @Test
-    fun `W2-123 too many files inside`() {
+    fun `too many files inside`() {
         val members = (1..PackageLimits.MAX_ENTRIES + 1).map { "real_cards/c$it.webp" to ByteArray(1) }
         val result = inspected(zipOf("many.zip", *members.toTypedArray()))
         assertEquals("TOO_MANY_ENTRIES", result.code)
@@ -285,14 +285,14 @@ class DeckImportWordsTest {
     }
 
     @Test
-    fun `W2-124 one file too big`() {
+    fun `one file too big`() {
         val result = inspected(zipOf("big-entry.zip", deckText, "real_cards/Foo.webp" to ByteArray(17 * 1024 * 1024)))
         assertEquals("ENTRY_TOO_LARGE", result.code)
         assertEquals("One of the files inside this deck file is too big (17 MB; the most is 16 MB).", result.detail)
     }
 
     @Test
-    fun `W2-125 too big once unpacked`() {
+    fun `too big once unpacked`() {
         val zeros = ByteArray(16 * 1024 * 1024 - 1)
         val members = (1..13).map { "real_cards/c$it.webp" to zeros }
         val result = inspected(zipOf("expands.zip", deckText, *members.toTypedArray()))
@@ -301,7 +301,7 @@ class DeckImportWordsTest {
     }
 
     @Test
-    fun `W2-126 unpacks to far more than its size`() {
+    fun `unpacks to far more than its size`() {
         val result = inspected(zipOf("ratio.zip", deckText, "real_cards/Foo.webp" to ByteArray(4 * 1024 * 1024)))
         assertEquals("COMPRESSION_RATIO", result.code)
         assertEquals(
@@ -311,7 +311,7 @@ class DeckImportWordsTest {
     }
 
     @Test
-    fun `W2-128 two files with one name`() {
+    fun `two files with one name`() {
         val result =
             inspected(
                 zipOf(
@@ -330,7 +330,7 @@ class DeckImportWordsTest {
     }
 
     @Test
-    fun `W2-129 a file Arena does not expect`() {
+    fun `a file Arena does not expect`() {
         val result = inspected(zipOf("odd.zip", deckText, "notes.md" to ByteArray(4)))
         assertEquals("UNEXPECTED_ENTRY", result.code)
         assertEquals(
@@ -340,7 +340,7 @@ class DeckImportWordsTest {
     }
 
     @Test
-    fun `W2-130 and W2-131 no deck list, or two`() {
+    fun `no deck list, or two`() {
         val none = inspected(zipOf("none.zip", "real_cards/Foo.webp" to ByteArray(4)))
         assertEquals("NO_DECK_LIST", none.code)
         assertEquals("This deck file has no deck list in it.", none.detail)
@@ -350,7 +350,7 @@ class DeckImportWordsTest {
     }
 
     @Test
-    fun `W2-132 a path that is not safe`() {
+    fun `a path that is not safe`() {
         val result = inspected(zipOf("unsafe.zip", deckText, "../evil.txt" to ByteArray(4)))
         assertEquals("UNSAFE_PATH", result.code)
         assertEquals(
@@ -360,7 +360,7 @@ class DeckImportWordsTest {
     }
 
     @Test
-    fun `W2-133 too many pictures`() {
+    fun `too many pictures`() {
         val members = (1..PackageLimits.MAX_IMAGE_COUNT + 1).map { "real_cards/c$it.webp" to ByteArray(1) }
         val result = inspected(zipOf("pictures.zip", deckText, *members.toTypedArray()))
         assertEquals("TOO_MANY_IMAGES", result.code)
@@ -375,7 +375,7 @@ class DeckImportWordsTest {
     }
 
     @Test
-    fun `W2-137 the deck name rule`() {
+    fun `the deck name rule`() {
         assertEquals("A deck name can be up to 80 characters, on one line.", DeckNames.RULE)
     }
 

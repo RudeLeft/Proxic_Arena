@@ -27,8 +27,7 @@ export function useRoomRequests(
   const [needRoomFor, setNeedRoomFor] = useState<PlayerRow | null>(null);
 
   /**
-   * A refusal is said as a notice card, top right (9; spec
-   * 0050 made the top bar's notices cards). A new request
+   * A refusal is said as a notice card, top right. A new request
    * clears the last refusal, never news about a match.
    */
   const refused = useCallback(
@@ -75,7 +74,7 @@ export function useRoomRequests(
       // NOT_FOUND is out too: the server no longer has you in that
       // room (it closed, or you were removed while this page was not
       // told). It used to show "No such endpoint." and keep the room
-      // on screen, with no way out but a reload (owner, 2026-10-21).
+      // on screen, with no way out but a reload (owner).
       if (result.ok || result.failure.errorCode === "NOT_FOUND") {
         setLobby((previous) => ({
           ...previous,

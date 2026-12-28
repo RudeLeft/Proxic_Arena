@@ -28,8 +28,8 @@ export interface DeckSummary {
 /**
  * The Deck Depot library
  *
- * Two named lists rather than one array with a flag, because §4.60
- * asks that nobody assume they may manage a deck merely shared with
+ * Two named lists rather than one array with a flag, because
+ * nobody may assume they can manage a deck merely shared with
  * them. A shape that cannot express "mixed" enforces that better
  * than a field the page has to remember to read.
  */
@@ -156,8 +156,7 @@ export interface DeckDetail {
 
 /**
  * Your library; null when it could not be read. Not an empty library:
- * "No decks yet" would be untrue when the server did not answer
- * .
+ * "No decks yet" would be untrue when the server did not answer.
  */
 export async function listDecks(fetchFn: typeof fetch = primedFetch): Promise<DeckLibrary | null> {
   try {
@@ -212,7 +211,7 @@ export interface ShareList {
 }
 
 /**
- * The share list §4.99, and since PHASE_07 Amendment 10
+ * The share list, and
  * the players it could still go to.
  *
  * Only the owner may read this; a recipient gets 403 and the page
@@ -301,8 +300,7 @@ type ShareOutcome =
   { ok: true; created: boolean; recipient: ShareRecipient } | { ok: false; message: string };
 
 /**
- * Share a deck with a player picked from the list, by id
- * (by username until spec 0154).
+ * Share a deck with a player picked from the list, by id.
  *
  * The server decides; this turns its answer into something a person
  * can read, and never guesses when the server said nothing useful.
@@ -335,7 +333,7 @@ export async function shareDeck(
   }
 
   const body = (await response.json().catch(() => null)) as { detail?: string } | null;
-  // The server's own wording, because it knows which of the §4.72
+  // The server's own wording, because it knows which of the
   // cases happened. A message invented here would eventually
   // contradict it.
   return { ok: false, message: body?.detail ?? "The deck could not be shared." };

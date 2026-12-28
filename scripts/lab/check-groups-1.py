@@ -1,4 +1,4 @@
-"""Phase 12 Gate 9, batch 1's group recipes as one Lab scenario (CI's Lab list: groups-1).
+"""Behaviour groups, batch 1's recipes as one Lab scenario (CI's Lab list: groups-1).
 
     python -I scripts/lab/check-groups-1.py <worker.jar> <res> [trace.jsonl]
 

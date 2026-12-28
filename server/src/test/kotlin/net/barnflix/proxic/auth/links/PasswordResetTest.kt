@@ -151,8 +151,8 @@ class PasswordResetTest {
             .target(MigrationVersion.fromVersion("25"))
             .load()
             .migrate()
-        // Accounts as V025 had them: a username, no email (spec 0154 made
-        // createUser need one, so they are written as they were then).
+        // Accounts as V025 had them: a username, no email (createUser needs
+        // one, so they are written as they were then).
         val admin = UUID.randomUUID()
         val sam = UUID.randomUUID()
         val old = UUID.randomUUID()
@@ -231,8 +231,6 @@ class PasswordResetTest {
     fun `resets are limited, and refused with the reason when they can't be sent`() =
         withAccounts { database, accounts ->
             val desk = desk(database, accounts)
-            // (NO_EMAIL, the refusal for an account with no address, can no
-            // longer happen once email sign-in is on: spec 0154.)
             EmailAddresses(database.dataSource()).set(pat(accounts), "pat@example.com")
             assertEquals(
                 "EMAIL_NOT_SET_UP",
@@ -260,7 +258,7 @@ class PasswordResetTest {
             now = now.plus(Duration.ofMinutes(6))
             val many = desk.send(pat(accounts), null) as ResetSend.Refused
             assertEquals("TOO_MANY", many.code)
-            // Spec 0115 (W3-026).
+            // The refusal names the player and says when to try again.
             assertEquals("Pat has been sent 5 resets today. Try again tomorrow.", many.detail)
 
             accounts.setStatus(pat(accounts), AccountStatus.DISABLED)

@@ -31,7 +31,7 @@ function tipRules(): { selector: string; body: string }[] {
   return found;
 }
 
-describe("spec 0145 (2): the Deck Depot's card size", () => {
+describe("the Deck Depot's card size", () => {
   afterEach(() => {
     window.localStorage.clear();
     vi.restoreAllMocks();
@@ -59,7 +59,7 @@ describe("spec 0145 (2): the Deck Depot's card size", () => {
   });
 });
 
-describe("spec 0145 (4, 5): a library row's line", () => {
+describe("a library row's line", () => {
   it("yours: the card count only", () => {
     expect(rowLine({ totalCards: 60, ownerDisplayName: "RudeLeft" }, true)).toBe("60 cards");
   });
@@ -70,7 +70,7 @@ describe("spec 0145 (4, 5): a library row's line", () => {
   });
 });
 
-describe("spec 0145 (7): the season's facts and its places", () => {
+describe("the season's facts and its places", () => {
   const row = (userId: string, rank: number, rating: number) => ({
     userId,
     rank,
@@ -121,7 +121,7 @@ describe("spec 0145 (7): the season's facts and its places", () => {
   });
 });
 
-describe("spec 0145 (8): a leaderboard badge's tip", () => {
+describe("a leaderboard badge's tip", () => {
   it("shows on hover and on keyboard focus, never on plain :focus", () => {
     const shown = tipRules()
       .filter((r) => /display:\s*block/.test(r.body))

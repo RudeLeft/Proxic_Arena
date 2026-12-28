@@ -14,31 +14,28 @@ import net.barnflix.proxic.match.worker.search
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicReference
 
-// One running match, and the question it is blocked on
-// §6.37, §6.38, §6.98-§6.104, §6.111, §6.112.
+// One running match, and the question it is blocked on.
 //
-// THE MAPPING LIVES HERE, and nowhere else. §6.38 names the four
-// things a decision has to keep straight:
+// THE MAPPING LIVES HERE, and nowhere else. A decision has to keep four
+// things straight:
 //
 //     Forge player affected by the decision
 //     current Forge controller of that decision
 //     Arena user authorised to answer
 //     viewer receiving private decision data
 //
-// and §6.38's last line is the rule that puts them in this class:
-// "The client never decides this mapping." A browser that says
-// which seat it is speaking for is saying nothing the server may
-// act on.
+// They are in this class because the client never decides this mapping. A
+// browser that says which seat it is speaking for is saying nothing the
+// server may act on.
 
 /**
  * The live state of one match.
  *
- * Deliberately small and deliberately NOT a database row. The
- * pending decision is a property of a blocked call stack inside a
- * worker process, so it lives exactly as long as that process and
- * is rebuilt from the worker on restart rather than persisted
- * (§6.157 invalidates running matches after a restart precisely
- * because nothing here survives one).
+ * Deliberately small and deliberately NOT a database row. The pending
+ * decision is a property of a blocked call stack inside a worker process,
+ * so it lives exactly as long as that process and is rebuilt from the
+ * worker on restart rather than persisted (running matches are ended after
+ * a restart precisely because nothing here survives one).
  */
 class LiveMatch(
     val match: Match,
@@ -46,9 +43,9 @@ class LiveMatch(
     /**
      * Which artwork each seat may see and fetch.
      *
-     * Per match and per viewer, and it dies with this object, which
-     * is what makes §6.130 true without any code: a match that has
-     * ended grants nothing.
+     * Per match and per viewer, and it dies with this object, which is what
+     * ends the access without any code: a match that has ended grants
+     * nothing.
      */
     val art: MatchArt = MatchArt(emptyMap()),
     /**
@@ -90,19 +87,16 @@ class LiveMatch(
     /**
      * The decision an answer has already been FORWARDED for.
      *
-     * The same player in two tabs can answer the same
-     * question at the same instant, and `pending` cannot stop the
-     * second: it is cleared only when the worker acknowledges, so
-     * both answers passed every check here and both were forwarded.
-     * The worker's gate refused the duplicate — Forge applied it
-     * once, measured — but this method had already told the second
-     * tab DECISION_ACCEPTED, because "forwarded" was being reported
-     * as "accepted". The worker's refusal then arrived after the
-     * question had been cleared and reached nobody.
+     * The same player in two tabs can answer the same question at the same
+     * instant, and `pending` cannot stop the second: it is cleared only
+     * when the worker acknowledges. Both answers would be forwarded and
+     * both tabs told DECISION_ACCEPTED; the worker's gate refuses the
+     * duplicate, but its refusal arrives after the question has been
+     * cleared and reaches nobody.
      *
-     * Claiming the decision atomically before forwarding makes the
-     * server the first duplicate defence, which is where §6.102
-     * puts it: refused here, truthfully, before Forge is troubled.
+     * Claiming the decision atomically before forwarding makes the server
+     * the first duplicate defence, which is where it belongs: refused here,
+     * truthfully, before Forge is troubled.
      */
     private val forwarded = AtomicReference<Long?>()
 
@@ -243,10 +237,9 @@ class LiveMatch(
     /**
      * Who may answer the question outstanding right now.
      *
-     * The AUTHORISED seat, never the one being acted for. §6.37
-     * forbids assuming they are the same, and Mindslaver is the
-     * case where assuming it hands somebody their opponent's
-     * decisions.
+     * The AUTHORISED seat, never the one being acted for. Never assume they
+     * are the same: Mindslaver is the case where assuming it hands somebody
+     * their opponent's decisions.
      */
     fun authorisedUser(): UUID? {
         val question = pending.get() ?: return null
@@ -258,13 +251,12 @@ class LiveMatch(
     /**
      * Check an answer, then forward it
      *
-     * Returns null when the worker took it, or the reason it did
-     * not. Everything checked here is checked AGAIN at the gate,
-     * and that is not duplication for its own sake: this side can
-     * see who is authenticated, and only the gate can see whether
-     * the decision is still the one Forge is blocked on. §6.102 is
-     * why the wrong user is stopped here rather than there —
-     * "do not forward anything to Forge".
+     * Returns null when the worker took it, or the reason it did not.
+     * Everything checked here is checked AGAIN at the gate, and that is not
+     * duplication for its own sake: this side can see who is authenticated,
+     * and only the gate can see whether the decision is still the one Forge
+     * is blocked on. The wrong user is stopped here rather than there:
+     * nothing of theirs is forwarded to Forge.
      */
     fun answer(
         userId: UUID,
@@ -283,10 +275,9 @@ class LiveMatch(
         val seat = seatOf(userId) ?: return DecisionRefusal.NOT_YOURS
         if (seat != question.authorisedSeat) return DecisionRefusal.NOT_YOURS
 
-        // Some decisions have no "no". Refused HERE as well as at
-        // the gate, because §6.100 says the browser's word is not
-        // authority and a pass that reached Forge would be
-        // answered by nobody.
+        // Some decisions have no "no". Refused HERE as well as at the gate,
+        // because the browser's word is not authority and a pass that
+        // reached Forge would be answered by nobody.
         if (actionId == null && question.mandatory) {
             return DecisionRefusal.PASS_NOT_ALLOWED
         }
@@ -299,12 +290,11 @@ class LiveMatch(
             return DecisionRefusal.STALE_DECISION
         }
 
-        // The state version comes from the QUESTION, not from the
-        // browser. A client that could name its own
-        // version could defeat §6.104 by naming the current one.
-        // One forward per decision. getAndUpdate is the atomic
-        // claim: whoever sees the PREVIOUS value already equal to
-        // this decision was second.
+        // The state version comes from the QUESTION, not from the browser.
+        // A client that could name its own version could pass off a stale
+        // answer by naming the current one. One forward per decision.
+        // getAndUpdate is the atomic claim: whoever sees the PREVIOUS value
+        // already equal to this decision was second.
         if (forwarded.getAndUpdate { decisionId } == decisionId) {
             return DecisionRefusal.DUPLICATE
         }
@@ -340,11 +330,11 @@ class LiveMatch(
     /**
      * Results that were shown, added to what may be answered.
      *
-     * §6.101 says the answer must be one THIS decision offered, and
-     * for a searchable question that means offered to this player:
-     * a name they were never shown is refused here, even if Forge
-     * would allow it. By id, like [answered], so results for an
-     * old question cannot leak into a new one.
+     * The answer must be one THIS decision offered, and for a searchable
+     * question that means offered to this player: a name they were never
+     * shown is refused here, even if Forge would allow it. By id, like
+     * [answered], so results for an old question cannot leak into a new
+     * one.
      */
     fun offered(
         decisionId: Long,
@@ -374,9 +364,8 @@ class LiveMatch(
 }
 
 /**
- * §6.36's chain, read backwards: Arena user → seat.
+ * The Arena user's seat.
  *
- * An extension rather than a member: it reads only the participant
- * list, and the class is at detekt's function ceiling.
+ * An extension rather than a member: it reads only the participant list.
  */
 fun LiveMatch.seatOf(userId: UUID): Int? = match.participants.firstOrNull { it.userId == userId }?.seatNumber

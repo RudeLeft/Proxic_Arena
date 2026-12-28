@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
 // A report sits above your hand, not on it; a card
-// you saw in the other player's hand slides fully into view when pointed at
-// ; a card picked in a window that picks several one at a time
+// you saw in the other player's hand slides fully into view when pointed at;
+// a card picked in a window that picks several one at a time
 // (Escape, Delve, a search's "up to two") stays there, dimmed, with its
 // corner sign, and a click takes it back; the other player's page
 // shows none of it. The real game screen, its socket replaced:
@@ -185,11 +185,11 @@ function open(me = "u-1") {
   return render(<GameScreen match={match} me={me} onLeave={() => {}} />).container;
 }
 
-// Spec 0172 (the owner's choice) replaced 's place above the hand: the
+// The owner's choice: the
 // report is a column docked at the top left of the battlefield, beside the
 // GAME CHAT tab, at every size and whether or not a question is open; the
 // hand is never under it.
-describe("a report is the column at the top left (F-0071-A, as spec 0172 moved it)", () => {
+describe("a report is the column at the top left", () => {
   for (const [w, h] of [
     [1920, 1080],
     [2560, 1440],

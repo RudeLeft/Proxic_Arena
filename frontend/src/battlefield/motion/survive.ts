@@ -1,7 +1,7 @@
-// (owner 2026-11-12, canvas survive-1112) cards that survive,
+// (canvas survive-1112) cards that survive,
 // and damage that never landed. Pure, like fights.ts: from where a card or a
 // player's shield stands and when the blow lands, the marks to play -- each
-// one animation on the board's clock (A-00: a click hurries it). The Board
+// one animation on the board's clock (a click hurries it). The Board
 // only applies them. Nothing here decides that a card survived or that
 // damage was prevented: the game says so (`survived`, a hit's `prevented`).
 //
@@ -41,7 +41,7 @@ export interface SurviveMark {
   delay: number;
   text?: string;
   of: string;
-  /** The colour: a number's grey (every survivor's since 0101); a spark's gold or green; a shard's silver. */
+  /** The colour: a number's grey (every survivor's); a spark's gold or green; a shard's silver. */
   tone?: "grey" | "gold" | "green" | "silver";
 }
 
@@ -60,7 +60,7 @@ export const ZERO_MS = T[1400]; // not paced: a wait
 
 const centre = (b: Box): Point => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
 
-// (combat Q6 v3, missed Q3 A; owner 2026-11-17) one shared
+// (combat Q6 v3, missed Q3 A) one shared
 // lead: every shield shape is fully up SHIELD_UP_MS before the blow (it
 // takes SHAPE_IN_MS to come up), and every save shows a grey number rising
 // (greyNumber: 0 when nothing got through, or the damage it lived through).
@@ -76,7 +76,7 @@ const shapeStart = (delay: number) => Math.max(0, delay - SHIELD_UP_MS - SHAPE_I
 
 /**
  * The grey number a save shows, rising off the card's top
- * (`at`) as 0080's "0" does: "0" when nothing got through, else the damage
+ * (`at`) as a "0" does: "0" when nothing got through, else the damage
  * the card lived through.
  */
 export function greyNumber(
@@ -245,7 +245,7 @@ export function wardRingMarks(key: string, box: Box, delay: number, of: string):
   ];
 }
 
-/** Spec 0101, rows 2, 5, 6 -- a square's pulse or flare (the canvas's bump over 0.55 s). */
+/** A square's pulse or flare (the drawing's bump over 0.55 s). */
 export const WARD_FLARE_MS = paced(T[550]);
 /** Ward's flare: swells x2.5 and glows pale blue. */
 export function wardFlareFrames(): Keyframe[] {
@@ -336,7 +336,7 @@ export function domeMarks(key: string, box: Box, delay: number, of: string): Sur
 }
 
 /**
- * Q5 A -- the pale shield in front of what was hit, `r` its radius, the blow
+ * The pale shield in front of what was hit, `r` its radius, the blow
  * at `delay`; and a grey "0" rising off it (no number for a spell that found
  * nothing to hit: `zero` false).
  */
@@ -348,7 +348,7 @@ export function wardMarks(
   of: string,
   zero: boolean,
   fontSize: number,
-  /** Where the "0" rises from: off to the life shield's left (as 0077's numbers), or the card's top. */
+  /** Where the "0" rises from: off to the life shield's left (as its numbers do), or the card's top. */
   numberAt: Point = at,
 ): SurviveMark[] {
   // Fully up SHIELD_UP_MS before the blow; it ripples at the blow.
@@ -395,7 +395,7 @@ export function wardMarks(
 }
 
 /**
- * Q3 B -- the shield mark at its place on the card (0076's lowest square at
+ * The shield mark at its place on the card (the lowest square at
  * the lower left, `markH` of the card high) bursting in green at `delay`,
  * with green sparks.
  */

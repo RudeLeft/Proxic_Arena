@@ -56,7 +56,7 @@ async function twoPlayers(browser: import("@playwright/test").Browser) {
 
 const myTurn = async (page: Page) => (await page.locator(".gs-whose-mine").count()) > 0;
 
-test("0267 item 5: Fireball's chosen targets and what each extra one costs, by real clicks", async ({
+test("Fireball's chosen targets and what each extra one costs, by real clicks", async ({
   browser,
 }) => {
   const pkg = join(process.cwd(), "..", "Test Deck", "numbers-deck.zip");
@@ -167,7 +167,7 @@ test("0267 item 5: Fireball's chosen targets and what each extra one costs, by r
   }
 });
 
-test("0267: the stack strips, the gold button, one count, whole names and the rows, said again", async ({
+test("the stack strips, the gold button, one count, whole names and the rows, said again", async ({
   browser,
 }) => {
   mkdirSync(SHOTS, { recursive: true });

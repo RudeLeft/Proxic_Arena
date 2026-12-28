@@ -1,9 +1,9 @@
 // The Admin page, through real clicks.
 //
-// §7.68 asks for two things in particular: a player cannot reach any
-// admin route (proved against the API here as well as by the page),
-// and the last-admin rule holds. The server suite proves both at the
-// API; these prove a person sees and can use the page.
+// Two things matter most: a player cannot reach any admin route (proved against
+// the API here as well as by the page), and the last-admin rule holds. The
+// server suite proves both at the API; these prove a person sees and can use
+// the page.
 //
 // RudeLeft is an administrator on the local and CI stacks; Pat is a
 // player. Accounts this file creates are named per run and disabled
@@ -235,9 +235,9 @@ test("an administrator invites someone, who makes their own account; then sends 
 });
 
 /**
- * (owner 2026-11-04, canvas A/A) an administrator
- * renames a player from the Manage menu, in the email's small form; the
- * player, signed in elsewhere, is told once and their own name follows.
+ * The owner's choice: an administrator renames a player from the Manage menu,
+ * in the email's small form; the player, signed in elsewhere, is told once and
+ * their own name follows.
  */
 test("an administrator renames a player, who is told once", async ({ browser }) => {
   const admin = await asAdmin(browser);
@@ -303,7 +303,6 @@ test("the last administrator is not offered Disable or Make player", async ({ br
     const row = accountRow(admin, testUser);
     await manage(row);
     await expect(
-      // Spec 0115 (W3-011).
       menuItem(row, "The last administrator can't be made a player or switched off"),
     ).toBeDisabled();
     await expect(menuItem(row, /^Disable/)).toHaveCount(0);

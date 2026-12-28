@@ -1,5 +1,5 @@
-// The game screen's Gate 9 faults, in one real game -- spec 0239, AGENTS
-// TEST-011 and TEST-012. Every act on the game is a real click or key.
+// Faults once found on the game screen, checked in one real game (AGENTS
+// TEST-011 and TEST-012). Every act on the game is a real click or key.
 //
 //   G1   Ponder's order, one Done for several questions: the connection goes
 //        as the second answer is sent. The question comes back, is

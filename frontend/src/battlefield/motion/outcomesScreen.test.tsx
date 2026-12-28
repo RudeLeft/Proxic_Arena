@@ -214,8 +214,8 @@ describe("the short window only while your own spell's big card shows", () => {
     expect(title(c)).toBe("Choose a Creature That Isn't a Vampire, Werewolf or Zombie");
     expect(lines(c)).toEqual([]);
     expect(c.querySelector(".gs-bubble .decision-prompt")).toBeNull();
-    // "Up to" with one chosen: the title says how many more (targetsTitle, unchanged
-    // by this spec; its digits are spec 0113's wording), the chosen line stays.
+    // "Up to" with one chosen: the title says how many more, in words
+    // (targetsTitle); the chosen line stays.
     ask({
       prompt: VICTIM_SAID,
       about: { name: "Victim of Night", kind: "spell", from: "hand" },

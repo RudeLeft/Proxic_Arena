@@ -15,13 +15,13 @@ import java.util.regex.Pattern;
 
 /**
  * No seat is ever sent a live id for a card in a zone hidden from it
- * (AGENTS HID-001, HID-005; found 2026-11-08 by check-hidden-hands on
- * Krark, the Thumbless: a lost flip returned Alice's Lightning Bolt from
- * the stack to her hand, and Bob's snapshot of that round still pointed at
- * it -- in its move, in the payment made for it, in a play log line).
+ * (AGENTS HID-001, HID-005). Krark, the Thumbless shows why: a lost flip
+ * returns Alice's Lightning Bolt from the stack to her hand, and without
+ * this Bob's snapshot of that round would still point at it -- in its
+ * move, in the payment made for it, in a play log line.
  *
- * A card's id is stable for the whole match, across zones (Phase 0A
- * "Object identity strategy"), so an id is a handle on the card wherever it
+ * A card's id is stable for the whole match, across zones,
+ * so an id is a handle on the card wherever it
  * goes. The board's own lists already hold only what the viewer may see
  * (Forge's visibility, ViewerSnapshot); the history that travels with them
  * -- the round's moves, the last payments, the dice rolled, the latest
@@ -31,7 +31,8 @@ import java.util.regex.Pattern;
  * public); its id goes.
  *
  * Hidden here means what the board cannot show this viewer: every library,
- * every sideboard but the viewer's own, and every hand but the viewer's own -- less any card the snapshot's own
+ * every sideboard but the viewer's own, and every hand but the viewer's own
+ * -- less any card the snapshot's own
  * lists do show it (`otherHands`: Forge's own permission, Mindslaver or a
  * revealed hand). A card that no longer exists (a token gone from the
  * battlefield) is in no hidden zone, and keeps its id: the page still flies
@@ -120,7 +121,7 @@ public final class HiddenIds {
      * exile, command, libraryTop) -- never the stack's, never a card in a
      * hidden zone -- and only on a card the reader may identify (`known`: a
      * face-down card on view stays a back; found by check-hidden-tops on a
-     * Hideaway card, 2026-11-18). Every other link is removed, in the newest report and
+     * Hideaway card). Every other link is removed, in the newest report and
      * each gathered one. Returns how many were removed.
      */
     public static int keepTableLinks(JsonObject snapshot) {
@@ -215,11 +216,10 @@ public final class HiddenIds {
      * The cards Forge showed this viewer (`reveal`, Goblin
      * Ringleader's four) stay in the tray when they have gone on to a hand
      * or a library -- that is the reveal's point -- but under a stand-in id,
-     * "reveal:KEY:I", never the card's own: the way Phase 9 Amendment 12's
-     * `action` cards are already sent ("action:N:I"). Their names and
-     * pictures (by name and printing, MatchArt) stay. Found by CI's
-     * match-what-happened, 2026-11-08: with the id removed the page dropped
-     * every card and the tray with them.
+     * "reveal:KEY:I", never the card's own, as the action report's
+     * cards are sent ("action:N:I"). Their names and
+     * pictures (by name and printing, MatchArt) stay. With the id removed
+     * altogether the page would drop every card, and the tray with them.
      */
     private static int standIns(JsonObject snapshot, Set<String> drop) {
         JsonElement reveal = snapshot.get("reveal");

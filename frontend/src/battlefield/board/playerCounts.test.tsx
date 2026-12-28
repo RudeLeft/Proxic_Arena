@@ -1,11 +1,10 @@
 // @vitest-environment jsdom
 
 // Player counts, the crown and the initiative, dungeons,
-// emblems, turns starting and mana coming in (and Amendment 1;
-// owner on the canvas gaps-players-1113: 7 B badges in the tray, 8 the
-// recommended set, 10 C + B, 11 A a ball per mana; every mark a
-// row of its plate). The rows, the flights layer and the turn's light as the game screen draws
-// them, handed one board and then the next.
+// emblems, turns starting and mana coming in (the owner's choices of look:
+// badges in the tray, a ball per mana, every mark a
+// row of its plate). The rows, the flights layer and the turn's light as the
+// game screen draws them, handed one board and then the next.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -203,7 +202,7 @@ describe("energy and the other counts step, with a rising number", () => {
     expect(number(c).textContent).toBe("1");
     calls.length = 0;
     view.rerender(energy(4));
-    // The first point at once, then one every 90 ms (0077's pace).
+    // The first point at once, then one every 90 ms (the life count's pace).
     expect(number(c).firstChild!.textContent).toBe("2");
     const pill = pillOf(c)!;
     expect(pill.textContent).toBe("+3");
@@ -244,7 +243,7 @@ describe("energy and the other counts step, with a rising number", () => {
     expect(number(view.container).textContent).toBe("4");
   });
 
-  it("a click hurries the pill (A-00)", () => {
+  it("a click hurries the pill", () => {
     const view = render(energy(1));
     view.rerender(energy(4));
     const rise = calls.find((c) => c.element.classList.contains("gs-count-pill"))!;
@@ -322,7 +321,7 @@ describe("the crown and the initiative, flying plate to plate", () => {
     expect(held[0]!.frames).toEqual([{ opacity: 0 }, { opacity: 0 }]);
     expect(held[0]!.options.duration).toBe(HOLDER_FLY_MS);
     expect(held[1]!.options.delay).toBe(HOLDER_FLY_MS);
-    // A click hurries the flight and the landing (A-00).
+    // A click hurries the flight and the landing.
     act(() => {
       fireEvent.pointerDown(document.body);
     });
@@ -714,7 +713,7 @@ describe("mana flies into the pool, a ball per mana", () => {
     expect(view.container.querySelector<HTMLElement>('[data-pool="1:B"]')!.textContent).toBe("12");
   });
 
-  it("spending keeps 0062's balls, with a rising −N; lost at the end of the step, a grey −N and the balls fade", () => {
+  it("spending keeps the mana balls, with a rising −N; lost at the end of the step, a grey −N and the balls fade", () => {
     const pooled = snap({}, { manaPool: { B: 3 } });
     const view = render(scene(pooled));
     calls.length = 0;

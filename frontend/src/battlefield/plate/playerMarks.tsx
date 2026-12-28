@@ -1,11 +1,11 @@
-// Spec 0086 (owner 2026-11-13, canvas gaps-players-1113), redrawn as rows by
-// spec 0250 (PlateRows.tsx) -- the pictures of a player's marks: what they
-// count (energy, experience, rad, tickets, the Ring, the city's blessing), the
-// crown and the initiative, and the dungeon's small map, whose gold marker
-// steps to the next room as the map lifts toward the table and settles.
+// The pictures of a player's marks (the owner's choice), drawn as rows
+// (PlateRows.tsx): what they count (energy, experience, rad, tickets, the Ring,
+// the city's blessing), the crown and the initiative, and the dungeon's small
+// map, whose gold marker steps to the next room as the map lifts toward the
+// table and settles.
 //
-// Everything moving is a Web Animation on the element, so a click hurries
-// it (A-00); with reduce motion nothing moves, it simply changes.
+// Everything moving is a Web Animation on the element, so a click hurries it;
+// with reduce motion nothing moves, it simply changes.
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { CommandWords } from "../../match/board";
@@ -15,7 +15,7 @@ import { COLOUR } from "../look/colours";
 import { EASE, T } from "../look/lookValues";
 import { reducedMotion } from "../motion/reducedMotion";
 
-/** A click or a key hurries [ref]'s movements to their end, as the board does (A-00). */
+/** A click or a key hurries [ref]'s movements to their end, as the board does. */
 export function useHurry(ref: { current: Element | null }, active: boolean) {
   useEffect(() => {
     const el = ref.current;
@@ -39,7 +39,7 @@ interface CountLook {
   pic: ReactNode;
 }
 
-/** The canvas's pictures and colours (spec 0038's dots, now pictures). */
+/** Each count's picture and colours. */
 export const COUNT_LOOK: Record<string, CountLook> = {
   energy: {
     col: COLOUR.gold80c,
@@ -103,7 +103,7 @@ export function countKind(name: string): string {
   return ["poison", "rad", "energy", "experience", "ticket"].includes(n) ? n : "other";
 }
 
-/** Spec 0077's pace: a point every 90 ms, never more than 0.9 s for the whole change. */
+/** A point every 90 ms, never more than 0.9 s for the whole change. */
 export const COUNT_POINT_MS = T[90]; // not paced: a wait
 export const COUNT_CHANGE_MAX_MS = 900; // not paced: a limit
 /** The +N/-N pill's rise (the canvas's 1.1 s). */

@@ -65,9 +65,9 @@ class PasswordHasherTest {
 
     @Test
     fun `a hash made with weaker parameters still verifies`() {
-        // Parameters travel with the hash, so raising the cost later
-        // does not lock anybody out. This is what makes §3.105's
-        // upgrade path possible at all.
+        // Parameters travel with the hash, so raising the cost later does
+        // not lock anybody out. This is what makes the upgrade at the next
+        // sign-in possible at all.
         val weak =
             "\$argon2id\$v=19\$m=8192,t=1,p=1\$" +
                 "c2FsdHNhbHRzYWx0c2E\$" + "x".repeat(43)
@@ -117,9 +117,9 @@ class PasswordHasherTest {
 
     @Test
     fun `hashing costs enough to be worth attacking slowly`() {
-        // §3.13 asks for parameters chosen by benchmark. This is not
-        // a benchmark — it is a floor: if someone lowers the cost to
-        // make tests faster, this fails.
+        // The parameters were chosen by benchmark. This is not a benchmark
+        // — it is a floor: if someone lowers the cost to make tests faster,
+        // this fails.
         // Warm the JIT, then measure five.
         repeat(2) { PasswordHasher.hash(password) }
         val samples =

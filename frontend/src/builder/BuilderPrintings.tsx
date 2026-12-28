@@ -1,10 +1,12 @@
-// The printings window (the owner's choice): a click on a result opens a window in the middle of the page.
+// The printings window (the owner's choice): a click on a result opens a window
+// in the middle of the page.
 // Left, the picked printing big (Deck Depot's close-up size and look) with
 // Turn Over and Rotate, its set, year, number and artist, and Add 1 to the Deck.
 // Right, every printing, six a row, newest first, each with its picture,
 // set, year, number and artist; a click picks it. A printing with no picture
-// is greyed and marked "No picture", and a click on it says so (the owner's choice). At first the picked printing is the one a quick add would take.
-// Spec 0283 adds Compare. Above the printings, where the card can be played.
+// is greyed and marked "No picture", and a click on it says so. At first the
+// picked printing is the one a quick add would take. A printing can be put
+// into Compare. Above the printings, where the card can be played.
 
 import { useEffect, useState } from "react";
 import { BuilderWindow } from "./BuilderWindow";
@@ -25,7 +27,7 @@ import { canFlip, PrintingArt } from "../cards/PrintingArt";
 import { counted } from "../base/words";
 import type { WorkingLine } from "./workingDecks";
 
-/** Decision 141 Q1's words; check-wording.py has a colon where the paper had a dash. */
+/** The owner's words; a colon, because check-wording.py refuses a dash in player text. */
 export const NO_PICTURE_WORDS = "No picture: pick one that has one";
 
 export function BuilderPrintings({

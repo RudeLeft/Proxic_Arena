@@ -1,7 +1,6 @@
-// (Phase 12 Decisions 98 S2 A and 99; AGENTS UI-015) the spacing, corner
-// radius, opacity, font weight, line height and border width names, and the sweep's one
-// card lookup. The gate is `node ci/look/check-look-tokens.mjs` (CI's checks job); the proof
-// that nothing changed on screen is the spec's before/after pictures.
+// The owner's choice (AGENTS UI-015): the spacing, corner
+// radius, opacity, font weight, line height and border width names, and the one
+// card lookup. The gate is `node ci/look/check-look-tokens.mjs` (CI's checks job).
 
 import { describe, expect, it } from "vitest";
 import type { Snapshot, SnapshotCard } from "../../match/board";
@@ -89,7 +88,7 @@ describe("one card lookup", () => {
   });
 
   it("a window names a card revealed from the other hand, a companion and a sideboard card", () => {
-    // Before spec 0226 the windows' copy searched four piles: these read "a card".
+    // A name is looked for in every pile, not the first few: else these read "a card".
     expect(targetName(board, "card:3")).toBe("Duress");
     expect(targetName(board, "card:6")).toBe("Lurrus of the Dream-Den");
     expect(targetName(board, "card:7")).toBe("Burning Wish");

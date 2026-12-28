@@ -38,20 +38,19 @@ import net.barnflix.proxic.match.board.DiffMemo
  * When a connection is far enough behind to be closed.
  *
  * [waitMillis], 10 s: the oldest message not yet on the wire has waited this
- * long. Measured (RUN, 2026-11-26): a page on D6's poor link (1 Mbit/s, 300
- * ms each way, short stalls) never had a message wait more than a few
- * hundred milliseconds in this queue (spec 0119's As built has the numbers),
- * because a seat's whole game is about 90-96 KB on the wire against
- * the link's 125 KB a second; a message waits here only once the socket's
- * own buffers (Ktor's 8 frames, the kernel's) are full, so a short stall is
- * absorbed before the clock even starts. A page silent for 10 s also gives up
- * on the connection itself in spec 0119's later part. And it is well inside
- * Ktor's ping timeout (45 s), which is what closed a stuck connection before.
+ * long. Measured: a page on a poor link (1 Mbit/s, 300 ms each way, short
+ * stalls) never had a message wait more than a few hundred milliseconds in
+ * this queue, because a seat's whole game is about 90-96 KB on the wire
+ * against the link's 125 KB a second; a message waits here only once the
+ * socket's own buffers (Ktor's 8 frames, the kernel's) are full, so a short
+ * stall is absorbed before the clock even starts. A page silent for 10 s also
+ * gives up on the connection itself. And it is well inside Ktor's ping
+ * timeout (45 s), which would close a stuck connection otherwise.
  *
  * [messages], 1,000: a backstop for memory, never the usual cut. The most a
- * player's connection was sent in any 10 s of a bot-driven game (RUN, the
- * spike, both seats) was 193 messages; 1,000 is five times that. The queue
- * holds references to messages the hub already made, not copies.
+ * player's connection was sent in any 10 s of a bot-driven game (measured,
+ * both seats) was 193 messages; 1,000 is five times that. The queue holds
+ * references to messages the hub already made, not copies.
  */
 internal data class QueueLimits(
     val waitMillis: Long = 10_000,

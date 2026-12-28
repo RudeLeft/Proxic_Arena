@@ -15,9 +15,9 @@ fact that a question was asked.
                  (delve, convoke, improvise: and their question is asked only
                  while the card is being cast -- never while Forge only checks
                  whether it can be paid -- and the card is dimmed exactly when
-                 lands and those cards together cannot pay it; 2026-11-08)
+                 lands and those cards together cannot pay it)
   affinity       Thoughtcast: artifacts reduce the cost, nothing tapped
-  warchief       spec 0058, item 2: with Goblin Warchief out, a Goblin Piker
+  warchief       with Goblin Warchief out, a Goblin Piker
                  in hand carries costNow {R} and costWhy "Costs {1} less (Goblin
                  Warchief)" on its owner's snapshots -- on their own
                  turn and the other player's -- and none before; never on
@@ -169,7 +169,7 @@ def dismember():
             if bears and not done["cast"] and len(g.untapped_lands(1)) == 1:
                 # Only once it is really offered: a hand of Swamps offers
                 # nothing, and counting that as a cast once made the check
-                # read discarded copies as a resolved Dismember (2026-10-21).
+                # read discarded copies as a resolved Dismember.
                 o = cast(g, f, "Dismember")
                 if o:
                     done["cast"], done["life_before"] = True, g.player(1, 1).get("life")
@@ -273,9 +273,9 @@ def force_of_will():
     if found["life"][0] - found["life"][1] != 1:
         problems.append(f"the alternative cost is 1 life: {found['life']}")
     if found["alt_payable"] is not True:
-        problems.append("the alternative cost can be paid with no lands, so it must not be dimmed (P7-S)")
+        problems.append("the alternative cost can be paid with no lands, so it must not be dimmed")
     if not found["mana_payable"]:
-        problems.append("the mana cost was never offered beside it, so its dimming was not seen (P7-S)")
+        problems.append("the mana cost was never offered beside it, so its dimming was not seen")
     if any(found["mana_payable"] or []):
         problems.append(f"with no lands the mana cost cannot be paid, so it is dimmed: {found['mana_payable']}")
     if found["exiled"] < 1:

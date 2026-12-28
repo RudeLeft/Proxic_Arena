@@ -1,5 +1,5 @@
-// Every browser test that passed only on its retry, said out loud (owner
-// 2026-11-28, "Sweep + one logged retry"; AGENTS TEST-013 item 4).
+// Every browser test that passed only on its retry, said out loud ("Sweep + one logged retry";
+// AGENTS TEST-013 item 4).
 //
 // On CI, Playwright gives a browser test one retry (frontend/playwright.config.ts)
 // and writes a JSON report. A test that failed and then passed is "flaky" there:

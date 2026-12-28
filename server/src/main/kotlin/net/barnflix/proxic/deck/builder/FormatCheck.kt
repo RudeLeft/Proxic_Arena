@@ -4,10 +4,10 @@ import kotlinx.serialization.Serializable
 import net.barnflix.proxic.cards.Formats
 import net.barnflix.proxic.cards.normalizeRulesText
 
-// The owner's choice (Phase 13 P13-14): the check of a working deck
-// against the format it is built for, ported from the Windows Deck Builder's
-// mtgdb/deck/legality.py (read only). For playing elsewhere: it stops nothing
-// in Arena, where every game is Open Format (FMT-001).
+// The owner's choice: the check of a working deck against the format it is
+// built for, ported from the Windows Deck Builder's mtgdb/deck/legality.py
+// (read only). For playing elsewhere: it stops nothing in Arena, where every
+// game is Open Format (FMT-001).
 
 @Serializable
 data class FormatCheckView(

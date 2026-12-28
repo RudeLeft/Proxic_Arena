@@ -24,7 +24,7 @@ final class CardPicks {
     }
 
     /**
-     * Discarding down to hand size — §6.105, AGENTS FORGE-RULE.
+     * Discarding down to hand size (AGENTS FORGE-RULE).
      *
      * The rules say discard; the only question is WHICH, and that
      * is entirely the player's. Forge's own human input sets
@@ -86,8 +86,8 @@ final class CardPicks {
 
                 forge.game.card.Card card = byId.get(choice);
                 if (card == null && seat.host.gate().closed()) {
-                    // A concession ended the game while this was asked
-                    // : the gate now answers every question "no"
+                    // A concession ended the game while this was asked:
+                    // the gate now answers every question "no"
                     // at once, and asking again would spin Forge's thread
                     // for ever -- the game never reached its end (CI
                     // 2026-11-09, a spectator never told the result).
@@ -325,7 +325,7 @@ final class CardPicks {
             }
             // The owner's choice: several picks, nothing more to pick: never
             // sent by themselves. Done, or a click on a picked card takes it back
-            // (only where picks are held and signed, [pay]: spec 0071's windows).
+            // (only where picks are held and signed, [pay]).
             if (stopped || pay == null
                     || !CostPicks.waitsForDone(max, chosen.size(), chosen.size() >= max || remaining.isEmpty())) {
                 break;
@@ -376,11 +376,10 @@ final class CardPicks {
 
     /**
      * "Sacrifice a creature" as an EFFECT -- Eldrazi Monument, Diabolic
-     * Edict, Innocent Blood, Emerge, Balance (Phase 8 Part 1).
-     * Was a loud stub: Eldrazi Monument stopped the owner's game at turn
-     * 10 (2026-10-22). A port of Forge's own human controller
+     * Edict, Innocent Blood, Emerge, Balance.
+     * A port of Forge's own human controller
      * (choosePermanentsTo): never more than there are; asked even when
-     * only one is legal (owner, 0001 D2) -- you see what you lose; a pass
+     * only one is legal (the owner's choice) -- you see what you lose; a pass
      * only when Forge allows none (an optional Emerge).
      */
     public forge.game.card.CardCollectionView choosePermanentsToSacrifice(
@@ -388,7 +387,7 @@ final class CardPicks {
         return choosePermanents("choosePermanentsToSacrifice", "Sacrifice", sa, min, max, valid, message);
     }
 
-    /** Destroying your own permanents of your choice -- the same question (0001 D1). */
+    /** Destroying your own permanents of your choice -- the same question. */
     public forge.game.card.CardCollectionView choosePermanentsToDestroy(
             SpellAbility sa, int min, int max, forge.game.card.CardCollectionView valid, String message) {
         return choosePermanents("choosePermanentsToDestroy", "Destroy", sa, min, max, valid, message);
@@ -440,12 +439,12 @@ final class CardPicks {
     }
 
     /**
-     * Pay with cards, while something resolves -- Phase 8, ~200 cards: "...
+     * Pay with cards, while something resolves (~200 cards): "...
      * unless you return an untapped Island" (Coral Atoll and the karoos),
      * "unless you sacrifice a creature" (Bellowing Mauler), discard,
      * reveal, put into a library, tap. A port of Forge's human controller:
      * exactly [amount] of Forge's list, one click each; a pass, where the
-     * payment is optional, declines the whole payment. Was a loud stub.
+     * payment is optional, declines the whole payment.
      */
     public forge.game.card.CardCollectionView chooseCardsForCost(
             forge.game.card.CardCollectionView options, SpellAbility sa,
@@ -465,7 +464,7 @@ final class CardPicks {
         // which Forge asks first. Here Forge's own code cannot take a pass
         // (PlaySpellAbility hands the null straight to
         // GameActionUtil.orderCardsByTheirOwners -- a NullPointerException
-        // that ended the match, Lab cost-forms cumulative, 2026-12-14), so
+        // that ended the match, Lab cost-forms cumulative), so
         // once a graveyard is chosen the cards are required.
         boolean mayPass = isOptional
                 && !(cost instanceof forge.game.cost.CostPutCardToLib put && put.isSameZone());
@@ -526,7 +525,7 @@ final class CardPicks {
      * Which attackers enlist, as they attack -- Benalish Faithbonder and the
      * other enlist creatures. Any number, none included, one click each,
      * then Pass; each then picks the creature it taps (CostEnlist, paid
-     * through payCombatCost). Was a loud stub.
+     * through payCombatCost).
      */
     public List<forge.game.card.Card> enlistAttackers(List<forge.game.card.Card> attackers) {
         return pickSeveral("enlistAttackers", attackers, 0, attackers.size(), "Enlist with which attackers?",
@@ -538,7 +537,7 @@ final class CardPicks {
      * Which attackers to exert, as they attack -- Glorybringer, the
      * Amonkhet exert creatures (CR 508.1g). Any number, none included,
      * one click each, then Pass; Forge's human controller asks the same
-     * (any of them, in one list). Was a loud stub.
+     * (any of them, in one list).
      */
     public List<forge.game.card.Card> exertAttackers(List<forge.game.card.Card> attackers) {
         return pickSeveral("exertAttackers", attackers, 0, attackers.size(), "Exert which attackers?",
@@ -550,7 +549,7 @@ final class CardPicks {
      * cards"), Ivy Seer and the "reveal any number" cards. A port of Forge's
      * human controller: between min and max of the cards Forge offers, one
      * click each. Asked of the hand's owner alone; what is revealed is
-     * told to everyone by Forge's own reveal. Was a loud stub.
+     * told to everyone by Forge's own reveal.
      */
     public forge.game.card.CardCollectionView chooseCardsToRevealFromHand(
             int min, int max, forge.game.card.CardCollectionView valid) {
@@ -566,7 +565,7 @@ final class CardPicks {
      * Glacial Ray, Desperate Ritual. A port of Forge's human controller:
      * any of them, none included, one click each, then Pass. Each one's
      * splice cost is added to the spell's and its effect follows it; the
-     * spliced card stays in hand. Was a loud stub.
+     * spliced card stays in hand.
      */
     public List<forge.game.card.Card> chooseCardsForSplice(SpellAbility sa, List<forge.game.card.Card> cards) {
         String spell = sa.getHostCard() == null ? "the spell" : sa.getHostCard().getName();
@@ -578,7 +577,7 @@ final class CardPicks {
     /**
      * "Discard two cards unless you discard an artifact card" -- Thirst for
      * Knowledge, Wrench Mind. A port of Forge's human controller: one card
-     * at a time, and the first card of that type ends it. Was a loud stub.
+     * at a time, and the first card of that type ends it.
      */
     public forge.game.card.CardCollectionView chooseCardsToDiscardUnlessType(
             int num, forge.game.card.CardCollectionView hand, String[] uTypes, SpellAbility sa) {
@@ -608,7 +607,7 @@ final class CardPicks {
      * "You may take a creature card and/or a land card from among them" --
      * Gift of the Gargantuan, Harper Recruiter, Kiora. A port of Forge's
      * human controller: one "up to one" question per kind of card, each
-     * naming its kind. Was a loud stub.
+     * naming its kind.
      */
     public forge.game.card.CardCollection chooseCardsForEffectMultiple(
             java.util.Map<String, forge.game.card.CardCollection> validMap, SpellAbility sa, String title,
@@ -631,8 +630,7 @@ final class CardPicks {
      * rooms, "choose up to two". A port of Forge's human controller:
      * exactly one is the single-card question; otherwise one at a time
      * through chooseEntitiesForEffect, and an optional choice may be
-     * none at all (Forge's cancel returns an empty selection). Was a
-     * loud stub (found by White Plume Adventurer, 2026-10-20).
+     * none at all (Forge's cancel returns an empty selection).
      */
     public forge.game.card.CardCollectionView chooseCardsForEffect(
             forge.game.card.CardCollectionView sourceList, SpellAbility sa, String title,
@@ -665,7 +663,7 @@ final class CardPicks {
      * Discard from a hand (Three Steps Ahead's "then discard a card") --
      * a port of Forge's human controller: from `valid`, between min
      * and max, one at a time. From another player's hand the chooser
-     * is choosing among cards Forge has shown them. Was a loud stub.
+     * is choosing among cards Forge has shown them.
      */
     public forge.game.card.CardCollectionView chooseCardsToDiscardFrom(
             Player discarder,
@@ -689,8 +687,7 @@ final class CardPicks {
      * Forge's own human controller hands it straight to
      * chooseEntitiesForEffect; this asks the same question, each pick
      * signed with where it goes -- except Brainstorm's
-     * put-back from the hand to the top, laid out in draw order
-     * .
+     * put-back from the hand to the top, laid out in draw order.
      */
     public java.util.List<forge.game.card.Card> chooseCardsForZoneChange(
             forge.game.zone.ZoneType destination,

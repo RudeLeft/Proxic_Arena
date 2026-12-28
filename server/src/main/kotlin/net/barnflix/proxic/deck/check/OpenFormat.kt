@@ -10,33 +10,32 @@ import net.barnflix.proxic.deck.frontFaceOf
  *
  * The only play mode (the owner's choice: `docs/game/OPEN_FORMAT.md`):
  *
- *```text
- * 60–100 cards (60–65 until spec 0051, owner 2026-11-01)
+ * ```text
+ * 60–100 cards
  * at most 4 copies of any one card
  * basic lands unlimited
  * an optional sideboard of up to 15
  * 2 players
  * ```
  *
- *The owner's choice ("the official set"; supersedes the owner's
- * 2026-10-15 "no sideboard"): R1 a sideboard holds at most 15 cards; R2 at
- * most four copies of a card in the deck and sideboard together (basic lands
- * unlimited); R3 a companion is a sideboard card, so it counts in the 15. A
- * sideboard nothing in the deck can use is left out at import (DeckImporter),
- * never refused.
+ * The owner's choice, the official set of sideboard rules: a sideboard holds
+ * at most 15 cards; at most four copies of a card in the deck and sideboard
+ * together (basic lands unlimited); a companion is a sideboard card, so it
+ * counts in the 15. A sideboard nothing in the deck can use is left out at
+ * import (DeckImporter), never refused.
  *
- *The owner's choice: Contraptions and Attractions
- * (the Un-sets) go to their own small decks, sorted by card type -- as
- * Forge reads the card -- and are not in the 60–100 or the copy count.
- * Each such deck follows its own Constructed rule, as Forge has it: at
- * least 15 Contraptions or 10 Attractions, one copy of each.
+ * The owner's choice: Contraptions and Attractions (the Un-sets) go to
+ * their own small decks, sorted by card type -- as Forge reads the card --
+ * and are not in the 60–100 or the copy count. Each such deck follows its
+ * own Constructed rule, as Forge has it: at least 15 Contraptions or 10
+ * Attractions, one copy of each.
  *
- *Legality is **Proxic's own determination**. Forge's
+ * Legality is **Proxic's own determination**. Forge's
  * `DeckFormat` is not consulted, and the decklist's own header is
  * not trusted — a real export of a 65-card mono-red deck declared
  * itself "(commander)".
  *
- *Every violation is REPORTED. A deck is never silently trimmed to
+ * Every violation is REPORTED. A deck is never silently trimmed to
  * fit: a player receiving a quietly-corrected deck is exactly the
  * divergence this project keeps finding.
  */

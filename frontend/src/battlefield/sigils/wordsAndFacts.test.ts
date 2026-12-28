@@ -1,5 +1,4 @@
-// Spec 0239 (the owner's choice), G17 and G18 -- words and facts worked out
-// wrongly, at their own functions.
+// Words and facts once worked out wrongly, at their own functions.
 import { describe, expect, it } from "vitest";
 import type { Snapshot, SnapshotCard } from "../../match/board";
 import type { Decision } from "../../match/decision";

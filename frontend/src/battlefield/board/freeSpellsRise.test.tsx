@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
 
 // Free spells rise from the hand; cards exiled from a hand or
-// library are shown (B, C, D). Two halves:
+// library are shown. Two halves:
 //
 // - A free spell (Memnite, a cascade) is never in `casting` (only a payment
 //   question puts it there): the real game screen, its socket replaced, is
 //   handed the boards the worker sends -- straight onto the stack, with the
-//   round's move "hand / exile -> stack" -- and must make spec 0072's rise.
+//   round's move "hand / exile -> stack" -- and must make a cast card's rise.
 // - A card exiled straight from a hand or a library: the game's moves become
-//   tile moves (fromSnapshot), and the real Board plays 0074's lift and drop
-//   (from a hand) or stream (from a library) into the exile pile.
+//   tile moves (fromSnapshot), and the real Board plays a discard's lift and
+//   drop (from a hand) or a mill's stream (from a library) into the exile pile.
 
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -288,7 +288,7 @@ describe("a free spell rises from where it was cast", () => {
     // No caption under the back.
     expect(card.textContent).not.toContain("is casting a spell");
     expect(card.textContent).not.toContain("Memnite");
-    // Spec 0072's Glide: 450 ms, from exactly where the middle back was.
+    // A cast card's Glide: 450 ms, from exactly where the middle back was.
     const [rise] = glidesOf(card);
     expect(rise!.options.duration).toBe(MOVE_MS);
     expectNear(castDrawn(card, rise!.frames[0]!), middle);
@@ -397,7 +397,7 @@ describe("a free spell rises from where it was cast", () => {
     expect(stackSlot(c, "stack:1")!.style.opacity).not.toBe("0");
   });
 
-  it("a click hurries the rise (A-00)", () => {
+  it("a click hurries the rise", () => {
     (Element.prototype as { getAnimations?: unknown }).getAnimations = function (this: Element) {
       return animations
         .filter((a) => this.contains(a.element))

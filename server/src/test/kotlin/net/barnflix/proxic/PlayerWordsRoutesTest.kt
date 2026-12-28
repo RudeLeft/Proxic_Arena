@@ -116,7 +116,7 @@ class PlayerWordsRoutesTest {
         }
 
     @Test
-    fun `W2-139 to W2-145 ids a player never typed are said as things`() =
+    fun `ids a player never typed are said as things`() =
         testApplication {
             application { module(config()) }
             val pat = session("Pat")
@@ -145,7 +145,7 @@ class PlayerWordsRoutesTest {
         }
 
     @Test
-    fun `W2-114 the sign-in wait is said in minutes`() =
+    fun `the sign-in wait is said in minutes`() =
         testApplication {
             application { module(config()) }
             var throttled: HttpResponse? = null

@@ -244,7 +244,7 @@ def ranger_class():
                          for b in boards for c in b.get("battlefield") or [] if c.get("id") == cls})
         found[f"the Class as sent, seat {seat}"] = [json.loads(x) for x in shapes]
         if len(shapes) == 1:
-            # P11-B6 finding, reported to the owner, not asserted: the board says nothing of the level.
+            # Reported to the owner, not asserted: the board says nothing of the level.
             found["note"] = "the Class's board entry is the same at Levels 1, 2 and 3: no level is sent"
         # HID: the top card Alice may look at is hers alone.
         if seat == 1:

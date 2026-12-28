@@ -1,4 +1,4 @@
-# Detekt configuration — PHASE_01 §1.87.
+# Detekt configuration.
 #
 # Built on detekt's defaults (buildUponDefaultConfig = true); this
 # file only records the deliberate departures, each with the reason.
@@ -14,7 +14,7 @@ complexity:
     ignoreDefaultParameters: true
   CyclomaticComplexMethod:
     # ForgeWorker.doProbe is a flat sequence of guard clauses, one
-    # per §1.66 failure mode. Every branch returns. The alternative
+    # per way the worker can fail to start. Every branch returns. The alternative
     # that satisfies a lower number is a nested pyramid, which is
     # the thing complexity limits exist to prevent.
     threshold: 20

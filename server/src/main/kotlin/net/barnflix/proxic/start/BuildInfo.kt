@@ -5,12 +5,11 @@ import java.util.Properties
 /**
  * Build and version facts, in ONE place.
  *
- * `PHASE_01` §1.25: "Do not manually duplicate the Forge hash in
- * unrelated source files." These values are generated at build time
- * from `forge-pin.properties` at the repository root — the same file
- * the Maven `forge-worker` build reads. Neither side hardcodes the
- * commit, so the server's claim and the worker's claim cannot drift
- * apart because somebody edited one of them.
+ * The Forge hash is never copied by hand into another source file. These
+ * values are generated at build time from `forge-pin.properties` at the
+ * repository root — the same file the Maven `forge-worker` build reads.
+ * Neither side hardcodes the commit, so the server's claim and the worker's
+ * claim cannot drift apart because somebody edited one of them.
  *
  * If the running worker ever reports a different commit, that is a
  * bug worth failing readiness over, not a cosmetic mismatch.
@@ -34,7 +33,7 @@ object BuildInfo {
 
     val PROXIC_VERSION: String = required("proxic.version")
 
-    /** `PHASE_01` §1.32. */
+    /** The version both sides of a socket must agree on. */
     val PROTOCOL_VERSION: Int = required("protocol.version").toInt()
 
     val FORGE_COMMIT: String = required("forge.commit")

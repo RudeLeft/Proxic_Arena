@@ -10,10 +10,10 @@ import java.util.concurrent.Semaphore
 
 // Password hashing.
 //
-// Argon2id through BouncyCastle. §3.12 forbids implementing the
-// primitive by hand, which is not a style preference: a hand-rolled
-// KDF is the single worst thing in this specification to get subtly
-// wrong, and the mistake is invisible until someone has the database.
+// Argon2id through BouncyCastle. The primitive is never implemented by
+// hand, which is not a style preference: a hand-rolled KDF is the single
+// worst thing in this server to get subtly wrong, and the mistake is
+// invisible until someone has the database.
 
 /**
  * An encoded Argon2id hash, in the standard PHC string format.
@@ -24,8 +24,8 @@ import java.util.concurrent.Semaphore
  *
  * The parameters travel WITH the hash, so raising them later does
  * not invalidate existing passwords: an old hash still verifies
- * against its own cost, and §3.105's upgrade path re-hashes it on
- * the next successful login.
+ * against its own cost, and is hashed again at today's cost on the next
+ * successful login.
  */
 object PasswordHasher {
     /**
@@ -43,10 +43,8 @@ object PasswordHasher {
      * checked 2026-12-07). ~100 ms is slow enough to make offline cracking
      * expensive and fast enough that a login does not feel stalled.
      *
-     * The Unraid host is slower than this machine, so the real cost
-     * there is higher — which is the safe direction. §3.13 asks for
-     * benchmarking on the deployment hardware; that measurement
-     * belongs in the Phase 3 gate, and raising these numbers later
+     * The Unraid host is slower than this machine, so the real cost there
+     * is higher — which is the safe direction. Raising these numbers later
      * costs nothing because the parameters are encoded per hash.
      */
     private const val MEMORY_KIB = 65_536
@@ -92,9 +90,9 @@ object PasswordHasher {
     /**
      * Why a password is unacceptable, or null when it is fine.
      *
-     * §3.15 forbids composition rules — "must contain uppercase" and
-     * friends push people toward `Password1!` and away from length,
-     * which is the only property that reliably helps.
+     * No composition rules — "must contain uppercase" and friends push
+     * people toward `Password1!` and away from length, which is the only
+     * property that reliably helps.
      */
     fun rejectionReason(password: String): String? =
         when {
@@ -110,9 +108,9 @@ object PasswordHasher {
                 "A password can't be only spaces."
             }
 
-            // An unbounded password is a denial-of-service vector:
-            // Argon2 cost grows with input, and §3.15 asks for at least
-            // 128 accepted. 1024 is well past any real passphrase.
+            // An unbounded password is a denial-of-service vector: Argon2
+            // cost grows with input, and at least 128 characters must be
+            // accepted. 1024 is well past any real passphrase.
             password.length > MAX_PASSWORD_LENGTH -> {
                 "A password may be at most $MAX_PASSWORD_LENGTH characters."
             }

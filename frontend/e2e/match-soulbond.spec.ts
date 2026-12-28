@@ -1,4 +1,4 @@
-// Soulbond pair marks, in a real game -- spec 0111, AGENTS TEST-012.
+// Soulbond pair marks, in a real game (AGENTS TEST-012).
 //
 // Dealt: the host (Alice) holds Plains, Islands, Elder Cathar and
 // Tandem Lookout; the guest (Bob) only lands.
@@ -85,7 +85,7 @@ const seenOn = (page: Page) =>
 /**
  * The pair's marks have landed and nothing on the two cards is moving: no
  * animation or transition of the two cards or their squares still running
- * (a new mark grows in its square, spec 0254 item 7; a state, polled).
+ * (a new mark grows in its square; a state, polled).
  */
 const settled = (page: Page) =>
   page.evaluate(() => {

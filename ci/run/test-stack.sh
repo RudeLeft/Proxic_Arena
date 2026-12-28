@@ -78,8 +78,7 @@ sh ci/run/retry.sh docker compose -p "$project" -f docker-compose.yml -f docker-
 compose up -d --force-recreate arena-server
 compose up -d
 
-# Ready from inside the box: the health check does not exist from outside it (owner
-# 2026-10-24). Five minutes at most.
+# Ready from inside the box: the health check does not exist from outside it. Five minutes at most.
 ready() { compose exec -T arena-server wget -qO- http://127.0.0.1:8080/api/health/ready > /dev/null 2>&1; }
 for _ in $(seq 1 150); do ready && break; sleep 2; done
 ready || { echo "test stack $which did not become ready in 5 minutes" >&2; compose logs --tail 80 arena-server >&2; exit 1; }

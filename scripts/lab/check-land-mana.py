@@ -11,7 +11,7 @@
               now, not from their names
 
 Each scenario that never reaches its moment is played once more, on a
-fresh shuffle (two games in all since spec 0248); a wrong answer is final.
+fresh shuffle (two games in all); a wrong answer is final.
 Exit 0 when every scenario held, 1 when one did not or never reached its
 moment.
 """

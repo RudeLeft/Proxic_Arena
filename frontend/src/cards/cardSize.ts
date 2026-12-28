@@ -7,7 +7,7 @@ export const MOST = 8;
 export const FEWEST = 2;
 export const USUAL = 5;
 
-/** Between two cards, and at the column's sides (Canvas 77 q2 A). */
+/** Between two cards, and at the column's sides. */
 const GAP = 16;
 const SIDE = 22;
 /** The space under a card for its name, and above the first row. */

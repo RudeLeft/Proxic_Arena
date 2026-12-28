@@ -5,12 +5,11 @@ package net.barnflix.proxic.discord
 // The owner's Discord server is reached by a bot. Its key and the server's
 // ID (and optionally the invite link that brings a player into the server
 // the first time) are the owner's to paste into Admin's Discord box
-// (DiscordSettings); the key is never handled by anybody
-// else. The settings file's PROXIC_DISCORD_BOT_TOKEN,
-// PROXIC_DISCORD_SERVER_ID and PROXIC_DISCORD_INVITE_URL are only the
-// fallback while the box has never been saved. Spec 0156 adds the app's
-// Client Secret, from the box only. With the key or the server ID missing,
-// nothing here runs and no button shows.
+// (DiscordSettings); the key is never handled by anybody else. The settings
+// file's PROXIC_DISCORD_BOT_TOKEN, PROXIC_DISCORD_SERVER_ID and
+// PROXIC_DISCORD_INVITE_URL are only the fallback while the box has never
+// been saved. The app's Client Secret comes from the box only. With the key
+// or the server ID missing, nothing here runs and no button shows.
 //
 // PROXIC_TEST_DISCORD_URL is a TEST ONLY switch, like PROXIC_TEST_DEALS: it
 // points every call (the API, the live connection, the pictures) at a

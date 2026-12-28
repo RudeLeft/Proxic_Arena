@@ -29,7 +29,7 @@ says otherwise. Every trace line carries `t`, when the Lab read or sent it
   let-it-all-resolve  the same upkeep with a Lightning Bolt in
              Alice's hand and her Mountains up: she is asked about each trigger
              (the page's "Let it all resolve" answers each of those questions
-             with a pass: spec 0043), and none of them rests
+             with a pass), and none of them rests
   no-stack   Forests only; Alice plays her lands and taps a Forest
              for mana at priority: no rest anywhere (neither uses the stack)
   victim-held  the victim-unanswered game, paused

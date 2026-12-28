@@ -1,15 +1,14 @@
 """Panglacial Wurm: an action taken INSIDE another interaction.
 
-PHASE_06 §6.63, acceptance P6-AE. Required evidence: a run and a
-protocol trace.
+Checked on a real run and its protocol trace.
 
     python -I scripts/lab/check-panglacial-wurm.py <worker.jar> <res-root> [trace.jsonl]
 
 "While you're searching your library, you may cast Panglacial Wurm
 from your library." The cast happens in the middle of a search:
 Forge is resolving Evolving Wilds, has the library open, and
-offers the Wurm before the player picks the land. P6-AE asks that
-the protocol carry that legal action without flattening it away --
+offers the Wurm before the player picks the land. The protocol
+must carry that legal action without flattening it away --
 no "finish the search first", no skipping the offer because a
 selection is already in progress.
 
@@ -24,7 +23,7 @@ What is checked, all off the protocol:
   the result     the Wurm reaches the battlefield (a Forest is picked
                  when the search resumes; where it lands is not checked)
 
-A FOCUSED DECK (§6.6 Layer B): Forests, Evolving Wilds and Wurms.
+A FOCUSED DECK: Forests, Evolving Wilds and Wurms.
 Both players lay Forests and do nothing else until they hold seven
 untapped Forests and an Evolving Wilds; then they crack the Wilds.
 Nobody attacks. The Wurm is never cast from the hand.

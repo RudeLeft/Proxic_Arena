@@ -220,7 +220,8 @@ export function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode }
     pt,
     art: lead.art ? k.artUrl(lead.art) : null,
     crop: lead.crop ? k.artUrl(lead.crop) : null,
-    // The owner's choice (replacing Decision 95 S4 A on the table): no picture: its name on its colour, never its small words (the close-up has them).
+    // The owner's choice: no picture on the table: its name on its colour, never its small words
+    // (the close-up has them).
     ...(!lead.art && !lead.crop ? { hue: hueOf(lead.manaCost) } : {}),
     ...(lead.flipped ? { flipped: true } : {}),
     faceDown: lead.faceDown,
@@ -256,7 +257,7 @@ export function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode }
         )}
         <Flight flies={flies(lead)} className={flyClass} style={motionDelay(lead.id)}>
           {/* The owner's choice: targeted: the pointer, an outline round it.
-              Spec 0212 (Decision 86 F-B): inside it, under its name bar. */}
+              Inside it, under its name bar. */}
           <TablePointer
             card={lead.id}
             targeted={k.act.targeted}
@@ -336,10 +337,10 @@ export function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode }
                 pointer: k.act.targeted ? { share: k.act.share !== undefined } : undefined,
               }}
             />
-            {/* (Decision 51 D8a) attacking or blocking as a state
+            {/* Attacking or blocking as a state
               sigil in the middle strip: no word is written across the card.
-              Tapped is the corner's tap mark since spec 0211. */}
-            {/* (fix 1) drawn only with a sigil to show; the
+              Tapped is the corner's tap mark. */}
+            {/* Drawn only with a sigil to show; the
               update that brings the first one mounts it. */}
             {strip.length > 0 && <StateStrip marks={strip} h={sigilH(k.drawnH)} shown={k.shown} />}
             {shownCount > 1 && <span className="bf-pile">×{shownCount}</span>}
@@ -394,11 +395,10 @@ export function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode }
             />
           )}
           {/* The owner's choice: chosen: the gold gem with its number,
-            beside the card on its top left, as the pay sign is. Spec 0176: a
+            beside the card on its top left, as the pay sign is. A
             pile with several selected to attack keeps its "✓ 2" seal instead. */}
           {k.act.gem !== undefined && !(k.act.marks > 0 && count > 1) && <PickGem n={k.act.gem} />}
-          {/* Chosen with no number (Phase 9
-            Amendment 17's "Target"): the gold gem with a tick, never a word. */}
+          {/* Chosen with no number: the gold gem with a tick, never a word. */}
           {k.act.chosen && k.act.gem === undefined && <PickGem />}
           {/* The seal hangs over the card's corner, so
             it sits beside the card, which clips what crosses its edge. */}

@@ -5,9 +5,9 @@ package net.barnflix.proxic.match.worker
 /**
  * How a game finished
  *
- * FORGE's answer, carried verbatim. Arena never derives a winner
- * from life totals, a dropped connection or a worker exiting:
- * §6.149 lists those exact temptations and forbids all of them.
+ * FORGE's answer, carried verbatim. Arena never derives a winner from life
+ * totals, a dropped connection or a worker exiting; none of those says who
+ * won.
  *
  * The winner is a SEAT. Forge names the winning player, and a
  * display name is not an identity: it can change.

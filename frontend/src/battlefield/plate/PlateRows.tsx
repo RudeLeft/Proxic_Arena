@@ -105,8 +105,8 @@ export function MarkTile({
 }
 
 /**
- * A row's number. A whole number steps to its new value point by point (spec
- * 0086's 90 ms a point), with a +N or -N rising off it; "60%", "+1" and a
+ * A row's number. A whole number steps to its new value point by point (90 ms a point), with a +N
+ * or -N rising off it; "60%", "+1" and a
  * number the life clocks already step ([clocked]) are simply drawn.
  */
 function MarkNumber({ mark, side }: { mark: PlateMark; side: PlateSide }) {

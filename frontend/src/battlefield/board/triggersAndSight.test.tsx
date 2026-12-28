@@ -660,7 +660,7 @@ describe("reports gather in one window", () => {
   it("one column: the newest in full at the top, the older ones as one-line rows under it (WHO · CARD, the sentence)", () => {
     const c = render(tray(window_)).container;
     expect(c.querySelectorAll(".gs-reveal")).toHaveLength(1);
-    // The column (canvas 9 v3); spec 0191 (the owner's choice: Canvas 19 B): 440 at 1080.
+    // The column is 440 wide at 1080 (the owner's choice).
     expect(c.querySelector<HTMLElement>(".gs-reveal")!.style.width).toBe("440px");
     const rows = [...c.querySelectorAll<HTMLElement>(".gs-report-row")];
     // Newest first, under the open one.
@@ -762,7 +762,7 @@ describe("the top card's place and its rise and show", () => {
 // --- targeted wears the pointer (was the sight corners) -------------------------------------------------------
 
 // The owner's choice: the corners became the pointer above the card.
-describe("targeted: the pointer (0190, was four still corners); pickable: the breath", () => {
+describe("targeted: the pointer; pickable: the breath", () => {
   let entered = 0;
   const bear = (id: string, name = "Grizzly Bears"): BoardCard => ({
     id,
@@ -831,11 +831,11 @@ describe("targeted: the pointer (0190, was four still corners); pickable: the br
     expect(other.closest(".bf-slot")!.querySelector("[data-pointer]")).toBeNull();
   });
 
-  it("the pointer is no script animation (its bob is CSS, spec 0190), and is drawn with reduce motion too", () => {
+  it("the pointer is no script animation (its bob is CSS), and is drawn with reduce motion too", () => {
     const c = render(board()).container;
     const pointer = c.querySelector<HTMLElement>("[data-pointer]")!;
     expect(calls.some((a) => pointer.contains(a.element))).toBe(false);
-    // Canvas 18 D's numbers on its 128-high card: a 22 x 14 arrow, 10 px above it.
+    // The drawing's numbers on its 128-high card: a 22 x 14 arrow, 10 px above it.
     expect(POINTER_W).toBeCloseTo(22 / 128, 5);
     expect(POINTER_H).toBeCloseTo(14 / 128, 5);
     expect(POINTER_GAP).toBeCloseTo(10 / 128, 5);

@@ -25,7 +25,7 @@ export function playShuffles(update: TableUpdate, { hold }: { hold: number }) {
   // tutor, Rampant Growth): the same riffle on that player's library
   // pile, for both seats; once the card that came out of it has landed.
   // On the pile at the top of the screen the backs fan downward, so they
-  // stay on screen. A card shuffled in already riffles it (A-14, above).
+  // stay on screen. A card shuffled in already riffles it (above).
   if (moments && moments.shuffles.length > 0 && shuffledKey.current !== moments.key) {
     shuffledKey.current = moments.key;
     for (const side of moments.shuffles) {

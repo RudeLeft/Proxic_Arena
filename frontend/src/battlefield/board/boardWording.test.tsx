@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 
-// (the game screen's half) the board, the plates, the
-// close-ups and the trays, in plain words. One
-// exact-string assertion per row id (docs/features/wording/0113-wording-table.md);
+// The board, the plates, the close-ups and the trays, in plain words. One
+// exact-string assertion for each row of wording (its W1 id).
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -175,7 +174,7 @@ describe("mana said in words", () => {
     ]);
   });
 
-  it("W1-277, W1-278, W1-279: what a land makes", () => {
+  it("what a land makes", () => {
     expect(makesWords(["G", "U"])).toBe("green or blue mana");
     const land = permanent({
       name: "Yavimaya Coast",
@@ -199,7 +198,7 @@ describe("mana said in words", () => {
     ]);
   });
 
-  it("W1-280: floating mana", () => {
+  it("floating mana", () => {
     const c = render(<TestPlate player={plainPlayer({ manaPool: { R: 2, G: 1 } })} />).container;
     expect([...c.querySelectorAll(".gs-mana-n")].map((m) => m.textContent)).toEqual(["2", "1"]);
   });
@@ -208,8 +207,8 @@ describe("mana said in words", () => {
 // --- The board ---------------------------------------------------------------------------
 
 describe("the board's words", () => {
-  // (Decision 51 D8a) the tags are state sigils now; their words are the notes.
-  it("W1-099: the state tags are sigils whose notes are words, not code-like capitals", () => {
+  // The state tags are sigils; their words are the notes.
+  it("the state tags are sigils whose notes are words, not code-like capitals", () => {
     const c = render(
       <Board
         battlefield={[
@@ -229,14 +228,14 @@ describe("the board's words", () => {
     expect(tags).toContain("Tapped");
   });
 
-  it("W1-282, W1-283: counters as players say them, counted in words", () => {
+  it("counters as players say them, counted in words", () => {
     expect(counterName("FIRST_STRIKE")).toBe("first strike");
     expect(counterName("LORE")).toBe("lore");
     expect(counterWords({ counters: [{ name: "P1P1", count: 1 }] })).toEqual(["a +1/+1 counter"]);
     expect(counterWords({ counters: [{ name: "LORE", count: 3 }] })).toEqual(["3 lore counters"]);
   });
 
-  it("W1-286: regeneration shields counted, not '×2'", () => {
+  it("regeneration shields counted, not '×2'", () => {
     const c = render(
       <Board
         battlefield={[permanent({ id: "card:930", shields: 2 })]}
@@ -251,12 +250,12 @@ describe("the board's words", () => {
     );
   });
 
-  it("W1-104 and W1-107: the extra costs", () => {
+  it("the extra costs", () => {
     expect(extraWords(["kicked"], 3)).toEqual(["Kicked 3 times"]);
     expect(extraWords(["kicked"], 2)).toEqual(["Kicked twice"]);
   });
 
-  it("W1-105: the fan's last card says Open pile, no count", () => {
+  it("the fan's last card says Open pile, no count", () => {
     const c = render(
       <FanMoreView
         more={{ side: "viewer", count: 3, names: ["A", "B", "C"], zone: "graveyard", box }}
@@ -269,7 +268,7 @@ describe("the board's words", () => {
 // --- Close-ups, the ability menu, trays --------------------------------------------------
 
 describe("close-ups and trays", () => {
-  it("W1-097 and W1-098: ability lines without dashes or ' · '", () => {
+  it("ability lines without dashes or ' · '", () => {
     expect(
       abilityParts(
         "Forgotten Cave — {R}, Discard Forgotten Cave — Cycling ({R}, Discard this card: Draw a card.)",
@@ -281,7 +280,7 @@ describe("close-ups and trays", () => {
     );
   });
 
-  it("W1-106: the P/T line with damage", () => {
+  it("the P/T line with damage", () => {
     const bears = snapCard({ id: "card:5", power: 3, toughness: 3, damage: 2 });
     const c = render(
       <Inspect
@@ -303,7 +302,7 @@ describe("close-ups and trays", () => {
     ]);
   });
 
-  it("W1-107, W1-108, W1-109: the stack close-up's facts", () => {
+  it("the stack close-up's facts", () => {
     const entry = (id: string, over: Record<string, unknown> = {}) => ({
       id,
       name: "Boggart Shenanigans' trigger",
@@ -344,7 +343,7 @@ describe("close-ups and trays", () => {
     expect(facts("stack:1")["Cast"]).toBe("Kicked 3 times");
   });
 
-  it("W1-110, W1-111, W1-288: the zone tray's title and count", () => {
+  it("the zone tray's title and count", () => {
     const pile = [1, 2, 3].map((n) => snapCard({ id: `card:6${n}`, seat: 2, name: `Card ${n}` }));
     const open = (b: Snapshot, zone: "graveyard" | "hand") =>
       render(
@@ -372,7 +371,7 @@ describe("close-ups and trays", () => {
     expect(unnamed.querySelector(".gs-viewer-title")!.textContent).toBe("Their Graveyard");
   });
 
-  it("W1-112: counter notes in the tray use the players' name, in words", () => {
+  it("counter notes in the tray use the players' name, in words", () => {
     const card = snapCard({
       counters: [
         { name: "P1P1", count: 1 },
@@ -396,13 +395,13 @@ describe("the plate's marks", () => {
     fireEvent.click(c.querySelector(".gs-mark")!);
     return c.querySelector(".gs-status-list")!;
   };
-  it("W1-119: a counter with no picture of its own", () => {
+  it("a counter with no picture of its own", () => {
     expect(listOf({ counters: [{ name: "ACORN_STASH", count: 2 }] }).textContent).toContain(
       "2 acorn stash counters",
     );
   });
 
-  it("W1-118, W1-121 to W1-123: the Ring and the monarch, said, and the list's title", () => {
+  it("the Ring and the monarch, said, and the list's title", () => {
     const list = listOf(
       { designations: ["monarch"], ringTempted: 3, command: ["The Ring"] },
       "opponent",
@@ -414,7 +413,7 @@ describe("the plate's marks", () => {
     );
   });
 
-  it("W1-117, W1-305: this turn, said and titled", () => {
+  it("this turn, said and titled", () => {
     const counts = thisTurn({ spells: 2, lifeGained: 3 });
     const c = render(<ThisTurnButton counts={counts} name="Bob" side="opponent" />).container;
     fireEvent.click(c.querySelector(".gs-thisturn")!);
@@ -435,7 +434,7 @@ describe("the plate's marks", () => {
 // --- The act button, the plates and the turn ladder ---------------------------------------
 
 describe("the act button's words", () => {
-  it("W1-040 and W1-292: your own spell's countdown", () => {
+  it("your own spell's countdown", () => {
     expect(resolveWords("Lightning Bolt", 3)).toEqual({
       word: "Resolves in 3",
       sub: "Click to resolve now",
@@ -443,7 +442,7 @@ describe("the act button's words", () => {
     });
   });
 
-  it("W1-042: some selected, not yet pointed", () => {
+  it("some selected, not yet pointed", () => {
     expect(markedWords(2, "declareAttackers")).toEqual({
       word: "2 chosen",
       sub: "Choose what to attack",
@@ -451,7 +450,7 @@ describe("the act button's words", () => {
     });
   });
 
-  it("W1-043, W1-044: attacking and blocking with some", () => {
+  it("attacking and blocking with some", () => {
     const b = snap({
       battlefield: [
         snapCard({ id: "card:1", attacking: true, power: 3 }),
@@ -472,11 +471,11 @@ describe("the act button's words", () => {
     expect(combatWords("declareBlockers", blocks, 1).word).toBe("Block with 2");
   });
 
-  it("W1-045: the all-attack button", () => {
+  it("the all-attack button", () => {
     expect(ATTACK_ALL_WORDS).toBe("Attack with everything");
   });
 
-  it("W1-113, W1-114: the library warning", () => {
+  it("the library warning", () => {
     expect(libraryWords(0, null)).toBe("Empty: you lose if you have to draw");
     expect(libraryWords(0, "Bob")).toBe("Empty: Bob loses if they have to draw");
     expect(libraryWords(3, null)).toBe(
@@ -537,7 +536,7 @@ function send(state: Record<string, unknown>) {
 }
 
 describe("the game screen's own words", () => {
-  it("W1-307, W1-287, W1-351, W1-116: plates, piles and the ladder", () => {
+  it("plates, piles and the ladder", () => {
     render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     send({ gameEpoch: 2 });
     const bob = document.querySelector<HTMLElement>('.gs-seat[data-seat="2"]')!;
@@ -562,7 +561,7 @@ describe("the game screen's own words", () => {
     expect(document.querySelector(".gs-game")!.textContent).toBe("Game 2");
   });
 
-  it("W1-291: who is watching, in words", () => {
+  it("who is watching, in words", () => {
     render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     send({});
     act(() =>
@@ -578,7 +577,7 @@ describe("the game screen's own words", () => {
     ).toEqual(["Ann", "Cal"]);
   });
 
-  it("W1-353, W1-289: a spectator's side and turn with no name to give", () => {
+  it("a spectator's side and turn with no name to give", () => {
     render(<GameScreen match={match} me="u-9" watching onLeave={() => {}} />);
     send({ spectator: true, seat: 3, viewFrom: 3, activeSeat: 4 });
     expect(document.querySelector(".gs-switch-sides")!.textContent).toBe(

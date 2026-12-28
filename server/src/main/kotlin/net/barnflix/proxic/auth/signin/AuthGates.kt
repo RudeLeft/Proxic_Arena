@@ -105,8 +105,8 @@ suspend fun ApplicationCall.requireAuth(sessions: Sessions): Principal? {
  * known and signing in again will not help. 401 for nobody, because
  * signing in might.
  *
- * PHASE_07 §7.67's Admin API is built on this: every /api/admin route
- * calls it (see docs/architecture/AUTHORIZATION.md).
+ * The Admin API is built on this: every /api/admin route calls it (see
+ * docs/architecture/AUTHORIZATION.md).
  */
 suspend fun ApplicationCall.requireAdmin(sessions: Sessions): Principal? {
     val principal = requireAuth(sessions) ?: return null

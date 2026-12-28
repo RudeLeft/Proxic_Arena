@@ -1,7 +1,7 @@
 // A synthetic battlefield for development and measurement —
-// BATTLEFIELD_RENDERING.md §6 ("a dev route that generates a synthetic
-// board: ?permanents=N&faces=M&seed=S"). Seeded, so a board is the same
-// every time it is asked for; nothing here is a game, and nothing reaches
+// docs/architecture/BATTLEFIELD_RENDERING.md ("a dev route that generates a
+// synthetic board: ?permanents=N&faces=M&seed=S"). Seeded, so a board is the
+// same every time it is asked for; nothing here is a game, and nothing reaches
 // the server.
 
 import type { FanCard } from "../board/pileFan";
@@ -197,9 +197,9 @@ export function syntheticBoard(permanents: number, faces: number, seed: number):
       };
       if (card.attacking) card.tapped = true;
       // Every fifth creature wears one of the new squares in
-      // turn (indestructible, a regeneration shield, phased out; spec 0085's
-      // three after them, MARKS), so the
-      // e2e sweep measures them; no draw from rnd(), so boards stay as they were.
+      // turn (indestructible, a regeneration shield, phased out; three more after
+      // them, MARKS), so the e2e sweep measures them; no draw from rnd(), so
+      // boards stay as they were.
       const mark = creatureNo++ % 5 === 4 ? MARKS[markNo++ % MARKS.length]! : null;
       if (mark) card = { ...card, ...mark };
     } else if (roll < 0.95) {
@@ -267,13 +267,12 @@ interface SyntheticChange {
 const CHANGES = ["tap", "dies", "resolves", "land", "bounce", "attack", "draw", "untap"] as const;
 
 /**
- * The board after `n` seeded changes (BATTLEFIELD_RENDERING.md §7 step 4:
- * something to watch move). Each change is one kind of thing a real game
- * does to the board, in turn: a land taps, a creature dies (its Auras and
- * Equipment go with it), a creature spell resolves, a land is played from
- * the hand, a creature is returned to its owner's hand, creatures attack,
- * a card is drawn, a land untaps. Deterministic for (board, n, seed),
- * so a test can compute the board it should see.
+ * The board after `n` seeded changes (something to watch move). Each change is
+ * one kind of thing a real game does to the board, in turn: a land taps, a
+ * creature dies (its Auras and Equipment go with it), a creature spell
+ * resolves, a land is played from the hand, a creature is returned to its
+ * owner's hand, creatures attack, a card is drawn, a land untaps. Deterministic
+ * for (board, n, seed), so a test can compute the board it should see.
  */
 export function applyChanges(start: SyntheticBoard, n: number, seed: number): SyntheticChange {
   const rnd = random(seed * 7919 + 17);
@@ -435,7 +434,7 @@ export function applyChanges(start: SyntheticBoard, n: number, seed: number): Sy
 // --- the combat script ---------------------------------------------
 
 /** What the board is told about besides the cards: combat, the stack, an
- * attachment being chosen, and damage just dealt (§7.61 B2-B4, B13). */
+ * attachment being chosen, and damage just dealt. */
 interface SyntheticScene extends SyntheticChange {
   combat: CombatView | null;
   stack: StackView[];
@@ -494,9 +493,9 @@ const SCRIPT_STEPS = [
 export const COMBAT_SCRIPT_LENGTH = SCRIPT_STEPS.length;
 
 /**
- * A short, fixed game to watch every line and effect in turn (PHASE 7
- * AMENDMENTS 4 and 7), one step per "Next change". Its names are the
- * owner's examples. A step past the end stays on the last.
+ * A short, fixed game to watch every line and effect in turn, one step per
+ * "Next change". Its names are the owner's examples. A step past the end stays
+ * on the last.
  */
 export function combatScript(n: number): SyntheticScene {
   const you = 1;

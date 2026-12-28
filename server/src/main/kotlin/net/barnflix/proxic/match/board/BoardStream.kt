@@ -18,32 +18,32 @@ import net.barnflix.proxic.start.ServerConfig
 
 // History sent once; only what changed. One per connection.
 //
-//D3: the stream remembers the history lists the page holds and trims each
+// The stream remembers the history lists the page holds and trims each
 // board's to what the page lacks (BoardHistory.kt).
 //
-//D4: it also remembers the BASE, the last whole board this connection was
-// sent (after pictures, MatchArt.annotate, and after the whole play log a
-// first board carries; before D3's trimming), and sends the next board as a
+// It also remembers the BASE, the last whole board this connection was sent
+// (after pictures, MatchArt.annotate, and after the whole play log a first
+// board carries; before that trimming), and sends the next board as a
 // MATCH_DELTA from it (BoardDelta.kt): {gameEpoch, from, to, set, unset,
-// lists} plus D3's history fields. The page rebuilds the whole board from its
+// lists} plus the history fields. The page rebuilds the whole board from its
 // own base (frontend delta.ts, state.ts) before anything reads it.
 //
-//A whole MATCH_SNAPSHOT goes instead when:
+// A whole MATCH_SNAPSHOT goes instead when:
 // - the connection has no base: its first board (join, reconnect, reload,
-//  second tab, a spectator arriving);
-//    - the game changed (`gameEpoch`, Karn's restart), or a new turn began
-//  (`turn`): owner decision 1's once-per-turn checkpoint. Both forget the
-//    history held too, so its lists come whole and the page relies on
-//    nothing it held;
+//   second tab, a spectator arriving);
+// - the game changed (`gameEpoch`, Karn's restart), or a new turn began
+//   (`turn`): a checkpoint once per turn (the owner's choice). Both forget
+//   the history held too, so its lists come whole and the page relies on
+//   nothing it held;
 //    - the page asked (MATCH_RESYNC, [resend]);
 //  - the delta would be no shorter than the board ("size");
-//  - deltas are off: the server's switch, the page did not ask (`?deltas=1`)
-//  or a spectator while spectator deltas are off ("off": P11-D3's board,
-//    exactly as before).
-//    A board older than the newest sent goes whole and changes no memory (D3's
-// rule: the page drops it, keeping its play log lines).
+// - deltas are off: the server's switch, the page did not ask (`?deltas=1`)
+//   or a spectator while spectator deltas are off ("off": the board with its
+//   history trimmed, nothing more).
+// A board older than the newest sent goes whole and changes no memory (the
+// page drops it, keeping its play log lines).
 //
-//Hidden information: the base is THIS connection's own last board,
+// Hidden information: the base is THIS connection's own last board,
 // so a seat's deltas are made from that seat's stripped boards (HiddenIds)
 // and a spectator's from public views only; nothing else is an input.
 // Board and memory move together under one lock, so a joining connection's
@@ -87,7 +87,7 @@ internal class BoardStream(
      * Send [message] (a MATCH_SNAPSHOT) on [outgoing]: its board trimmed to
      * what this page lacks, or as a delta from the board this connection was
      * last sent. The envelope's messageId is kept either way: one message,
-     * one id, whatever each connection is sent (D0's timeline joins on it).
+     * one id, whatever each connection is sent (MatchTiming's timeline joins on it).
      * [memo] shares a diff between connections with the same base.
      */
     suspend fun send(
@@ -136,7 +136,7 @@ internal class BoardStream(
     /** The base's game and revision, for the resync's log line. */
     fun sent(): String = base?.let { "${it["gameEpoch"]}/${it["stateRevision"]}" } ?: "none"
 
-    /** The board P11-D3 sends for [state] (deltas off), the memory moved on: for tests. */
+    /** The board sent for [state] with deltas off, the memory moved on: for tests. */
     fun next(state: JsonObject): JsonObject = step(state, DiffMemo()).body
 
     /** What goes out for [state], the memory moved on: the step [send] makes, apart for tests. */
@@ -264,10 +264,10 @@ internal class DiffMemo {
 }
 
 /**
- * One message to one connection: a MATCH_SNAPSHOT through the
- * connection's [BoardStream] (trimmed to what the page lacks, or, P11-D4, a
- * delta; the messageId unchanged), anything else as [text]. Called
- * as the message leaves the connection's queue ([Connection.offer] queues it).
+ * One message to one connection: a MATCH_SNAPSHOT through the connection's
+ * [BoardStream] (trimmed to what the page lacks, or a delta; the messageId
+ * unchanged), anything else as [text]. Called as the message leaves the
+ * connection's queue ([Connection.offer] queues it).
  */
 internal suspend fun Connection.deliver(
     message: JsonObject,
@@ -284,7 +284,7 @@ internal suspend fun Connection.deliver(
 /**
  * The switches. [players] (PROXIC_MATCH_DELTAS, default on): a
  * player's page that asks for deltas gets them. [spectators]
- * (PROXIC_SPECTATOR_DELTAS, default on since spec 0246): a spectator's the same.
+ * (PROXIC_SPECTATOR_DELTAS, default on): a spectator's the same.
  * [check] (TEST ONLY, PROXIC_TEST_DELTA_CHECK): every delta carries the
  * whole board as well, for the page to compare (never in production).
  */
@@ -293,9 +293,9 @@ data class DeltaSettings(
     val spectators: Boolean = true,
     val check: Boolean = false,
     /**
-     * (PROXIC_SPECTATOR_CATCHUP, default OFF until owner
-     * decision 2 turns it on) a spectator's page that comes back is caught
-     * up from the public view's kept boards, as a player's is.
+     * (PROXIC_SPECTATOR_CATCHUP, default OFF until the owner turns it on) a
+     * spectator's page that comes back is caught up from the public view's
+     * kept boards, as a player's is.
      */
     val spectatorCatchup: Boolean = false,
 ) {

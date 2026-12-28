@@ -275,7 +275,7 @@ describe("back to a hand, onto or into a library", () => {
   });
 });
 
-// 2026-11-08 -- the game sends no id for a card now in a zone hidden from the
+// The game sends no id for a card now in a zone hidden from the
 // viewer (Krark, the Thumbless returning Alice's Lightning Bolt to her hand).
 // The page pairs the move with the card gone from the board it drew, so the
 // glide is the same as when the id came with it.

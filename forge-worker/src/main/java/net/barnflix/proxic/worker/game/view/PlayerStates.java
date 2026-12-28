@@ -37,7 +37,7 @@ import java.util.Map;
  * Angel's Grace).</li>
  * <li>{@code lifeCantChange} -- a {@code CantChangeLife} static applies to
  * this player (Teferi's Protection, Platinum Emperion).</li>
- * <li>Spec 0213 (the owner's choice): {@code speed} with its number
+ * <li>{@code speed} with its number
  * {@code n} (Forge's {@code Player#getSpeed}, 1 to 4, once a player has
  * speed); {@code extraLand}, the extra lands {@code n} this player may play
  * each turn ({@code Player#getMaxLandPlays} past one, or {@code any} for no
@@ -46,7 +46,7 @@ import java.util.Map;
  * Grove); {@code noMaxHand}, no maximum hand size
  * ({@code Player#isUnlimitedHandSize}), its card the effect that sets it
  * (Reliquary Tower).</li>
- * <li>Spec 0252: the rules on a player in {@link PlayerRules}.</li>
+ * <li>The rules on a player in {@link PlayerRules}.</li>
  * </ul>
  *
  * Each entry: {@code {kind, what?, from?, how?, until?, n?, says?}}. {@code from} is the

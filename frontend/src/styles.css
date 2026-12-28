@@ -1,16 +1,16 @@
 /* What every page stands on: the colour list, the faces, and the plain look of page elements. */
 
 /* The owner's choice: the one colour list on every page, so the page
-   buttons wear the game's gold by the game's own names; since spec 0260 part 2c a
-   sheet written from colours.ts, so the first paint has it before any script runs. */
+   buttons wear the game's gold by the game's own names; a sheet
+   written from colours.ts, so the first paint has it before any script runs. */
 @import "./battlefield/look/colours.css";
 
 /* The card-title face: the battlefield's card names and types,
-   the numbers, names and big words of the game screen; and, since spec 0132,
+   the numbers, names and big words of the game screen; and
    the headings and the names of things on every page. One bold face, so
    every weight maps to it rather than a faked one. The owner's
-   full file, not trimmed (spec 0132, assets/fonts/README); never preloaded,
-   and swapped in when it arrives, so it never holds a page back (P11-E14). */
+   full file, not trimmed (assets/fonts/README); never preloaded,
+   and swapped in when it arrives, so it never holds a page back. */
 @font-face {
   font-family: "Proxic Card Title";
   src: url("./assets/fonts/card-title.woff2") format("woff2");
@@ -18,7 +18,7 @@
   font-style: normal;
   font-display: swap;
   /* The font's own numbers (74% and 20%) draw its capitals above a line's
-     middle; the same height moved down a little stands them in it (spec 0288). */
+     middle; the same height moved down a little stands them in it. */
   ascent-override: 80%;
   descent-override: 14%;
 }
@@ -130,7 +130,7 @@
   --text: var(--c-slate-92);
   --muted: var(--c-grey-59);
 
-  /* The type scale (owner 2026-10-26). Every text size in
+  /* The type scale (the owner's choice). Every text size in
      the app is one of these; a unit test (typeScale.test.ts) fails on
      any other. In rem, so a player's own browser text size is followed
      (owner T2): 1rem is 16px by default. Nothing under 12px (T1). */

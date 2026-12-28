@@ -241,7 +241,7 @@ public final class MovesWatch {
             return; // it resolved (or left some other way)
         }
         leftNow.add(new StackLeft.Left(gone.getId(), why, byCard));
-        // Spec 0101, item 2's window -- a countered ABILITY has no card move,
+        // A countered ABILITY has no card move,
         // so no COUNTER report from the moves: told to its controller here.
         if (!gone.isSpell()) {
             ActionReports reports = gameHost.actions();
@@ -276,8 +276,7 @@ public final class MovesWatch {
         Lasting.replaced(current, chosen);
         // Umbra armor: the Aura is destroyed instead of
         // its creature. Told as a survivor only (the page's shield); no
-        // report window (spec 0101's rule for every survive look, owner
-        // 2026-11-18).
+        // report window (the owner's choice for every survive look).
         forge.game.card.Card[] umbra = Survivors.umbraSave(chosen);
         if (umbra != null) {
             survived.add(new Survivors.Survived(umbra[1].getId(), "umbra", umbra[0].getId()));

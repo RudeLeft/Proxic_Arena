@@ -1,7 +1,5 @@
 """Karn Liberated: a game restarted inside the same match.
 
-PHASE_06 §6.69-§6.72, acceptance P6-AD. Required evidence: a run.
-
     python -I scripts/lab/check-karn.py <worker.jar> <res-root> [trace.jsonl]
 
 Karn's -14: "Restart the game, leaving in exile all non-Aura
@@ -19,10 +17,10 @@ to make the old game unreachable on its own. Checked:
   stale ids     the last answer of game 1, sent again, is refused;
                 a game-1 action id sent against a game-2 question is
                 refused -- nothing from before can act on what is now
-  the report    spec 0097, item 4: seat 2 is told "Alice restarted the
+  the report    seat 2 is told "Alice restarted the
                 game. This is game 2." in a report window; seat 1, who
                 restarted it, gets no window; nobody gets a grey notice
-  the book      spec 0102, item 1 (Decided 1): a report game 1 left open
+  the book      a report game 1 left open
                 (Bob's Enlightened Tutor, told to Alice, never closed) is
                 gone at the restart -- no game-2 window holds any report
                 but the restart's, nothing gathered with it
@@ -323,7 +321,7 @@ else:
         problems.append(f"seat 1, who restarted it, got a window: {found['restart_told']}")
     if found.get("restart_notices"):
         problems.append(f"a grey restart notice was still sent: {found['restart_notices']}")
-    # (Decided 1) game 1's open reports are cleared.
+    # Game 1's open reports are cleared.
     if not found["game1_reports"]:
         problems.append("game 1 left no report open (Bob's Tutor), so the clear was not tested")
     if found["game2_others"] or found.get("game2_gathered"):
@@ -337,4 +335,4 @@ if found["stale_answer"] in (None, "ACCEPTED"):
 if found["stale_action"] in (None, "ACCEPTED"):
     problems.append(f"a game-1 action id was accepted for a game-2 question: {found['stale_action']}")
 verdict(found, problems, "Forge restarted the game, game 2 is a new epoch, nothing from game 1 can act in it, "
-      "and game 1's open reports are gone (spec 0102)")
+      "and game 1's open reports are gone")

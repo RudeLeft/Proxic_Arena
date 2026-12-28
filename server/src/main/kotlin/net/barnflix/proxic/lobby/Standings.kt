@@ -17,8 +17,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import javax.sql.DataSource
 
-// The Hall of Champions; since spec 0018 the season's places
-// (the Hall page has the rest).
+// The season's places, for the lobby (the Hall page has the rest).
 //
 // Wins are FORGE's: a finished game (status ENDED) whose recorded result
 // names the player's seat ("winner:seat N ..."). A draw is a game played
@@ -33,8 +32,8 @@ data class PlayerRecord(
 )
 
 /**
- * The season's places for the lobby's rings: 1st to 3rd and Last place
- * (spec 0018 replaced spec 0011's "most wins" with the season rating).
+ * The season's places for the lobby's rings: 1st to 3rd and Last place, by
+ * the season rating.
  */
 data class Standings(
     val podium: List<PlayerRecord>,
@@ -70,7 +69,7 @@ data class GameResult(
 )
 
 /**
- * The season's places, from the Hall ([hall]: kept since P11-E10, read
+ * The season's places, from the Hall ([hall]: kept between reads; read
  * every time when none is given).
  */
 class StandingsSource(

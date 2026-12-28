@@ -42,9 +42,9 @@ import java.util.TreeSet;
 
 /**
  * The owner's choice: the worker's half of Cancel at a spell's first
- * "Choose one": who may cancel, what the question then says
- * , and the check that no card's other half is a modal spell
- * . The game itself: the Lab's check-modes "cancel" scenarios.
+ * "Choose one": who may cancel, what the question then says,
+ * and the check that no card's other half is a modal spell.
+ * The game itself: the Lab's check-modes "cancel" scenarios.
  */
 class CancelFirstChoiceTest {
 
@@ -87,7 +87,7 @@ class CancelFirstChoiceTest {
         List<RegisteredPlayer> seats = List.of(
                 new RegisteredPlayer(new Deck()).setPlayer(new TestSeat("Alice")),
                 new RegisteredPlayer(new Deck()).setPlayer(new TestSeat("Bob")));
-        Match match = new Match(GameHost.matchRules(), seats, "spec 0180");
+        Match match = new Match(GameHost.matchRules(), seats, "test");
         return new Game(seats, GameHost.matchRules(), match);
     }
 

@@ -1,5 +1,5 @@
-// The owner's choice (AGENTS UI-013, Standard 5 items 2 and 4): one card, one journey: no swap, dim, swell, vanish or fade-in, and
-// pointing over the stack fades nothing (Decisions 46 E2 B and 47 E1).
+// The owner's choice (AGENTS UI-013): one card, one journey: no swap, dim, swell,
+// vanish or fade-in, and pointing over the stack fades nothing.
 //
 // Fails the build when a stack card or the casting card fades:
 //
@@ -10,8 +10,8 @@
 //       - transitions `opacity` (or `all`),
 //       - runs an animation whose keyframes change `opacity`, or
 //       - sets an `opacity` under 1 (a dim), written out, as a percentage or
-//         by its name in look-tokens.css (`var(--o-60)`: spec 0238, deep dive
-//         3 B3 -- since spec 0226 that is how a dim is written), or a value
+//         by its name in look-tokens.css (`var(--o-60)`,
+//         which is how a dim is written), or a value
 //         this script cannot work out; or `filter: opacity(...)` under 1;
 //   - in CastingCard.tsx, a Web Animation on the casting card itself
 //     (`el.animate(...)`) with a keyframe at an opacity other than 1 or
@@ -21,8 +21,8 @@
 //     `style`, by `.style.opacity =` or in a Web Animation's keyframes.
 //
 // Allowed, by name (the standard's own exceptions):
-//   - the see-through over a card you can choose (narrowed by
-//     0174 and 0179: never over a stack card): `.gs-cast.gs-cast-see` and the
+//   - the see-through over a card you can choose (never over a
+//     stack card): `.gs-cast.gs-cast-see` and the
 //     `.gs-cast` opacity transition that takes it there;
 //   - the countered card's grey ash (the owner's choice) and the embers, cost
 //     line and turning flash are parts round the card, not the card, and are
@@ -31,14 +31,13 @@
 //   - a stack card whose own flying copy is the one drawn (stackViews.tsx
 //     `hiddenStack`, opacity 0): one card, never two.
 //
-// PENDING lists what the scan found on the tree when it was written
-// , reported to the owner and not yet decided: each is
+// PENDING lists what the scan found on the tree when it was written,
+// reported to the owner and not yet decided: each is
 // printed as a warning, not a failure, and the self-test fails once one no
 // longer exists, so the list only shrinks. A new fade is a failure.
-// Spec 0216 (the owner's choice) emptied
-// it: all six went solid (F1 the stack card slides in, F2 switches at once,
-// F3 and F4 rise solid, F5 and F6 glide to the owner's graveyard or exile
-// tile). The self-test plants each of the six as it was and fails unless it
+// It is empty (the owner's choice): all six it held went solid (F1 the stack
+// card slides in, F2 switches at once, F3 and F4 rise solid, F5 and F6 glide
+// to the owner's graveyard or exile tile). The self-test plants each of the six as it was and fails unless it
 // is caught, so none comes back.
 //
 // Not seen: a Web Animation on an element this script cannot follow back to
@@ -81,9 +80,9 @@ export function opacityOf(value) {
     return m ? Number(m[1]) / (m[2] ? 100 : 1) : null;
 }
 /**
- * Found 2026-12-15, reported, awaiting the owner: "<file> |
- * <selector or marker> | <kind>". Empty since spec 0216 (the owner's choice): it
- * only shrinks, so it stays empty.
+ * Fades reported and awaiting the owner: "<file> | <selector or marker> |
+ * <kind>". The owner has decided them all, and the list only shrinks, so it
+ * stays empty.
  */
 export const PENDING = Object.freeze([]);
 
@@ -477,7 +476,7 @@ function selfTest() {
         1,
         "a flight that ends faded",
     );
-    // The owner's choice: the six fades spec 0209 found, each
+    // The owner's choice: the six fades the first scan found, each
     // planted as it was on the tree: every one is caught again.
     const sixKeyframes = fadingKeyframes([
         "@keyframes bf-stack-in {\n  from {\n    opacity: 0;\n    translate: 24px 0;\n  }\n}\n",
@@ -532,7 +531,7 @@ function selfTest() {
     );
     if (PENDING.length !== 0) {
         console.error(
-            "self-test: PENDING is not empty: the owner decided all six (spec 0216, Decision 91)",
+            "self-test: PENDING is not empty: the owner decided all six",
             PENDING,
         );
         process.exit(1);
@@ -563,7 +562,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         const { faults, pending, stale } = checkRepo();
         for (const f of pending)
             console.warn(
-                `pending (reported, spec 0209): ${f.file}:${f.line}: ${f.why}`,
+                `pending (reported to the owner): ${f.file}:${f.line}: ${f.why}`,
             );
         for (const k of stale)
             console.error(`PENDING entry no longer found (remove it): ${k}`);
@@ -573,7 +572,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         }
         if (faults.length > 0 || stale.length > 0) {
             console.error(
-                `\ncheck-stack-fades: ${faults.length + stale.length} fault(s). A stack card or the casting card never fades: one card, one journey (Standard 5, spec 0209, AGENTS UI-013).`,
+                `\ncheck-stack-fades: ${faults.length + stale.length} fault(s). A stack card or the casting card never fades: one card, one journey (AGENTS UI-013).`,
             );
             process.exit(1);
         }

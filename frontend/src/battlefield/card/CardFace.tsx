@@ -216,8 +216,8 @@ export const CardFace = memo(CardFaceView, sameProps);
 
 /**
  * A stack card's name in its top bar: 5% smaller at a time
- * until it fits, never below 60% (spec 0041's FitName rule), and only then
- * cut with "…" by the bar's own CSS.
+ * until it fits, never below 60% (FitName's rule), and only then cut with "…"
+ * by the bar's own CSS.
  */
 function BarName({ name, stickers }: { name: string; stickers?: readonly string[] | undefined }) {
   const ref = useRef<HTMLSpanElement>(null);

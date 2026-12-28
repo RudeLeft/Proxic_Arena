@@ -124,8 +124,8 @@ export function cancelPreparation(
  *
  * Answers with the ROOM on success, because the room's status
  * changes to READY_FOR_MATCH and that is what the page renders. The
- * setup itself is Phase 6's to launch; a lobby does not need its
- * contents.
+ * setup itself is for the match launch (gameRequests.ts); a lobby does
+ * not need its contents.
  */
 export async function prepareMatch(
   roomId: string,

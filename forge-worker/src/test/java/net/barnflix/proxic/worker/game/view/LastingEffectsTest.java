@@ -19,7 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
- * The owner's choice (Canvas 36 Q4-Q5): must block, perpetual
+ * The owner's choice: must block, perpetual
  * changes, a changed text, speed, extra land plays, no maximum hand size and a
  * skipped step, read from Forge's own state with 2.0.16's cards; the card that
  * did it only when the worker saw it resolve (never guessed); perpetual and

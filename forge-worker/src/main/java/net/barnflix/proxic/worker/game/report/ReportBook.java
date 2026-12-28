@@ -12,8 +12,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * Until 0088 the worker kept one latest report and cleared it when a turn
  * began, so a report made in an end step vanished at the turn line and each
  * new report replaced the last. Now a report stays until its reader closes
- * the window (Q2 A), and a newer one gathers the older ones into the same
- * window (Q3 C): the book keeps every report since each reader last closed
+ * the window, and a newer one gathers the older ones into the same
+ * window: the book keeps every report since each reader last closed
  * theirs. Closing is per reader -- Alice closing her window leaves Bob's as
  * it is -- and up to the newest stamp that reader was shown, so a report
  * made a moment after the click is not lost.

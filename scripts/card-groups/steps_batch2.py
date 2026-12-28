@@ -1,4 +1,4 @@
-"""Phase 12 Gate 9, batch 2's own recipe steps (TGT, CH, TR): scripts/lab/lab_groups.py loads STEPS.
+"""Behaviour groups, batch 2's own recipe steps (TGT, CH, TR): scripts/lab/lab_groups.py loads STEPS.
 
 Each is fn(runner, game, frame, step) -> actionId / None to answer the question, or
 lab_groups.NOT_MINE to leave it to the usual answer; runner.done(step) ends the step.
@@ -26,25 +26,25 @@ The browser half of each is in frontend/e2e/groups-steps-2.ts, by the same name.
         wait until the seat is asked that kind of question (then answered the usual way): the
         moment for a shot of a question the harness answers itself, such as a payment. The label
         is for the page only (a yes/no window found by its button). "about" (Lab):
-        only a question whose subject holds those values ("cancel": "decline"); "contains"
-        : its prompt holds the words (Lab), its window does (page).
+        only a question whose subject holds those values ("cancel": "decline"); "contains":
+        its prompt holds the words (Lab), its window does (page).
     {"custom": "bid", "n": N}
-        spec 0201 -- Pain's Reward's starting bid (announceRequirements as the spell resolves):
+        Pain's Reward's starting bid (announceRequirements as the spell resolves):
         answered N only when it is asked as the bid it is -- mandatory (no Pass) and counting
         "bid"; otherwise left to the usual answer and the step never done (the recipe fails). The
         page reads "Your starting bid", clicks + N times and "Bid N life".
     {"custom": "extra", "n": N}
-        spec 0204 -- an optional extra cost paid N times (Taste of Paradise): answered N only when
+        An optional extra cost paid N times (Taste of Paradise): answered N only when
         it is asked as the extra cost it is -- counting "extra", with its Pass (the cast can still
         be taken back) and the option worded "Pay it once" / "Pay it twice" / ...; otherwise the
         step is never done (the recipe fails). The page reads "Pay the extra cost how many
         times?", opens at 0 with "Cast <card>", clicks + N times and its "Pay it ..." button.
     {"custom": "clash"[, "seat": N]}
-        spec 0204 -- a clash's top or bottom (willPutCardOnTop marked `clash`), answered Top; a
+        A clash's top or bottom (willPutCardOnTop marked `clash`), answered Top; a
         scry of one card is not taken. The page reads "Clash: top or bottom?" and "both players
         saw these cards" (no "Scry", no "only you can see") and clicks Done.
     {"custom": "noHeadings", "kind": "<question kind>", "name": "<card>"}
-        spec 0206 -- a source chooser (Harm's Way) offers real cards only: done at that question
+        A source chooser (Harm's Way) offers real cards only: done at that question
         when no option's label starts "--" (the engine's list headings) and one is the card, the
         question handed on to the next step. With a heading offered, the card is answered (so the
         engine's re-asking never loops) but the step is never done: the recipe fails. The page
@@ -131,7 +131,7 @@ def cast_with(runner, game, frame, step):
 
 
 def name_card(runner, game, frame, step):
-    """Name a card: Forge's names come by search (spec 0196's check-states needle). The
+    """Name a card: Forge's names come by search (as check-states.py's needle game does). The
     search is sent and its answer (DECISION_OPTIONS) read here, the frames between kept in order
     for the game loop: lab_groups.play runs Game.run without an on_options listener."""
     if frame.get("kind") != "chooseCardName" or frame["authorisedSeat"] != step.get("seat", 1):

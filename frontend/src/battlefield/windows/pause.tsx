@@ -1,27 +1,27 @@
-// (P11, the hard pause; owner 2026-11-26; Amendment 1 2026-11-27,
-// withdrawn by Amendment 2) what a page shows while a player's game connection is down.
+// The owner's choice: the hard pause: what a page shows while a player's
+// game connection is down.
 //
-// One standard look for every drop (owner answer 7), whichever seat drops
-// and whatever the game was doing (canvas pause-1119.html "Q1" option B):
+// One standard look for every drop, whichever seat drops
+// and whatever the game was doing:
 //   - the table dims a little (not the rail);
 //   - the act button: a pause sign, "Game paused", "<name> dropped · 0:04"
 //     (the clock counting up; one line each, the window's sentence
 //     its hover note);
 //   - the plate: a sign on the picture, the picture greyed, a pill: "Dropped"
-//     for the first minute, then "Away · N min" (answer 4);
+//     for the first minute, then "Away · N min";
 //   - a window beside the plate: "<name>'s connection dropped", "The game is
-//     paused until <name> is back. ..." (answer 1), Peek and OK; shown for
-//     every drop, replaced by the away window at 10 minutes (answer 2).
+//     paused until <name> is back. ...", Peek and OK; shown for
+//     every drop, replaced by the away window at 10 minutes.
 // The look shows 1.5 s after the pause (a quick refresh shows nothing), or
 // at once when a move is tried meanwhile. When the seat has a connection
 // again: "<name> is back / Catching up, paused" and a green "Catching up";
 // then, as the game goes on, "<name> is back / The game goes on" for 1 s, a
-// green glow and "Back" (Q4 B); a click on the act button then only ends the
-// look (answer 3). A new drop within 10 s of the last shows at once, with no
+// green glow and "Back"; a click on the act button then only ends the
+// look. A new drop within 10 s of the last shows at once, with no
 // "is back" flash meanwhile. Spectators get the act button's words and the
-// plate sign only (answer 6).
+// plate sign only.
 //
-// The server decides (G1: it refuses every answer while paused); this is the
+// The server decides (it refuses every answer while paused); this is the
 // look. Nothing here names a card or a zone (HID-005): the dim is one layer
 // over the whole table, the same for every board.
 
@@ -35,7 +35,7 @@ import { T } from "../look/lookValues";
 
 /** The look shows this long after the pause began on this page (a refresh never shows it). */
 export const PAUSE_SETTLE_MS = T[1500]; // not paced: a wait
-/** Q4 B -- "<name> is back / The game goes on" lasts this long. */
+/** "<name> is back / The game goes on" lasts this long. */
 export const BACK_LOOK_MS = T[1000]; // not paced: a wait
 /** A drop this soon after the last one ended shows at once, with no "is back" flash. */
 export const FLAP_MS = 10_000; // not paced: a limit

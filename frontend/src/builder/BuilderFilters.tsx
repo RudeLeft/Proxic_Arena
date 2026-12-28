@@ -1,12 +1,12 @@
-// The Deck Builder's filters (the owner's choice): the left-hand column. The Windows Deck Builder's filters in its
-// order (mtgdb/ui/search.py, search_filters.py), from spec 0273's engine:
-// "Only cards Arena can play" at the top, Card Name with suggestions, Format
-// ,
+// The Deck Builder's filters (the owner's choice): the left-hand column. The
+// Windows Deck Builder's filters in its order (mtgdb/ui/search.py,
+// search_filters.py), from the search engine (search/engine.ts):
+// "Only cards Arena can play" at the top, Card Name with suggestions, Format,
 // Supertype, Card Type, Subtype, Mana Color, Power and Toughness, then one
-// Advanced filters button (Q6 A) with the four groups in order. Each choice
+// Advanced filters button with the four groups in order. Each choice
 // shows its live count in a small dark box; a choice that would leave nothing
 // is faded and can't be picked (one already picked stays removable); each
-// pick made in a list is a grey round-ended tag with an x (Q7 B). Search and
+// pick made in a list is a grey round-ended tag with an x. Search and
 // Clear stay at the bottom of the column. Search says how many fit,
 // and at none which pick to take off; a note says what each filter does.
 

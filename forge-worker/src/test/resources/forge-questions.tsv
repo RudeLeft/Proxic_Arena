@@ -1,5 +1,5 @@
-# The Phase 8 record -- every question Forge can put to a player, and every
-# cost kind it can ask to have paid (PHASE_08_EVERY_FORGE_QUESTION_LOCKED.md).
+# The record of every question Forge can put to a player, and every
+# cost kind it can ask to have paid.
 #
 # One row per entry of Forge's PlayerController and cost visitor at the
 # pinned version. The ENTRIES are not chosen by hand: ForgeQuestionRecordTest

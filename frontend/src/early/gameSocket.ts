@@ -3,8 +3,8 @@
 // Opened beside "who am I" on a load of /game or /watch/<room>, before the
 // page knows its game: the server resolves the address (the game this user
 // is seated in; the game that room is playing) and names it in MATCH_HELLO.
-// The game keeps its own connection, separate from the lobby's (owner
-// 2026-11-27). Every event is kept with the time it arrived, so a board that
+// The game keeps its own connection, separate from the lobby's. Every event is kept with the time
+// it arrived, so a board that
 // waited in here while the page's code came is not taken for late (match/connection.ts
 // `connectMatch` reads `arrivedAt`).
 //

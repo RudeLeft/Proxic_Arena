@@ -3,7 +3,7 @@
 import { T } from "../look/lookValues";
 import { paced } from "./motion";
 
-/** A fizzled spell's beam reaches a target still there (0079's beam, about). */
+/** A fizzled spell's beam reaches a target still there (about). */
 export const FIZZLE_WARD_MS = paced(T[350]);
 /** A phased-out permanent turning solid again as it phases in. */
 export const PHASE_IN_MS = paced(T[500]);
@@ -47,7 +47,7 @@ export const RISE_MS = paced(T[520]);
 /**
  * A trigger of a card in a graveyard or exile tile lifts
  * off it this long after the card has risen there to be shown (the canvas:
- * shown from 1.5 s, the lift at 2.1 s; 0074's hold is 0.6 s).
+ * shown from 1.5 s, the lift at 2.1 s).
  */
 export const SHOW_LIFT_AT = paced(T[400]);
 /** A cascade trigger rises out of its spell's middle from this size (of a table card). */
@@ -55,16 +55,16 @@ export const CASCADE_FROM = 0.42;
 /**
  * A cascade trigger waits, unseen, at most this long for
  * its spell to land. Longer than the longest stack rest a board
- * may say (an unanswered spell's ARRIVE_SPELL_MS + REST_MS, 3400 + 2500 ms
- * since Amendment 2), with room for a slow board, so a safety limit never
- * cuts a rest short. 6500, was 6000 (100 ms over 5900 was too close).
+ * may say (an unanswered spell's ARRIVE_SPELL_MS + REST_MS, 3400 + 2500 ms),
+ * with room for a slow board, so a safety limit never
+ * cuts a rest short (100 ms over 5900 is too close).
  */
 export const SPELL_WAIT_MS = 6500; // not paced: a limit
 export const STACK_IN_MS = paced(T[260]);
 /**
  * A cast card that has just landed: its stack card fades in over the
- * flight's last moment, and counts as arrived this long after (spec 0105
- * counts it in the worker's ARRIVE_SPELL_MS).
+ * flight's last moment, and counts as arrived this long after (the
+ * worker's ARRIVE_SPELL_MS counts it).
  */
 export const LANDED_FADE_MS = paced(T[176]);
 /**

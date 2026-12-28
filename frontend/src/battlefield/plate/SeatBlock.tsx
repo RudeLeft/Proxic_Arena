@@ -51,7 +51,7 @@ interface PlateFacts {
   targeted: boolean;
   /**
    * The owner's choice: whose that entry is, for its pointer's colour
-   * above the life shield: "theirs" red, else gold (spec 0181's edges).
+   * above the life shield: "theirs" red, else gold (the stack edges' colours).
    */
   targetedBy: "mine" | "theirs";
   /** This player's share of its divided damage. */
@@ -91,10 +91,10 @@ export function plateFacts(
   stackHidden: string | null = null,
 ): PlateFacts {
   const seat = player.seat;
-  // The stack entry in focus targets this player: their life total glows
-  // (owner 2026-10-21), as a targeted card does on the board.
-  // The entry pointed at (the Board's focus), else the front one.
-  // Never ahead of the table: not while its card is hidden on its way.
+  // The stack entry in focus targets this player: their life total glows, as a
+  // targeted card does on the board. The entry pointed at (the Board's focus),
+  // else the front one. Never ahead of the table: not while its card is hidden
+  // on its way.
   const found = board.stack.find((e) => e.id === stackFocus) ?? board.stack[0];
   const focused = found && found.id !== stackHidden ? found : undefined;
   return {
@@ -194,8 +194,7 @@ export function plateChoice(
 
 /**
  * The pill under a player's name while their connection is
- * down or just back. It shrinks to its room, as the name does
- * .
+ * down or just back. It shrinks to its room, as the name does.
  */
 function AwayPill({ link }: { link: PlateLink }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -231,9 +230,9 @@ function SeatBlockView({
   mine: boolean;
   /** This plate's part in the end of the game. */
   end?: PlateEnd | null;
-  /** (W-26's pill) this player's connection is down, or just back. */
+  /** (pill) this player's connection is down, or just back. */
   link?: PlateLink | null;
-  /** W-25 — it is this player's move and you are waiting: the plate glows. */
+  /** It is this player's move and you are waiting: the plate glows. */
   deciding?: boolean;
   /** The question (or W-14's selection) can point at this player. */
   choosable: boolean;
@@ -369,8 +368,8 @@ function SeatBlockView({
             note={noteAttrs(player.name, mine && !spectator ? "That's you." : null)}
           />
           {/* This turn's counts (spells, life gained, a permanent left) or, while the
-              game is paused and nothing changes, the connection's pill (spec 0120, answer 4:
-              "Dropped", then "Away N min"; green "Catching up", "Back"). */}
+              game is paused and nothing changes, the connection's pill ("Dropped", then
+              "Away N min"; green "Catching up", "Back"). */}
           {link ? (
             <AwayPill link={link} />
           ) : (

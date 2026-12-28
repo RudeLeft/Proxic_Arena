@@ -101,12 +101,12 @@ public final class CardNames {
     }
 
     /**
-     * (Gate 9 B5-D3) a face-up card's name. A Room with both
+     * A face-up card's name. A Room with both
      * doors locked wears Forge's EmptyRoom state, whose name is EMPTY
      * (CardUtil#getEmptyRoomCharacteristic) though the card is face up
      * (`faceDown` false); it is the Room's own name, "Bottomless Pool //
      * Locker Room", never "Face-down" -- an empty name never means face
-     * down (the P6-I / §6.44 trap). Face-down cards are named by
+     * down. Face-down cards are named by
      * {@link #nameFor}, never by this.
      */
     public static String cardName(Card card) {

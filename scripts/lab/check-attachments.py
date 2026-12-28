@@ -1,8 +1,7 @@
 """Attachments, as Forge has them now.
 
-PHASE_06 acceptance P6-AK: "Use representative equipment/aura/
-mutate/reconfigure/attachment behavior. Verify current relationships
-are represented from Forge state." Required evidence: a run.
+Representative Equipment, Aura and reconfigure cards are played, and
+the current attachments must be the ones in Forge's state.
 
     python -I scripts/lab/check-attachments.py <worker.jar> <res-root> [trace.jsonl]
 
@@ -21,7 +20,7 @@ opponent's to enchant and to steal:
 
 Read from BOTH seats' snapshots, because each seat's board is its own
 view: every attachedTo must name a card on that seat's battlefield.
-Mutate is P6-AJ's (Gemrazer, scripts/lab/check-shapes.py's "mutate") and is
+Mutate has its own game (Gemrazer, scripts/lab/check-shapes.py's "mutate") and is
 not repeated here.
 
 Exit 0 when every property held, 1 when one did not, 2 when a card

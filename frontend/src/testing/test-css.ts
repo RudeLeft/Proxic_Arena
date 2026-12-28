@@ -1,5 +1,5 @@
 // Tests only. The signed-in pages' sheets as one text, and inline
-// styles as jsdom gives them back. Spec 0130 step 8c: jsdom 31 keeps an element's inline
+// styles as jsdom gives them back: jsdom 31 keeps an element's inline
 // style the way a browser does (CSSOM): numbers to six significant digits, a
 // bare 0 length as "0px", -0 as 0, colours as rgb(), a shadow's colour first.
 // Our code hands the browser raw strings (a keyframe's transform, a

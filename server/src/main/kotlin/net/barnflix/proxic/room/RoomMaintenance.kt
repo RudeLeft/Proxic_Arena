@@ -10,12 +10,11 @@ import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 import javax.sql.DataSource
 
-// The room sweep §5.124–§5.126, and spec 0054 (owner
-// 2026-11-03), which replaced owner decision D4's 24 hours.
+// The room sweep.
 //
-// Same shape as SessionMaintenance (carry-forward C6: mirror the
-// idiom that exists rather than inventing a second one), with one
-// difference worth stating because it changes how much this matters.
+// Same shape as SessionMaintenance (mirroring the idiom that exists rather
+// than inventing a second one), with one difference worth stating because
+// it changes how much this matters.
 //
 // The session sweep is HOUSEKEEPING: `authenticate` already refuses
 // an expired session, so if that sweep stopped, the only cost would

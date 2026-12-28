@@ -1,4 +1,4 @@
-// Is anybody at the keyboard? (owner 2026-10-24).
+// Is anybody at the keyboard?.
 //
 // Away is 5 minutes with no mouse, keyboard, wheel or touch anywhere in
 // Proxic Arena; a hidden tab gets none of those, so it goes away in the

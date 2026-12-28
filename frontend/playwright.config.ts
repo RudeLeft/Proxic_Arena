@@ -1,9 +1,8 @@
-// Playwright §1.78–§1.80, acceptance tests P1-C and P1-L.
+// The browser suite.
 //
 // Runs against the ACTUAL running application, not a dev
 // server and not a mock. By default that is the production Docker
-// stack on 127.0.0.1:8080, which is what makes P1-C evidence rather
-// than a screenshot I looked at once.
+// stack on 127.0.0.1:8080, so a pass says something about the real thing.
 //
 // Override with PROXIC_E2E_URL to point at another TEST stack. Never at
 // the live site: many specs delete the account's decks, close its room and
@@ -23,7 +22,7 @@ const MATCH_SPEC = /(^|[\\/])match[^\\/]*\.spec\.ts$/;
 
 const chromium = {
   ...devices["Desktop Chrome"],
-  // AGENTS UI-006 (owner 2026-10-30): the supported screen is a
+  // AGENTS UI-006 (the owner's choice): the supported screen is a
   // 1920x1080 desktop or laptop; smaller is best effort, not tested.
   viewport: { width: 1920, height: 1080 },
   ...(process.env.PROXIC_E2E_CHANNEL === "bundled"
@@ -31,14 +30,15 @@ const chromium = {
     : { channel: process.env.PROXIC_E2E_CHANNEL ?? "msedge" }),
 };
 
-// The specs every engine runs (P11-E13's hidden tab; spec 0121's WebP
-// pictures; spec 0122's early game connection, ; spec 0136's game
-// played to its end; Phase 12 Gate 9's match-screens, which has tests only with PROXIC_SCREENS,
-// run by hand; spec 0259's header and room-name checks, pages-browsers), as projects named for the engines in PROXIC_E2E_ENGINES
-// ("firefox,webkit": CI's engines job), Playwright's bundled ones. Without it, none: a plain run here never starts Firefox (it
-// doesn't start on the owner's PC; the owner's choice). Chromium runs them
-// in "other", or "match" for a game spec. Here a test gets the page limit
-// (45 s), so a game spec on this list sets its own.
+// The specs every engine runs: the hidden tab, the WebP pictures, the early
+// game connection, a game played to its end, match-screens (it has tests only
+// with PROXIC_SCREENS, run by hand) and the header and room-name checks
+// (pages-browsers). They run as projects named for the engines in
+// PROXIC_E2E_ENGINES ("firefox,webkit": CI's engines job), Playwright's bundled
+// ones. Without it, none: a plain run here never starts Firefox (it doesn't
+// start on the owner's PC; the owner's choice). Chromium runs them in "other",
+// or "match" for a game spec. Here a test gets the page limit (45 s), so a game
+// spec on this list sets its own.
 const ENGINE_SPEC =
   /(^|[\\/])(hidden-tab|match-webp-pictures|match-early-connection|match-game-numbers|match-screens|pages-browsers)\.spec\.ts$/;
 const ENGINES: Record<string, string> = { firefox: "Desktop Firefox", webkit: "Desktop Safari" };
@@ -57,8 +57,8 @@ export default defineConfig({
   // then the worker handshake.
   timeout: 45_000,
   expect: { timeout: 15_000 },
-  // One retry on CI only, 0 here (owner 2026-11-28, "Sweep + one logged
-  // retry"; AGENTS TEST-013 item 4). A test that passes only on its retry is
+  // One retry on CI only, 0 here (the owner's choice;
+  // AGENTS TEST-013 item 4). A test that passes only on its retry is
   // a flake, never a pass: Playwright marks it "flaky" in the JSON report
   // below, and ci/tests/flaky-report.mjs lists it in the job summary and as a
   // warning at its first attempt's failing line; that attempt's trace and
@@ -82,7 +82,7 @@ export default defineConfig({
     : [["list"]],
   use: {
     baseURL: process.env.PROXIC_E2E_URL ?? "http://127.0.0.1:8080",
-    // P11 test sweep (2026-11-28), habit 4: no action waits for ever. Without
+    // P11 test sweep, habit 4: no action waits for ever. Without
     // a bound, a click or a read of an element that has gone (a question
     // answered, a window closed) waited out the test's own timeout, 10-25
     // minutes of a CI machine. A game loop's own actions use a shorter bound
@@ -110,8 +110,8 @@ export default defineConfig({
   projects: [
     // A game test's trace is large (a 20-minute game, about 500 MB of screen
     // pictures), and Playwright writes it, after a failure, within the
-    // project's timeout: at 45 s it was cut off and would not open
-    // . Every game test sets its own limit (test.setTimeout or
+    // project's timeout: at 45 s it was cut off and would not open.
+    // Every game test sets its own limit (test.setTimeout or
     // describe.configure), so this 5 minutes bounds only the cleanup and the
     // trace's writing, never a game.
     { name: "match", testMatch: MATCH_SPEC, use: chromium, timeout: 300_000 },

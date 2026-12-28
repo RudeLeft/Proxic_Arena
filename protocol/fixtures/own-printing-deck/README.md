@@ -1,14 +1,13 @@
 # The own-printing test deck
 
-A legal 60-card Open Format deck in a printing Forge does not have
-(spec 0024, F-0024-D).
+A legal 60-card Open Format deck in a printing Forge does not have.
 
 ```text
 Own Printing Deck.txt   60 Mountain [ZZZ:1]
 ```
 
 "ZZZ" is no set at all, so Forge knows the card (Mountain) but not the
-printing. Before spec 0024 the import refused the deck; now it keeps the
+printing. The import keeps the
 player's printing and picture and records the printing Forge plays. The
 browser test (`frontend/e2e/match-own-printing.spec.ts`) then proves the
 rest of the path: the room's deck check passes, the game starts, and a

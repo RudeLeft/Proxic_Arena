@@ -9,8 +9,8 @@ const GOOD: VersionInfo = {
   buildId: null,
 };
 
-describe("service status (PHASE_01 1.69)", () => {
-  // The whole point of 1.69: a check we did not make is NOT green.
+describe("service status", () => {
+  // The whole point: a check we did not make is NOT green.
   it("never reports an unchecked dependency as ready", () => {
     expect(checkState("unconfigured")).toBe("degraded");
     expect(checkState(undefined)).toBe("unavailable");

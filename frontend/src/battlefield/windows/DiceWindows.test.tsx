@@ -103,7 +103,7 @@ function common(d: Decision, b: Snapshot, onAnswer = vi.fn()) {
   };
 }
 
-describe("2-way choices (W-17)", () => {
+describe("2-way choices", () => {
   // The owner's choice: the question the buttons answer, naming what is called.
   it("only a coin call is 'Heads or tails?'", () => {
     const binary = (b: string | null) => decision({ kind: "chooseBinary", arrange: { binary: b } });
@@ -115,7 +115,7 @@ describe("2-way choices (W-17)", () => {
   });
 });
 
-describe("the roll windows (W-17)", () => {
+describe("the roll windows", () => {
   it("say what passing means, name the card letting you change it and its price", () => {
     const reroll = decision({
       prompt: "You rolled 4. Choose dice to reroll, or pass.",
@@ -200,7 +200,7 @@ describe("the 3D die", () => {
   });
 });
 
-describe("sectors and sprockets (W-17)", () => {
+describe("sectors and sprockets", () => {
   it("each sector says who is in it, and pointing at one lights them", () => {
     const onLight = vi.fn();
     const b = board({
@@ -303,7 +303,7 @@ describe("sectors and sprockets (W-17)", () => {
   });
 });
 
-describe("a roll on the stack (W-17)", () => {
+describe("a roll on the stack", () => {
   const roll = (n: number, source = "card:51"): SnapshotRoll => ({
     n,
     seat: 1,

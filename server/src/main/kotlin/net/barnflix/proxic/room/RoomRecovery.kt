@@ -11,30 +11,26 @@ import javax.sql.DataSource
 /**
  * What a restart has to put right
  *
- * Rooms are persistent on purpose: a restart must not
- * destroy a lobby people were standing in. But some of what was
- * true before the restart is not true after it, and the §5.228
- * audit found that NOTHING was putting those things right.
+ * Rooms are persistent on purpose: a restart must not destroy a lobby
+ * people were standing in. But some of what was true before the restart is
+ * not true after it, and this puts those things right.
  *
- * Presence takes care of itself, because it never left memory
- * : after a restart there are no connections, so everybody
- * is correctly disconnected. The other two do not:
+ * Presence takes care of itself, because it never left memory: after a
+ * restart there are no connections, so everybody is correctly disconnected.
+ * The other two do not:
  *
- * - **Readiness.** §5.198 says reset it conservatively. "Ready" is
- *   a statement about a person who is watching, and after a restart
- *   nobody is: every socket died with the old process. Leaving the
- *   ticks set would show a table ready to start, in front of two
- *   people who have gone to bed.
+ * - **Readiness** is reset, to be safe. "Ready" is a statement about a
+ *   person who is watching, and after a restart nobody is: every socket
+ *   died with the old process. Leaving the ticks set would show a table
+ *   ready to start, in front of two people who have gone to bed.
  *
- * - **A prepared setup.** §5.122 and §5.213: a setup that was not
- *   consumed before the restart is INVALIDATED, never "probably
- *   still fine". It froze a room whose players are all gone, and
- *   the room goes back to OPEN so they can prepare again when they
- *   return.
+ * - **A prepared setup.** A setup that was not consumed before the restart
+ *   is INVALIDATED, never "probably still fine". It froze a room whose
+ *   players are all gone, and the room goes back to OPEN so they can
+ *   prepare again when they return.
  *
- * Deck selections are deliberately KEPT. §5.120 lists them among
- * the things that remain, and re-picking a deck you already picked
- * is a cost with no safety benefit — the preflight revalidates
+ * Deck selections are deliberately KEPT. Re-picking a deck you already
+ * picked is a cost with no safety benefit — the preflight revalidates
  * everything at preparation anyway.
  */
 class RoomRecovery(

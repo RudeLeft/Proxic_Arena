@@ -1,12 +1,12 @@
 // Proxic Arena — root build.
 //
-// Versions are pinned here rather than per-module (PHASE_01 §1.5: no
+// Versions are pinned here rather than per-module (no
 // floating `latest` in production dependencies).
 
 plugins {
     kotlin("jvm") version "2.0.21" apply false
     kotlin("plugin.serialization") version "2.0.21" apply false
-    // Static analysis (PHASE_01 1.87). ktlint owns formatting;
+    // Static analysis. ktlint owns formatting;
     // detekt owns the things that are legal Kotlin and still wrong.
     id("org.jlleitschuh.gradle.ktlint") version "14.2.0" apply false
     id("io.gitlab.arturbosch.detekt") version "1.23.8" apply false
@@ -21,7 +21,7 @@ allprojects {
         mavenCentral()
     }
 
-    // PHASE_01 1.88 — dependency locking.
+    // Dependency locking.
     //
     // gradle.properties pins the versions WE declare; a lockfile
     // pins the transitive graph those versions resolve to. Without

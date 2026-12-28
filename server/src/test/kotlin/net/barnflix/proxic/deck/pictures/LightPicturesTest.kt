@@ -12,14 +12,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 /**
- * Light pictures: a card picture and its art crop, the
- * table's copy 384 wide, and a crop smaller than that served as it came
- * .
+ * Light pictures: a card picture and its art crop, the table's copy 384
+ * wide, and a crop smaller than that served as it came.
  *
- * Spec 0121 made the copies WebP; spec 0165 made every picture a WebP, so
- * spec 0051's JPEG pictures and copies are gone from here (a deck with a JPEG
- * is refused whole: WebpOnlyTest's ). The pictures are [TestWebp]'s,
- * read by a stand-in decoder (this PC has no `dwebp`).
+ * Every picture and copy is a WebP (a deck with a JPEG is refused whole:
+ * WebpOnlyTest). The pictures are [TestWebp]'s, read by a stand-in decoder
+ * (this PC has no `dwebp`).
  */
 class LightPicturesTest {
     /** Writes a heavier-than-[TestWebp] copy of the size it is handed, so a copy of a big picture is kept. */
@@ -81,8 +79,8 @@ class LightPicturesTest {
 
         assertEquals("mountain", frontNameOf("art_crops/Mountain [SET].webp"))
         assertEquals("reckless stormseeker", frontNameOf("real_cards/Reckless Stormseeker [MID].webp"))
-        // pictures.json names the pictures it left out, as WebP
-        // since spec 0165 (a PNG or JPEG name refuses the deck: DeckPackageApiTest).
+        // pictures.json names the pictures it left out, as WebP (a PNG or JPEG name
+        // refuses the deck: DeckPackageApiTest).
         val sha = "a".repeat(64)
         val named = picturesNamed("""{"art_crops/Mountain [SET].webp":"$sha"}""".toByteArray())
         assertEquals(mapOf("art_crops/Mountain [SET].webp" to sha), named)

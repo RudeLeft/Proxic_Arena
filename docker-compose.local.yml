@@ -4,8 +4,7 @@
 #   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
 #
 # It lives in its own file because the SAFE configuration should be
-# the default, and the exposed one should be the thing you ask for
-# (PHASE_01 1.51, 1.55, 1.99).
+# the default, and the exposed one should be the thing you ask for.
 #
 # Bound to 127.0.0.1 explicitly: "8080:8080" would expose the server
 # to the LAN.
@@ -38,23 +37,21 @@ services:
       args:
         PROXIC_BUILD_ID: ${PROXIC_BUILD_ID:-dev}
         PROXIC_REVISION: ${PROXIC_BUILD_ID:-unknown}
-    # Each local stack its own image name (2026-11-22): both used the
+    # Each local stack its own image name: both used the
     # published name, so building one stack could leave the other running
     # the wrong build (an A/B once ran the same image on both). Local only;
     # docker-compose.yml keeps the published name for Unraid.
     image: proxic-arena-local:${PROXIC_LOCAL_PORT:-8080}
     pull_policy: build
-    # Spec 0155 -- the stand-in Discord runs on the host (Docker Desktop
+    # The stand-in Discord runs on the host (Docker Desktop
     # knows this name already; Linux Docker needs it said).
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
       # Test stacks b-z start with `bash ci/run/test-stack.sh <letter>` instead
-      # (docker-compose.ci.yml, spec 0280; docs/operations/UPDATING.md).
+      # (docker-compose.ci.yml; docs/operations/UPDATING.md).
       - "127.0.0.1:${PROXIC_LOCAL_PORT:-8080}:8080"
     environment:
-      # PHASE_03 §3.22, §3.23 and owner decision D2.
-      #
       # A browser will not STORE a Secure cookie delivered over
       # plain HTTP, and this override serves plain HTTP. So login
       # through it silently does nothing: the server sets the
@@ -65,43 +62,43 @@ services:
       # passed -- which is the difference between a cookie being
       # SENT and a cookie being KEPT.
       #
-      # Production keeps Secure on (§3.23 forbids dropping it
+      # Production keeps Secure on (never dropped there
       # because the tunnel's origin leg is HTTP), so this belongs
       # only in the overrides that never serve production: here, and
       # docker-compose.ci.yml.
       PROXIC_SECURE_COOKIES: "false"
-      # Spec 0146 — a test stack never asks GitHub for releases (a newer
+      # A test stack never asks GitHub for releases (a newer
       # release would hold every test's rooms), and a stop or restart never
       # waits for games (a browser test restarts the server mid-game).
       PROXIC_RELEASE_CHECK_MINUTES: "0"
       PROXIC_STOP_WAIT_MINUTES: "0"
-      # Spec 0280: test stacks b-z (ci/run/test-stack.sh) run docker-compose.ci.yml,
+      # Test stacks b-z (ci/run/test-stack.sh) run docker-compose.ci.yml,
       # GitHub's file, with these same switches; this file is stack A's and dev's.
-      # Spec 0268 — the card list's daily check is off unless the shell turns
+      # The card list's daily check is off unless the shell turns
       # it on, against Scryfall itself or a stand-in (PROXIC_TEST_SCRYFALL_URL,
-      # below); Decision 145 lets a local stack talk to Scryfall:
+      # below); a local stack may talk to Scryfall (owner's choice):
       #
       #   PROXIC_CARD_LIST_HOURS=24 [PROXIC_TEST_SCRYFALL_URL=http://host.docker.internal:<port>] \
       #     docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
       PROXIC_CARD_LIST_HOURS: "${PROXIC_CARD_LIST_HOURS:-0}"
       PROXIC_CARD_LIST_ZONE: "${PROXIC_CARD_LIST_ZONE:-America/Denver}"
-      # Spec 0270 — the picture copy is off unless the shell turns it on; with
+      # The picture copy is off unless the shell turns it on; with
       # it on, the live card list's picture addresses are fetched (point them
       # at a stand-in for a test). PROXIC_PICTURE_FLOOR_GB moves its 50 GB
       # free-space floor, to try the floor on a big disk.
       PROXIC_PICTURE_COPY: "${PROXIC_PICTURE_COPY:-false}"
       PROXIC_PICTURE_FLOOR_GB: "${PROXIC_PICTURE_FLOOR_GB:-50}"
-      # TEST ONLY -- spec 0268. Scryfall, and the Comprehensive Rules page (its
+      # TEST ONLY. Scryfall, and the Comprehensive Rules page (its
       # /rules), at a stand-in on the host. NEVER in docker-compose.yml,
       # docker-compose.unraid.yml or the Dockerfile (scripts/records/check-test-switch.py).
       PROXIC_TEST_SCRYFALL_URL: "${PROXIC_TEST_SCRYFALL_URL:-}"
-      # TEST ONLY -- spec 0098. Browser tests may deal set cards: the
+      # TEST ONLY. Browser tests may deal set cards: the
       # server starts the worker with --lab-deal and mounts
       # POST /api/matches/test-deal. NEVER in docker-compose.yml,
       # docker-compose.unraid.yml or the Dockerfile; CI fails if they
       # name it (scripts/records/check-test-switch.py).
       PROXIC_TEST_DEALS: "true"
-      # TEST ONLY -- spec 0154. With a folder, every email the server would
+      # TEST ONLY. With a folder, every email the server would
       # send (invitations, resets, a new email's confirmation link, the
       # notices) is written there as a file instead of going out, once an
       # email account is set up on the Admin page. Off unless the shell that
@@ -110,7 +107,7 @@ services:
       #   PROXIC_TEST_MAIL_DIR=/data/test-mail \
       #     docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
       PROXIC_TEST_MAIL_DIR: "${PROXIC_TEST_MAIL_DIR:-}"
-      # TEST ONLY -- spec 0155. Discord, the bot's API, live connection and
+      # TEST ONLY. Discord, the bot's API, live connection and
       # pictures, all at a stand-in (frontend/e2e/discord-stand-in.ts) that
       # the test wanting Discord starts on the host. Empty unless the shell sets
       # it (test stacks set theirs in ci/run/test-stack.sh); while
@@ -119,7 +116,7 @@ services:
       # docker-compose.unraid.yml or the Dockerfile
       # (scripts/records/check-test-switch.py).
       PROXIC_TEST_DISCORD_URL: "${PROXIC_TEST_DISCORD_URL:-}"
-      # TEST ONLY -- Phase 11 P11-D0. Timing marks in the server's log and
+      # TEST ONLY. Timing marks in the server's log and
       # each match's worker log, for the kit's timeline measure
       # (`node ci/speed/measure.mjs timeline`). Off unless the shell that brings
       # the stack up says so:
@@ -130,9 +127,9 @@ services:
       # docker-compose.yml, docker-compose.unraid.yml or the Dockerfile
       # (scripts/records/check-test-switch.py).
       PROXIC_TEST_TIMING: "${PROXIC_TEST_TIMING:-false}"
-      # TEST ONLY -- Phase 11 P11-D4 (spec 0117). Every delta (MATCH_DELTA)
+      # TEST ONLY. Every delta (MATCH_DELTA)
       # also carries the whole board, and the page logs DELTA_MISMATCH if the
-      # board it rebuilt differs: the browser half of P11-R4's gate, which
+      # board it rebuilt differs: the browser half of the deltas' gate, which
       # every browser game reads (e2e/match-helpers.ts). On unless the shell
       # says otherwise; the measuring kit turns it off (it doubles the bytes):
       #
@@ -141,8 +138,8 @@ services:
       # NEVER in docker-compose.yml, docker-compose.unraid.yml or the
       # Dockerfile (scripts/records/check-test-switch.py).
       PROXIC_TEST_DELTA_CHECK: "${PROXIC_TEST_DELTA_CHECK:-true}"
-      # Phase 11 P11-D4 -- the production switches, passed through so a local
-      # run can try each way (F-0117-H, F-0117-I); production needs neither
+      # The production switches, passed through so a local
+      # run can try each way; production needs neither
       # (both on are the server's defaults).
       PROXIC_MATCH_DELTAS: "${PROXIC_MATCH_DELTAS:-true}"
       PROXIC_SPECTATOR_DELTAS: "${PROXIC_SPECTATOR_DELTAS:-true}"

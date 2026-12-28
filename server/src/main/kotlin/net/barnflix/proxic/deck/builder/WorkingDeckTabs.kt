@@ -17,9 +17,9 @@ import net.barnflix.proxic.web.respondError
 import java.util.UUID
 import javax.sql.DataSource
 
-// The owner's choice (Phase 13 P13-11): the Deck Builder's deck tabs:
-// which working decks a player has open, in order (V056__deck_tabs.sql), and
-// Make a copy from a tab's menu. Closing a tab only puts its deck away.
+// The Deck Builder's deck tabs: which working decks a player has open, in
+// order (V056__deck_tabs.sql), and Make a copy from a tab's menu. Closing a
+// tab only puts its deck away.
 
 class WorkingDeckTabs(
     private val dataSource: DataSource,

@@ -20,10 +20,9 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * The Deck Builder's WebP card pictures: listed in the deck rules
- * , accepted in a package and refused when broken, kept
- * as their own close-up and never squeezed again, with a 384-wide table copy
- * . (the one-time pass, went with the pass in spec 0165.)
+ * The Deck Builder's WebP card pictures: listed in the deck rules, accepted
+ * in a package and refused when broken, kept as their own close-up and never
+ * squeezed again, with a 384-wide table copy.
  *
  * Most of it runs with stand-ins (this PC has no `cwebp` or `dwebp`): a
  * decoder that hands back pixels of the size the file's header says, and an
@@ -178,7 +177,7 @@ class WebpFromDeckBuilderTest {
         assertEquals(store.originalPath(ok.sha256), closeUp, "the close-up is the original")
         assertEquals("webp", closeUp.extension)
         assertContentEquals(sent.readBytes(), closeUp.readBytes(), "byte for byte as the Deck Builder sent it")
-        assertFalse(File(dir, "data/art/zoom").exists(), "no second close-up made, nor any mark (spec 0165)")
+        assertFalse(File(dir, "data/art/zoom").exists(), "no second close-up made, nor any mark")
 
         val table = store.fileFor(ok.sha256, closeUp = false)!!
         assertEquals(store.copies.table(ok.sha256), table)
@@ -191,11 +190,6 @@ class WebpFromDeckBuilderTest {
         assertIs<ArtResult.Ok>(store.store(sent, "real_cards/Lightning Bolt [LEA].webp"))
         assertTrue(decoder.read.isEmpty())
     }
-
-    // "a PNG original is kept as a WebP" (spec 0161's
-    // amendment of ) and (spec 0121's one-time pass reading a
-    // WebP original) are gone with what they tested: a PNG is refused
-    // (WebpOnlyTest's ), and the pass is removed.
 
     // --- the real cwebp and dwebp (CI and the Docker stacks) -------------------
 

@@ -11,9 +11,9 @@ import net.barnflix.proxic.base.PlayerWords
  *
  * Every error reply goes through [respondError] (or, where the answer is
  * written by hand, [errorReply]): the code a page branches on, the words a
- * person reads, and the request id, every time. The shape is §1.44's
- * [ErrorResponse], unchanged; the request id was on 19 replies and is now on
- * all of them, so a player's "it said no" can be found in the log by that id.
+ * person reads, and the request id, every time. The shape is [ErrorResponse].
+ * The request id is on all of them, so a player's "it said no" can be found
+ * in the log by that id.
  *
  * `ErrorRepliesTest` holds the line: no `ErrorResponse(` and no error status
  * answered outside this file, one sentence per code (bar [ErrorWords.MANY]),
@@ -69,13 +69,13 @@ object ErrorWords {
     const val TOO_MUCH = "That was too much to send at once."
 
     /**
-     * §3.46's answer to too many password guesses: signing in and the Account page's password. The
-     * owner's approved words (W2-114).
+     * The answer to too many password guesses: signing in and the Account page's password. The
+     * owner's approved words.
      */
     fun tooManySignIns(seconds: Long): String =
         "Too many sign-in attempts. Try again in ${PlayerWords.waitWords(seconds)}."
 
-    /** Too many tries at an invitation (Join) or a linking code, as those pages said before spec 0229. */
+    /** Too many tries at an invitation (Join) or a linking code, in those pages' own words. */
     fun tooManyTries(seconds: Long): String = "Too many tries. Try again in ${PlayerWords.waitWords(seconds)}."
 
     /**
@@ -102,8 +102,9 @@ object ErrorWords {
 }
 
 /**
- * An error reply with more than §1.44's three fields (a deck import's
- * `problems`, a setup's `seats`): [body] is given this call's request id.
+ * An error reply with more than [ErrorResponse]'s three fields (a deck
+ * import's `problems`, a setup's `seats`): [body] is given this call's
+ * request id.
  */
 suspend inline fun <reified T : Any> ApplicationCall.respondError(
     status: HttpStatusCode,

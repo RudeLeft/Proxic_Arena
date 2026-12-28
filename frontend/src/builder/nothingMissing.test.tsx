@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Spec 0292 (the owner's choice) -- the Deck Builder's
+// The Deck Builder's
 // filters as a player uses them: typed numbers, a backwards range, Colorless
 // beside a color, the name list by the arrow keys, what to take off when
 // nothing fits, a pick its list no longer has; the search kept for the next

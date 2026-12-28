@@ -1,18 +1,18 @@
 // @vitest-environment jsdom
 
-// The owner's choice: Canvas 44's picks on the game screen.
+// The owner's picks on the game screen.
 //
-// the plate's name and the line under it: the connection's pill
+// The plate's name and the line under it: the connection's pill
 //           stands where this turn's counts stood (the measured half, nothing
 //           overlapping, is e2e/plate-lines.spec.ts).
 // "Concede this game?" and Abandon in the shared window: Escape,
 //           Enter and the gold button keep playing; it says who wins.
-// the last old buttons wear the game's button look; the open pile
+// Every button wears the game's button look; the open pile
 //           tab is softly tinted.
 // Rainbow Dash's coolness: "60%" in its row, what it
 //           means in the list, on either player's plate; gone at 0.
 // Opposition Agent's two sentences as the window says them.
-// (S4's quiet words: look.test.ts. The worker's half: ActionReportsTest,
+// (The quiet words: look.test.ts. The worker's half: ActionReportsTest,
 // scripts/lab/check-worked-cards.py opposition-agent*, rainbow-dash*.)
 
 import { act, cleanup, fireEvent, render } from "@testing-library/react";

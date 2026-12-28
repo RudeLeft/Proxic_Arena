@@ -14,7 +14,7 @@ import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
 import java.io.File
 
-// One address per picture (owner D1, D2, 2026-11-01).
+// One address per picture (owner D1, D2).
 //
 // A picture was fetched under the match or the deck it was shown in
 // (/api/matches/{id}/assets/{sha}, /api/decks/{id}/assets/{sha}), so the
@@ -23,12 +23,12 @@ import java.io.File
 // Here it has one address, its content hash, for any signed-in player.
 //
 // What stays private: a player learns an address only by being shown the
-// card -- a game names a picture only for a card the viewer may see
-// , a deck page only for a deck they may open. What the
-// owner accepted (D1): once known, the address keeps working, for any
-// signed-in player. The sign-in gate in front of every /api route is the
-// check; this route is not exempted from it, so a stranger is refused
-// before it runs (D2: nothing for Cloudflare to keep either).
+// card -- a game names a picture only for a card the viewer may see, a deck
+// page only for a deck they may open. What the owner accepted: once known,
+// the address keeps working, for any signed-in player. The sign-in gate in
+// front of every /api route is the check; this route is not exempted from
+// it, so a stranger is refused before it runs (nothing for Cloudflare to
+// keep either).
 
 /** GET /api/pictures/{sha}, and ?size=full for the close-up. */
 fun Route.pictureRoutes(artStore: ArtStore) {
@@ -41,22 +41,20 @@ fun Route.pictureRoutes(artStore: ArtStore) {
             sha.takeIf { HASH.matches(it) }?.let { artStore.fileFor(it, closeUp) }
                 ?: return@get call.respondError(HttpStatusCode.NotFound, "PICTURE_NOT_FOUND", ErrorWords.NO_PICTURE)
         // `private`: Cloudflare sits in front of this server and must keep
-        // no copy (D2). The viewer's own browser keeps it a year: the
+        // no copy. The viewer's own browser keeps it a year: the
         // address is a content hash, so its bytes never change.
         call.respondPicture(file)
     }
 }
 
 /**
- * Answer with a picture, for every picture address (spec 0052's one address
- * and the old per-match and per-deck ones): its type said explicitly, and
- * kept a year by the viewer's own browser and by nothing in between
- * (`private`). Same address, same picture: a browser that holds an older
- * JPEG of it keeps a valid copy.
+ * Answer with a picture, for every picture address (the one address,
+ * /api/pictures/<sha>, and the old per-match and per-deck ones): its type
+ * said explicitly, and kept a year by the viewer's own browser and by
+ * nothing in between (`private`). Same address, same picture: a browser
+ * that holds an older JPEG of it keeps a valid copy.
  *
- * Every card picture file is a WebP (spec 0161 converted the
- * rest), so the type is always `image/webp`; spec 0121's choice by file
- * ending (`pictureType`) is gone.
+ * Every card picture file is a WebP, so the type is always `image/webp`.
  */
 suspend fun ApplicationCall.respondPicture(file: File) {
     response.header(HttpHeaders.CacheControl, "private, max-age=31536000, immutable")

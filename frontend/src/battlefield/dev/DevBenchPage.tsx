@@ -1,12 +1,13 @@
-// /dev/bench — the performance budget, measured (BATTLEFIELD_RENDERING.md
-// §6 "The performance budget -- a gate, not a hope").
+// /dev/bench — the performance budget, measured
+// (docs/architecture/BATTLEFIELD_RENDERING.md, "The performance budget -- a gate,
+// not a hope").
 //
 //   ?permanents=80&faces=60&seed=1&res=full|fit|served
 //
 // `faces` is how many DIFFERENT pictures the board shows (each card gets
 // one, round-robin). `res=full` serves every picture at the scan's own
-// size; `res=fit` at the size the table draws it -- what §5.4's `srcset`
-// would serve (none was built); `res=served` the server's 384-wide copy.
+// size; `res=fit` at the size the table draws it -- what a `srcset` would serve
+// (there is none); `res=served` the server's 384-wide copy.
 //
 // Card pictures here are generated rasters the size of a real imported
 // scan (745 x 1040 PNG), with grain so they are no easier to decode than
@@ -19,11 +20,11 @@
 //   New face        a never-seen picture enters play: until it is decoded
 //                   and painted (budget 100 ms)
 //
-// `?scene=<name>` instead plays one of Phase 10's
-// busiest moments (benchScenes.ts: wipe, tokens, combat, flyers, wash, army,
-// storm, reports, flyer-tab): "Show board" draws its first board, "Play" sends the
-// moment's boards at their times and records every frame interval for the
-// moment's length (`window.__bench.scene`), for e2e/bench-scenes.spec.ts.
+// `?scene=<name>` instead plays one of the table's busiest animated moments
+// (benchScenes.ts: wipe, tokens, combat, flyers, wash, army, storm, reports,
+// flyer-tab): "Show board" draws its first board, "Play" sends the moment's boards
+// at their times and records every frame interval for the moment's length
+// (`window.__bench.scene`), for e2e/bench-scenes.spec.ts.
 //
 // `&reportCards=N` (the reports scene) gives the newest report
 // N cards, so the report column's centred, wrapping cards can be looked at
@@ -160,7 +161,7 @@ function withCards(reveal: SnapshotReveal, n: number): SnapshotReveal {
   };
 }
 
-/** One Phase 10 moment, played and timed. */
+/** One animated moment, played and timed. */
 function SceneBench({ name, reportCards }: { name: string; reportCards: number }) {
   const scene = useMemo<BenchScene | null>(() => benchScene(name), [name]);
   const [art, setArt] = useState<Map<string, string> | null>(null);
@@ -281,8 +282,8 @@ function RowBench({ params }: { params: URLSearchParams }) {
   const permanents = number(params, "permanents", 80, 200);
   const faces = number(params, "faces", 60, 120);
   const seed = number(params, "seed", 1, 1_000_000);
-  // "served" (2026-10-21): the 384-px-wide copy the server actually sends
-  // the table (ArtStore's display copy, made at import since Phase 2).
+  // "served": the 384-px-wide copy the server actually sends
+  // the table (ArtStore's display copy, made at import).
   const asked = params.get("res");
   const res = asked === "fit" || asked === "served" ? asked : "full";
   const base = useMemo(() => syntheticBoard(permanents, faces, seed), [permanents, faces, seed]);
@@ -404,9 +405,8 @@ function RowBench({ params }: { params: URLSearchParams }) {
     observer?.observe({ type: "longtask" });
     setShifted((s) => !s);
     let last = await nextFrame();
-    // The whole move: a re-centre is the Glide (motion.ts MOVE_MS, paced(450)
-    // since Phase 10 A-00 and spec 0106). It was a fixed 400 ms, set when the
-    // move was 250 ms, so the move's end went unrecorded.
+    // The whole move: a re-centre is the Glide (motion.ts MOVE_MS, paced(450)).
+    // A fixed time shorter than the move would leave its end unrecorded.
     const end = last + MOVE_MS;
     while (last < end) {
       const now = await nextFrame();

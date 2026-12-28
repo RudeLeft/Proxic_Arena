@@ -1,7 +1,7 @@
 // The live site, played end to end.
 //
 // One real game on the deployed server, two independent signed-in
-// browsers, nothing faked. It checks P6-BK's list as it plays:
+// browsers, nothing faked. It checks this list as it plays:
 //
 //   prepared room launches            a room, two decks, Start game
 //   Forge reaches RUNNING             both pages say the game is running

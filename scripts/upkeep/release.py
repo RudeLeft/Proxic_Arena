@@ -1,15 +1,15 @@
-"""Release the exact commit CI passed (owner's "Faster CI Plan", 2026-11-05).
+"""Release the exact commit CI passed (the owner's choice).
 
     python3 -I scripts/upkeep/release.py 1.44.0            # dry run: says what it would do
     python3 -I scripts/upkeep/release.py 1.44.0 --publish  # creates the GitHub release
 
 Finds the "Version 1.44.0" commit on origin/main, and refuses unless a CI
 run on EXACTLY that commit completed with the full suite green -- "Promote
-to main" ("Promote to latest" before spec 0146) succeeded, which only happens when every job passed and the
-image was tested (a documentation-only run skips it). Then it tags that
+to main" ("Promote to latest" on older commits) succeeded, which only happens when
+every job passed and the image was tested (a documentation-only run skips it). Then it tags that
 commit, whatever has been pushed since, with the notes from CHANGELOG.md.
 
-("Releases only") publishing the release is what moves the
+Only publishing the release is what moves the
 image Unraid pulls. .github/workflows/release.yml, on the release, retags
 that commit's tested image (:<sha>) as :latest and :<version>; every green
 push to main moves only :main and :<sha>, never :latest. The job was named "Promote to latest" before.
@@ -34,7 +34,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 
 # ci.yml's last job, which succeeds only when every job passed and the image
-# was tested; renamed by spec 0146 when it stopped moving :latest.
+# was tested. The second is its name on older commits, when it moved :latest.
 PROMOTE_JOBS = ("Promote to main", "Promote to latest")
 
 

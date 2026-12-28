@@ -35,7 +35,7 @@ export function startPageFiles(path: string): void {
  * the browser like any built file; called only inside the shell, where the
  * session is certain, so the styles go too. Each link is taken out once its
  * file is in: with them left in the page, WebKit measured slower on later
- * clicks (PHASE_11 "As built: P11-E7 and P11-E8"), and nothing needs them
+ * clicks, and nothing needs them
  * once the file is in the browser's module map and cache.
  */
 export function preloadPages(paths: readonly string[]): void {
@@ -78,7 +78,7 @@ function inTurn(items: readonly Ahead[], unless: () => boolean = () => false): P
 let gameAhead: Promise<void> | null = null;
 /**
  * Start match has been pressed on this page (`gameStarting`): nothing more
- * is fetched ahead. Measured (2026-11-25, PHASE_11 "As built: P11-E6"): the
+ * is fetched ahead. Measured: the
  * game's code or pictures asked while the server starts the game share a
  * slow link with the start's own requests, and the game's first board then
  * came 1.0-1.9 s later on slow 4G. What is not in by then comes with the

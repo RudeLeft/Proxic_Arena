@@ -1,4 +1,4 @@
-// The Ring and a dungeon on the board §6.96-6.97, P6-AO.
+// The Ring and a dungeon on the board.
 //
 // The worker-level check (scripts/lab/check-tracked-state.py) proves the
 // protocol carries them. This proves a PLAYER can see them: the

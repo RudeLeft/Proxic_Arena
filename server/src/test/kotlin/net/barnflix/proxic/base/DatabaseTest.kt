@@ -19,11 +19,9 @@ import kotlin.test.assertTrue
  * the migration is proven against a clean database every time and
  * never against anyone's development data.
  *
- * Without Docker these tests are SKIPPED, loudly. They are not
- * quietly passed: a green tick for a database test that never saw a
- * database is exactly the false-green §1.69 exists to prevent, and
- * the whole point of ADR 0001 was to stop carrying unverified
- * subsystems forward.
+ * Without Docker these tests are SKIPPED, loudly. They are not quietly
+ * passed: a green tick for a database test that never saw a database is
+ * exactly the false green to prevent.
  */
 class DatabaseTest {
     private var container: FreshDatabase? = null
@@ -105,11 +103,10 @@ class DatabaseTest {
     /**
      * No speculative schema.
      *
-     * Phase 1 created no tables at all. Phase 2 added exactly three.
-     * The assertion is the EXACT set rather than a count, so a table
-     * nobody decided on shows up as a failure the moment it appears
-     * — which is the whole point of §1.36, and the reason this test
-     * is updated per phase instead of deleted.
+     * The assertion is the EXACT set rather than a count, so a table nobody
+     * decided on shows up as a failure the moment it appears — which is the
+     * whole point, and the reason this test is updated with each new table
+     * instead of deleted.
      */
     @Test
     fun `migrations create exactly the tables their phases defined`() {
@@ -131,26 +128,24 @@ class DatabaseTest {
                             // deck_share. Ownership is a COLUMN
                             // on imported_deck, not a table
                             // Room, room_member, match_setup,
-                            // match_setup_player. NOT a chat table then:
-                            // messages were ephemeral by owner decision
-                            // D3 (until spec 0158, below).
-                            // Match, match_participant. This
-                            // is the match RECORD, not match history: it
-                            // says what is running and what ran, and
-                            // §6.186 kept a match history UI and a
-                            // replay system out of Phase 6.
+                            // match_setup_player. The chat's tables are
+                            // below.
+                            // Match, match_participant. This is the match
+                            // RECORD, not match history: it says what is
+                            // running and what ran, and it is no replay
+                            // system.
                             // sign_in_event
                             // and admin_action, what the Admin page reads.
                             // Records of attempts and of administrators'
                             // actions, not of play.
-                            // deck_face_art, a deck's back-face
-                            // pictures. (Amendment 13's player_stops went with
-                            // spec 0035: one stops rule, nothing to save.)
-                            // Spec 0014: account_invite, invitations; and
-                            // mail_settings, the Email account tab's one row.
-                            // (Spec 0021's device_code and device_link went with
-                            // spec 0291: no computer is linked any more.)
-                            // Spec 0022: deck_token, a deck's token pictures.
+                            // deck_face_art, a deck's back-face pictures. (No
+                            // player_stops: there is one stops rule, so
+                            // nothing to save.)
+                            // account_invite, invitations; and mail_settings,
+                            // the Email account tab's one row.
+                            // (No device_code or device_link: no computer is
+                            // linked.)
+                            // deck_token, a deck's token pictures.
                             // password_reset, emailed reset links.
                             // bug_report, players' reports and ideas.
                             // belt_reset, Admin's Reset the Belt.
@@ -166,17 +161,17 @@ class DatabaseTest {
                             // Admin page's Discord box (one row at most).
                             // discord_link, a player's linked
                             // Discord account (its number, name, picture).
-                            // chat_message and chat_reaction, the
-                            // kept chat (owner 2026-12-06): the lobby's last
-                            // 100 lines, a game's while it exists.
-                            // (P13-01) card_printing (with its two
-                            // slots, card_printing_1 and _2), card_catalog and
+                            // chat_message and chat_reaction, the kept chat
+                            // (the owner's choice): the lobby's last 100
+                            // lines, a game's while it exists.
+                            // card_printing (with its two slots,
+                            // card_printing_1 and _2), card_catalog and
                             // card_list_state, Scryfall's card list for search
                             // and deck building (CARD-001).
-                            // (P13-02) card_picture and
-                            // picture_copy_state, the picture copy (CARD-003).
-                            // (P13-03) working_deck and
-                            // working_deck_line, the Deck Builder's decks.
+                            // card_picture and picture_copy_state, the picture
+                            // copy (CARD-003).
+                            // working_deck and working_deck_line, the Deck
+                            // Builder's decks.
                             // working_deck_token, a token's picked
                             // picture.
                             // Still no table for friends, ratings or

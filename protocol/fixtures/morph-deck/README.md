@@ -1,7 +1,7 @@
 # The face-down test deck
 
 A legal 60-card Open Format deck for **a face-down creature on the
-board** (PHASE_06 §6.44, P6-I).
+board**.
 
 ```text
 Morph Test Deck.txt   44 Island

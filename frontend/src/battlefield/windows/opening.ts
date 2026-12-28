@@ -1,4 +1,4 @@
-// (Q2 A -- owner 2026-11-13, canvas deep2-gameflow-1113) the
+// (canvas deep2-gameflow-1113) the
 // opening hand and mulligans: dealt from the library.
 //
 //   - The 7 are dealt one by one from the Library tile into the opening-hand
@@ -13,7 +13,7 @@
 //
 // The moments are the canvas's, from the update that brings the moves (the
 // game deals, sweeps back and deals again in one update). Each card's
-// movement is a Web Animation (A-00: a click hurries it); with reduce motion
+// movement is a Web Animation (a click hurries it); with reduce motion
 // nothing moves -- the cards simply are where the game says.
 import { curveOf, paced } from "../motion/motion";
 import { EASE, T } from "../look/lookValues";

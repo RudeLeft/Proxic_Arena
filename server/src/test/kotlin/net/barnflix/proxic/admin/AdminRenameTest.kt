@@ -53,8 +53,7 @@ import kotlin.test.assertTrue
 import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 
 /**
- * An administrator renames a player (owner
- * 2026-11-04, canvas choices A/A): the display name only, the sign-up
+ * An administrator renames a player (canvas choices A/A): the display name only, the sign-up
  * rule, logged, and the player told once -- at once, or next time.
  */
 class AdminRenameTest {

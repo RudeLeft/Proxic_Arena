@@ -89,9 +89,7 @@ const creature = (id: string, seat: number, name: string) => ({
 const boxOf = (page: Page, id: string) =>
   page.locator(`button.bf-card[data-object-id="${id}"]`).boundingBox();
 
-test("0258: lands on a tap, the Tab order and graveyard targets, at 1920x1080", async ({
-  browser,
-}) => {
+test("lands on a tap, the Tab order and graveyard targets, at 1920x1080", async ({ browser }) => {
   test.setTimeout(300_000);
   mkdirSync(SHOTS, { recursive: true });
   const { guest, g, h, say, close } = await game(browser, { width: 1920, height: 1080 });
@@ -219,9 +217,7 @@ test("0258: lands on a tap, the Tab order and graveyard targets, at 1920x1080", 
   }
 });
 
-test("0258 item 15: at 1280x720 at 150% the hand starts clear of Chat & Log", async ({
-  browser,
-}) => {
+test("at 1280x720 at 150% the hand starts clear of Chat & Log", async ({ browser }) => {
   test.setTimeout(300_000);
   mkdirSync(SHOTS, { recursive: true });
   const { guest, close } = await game(browser, { width: 853, height: 480 }, 1.5);

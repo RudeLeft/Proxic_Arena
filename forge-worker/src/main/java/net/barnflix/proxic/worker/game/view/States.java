@@ -51,12 +51,12 @@ import java.util.Set;
  * name (known cards only);</li>
  * <li>leaves at a set time: unearthed, cast for dash, blitz or warp, or its
  * own end-step trigger that sacrifices or exiles it with no condition.</li>
- * <li>spec 0213 (the owner's choice: {@link Lasting}): must block (the attackers and
+ * <li>{@link Lasting}'s: must block (the attackers and
  * the card that did it, public); perpetual changes and a changed text (known
  * cards only).</li>
  * </ul>
  *
- * All of it is public (Standard 6 item 11): each state is announced or seen
+ * All of it is public: each state is announced or seen
  * as it happens, on a permanent on the battlefield. The face-down branch of
  * the snapshot gets only the ones that say nothing of what the card is
  * ({@link #of} with {@code known} false: no Class level, no chosen colour,
@@ -77,7 +77,7 @@ public final class States {
             return null;
         }
         JsonObject out = new JsonObject();
-        // (B4-D1) each state read on its own: one read Forge
+        // Each state read on its own: one read Forge
         // can't answer loses only its own sigil, said loudly (STUB-002),
         // never every sigil of the card silently, as one catch around them
         // all did.
@@ -645,9 +645,9 @@ public final class States {
     }
 
     /**
-     * (B4-D1) "Dash", "Blitz" or "Warp" when the card was cast
-     * that way, else Forge's SVar. Measured with a real dash and blitz cast
-     * (Gate 9 b4-dash.py): Forge's PermanentEffect first registers the
+     * "Dash", "Blitz" or "Warp" when the card was cast
+     * that way, else Forge's SVar. Measured with a real dash and blitz cast:
+     * Forge's PermanentEffect first registers the
      * delayed trigger, which marks the card "EndOfTurnLeavePlay" = "AtEOT"
      * at one timestamp, then marks it "Dash" at a later one, and
      * Card#getSVar answers the EARLIEST mark -- "AtEOT" -- so the sigil never

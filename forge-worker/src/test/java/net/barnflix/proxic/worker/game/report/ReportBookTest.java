@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 /**
  * The owner's choice: reports that stay and gather. Q2 A: a
  * report stays until its reader closes the window (no turn line clears it).
- * Q3 C: a newer report gathers the older ones; closing clears the gathered
+ * A newer report gathers the older ones; closing clears the gathered
  * set, for that reader only.
  */
 class ReportBookTest {

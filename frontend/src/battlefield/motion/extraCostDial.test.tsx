@@ -1,18 +1,18 @@
 // @vitest-environment jsdom
 
-// The owner's choice (Canvases 28 A and 29 A): the extra-cost
+// The owner's choice: the extra-cost
 // dial and the clash on the real game screen (its socket replaced, handed the
 // questions the worker sends; harness as startingBid's).
 //
-// Taste of Paradise's extra cost: "Pay the extra cost how many
-//           times?", the card's own line, the dial at 0 with "Cast Taste of
-//           Paradise", then "Pay it once", "Pay it twice", "Pay it three
-//           times"; the Pass kept; the count chosen is the answer sent.
-// a real X (Fireball) keeps "Choose X" and "Cast Fireball with X = n":
-//           startingBid.test.tsx.
-// a clash's top or bottom: "Clash: top or bottom?", "<card>: both
-//           players saw these cards", the game's own line; never "Scry" or
-//           "only you can see". A scry of one card keeps its scry words.
+// - Taste of Paradise's extra cost: "Pay the extra cost how many
+//   times?", the card's own line, the dial at 0 with "Cast Taste of
+//   Paradise", then "Pay it once", "Pay it twice", "Pay it three
+//   times"; the Pass kept; the count chosen is the answer sent.
+// - a real X (Fireball) keeps "Choose X" and "Cast Fireball with X = n":
+//   startingBid.test.tsx.
+// - a clash's top or bottom: "Clash: top or bottom?", "<card>: both
+//   players saw these cards", the game's own line; never "Scry" or
+//   "only you can see". A scry of one card keeps its scry words.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -183,7 +183,7 @@ const go = (c: HTMLElement) => c.querySelector<HTMLButtonElement>(".gs-dial-go")
 const buttons = (el: Element) =>
   [...el.querySelectorAll("button")].map((b) => b.textContent.trim());
 
-describe("the extra-cost dial (Decision 73, Canvas 28 A)", () => {
+describe("the extra-cost dial", () => {
   it("says what it counts, opens at 0, words each count, and keeps the Pass", () => {
     const c = open();
     send(state());
@@ -257,7 +257,7 @@ function topOrBottom(clash: boolean) {
 }
 const tray = (c: HTMLElement) => c.querySelector<HTMLElement>(".gs-tray")!;
 
-describe("a clash says it is a clash (Decision 73, Canvas 29 A)", () => {
+describe("a clash says it is a clash", () => {
   it("Clash: top or bottom?, both players saw these cards, the game's own line", () => {
     const c = open();
     send(state({ stack: [lashOut] }));

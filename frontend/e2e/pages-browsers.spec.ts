@@ -1,14 +1,14 @@
-// Spec 0259 items 4 and 7 (Canvas 57 12.16 and 12.19; the owner's choice), in the
-// main browsers: Chrome and Edge by PROXIC_E2E_CHANNEL, Firefox as an
-// ENGINE_SPEC project (PROXIC_E2E_ENGINES=firefox, playwright.config.ts):
+// The header's keyboard and the room name's limit (the owner's choice), in the
+// main browsers: Chrome and Edge by PROXIC_E2E_CHANNEL, Firefox as an ENGINE_SPEC
+// project (PROXIC_E2E_ENGINES=firefox, playwright.config.ts):
 //
-//   4. the header's keyboard: Tab from the page's start reaches LOBBY first
-//      (the Proxic logo is never a stop) with the buttons' white ring, and a
-//      click on the logo still opens the Lobby;
-//   7. a room name never wraps: the limit (17) is what fits one line in the
-//      Players box with the widest letter at 1920 x 1080, measured in Chrome,
-//      Edge and Firefox on Windows; a room of 17 W's stays on one line inside
-//      the box in every row, and one more letter is refused.
+//   - the header's keyboard: Tab from the page's start reaches LOBBY first (the
+//     Proxic logo is never a stop) with the buttons' white ring, and a click on
+//     the logo still opens the Lobby;
+//   - a room name never wraps: the limit (17) is what fits one line in the
+//     Players box with the widest letter at 1920 x 1080, measured in Chrome,
+//     Edge and Firefox on Windows; a room of 17 W's stays on one line inside the
+//     box in every row, and one more letter is refused.
 
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";

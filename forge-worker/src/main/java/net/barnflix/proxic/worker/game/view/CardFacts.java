@@ -67,7 +67,7 @@ public final class CardFacts {
         JsonObject out = new JsonObject();
         // ManaAtom's codes, which are the pool's keys: MagicColor.COLORLESS
         // is 0, not the pool's colourless (32), and asking for it found
-        // nothing -- Sol Ring's spare {C} floated unseen (2026-10-22).
+        // nothing -- Sol Ring's spare {C} floated unseen.
         byte[] colours = forge.card.mana.ManaAtom.MANATYPES;
         String[] letters = {"W", "U", "B", "R", "G", "C"};
         for (int i = 0; i < colours.length; i++) {
@@ -82,7 +82,7 @@ public final class CardFacts {
     private static final String DOUBLED_FROM = "Protection from from ";
 
     /**
-     * Specs 0103 (item 5) and 0252 -- what [player] did this turn, Forge's own
+     * What [player] did this turn, Forge's own
      * counts. How many cards were drawn, never which.
      */
     static JsonObject thisTurn(Player player) {
@@ -140,7 +140,7 @@ public final class CardFacts {
     /**
      * One card, as this viewer may see it.
      *
-     * The two checks of §6.44, in order, and the name read only
+     * The two checks (ViewerSnapshot), in order, and the name read only
      * if both pass. Everything else about the card — that it
      * exists, who controls it, whether it is tapped — is public
      * on the battlefield and is sent regardless, because hiding
@@ -282,14 +282,13 @@ public final class CardFacts {
         CardView.CardStateView state = view.getCurrentState();
         // A locked Room by its own name (only face-up cards reach here).
         String name = view.isFaceDown() ? state.getName() : CardNames.cardName(card);
-        // §6.44's second measured failure: a face-down card's
-        // name comes back EMPTY, and code that treated an empty
-        // name as "hidden" blanked cards for their OWN
-        // controller 650 times. The visibility answer above
-        // decides; the name is only read afterwards.
+        // A face-down card's name comes back EMPTY, and code that
+        // treated an empty name as "hidden" would blank cards for
+        // their OWN controller (measured, 650 times). The visibility
+        // answer above decides; the name is only read afterwards.
         //
-        // P6-I, measured with a real morph: the CURRENT state of a
-        // face-down card is the nameless 2/2, so its controller was
+        // Measured with a real morph: the CURRENT state of a
+        // face-down card is the nameless 2/2, so its controller would be
         // shown "Face-down" for its own Willbender. Someone allowed
         // to know (above) is told what it is; `faceDown` says how it
         // is lying, and power and toughness stay the 2/2's.
@@ -369,7 +368,7 @@ public final class CardFacts {
         entry.addProperty("types", String.valueOf(state.getType()));
         // The printed mana cost of the face that is up, Forge's notation
         // ("{1}{R}"), for a card this viewer may identify (owner
-        // 2026-10-21: costs on cards in hand, on the stack, close up).
+        // Costs on cards in hand, on the stack, close up).
         // A land has none.
         forge.card.mana.ManaCost printed = state.getManaCost();
         if (printed != null && !printed.isNoCost()) {
@@ -496,7 +495,7 @@ public final class CardFacts {
             entry.addProperty("ringBearer", true);
         }
 
-        // Phase 8 Amendment 1, Un-sets (public): the sector a creature is
+        // Un-sets (public): the sector a creature is
         // in (space sculptor) and the sprocket a Contraption is on.
         if (card.getSector() != null) {
             entry.addProperty("sector", card.getSector());
@@ -645,8 +644,7 @@ public final class CardFacts {
 
     /**
      * Forge's card text without its markup (the grey reminder tags), and no
-     * blank lines. Also (CI 50076178219, the first full run after spec 0220:
-     * check-wording found 1115 hits in these words) without what Forge's
+     * blank lines. Also without what Forge's
      * text holds that no card prints: a "[Developer's note: ...]" some
      * scripts carry as their Text$ (Mountain Mover, Goblin Polka Band), the
      * double spaces and line-end spaces Forge leaves where it joins a

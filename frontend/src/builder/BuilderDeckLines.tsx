@@ -1,12 +1,12 @@
 // The deck column's list (the owner's choice). The main deck in Deck Depot's own groups (Creatures, Spells, Lands,
-// each by mana value then name; Q2 A), scrolling under the column's fixed top
-// with the heading of the group in view staying at the top (Q6 A). A line is
+// each by mana value then name), scrolling under the column's fixed top
+// with the heading of the group in view staying at the top. A line is
 // a text row, 32 high: number, name and mana cost; pointing at it puts six
 // 28-pixel buttons where the cost was, each named when pointed at, and shows
-// the card's picture beside the column (Q1 A). A line a warning is about
-// carries its mark beside the cost (Q4 A). The sideboard, any side deck and
+// the card's picture beside the column. A line a warning is about
+// carries its mark beside the cost. The sideboard, any side deck and
 // "Brought with the deck" are folded bars pinned at the bottom; a click opens
-// one over the lower part of the list (Q3 C, Q5 C).
+// one over the lower part of the list.
 
 import { Sign } from "../ui/Sign";
 import { useState, type ReactNode } from "react";

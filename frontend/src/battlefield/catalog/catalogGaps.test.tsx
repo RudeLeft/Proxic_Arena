@@ -1,12 +1,10 @@
 // @vitest-environment jsdom
-// Spec 0198 (the owner's choice), the catalog entries
-// the compliance matrix had as "not yet" for want of a test, each held to
-// its standard as the page draws it: the damage figure (Standard 6 item 5),
-// the seen eye (Standard 4 item 2's one look of a mark; since spec 0216,
-// Decision 91 Q4 A, the cut-corner mark tile with no ring),
-// the question answered on the battlefield (Standard 2 items 1-3, Standard 3,
-// Standard 4 items 1 and 4) and the act button's coins (Standard 2 items 3
-// and 7).
+// The catalog entries no other test covers, each held to its standard as the
+// page draws it: the damage figure (Standard 6 item 5), the seen eye (Standard
+// 4 item 2's one look of a mark: the cut-corner mark tile with no ring), the
+// question answered on the battlefield (Standard 2 items 1-3, Standard 3,
+// Standard 4 items 1 and 4) and the act button's coins (Standard 2 items 3 and
+// 7).
 
 import { withLookTokens } from "../look/lookTokens";
 import { render } from "@testing-library/react";
@@ -53,7 +51,7 @@ beforeEach(async () => {
   ).container;
   await new Promise((r) => setTimeout(r, 0));
   // The whole catalog: about 1.5 s alone, over the 10 s hook default while both vitest
-  // halves run beside other builds (as spec 0260's C-38 found for the other catalog renders).
+  // halves run beside other builds (as the other catalog renders do).
 }, 30_000);
 
 const entry = (id: string) => page.querySelector<HTMLElement>(`[data-entry="${id}"] .ct-near`)!;

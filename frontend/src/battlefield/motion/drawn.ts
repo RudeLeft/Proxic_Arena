@@ -121,7 +121,7 @@ export function tickBadge(slot: HTMLElement, start: number, changes: readonly Ba
 
 /**
  * A stack card's "xN" (a storm's copies) changing as
- * copies peel onto it and resolve off it: spec 0073's ticking badge, on the
+ * copies peel onto it and resolve off it: a pile's ticking badge, on the
  * stack card's own number. On the board's animation clock.
  */
 export function tickMany(slot: HTMLElement, start: number, changes: readonly BadgeChange[]) {
@@ -169,7 +169,7 @@ export function tickTile(n: HTMLElement, changes: readonly TileChange[]): Animat
   const start = now - changes.reduce((sum, c) => sum + c.by, 0);
   const total = Math.max(...changes.map((c) => c.at));
   const spells = tileSpells(start, changes);
-  /** The newest number's run: the tile's run (spec 0099 Amendment 1 carries it over). */
+  /** The newest number's run: the tile's run (a board that comes while it ticks carries it over). */
   let own: Animation | undefined;
   spells.forEach((spell, i) => {
     const frames = tileFrames(spell, total, i === 0);

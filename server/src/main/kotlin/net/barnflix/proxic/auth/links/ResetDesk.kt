@@ -36,7 +36,7 @@ private val SPACING_WORDS = PlayerWords.count(PasswordResets.SPACING.toMinutes()
 private val PER_DAY_WORDS = PlayerWords.count(PasswordResets.PER_DAY, "reset")
 
 /**
- * The emails half of spec 0026: sends the reset link and the notices.
+ * The emails half of a password reset: sends the reset link and the notices.
  * Like [InviteDesk], it is what the routes call; [PasswordResets] is the
  * storage.
  */

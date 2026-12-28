@@ -7,9 +7,9 @@
 //     search --project chromium
 //
 // Per browser: the first open with nothing kept (the file downloaded), then
-// three opens with the file kept (the spec's marks: filters ready within 1 s
+// three opens with the file kept (the marks: filters ready within 1 s
 // of opening, every pick's counts back within 0.2 s); the index's memory
-// (Chrome and Edge, read through DevTools); the first open over Phase 11's
+// (Chrome and Edge, read through DevTools); the first open over link.ts's
 // "slow 4G" link; and that no other page asks for the file. Results print as
 // JSON lines, and go to PROXIC_SEARCH_OUT when it names a file.
 

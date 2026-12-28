@@ -1,29 +1,28 @@
-// Spec 0220 (Phase 12 Decision 95 S1-S4), in a real game on the
-// real server (TEST-003, TEST-012):
+// Words and marks on cards, in a real game on the real server (TEST-003,
+// TEST-012):
 //
-// 1. Nothing changed in transit. Spec 0195's test deal puts Knight of Grace
-//    (hexproof from black), Beloved Chaplain (protection from creatures),
-//    Tel-Jilad Chosen (protection from artifacts), Progenitus (protection from
-//    everything), Llanowar Elves (no picture in the deck) and Drudge
-//    Skeletons on the host's battlefield (protocol/fixtures/card-words-deck).
-//    On both pages: hexproof holds the black mana symbol, the three shields a
-//    claw, a gear and a star (S1 A); the Elves show their name on their face in
-//    their picture's place, no words (the owner's choice: which
-//    replaced S4 A on the table), the pictured cards no words; the
-//    boards as the server sent them carry `rulesText` on every card, pictured
-//    or not (the owner's choice: words for a picture that fails). A real right-click opens each close-up: the Elves' words where
-//    the picture would be, the Knight's hexproof drawn large holding black.
+// 1. Nothing changed in transit. The test deal puts Knight of Grace (hexproof
+//    from black), Beloved Chaplain (protection from creatures), Tel-Jilad
+//    Chosen (protection from artifacts), Progenitus (protection from
+//    everything), Llanowar Elves (no picture in the deck) and Drudge Skeletons
+//    on the host's battlefield (protocol/fixtures/card-words-deck). On both
+//    pages: hexproof holds the black mana symbol, the three shields a claw, a
+//    gear and a star; the Elves show their name on their face in their
+//    picture's place, no words (the owner's choice), the pictured cards no
+//    words; the boards as the server sent them carry `rulesText` on every card,
+//    pictured or not (the owner's choice: words for a picture that fails). A
+//    real right-click opens each close-up: the Elves' words where the picture
+//    would be, the Knight's hexproof drawn large holding black.
 // 2. Said as the worker says it (routeWebSocket, as match-sigil-tiles.spec):
-//    two regeneration shields on Drudge Skeletons (S2 A: one sigil, a "2")
-//    and a dungeon completed on the host's plate (S3 A: the map with "1",
-//    its note naming Tomb of Annihilation), on both pages. A real game needs
-//    a Swamp and two activations, and three ventures, for these; the Lab's
-//    check-player-sigils and check-states hold the worker's fields.
+//    two regeneration shields on Drudge Skeletons (one sigil, a "2") and a
+//    dungeon completed on the host's plate (the map with "1", its note naming
+//    Tomb of Annihilation), on both pages. A real game needs a Swamp and two
+//    activations, and three ventures, for these; the Lab's check-player-sigils
+//    and check-states hold the worker's fields.
 //
-// 3. The owner's choice (replacing Decision 98 S5 A on the
-//    table): Mountain Mover and Llanowar Elves, dealt with no picture, show
-//    their names on their faces and no words; the close-up shows Mountain
-//    Mover's words whole.
+// 3. Mountain Mover and Llanowar Elves, dealt with no picture, show their names
+//    on their faces and no words; the close-up shows Mountain Mover's words
+//    whole.
 // 4. On the host's turn the host foretells Doomskar by real
 //    clicks (the hand card, Foretell, the two Plains that pay). It stands in
 //    the host's fan face up and in the guest's as a back, each wearing the eye
@@ -82,7 +81,7 @@ const card = (page: Page, id: string) => page.locator(`button.bf-card[data-objec
 
 const snap = shooter(SHOTS, { settled: true });
 
-test("0220: sigils hold what they name, a shield count, dungeons on the plate, words for a card with no picture", async ({
+test("sigils hold what they name, a shield count, dungeons on the plate, words for a card with no picture", async ({
   browser,
 }) => {
   test.skip(!existsSync(pkg), "no card-words deck package (CI builds it)");
@@ -119,8 +118,8 @@ test("0220: sigils hold what they name, a shield count, dungeons on the plate, w
     const id = Object.fromEntries(DEALT.map((n) => [n, idOf(h, n)]));
 
     // --- 1. Nothing changed in transit ---------------------------------------
-    // The boards as sent: spec 0230 (the owner's choice) -- every card carries its
-    // words, a pictured one too (shown only if its picture fails to load).
+    // The boards as sent: every card carries its words, a pictured one too (shown
+    // only if its picture fails to load).
     for (const r of [h, g]) {
       const knight = tableOf(r).find((c) => c["name"] === "Knight of Grace")!;
       expect(knight["art"], "the Knight wears a picture").toBeTruthy();

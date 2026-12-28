@@ -125,7 +125,7 @@
   background: radial-gradient(circle, var(--c-white) 0 25%, var(--c-gold) 50%, transparent 72%);
   box-shadow: var(--shadow-mote-gold);
 }
-/* Its power/toughness rising in (green) or off (grey), 0078's float. */
+/* Its power/toughness rising in (green) or off (grey). */
 .bf-fight-ptfloat {
   position: absolute;
   font-family: var(--pa-card);
@@ -207,7 +207,7 @@
   text-overflow: ellipsis;
 }
 
-/* ---- Spec 0089 (Q4 B, variant b): an umbra destroyed instead ---- */
+/* ---- An umbra destroyed instead of its creature ---- */
 /* Its tab, held on the creature's edge, then swinging out over it. */
 .bf-fight-umbratab {
   position: absolute;
@@ -282,9 +282,9 @@
   }
 }
 
-/* ---- Spec 0101 (combat Q6 v3, missed Q3 A): every survive status, used ---- */
+/* ---- Every survive status, used ---- */
 
-/* Row 1 -- regeneration: a green shield over the card (0080's square's
+/* Regeneration: a green shield over the card (its square's
    picture, big), the hit taken, then it bursts with green sparks. */
 .bf-fight-regenshield {
   position: absolute;
@@ -297,7 +297,7 @@
   width: 100%;
   height: 100%;
 }
-/* Row 3 -- a shield counter: the silver heater shield (0089's shape). */
+/* A shield counter: the silver heater shield. */
 .bf-fight-silvershield {
   position: absolute;
   pointer-events: none;

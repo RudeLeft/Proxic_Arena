@@ -539,7 +539,7 @@ def afford():
                 # The spell in hand, by card id: once a Dragon is on the
                 # battlefield its firebreathing ("Shivan Dragon -- {R}: ...")
                 # is offered too, payable with one Mountain, and a label
-                # match judged it by the spell's six (CI, 2026-10-26).
+                # match judged it by the spell's six (CI).
                 hand = {c.get("id"): c.get("name") for c in g.mine(1, "hand")}
                 for o in f["options"]:
                     label = o.get("label") or ""

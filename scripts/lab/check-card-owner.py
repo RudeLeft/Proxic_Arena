@@ -3,12 +3,10 @@
     python -I scripts/lab/check-card-owner.py <worker.jar> <res-root> [trace.jsonl]
     python -I scripts/lab/check-card-owner.py --self-test
 
-In CI's Mechanics Lab list since P11-B4 (2026-11-22).
-
 A card's `seat` is its CONTROLLER (CardFacts.describe). The server
 finds a card's picture in its OWNER's deck, so the snapshot must say who
-that is: before spec 0049 a creature taken with Act of Treason was looked
-for in the thief's deck and came out bare. Checked off the protocol:
+that is: a creature taken with Act of Treason, looked for in the thief's
+deck, would come out bare. Checked off the protocol:
 
   stolen     a creature on the battlefield with `seat` != `owner`, whose
              `owner` is the seat that cast it -- seen by BOTH seats

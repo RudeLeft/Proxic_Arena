@@ -14,30 +14,28 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * Which artwork a viewer may see, and may fetch.
  *
- * The boundary Phase 6 owns is five steps:
+ * From a card to its picture is five steps:
  *
  *     game object → visible identity → asset identity
  *                 → viewer authorization → secure retrieval
  *
- * The first step is already done and is not repeated here. A
- * viewer's snapshot names a card ONLY when Forge says that viewer
- * may identify it, so this class never decides what
- * is visible — it decides what the already-visible thing looks
- * like. That is why §6.124 and §6.125 need no code of their own: a
- * hidden card arrives with `known: false` and no name, so there is
- * nothing to look up and no reference to send. An opponent cannot
- * ask for the front of a face-down card because they were never
- * told which card it is.
+ * The first step is already done and is not repeated here. A viewer's
+ * snapshot names a card ONLY when Forge says that viewer may identify it,
+ * so this class never decides what is visible — it decides what the
+ * already-visible thing looks like. That is why hidden and face-down cards
+ * need no code of their own here: a hidden card arrives with `known: false`
+ * and no name, so there is nothing to look up and no reference to send. An
+ * opponent cannot ask for the front of a face-down card because they were
+ * never told which card it is.
  *
- * THE AUTHORIZATION IS THE SNAPSHOT. A viewer may fetch exactly the
- * assets that have been put in front of them, because the set is
- * built BY sending them. §6.129 is the point: seeing one card of an
- * opponent's deck must not let you walk the rest of it, and a
- * viewer who has been shown four cards can fetch four assets.
+ * THE AUTHORIZATION IS THE SNAPSHOT. A viewer may fetch exactly the assets
+ * that have been put in front of them, because the set is built BY sending
+ * them. The point: seeing one card of an opponent's deck must not let you
+ * walk the rest of it, and a viewer who has been shown four cards can fetch
+ * four assets.
  *
- * §6.130 falls out of the lifetime: this object lives with the
- * live match and dies with it, so the access does too. Nothing here
- * touches Deck Depot sharing.
+ * The access ends by itself: this object lives with the live match and dies
+ * with it, so the access does too. Nothing here touches Deck Depot sharing.
  */
 class MatchArt(
     /** Seat → (card name → content hash), from each seat's own deck. */
@@ -87,9 +85,9 @@ class MatchArt(
      * anyway, so a missing reference is not an error and the
      * page falls back to its own presentation.
      *
-     * A token wears a token picture a deck in this match brought
-     * (amending §6.128); none otherwise. Still no lookup outside the
-     * match: that is the dependency §6.128 exists to forbid.
+     * A token wears a token picture a deck in this match brought; none
+     * otherwise. Never a lookup outside the match: a running game must not
+     * depend on one.
      */
     fun annotate(
         state: JsonObject,
@@ -108,13 +106,12 @@ class MatchArt(
             state.forEach { (key, value) ->
                 val rewritten =
                     when (key) {
-                        // Spec 0042 / 0045 -- the card being cast wears its
-                        // picture too; it had none (missed in 0042).
-                        // And every other place a card is
-                        // named to this viewer: an opponent's hand Forge
-                        // lets them see, the graveyards, exile. They had
-                        // no pictures, so a revealed hand, a graveyard
-                        // card looked at, a Reanimate target were bare.
+                        // The card being cast wears its picture too, and so
+                        // does every other place a card is named to this
+                        // viewer: an opponent's hand Forge lets them see,
+                        // the graveyards, exile. Without them a revealed
+                        // hand, a graveyard card looked at, a Reanimate
+                        // target would be bare.
                         "battlefield", "hand", "casting", "otherHands", "graveyard", "exile" -> {
                             zone(key)
                         }
@@ -231,20 +228,19 @@ class MatchArt(
         val name =
             filedAs(entry, entry["printedName"]?.jsonPrimitive?.content ?: entry["name"]?.jsonPrimitive?.content)
                 ?: return entry
-        // Spec 0022, amending §6.128 -- a token wears only a TOKEN picture,
-        // never a card's or a face's of the same name. A
-        // token that is a COPY of a card (Cackling Counterpart's Serra Angel)
-        // wears that card's picture first, the token picture otherwise.
+        // A token wears only a TOKEN picture, never a card's or a face's of
+        // the same name. A token that is a COPY of a card (Cackling
+        // Counterpart's Serra Angel) wears that card's picture first, the
+        // token picture otherwise.
         val token = entry["token"]?.jsonPrimitive?.booleanOrNull == true
         // And a prepared spell's token copy wears its creature's (`whole`).
         if (token && !looksLikeACard(entry, whole)) return tokenArt(entry, name, allowed)
-        // The art belongs to the deck of whoever OWNS the card,
-        // not the viewer: that is the whole reason §6.122 exists
-        // as a match-scoped route rather than a Deck Depot one.
-        // The owner, not `seat`: `seat` is the CONTROLLER,
-        // and a creature taken with Control Magic was looked for in the
-        // thief's deck. `seat` only for a snapshot from before `owner`.
-        // A copy (a Clone of Bob's Serra Angel) looks like what it
+        // The art belongs to the deck of whoever OWNS the card, not the
+        // viewer: that is the whole reason this is a match-scoped route rather
+        // than a Deck Depot one. The owner, not `seat`: `seat` is the
+        // CONTROLLER, and a creature taken with Control Magic would be looked
+        // for in the thief's deck. `seat` only for a snapshot from before
+        // `owner`. A copy (a Clone of Bob's Serra Angel) looks like what it
         // copied: that card's picture is in ITS owner's deck (`artOwner`, sent
         // only when that is not the copy's own owner).
         val owner =
@@ -281,8 +277,8 @@ class MatchArt(
             ?: art[CROP + frontFaceOf(name).lowercase()]
 
     /**
-     * [entry] with its picture and, when its deck brought one, its art crop
-     * : both authorised, because both are now in front of the
+     * [entry] with its picture and, when its deck brought one, its art crop:
+     * both authorised, because both are now in front of the
      * viewer. A crop goes only where its picture goes.
      */
     private fun wearing(
@@ -296,8 +292,8 @@ class MatchArt(
         crop?.let(allowed::add)
         back?.let(allowed::add)
         return buildJsonObject {
-            // The owner's choice (replacing spec 0220's drop): a pictured card keeps its rules text (`rulesText`), so
-            // the page can show the words where its picture fails to load.
+            // The owner's choice: a pictured card keeps its rules text (`rulesText`), so the page can show the words
+            // where its picture fails to load.
             entry.forEach { (key, value) -> put(key, value) }
             put("art", JsonPrimitive(asset))
             crop?.let { put("crop", JsonPrimitive(it)) }
@@ -470,8 +466,8 @@ private fun wholeIn(
 }
 
 /**
- * Spec 0079 / 0230 -- a token that wears a card's picture: a copy of a card,
- * or a card half's token copy (a prepared spell), which names its [whole].
+ * A token that wears a card's picture: a copy of a card, or a card half's
+ * token copy (a prepared spell), which names its [whole].
  */
 private fun looksLikeACard(
     entry: JsonObject,
@@ -494,10 +490,9 @@ private fun pictured(
 }
 
 /**
- * Spec 0045 / Phase 9 Amendment 12 -- a reveal's or a report's cards wear
- * their pictures; spec 0088 (Q3 C) -- and so do the cards of each older
- * report gathered with it (`gathered`), which the window shows as rows and
- * opens in full on a click.
+ * A reveal's or a report's cards wear their pictures, and so do the cards
+ * of each older report gathered with it (`gathered`), which the window
+ * shows as rows and opens in full on a click.
  */
 private fun reportPictures(
     report: JsonObject,

@@ -1,20 +1,17 @@
 // @vitest-environment jsdom
 
-// Spec 0183 (the owner's choice: and two fixes) on the real game screen (its socket
+// The owner's choice: taking back mana while paying, on the real game screen (its socket
 // replaced, handed the questions the worker sends; harness as cancelFirstChoice's).
 //
-// a land tapped for the payment wears its TAP sign; clicking it
-//           sends its take-back ("unpick:card:N"), never a payment.
-// a "Choose one" with ONE legal mode lists it as a button.
-// the Cancel's whole sentence is on the act button (fix b).
-// no land paying mana is numbered after the receipt
-//           either: not at once, not 1000 ms later (the 1.5 s hold).
-// F-0210b-A (the owner's choice) no creature tapped for Convoke is
-//           numbered either, asked or held; a sacrifice pick still is.
-// (the owner's choice) the land in the payment wears no gold TAP
-//           corner sign, only its gold edge and the one tap mark on its
-//           top-left corner; a click on the card or on the tap mark still
-//           sends its take-back.
+// - a land in the payment wears no gold TAP corner sign, only its gold edge
+//   and the one tap mark on its top-left corner; a click on the card or on
+//   the tap mark sends its take-back ("unpick:card:N"), never a payment.
+// - a "Choose one" with ONE legal mode lists it as a button.
+// - the Cancel's whole sentence is on the act button.
+// - no land paying mana is numbered after the receipt
+//   either: not at once, not 1000 ms later (the 1.5 s hold).
+// - no creature tapped for Convoke is
+//   numbered either, asked or held; a sacrifice pick still is.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -332,7 +329,7 @@ const convoking = {
   },
 };
 
-describe("F-0210b-A · spec 0210b: no numbered gem on creatures tapped for Convoke", () => {
+describe("no numbered gem on creatures tapped for Convoke", () => {
   const convokeBoard = () =>
     board({
       battlefield: [land("card:4", false), bear("card:7"), bear("card:8")],

@@ -52,12 +52,11 @@ internal class RoomStore(
      * The room a user is in: open, or ready for a match -- and, with
      * [includeInMatch], one whose match is being played.
      *
-     * §5.5's "one room at a time" and a refresh need the match
-     * case: without it a player in a running match could host or join
-     * another room, and a refreshed page was told it had none (found
-     * on the live-site check, 2026-10-20). The deck-access watch leaves
-     * it out on purpose: a share revoked mid-match must not touch the
-     * room the match was launched from.
+     * "One room at a time" and a refresh need the match case: without it a
+     * player in a running match could host or join another room, and a
+     * refreshed page would be told it had none. The deck-access watch
+     * leaves it out on purpose: a share revoked mid-match must not touch
+     * the room the match was launched from.
      */
     fun activeRoomOf(
         connection: Connection,
@@ -136,10 +135,9 @@ internal class RoomStore(
                 it.setObject(1, roomId)
                 it.executeUpdate()
             }
-        // An unconsumed setup does not survive its room.
-        // Found while wiring match setup: without this a closed
-        // room left a READY snapshot behind, and Phase 6 would
-        // happily launch a match for a room nobody is in.
+        // An unconsumed setup does not survive its room: a closed room
+        // would leave a READY snapshot behind, and a match could be
+        // launched for a room nobody is in.
         invalidateReadySetups(connection, roomId)
 
         // Everyone is removed from the active room. The room

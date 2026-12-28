@@ -16,7 +16,7 @@ const card = (id: string, name: string, more: Partial<SnapshotCard> = {}) =>
     ...more,
   }) as unknown as SnapshotCard;
 
-describe("the graveyard and exile tray (W-18)", () => {
+describe("the graveyard and exile tray", () => {
   it("shows identical cards as one, in the order given", () => {
     const grouped = groupCopies([
       card("card:1", "Rift Bolt"),

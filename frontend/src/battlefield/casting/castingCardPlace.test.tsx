@@ -1,11 +1,9 @@
 // @vitest-environment jsdom
 
-// Spec 0068 -- the casting card stays in one place and goes see-through over
-// what it covers; the obsidian pointer (F-0068-A..D). Spec 0110 moved that
-// place from the middle of the screen to the stack's next slot
-// (castingStackBox): these tests read it there.
-// The real game screen, its socket replaced: the test hands it the
-// server's messages itself.
+// The casting card stays in one place and goes see-through over what it covers;
+// the obsidian pointer. That place is the stack's next slot (castingStackBox).
+// The real game screen, its socket replaced: the test hands it the server's
+// messages itself.
 
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -229,7 +227,7 @@ const placeCentre = (width: number, height: number, stack = 0) => {
   return { x: b.x + b.w / 2, y: b.y + b.h / 2 };
 };
 
-describe("the casting card stays in its one place (F-0068-A, the place as spec 0110)", () => {
+describe("the casting card stays in its one place (the stack's next slot)", () => {
   it("for paying, a target and an optional cost, and after a resize", () => {
     const c = open();
     board({ casting: [wurm] });
@@ -306,9 +304,8 @@ describe("see-through over what it covers", () => {
 });
 
 // The owner's choice: the window beside the casting card is placed by
-// pointing.ts now: spec 0068's order (left, then above) is kept as steps 1-2,
-// and "left anyway" became step 3 / the far spot (it never covers a target).
-describe("the question's window beside the casting card (F-0068-B, as amended by spec 0173)", () => {
+// pointing.ts: left, then above, then the far spot (it never covers a target).
+describe("the question's window beside the casting card", () => {
   const g = layoutGeometry({ width: 1920, height: 1080 });
   const middle = castingStackBox(g, 0);
   const stack = stackSpotBoxes(g, 1)[0]!;
@@ -349,7 +346,7 @@ describe("the question's window beside the casting card (F-0068-B, as amended by
   });
 });
 
-describe("the other player's reveal is held at its place (F-0068-C, the place as spec 0110)", () => {
+describe("the other player's reveal is held at its place (the stack's next slot)", () => {
   it("turns over at the stack's next slot, is held there, then settles into the stack from there", () => {
     vi.useFakeTimers();
     const c = open();

@@ -1,5 +1,4 @@
-// The pile fan's "+N", in a real game -- spec 0106, AGENTS
-// TEST-012.
+// The pile fan's "+N", in a real game (AGENTS TEST-012).
 //
 // 1. The host casts Glimpse the Unthinkable at itself (real clicks: the hand
 //    card, its own life as the target, the lands that pay). Its library is
@@ -9,15 +8,14 @@
 // 2. The host's fan shows six cards and a "+N" in the seventh place, N the
 //    cards not shown; the host REALLY clicks the "+N" (a mouse click at its
 //    centre, `realClick`) and the pile viewer opens on its graveyard.
-// 3. (owner 2026-11-19, "cast from the viewer") on its move,
-//    with no "Your move" window over the table, the host's castable cards
-//    breathe in that viewer; it REALLY clicks one (one behind the "+N" when
-//    there is one), the viewer closes, and the card goes on the stack.
+// 3. Cast from the viewer (the owner's choice): on its move, with no "Your
+//    move" window over the table, the host's castable cards breathe in that
+//    viewer; it REALLY clicks one (one behind the "+N" when there is one), the
+//    viewer closes, and the card goes on the stack.
 //
-// Pace is checked by the page tests (B), not here: this waits on
-// states (the "+N" there, the viewer open, the card on the stack), never on
-// how long a movement took. The deck is protocol/fixtures/pace-fan-deck. CI
-// builds it; locally:
+// Pace is checked by the page tests, not here: this waits on states (the "+N"
+// there, the viewer open, the card on the stack), never on how long a movement
+// took. The deck is protocol/fixtures/pace-fan-deck. CI builds it; locally:
 //
 //   node scripts/decks/make-ci-deck.mjs "Test Deck/pace-fan-deck.zip" protocol/fixtures/pace-fan-deck
 
@@ -278,7 +276,7 @@ test("past seven places the fan shows six and a +N; a real click opens the pile,
     // Six cards and the "+N" in the seventh place. The fan holds only the
     // milled flashback spells: the host casts Glimpse after one draw (it went
     // first: the second Island is milled with nine spells) or two (it went
-    // second: ten spells), so "+3" or "+4" (spec 0106's RUN saw both).
+    // second: ten spells), so "+3" or "+4" (both were seen).
     expect(fanned!.shown).toBe(6);
     expect([3, 4], `"+${fanned!.more}"`).toContain(fanned!.more);
     expect(opened, "the real click on +N opened the pile viewer on the graveyard").toBe(

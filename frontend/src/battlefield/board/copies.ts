@@ -1,5 +1,5 @@
 // Creature copies, copied spells, and spells that fizzle
-// (owner 2026-11-12 on the canvas copies-1112: Q1 A, Q2 A, Q3 B, Q4 A).
+// (owner 2026-11-12 on the canvas copies-1112).
 //
 // Pure: frames and the held spots, from the boards and what the game says
 // (a card's `copy` and `copyOf`, a stack entry's `copy` and `copyOf`, a
@@ -8,7 +8,7 @@
 //
 //   Q1 A  A ghost lifts off the original: a see-through copy of the copied
 //         creature lifts off it and glides onto the copying card, which then
-//         lifts, flips (A-09) and settles as the copied face; the gold copy
+//         lifts, flips and settles as the copied face; the gold copy
 //         mark grows in. A token copy sparks out of the creature it copies
 //         (0073's spark, moved to the original) and glides to its place.
 //   Q2 A  A copied spell peels off the original stack card: see-through,
@@ -42,7 +42,7 @@ export const COPY_FADE_MS = paced(T[200]);
 export const COPY_GHOST_MS = COPY_LIFT_MS + COPY_GLIDE_MS + COPY_FADE_MS;
 /** How see-through the ghost is. */
 export const COPY_GHOST_OPACITY = 0.6;
-/** The copying card flips (A-09) as the ghost lands on it, after the ghost set off. */
+/** The copying card flips as the ghost lands on it, after the ghost set off. */
 export const COPY_FLIP_AT = COPY_LIFT_MS + COPY_GLIDE_MS;
 /** The copy mark grows in once the flip has settled (the canvas: 0.8 s after the flip began). */
 export const COPY_MARK_AT = COPY_FLIP_AT + paced(T[800]);

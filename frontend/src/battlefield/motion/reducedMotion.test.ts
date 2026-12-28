@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// P11-C6 -- the less-motion setting is read from one live query list.
+// The less-motion setting is read from one live query list.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 /** A stand-in for the browser's own MediaQueryList: `matches` read live. */

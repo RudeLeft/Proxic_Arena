@@ -8,18 +8,14 @@ import javax.sql.DataSource
 
 // Reacting to deck access changing underneath a room.
 //
-// Its own class rather than another method on RoomService, and not
-// only because detekt counted. Everything in RoomService is
-// something a PERSON did in a room: joining, choosing, readying.
-// This is the room reacting to something that happened elsewhere --
-// a share revoked in the Deck Depot, a deck deleted, an account
+// Its own class rather than another method on RoomService. Everything in
+// RoomService is something a PERSON did in a room: joining, choosing,
+// readying. This is the room reacting to something that happened elsewhere
+// -- a share revoked in the Deck Depot, a deck deleted, an account
 // disabled. Different trigger, different caller, different test.
 //
-// THE §5.228 AUDIT FOUND THIS CLASS CALLED BY NOTHING. It existed,
-// it was tested, and no production path invoked it -- the same
-// finding the Phase 3 gate made about `purgeExpiredSessions`, in
-// the same shape. A rule that only a unit test exercises is not a
-// rule the server enforces, and §5.51 says a revoked share must
+// It must be CALLED, not only tested: a rule that only a unit test
+// exercises is not a rule the server enforces, and a revoked share must
 // invalidate the selection it was holding up.
 
 class RoomDeckWatch(

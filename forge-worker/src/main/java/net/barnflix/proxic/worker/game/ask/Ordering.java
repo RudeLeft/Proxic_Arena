@@ -26,7 +26,6 @@ final class Ordering {
      * into two piles" cards. Two answers, each naming its pile's cards as
      * this player may see them; a pile Forge keeps face down ("FaceDown"
      * One: the first, True: both) is only counted. True is the first pile.
-     * Was a loud stub.
      */
     public boolean chooseCardsPile(SpellAbility sa, forge.game.card.CardCollectionView pile1,
             forge.game.card.CardCollectionView pile2, String faceUp) {
@@ -79,9 +78,7 @@ final class Ordering {
      * bottom. Several: which go to the BOTTOM (any number, none
      * included), then the order of the rest on top, first chosen =
      * top card (Forge's GameAction.scry reverses the list it gets
-     * back for exactly that reading). Was a loud stub, reached by the
-     * Undercity's Lost Well (White Plume Adventurer, 2026-10-20) -- and
-     * by every scry card there is.
+     * back for exactly that reading).
      *
      * The owner's choice: the cards are shown as pictures,
      * to the scrying player alone, and clicked -- the same look as
@@ -150,13 +147,13 @@ final class Ordering {
     }
 
     /**
-     * Surveil -- spec 0001, a port of Forge's human controller. One card:
+     * Surveil, a port of Forge's human controller. One card:
      * keep it on top, or put it into the graveyard. Several: which go to
      * the GRAVEYARD (any number, none included), then the order of the
      * rest on top, first chosen = top card (Player.surveil reverses the
      * list, as scry's caller does). Shown as pictures to the surveilling
-     * player alone (0001 D3); the graveyard makes the ones put there
-     * public. Was a loud stub: every "surveil N" stopped the match.
+     * player alone; the graveyard makes the ones put there
+     * public.
      */
     public org.apache.commons.lang3.tuple.ImmutablePair<forge.game.card.CardCollection, forge.game.card.CardCollection>
             arrangeForSurveil(forge.game.card.CardCollection topN) {
@@ -259,7 +256,7 @@ final class Ordering {
     }
 
     /**
-     * What order do these go in §6.50, FORGE-RULE.
+     * What order do these go in (AGENTS FORGE-RULE).
      *
      * Brainstorm puts two cards back on top of your library, and
      * which of them you draw next turn is the whole card. Ponder,

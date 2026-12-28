@@ -123,7 +123,7 @@ function withPicked<T>(
 }
 
 /**
- * W-02 — choices the table cannot show: the bubble for a few short ones
+ * Choices the table cannot show: the bubble for a few short ones
  * (colours as mana symbols), the tray for more or for cards, with a search
  * box over a long list of words.
  */
@@ -153,7 +153,7 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
   // nor under the short window's own "Choose ..." line.
   const told = headingSays(words, title);
   const rest = [
-    // W-17: the coin words belong to a coin call alone.
+    // The coin words belong to a coin call alone.
     decision.kind === "chooseBinary" &&
     decision.arrange?.binary &&
     decision.arrange.binary !== "HeadsOrTails"
@@ -398,7 +398,7 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
 }
 
 /**
- * W-03 — "List choices": every option of the question, grouped by its card
+ * "List choices": every option of the question, grouped by its card
  * with the card's picture, in plain words; those that cannot be paid now
  * dimmed with the reason.
  */

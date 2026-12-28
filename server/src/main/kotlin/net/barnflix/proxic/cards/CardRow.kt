@@ -9,7 +9,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.doubleOrNull
 import java.util.UUID
 
-// (P13-01) one Scryfall printing, as the card list keeps it.
+// One Scryfall printing, as the card list keeps it.
 //
 // The worked-out search fields are the Windows Deck Builder's, computed the
 // same way (its mtgdb/database/bulk_import.py `_extract_row` and

@@ -1,15 +1,11 @@
-// The Account page (the avatar), laid out again
-// by spec 0138 (canvas 4 of the 2026-12-03 redesign, owner-approved).
+// The Account page (opened from the avatar).
 //
-// Two columns: you on the left (Profile, Discord once it is set up
-// , Your season, Sounds), keeping your account safe on the right (Email,
-// Password, Sign out everywhere). Every section does
-// exactly what it did before; only its place and look changed. At 1920x1080
-// the page fits without scrolling.
+// Two columns: you on the left (Profile, Discord once it is set up, Your
+// season, Sounds), keeping your account safe on the right (Email, Password,
+// Sign out everywhere). At 1920x1080 the page fits without scrolling.
 //
-// Its own file since 2026-10-24: it was in LoginPage.tsx, and so in the
-// code a stranger receives with the sign-in screen, avatar pictures and
-// all. Now it loads only after signing in (routes.tsx, lazily).
+// Its own file, loaded only after signing in (routes.tsx, lazily), so a
+// stranger at the sign-in screen is never sent its code or avatar pictures.
 
 import { Sign } from "../ui/Sign";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -92,7 +88,7 @@ export function AccountPage() {
  * The owner's choice: your avatar, from the owner's set (132
  * since 2026-10-28). Saved with your account; everybody's Players list is
  * told at once, so the lobby shows it without a reload. Your current one
- * comes from that same list. The set opens on request (owner 2026-10-28):
+ * comes from that same list. The set opens on request (the owner's choice):
  * 132 pictures would otherwise fill the page.
  */
 function ProfilePanel() {
@@ -167,7 +163,7 @@ function ProfilePanel() {
             <div className="pa-name pa-account-name">{user.displayName}</div>
             <div className="pa-account-who">
               {/* Shown for information. The server never trusts it coming
-                  back -- authorisation is decided from the session (§3.19). */}
+                  back -- authorisation is decided from the session. */}
               <span className="pa-tag">{roleWords(user.role)}</span>
               {/* The email you sign in with, where the username was;
                   it is changed in the Email panel. */}
@@ -252,7 +248,7 @@ function SeasonPanel() {
           Your Season
         </h2>
         {/* A link styled as a second button, no arrow;
-            spec 0157 -- named as the top menu names the Hall, on one line. */}
+            named as the top menu names the Hall, on one line. */}
         <div className="pa-panel-actions">
           <Link className="pa-btn pa-btn-sm pa-btn-second pa-btn-hall" to="/hall">
             Open Hall of Champions
@@ -277,8 +273,7 @@ function SeasonPanel() {
  * to the place above, the rating, and the badges as the Hall's mini
  * medallions under both. Drawn empty, at the same size, until the Hall lands.
  * Before the fifth game the same two rows (the ring shows "2/5"), so the
- * panel is one height whatever the Hall says and nothing below it moves
- * .
+ * panel is one height whatever the Hall says and nothing below it moves.
  */
 function SeasonStanding({ facts, loading }: { facts: SeasonFacts | null; loading: boolean }) {
   const ranked = facts?.kind === "ranked" ? facts : null;
@@ -391,8 +386,8 @@ function SoundsSection() {
 const SIGN_OUT_AFTER_MS = 1200;
 
 /**
- * Sign out once the message has shown; not once the page is left
- * . The server has ended the session already.
+ * Sign out once the message has shown; not once the page is left.
+ * The server has ended the session already.
  */
 function useSignOutSoon(): () => void {
   const { signOut } = useAuth();

@@ -5,8 +5,8 @@
 The record calls some of Forge's questions UNREACHABLE, and the worker's
 own UnreachableQuestionsTest proves the ones decided by the code (among
 them: no ante, no legacy blocker ordering, one game a match, the methods
-Forge never calls). Spec 0218 moved the sticker questions out: they are
-asked now (scripts/lab/check-stickers.py). These need Forge's card files, or
+Forge never calls). The sticker questions are not among them: they
+are asked (scripts/lab/check-stickers.py). These need Forge's card files, or
 a real game:
 
   shards        CostPayShards: no card in Forge's card files pays a shards
@@ -22,8 +22,8 @@ a real game:
   ante          revealAnte -- reachable after all, and now TOLD: a deck with
                 Contract from Below starts (it was a loud stop, so it could
                 not), its owner is told the ante cards were taken out, the
-                other player is told nothing about them. (owner
-                Q3 "Report window") told in the report window
+                other player is told nothing about them. It is told
+                (the owner's choice) in the report window
                 (the board's `action`: by 0, byWords "Your deck", the card
                 face up by its printing), only once the game's first turn
                 has begun (never over the opening hand), to the owner's
@@ -127,7 +127,7 @@ def ante():
         return "wrong", f"a deck with Contract from Below should start: {found['stopped']}", found
     problems = []
     if any(g.notices.get(seat) for seat in (1, 2)):
-        problems.append(f"spec 0124: no grey notice to anybody any more: {g.notices}")
+        problems.append(f"no grey notice to anybody any more: {g.notices}")
     if not ante_reports:
         problems.append("seat 1 should be told in the report window that its ante cards were taken out")
     else:

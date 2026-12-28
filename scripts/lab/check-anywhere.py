@@ -20,9 +20,9 @@ report (`action`, its `gathered` rows), and a library's top card
             cycling ability and the "when you cycle" trigger both have it as
             their source, lying in her graveyard, both seats
   unearth   Dregscape Zombie's Unearth: the ability's source is the
-            Zombie, in Alice's graveyard and usable (0087's fan), both seats
+            Zombie, in Alice's graveyard and usable (the pile's fan), both seats
   opt       Bob's Opt in Alice's end step: Alice is sent its report;
-            when Bob's turn begins she is still sent it (Q2 A: no turn line
+            when Bob's turn begins she is still sent it (no turn line
             clears it), and once she closes it (REPORTS_CLOSED, as the server
             sends it) it is gone for her; Bob is never sent his own
   fetch     Bob cracks Polluted Delta and Flooded Strand, then casts
@@ -30,7 +30,7 @@ report (`action`, its `gathered` rows), and a library's top card
             two searches gathered under it, oldest first, each with its own
             key, words and cards; a card hidden from her carries no name and
             every card id is the report's own ("action:N:I"), never a card's.
-            Two more Considers: spec 0258 item 23 (the last 10) -- never
+            Two more Considers: the window keeps the last 10 -- never
             more than nine older reports, and with five none has dropped
             off nor is named as earlier
   courser   Courser of Kruphix: both seats are sent Alice's top
@@ -554,7 +554,7 @@ def fetch():
     if any("searched" in (r.get("said") or "") or "surveil" in (r.get("said") or "")
            for b in w.boards(2) for r in all_reports(b)):
         problems.append("Bob was sent a report of his own search or surveil")
-    # (owner's version, Canvas 57 12.14; ReportBook ROWS = 9) the window keeps the last 10 -- never more than nine older reports, the
+    # The owner's choice: the window keeps the last 10 -- never more than nine older reports (ReportBook ROWS), the
     # ones past that named in `earlierCards`. Five reports all fit: nothing
     # drops off and nothing is named as earlier.
     most = max(len((action_of(b) or {}).get("gathered") or []) for b in w.boards(1))

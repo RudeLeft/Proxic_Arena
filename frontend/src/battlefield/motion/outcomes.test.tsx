@@ -455,7 +455,7 @@ const row = (id: string, seat: number, name: string, extra: Record<string, unkno
   ...extra,
 });
 
-// Spec 0178 (the owner's choice) replaces spec 0101 item 3's "in combat only":
+// The owner's choice:
 // every combat ability wears its sigil all the time, printed or given, so a
 // printed deathtouch is there while attackers are chosen. Flying is a sigil
 // too (the gate's own example: Vampire Nighthawk, three sigils).
@@ -501,7 +501,7 @@ describe("printed combat abilities, all the time", () => {
   });
 
   it("there before combat, no riser as it is declared, pops on the deathtouch hit; stays after combat", () => {
-    // Spec 0178's one column holds two pieces beside the strip, so the
+    // The marks' one column holds two pieces beside the strip, so the
     // attacker here has deathtouch alone (with three, two fold into "+2").
     const hawk = card("card:60", 2, "Typhoid Rats", { keywords: ["Deathtouch"] });
     const kn = card("card:61", 1, "Benalish Knight", { keywords: ["First Strike"] });

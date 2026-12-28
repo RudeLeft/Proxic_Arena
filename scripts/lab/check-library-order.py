@@ -1,6 +1,6 @@
 """Is the card you put on top the card you draw next?
 
-PHASE_06 §6.50, AGENTS TEST-011.
+AGENTS TEST-011.
 
     python -I scripts/lab/check-library-order.py <worker.jar> <res-root> [trace.jsonl]
 

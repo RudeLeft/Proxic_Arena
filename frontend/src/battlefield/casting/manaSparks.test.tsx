@@ -84,8 +84,8 @@ describe("each mana to the symbol it paid, in its colour", () => {
   });
 
   it("the last pip is lit from the game's word alone -- the question after it never comes", () => {
-    // Spec 0058 lit it only from the next question's "still owing" (one {1}
-    // owed after the third Swamp), so the fourth stayed unlit.
+    // Lit only from the next question's "still owing" (one {1} owed after the
+    // third Swamp), the fourth would stay unlit.
     const c = render(
       <CastingCard
         card={nekrataal}
@@ -213,7 +213,7 @@ interface Fake {
   rate: number;
 }
 
-describe("the balls fly, are hurried, and are not drawn with reduced motion (F-0062-A, C)", () => {
+describe("the balls fly, are hurried, and are not drawn with reduced motion", () => {
   const made: Fake[] = [];
   let reduce = false;
   beforeEach(() => {

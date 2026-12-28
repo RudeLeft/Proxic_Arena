@@ -1,5 +1,4 @@
-// The game chat's play log and its windows, in the browser -- spec 0064,
-// .
+// The game chat's play log and its windows, in the browser.
 //
 // Two players, a few turns of lands. Each opens the game chat's Play log:
 // their own draws are named, the other player's are "drew a card" with

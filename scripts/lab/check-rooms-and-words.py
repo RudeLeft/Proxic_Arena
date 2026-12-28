@@ -1,4 +1,4 @@
-"""Gate 9's word, window and mark fixes, held in real Lab games.
+"""Word, window and mark fixes, held in real Lab games.
 
     python -I scripts/lab/check-rooms-and-words.py <worker.jar> <res> [trace.jsonl]
     python -I scripts/lab/check-rooms-and-words.py --self-test
@@ -7,14 +7,14 @@ Plays, against the real worker, each a game of its own (its trace beside the one
 named: rooms-and-words.jsonl -> fixes-0205-dash.jsonl ...):
 
   dash     Mardu Scout cast for its dash cost: both seats' boards carry
-           states.leaves.to "hand" (B4-D1; Forge's earlier "AtEOT" mark had hidden it)
+           states.leaves.to "hand" (Forge's earlier "AtEOT" mark had hidden it)
   blitz    Riveteers Requisitioner cast for its blitz cost: "sacrifice"
-  counter  Gate 9's CNT-ANY recipe (Thrull Parasite on Boot Nipper): the stack card
-           reads "Remove a counter from Boot Nipper.", never "fromBoot" (B4-D2)
+  counter  the CNT-ANY recipe (Thrull Parasite on Boot Nipper): the stack card
+           reads "Remove a counter from Boot Nipper.", never "fromBoot"
   seek     MECH:Seek (Seek New Knowledge): the put-back report says "on the bottom
-           of" and its card goes "to": "bottom", never "on top" (B5-D2)
+           of" and its card goes "to": "bottom", never "on top"
   room     MECH:UnlockDoor (Bottomless Pool // Locker Room, both doors locked): no
-           face-up card is called "Face-down" on either seat, and the Room is named (B5-D3)
+           face-up card is called "Face-down" on either seat, and the Room is named
   petals   ZM:Stack>Hand (Petals of Insight): its "choose what it does" labels name
            it, never "CARDNAME"
 
@@ -204,7 +204,7 @@ def main(argv):
         statuses.append(status)
         print(f"{name}: {status}" + ("" if not problems else f" {problems}"))
     if all(s == "PASS" for s in statuses):
-        print("OK: spec 0205's games all hold")
+        print("OK: the games all hold")
         return 0
     return 2 if all(s in ("PASS", "INCONCLUSIVE") for s in statuses) else 1
 

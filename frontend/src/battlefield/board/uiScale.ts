@@ -1,14 +1,14 @@
-// (Phase 12 Decision 86 F-D, Canvas 35 A) the game screen grows
+// The owner's choice: the game screen grows
 // with the screen by its height / 1080, all of it, as one.
 //
-// The root cause of F-D: the board, its cards and the side rail were sized
+// Why as one: the board, its cards and the side rail are sized
 // from the window (geometry.ts `geometry`, the rail's `--rail-scale`), but
-// every window, word and corner button was sized in CSS pixels and
+// every window, word and corner button is sized in CSS pixels and
 // in rem on the page's 16 px root (styles.css `--pa-size-*`, game.css's
-// fixed widths, the report column's rows). On a
-// 3840x2160 screen at 100% the table doubled and they stayed 1920-sized.
+// fixed widths, the report column's rows). On a 3840x2160 screen at 100%
+// the table alone would double and they would stay 1920-sized.
 //
-// The fix is at the root, once: the game screen is laid out for a screen
+// So it is done at the root, once: the game screen is laid out for a screen
 // 1080 tall (the board measures its own box, which `zoom` makes 1080 tall)
 // and `.gs-screen` is drawn at `zoom: --ui-scale`. So 3840x2160 is exactly
 // 1920x1080 twice as big, 2560x1440 is it 4/3 as big, and an ultrawide

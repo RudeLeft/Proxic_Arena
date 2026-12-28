@@ -26,15 +26,15 @@ from the snapshots both seats were sent -- a graveyard or exile entry's
               "cast it" trigger waits, both seats; then it goes from exile
               to the stack and nothing is paid for it after (its draw of
               three is not checked)
-  unearth     Amendment 1: Faithless Looting discards Dregscape Zombie: the
+  unearth     Faithless Looting discards Dregscape Zombie: the
               Looting is usable from the graveyard ("cast", flashback), the
               Zombie by its ability ("ability", Unearth), both seats; the
               Zombie is unearthed from there
-  gonti       Amendment 1: Gonti exiles Bob's top card face down: it is in
+  gonti       Gonti exiles Bob's top card face down: it is in
               Bob's exile, usable by Alice (seat 1), Alice sees what it is,
               Bob only a face-down card, never named; Alice casts it from
               Bob's exile
-  plot        Amendment 1: Slickshot Show-Off plotted: in exile, `plotted`,
+  plot        Slickshot Show-Off plotted: in exile, `plotted`,
               usable by Alice, both seats; cast from there on a later turn
   hideaway    Mosswort Bridge hides a card: Alice may look at it (it is on
               Forge's list for that), but nobody may use it there, so it has
@@ -589,7 +589,7 @@ def gonti():
     w.see()
     found = {"stopped": g.stopped_badly(), "gonti": st["gonti"], "card": st["card"]}
     if st["card"] is None:
-        # Not even offered: the bug Amendment 1 fixes would show here.
+        # Not even offered: a card in another player's exile left without its uses would show here.
         taken = next(([c for c in b.get("exile") or [] if c.get("seat") == 2] for b in w.boards(1)[::-1]
                       if [c for c in b.get("exile") or [] if c.get("seat") == 2]), [])
         found["bob's exile"] = taken

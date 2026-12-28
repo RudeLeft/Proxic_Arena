@@ -1,16 +1,15 @@
-// (Decision 47 E7 b) an activated
-// ability paid like a spell. While its cost is paid, the ability's own card
-// stands at the stack's next spot at ABILITY_PAY_SCALE (1.5 times the old
-// small paying card; still smaller than a spell's big card). It sways with
-// sparks, its cost pips sit under it and light as each mana ball lands (spec
-// 0062's pips and balls; a casting spell's small cost circles, the
-// paying mana's symbol landing in each), and it has one face
-// throughout: the face its stack card will have (the source's whole picture;
-// the owner's choice: no words over it -- the pay window explains it). Once paid, the stack card rises from here (Board's
-// `payRise`): a glide with only a slight grow, never a new card popping in.
-// Also over a stack that is not empty, beside it where a spell
-// being cast waits (stepAside `abilityPayBox`), never on another stack card.
-// Triggers are already on the stack: their pips sit under their own card.
+// An activated ability paid like a spell (the owner's choice). While its cost
+// is paid, the ability's own card stands at the stack's next spot at
+// ABILITY_PAY_SCALE (smaller than a spell's big card). It sways with sparks,
+// its cost pips sit under it and light as each mana ball lands (a casting
+// spell's small cost circles, the paying mana's symbol landing in each), and it
+// has one face throughout: the face its stack card will have (the source's
+// whole picture; no words over it -- the pay window explains it). Once paid,
+// the stack card rises from here (Board's `payRise`): a glide with only a
+// slight grow, never a new card popping in. Also over a stack that is not
+// empty, beside it where a spell being cast waits (stepAside `abilityPayBox`),
+// never on another stack card. Triggers are already on the stack: their pips
+// sit under their own card.
 
 import type { ReactNode } from "react";
 import { SharpCard, closeUpOf } from "../../cards/closeUp";

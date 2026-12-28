@@ -181,7 +181,7 @@ const lifeGem = (c: HTMLElement, seat: number) =>
 const cardOf = (c: HTMLElement, id: string) =>
   c.querySelector<HTMLElement>(`button.bf-card[data-object-id="${id}"]`)!;
 
-describe('F-0175-A/B/C · targets: the gold gem, "2 of 2", and Done at the count', () => {
+describe('targets: the gold gem, "2 of 2", and Done at the count', () => {
   it("Electrolyze's 2 targets, chosen: a gem each in the order chosen, then Done sends the game's Done", () => {
     const c = open();
     send(board());
@@ -284,7 +284,7 @@ describe("a cost picked card by card: gems, the count, take-back and Done", () =
   });
 });
 
-describe('F-0175-D · one "no", and Cancel only where the rules allow it', () => {
+describe('one "no", and Cancel only where the rules allow it', () => {
   const options = (cancel: boolean) => [
     { actionId: "target:player:2", label: "Bob", objectId: "player:2" },
     ...(cancel ? [{ actionId: "target:cancel", label: "Cancel", objectId: null }] : []),

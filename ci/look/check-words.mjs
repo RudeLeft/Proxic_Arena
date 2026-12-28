@@ -1,5 +1,5 @@
-// The owner's choice (AGENTS UI-011): the
-// battlefield's words follow one word list.
+// The owner's choice (AGENTS UI-011): the battlefield's words follow one
+// word list.
 //
 // Fails the build when battlefield player text uses a word or pattern the
 // list retired:
@@ -15,43 +15,42 @@
 //   - "Forge" (the engine's name is never player text; check-wording.py
 //     checks the other pages);
 //   - "the line above" (or below): talk about the screen, not the game
-//     (the owner's choice: spec 0172 had retired it, and
-//     four hints still said it, N-1);
+//     (the owner's choice);
 //   - "see the table", "left the table", "at the board", "your table": the
-//     zone is "the battlefield" (the owner's choice: F-WIN-09); "play
+//     zone is "the battlefield" (the owner's choice); "play
 //     area", "playing field" and "stack pile" are no zone either;
 //   - a number word ("two" to "ten", "twenty", "hundred" ...) in our own
-//     words: every number is a digit, "Draw 2 cards?" (the owner's choice). Quoted text ("…you may draw two cards") is a card's
-//     own and is left as printed; "a"/"an", "one", "once", "twice", "first"
-//     to "tenth" and "both" are kept words and never caught.
+//     words: every number is a digit, "Draw 2 cards?" (the owner's
+//     choice). Quoted text ("…you may draw two cards") is a card's own and is
+//     left as printed; "a"/"an", "one", "once", "twice", "first" to "tenth"
+//     and "both" are kept words and never caught.
 //
-//What is read:
+// What is read:
 //
-//- page strings: every string, template and JSX text in the game
-//   screen's code (frontend/src/battlefield, every component the game draws
-//     from outside it, and the shared words and dates: words.ts, dates.ts)
-//     , through
-//     scripts/upkeep/page-strings.mjs (the frontend's own TypeScript, so comments
+//   - page strings: every string, template and JSX text in the game
+//     screen's code (frontend/src/battlefield, every component the game draws
+//     from outside it, and the shared words and dates: words.ts, dates.ts),
+//     through scripts/upkeep/page-strings.mjs (the frontend's own TypeScript, so comments
 //     are never read). A JSX attribute that no player reads (className,
 //     data-*, href, key ...), an import, a type, a compared or indexed
 //     string, a case label, a console call or an Error are not player text.
 //     A label set by hand (`setAttribute("title", ...)`), a sentence put
 //     into state (`useState("Pick a card")`) and one lowercase word shown as
 //     an element's own text (`{open ? "picked" : "chosen"}`) are;
-//     - worker sentence templates: the string literals in every worker file
-//   (workerFiles below, by rule: the whole worker source except the Lab's
-//     test-only Lab*.java; spec 0224, the second analysis found six player-text
-//     files the old list of three never read), comments left out. A string
+//   - worker sentence templates: the string literals in every worker file
+//     (workerFiles below, by rule: the whole worker source except the Lab's
+//     test-only Lab*.java -- a list of files by name once missed six that hold
+//     player text), comments left out. A string
 //     that is one code word ("picked", "PICK", "picks:done"), an exception's
 //     or a log line's text, or a string only measured (`"Select".length()`)
 //     is not player text.
 //
-//Not counted: test files, the dev-only pages and their made-up cards, the
+// Not counted: test files, the dev-only pages and their made-up cards, the
 // worker's log lines (System.err), and card rules text, which reaches the
 // player from the game and is never in these files. ALLOW lists each
 // documented exception with its reason.
 //
-//node ci/look/check-words.mjs              over the repository
+//   node ci/look/check-words.mjs              over the repository
 //   node ci/look/check-words.mjs --root <dir> over another checkout (the bite check)
 //   node ci/look/check-words.mjs --self-test  planted faults are caught, the clean text passes
 import { execFileSync } from "node:child_process";
@@ -83,10 +82,10 @@ const WORKER_DIR = join(
 );
 
 /**
- * The worker's files read for player sentences, by rule, not by list
- * : every Java file under the worker's source (reports, prompts,
+ * The worker's files read for player sentences, by rule, not by list:
+ * every Java file under the worker's source (reports, prompts,
  * refusals, labels, the play log and the rest are all built there), the
- * Lab's test-only files (`Lab*.java`, behind spec 0098's switch, never in a
+ * Lab's test-only files (`Lab*.java`, behind the test-deal switch, never in a
  * real game) excepted. A new file is read without being named here.
  */
 export function workerFiles(dir = WORKER_DIR) {
@@ -177,7 +176,7 @@ export const RULES = [
     [
         "number word",
         { test: (text) => NUMBER_WORD.test(ownWords(text)) },
-        'a digit: "Draw 2 cards?" (spec 0232; a card\'s own quoted text stays as printed)',
+        'a digit: "Draw 2 cards?" (a card\'s own quoted text stays as printed)',
     ],
 ];
 
@@ -194,13 +193,13 @@ export const ALLOW = [
         "frontend/src/battlefield/casting/combatWords.ts",
         "click",
         /^Click to resolve now$/,
-        'Decision 122\'s countdown line, "Resolves in 5 / Click to resolve now", as Canvas 53 section 5 has it (owner-approved)',
+        'the countdown line, "Resolves in 5 / Click to resolve now", in the owner\'s words',
     ],
     [
         "frontend/src/shell/NoticeStack.tsx",
         "middle dot",
         /^·$/,
-        'Decision 124\'s waiting line, "Waiting: Update coming · Pat has the slow connection", as Canvas 56 section 5 has it (owner-approved, spec 0257)',
+        'the waiting line, "Waiting: Update coming · Pat has the slow connection", in the owner\'s words',
     ],
     [
         "frontend/src/battlefield/card/abilities.ts",
@@ -219,31 +218,31 @@ export const ALLOW = [
         "forge-worker/src/main/java/net/barnflix/proxic/worker/game/pay/ManaPayment.java",
         "middle dot",
         /^·$/,
-        'the worker\'s "Name · words" option label (spec 0113 W1-027, PLAYER_WORDS.md): the card and its option, two facts on one button, which the page splits (questionWords optionWords)',
+        'the worker\'s "Name · words" option label (PLAYER_WORDS.md): the card and its option, two facts on one button, which the page splits (questionWords optionWords)',
     ],
     [
         "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ask/PlayLines.java",
         "middle dot",
         /^·$/,
-        'the worker\'s "Name · {cost} · words" option label (spec 0113 W1-027, PLAYER_WORDS.md), which the page splits (questionWords optionWords)',
+        'the worker\'s "Name · {cost} · words" option label (PLAYER_WORDS.md), which the page splits (questionWords optionWords)',
     ],
     [
         "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ask/OneChoice.java",
         "middle dot",
         /^·$/,
-        'the worker\'s "Name · {cost} · words" option label (spec 0113 W1-027, PLAYER_WORDS.md), which the page splits (questionWords optionWords)',
+        'the worker\'s "Name · {cost} · words" option label (PLAYER_WORDS.md), which the page splits (questionWords optionWords)',
     ],
     [
         "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ask/OpeningChoices.java",
         "middle dot",
         /^·$/,
-        'the worker\'s "Name · {cost} · words" option label (spec 0113 W1-027, PLAYER_WORDS.md), which the page splits (questionWords optionWords)',
+        'the worker\'s "Name · {cost} · words" option label (PLAYER_WORDS.md), which the page splits (questionWords optionWords)',
     ],
     [
         "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ask/PlayLines.java",
         "middle dot",
         /^Cast face down ·$/,
-        'Decision 125\'s morph choice, "Cast face down · 3 mana", the owner\'s version (Canvas 57 12.11, spec 0258 item 20)',
+        'the morph choice, "Cast face down · 3 mana", in the owner\'s words',
     ],
     [
         "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ask/WhyNot.java",
@@ -495,7 +494,7 @@ function selfTest() {
     expect("clean apostrophe", "Pat's move", 0);
     expect("clean template", "${...}", 0);
     expect("words inside", "epicurean tables", 0);
-    // Spec 0221 (the owner's choice).
+    // "The line above" (the owner's choice).
     expect(
         "line above",
         "Only these can be chosen. The line above says why.",
@@ -524,7 +523,7 @@ function selfTest() {
     expect("number word, big", "At most twenty dice.", 1);
     expect("number word, lowercase run", " of five", 1);
     expect("number word, hyphened", "Open Format is a two-player game.", 1);
-    // Spec 0234 follow-up: the library warning's old form, and its form now.
+    // The library warning's old form, and its form now.
     expect(
         "number word, library warning",
         "Three cards left. Drawing from an empty library loses the game.",

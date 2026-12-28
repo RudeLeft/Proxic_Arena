@@ -1,4 +1,4 @@
-// (owner 2026-11-26 "Approve both") catch-up after a stall.
+// The owner's choice: catch-up after a stall.
 //
 // The page's connection stalls (or drops and comes back) while the game goes
 // on: Bob plays a Mountain, casts Lightning Bolt at your Grizzly Bears, the
@@ -13,16 +13,15 @@
 //    drawn in turn, from where the table stopped, each held max(its moment,
 //    MOMENT_FLOOR_MS) / CATCH_UP_RATE, every animation meanwhile at
 //    CATCH_UP_RATE (the screen quickens them). The act button shows
-//    "Catching up… / Tap to skip" with a gold bar (Q3 A); a click anywhere
+//    "Catching up… / Tap to skip" with a gold bar; a click anywhere
 //    skips to now (the Board already hurries what is moving on a click).
 //  - Past the limit (more than CATCH_UP_LIMIT_BOARDS updates, or a replay
 //    estimated or running over CATCH_UP_LIMIT_MS), with motion turned down,
 //    or for a page sent today's whole board on its return: no replay -- the
 //    table goes straight to now in one glide (carry.ts carries the skipped
-//    boards' moments, A1's moves included), then the play log opens at the
+//    boards' moments, card moves included), then the play log opens at the
 //    first line since the table stopped, marked "While you were away"
-//    (the owner's choice: the missed moves into the play log, no
-//    window; it was spec 0119's window, Q4 A).
+//    (the missed moves go into the play log, not into a window).
 //  - The question for this player is set aside until the table is live
 //    (GameScreen), and any countdown starts when it is shown.
 //

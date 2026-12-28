@@ -31,28 +31,24 @@ import javax.sql.DataSource
 
 // Deck import and discovery API.
 //
-// Every response here is a declared shape, never an exception that
-// escaped: §2.75 forbids an opaque 500 for an invalid package, and a
-// stack trace reaching a client is both a bug and a leak.
+// Every response here is a declared shape, never an exception that escaped:
+// an invalid package is never an opaque 500, and a stack trace reaching a
+// client is both a bug and a leak.
 
 /**
  * Register the deck API.
  *
- * [importEnabled] implements. PHASE 2 AMENDMENT 1 turns it ON
- * in production by owner decision, but the switch stays: an operator
- * who wants import off should not have to redeploy a different build.
- * (When the switch was made the endpoint was unauthenticated; since
- * PHASE 3 AMENDMENT 1 it needs a session.)
+ * [importEnabled] is on in production (the owner's choice), but it stays a
+ * switch: an operator who wants import off should not have to redeploy a
+ * different build. An import needs a session.
  */
 fun Route.deckRoutes(
     config: ServerConfig,
     dataSource: DataSource,
     importer: DeckImporter,
     importEnabled: Boolean,
-    // Somebody may be sitting in a lobby
-    // with this deck selected. Optional so Phase 2's tests, which
-    // predate rooms entirely, still describe a Deck Depot on its
-    // own.
+    // Somebody may be sitting in a lobby with this deck selected. Optional
+    // so that tests of a Deck Depot on its own need no rooms.
     deckAccess: DeckAccessListener = DeckAccessListener.NONE,
     // The Hall's kept games, for each deck's record. Optional for
     // the same reason as [deckAccess]: tests of the Depot alone have no Hall.
@@ -71,27 +67,24 @@ fun Route.deckRoutes(
     pictures?.let { cardPictureRoutes(it) }
 
     route("/decks") {
-        // The owner comes from the SESSION the Phase 3
-        // intercept already resolved and stashed, never from the multipart
-        // body. A client that can name an owner can give a deck to somebody
-        // else, or take one.
+        // The owner comes from the SESSION the sign-in gate already
+        // resolved and stashed, never from the multipart body. A client
+        // that can name an owner can give a deck to somebody else, or take
+        // one.
         post("/import") {
             val owner = callerId()
             CheckTurns.inTurn(owner) { handleImport(config, importer, importEnabled, owner) }
         }
 
-        // §2.77, narrowed by §4.58/§4.59/§4.62.
-        //
-        // This endpoint used to return every deck in the database.
-        // It is a live, deployed endpoint whose MEANING changes here
-        // (Phase 4 carry-forward C3), not a new feature: a user must
-        // not be able to enumerate decks they cannot open.
+        // Only the decks the caller may open: their own and the ones shared
+        // with them. A user must not be able to enumerate decks they cannot
+        // open.
         get {
             val caller = callerId()
             call.respond(withRecords(authorization.library(caller), hall, caller))
         }
 
-        // §2.78
+        // One deck in full, for whoever may open it.
         get("/{deckId}") {
             val deckId =
                 deckIdOrNull()
@@ -130,31 +123,27 @@ fun Route.deckRoutes(
             // Deck access AND the asset being
             // part of THAT deck.
             //
-            // The second half is what this URL only pretended to do:
-            // before Phase 4 the deck id was never consulted, so a
-            // valid asset id under a deck id that did not exist
-            // returned 200 and the whole image. Art is
-            // content-addressed and shared between decks, so "is
-            // this asset yours" is not a meaningful question.
+            // The second half matters: without it a valid asset id under
+            // any deck id, even one that does not exist, would return the
+            // whole image. Art is content-addressed and shared between
+            // decks, so "is this asset yours" is not a meaningful question.
             //
-            // 404, not 403: §4.65 again.
+            // 404, not 403: a stranger must not learn that the deck exists.
             if (!authorization.mayViewAsset(callerId(), deckId, assetId)) {
                 return@get call.respondError(HttpStatusCode.NotFound, "ASSET_NOT_FOUND", ErrorWords.NO_PICTURE)
             }
 
-            // Prefer the display derivative; fall back to the
-            // original, which is what exists when the derivative was
-            // no smaller (see ArtStore). Spec 0008's zoom asks for the
-            // close-up (?size=full: the close-up copy, else the scan),
-            // as the game's close look does, under the same check -- a
-            // size is no more visible than its picture.
+            // Prefer the display derivative; fall back to the original,
+            // which is what exists when the derivative was no smaller (see
+            // ArtStore). The Depot's zoom asks for the close-up
+            // (?size=full: the close-up copy, else the scan), as the game's
+            // close look does, under the same check -- a size is no more
+            // visible than its picture.
             val full = call.request.queryParameters["size"] == "full"
             val file =
                 artStore.fileFor(assetId, closeUp = full)
                     ?: return@get call.respondError(HttpStatusCode.NotFound, "ASSET_NOT_FOUND", ErrorWords.NO_PICTURE)
 
-            // PHASE 4 AMENDMENT 3, owner decision D2.
-            //
             // `private` keeps deck artwork out of shared caches --
             // Cloudflare sits in front of this server, and a cached
             // private image served to the wrong viewer would defeat
@@ -162,22 +151,19 @@ fun Route.deckRoutes(
             // still cache it for a year, because an asset id is a
             // content hash: those bytes cannot change meaning.
             //
-            // §4.36's limit is accepted: a user whose access is
-            // revoked may keep a usable copy until their cache
-            // expires. Revocation governs the server, not pixels
-            // already delivered.
+            // One limit is accepted: a user whose access is revoked may
+            // keep a usable copy until their cache expires. Revocation
+            // governs the server, not pixels already delivered.
             //
-            // The type is said explicitly, as on /api/pictures --
-            // this said PNG for anything not a JPEG. Every
-            // card picture is a WebP.
+            // The type is said explicitly, as on /api/pictures: every card
+            // picture is a WebP.
             call.respondPicture(file)
         }
 
-        // §4.29-§4.35, sharing lives in its own file.
-        // Split out when detekt found this function past both its
-        // length and complexity limits: a route table that has
-        // outgrown one function wants a second function, not a
-        // raised threshold.
+        // Sharing lives in its own file. Split out when detekt found this
+        // function past both its length and complexity limits: a route
+        // table that has outgrown one function wants a second function, not
+        // a raised threshold.
         shareRoutes(authorization, sharing, deckAccess, hall)
 
         // Rename, in its own file for the same reason.
@@ -185,7 +171,7 @@ fun Route.deckRoutes(
         // The deck's icon, owner only.
         iconRoute(dataSource, authorization, deckAccess)
 
-        // §2.79
+        // Delete a deck: its owner only.
         delete("/{deckId}") {
             val deckId =
                 deckIdOrNull()

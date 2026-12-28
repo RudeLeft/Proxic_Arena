@@ -104,12 +104,12 @@ class CantPayYetTest {
         List<RegisteredPlayer> regs = List.of(
                 new RegisteredPlayer(new Deck()).setPlayer(aliceSeat),
                 new RegisteredPlayer(new Deck()).setPlayer(new TestSeat("Bob")));
-        Match match = new Match(GameHost.matchRules(), regs, "spec 0208");
+        Match match = new Match(GameHost.matchRules(), regs, "test");
         game = new Game(regs, GameHost.matchRules(), match);
         alice = game.getPlayers().get(0);
         bob = game.getPlayers().get(1);
         host = new GameHost();
-        // As the test deal's cantPayYet sets it (LabDeal, behind spec 0098's switch).
+        // As the test deal's cantPayYet sets it (LabDeal, behind the test switch).
         host.labCantPayYet(java.util.Set.of("Royal Herbalist"));
         // A cost that still stops the match reaches the host, as in a real game.
         GeneratedControllerBase.onStubReached(host.gameEnd::failUnsupported);
@@ -165,7 +165,7 @@ class CantPayYetTest {
 
         MatchCostDecision costs = new MatchCostDecision(alice, false, sa, herbalist, host, 1, 1);
         assertNull(costs.visit(exile(sa)), "not paid: Forge takes the activation back and refunds it");
-        assertNull(host.failure(), "the match goes on (before spec 0208 it failed here)");
+        assertNull(host.failure(), "the match goes on");
         assertNull(host.gate().pending(), "nothing is asked");
         assertEquals(before + 1, reached(kind), "admins still see it in the record");
         GameHost.TakenBack t = host.lastTakenBack();
@@ -192,7 +192,7 @@ class CantPayYetTest {
         sa.setActivatingPlayer(alice);
         MatchCostDecision costs = new MatchCostDecision(alice, true, sa, herbalist, host, 1, 1);
         org.junit.jupiter.api.Assertions.assertThrows(UnsupportedOperationException.class,
-                () -> costs.visit(exile(sa)), "refused loudly, as before spec 0208");
+                () -> costs.visit(exile(sa)), "refused loudly");
         assertNotNull(host.failure(), "an effect's unpayable cost fails the match");
         assertNull(host.lastTakenBack(), "and is not reported to a player as taken back");
     }

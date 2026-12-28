@@ -63,7 +63,7 @@ describe("titles stand alone on every page outside the game", () => {
       }
     }
     expect(notes).toEqual([]);
-    // And the allowed one is still there: the unread count stays (owner 2026-12-03).
+    // And the allowed one is still there: the unread count stays.
     expect(read("lobby/LobbyChat.tsx")).toContain(ALLOWED_NOTE);
   });
 });

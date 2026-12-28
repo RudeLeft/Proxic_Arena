@@ -1,7 +1,5 @@
 """Current characteristics, not printed ones.
 
-PHASE_06 §6.83-§6.85, acceptance P6-AL. Required evidence: a run.
-
     python -I scripts/lab/check-characteristics.py <worker.jar> <res-root> [trace.jsonl]
 
 Two continuous effects from the Mechanics Lab, one per seat:

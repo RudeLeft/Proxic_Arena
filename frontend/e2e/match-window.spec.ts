@@ -1,5 +1,5 @@
-// The response window, in the browser (owner 2026-10-23),
-// Phase 8 Amendment 4, spec 0035 (owner 2026-10-29: 5 s, a click resolves).
+// The response window, in the browser (the owner's choice: 5 s, a click
+// resolves).
 //
 // Your own spell on top of the stack, with something left to respond with:
 // the act button counts down "Resolves in 5" and, if you let it run out,
@@ -86,7 +86,7 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
       },
     });
 
-    // Spec 0004's Hold button is gone.
+    // There is no Hold button.
     await expect(matchPanel(host).locator("button.gs-hold")).toHaveCount(0);
 
     let ranOut = false;

@@ -10,7 +10,7 @@ Arena's engine and compares.
 
 The searches start from the Windows Search screen's real defaults (Cards only,
 English only, every printing type, Minimum 1), as its own harness learned the
-hard way (``search.md`` §1): its index sat unused for weeks because the tests
+hard way: its index sat unused for weeks because the tests
 never sent what the screen sends.
 
 Run from a scratch folder so no Python cache or database lands anywhere else:
@@ -153,7 +153,7 @@ def main():
     reader.close()
     OUT.parent.mkdir(parents=True, exist_ok=True)
     document = {
-        "madeBy": "scripts/upkeep/search-windows-expected.py (spec 0273), the Windows Deck Builder's own search code",
+        "madeBy": "scripts/upkeep/search-windows-expected.py, the Windows Deck Builder's own search code",
         "cards": "server/src/test/resources/cards/default-cards-slice.json.gz, by position",
         "defaults": plain(DEFAULTS),
         "vocabularies": vocabularies,

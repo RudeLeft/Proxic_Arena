@@ -40,7 +40,7 @@ and whose turn it is -- never inferred:
               three black, Hypnotic Specter paid from those: `manaFrom` says
               the Swamp, then Dark Ritual (n 3), both seats
   pool-lost   A black floated and kept: at the end of the step it is gone
-              with no payment (Amendment 1's grey -N)
+              with no payment (the plate's grey -N)
 
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its point.
@@ -555,7 +555,7 @@ def extra_turn():
                             f"reports {sorted({r.get('key') for r in reports})}")
         elif [c.get("name") for c in reports[0].get("cards") or []] != ["Time Warp"]:
             problems.append(f"seat {seat}: the report shows Time Warp: {reports[0].get('cards')}")
-    return result(problems, "Time Warp's extra turn is Alice's again, told at its start to Bob only (Amendment 4)",
+    return result(problems, "Time Warp's extra turn is Alice's again, told at its start to Bob only",
                   found)
 
 

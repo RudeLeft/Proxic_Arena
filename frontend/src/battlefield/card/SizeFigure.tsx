@@ -1,4 +1,4 @@
-// (owner 2026-11-12, canvas pt-1112) a permanent's number in its
+// (canvas pt-1112) a permanent's number in its
 // bottom bar: power / the toughness it has left, or a planeswalker's loyalty.
 //
 // At rest (the owner's choice: replacing 0078's green and red against
@@ -9,7 +9,7 @@
 // pointing at a tab that adds to it lights it (`givenBy`). While a change plays
 // (sizeTicks.ts) the number switches at once, in the change's colour,
 // and its looks run on the card: the pop, the soft edge, the small shake,
-// the rising number -- each a Web Animation, so a click hurries it (A-00).
+// the rising number -- each a Web Animation, so a click hurries it.
 
 import { sameProps } from "../board/sameProps";
 import { memo, useLayoutEffect, useRef } from "react";

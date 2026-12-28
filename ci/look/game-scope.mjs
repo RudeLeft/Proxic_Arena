@@ -12,8 +12,8 @@
 //   - ratchet: those rules are the lobby chat's look too, written before the
 //     lists. page-looks.json counts each value they
 //     write now; one more, or a new one, fails, and one fewer says so too, so
-//     the counts only shrink (looks and layers; colours are named whole since
-//     spec 0260 part 2);
+//     the counts only shrink (looks and layers; colours are named whole,
+//     so they are not counted);
 //   - pageSheets, colourEntries, cssName: the page sheets, the
 //     colour list's entries and its CSS name rule, read once for every check.
 import { existsSync, readdirSync, readFileSync } from "node:fs";

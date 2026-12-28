@@ -1,14 +1,13 @@
 /* The owner's choice (AGENTS UI-015): the game screen's look tokens:
    every shadow, time and easing curve the battlefield's style sheets use, named once;
-   and since spec 0226 (Decisions 98 S2 A and 99) every spacing, corner radius, opacity,
-   font weight, line height and border width, named by its value (--space-8 is 8px).
-   Nothing on screen changed when they moved here: a value used in several places is one
-   name; values that differ, however close, stay separate names (merging them would change
-   a look, and that needs a canvas). A new value is added here, never written in a sheet;
-   a value already here is used by its name. Gate: node ci/look/check-look-tokens.mjs.
-   Not here: a shadow that reads the element's own variables (the card's height, a
-   pointer or merge colour) -- a :root token can't see them -- and the keywords (none,
-   ease, ease-in, ease-out, ease-in-out, linear), which are names already. */
+   and every spacing, corner radius, opacity, font weight, line height and border width,
+   named by its value (--space-8 is 8px). A value used in several places is one name;
+   values that differ, however close, stay separate names (merging them would change a
+   look, and that needs a canvas). A new value is added here, never written in a sheet; a
+   value already here is used by its name. Gate: node ci/look/check-look-tokens.mjs. Not
+   here: a shadow that reads the element's own variables (the card's height, a pointer or
+   merge colour) -- a :root token can't see them -- and the keywords (none, ease, ease-in,
+   ease-out, ease-in-out, linear), which are names already. */
 :root {
   /* Times (ms), shortest first. Each sheet multiplies a movement by --pa-pace itself. */
   --t-1: 1ms;

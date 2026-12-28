@@ -1,5 +1,5 @@
-// What a click and a right-click on an object do. Its own file
-// since spec 0225: the board's cards and the tap mark (SigilParts) both make
+// What a click and a right-click on an object do. Its own file: the board's
+// cards and the tap mark (SigilParts) both make
 // them, and the tap mark makes its own from what they are made of, so that a
 // card drawn again with the same pick keeps its tap mark as it was.
 

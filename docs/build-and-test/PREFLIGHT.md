@@ -1,7 +1,5 @@
 # The local preflight
 
-Spec 0152 (`docs/features/0152-faster-testing.md`), made the quick check
-by spec 0280 (`docs/features/0280-unified-test-plan.md`, Decision 156).
 Run before every push (AGENTS TEST-013 item 1): the gate, then the browser
 spec files the change itself edits, on one local test stack. Expect about
 15 minutes.
@@ -18,13 +16,13 @@ needs a clean tree and the same HEAD as when it joined, so leave that
 checkout alone until it has started. A change that was rebased has a new
 commit id. If the script is stopped, run it again to pick up where it was,
 or run it with `--leave` to give up the place; a place left behind is
-dropped after 10 minutes. This PC no longer replays GitHub's
-tests: that took up to 2 hours, and 14 of 22 runs failed (2026-12-24).
+dropped after 10 minutes. This PC does not replay GitHub's tests (owner's
+choice): that takes up to 2 hours here.
 
 ```text
 node ci/run/preflight.mjs                 the quick check (against origin/main)
 node ci/run/preflight.mjs --speed         and the speed specs, alone at the end, on this PC's limits
-node ci/run/preflight.mjs --full          the old whole local replay (every page spec, the touched
+node ci/run/preflight.mjs --full          the whole local replay (every page spec, the touched
                                       game specs, four stacks): only when GitHub cannot run
 node ci/run/preflight.mjs --full --all    the same with every game spec
 node ci/run/preflight.mjs --base <ref>    against another base (the merge base with HEAD)
@@ -76,7 +74,7 @@ everything ran and passed.
      Stack A (`proxic-arena`, 8080) is the owner's and is never touched;
      `ci/run/test-stack.sh` refuses the letter a.
    - **The decks.** Every deck of `ci/tests/decks.json`, the one list CI's
-     browser machines build from too (`ci/tests/ci-decks.mjs`; spec 0228), so a
+     browser machines build from too (`ci/tests/ci-decks.mjs`), so a
      deck CI gains is built here at once. A deck that cannot be built stops
      the browser run. Not built when no browser spec runs.
    - **The gate.** The worker tests in both orders; ktlint, detekt and a
@@ -125,8 +123,8 @@ for the change (none for a page-only change; the four board measures for a
 battlefield change), three runs each, into `<out>/<measure>/`. Run it on
 both sides of an A/B and compare each folder with
 `node ci/speed/measure.mjs compare <after>/<measure> --against <before>/<measure>`.
-A spec whose own rule names a measure (spec 0132's loading compare for the
-pages) still runs it.
+A change to how the pages load runs the `loading` measure on both sides by
+hand: `TESTING.md`, "Speed".
 
 ## Keeping it true
 

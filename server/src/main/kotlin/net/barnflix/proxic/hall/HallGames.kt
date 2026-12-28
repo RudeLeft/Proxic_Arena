@@ -6,11 +6,10 @@ import javax.sql.DataSource
 
 // The finished games the Hall of Champions is counted from.
 //
-// Everything the Hall shows is worked out from the record of finished
-// games that is already kept (its one table of its own holds the Belt's
-// resets), so the first season counts the games played before the page
-// existed, and nothing can drift out of step with the games themselves. A
-// game counts when it ENDED with Forge's result (spec 0011's rule); an abandoned, failed or
+// Everything the Hall shows is worked out from the record of finished games that is already
+// kept (its one table of its own holds the Belt's resets), so the first season counts the
+// games played before the page existed, and nothing can drift out of step with the games
+// themselves. A game counts when it ENDED with Forge's result; an abandoned, failed or
 // administrator-closed game counts for nobody.
 
 /** The deck a player used, as the Hall may show it (name and icon, never cards). */
@@ -72,9 +71,8 @@ data class HallGame(
         private val ALTERNATE = Regex("""^winner:seat \d+ on turn \d+ \(has won due to (?:the )?effect of '(.+?)'\)""")
 
         /**
-         * (Alternate Ending) the card named in an alternate win's
-         * reason, which MatchRecords keeps in the summary as Forge said it
-         * ; null for any other result.
+         * The card named in an alternate win's reason, which MatchRecords
+         * keeps in the summary as Forge said it; null for any other result.
          */
         fun alternateWinCard(summary: String?): String? = summary?.let { ALTERNATE.find(it)?.groupValues?.get(1) }
 
@@ -106,7 +104,7 @@ private class Head(
 class HallGameSource(
     private val dataSource: DataSource,
 ) {
-    /** Active accounts: a disabled one leaves the boards (spec 0011's rule, kept). */
+    /** Active accounts: a disabled one leaves the boards. */
     fun activeUsers(): Set<UUID> =
         dataSource.connection.use { connection ->
             connection.prepareStatement("SELECT user_id FROM app_user WHERE status = 'ACTIVE'").use { statement ->
@@ -255,7 +253,7 @@ data class HallNumbers(
         /**
          * The query's packed columns ("47,17,20,..." and "2,5,7,3"); null or
          * empty: no numbers (a game from before). An empty [board]: a game
-         * from before spec 0141's counts, which has the rest.
+         * from before the board was counted, which has the rest.
          */
         fun parse(
             packed: String?,

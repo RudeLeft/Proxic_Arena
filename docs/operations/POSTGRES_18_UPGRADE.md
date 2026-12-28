@@ -1,9 +1,8 @@
 # Moving the database from PostgreSQL 16 to 18 (Unraid)
 
-**Once, by hand, with the site down for a while.** Spec 0130 step 10.
-Done on the live server with the owner on 2026-12-02 (PostgreSQL 16.4
-to 18.7; spec 0130, "The live move"); kept as the record and for its
-Rollback.
+**Once, by hand, with the site down for a while.** The live server is
+already on 18. This runbook is kept for any server still on 16, and as the
+pattern for the next major version.
 Every other update is two clicks (`UPDATING.md`); this one is not,
 because PostgreSQL 18 cannot open the files PostgreSQL 16 wrote. The
 database is copied out of 16 into a file, and read back into a new,
@@ -74,13 +73,13 @@ You should see:
   new database, and the old folder kept beside it).
 - `git status --short`: **nothing**. (If it lists files, someone
   changed the compose files on the server; stop and ask.)
-- `git log`: one line, e.g. `2bc99aa0 Spec 0130 step 8a ...`.
+- `git log`: one line, e.g. `2bc99aa0 ...`.
   **Write the first word down (the commit) — it is the Rollback's
   way back.**
 
 Then tell the players the site is going down for about half an hour,
 and check the Admin page's **Rooms in use** tile says "no games
-running" (spec 0139).
+running".
 
 ## 2 — Appdata Backup (the plugin)
 
@@ -92,7 +91,7 @@ Start backup.** Wait for it to say it finished, then check its log
 lists `proxic_arena` with no errors.
 
 The plugin can stop the containers it backs up and start them again
-afterwards (on the live move it did not stop them). When it has
+afterwards. When it has
 finished, check they are up:
 
 ```bash
@@ -361,8 +360,7 @@ On `https://proxic.barnflix.net`:
 1. **Sign in** with your usual account and password (unchanged). You
    will have been signed out: the server was stopped.
 2. **Deck Depot**: your decks are all there, with their pictures.
-3. **Admin page**: the title row says **Healthy**, with a green dot
-   (specs 0139 and 0145). (The **Accounts** section lists everyone.)
+3. **Admin page**: the title row says **Healthy**, with a green dot. (The **Accounts** section lists everyone.)
 4. **Start a game** with a second account (another browser, or a
    friend): it deals, the board shows pictures, play a turn, then
    concede. The finished game counts in the **Hall of Champions**.
@@ -371,13 +369,8 @@ Done. Tell the players the site is back.
 
 **Keep** `v2/postgres-16` and the `backups` folder for at least a
 month of normal play. Deleting them later is your decision; until
-then they are the way back. *(2026-12-06: the owner decided, by
-prompt, to delete `v2/postgres-16` and the 16 backups early, and was
-given the steps; that they are deleted is not yet confirmed. Once they
-are, the Rollback below can no longer be done.)* *(2026-12-07: the owner
-deleted `v2/postgres-16` and the whole `backups` folder on the live
-server and checked that the Lobby and the Hall of Champions still load.
-The Rollback below can no longer be done there.)*
+then they are the way back. Once they are gone, the Rollback below can
+no longer be done. (On the live server they are gone.)
 
 ---
 
@@ -415,7 +408,7 @@ and the 16 database then matched its step-4 fingerprint exactly.
 You should see: `16`; git saying `HEAD is now at 2bc99aa0 ...` (and a
 note about a "detached HEAD", which is expected); `image:
 postgres:16.16-alpine@sha256:f2f98726...` (or the 16.x that commit
-names: `16.4-alpine` on the live server); the mapping ending
+names); the mapping ending
 `:/var/lib/postgresql/data`; then, after a minute, both containers
 `Up ... (healthy)`. Sign in and check Deck Depot as in step 11.
 

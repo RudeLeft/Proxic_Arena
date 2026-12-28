@@ -105,7 +105,7 @@ type ClickResult =
   /** Just select it: inspect, no answer. */
   | { kind: "select"; objectId: string };
 
-/** Spec 0057's kinds of option that discard the card for something (the server says which). */
+/** The kinds of option that discard the card for something (the server says which). */
 const THROWS_AWAY = new Set(["cycling", "landcycling", "channel"]);
 
 /** This option throws its card away (cycling, landcycling, channel). */
@@ -126,10 +126,10 @@ export function clickOn(
   // or blocking takes it back -- even when it could also block another.
   const back = options.find((o) => /^un(attack|block):/.test(o.actionId));
   if (back) return { kind: "answer", actionId: back.actionId };
-  // AMENDMENT 12 (on your move) and §7.27 (inside Forge's context): the
+  // On your move and inside a question of Forge's alike, the
   // click IS the choice when there is only one thing it could mean --
-  // unless that one thing throws the card away (Forgotten
-  // Cave with the land drop used was cycled by one click). Then its menu
+  // unless that one thing throws the card away (Forgotten Cave with the
+  // land drop used must not be cycled by one click). Then its menu
   // opens, the play greyed with why, and nothing happens until a pick.
   if (options.length === 1 && withheld === 0 && !throwsAway(options[0]!)) {
     return { kind: "answer", actionId: options[0]!.actionId };

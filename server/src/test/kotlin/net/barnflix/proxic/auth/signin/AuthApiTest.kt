@@ -72,7 +72,7 @@ class AuthApiTest {
             databaseUserValue = container!!.username,
         )
 
-    /** Create the user directly; §3.112 forbids a registration API. */
+    /** Create the user directly; there is no registration API. */
     private fun seedUser(
         username: String = "RudeLeft",
         role: Role = Role.ADMIN,
@@ -174,7 +174,7 @@ class AuthApiTest {
             assertEquals(HttpStatusCode.Unauthorized, wrong.status)
             assertEquals(HttpStatusCode.Unauthorized, unknown.status)
             assertEquals(wrong.bodyAsText().withoutRequestId(), unknown.bodyAsText().withoutRequestId())
-            // Spec 0154 (the owner's wording).
+            // The owner's wording.
             assertTrue(
                 wrong.bodyAsText().contains("\"The email or password you entered is incorrect.\""),
                 wrong.bodyAsText(),
@@ -321,7 +321,7 @@ class AuthApiTest {
     fun `logout needs the CSRF token, like every other change`() =
         testApplication {
             // A page elsewhere posting to /logout must not sign the
-            // player out (owner 2026-11-04; it had no check at all).
+            // player out (it had no check at all).
             seedUser()
             application { module(config()) }
             val response = login()
@@ -543,7 +543,7 @@ class AuthApiTest {
             seedUser()
             application { module(config()) }
 
-            // Owner decision D1: every deck endpoint, not just mutation.
+            // The owner's choice: every deck endpoint, not just mutation.
             for (path in listOf("/api/decks", "/api/decks/00000000-0000-0000-0000-000000000000")) {
                 val response = client.get(path)
                 assertEquals(HttpStatusCode.Unauthorized, response.status, "open: $path")
@@ -566,7 +566,7 @@ class AuthApiTest {
             assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
         }
 
-    // --- the sign-in screen and nothing else (owner 2026-10-24) -----
+    // --- the sign-in screen and nothing else -----
 
     /** A built frontend whose manifest names the sign-in screen's files. */
     private fun builtFrontend(): File {
@@ -730,7 +730,7 @@ class AuthApiTest {
 
             // A stranger is turned away at the door, before the CSRF
             // check or anything else: the same 401 every address gives
-            // them (owner 2026-10-24). It never reaches code that could
+            // them. It never reaches code that could
             // act on it.
             assertEquals(
                 HttpStatusCode.Unauthorized,
@@ -761,7 +761,7 @@ class AuthApiTest {
         }
 
     /**
-     * §3.99-§3.102 on an authentication failure.
+     * The security headers on an authentication failure.
      *
      * The 401 is the error most likely to be read by an attacker's
      * own page, and SecurityHeadersTest cannot reach it: those

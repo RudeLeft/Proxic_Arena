@@ -350,7 +350,7 @@ class WorkingDeckApiTest {
         }
 
     @Test
-    fun `spec 0279 (CARD-004) -- proxies only for a signed-in player, from their own deck or one shared with them`() =
+    fun `(CARD-004) proxies only for a signed-in player, from their own deck or one shared with them`() =
         testApplication {
             val mine = depotDeck("Red Burn", "RudeLeft")
             val lent = depotDeck("Lent Burn", "RudeLeft")

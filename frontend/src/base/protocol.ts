@@ -1,11 +1,10 @@
-// The browser half of the Phase 1 infrastructure protocol.
+// The browser half of the message envelope's version.
 //
-// PHASE_01 1.31-1.33. This file and the Kotlin `Protocol.kt` agree on the
+// This file and the Kotlin `Protocol.kt` agree on the
 // version, and `protocol.test.ts` reads the SAME fixtures the Kotlin suite
-// parses. The connections check the version of every
-// frame here; the envelope parser only tests called is gone.
+// parses. The connections check the version of every frame here.
 
-/** PHASE_01 1.32. A mismatch fails loudly; it is never interpreted. */
+/** A mismatch fails loudly; it is never interpreted. */
 export const PROTOCOL_VERSION = 1;
 
 /**

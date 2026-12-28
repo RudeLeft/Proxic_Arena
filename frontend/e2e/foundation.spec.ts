@@ -1,4 +1,4 @@
-// Browser end-to-end §1.78–§1.80, P1-C, P1-L.
+// Browser end-to-end: the app's foundation.
 //
 // These assert against the real deployment. Everything here was
 // previously verified by me looking at a screenshot, which is
@@ -61,15 +61,13 @@ test("every status indicator reflects a real backend check", async ({ page }) =>
   // The board-drawing check went with the unused drawing engine.
   await expect(indicator(page, "Board drawing")).toHaveCount(0);
 
-  // §1.78 says the rules engine status (its row was "Forge Runtime"
-  // until spec 0114) must reflect the ACTUAL
-  // state, which is not the same as "Ready". So the UI is compared
-  // against what the API reports, rather than against a list of
-  // acceptable words — an earlier version of this test accepted
-  // "Ready" OR "Not configured", which would have passed whatever
-  // the page said and proved nothing.
-  // The health checks answer only inside the server's container now
-  // (owner 2026-10-24); the signed-in status carries the same checks.
+  // The rules engine status must reflect the ACTUAL state, which is not the
+  // same as "Ready". So the UI is compared against what the API reports, rather
+  // than against a list of acceptable words — an earlier version of this test
+  // accepted "Ready" OR "Not configured", which would have passed whatever the
+  // page said and proved nothing. The health checks answer only inside the
+  // server's container (the owner's choice); the signed-in status carries the
+  // same checks.
   const status = (await (await page.request.get("/api/system/status")).json()) as {
     forgeRuntime: string;
   };
@@ -110,17 +108,16 @@ test("the version is displayed and matches the API", async ({ page }) => {
 });
 
 /**
- * "Which build is this?" — carried unresolved from the Phase 3 and
- * Phase 4 gates, and resolved in Phase 5.
+ * "Which build is this?"
  *
  * Answered in three places that must agree: the startup log, this
  * endpoint, and an OCI label. Only one of them is reachable from a
  * browser, so this pins the one that is — and pins that it is a
  * real answer rather than the `null` that cost an hour of bundle-
- * hash archaeology during the Phase 4 deployment.
+ * hash archaeology during one deployment.
  */
 test("the running server says which build it is", async ({ page }) => {
-  // To somebody signed in (owner 2026-10-24: a stranger is told nothing).
+  // To somebody signed in (a stranger is told nothing).
   await signIn(page);
   const version = (await (await page.request.get("/api/version")).json()) as {
     buildId: string | null;
@@ -142,7 +139,7 @@ test("a client-side route serves the app, and /api stays API", async ({ page }) 
   await expect(page.locator(".pa-signin-logo img")).toBeVisible();
 
   // Signed in: a stranger gets the same 401 for every address, real
-  // or not (owner 2026-10-24), so only a signed-in caller can tell.
+  // or not, so only a signed-in caller can tell.
   await signIn(page);
   const api = await page.request.get("/api/does-not-exist");
   expect(api.status()).toBe(404);
@@ -151,13 +148,13 @@ test("a client-side route serves the app, and /api stays API", async ({ page }) 
 });
 
 /**
- * The server and the client halves of §1.27 must agree.
+ * The server and the client halves of the unknown-address rule must agree.
  *
  * Ktor serves index.html for every unmatched path, so the server
  * cannot tell an unknown React route from a known one. React answers
  * it by going home -- Sign in for a stranger, the Lobby when signed in
- * -- and never with a page of its own (owner 2026-10-24: the old "Not
- * found" placeholder told a stranger about the app's insides).
+ * -- and never with a page of its own (the owner's choice: a "Not found" page
+ * tells a stranger about the app's insides).
  */
 test("an unknown address goes to Sign in for a stranger, and to the Lobby when signed in", async ({
   page,

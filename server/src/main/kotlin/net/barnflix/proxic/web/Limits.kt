@@ -6,10 +6,9 @@ import java.io.IOException
 /**
  * Infrastructure limits
  *
- * §1.100 asks for "reasonable infrastructure limits", explicitly not
- * sophisticated public-service rate limiting. These are the four it
- * names, sized against the stated ceiling of five concurrent matches
- * on one host.
+ * Reasonable infrastructure limits, not sophisticated public-service rate
+ * limiting, sized against the stated ceiling of five concurrent matches on
+ * one host.
  *
  * The reasoning behind each number matters more than the number: an
  * unexplained limit is one nobody dares change, so it either blocks
@@ -53,27 +52,25 @@ object Limits {
     const val WS_TIMEOUT_SECONDS: Long = 30
 
     /**
-     * The owner's choice: a PLAYER's game connection is pinged this
-     * often, and closed when a ping has had no pong for this long: at least
-     * 5 s of real silence is a drop, and the game pauses. Ktor sends a ping 2 s
-     * after the last pong and waits 5 s for its answer, so a line that dies
-     * pauses the game 5 to 7 s later (RUN: spec 0120's As built). A pong wait
-     * of 3 s (the first build) let a 3 s stall on a 300 ms link count as a drop
-     * when a ping was on its way as it began (CI run 46026863141): spec 0119's
-     * poor link is never cut. Answered by the browser itself, never by the
-     * page's script (a hidden or frozen tab keeps answering: Amendment 2).
-     * Spectators' connections and the lobby keep the above.
+     * The owner's choice: a PLAYER's game connection is pinged this often, and
+     * closed when a ping has had no pong for this long: at least 5 s of real
+     * silence is a drop, and the game pauses. Ktor sends a ping 2 s after the
+     * last pong and waits 5 s for its answer, so a line that dies pauses the
+     * game 5 to 7 s later (measured). A pong wait of 3 s would let a 3 s stall
+     * on a 300 ms link count as a drop when a ping was on its way as it began;
+     * a poor link must never be cut. Answered by the browser itself, never by
+     * the page's script (a hidden or frozen tab keeps answering). Spectators'
+     * connections and the lobby keep the above.
      */
     const val MATCH_PING_MS: Long = 2_000
     const val MATCH_PONG_WAIT_MS: Long = 5_000
 
     /**
-     * The report route's limit: 32 MiB (33,554,432 bytes). Spec 0086
-     * Amendment 2 set 5 MB; raised 2026-12-06 (owner, by prompt) so that
-     * every report the page lets a player send is read, and a picture or a
-     * log over what a report takes gets the report's own words
-     * (Reports.PICTURE_TOO_LARGE, "The page's log is too large to send."),
-     * never a 413.
+     * The report route's limit: 32 MiB (33,554,432 bytes; the owner's
+     * choice), so that every report the page lets a player send is read,
+     * and a picture or a log over what a report takes gets the report's own
+     * words (Reports.PICTURE_TOO_LARGE, "The page's log is too large to
+     * send."), never a 413.
      *
      * The page sends one JSON body (ReportDialog.tsx `send`): the picture as
      * a base64 data URL, at most 13,333,336 characters for the
@@ -90,17 +87,15 @@ object Limits {
     const val REPORT_BODY_BYTES: Long = 32L * 1024 * 1024
 
     /**
-     * Routes that accept more than [MAX_HTTP_BODY_BYTES], and how
-     * much (PHASE_02 carry-forward C1).
+     * Routes that accept more than [MAX_HTTP_BODY_BYTES], and how much.
      *
-     * Deck import accepts a package of up to 150 MB. The GLOBAL
-     * limit stays at 1 MB: raising it instead would let every
-     * endpoint accept a deck-sized body, which is the opposite of
-     * what PHASE_02 §2.30 asks for.
+     * Deck import accepts a package of up to 150 MB. The GLOBAL limit stays
+     * at 1 MB: raising it instead would let every endpoint accept a
+     * deck-sized body, and only this one needs it.
      *
-     * Found by running it — the first version of the import endpoint
-     * was refused by this plugin before the route ever saw the
-     * upload, with a 413 naming the global limit.
+     * The route must be in this list: otherwise this plugin refuses an
+     * upload before the route ever sees it, with a 413 naming the global
+     * limit.
      */
     private val ROUTE_LIMITS: List<Pair<String, Long>> =
         listOf(

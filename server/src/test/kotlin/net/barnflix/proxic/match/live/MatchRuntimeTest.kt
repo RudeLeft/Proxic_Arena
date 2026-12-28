@@ -16,18 +16,14 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * A real Forge game, started by the server §6.15,
- * §6.17, §6.26, acceptance P6-D.
+ * A real Forge game, started by the server.
  *
- * This exists because the first version of this slice was verified
- * by running the image by hand and reading the output. That is the
- * "I looked at it once" evidence this project does not accept, and
- * it is how two classes shipped wired to nothing in Phase 5.
+ * Run on every build that has the worker: running the image by hand once
+ * and reading the output is not evidence.
  *
- * P6-D's claim is that RUNNING is reached only after an ACTUAL
- * game. Nothing here is mocked: a real worker process, the real
- * pinned Forge, a real two-player game that reaches a real
- * priority window.
+ * The claim: RUNNING is reached only after an ACTUAL game. Nothing here is
+ * mocked: a real worker process, the real pinned Forge, a real two-player
+ * game that reaches a real priority window.
  *
  * Skips without the worker jar and Forge resources, which CI
  * supplies by extracting them from the image under test.
@@ -115,9 +111,9 @@ class MatchRuntimeTest {
     /**
      * A worker that is not there is a RESULT, not a crash.
      *
-     * The server must survive every one of §1.66's cases, and this
-     * is the one an operator meets: a deployment where the jar
-     * never made it into the image.
+     * The server must survive every way a worker can fail, and this is the
+     * one an operator meets: a deployment where the jar never made it into
+     * the image.
      */
     @Test
     fun `a missing worker jar fails cleanly`() {

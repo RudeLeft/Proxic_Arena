@@ -1,16 +1,16 @@
-# Arena Server — production image (PHASE_01 §1.56, §1.57, §1.59).
+# Arena Server — production image.
 #
 # Four stages: build the frontend, build the server, build Forge and the
 # worker, then ship a JRE runtime that contains none of the toolchains. The production app needs no
-# Node server (§1.56) — Ktor serves the compiled assets (§1.27).
+# Node server — Ktor serves the compiled assets.
 
 # --- Stage 1: frontend ------------------------------------------------
-# Pinned by DIGEST, not just by tag (§1.58). A tag is a moving
+# Pinned by DIGEST, not just by tag. A tag is a moving
 # pointer: `node:24.24.0-alpine` can be republished, and the build
 # that worked yesterday is then not the build that runs today. The
 # digest is the image. The tag is kept alongside it because a bare
 # digest tells a reader nothing about what it is. One exception (AGENTS
-# ENV-003, owner 2026-12-02): the runtime stage also takes Alpine's
+# ENV-003): the runtime stage also takes Alpine's
 # newest security fixes at build time (`apk upgrade`, Stage 4).
 #
 # These are manifest-LIST digests, so they still resolve per
@@ -26,11 +26,11 @@ COPY protocol/ /protocol/
 RUN npm run build
 
 # --- Stage 2: server --------------------------------------------------
-# Spec 0130 step 2: the server is compiled and tested with Java 25 (the
+# The server is compiled and tested with Java 25 (the
 # Gradle toolchain, found through JAVA_HOME_25_X64: gradle.properties).
 # Gradle runs on Temurin 17, copied in from its own pinned image: Gradle
 # 9.9.3 could run on 25, but Kotlin 2.0.21 (detekt 1.23.8's) cannot run
-# inside a Java 25 JVM (gradle.properties; spec 0130 step 5).
+# inside a Java 25 JVM (gradle.properties).
 FROM eclipse-temurin:25.0.5.1_2-jdk-alpine@sha256:22edbb1021420ae6e248519d1af07577742314d67d4c60fcbb2e285b7e47fa78 AS server
 COPY --from=eclipse-temurin:17.0.21.1_2-jdk-alpine@sha256:c4ca466f9ff25bdb4d28ff87199655c027d37b00226469e61d53f5fa11aae873 /opt/java/openjdk /opt/gradle-jdk
 ENV JAVA_HOME=/opt/gradle-jdk     JAVA_HOME_25_X64=/opt/java/openjdk
@@ -55,7 +55,7 @@ RUN chmod +x gradlew && \
     done; exit 1
 COPY server/ server/
 COPY protocol/ protocol/
-# The release number (spec 0152), after the libraries: Gradle reads it only
+# The release number, after the libraries: Gradle reads it only
 # when it writes build-info.properties, so a release rebuilds the server's
 # own code and nothing above it. (It was in forge-pin.properties, which the
 # library download and the worker stage both copy.)
@@ -66,26 +66,25 @@ COPY VERSION ./
 RUN ./gradlew --no-daemon :server:installDist -x test
 
 # --- Stage 3: Forge worker --------------------------------------------
-# PHASE_01 §1.52 ("all production services run through Docker") and
-# §1.53. Phase 0A chose ONE JVM PER MATCH, spawned by the server, so
-# the worker is not a separate container — it is a jar the server
+# Every production service runs through Docker. Each match is ONE JVM
+# of its own, spawned by the server, so the worker is not a separate container — it is a jar the server
 # executes, and it therefore has to live in this image alongside
 # Forge's own data files.
 #
 # Forge is built from source here because no published artifact
 # exists for forge-core/forge-game at this pin.
-# Built with Java 25 (spec 0130 step 2), to Java 25 bytecode since step 3b
+# Built with Java 25, to Java 25 bytecode
 # (forge-worker/pom.xml maven.compiler.release); Forge 2.0.16's own jars
 # stay Java 17 bytecode. It runs on the runtime image's Java 25.
 FROM maven:3.10.3-eclipse-temurin-25@sha256:76d19431f9ac48f100fc7b0ba10590c643816dfbe302edc8edeca954c4772cbd AS worker
 
-# The pin, from the same file the other two builds read (§1.25).
+# The pin, from the same file the other two builds read.
 COPY forge-pin.properties /pin.properties
 
 # Shallow clone of the release tag, then an EXPLICIT check that the
 # commit is the pinned one. A tag can be moved; a commit cannot.
-# §1.61 says a mismatched Forge revision must not silently become the
-# production build — checking here means the image cannot be built
+# A mismatched Forge revision must not silently become the
+# production build: checking here means the image cannot be built
 # from the wrong source at all.
 RUN set -eu; \
     FORGE_COMMIT="$(grep '^forge.commit=' /pin.properties | cut -d= -f2)"; \
@@ -112,7 +111,7 @@ RUN set -eu; cd /forge; \
 
 # forge-core and forge-game (Strategy A), and forge-ai for three checks:
 # Forge's "can this be paid now?", each spell's current cost
-# (ComputerUtilMana; PHASE_07 §7.61 B8, owner decision 2026-10-21), and
+# (ComputerUtilMana; the owner's choice, so the board can dim what can't be paid), and
 # which cards could convoke or improvise a cost
 # (ComputerUtilMana.getConvokeOrImproviseFromList, from MatchController
 # couldConvoke). forge-gui is Swing-coupled and a browser cannot speak it;
@@ -128,17 +127,17 @@ RUN cd /build/forge-worker && mvn -q -B package
 # JVM is this image's own java (ForgeWorker.kt javaExecutable).
 FROM eclipse-temurin:25.0.5.1_2-jre-alpine@sha256:69c2a26e9894016e274c880fa542956d005b3755f84db765145185e87405bd89 AS runtime
 
-# Non-root (§1.59). The app writes to /data, which is a volume, and the
+# Non-root. The app writes to /data, which is a volume, and the
 # JVMs to /tmp, a tmpfs (docker-compose.yml).
 RUN addgroup -S proxic && adduser -S -G proxic proxic
 
-# Spec 0121 -- card pictures as WebP at quality 80, made by libwebp's own
+# Card pictures as WebP at quality 80, made by libwebp's own
 # `cwebp` run as a child process per picture (a crash or a hang stays in
 # that process, never in the server and its games). Pinned with the image
 # (ENV-003): Alpine 3.24's package; a new base image brings its own.
 #
 # `apk upgrade` first: AGENTS ENV-003's one exception to "the digest is
-# the image" (owner 2026-12-02). The base digest above was rebuilt by its
+# the image". The base digest above was rebuilt by its
 # publisher on 2026-11-20, before Alpine 3.24's late-November fixes
 # (OpenSSL 3.5.10 with high-rated CVEs, expat, zlib, BusyBox), and a
 # current digest does not mean current packages. So this stage takes
@@ -177,13 +176,13 @@ ENV PROXIC_STATIC_ROOT=/app/frontend/dist \
     PROXIC_PORT=8080 \
     APP_ENV=production
 
-# What this image IS — PHASE_04 §33, carried into Phase 5.
+# What this image IS.
 #
 # /api/version reports `buildId`, and it was null in every deployment
 # because nothing ever set PROXIC_BUILD_ID. That turned "which build
 # is on the host?" into archaeology: comparing frontend bundle
 # hashes, asking the image to grep itself, reading container start
-# times. It cost an hour during the Phase 4 deployment.
+# times.
 #
 # CI passes the commit; a local build gets "dev", which is honest
 # about being neither published nor reproducible.
@@ -212,7 +211,7 @@ LABEL net.unraid.docker.icon="https://raw.githubusercontent.com/RudeLeft/Proxic_
 USER proxic
 EXPOSE 8080
 
-# Liveness only — it must not depend on the database (§1.23), or a
+# Liveness only — it must not depend on the database, or a
 # degraded database would make Docker restart a healthy server.
 HEALTHCHECK --interval=15s --timeout=3s --start-period=30s --retries=3 \
     CMD wget -q -O- http://127.0.0.1:8080/api/health/live || exit 1

@@ -93,7 +93,7 @@ class HiddenCardsTest {
         List<RegisteredPlayer> regs = List.of(
                 new RegisteredPlayer(new Deck()).setPlayer(aliceSeat),
                 new RegisteredPlayer(new Deck()).setPlayer(bobSeat));
-        Match match = new Match(GameHost.matchRules(), regs, "spec 0260");
+        Match match = new Match(GameHost.matchRules(), regs, "test");
         game = new Game(regs, GameHost.matchRules(), match);
         alice = game.getPlayers().get(0);
         bob = game.getPlayers().get(1);
@@ -123,7 +123,7 @@ class HiddenCardsTest {
         return ViewerSnapshot.of(game, viewer, seats, 1, List.of(), 1, null);
     }
 
-    /** C-01: Bob's board carries nothing of Alice's hand, Alice's nothing of Bob's; each holds their own. */
+    /** Bob's board carries nothing of Alice's hand, Alice's nothing of Bob's; each holds their own. */
     @Test
     void anotherPlayersHandIsInNoBoardButTheirOwn() {
         newGame();
@@ -149,7 +149,7 @@ class HiddenCardsTest {
         assertFalse(everyone.contains(idOf(bolt)) || everyone.contains(idOf(growth)), everyone);
     }
 
-    /** C-02: a draw, on Forge's own game and its events, is named to the drawer and nobody else. */
+    /** A draw, on Forge's own game and its events, is named to the drawer and nobody else. */
     @Test
     void aDrawIsNamedToTheDrawerOnlyInTheLogEachSeatIsSent() {
         newGame();

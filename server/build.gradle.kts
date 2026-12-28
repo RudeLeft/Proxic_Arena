@@ -2,7 +2,7 @@ import java.util.Properties
 
 // Arena Server — Kotlin / Ktor.
 //
-// PHASE_00_ACCEPTED_DECISIONS: the server owns HTTP, WebSocket,
+// The server owns HTTP, WebSocket,
 // sessions and worker lifecycle. It is NEVER a second Magic rules
 // engine, and it does not depend on Forge (AGENTS ARCH-001).
 
@@ -15,7 +15,7 @@ plugins {
 }
 
 // The pins in gradle.properties. (`val x: String by project` is deprecated
-// from Gradle 9.x on, removed in 10; spec 0130 step 5.)
+// from Gradle 9.x on, removed in 10.)
 fun pinned(name: String): String = providers.gradleProperty(name).get()
 
 val ktorVersion = pinned("ktorVersion")
@@ -48,16 +48,16 @@ dependencies {
     implementation("io.ktor:ktor-server-compression-jvm:$ktorVersion")
     implementation("ch.qos.logback:logback-classic:$logbackVersion")
     // Not used directly: a constraint, so the transitive SLF4J API (logback,
-    // Ktor) resolves to the pinned patch (spec 0130 follow-up, 2026-12-02).
+    // Ktor) resolves to the pinned patch.
     constraints {
         implementation("org.slf4j:slf4j-api:$slf4jVersion")
         // Ktor's config reader and console colours, same reason (second
-        // audit follow-up, 2026-12-02).
+        // audit follow-up).
         implementation("com.typesafe:config:$typesafeConfigVersion")
         implementation("org.fusesource.jansi:jansi:$jansiVersion")
     }
 
-    // Database (PHASE_01 1.36-1.38). The driver and Flyway are
+    // Database. The driver and Flyway are
     // present even when no database is configured: an unconfigured
     // server must report "unconfigured", not fail to start.
     implementation("com.zaxxer:HikariCP:$hikariVersion")
@@ -65,11 +65,10 @@ dependencies {
     implementation("org.flywaydb:flyway-core:$flywayVersion")
     implementation("org.flywaydb:flyway-database-postgresql:$flywayVersion")
 
-    // Argon2id (PHASE_03 3.12). BouncyCastle is pure JVM, so there
-    // is no native library to ship in the image or to go missing on
-    // a different architecture. 3.12 forbids implementing the
-    // primitive by hand, and a hand-rolled KDF is the single worst
-    // thing in that specification to get subtly wrong.
+    // Argon2id. BouncyCastle is pure JVM, so there is no native library to
+    // ship in the image or to go missing on a different architecture. The
+    // primitive is never implemented by hand: a hand-rolled KDF is the
+    // single worst thing in this server to get subtly wrong.
     implementation("org.bouncycastle:bcprov-jdk18on:$bouncycastleVersion")
 
     // The invitation email. Jakarta Mail (its Angus
@@ -81,10 +80,9 @@ dependencies {
     testImplementation("io.ktor:ktor-client-content-negotiation-jvm:$ktorVersion")
     testImplementation(kotlin("test"))
     testImplementation("org.junit.jupiter:junit-jupiter:$junitVersion")
-    // The launcher must match the engine. Without it Gradle runs its
-    // own bundled launcher, and JUnit 5.12+ then fails discovery with
-    // "OutputDirectoryCreator not available" (RUN 2026-12-01, spec 0130
-    // step 1, on 5.14.5).
+    // The launcher must match the engine. Without it Gradle runs its own
+    // bundled launcher, and JUnit 5.12+ then fails discovery with
+    // "OutputDirectoryCreator not available" (seen on 5.14.5).
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:${junitVersion.replaceFirst("5.", "1.")}")
     // A throwaway PostgreSQL per run, so migrations are proven
     // against a clean database and never against dev data.
@@ -137,8 +135,8 @@ application {
     mainClass.set("net.barnflix.proxic.ApplicationKt")
 }
 
-// PHASE_03 3.56, 3.150 -- the account administration tool, shipped
-// beside the server so it can be run in the deployed container:
+// The account administration tool, shipped beside the server so it can be
+// run in the deployed container:
 //
 //   docker compose exec arena-server /app/bin/arena-admin list
 //
@@ -155,7 +153,7 @@ tasks.named<Sync>("installDist") {
     into("bin") {
         from(arenaAdmin)
         // The script must be executable. (`fileMode = 493` is deprecated
-        // from Gradle 8.14 on; spec 0130 step 3.)
+        // from Gradle 8.14 on.)
         filePermissions { unix("rwxr-xr-x") }
     }
     // The scripts are regenerated on every build, so a re-run finds
@@ -168,7 +166,7 @@ tasks.named<Sync>("installDist") {
 // into a layer that only rebuilds when the build scripts change.
 // `dependencies` alone fetched the list but not the jars, so every
 // server edit downloaded them all from Maven Central again, and a 429
-// there failed the image build (2026-11-28, run 46098892635).
+// there failed the image build (run 46098892635).
 tasks.register("resolveLibraries") {
     description = "Downloads the libraries the image build compiles and runs with."
     val wanted =
@@ -180,7 +178,7 @@ tasks.register("resolveLibraries") {
 
 ktlint {
     // The ktlint itself, pinned (ENV-003) rather than the plugin's default
-    // (1.5.0 for plugin 14.2.0): 1.8.0 is the newest stable, spec 0130 step 3.
+    // (1.5.0 for plugin 14.2.0): 1.8.0 is the newest stable.
     version.set("1.8.0")
     // ktlint 1.x cannot PARSE this build script (it fails on
     // `runKtlintFormatOverKotlinScripts`, not on a style rule), so
@@ -251,10 +249,9 @@ tasks.test {
     // when asked: -PmeasureBoards=<a folder of Mechanics Lab traces>.
     project.findProperty("measureBoards")?.let { systemProperty("proxic.measure.boards", it.toString()) }
 
-    // The suite runs in three parts (-PtestShard=1, 2 or 3; owner
-    // 2026-10-21, "the checks take longer and longer"), on two CI machines
-    // since spec 0152 Amendment 2: part 1 on one, parts 2 and 3 one after
-    // the other on the other. Split by package. Part 3 is
+    // The suite runs in three parts (-PtestShard=1, 2 or 3; the owner's
+    // choice, to save time), on two CI machines: part 1 on one, parts 2 and
+    // 3 one after the other on the other. Split by package. Part 3 is
     // "everything NOT in parts 1 and 2", so a new package can never fall
     // between them. No property: the whole suite, as always.
     val shardOne = listOf("**/proxic/deck/**", "**/proxic/admin/**")

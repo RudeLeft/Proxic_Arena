@@ -144,7 +144,7 @@ function open() {
   return render(<GameScreen match={match} me="u-1" onLeave={() => {}} />).container;
 }
 
-describe("the report window tells what the other player did (F-0075-A, B, C, D)", () => {
+describe("the report window tells what the other player did", () => {
   it("Bob's Unsummon on your Bears: his medallion, the sentence, the Bears going to your hand", () => {
     const c = open();
     board({
@@ -227,7 +227,7 @@ describe("the report window tells what the other player did (F-0075-A, B, C, D)"
     expect(coin.querySelector(".gs-reveal-to")!.textContent).toBe("Won");
   });
 
-  it("your own coin flip: your medallion, 'You flipped a coin and won.', the coin (owner 2026-11-12)", () => {
+  it("your own coin flip: your medallion, 'You flipped a coin and won.', the coin", () => {
     const c = open();
     board({
       action: {
@@ -287,7 +287,7 @@ describe("the report window tells what the other player did (F-0075-A, B, C, D)"
   });
 });
 
-describe("no word pills for these card actions (F-0075-A, B)", () => {
+describe("no word pills for these card actions", () => {
   const snap = (moves: unknown[]) =>
     ({
       stateRevision: 2,

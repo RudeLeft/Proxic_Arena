@@ -1,13 +1,12 @@
 // @vitest-environment jsdom
 
-// (Phase 12 Decisions 101 S2 A and 102 S2 A) one hover note, one
-// button look.
+// One hover note, one button look (the owner's choice).
 //
 // the note: pointing shows the control's note (title and line), leaving or
 //           pressing hides it, a touch shows none, the Tab key's focus shows it and a
 //           click's does not, and it follows its words while shown.
 // no browser tooltip on the game screen: every catalog drawing has no `title`,
-//           and the places Canvas 42 listed carry the game's note with their words.
+//           and the places that need one carry the game's note with their words.
 // one button look: the pages' family reads the game's own names (gold,
 //           8 px corners, the white ring, the outlined second, its letter spacing),
 //           keeps its two sizes; the game chat uses the game's buttons; the leftover

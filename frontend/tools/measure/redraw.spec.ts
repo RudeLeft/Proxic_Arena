@@ -1,11 +1,11 @@
-// Phase 11's redraw and wire measures. Not part of the
+// The redraw and wire measures. Not part of the
 // browser suite: run it through ci/speed/measure.mjs (three runs, compared), against
 // the local stack on :8080, with nothing else using the shared test accounts:
 //
 //   node ci/speed/measure.mjs redraw              both tests, 1x and 4x, 3 runs
 //   node ci/speed/measure.mjs redraw --grep bench only the replayed table
 //
-// Everything is per game update (B7: a per-second figure swings with how long
+// Everything is per game update (a per-second figure swings with how long
 // a combat lasts), from Chrome's own account (tools/measure/probes.ts): React
 // components rendered, the game screen's and each plate's renders, the page's
 // own JavaScript (a CPU profile, split from the test's), style and layout
@@ -64,7 +64,7 @@ import { boardMakeup, countBytes, wireBytesIn, wireNumbers, type Counter } from 
 
 const pkg = join(process.cwd(), "..", "Test Deck", "green-deck.zip");
 const CPUS = (process.env.PROXIC_MEASURE_CPU ?? "1,4").split(",").map(Number);
-/** The bench sends every board whole (as before P11-D4's deltas reached it). */
+/** The bench sends every board whole, with no deltas. */
 const WHOLE = process.env.PROXIC_MEASURE_WHOLE === "1";
 /** The table sizes (permanents a side) the land tap is also timed on, beside 40. */
 const SIDES = [10, 100];

@@ -1,15 +1,13 @@
 // Pages keep their data.
 //
-// A page used to forget everything when the player left it: coming back to
-// the Hall, the Deck Depot or Admin asked the server again and waited a
-// round trip (or eight lists) before drawing. Now the last answer each page
+// Without this a page forgets everything when the player leaves it: coming
+// back to the Hall, the Deck Depot or Admin would wait a
+// round trip (or eight lists) before drawing. So the last answer each page
 // read is kept for the tab, in memory, and drawn at once on the next visit;
 // the page still asks again on every visit, and the fresh answer replaces
 // the kept one the moment it lands.
 //
-// Only data a page may draw while it is being read again is kept (the list
-// of what is and is not kept is in PHASE_11, "As built: P11-E7 and
-// P11-E8"). The rules:
+// Only data a page may draw while it is being read again is kept. The rules:
 // - Kept for one person: each answer is filed under the user id that read
 //   it, and another person's is never handed out; signing out, or a session
 //   that expired, forgets everything (AuthContext). Memory only, so a
@@ -19,7 +17,7 @@
 //   an account) that lands after the action's own re-read can never put
 //   the old list back (`supersede`).
 // - A read that fails keeps what is shown; with nothing kept, the page says
-//   it failed, as it did before.
+//   it failed.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 

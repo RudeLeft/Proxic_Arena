@@ -112,7 +112,7 @@ const seenOn = (page: Page, id: string) =>
     id,
   );
 
-test("0225: the tap mark comes and turns with its land; the attack strip comes with the attack", async ({
+test("the tap mark comes and turns with its land; the attack strip comes with the attack", async ({
   browser,
 }) => {
   test.skip(!existsSync(pkg), "no green deck package (CI builds it)");

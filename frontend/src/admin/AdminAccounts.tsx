@@ -466,7 +466,7 @@ function AccountRow({
 
 /**
  * Rename a player, in the same small form as an
- * email address (owner 2026-11-04, canvas choice A): the sign-up rule,
+ * email address (canvas choice A): the sign-up rule,
  * checked as you type. The player is told once, by the server.
  */
 function RenameForm({

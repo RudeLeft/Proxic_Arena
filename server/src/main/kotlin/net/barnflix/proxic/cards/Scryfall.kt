@@ -17,7 +17,7 @@ import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 
-// (P13-01) talking to Scryfall as its rules allow (AGENTS CARD-002).
+// Talking to Scryfall as its rules allow (AGENTS CARD-002).
 //
 // Every request carries an accurate User-Agent (Arena's name and version) and
 // an Accept header. Card data comes from the bulk file, never card by card.
@@ -128,12 +128,12 @@ class Scryfall(
     }
 
     /**
-     * The bulk file (its [BulkFile.downloadUri]), or since spec 0270 one card
-     * picture (a PNG or an art crop from `cards.scryfall.io`), into [into],
-     * whole: a body shorter than Scryfall said (Content-Length), or one that
-     * breaks off, is a failure ("the download stopped at 61%"). [percent]
-     * hears how much is in, as it comes. Kept as sent; gzip is read as gzip.
-     * Only an `https` address (or the stand-in's own) is fetched.
+     * The bulk file (its [BulkFile.downloadUri]), or one card picture (a PNG
+     * or an art crop from `cards.scryfall.io`), into [into], whole: a body
+     * shorter than Scryfall said (Content-Length), or one that breaks off, is
+     * a failure ("the download stopped at 61%"). [percent] hears how much is
+     * in, as it comes. Kept as sent; gzip is read as gzip. Only an `https`
+     * address (or the stand-in's own) is fetched.
      */
     fun download(
         url: String,

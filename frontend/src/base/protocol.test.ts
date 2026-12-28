@@ -6,7 +6,7 @@ import { otherProtocol, PROTOCOL_VERSION } from "./protocol";
 const FIXTURES = join(__dirname, "..", "..", "..", "protocol", "fixtures");
 
 describe("protocol version", () => {
-  // PHASE_01 1.33 -- the SAME files the Kotlin suite parses.
+  // The SAME files the Kotlin suite parses.
   it("every canonical fixture speaks this page's version", () => {
     const files = readdirSync(FIXTURES).filter((f) => f.endsWith(".json"));
     expect(files.length).toBeGreaterThan(0);

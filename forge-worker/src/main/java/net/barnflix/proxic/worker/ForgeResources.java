@@ -9,12 +9,12 @@ import java.util.Map;
 /**
  * Resource availability verification
  *
- * Phase 0A established the exact bootstrap order and, more usefully,
- * which missing inputs fail LATE and confusingly rather than early:
+ * Which inputs the bootstrap needs, and which of them, when missing,
+ * fail LATE and confusingly rather than early:
  *
  *   languages      Localizer.initialize needs it
  *   lists          CardType.Helper.parseTypes
- *   cardsfolder    card scripts (34,465 at Forge 2.0.16; 33,980 in Phase 0A)
+ *   cardsfolder    card scripts (34,465 at Forge 2.0.16)
  *   tokenscripts   getAllTokens() NPEs without it
  *   editions       StaticData
  *   blockdata      StaticData

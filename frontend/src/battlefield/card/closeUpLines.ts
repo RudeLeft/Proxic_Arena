@@ -283,11 +283,11 @@ export function linkLines(
 }
 
 /**
- * The owner's choice (Reading 1): the mark key: every sigil on the card, in the
- * column's order, then haste and the middle strip, as the board draws them.
- * The game's states too (spec 0186's state sigils: a chosen
- * colour, type or name, goaded, borrowed...), with who is who for their
- * words, as the board's column has them; [mySeat] is the viewer ("you").
+ * The owner's choice: the mark key: every sigil on the card, in the column's
+ * order, then haste and the middle strip, as the board draws them. The game's
+ * states too (the state sigils: a chosen colour, type or name, goaded,
+ * borrowed...), with who is who for their words, as the board's column has
+ * them; [mySeat] is the viewer ("you").
  */
 export function cardSigils(
   card: SnapshotCard,

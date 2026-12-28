@@ -1,4 +1,5 @@
-// The performance budget — BATTLEFIELD_RENDERING.md §6, §7 step 6.
+// The performance budget — docs/architecture/BATTLEFIELD_RENDERING.md, "The performance
+// budget".
 //
 //   PROXIC_BENCH=1 [PROXIC_BENCH_OUT=file.json] npx playwright test e2e/benchmark.spec.ts
 //
@@ -117,7 +118,7 @@ const CONFIGS = [
   { width: 3840, height: 2160, res: "full" },
   { width: 3840, height: 2160, res: "fit" },
   // What the game actually sends the table: the server's 384-px copy
-  // (2026-10-21; the first measurement compared only full and fit).
+  // (the first measurement compared only full and fit).
   { width: 1920, height: 1080, res: "served" },
   { width: 3840, height: 2160, res: "served" },
 ];

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// Link Discord and the move on Join voice (owner, by prompt,
-// 2026-12-06): VOICE_YOU is read into the lobby state; your own room's Join
+// Link Discord and the move on Join voice (the owner's choice).
+// VOICE_YOU is read into the lobby state; your own room's Join
 // voice moves you (no Discord window) only when linked and in Lobby or a
 // table's channel, says "In voice" once there, opens Discord otherwise
 // (not linked, not in voice, another channel), and after a failed move the

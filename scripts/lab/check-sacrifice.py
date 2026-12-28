@@ -1,9 +1,9 @@
-"""Sacrifice and destroy, chosen by the right player. Phase 8 Part 1.
+"""Sacrifice and destroy, chosen by the right player.
 
     python -I scripts/lab/check-sacrifice.py <worker.jar> <res-root> [trace-dir] [scenario...]
 
 Each scenario is its own small game (Mechanics Lab, Layer B), and checks
-spec 0001's points on the board, never the mere fact a question was asked:
+the board, never the mere fact a question was asked:
 
   monument        Eldrazi Monument, upkeep, with creatures: its controller
                   is asked; exactly their creatures are offered; the one
@@ -15,7 +15,7 @@ spec 0001's points on the board, never the mere fact a question was asked:
                   about their creatures only; the caster never
   innocent-blood  each player is asked about their own creatures
   imperial-edict  "target opponent chooses a creature … destroy it": the
-                  destroy question, the opponent's choice  (0001 D1)
+                  destroy question, the opponent's choice
 
 "each player" sacrifices, the worker's
 `nextSeats` (who is asked after this player) and `earlier` (what the

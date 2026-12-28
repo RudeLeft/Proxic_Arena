@@ -4,7 +4,7 @@
 import { article, orList, lowerFirst, numberWord, capital } from "../base/words";
 
 /**
- * (owner 2026-11-06, "A · Say what it does") a target window
+ * The owner's choice: a target window
  * says what the card will do, from the card's own words the game sends:
  * the title is the action ("Deal 1 damage"), then the sentence made plain
  * ("Boggart Shenanigans may deal 1 damage to a player or planeswalker."),
@@ -120,8 +120,8 @@ function countWord(count: string): string {
 }
 
 /**
- * The verbs a target sentence turns into an instruction ("deals" "deal");
- * spec 0113 (W1-357) adds "copies" "copy" and the other common ones.
+ * The verbs a target sentence turns into an instruction ("deals" "deal",
+ * "copies" "copy").
  */
 const VERBS =
   /^(deal|destroy|return|exile|gain|get|lose|tap|untap|sacrifice|counter|draw|put|create|fight|attach|copy|choose|reveal|discard|mill|shuffle|regenerate|prevent|transform|goad|double|cast|block|attack)$/i;

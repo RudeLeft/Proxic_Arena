@@ -1,4 +1,4 @@
-// Trample over planeswalkers, in a real game -- spec 0162, AGENTS TEST-012.
+// Trample over planeswalkers, in a real game (AGENTS TEST-012).
 //
 // The host casts Thrasta, Tempest's Roar (7/7 trample, haste, trample over
 // planeswalkers) for {1}{G}{G} after three Ornithopters the same turn, and
@@ -9,14 +9,14 @@
 //    "Change split" stands under Thrasta on the host's page only; the host
 //    REALLY clicks it and the damage window (dealt by clicking on
 //    the table) offers the Bears (needs 2), then Liliana (needs 3), then the
-//    guest (the planeswalker is in the split: spec 0162). The host REALLY
-//    clicks 2 / 3 / 2, Done, then the act button: asked once, the guest
-//    loses 2, the Bears and Liliana die.
+//    guest (the planeswalker is in the split). The host REALLY clicks 2 / 3 /
+//    2, Done, then the act button: asked once, the guest loses 2, the Bears and
+//    Liliana die.
 // 2. Next combat, at the guest's second Liliana, UNBLOCKED: "Change split"
-//    is there too (new in 0162). The host REALLY clicks it, the window
-//    offers Liliana (needs 3) and the guest; the host REALLY clicks Liliana
-//    seven times, Done, the act button: the guest's life is unchanged and
-//    the guest's page gets the report window ("... none trampled over.").
+//    is there too. The host REALLY clicks it, the window offers Liliana (needs
+//    3) and the guest; the host REALLY clicks Liliana seven times, Done, the
+//    act button: the guest's life is unchanged and the guest's page gets the
+//    report window ("... none trampled over.").
 //
 // Every wait is on a state. The deck is protocol/fixtures/trample-walkers-deck;
 // CI builds it; locally:

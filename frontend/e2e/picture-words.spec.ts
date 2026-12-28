@@ -1,6 +1,6 @@
-// The owner's choice: words when a picture fails, outside the
-// game: on the running stack, through the real import (Forge answers each
-// card's type line and rules text), the real Deck Depot and the real Lobby.
+// Words when a picture fails (the owner's choice), outside the game: on the
+// running stack, through the real import (Forge answers each card's type line
+// and rules text), the real Deck Depot and the real Lobby.
 //
 // Card pictures held back (still loading) show pictures, never
 //           words; blocked, the Deck Depot's cards and its close-up show each
@@ -8,8 +8,8 @@
 //           picture at all, so nothing there can fail; let through, the
 //           pictures load and the words are gone.
 //
-// The deck is spec 0230's halves deck (ci/tests/decks.json builds it): Bonecrusher
-// Giant has rules text, Fire // Ice two halves of it, Hill Giant none.
+// The deck is the halves deck (ci/tests/decks.json builds it): Bonecrusher Giant
+// has rules text, Fire // Ice two halves of it, Hill Giant none.
 
 import { test, expect, type Page } from "@playwright/test";
 import { deckCard, deckRow, importPackage, signIn } from "./helpers";

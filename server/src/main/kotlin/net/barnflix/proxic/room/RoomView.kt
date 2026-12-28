@@ -12,23 +12,20 @@ import java.util.UUID
 // and if those two disagreed, the disagreement would appear as a
 // client bug long after the cause.
 //
-// THE VIEW IS PER VIEWER. This started as
-// one payload sent to everybody, carrying every member's deck id
-// and deck name. The §5.228 audit caught it: §5.47 says another
-// participant does not need an opponent's deck display NAME, and
-// §5.140 forbids exactly the shape it had -- "one overbroad
-// payload to all clients when deck information differs by viewer".
+// THE VIEW IS PER VIEWER, never one payload sent to everybody: another
+// participant does not need an opponent's deck display NAME, so a payload
+// carrying every member's deck id and deck name must not go to all.
 //
-// A deck name is not harmless. It is the title of a private object
-// in somebody's Deck Depot, it may be a deck shared with them by a
-// third party, and §5.46 says the snapshot should expose only what
-// setup requires. What setup requires is whether a seat has chosen
-// yet; the rest is the chooser's business.
+// A deck name is not harmless. It is the title of a private object in
+// somebody's Deck Depot, it may be a deck shared with them by a third
+// party, and the snapshot exposes only what setup requires. What setup
+// requires is whether a seat has chosen yet; the rest is the chooser's
+// business.
 //
-// So: your own seat carries the deck id and name, everybody else's
-// carries a boolean. §5.141's safe list is the rest of it -- who,
-// where they sit, whether they are ready -- and deck contents, the
-// share graph and anything about sessions never travel at all.
+// So: your own seat carries the deck id and name, everybody else's carries
+// a boolean. The rest is safe for everybody -- who, where they sit, whether
+// they are ready -- and deck contents, the share graph and anything about
+// sessions never travel at all.
 
 @Serializable
 data class RoomMemberView(
@@ -144,8 +141,8 @@ class RoomViews(
 /** Which HTTP status a refusal deserves. */
 fun RoomError.httpStatus(): io.ktor.http.HttpStatusCode =
     when (this) {
-        // §4.65's lesson, carried forward: a room you may not see
-        // and a room that is not there are the same answer.
+        // A room you may not see and a room that is not there are the same
+        // answer.
         RoomError.NotFound -> io.ktor.http.HttpStatusCode.NotFound
 
         // You are allowed to ask, you are not the host.

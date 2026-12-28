@@ -535,8 +535,7 @@ public final class PlayLog {
      * A card named while it moved that Forge has since turned face down
      * where it is (Hideaway's card: the Dig exiles it, then turns it face
      * down) is no longer named to a seat that may not identify it -- the
-     * board shows that seat a back (HID-001; found by spec 0085's hideaway
-     * Lab scenario, check-hidden-log). Asked again at the round's end, both
+     * board shows that seat a back (HID-001). Asked again at the round's end, both
      * questions (STUB-004), per reader.
      */
     private void hideTurnedDown() {
@@ -673,7 +672,7 @@ public final class PlayLog {
      * Alice's hand") -- but an id is a live handle on the card: once the card
      * is somewhere this seat can't see (back in its owner's hand), the id
      * would let the seat follow it (found by check-hidden-hands on Krark, the
-     * Thumbless, 2026-11-08). The server applies the same rule to the whole
+     * Thumbless). The server applies the same rule to the whole
      * log it sends on a reconnect.
      */
     public static void keepShownIds(JsonArray lines, java.util.Set<String> shown) {

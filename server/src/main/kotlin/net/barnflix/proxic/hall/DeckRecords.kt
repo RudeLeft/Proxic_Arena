@@ -8,11 +8,11 @@ import java.util.UUID
 // Worked out from the Hall's kept game list (HallCache), the same one the Hall
 // and the lobby's standings read, so the Depot adds no database read and no
 // query per deck: one pass over the kept games for the player asking. A game
-// ended by a concession counts here as the game it was (the Hall's
-// records and badges leave those out, spec 0134, but a deck's record is just
-// its results). A draw is neither a win nor a loss. A game counts for the deck
-// the player brought to it, by its id (HallDeck.key), so a deck that was
-// renamed keeps its record and a deleted one's games match no deck.
+// ended by a concession counts here as the game it was (the Hall's records and
+// badges leave those out, but a deck's record is just its results). A draw is
+// neither a win nor a loss. A game counts for the deck the player brought to
+// it, by its id (HallDeck.key), so a deck that was renamed keeps its record
+// and a deleted one's games match no deck.
 //
 // The owner's choice: only games played with the deck's current
 // version count: an Update that changes its cards starts its record again at

@@ -11,16 +11,15 @@
 //     windows). It replaces the one browser tooltip for the whole column. It
 //     never takes the pointer.
 //   - `StateStrip`: attacking and blocking as state sigils where the words
-//     were (Decision 51 D8a): no word is written across a card's picture.
-//     Tapped stood beside them until spec 0211 (the owner's choice).
-//   - `TapMark`: spec 0211 (the owner's choice: Canvas 34 A) -- the one tap mark,
-//     the grey tapped sigil on the card's top-left corner (`tapPlace`).
+//     would be: no word is written across a card's picture.
+//   - `TapMark`: the one tap mark (the owner's choice), the grey tapped sigil on
+//     the card's top-left corner (`tapPlace`).
 //   - `HasteSigil`: haste only on the turn it matters, where the zZz would
-//     be (Decision 49 D1 (ii)).
-//   - Spec 0182 (the owner's choice): a given sigil wears a plain "+" corner (a
-//     keyword counter's, a counter dot instead), its note says where it came
-//     from, and pointing at it lights the card that gives it -- its tab when
-//     it is attached, else the card itself (`lightSources`).
+//     be.
+//   - The owner's choice: a given sigil wears a plain "+" corner (a keyword
+//     counter's, a counter dot instead), its note says where it came from, and
+//     pointing at it lights the card that gives it -- its tab when it is
+//     attached, else the card itself (`lightSources`).
 
 import {
   memo,
@@ -41,7 +40,7 @@ import { popOutHolder } from "../plate/PopOut";
 import { screenZoom, uiScaleFor, unzoomRect } from "../board/uiScale";
 import { andList } from "../../base/words";
 
-/** A sigil's share of its card's height (spec 0085's square: 23 px on a Normal card at 1080). */
+/** A sigil's share of its card's height (23 px on a Normal card at 1080). */
 export const SIGIL_H = 0.17;
 /** Never smaller than this many pixels, at any card size (the owner's choice). */
 export const SIGIL_MIN_PX = 20;
@@ -400,9 +399,8 @@ export function SigilNote({ anchor, note }: { anchor: HTMLElement; note: NoteTex
 }
 
 /**
- * The middle strip: attacking or blocking, where the words were (tapped is
- * the corner's tap mark since spec 0211). [h] is the sigils' share of the
- * card's height (`sigilH`).
+ * The middle strip: attacking or blocking, where the words were (tapped is the
+ * corner's tap mark). [h] is the sigils' share of the card's height (`sigilH`).
  */
 export function StateStrip({
   marks,
@@ -456,10 +454,10 @@ interface TapPick {
  * The owner's choice: the tap mark on a tapped card's top-left corner
  * (tapPlace). It stands beside the
  * card (the card clips its edge, as the gem's), so a click or a right click
- * on it is the card's own (spec 0183's take-back works through it); pointing
- * at it shows its note. (fix 4) it makes its clicks from [pick],
- * so a card drawn again with the same size, gem and pick keeps it as it was
- * (`TapMark`, below).
+ * on it is the card's own (taking back a tapped land works through it);
+ * pointing at it shows its note. It makes its clicks from [pick], so a card
+ * drawn again with the same size, gem and pick keeps it as it was (`TapMark`,
+ * below).
  */
 function TapMarkView({ h, pick }: { h: number; pick?: TapPick | undefined }) {
   const { pointed, on } = useSigilPointing();
@@ -564,8 +562,8 @@ const FAN_MARKS: Record<"foretold" | "plotted" | "ability", CardMark> = {
  * The owner's choice: a pile-fan card's mark
  * (foretold an eye, plotted a clock, an ability usable from there a bolt):
  * the mark tile with the bone rim, the seen eye's size (`sigilH` of the fan
- * card), where spec 0087's gold-rimmed square stood (battlefield.css
- * `.bf-fan-mark`). Not pointable: the card's own words say it.
+ * card; battlefield.css `.bf-fan-mark`). Not pointable: the card's own words
+ * say it.
  */
 export function FanMark({ kind, h }: { kind: keyof typeof FAN_MARKS; h: number }) {
   return (

@@ -238,11 +238,10 @@ class MatchDecisions(
         live.nowAsking(request)
         val user = live.authorisedUser()
         if (user == null) {
-            // §6.37's failure mode, made loud rather than
-            // plausible. A seat with no Arena user behind it means
-            // the mapping is wrong, and the tempting recovery —
-            // fall back to the seat being acted for — is exactly
-            // how an opponent ends up answering your decisions.
+            // A failure made loud rather than plausible. A seat with no
+            // Arena user behind it means the mapping is wrong, and the
+            // tempting recovery — fall back to the seat being acted for —
+            // is exactly how an opponent ends up answering your decisions.
             log.errorCoded(
                 "DECISION_NO_SEAT",
                 "match ${live.match.matchId}: decision ${request.decisionId} authorises " +

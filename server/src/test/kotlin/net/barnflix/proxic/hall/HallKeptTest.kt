@@ -11,11 +11,11 @@ import kotlin.test.assertNull
 import kotlin.test.assertSame
 
 /**
- * Spec 0135's fallback: the badges, records, Belt and walk are
- * worked out once per Hall (once per game end) and kept while they hold; a
- * request only puts the views together. Kept too long would be wrong, so each
- * way the kept part can go out of date is tested: a day added to an open
- * reign, the season ending, a moment before the kept one.
+ * The badges, records, Belt and walk are worked out once per Hall (once per
+ * game end) and kept while they hold; a request only puts the views together.
+ * Kept too long would be wrong, so each way the kept part can go out of date
+ * is tested: a day added to an open reign, the season ending, a moment before
+ * the kept one.
  */
 class HallKeptTest {
     private val pat = UUID.nameUUIDFromBytes("Pat".toByteArray())

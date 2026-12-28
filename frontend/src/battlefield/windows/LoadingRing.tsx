@@ -1,5 +1,4 @@
-// While a game starts "Mana vortex" (owner
-// 2026-11-07, canvas loading-1107): no logo; the five mana symbols orbit
+// While a game starts "Mana vortex" (canvas loading-1107): no logo; the five mana symbols orbit
 // with glowing trails, faster and faster into a swirl, and when the table
 // arrives they collapse into the centre and burst into light, the table
 // opening out from the flash. The line underneath says what the wait is,

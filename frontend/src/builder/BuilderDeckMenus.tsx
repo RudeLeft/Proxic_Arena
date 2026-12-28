@@ -1,5 +1,5 @@
-// The deck column's two small menus (the owner's choice): the format the deck is built for, under its name (Q2 A),
-// and Download's two files (Q5 A).
+// The deck column's two small menus (the owner's choice): the format the deck is built for, under its name,
+// and Download's two files.
 
 import { useCallback, useState, type ReactNode } from "react";
 import { DropArrow } from "../ui/DropArrow";

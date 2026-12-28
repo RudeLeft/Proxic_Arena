@@ -65,15 +65,15 @@ final class Paying {
     }
 
     /**
-     * Pay the mana — §6.91, and §6.189's warning.
+     * Pay the mana, by Forge's own path and no other.
      *
      * Forge's own human path, which lives in forge-game and takes
      * a plain PlayerController, so it is a delegation rather than
      * a reimplementation. It calls back into this controller for
      * the interactive part.
      *
-     * §6.189 names "a mana ability played through the wrong path"
-     * as one of four measured causes of an INFINITE LOOP: Forge's
+     * A mana ability played through the wrong path
+     * is one of four measured causes of an INFINITE LOOP: Forge's
      * 999-iteration safety valve is AI-only, so a human-shaped
      * controller that fails to pay is re-offered the same action
      * for ever, at full CPU, with no exception and no log line.
@@ -94,9 +94,9 @@ final class Paying {
 
     /**
      * Passed for, with the OTHER player's spell or ability on the stack:
-     * send the board first, so both see what was cast (owner 2026-10-22 --
-     * a spell nobody could answer resolved before it was ever drawn, and
-     * read as being skipped; the page holds it a moment). Both ways of
+     * send the board first, so both see what was cast (without it
+     * a spell nobody could answer resolves before it is ever drawn, and
+     * reads as being skipped; the page holds it a moment). Both ways of
      * passing for a player come here (nothing at all to do, and the
      * player's stops) unless the stack rests first (host.restBeforePass). Public: the stack is.
      */
@@ -226,10 +226,10 @@ final class Paying {
     }
 
     /**
-     * "Add N mana in any combination of colours" -- Phase 8, 88 cards
+     * "Add N mana in any combination of colours" -- 88 cards
      * (Manamorphose, Firebrand Archer...). Forge's human screen spreads N
      * among the colours, each at most once when they must differ; here, one
-     * mana at a time: "First of 2 mana: which color?". Was a loud stub.
+     * mana at a time: "First of 2 mana: which color?".
      */
     public java.util.Map<Byte, Integer> specifyManaCombo(SpellAbility sa, forge.card.ColorSet colorSet,
             int manaAmount, boolean different) {
@@ -262,8 +262,7 @@ final class Paying {
      * PlaySpellAbility.payCostDuringAbilityResolve, which is in
      * forge-game and takes any PlayerController, so this is the same
      * delegation: every confirm and every choice in it comes back to
-     * this controller as a question. Was a loud stub: the first
-     * Harnessed Lightning stopped the match (found 2026-10-20).
+     * this controller as a question.
      */
     public boolean payCostToPreventEffect(
             forge.game.cost.Cost cost, SpellAbility sa, boolean alreadyPaid,
@@ -298,7 +297,7 @@ final class Paying {
      * further question: Forge pays CostExert from the creature itself).
      * The same delegation as payCostToPreventEffect, worded for the page:
      * Forge's own line carries its internal card number. Passing means the
-     * creature doesn't attack (or block). Was a loud stub.
+     * creature doesn't attack (or block).
      */
     public boolean payCombatCost(forge.game.card.Card card, forge.game.cost.Cost cost, SpellAbility sa, String prompt) {
         String name = CardNames.nameFor(card, player.getView());
@@ -325,7 +324,7 @@ final class Paying {
     /**
      * Assist, the caster's side -- Gang Up, Huddle Up: which other player
      * may help pay the generic mana, or none. Forge's human controller
-     * asks it as an optional "choose one". Was a loud stub.
+     * asks it as an optional "choose one".
      */
     public Player choosePlayerToAssistPayment(forge.util.collect.FCollectionView<Player> optionList, SpellAbility sa,
             String title, int max) {
@@ -342,7 +341,7 @@ final class Paying {
      * Assist, the helper's side: how much of the generic mana to pay (0 is
      * no help, and the spell goes on), then pay it as any mana payment.
      * A port of Forge's human controller -- as there, a payment started
-     * and not finished cancels the spell. Was a loud stub.
+     * and not finished cancels the spell.
      */
     public boolean helpPayForAssistSpell(forge.game.mana.ManaCostBeingPaid cost, SpellAbility sa, int max,
             int requested) {
@@ -374,7 +373,7 @@ final class Paying {
      * only in its full-control mode and otherwise takes the first; the
      * same here. Proxic's own payments ask for the colour (ManaPayment),
      * so only Forge's automatic paths -- a cost being checked -- reach
-     * this. Was a loud stub.
+     * this.
      */
     public forge.game.mana.Mana chooseManaFromPool(List<forge.game.mana.Mana> manaChoices) {
         return manaChoices.get(0);
@@ -383,8 +382,7 @@ final class Paying {
     /**
      * Optional additional costs (Entwine, Spree, Kicker, Buyback...) --
      * a port of Forge's human controller, which offers any number of
-     * them: one at a time here, pass when done. Was a loud stub: Tooth
-     * and Nail stopped the match.
+     * them: one at a time here, pass when done.
      */
     public java.util.List<forge.game.spellability.OptionalCostValue> chooseOptionalCosts(
             SpellAbility chosen, java.util.List<forge.game.spellability.OptionalCostValue> values) {
@@ -412,8 +410,7 @@ final class Paying {
      * Each card exiled from the graveyard pays {1} of the generic
      * cost; how many, and which, is the player's. Forge's own human
      * controller asks for "up to" that many from the graveyard; so
-     * does this, one at a time, and passing is "no more". Was a loud
-     * stub: any delve spell stopped the match.
+     * does this, one at a time, and passing is "no more".
      */
     public forge.game.card.CardCollectionView chooseCardsToDelve(
             int genericAmount, forge.game.card.CardCollection grave) {
@@ -426,9 +423,9 @@ final class Paying {
             // asks for delve even in test mode, and exiles nothing then):
             // no one is asked. The answer is what delve COULD pay -- as
             // many cards as count -- so "can you afford it?" counts the
-            // graveyard (owner 2026-11-08). Before this, Treasure Cruise
-            // in hand asked about ten delve questions before every
-            // priority (Lab costs delve trace, 2026-11-08).
+            // graveyard (the owner's choice). Without this, Treasure Cruise
+            // in hand asks about ten delve questions before every
+            // priority (Lab costs delve trace).
             return new forge.game.card.CardCollection(grave.subList(0, most));
         }
         // Each card picked shows the exile star, and can be taken back.
@@ -447,7 +444,7 @@ final class Paying {
      * tapped for Waterbend -- pays generic; a creature pays a
      * colour it has, and only a creature that could pay more than one
      * remaining colour asks which. A tap that cannot pay anything still
-     * owed is not offered again. Was a loud stub.
+     * owed is not offered again.
      */
     public java.util.Map<forge.game.card.Card, forge.card.mana.ManaCostShard> chooseCardsForConvokeOrImprovise(
             SpellAbility sa,
@@ -573,10 +570,10 @@ final class Paying {
      * even in test mode (it only skips the tapping), so a convoke card in
      * hand asked "Choose a creature to tap for Convoke" twice before every
      * priority with nothing being cast (Lab costs convoke trace,
-     * 2026-11-08) -- the assist step's problem again (CHECKING).
+     * The assist step's problem again (CHECKING).
      *
      * The answer is what the cards COULD pay, so "can you afford it?"
-     * counts them (owner 2026-11-08): Forge's AI's own test-mode answer
+     * counts them (the owner's choice): Forge's AI's own test-mode answer
      * (PlayerControllerAi.chooseCardsForConvokeOrImprovise), less its
      * combat tactics (creatures held back before it attacks, likely
      * blockers held back otherwise) -- the matcher

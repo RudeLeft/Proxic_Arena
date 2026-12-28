@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// ('s screen half; 's click, unit level) catch-up after a stall on the real game screen, its socket replaced and
+// Catch-up after a stall on the real game screen, its socket replaced and
 // handed the boards as connectMatch hands them (`arrive`): late boards replay
 // in order at 3x from where the table stopped, with "Catching up… / Tap to
 // skip" in the act button; past the limit the table goes straight to now and
@@ -352,7 +352,7 @@ describe("catch-up after a stall, on the game screen", () => {
     expect([...c.querySelectorAll("button")].map((b) => b.textContent)).not.toContain("Close");
   });
 
-  it("a few missed moves: the count in words (spec 0221, F-WIN-20)", () => {
+  it("a few missed moves: the count in words", () => {
     const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     const c = view.container;
     send(state({}));

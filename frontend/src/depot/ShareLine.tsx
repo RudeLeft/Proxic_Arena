@@ -9,9 +9,8 @@ import { PICTURE_S } from "../ui/pictureSizes";
 import { useLobbyConnection } from "../shell/LobbyConnection";
 
 /**
- * Who holds this deck, and lending it §4.70-§4.72 and
- * Amendment 10's list of players; spec 0137 puts it on one line under the
- * deck's header.
+ * Who holds this deck, and lending it to a player from the list, on one line
+ * under the deck's header.
  *
  * Shown only for a deck you own. The list is fetched, not inferred:
  * `null` from the server means "not yours to see", which is different
@@ -86,7 +85,7 @@ export function ShareLine({
         {list.shares.length === 0 && <span className="pa-deck-share-none">Nobody yet.</span>}
         {list.shares.map((recipient) => (
           <span key={recipient.userId} className="pa-chip">
-            {/* Their picture, as the lobby shows it (owner 2026-10-24). */}
+            {/* Their picture, as the lobby shows it (the owner's choice). */}
             <Avatar avatar={avatarOf(lobby, recipient.userId)} size={PICTURE_S} />
             {recipient.displayName}
             <button

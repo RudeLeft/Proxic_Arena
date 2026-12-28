@@ -7,11 +7,11 @@ import type { Kind, RowId, Side } from "./sizes";
 
 // --- inputs and outputs ---------------------------------------------------
 
-/** What layout needs to know about a permanent. A subset of the Phase 6
+/** What layout needs to know about a permanent. A subset of the
  * snapshot card (frontend/src/match/board.ts), so any snapshot card fits. */
 export interface LayoutCard {
   id: string;
-  /** The controller's seat (Phase 6 `seat`). */
+  /** The controller's seat (the snapshot card's `seat`). */
   seat: number;
   name: string;
   /** Forge's precedence already: creature, else land, else other
@@ -57,7 +57,7 @@ export interface LayoutCard {
    */
   attackPile?: string;
   /** The attacker this blocker blocks (the first, when it
-   * blocks several): Phase 10 A-12, it stands facing it. */
+   * blocks several): it stands facing it. */
   blocks?: string;
   /** Facts a stack compares (absent: as if none). */
   damage?: number;
@@ -217,8 +217,7 @@ export interface Slot {
   row: RowId;
   /** Every object in the slot's pile, oldest first; one for a single. */
   ids: string[];
-  /** Its Auras and Equipment, oldest first; drawn as tabs on its side
-   * (they were AMENDMENT 4's name tags). */
+  /** Its Auras and Equipment, oldest first; drawn as tabs on its side. */
   attached: string[];
   box: Box;
   /** A blocker standing facing its attacker (the
@@ -292,8 +291,8 @@ export interface Layout {
 }
 
 /**
- * Which line a side's other permanents share, if any. Since spec
- * 0150: "land" when some stand at the land row's right end (planRegionSide),
+ * Which line a side's other permanents share, if any:
+ * "land" when some stand at the land row's right end (planRegionSide),
  * else "creature" when they share the creatures' last row.
  */
 export type Sharing = "land" | "creature";

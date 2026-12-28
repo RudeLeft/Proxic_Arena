@@ -1,6 +1,6 @@
-// The real-game speed kit: the probes and the simple bot
-// of spec 0095's match-speed.spec.ts, moved here unchanged so the redraw and
-// wire measures (frontend/tools/measure/) play and time the same game.
+// The real-game speed kit: the probes and the simple bot of
+// match-speed.spec.ts, here so the redraw and wire measures
+// (frontend/tools/measure/) play and time the same game.
 //
 // The recorder is put in the page before its own scripts (addInitScript):
 // every frame interval, and every React commit with how many components

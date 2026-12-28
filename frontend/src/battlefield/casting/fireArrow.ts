@@ -1,7 +1,7 @@
-// The owner's choice (Canvas 51 look A "Fire arrow"): the
-// shape of the attack (and block) arrow: from a round stud on each card's
-// edge that faces where it goes, the lines of several cards meeting above
-// (or below) them and going on as one, to ONE arrowhead.
+// The owner's choice (the fire arrow): the shape of the attack (and block)
+// arrow: from a round stud on each card's edge that faces where it goes, the
+// lines of several cards meeting above (or below) them and going on as one, to
+// ONE arrowhead.
 //
 // Smooth by construction (owner: "I dont want odd arches i want it to be
 // smooth and curved"): every piece is one quadratic curve, which bends one

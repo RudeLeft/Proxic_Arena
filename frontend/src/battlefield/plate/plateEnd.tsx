@@ -41,7 +41,7 @@ export function plateEnd(
 /**
  * The result banner fades in once the plates have
  * played the end (BANNER_AT after it began); not clickable until it is in.
- * A click hurries it with everything else (A-00). `start` -1: at once.
+ * A click hurries it with everything else. `start` -1: at once.
  */
 export function EndEnter({ start, children }: { start: number; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);

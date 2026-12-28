@@ -98,10 +98,8 @@ class BoardHistoryTest {
     }
 
     /**
-     * Spec 0124's trigger (PHASE-004), met by Phase 11's documentation audit,
-     * 2026-12-07: `notices`, always empty since 0124, is no longer a history
-     * list. The worker still sends it empty; it is an ordinary field here,
-     * never trimmed and never named in `kept`.
+     * `notices`, always sent empty by the worker, is not a history list: it
+     * is an ordinary field here, never trimmed and never named in `kept`.
      */
     @Test
     fun `notices are not a history list`() {

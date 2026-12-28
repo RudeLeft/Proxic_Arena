@@ -11,19 +11,17 @@ import javax.sql.DataSource
 
 // Preparing and cancelling a match.
 //
-// Preparation does NOT start Forge. It validates, freezes a
-// snapshot, and moves the room to READY_FOR_MATCH. Phase 6 turns
-// that snapshot into a match.
+// Preparation does NOT start Forge. It validates, freezes a snapshot, and
+// moves the room to READY_FOR_MATCH. MatchLauncher turns that snapshot into
+// a match.
 //
-// THE SHAPE OF THIS FILE IS §5.93 PLUS A JVM.
+// THE SHAPE OF THIS FILE IS "CHECK EVERYTHING AGAIN" PLUS A JVM.
 //
-// §5.93 says preparation must revalidate everything from
-// authoritative state rather than trusting an earlier answer. That
-// argues for one transaction doing all of it. But §5.96's Forge
-// preflight spawns a worker — ~611 MB and ~2.8 s per deck
-// — and holding a row lock across a JVM start is how a lobby
-// becomes unresponsive for six seconds because somebody clicked
-// Prepare.
+// Preparation must revalidate everything from authoritative state rather
+// than trusting an earlier answer. That argues for one transaction doing
+// all of it. But the Forge preflight spawns a worker — ~611 MB and ~2.8 s
+// per deck — and holding a row lock across a JVM start is how a lobby
+// becomes unresponsive for six seconds because somebody clicked Prepare.
 //
 // So preparation is three steps:
 //
@@ -31,11 +29,10 @@ import javax.sql.DataSource
 //   2. unlocked — the Forge preflight, which is slow
 //   3. locked  — the revision must be UNCHANGED, then write
 //
-// Step 3's revision check is what makes step 2 safe to run outside
-// a lock. If anything moved the room while Forge was thinking —
-// somebody left, changed a deck, was removed — the preparation is
-// refused as stale rather than written from facts that have since
-// expired. That is §5.93 honoured, not dodged: nothing validated in
+// Step 3's revision check is what makes step 2 safe to run outside a lock.
+// If anything moved the room while Forge was thinking — somebody left,
+// changed a deck, was removed — the preparation is refused as stale rather
+// than written from facts that have since expired. Nothing validated in
 // step 1 is trusted at step 3 without the revision agreeing.
 
 class MatchSetupService(
@@ -127,7 +124,7 @@ class MatchSetupService(
             RoomResult.Ok(rooms.load(connection, roomId)!!)
         }
 
-    /** The live snapshot for a room, for Phase 6 and for the UI. */
+    /** The live snapshot for a room, for the launch and for the page. */
     fun readySetup(roomId: UUID): MatchSetupView? =
         setups.inTransaction { connection -> setups.readySetup(connection, roomId) }
 
@@ -225,8 +222,8 @@ class MatchSetupService(
     }
 
     /**
-     * §5.92's per-seat preconditions, in the order a player would
-     * want to hear them: the thing you can fix first, first.
+     * The per-seat preconditions, in the order a player would want to hear
+     * them: the thing you can fix first, first.
      */
     private fun seatProblems(
         connection: Connection,
@@ -346,7 +343,7 @@ class MatchSetupService(
 private const val PREFLIGHT_PARALLEL = 2
 
 /**
- * Step 2's Forge check, seat by seat (owner 2026-11-05): each DISTINCT
+ * Step 2's Forge check, seat by seat: each DISTINCT
  * deck is checked once -- two seats playing one shared deck get the same
  * verdict, as the same deck in the same Forge always would -- and
  * different decks are checked at the same time, at most

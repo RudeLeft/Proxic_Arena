@@ -12,7 +12,7 @@ import javax.crypto.spec.SecretKeySpec
 /** AES-256-GCM, keyed from the server's secret. A sealed value is nonce + ciphertext. */
 class SecretBox(
     secret: String,
-    /** What the key is for: each use derives its own key (spec 0155 Amendment 1 seals the Discord bot's key). */
+    /** What the key is for: each use derives its own key (the Discord bot's key is sealed with another). */
     purpose: String = MAIL_PURPOSE,
 ) {
     private val key = SecretKeySpec(derive(secret, purpose), "AES")

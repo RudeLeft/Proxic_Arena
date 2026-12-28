@@ -17,7 +17,7 @@ import java.time.Instant
 import java.util.UUID
 import javax.sql.DataSource
 
-// Password reset by email (owner 2026-10-28).
+// Password reset by email.
 //
 // An administrator sends a reset; the player gets a link that works once,
 // for an hour, and chooses their own password. The administrator never

@@ -149,7 +149,7 @@ export interface Decision {
    */
   looking: SnapshotCard[];
   /**
-   * Phase 9 W-07..W-10 (owner 2026-11-01) — how the tray lays the question
+   * How the tray lays the question
    * out, from the game's own facts: where the cards go, which end the
    * first pick lands at, a shuffle that may follow, the hidden zone the
    * cards are in, a Fact or Fiction split or its two piles. Absent for
@@ -221,7 +221,7 @@ export interface DamageFight {
   usual?: { blockers: number[]; player: number } | null;
 }
 
-/** Phase 9 W-07..W-10 — how a tray question is laid out (see Decision.arrange). */
+/** How a tray question is laid out (see Decision.arrange). */
 export interface DecisionArrange {
   /**
    * An attack: what the creatures still offered can attack

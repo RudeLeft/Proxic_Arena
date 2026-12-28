@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
 
-// Cards you may still play from your piles (and
-// Amendment 1; owner on the canvas gaps-marks-1113, A · glow and a fan beside
-// the plate). The board as the game screen draws it, handed one board and
-// then the next, and the pure pieces under it.
+// Cards you may still play from your piles, glowing in a fan beside the
+// plate (the owner's choice). The board as the game screen draws it, handed
+// one board and then the next, and the pure pieces under it.
 
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -219,7 +218,7 @@ const g = geometry({ width: 1920, height: 1080 });
 
 // --- the snapshot and the fan's model ------------------------------------------------------------
 
-describe("F-0087 · the game's list, as the page reads it", () => {
+describe("the game's list, as the page reads it", () => {
   it("parses each pile card's uses, foretold and plotted, and drops what it cannot read", () => {
     const s = snap(1, {
       exile: [
@@ -338,7 +337,7 @@ describe("E · the fan beside the plate", () => {
       expect(fanPlaces(gg)).toBe(FAN_PLACES);
     });
 
-  it('never closes up: past seven places, six cards and a "+N" (spec 0106)', () => {
+  it('never closes up: past seven places, six cards and a "+N"', () => {
     const one = fanCards(stageBoard(1))[0]!;
     const many = (n: number): FanCard[] =>
       Array.from({ length: n }, (_, i) => ({ ...one, id: `card:${100 + i}`, at: i }));
@@ -555,8 +554,8 @@ describe("Light Up the Stage: rising out of Exile, leaving when the window ends"
 
 describe("cast straight from the fan", () => {
   // The click itself (a fan card's options, its breath, the cast it sends) is
-  // proven on the real game screen from a real board: pilesGlow.test.tsx,
-  // Amendment 3 (TEST-003: no clickable state handed to the board by hand).
+  // proven on the real game screen from a real board: pilesGlow.test.tsx
+  // (TEST-003: no clickable state handed to the board by hand).
 
   it("the board says where it stands, and still says so on the board after it was cast", () => {
     let at: ((id: string) => Box | null) | null = null;
@@ -747,7 +746,7 @@ describe("suspend: dimmed, a time badge ticking down with a rising −1", () => 
 
 // --- A-00: a click hurries it; reduce motion skips it --------------------------------------------
 
-describe("A-00 · a click hurries every part; reduce motion skips it", () => {
+describe("a click hurries every part; reduce motion skips it", () => {
   it("a click hurries the rise", () => {
     const view = render(draw([], { piles: new Set() }));
     calls.length = 0;

@@ -120,7 +120,7 @@ export function GameMenu({
   const [failure, setFailure] = useState<string | null>(null);
   const dock = useRef<HTMLDivElement | null>(null);
   // The gear's menu closes on a click anywhere else, or Escape (second in
-  // the Escape order, after a close-up: spec 0170; the owner's choice).
+  // the Escape order, after a close-up; the owner's choice).
   useKeyOwner("Escape", ESCAPE_ORDER.gameMenu, menuOpen, () => setMenuOpen(false));
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -235,7 +235,7 @@ export function GameMenu({
         {/* Its room is kept when there is nothing to list, so the button after it never moves. */}
         <span className="gs-list-room">
           {choices !== null && choices > 0 && (
-            // §7.29 and the keyboard: every answer, as a plain list, from
+            // For the keyboard too: every answer, as a plain list, from
             // anywhere -- the board is the quick way, never the only way.
             <WindowButton look="second" className="gs-btn-corner gs-list-choices" onClick={onList}>
               List Choices ({choices})

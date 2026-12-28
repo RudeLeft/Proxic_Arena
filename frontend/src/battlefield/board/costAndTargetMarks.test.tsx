@@ -8,7 +8,7 @@
 // item 18 (the owner's choice): a row leaves out a bracketed reminder (List choices, the pop-up).
 // item 19 (the owner's choice): picks all made -- Done alone, no "Choose them one at a time.".
 // item 20 (the owner's choice): a pop-up row with no cost of its own keeps no empty cost space.
-// The ring round the band (A-04) and the hovered gold (item 2) are browser checks: e2e/button-hover.spec.ts
+// The ring round the band and the hovered gold (item 2) are browser checks: e2e/button-hover.spec.ts
 // and the real game (e2e/match-deep-dive-8.spec.ts).
 
 import { fireEvent, render, renderHook } from "@testing-library/react";
@@ -138,7 +138,7 @@ describe("a stack strip goes by the part of it that shows", () => {
     return card;
   }
 
-  it("its note stands level with the strip, its tip 8 px clear of the strip's badges (A-02)", () => {
+  it("its note stands level with the strip, its tip 8 px clear of the strip's badges", () => {
     vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(46);
     const holder = document.createElement("div");
     document.body.appendChild(holder);
@@ -165,7 +165,7 @@ describe("a stack strip goes by the part of it that shows", () => {
     expect(1250 - tip).toBeCloseTo(8, 3);
   });
 
-  it("Tab goes down the strips in one run, then on to the table (A-05)", () => {
+  it("Tab goes down the strips in one run, then on to the table", () => {
     const board = document.createElement("div");
     document.body.appendChild(board);
     // The page order: the stack (front card first), then the lands.
@@ -211,7 +211,7 @@ describe("a stack strip goes by the part of it that shows", () => {
     ]);
   });
 
-  it("a strip rolled out of sight is no stop: Tab never sticks on it (A-05)", () => {
+  it("a strip rolled out of sight is no stop: Tab never sticks on it", () => {
     const board = document.createElement("div");
     document.body.appendChild(board);
     const top = strip(board, "Strip 10", 105, 52 / 409);

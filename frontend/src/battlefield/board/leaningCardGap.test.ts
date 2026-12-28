@@ -1,5 +1,5 @@
 // The owner's choice: a window's 8 px gap is
-// measured from a leaning card's outline as drawn. F-0266-11.
+// measured from a leaning card's outline as drawn.
 
 import { describe, expect, it } from "vitest";
 import { geometry } from "./geometry";
@@ -37,7 +37,7 @@ function gapTo(p: Point, corners: Point[]): number {
   );
 }
 
-describe("F-0266-11 · the notch's tip is 8 px from a leaning card's outline", () => {
+describe("the notch's tip is 8 px from a leaning card's outline", () => {
   const big = 1e5;
   for (const size of [
     { width: 1920, height: 1080 },

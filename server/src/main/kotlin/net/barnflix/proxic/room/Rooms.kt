@@ -19,9 +19,8 @@ enum class RoomStatus {
     /**
      * A match is running from this room.
      *
-     * Added in V010. Phase 5's CHECK allowed four values and this
-     * was not one, which the Phase 6 lock review caught: the §6.185
-     * exit gate requires the transition and the schema forbade it.
+     * Nobody can join, leave or change the room in this state
+     * (MatchInProgress).
      *
      * The idle-room sweep (RoomIdle.lobbyRooms) filters on OPEN and READY_FOR_MATCH, so a
      * room in a match is safe from it without anything being added.
@@ -30,11 +29,10 @@ enum class RoomStatus {
     CLOSED,
 
     /**
-     * Written by nothing since spec 0054 (2026-11-03: idle rooms close
-     * instead of expiring after 24 hours). Kept because rooms expired
-     * before then may still be stored with it (the CHECK allows it, and
-     * RoomStore reads a status by name); RoomExpiry.purgeFinished and
-     * AdminRooms treat it as CLOSED. (Checked and kept 2026-12-06.)
+     * Written by nothing: idle rooms close instead of expiring. Kept
+     * because rooms expired by an older version may still be stored with it
+     * (the CHECK allows it, and RoomStore reads a status by name);
+     * RoomExpiry.purgeFinished and AdminRooms treat it as CLOSED.
      */
     EXPIRED,
 }
@@ -73,7 +71,7 @@ data class Room(
     val members: List<RoomMember>,
     /** What the host called it, or null. */
     val name: String? = null,
-    /** When somebody last did something here; spec 0054's idle limits count from it. */
+    /** When somebody last did something here; the idle limits count from it. */
     val lastActivityAt: java.time.Instant = java.time.Instant.EPOCH,
 ) {
     /**
@@ -109,17 +107,16 @@ data class Room(
  * Why an operation was refused.
  *
  * One type rather than exceptions, because every one of these is an
- * expected answer the UI must render, not a fault. The codes follow
- * the §4.101 convention.
+ * expected answer the UI must render, not a fault. The codes are upper-case
+ * words, as everywhere else.
  */
 sealed interface RoomError {
     val code: String
     val detail: String
 
     /**
-     * And §4.65's lesson, carried forward: a room you may
-     * not see and a room that does not exist are the same answer.
-     * The route turns this into 404.
+     * A room you may not see and a room that does not exist are the same
+     * answer. The route turns this into 404.
      */
     data object NotFound : RoomError {
         override val code = "ROOM_NOT_FOUND"
@@ -134,13 +131,12 @@ sealed interface RoomError {
     /**
      * A match is being played in this room
      *
-     * Separate from [NotOpen] because it means something different
-     * and is temporary: the room comes back when the match ends.
-     * §6.152 settles why every lobby mutation has to be refused
-     * rather than just hidden — a browser action does not end a
-     * game. Closing the room while Forge is mid-match would orphan
-     * a 611 MB process and take the game away from the other
-     * player, which is a concession nobody made.
+     * Separate from [NotOpen] because it means something different and is
+     * temporary: the room comes back when the match ends. Every lobby
+     * mutation has to be refused rather than just hidden: a browser action
+     * does not end a game. Closing the room while Forge is mid-match would
+     * orphan a 611 MB process and take the game away from the other player,
+     * which is a concession nobody made.
      */
     data object MatchInProgress : RoomError {
         override val code = "MATCH_IN_PROGRESS"

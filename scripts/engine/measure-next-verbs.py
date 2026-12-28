@@ -1,7 +1,7 @@
 """How many targeted spells give the Next label a clean verb line.
 
-Kept as evidence: Decision 135's numbers came from this run, and a rerun shows
-them again (the owner's choice). Nothing calls it.
+Kept as evidence: the owner chose the Next label's verb line on this run's numbers,
+and a rerun shows them again. Nothing calls it.
 
     python -I -X utf8 scripts/engine/measure-next-verbs.py <forge-res-root> [--seed N]
     python -I -X utf8 scripts/engine/measure-next-verbs.py --self-test <forge-res-root>
@@ -10,7 +10,7 @@ Reads the pinned Forge's card scripts (`<res>/cardsfolder`, read-only), less the
 families docs/game/RULES_COVERAGE.md "Cards Arena does not cover" lists
 (planes, phenomena, schemes, Conspiracies, draft bonuses, ante cards), and
 counts, among spells whose words have a target, how many give a clean verb line
-by spec 0266's rule; triggered and activated abilities with targets are counted
+by the label's rule; triggered and activated abilities with targets are counted
 apart. Prints the totals, the share, the 20 commonest reasons a line is not
 clean and 50 clean lines picked at random (the seed fixed, so a rerun prints the
 same 50), for a person to read.
@@ -268,7 +268,7 @@ def report(found, seed):
         print(f"  {name}: {line}")
 
 
-# Ten known cards: five clean, five not (spec 0266 item 10's self-test).
+# Ten known cards: five clean, five not (the self-test).
 KNOWN = {
     "counterspell": "counters ‹target spell›",
     "lightning_bolt": "deals 3 damage to ‹any target›",

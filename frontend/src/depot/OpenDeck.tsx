@@ -57,7 +57,7 @@ export function OpenDeck({
   const [name, setName] = useState(detail.displayName);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  // Delete asks first; spec 0137 moved it here from the row.
+  // Delete asks first.
   const [confirming, setConfirming] = useState(false);
   // A delete that did not happen says so.
   const [deleteFailed, setDeleteFailed] = useState(false);
@@ -199,7 +199,7 @@ export function OpenDeck({
           )}
         </div>
         {/* Only for a deck you own: renaming one lent to you would rename
-            it for its owner (§7.65), and deleting it is not yours to do. */}
+            it for its owner, and deleting it is not yours to do. */}
         {!owned && !renaming && (
           <div className="pa-deck-head-actions">
             {editButton}

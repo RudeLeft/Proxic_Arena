@@ -11,7 +11,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 /**
- * Preparation's Forge check (owner 2026-11-05): each distinct deck is
+ * Preparation's Forge check: each distinct deck is
  * checked once, different decks at the same time, and every seat still
  * gets its own answer. No database and no JVM: the seam is DeckPreflight.
  */

@@ -20,15 +20,15 @@ by them: each half must be offered under its own name at its own cost.
              and an enchantment
   rooms      Bottomless Pool // Locker Room and Dollmaker's Shop //
              Porcelain Gallery: cast one door, unlock the other, offered
-             at the other door's own cost. Spec 0083
-             (15 A), both seats: a Room with one door open says its other
-             door is `locked`; with both open, nothing is
+             at the other door's own cost. Both seats: a Room
+             with one door open says its other door is `locked`; with
+             both open, nothing is
   mutate     Gemrazer mutated ON TOP of Grizzly Bears: one creature, now
              Gemrazer's 4/4; both seats told Gemrazer went stack -> merged
              `into` the Bears
   mutate-under  the same, Gemrazer put UNDER (the controller's "which is
              the top" answered with the Bears): still named Grizzly Bears
-  mutate-two  spec 0058, items 7-8: Glowstone Recluse mutated over Grizzly
+  mutate-two  Glowstone Recluse mutated over Grizzly
              Bears, then Trumpeting Gnarr over both: its payment owes the
              mutate cost {3}{G/U}{G/U}; the "which first" question carries
              arrange.sources naming each trigger's own card (Gnarr, top;
@@ -39,11 +39,11 @@ by them: each half must be offered under its own name at its own cost.
              combat: the Rats' id is now Chittering Host; both seats told
              the Scavengers went battlefield -> exile `into` the Rats
   battle     Invasion of Zendikar: the Siege enters with 3 defense counters
-             and its protector, the order of those two never asked
-             , is attacked until defeated, and comes back as
+             and its protector, the order of those two never asked,
+             is attacked until defeated, and comes back as
              Awakened Skyclave
   prepare    Studious First-Year and Emeritus of Ideation enter prepared;
-             each prepared spell's copy is cast. Spec 0082, both seats: the
+             each prepared spell's copy is cast. Both seats: the
              creature names its spell (`prepared`), the spell is a copy of
              it (`copy`, `copyOf`) in exile and while cast, a copy on the
              stack, and ends "nowhere"
@@ -865,7 +865,7 @@ def prepare():
     for seat in (1, 2):
         problems += prepared_seen(list(seen[seat].values()), seat, found)
     return result(problems, "both creatures entered prepared; each cast a copy of its spell (a land, three drawn); "
-                            "spec 0082: each creature names its prepared spell, the spell is a copy of it "
+                            "each creature names its prepared spell, the spell is a copy of it "
                             "(in exile, being cast, on the stack) and ends nowhere, to both seats", found)
 
 

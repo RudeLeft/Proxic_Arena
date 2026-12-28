@@ -42,11 +42,10 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * The owner's choice: the worker's half of deep dive 8's
- * fixes: one count on a cost of several cards (item 3, A-06), the per-target
- * cost a spell's own card adds (item 5, A-07), the search's sentence not sent
- * past what is shown (item 14, B-03) and the play log's overflow line (item 8,
- * B-04).
+ * The owner's choice: the worker's half of
+ * four things: one count on a cost of several cards, the per-target
+ * cost a spell's own card adds, the search's sentence not sent
+ * past what is shown and the play log's overflow line.
  */
 class CostsAndCountsTest {
 
@@ -96,7 +95,7 @@ class CostsAndCountsTest {
         List<RegisteredPlayer> regs = List.of(
                 new RegisteredPlayer(new Deck()).setPlayer(aliceSeat),
                 new RegisteredPlayer(new Deck()).setPlayer(bobSeat));
-        Match match = new Match(GameHost.matchRules(), regs, "spec 0267");
+        Match match = new Match(GameHost.matchRules(), regs, "test");
         game = new Game(regs, GameHost.matchRules(), match);
         alice = game.getPlayers().get(0);
         bob = game.getPlayers().get(1);

@@ -1,13 +1,13 @@
-// PHASE_09 group 3 (W-07..W-10, owner 2026-11-01) -- the answers a tray
-// gives for the player's one set of clicks.
+// The answers a tray gives for the player's one set of clicks (the owner's
+// choice).
 //
 // The game asks some of these one card at a time: "which do you want to
 // draw first?", then "next?"; scry's "which go to the bottom?" one pick
 // at a time, then "which goes on top?"; Fact or Fiction's pile 1 one card
 // at a time. The tray asks once, with every card in view, and the page
 // answers the game's questions from what the player clicked -- each step
-// only if the game asks exactly what it expects, never a guess (PHASE_09
-// W-06's rule: nothing is answered without the player's click).
+// only if the game asks exactly what it expects, never a guess (nothing is
+// answered without the player's click).
 
 import type { Snapshot, SnapshotCard } from "../../match/board";
 import type { Decision } from "../../match/decision";
@@ -23,7 +23,7 @@ export type PlanStep =
   | { kind: string; yes: boolean }
   /** An option by its id -- the defending player, for trample (item 5). */
   | { kind: string; action: string }
-  /** W-11 -- the option worth this number (arrange's values, in the options' order). */
+  /** The option worth this number (arrange's values, in the options' order). */
   | { kind: string; value: number };
 
 /**
@@ -51,7 +51,7 @@ export function stepAnswer(step: PlanStep, decision: Decision): string | null | 
 }
 
 /**
- * W-07 -- an order the player numbered, as the game's questions: one per
+ * An order the player numbered, as the game's questions: one per
  * card but the last, which the game places itself.
  */
 export function orderSteps(kind: string, numbered: readonly string[]): PlanStep[] {
@@ -59,7 +59,7 @@ export function orderSteps(kind: string, numbered: readonly string[]): PlanStep[
 }
 
 /**
- * W-08 -- scry or surveil's two rows: first the cards sent away (bottom,
+ * Scry or surveil's two rows: first the cards sent away (bottom,
  * or graveyard), one pick each, then "that's all" unless every card went;
  * then the top row in draw order, one pick per card but the last.
  */
@@ -75,7 +75,7 @@ export function rowSteps(
 }
 
 /**
- * W-10 -- the split: pile 1's cards picked one at a time, then "that's
+ * The split: pile 1's cards picked one at a time, then "that's
  * all" unless every card is in pile 1.
  */
 export function splitSteps(
@@ -101,7 +101,7 @@ export function trayOf(
   decision: Decision,
 ): "order" | "rows" | "hidden" | "split" | "piles" | "damage" | "divide" | null {
   const arrange = decision.arrange;
-  // W-11: a split, the whole of it in one tray -- from its first share
+  // A split, the whole of it in one tray -- from its first share
   // (a share asked again part way keeps its own window).
   if (decision.kind === "divideAsYouChoose" && arrange?.divide?.at === 0) return "divide";
   // Item 5: combat damage among blockers, the whole fight in one tray.
@@ -123,14 +123,14 @@ export function trayOf(
  * Who is asking, by name: the game's own word for it, else the spell or
  * ability resolving -- the top of the stack -- never the first card name
  * the question's words happen to contain (a search's words list the
- * library: "Sensei's Divining Top" named an Evolving Wilds, 2026-11-01).
+ * library: "Sensei's Divining Top" named an Evolving Wilds).
  */
 export function askingName(board: Snapshot, decision: Decision): string | null {
   return decision.about?.name ?? board.stack[0]?.name ?? null;
 }
 
 /**
- * W-09 -- the game's words for a choice, without what the pictures already
+ * The game's words for a choice, without what the pictures already
  * show: "Select a card from your library Demonic Tutor - Looking at cards
  * in Island, Swamp, …" reads "Select a card from your library."
  */
@@ -162,7 +162,7 @@ interface CardGroup {
 const isLand = (card: SnapshotCard) => card.kind === "land" || /\bLand\b/.test(card.types);
 
 /**
- * W-09 -- why a card the player can see is not offered. The
+ * Why a card the player can see is not offered. The
  * game's own words for it ("mana value 1", "a land"), sent with the
  * question in `arrange.why`; the page no longer works it out from the
  * cards' types (UI-001). "can't be chosen" when the game gave none.
@@ -175,7 +175,7 @@ export function notOffered(
 }
 
 /**
- * W-09 -- the cards as groups: one per name (×N), spells before lands,
+ * The cards as groups: one per name (×N), spells before lands,
  * then by name; cards not offered after, dimmed with why.
  */
 export function cardGroups(
@@ -233,7 +233,7 @@ export function damageSteps(
 }
 
 /**
- * W-11 -- the split as the game's questions: each target but the last is
+ * The split as the game's questions: each target but the last is
  * asked its share in order, and only when it has a choice (the game puts
  * the 1 that is all a target can get without asking); the last takes the
  * rest.

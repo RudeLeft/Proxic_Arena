@@ -61,7 +61,7 @@ class CardResolver(
      * process per card — sixty-five workers would be 40 GB.
      *
      * A checker that dies without an answer (Java itself crashed
-     * on one, 2026-12-19) is asked once more in the time that is left: one
+     * on one) is asked once more in the time that is left: one
      * that stayed silent to the end leaves none.
      *
      * Never throws. A worker that cannot start produces
@@ -95,7 +95,7 @@ class CardResolver(
         entries: List<DeckEntry>,
         why: String,
     ): List<CardResolution> {
-        // The reason is for the log; a player is told the same words whatever it was (W2-100).
+        // The reason is for the log; a player is told the same words whatever it was.
         log.warnCoded("CARD_CHECKER_UNAVAILABLE", "card checker unavailable: {}", why)
         val words = CardResolution.wordsFor(CardResolution.Status.UNAVAILABLE)
         return entries.map { CardResolution(it.name, CardResolution.Status.UNAVAILABLE, words) }
@@ -169,7 +169,7 @@ class CardResolver(
                         it.value.jsonPrimitive.content
                             .toIntOrNull() ?: 0
                     }.orEmpty(),
-            // The worker writes "Name (NOT_FOUND)"; a player reads the name only (W2-107).
+            // The worker writes "Name (NOT_FOUND)"; a player reads the name only.
             unresolved =
                 reply["unresolved"]
                     ?.jsonArray

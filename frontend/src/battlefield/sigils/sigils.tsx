@@ -13,16 +13,13 @@
 //     up: (1) counters, (2) can't be harmed or targeted, (3) can't / must,
 //     (4) combat, evasion first, (5) what it is, (6) more abilities; then
 //     "+N" (CardBadges).
-//   - Spec 0193 (the owner's choice): every picture is a raised
-//     ivory emblem with no ring (sigilEmblems.tsx), standing in a cut-corner
-//     tile with a silver frame whose rim light is the group's colour
-//     (SigilTile.tsx).
+//   - The owner's choice: every picture is a raised ivory emblem with no ring
+//     (sigilEmblems.tsx), standing in a cut-corner tile with a silver frame whose rim light is
+//     the group's colour (SigilTile.tsx).
 //
 // Which sigils a card wears is read from what the game sent (ARCH-002,
 // UI-005): its keywords now (printed or given alike), and the worker's state
-// fields -- never its printed text or its name. The kinds the game does not
-// send yet (can't attack, goaded, detained, exerted, borrowed and the like)
-// have their pictures here already; spec 0178's later steps send them.
+// fields -- never its printed text or its name.
 
 import type { ReactNode } from "react";
 import { COLOUR } from "../look/colours";
@@ -355,9 +352,9 @@ export const SIGILS = Object.freeze({
   // cards only (SigilParts `SeenMark`), never the left column.
   seen: k(null, "bone", "Seen", "The other player has seen this card.", "state"),
   // The owner's choice: a pile-fan card's
-  // marks, on the mark tile with the bone rim at the seen eye's size (were
-  // spec 0087's gold-rimmed squares: gold means "you can choose"). The pile
-  // fan only (SigilParts `FanMark`), never the left column.
+  // marks, on the mark tile with the bone rim at the seen eye's size (never
+  // gold: gold means "you can choose"). The pile fan only (SigilParts
+  // `FanMark`), never the left column.
   foretold: k(
     null,
     "bone",

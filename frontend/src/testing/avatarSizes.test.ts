@@ -12,7 +12,7 @@
 // - every stylesheet rule that sizes a picture, its ring or the box it sits
 //   in sizes it from --pa-picture-* (or fills its box: 100%, auto);
 // - every edge, border or ring is OUTSIDE the picture's standard size
-//   (owner 2026-12-07, "the edge should always be on the outside").
+//   (the owner's choice).
 // The sizes had been pinned for five pages only.
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -143,7 +143,7 @@ function standard(value: string, file: string): boolean {
   return /^[a-z]\w*$/.test(value) && new RegExp(`\\b${value}\\??:\\s*PictureSize\\b`).test(file);
 }
 
-describe("the five picture sizes (spec 0168, AGENTS UI-008)", () => {
+describe("the five picture sizes (AGENTS UI-008)", () => {
   it("are XS 28, S 40, M 56, L 80, XL 120", () => {
     expect([PICTURE_XS, PICTURE_S, PICTURE_M, PICTURE_L, PICTURE_XL]).toEqual([
       28, 40, 56, 80, 120,
@@ -167,7 +167,7 @@ describe("the five picture sizes (spec 0168, AGENTS UI-008)", () => {
     expect(elsewhere).toEqual([]);
   });
 
-  it("the game column's faces read the standard size at 1920x1080 (Q3 A, Q5 A)", () => {
+  it("the game column's faces read the standard size at 1920x1080", () => {
     expect(RAIL_SCALE_AT_1080).toBe(1080 / 900);
     expect(inRail(PICTURE_M) * RAIL_SCALE_AT_1080).toBeCloseTo(56, 9);
     expect(inRail(PICTURE_XS) * RAIL_SCALE_AT_1080).toBeCloseTo(28, 9);
@@ -307,7 +307,7 @@ describe("the five picture sizes (spec 0168, AGENTS UI-008)", () => {
     },
   );
 
-  // The owner, 2026-12-07: "the edge should always be on the
+  // The owner's choice: "the edge should always be on the
   // outside". Every element box is border-box here (styles.css `*`), so a
   // picture's own box with a border or padding inside its width or height
   // shrinks the picture: such a rule must be content-box, add the edge to
@@ -377,7 +377,7 @@ describe("the five picture sizes (spec 0168, AGENTS UI-008)", () => {
     },
   );
 
-  it("the leaderboard's deck icon is the size of the player's picture (owner 2026-10-28)", () => {
+  it("the leaderboard's deck icon is the size of the player's picture", () => {
     const source = readFileSync(join(SRC, "hall", "Leaderboard.tsx"), "utf8");
     const sizes = tags(source, "DeckIcon").map((tag) => attribute(tag, "size"));
     expect(sizes).toEqual(["ICON"]);

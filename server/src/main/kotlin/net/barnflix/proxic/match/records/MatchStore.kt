@@ -20,15 +20,14 @@ class MatchStore(
     /**
      * The match this user is currently in, if any.
      *
-     * "Currently" means LAUNCHING or RUNNING. A match that ended,
-     * failed or was terminated is history: returning it would put a
-     * refreshing browser back into a game that is over, which is
-     * the opposite of what §6.114 exists for.
+     * "Currently" means LAUNCHING or RUNNING. A match that ended, failed or
+     * was terminated is history: returning it would put a refreshing
+     * browser back into a game that is over, which is the opposite of what
+     * a refresh is for.
      *
-     * At most one, because §6.9 gives a setup one match and Phase 5
-     * gives a user one room. The LIMIT is a belt rather than a
-     * rule — if two ever appeared, answering with one of them
-     * arbitrarily would hide the fault.
+     * At most one, because a setup makes one match and a user is in one
+     * room. The LIMIT is a belt rather than a rule — if two ever appeared,
+     * answering with one of them arbitrarily would hide the fault.
      */
     fun activeMatchOf(userId: UUID): Match? =
         dataSource.connection.use { connection ->

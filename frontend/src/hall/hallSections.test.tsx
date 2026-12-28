@@ -191,7 +191,7 @@ const sectionCards = (tier: string) =>
     (li) => li.dataset["badge"],
   );
 
-describe("F-0141-C the wall in 4 tier sections", () => {
+describe("the wall in 4 tier sections", () => {
   it("the catalogue is the canvas's 48, 12 per tier", () => {
     expect(BADGES.map((b) => [b.key, b.name, b.how, b.tier])).toEqual(CANVAS.map((c) => [...c]));
     for (const tier of ["legendary", "epic", "rare", "common"]) {
@@ -202,7 +202,7 @@ describe("F-0141-C the wall in 4 tier sections", () => {
     }
   });
 
-  it("draws Legendary, Epic, Rare and Common, each a title and its count (no line, spec 0145), then its 12", async () => {
+  it("draws Legendary, Epic, Rare and Common, each a title and its count (no line), then its 12", async () => {
     await open(hall());
     const sections = [...document.querySelectorAll<HTMLElement>(".pa-hp-tier-sec")];
     expect(sections.map((s) => s.dataset["tier"])).toEqual(["legendary", "epic", "rare", "common"]);
@@ -252,7 +252,7 @@ describe("F-0141-C the wall in 4 tier sections", () => {
   });
 });
 
-describe("F-0141-D every badge, every face", () => {
+describe("every badge, every face", () => {
   const thirteen = [
     "first-blood",
     "night-owl",
@@ -341,7 +341,7 @@ describe("F-0141-D every badge, every face", () => {
   });
 });
 
-describe("F-0141-E the side panel's tabs as cards", () => {
+describe("the side panel's tabs as cards", () => {
   const cole = { userId: "u-cole", displayName: "Cole" };
   const served = () =>
     hall({

@@ -19,14 +19,13 @@ import kotlin.test.assertTrue
 /**
  * Who may answer a decision.
  *
- * This is the class that decides whether one player can answer
- * another player's decision, which makes it the most
- * security-relevant code in the phase and the cheapest to test:
- * no database, no worker, no Forge. The seam exists so these
- * run in milliseconds and therefore run on every build.
+ * This is the class that decides whether one player can answer another
+ * player's decision, which makes it the most security-relevant code here
+ * and the cheapest to test: no database, no worker, no Forge. The seam
+ * exists so these run in milliseconds and therefore run on every build.
  *
- * §6.38's last line is what every test here is really checking:
- * "The client never decides this mapping."
+ * What every test here is really checking: the client never decides who
+ * answers for which seat.
  */
 class LiveMatchTest {
     private val alice = UUID.randomUUID()
@@ -233,10 +232,10 @@ class LiveMatchTest {
     /**
      * Some decisions have no "no", and the SERVER refuses one too.
      *
-     * The gate refuses it as well, and that is not duplication:
-     * §6.100 says the browser's word is not authority, and a pass
-     * forwarded to Forge for a mandatory decision would be a
-     * question nobody answered. Nothing reaches the worker.
+     * The gate refuses it as well, and that is not duplication: the
+     * browser's word is not authority, and a pass forwarded to Forge for a
+     * mandatory decision would be a question nobody answered. Nothing
+     * reaches the worker.
      */
     @Test
     fun `a pass is refused when the decision is mandatory`() {
@@ -368,10 +367,9 @@ class LiveMatchTest {
     }
 
     /**
-     * §6.101 for a searchable question: the answer must be a name
-     * this player was SHOWN. Forge would accept any of ~30,000; a
-     * client that guesses an id it never received is refused here,
-     * before the worker is asked.
+     * A searchable question: the answer must be a name this player was
+     * SHOWN. Forge would accept any of ~30,000; a client that guesses an id
+     * it never received is refused here, before the worker is asked.
      */
     @Test
     fun `only a name the player was shown can be the answer`() {

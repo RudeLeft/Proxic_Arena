@@ -90,8 +90,8 @@ public final class Copies {
      * a Strionic Resonator's), in the order they go on: each is asked "new
      * target?" and then held by Forge's frozen stack until the spell or
      * ability that made them has finished resolving (MagicStack#add, frozen).
-     * In between they are on no list at all -- a storm copy's card sat in
-     * the stack zone and read as a spell being cast (spec 0082's "Why").
+     * In between they are on no list at all: without this a storm copy's card
+     * sits in the stack zone and reads as a spell being cast.
      */
     private final java.util.List<SpellAbility> putting = new java.util.concurrent.CopyOnWriteArrayList<>();
     /** The copy whose new targets are being chosen now, not yet put on. */

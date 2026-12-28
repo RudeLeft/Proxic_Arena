@@ -19,21 +19,20 @@ import kotlin.concurrent.thread
 /**
  * Forge worker lifecycle and handshake
  *
- * The server spawns the worker as a CHILD PROCESS and talks
- * line-delimited JSON to it. Phase 0A chose one JVM per match with no
- * pre-warming, and proved the isolation that buys: a worker killed
- * mid-run left the others untouched.
+ * The server spawns the worker as a CHILD PROCESS and talks line-delimited
+ * JSON to it. One JVM per match with no pre-warming, for the isolation that
+ * buys (measured): a worker killed mid-run left the others untouched.
  *
- * Phase 1 does one handshake, at startup, and caches the result
- * (diagnostics only, no gameplay). It deliberately does NOT
- * probe per readiness request: a worker costs ~611 MB and ~2.8 s to
- * start, so a health check that spawned one would be a self-inflicted
- * load generator. Phase 6 owns per-match spawning.
+ * This class does one handshake, at startup, and caches the result
+ * (diagnostics only, no gameplay). It deliberately does NOT probe per
+ * readiness request: a worker costs ~611 MB and ~2.8 s to start, so a
+ * health check that spawned one would be a self-inflicted load generator. A
+ * match's own worker is spawned by MatchWorker.
  *
- * §1.66 requires the server to survive all of: worker could not
- * start, worker exited unexpectedly, worker incompatible, Forge
- * resources missing, protocol mismatch. Every one of those is a
- * [Result] here, not an exception that escapes.
+ * The server must survive all of: worker could not start, worker exited
+ * unexpectedly, worker incompatible, Forge resources missing, protocol
+ * mismatch. Every one of those is a [Result] here, not an exception that
+ * escapes.
  */
 class ForgeWorker(
     private val config: ServerConfig,
@@ -78,7 +77,7 @@ class ForgeWorker(
     @Volatile
     private var cached: Result = Result.Unconfigured
 
-    /** The state readiness reports (§1.69 vocabulary). */
+    /** The state readiness reports. */
     fun state(): String =
         when (val result = cached) {
             is Result.Unconfigured -> "unconfigured"
@@ -206,8 +205,8 @@ class ForgeWorker(
     /**
      * Ask politely, then insist.
      *
-     * §1.67 forbids match-state recovery in Phase 1, but a diagnostic
-     * worker left running would leak ~611 MB per probe.
+     * There is no match state to save here, but a diagnostic worker left
+     * running would leak ~611 MB per probe.
      */
     private fun shutdown(process: Process) {
         runCatching {

@@ -25,8 +25,7 @@ import java.util.Map;
  * looks at a hand, makes a player discard, or mills, BOTH players get one
  * sentence naming the player who acted, in the reader's words ("Pat
  * searched their library, putting a card into their hand." / "You searched
- * your library, putting Goblin Matron into your hand." -- spec 0113's
- * wording), and the cards it
+ * your library, putting Goblin Matron into your hand."), and the cards it
  * moved: face up only where the reader may know them -- their own card,
  * a card now in a public zone, or one Forge revealed to them -- otherwise
  * a back with no name and no id.
@@ -98,7 +97,7 @@ public final class ActionReports {
         boolean copy;
         boolean gone;
         /**
-         * (owner, on approval) a phasing report: the same effect
+         * A phasing report: the same effect
          * also left a "life can't change" static ability on the subject
          * (Teferi's Protection), as Forge has it.
          */
@@ -112,8 +111,8 @@ public final class ActionReports {
         String cantPay;
         /**
          * The spell whose target changed, and its new
-         * target (a Card, a Player or a SpellAbility). Spec 0101, item 2
-         * reuses {@code retargeted} for the countered ability's card.
+         * target (a Card, a Player or a SpellAbility). A countered ability's report
+         * reuses {@code retargeted} for that ability's card.
          */
         String retargeted;
         Object newTarget;
@@ -127,7 +126,7 @@ public final class ActionReports {
         int over;
         int damage;
         /**
-         * (A5, owner Q3 "Report window") the ante cards Forge
+         * The ante cards Forge
          * took out of this reader's deck before the game (one of each name):
          * never in the game, so drawn from the printing alone.
          */
@@ -192,7 +191,7 @@ public final class ActionReports {
         PHASE,
         /**
          * An extra turn began (Time Warp): told at its
-         * start to all but whoever played the card (0086 Amendment 4).
+         * start to all but whoever played the card.
          */
         EXTRA_TURN,
         /** A player completed a dungeon: told to the other player. */
@@ -200,7 +199,7 @@ public final class ActionReports {
         /**
          * An extra combat began (Aurelia, Relentless
          * Assault): told at its start to all but whoever played the card
-         * (0089 Amendment 1).
+         * (they know).
          */
         EXTRA_COMBAT,
         /**
@@ -248,11 +247,10 @@ public final class ActionReports {
          */
         END_TURN,
         /**
-         * (owner, Decided 2) a skip effect resolved (a
+         * A skip effect resolved (a
          * turn skipped: Meditate; a step or phase: Fatespinner, Moment of
          * Silence): "Bob's Fatespinner: you skip your next combat.", "Bob's
-         * Meditate: Bob skips their next turn." (the card by its name, spec
-         * 0113 W1-156), told when the
+         * Meditate: Bob skips their next turn." (the card by its name), told when the
          * effect resolves (Forge says nothing when the turn or step is later
          * skipped), to every player but its controller.
          */
@@ -272,7 +270,7 @@ public final class ActionReports {
          */
         TRAMPLE_KEPT,
         /**
-         * (A5, owner 2026-11-27, Q3 "Report window") the ante
+         * The ante
          * cards Forge took out of a deck before the game (Contract from
          * Below): "Ante isn't played, so every copy of ... was taken out of
          * your deck.", the game's own report (no player did it), told to
@@ -362,7 +360,7 @@ public final class ActionReports {
     }
 
     /**
-     * (owner, Decided 1) the game restarted (Karn
+     * The game restarted (Karn
      * Liberated): game 1's reports are forgotten for every reader, before the
      * RESTART report is made, so they never gather into its window.
      */
@@ -509,7 +507,7 @@ public final class ActionReports {
     }
 
     /**
-     * (Q5c A) [attacker] (trample) was blocked, could trample
+     * [attacker] (trample) was blocked, could trample
      * over, and its player kept the extra on the blockers: [split] is what
      * was assigned (a null key the defender's share). Held until the damage
      * step is over, then told to [defending] only (tells).
@@ -641,7 +639,7 @@ public final class ActionReports {
             for (Report each : turnReports.searchedFor(sa)) {
                 tell(each);
             }
-            // (owner, canvas "7" A) no window for what the
+            // The owner's choice: no window for what the
             // animation already showed: the arrow pointed at the card, it
             // landed in sight, nothing was hidden. The play log keeps its line
             // (MoveLines#moved, which never reads these reports).
@@ -674,9 +672,9 @@ public final class ActionReports {
     }
 
     /**
-     * (owner 2026-11-20, canvas "7" option A) the kinds
+     * The owner's choice: the kinds
      * whose window goes when the animation told the whole story. CONTROL is
-     * here as the spec names it, but Kind.CONTROL is Mindslaver's "Bob is
+     * here too, but Kind.CONTROL is Mindslaver's "Bob is
      * playing your turn.": told as the turn begins, outside any
      * resolution and with no card moved, so test 1 never holds for it and
      * its window always stays. Act of Treason (Forge's GainControl) has no
@@ -857,7 +855,7 @@ public final class ActionReports {
             default -> mine.size();
         };
         java.util.Map<Integer, String> where = new java.util.HashMap<>();
-        // (Gate 9 B5-D2) put back where the ability puts them.
+        // Put back where the ability puts them.
         String putBack = kind == Kind.PUT_BACK ? WhoChooses.putBackPlace(which, chain) : null;
         for (Move move : mine) {
             // Put back together: each is "on top" (or "on the bottom", or
@@ -1062,7 +1060,7 @@ public final class ActionReports {
     /**
      * The owner's choice: [reader]'s own [source] reached
      * outside the game and found nothing there: a report for that reader
-     * alone (ReportBook's onlyFor, as spec 0208's take-back), the card where
+     * alone (ReportBook's onlyFor, as a cost taken back is told), the card where
      * it is now, its sentence [said]. The other player is told nothing.
      */
     public void foundNothing(Player reader, Card source, String said) {

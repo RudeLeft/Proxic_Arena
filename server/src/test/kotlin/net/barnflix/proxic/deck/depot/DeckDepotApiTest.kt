@@ -232,8 +232,8 @@ class DeckDepotApiTest {
     // --- the library ------------------------------------------------
 
     /**
-     * §4.62, carry-forward C3 — the endpoint that used to return
-     * every deck in the database now returns only yours.
+     * The library returns only your decks and those shared with you, never
+     * every deck in the database.
      */
     @Test
     fun `the library lists my decks and the ones shared with me, and nothing else`() =
@@ -289,12 +289,11 @@ class DeckDepotApiTest {
             // request. Comparing the raw bodies was this test's own
             // first bug.
             //
-            // They match because the application's §1.44 handler
+            // They match because the application's StatusPages handler
             // rewrites every API 404 to one shape, so the route's
-            // DECK_NOT_FOUND never reaches a client. That is a
-            // stronger §4.65 than the specification asks for: error
-            // codes cannot leak the difference because there is no
-            // difference to leak.
+            // DECK_NOT_FOUND never reaches a client. That is stronger than
+            // a rule per route: error codes cannot leak the difference
+            // because there is no difference to leak.
             fun withoutRequestId(body: String) = body.replace(Regex("\"requestId\":\"[^\"]*\""), "")
             assertEquals(
                 withoutRequestId(absent.bodyAsText()),
@@ -369,8 +368,8 @@ class DeckDepotApiTest {
         }
 
     /**
-     * The hole measured before Phase 4: the deck id was never
-     * consulted, so any valid asset id came back under any deck id.
+     * The deck id must be consulted: otherwise any valid asset id comes
+     * back under any deck id.
      */
     @Test
     fun `an asset cannot be fetched through a deck that does not contain it`() =
@@ -422,8 +421,7 @@ class DeckDepotApiTest {
             val full = getAs(pat, "/api/decks/$deck/assets/$sha?size=full")
             assertEquals(SMALL_BYTES, small.readRawBytes().size, "the grid's copy")
             assertEquals(FULL_BYTES, full.readRawBytes().size, "the full scan")
-            // Every card picture is a WebP, and the original is the
-            // close-up (spec 0015's JPEG close-up copy is no longer looked for).
+            // Every card picture is a WebP, and the original is the close-up.
             val webp = ContentType("image", "webp")
             assertEquals(webp, full.contentType()?.withoutParameters())
             assertEquals(webp, small.contentType()?.withoutParameters())
@@ -519,7 +517,7 @@ class DeckDepotApiTest {
             val created = shareWith(signIn("RudeLeft"), deck, "Pat")
             assertEquals(HttpStatusCode.Created, created.status, created.bodyAsText())
             assertTrue(created.bodyAsText().contains("\"displayName\":\"Pat\""), created.bodyAsText())
-            assertFalse(created.bodyAsText().contains("@"), "never an email (spec 0154)")
+            assertFalse(created.bodyAsText().contains("@"), "never an email")
 
             // Pat can now open it, and sees the relationship named.
             val detail = getAs(signIn("Pat"), "/api/decks/$deck")
@@ -711,7 +709,7 @@ class DeckDepotApiTest {
             assertTrue(getAs(owner, "/api/decks/$deck/shares").bodyAsText().contains("\"shareCount\":0"))
         }
 
-    // --- gaps the §4.171 checklist found ----------------------------
+    // --- more of who may do what -------------------------------------
 
     /**
      * ADMIN is not a master key.
@@ -769,7 +767,7 @@ class DeckDepotApiTest {
             assertEquals(HttpStatusCode.OK, getAs(signIn("Sam"), "/api/decks/$deck").status)
         }
 
-    /** The answer Phase 5 and 6 are told to rely on. */
+    /** The answer rooms and matches rely on. */
     @Test
     fun `canUseDeck answers for owner, recipient and stranger`() =
         testApplication {

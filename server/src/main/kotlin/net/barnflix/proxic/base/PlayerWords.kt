@@ -55,7 +55,7 @@ object PlayerWords {
     private val PICTURE_EXTENSIONS = setOf("png", "jpg", "jpeg", "webp", "avif", "gif", "svg", "ico")
 
     /**
-     * The words for a missing `/assets/` file (owner 2026-11-29): a picture
+     * The words for a missing `/assets/` file: a picture
      * is "no longer available"; a script, stylesheet or font is a page left
      * open across an update, and reloading fetches the new build's names.
      */

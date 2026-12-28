@@ -62,8 +62,8 @@ class CardPoolTest {
     }
 
     /**
-     * Spec 0023's empty custom-editions folder is gone once Forge has read
-     * it (owner 2026-11-04): a worker is ended with destroyForcibly(), so
+     * The empty custom-editions folder is gone once Forge has read
+     * it: a worker is ended with destroyForcibly(), so
      * deleteOnExit never ran and every game left one in /tmp.
      */
     @Test
@@ -237,7 +237,7 @@ class CardPoolTest {
         }
         assertEquals(25, forgeMarks.size(), "Forge marks: " + forgeMarks);
         assertTrue(forgeMarks.contains("Costume Shop"), "new at forge-2.0.16");
-        assertNotNull(BY_NAME.get("Costume Shop"), "Costume Shop uses stickers, playable since spec 0218");
+        assertNotNull(BY_NAME.get("Costume Shop"), "Costume Shop uses stickers, which Arena plays");
         assertTrue(marked.contains("Everythingamajig"));
         assertTrue(marked.contains("Balloon Stand"), "an Attraction's lights differ by printing");
         assertFalse(marked.contains("Lightning Bolt"));
@@ -264,9 +264,9 @@ class CardPoolTest {
     }
 
     /**
-     * The owner's choice (was spec 0129's refusal): a card that uses stickers is found from Forge's own card script (its
+     * The owner's choice: a card that uses stickers is found from Forge's own card script (its
      * PutSticker abilities, StickerPlaced triggers and "stickered" tests),
-     * and is now RESOLVED like any card and in the pool the Deck Builder
+     * and is RESOLVED like any card and in the pool the Deck Builder
      * reads. A card that only has stickers in its name is not one.
      */
     @Test
@@ -293,8 +293,7 @@ class CardPoolTest {
     }
 
     /**
-     * The owner's choice (was spec 0129's
-     * ): a sticker card goes in the deck, a sticker sheet is still
+     * The owner's choice: a sticker card goes in the deck, a sticker sheet is
      * never a deck line, and a deck with a sticker card is given ten of the
      * game's sheets at random, no copies, in Forge's Stickers section (the
      * only place a player's sheets come from, RegisteredPlayer

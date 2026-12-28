@@ -4,14 +4,14 @@ import net.barnflix.proxic.deck.pictures.CwebpEncoder
 import java.io.File
 import java.util.concurrent.TimeUnit
 
-// The owner's choice (P13-02; AGENTS CARD-003): Arena's three pictures
-// of a card face, from Scryfall's PNG and art crop.
+// The owner's choice (AGENTS CARD-003): Arena's three pictures of a card
+// face, from Scryfall's PNG and art crop.
 //
 // The close-up is the PNG as it is (745 wide) at WebP 90; the table picture
 // is the PNG 384 wide at WebP 80; both keep the PNG's see-through corners
-// (Decision 147 q1 E: no fill colour, the page's frames round to the card).
-// The art crop is Scryfall's crop at WebP 80. Resizing and WebP only:
-// nothing is cropped, stretched, blurred, sharpened or recoloured.
+// (no fill colour, the page's frames round to the card). The art crop is
+// Scryfall's crop at WebP 80. Resizing and WebP only: nothing is cropped,
+// stretched, blurred, sharpened or recoloured.
 //
 // libwebp's `cwebp` (in the image already, ENV-005) reads the PNG and the
 // JPEG itself, one child process per picture at the lowest priority
@@ -83,7 +83,7 @@ class CwebpPictureMaker(
     }
 
     companion object {
-        /** Decision 147 q2 A: the close-up at 90, the table picture and the art crop at 80. */
+        /** The close-up at 90, the table picture and the art crop at 80. */
         const val CLOSE_UP_QUALITY = 90
         const val TABLE_QUALITY = 80
 

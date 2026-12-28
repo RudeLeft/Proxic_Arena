@@ -1,4 +1,4 @@
-// P11-D0's page probes (timeline.ts reads what they collect). Chromium only.
+// The timeline's page probes (timeline.ts reads what they collect). Chromium only.
 //
 // `installProbe` runs in the page before its own scripts (addInitScript):
 // - the match socket's handler, timed, with its JSON.parse apart, and each

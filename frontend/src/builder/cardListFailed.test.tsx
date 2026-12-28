@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Spec 0302 A2 -- the Deck Builder says when its card search cannot start, and
+// The Deck Builder says when its card search cannot start, and
 // Try Again starts it again.
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";

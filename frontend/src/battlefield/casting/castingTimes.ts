@@ -6,7 +6,7 @@ import type { Offset } from "./stepAside";
 import { T } from "../look/lookValues";
 
 /**
- * The other player's card's Glide (A-00) into or out of its
+ * The other player's card's Glide into or out of its
  * place (the stack's next slot): from (or to) a place on the table, a table card turning about
  * `origin` there.
  */
@@ -36,12 +36,12 @@ export const HOLD_MS = T[650]; // not paced: a wait
  */
 export const FLIGHT_END_OPACITY = 1;
 /**
- * (Decision 47 E1 A+) as it sets off, the card calms in this
- * long: the sway eases to straight, the sparks die down and the cost folds
- * into the card, while it already moves (Gate 7a E1 A: "over 250 ms").
+ * As it sets off (the owner's choice), the card calms in this long: the sway
+ * eases to straight, the sparks die down and the cost folds into the card,
+ * while it already moves.
  */
 export const CALM_MS = paced(T[200]);
-/** The glide onto its place: Phase 10's easing (A-00), not the old flight's. */
+/** The glide onto its place: the table's one move easing. */
 export const JOURNEY_EASING = MOVE_EASING;
 
 /**

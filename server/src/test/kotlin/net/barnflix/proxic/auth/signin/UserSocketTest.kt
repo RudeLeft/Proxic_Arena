@@ -231,9 +231,9 @@ class UserSocketTest {
     @Test
     fun `the system socket is for the signed-in only`() =
         testApplication {
-            // §3.83 kept /ws/system open until the owner decided, on
-            // 2026-10-24, that a stranger sees the sign-in screen and
-            // nothing else: its HELLO names the version.
+            // /ws/system is closed too (the owner's choice): a stranger
+            // sees the sign-in screen and nothing else, and its HELLO names
+            // the version.
             val (token, _) = seedSession()
             application { module(config()) }
             assertEquals(HttpStatusCode.Unauthorized, client.get("/ws/system").status)
@@ -274,9 +274,9 @@ class UserSocketTest {
 
     private companion object {
         /**
-         * Lobby traffic nobody asked for. Not an answer to anything.
-         * PHASE_07 added the room list, the players, and invitations
-         * re-sent on connect.
+         * Lobby traffic nobody asked for. Not an answer to anything. The
+         * room list, the players, and invitations re-sent on connect are
+         * among it.
          */
         val UNPROMPTED =
             listOf(

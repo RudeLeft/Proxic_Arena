@@ -1,7 +1,5 @@
 """An alternate win, read from Forge.
 
-PHASE_06 §6.149, acceptance P6-AP. Required evidence: a run.
-
     python -I scripts/lab/check-alternate-win.py <worker.jar> <res-root> [trace.jsonl]
 
 Laboratory Maniac: "If you would draw a card while your library has

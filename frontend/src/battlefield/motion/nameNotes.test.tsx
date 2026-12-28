@@ -1,13 +1,12 @@
 // @vitest-environment jsdom
 
-// Spec 0260 item 4 follow-up (the owner's choice: Canvas 59 A) -- a card
+// The owner's choice: a card
 // drawn only as its picture names itself in the game's hover note, shown
 // while it is pointed at, never otherwise; a card whose name is written beside
 // it gets no note. On the real game screen (its socket replaced, handed the
-// worker's frames), by pointing as a player does (TEST-014).
-//
-// a choice list's card, a whole card on the stack, an opening-hand
-//           card and the pile viewer's card: pointing shows the card's name.
+// worker's frames), by pointing as a player does (TEST-014): a choice list's
+// card, a whole card on the stack, an opening-hand card and the pile viewer's
+// card.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

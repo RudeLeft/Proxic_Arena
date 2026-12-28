@@ -220,7 +220,7 @@ def meditate():
     board, report = first_with(w, 1, "skips their next turn")
     if not report:
         return result(problems + ["seat 1: no skip window at all"], "", found)
-    want = "Bob's Meditate: Bob skips their next turn."  # spec 0113 (W1-156)
+    want = "Bob's Meditate: Bob skips their next turn."
     found["said1"] = report.get("said")
     if report.get("said") != want:
         problems.append(f"seat 1: the window says {want!r}: {report.get('said')!r}")
@@ -294,7 +294,7 @@ def fatespinner():
     board, report = first_with(w, 1, "skip your")
     if not report:
         return result(problems + ["seat 1: no skip window at all"], "", found)
-    want = "Bob's Fatespinner: you skip your next combat."  # spec 0113 (W1-156)
+    want = "Bob's Fatespinner: you skip your next combat."
     found["said1"] = report.get("said")
     if report.get("said") != want:
         problems.append(f"seat 1: the window says {want!r}: {report.get('said')!r}")

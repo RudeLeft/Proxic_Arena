@@ -138,7 +138,7 @@ class MatchArtHalvesTest {
     @Test
     fun `a back face without whole keeps no picture`() {
         val back = first(art().annotate(board("battlefield", card("Insectile Aberration", null)), alice), "battlefield")
-        assertNull(back["art"], "§7.59: $back")
+        assertNull(back["art"], "no picture is left: $back")
         val stomp = first(art().annotate(board("casting", card("Stomp", null)), alice), "casting")
         assertNull(stomp["art"], "no whole, no picture: $stomp")
     }

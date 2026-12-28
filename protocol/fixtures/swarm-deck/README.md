@@ -1,8 +1,7 @@
 # The swarm test deck
 
 A legal 60-card Open Format deck that floods the board with identical
-1/1 Goblin tokens, for big combats (specs 0036 and 0037, Phase 9 W-14,
-Phase 10 A-12): stacks of identical tokens, blocking a stack with a
+1/1 Goblin tokens, for big combats: stacks of identical tokens, blocking a stack with a
 stack (one blocker on each attacker), and each blocker standing facing
 the attacker it blocks.
 

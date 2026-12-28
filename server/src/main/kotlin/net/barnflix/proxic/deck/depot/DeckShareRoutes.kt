@@ -37,9 +37,9 @@ fun Route.shareRoutes(
             deckIdOrNull()
                 ?: return@post call.respondError(HttpStatusCode.BadRequest, "INVALID_DECK_ID", ErrorWords.NO_DECK)
 
-        // §4.65 before anything else: a stranger must not be
-        // able to probe which deck ids exist by watching whether
-        // sharing fails differently.
+        // May they see the deck, before anything else: a stranger must not
+        // be able to probe which deck ids exist by watching whether sharing
+        // fails differently.
         if (!authorization.accessFor(callerId(), deckId).mayView()) {
             return@post call.respondError(HttpStatusCode.NotFound, "DECK_NOT_FOUND", ErrorWords.NO_DECK)
         }

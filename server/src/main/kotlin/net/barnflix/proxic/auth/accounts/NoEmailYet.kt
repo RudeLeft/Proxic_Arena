@@ -4,15 +4,14 @@ import java.util.UUID
 import javax.sql.DataSource
 
 /**
- * An account that has no email -- spec 0246, what is left of spec 0154's
- * switch from usernames.
+ * An account that has no email.
  *
- * Every account on the live server has one (the owner checked,
- * 2026-12-18), and since V045 the database refuses an account without. So
- * one can only be found in a database older than 1.86.0. V045 refuses such
- * a database, and the server would not start for anybody. Instead the
- * account is given an address nobody can own or type by chance, just
- * before V045, and everybody else is untouched:
+ * Accounts once had usernames; every account now has an email address, and
+ * since V045 the database refuses one without. So such an account can only
+ * be found in a database older than 1.86.0. V045 refuses such a database,
+ * and the server would not start for anybody. Instead the account is given
+ * an address nobody can own or type by chance, just before V045, and
+ * everybody else is untouched:
  * - its player reads "The email or password you entered is incorrect." when
  *   signing in, as anybody without an account does. Their password, decks
  *   and results are as they were;

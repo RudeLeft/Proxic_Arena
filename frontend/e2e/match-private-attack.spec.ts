@@ -76,7 +76,7 @@ function attacking(board: Frame, id: string): boolean {
   return !!card?.["attacking"] || !!combat?.attackers?.some((a) => a.id === id);
 }
 
-test("0177: the attacker chosen and not yet sent is not on the other player's board", async ({
+test("the attacker chosen and not yet sent is not on the other player's board", async ({
   browser,
 }) => {
   test.skip(!existsSync(pkg), "no trample deck package (CI builds it)");

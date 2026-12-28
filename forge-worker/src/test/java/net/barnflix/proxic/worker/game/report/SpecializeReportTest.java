@@ -37,14 +37,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Spec 0207 (the owner's choice).
- *
  * The owner's choice: a trigger's words never carry the engine's note after them
  * ("[Number Attackers: [Raffine, Scheming Seer, Grizzly Bears]]"), cut in the
  * worker where the words are made; and the trigger's cause is never said
- * for a card that moved out of sight (the open point of the research).
+ * for a card that moved out of sight.
  *
- * The owner's choice: a card that specialized, flipped or was turned face up is told
+ * And a card that specialized, flipped or was turned face up is told
  * to the other player as the standard report -- "Skanos, Dragon Vassal
  * specialized into Skanos, White Dragon Vassal.", the chosen colour's plate,
  * no "where it went" -- and the player who did it gets no window.
@@ -66,7 +64,7 @@ class SpecializeReportTest {
         new ForgeRuntime(new File(res.toAbsolutePath().toString())).ensureLoaded();
     }
 
-    // ---- Decision 74: the note ---------------------------------------------------------
+    // ---- the engine's note --------------------------------------------------------------
 
     private static final String RAFFINE = "Raffine, Scheming Seer (12) - Whenever you attack, target attacking"
             + " creature connives X, where X is the number of attacking creatures."
@@ -85,7 +83,7 @@ class SpecializeReportTest {
         assertEquals("When Goblin Arsonist dies, it deals 1 damage to any target.",
                 PlainWords.withoutNote("When Goblin Arsonist dies, it deals 1 damage to any target."
                         + " [Zone Changer: Goblin Arsonist (65)]"));
-        // A room's label is still folded into its words first (W1-197).
+        // A room's label is still folded into its words first.
         assertEquals("Lost Well: Scry 2.", PlainWords.stackDescription("Lost Well — Scry 2. [Room: Lost Well]", null));
     }
 
@@ -99,7 +97,7 @@ class SpecializeReportTest {
         assertNull(PlainWords.withoutNote(null));
     }
 
-    // ---- Decision 74's open point: a hidden card is never named as the cause ------------
+    // ---- a hidden card is never named as the cause --------------------------------------
 
     private Game game;
     private Player alice;
@@ -133,7 +131,7 @@ class SpecializeReportTest {
         List<RegisteredPlayer> regs = List.of(
                 new RegisteredPlayer(new Deck()).setPlayer(aliceSeat),
                 new RegisteredPlayer(new Deck()).setPlayer(bobSeat));
-        Match match = new Match(GameHost.matchRules(), regs, "spec 0207");
+        Match match = new Match(GameHost.matchRules(), regs, "test");
         game = new Game(regs, GameHost.matchRules(), match);
         alice = game.getPlayers().get(0);
         bob = game.getPlayers().get(1);
@@ -192,7 +190,7 @@ class SpecializeReportTest {
         assertFalse(causes.hiddenMove(TriggerType.Attacks, null, drawn, null), "only a zone change");
     }
 
-    // ---- Decision 76: the report when a card changes in place ----------------------------
+    // ---- the report when a card changes in place -----------------------------------------
 
     private static JsonObject shown(Card card) {
         JsonObject out = new JsonObject();

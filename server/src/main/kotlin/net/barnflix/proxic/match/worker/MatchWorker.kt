@@ -20,33 +20,32 @@ import java.util.concurrent.TimeUnit
 
 // One worker process, one match.
 //
-// Phase 0A chose ONE JVM PER MATCH with no pre-warming, and measured
-// what that costs: ~611 MB flat and ~2.8 s to start. This is that
-// process, and unlike CardResolver's workers it is NOT
-// request-and-exit — a match lives for as long as the game does, so
-// the process is held and the streams stay open.
+// ONE JVM PER MATCH with no pre-warming, for the isolation. What that
+// costs, measured: ~611 MB flat and ~2.8 s to start. This is that process,
+// and unlike CardResolver's workers it is NOT request-and-exit — a match
+// lives for as long as the game does, so the process is held and the
+// streams stay open.
 //
-// §6.24's trust boundary: the browser never speaks to this. It is a
-// child process on a pipe, with no port and nothing listening.
+// The trust boundary: the browser never speaks to this. It is a child
+// process on a pipe, with no port and nothing listening.
 
 private const val START_TIMEOUT_SECONDS = 180L
 
 /**
  * A seat's deck, as the worker needs it.
  *
- * Card NAMES and printings, not a deck id: the worker has no
- * database, and its decks are built from the stored resolution
- * . The server resolves the
- * id to a list, which is also where Phase 2's stored resolution
- * gets reused rather than re-derived.
+ * Card NAMES and printings, not a deck id: the worker has no database, and
+ * its decks are built from the resolution stored at import. The server
+ * turns the id into a list, reusing that resolution rather than deriving it
+ * again.
  */
 data class WorkerSeat(
     val displayName: String,
     /**
      * The identity everything downstream routes on.
      *
-     * Not the display name: display names were not unique until spec
-     * 0154 (and a seat is a position, not a name), so an answer routed
+     * Not the display name: a seat is a position, not a name, and an
+     * administrator can rename a player, so an answer routed
      * by name could reach the wrong human.
      */
     val seatNumber: Int,
@@ -155,9 +154,8 @@ class MatchWorker(
             spawned = true
             greetAndStart(started, seats)
         } catch (e: Exception) {
-            // §1.66's rule, carried here: a worker that cannot be
-            // spawned is a RESULT, never an exception escaping into
-            // a route.
+            // A worker that cannot be spawned is a RESULT, never an
+            // exception escaping into a route.
             log.warnCoded("WORKER_NOT_SPAWNED", "match $matchId: worker could not be spawned", e, match = matchId)
             WorkerStart.Failed("WORKER_UNREACHABLE", e.javaClass.simpleName)
         } finally {
@@ -257,8 +255,8 @@ class MatchWorker(
                         WorkerStart.Failed("WORKER_UNREACHABLE", "The worker stopped talking."),
                     )
                     // And if it was already RUNNING, that offer goes
-                    // nowhere -- nobody is polling any more. §6.154 is
-                    // a separate event for exactly that case.
+                    // nowhere -- nobody is polling any more. Stopped is a
+                    // separate event for exactly that case.
                     raise(WorkerEvent.Stopped)
                     record.close()
                 }
@@ -409,7 +407,7 @@ class MatchWorker(
         writer.flush()
     }
 
-    /** Is the process still there? §6.17's RUNNING depends on it. */
+    /** Is the process still there? A match's RUNNING depends on it. */
     fun isAlive(): Boolean = process?.isAlive == true
 
     /** A process was started for this match (it may have ended since). */

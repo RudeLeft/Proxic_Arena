@@ -1,4 +1,4 @@
-"""Surveil: the cards go where the player put them. Phase 8 Part 1.
+"""Surveil: the cards go where the player put them.
 
     python -I scripts/lab/check-surveil.py <worker.jar> <res-root> [trace-dir] [scenario...]
 
@@ -19,14 +19,14 @@ time, with nothing to say so.
   fame-order          the same, none to the graveyard, then the LAST card
                       offered on top -- the next two draws are that card,
                       then the other
-  preordain-order     scry, moved to the same look (0001 D3): Preordain,
+  preordain-order     scry, moved to the same look: Preordain,
                       scry 2, none to the bottom, the LAST offered on top
                       -- its own draw is that card
   opt-top             scry 1 (willPutCardOnTop): Opt, "Top" --
                       its own draw is that card
   opt-bottom          the same, "Bottom" -- the card drawn is another
 
-Every scenario also checks spec 0001 D3 and HID: each surveil question
+Every scenario also checks the hidden cards (AGENTS HID): each surveil question
 carries the cards as pictures (`looking`, names known) to the surveilling
 player, and the other player is sent none of them -- no `looking`, no
 named sighting -- while they are in the library.
@@ -228,7 +228,7 @@ def fame(order):
 
     def answer(g, f, watch):
         # The pick question, not the order question (both arrangeForSurveil, nothing
-        # else tells them apart); spec 0113 changed "click" to "choose".
+        # else tells them apart).
         if " any cards " in (f.get("prompt") or ""):
             if order or picks["away"]:
                 return None  # done choosing

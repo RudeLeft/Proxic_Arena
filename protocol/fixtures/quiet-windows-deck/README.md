@@ -1,7 +1,6 @@
 # The quiet-windows test deck
 
-A legal 68-card Open Format deck for spec 0109's real-click game
-(F-0109-G).
+A legal 68-card Open Format deck for a real-click game.
 
 ```text
 Quiet Windows Test Deck.txt   20 Swamp, 20 Island, 8 Forest
@@ -12,7 +11,7 @@ Quiet Windows Test Deck.txt   20 Swamp, 20 Island, 8 Forest
                               4 Griptide: the host's, on the Raven: the guest's window stays (a library)
 ```
 
-Both seats bring it; spec 0098's test deal gives each seat its cards,
+Both seats bring it; the test deal gives each seat its cards,
 whoever goes first. Used by `frontend/e2e/match-quiet-windows.spec.ts`. CI
 builds the package with `scripts/decks/make-ci-deck.mjs`:
 

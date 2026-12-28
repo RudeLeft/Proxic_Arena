@@ -3,9 +3,8 @@ package net.barnflix.proxic.hall
 import java.time.Instant
 import java.util.UUID
 
-// The Hall's badges (today's six), spec 0135 (fifteen more,
-// and a tier for every one), spec 0136 (ten from each game's numbers), spec
-// 0141 (17 more, 48 in all, 12 in each tier).
+// The Hall's badges: 48 in all, 12 in each tier. Some come from each game's
+// numbers.
 //
 // Each badge has a tier the page draws as its medallion's ring: bronze for
 // Common, silver for Rare, violet for Epic, glowing gold for Legendary
@@ -27,8 +26,8 @@ enum class BadgeKind(
     val title: String,
     val tier: Tier,
 ) {
-    // Tiers re-set by difficulty, 12 in each (canvas
-    // redesign-1203-8-badges48): Nemesis, Iron Wall, Back from the Brink and
+    // Tiers re-set by difficulty, 12 in each (the owner's
+    // choice): Nemesis, Iron Wall, Back from the Brink and
     // Against the Odds up to Legendary; Speed Demon, Giant Slayer, Loyal and
     // Library Burner up to Epic; On Fire down to Rare; Never Conceded,
     // Marathon and Swarm down to Common; Regular is Common at every level.
@@ -171,7 +170,7 @@ private fun BadgeLedger.anyone(
     if (n.highestLife >= NumberLines.FOUNTAIN) earn(who, BadgeKind.FOUNTAIN_OF_YOUTH, at)
     if (n.tokensCreated >= NumberLines.SWARM) earn(who, BadgeKind.SWARM, at)
     if (n.mostSpellsInTurn >= NumberLines.SPELLSLINGER) earn(who, BadgeKind.SPELLSLINGER, at)
-    // Spec 0141.
+    // The badges for an unusual game.
     if (n.damageDealt >= NumberLines.INFINITE || n.lifeGained >= NumberLines.INFINITE) earn(who, BadgeKind.INFINITE, at)
     if (n.damageDealt == NumberLines.BLACKJACK) earn(who, BadgeKind.BLACKJACK, at)
     val board = n.board ?: return
@@ -211,7 +210,7 @@ private fun BadgeLedger.won(
 
 /** Where each numbers badge starts. */
 object NumberLines {
-    // Spec 0136's lines.
+    // The lines a game's numbers must reach.
     const val HAYMAKER = 15
     const val OVERKILL = -10
     const val FOUNTAIN = 40
@@ -226,7 +225,7 @@ object NumberLines {
     const val POISONED = "Poisoned"
     const val MILLED = "Milled"
 
-    // Spec 0141's lines.
+    // The lines of the badges for an unusual game.
     const val INFINITE = 100
     const val BLACKJACK = 21
     const val BY_A_THREAD = 1

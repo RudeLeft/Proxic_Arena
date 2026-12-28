@@ -1,7 +1,6 @@
 # The sacrifice test deck
 
-A legal 60-card Open Format deck for sacrificing in a real game
-(feature spec 0001, F-0001-H).
+A legal 60-card Open Format deck for sacrificing in a real game.
 
 ```text
 Sacrifice Test Deck.txt   28 Swamp

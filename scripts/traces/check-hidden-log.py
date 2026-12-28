@@ -169,7 +169,7 @@ def check(path, totals, problems):
                         if isinstance(part, dict) and part.get("id") in hand - allowed:
                             # A card named while public and in a hand by the time the
                             # round is sent (bounced in the same round) is no exception:
-                            # the line keeps its name, never its id (2026-11-08).
+                            # the line keeps its name, never its id.
                             problems.append(f"{path}:{number}: seat {viewer} line {line.get('n')} points "
                                             f"at {part['id']}, in seat {other}'s hand: {line}")
     for number, seat, rev, n, name, line in unseen:

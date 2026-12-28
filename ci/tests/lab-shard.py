@@ -52,7 +52,7 @@ def self_test():
         dealt = [x for m in deal(names, n, durations) for x in m["names"]]
         assert sorted(dealt) == sorted(names), f"{n} machines: not every scenario dealt exactly once"
         assert deal(list(reversed(names)), n, durations) == deal(names, n, durations), "the deal depends on the list's order"
-    # CI's machine count (ci.yml mechanics-lab: four since Gate 9 Batch 0, 2026-12-13).
+    # CI's machine count (ci.yml mechanics-lab: four since Gate 9 Batch 0).
     four = deal(names, 4, durations)
     longest = sorted(durations["seconds"], key=lambda x: -durations["seconds"][x])[:4]
     homes = {next(i for i, m in enumerate(four) if x in m["names"]) for x in longest}

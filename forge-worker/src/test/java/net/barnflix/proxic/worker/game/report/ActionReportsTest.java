@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
  * The owner's choice: who is shown the report
  * window for a mill, a counter, or cards out of a graveyard or exile.
  * The owner's choice: never the player who did it, whoever it
- * happened to. The other kinds keep Amendment 13 item 7: not the
+ * happened to. The other kinds: not the
  * player who made the choices.
  */
 class ActionReportsTest {
@@ -234,7 +234,7 @@ class ActionReportsTest {
 
     @Test
     void aSkipIsToldAsItsEffectResolvesInTheSpecsWords() {
-        // (Decided 2) told to everyone but the one who did it.
+        // Told to everyone but the one who did it.
         assertTrue(ReportWords.tells(ActionReports.Kind.SKIP, ALICE, BOB, ALICE, BOB));
         assertFalse(ReportWords.tells(ActionReports.Kind.SKIP, BOB, BOB, ALICE, BOB));
         // Meditate: Bob skips his own turn, told to Alice.

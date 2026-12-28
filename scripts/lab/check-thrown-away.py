@@ -33,7 +33,7 @@ Each scenario is its own small game against Forge.
              notice any more), and the rest of the turn takes visible time: its END
              step (or the next turn) comes at least 0.8 s later (a 0.4 s
              pause at each step passed for: Main 1, Main 2, ...).
-  drew       (owner Q1 "Every step"): Alice's turn
+  drew       (the owner's choice: at every step) Alice's turn
              passes from Main 1 (three Islands, only Air Elementals in
              hand: "3 lands; no land in hand"); her Scroll Thief hits
              Bob and draws an Island. At Main 2 she is asked to play it,
@@ -41,14 +41,12 @@ Each scenario is its own small game against Forge.
              `passing`; once it is played and nothing else can be, it comes
              back that turn with the reason as it is now ("4 lands; no
              land in hand"). Bob's boards never say it.
-             On 1.76.0 the first reason stayed all turn.
-  declined   Spec 0124, owner answer 2026-11-28 ("Ordinary button",
-             Option B): Alice has six Islands and Air Elemental in hand;
+  declined   (the owner's choice: an ordinary button) Alice has six Islands and Air Elemental in hand;
              asked at Main 1 and Main 2 she passes it up (End turn). For the
              rest of that turn none of her boards says `passing`, and her
              End step goes at full speed: from her Main 2 pass to the next
-             turn under 0.3 s. Before this answer, "Passing" came back
-             from the combat steps and the End step paused 0.4 s.
+             turn under 0.3 s: "Passing" must not come back from the
+             combat steps, nor the End step pause 0.4 s.
 
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its point.
@@ -181,7 +179,7 @@ def cave():
             problems.append(f"seat {seat} should be told the Cave was cycled from the hand: {moved}")
     for seat in (1, 2):
         if any(n.startswith("Cycled") for n in g.notices.get(seat) or []):
-            problems.append(f"seat {seat} should be told no line for a cycle (spec 0075): {g.notices.get(seat)}")
+            problems.append(f"seat {seat} should be told no line for a cycle: {g.notices.get(seat)}")
     return result(problems, "Forgotten Cave after the land drop: cycling alone offered, its play greyed with "
                             "why; 'Pay {R} to cycle Forgotten Cave'; moved as cycled, no top-of-table line", found)
 
@@ -229,7 +227,7 @@ def handsize():
             problems.append(f"seat {seat} should be told the card was discarded, too many cards: {moved}")
     for seat in (1, 2):
         if any(n.startswith("Discarded") for n in g.notices.get(seat) or []):
-            problems.append(f"seat {seat} should be told no line for a discard (spec 0074): {g.notices.get(seat)}")
+            problems.append(f"seat {seat} should be told no line for a discard: {g.notices.get(seat)}")
     return result(problems, "the hand-size discard says how many; the card moves as 'Discarded: too many "
                             "cards', no top-of-table line", found)
 
@@ -292,7 +290,7 @@ def countered():
         problems.append(f"a spell that resolved carries no tag: {found['stack_to_graveyard']}")
     for seat in (1, 2):
         if any(n.startswith("Countered") for n in g.notices.get(seat) or []):
-            problems.append(f"seat {seat} should be told no line for a counter (spec 0074): {g.notices.get(seat)}")
+            problems.append(f"seat {seat} should be told no line for a counter: {g.notices.get(seat)}")
     return result(problems, "a countered Bears moves as 'countered' with no word tag, no top-of-table line; "
                             "the Counterspell that resolved has no tag", found)
 
@@ -375,7 +373,7 @@ def passed():
         return "inconclusive", "Alice's turn was never passed for want of anything to play", found
     problems = [found["stopped"]] if found["stopped"] else []
     if told:
-        problems.append(f"spec 0097: no grey notice for a passed turn any more: {told}")
+        problems.append(f"no grey notice for a passed turn any more: {told}")
     if not WHY.match(why or ""):
         problems.append(f"the act button's why: {why!r}")
     if later:
@@ -481,7 +479,7 @@ def drew():
 
 
 def declined():
-    """Spec 0124, owner answer 2026-11-28 ("Ordinary button")."""
+    """The owner's choice: a turn she passed up herself has an ordinary button, no "Passing"."""
     # Alice: Islands and one Air Elemental in hand, Islands on top. She plays
     # a land every turn; from her fifth land the Elemental can be cast, and
     # she never casts it: asked, she passes (End turn).

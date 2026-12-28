@@ -7,9 +7,9 @@ import java.util.Locale
 import java.util.UUID
 import javax.sql.DataSource
 
-// The owner's choice (Phase 13 P13-03): working decks: every deck
-// a player is building in the Deck Builder, finished or not, kept on the
-// server (V054__working_decks.sql) until the player deletes it.
+// Working decks (the owner's choice): every deck a player is building in
+// the Deck Builder, finished or not, kept on the server
+// (V054__working_decks.sql) until the player deletes it.
 //
 // Never in Deck Depot, never pickable in a room, never shared, never in the
 // Hall: those all read imported_deck, and a working deck is not in it. Every

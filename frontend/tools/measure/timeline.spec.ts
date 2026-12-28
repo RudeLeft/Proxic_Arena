@@ -1,4 +1,4 @@
-// Phase 11 P11-D0, "where the time goes, end to end" (owner 2026-11-21).
+// The timeline measure: where the time goes, end to end.
 // Not part of the browser suite: run it through ci/speed/measure.mjs (three runs,
 // compared, and a chart per moment):
 //

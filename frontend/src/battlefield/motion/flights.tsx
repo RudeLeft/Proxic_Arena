@@ -1,4 +1,4 @@
-// (owner 2026-11-13, canvas gaps-players-1113) what flies
+// (canvas gaps-players-1113) what flies
 // between the players' marks, once per board, over everything (a fixed layer
 // on the page, as the mana balls are):
 //
@@ -19,7 +19,7 @@
 //         of a step fades out of the chip with a grey -N.
 //
 // Each is a Web Animation in the layer or on its destination, so a click or
-// a key hurries all of it (A-00); with reduce motion nothing flies -- the
+// a key hurries all of it; with reduce motion nothing flies -- the
 // marks and counts simply change. Nothing here can be clicked.
 
 import { Component, useEffect, useLayoutEffect, useRef } from "react";

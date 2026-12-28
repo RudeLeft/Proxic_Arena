@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 
-// The Hall's layout (canvas 2, pins 1-5): the title row with
+// The Hall's layout: the title row with
 // your own place, the Belt hero, the podium's order, the leaderboard's badge
 // column and its full qualifying rows, "How rating works" as a
-// quiet button, the record cards (every one, with no "Show all" since spec
-// 0141), and spec 0142's two-month season. Read off the real
-// page from a served /api/hall, which it reads once ('s unit half).
+// quiet button, the record cards (every one, with no "Show all"),
+// and the two-month season. Read off the real
+// page from a served /api/hall, which it reads once.
 
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
@@ -168,7 +168,7 @@ afterEach(() => {
 });
 
 describe("the title row", () => {
-  it("names the page and your place with today's badge count (spec 0140: no sub-line)", async () => {
+  it("names the page and your place with today's badge count (no sub-line)", async () => {
     const fetched = await open(hall(), pat);
     expect(screen.getByRole("heading", { level: 1, name: "Hall of Champions" })).toBeTruthy();
     // The title stands alone; the countdown moved under the podium.
@@ -239,7 +239,7 @@ describe("the Belt and the podium", () => {
 });
 
 describe("the leaderboard", () => {
-  it("has a badge column (spec 0141: every badge as a mini medallion, by tier, no +N)", async () => {
+  it("has a badge column (every badge as a mini medallion, by tier, no +N)", async () => {
     await open(hall());
     const first = document.querySelector("tbody tr.pa-hp-r1")!;
     // The tooltip (hover or focus) says it all.
@@ -248,7 +248,7 @@ describe("the leaderboard", () => {
     );
     expect(chips).toEqual([
       "Belt Holder, Legendary: Holds the Champion's Belt right now.",
-      // Spec 0141's tiers: Giant Slayer up to Epic, On Fire down to Rare.
+      // The tiers: Giant Slayer is Epic, On Fire is Rare.
       "Giant Slayer, Epic: Beat the season's leader, this season.",
       "On Fire, Rare: 3 wins in a row (a loss or a draw ends the run).",
     ]);
@@ -347,7 +347,7 @@ describe("records as cards", () => {
     expect(screen.queryByRole("button", { name: /Show all/ })).toBeNull();
   });
 
-  // Spec 0141 supersedes "eight, then Show all N records": every
+  // The owner's choice, not "eight, then Show all N records": every
   // record as a card, the panel scrolling inside itself.
   it("shows every record, with no 'Show all'", async () => {
     const many = Array.from({ length: 18 }, (_, i) =>
@@ -365,7 +365,7 @@ describe("records as cards", () => {
   });
 });
 
-describe("the Belt's 3 days and 2-month seasons (F-0142-B, F-0142-E unit half)", () => {
+describe("the Belt's 3 days and 2-month seasons", () => {
   const twoMonths = () =>
     hall({
       season: {

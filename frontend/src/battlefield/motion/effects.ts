@@ -1,16 +1,14 @@
-// Combat effects — BATTLEFIELD_RENDERING.md §7 step 5: where a life total is,
-// and how big a hit and its number are drawn. The lines are arcs.ts; where the
+// Combat effects: where a life total is, and how big a hit and its number
+// are drawn. The lines are arcs.ts; where the
 // stack's cards stand is stackPlaces.ts.
 
 import type { Geometry } from "../board/layoutTypes";
 import type { Point } from "./motion";
 import { T } from "../look/lookValues";
 
-// Stacking: every layer number is a name in layers.ts
-// ; Z_MARKED, Z_LINES and Z_EFFECTS lived here until then.
+// Stacking: every layer number is a name in layers.ts.
 
-/** A spell's damage number. Combat's fights are fights.ts
- * , which replaced AMENDMENT 7's swoop. */
+/** A spell's damage number. Combat's fights are fights.ts. */
 export const NUMBER_MS = T[1000]; // not paced: a wait
 
 /** Where a player's life total is, for lines and hits that point at them. */

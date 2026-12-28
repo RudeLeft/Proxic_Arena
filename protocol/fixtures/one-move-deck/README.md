@@ -1,6 +1,6 @@
 # The one-move test deck
 
-A legal 64-card Open Format deck for spec 0243's real-click games
+A legal 64-card Open Format deck for real-click games
 (`frontend/e2e/match-one-move.spec.ts`).
 
 ```text
@@ -11,7 +11,7 @@ One Move Test Deck.txt   4 Polluted Delta: "Pay 1 life and sacrifice Polluted De
                          28 basic lands
 ```
 
-Both seats bring it; spec 0098's test deal and spec 0195's battlefield give
+Both seats bring it; the test deal and its battlefield give
 the host its cards. CI builds the package with `scripts/decks/make-ci-deck.mjs`:
 
     node scripts/decks/make-ci-deck.mjs "Test Deck/one-move-deck.zip" protocol/fixtures/one-move-deck

@@ -1,13 +1,12 @@
 // @vitest-environment jsdom
 
-// The owner's choice: the states the
-// game now sends, as state sigils, and the blue block clasp.
+// The owner's choice: the states the game sends, as state sigils.
 //
 // can't attack / can't block (both: one "can't attack or block"),
 //           must attack, must be blocked: violet, group 3, from `states`.
 // goaded names who goaded it ("you" for the viewer); detained,
 //           doesn't untap (next / always), exerted.
-// borrowed (D8c, sigil only): violet, its note naming the owner and
+// borrowed (sigil only): violet, its note naming the owner and
 //           how long, from the game's words only; "Yours" for the controller,
 //           the controller's name for the owner; nothing invented when the
 //           game named no duration.
@@ -17,8 +16,7 @@
 // from the wire to the board: the snapshot's `states` (only known
 //           shapes kept) reach the card's left column with the owner's name,
 //           through the real snapshot path; a face-down card's public ward.
-// the clasp: replaced by spec 0188's blue tether (in
-//           Board.test.tsx, arrowsArrive / arrowEffects).
+// (A block's blue tether is in Board.test.tsx, arrowsArrive and arrowEffects.)
 
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

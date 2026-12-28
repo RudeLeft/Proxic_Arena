@@ -1,5 +1,5 @@
 #!/bin/sh
-# AGENTS ENV-003's exception for the runtime image (owner 2026-12-02): the
+# AGENTS ENV-003's exception for the runtime image: the
 # Dockerfile's runtime stage runs `apk upgrade`, so the image carries
 # Alpine's newest security fixes even when the pinned base digest was
 # built before them. This proves it did: against Alpine's index as of now,

@@ -27,7 +27,7 @@ export function AroundTheArena({ lobby }: { lobby: LobbyState }) {
       <div className="pa-panel-head">
         <h2 className="pa-panel-title">Around the Arena</h2>
         {/* A link styled as a second button, no arrow;
-            spec 0157 -- named as the top menu names the Hall, on one line. */}
+            named as the top menu names the Hall, on one line. */}
         <span className="pa-panel-actions">
           <Link className="pa-btn pa-btn-sm pa-btn-second pa-btn-hall" to="/hall">
             Open Hall of Champions

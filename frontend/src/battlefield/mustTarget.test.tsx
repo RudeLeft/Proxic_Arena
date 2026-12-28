@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 
-// (Gate 9 B4-D4) a spell the game took back because its targets
-// broke a "must target ... if able" rule says why, on the real game screen
-// (its socket replaced, handed the messages the server sends; TEST-003). The
-// worker keeps the refusal for the caster's next question, which is their
-// priority; the act button's note shows it (spec 0097's combat-button note,
-// the same look), and nothing is shown when there is no refusal.
+// A spell the game took back because its targets broke a "must target ... if
+// able" rule says why, on the real game screen (its socket replaced, handed the
+// messages the server sends; TEST-003). The worker keeps the refusal for the
+// caster's next question, which is their priority; the act button's note shows
+// it (the combat button's note, the same look), and nothing is shown when there
+// is no refusal.
 
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

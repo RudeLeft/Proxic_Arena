@@ -46,7 +46,7 @@ internal fun io.ktor.server.websocket.DefaultWebSocketServerSession.fellBehind(
     fellBehind("match $matchId: connection ${connection.connectionId}", waiting, oldestMillis, matchId)
 }
 
-/** The same for any of the player's sockets ([who]: which, for the log); spec 0236 gives the lobby's its own queue. */
+/** The same for any of the player's sockets ([who]: which, for the log): the lobby's has its own queue. */
 internal fun io.ktor.server.websocket.DefaultWebSocketServerSession.fellBehind(
     who: String,
     waiting: Int,
@@ -158,9 +158,9 @@ internal class Resyncs(
 private const val RESYNC_GAP_MS = 1_000L
 
 /**
- * One line per connection as it closes: its boards, as deltas and
- * whole by why (the measure counts them). And its queue: the most
- * messages waiting at once and the longest one waited (spec 0119's numbers).
+ * One line per connection as it closes: its boards, as deltas and whole by
+ * why (the measure counts them). And its queue: the most messages waiting at
+ * once and the longest one waited.
  */
 internal fun boardsSent(
     matchId: UUID,

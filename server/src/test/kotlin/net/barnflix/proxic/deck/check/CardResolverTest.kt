@@ -17,9 +17,9 @@ import kotlin.test.assertTrue
  * slow (~5 s each) and skip with a reason when the worker jar or the
  * Forge resources are absent.
  *
- * They are worth the seconds: §2.49 exists because Forge's printing
- * lookup lies, and a test that mocks the worker would assert my
- * belief about Forge rather than Forge's behaviour.
+ * They are worth the seconds: Forge's printing lookup lies, and a test that
+ * mocks the worker would assert my belief about Forge rather than Forge's
+ * behaviour.
  */
 class CardResolverTest {
     private val workerJar = File("../forge-worker/target/forge-worker-0.1.0.jar")

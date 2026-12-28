@@ -1,11 +1,10 @@
-// (owner 2026-11-12, option A on the canvas counters-1112) counters and the Ring-bearer as pictures. A round badge with a picture
-// and a number is something you count (one per kind of counter, the number
-// always shown, "1" too); a gold-rimmed square is something the card is
-// (the Ring-bearer: a gold ring, no number). They stack upward from the
-// card's lower-left corner, the strip a crowded row still shows. Four or
-// more kinds: the first three, then a grey "··· N" for the rest. Pointing
-// says spec 0045's words; the close-up keeps them too. The pictures and
-// colours are the canvas's, exactly; colour always comes with a picture.
+// Counters and the Ring-bearer as pictures (the owner's choice). A round badge
+// with a picture and a number is something you count (one per kind of counter,
+// the number always shown, "1" too); a gold-rimmed square is something the card
+// is (the Ring-bearer: a gold ring, no number). They stack upward from the
+// card's lower-left corner, the strip a crowded row still shows. Four or more
+// kinds: the first three, then a grey "··· N" for the rest. Pointing says what
+// each is; the close-up says it too. Colour always comes with a picture.
 
 import { sameProps } from "../board/sameProps";
 import { memo, useLayoutEffect, useRef, useState, type ReactNode } from "react";
@@ -158,9 +157,9 @@ export const TWIN = (
 );
 
 /**
- * (owner 2026-11-13, canvas gaps-polish-1113, 18 B) two more
- * "something the card is" squares, on a spell's stack card: split second (a
- * stopwatch) and can't be countered (a seal with a tick). The canvas's.
+ * The owner's choice: two more "something the card is" squares, on a spell's
+ * stack card: split second (a stopwatch) and can't be countered (a seal with a
+ * tick).
  */
 export const STOPWATCH = (
   <svg viewBox="0 0 20 20">
@@ -194,10 +193,9 @@ export const SEAL = (
 );
 
 /**
- * (owner 2026-11-12, canvas survive-1112) more "something the
- * card is" squares, the canvas's pictures exactly: a regeneration shield (a
- * green shield with a tick: Q3 B), indestructible (a gold hexagon in a
- * hexagon: Q4b F1's mark at rest). Phased out is drawn in sigils.tsx.
+ * The owner's choice: more "something the card is" squares: a regeneration
+ * shield (a green shield with a tick), indestructible (a gold hexagon in a
+ * hexagon). Phased out is drawn in sigils.tsx.
  */
 export const REGEN_SHIELD = (
   <svg viewBox="0 0 24 24">
@@ -226,7 +224,8 @@ function badgeOrder(counters: readonly Counter[]): Counter[] {
 }
 
 export const BADGE_H = 0.15;
-/** A sigil's share of the card's height (spec 0085's square; never under 20 px: SigilParts' sigilH). */
+/** A sigil's share of the card's height (never under 20 px: SigilParts'
+ * sigilH). */
 export const MARK_H = SIGIL_H;
 
 /**
@@ -249,10 +248,9 @@ export const BADGE_ROOF = 0.86;
  * The roof on a card drawn [drawnH] px tall. The column stands in the
  * card's padding box, its 2 px of borders shorter than the card, so its top
  * clears the name bar (0.132) only below 1 - 0.132 - 2/H: under 250 px
- * that is below BADGE_ROOF. It did not matter while the column never
- * reached its roof; spec 0178's 20 px sigils fill it on a shrunk card (90
- * px, the 200-permanent board at 1920x947), and the "+N" met the name bar
- * (CI run 48819142537).
+ * that is below BADGE_ROOF. It matters where 20 px sigils fill the column on a
+ * shrunk card (90 px, the 200-permanent board at 1920x947), and the "+N" met
+ * the name bar (CI run 48819142537).
  */
 export function badgeRoof(drawnH: number | undefined): number {
   if (drawnH === undefined || !(drawnH > 0)) return BADGE_ROOF;
@@ -274,10 +272,10 @@ export function tapRoof(drawnH: number | undefined): number {
   return 1 - 1 / drawnH - (at.top + h);
 }
 /**
- * (Decision 86 F-B) the roof on a card wearing the target
- * pointer inside it, drawn [drawnH] px tall: below the pointer's foot
- * (TargetPointer.pointerFoot, the share included), by the column's own gap.
- * The column stands in the padding box (1 px border), as tapRoof's.
+ * The roof on a card wearing the target pointer inside it, drawn [drawnH] px
+ * tall: below the pointer's foot (TargetPointer.pointerFoot, the share
+ * included), by the column's own gap. The column stands in the padding box (1
+ * px border), as tapRoof's.
  */
 export function pointerRoof(drawnH: number | undefined, share = false): number {
   if (drawnH === undefined || !(drawnH > 0)) return 1;
@@ -290,10 +288,11 @@ function stateBand(h: number = MARK_H): readonly [number, number] {
   return [0.5 - h / 2, 0.5 + h / 2];
 }
 export const STATE_BAND: readonly [number, number] = stateBand();
-/** The zZz's box (top 0.145, 0.27 tall): above the middle strip (spec 0178 raised
- *  it 0.005 so the strip's sigils clear it); haste stands in it. */
+/** The zZz's box (top 0.145, 0.27 tall): above the middle strip, whose sigils it
+ *  clears; haste stands in it. */
 export const ZZZ_BAND: readonly [number, number] = [0.585, 0.855];
-/** A sector or sprocket word (top 38%, 0.1 tall + borders): gone since spec 0178 (they are sigils). */
+/** A sector or sprocket word (top 38%, 0.1 tall + borders): no card has one
+ * now, they are sigils. */
 const ZONE_BAND: readonly [number, number] = [0.5, 0.635];
 /**
  * (Standard 6 item 3; the catalog's Akroma example) ONE left
@@ -317,7 +316,7 @@ interface BadgeRoom {
   shown?: number;
   /** The zZz, or haste in its place. */
   zzz: boolean;
-  /** A sector or sprocket word (none since spec 0178). */
+  /** A sector or sprocket word (none now: they are sigils). */
   zone?: boolean;
   /** Tapped: the column's top keeps below the tap mark (tapRoof). */
   tapped?: boolean;
@@ -336,9 +335,9 @@ interface BadgeRoom {
 /**
  * Each item's column and height off the bottom: up the column from the
  * floor, stepping over every band. Null when they do not all fit in it
- * (BADGE_COLUMNS, one since spec 0178). [wide] marks the items wider than a
- * sigil (a counter's badge, its picture and number): spec 0178 steps over
- * the middle strip only for what really overlaps it.
+ * (BADGE_COLUMNS). [wide] marks the items wider than a sigil (a counter's
+ * badge, its picture and number): the middle strip is stepped over only for
+ * what really overlaps it.
  */
 export function placeBadges(
   heights: readonly number[],
@@ -385,7 +384,7 @@ export function placeBadges(
  * the column is full: "more abilities", then what it is, then combat, then
  * can't / must; protection and survival fold last. Lower folds first;
  * inside a rank, the higher on the card first. Counters (group 1) are not
- * sigils and never fold (the coordinator's ruling, 2026-12-11): they always
+ * sigils and never fold (the coordinator's ruling): they always
  * stand at the column's foot. Their rank here is only a last resort, for a
  * card with no room even for its counters and the "+N".
  */
@@ -689,8 +688,8 @@ function PreventSquare({
       data-used={used ? "true" : undefined}
       style={goneAt !== null ? { ["--gone-at" as string]: `${goneAt}ms` } : undefined}
     >
-      {/* The shield sigil, its count ticking inside;
-          spec 0193 -- in its tile, the ivory shield, the count dark on it. */}
+      {/* The shield sigil, its count ticking inside; in its tile, the ivory
+          shield, the count dark on it. */}
       <SigilTile mode="card" id="prevent" body={<path className="f" d={SHIELD} />} />
       {steps.map((k, i) => (
         <span
@@ -797,7 +796,7 @@ function backOut(p: number): number {
 /**
  * A counter arriving (2 A): its badge grows in with a ring in
  * its colour, or its number pops; one taken off (8): its number pops down,
- * the last one's badge shrinks away. On the board's clock (A-00).
+ * the last one's badge shrinks away. On the board's clock.
  */
 function playBadges(root: HTMLElement, changes: readonly Playing[]) {
   for (const p of changes) {

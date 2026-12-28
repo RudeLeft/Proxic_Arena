@@ -385,7 +385,7 @@
   max-width: none;
   width: 100%;
 }
-/* One line where it fits (owner, 2026-10-24); at 1280 a step is ~140 px,
+/* One line where it fits (the owner's choice); at 1280 a step is ~140 px,
    and a nowrap label ran out of its box, so it may wrap there. */
 .pa-step .pa-btn {
   width: 100%;
@@ -592,12 +592,13 @@
   padding: var(--space-16) var(--space-20) var(--space-18);
 }
 
-/* --- Lobby redesign (canvas 1, owner 2026-12-03) ---------------
- * One title row (Open a room is in Open Rooms' title row since spec 0159);
- * Players in two titled groups, always open; your room as the gold hero; Open rooms as cards with the invitation for you
+/* --- The Lobby --------------------------------------------------
+ * One title row (Open a room is in Open Rooms' title row);
+ * Players in two titled groups, always open; your room as the gold hero;
+ * Open rooms as cards with the invitation for you
  * on top in gold; Games being played and Around the Arena as their own
  * panels; the chat's title in the card-title face. The page uses the whole
- * width, as the lobby did before (the owner's choice: the canvas's
+ * width (the owner's choice: a
  * 1,800 px stop only narrowed every box), inside the shared page frame
  * (base.css: 20 px edges at any window width, like the Hall
  * and the Deck Depot; it stretches as .pa-lobby's flex item, no width set). */
@@ -607,8 +608,8 @@
 /* The owner's choice: the room-name box and OPEN A
  * ROOM sit on the right of the Open Rooms title row, 32 px tall like the
  * other panel-head buttons (Open Hall of Champions); the 40 px box takes its
- * 8 more from the row's own padding, so the row is no taller than theirs
- * ; they stay on one line. */
+ * 8 more from the row's own padding, so the row is no taller than theirs;
+ * they stay on one line. */
 .pa-lobby .pa-open-room {
   flex: none;
   flex-wrap: nowrap;
@@ -628,10 +629,9 @@
   white-space: nowrap;
 }
 .pa-lobby .pa-lobby-layout {
-  /* Canvas 1 draws the players column at 340 px; it stays 20vw (384 at 1920,
-     up to 400), as before spec 0133, so spec 0060's 12-letter name, the Belt
-     mark and the away line fit beside Invite in every browser's fallback
-     font too (19vw failed on CI's Linux Chromium, run 47148914989). */
+  /* The players column is 20vw (384 at 1920, up to 400), so a 12-letter name,
+     the Belt mark and the away line fit beside Invite in every browser's
+     fallback font too (19vw failed on CI's Linux Chromium). */
   grid-template-columns: clamp(300px, 20vw, 400px) minmax(0, 1fr) clamp(320px, 21vw, 420px);
   gap: var(--space-24);
 }
@@ -963,10 +963,9 @@
   color: var(--pa-muted);
 }
 
-/* Chat (owner 2026-10-24): the time beside the name, your
-   own lines marked, a run of lines under one header (no bubbles since
-   spec 0158, below), reactions, an emoji panel by Send, a "New" divider.
-   Lobby events left the chat in spec 0007 Amendment 1. */
+/* Chat (the owner's choice): the time beside the name, your
+   own lines marked, a run of lines under one header (no bubbles),
+   reactions, an emoji panel by Send, a "New" divider. No lobby events. */
 .pa-lobby .pa-chat {
   grid-area: chat;
   position: relative;
@@ -1004,7 +1003,7 @@
   height: 1px;
   background: var(--c-gold-37);
 }
-/* Spec 0158 (owner 2026-12-06), look A: compact rows. No bubbles; 28 px
+/* Compact rows (the owner's choice). No bubbles; 28 px
    pictures; the name, belt and time on one line with the words right under;
    a run of lines from one person shares one header; your own lines get a
    thin gold left edge and a faint gold tint. Each row reaches the log's
@@ -1402,8 +1401,7 @@
   align-items: center;
   gap: var(--space-10);
 }
-/* The round badge in front of the Voice Chat and Chat titles
-   (canvas lobby-voice-chat-words-hourglass, sections 1 and 2): the same
+/* The round badge in front of the Voice Chat and Chat titles: the same
    size, so the two titles line up. */
 .pa-title-badge {
   display: flex;

@@ -1,6 +1,6 @@
-"""Measure what Phase 6 still owes
+"""Measure which of Forge's questions the adapter still cannot ask.
 
-The rest of this phase is a loop: play, find the interaction Forge
+Finding them one by one is a loop: play, find the interaction Forge
 wants that the adapter cannot represent, implement it, repeat. That
 loop is sound but blind — it finds walls one at a time and never
 says how many are left.

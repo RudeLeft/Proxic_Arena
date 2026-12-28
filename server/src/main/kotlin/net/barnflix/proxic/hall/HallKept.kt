@@ -7,7 +7,7 @@ import java.time.ZoneId
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicReference
 
-// Spec 0135's fallback, "kept with the Hall's cached generation".
+// What is worked out for the Hall is kept with the Hall's cached generation.
 //
 // Everything worked out from the finished games alone -- the one walk (the
 // tables, every badge and record), the Belt, the badge wall, the records and

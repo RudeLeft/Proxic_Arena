@@ -19,7 +19,7 @@ import kotlin.test.assertTrue
 
 /**
  * arena-admin with the database down said so in a Java stack trace,
- * after the pool's ten-second wait (2026-11-04). It says one line now.
+ * after the pool's ten-second wait. It says one line now.
  * No Docker: a data source that cannot connect is the whole situation.
  */
 class AdminToolDatabaseDownTest {

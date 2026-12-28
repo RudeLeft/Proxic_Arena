@@ -11,8 +11,8 @@ The hidden checks read traces, so this writes a trace folder again, per
 seat's stream, the way the server's rule makes it (`scripts/traces/measure-wire.py`
 `trim`, the Python mirror of BoardHistory.kt; the spectator's stream too):
 
-  (default)   each board AS SENT: what is on the wire to that page (since
-              P11-D4 mostly MATCH_DELTA frames)
+  (default)   each board AS SENT: what is on the wire to that page (mostly
+              MATCH_DELTA frames)
   --rebuilt   each board as the PAGE REBUILDS it from what was sent
               (`rebuild`, history.ts withHistory); every rebuilt board must
               equal the worker's, or this exits 1 naming the first that
@@ -23,12 +23,12 @@ Every hidden check then reads a --rebuilt folder exactly as it reads the Lab's:
     python -I scripts/traces/as-sent-traces.py "$traces" "$out" --rebuilt
     python -I scripts/traces/check-hidden-hands.py "$out"/*.jsonl      (and the rest)
 
-Other lines (questions, answers) are copied unchanged. P11-D4 (deltas)
-added its step here: `sent_board` makes the MATCH_DELTA from the board that
+Other lines (questions, answers) are copied unchanged. Deltas
+have their step here: `sent_board` makes the MATCH_DELTA from the board that
 seat's connection was last sent (`measure-wire.py` `Stream`, the mirror of
 BoardStream.kt), `page_board` applies it (`PageModel`, the page's delta.ts
 and history.ts). As sent, a delta is written as a MATCH_DELTA frame (with its
-seat); the hidden checks read MATCH_SNAPSHOT boards, so P11-R4's gate runs
+seat); the hidden checks read MATCH_SNAPSHOT boards, so the Lab gate runs
 them over the rebuilt traces `scripts/traces/check-deltas.py` writes (CI).
 
 Exit 0 when written (and, with --rebuilt, every board rebuilt equal), 1 when
@@ -47,7 +47,7 @@ _spec.loader.exec_module(mw)
 
 def sent_board(state, stream):
     """What the server sends a page for `state` on `stream` (a MATCH_DELTA from the
-    board this connection was last sent, or the board, P11-D3's history trimmed): (type, body)."""
+    board this connection was last sent, or the board, its history trimmed): (type, body)."""
     kind, body, _ = stream.step(state)
     return kind, body
 

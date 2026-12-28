@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-// Spec 0273 -- the search's background worker: it downloads the search file
+// The search's background worker: it downloads the search file
 // (GET /api/cards/search names the current one; the browser keeps it until
 // the next card list update), builds the index, and answers every search,
 // count and suggestion off the page's thread. A search that a newer one

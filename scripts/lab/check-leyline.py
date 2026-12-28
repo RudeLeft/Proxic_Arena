@@ -1,12 +1,10 @@
 """Leyline of the Void: begin the game with it on the battlefield.
 
-PHASE_06 §6.68, acceptance P6-AC (the Leyline-style half).
-
     python -I scripts/lab/check-leyline.py <worker.jar> <res-root> [trace.jsonl]
 
 "If Leyline of the Void is in your opening hand, you may begin the
-game with it on the battlefield." §6.68 asks that a legal opening-hand
-action be represented WITHOUT pretending the card was cast. Checked
+game with it on the battlefield." That legal opening-hand
+action must be represented WITHOUT pretending the card was cast. Checked
 off the protocol:
 
   the offer    before the first turn, each player is asked which of
@@ -23,10 +21,10 @@ off the protocol:
                exiled instead of reaching the graveyard (Forge's
                replacement, observed: hand down, graveyard still 0)
 
-  the same    Phase 9 Amendment 20: with two Leylines out, both would
+  the same    with two Leylines out, both would
                exile the discard -- word for word the same effect, so
                the order can't matter: nobody is asked which applies
-               first, and (17) nobody is TOLD either: no grey
+               first, and nobody is TOLD either: no grey
                "they do the same thing here" notice; instead both
                seats' boards carry a `pulse` naming seat 1's two
                Leylines (the page pulses them gold as the card moves)
@@ -254,10 +252,10 @@ if len(found["chosen"]) >= 2:
     if found["same_asked"]:
         problems.append(f"two identical Leylines: nobody should be asked which applies first: {found['same_asked']}")
     if found["same_told"]:
-        problems.append(f"spec 0083: no grey notice for identical Leylines: {found['same_told']}")
+        problems.append(f"no grey notice for identical Leylines: {found['same_told']}")
     for who in (1, 2):
         if not any(sorted(p.get("cards", [])) == sorted(found["chosen"]) for p in found["pulses"][who]):
-            problems.append(f"spec 0083: seat {who} should be sent a pulse naming both Leylines "
+            problems.append(f"seat {who} should be sent a pulse naming both Leylines "
                             f"{found['chosen']}: {found['pulses'][who]}")
 verdict(found, problems, "chosen from the opening hand, begun on the battlefield uncast, and Forge's replacement "
       "applies even before anyone has acted (patch 0001)")

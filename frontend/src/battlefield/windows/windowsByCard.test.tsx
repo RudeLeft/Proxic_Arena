@@ -405,13 +405,12 @@ describe("a card's play is the main choice; discarding it is marked", () => {
   });
 });
 
-// --- item 6: windows by the card asking ----------------------------------------------------
-// Spec 0173 (the owner's choice) replaced item 6's rule ("else by the stack"): the
-// window now always points at its card, by pointing.ts; these keep item 6's
-// intent (above a hand card, beside a battlefield card, never over a card to
-// click) under the new rule.
+// --- windows by the card asking -------------------------------------------------------------
+// The owner's choice: the
+// window always points at its card, by pointing.ts: above a hand card,
+// beside a battlefield card, never over a card to click.
 
-describe("windows sit by the card asking (F-0057-F, as amended by spec 0173)", () => {
+describe("windows sit by the card asking", () => {
   const g2 = {
     ...geometry,
     play: { x: 0, y: 0, w: 1700, h: 1080 },
@@ -497,11 +496,10 @@ describe("windows sit by the card asking (F-0057-F, as amended by spec 0173)", (
 
 // --- item 1: the card being cast ----------------------------------------------------------
 
-// Spec 0068 supersedes item 1's "does not move aside" and "stays where it
-// was between questions": the card never moves from its one place, so there
+// The card never moves from its one place, so there
 // is no spot to keep. Its flight back starts there. That place
-// is the stack's next slot (castingStackBox), no longer the middle.
-describe("the card being cast (F-0057-B, as specs 0068 and 0110)", () => {
+// is the stack's next slot (castingStackBox), not the middle.
+describe("the card being cast", () => {
   it("flies back from its place at the stack's next slot, where it always is", () => {
     const g = layoutGeometry({ width: 1920, height: 1080 });
     const middle = castingStackBox(g, 0);

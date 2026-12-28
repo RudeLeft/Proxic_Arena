@@ -119,7 +119,7 @@ export function playLandings(
     if (item.id === flyingOnto && item.ids.length === 1) continue;
     const element = elements.current.get(item.id);
     if (!element || typeof element.animate !== "function") continue;
-    // A-14: the other player's new card back, taking over a card going there.
+    // The other player's new card back, taking over a card going there.
     const flight = flights.get(item.id);
     if (flight) {
       glide(
@@ -203,7 +203,7 @@ export function playLandings(
     // A permanent spell that enters as a copy (Clone):
     // it glides to its place as it was on the stack; a see-through copy
     // of what it copied lifts off that creature and glides onto it; then
-    // it lifts, flips (A-09) and settles as the copied face, and the gold
+    // it lifts, flips and settles as the copied face, and the gold
     // copy mark grows in. Nothing to point at (the original out of
     // sight): it lands, then flips.
     const copied = byId.get(item.id);
@@ -312,7 +312,7 @@ export function playLandings(
     // pile it left, the hand), or else from its zone in the rail.
     const was = before.at.get(item.id);
     const fromStack = was ? undefined : before.stack.find((e) => e.s.card === item.id);
-    // A-17: off its tab (Equipment left behind by a host that went).
+    // Off its tab (Equipment left behind by a host that went).
     const offTab = before.tabs.get(item.id);
     // Glide, from wherever it was drawn.
     const fromBox = offTab
@@ -323,7 +323,7 @@ export function playLandings(
           ? fromStack.box
           : boxAt(where[arrivals?.get(item.id) ?? "stack"], g);
     const fromOrigin = was && !offTab ? was.origin : item.origin;
-    // A-14: back to a hand it can be seen in, from the table (out of a
+    // Back to a hand it can be seen in, from the table (out of a
     // pile) or the stack (a spell returned): it lifts and glides there.
     const back = returns?.get(item.id);
     if (back?.zone === "hand" && (was || fromStack) && !offTab) {

@@ -8,7 +8,7 @@ import java.io.OutputStreamWriter
 import java.io.Writer
 import java.util.zip.GZIPOutputStream
 
-// (Phase 13 P13-04) the Deck Builder's search file.
+// The Deck Builder's search file.
 //
 // The page searches in the player's browser (the owner's choice): it downloads
 // this file once per card list update, builds the Windows Deck Builder's

@@ -91,10 +91,10 @@
   }
 }
 
-/* (owner 2026-11-16, A) the reading card: the whole printed
+/* The owner's choice: the reading card: the whole printed
    card of the hand card pointed at, 2.6x, clear of the fan. Never pointed
-   at: the pointer stays on the hand card under it. Spec 0170 (Standard 1,
-   item 6): a click on it is a click on its own hand card (Board.tsx
+   at: the pointer stays on the hand card under it. A click on it is a click
+   on its own hand card (Board.tsx
    ReadingCardView), never on a card it covers. Its marks are the hand
    card's, sized off its own height (--card-h). */
 .bf-read {
@@ -146,8 +146,8 @@
 }
 /* The owner's choice: the enlarged card with no picture
    shows its whole name and type: a bar too narrow wraps to a second line at
-   the usual size, growing over the face (as spec 0266 item 12's window
-   picture). The table's small face keeps its one line. */
+   the usual size, growing over the face (as a window's card picture does).
+   The table's small face keeps its one line. */
 .bf-read-face > .bf-bar {
   z-index: var(--inside-low);
   height: auto;

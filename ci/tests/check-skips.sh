@@ -8,7 +8,7 @@
 # says which and why). CI passes none.
 #
 # JUnit records a skip as a pass-shaped result, so a suite that
-# assumes its way out of running reports green. Phase 1 shipped two
+# assumes its way out of running reports green. This project once shipped two
 # tests that silently never ran -- this is that failure wearing CI
 # clothes, where nobody is watching the console.
 #

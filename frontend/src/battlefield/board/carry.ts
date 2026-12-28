@@ -1,15 +1,14 @@
-// Fixed while building spec 0102 (coordinator 2026-11-18, from 0101's CI run
-// 44363909395): the other player's spell is held on the table
-// THEIR_SPELL_HOLD_MS (GameScreen; owner 2026-10-22), and after it the page
-// draws only the newest board. A board
-// that arrived meanwhile and was never drawn took its one-time moments with
-// it: Murder resolved on Wingshield Agent, the caster moved straight on to
-// combat inside the hold, and the "a shield counter saved it" board was never
-// drawn -- the defender's page played no silver shield.
+// The other player's spell is held on the table THEIR_SPELL_HOLD_MS
+// (GameScreen; the owner's choice), and after it the page draws only the
+// newest board. A board that arrived meanwhile and was never drawn would
+// take its one-time moments with it: Murder resolves on Wingshield Agent,
+// the caster moves straight on to combat inside the hold, the "a shield
+// counter saved it" board is never drawn, and the defender's page plays no
+// silver shield.
 //
 // Departures were already carried across such a gap (fromSnapshot infers
 // them from the board drawn before). The one-time moments a single board
-// carries are now carried too, onto the board that IS drawn, for the cards
+// carries are carried too, onto the board that IS drawn, for the cards
 // still there: survivors (a shield counter, indestructible, a regeneration
 // shield, an umbra), phase changes, flickers, and the round's damage wave and
 // life changes when the board drawn has none of its own. Each skipped board

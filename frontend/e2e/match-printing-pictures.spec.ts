@@ -1,13 +1,13 @@
-// Each printing of a card wears its own picture -- spec 0053, .
+// Each printing of a card wears its own picture.
 //
 // The deck is sixty Mountains in four printings (Duel Decks: Elves vs.
 // Goblins 59, 60, 61, 62, fifteen of each), and its package carries the
 // name's picture plus a picture of its own for each other printing, each a
-// different colour. Before spec 0053 every Mountain wore the name's picture;
-// now each wears its printing's, so the two players' opening hands show more
-// than one picture between them (one hand of seven all one printing: about 1
-// in 15,000; both hands the same one: about 1 in a billion). A Mountain
-// played shows the opponent the same picture its owner sees.
+// different colour. Each Mountain wears its printing's, so the two players'
+// opening hands show more than one picture between them (one hand of seven all
+// one printing: about 1 in 15,000; both hands the same one: about 1 in a
+// billion). A Mountain played shows the opponent the same picture its owner
+// sees.
 //
 // The deck is protocol/fixtures/printings-deck. CI builds it; locally:
 //

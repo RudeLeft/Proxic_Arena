@@ -1,9 +1,9 @@
-# The deck of the last 24 cards (Gate 9)
+# The deck of 24 cards that fit no other group
 
 The deck both seats bring to `frontend/e2e/match-groups.spec.ts` for the recipes marked
 `"fixture": "groups-4b"` in `scripts/card-groups/recipes/groups-1.json`,
 `groups-4.json` and `groups-5.json`: the
-behaviour groups made from the 24 cards the register had as unknown (Phase 12 Decision 8). The
+behaviour groups made for 24 cards that fit no other group of the card register. The
 same cards are played without a browser by `scripts/lab/check-worked-cards.py`.
 
 ```text

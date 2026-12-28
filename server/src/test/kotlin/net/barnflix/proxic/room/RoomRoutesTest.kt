@@ -94,10 +94,10 @@ class RoomRoutesTest {
     /**
      * A signed-in caller: the session AND the CSRF pair.
      *
-     * Both, because §3.51 requires the double submit on every
-     * mutating request and /api/rooms is behind the same gate as
-     * /api/decks (C4). A test that carried only the session would
-     * prove the routes work for a client that cannot exist.
+     * Both, because the double submit is required on every mutating request
+     * and /api/rooms is behind the same gate as /api/decks. A test that
+     * carried only the session would prove the routes work for a client
+     * that cannot exist.
      */
     private data class Creds(
         val session: String,
@@ -146,7 +146,7 @@ class RoomRoutesTest {
     // --- the gate ---------------------------------------------------------
 
     /**
-     * Carry-forward C4 — the same intercept as /api/decks.
+     * The same intercept as /api/decks.
      *
      * Written first because every other test here would still pass
      * if the gate were missing, and an unauthenticated room endpoint
@@ -260,7 +260,7 @@ class RoomRoutesTest {
     // --- privacy ------------------------------------------------------------
 
     /**
-     * §5.138, and §4.65's lesson carried forward as C2.
+     * A non-member learns nothing about a room.
      *
      * The important half is the SECOND assertion: a real room and an
      * invented one must be indistinguishable to someone outside, or
@@ -294,27 +294,21 @@ class RoomRoutesTest {
                 real.bodyAsText().withoutRequestId(),
             )
 
-            // C2 — and it is the GENERIC shape, not ROOM_NOT_FOUND.
-            // The §1.44 handler rewrites every 404, so a member's
-            // room and a path that was never a route are the same
-            // answer. Asserted rather than assumed: a later change
-            // that let ROOM_NOT_FOUND through would weaken the
-            // privacy rule without failing anything else.
+            // It is the GENERIC shape, not ROOM_NOT_FOUND. The StatusPages
+            // handler rewrites every 404, so a member's room and a path
+            // that was never a route are the same answer. Asserted rather
+            // than assumed: a later change that let ROOM_NOT_FOUND through
+            // would weaken the privacy rule without failing anything else.
             assertEquals("NOT_FOUND", real.errorCode())
         }
 
     /**
      * The snapshot is PER VIEWER.
      *
-     * The first version of this sent one payload to everybody,
-     * carrying every member's deck id and deck name. §5.47 says
-     * another participant does not need an opponent's deck display
-     * name, and §5.140 forbids precisely that shape. A deck name is
-     * the title of a private object in somebody's Deck Depot.
-     *
-     * Found by the §5.228 checklist audit — and an end-to-end test
-     * I had written was asserting the leak as though it were the
-     * feature.
+     * One payload sent to everybody, carrying every member's deck id and
+     * deck name, must never come back: another participant does not need an
+     * opponent's deck display name. A deck name is the title of a private
+     * object in somebody's Deck Depot.
      */
     @Test
     fun `a member sees their own deck by name and nobody else's`() =
@@ -351,8 +345,8 @@ class RoomRoutesTest {
             assertTrue("Pat's secret brew" !in raw, "the host was shown a deck name: $raw")
             assertTrue("$deckId" !in raw, "the host was shown a deck id: $raw")
 
-            // ...but they can still see that the seat is decided,
-            // which is what §5.46 says setup needs.
+            // ...but they can still see that the seat is decided, which is
+            // all that setup needs.
             val theirs =
                 hostResponse
                     .room()["members"]!!
@@ -438,10 +432,10 @@ class RoomRoutesTest {
     /**
      * Identity is never a client claim.
      *
-     * The endpoint has no field for whose deck this is, which is
-     * how §5.44 is enforced. This proves the stronger thing: adding
-     * one does not work either. A body naming another user is
-     * ignored, and the action lands on the caller.
+     * The endpoint has no field for whose deck this is, so nobody can
+     * choose for another player. This proves the stronger thing: adding one
+     * does not work either. A body naming another user is ignored, and the
+     * action lands on the caller.
      */
     @Test
     fun `a body claiming another user is ignored`() =
@@ -602,7 +596,7 @@ class RoomRoutesTest {
             assertEquals("ROOM_REVISION_STALE", response.errorCode())
         }
 
-    /** Omitting the revision is allowed (§5.136 says MAY include). */
+    /** Omitting the revision is allowed. */
     @Test
     fun `a request without a revision is not refused`() =
         testApplication {
@@ -657,11 +651,11 @@ class RoomRoutesTest {
     /**
      * The privacy rule that only exists at the route.
      *
-     * The host is told WHICH seats need attention and nothing
-     * about why. The why goes to the player it is about, over
-     * their own socket. A host who could read it would be reading
-     * something about a deck shared with that player, not with the
-     * table — which is the Phase 4 rule this phase must not undo.
+     * The host is told WHICH seats need attention and nothing about why.
+     * The why goes to the player it is about, over their own socket. A host
+     * who could read it would be reading something about a deck shared with
+     * that player, not with the table — and a deck is private unless it is
+     * shared.
      */
     @Test
     fun `the host is told which seats need attention, never why`() =
@@ -721,7 +715,7 @@ class RoomRoutesTest {
             assertEquals(HttpStatusCode.Forbidden, response.status)
         }
 
-    /** §5.138's rule again: a non-member learns nothing. */
+    /** A non-member learns nothing. */
     @Test
     fun `a non-member cannot read the match setup`() =
         testApplication {
@@ -802,7 +796,7 @@ class RoomRoutesTest {
 
     // --- helpers ---------------------------------------------------------------
 
-    /** A deck this user owns, without running Phase 2's importer. */
+    /** A deck this user owns, without running the importer. */
     private fun insertDeck(
         ownerId: UUID,
         name: String,

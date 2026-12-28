@@ -1,5 +1,5 @@
-// PHASE_09 group 3 (W-07..W-10): the answers a card tray gives for the
-// game's one-card-at-a-time questions, and which tray a question is.
+// The answers a card tray gives for the game's one-card-at-a-time questions,
+// and which tray a question is.
 
 import { describe, expect, it } from "vitest";
 import type { Snapshot, SnapshotCard } from "../../match/board";
@@ -242,7 +242,7 @@ describe("a search as one picture per card", () => {
         "Demonic Tutor",
       ),
     ).toBe("Select a card from your library.");
-    // 2026-12-07 -- a library search as the worker words it now (its own
+    // A library search as the worker words it now (its own
     // "You are looking at", never Forge's "Evolving Wilds: Looking at cards
     // in"): the effect's words, whole (scripts/lab/check-search-words.py).
     expect(
@@ -269,7 +269,7 @@ describe("a search as one picture per card", () => {
   });
 });
 
-describe("combat damage among blockers (owner 2026-11-01, item 5)", () => {
+describe("combat damage among blockers (item 5)", () => {
   const two = [
     { card: "card:1", lethal: 2 },
     { card: "card:2", lethal: 4 },
@@ -307,7 +307,7 @@ describe("combat damage among blockers (owner 2026-11-01, item 5)", () => {
   });
 });
 
-// W-11: a split "divided as you choose", in one tray.
+// A split "divided as you choose", in one tray.
 describe("the split", () => {
   const thunder = {
     total: 5,

@@ -1,7 +1,6 @@
 # The stack hand-off test deck
 
-A legal 64-card Open Format deck for spec 0174's real-click game
-(F-0174-F).
+A legal 64-card Open Format deck for a real-click game.
 
 ```text
 Stack Hand-off Test Deck.txt  24 Mountain, 24 Island
@@ -11,7 +10,7 @@ Stack Hand-off Test Deck.txt  24 Mountain, 24 Island
                               4 Raging Goblin: the guest's creature both spells aim at
 ```
 
-Both seats bring it; spec 0098's test deal gives each seat its cards,
+Both seats bring it; the test deal gives each seat its cards,
 whoever goes first. Used by `frontend/e2e/match-stack-hand-off.spec.ts`,
 `match-cast-moves.spec.ts`, `match-mana-take-back.spec.ts`,
 `match-mode-cancel.spec.ts` and `match-stack-read.spec.ts`.

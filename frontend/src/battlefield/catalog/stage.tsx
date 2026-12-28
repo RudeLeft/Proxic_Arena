@@ -49,10 +49,10 @@ export interface Ctx {
   /** The viewer's seat for a drawn table: 1, or 2 when "theirs" is on. */
   viewer: number;
   /**
-   * Spec 0264 item 5g (B-02) -- the game screen's zoom at this size
-   * (uiScale.ts): every stage is laid out for a screen 1080 tall and drawn at
-   * this zoom, as `.gs-screen` is, so a window is 760 px wide at 3840 as in the
-   * game. `w`, `h`, `g` and `cardH` are in those 1080-tall units.
+   * The game screen's zoom at this size (uiScale.ts): every stage is laid out
+   * for a screen 1080 tall and drawn at this zoom, as `.gs-screen` is, so a
+   * window is 760 px wide at 3840 as in the game. `w`, `h`, `g` and `cardH` are
+   * in those 1080-tall units.
    */
   zoom: number;
 }

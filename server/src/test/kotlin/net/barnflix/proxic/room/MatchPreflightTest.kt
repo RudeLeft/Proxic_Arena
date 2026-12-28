@@ -26,15 +26,13 @@ import kotlin.test.assertTrue
 /**
  * Pre-match deck validation.
  *
- * Proxic's half of the preflight, which is the half that can be
- * tested without a Forge worker: the amended §2.45 makes Open
- * Format's bounds Proxic's policy rather than Magic's rules,
- * precisely because Forge cannot express them.
+ * Proxic's half of the preflight, which is the half that can be tested
+ * without a Forge worker: Open Format's bounds are Proxic's policy rather
+ * than Magic's rules, precisely because Forge cannot express them.
  *
- * Forge's half — BUILD_DECK — is PHASE_02's, tested there against a
- * real worker. What IS tested here is the boundary between them:
- * which check runs first, and what happens when Forge cannot be
- * reached at all.
+ * Forge's half — BUILD_DECK — is tested with the worker's own tests. What
+ * IS tested here is the boundary between them: which check runs first, and
+ * what happens when Forge cannot be reached at all.
  */
 class MatchPreflightTest {
     private var container: FreshDatabase? = null
@@ -85,9 +83,9 @@ class MatchPreflightTest {
     /**
      * Open Format's deck size, re-checked HERE.
      *
-     * "At import and again at match setup" is the amended §2.45's
-     * wording, and this is the second place. A deck stored before a
-     * rule changed is not evidence that it still passes.
+     * Open Format is enforced at import and again at match setup, and this
+     * is the second place. A deck stored before a rule changed is not
+     * evidence that it still passes.
      */
     @Test
     fun `an oversized deck is invalid for the preset`() {
@@ -195,7 +193,7 @@ class MatchPreflightTest {
     }
 
     @Test
-    fun `0126 a check with no answer is asked once more, and the second answer starts the game`() {
+    fun `a check with no answer is asked once more, and the second answer starts the game`() {
         val (check, starts, log) = checkWith("exit,built")
         assertEquals(DeckVerdict.VALID, check.verdict, check.detail)
         assertEquals(2, starts)
@@ -204,7 +202,7 @@ class MatchPreflightTest {
     }
 
     @Test
-    fun `0126 no answer twice shows today's message`() {
+    fun `no answer twice shows today's message`() {
         val (check, starts, log) = checkWith("exit,exit")
         assertEquals(DeckVerdict.FORGE_RESOLUTION_ERROR, check.verdict, check.detail)
         assertEquals("The deck could not be checked right now. Try again in a moment.", check.detail)
@@ -213,7 +211,7 @@ class MatchPreflightTest {
     }
 
     @Test
-    fun `0126 a real refusal is not asked again`() {
+    fun `a real refusal is not asked again`() {
         val (check, starts, log) = checkWith("refuse,built")
         // The card is marked in Deck Depot, not named here.
         assertEquals(DeckVerdict.NOT_PLAYABLE_YET, check.verdict, check.detail)
@@ -223,7 +221,7 @@ class MatchPreflightTest {
     }
 
     @Test
-    fun `0126 an answer the first time starts one checker only`() {
+    fun `an answer the first time starts one checker only`() {
         val (check, starts, _) = checkWith("built,built")
         assertEquals(DeckVerdict.VALID, check.verdict, check.detail)
         assertEquals(1, starts)
@@ -257,7 +255,7 @@ class MatchPreflightTest {
 
     /** One sentence per problem, joined with a space, counts in words. */
     @Test
-    fun `W2-105 and W2-106 each problem is its own sentence`() {
+    fun `each problem is its own sentence`() {
         val check = preflight().validate(deckWith(47 to "Mountain", 5 to "Lightning Bolt"))
         assertEquals(DeckVerdict.INVALID_FOR_PRESET, check.verdict, check.detail)
         assertEquals(
@@ -280,13 +278,13 @@ class MatchPreflightTest {
         }
 
     /**
-     * (W2-107 since Decision 125) a deck with
-     * two cards the rules engine does not know gets the one sentence, naming no
-     * card, and exactly those two lines are marked for Deck Depot; once the deck
-     * builds, the next check clears the marks. A playable deck is never marked.
+     * A deck with two cards the rules engine does not know gets the one
+     * sentence, naming no card, and exactly those two lines are marked for Deck
+     * Depot; once the deck builds, the next check clears the marks. A playable
+     * deck is never marked.
      */
     @Test
-    fun `0259 cards that can't be played yet are marked, not named`() {
+    fun `cards that can't be played yet are marked, not named`() {
         val workerJar = java.io.File("../forge-worker/target/forge-worker-0.1.0.jar")
         val resRoot = java.io.File("../spikes/forge-phase0a/forge-upstream/forge-gui/res")
         assumeTrue(workerJar.isFile, "SKIPPED: build the worker first")
@@ -323,12 +321,11 @@ class MatchPreflightTest {
     }
 
     /**
-     * The owner's choice (the room's half): a deck with
-     * a card that uses stickers plays (spec 0129's refusal undone); a refused
-     * card beside it refuses the deck (spec 0259's sentence).
+     * The owner's choice: a deck with a card that uses stickers plays; a
+     * refused card beside it refuses the deck, in the one sentence.
      */
     @Test
-    fun `0218 a card that uses stickers is not refused`() {
+    fun `a card that uses stickers is not refused`() {
         val workerJar = java.io.File("../forge-worker/target/forge-worker-0.1.0.jar")
         val resRoot = java.io.File("../spikes/forge-phase0a/forge-upstream/forge-gui/res")
         assumeTrue(workerJar.isFile, "SKIPPED: build the worker first")

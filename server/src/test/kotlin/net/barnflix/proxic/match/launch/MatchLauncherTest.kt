@@ -49,16 +49,14 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * Claiming a setup §6.9–§6.19, acceptance P6-A, P6-B,
- * P6-C.
+ * Claiming a setup.
  *
- * The one that matters is P6-B. §6.9 says a race between duplicate
- * launch requests must not start two Forge runtimes, and a test
- * that calls launch twice in sequence proves nothing about that:
- * it proves the second call sees the first call's result, which it
- * would even with a check-then-update. These launch concurrently
- * from a barrier, so both are inside the window the claim exists to
- * close.
+ * The one that matters is the race: duplicate launch requests must not
+ * start two Forge runtimes, and a test that calls launch twice in sequence
+ * proves nothing about that: it proves the second call sees the first
+ * call's result, which it would even with a check-then-update. These launch
+ * concurrently from a barrier, so both are inside the window the claim
+ * exists to close.
  */
 class MatchLauncherTest {
     private var container: FreshDatabase? = null
@@ -154,7 +152,7 @@ class MatchLauncherTest {
             }
         }
 
-    /** A room prepared through the real Phase 5 path, ready to launch. */
+    /** A room prepared through the real services, ready to launch. */
     private fun preparedRoom(): Pair<Room, UUID> {
         val rooms = RoomService(source(), DeckAuthorization(source()))
         val host = userId("RudeLeft")
@@ -203,13 +201,10 @@ class MatchLauncherTest {
     // --- how a game ends ---------------------------
 
     /**
-     * §6.151's sequence, and D4's amendment to it.
-     *
-     * The locked §6.151 says the source room is CLOSED; the owner
-     * decision recorded in the same document supersedes that and
-     * returns it to OPEN, both players still seated with their
-     * decks and readiness reset. Two people who have just
-     * finished a game are the likeliest to want another.
+     * What a finished game does to its room (the owner's choice): the room
+     * goes back to OPEN, not CLOSED, both players still seated with their
+     * decks and readiness reset. Two people who have just finished a game
+     * are the likeliest to want another.
      */
     @Test
     fun `a finished game records Forge's result and gives the room back`() {
@@ -227,9 +222,8 @@ class MatchLauncherTest {
 
         val (status, summary, failure) = matchRow(launched.match.matchId)
         assertEquals("ENDED", status)
-        // By SEAT. A display name is not an identity: an
-        // administrator can change it, and until
-        // spec 0154 two players could share one.
+        // By SEAT. A display name is not an identity: an administrator can
+        // change it, so the seat is what names the winner.
         assertEquals("winner:seat 2 on turn 11", summary)
         assertEquals(null, failure)
 
@@ -335,11 +329,10 @@ class MatchLauncherTest {
         )
 
     /**
-     * THE ESCAPE HATCH. A match that has stopped responding
-     * leaves its room locked IN_MATCH, and §6.152 means no lobby
-     * action can end it -- so until this existed the players
-     * could not leave, close or prepare again until the 24-hour
-     * sweep. That trapped the owner twice in testing.
+     * THE ESCAPE HATCH. A match that has stopped responding leaves its room
+     * locked IN_MATCH, and no lobby action can end it -- so without this
+     * the players could not leave, close or prepare again until the 24-hour
+     * sweep.
      */
     @Test
     fun `abandoning a match frees the room`() {
@@ -418,10 +411,8 @@ class MatchLauncherTest {
      * leave. From the players' side it was indistinguishable from
      * a slow opponent.
      *
-     * §6.157 allows two answers and demands the honest one. A
-     * worker is a CHILD PROCESS of the server, so it dies with
-     * it and there is nothing to reattach to: the match becomes
-     * FAILED_RUNTIME.
+     * A worker is a CHILD PROCESS of the server, so it dies with it and
+     * there is nothing to reattach to: the match becomes FAILED_RUNTIME.
      */
     @Test
     fun `a restart ends the matches it finds and gives their rooms back`() {
@@ -490,7 +481,7 @@ class MatchLauncherTest {
         assertEquals(null, failure)
     }
 
-    // --- P6-A ---------------------------------------------------------------
+    // --- one setup, one match ------------------------------------------------
 
     /** One match record, with the seats as prepared. */
     @Test
@@ -575,9 +566,9 @@ class MatchLauncherTest {
         // The room is usable again...
         val after = rooms.find(room.roomId)!!
         assertEquals(RoomStatus.OPEN, after.status)
-        // ...and nobody is still ticked, because the decks were
-        // released with the setup and a ready seat without a deck
-        // is the state §5's CHECK constraint forbids.
+        // ...and nobody is still ticked, because the decks were released
+        // with the setup and a ready seat without a deck is the state the
+        // database's CHECK constraint forbids.
         assertTrue(after.members.none { it.ready }, "somebody was left ready")
 
         // And BOTH halves were announced, because a room that is
@@ -598,13 +589,11 @@ class MatchLauncherTest {
      * a moment later, and then refuses to exit on its own -- so if
      * its process is gone afterwards, the server ended it. Checked:
      *
-     *   match ENDED, result persisted, room back to OPEN with
-     *   readiness cleared (the owner's D4 amendment to "room
-     *   closes"), the runtime no longer holding it, the worker
-     *   process gone, and nothing per-match left on disk but the
-     *   worker log §6.155 keeps and the game record
-     *   -- the runtime creates no other per-match files, and
-     *   this holds it to that.
+     * match ENDED, result persisted, room back to OPEN with readiness
+     * cleared (the owner's choice), the runtime no longer holding it, the
+     * worker process gone, and nothing per-match left on disk but the
+     * worker log and the game record, both kept -- the runtime creates no
+     * other per-match files, and this holds it to that.
      *
      * The pause before the result is the impostor's, not the
      * server's: a real game cannot end before its first priority
@@ -769,10 +758,9 @@ class MatchLauncherTest {
      * host prepare and launch a SECOND match with the same two
      * players. Two Forge JVMs, two games, the first orphaned.
      *
-     * §6.152 is the rule that settles the whole group: a browser
-     * action is not a concession. Ending a game is Forge's
-     * business or an operational termination --
-     * never a lobby button.
+     * One rule settles the whole group: a browser action is not a
+     * concession. Ending a game is Forge's business or an operational
+     * termination -- never a lobby button.
      *
      * Every assertion here fails against the unguarded code.
      */
@@ -807,9 +795,8 @@ class MatchLauncherTest {
      * Two concurrent launches, one match.
      *
      * A barrier so both threads are inside the window at once. The
-     * sequential version of this test passes against a
-     * check-then-update implementation, which is exactly the
-     * implementation §6.9 forbids.
+     * sequential version of this test passes against a check-then-update
+     * implementation, which is exactly the implementation that must not be.
      */
     @Test
     fun `two concurrent launches create exactly one match`() {
@@ -832,7 +819,7 @@ class MatchLauncherTest {
 
         assertEquals(1, launched.size, "expected exactly one winner, got: $results")
         assertEquals(1, refused.size)
-        // §6.9's own words: the loser must not get a second runtime.
+        // The loser must not get a second runtime.
         assertEquals(1, matchCount(), "a second match record was created")
         // The loser is a participant, not a stranger: they are told
         // the match started, not that nothing exists.
@@ -850,7 +837,7 @@ class MatchLauncherTest {
         assertEquals(1, matchCount())
     }
 
-    // --- P6-C ----------------------------------------------------------------
+    // --- checked again at launch ----------------------------------------------------------------
 
     /**
      * A share revoked between preparation and launch.
@@ -892,7 +879,7 @@ class MatchLauncherTest {
         assertEquals(0, matchCount())
     }
 
-    // --- §6.11 authority -------------------------------------------------------
+    // --- who may start it -------------------------------------------------------
 
     /** A participant who is not the host cannot start it. */
     @Test
@@ -911,7 +898,7 @@ class MatchLauncherTest {
         assertEquals(LaunchError.SetupNotFound, assertIs<LaunchResult.Refused>(result).error)
     }
 
-    /** §6.185, and the Phase 5 fix it depends on: a deck that was
+    /** A deck that was
      *  played with is still the owner's to delete. */
     @Test
     fun `a deck can be deleted after the match that used it`() {
@@ -919,7 +906,7 @@ class MatchLauncherTest {
         assertIs<LaunchResult.Launched>(launcher().launch(setupId, room.hostUserId))
         val deckId = room.members.first().selectedDeckId!!
 
-        // The room's own reference goes first; that is Phase 5's.
+        // The room's own reference goes first.
         source().connection.use { connection ->
             connection
                 .prepareStatement(

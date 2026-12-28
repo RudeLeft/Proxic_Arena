@@ -4,7 +4,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import java.util.zip.ZipFile
 
-// Card pictures as WebP only, step 2 (owner 2026-12-07, by
+// Card pictures as WebP only, step 2 (by
 // prompt: "Message A"; "Refuse, same message" for Deck Builder 1.4.8's JPEG
 // art crops).
 //
@@ -27,7 +27,7 @@ internal object OldPictures {
         "This deck's pictures are in an older format that Proxic Arena no longer takes. " +
             "Update Proxic Deck Builder to 1.4.9 or later, then send the deck again."
 
-    /** The picture kinds Arena took before spec 0165. */
+    /** The picture kinds Arena no longer takes: only WebP is taken. */
     private val EXTENSIONS = listOf(".png", ".jpg", ".jpeg")
 
     /** The refusal when [zip] carries or names a PNG or JPEG card picture or art crop; null otherwise. */

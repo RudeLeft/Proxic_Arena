@@ -1,4 +1,4 @@
-"""Gate 9 Batch 4 (SA, RP, ST, CNT, DUR, GRANT) -- this batch's own recipe steps.
+"""Behaviour groups, batch 4's own recipe steps (SA, RP, ST, CNT, DUR, GRANT).
 
 Loaded by scripts/lab/lab_groups.py (load_steps(4)); each is fn(runner, game, frame, step) and
 returns an actionId / None to answer the question, or NOT_MINE to leave it to the
@@ -40,12 +40,12 @@ recipe's routine. The browser half has the same names in frontend/e2e/groups-ste
         Over at that turn when no board was ever in that phase (a skipped step).
     "board": true with "path" reads the board itself (e.g. combat.blocks, with "length").
     {"custom": "mustTarget", "name": "Standard Bearer"}
-        Spec 0206 -- a target question that offers that card alone (no other card, no player,
+        A target question that offers that card alone (no other card, no player,
         no spell): done there, the question handed on to the next step. Anything else offered:
         never done (the recipe fails); the page checks the same on the board (only that card
         lit, no life total).
     {"custom": "wrongClick", "name": "Grizzly Bears", "contains": "You must choose ..."}
-        Spec 0206 -- the target question's reason for that card holds the words (the note a
+        The target question's reason for that card holds the words (the note a
         wrong click shows); the page clicks the card for real, waits for the note and shoots it
         there ("wrong": the note fades before a "shoot" step's wait for a still page ends).
 """

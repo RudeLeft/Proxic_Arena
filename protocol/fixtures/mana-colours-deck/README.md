@@ -1,9 +1,9 @@
 # The mana colours test deck
 
-Spec 0092, F-0092-B (owner 2026-11-16): every land makes two colours
+Every land makes two colours
 (four gain lands and four guildgates, each with black, four copies each:
 Open Format's limit), so every spell is paid by tapping one for a colour -- the moment
-Forge announces "Bob picked {B}." to the other player, which used to open
+Forge announces "Bob picked {B}." to the other player, which must not open
 a report window on every tap.
 
 ```text

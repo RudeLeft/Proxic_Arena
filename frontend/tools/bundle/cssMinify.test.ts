@@ -1,9 +1,9 @@
-// Spec 0130 step 8a -- Vite 8 minifies the built CSS with Lightning CSS
+// Vite 8 minifies the built CSS with Lightning CSS
 // (Vite 7 used esbuild). Lightning CSS 1.33 turns an `animation` shorthand
 // that names no keyframes ("animation: 2.4s ease-in-out infinite", with
 // `animation-name` set by another rule) into "animation: none": the duration
 // and the repeat are lost and the look stands still. The waiting player's
-// plate glow stopped breathing that way (CI run 46900349424). Every style
+// plate glow stopped breathing that way. Every style
 // file is put through the same minifier here, and no animation may come out
 // as "none" that was not "none" going in.
 
@@ -34,7 +34,7 @@ const targets = {
 
 const nones = (css: string) => (css.match(/(?<![\w-])animation\s*:\s*none\s*[;}!]/g) ?? []).length;
 
-describe("spec 0130 step 8a: the CSS minifier keeps every animation", () => {
+describe("the CSS minifier keeps every animation", () => {
   const files = cssFiles(SRC);
 
   it("finds the style files", () => {

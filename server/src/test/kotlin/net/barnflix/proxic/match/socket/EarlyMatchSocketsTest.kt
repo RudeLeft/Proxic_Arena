@@ -462,7 +462,7 @@ class EarlyMatchSocketsTest {
         }
     }
 
-    // --- the game number in the log (owner 2026-12-06) -------------------------
+    // --- the game number in the log -------------------------
 
     /**
      * Lines logged while a game's socket handles a message, and as it
