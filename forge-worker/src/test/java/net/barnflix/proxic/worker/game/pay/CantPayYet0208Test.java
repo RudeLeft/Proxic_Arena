@@ -30,8 +30,8 @@ import org.junit.jupiter.api.Test;
 import net.barnflix.proxic.worker.ForgeRuntime;
 import net.barnflix.proxic.worker.game.report.ActionReports;
 import net.barnflix.proxic.worker.game.GameHost;
-import net.barnflix.proxic.worker.game.GeneratedControllerBase;
-import net.barnflix.proxic.worker.game.MatchController;
+import net.barnflix.proxic.worker.game.ask.GeneratedControllerBase;
+import net.barnflix.proxic.worker.game.ask.MatchController;
 
 import java.io.File;
 import java.nio.file.Files;

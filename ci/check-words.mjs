@@ -223,19 +223,19 @@ export const ALLOW = [
         'the worker\'s "Name · words" option label (spec 0113 W1-027, PLAYER_WORDS.md): the card and its option, two facts on one button, which the page splits (questionWords optionWords)',
     ],
     [
-        "forge-worker/src/main/java/net/barnflix/proxic/worker/game/MatchController.java",
+        "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ask/MatchController.java",
         "middle dot",
         /^·$/,
         'the worker\'s "Name · {cost} · words" option label (spec 0113 W1-027, PLAYER_WORDS.md), which the page splits (questionWords optionWords)',
     ],
     [
-        "forge-worker/src/main/java/net/barnflix/proxic/worker/game/MatchController.java",
+        "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ask/MatchController.java",
         "middle dot",
         /^Cast face down ·$/,
         'Decision 125\'s morph choice, "Cast face down · 3 mana", the owner\'s version (Canvas 57 12.11, spec 0258 item 20)',
     ],
     [
-        "forge-worker/src/main/java/net/barnflix/proxic/worker/game/WhyNot.java",
+        "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ask/WhyNot.java",
         "select",
         /^Select target$/,
         'Forge\'s own target prompt, matched to be read ("Select target creature"), never shown',

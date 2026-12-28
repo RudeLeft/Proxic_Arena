@@ -6,6 +6,8 @@ import forge.game.player.IGameEntitiesFactory;
 import forge.game.player.Player;
 import forge.game.player.PlayerController;
 
+import net.barnflix.proxic.worker.game.ask.MatchController;
+
 /**
  * One seat's identity to Forge — PHASE_06 §6.20, §6.35, §6.37.
  *

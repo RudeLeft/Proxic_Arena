@@ -2,7 +2,7 @@
 
     javap -cp <forge-game-X.jar> forge.game.player.PlayerController > spikes/forge-phase0a/gen/pc.txt
     python -I scripts/generate-controller-base.py spikes/forge-phase0a/gen/pc.txt \\
-        forge-worker/src/main/java/net/barnflix/proxic/worker/game/GeneratedControllerBase.java \\
+        forge-worker/src/main/java/net/barnflix/proxic/worker/game/ask/GeneratedControllerBase.java \\
         [spikes/forge-phase0a/gen/pc.json]
 
 Phase 0A generated GeneratedControllerBase from `javap` output (PHASE_0A

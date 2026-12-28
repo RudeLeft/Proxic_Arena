@@ -7,7 +7,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
 import net.barnflix.proxic.worker.game.GameHost;
-import net.barnflix.proxic.worker.game.MatchController;
+import net.barnflix.proxic.worker.game.ask.MatchController;
 import net.barnflix.proxic.worker.game.PriorityStops;
 import net.barnflix.proxic.worker.game.combat.CombatChoices;
 import net.barnflix.proxic.worker.game.pay.MatchCostDecision;

@@ -72,7 +72,7 @@ public final class PriorityStops {
      * itself, and the top of the stack is its OWN spell, ability or
      * trigger. Never for the opponent's: those are always asked plainly.
      */
-    boolean responseWindow(int seat, Player player, Game game, boolean controlled) {
+    public boolean responseWindow(int seat, Player player, Game game, boolean controlled) {
         if (!ruled.contains(seat) || controlled || game.getStack().isEmpty()) {
             return false;
         }
@@ -94,7 +94,7 @@ public final class PriorityStops {
      *                   only): asked even with nothing else to do, so the
      *                   player can see "Change split" before damage
      */
-    boolean shouldAsk(int seat, Player player, Game game, boolean controlled,
+    public boolean shouldAsk(int seat, Player player, Game game, boolean controlled,
                       Map<String, SpellAbility> options, Collection<String> unpayable, boolean splitOpen) {
         if (!ruled.contains(seat) || controlled || splitOpen) {
             return true;
@@ -226,7 +226,7 @@ public final class PriorityStops {
      * sent now. Words only: nothing here decides anything, and nothing here
      * changes which questions are asked ({@link #shouldAsk} alone does).
      */
-    boolean passedTurn(int seat, Player player, Game game, boolean controlled,
+    public boolean passedTurn(int seat, Player player, Game game, boolean controlled,
                        Map<String, SpellAbility> options, Collection<String> unpayable) {
         if (!ruled.contains(seat) || controlled) {
             return false;
@@ -274,7 +274,7 @@ public final class PriorityStops {
      * is no longer being passed for it. The boards sent with the question
      * (GameHost#publishDecision) no longer say "Passing". True when it was.
      */
-    boolean asked(int seat) {
+    public boolean asked(int seat) {
         return clear(seat);
     }
 
@@ -293,7 +293,7 @@ public final class PriorityStops {
      * and passed. Words and pauses only: nothing here changes which
      * questions are asked ({@link #shouldAsk} alone does).
      */
-    void passedWhenAsked(int seat, Player player, Game game, boolean controlled,
+    public void passedWhenAsked(int seat, Player player, Game game, boolean controlled,
                          Map<String, SpellAbility> options, Collection<String> unpayable) {
         if (!ruled.contains(seat) || controlled) {
             return;
@@ -352,7 +352,7 @@ public final class PriorityStops {
     }
 
     /** Spec 0061, item 2 -- the seat's own turn is being passed for it now: pause at this step. */
-    boolean pausing(int seat, Player player, Game game) {
+    public boolean pausing(int seat, Player player, Game game) {
         PhaseType phase = game.getPhaseHandler().getPhase();
         if (phase == PhaseType.UPKEEP || phase == PhaseType.DRAW) {
             // A new turn (or a restarted game's: Karn counts turns from 1

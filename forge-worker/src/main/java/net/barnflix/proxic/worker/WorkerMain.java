@@ -908,9 +908,9 @@ public final class WorkerMain {
         long start = net.barnflix.proxic.worker.game.lab.Timing.now();
         String text = GSON.toJson(frame);
         // Spec 0245 (Decision 107 S10) -- a rebalanced card by its real name.
-        if (frame.has("type") && net.barnflix.proxic.worker.game.Rebalanced.touches(
+        if (frame.has("type") && net.barnflix.proxic.worker.game.ask.Rebalanced.touches(
                 frame.get("type").getAsString(), text)) {
-            text = GSON.toJson(net.barnflix.proxic.worker.game.Rebalanced.plain(frame, PLAYERS));
+            text = GSON.toJson(net.barnflix.proxic.worker.game.ask.Rebalanced.plain(frame, PLAYERS));
         }
         protocol.print(text);
         protocol.print('\n');
@@ -976,7 +976,7 @@ public final class WorkerMain {
      */
     private static void addCounters(JsonObject frame) {
         JsonObject stubs = new JsonObject();
-        net.barnflix.proxic.worker.game.GeneratedControllerBase.REACHED_STUBS
+        net.barnflix.proxic.worker.game.ask.GeneratedControllerBase.REACHED_STUBS
                 .forEach(stubs::addProperty);
         frame.add("stubsReached", stubs);
         JsonObject costs = new JsonObject();

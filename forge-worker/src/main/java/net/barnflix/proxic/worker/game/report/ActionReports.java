@@ -10,7 +10,7 @@ import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 import forge.game.zone.ZoneType;
 
-import net.barnflix.proxic.worker.game.MatchController;
+import net.barnflix.proxic.worker.game.ask.MatchController;
 import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
 
 import java.util.ArrayList;

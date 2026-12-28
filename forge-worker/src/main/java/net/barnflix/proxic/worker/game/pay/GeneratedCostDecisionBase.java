@@ -5,7 +5,7 @@ import forge.game.cost.*;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 
-import net.barnflix.proxic.worker.game.GeneratedControllerBase;
+import net.barnflix.proxic.worker.game.ask.GeneratedControllerBase;
 
 /**
  * Every cost Forge can ask about, refused loudly by default.

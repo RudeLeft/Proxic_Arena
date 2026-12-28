@@ -12,7 +12,7 @@ import net.barnflix.proxic.worker.game.DecisionGate;
 import net.barnflix.proxic.worker.game.GameHost;
 import net.barnflix.proxic.worker.game.report.PlainWords;
 import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
-import net.barnflix.proxic.worker.game.WhyNot;
+import net.barnflix.proxic.worker.game.ask.WhyNot;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

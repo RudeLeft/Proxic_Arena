@@ -29,7 +29,7 @@ import org.junit.jupiter.api.Test;
 import net.barnflix.proxic.worker.ForgeRuntime;
 import net.barnflix.proxic.worker.game.report.ActionReports;
 import net.barnflix.proxic.worker.game.GameHost;
-import net.barnflix.proxic.worker.game.MatchController;
+import net.barnflix.proxic.worker.game.ask.MatchController;
 import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
 
 import java.io.File;

@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import com.google.gson.JsonParser;
 
 import net.barnflix.proxic.worker.game.report.PlainWords;
-import net.barnflix.proxic.worker.game.VoteWords;
+import net.barnflix.proxic.worker.game.ask.VoteWords;
 import net.barnflix.proxic.worker.game.lab.LabDeal;
 
 import java.util.ArrayList;

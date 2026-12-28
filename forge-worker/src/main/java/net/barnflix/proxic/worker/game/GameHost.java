@@ -10,6 +10,8 @@ import forge.game.Match;
 import forge.game.player.Player;
 import forge.game.player.RegisteredPlayer;
 
+import net.barnflix.proxic.worker.game.ask.GeneratedControllerBase;
+import net.barnflix.proxic.worker.game.ask.MatchController;
 import net.barnflix.proxic.worker.game.combat.BlockRefusals;
 import net.barnflix.proxic.worker.game.combat.CombatChoices;
 import net.barnflix.proxic.worker.game.combat.CombatDamage;
@@ -154,7 +156,7 @@ public final class GameHost {
      * wrong answer rather than a plausible one: seat 0 would be
      * indistinguishable from the first real seat.
      */
-    int seatOf(LobbyPlayer lobbyPlayer) {
+    public int seatOf(LobbyPlayer lobbyPlayer) {
         Integer seat = seatOf.get(lobbyPlayer);
         return seat == null ? -1 : seat;
     }
@@ -335,7 +337,7 @@ public final class GameHost {
      * chooseCounterType" say why, and whatever exception surfaces
      * next out of Forge usually does not.
      */
-    void recordCrash(Throwable t) {
+    public void recordCrash(Throwable t) {
         if (failure.compareAndSet(null, t)) {
             failedWhere.compareAndSet(null, whereNow());
             // Spec 0236 (E12) -- the record keeps one line; the log keeps where
@@ -470,7 +472,7 @@ public final class GameHost {
 
     private static final int ROLLS_KEPT = 6;
 
-    synchronized void rolled(int seat, forge.game.card.Card source, int sides, java.util.List<Integer> results) {
+    public synchronized void rolled(int seat, forge.game.card.Card source, int sides, java.util.List<Integer> results) {
         com.google.gson.JsonObject roll = new com.google.gson.JsonObject();
         roll.addProperty("n", ++rollsSeen);
         roll.addProperty("seat", seat);
@@ -515,7 +517,7 @@ public final class GameHost {
     private volatile KnownTops knownTops = new KnownTops();
 
     /** [seat] answered: these cards, top first, go on top of its own library (MatchController). */
-    void choseLibraryTop(int seat, java.util.List<Integer> topFirst) {
+    public void choseLibraryTop(int seat, java.util.List<Integer> topFirst) {
         knownTops.chose(seat, topFirst);
     }
 
@@ -531,7 +533,7 @@ public final class GameHost {
     }
 
     /** Forge showed [seat] these cards of another player's hand (MatchController#reveal). */
-    void seenInHand(int seat, java.util.List<Integer> cardIds) {
+    public void seenInHand(int seat, java.util.List<Integer> cardIds) {
         Game current = game;
         if (current == null || cardIds.isEmpty()) {
             return;
@@ -581,7 +583,7 @@ public final class GameHost {
     }
 
     /** Spec 0104 -- [seat] was shown this card in the hand it is in now, and can still be sure of it (SeenHands). */
-    boolean seenInHandBy(int cardId, int seat) {
+    public boolean seenInHandBy(int cardId, int seat) {
         settleSeen();
         return seen.seenBy(cardId, seat);
     }
@@ -825,7 +827,7 @@ public final class GameHost {
     }
 
     /** Spec 0045 -- Forge showed this seat these cards (MatchController#reveal). */
-    void revealed(int seat, java.util.List<Integer> cardIds, String forgeWords) {
+    public void revealed(int seat, java.util.List<Integer> cardIds, String forgeWords) {
         revealed(seat, cardIds, forgeWords, null);
     }
 
@@ -848,12 +850,12 @@ public final class GameHost {
         return found;
     }
 
-    boolean revealed(int seat, java.util.List<Integer> cardIds, String forgeWords, Causes.Told told) {
+    public boolean revealed(int seat, java.util.List<Integer> cardIds, String forgeWords, Causes.Told told) {
         return revealed(seat, cardIds, forgeWords, told, false);
     }
 
     /** Spec 0097, item 7 -- [own]: the cards are this seat's own (it revealed them). */
-    boolean revealed(int seat, java.util.List<Integer> cardIds, String forgeWords, Causes.Told told, boolean own) {
+    public boolean revealed(int seat, java.util.List<Integer> cardIds, String forgeWords, Causes.Told told, boolean own) {
         Causes now = causes;
         if (now != null) {
             now.revealed(seat, cardIds, forgeWords, told, own);
@@ -870,7 +872,7 @@ public final class GameHost {
      * Spec 0083 (17) -- identical replacement effects applied without a
      * question: their permanents pulse gold on the page (Causes#pulseFor).
      */
-    void sameReplaced(java.util.List<forge.game.card.Card> hosts) {
+    public void sameReplaced(java.util.List<forge.game.card.Card> hosts) {
         Causes now = causes;
         if (now != null) {
             now.sameReplaced(hosts);
@@ -952,7 +954,7 @@ public final class GameHost {
      * outside the game and found nothing: the report window for that player
      * alone, "Burning Wish found nothing: this deck has no sideboard."
      */
-    void foundNothing(Player player, forge.game.card.Card source) {
+    public void foundNothing(Player player, forge.game.card.Card source) {
         if (player == null) {
             return;
         }
@@ -973,7 +975,7 @@ public final class GameHost {
      * card, in [said] ("Pat put a size sticker on Aerialephant. It's now
      * 5/4."); the player who did it gets none (no window for the caster).
      */
-    void stickerPut(Player owner, forge.game.card.Card target, String said) {
+    public void stickerPut(Player owner, forge.game.card.Card target, String said) {
         ActionReports reports = actions();
         if (reports != null && owner != null && target != null) {
             reports.stickerPut(owner, target, said);
@@ -1015,7 +1017,7 @@ public final class GameHost {
     }
 
     /** §6.96 — a card Forge itself says it cannot play. */
-    void noteUnsupported(String cardName) {
+    public void noteUnsupported(String cardName) {
         unsupported.add(cardName);
     }
 
@@ -1052,7 +1054,7 @@ public final class GameHost {
     /** Spec 0107 -- each "Change split" option's fight, for the question it is offered in. */
     private volatile java.util.Map<String, com.google.gson.JsonObject> fights = java.util.Map.of();
 
-    void offerFights(java.util.Map<String, com.google.gson.JsonObject> byId) {
+    public void offerFights(java.util.Map<String, com.google.gson.JsonObject> byId) {
         fights = byId;
     }
 
@@ -1073,7 +1075,7 @@ public final class GameHost {
      * as Forge counts it (every player passing in succession resolves the
      * top), never rested on -- somebody was asked while it was on top.
      */
-    void passedWhenAsked(int seat) {
+    public void passedWhenAsked(int seat) {
         Game current = game;
         if (current != null) {
             rests.passing(seat, StackRests.topOf(current), current.getPlayers().size(),
@@ -1088,7 +1090,7 @@ public final class GameHost {
      * the rest out here, before the pass goes back to Forge. True when it
      * rested (the boards were published).
      */
-    boolean restBeforePass(int seat) {
+    public boolean restBeforePass(int seat) {
         Game current = game;
         if (current == null) {
             return false;
@@ -1145,7 +1147,7 @@ public final class GameHost {
     private final java.util.concurrent.atomic.AtomicInteger declinedActions =
             new java.util.concurrent.atomic.AtomicInteger();
 
-    void noteDeclinedAction() {
+    public void noteDeclinedAction() {
         declinedActions.incrementAndGet();
     }
 
@@ -1758,7 +1760,7 @@ public final class GameHost {
      * applies it: when it is a prevention, the damage events it will act on
      * are noted (their would-be amounts), to be told as prevented hits.
      */
-    void replacementChosen(forge.game.replacement.ReplacementEffect chosen) {
+    public void replacementChosen(forge.game.replacement.ReplacementEffect chosen) {
         Game current = game;
         if (current == null) {
             return;
@@ -1893,7 +1895,7 @@ public final class GameHost {
      */
     private volatile int cycling = -1;
 
-    void cycling(int cardId) {
+    public void cycling(int cardId) {
         cycling = cardId;
     }
 
@@ -2734,7 +2736,7 @@ public final class GameHost {
      *  read by the publisher on the same thread, cleared after. */
     private volatile java.util.Set<String> unpayable = java.util.Set.of();
 
-    void offerUnpayable(java.util.Set<String> ids) {
+    public void offerUnpayable(java.util.Set<String> ids) {
         unpayable = ids;
     }
 
@@ -2745,7 +2747,7 @@ public final class GameHost {
     /** Owner 2026-10-21 — what each offered spell costs right now, as Forge works it out. */
     private volatile java.util.Map<String, String> costs = java.util.Map.of();
 
-    void offerCosts(java.util.Map<String, String> byId) {
+    public void offerCosts(java.util.Map<String, String> byId) {
         costs = byId;
     }
 
@@ -2756,7 +2758,7 @@ public final class GameHost {
     /** Spec 0057, item 5 -- what each option of a play-or-discard card does with it. Same lifetime. */
     private volatile java.util.Map<String, com.google.gson.JsonObject> uses = java.util.Map.of();
 
-    void offerUses(java.util.Map<String, com.google.gson.JsonObject> byId) {
+    public void offerUses(java.util.Map<String, com.google.gson.JsonObject> byId) {
         uses = byId;
     }
 
@@ -2770,7 +2772,7 @@ public final class GameHost {
      * players right after (CostReveal), and their controllers word that
      * reveal from this. Cleared with the next question.
      */
-    record CostReveal(java.util.Set<Integer> cards, Player payer, forge.game.spellability.SpellAbility ability) {}
+    public record CostReveal(java.util.Set<Integer> cards, Player payer, forge.game.spellability.SpellAbility ability) {}
 
     private volatile CostReveal costReveal;
 
@@ -2782,7 +2784,7 @@ public final class GameHost {
     }
 
     /** The cost reveal these cards are, or null. */
-    CostReveal costRevealOf(java.util.Collection<Integer> cardIds) {
+    public CostReveal costRevealOf(java.util.Collection<Integer> cardIds) {
         CostReveal now = costReveal;
         return now != null && !cardIds.isEmpty() && now.cards().containsAll(cardIds) ? now : null;
     }
@@ -2800,7 +2802,7 @@ public final class GameHost {
     private volatile Object convokedFor = null;
     private volatile java.util.Map<Integer, String> convoked = java.util.Map.of();
 
-    void noteConvoked(Object paidFor, String how, java.util.Collection<forge.game.card.Card> cards) {
+    public void noteConvoked(Object paidFor, String how, java.util.Collection<forge.game.card.Card> cards) {
         java.util.Map<Integer, String> ids = new java.util.HashMap<>();
         cards.forEach(card -> ids.put(card.getId(), how));
         convoked = ids;
@@ -2824,7 +2826,7 @@ public final class GameHost {
      *  object id: [label, why] pairs. Same lifetime as unavailable. */
     private volatile java.util.Map<String, java.util.List<String[]>> notNow = java.util.Map.of();
 
-    void offerNotNow(java.util.Map<String, java.util.List<String[]>> byObject) {
+    public void offerNotNow(java.util.Map<String, java.util.List<String[]>> byObject) {
         notNow = byObject;
     }
 
@@ -3122,7 +3124,7 @@ public final class GameHost {
     private int voteSeat = 0;
     private forge.game.player.PlayerView voteViewer = null;
 
-    void voteOf(forge.game.spellability.SpellAbility sa, int seat, forge.game.player.PlayerView viewer) {
+    public void voteOf(forge.game.spellability.SpellAbility sa, int seat, forge.game.player.PlayerView viewer) {
         voteViewer = viewer;
         voteFor = sa == null || sa.getHostCard() == null ? null : sa;
         voteSeat = seat;
@@ -3135,7 +3137,7 @@ public final class GameHost {
      */
     private OneMove costMove = null;
 
-    OneMove costMove(OneMove next) {
+    public OneMove costMove(OneMove next) {
         OneMove before = costMove;
         costMove = next;
         return next == null ? before : next;
@@ -3217,7 +3219,7 @@ public final class GameHost {
      * whose mana can't be undone, one name per line. Only for the asker's
      * own question ([viewer] null): what they paid with is theirs.
      */
-    static void refundFacts(com.google.gson.JsonObject about,
+    public static void refundFacts(com.google.gson.JsonObject about,
             forge.game.spellability.SpellAbility root, forge.game.player.PlayerView viewer) {
         if (viewer != null || root == null) {
             return;
@@ -3251,12 +3253,12 @@ public final class GameHost {
      * (PlaySpellAbility.playAbility clears them after the modes). And it
      * goes back where it was.
      */
-    void subjectBacksOutOfCast(forge.game.card.Card card) {
+    public void subjectBacksOutOfCast(forge.game.card.Card card) {
         backsOutOfCast(subject, card);
     }
 
     /** Spec 0180 -- [subjectBacksOutOfCast]'s facts on [about] (null: nothing asked about). */
-    static void backsOutOfCast(com.google.gson.JsonObject about, forge.game.card.Card card) {
+    public static void backsOutOfCast(com.google.gson.JsonObject about, forge.game.card.Card card) {
         if (about != null) {
             about.remove("untap");
             about.remove("kept");
@@ -3271,7 +3273,7 @@ public final class GameHost {
     }
 
     /** Spec 0176 -- one more fact on the subject of the question being asked (MatchController#subjectStops). */
-    void subjectSays(String key, String value) {
+    public void subjectSays(String key, String value) {
         com.google.gson.JsonObject now = subject;
         if (now != null) {
             now.addProperty(key, value);
@@ -3398,7 +3400,7 @@ public final class GameHost {
 
     private volatile forge.game.player.Player dressPayer = null;
 
-    void payingAbout(forge.game.spellability.SpellAbility sa, com.google.gson.JsonObject facts, boolean replaces) {
+    public void payingAbout(forge.game.spellability.SpellAbility sa, com.google.gson.JsonObject facts, boolean replaces) {
         payingAbout(sa, facts, replaces, null);
     }
 
@@ -3407,7 +3409,7 @@ public final class GameHost {
      * gives back is only what they tapped -- the asking spell's own mana
      * (its caster's lands, on the same ability) is not theirs to untap.
      */
-    void payingAbout(forge.game.spellability.SpellAbility sa, com.google.gson.JsonObject facts, boolean replaces,
+    public void payingAbout(forge.game.spellability.SpellAbility sa, com.google.gson.JsonObject facts, boolean replaces,
             forge.game.player.Player payer) {
         dressedFor = facts == null ? null : sa;
         dress = sa == null ? null : facts;
@@ -3506,7 +3508,7 @@ public final class GameHost {
      * Spec 0172 (Decision 31) -- what an optional trigger does, in the card's
      * own words, for its yes/no window. Set after offerSubject; empty is nothing.
      */
-    void offerEffect(String effect) {
+    public void offerEffect(String effect) {
         com.google.gson.JsonObject about = subject;
         if (about == null || effect == null || effect.isBlank()) {
             return;
@@ -3519,7 +3521,7 @@ public final class GameHost {
      * copies of one trigger going on the stack together, so the page can
      * offer one answer for them all. Set after offerSubject.
      */
-    void offerCopies(int number, int total) {
+    public void offerCopies(int number, int total) {
         com.google.gson.JsonObject about = subject;
         if (about == null) {
             return;
@@ -3551,7 +3553,7 @@ public final class GameHost {
     /** Spec 0005 -- this priority question is a response window. Cleared per question. */
     private volatile boolean responseWindow = false;
 
-    void offerResponseWindow(boolean window) {
+    public void offerResponseWindow(boolean window) {
         responseWindow = window;
     }
 
@@ -3572,7 +3574,7 @@ public final class GameHost {
      */
     private volatile com.google.gson.JsonArray looking = null;
 
-    void lookingAt(Iterable<forge.game.card.Card> cards, forge.game.player.PlayerView viewer) {
+    public void lookingAt(Iterable<forge.game.card.Card> cards, forge.game.player.PlayerView viewer) {
         Game current = game;
         if (current == null) {
             return;
@@ -3591,7 +3593,7 @@ public final class GameHost {
      */
     private volatile com.google.gson.JsonObject sacrificeTurns = null;
 
-    void offerSacrificeTurns(com.google.gson.JsonObject facts) {
+    public void offerSacrificeTurns(com.google.gson.JsonObject facts) {
         sacrificeTurns = facts;
     }
 
@@ -3599,7 +3601,7 @@ public final class GameHost {
         return sacrificeTurns;
     }
 
-    void stopLooking() {
+    public void stopLooking() {
         looking = null;
     }
 
@@ -3855,7 +3857,7 @@ public final class GameHost {
     }
 
     /** Called by the controller when a seat is first offered priority. */
-    void markRunning() {
+    public void markRunning() {
         running.countDown();
     }
 
@@ -3965,7 +3967,7 @@ public final class GameHost {
      * Spec 0120 -- on Forge's thread, a pass Arena makes for a seat that was
      * not asked (MatchController): waits while the game is held first.
      */
-    void holdThePass() {
+    public void holdThePass() {
         Game current = game;
         gate.waitWhileHeld(() -> gate.closed() || current == null || current.isGameOver());
     }
@@ -3974,7 +3976,7 @@ public final class GameHost {
      * Spec 0120 (D10) -- the passed step's pause (PriorityStops#STEP_PAUSE_MS),
      * held while the game is paused and then run again in full.
      */
-    void stepPause(long ms) {
+    public void stepPause(long ms) {
         Game current = game;
         gate.waitOut(ms, ms, () -> gate.closed() || current == null || current.isGameOver(), piece -> {
             try {

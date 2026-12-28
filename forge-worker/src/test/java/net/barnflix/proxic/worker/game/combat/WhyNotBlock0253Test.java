@@ -11,7 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import net.barnflix.proxic.worker.game.RealCardsTest;
-import net.barnflix.proxic.worker.game.WhyNot;
+import net.barnflix.proxic.worker.game.ask.WhyNot;
 
 import java.util.List;
 

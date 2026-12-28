@@ -108,7 +108,7 @@ public final class StackRests {
     }
 
     /** A seat played something (a spell, an ability, a mana ability): Forge starts counting passes again. */
-    synchronized void acted(int entry) {
+    public synchronized void acted(int entry) {
         see(entry);
         passed.clear();
     }
@@ -136,7 +136,7 @@ public final class StackRests {
     }
 
     /** The stack instance on top of `game`'s stack, -1 when it is empty. */
-    static int topOf(Game game) {
+    public static int topOf(Game game) {
         if (game == null || game.getStack().isEmpty()) {
             return -1;
         }
