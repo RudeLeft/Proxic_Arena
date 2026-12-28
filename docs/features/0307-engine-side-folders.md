@@ -46,3 +46,14 @@ that kind of question.
 - After each folder and each split file: all the worker's own tests against the real engine, the same 577 as before.
 - At the end: the same games played on the old and the new code, with what each player is sent compared; whole games in the
   browser; and GitHub's full run, the Mechanics Lab in it.
+
+## Measured, 2026-12-28
+
+- **The code itself:** of 18,466 statements, 19 read differently, each because the code now names itself by its new address. The
+  only new code is one line for each question that hands it to its file, and the parts' own first lines.
+- **What each player is sent:** the Lab's 105 scenarios played on the old and the new code with the same luck, 1,177 recordings
+  compared line by line, hidden cards included. 1,162 are the same in every line (150,070 boards). 10 differ only in which of two
+  messages sent at the same moment came first, or in a clock time. The last 5 differ from run to run on the old code too: the
+  engine's own order for a room's two doors and for two creatures that hit together, and the games where the test's own dice take
+  the place of the fixed luck.
+- **The tests:** the same 577 after every folder and every split file; every GitHub check green, browser games and Lab included.
