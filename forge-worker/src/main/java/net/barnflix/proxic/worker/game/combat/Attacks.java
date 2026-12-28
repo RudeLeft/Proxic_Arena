@@ -30,14 +30,6 @@ public final class Attacks {
     }
 
     /**
-     * Who attacks, and what they attack.
-     *
-     * Two questions per attacker, and the second is skipped when
-     * there is only one thing to attack — which in a two-player
-     * game is almost always true, so it is almost always one
-     * click per creature.
-     */
-    /**
      * The owner's choice: while the attackers are being chosen,
      * only the seat choosing sees them (GameHost.declaring); everyone sees
      * them once the declaration is done.
@@ -51,6 +43,14 @@ public final class Attacks {
         }
     }
 
+    /**
+     * Who attacks, and what they attack.
+     *
+     * Two questions per attacker, and the second is skipped when
+     * there is only one thing to attack — which in a two-player
+     * game is almost always true, so it is almost always one
+     * click per creature.
+     */
     private void declareAttackersAsked(Player attacker, Combat combat) throws InterruptedException {
         List<GameEntity> defenders = new ArrayList<>();
         combat.getDefenders().forEach(defenders::add);

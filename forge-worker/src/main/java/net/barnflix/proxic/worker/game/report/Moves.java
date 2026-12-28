@@ -78,9 +78,7 @@ public final class Moves {
          * Why it went to a graveyard (`why`: "cycled",
          * "discarded", "countered", "died"...), and the card's name for what
          * the game tells the players. The name is never sent with the move
-         * itself: the board names cards by id. The word
-         * tag it once carried ("Countered by Counterspell") is gone -- no page
-         * showed it since 0074/0075.
+         * itself: the board names cards by id.
          */
         public Move withWhy(String reason, String cardName) {
             return new Move(card, from, fromSeat, to, toSeat, faceDown, reason, into, where, cardName, power,

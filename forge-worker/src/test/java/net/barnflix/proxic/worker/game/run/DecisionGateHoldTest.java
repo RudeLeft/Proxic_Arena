@@ -87,7 +87,6 @@ class DecisionGateHoldTest {
         // StackRests keeps the machine's clock: a whole rest, and it ends.
         StackRests rests = new StackRests(() -> true);
         DecisionGate gate = new DecisionGate();
-        rests.unwake();
         CountDownLatch done = new CountDownLatch(1);
         long start = System.nanoTime();
         Thread t = new Thread(() -> {

@@ -1,6 +1,5 @@
 package net.barnflix.proxic.worker.game.ask;
 
-import forge.game.spellability.SpellAbility;
 
 import net.barnflix.proxic.worker.game.report.PlainWords;
 

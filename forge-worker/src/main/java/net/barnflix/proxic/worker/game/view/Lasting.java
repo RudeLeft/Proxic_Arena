@@ -194,7 +194,7 @@ public final class Lasting {
     private static void added(Game game, SpellAbility sa) {
         Book book = of(game);
         for (SpellAbility part = sa; part != null; part = part.getSubAbility()) {
-            if (part.getApi() == ApiType.AddTurn) {
+            if (part.getApi() == ApiType.AddTurn && part.metConditions()) {
                 Iterable<Player> who = part.usesTargeting()
                         ? part.getTargets().getTargetPlayers()
                         : AbilityUtils.getDefinedPlayers(part.getHostCard(), part.getParam("Defined"), part);

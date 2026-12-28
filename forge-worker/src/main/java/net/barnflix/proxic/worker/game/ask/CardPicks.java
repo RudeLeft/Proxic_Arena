@@ -113,10 +113,7 @@ final class CardPicks {
      *
      * The plural of chooseSingleEntityForEffect, and not a rare one: it is
      * what Elspeth Resplendent's -3 asks, and what every "choose up
-     * to N" and "put any number of them" ends in. Reached by a
-     * perfectly ordinary card, and until now it failed the match
-     * loudly — correctly, but a planeswalker whose second ability
-     * stops the game is not a game.
+     * to N" and "put any number of them" ends in.
      *
      * ONE AT A TIME, like combat and like modes. It needs no new
      * protocol shape, every answer is final on its own, and a
@@ -193,7 +190,7 @@ final class CardPicks {
         String to = outer != null && outer.has("to") ? outer.get("to").getAsString() : null;
         CostPicks.Pay signed = CostPicks.takesBack(
                 Math.min(max, list.size()), Looking.cardsAmong(list).size() == list.size(),
-                split ? "split" : to != null ? "to" : null, to) ? pay : null;
+                split ? "split" : to != null ? "to" : null) ? pay : null;
         if (how == null) {
             // Brainstorm's put-back says its count itself ("Put 2 cards ...").
             return pickSeveral("chooseEntitiesForEffect", optionList, min, max, title, context,
@@ -648,7 +645,7 @@ final class CardPicks {
                 sourceList, isOptional ? 0 : min, max, null, sa, title, null, params));
     }
 
-    /** As [#arranged], for a gate question asked directly. */
+    /** As arranged(), for a gate question asked directly. */
     private String arrangedAsk(com.google.gson.JsonObject how, Looking.Asking<String> ask) throws InterruptedException {
         com.google.gson.JsonObject before = seat.host.questionFacts.arrange();
         seat.host.questionFacts.arranging(how);

@@ -113,11 +113,7 @@ public final class PlayerStates {
 
     /** A card's name can be said when it is face up in a zone everyone sees. */
     static boolean said(ZoneType zone, boolean faceDown) {
-        if (zone == null || faceDown) {
-            return false;
-        }
-        return zone == ZoneType.Battlefield || zone == ZoneType.Graveyard || zone == ZoneType.Exile
-                || zone == ZoneType.Command || zone == ZoneType.Stack;
+        return !faceDown && Marks.publicZone(zone);
     }
 
     /** A protection keyword's title to what it names: "Protection from everything" -> "everything". */

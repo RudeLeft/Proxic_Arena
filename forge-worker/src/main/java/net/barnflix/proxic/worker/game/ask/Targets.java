@@ -808,23 +808,7 @@ public final class Targets {
     private com.google.gson.JsonObject targetsSoFar(SpellAbility ability, boolean enough, int min, int most,
                                                     boolean cancellable) {
         com.google.gson.JsonArray chosen = new com.google.gson.JsonArray();
-        for (forge.game.GameObject target : ability.getTargets()) {
-            String id = null;
-            if (target instanceof forge.game.card.Card card) {
-                id = "card:" + card.getId();
-            } else if (target instanceof Player who) {
-                id = seat.host.questionFacts.objectIdOf("target:player:" + who.getId());
-            } else if (target instanceof SpellAbility spell) {
-                for (forge.game.spellability.SpellAbilityStackInstance instance : player.getGame().getStack()) {
-                    if (instance.getSpellAbility() == spell) {
-                        id = "stack:" + instance.getId();
-                    }
-                }
-            }
-            if (id != null) {
-                chosen.add(id);
-            }
-        }
+        chosenById(ability).keySet().forEach(chosen::add);
         com.google.gson.JsonObject targets = new com.google.gson.JsonObject();
         targets.add("chosen", chosen);
         // The owner's choice: each chosen one's take-back answer, in the

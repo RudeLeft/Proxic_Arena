@@ -27,7 +27,6 @@ import net.barnflix.proxic.worker.game.report.Copies;
 import net.barnflix.proxic.worker.game.report.PlainWords;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -725,7 +724,4 @@ public final class States {
         }
         return params;
     }
-
-    /** For a test's eyes: the codes the page knows, in one place. */
-    static final List<String> LURE = Arrays.asList("all", "able", "one", "two", "by");
 }

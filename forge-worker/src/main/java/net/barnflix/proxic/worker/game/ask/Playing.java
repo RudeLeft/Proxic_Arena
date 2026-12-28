@@ -602,7 +602,7 @@ final class Playing {
      *
      * Deliberately coarse and deliberately FORGE's: turn, phase,
      * what is on the stack, what is in hand, what is on the
-     * battlefield, how much mana is floating, and life. Any real action
+     * battlefield, which mana is floating, and life. Any real action
      * changes at least one. Nothing here interprets the game --
      * it only asks whether it is the same game state as a moment
      * ago.
@@ -614,7 +614,16 @@ final class Playing {
                 + "/" + current.getStack().size()
                 + "/" + player.getCardsIn(forge.game.zone.ZoneType.Hand).size()
                 + "/" + player.getCardsIn(forge.game.zone.ZoneType.Battlefield).size()
-                + "/" + player.getManaPool().totalMana()
+                + "/" + pool()
                 + "/" + player.getLife();
+    }
+
+    /** The floating mana, how much of each kind: a filter ("{1}: Add {B}") keeps the total and changes this. */
+    private String pool() {
+        StringBuilder kinds = new StringBuilder();
+        for (byte kind : forge.card.mana.ManaAtom.MANATYPES) {
+            kinds.append(player.getManaPool().getAmountOfColor(kind)).append('.');
+        }
+        return kinds.toString();
     }
 }

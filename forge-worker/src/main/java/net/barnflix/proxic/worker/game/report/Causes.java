@@ -611,14 +611,6 @@ public final class Causes {
      * ([told]), else names what showed them -- the card
      * resolving -- or, outside a resolution, Forge's own words.
      */
-    public void revealed(int seat, java.util.List<Integer> cardIds, String forgeWords) {
-        revealed(seat, cardIds, forgeWords, null);
-    }
-
-    public void revealed(int seat, java.util.List<Integer> cardIds, String forgeWords, Told told) {
-        revealed(seat, cardIds, forgeWords, told, false);
-    }
-
     public void revealed(int seat, java.util.List<Integer> cardIds, String forgeWords, Told told, boolean own) {
         if (cardIds.isEmpty()) {
             return;

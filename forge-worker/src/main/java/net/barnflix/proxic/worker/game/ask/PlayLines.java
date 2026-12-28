@@ -8,7 +8,6 @@ import net.barnflix.proxic.worker.game.report.PlainWords;
 import net.barnflix.proxic.worker.game.report.ReportWords;
 import net.barnflix.proxic.worker.game.view.CardFacts;
 import net.barnflix.proxic.worker.game.view.CardNames;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
 
 import java.util.List;
 

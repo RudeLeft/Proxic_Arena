@@ -36,7 +36,7 @@ import java.util.Set;
  */
 public final class StackRests {
 
-    /** Owner 2026-11-19, Q2 B -- the least any seat sees an unanswered object rest. */
+    /** The owner's choice: the least any seat sees an unanswered object rest. */
     public static final long REST_MS = 2500;
     /** Owner 2026-11-19, Q2 B ("several in a row") -- each rest after the first in a run. */
     public static final long REST_NEXT_MS = 800;
@@ -76,9 +76,6 @@ public final class StackRests {
     private boolean inRun;
     /** The rest the boards are saying now, or null. */
     private volatile Rest resting;
-
-    private final Object wake = new Object();
-    private boolean woken;
 
     public StackRests(java.util.function.BooleanSupplier ruled) {
         this.ruled = ruled;
@@ -191,25 +188,10 @@ public final class StackRests {
     }
 
     /**
-     * Test only (StackRestsTest): wait out `ms` in one go, forgetting any
-     * earlier wake, running `between` (the decision gate's pending
-     * interjections: a concession) as a question's wait does; ends at once
-     * when woken (the match stopping), `over` (the game over) or interrupted.
-     * In play a rest is waited out in pieces instead: GameHost calls
-     * `unwake`, then DecisionGate#waitOut with `piece`.
-     */
-    void sleep(long ms, Runnable between, java.util.function.BooleanSupplier over) {
-        synchronized (wake) {
-            woken = false;
-        }
-        piece(ms, between, over);
-    }
-
-    /**
-     * One piece of a rest (DecisionGate#waitOut, the way a rest
-     * is waited out in play): as `sleep`, without forgetting a wake that came
-     * before it. False when the rest was ended early (woken, over,
-     * interrupted).
+     * One piece of a rest (DecisionGate#waitOut): waits out `ms`, running
+     * `between` (the decision gate's pending interjections: a concession) as
+     * a question's wait does. False when the rest was ended early (`over`,
+     * the game over, or interrupted).
      */
     boolean piece(long ms, Runnable between, java.util.function.BooleanSupplier over) {
         long end = System.nanoTime() + ms * 1_000_000L;
@@ -222,29 +204,12 @@ public final class StackRests {
             if (leftNanos <= 0) {
                 return true;
             }
-            // Whole milliseconds, rounded up: never a 0 ms wait (Object.wait(0) waits for ever).
-            long left = Math.min((leftNanos + 999_999L) / 1_000_000L, 20);
-            synchronized (wake) {
-                if (woken) {
-                    return false;
-                }
-                try {
-                    wake.wait(left);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    return false;
-                }
-                if (woken) {
-                    return false;
-                }
+            try {
+                Thread.sleep(Math.min((leftNanos + 999_999L) / 1_000_000L, 20));
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return false;
             }
-        }
-    }
-
-    /** A new rest begins: a wake from before it is forgotten. */
-    void unwake() {
-        synchronized (wake) {
-            woken = false;
         }
     }
 
@@ -255,13 +220,5 @@ public final class StackRests {
      */
     static long again(long ms) {
         return Math.min(ms, REST_MS);
-    }
-
-    /** End a rest now: the match stopping (GameHost#stop). A concession ends it through `over`. */
-    void wake() {
-        synchronized (wake) {
-            woken = true;
-            wake.notifyAll();
-        }
     }
 }

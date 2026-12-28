@@ -274,7 +274,7 @@ final class Ordering {
      * returned in reverse order." Ordering the cards correctly and
      * then handing them back the wrong way round is a silent wrong
      * move — the player draws the card they meant to put second.
-     * {@link #orderedMoveToTopOfLibrary} is Forge's, and decides
+     * MatchController#orderedMoveToTopOfLibrary is Forge's, and decides
      * which end "first" means.
      */
     public forge.game.card.CardCollectionView orderMoveToZoneList(

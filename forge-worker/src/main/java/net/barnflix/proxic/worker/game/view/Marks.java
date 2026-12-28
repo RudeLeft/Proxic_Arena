@@ -61,7 +61,11 @@ public final class Marks {
         return inPlay && firstTurnControlled && !sick;
     }
 
-    /** Forge's "Protection from from red" (KeywordWithType), as ViewerSnapshot fixes it. */
+    /**
+     * A printed "Protection from red" is titled "Protection from from red" by
+     * Forge (KeywordWithType keeps the card's own "from", Protection.getTitle
+     * adds another). Words only: the rules read the keyword.
+     */
     private static final String DOUBLED_FROM = "Protection from from ";
 
     /** A keyword's title as the snapshot sends it, or null for none. */

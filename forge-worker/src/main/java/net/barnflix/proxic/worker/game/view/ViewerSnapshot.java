@@ -755,6 +755,12 @@ public final class ViewerSnapshot {
         return snapshot;
     }
 
+    /** Forge's two questions (HID-002) of [card] for [viewer]. */
+    public static boolean maySee(Card card, PlayerView viewer) {
+        CardView view = card.getView();
+        return view.canBeShownTo(viewer) && view.canFaceDownBeShownTo(viewer);
+    }
+
     /**
      * May ANYBODY see this card: Forge says EVERY player may
      * (both questions, HID-002), so it is on the table for all. Forge
@@ -762,12 +768,6 @@ public final class ViewerSnapshot {
      * player: a hand card (its owner only) and a face-down creature (its
      * controller only) stay hidden.
      */
-    /** Forge's two questions (HID-002) of [card] for [viewer]. */
-    public static boolean maySee(Card card, PlayerView viewer) {
-        CardView view = card.getView();
-        return view.canBeShownTo(viewer) && view.canFaceDownBeShownTo(viewer);
-    }
-
     public static boolean publicly(CardView view, java.util.Set<Player> players) {
         if (players.isEmpty()) {
             return false;

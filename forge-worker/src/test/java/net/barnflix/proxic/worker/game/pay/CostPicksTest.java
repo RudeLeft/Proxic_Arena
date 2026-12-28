@@ -129,18 +129,18 @@ class CostPicksTest {
     @Test
     void windowPicksTakeBackOnlyWhereItIsRight() {
         // Escape's five from a graveyard, Delve, "up to two" from a search.
-        assertTrue(CostPicks.takesBack(5, true, null, null));
-        assertTrue(CostPicks.takesBack(2, true, "zone", "library"));
+        assertTrue(CostPicks.takesBack(5, true, null));
+        assertTrue(CostPicks.takesBack(2, true, "zone"));
         // One pick ends the question: nothing left to take back.
-        assertFalse(CostPicks.takesBack(1, true, null, null));
-        assertFalse(CostPicks.takesBack(0, true, null, null));
+        assertFalse(CostPicks.takesBack(1, true, null));
+        assertFalse(CostPicks.takesBack(0, true, null));
         // A player among the options has nothing to sign.
-        assertFalse(CostPicks.takesBack(3, false, null, null));
+        assertFalse(CostPicks.takesBack(3, false, null));
         // The windows that lay their picks out themselves.
-        assertFalse(CostPicks.takesBack(5, true, "split", null));
+        assertFalse(CostPicks.takesBack(5, true, "split"));
         // Brainstorm's put-back: gems, a take-back and Done.
-        assertTrue(CostPicks.takesBack(2, true, "to", "top"));
-        assertTrue(CostPicks.takesBack(2, true, "to", "graveyard"));
+        assertTrue(CostPicks.takesBack(2, true, "to"));
+        assertTrue(CostPicks.takesBack(2, true, "to"));
     }
 
     /** A card taken back is offered again where it was, in Forge's order. */

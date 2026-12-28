@@ -33,9 +33,10 @@ class CombatWordsTest {
         assertEquals("Choose attackers, then what they attack.", Attacks.ATTACK_PROMPT);
         assertEquals("Choose blockers, then what they block.", CombatChoices.BLOCK_PROMPT);
         assertEquals("That block isn't allowed: Grizzly Bears can't block alone.",
-                CombatChoices.blockRefused("Grizzly Bears (12) can't block alone."));
+                CombatChoices.blockRefused("Grizzly Bears (12) can't block alone.", java.util.Set.of()));
         assertEquals("Boggart Brute can't be blocked by just one creature.",
-                CombatChoices.blockRefused("Boggart Brute (38) cannot be blocked with 1 creatures you've assigned"));
+                CombatChoices.blockRefused("Boggart Brute (38) cannot be blocked with 1 creatures you've assigned",
+                        java.util.Set.of()));
     }
 
     @Test

@@ -154,9 +154,8 @@ public final class CostPicks {
      *
      * @param layout the question's layout key while it is asked ("split" or
      *               "to"; MatchController passes no other), or null
-     * @param layoutValue the "to" layout's value ("top": Brainstorm's), or null
      */
-    public static boolean takesBack(int max, boolean allCards, String layout, String layoutValue) {
+    public static boolean takesBack(int max, boolean allCards, String layout) {
         if (max <= 1 || !allCards) {
             return false;
         }

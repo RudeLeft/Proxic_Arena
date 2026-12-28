@@ -73,14 +73,6 @@ public final class CombatChoices {
 
     static final String UNBLOCK = "unblock:card:";
 
-    /**
-     * A refused block in Forge's own reason; Forge names cards with their
-     * game id ("Boggart Brute (38)"), the player sees names.
-     */
-    public static String blockRefused(String problem) {
-        return blockRefused(problem, java.util.Set.of());
-    }
-
     private static final java.util.regex.Pattern TOO_FEW =
             java.util.regex.Pattern.compile("^(.+?) cannot be blocked with (\\d+) creatures you've assigned\\.?$");
 
@@ -141,14 +133,6 @@ public final class CombatChoices {
     }
 
     /**
-     * Who blocks what.
-     *
-     * The attacker is chosen first and then the blocker, because
-     * that is the question a defending player actually asks:
-     * "what do I do about THAT one". Forge decides whether the
-     * block is legal.
-     */
-    /**
      * The owner's choice: while the blockers are being chosen,
      * only the seat choosing sees them (GameHost.declaring); everyone sees
      * them once the declaration is done.
@@ -162,6 +146,14 @@ public final class CombatChoices {
         }
     }
 
+    /**
+     * Who blocks what.
+     *
+     * The attacker is chosen first and then the blocker, because
+     * that is the question a defending player actually asks:
+     * "what do I do about THAT one". Forge decides whether the
+     * block is legal.
+     */
     private void declareBlockersAsked(Player defender, Combat combat) throws InterruptedException {
         while (true) {
             List<Card> attackers = new ArrayList<>(combat.getAttackers());

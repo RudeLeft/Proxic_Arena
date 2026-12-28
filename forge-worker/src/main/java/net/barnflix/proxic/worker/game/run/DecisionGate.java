@@ -193,10 +193,6 @@ public final class DecisionGate {
         return stateVersion.incrementAndGet();
     }
 
-    public long stateVersion() {
-        return stateVersion.get();
-    }
-
     public Pending pending() {
         return pending;
     }

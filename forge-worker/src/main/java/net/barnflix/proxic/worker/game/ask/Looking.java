@@ -22,22 +22,6 @@ public final class Looking {
     }
 
     /**
-     * The delayed reveal, as a sentence for the prompt.
-     *
-     * Always in our own words, "You are looking at ..." -- see
-     * revealedWords. Forge supplies a prefix only for a search (a
-     * library search's "Evolving Wilds - Looking at cards in ";
-     * Forge's single-zone DelayedReveal constructor drops it), and
-     * it was used until 2026-12-07 (owner, "Check and fix"): the
-     * prompt read "Evolving Wilds: Looking at cards in Island, ..."
-     * and the search tray, which cuts the list off, showed "... then
-     * shuffle. Evolving Wilds:." -- Forge's words, half cut. Proved by
-     * scripts/lab/check-search-words.py.
-     *
-     * Empty when there is nothing to show, which is the common
-     * case: most choices have no reveal attached.
-     */
-    /**
      * A revealed card's name: a face-down card stays "Face-down
      * card"; a face-up one is named, a locked Room by its own name (its
      * current name is empty, which once read as "face down").
@@ -50,6 +34,12 @@ public final class Looking {
         return name == null || name.isEmpty() ? "Face-down card" : name;
     }
 
+    /**
+     * The delayed reveal, as a sentence for the prompt: always in our own
+     * words ("You are looking at ..."), because Forge's prefix is written for
+     * a list the tray does not show. Empty when there is nothing to show,
+     * which is the common case. Check: scripts/lab/check-search-words.py.
+     */
     static String revealed(forge.game.player.DelayedReveal reveal) {
         if (reveal == null || reveal.getCards() == null || reveal.getCards().isEmpty()) {
             return "";
@@ -93,7 +83,7 @@ public final class Looking {
 
     /**
      * Ask while this player looks at [cards] (as
-     * {@link #looking}: Forge's own human controller shows the cards it
+     * MatchController#looking: Forge's own human controller shows the cards it
      * asks about, tempShowCards) and [how] says how the tray lays the
      * question out. The layout before is put back after, so an outer one
      * (Brainstorm's "to the top") survives an inner question.
@@ -217,6 +207,6 @@ public final class Looking {
         return cards;
     }
 
-    /** How many revealed cards a prompt names before counting. */
+    /** The most revealed cards a prompt names; past it, it names none. */
     private static final int REVEAL_LIMIT = 12;
 }

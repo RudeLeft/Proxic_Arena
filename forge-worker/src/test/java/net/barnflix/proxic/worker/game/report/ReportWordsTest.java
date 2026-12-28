@@ -450,7 +450,7 @@ class ReportWordsTest {
         assertEquals("Boggart Brute has menace: block it with 2 or more creatures.", CombatChoices.blockRefused(
                 "Boggart Brute (38) cannot be blocked with 1 creatures you've assigned", java.util.Set.of("Boggart Brute")));
         assertEquals("That block isn't allowed: Grizzly Bears can't block alone.",
-                CombatChoices.blockRefused("Grizzly Bears (12) can't block alone."));
+                CombatChoices.blockRefused("Grizzly Bears (12) can't block alone.", java.util.Set.of()));
     }
 
     @Test

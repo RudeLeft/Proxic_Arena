@@ -132,30 +132,11 @@ class StackRestsTest {
     }
 
     @Test
-    void wakingEndsTheRestAtOnce() throws InterruptedException {
-        StackRests rests = ruled();
-        Thread waker = new Thread(() -> {
-            try {
-                Thread.sleep(100);
-            } catch (InterruptedException e) {
-                return;
-            }
-            rests.wake();
-        });
-        long start = System.nanoTime();
-        waker.start();
-        rests.sleep(5000, () -> { }, () -> false);
-        long took = (System.nanoTime() - start) / 1_000_000L;
-        waker.join();
-        assertTrue(took < 2000, "woken after 100 ms, it took " + took + " ms");
-    }
-
-    @Test
     void theGameEndingEndsTheRest() {
         StackRests rests = ruled();
         boolean[] conceded = {false};
         long start = System.nanoTime();
-        rests.sleep(5000, () -> conceded[0] = true, () -> conceded[0]);
+        rests.piece(5000, () -> conceded[0] = true, () -> conceded[0]);
         assertTrue((System.nanoTime() - start) / 1_000_000L < 1000);
     }
 }

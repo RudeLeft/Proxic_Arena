@@ -76,11 +76,10 @@ final class Divisions {
             ability.addDividedAllocation(target, 1);
             return true;
         }
-        String verb = switch (String.valueOf(ability.getApi())) {
-            case "DealDamage" -> "damage to deal to ";
-            case "PreventDamage" -> "damage to prevent to ";
-            case "PutCounter" -> "counters to put on ";
-            default -> "to distribute to ";
+        String what = switch (String.valueOf(ability.getApi())) {
+            case "DealDamage", "PreventDamage" -> "damage";
+            case "PutCounter" -> "counters";
+            default -> "amount";
         };
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
         com.google.gson.JsonArray values = new com.google.gson.JsonArray();
@@ -90,8 +89,7 @@ final class Divisions {
         }
         com.google.gson.JsonObject split = new com.google.gson.JsonObject();
         split.addProperty("total", total);
-        split.addProperty("what", verb.startsWith("damage") ? "damage"
-                : verb.startsWith("counters") ? "counters" : "amount");
+        split.addProperty("what", what);
         split.add("targets", targets);
         split.addProperty("at", at);
         split.add("values", values);

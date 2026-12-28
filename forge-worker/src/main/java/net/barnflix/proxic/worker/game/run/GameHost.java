@@ -300,9 +300,6 @@ public final class GameHost {
         thread.start();
     }
 
-    private final java.util.Set<String> unsupported =
-            java.util.Collections.synchronizedSet(new java.util.LinkedHashSet<>());
-
     // The board's `notices` stays on the wire,
     // always empty, so the board's history lists and older traces
     // read the same (protocol/README.md).
@@ -409,16 +406,6 @@ public final class GameHost {
         return out;
     }
 
-    /** Forge showed this seat these cards (MatchController#reveal). */
-    public void revealed(int seat, java.util.List<Integer> cardIds, String forgeWords) {
-        revealed(seat, cardIds, forgeWords, null);
-    }
-
-    /**
-     * The same, with who revealed them and why (a cost).
-     * True when the cards are in that seat's report window (so no
-     * "Looking at ..." line need repeat them).
-     */
     /**
      * Counters' origins, triggers' causes, reveals;
      * who did it, and what they did: both listening to
@@ -433,11 +420,12 @@ public final class GameHost {
         return found;
     }
 
-    public boolean revealed(int seat, java.util.List<Integer> cardIds, String forgeWords, Causes.Told told) {
-        return revealed(seat, cardIds, forgeWords, told, false);
-    }
-
-    /** [own]: the cards are this seat's own (it revealed them). */
+    /**
+     * Forge showed this seat these cards (MatchController#reveal), with who
+     * revealed them and why (a cost). True when the cards are in that seat's
+     * report window (so no "Looking at ..." line need repeat them).
+     * [own]: the cards are this seat's own (it revealed them).
+     */
     public boolean revealed(int seat, java.util.List<Integer> cardIds, String forgeWords, Causes.Told told, boolean own) {
         Causes now = causes;
         if (now != null) {
@@ -599,17 +587,6 @@ public final class GameHost {
         return false;
     }
 
-    /** A card Forge itself says it cannot play. */
-    public void noteUnsupported(String cardName) {
-        unsupported.add(cardName);
-    }
-
-    public java.util.List<String> unsupportedCards() {
-        synchronized (unsupported) {
-            return new ArrayList<>(unsupported);
-        }
-    }
-
     final DecisionGate gate = new DecisionGate();
 
     /** Where a published decision goes. Set by the worker's protocol. */
@@ -690,7 +667,6 @@ public final class GameHost {
             // Held while the game is paused, then the
             // whole rest again (StackRests#again), as each screen's ring.
             java.util.function.BooleanSupplier over = () -> gate.closed() || current.isGameOver();
-            rests.unwake();
             gate.waitOut(rest.ms(), StackRests.again(rest.ms()), over,
                     piece -> rests.piece(piece, gate::interjectionsNow, over));
             // (test only) a deliberate wait, not Forge deciding.
@@ -1066,15 +1042,6 @@ public final class GameHost {
                 return false;
             }
         });
-    }
-
-    /** Stop the game thread. Used when a match is terminated. */
-    public void stop() {
-        rests.wake();
-        Thread t = gameThread;
-        if (t != null) {
-            t.interrupt();
-        }
     }
 
     /** A seat as the server hands it over. */

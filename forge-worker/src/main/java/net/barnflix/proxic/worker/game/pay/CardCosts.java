@@ -44,10 +44,8 @@ final class CardCosts {
      *
      * The rarer variants — a total mana value, a count of mana
      * symbols or card types, cards that share a type, the top of a
-     * graveyard or library, any player's zone — are refused LOUDLY,
-     * by name. Each is its own selection rule in Forge, and paying
-     * one with the plain chooser would accept selections Forge
-     * would refuse.
+     * graveyard or library, any player's zone — each have their own
+     * selection rule in Forge, and their own branch here.
      */
     public PaymentDecision visit(forge.game.cost.CostExile cost) {
         String type = cost.getType();
@@ -232,8 +230,6 @@ final class CardCosts {
      * (Forge asks "sacrifice this?" even after the ability was
      * chosen); otherwise the player chooses which permanents, from
      * the list FORGE builds of what may legally be sacrificed.
-     * "+WithDifferentNames" is refused loudly — it is a different
-     * selection rule.
      */
     public PaymentDecision visit(forge.game.cost.CostSacrifice cost) {
         final String amount = cost.getAmount();
@@ -744,8 +740,8 @@ final class CardCosts {
      * looting, rummaging. A port of Forge's own HumanCostDecision:
      * the card itself; the whole hand (confirmed); the last drawn;
      * at random (Forge's randomness, not the player's); cards with
-     * different names; or N of a type, chosen one at a time.
-     * "+WithSameName" still refuses loudly, by name.
+     * different names, or with the same name; or N of a type,
+     * chosen one at a time.
      */
     public PaymentDecision visit(forge.game.cost.CostDiscard cost) {
         final forge.game.card.CardCollection hand = cost.payCostFromSource()

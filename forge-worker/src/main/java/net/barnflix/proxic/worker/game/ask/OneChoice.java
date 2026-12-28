@@ -3,11 +3,8 @@ package net.barnflix.proxic.worker.game.ask;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 
-import net.barnflix.proxic.worker.game.report.ActionReports;
-import net.barnflix.proxic.worker.game.report.Causes;
 import net.barnflix.proxic.worker.game.report.PlainWords;
 import net.barnflix.proxic.worker.game.run.DecisionGate;
-import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.List;
@@ -353,7 +350,7 @@ public final class OneChoice {
     /**
      * What a card or player is chosen FOR, in the effect's own
      * words: the ability's description (a sub-ability's own, else its
-     * spell's), a trigger's text. Built like {@link #targetPrompt} but
+     * spell's), a trigger's text. Built like Targets#targetPrompt but
      * whole: Divine Reckoning's "Each player chooses a creature they
      * control. Destroy the rest." Null when Forge gives no words (its own
      * title is asked then).
@@ -536,7 +533,7 @@ public final class OneChoice {
      * while they choose — the top of a library, say. It used to
      * be dropped here, which left a choice that depends on seeing
      * them being made blind; it is now part of the prompt. See
-     * {@link #revealed}.
+     * {@link Looking#revealed}.
      */
     public <T extends forge.game.GameEntity> T chooseSingleEntityForEffect(
             forge.util.collect.FCollectionView<T> optionList,

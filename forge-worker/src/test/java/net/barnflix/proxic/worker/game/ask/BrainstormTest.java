@@ -19,6 +19,6 @@ class BrainstormTest {
                 + " You choose their order next.", CardPicks.putBackWords(2));
         assertEquals("Put a card from your hand on top of your library. Choose a card in your hand.",
                 CardPicks.putBackWords(1));
-        assertTrue(CostPicks.takesBack(2, true, "to", "top"), "picks taken back, then Done");
+        assertTrue(CostPicks.takesBack(2, true, "to"), "picks taken back, then Done");
     }
 }

@@ -8,7 +8,6 @@ import net.barnflix.proxic.worker.game.report.Causes;
 import net.barnflix.proxic.worker.game.report.EngineWords;
 import net.barnflix.proxic.worker.game.report.ReportWords;
 import net.barnflix.proxic.worker.game.report.WhoChooses;
-import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.run.QuestionFacts;
 
 import java.util.List;
@@ -37,16 +36,14 @@ final class Reveals {
      * cards were not there — a game that looks fine and is subtly
      * not the game the player built.
      *
-     * Recorded on the host (GameHost#noteUnsupported). Nothing reads
-     * that record yet (GameHost#unsupportedCards has no caller), so
-     * nothing is refused here: the deck preflight (MatchPreflight) is
-     * what keeps such cards out.
+     * Written to the worker's log. Nothing is refused here: the deck
+     * preflight (MatchPreflight) is what keeps such cards out.
      */
     public void revealUnsupported(
             java.util.Map<Player, java.util.List<forge.item.PaperCard>> unsupported) {
         for (java.util.List<forge.item.PaperCard> cards : unsupported.values()) {
             for (forge.item.PaperCard card : cards) {
-                seat.host.noteUnsupported(card.getName());
+                System.err.println("proxic: Forge cannot play this card: " + card.getName());
             }
         }
     }

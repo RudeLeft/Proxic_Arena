@@ -374,7 +374,7 @@ public final class DamageSplits {
         }
     }
 
-    /** What [blocker] still needs to die from [attacker] -- as allLethal reads it. */
+    /** What [blocker] still needs to die from [attacker]. */
     static int lethal(Card attacker, Card blocker) {
         int need = Math.max(0, blocker.getLethalDamage());
         if (blocker.isPlaneswalker()) {
@@ -451,15 +451,8 @@ public final class DamageSplits {
      */
     static boolean allLethal(Card attacker, forge.game.card.CardCollectionView blockers,
             java.util.Map<Card, Integer> assigned) {
-        boolean deathtouch = attacker.hasKeyword(forge.game.keyword.Keyword.DEATHTOUCH);
         for (Card blocker : blockers) {
-            int lethal = Math.max(0, blocker.getLethalDamage());
-            if (blocker.isPlaneswalker()) {
-                lethal = blocker.getCurrentLoyalty();
-            } else if (deathtouch) {
-                lethal = Math.min(lethal, 1);
-            }
-            if (assigned.getOrDefault(blocker, 0) < lethal) {
+            if (assigned.getOrDefault(blocker, 0) < lethal(attacker, blocker)) {
                 return false;
             }
         }

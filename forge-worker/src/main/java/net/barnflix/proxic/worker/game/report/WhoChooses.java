@@ -23,7 +23,7 @@ public final class WhoChooses {
     /**
      * The kinds that hide nothing Forge shows (a
      * mill, a counter, a return, a fizzle, a phasing). Who is told is
-     * {@link #tells}: never the one who did it,
+     * {@link ReportWords#tells}: never the one who did it,
      * except a fizzle (both).
      */
     static boolean toBoth(ActionReports.Kind kind) {
@@ -203,7 +203,7 @@ public final class WhoChooses {
      * cards, from its own script: "shuffled" when it shuffles them in (its
      * Shuffle$ True, or a shuffle right after it: Winds of Change, Perish the
      * Thought), "bottom" for LibraryPosition$ -1 (Seek New Knowledge), else
-     * "top" (Brainstorm). Was "top" for every one of them (about 45 cards).
+     * "top" (Brainstorm).
      */
     static String putBackPlace(SpellAbility which, List<SpellAbility> chain) {
         if (which == null) {

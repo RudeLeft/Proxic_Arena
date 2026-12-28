@@ -39,11 +39,6 @@ final class WorkerLobbyPlayer extends LobbyPlayer implements IGameEntitiesFactor
         this.host = host;
     }
 
-    /** The seat whose human answers through this lobby player. */
-    int seatNumber() {
-        return seatNumber;
-    }
-
     @Override
     public void hear(LobbyPlayer other, String message) {
         // Forge's in-game chat is not used: the server carries the
