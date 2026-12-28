@@ -1,0 +1,266 @@
+/* What a card can do: the list beside it, each ability a row. */
+
+/* Top left (spec 0065: no logo). */
+.gs-corner {
+  position: absolute;
+  left: 20px;
+  top: 12px;
+  z-index: var(--layer-prompts);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  pointer-events: none;
+}
+.gs-corner > * {
+  pointer-events: auto;
+}
+.gs-menu-failure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-8);
+  border: var(--border-1) solid var(--c-window-edge);
+  border-radius: var(--radius-8);
+  background: var(--c-window);
+  font-size: var(--pa-size-md);
+  color: var(--c-orange-78);
+}
+
+/* --- the question (spec 0222: the old question bar is retired; these are the
+   windows' title and words) ------------------------------------------------- */
+
+.gs-question-title {
+  margin: 0;
+  font-family: var(--pa-card);
+  font-weight: normal;
+  font-size: var(--pa-size-xl);
+  line-height: var(--lh-1-15);
+  color: var(--c-window-title);
+}
+.gs-question-prompt {
+  margin: var(--space-6) 0 0;
+  font-size: var(--pa-size-base);
+  line-height: var(--lh-1-45);
+  color: var(--c-window-ink);
+}
+.gs-option {
+  margin: 0;
+  padding: var(--space-7) var(--space-11);
+  border: var(--border-1) solid var(--c-window-edge);
+  border-radius: var(--radius-8);
+  background: var(--c-window-raised);
+  color: var(--c-window-ink);
+  font: inherit;
+  font-size: var(--pa-size-md);
+  text-align: left;
+  cursor: pointer;
+}
+.gs-option:hover:not(:disabled) {
+  border-color: var(--c-hover);
+}
+.gs-option:disabled {
+  cursor: default;
+  border-color: var(--c-off-edge);
+  color: var(--c-off-ink);
+}
+/* §7.54: dimmed by a pattern and words, still choosable. */
+.gs-option-unpayable {
+  color: var(--c-slate-72);
+  background: repeating-linear-gradient(
+    135deg,
+    var(--c-slate-12) 0 6px,
+    var(--c-slate-12) 6px 12px
+  );
+}
+.gs-option-note {
+  font-size: var(--pa-size-xs);
+  color: var(--c-grey-59);
+}
+
+/* --- beside a card ----------------------------------------------------------------- */
+
+.gs-popup {
+  position: absolute;
+  z-index: var(--layer-decision);
+  pointer-events: auto;
+  /* Phase 9 W-16: wide enough for an ability's words beside its cost. */
+  width: 380px;
+  box-sizing: border-box;
+  font-family: var(--pa-text);
+}
+.gs-popup-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-11) var(--space-13);
+  border-bottom: var(--border-1) solid var(--c-window-edge);
+}
+.gs-popup-pic {
+  flex: none;
+  width: 46px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: var(--radius-4);
+}
+.gs-popup-name {
+  display: block;
+  font-family: var(--pa-card);
+  font-size: var(--pa-size-xl);
+  font-weight: normal;
+  color: var(--c-window-title);
+}
+/* Phase 9 W-16 -- a card that can't be played: why, in the panel. */
+.gs-popup-why {
+  margin: var(--space-10) var(--space-13) var(--space-4);
+  font-size: var(--pa-size-md);
+  line-height: var(--lh-1-4);
+  color: var(--c-grey-92);
+}
+.gs-popup-why b {
+  color: var(--c-orange-74);
+}
+/* Each ability: its cost first, large, then its words. */
+.gs-option.gs-ab,
+.gs-ab-no {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  align-items: center;
+  gap: var(--space-10);
+  text-align: left;
+}
+/* Spec 0267 item 20 (Decision 139 Q3 B) -- a row with no cost of its own
+   (Force of Will's free way, Fire // Ice's halves) starts at the left. */
+.gs-option.gs-ab.gs-ab-bare,
+.gs-ab-no.gs-ab-bare {
+  grid-template-columns: 1fr;
+}
+.gs-ab-no {
+  padding: var(--space-8) var(--space-10);
+  border: var(--border-1) solid var(--c-slate-18);
+  border-radius: var(--radius-8);
+  opacity: var(--o-55);
+  list-style: none;
+}
+/* Spec 0061, item 1 -- the play a card can't make now (its only choices
+   throw it away): greyed, first, its title and why the whole width. */
+.gs-ab-no.gs-ab-use-no {
+  grid-template-columns: 1fr;
+  opacity: var(--o-60);
+}
+.gs-ab-cost {
+  justify-self: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 var(--space-4);
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  font-family: var(--pa-text);
+  font-weight: var(--weight-600);
+  font-size: var(--pa-size-lg);
+  color: var(--c-white);
+}
+/* A loyalty cost on the planeswalker's shield: green up, red down. */
+.gs-ab-up,
+.gs-ab-down,
+.gs-ab-loyalty {
+  clip-path: polygon(50% 0, 100% 20%, 100% 76%, 50% 100%, 0 76%, 0 20%);
+  background: var(--c-slate-23);
+}
+.gs-ab-up {
+  background: var(--c-green-40);
+}
+.gs-ab-down {
+  background: var(--c-red-29);
+}
+.gs-ab-words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  font-size: var(--pa-size-md);
+  line-height: var(--lh-1-35);
+}
+.gs-ab-said {
+  display: block;
+  text-wrap: pretty;
+}
+.gs-ab-why {
+  font-style: normal;
+  font-size: var(--pa-size-md);
+  color: var(--c-orange-74);
+}
+/* Spec 0057, item 5 -- a card that can be played or thrown away for
+   something: the play is the main choice, gold like a main button; the
+   one that discards the card is red-tinted and says what is lost. */
+.gs-option.gs-ab-use {
+  /* No cost column: the words take the whole width (2026-11-06: in the
+     ability grid's 52px cost column they wrapped one word a line). */
+  grid-template-columns: 1fr;
+}
+.gs-ab-use .gs-ab-words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.gs-ab-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  font-weight: var(--weight-600);
+}
+.gs-ab-line {
+  font-size: var(--pa-size-md);
+  line-height: var(--lh-1-35);
+}
+/* Spec 0256 item 15 -- one it can't pay for now is any option, dimmed: only
+   the one it can play is gold. */
+.gs-option.gs-ab-play:not(.gs-option-unpayable) {
+  border: var(--border-1) solid var(--c-main-edge);
+  background: linear-gradient(180deg, var(--c-main-top), var(--c-main-bottom));
+  color: var(--c-main-ink);
+}
+.gs-option.gs-ab-play:not(.gs-option-unpayable):hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.gs-ab-play:not(.gs-option-unpayable) .gs-ab-line {
+  color: var(--c-gold-19);
+}
+.gs-option.gs-ab-discard {
+  border: var(--border-1) solid var(--c-lose);
+  background: rgb(var(--c-lose-rgb) / 22%);
+  color: var(--c-lose-text);
+}
+.gs-option.gs-ab-discard:hover:not(:disabled) {
+  background: rgb(var(--c-lose-rgb) / 34%);
+}
+.gs-ab-discard .gs-ab-title {
+  color: var(--c-lose-text);
+}
+.gs-ab-discard .gs-ab-line {
+  color: var(--c-window-body);
+}
+.gs-popup-count {
+  display: block;
+  margin-top: var(--space-3);
+  font-size: var(--pa-size-xs);
+  color: var(--c-grey-59);
+}
+.gs-popup-actions {
+  margin: 0;
+  padding: var(--space-8);
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.gs-popup-actions .gs-option {
+  width: 100%;
+}
+.gs-popup-foot {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-6) var(--space-13) var(--space-10);
+}

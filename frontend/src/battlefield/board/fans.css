@@ -1,0 +1,150 @@
+/* The cards usable from a pile, fanned beside it. */
+
+/* ---- Spec 0087: the fan of cards still usable from a pile, beside its plate ---- */
+/* Sized by its own --card-h (pileFan.ts FAN_H: 88 px at 1080), so the card face,
+   its sign and its badge are drawn at the fan's size, as the canvas's. */
+.bf-fan-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 50%;
+  pointer-events: auto;
+}
+.bf-fan-face {
+  box-shadow:
+    0 0 0 1px rgb(var(--c-gold-rgb) / 38%),
+    0 0 7px rgb(var(--c-gold-rgb) / 30%),
+    0 calc(var(--card-h) * 0.02) calc(var(--card-h) * 0.06) rgb(var(--c-black-rgb) / 45%);
+}
+/* Suspended: not castable yet -- dimmed, and no glow (the canvas's dim 0.25). */
+.bf-fan-suspended .bf-fan-face {
+  filter: brightness(0.9) saturate(0.825);
+  box-shadow: 0 calc(var(--card-h) * 0.02) calc(var(--card-h) * 0.06) rgb(var(--c-black-rgb) / 45%);
+}
+.bf-fan-leaving {
+  pointer-events: none;
+}
+/* Its pile's corner sign: the exile's star on blue, the graveyard's stone on grey.
+   Spec 0106 (Q4 B) -- inside the card's top-right corner, 0.2 of its height
+   (pileFan.ts FAN_SIGN), never over the next card. Amendment 1 (owner
+   2026-11-19, the whole name): just under the name bar (0.132 of the
+   height), so the bar's whole width is the name's. */
+.bf-fan-sign {
+  position: absolute;
+  right: calc(var(--card-h) * 0.03);
+  top: calc(var(--card-h) * 0.152);
+  width: calc(var(--card-h) * 0.2);
+  height: calc(var(--card-h) * 0.2);
+  border-radius: var(--radius-round);
+  display: grid;
+  place-items: center;
+  z-index: var(--inside-high);
+  box-shadow: var(--shadow-fan-sign);
+  pointer-events: none;
+}
+/* Spec 0106 -- the "+N" in a fan's last place: a card back with the count. */
+.bf-fan-more {
+  border: var(--border-1-5) solid var(--c-gold-69);
+  box-sizing: border-box;
+  background: var(--c-orange-14);
+}
+/* Spec 0257 (Decision 124) -- "Open pile" across the card back, no count. */
+.bf-fan-more-n {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 8%;
+  text-align: center;
+  font: var(--weight-600) calc(var(--card-h) * 0.17) / var(--lh-1-1) var(--pa-text);
+  color: var(--c-gold-96b);
+  text-shadow: var(--text-shadow-size-float);
+}
+.bf-fan-sign svg {
+  width: 65%;
+  height: 65%;
+}
+.bf-fan-sign-exile {
+  background: var(--c-blue-45);
+}
+.bf-fan-sign-graveyard {
+  background: var(--c-grey-43);
+}
+/* Amendment 1 -- foretold, plotted, an ability usable from there. Spec 0227
+   (Phase 12 Decision 98 S4 A, Canvas 41): the mark tile with the bone rim
+   (SigilParts FanMark), the seen eye's size, where 0087's gold-rimmed square
+   stood (left 0.04, bottom 0.2 of the card); gold is for what you can click. */
+.bf-fan-mark {
+  position: absolute;
+  left: calc(var(--card-h) * 0.04);
+  bottom: calc(var(--card-h) * 0.2);
+  z-index: var(--inside-mid);
+  display: block;
+  pointer-events: none;
+}
+/* Spec 0087 (3) -- a suspended card's round time badge (the canvas's teal). */
+.bf-fan-time {
+  position: absolute;
+  left: calc(var(--card-h) * 0.031);
+  top: calc(var(--card-h) * 0.583);
+  display: flex;
+  align-items: center;
+  height: calc(var(--card-h) * 0.333);
+  padding-right: calc(var(--card-h) * 0.104);
+  box-sizing: border-box;
+  border-radius: var(--radius-999);
+  background: rgb(var(--c-moss-3-rgb) / 92%);
+  border: var(--border-2) solid var(--c-teal-58);
+  box-shadow: var(--shadow-badge);
+  z-index: var(--inside-higher);
+  pointer-events: none;
+  transform-origin: 30% 50%;
+}
+.bf-fan-time-g {
+  width: calc(var(--card-h) * 0.281);
+  height: calc(var(--card-h) * 0.281);
+  border-radius: var(--radius-round);
+  background: var(--c-teal-58);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.bf-fan-time-g svg {
+  width: 66%;
+  height: 66%;
+}
+/* Spec 0157 -- hourglass B fills its circle as on the canvas (16 px in 20). */
+.bf-fan-time-g svg.pa-hourglass,
+.bf-badge-g svg.pa-hourglass {
+  width: 80%;
+  height: 80%;
+}
+.bf-fan-time-n {
+  font: var(--weight-600) calc(var(--card-h) * 0.198) / var(--lh-1) var(--pa-text);
+  color: var(--c-white);
+  margin-left: calc(var(--card-h) * 0.052);
+  font-variant-numeric: tabular-nums;
+}
+.bf-fan-time-was {
+  position: absolute;
+  right: calc(var(--card-h) * 0.104);
+  margin: 0;
+}
+/* The rising -N off the time badge (0077's float, the canvas's red). */
+.bf-fan-float {
+  position: absolute;
+  z-index: calc(var(--layer-fans) + 800);
+  font-weight: var(--weight-600);
+  font-family: var(--pa-card, inherit);
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow: var(--text-shadow-size-float);
+  font-variant-numeric: tabular-nums;
+  transform: translate(-50%, -50%);
+}
+.bf-fan-float-down {
+  color: var(--c-attack);
+}
+.bf-fan-float-up {
+  color: var(--c-gain);
+}

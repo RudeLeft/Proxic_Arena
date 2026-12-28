@@ -1,0 +1,260 @@
+/* Catching up, and a paused game. */
+
+/* P11-D6 (spec 0119, owner decision 5 Q3 A) -- the act button while the
+   page catches up after a stall: "Catching up… / Tap to skip", a
+   fast-forward sign in the coin with a gold ring turning round it, and a
+   thin gold bar filling as the replay goes (canvas catchup-1119.html, "Q3"
+   option A: .rt-act.ff). The button itself skips. */
+.gs-waiting.gs-catchup {
+  margin: 0;
+  border-color: var(--c-gold-50);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: var(--shadow-waiting-catchup);
+}
+.gs-catchup-ring {
+  position: absolute;
+  inset: -4px;
+  width: 54px;
+  height: 54px;
+  pointer-events: none;
+  animation: gs-catchup-turn var(--t-1200) linear infinite;
+}
+.gs-catchup-ring circle {
+  fill: none;
+  stroke: var(--c-gold-edge);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 38 120;
+}
+@keyframes gs-catchup-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-catchup-ring {
+    animation: none;
+  }
+}
+.gs-catchup .gs-waiting-name {
+  color: var(--c-gold-90);
+}
+.gs-catchup .gs-waiting-sub {
+  color: var(--c-gold-line);
+}
+.gs-catchup-bar {
+  position: absolute;
+  left: 36px;
+  right: 36px;
+  bottom: 6px;
+  height: 4px;
+  border-radius: var(--radius-2);
+  background: var(--c-slate-18);
+  overflow: hidden;
+  pointer-events: none;
+}
+.gs-catchup-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--c-gold-66), var(--c-gold-83));
+  box-shadow: var(--shadow-catchup-bar-i);
+  transition: width var(--t-120) linear;
+}
+/* Spec 0238 -- still with reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .gs-catchup-bar i {
+    transition: none;
+  }
+}
+
+/* Spec 0221 (Phase 12 Decision 95 S7) -- the moves missed while away, in the
+   play log (it was spec 0119's window): a mark above the first of them, in
+   the play log's own looks -- the turn heading's band and gold, the step
+   label's small capitals for "While you were away", the log's text below. */
+.gs-log-away {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-8) var(--space-n12) var(--space-4);
+  padding: var(--space-5) var(--space-12);
+  background: var(--c-slate-7);
+  border-top: var(--border-1) solid var(--c-gold-69);
+  border-bottom: var(--border-1) solid var(--c-slate-18);
+}
+.gs-log-away-head {
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-xs);
+  font-weight: var(--weight-600);
+  letter-spacing: var(--pa-track-label);
+  text-transform: uppercase;
+  color: var(--c-gold);
+}
+.gs-log-away-said {
+  font-size: var(--pa-size-md);
+  line-height: var(--lh-1-4);
+  color: var(--c-slate-88);
+}
+
+/* Spec 0120 (canvas pause-1119.html "Q1" option B; owner answers 1-7) -- the
+   game is paused while a player's connection is down. One look for every
+   drop: the quiet dim over the table (not the rail), the act button's pause
+   words, a sign and a pill on the dropped player's plate, and the window
+   beside it. */
+.gs-pause-dim {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: calc(900px * var(--rail-scale, 1));
+  background: var(--c-black);
+  opacity: var(--o-42);
+  pointer-events: none;
+  animation: gs-pause-dim-in var(--t-300) ease-out;
+}
+@keyframes gs-pause-dim-in {
+  from {
+    opacity: 0;
+  }
+}
+/* The act button: "Game paused / Bob dropped · 0:04". */
+.gs-waiting.gs-paused {
+  border-color: var(--c-gold-47b);
+  background: linear-gradient(var(--c-sand-9), var(--c-sand-5));
+  box-shadow: var(--shadow-waiting-paused);
+}
+.gs-paused .gs-waiting-name {
+  color: var(--c-gold-90);
+}
+.gs-paused .gs-waiting-sub {
+  color: var(--c-gold-line);
+  font-variant-numeric: tabular-nums;
+}
+/* "Catching up, paused": gold, as its button. */
+.gs-paused-catching .gs-coin {
+  --coin-ring: var(--c-gold);
+}
+/* "Bob is back / The game goes on": green, for a second (Q4 B). */
+.gs-waiting.gs-paused-back {
+  margin: 0;
+  font: inherit;
+  cursor: pointer;
+  border-color: var(--c-green-57);
+  background: linear-gradient(var(--c-moss-12), var(--c-moss-8b));
+  box-shadow: var(--shadow-waiting-paused-back);
+}
+.gs-paused-back .gs-waiting-name {
+  color: var(--c-green-94);
+}
+.gs-paused-back .gs-waiting-sub {
+  color: var(--c-green-80b);
+}
+.gs-paused-back .gs-coin {
+  --coin-ring: var(--c-green-57);
+}
+/* This page's own line down: "Reconnecting… / The game is paused", grey. */
+.gs-waiting.gs-paused-mine {
+  border-color: var(--c-slate-18);
+  background: none;
+  box-shadow: none;
+}
+.gs-paused-mine .gs-waiting-name {
+  color: var(--c-slate-66);
+}
+.gs-paused-mine .gs-waiting-sub {
+  color: var(--c-quiet);
+}
+/* A move tried while paused: the act button nudges (canvas "Q1", 5.2 s). */
+.gs-paused-nudge {
+  animation: gs-paused-nudge var(--t-420) ease-out;
+}
+/* Spec 0238 -- still with reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .gs-paused-nudge {
+    animation: none;
+  }
+}
+@keyframes gs-paused-nudge {
+  30% {
+    transform: scale(1.05);
+  }
+}
+/* The plate: the picture greyed, a sign on it, the pill under the name. */
+.gs-seat-dropped .gs-life-face .pa-avatar {
+  filter: grayscale(1) brightness(0.62);
+}
+.gs-seat-dropped {
+  border-top-color: var(--c-gold-47b);
+}
+.gs-seat-dropsign {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  z-index: var(--inside-high);
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-round);
+  background: var(--c-slate-12);
+  border: var(--border-1-5) solid var(--c-gold-edge);
+  box-shadow: var(--shadow-seat-dropsign);
+  display: grid;
+  place-items: center;
+}
+.gs-seat-dropsign svg {
+  width: 16px;
+  height: 16px;
+}
+.gs-seat-dropsign path {
+  fill: none;
+  stroke: var(--c-gold);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.gs-seat-away-ok {
+  border-color: var(--c-green-57);
+  background: var(--c-moss-13);
+  color: var(--c-green-86c);
+}
+/* Back: a green glow round the plate for its second. */
+.gs-seat.gs-seat-back {
+  box-shadow: var(--shadow-seat-seat-back);
+  transition: box-shadow var(--t-300) ease-out;
+}
+/* Spec 0120 (Q5) -- the away and pause windows wide enough that "Peek · or
+   hold Space" never goes under Peek. */
+.gs-away-win {
+  width: 552px;
+}
+.gs-away-win .gs-win-peek-hint {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+/* Spec 0120 (D10) -- a resting spell's ring while the game is paused: stopped, grey, "Paused". */
+.bf-stack-rest-held .gs-coin-ring {
+  animation-play-state: paused;
+  stroke: var(--c-grey-62);
+}
+.bf-stack-rest-word {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  margin-top: var(--space-2);
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-xs);
+  font-weight: var(--weight-600);
+  line-height: var(--lh-1);
+  color: var(--c-slate-66);
+  white-space: nowrap;
+}
+/* Spec 0124 (owner Q3 "Report window") -- the game's own medallion (no player
+   did it): its shield, gold, on the medallion's dark ground and gold ring. */
+.gs-reveal-game {
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-round);
+  border: var(--border-2) solid var(--c-gold-line);
+  background: radial-gradient(circle at 40% 35%, var(--c-moss-30), var(--c-moss-8b));
+  box-sizing: border-box;
+}

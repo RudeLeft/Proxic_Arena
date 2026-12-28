@@ -35,7 +35,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { gameFiles } from "./game-scope.mjs";
+import { gameCss, gameFiles } from "./game-scope.mjs";
 
 const here = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ts = createRequire(join(here, "frontend", "package.json"))("typescript");
@@ -405,10 +405,8 @@ export function codeFaults(file, text, allow = [], used = new Map()) {
 export function checkRepo(root = here) {
     const dir = join(root, "frontend", "src", "battlefield");
     const names = gameFiles(dir);
-    // battlefield.css, then game.css, as the page loads them.
-    const sheets = names
-        .filter((n) => n.endsWith(".css"))
-        .map((n) => ({ name: `frontend/src/battlefield/${n}`, text: readFileSync(join(dir, n), "utf8") }));
+    // battlefield.css's parts, then game.css's, as the page loads them.
+    const sheets = gameCss(dir).map((n) => ({ name: `frontend/src/battlefield/${n}`, text: readFileSync(join(dir, n), "utf8") }));
     const usedCss = new Set();
     const usedPart = new Set();
     const usedCode = new Map();

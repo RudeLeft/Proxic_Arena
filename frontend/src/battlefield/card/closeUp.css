@@ -1,0 +1,405 @@
+/* The close-up of a card, and the pile viewer. */
+
+/* --- looking closer, and zones ---------------------------------------------------- */
+
+.gs-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-closeups);
+  display: grid;
+  place-items: center;
+  background: rgb(var(--c-black-rgb) / 70%);
+}
+.gs-inspect {
+  display: flex;
+  gap: var(--space-20);
+  max-width: min(720px, calc(92vw / var(--ui-scale, 1)));
+  padding: var(--space-20);
+}
+.gs-inspect-art {
+  flex: none;
+  /* Owner 2026-12-11 (1.98.0, Orc Army Token): a flex row stretches its
+     items to the tallest, so a long text column made the picture's box
+     taller than a card and object-fit cut its sides off. It keeps its
+     own card shape. */
+  align-self: flex-start;
+  width: min(300px, calc(40vw / var(--ui-scale, 1)));
+  aspect-ratio: 5 / 7;
+  object-fit: cover;
+  border-radius: var(--radius-12);
+}
+.gs-inspect-noart {
+  display: grid;
+  place-items: center;
+  border: var(--border-1) solid var(--c-slate-28);
+  background: var(--c-slate-7);
+  color: var(--c-grey-54);
+  font-size: var(--pa-size-base);
+}
+/* Spec 0220 (Decision 95 S4 A, Canvas 40) -- no picture: the card's name,
+   type and rules text in the picture's place, from the top. */
+.gs-inspect-words {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  padding: var(--space-18) var(--space-16);
+  overflow: hidden;
+  color: var(--c-grey-92);
+  line-height: var(--lh-1-4);
+}
+.gs-inspect-words-name {
+  font-family: var(--pa-card);
+  font-size: var(--pa-size-lg);
+}
+.gs-inspect-words-type {
+  padding-bottom: var(--space-8);
+  border-bottom: var(--border-1) solid var(--c-slate-28);
+  font-size: var(--pa-size-md);
+  font-style: normal;
+  color: var(--c-grey-70);
+}
+.gs-inspect-words .bf-rules,
+.gs-win-bigcard-words .bf-rules {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.gs-inspect-text {
+  min-width: 200px;
+  font-size: var(--pa-size-base);
+  line-height: var(--lh-1-5);
+  color: var(--c-window-body);
+}
+.gs-inspect-text p {
+  margin: var(--space-6) 0 0;
+}
+.gs-inspect-name {
+  margin: 0;
+  font-size: var(--pa-size-xl);
+  color: var(--c-window-title);
+  font-family: var(--pa-card);
+  font-weight: normal;
+  line-height: var(--lh-1-15);
+}
+.gs-inspect-types {
+  color: var(--c-window-muted);
+}
+/* Spec 0058, item 2 -- why a card costs what it does now. */
+/* Spec 0245 (Decision 107 S10) -- MTG Arena's rebalanced version: one line says so. */
+.gs-inspect-text .gs-inspect-rebalanced {
+  color: var(--c-green-86b);
+}
+.gs-inspect-costwhy {
+  color: var(--c-green-86b);
+}
+/* Spec 0058, item 8 -- the cards of a mutated creature. */
+.gs-inspect-merged {
+  color: var(--c-sand-85);
+}
+.gs-inspect-merged-note {
+  color: var(--c-grey-59);
+  font-size: var(--pa-size-md);
+}
+/* Spec 0045 -- a stack object's facts, label beside words. */
+.gs-inspect-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-6) var(--space-14);
+  margin: 0;
+}
+.gs-inspect-facts dt {
+  color: var(--c-gold-69);
+  font-weight: var(--weight-600);
+}
+.gs-inspect-facts dd {
+  margin: 0;
+}
+/* Spec 0187 (Decision 50 D5) -- the close-up's fixed sections, one item per
+   line; it scrolls inside itself when a card has a great deal on it. */
+.gs-inspect-text {
+  max-height: min(calc(84vh / var(--ui-scale, 1)), 900px);
+  overflow-y: auto;
+  /* Spec 0245 -- what scrolls cuts at its edge: room for a button's keyboard ring (it lost its right side). */
+  padding: var(--space-8);
+  margin: calc(-1 * var(--space-8));
+}
+.gs-cu-section {
+  margin-top: var(--space-12);
+}
+.gs-cu-title {
+  margin: 0 0 var(--space-4);
+  color: var(--c-gold-69);
+  font-size: var(--pa-size-xs);
+  font-weight: var(--weight-600);
+  letter-spacing: var(--pa-track-label);
+  text-transform: uppercase;
+}
+.gs-cu-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gs-cu-list li + li {
+  margin-top: var(--space-4);
+}
+/* Spec 0213 (Decision 87, Canvas 36 Q4 3 A): a text change's line, set off by
+   a bone bar (what it is; never gold, which means "you can choose"). */
+.gs-cu-changed {
+  border-left: var(--border-2) solid var(--c-bone);
+  padding-left: var(--space-8);
+}
+/* Spec 0218 (Decision 92, Canvas 39 Q5): the name a name sticker changed,
+   under the card's title; each sticker drawn small as it is on the card. */
+.gs-cu-printed {
+  margin: 0 0 var(--space-4);
+  color: var(--c-window-muted);
+  font-size: var(--pa-size-md);
+}
+.gs-cu-sticker {
+  font-family: var(--pa-card);
+  font-weight: var(--weight-600);
+}
+.gs-cu-sheet {
+  color: var(--c-window-muted);
+}
+.gs-cu-pt {
+  border-collapse: collapse;
+  min-width: 240px;
+}
+.gs-cu-pt td {
+  padding: var(--space-1) 0;
+}
+.gs-cu-pt td.gs-cu-num {
+  padding-left: var(--space-16);
+  text-align: right;
+  font-family: var(--pa-text);
+  font-weight: var(--weight-600);
+  font-variant-numeric: tabular-nums;
+}
+.gs-cu-pt tr[data-row="total"] td {
+  border-top: var(--border-1) solid var(--c-slate-31);
+  padding-top: var(--space-3);
+  color: var(--c-window-title);
+  font-weight: var(--weight-600);
+}
+.gs-cu-pt tr[data-row="damage"] td {
+  color: var(--c-attack);
+}
+.gs-cu-gives {
+  color: var(--c-window-muted);
+}
+.gs-cu-link,
+.gs-cu-sigil {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.gs-cu-thumb {
+  flex: none;
+  width: 28px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: var(--radius-2);
+}
+.gs-cu-nothumb {
+  background: var(--c-slate-18);
+}
+/* Spec 0193 (Decision 65, Canvas 20 v2) -- the full tile, 40 px (was the
+   bare picture at 28): bevel, rim light in its group's colour, the emblem. */
+.gs-cu-sigil-pic {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.gs-inspect-text .gs-cu-owner {
+  margin: 0;
+}
+.gs-viewer {
+  width: min(520px, calc(92vw / var(--ui-scale, 1)));
+  max-height: calc(80vh / var(--ui-scale, 1));
+  overflow-y: auto;
+  padding: var(--space-18) var(--space-20);
+}
+/* Phase 9 W-18 (owner 2026-11-02, option A) -- graveyard and exile as the
+   card tray: pictures, newest first, tabs for each pile, why a card is in
+   exile under it. */
+.gs-ztray {
+  width: max-content;
+  min-width: 560px;
+  max-width: min(1180px, calc(94vw / var(--ui-scale, 1)));
+  max-height: calc(86vh / var(--ui-scale, 1));
+  padding: var(--space-18) var(--space-22) var(--space-22);
+}
+.gs-ztray-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-12);
+}
+.gs-ztray-head .gs-viewer-title {
+  margin: 0;
+  font-family: var(--pa-card);
+  font-size: var(--pa-size-xl);
+  font-weight: normal;
+  line-height: var(--lh-1-15);
+  color: var(--c-window-title);
+}
+.gs-ztray-count {
+  color: var(--c-slate-66);
+  font-size: var(--pa-size-md);
+}
+.gs-ztray-close {
+  margin-left: auto;
+  width: 34px;
+  height: 34px;
+  border: var(--border-1) solid var(--c-window-edge);
+  border-radius: var(--radius-round);
+  background: transparent;
+  color: var(--c-window-ink);
+  font-size: var(--pa-size-lg);
+  cursor: pointer;
+}
+.gs-ztray-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: var(--space-12) 0 var(--space-16);
+}
+/* Spec 0242 (Decision 105 S5 B): the tabs are the game's buttons; the open one
+   is softly tinted (solid gold is a question's main answer). Spec 0262
+   (Decision 128 S1 A): the one "this one is on" -- pile tabs, the card filters,
+   the open game menu. */
+.gs-win-btn.gs-btn-on {
+  border-color: var(--c-gold-line);
+  background: rgb(var(--c-gold-line-rgb) / 18%);
+  color: var(--c-gold-86);
+}
+.gs-ztray-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-18) var(--space-16);
+  margin: 0;
+  padding: var(--space-4) 0 0;
+  list-style: none;
+}
+.gs-ztray-cards li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  width: 160px;
+}
+.gs-viewer-card.gs-ztray-card {
+  position: relative;
+  width: 160px;
+  height: 223px;
+  /* Spec 0190 -- the target pointer sizes itself off the card's height. */
+  --card-h: 223px;
+  padding: 0;
+  overflow: visible;
+  border: none;
+  border-radius: var(--radius-8);
+  background: var(--c-slate-12);
+  box-shadow: var(--shadow-viewer-card-ztray-card);
+  transition: transform var(--t-150) ease;
+}
+/* Spec 0238 -- still with reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .gs-viewer-card.gs-ztray-card {
+    transition: none;
+  }
+}
+.gs-ztray-card:hover,
+.gs-ztray-card:focus-visible {
+  transform: translateY(-4px);
+}
+.gs-ztray-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-8);
+}
+.gs-ztray-plain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-12);
+  text-align: left;
+}
+.gs-ztray-plain span {
+  color: var(--c-slate-66);
+  font-size: var(--pa-size-md);
+}
+.gs-ztray-many {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 var(--space-6);
+  display: grid;
+  place-items: center;
+  font-weight: var(--weight-600);
+  font-size: var(--pa-size-base);
+}
+/* Spec 0245 (Decision 107 S9): what everybody saw happen to a hand since you looked. */
+.gs-ztray-since {
+  margin: 0 0 var(--space-14);
+  padding: var(--space-10) var(--space-14);
+  border-left: var(--border-3) solid var(--c-gold-line);
+  border-radius: var(--radius-8);
+  background: rgb(var(--c-white-rgb) / 5%);
+  color: var(--c-grey-92);
+  font-size: var(--pa-size-base);
+  line-height: var(--lh-1-45);
+}
+.gs-ztray-note {
+  width: 100%;
+  padding: var(--space-3) var(--space-6);
+  border: var(--border-1) solid var(--c-slate-31);
+  border-radius: var(--radius-4);
+  background: var(--c-slate-7);
+  color: var(--c-grey-92);
+  font-size: var(--pa-size-md);
+  text-align: center;
+}
+.gs-inspect-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gs-inspect-chips li {
+  padding: var(--space-4) var(--space-10);
+  border: var(--border-1) solid var(--c-slate-31);
+  border-radius: var(--radius-999);
+  background: var(--c-slate-18);
+  font-size: var(--pa-size-md);
+}
+.gs-viewer-title {
+  margin: 0 0 var(--space-10);
+  font-size: var(--pa-size-lg);
+}
+.gs-viewer-empty {
+  font-size: var(--pa-size-md);
+  color: var(--c-grey-59);
+}
+.gs-viewer-card {
+  width: 100%;
+  margin: 0;
+  padding: var(--space-7) var(--space-10);
+  border: var(--border-1) solid var(--c-slate-18);
+  border-radius: var(--radius-4);
+  background: var(--c-slate-7);
+  color: var(--c-slate-92);
+  font: inherit;
+  font-size: var(--pa-size-base);
+  text-align: left;
+  cursor: pointer;
+}

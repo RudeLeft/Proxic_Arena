@@ -1,0 +1,138 @@
+/* Watching a game. */
+
+/* Spec 0047 -- watching: how many are, to the players. Spec 0067 -- and
+   who: pointing at it (or focusing it) lists the names under it. */
+.gs-watching {
+  margin-left: auto;
+  cursor: default;
+}
+/* Spec 0067 -- who is watching: a popover in the game's look (the status
+   list's dark panel and pointer, a gold line), left of the column over the
+   table's edge, level with the pill; the ladder is not covered. */
+.gs-watching-list {
+  position: relative;
+  min-width: 170px;
+  max-width: 260px;
+  box-sizing: border-box;
+  padding: var(--space-10) var(--space-14) var(--space-12);
+}
+.gs-watching-pointer {
+  top: 14px;
+  border-color: rgb(var(--c-gold-line-rgb) / 55%);
+}
+.gs-watching-head {
+  margin: 0 0 var(--space-6);
+  font-family: var(--pa-text);
+  font-weight: var(--weight-600);
+  font-size: var(--pa-size-xs);
+  letter-spacing: var(--pa-track-label);
+  text-transform: uppercase;
+  color: var(--c-gold-edge);
+}
+.gs-watching-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.gs-watching-list li {
+  font-size: var(--pa-size-md);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Spec 0067 (item 10, B) -- a spectator's chip, top left: "Spectating
+   Alice vs Bob · Stop"; and (checklist 7) the same chip, bottom left:
+   "From Bob's side · Switch sides". */
+.gs-spectating {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-5) var(--space-6) var(--space-5) var(--space-12);
+  border: var(--border-1) solid var(--c-slate-28);
+  border-radius: var(--radius-999);
+  background: rgb(var(--c-slate-4-rgb) / 91%);
+  color: var(--c-slate-92);
+  font-size: var(--pa-size-md);
+  white-space: nowrap;
+}
+.gs-spectating b {
+  font-weight: var(--weight-600);
+}
+.gs-spectating-eye {
+  display: inline-flex;
+  color: var(--c-gold-edge);
+}
+.gs-spectating-eye svg {
+  width: 20px;
+  height: 20px;
+}
+/* Spec 0067 (item 9, B) -- the spectator's game over: one slim card over
+   the final board, in the table's middle. */
+.gs-spectator-over {
+  position: absolute;
+  left: 50%;
+  top: calc(450px * var(--rail-scale, 1));
+  transform: translate(-50%, -50%);
+  width: min(460px, calc(100% - 48px));
+  box-sizing: border-box;
+  padding: var(--space-18) var(--space-20);
+  pointer-events: auto;
+  text-align: center;
+}
+.gs-spectator-over-title {
+  margin: 0;
+  font-family: var(--pa-card);
+  font-weight: var(--weight-600);
+  font-size: var(--pa-size-2xl);
+  line-height: var(--lh-1-1);
+  color: var(--c-gold-79);
+}
+.gs-spectator-over-why {
+  margin: var(--space-4) 0 var(--space-14);
+  font-size: var(--pa-size-lg);
+  color: var(--c-slate-88);
+}
+.gs-spectator-over-why:empty {
+  display: none;
+}
+.gs-spectator-over-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-10);
+}
+.gs-spectate-another svg {
+  width: 20px;
+  height: 20px;
+}
+/* Spec 0067 (checklist 7) -- Switch sides: the table fades to its own
+   felt, turns round under it, and fades back (the plates glide). */
+.gs-turning {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: calc(900px * var(--rail-scale, 1));
+  pointer-events: none;
+  background: var(--c-moss-8b);
+  opacity: 0;
+  animation: gs-turning calc(var(--t-700) * var(--pa-pace, 1)) ease-in-out;
+}
+@keyframes gs-turning {
+  45%,
+  55% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-turning {
+    animation: none;
+  }
+}
+/* Spec 0067 -- the play log alone (a spectator's): no tabs. */
+.gs-cw-tabs[hidden] {
+  display: none;
+}

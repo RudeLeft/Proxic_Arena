@@ -1,0 +1,413 @@
+/* A player's sigils, counts and lists beside the plate. */
+
+/* Spec 0250 (Decision 115, Canvas 47) -- a player's marks (PlateRows.tsx):
+   a row each, its own box, the number in a shaded end; "See all" when there
+   are more, and floating mana at the plate's inner edge. On the other plate
+   they stand under the piles, on yours over the picture, a thin line between.
+   The block opens toward the middle only, so nothing else on a plate moves. */
+.gs-marks {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.gs-seat-viewer .gs-marks {
+  justify-content: flex-end;
+}
+.gs-seat-opponent .gs-marks-on {
+  padding-top: var(--space-8);
+}
+.gs-seat-viewer .gs-marks-on {
+  padding-bottom: var(--space-8);
+}
+.gs-seat-opponent .gs-marks-some {
+  padding-top: var(--space-16);
+}
+.gs-seat-viewer .gs-marks-some {
+  padding-bottom: var(--space-16);
+}
+.gs-marks-some::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: var(--border-1) solid var(--c-slate-18);
+}
+.gs-seat-opponent .gs-marks-some::before {
+  top: 7px;
+}
+.gs-seat-viewer .gs-marks-some::before {
+  bottom: 7px;
+}
+.gs-mark,
+.gs-mark-more {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  border: var(--border-1) solid var(--c-slate-28);
+  border-radius: var(--radius-8);
+  background: var(--c-slate-7);
+  color: var(--c-slate-96);
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--pa-size-base);
+  font-weight: var(--weight-600);
+  line-height: var(--lh-1);
+  text-align: left;
+  cursor: pointer;
+}
+.gs-mark:hover,
+.gs-mark-more:hover {
+  border-color: var(--c-slate-42);
+}
+.gs-mark-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  line-height: var(--lh-1-25);
+}
+.gs-mark-n {
+  position: relative;
+  flex: none;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  min-width: 33px;
+  padding: 0 var(--space-7);
+  box-sizing: border-box;
+  border-left: var(--border-1) solid var(--c-slate-28);
+  border-radius: 0 var(--radius-8) var(--radius-8) 0;
+  background: var(--c-slate-18);
+  font-family: var(--pa-text);
+}
+.gs-mark-n {
+  color: var(--c-white);
+  font: var(--weight-600) var(--pa-size-lg) / var(--lh-1) var(--pa-card);
+  font-variant-numeric: tabular-nums;
+}
+/* Spec 0257 (Decision 124) -- "See all", the marks behind it named under it, wrapping. */
+.gs-mark-more {
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-2);
+  height: auto;
+  min-height: 28px;
+  padding: var(--space-4) var(--space-8);
+  border-color: var(--c-slate-35);
+  background: var(--c-slate-12);
+  text-align: center;
+}
+.gs-mark-more b {
+  color: var(--c-gold-edge);
+}
+/* At most two lines, so a plate with many marks never grows past its room; the list names every one. */
+.gs-mark-more span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--c-slate-81);
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-md);
+  line-height: var(--lh-1-25);
+  overflow-wrap: anywhere;
+}
+/* A row that has gone, fading where it stood. */
+.gs-mark-gone {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+/* A Curse landing (Decision 118): a thin light from its card to its row's
+   picture, then it fades. Its path starts at the edge of the block that stays. */
+.gs-curse-light {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+  animation: gs-curse-light calc(var(--t-1200) * var(--pa-pace, 1)) ease-out forwards;
+}
+.gs-seat-viewer .gs-curse-light {
+  top: 100%;
+}
+.gs-curse-light path {
+  fill: none;
+  stroke-linecap: round;
+}
+.gs-curse-light-glow {
+  stroke: var(--c-gold);
+  stroke-width: 7;
+  opacity: var(--o-30);
+}
+.gs-curse-light-core {
+  stroke: var(--c-gold-91);
+  stroke-width: 2.4;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: gs-curse-draw calc(var(--t-400) * var(--pa-pace, 1)) ease-out forwards;
+}
+@keyframes gs-curse-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes gs-curse-light {
+  0%,
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-curse-light {
+    display: none;
+  }
+}
+/* A mark's tile (SigilTile.tsx); a card's picture fills its face, the cut
+   corners kept; the dungeon's is its map. */
+.gs-mark-tile {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+}
+.gs-mark-tile img {
+  position: absolute;
+  inset: 8%;
+  width: 84%;
+  height: 84%;
+  object-fit: cover;
+  clip-path: polygon(20% 0, 80% 0, 100% 20%, 100% 80%, 80% 100%, 20% 100%, 0 80%, 0 20%);
+}
+.gs-mark-tile:has(.gs-map) {
+  width: 47px;
+}
+/* Its own trigger waits on the stack (the monarch's draw, a Curse's): it glows. */
+.gs-mark-hot {
+  animation: gs-mark-hot var(--t-1100) ease-in-out infinite;
+}
+@keyframes gs-mark-hot {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 3px var(--rim));
+  }
+  50% {
+    filter: drop-shadow(0 0 10px var(--rim));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-mark-hot {
+    animation: none;
+    filter: drop-shadow(0 0 7px var(--rim));
+  }
+}
+.gs-mana {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-7);
+  height: 27px;
+  padding: 0 var(--space-6);
+  box-sizing: border-box;
+  border-radius: var(--radius-8);
+  background: var(--c-slate-4);
+  color: var(--c-slate-96);
+  font: var(--weight-600) var(--pa-size-base) / var(--lh-1) var(--pa-card);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: help;
+  font-family: var(--pa-text);
+}
+.gs-mana-n {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.gs-mana-n img {
+  width: 18px;
+  height: 18px;
+}
+.gs-mana-key {
+  margin-left: auto;
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-xs);
+  font-weight: var(--weight-600);
+  color: var(--c-slate-66);
+}
+/* The note of a row pointed at: the sigil note's look, in larger words. */
+.gs-player-note {
+  max-width: 380px;
+  font-size: var(--pa-size-lg);
+}
+.gs-player-note .bf-sigil-note-words b {
+  font-size: var(--pa-size-xl);
+}
+.gs-player-note .gs-mark-tile {
+  width: 40px;
+  height: 40px;
+}
+.gs-player-note .gs-mark-tile:has(.gs-map) {
+  width: 70px;
+}
+/* A skipped step's note: the card itself, and its name. */
+.gs-note-card {
+  align-self: center;
+  width: 80px;
+  border-radius: var(--radius-4);
+}
+.gs-player-note b.gs-note-name {
+  font-size: var(--pa-size-lg);
+  color: var(--c-gold-86);
+}
+/* The picture's note: the player, then their Hall place and the Belt, a line each. */
+.gs-player-note[data-player-note="face"] {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.gs-face-line {
+  flex: 0 0 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  padding-top: var(--space-8);
+  border-top: var(--border-1) solid var(--c-window-edge);
+}
+.gs-face-line > :first-child {
+  display: grid;
+  place-items: center;
+  width: 44px;
+}
+.gs-face-line .pa-belt-mark {
+  margin: 0;
+}
+/* The Hall's gold, silver or bronze disc, with no ring round it. */
+.gs-face-line .pa-rank::before {
+  content: none;
+}
+.gs-face-line .pa-medal {
+  position: static;
+  min-width: 28px;
+  height: 28px;
+  border: 0;
+  font-size: var(--pa-size-base);
+}
+/* The player's list and their sticker sheets, beside the plate: out over the
+   table's right edge, pointing at it. In the rail's units. */
+.gs-status-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 430px;
+  max-height: 860px;
+  box-sizing: border-box;
+  padding: var(--space-12) 0;
+  font-size: var(--pa-size-md);
+  line-height: var(--lh-1-4);
+  text-align: left;
+  transition: opacity var(--t-120) ease;
+}
+.gs-status-sheets {
+  width: 667px;
+}
+.gs-status-pointer {
+  position: absolute;
+  right: -8px;
+  width: 14px;
+  height: 14px;
+  border-top: var(--border-1) solid var(--c-moss-30);
+  border-right: var(--border-1) solid var(--c-moss-30);
+  background: var(--c-moss-8b);
+  transform: rotate(45deg);
+}
+.gs-status-list-opponent .gs-status-pointer {
+  top: 14px;
+}
+.gs-status-list-viewer .gs-status-pointer {
+  bottom: 14px;
+}
+/* Only the middle scrolls: the pointer and the buttons always show. */
+.gs-status-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 var(--space-14);
+}
+.gs-status-list section {
+  margin: 0;
+}
+.gs-status-title {
+  margin: 0;
+  font-family: var(--pa-card);
+  font-size: var(--pa-size-lg);
+  font-weight: var(--weight-600);
+  line-height: var(--lh-1-2);
+  color: var(--c-window-title);
+}
+.gs-status-sec {
+  margin: var(--space-10) 0 var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: var(--border-1) solid var(--c-moss-20b);
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-xs);
+  font-weight: var(--weight-600);
+  letter-spacing: var(--pa-track-label);
+  text-transform: uppercase;
+  color: var(--c-gold-edge);
+}
+.gs-status-mark {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-9);
+  padding: var(--space-4) 0;
+}
+.gs-status-mark b {
+  font-family: var(--pa-card);
+  font-size: var(--pa-size-base);
+  font-weight: var(--weight-600);
+  line-height: var(--lh-1-2);
+  color: var(--c-white);
+}
+.gs-status-mark p,
+.gs-status-sheets p {
+  margin: var(--space-1) 0 0;
+}
+.gs-status-steps {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.gs-status-lit {
+  color: var(--c-gold-86b);
+}
+.gs-status-off {
+  color: var(--c-grey-50);
+}
+.gs-status-foot {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--space-10);
+  padding: 0 var(--space-14);
+}
+.gs-status-foot .gs-win-btn {
+  padding: var(--space-6) var(--space-12);
+  font-size: var(--pa-size-md);
+}

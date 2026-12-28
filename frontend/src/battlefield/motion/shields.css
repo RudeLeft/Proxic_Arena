@@ -1,0 +1,265 @@
+/* Phased out, prevented, protected, prepared, and a resting stack. */
+
+/* --- Spec 0080 (owner 2026-11-12, canvas survive-1112) ------------------ */
+
+/* Q2 A -- phased out: a ghost in its place, see-through and grey with a
+   soft pale shimmer, its square mark; never clicked or aimed at. Solid
+   again when it phases in. The transition is the look's only movement
+   (reduce motion: it simply changes). */
+.bf-card[data-phased="true"] {
+  /* The card itself is the ghost (see-through, grey); its square mark, in
+     .bf-badges, stays solid so it can be read. */
+  background: color-mix(in srgb, var(--frame) 30%, transparent);
+  border-color: rgb(var(--c-blue-90b-rgb) / 55%);
+  pointer-events: none;
+  cursor: default;
+  box-shadow: 0 0 calc(var(--card-h) * 0.12) rgb(var(--c-blue-90b-rgb) / 40%);
+  transition:
+    background-color calc(var(--t-450) * var(--pa-pace, 1)) ease-in-out,
+    box-shadow calc(var(--t-450) * var(--pa-pace, 1)) ease-in-out;
+}
+.bf-card[data-phased="true"] > :not(.bf-badges) {
+  opacity: var(--o-34);
+  filter: grayscale(0.7) brightness(1.15);
+  transition:
+    opacity calc(var(--t-450) * var(--pa-pace, 1)) ease-in-out,
+    filter calc(var(--t-450) * var(--pa-pace, 1)) ease-in-out;
+}
+.bf-card[data-phased="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgb(var(--c-blue-94-rgb) / 35%) 50%,
+    transparent 70%
+  );
+  background-size: 250% 100%;
+  animation: bf-phase-shimmer var(--t-2600) linear infinite;
+}
+@keyframes bf-phase-shimmer {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bf-card[data-phased="true"],
+  .bf-card[data-phased="true"] > :not(.bf-badges) {
+    transition: none;
+  }
+  .bf-card[data-phased="true"]::after {
+    animation: none;
+  }
+}
+/* The phased sigil stays readable on the faded card: the card's opacity is
+   the button's, so the sigil (inside it) is lifted back with its own glow. */
+.bf-mark-phased .bf-tile-glow {
+  stroke-width: 14;
+  opacity: var(--o-60);
+}
+/* Spec 0082 (C) -- prepared: the sigil holds the spell's picture (bone rim,
+   spec 0178: never gold). */
+/* Spec 0193 -- the spell's picture fills the tile's face, cut to its shape. */
+.bf-mark-prepared img {
+  position: absolute;
+  inset: 7.5%;
+  width: 85%;
+  height: 85%;
+  object-fit: cover;
+  display: block;
+  clip-path: polygon(24% 0, 76% 0, 100% 24%, 100% 76%, 76% 100%, 24% 100%, 0 76%, 0 24%);
+}
+
+/* Q5 A -- prevented damage: a pale, see-through round shield in front of
+   what was hit, soaking the blow up (it ripples); the number is a grey 0. */
+.bf-fight-ward {
+  position: absolute;
+  border-radius: var(--radius-round);
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 40%,
+    rgb(var(--c-blue-96-rgb) / 18%),
+    rgb(var(--c-blue-82b-rgb) / 28%) 60%,
+    rgb(var(--c-blue-90b-rgb) / 55%) 72%,
+    transparent 74%
+  );
+  box-shadow: var(--shadow-fight-ward);
+}
+.bf-fight-number.bf-fight-grey {
+  color: var(--c-grey-82);
+}
+/* Spec 0089 (Q5 B) -- a wave of tokens' "+8", rising beside its pile. */
+.bf-fight-number.bf-fight-green {
+  color: var(--c-gain);
+}
+/* Q4b F1 -- the hex-grid dome: gold, wrapped round the card, flickering up
+   at the blow; sparks bounce off it. Nothing like the pale prevention shield. */
+.bf-fight-dome {
+  position: absolute;
+  pointer-events: none;
+  filter: var(--drop-fight-dome);
+}
+.bf-fight-dome svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.bf-fight-spark {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: var(--space-n3) 0 0 var(--space-n3);
+  border-radius: var(--radius-round);
+  pointer-events: none;
+  background: var(--c-gold-96);
+  box-shadow: var(--shadow-fight-spark);
+}
+.bf-fight-spark.bf-fight-green {
+  background: var(--c-green-90);
+  box-shadow: var(--shadow-fight-spark-fight-green);
+}
+/* Q3 B -- the shield mark breaking: it bursts in green. */
+.bf-fight-shieldbreak {
+  position: absolute;
+  pointer-events: none;
+  border-radius: calc(var(--card-h, 120px) * 0.035);
+  border: var(--border-1-5) solid var(--c-gain);
+  background: radial-gradient(circle at 40% 35%, var(--c-gold-19), var(--c-gold-6));
+  display: grid;
+  place-items: center;
+}
+.bf-fight-shieldbreak svg {
+  width: 80%;
+  height: 80%;
+}
+
+/* --- Spec 0083 (owner 2026-11-13, canvas gaps-polish-1113) ---------------- */
+
+/* 18 B -- what a spell on the stack is: 0076's gold-rimmed square, low on
+   the left (above a copy's mark on a copy); it pops in as the card lands. */
+.bf-spell-mark {
+  position: absolute;
+  left: calc(var(--card-h) * 0.03);
+  bottom: calc(var(--card-h) * 0.15);
+  z-index: var(--inside-mid);
+  pointer-events: none;
+  animation: bf-spell-mark-in calc(var(--t-380) * var(--pa-pace, 1)) var(--ease-spell-mark)
+    calc(var(--t-100) * var(--pa-pace, 1)) both;
+}
+.bf-spell-mark-above {
+  bottom: calc(var(--card-h) * 0.34);
+}
+@keyframes bf-spell-mark-in {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+/* Spec 0105 (owner Q2 B) -- the top of the stack resting, nobody able to
+   answer: the act button's "Resolves in" coin (game.css .gs-coin-timer) on
+   the stack card's corner, no words, nothing to click. Its gold ring empties
+   over the rest (the duration is set on the circle); it fades in as the card
+   lands. Sized and placed by Board.tsx (REST_RING). */
+.bf-stack-rest {
+  position: absolute;
+  border-radius: var(--radius-round);
+  background: var(--c-gold-6);
+  box-shadow: var(--shadow-stack-rest);
+  pointer-events: none;
+  z-index: var(--inside-higher);
+  animation: bf-stack-rest-in calc(var(--t-150) * var(--pa-pace, 1)) ease-out both;
+}
+.bf-stack-rest .gs-coin-dial {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.bf-stack-rest .gs-coin-ring {
+  fill: none;
+  stroke: var(--c-gold);
+  stroke-width: 4;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+  animation-name: bf-stack-rest-drain;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+.bf-stack-rest-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 15%;
+  height: 15%;
+  transform: translate(-50%, -50%);
+  border-radius: var(--radius-round);
+  background: var(--c-gold-85);
+}
+@keyframes bf-stack-rest-drain {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 100;
+  }
+}
+@keyframes bf-stack-rest-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* 18 B -- split second: a gold ring closes round the stack card (from 14 px
+   out to 4 px, 0.3 s) and breathes while the spell is there. */
+.bf-split-ring {
+  position: absolute;
+  inset: -4px;
+  border: var(--border-2) solid var(--c-gold-81);
+  border-radius: var(--radius-8);
+  pointer-events: none;
+  z-index: var(--inside-high);
+  box-shadow: var(--shadow-fight-splitring);
+  animation:
+    bf-split-ring-in calc(var(--t-300) * var(--pa-pace, 1)) var(--ease-quint-out) both,
+    bf-split-ring-breathe var(--t-1050) ease-in-out var(--t-300) infinite alternate;
+}
+@keyframes bf-split-ring-in {
+  from {
+    inset: -14px;
+    opacity: 0;
+  }
+  to {
+    inset: -4px;
+    opacity: 1;
+  }
+}
+@keyframes bf-split-ring-breathe {
+  from {
+    box-shadow: var(--shadow-split-ring-breathe-from);
+  }
+  to {
+    box-shadow: var(--shadow-split-ring-breathe-to);
+  }
+}
+/* 18 B -- the other player's hand dims while a split-second spell is on the
+   stack, and brightens as it resolves. */
+.bf-card[data-zone="viewer:hand"],
+.bf-card[data-zone="opponent:hand"] {
+  transition: filter calc(var(--t-300) * var(--pa-pace, 1)) ease-out;
+}
+.bf-board[data-split-second="viewer"] .bf-card[data-zone="viewer:hand"],
+.bf-board[data-split-second="opponent"] .bf-card[data-zone="opponent:hand"] {
+  filter: brightness(0.45) saturate(0.4);
+}

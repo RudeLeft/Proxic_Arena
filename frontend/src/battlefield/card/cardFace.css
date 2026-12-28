@@ -1,0 +1,458 @@
+/* One card: its bars, picture, words and state. */
+
+/* Phase 10 A-00 -- Glide: a card in flight is lifted off the table. */
+.bf-moving .bf-card {
+  box-shadow: 0 calc(var(--card-h) * 0.1) calc(var(--card-h) * 0.22) rgb(var(--c-black-rgb) / 55%);
+}
+.bf-card {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: var(--border-1) solid color-mix(in srgb, var(--bar-text) 35%, transparent);
+  border-radius: calc(var(--card-h) * 0.045);
+  background: var(--frame);
+  color: var(--bar-text);
+  font: inherit;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 calc(var(--card-h) * 0.02) calc(var(--card-h) * 0.06) rgb(var(--c-black-rgb) / 45%);
+}
+.bf-look-land {
+  --frame: var(--c-land-frame);
+  --bar-text: var(--c-land-text);
+  --bar: var(--c-moss-13);
+}
+.bf-look-creature {
+  --frame: var(--c-creature-frame);
+  --bar-text: var(--c-moss-83);
+  --bar: var(--c-moss-12);
+}
+.bf-look-walker {
+  --frame: var(--c-walker-frame);
+  --bar-text: var(--c-walker-text);
+  --bar: var(--c-walker-bar);
+}
+
+/* Tapped: dimmed (the canvas), the state word stays bright. */
+.bf-dim > .bf-bar,
+.bf-dim > .bf-window {
+  filter: brightness(0.72) saturate(0.85);
+}
+
+.bf-attacking {
+  border-color: var(--c-gold-edge);
+  --attack-ring:
+    0 0 0 2px var(--c-gold-edge),
+    0 0 calc(var(--card-h) * 0.09) rgb(var(--c-attack-glow-rgb) / 60%),
+    0 calc(var(--card-h) * 0.02) calc(var(--card-h) * 0.08) rgb(var(--c-black-rgb) / 55%);
+  box-shadow: var(--attack-ring);
+}
+/* Spec 0258 item 14 (Decision 125) -- an attacker you can click keeps its
+   orange ring under the gold breath (game.css .bf-breath), never one alone. */
+@media (prefers-reduced-motion: no-preference) {
+  .bf-card.bf-attacking.bf-choosable.bf-breathes {
+    box-shadow: var(--attack-ring);
+  }
+}
+
+/* Spec 0032: the bars are in the card-title face, as on a real card. */
+.bf-bar {
+  font-family: var(--pa-card);
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: calc(var(--card-h) * 0.132);
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0 calc(var(--card-h) * 0.035);
+  background: var(--bar);
+  font-size: calc(var(--card-h) * 0.075); /* canvas 0.062, +21% (PHASE 7 AMENDMENT 5) */
+  line-height: var(--lh-1);
+  white-space: nowrap;
+}
+.bf-bar-top {
+  top: 0;
+}
+.bf-bar-bottom {
+  bottom: 0;
+}
+.bf-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: var(--weight-600);
+}
+.bf-type {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: var(--weight-600);
+  opacity: var(--o-85);
+}
+.bf-pt {
+  flex: none;
+  /* Spec 0103, item 6 -- "Bigger text" (the canvas's 1.25em): --bf-text-scale. */
+  font-size: calc(1em * var(--bf-text-scale, 1));
+  font-weight: var(--weight-600);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-grey-92);
+  /* Spec 0078: it pops from here (the canvas's). */
+  transform-origin: 30% 55%;
+}
+/* Spec 0182 (Decision 50 D4, replacing 0078's green and red against
+   printed) -- at rest only the size it has now; the toughness damage took
+   down, orange ("7/5"), until cleanup. */
+.bf-pt .dmg {
+  color: var(--c-attack);
+}
+/* Spec 0243 (Decision 106, S8 D) -- "7/3 7 to kill" under Zilortha: gold, orange once damaged. */
+.bf-to-kill {
+  font-weight: var(--weight-600);
+  margin-left: 0.35em;
+  color: var(--c-gold-86);
+}
+.bf-to-kill-hurt {
+  color: var(--c-attack);
+}
+/* Spec 0078 -- the number a change rises with ("+3/+3", "−4/−4", "+1"),
+   off the card's bottom bar (or its badge), in the change's colour. */
+.bf-size-float {
+  position: absolute;
+  left: calc(var(--card-h) * 0.02);
+  font: var(--weight-600) calc(var(--card-h) * 0.13) / var(--lh-1) var(--pa-card);
+  white-space: nowrap;
+  text-shadow: var(--text-shadow-size-float);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  z-index: var(--inside-float);
+  transform-origin: 20% 60%;
+}
+
+/* The art window between the bars. The picture is a whole scan; it is
+ * sized so the scan's art box (y 11%-55.6% of the card, Proxic's
+ * imported scans) fills the window's height, and centred across it. */
+.bf-window {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--card-h) * 0.132);
+  bottom: calc(var(--card-h) * 0.132);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.bf-art {
+  --art-h: calc(var(--card-h) * 0.736 / 0.445);
+  position: absolute;
+  left: 50%;
+  top: calc(var(--art-h) * -0.11);
+  height: var(--art-h);
+  width: auto;
+  max-width: none;
+  transform: translateX(-50%);
+  user-select: none;
+  pointer-events: none;
+}
+/* Spec 0051 -- an art crop is already just the art: it fills the window,
+   centred, trimmed at the sides as the window is narrower than the art. */
+.bf-crop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  user-select: none;
+  pointer-events: none;
+}
+/* Spec 0230 (Phase 12 Decision 100) -- a flipped Kamigawa card (Tok-Tok) is
+   its own card turned upside down, as in paper (CR 710.2): its scan or crop
+   turned half round in the art window, and a whole scan (the close-up, a
+   report's card, the stack) the same. Words drawn in its place stay upright. */
+.bf-window.bf-flipped > .bf-art {
+  transform: translateX(-50%) rotate(180deg);
+}
+.bf-window.bf-flipped > .bf-crop,
+.bf-scan-flipped {
+  rotate: 180deg;
+}
+.bf-glyph {
+  width: calc(var(--card-h) * 0.2);
+  height: calc(var(--card-h) * 0.2);
+  fill: none;
+  stroke: var(--bar-text);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  opacity: var(--o-55);
+}
+/* Spec 0266 item 9 (Decision 134 Q9, Canvas 65) -- a table card with no
+   picture: its name across the window in the card-title letters, on a face
+   of its colour; several colours or none keep the look's own face. */
+.bf-window-name {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: start center;
+  padding: calc(var(--card-h) * 0.1) calc(var(--card-h) * 0.05) 0;
+  font: var(--weight-400) calc(var(--card-h) * 0.126) / var(--lh-1-15) var(--pa-card);
+  text-align: center;
+  overflow-wrap: anywhere;
+  color: var(--bar-text);
+}
+.bf-hue-white {
+  background: var(--c-sand-88);
+  color: var(--c-sand-5);
+}
+.bf-hue-blue {
+  background: var(--c-blue-20);
+  color: var(--c-blue-94);
+}
+.bf-hue-black {
+  background: var(--c-grey-11);
+  color: var(--c-grey-82);
+}
+.bf-hue-red {
+  background: var(--c-red-29);
+  color: var(--c-red-90);
+}
+.bf-hue-green {
+  background: var(--c-green-36);
+  color: var(--c-green-94);
+}
+/* Spec 0220 (Decision 95 S4 A, Canvas 40) -- a card with no picture: its
+   rules text in the picture's window, mana as symbols, from the top, cut at
+   the window's foot. The sigil column stands over its left edge as over a
+   picture's. */
+.bf-window-words {
+  align-self: start;
+  justify-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--card-h) * 0.02);
+  max-height: 100%;
+  overflow: hidden;
+  padding: calc(var(--card-h) * 0.03) calc(var(--card-h) * 0.04);
+  font-family: var(--pa-text);
+  font-size: calc(var(--card-h) * 0.06);
+  line-height: var(--lh-1-2);
+  color: var(--bar-text);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* Spec 0031 — the opponent's hand along the top edge: backs, and a card
+ * shown to you edged gold. It opens only when something in it is shown. */
+.bf-opp-hand:disabled {
+  cursor: default;
+  opacity: 1;
+}
+/* A hidden card: the Proxic card back, edge to edge. */
+.bf-opp-hand:not(.bf-opp-hand-shown) {
+  border: 0;
+  background: none;
+}
+/* Turned round: the opponent holds their cards facing them, across the table. */
+.bf-opp-back {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  transform: rotate(180deg);
+  pointer-events: none;
+}
+.bf-opp-hand-shown {
+  box-shadow: var(--shadow-opp-hand-shown);
+}
+
+/* Face down: the same back for both seats (§7.18); the controller knows
+ * the card from its label and inspect, not from its face. */
+.bf-card-back {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  /* The Proxic card back (docs/assets/brand), owner 2026-10-28. */
+  background: url("../../assets/card-back.webp") center / 100% 100% no-repeat;
+}
+
+/* --- badges ------------------------------------------------------------- */
+
+.bf-pile {
+  position: absolute;
+  font-size: calc(var(--card-h) * 0.07);
+  font-weight: var(--weight-600);
+  line-height: var(--lh-1);
+  padding: 0.22em 0.4em;
+  pointer-events: none;
+}
+/* Spec 0178 (Decision 51 D8a) -- the middle strip: attacking (orange sword)
+   or blocking (blue shield) as a state sigil, centred on the card (tapped,
+   the grey turned arrow, stood beside them until spec 0211 moved it to the
+   top-left corner, .bf-tap below). No word is written across a card: the
+   ATTACKING / BLOCKING / TAPPED / TARGET tags are gone (TARGET is the gold
+   gem with a tick, PickGem). */
+.bf-strip {
+  position: absolute;
+  /* Centred, or moved right just enough to clear the left column's
+     sigils (SigilParts.stripPlace, Decision 49 D1's attacking Nighthawk). */
+  left: calc(var(--card-h) * var(--strip-left, 0.2722));
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  gap: calc(var(--card-h) * 0.03);
+  pointer-events: none;
+}
+/* Spec 0211 (Phase 12 Decision 85, Canvas 34 A) -- the one tap mark: the grey
+   tapped sigil on a tapped card's top-left corner, however it was tapped
+   (SigilParts.tapPlace: inside the name bar's band, its left edge on the
+   left column's, rising at most 0.068 above the card; just right of a pick
+   gem when one holds the corner). It stands beside the card, which clips
+   its edge, and over it; its clicks are the card's. The name starts after
+   it (--tap-clear), so it never covers the name, nor any other mark. */
+.bf-tap {
+  position: absolute;
+  left: calc(var(--card-h) * var(--tap-left, 0.03));
+  top: calc(var(--card-h) * var(--tap-top, -0.038));
+  z-index: var(--inside-mid);
+  display: block;
+  cursor: help;
+}
+.bf-card.bf-marked ~ .bf-tap {
+  translate: 0 calc(var(--card-h) * -0.06);
+}
+.bf-card[data-tap-mark="true"] .bf-bar-top,
+.bf-card[data-tap-mark="true"] .bf-room-top .bf-room-bar {
+  padding-left: calc(var(--card-h) * var(--tap-clear, 0.22));
+}
+/* Spec 0216 (Phase 12 Decision 91 Q4 A, Canvas 38) -- the "seen" eye on a
+   hand card the other player has seen (and its reading card): the mark tile
+   (bone rim, no ring; was the round sign ringed in white), at
+   SigilParts.seenPlace -- in your hand the top-left corner inside the name
+   bar's band, in theirs (its top off the screen) the bottom-left, always
+   short of the hand's pick gem. The bar it sits in starts after it. */
+.bf-seen {
+  position: absolute;
+  left: calc(var(--card-h) * var(--seen-left, 0));
+  top: calc(var(--card-h) * var(--seen-edge, -0.038));
+  z-index: var(--inside-mid);
+  display: block;
+  pointer-events: none;
+}
+.bf-seen.bf-seen-bottom-left {
+  top: auto;
+  bottom: calc(var(--card-h) * var(--seen-edge, -0.038));
+}
+.bf-card[data-seen-mark="top-left"] .bf-bar-top {
+  padding-left: calc(var(--card-h) * var(--seen-clear, 0.21));
+}
+.bf-card[data-seen-mark="bottom-left"] .bf-bar-bottom {
+  padding-left: calc(var(--card-h) * var(--seen-clear, 0.21));
+}
+.bf-strip-at,
+.bf-haste {
+  display: block;
+  pointer-events: auto;
+  cursor: help;
+}
+/* Haste on the turn it matters: where the zZz would be (spec 0092's box). */
+.bf-haste {
+  position: absolute;
+  left: calc(var(--card-h) * 0.045);
+  top: calc(var(--card-h) * 0.15);
+}
+/* Phase 10 A-12 -- a blocker standing facing its attacker: it glows blue,
+   as an attacker glows red (Amendment 15). */
+.bf-blocking {
+  border-color: var(--c-blue-69b);
+  box-shadow:
+    0 0 0 2px var(--c-blue-57),
+    0 0 calc(var(--card-h) * 0.09) rgb(var(--c-blue-57-rgb) / 70%),
+    0 calc(var(--card-h) * 0.02) calc(var(--card-h) * 0.08) rgb(var(--c-black-rgb) / 55%);
+}
+/* Left, under the name, so a squeezed row still shows it. */
+.bf-pile {
+  font-family: var(--pa-card);
+  left: calc(var(--card-h) * 0.03);
+  top: calc(var(--card-h) * 0.155);
+  background: var(--c-grey-92);
+  color: var(--c-moss-3);
+}
+
+/* Spec 0063 (owner 2026-11-07, R2 "the target glows"): no badge, no name
+   pill. An attacker wears its ATTACKING tag and warm edge; pointed at (its
+   arrow drawn), the edge brightens. A blocked attacker's blockers light up
+   blue while it is pointed at. What is attacked glows: a planeswalker's
+   frame ember, a battle's rust (a player's life circle: .bf-attacked-life). */
+.bf-card[data-aimed] {
+  box-shadow:
+    0 0 0 2px var(--c-orange-66),
+    0 0 calc(var(--card-h) * 0.13) rgb(var(--c-attack-glow-rgb) / 85%),
+    0 calc(var(--card-h) * 0.02) calc(var(--card-h) * 0.08) rgb(var(--c-black-rgb) / 55%);
+}
+.bf-card[data-pointed-blocker] {
+  border-color: var(--c-blue-96);
+  box-shadow:
+    0 0 0 3px var(--c-blue-77),
+    0 0 calc(var(--card-h) * 0.18) calc(var(--card-h) * 0.02) rgb(var(--c-block-rgb) / 95%),
+    0 calc(var(--card-h) * 0.02) calc(var(--card-h) * 0.08) rgb(var(--c-black-rgb) / 55%);
+}
+.bf-card[data-attacked] {
+  box-shadow:
+    0 0 0 2px rgb(var(--c-orange-66-rgb) / 75%),
+    0 0 calc(var(--card-h) * 0.09) rgb(var(--c-attack-glow-rgb) / 45%),
+    0 calc(var(--card-h) * 0.02) calc(var(--card-h) * 0.08) rgb(var(--c-black-rgb) / 55%);
+}
+.bf-card[data-attacked]:not(.bf-look-walker) {
+  box-shadow:
+    0 0 0 2px rgb(var(--c-orange-55-rgb) / 80%),
+    0 0 calc(var(--card-h) * 0.09) rgb(var(--c-orange-42-rgb) / 55%),
+    0 calc(var(--card-h) * 0.02) calc(var(--card-h) * 0.08) rgb(var(--c-black-rgb) / 55%);
+}
+.bf-card[data-attacked="hot"] {
+  box-shadow:
+    0 0 0 2px var(--c-orange-66),
+    0 0 calc(var(--card-h) * 0.13) rgb(var(--c-attack-glow-rgb) / 85%),
+    0 calc(var(--card-h) * 0.02) calc(var(--card-h) * 0.08) rgb(var(--c-black-rgb) / 55%);
+}
+.bf-attacked-life {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.bf-attacked-life::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-round);
+  border: var(--border-2) solid var(--c-orange-66);
+  box-shadow: var(--shadow-attacked-life-before);
+  opacity: var(--o-60);
+  transition: opacity calc(var(--t-200) * var(--pa-pace, 1)) ease-out;
+}
+.bf-attacked-hot::before {
+  opacity: 1;
+}
+.bf-attacked-life[data-count-side="above"] .bf-attacked-count {
+  top: 0;
+}
+/* On the halo's far side from where its arrows come in: under your life
+   banner (in the gap above the plate's tiles), over the other player's. */
+.bf-attacked-count {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  color: var(--c-attack-ink);
+  background: var(--c-attack);
+  border-radius: var(--radius-999);
+  padding: var(--space-2) var(--space-7);
+  box-shadow: var(--shadow-attacked-count);
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--pa-size-xs);
+  font-weight: var(--weight-600);
+  line-height: var(--lh-1);
+}

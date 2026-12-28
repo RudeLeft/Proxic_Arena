@@ -1,0 +1,631 @@
+/* Cards and players you can choose, have chosen, or pay with. */
+
+/* The board's own marks for choosable, selected and unpayable cards.
+   Amendment 13 (item 5, owner's option A) -- a card you can play or choose
+   breathes: a soft gold glow that slowly brightens and fades, in place of
+   the dashed outline and the CHOOSE tag. */
+/* Spec 0090 (2) -- the same breath, cheaper. It was the card's own
+   box-shadow, animated, so every marked card was repainted on every frame.
+   Now the card keeps the breath's still part (its drop shadow; the breath
+   stood in for any other shadow and CSS animation the card had, and still
+   does), and a soft layer right after it in its slot (Breath.tsx,
+   `.bf-breath`: the card's box, outside which alone a shadow is drawn, so
+   over the drop shadow as the glow was) carries the glow in two halves --
+   the dim one and the bright one -- of which only the OPACITY animates, one
+   fading out as the other fades in: the same two looks at the same moments,
+   composited, never repainted. A card clips what it holds, so the layer is
+   beside it; the life banner and a zone tray's card hold it in their own
+   ::before and ::after. */
+.bf-card.bf-choosable,
+.bf-tag.bf-choosable {
+  cursor: pointer;
+  animation: none;
+}
+/* A flyer you can choose hovers too (CI 2026-11-03, match-board-motion):
+   spec 0108, its wrapper bobs (battlefield.css `.bf-flight`), whatever the
+   card's own state. */
+@media (prefers-reduced-motion: no-preference) {
+  .bf-card.bf-choosable.bf-breathes,
+  .bf-tag.bf-choosable.bf-breathes,
+  .gs-libtop.gs-breathes,
+  .gs-ztray-card.gs-castable,
+  .gs-companion-card.gs-castable,
+  .gs-ztray-card.gs-nameable {
+    box-shadow: var(--shadow-card-choosable-breathes);
+  }
+}
+.bf-breath {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--card-h) * 0.045);
+  pointer-events: none;
+}
+/* A tab's: its place and shape (the left and z-index are the tab's own). */
+.bf-breath.bf-breath-tag {
+  inset: auto;
+  top: 1.5%;
+  height: 97%;
+  width: calc(var(--card-h) * 0.12);
+  font-size: calc(var(--card-h) * 0.07);
+  border-radius: 0 0.35em 0.35em 0;
+}
+/* The library's top card's (LibraryTop.tsx). */
+.bf-breath.bf-breath-libtop {
+  inset: auto;
+  z-index: var(--inside-mid);
+  height: var(--card-h);
+  border-radius: var(--radius-4);
+}
+/* A flyer's glow hovers with it: spec 0108, inside its wrapper (`.bf-flight`). */
+.bf-breath::before,
+.bf-breath::after,
+.gs-ztray-card.gs-nameable::before,
+.gs-ztray-card.gs-castable::before,
+.gs-companion-card.gs-castable::before,
+.gs-ztray-card.gs-nameable::after,
+.gs-ztray-card.gs-castable::after,
+.gs-companion-card.gs-castable::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: var(--t-1800) ease-in-out var(--breath-delay, 0s) infinite;
+}
+.bf-breath::before,
+.gs-ztray-card.gs-nameable::before,
+.gs-ztray-card.gs-castable::before,
+.gs-companion-card.gs-castable::before {
+  box-shadow: var(--shadow-breath-before);
+  animation-name: gs-breathe-dim;
+}
+.bf-breath::after,
+.gs-ztray-card.gs-nameable::after,
+.gs-ztray-card.gs-castable::after,
+.gs-companion-card.gs-castable::after {
+  box-shadow: var(--shadow-breath-after);
+  opacity: 0;
+  animation-name: gs-breathe-bright;
+}
+@keyframes gs-breathe-dim {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes gs-breathe-bright {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+/* Spec 0189 (Decision 60, Canvas 17: A's pace, B's breathing) -- the other
+   player's life shield you can choose: no box, a gold glow in the shield's
+   own shape, about twice as bright at its peak as a card's bright half, a
+   breath every 1.8 s, and the shield swelling about 8% and back. Spec 0090's
+   rule: each glow is the shield's picture with a still drop shadow, under
+   the shield; only opacity and transform animate (composited, never
+   repainted). The scale is round the shield's centre, so the number stays
+   centred and the plate does not move. */
+.gs-life.gs-choosable:not(.gs-targeted)::before,
+.gs-life.gs-choosable:not(.gs-targeted)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--inside-behind2);
+  background: url("../../assets/life-banner.svg") center / 100% 100% no-repeat;
+  transform-origin: 50% 50%;
+  pointer-events: none;
+  /* Longhands, not a shorthand without a name: the CSS minifier turns that
+     into "animation: none" (spec 0130 step 8a). */
+  animation-duration: var(--t-1800);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+.gs-life.gs-choosable:not(.gs-targeted)::before {
+  filter: var(--drop-life-choosable-before) var(--drop-life-choosable-before-2);
+  animation-name: gs-shield-dim;
+}
+.gs-life.gs-choosable:not(.gs-targeted)::after {
+  filter: var(--drop-life-choosable-after) var(--drop-life-choosable-after-2)
+    var(--drop-life-choosable-after-3);
+  opacity: 0;
+  animation-name: gs-shield-bright;
+}
+.gs-life.gs-choosable:not(.gs-targeted) .gs-life-shield {
+  transform-origin: 50% 50%;
+  animation: gs-shield-swell var(--t-1800) ease-in-out infinite;
+}
+@keyframes gs-shield-dim {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+@keyframes gs-shield-bright {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+@keyframes gs-shield-swell {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Spec 0189 (Decision 60) -- still: the bright shield-shaped glow, no swell, no box. */
+  .gs-life.gs-choosable:not(.gs-targeted)::before {
+    display: none;
+  }
+  .gs-life.gs-choosable:not(.gs-targeted)::after {
+    animation: none;
+    opacity: 1;
+  }
+  .gs-life.gs-choosable:not(.gs-targeted) .gs-life-shield {
+    animation: none;
+  }
+  .gs-life.gs-choosable {
+    box-shadow: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bf-breath,
+  .gs-ztray-card.gs-nameable::before,
+  .gs-ztray-card.gs-castable::before,
+  .gs-companion-card.gs-castable::before,
+  .gs-ztray-card.gs-nameable::after,
+  .gs-ztray-card.gs-castable::after,
+  .gs-companion-card.gs-castable::after {
+    display: none;
+  }
+  .bf-card.bf-choosable,
+  .bf-tag.bf-choosable,
+  .gs-choosable {
+    animation: none;
+    box-shadow: var(--shadow-read-choosable);
+  }
+}
+.bf-card.bf-selected,
+.bf-tag.bf-selected {
+  outline: var(--border-3) solid var(--c-blue-80);
+  outline-offset: 1px;
+}
+/* Spec 0058, item 5 -- the act button held for a moment between questions:
+ * shown as it was, not clickable (its question is gone). */
+.gs-act-held {
+  display: contents;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  pointer-events: none;
+}
+/* Spec 0058, item 4 -- by a clicked card with nothing to do: a short note
+ * that fades after about two seconds (the ring stays, owner). */
+.gs-nothing-note {
+  position: absolute;
+  z-index: var(--layer-notices);
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  animation: gs-nothing-note var(--t-2700) ease forwards;
+}
+@keyframes gs-nothing-note {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-nothing-note {
+    animation-timing-function: var(--ease-steps-1-end);
+  }
+}
+/* Spec 0176 (Decision 40) -- a wrong click while the game asks for a choice:
+   the card gives a short shake, then the game's reason sits at it for about
+   three seconds (GameScreen's WrongNote; it starts once the shake is over).
+   Two names for one shake, so a second click shakes again. Reduced motion:
+   no shake, the note at once. */
+.bf-card.bf-shake-0 {
+  animation: bf-shake-0 var(--t-320) ease-in-out;
+}
+.bf-card.bf-shake-1 {
+  animation: bf-shake-1 var(--t-320) ease-in-out;
+}
+@keyframes bf-shake-0 {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  20%,
+  60% {
+    translate: -5px 0;
+  }
+  40%,
+  80% {
+    translate: 5px 0;
+  }
+}
+@keyframes bf-shake-1 {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  20%,
+  60% {
+    translate: -5px 0;
+  }
+  40%,
+  80% {
+    translate: 5px 0;
+  }
+}
+.gs-wrong-note {
+  animation: gs-nothing-note var(--t-3200) ease var(--t-320) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bf-card.bf-shake-0,
+  .bf-card.bf-shake-1 {
+    animation: none;
+  }
+  .gs-wrong-note {
+    animation-delay: 0s;
+    /* Spec 0238 -- shown and gone at once, as .gs-nothing-note: no fade. */
+    animation-timing-function: var(--ease-steps-1-end);
+  }
+}
+.bf-card.bf-unpayable {
+  filter: saturate(0.5) brightness(0.8);
+  /* §7.54: dimmed, no glow, still clickable -- Forge has the last word. */
+  cursor: pointer;
+}
+/* Phase 9 W-14 -- selected to attack or block, not yet pointed: lifted,
+   a solid bright ring (not the dashed "can choose" one), and a check in
+   the CHOOSE label's place, with how many on a pile ("✓ 2"). */
+.bf-card.bf-choosable.bf-marked,
+.bf-card.bf-marked {
+  /* Selected: a steady ring, not the breathing "you can choose" glow. */
+  animation: none;
+  outline: var(--border-3) solid var(--c-gold-92c);
+  outline-offset: 2px;
+  box-shadow: 0 0 calc(var(--card-h) * 0.12) rgb(var(--c-gold-87-rgb) / 55%);
+  translate: 0 calc(var(--card-h) * -0.06);
+}
+/* Amendment 13 (item 10, owner's option 1) -- a gold seal with a check on
+   the card's corner; on a pile, the count in a dark bubble. */
+.bf-marked-n {
+  position: absolute;
+  right: calc(var(--card-h) * -0.08);
+  top: calc(var(--card-h) * -0.08);
+  z-index: var(--inside-mid);
+  width: calc(var(--card-h) * 0.26);
+  height: calc(var(--card-h) * 0.26);
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-round);
+  border: var(--border-2) solid var(--c-gold-96);
+  background: radial-gradient(
+    circle at 35% 30%,
+    var(--c-gold-96b),
+    var(--c-gold-edge) 60%,
+    var(--c-orange-45)
+  );
+  box-shadow: var(--shadow-marked-n);
+  pointer-events: none;
+  /* Lifted with its selected card (.bf-marked). */
+  translate: 0 calc(var(--card-h) * -0.06);
+  animation: bf-seal-in calc(var(--t-300) * var(--pa-pace, 1)) ease-out both;
+}
+.bf-marked-n svg {
+  width: 55%;
+  height: 55%;
+}
+.bf-marked-n b {
+  position: absolute;
+  right: -28%;
+  bottom: -18%;
+  min-width: 62%;
+  height: 62%;
+  padding: 0 12%;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  font-weight: var(--weight-600);
+  font-size: calc(var(--card-h) * 0.09);
+}
+/* Spec 0238 -- still with reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .bf-marked-n {
+    animation: none;
+  }
+}
+/* Spec 0070, Amendment 1 (owner 2026-11-11, look "C · Corner sign") -- a
+   card picked to pay a cost, not yet paid: a small round sign on its
+   top-right corner, half over the felt (PaySign.tsx: the canvas's icons and
+   colours), and a thin outline in the same colour. No words. A card picked
+   to tap also leans (layout's TAPPED_TILT); nothing turns sideways before
+   the cost is paid. Click it again to take it back. The same sign, an eye,
+   marks a hand card the other player has seen. */
+.bf-pay-picked {
+  --bf-pay: var(--c-grey-71);
+}
+.bf-pay-tap {
+  --bf-pay: var(--c-gold-81b);
+}
+.bf-pay-untap {
+  --bf-pay: var(--c-gold-92c);
+}
+.bf-pay-sacrifice,
+.bf-pay-discard {
+  --bf-pay: var(--c-lose);
+}
+.bf-pay-exile {
+  --bf-pay: var(--c-ice);
+}
+.bf-pay-hand {
+  --bf-pay: var(--c-pay-hand);
+}
+.bf-pay-library {
+  --bf-pay: var(--c-blue-69);
+}
+.bf-pay-reveal {
+  --bf-pay: var(--c-white);
+}
+.bf-card.bf-pay-picked,
+.bf-card.bf-choosable.bf-pay-picked {
+  animation: none;
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--bf-pay) 95%, transparent),
+    0 4px 10px rgb(var(--c-black-rgb) / 50%);
+}
+.bf-pay-sign {
+  position: absolute;
+  right: calc(var(--card-h) * -0.081);
+  top: calc(var(--card-h) * -0.081);
+  z-index: var(--inside-mid);
+  box-sizing: border-box;
+  width: calc(var(--card-h) * 0.207);
+  height: calc(var(--card-h) * 0.207);
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-round);
+  border: var(--border-2) solid currentColor;
+  background: var(--c-slate-4);
+  box-shadow: var(--shadow-pay-sign);
+  pointer-events: none;
+  animation: bf-sign-in calc(var(--t-320) * var(--pa-pace, 1)) linear both;
+}
+/* In a hand each card hides the right of the one before it: the sign goes
+   on the left -- and in the other player's hand, whose top is off the
+   screen, at the bottom. */
+.bf-pay-sign-top-left {
+  right: auto;
+  left: calc(var(--card-h) * -0.081);
+}
+.bf-pay-sign-bottom-left {
+  right: auto;
+  left: calc(var(--card-h) * -0.081);
+  top: auto;
+  bottom: calc(var(--card-h) * -0.081);
+}
+.bf-pay-sign svg {
+  width: 64%;
+  height: 64%;
+}
+/* Spec 0175 (Phase 12 Standard 4 item 2, Decision 36 "a: gold gem") -- the
+   one "chosen" mark: a gold edge on the card and a faceted gold gem with its
+   number in the card-title lettering, popping in with a small burst of
+   golden light. Spec 0258 item 13 (Decision 125): on the picture, at its
+   right, between the target pointer and the attack seal above and the left
+   column, middle strip and mana symbol around it (SigilParts GEM_LEFT,
+   GEM_TOP, GEM_SIZE), never over the name. On a hand card it sits in the middle (each card hides the right of
+   the one before it, and the left holds the pay sign). PickGem.tsx draws it. */
+.bf-card.bf-gem-chosen,
+.bf-card.bf-choosable.bf-gem-chosen {
+  animation: none;
+  box-shadow:
+    0 0 0 2px var(--c-gold),
+    0 0 calc(var(--card-h) * 0.08) rgb(var(--c-gold-84-rgb) / 45%),
+    0 4px 10px rgb(var(--c-black-rgb) / 50%);
+}
+.bf-gem {
+  position: absolute;
+  left: calc(var(--card-h) * 0.51);
+  top: calc(var(--card-h) * 0.37);
+  z-index: var(--inside-mid);
+  width: calc(var(--card-h) * 0.19);
+  height: calc(var(--card-h) * 0.19);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  filter: var(--drop-gem);
+  animation: bf-gem-in calc(var(--t-360) * var(--pa-pace, 1)) ease-out both;
+}
+.bf-gem svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.bf-gem b {
+  position: relative;
+  font-family: var(--pa-card);
+  font-weight: var(--weight-600);
+  font-size: calc(var(--card-h) * 0.095);
+  line-height: var(--lh-1);
+  color: var(--c-main-ink);
+  text-shadow: var(--text-shadow-gem-b);
+}
+/* The burst: a ring of golden light that grows out of the gem and fades. */
+.bf-gem::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  border-radius: var(--radius-round);
+  box-shadow: var(--shadow-gem-after);
+  opacity: 0;
+  animation: bf-gem-burst calc(var(--t-500) * var(--pa-pace, 1)) ease-out both;
+}
+.bf-gem-top {
+  left: 50%;
+  margin-left: calc(var(--card-h) * -0.095);
+}
+.gs-win-tile-picked .bf-gem {
+  --card-h: 120px;
+}
+/* The stack's cards are drawn larger: the gem keeps the battlefield's size,
+   clear of the card's name. */
+.bf-stack-slot > .bf-gem {
+  --card-h: 110px;
+}
+/* "1 of 2" in the window, in the gem's lettering. */
+.gs-pick-count {
+  font-family: var(--pa-card);
+  font-weight: var(--weight-600);
+}
+.gs-life .bf-gem {
+  --card-h: 64px;
+  left: -21%;
+  top: -14%;
+}
+/* Spec 0177 (Decision 42) -- an order's gold gem on a window's picture. */
+.gs-win-tile > .bf-gem {
+  --card-h: 120px;
+}
+/* Spec 0177 (Decision 38) -- the orange damage gem: its lettering on the
+   damage colour; pointing at it shows a − that takes one point back. */
+.bf-gem-damage {
+  pointer-events: auto;
+}
+.bf-gem-damage b {
+  color: var(--c-attack-ink);
+  text-shadow: none;
+}
+.bf-gem-damage::after {
+  box-shadow: var(--shadow-gem-damage-after);
+  /* The burst ring lies over the −: it must not take its click (stack B). */
+  pointer-events: none;
+}
+/* Pointed at, the gem's own face turns to the − (over its number): one
+   click there takes one point back; inside the gem, so it never covers the
+   card's or the life's own number and nothing beside it can hide it. */
+.bf-gem-minus {
+  position: absolute;
+  inset: 16%;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-round);
+  font-style: normal;
+  font-family: var(--pa-card);
+  font-weight: var(--weight-600);
+  font-size: calc(var(--card-h) * 0.2);
+  line-height: var(--lh-1);
+  color: var(--c-attack-ink);
+  background: var(--c-attack);
+  box-shadow: var(--shadow-attacked-count);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity calc(var(--t-120) * var(--pa-pace, 1)) ease-out;
+}
+.bf-gem-damage:hover .bf-gem-minus {
+  opacity: 1;
+  pointer-events: auto;
+}
+@keyframes bf-gem-in {
+  0% {
+    transform: scale(0.01);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  65% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes bf-gem-burst {
+  0% {
+    transform: scale(0.6);
+    opacity: var(--o-90);
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bf-gem,
+  .bf-gem::after {
+    animation: none;
+  }
+}
+/* The canvas's pop: out of nothing, a little past full size, back. */
+@keyframes bf-sign-in {
+  0% {
+    transform: scale(0.01);
+    opacity: 0;
+  }
+  33% {
+    opacity: 1;
+  }
+  60% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* The sign simply appears; the lean is not animated (the board glides
+     nothing under reduced motion). */
+  .bf-pay-sign {
+    animation: none;
+  }
+}
+@keyframes bf-seal-in {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.bf-card {
+  cursor: pointer;
+}

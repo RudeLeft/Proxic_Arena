@@ -1,0 +1,334 @@
+/* A card defeated, pulled across or merged, and the table's flash. */
+
+/* --- a card ------------------------------------------------------------ */
+
+.bf-card,
+.bf-tag {
+  --frame: var(--c-artifact-frame);
+  --bar-text: var(--c-slate-86);
+  --bar: var(--c-blue-12);
+}
+/* Phase 10 A-04 -- defeated (Shatter): a red flash, then cracks drawn
+   across the card while it darkens and tilts (the ghost's animation). */
+.bf-fate-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--c-red-57);
+  opacity: 0;
+  animation: bf-fate-flash calc(var(--t-380) * var(--pa-pace, 1)) ease-out
+    calc(var(--fx-delay, 0ms) * var(--pa-catch-up, 1)) both;
+}
+@keyframes bf-fate-flash {
+  25% {
+    opacity: var(--o-55);
+  }
+  to {
+    opacity: 0;
+  }
+}
+.bf-fate-cracks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--c-red-88b);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.bf-fate-cracks path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: bf-fate-crack calc(var(--t-220) * var(--pa-pace, 1)) ease-out
+    calc(
+      calc(var(--fx-delay, 0ms) * var(--pa-catch-up, 1)) + calc(var(--t-220) * var(--pa-pace, 1))
+    )
+    both;
+}
+.bf-fate-cracks path:nth-child(2) {
+  animation-delay: calc(
+    calc(var(--fx-delay, 0ms) * var(--pa-catch-up, 1)) + calc(var(--t-250) * var(--pa-pace, 1))
+  );
+}
+.bf-fate-cracks path:nth-child(3) {
+  animation-delay: calc(
+    calc(var(--fx-delay, 0ms) * var(--pa-catch-up, 1)) + calc(var(--t-280) * var(--pa-pace, 1))
+  );
+}
+.bf-fate-cracks path:nth-child(4) {
+  animation-delay: calc(
+    calc(var(--fx-delay, 0ms) * var(--pa-catch-up, 1)) + calc(var(--t-310) * var(--pa-pace, 1))
+  );
+}
+.bf-fate-cracks path:nth-child(5) {
+  animation-delay: calc(
+    calc(var(--fx-delay, 0ms) * var(--pa-catch-up, 1)) + calc(var(--t-340) * var(--pa-pace, 1))
+  );
+}
+@keyframes bf-fate-crack {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* Phase 10 A-05 -- exiled (Banished): pale light rising off the card. */
+.bf-motes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.bf-mote {
+  position: absolute;
+  width: calc(var(--card-h) * 0.035);
+  height: calc(var(--card-h) * 0.035);
+  border-radius: var(--radius-round);
+  background: var(--c-blue-90b);
+  box-shadow: var(--shadow-mote);
+  opacity: 0;
+  animation: bf-mote calc(var(--t-800) * var(--pa-pace, 1)) ease-out
+    calc(
+      calc(var(--fx-delay, 0ms) * var(--pa-catch-up, 1)) +
+        calc(var(--late, 0ms) * var(--pa-catch-up, 1))
+    )
+    both;
+}
+@keyframes bf-mote {
+  25% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    translate: 0 calc(-1 * var(--rise));
+    scale: 0.4;
+  }
+}
+/* Phase 10 A-08 -- Pulled across: a gold line from the spell to the
+   creature, which is pulled along it gold-edged and lands with a pulse. */
+.bf-tethers {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: var(--layer-light);
+  overflow: visible;
+}
+.bf-tethers path {
+  fill: none;
+  stroke: var(--c-gold);
+  stroke-width: calc(var(--card-h) * 0.028);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  filter: var(--drop-tethers-path);
+  animation:
+    bf-tether-draw calc(var(--tether-ms, var(--t-260)) * var(--pa-catch-up, 1)) ease-out both,
+    bf-tether-fade calc(var(--pull-ms, var(--t-560)) * var(--pa-catch-up, 1)) ease-in
+      calc(var(--tether-ms, var(--t-260)) * var(--pa-catch-up, 1)) both;
+}
+@keyframes bf-tether-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes bf-tether-fade {
+  from {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+.bf-pulled .bf-card {
+  animation: bf-pulled calc(var(--t-1240) * var(--pa-pace, 1)) ease-out both;
+  /* Spec 0256 (item 10): over its own shadow and its attack or block ring. */
+  animation-composition: add;
+}
+@keyframes bf-pulled {
+  0% {
+    box-shadow: var(--shadow-pulled-0);
+  }
+  20%,
+  66% {
+    box-shadow: var(--shadow-pulled-20);
+  }
+  80% {
+    box-shadow: var(--shadow-pulled-80);
+  }
+  100% {
+    box-shadow: var(--shadow-pulled-0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bf-tethers {
+    display: none;
+  }
+  .bf-pulled .bf-card {
+    animation: none;
+  }
+}
+
+/* Phase 10 A-07 -- a board wipe: a pale flash sweeps the table first. */
+.bf-sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: calc(var(--layer-light) + 100);
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgb(var(--c-gold-98-rgb) / 55%) 50%,
+    transparent 70%
+  );
+  animation: bf-sweep calc(var(--sweep-ms, var(--t-220)) * var(--pa-catch-up, 1)) ease-in-out both;
+}
+@keyframes bf-sweep {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bf-fate-flash,
+  .bf-fate-cracks,
+  .bf-motes,
+  .bf-sweep {
+    display: none;
+  }
+}
+
+/* Phase 10 A-10 -- two cards becoming one (B · Fusion burst, Amendment 13):
+   the table dims (under the merging cards, which are raised above it);
+   at the slam a white flash with rays, sparks and a ring in the merge's
+   colour. The cards' own movement is motion.ts mergeFrames. Sizes are the
+   canvas's, in its 110-pixel card's widths (--merge-w is the card's). */
+.bf-merge {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.bf-merge-dim {
+  position: absolute;
+  inset: 0;
+  background: var(--c-black);
+  opacity: 0;
+  animation: bf-merge-dim calc(var(--merge-ms) * var(--pa-catch-up, 1)) linear both;
+}
+@keyframes bf-merge-dim {
+  0% {
+    opacity: 0;
+  }
+  25%,
+  70% {
+    opacity: var(--merge-dim);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.bf-merge-burst {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.bf-merge-flash {
+  position: absolute;
+  left: calc(var(--merge-w) * -160 / 110);
+  top: calc(var(--merge-w) * -160 / 110);
+  width: calc(var(--merge-w) * 320 / 110);
+  height: calc(var(--merge-w) * 320 / 110);
+  border-radius: var(--radius-round);
+  background:
+    radial-gradient(
+      circle,
+      var(--c-white) 0 12%,
+      rgb(var(--merge-colour) / 70%) 26%,
+      transparent 60%
+    ),
+    repeating-conic-gradient(
+      from 0deg,
+      rgb(var(--c-white-rgb) / 55%) 0 6deg,
+      transparent 6deg 24deg
+    );
+  mask-image: radial-gradient(circle, var(--c-black) 0 30%, transparent 70%);
+  opacity: 0;
+  animation: bf-merge-flash calc(var(--merge-flash-ms) * var(--pa-catch-up, 1)) ease-out
+    calc(var(--merge-slam) * var(--pa-catch-up, 1)) both;
+}
+@keyframes bf-merge-flash {
+  0% {
+    transform: scale(0.2) rotate(0deg);
+    opacity: 0;
+  }
+  25% {
+    transform: scale(1) rotate(25deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.5) rotate(60deg);
+    opacity: 0;
+  }
+}
+.bf-merge-ring {
+  position: absolute;
+  left: calc(var(--merge-w) * -20 / 110);
+  top: calc(var(--merge-w) * -20 / 110);
+  width: calc(var(--merge-w) * 40 / 110);
+  height: calc(var(--merge-w) * 40 / 110);
+  box-sizing: border-box;
+  border-radius: var(--radius-round);
+  border: calc(var(--merge-w) * 3 / 110) solid rgb(var(--merge-colour) / 95%);
+  box-shadow:
+    0 0 18px rgb(var(--merge-colour) / 80%),
+    inset 0 0 12px rgb(var(--merge-colour) / 60%);
+  opacity: 0;
+  /* forwards, not both: unseen (opacity 0) until the slam. */
+  animation: bf-merge-ring calc(var(--merge-ring-ms) * var(--pa-catch-up, 1)) var(--ease-merge-ring)
+    calc(var(--merge-slam) * var(--pa-catch-up, 1)) forwards;
+}
+@keyframes bf-merge-ring {
+  0% {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(7.5);
+    opacity: 0;
+  }
+}
+.bf-merge-spark {
+  position: absolute;
+  left: calc(var(--merge-w) * -3.5 / 110);
+  top: calc(var(--merge-w) * -3.5 / 110);
+  width: calc(var(--merge-w) * 7 / 110);
+  height: calc(var(--merge-w) * 7 / 110);
+  border-radius: var(--radius-round);
+  background: rgb(var(--merge-colour));
+  box-shadow: 0 0 8px 2px rgb(var(--merge-colour) / 90%);
+  opacity: 0;
+  animation: bf-merge-spark calc(var(--spark-ms) * var(--pa-catch-up, 1)) var(--ease-merge-spark)
+    calc(var(--merge-slam) * var(--pa-catch-up, 1)) forwards;
+}
+.bf-merge-spark-white {
+  background: var(--c-white);
+}
+@keyframes bf-merge-spark {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(0.2);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bf-merge {
+    display: none;
+  }
+}

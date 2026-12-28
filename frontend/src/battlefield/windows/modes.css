@@ -1,0 +1,98 @@
+/* Several modes, and answering for another player. */
+
+/* Phase 9 Amendment 21 -- several modes, ticked then Done. */
+.gs-modes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.gs-mode {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  width: 100%;
+  margin: 0;
+  padding: var(--space-8) var(--space-10);
+  border: var(--border-1) solid var(--c-moss-30);
+  border-radius: var(--radius-8);
+  background: var(--c-moss-13b);
+  color: var(--c-grey-92);
+  font: inherit;
+  font-size: var(--pa-size-md);
+  text-align: left;
+  cursor: pointer;
+}
+.gs-mode-on {
+  border-color: var(--c-gold-line);
+  background: var(--c-sand-13);
+}
+.gs-mode-off {
+  opacity: var(--o-45);
+  cursor: default;
+}
+.gs-mode-tick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: var(--border-1) solid var(--c-grey-50);
+  border-radius: var(--radius-4);
+  font-size: var(--pa-size-xs);
+}
+.gs-mode-on .gs-mode-tick {
+  border-color: var(--c-gold-line);
+  background: var(--c-gold-line);
+  color: var(--c-gold-6);
+}
+.gs-mode-words {
+  flex: 1;
+}
+/* Spec 0258 item 2 -- a mode the rules leave out now: in its place, greyed, and why. */
+.gs-mode-cant {
+  border-style: dashed;
+  color: var(--c-grey-59);
+  cursor: default;
+}
+.gs-mode-why {
+  display: block;
+  font-size: var(--pa-size-xs);
+}
+/* Amendment 22 -- answering for another seat (Mindslaver), in every window. */
+.gs-win-acting {
+  color: var(--c-gold-86);
+  font-weight: var(--weight-600);
+}
+
+/* Spec 0082 -- a cast copy (a prepared spell) wears the gold copy mark while
+ * it is paid in the middle and as it flies to the stack (0079's mark, low on
+ * the left, as on a copy's stack card). */
+.gs-cast-copy-mark {
+  position: absolute;
+  left: 3%;
+  bottom: 15%;
+  width: 24%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 12%;
+  z-index: var(--inside-mid);
+  pointer-events: none;
+  /* Spec 0265 item 6 -- the copy mark's gold-rimmed square, as on the stack. */
+  box-sizing: border-box;
+  border: var(--border-2) solid var(--c-gold-line);
+  background: var(--c-sigil);
+  box-shadow: var(--shadow-act);
+}
+.gs-cast-copy-mark > svg {
+  width: 72%;
+  height: 72%;
+}
+/* On its picture: up on the picture, clear of the printed words (spec 0265 item 6). */
+.gs-cast-copy-on-picture {
+  top: 13%;
+  left: 7%;
+  bottom: auto;
+}

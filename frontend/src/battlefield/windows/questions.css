@@ -1,0 +1,332 @@
+/* The windows that ask: order, numbers, names, searches and lists. */
+
+/* Scry and surveil (W-08): the top row and the other. */
+.gs-win-rows,
+.gs-win-piles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-14);
+  margin-top: var(--space-4);
+}
+.gs-win-row,
+.gs-win-pile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 180px;
+  min-height: 260px;
+  padding: var(--space-10) var(--space-12) var(--space-12);
+  border: var(--border-1) dashed var(--c-moss-30);
+  border-radius: var(--radius-8);
+}
+.gs-win-pile {
+  border-style: solid;
+  background: var(--c-moss-3);
+}
+.gs-win-row-grave {
+  border-color: var(--c-rose-35);
+}
+.gs-win-row-name {
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-xs);
+  font-weight: var(--weight-600);
+  letter-spacing: var(--pa-track-label);
+  text-transform: uppercase;
+  color: var(--c-grey-66);
+}
+.gs-win-row-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+}
+.gs-win-pile-empty {
+  align-self: center;
+  color: var(--c-grey-66);
+  font-size: var(--pa-size-md);
+}
+.gs-win-pile .gs-win-btn-main {
+  margin-top: auto;
+}
+.gs-win-chip-btn {
+  margin: 0;
+  padding: var(--space-3) var(--space-12);
+  border: var(--border-1) solid var(--c-window-edge);
+  border-radius: var(--radius-999);
+  background: var(--c-window-raised);
+  color: var(--c-window-ink);
+  font: inherit;
+  font-size: var(--pa-size-md);
+  cursor: pointer;
+}
+.gs-win-chip-btn:hover:not(:disabled) {
+  border-color: var(--c-hover);
+}
+/* W-11 (Amendment 14) -- one number on a dial: large, with - and +. */
+.gs-dial {
+  display: flex;
+  align-items: center;
+  gap: var(--space-14);
+}
+/* Spec 0262 (Decision 128 S1 A) -- the dial's - and +: the second button, round. */
+.gs-win-btn.gs-dial-step {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: var(--radius-round);
+  font: var(--weight-600) var(--pa-size-xl) / var(--lh-1) var(--pa-text);
+  letter-spacing: 0;
+}
+.gs-dial-n {
+  min-width: 64px;
+  text-align: center;
+  font: var(--weight-600) var(--pa-size-2xl) / var(--lh-1) var(--pa-card);
+  color: var(--c-gold-92c);
+  font-variant-numeric: tabular-nums;
+  font-family: var(--pa-text);
+}
+.gs-dial-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.gs-dial-over {
+  color: var(--c-orange-71);
+}
+/* W-12 (Amendment 16) -- naming a card: the results, each with its cost
+   and type; a card in an open zone that may be named breathes. */
+/* Spec 0097, item 6 -- a refused name, in red, in the naming window. */
+.gs-name-refused {
+  color: var(--c-orange-79);
+  font-weight: var(--weight-600);
+}
+.gs-name-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-height: 260px;
+  overflow-y: auto;
+}
+.gs-name-result {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-2) var(--space-10);
+  text-align: left;
+  padding: var(--space-6) var(--space-10);
+  border: var(--border-1) solid var(--c-moss-27);
+  border-radius: var(--radius-8);
+  background: var(--c-moss-13b);
+  color: var(--c-grey-92);
+  font: inherit;
+  cursor: pointer;
+}
+.gs-name-result:hover:not(:disabled) {
+  border-color: var(--c-hover);
+}
+.gs-name-result-types {
+  grid-column: 1 / -1;
+  font-size: var(--pa-size-xs);
+  color: var(--c-grey-66);
+}
+/* Spec 0090 (2): its breath is its ::before and ::after (above). Spec 0106
+   Amendment 1: a card you may cast from the pile viewer breathes the same. */
+.gs-ztray-card.gs-nameable,
+.gs-ztray-card.gs-castable {
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-ztray-card.gs-nameable,
+  .gs-ztray-card.gs-castable,
+  .gs-companion-card.gs-castable {
+    animation: none;
+    box-shadow: var(--shadow-ztray-card-nameable);
+  }
+}
+/* Shown, not chosen: a picture, not a button. */
+/* Spec 0058, item 8 -- a mutated creature's trigger: its card and its words. */
+.gs-win-tile-says {
+  font-size: var(--pa-size-md);
+  line-height: var(--lh-1-35);
+  color: var(--c-sand-91);
+}
+.gs-win-tile-says b {
+  color: var(--c-gold);
+}
+.gs-win-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.gs-win-stepper b {
+  min-width: 26px;
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--pa-size-xl);
+  color: var(--c-gold-line);
+  text-align: center;
+}
+/* A search (W-09): search and filters above, the cards scroll. */
+.gs-win-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+.gs-win-tiles-scroll {
+  max-height: min(470px, calc(46vh / var(--ui-scale, 1)));
+  overflow-y: auto;
+  /* Amendment 13 (item 6) -- room for a chosen card's outline and
+     number bubble, as .gs-tray-body. */
+  padding: var(--space-16);
+  /* Spec 0251 -- filtered to fewer cards, the rows stay at the top. */
+  align-content: flex-start;
+}
+/* Spec 0251 -- the scrollbar's width is kept on both sides, so the cards stay centered. */
+.gs-even-scroll,
+.gs-win-tiles-scroll,
+.gs-ztray {
+  scrollbar-gutter: stable both-edges;
+}
+/* PHASE_09 group 2 -- the everyday questions (W-01, W-02, W-03). */
+.gs-win-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gs-win-tiles.gs-win-list {
+  flex-direction: row;
+}
+/* Spec 0256 item 20 -- a chosen card's gem rises over its corner: room for it under the prompt. */
+.gs-win-tiles.gs-win-target-tray {
+  margin-top: var(--space-16);
+}
+/* Spec 0071 -- a card window whose tiles scroll (Escape's graveyard of
+   eleven): keep .gs-win-tiles-scroll's room for a picked card's outline and
+   corner sign, which .gs-win-list's padding: 0 above would take away (the
+   outlines of the top and bottom rows were cut at the scroll edge). */
+.gs-win-tiles.gs-win-list.gs-win-tiles-scroll {
+  padding: var(--space-16);
+}
+/* Many plain choices in the tray: columns, not one long ribbon. */
+.gs-win-grid {
+  flex-flow: row wrap;
+  margin: 0 auto;
+}
+.gs-win-grid > li {
+  width: 260px;
+}
+.gs-win-chips.gs-win-list {
+  flex-direction: row;
+  flex-wrap: wrap;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.gs-win-option {
+  width: 100%;
+  margin: 0;
+  padding: var(--space-8) var(--space-12);
+  border: var(--border-1) solid var(--c-moss-30);
+  border-radius: var(--radius-8);
+  background: var(--c-moss-13b);
+  color: var(--c-grey-92);
+  font: inherit;
+  font-size: var(--pa-size-md);
+  line-height: var(--lh-1-35);
+  text-align: left;
+  cursor: pointer;
+}
+.gs-win-option:hover:not(:disabled) {
+  border-color: var(--c-hover);
+}
+.gs-win-option.gs-option-unpayable {
+  color: var(--c-slate-72);
+}
+.gs-win-option .gs-option-note {
+  color: var(--c-grey-70);
+  font-size: var(--pa-size-md);
+}
+/* Spec 0264 item 1 -- a choice the game leaves out now, in its card's group: greyed, and why. */
+.gs-win-option-no {
+  border-style: dashed;
+  color: var(--c-grey-59);
+  cursor: default;
+}
+/* Colours as the mana symbols. */
+.gs-win-colours {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--space-10);
+}
+.gs-win-colour {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin: 0;
+  padding: 0;
+  border: var(--border-1) solid var(--c-moss-30);
+  border-radius: var(--radius-round);
+  background: var(--c-moss-13b);
+  cursor: pointer;
+}
+.gs-win-colour img {
+  width: 36px;
+  height: 36px;
+}
+.gs-win-colour:hover:not(:disabled) {
+  border-color: var(--c-hover);
+}
+.gs-win-search {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--space-8) var(--space-12);
+  border: var(--border-1) solid var(--c-moss-30);
+  border-radius: var(--radius-8);
+  background: var(--c-moss-8b);
+  color: var(--c-grey-92);
+  font: inherit;
+  font-size: var(--pa-size-md);
+}
+.gs-win-notice {
+  color: var(--c-orange-78);
+}
+/* "List choices": each card's picture beside what it can do. */
+.gs-win-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-14) var(--space-22);
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.gs-win-group {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  width: 340px;
+}
+.gs-win-group-card {
+  position: relative;
+  flex: none;
+}
+.gs-win-group .gs-win-list {
+  flex: 1;
+}
+.gs-win-bigcard-small {
+  width: 100px;
+  height: 140px;
+  border-radius: var(--radius-8);
+}
+.gs-win-bigcard-small.gs-win-bigcard-words {
+  padding: var(--space-8);
+  font-size: var(--pa-size-xs);
+}
+.gs-win-bigcard-small.gs-win-bigcard-words b {
+  font-size: var(--pa-size-md);
+}

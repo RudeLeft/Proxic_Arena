@@ -1,0 +1,260 @@
+/* The card being cast, its cost, and the mana flying to it. */
+
+/* Spec 0042 -- the spell being cast (CastingCard.tsx); spec 0110: at the stack's next slot.
+   Spec 0216 (Decision 91 Q1 F3) -- with no place to rise from (a card that
+   has one rises by CastingCard's Web Animation, with this one off:
+   gs-cast-rise), it rises a little into its place, solid: it never fades in. */
+.gs-cast {
+  position: absolute;
+  z-index: var(--layer-casting);
+  pointer-events: none;
+  animation: gs-cast-in calc(var(--t-300) * var(--pa-pace, 1)) ease-out;
+}
+@keyframes gs-cast-in {
+  from {
+    transform: translateY(24px) scale(0.94);
+  }
+}
+/* Spec 0072 -- the other player's card glides in from where it was cast
+   from, solid the whole way: no fade in on the spot. Spec 0216 fix -- your
+   own card rising from a place (gs-cast-rise) is moved by its Web Animation
+   only: this CSS one, made in the same frame, would override its transform
+   and hold it at its resting place. */
+.gs-cast.gs-cast-glide,
+.gs-cast.gs-cast-rise {
+  animation: none;
+}
+.gs-cast-sway {
+  position: absolute;
+  inset: 0;
+  animation: gs-cast-sway var(--t-3400) ease-in-out infinite;
+}
+@keyframes gs-cast-sway {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.6deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(1.6deg);
+  }
+}
+/* Spec 0266 item 6 (Decision 134 Q6 A) -- the edge it keeps on the stack, from
+   its first frame: yours gold (.bf-stack-mine), theirs red (.bf-stack-theirs),
+   their glow red too: never gold on theirs. */
+.gs-cast-mine {
+  --gs-cast-edge: var(--c-gold-edge);
+  --gs-cast-glow: var(--gs-cast-colour);
+}
+.gs-cast-theirs {
+  --gs-cast-edge: var(--c-theirs);
+  --gs-cast-glow: var(--c-theirs);
+}
+.gs-cast-picture,
+.gs-cast-plain {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 4.5% / 3.2%;
+  box-shadow:
+    0 0 0 1.5px var(--gs-cast-edge),
+    0 0 22px 4px color-mix(in srgb, var(--gs-cast-glow) 55%, transparent),
+    0 14px 28px rgb(var(--c-black-rgb) / 60%);
+}
+.gs-cast-words {
+  box-sizing: border-box;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  padding: var(--space-18);
+  border: var(--border-1) solid var(--c-grey-37);
+  background: linear-gradient(180deg, var(--c-moss-13b), var(--c-moss-8b));
+  color: var(--c-grey-92);
+}
+.gs-cast-words b {
+  font-family: var(--pa-card);
+  font-size: var(--pa-size-xl);
+  line-height: var(--lh-1-15);
+}
+.gs-cast-words i {
+  font-style: normal;
+  font-size: var(--pa-size-md);
+  color: var(--c-grey-70);
+}
+.gs-cast-figure {
+  margin-top: auto;
+  align-self: flex-end;
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-xl);
+}
+.gs-cast-embers {
+  position: absolute;
+  left: -30%;
+  top: -40%;
+  width: 160%;
+  height: 160%;
+}
+.gs-cast-cost {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 16px);
+  transform: translateX(-50%);
+  display: flex;
+  gap: var(--space-8);
+  padding: var(--space-7) var(--space-12);
+  border: var(--border-1) solid var(--c-slate-28);
+  border-radius: var(--radius-999);
+  background: rgb(var(--c-slate-4-rgb) / 85%);
+}
+.gs-cast-pip {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-round);
+  opacity: var(--o-50);
+  filter: grayscale(0.25);
+  transition:
+    opacity calc(var(--t-250) * var(--pa-pace, 1)),
+    filter calc(var(--t-250) * var(--pa-pace, 1)),
+    transform calc(var(--t-250) * var(--pa-pace, 1)),
+    box-shadow calc(var(--t-250) * var(--pa-pace, 1));
+}
+/* Spec 0238 -- reduced motion: paid, it is simply lit, at its size. */
+@media (prefers-reduced-motion: reduce) {
+  .gs-cast-pip {
+    transition: none;
+  }
+}
+.gs-cast-pip-text {
+  display: grid;
+  place-items: center;
+  background: var(--c-sand-81);
+  color: var(--c-grey-11);
+  font-weight: var(--weight-600);
+  font-size: var(--pa-size-md);
+}
+/* Spec 0062 -- the mana balls (manaBalls.tsx): over the whole page, so a
+   ball can leave the rail's life total or mana display. */
+.gs-balls {
+  position: fixed;
+  inset: 0;
+  /* Over the board and the rail, under the question windows (15000+). */
+  z-index: var(--layer-marks);
+  pointer-events: none;
+  overflow: visible;
+}
+.gs-ball {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: var(--radius-round);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+/* Where the board is on the screen, for the balls: nothing drawn. */
+.gs-balls-anchor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+/* Spec 0058, item 6 -- one grey pip per point of generic mana. */
+.gs-cast-pip-generic {
+  display: inline-block;
+  background: var(--c-sand-81);
+}
+.gs-cast-pip-paid {
+  opacity: 1;
+  filter: none;
+  transform: scale(1.12);
+  box-shadow: var(--shadow-owe-pip-paid);
+}
+.gs-cast-leaving {
+  animation: none;
+}
+/* Spec 0068 -- always in the middle of the screen: after a window resize
+   it glides to the new middle with the window (never a jump). When what
+   it covers is pointed at, it fades almost away (A · see-through). */
+.gs-cast {
+  transition:
+    left calc(var(--t-380) * var(--pa-pace, 1)) var(--ease-cast),
+    top calc(var(--t-380) * var(--pa-pace, 1)) var(--ease-cast),
+    width calc(var(--t-380) * var(--pa-pace, 1)) var(--ease-cast),
+    height calc(var(--t-380) * var(--pa-pace, 1)) var(--ease-cast),
+    opacity calc(var(--t-120) * var(--pa-pace, 1)) ease-out;
+}
+.gs-cast.gs-cast-see {
+  opacity: var(--o-14);
+}
+/* The opponent's spell while it is paid for: its back, and who. */
+.gs-cast-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 4.5% / 3.2%;
+  background: url("../../assets/card-back.webp") center / 100% 100% no-repeat;
+  box-shadow:
+    0 0 0 1.5px var(--gs-cast-edge),
+    0 0 22px 4px color-mix(in srgb, var(--gs-cast-glow) 55%, transparent),
+    0 14px 28px rgb(var(--c-black-rgb) / 60%);
+}
+.gs-cast-turn {
+  position: absolute;
+  inset: 0;
+}
+.gs-cast-flash {
+  position: absolute;
+  inset: -6%;
+  border-radius: 8%;
+  background: radial-gradient(
+    circle,
+    rgb(var(--c-gold-96c-rgb) / 95%),
+    rgb(var(--c-gold-88c-rgb) / 0%) 70%
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-cast,
+  .gs-cast-sway {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Spec 0068 -- D · Obsidian arrow with a gold edge (canvas
+   casting-cursor-1109, its SVG unchanged; the tip, 2 2, is the click
+   point): one pointer for the whole game screen -- table, cards, buttons,
+   and things that cannot be clicked now (no "not allowed" sign). Text
+   boxes keep the text cursor; resizing the chat keeps its resize arrows.
+   The lobby and other pages are not .gs-screen and keep theirs. */
+.gs-screen,
+.gs-screen * {
+  cursor:
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22o%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234a5560%22%2F%3E%3Cstop%20offset%3D%22.35%22%20stop-color%3D%22%23151a20%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2305070a%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22e%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe9a8%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23e0a44a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%239a6a24%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M2%202%20L2%2024%20L8%2018.6%20L12.2%2028.2%20L16.4%2026.4%20L12.3%2017.2%20L20%2017.2%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%223.4%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M2%202%20L2%2024%20L8%2018.6%20L12.2%2028.2%20L16.4%2026.4%20L12.3%2017.2%20L20%2017.2%20Z%22%20fill%3D%22url(%23o)%22%20stroke%3D%22url(%23e)%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M4%206.5%20L4%2017.5%20L8.6%2013.2%20Z%22%20fill%3D%22%23ffffff%22%20opacity%3D%22.13%22%2F%3E%3C%2Fsvg%3E")
+      2 2,
+    auto !important;
+}
+.gs-screen
+  input:not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="button"],
+    [type="submit"],
+    [type="reset"],
+    [type="color"],
+    [type="file"]
+  ),
+.gs-screen textarea,
+.gs-screen [contenteditable="true"] {
+  cursor: text !important;
+}
+.gs-screen .gs-cw-resize {
+  cursor: nwse-resize !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-win {
+    transition: none;
+  }
+}

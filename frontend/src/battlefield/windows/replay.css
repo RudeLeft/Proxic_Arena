@@ -1,0 +1,133 @@
+/* The replay from a report. */
+
+/* Spec 0103, item 3 (Q3 A) -- the replay: the medallion offers it (a replay
+   sign and a glow on pointing), its ring fills as it plays; the foot names
+   the key. The canvas's .rp-med.canrep, .rring, .rglyph and .rp-key. */
+.gs-reveal-replay {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: none;
+  cursor: pointer;
+}
+.gs-reveal-replay .pa-avatar {
+  transition: box-shadow var(--t-150);
+  border-radius: var(--radius-round);
+}
+.gs-reveal-replay:hover .pa-avatar {
+  box-shadow: var(--shadow-act-pause-hover);
+}
+.gs-reveal-replaying .pa-avatar {
+  box-shadow: var(--shadow-reveal-replaying-pa-avatar);
+}
+.gs-reveal-ring {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 56px;
+  height: 56px;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+}
+.gs-reveal-ring circle {
+  fill: none;
+  stroke-linecap: round;
+}
+.gs-reveal-replaying .gs-reveal-ring {
+  opacity: 1;
+}
+.gs-reveal-replay-sign {
+  position: absolute;
+  right: -7px;
+  top: -7px;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-round);
+  background: var(--c-moss-8b);
+  box-shadow: var(--shadow-reveal-replay-sign);
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity var(--t-150);
+}
+.gs-reveal-replay[data-replay-offered]:hover .gs-reveal-replay-sign,
+.gs-reveal-replay[data-replay-offered]:focus-visible .gs-reveal-replay-sign {
+  opacity: 1;
+}
+.gs-key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 var(--space-4);
+  margin: 0 var(--space-2);
+  box-sizing: border-box;
+  border: var(--border-1) solid var(--c-grey-50);
+  border-bottom-width: var(--border-2);
+  border-radius: var(--radius-4);
+  font: var(--weight-600) var(--pa-size-xs) / var(--lh-1) var(--pa-text);
+  color: var(--c-grey-92);
+  vertical-align: 1px;
+}
+/* The replay's layer: the real Board again, over the table (not the plates'
+   column: replay.tsx clips it), taking no pointer. Under the report window. */
+.gs-replay {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-replay);
+  pointer-events: none;
+}
+.gs-replay * {
+  pointer-events: none !important;
+}
+.gs-replay .bf-rail {
+  display: none;
+}
+
+/* Spec 0103, items 1 and 2 (Q1 C; the dim canvas, option B), as spec 0109
+   item 13 left them (canvas "13", option A) -- a report's picture clicked
+   dims everything on the table and the piles with the split-second dim,
+   except that card where it lies now (or the pile tile it went to): one
+   class on the game screen, one on each card or tile kept bright
+   (reportLight.ts). Report windows only, never while choosing; pointing
+   and the read-through (removed) light nothing. */
+.gs-report-pointing .bf-cards > .bf-slot:not(.gs-lit),
+.gs-report-pointing [data-zone-tile]:not(.gs-lit) {
+  filter: brightness(0.45) saturate(0.4);
+}
+/* The order number: the stack's own order badge (a gold disc, the card-title
+   numeral), 1 the oldest. */
+.gs-report-n {
+  flex: none;
+  min-width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  transition:
+    box-shadow var(--t-150),
+    transform var(--t-150);
+  font-size: var(--pa-size-md);
+  line-height: var(--lh-1);
+}
+/* Spec 0238 -- still with reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .gs-report-n {
+    transition: none;
+  }
+}
+.gs-report-n-big {
+  float: left;
+  min-width: 25px;
+  height: 25px;
+  margin: var(--space-2) var(--space-10) 0 0;
+  font-size: var(--pa-size-base);
+}
+/* Spec 0109, item 13 -- a report's picture is clicked to dim the table to it. */
+.gs-reveal-card[tabindex] {
+  cursor: pointer;
+}

@@ -1,0 +1,110 @@
+/* The screen itself, and the vortex while the table loads. */
+
+/* The game screen — PHASE_07 §7.60 and the canvas's Battlefield
+ * artboard. The right-hand column and the top bar are drawn at the
+ * canvas's own sizes on a 900-pixel-high board and scaled with the real
+ * board (--rail-scale), so the zones cards fly to are where they show. */
+
+/* Spec 0223: every shadow, time and easing curve is named in look-tokens.css.
+ * Spec 0225: battlefield.css imports it, once for both sheets (every page with
+ * this sheet draws the Board, which brings battlefield.css). */
+
+.gs-screen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--screen-over-page);
+  background: var(--c-black);
+  color: var(--c-slate-92);
+  font-family: var(--pa-text);
+}
+/* Spec 0106 -- with reduce motion, what still plays (a short slide, a fade) is
+ * not paced: the pace is for movement, and reduce motion has none to slow.
+ * (!important: it outranks the inline --pa-pace GameScreen sets from PACE.) */
+@media (prefers-reduced-motion: reduce) {
+  .gs-screen {
+    --pa-pace: 1 !important;
+    --pa-catch-up: 1 !important;
+  }
+}
+.gs-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-26);
+  font-size: var(--pa-size-base);
+  color: var(--c-slate-72);
+}
+
+/* Spec 0065 -- A · Mana vortex (owner 2026-11-07): no logo; the five
+   symbols orbit with trails on the canvas behind, faster into a swirl,
+   and burst into light as the table arrives. The burst plays OVER the
+   table, which is already drawn under it: above everything, and never
+   in the way of a click. */
+.gs-loading-ready {
+  z-index: var(--layer-loading);
+  pointer-events: none;
+}
+.gs-vortex-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Where the swirl turns: the canvas centres on this box. */
+.gs-vortex {
+  position: relative;
+  width: 260px;
+  height: 260px;
+}
+.gs-ring-words {
+  position: relative;
+  margin: 0;
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--pa-size-lg);
+  color: var(--c-slate-88);
+  text-shadow: var(--text-shadow-ring-words);
+  transition: opacity var(--t-250) ease;
+}
+.gs-loading-ready .gs-ring-words {
+  opacity: 0;
+}
+
+/* Reduced motion: the five symbols stand still on their circle, softly lit,
+   and the table simply fades in. */
+.gs-loading-still {
+  background: var(--c-black);
+  transition: opacity var(--t-250) ease;
+}
+.gs-loading-still.gs-loading-ready {
+  opacity: 0;
+}
+.gs-vortex-pip {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 50px;
+  height: 50px;
+  margin: var(--space-n25) 0 0 var(--space-n25);
+  transform: rotate(var(--gs-angle)) translateY(-112px) rotate(calc(-1 * var(--gs-angle)));
+}
+.gs-vortex-pip img {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-round);
+  filter: var(--drop-vortex-pip-img);
+}
+.gs-loading-still .gs-vortex::before {
+  content: "";
+  position: absolute;
+  inset: -20px;
+  border-radius: var(--radius-round);
+  background: radial-gradient(
+    circle,
+    rgb(var(--c-gold-92b-rgb) / 12%),
+    rgb(var(--c-gold-92b-rgb) / 0%) 70%
+  );
+}

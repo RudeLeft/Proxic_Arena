@@ -1,0 +1,437 @@
+/* The game chat and the play log. */
+
+/* --- what Forge said, the chat, the end -------------------------------------------- */
+
+/* Spec 0013 — the game's own chat: the lobby chat's panel in a drawer
+   that slides in from the left. Its button is with the corner buttons (spec
+   0256 item 3). */
+.gs-chat {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: var(--layer-chat);
+  width: min(360px, calc(86vw / var(--ui-scale, 1)));
+  transform: translateX(-100%);
+  transition: transform var(--t-200) ease;
+}
+.gs-chat-open {
+  transform: none;
+}
+.gs-chat-panel {
+  height: 100%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  border-right: var(--border-1) solid var(--c-slate-28);
+  background: var(--c-slate-4);
+}
+.gs-chat-panel .pa-panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-14) var(--space-16) var(--space-10);
+}
+.gs-chat-panel .pa-panel-head h2 {
+  margin: 0;
+  font-size: var(--pa-size-xs);
+  font-weight: var(--weight-600);
+  letter-spacing: var(--pa-track-label);
+  text-transform: uppercase;
+  color: var(--c-slate-86);
+}
+.gs-chat-panel .pa-chat-form {
+  flex-wrap: wrap;
+}
+.gs-chat-panel .pa-chat-form .pa-input {
+  flex-basis: 100%;
+}
+.gs-chat-panel .pa-chat-form .gs-win-btn {
+  margin: 0;
+}
+.gs-chat-panel .pa-chat-close {
+  margin-left: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-chat {
+    transition: none;
+  }
+}
+
+/* Spec 0064 (canvas chat-1107) -- the game chat window: two tabs (Chat and
+   Play log) with unread counts, the play log, and the window undocked:
+   floating on the table or popped out into its own browser window. */
+.gs-chat-floating,
+.gs-chat-popped {
+  transform: none;
+  width: 0;
+  transition: none;
+}
+.gs-cw {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--c-slate-4);
+  color: var(--c-slate-92);
+  border-right: var(--border-1) solid var(--c-slate-28);
+}
+.gs-cw-floating {
+  position: absolute;
+  z-index: calc(var(--layer-chat) + 1);
+  border: var(--border-1) solid var(--c-slate-35);
+  border-radius: var(--radius-12);
+  box-shadow: var(--shadow-cw-floating);
+}
+.gs-cw-popped {
+  position: fixed;
+  inset: 0;
+  border: 0;
+}
+.gs-cw-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-8) var(--space-10) var(--space-8) var(--space-14);
+  background: var(--c-slate-7);
+  border-bottom: var(--border-1) solid var(--c-slate-28);
+  user-select: none;
+}
+.gs-cw-floating .gs-cw-head {
+  cursor: grab;
+  touch-action: none;
+}
+.gs-cw-floating .gs-cw-head:active {
+  cursor: grabbing;
+}
+.gs-cw-title {
+  margin-right: auto;
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-xs);
+  font-weight: var(--weight-600);
+  letter-spacing: var(--pa-track-label);
+  text-transform: uppercase;
+  color: var(--c-slate-86);
+}
+/* Spec 0262 (Decision 128 S1 A) -- the chat's head buttons: the second button, small, their signs in the text face. */
+.gs-win-btn.gs-cw-ib {
+  padding: var(--space-2) var(--space-8);
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-md);
+  line-height: var(--lh-1-3);
+  letter-spacing: 0;
+}
+.gs-cw-blocked {
+  flex: none;
+  margin: 0;
+  padding: var(--space-8) var(--space-14);
+  font-size: var(--pa-size-md);
+  color: var(--c-gold-86b);
+  background: var(--c-sand-13);
+  border-bottom: var(--border-1) solid var(--c-gold-25);
+}
+.gs-cw-tabs {
+  flex: none;
+  display: flex;
+  background: var(--c-slate-7);
+  border-bottom: var(--border-1) solid var(--c-slate-28);
+}
+.gs-cw-tabs button {
+  flex: 1;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-6) var(--space-6);
+  border: 0;
+  border-bottom: var(--border-2) solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--c-slate-66);
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-base);
+  font-weight: var(--weight-600);
+  cursor: pointer;
+}
+.gs-cw-tabs button.gs-cw-tab-on {
+  color: var(--c-slate-96);
+  border-bottom-color: var(--c-gold-edge);
+}
+.gs-cw-cnt {
+  min-width: 20px;
+  padding: var(--space-1) var(--space-7);
+  font-size: var(--pa-size-xs);
+  font-weight: var(--weight-600);
+  letter-spacing: 0;
+  line-height: var(--lh-1-4);
+}
+.gs-cw-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.gs-cw-body[hidden] {
+  display: none;
+}
+.gs-cw .gs-chat-panel {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  border-right: 0;
+}
+/* The window's top bar and tabs say what this is: the panel's own heading goes. */
+.gs-cw .gs-chat-panel > .pa-panel-head {
+  display: none;
+}
+.gs-cw-resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: var(--inside-top);
+  width: 18px;
+  height: 18px;
+  cursor: nwse-resize;
+  touch-action: none;
+  background: linear-gradient(
+    135deg,
+    transparent 50%,
+    var(--c-grey-48) 50%,
+    var(--c-grey-48) 58%,
+    transparent 58%,
+    transparent 70%,
+    var(--c-grey-48) 70%,
+    var(--c-grey-48) 78%,
+    transparent 78%
+  );
+}
+/* While it is dragged: the places it keeps clear of. */
+.gs-cw-zone {
+  position: absolute;
+  z-index: var(--layer-chat);
+  border: var(--border-2) dashed var(--c-gold-edge);
+  border-radius: var(--radius-12);
+  background: repeating-linear-gradient(
+    45deg,
+    rgb(var(--c-gold-edge-rgb) / 11%) 0 8px,
+    transparent 8px 16px
+  );
+  pointer-events: none;
+}
+
+/* The play log. */
+.gs-log {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.gs-log-filters {
+  flex: none;
+  display: flex;
+  gap: var(--space-6);
+  padding: var(--space-8) var(--space-12);
+  border-bottom: var(--border-1) solid var(--c-slate-18);
+}
+.gs-log-filters button {
+  margin: 0;
+  padding: var(--space-2) var(--space-10);
+  border: var(--border-1) solid var(--c-slate-28);
+  border-radius: var(--radius-999);
+  background: transparent;
+  color: var(--c-slate-66);
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-md);
+  cursor: pointer;
+}
+.gs-log-filters button.gs-log-filter-on {
+  background: rgb(var(--c-gold-edge-rgb) / 13.3%);
+  border-color: var(--c-gold-edge);
+  color: var(--c-gold-86b);
+}
+.gs-log-lines {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 var(--space-12) var(--space-12);
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-slate-28) transparent;
+}
+.gs-log-empty {
+  margin: var(--space-16) 0;
+  color: var(--c-slate-66);
+  font-size: var(--pa-size-md);
+}
+.gs-log-head {
+  position: sticky;
+  top: 0;
+  z-index: var(--inside-low);
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+  margin: var(--space-8) var(--space-n12) var(--space-4);
+  padding: var(--space-5) var(--space-12);
+  background: var(--c-slate-7);
+  border-top: var(--border-1) solid var(--c-slate-18);
+  border-bottom: var(--border-1) solid var(--c-slate-18);
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--pa-size-base);
+  font-weight: var(--weight-600);
+  color: var(--c-gold);
+}
+.gs-log-who {
+  color: var(--c-slate-92);
+}
+.gs-log-you {
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-xs);
+  font-weight: var(--weight-600);
+  letter-spacing: 0;
+  color: var(--c-slate-66);
+}
+.gs-log-step {
+  margin: var(--space-8) 0 var(--space-2);
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-xs);
+  font-weight: var(--weight-600);
+  letter-spacing: var(--pa-track-label);
+  text-transform: uppercase;
+  color: var(--c-quiet);
+}
+.gs-log-ent {
+  display: flex;
+  gap: var(--space-8);
+  align-items: flex-start;
+  padding: var(--space-3) 0;
+  font-size: var(--pa-size-md);
+  line-height: var(--lh-1-4);
+  color: var(--c-slate-88);
+}
+.gs-log-ic {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: var(--space-6);
+  border-radius: var(--radius-round);
+  background: var(--c-slate-40);
+}
+.gs-log-spell .gs-log-ic {
+  background: var(--c-blue-59);
+}
+.gs-log-combat .gs-log-ic {
+  background: var(--c-red-53);
+}
+.gs-log-death .gs-log-ic {
+  background: var(--c-grey-64);
+  border-radius: var(--radius-2);
+}
+.gs-log-life .gs-log-ic {
+  background: var(--c-moss-67);
+}
+.gs-log-land .gs-log-ic {
+  background: var(--c-sand-59);
+}
+/* A gold ring: only you were told this much. */
+.gs-log-private .gs-log-ic {
+  box-shadow: var(--shadow-log-ic);
+}
+.gs-log-fresh {
+  animation: gs-log-fresh var(--t-1600) ease-out;
+}
+@keyframes gs-log-fresh {
+  from {
+    background: rgb(var(--c-gold-edge-rgb) / 16.5%);
+  }
+  to {
+    background: transparent;
+  }
+}
+.gs-log-total {
+  margin-left: var(--space-6);
+  white-space: nowrap;
+  font-size: var(--pa-size-md);
+  color: var(--c-gold-edge);
+}
+.gs-log-pl {
+  font-weight: var(--weight-600);
+  color: var(--c-white);
+}
+.gs-log-glue {
+  white-space: nowrap;
+}
+.gs-log-glue > .gs-log-cn {
+  white-space: normal;
+}
+.gs-log-cn {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: var(--border-1) dotted rgb(var(--c-gold-edge-rgb) / 60%);
+  border-radius: 0;
+  background: none;
+  color: var(--c-gold-90);
+  font: inherit;
+  font-weight: var(--weight-600);
+  cursor: help;
+}
+.gs-log-cn:hover {
+  color: var(--c-white);
+  border-bottom-color: var(--c-hover);
+}
+/* Spec 0262 (Decision 128 S1 A) -- a small second button over the log, on the chat's own ground. */
+.gs-win-btn.gs-log-jump {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  z-index: var(--inside-higher);
+  transform: translateX(-50%);
+  background: var(--c-slate-4);
+  white-space: nowrap;
+  box-shadow: var(--shadow-log-jump);
+}
+.gs-log-peek {
+  position: fixed;
+  z-index: var(--layer-closeups);
+  width: 250px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.gs-log-peek img {
+  display: block;
+  width: 100%;
+}
+.gs-log-peek-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 350px;
+  padding: var(--space-16);
+  border: var(--border-1) solid var(--c-slate-35);
+  border-radius: var(--radius-12);
+  text-align: center;
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--pa-size-lg);
+  font-weight: var(--weight-600);
+  color: var(--c-slate-92);
+}
+/* The window of its own: this page's styles, the chat window filling it. */
+.gs-chat-own {
+  margin: 0;
+  overflow: hidden;
+  background: var(--c-slate-4);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-log-fresh {
+    animation: none;
+  }
+}

@@ -37,9 +37,15 @@ export function gameModule(name: string): Promise<Record<string, unknown>> {
   return modules[at]!();
 }
 
-/** The text of the game file, sheet or recorded round named [name], wherever it is. */
+/**
+ * The text of the game file, sheet or recorded round named [name], wherever it is. A sheet that is
+ * a list of parts (game.css, battlefield.css) reads as its parts in their order, as the page loads it.
+ */
 export function gameText(name: string): string {
   const [file] = gameFiles(new RegExp(`^${name.replaceAll(".", "\\.")}$`));
   if (!file) throw new Error(`no game file named ${name}`);
-  return file.text;
+  if (!name.endsWith(".css")) return file.text;
+  return file.text.replace(/^@import "[^"]*\/([\w-]+\.css)";$/gm, (whole, part: string) =>
+    part === "look-tokens.css" ? whole : gameText(part),
+  );
 }

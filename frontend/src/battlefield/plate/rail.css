@@ -1,0 +1,861 @@
+/* The column on the right: the plates, the piles and the act button. */
+
+/* --- the column on the right ------------------------------------------------- */
+
+.gs-rail {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 235.4px;
+  height: 900px;
+  transform: scale(var(--rail-scale, 1));
+  transform-origin: top left;
+  font-family: var(--pa-text);
+}
+/* Spec 0250 (Decision 115) -- each player on a raised plate, in the rail's
+   900-pixel units. Its places are plate.ts's (PLATE_*, HEAD, PILES), which
+   motion.ts reads to put the points cards fly to and from on the piles: 216
+   wide, a 2 px top border and 1 px elsewhere, 8 px padding, a 55 px head, a
+   gap of 8, then the piles, 44 high, 4 apart. The other player's plate hangs
+   from the top, yours stands on the bottom, and the rows of marks grow from
+   each toward the middle. Change one, change both (plate0250.test.ts). */
+.gs-seat {
+  position: absolute;
+  left: 9.7px;
+  width: 216px;
+  box-sizing: border-box;
+  padding: var(--space-8);
+  border: var(--border-1) solid var(--c-slate-23);
+  border-top: var(--border-2) solid var(--c-slate-42);
+  border-radius: var(--radius-12);
+  background: linear-gradient(180deg, var(--c-slate-12), var(--c-slate-7));
+  box-shadow: var(--shadow-seat);
+  transition: border-top-color calc(var(--t-250) * var(--pa-pace, 1)) ease-out;
+}
+.gs-seat-opponent {
+  top: 10px;
+}
+.gs-seat-viewer {
+  bottom: 10px;
+}
+/* Whose turn it is: the plate's top edge and the banner turn gold. */
+.gs-seat-active {
+  border-top-color: var(--c-gold-edge);
+}
+/* Phase 9 W-25 -- you are waiting for this player: their plate glows,
+   softly, so it shows from anywhere on the screen. Spec 0095 -- as 0090's
+   breath: the glow's two looks are two still shadows on layers the plate's
+   size (a shadow is drawn only outside its box, so they never cover the
+   plate), and only their opacity animates, one fading out as the other
+   fades in -- no repaint on any frame. The plate's own inset line is not
+   drawn while it glows, as before (the old animation replaced it). */
+.gs-seat-deciding {
+  box-shadow: none;
+}
+.gs-seat-deciding::before,
+.gs-seat-deciding::after {
+  content: "";
+  position: absolute;
+  /* The plate's border box: 2 px top border, 1 px elsewhere. */
+  inset: -2px -1px -1px;
+  border-radius: var(--radius-12);
+  pointer-events: none;
+  /* Under the plate, as its own shadow was (the rail's transform makes it
+     the stacking context: above the rail, below every plate's content). */
+  z-index: var(--inside-behind);
+  /* Longhands, not a shorthand without a name: Vite 8's CSS minifier
+     (Lightning CSS) turned "animation: 2.4s ease-in-out infinite" into
+     "animation: none", and the glow stood still (spec 0130 step 8a). */
+  animation-duration: var(--t-2400);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+.gs-seat-deciding::before {
+  box-shadow: var(--shadow-seat-deciding-before);
+  animation-name: gs-deciding-strong;
+}
+.gs-seat-deciding::after {
+  box-shadow: var(--shadow-seat-deciding-after);
+  opacity: 0;
+  animation-name: gs-deciding-soft;
+}
+/* The strong look at the ends of the old loop, the soft one at its middle. */
+@keyframes gs-deciding-strong {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes gs-deciding-soft {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-seat-deciding::before,
+  .gs-seat-deciding::after {
+    display: none;
+  }
+  .gs-seat-deciding {
+    box-shadow: var(--shadow-seat-deciding);
+  }
+}
+.gs-seat-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  height: 68px;
+}
+.gs-life-face {
+  position: relative;
+  flex: none;
+  border-radius: var(--radius-round);
+}
+.gs-life-face .pa-avatar {
+  display: block;
+}
+.gs-seat-who {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  /* Spec 0242 (Decision 105 S1 A): no line widens the column, so nothing in it
+     reaches under the life shield and a long name shrinks to its real room. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.gs-seat-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--pa-card);
+  font-size: var(--pa-size-base);
+  font-weight: var(--weight-600);
+  line-height: var(--lh-1-1);
+  color: var(--c-slate-96);
+}
+/* The life banner: a button (it can be chosen as a target), its picture
+   drawn by ::before so the chosen outline and the target glow are not
+   clipped by the shape. Spec 0032: the owner's banner redrawn (canvas L2):
+   gold frame, red velvet, rubies; on your turn it glows gold. */
+.gs-life {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  width: 58px;
+  height: 68px;
+  margin: 0;
+  padding: 0 0 var(--space-9);
+  border: 0;
+  background: none;
+  color: var(--c-white);
+  font-family: var(--pa-text);
+  font-weight: var(--weight-700);
+  /* Spec 0288: larger than "Bigger text" made it before, so that switch leaves it. */
+  font-size: var(--pa-size-life);
+  font-variant-numeric: tabular-nums;
+  text-shadow: var(--text-shadow-life);
+  cursor: default;
+  line-height: var(--lh-1);
+  letter-spacing: -0.05em;
+}
+/* The shield's picture (an element since spec 0089, so it can dim, glow
+   and break apart at the end of the game). */
+.gs-life-shield {
+  position: absolute;
+  inset: 0;
+  z-index: var(--inside-behind);
+  background: url("../../assets/life-banner.svg") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.gs-life-active .gs-life-shield {
+  filter: var(--drop-life-shield);
+}
+
+/* ---- Spec 0089 (Q1 A): the end of the game, on the plates ---- */
+/* The loser's plate and shield dim; broken, the shield is its three pieces
+   (each the shield's picture, cut), apart, with the crack across them. */
+.gs-seat-lost {
+  filter: brightness(0.58) saturate(0.35);
+}
+.gs-seat-lost .gs-life-shield {
+  filter: grayscale(0.85) brightness(0.55);
+}
+.gs-life-broken .gs-life-shield {
+  background: none;
+}
+.gs-life-shard {
+  position: absolute;
+  inset: 0;
+  background: url("../../assets/life-banner.svg") center / 100% 100% no-repeat;
+  transform-origin: 50% 50%;
+}
+.gs-life-shard:nth-child(1) {
+  transform: translate(-7px, -5px) rotate(-10deg);
+}
+.gs-life-shard:nth-child(2) {
+  transform: translate(7px, -4px) rotate(9deg);
+}
+.gs-life-shard:nth-child(3) {
+  transform: translate(1px, 8px) rotate(4deg);
+}
+.gs-life-crack {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* The winner's plate glows gold, its shield too; a light runs along its top. */
+.gs-seat-won {
+  border-color: var(--c-gold-69);
+  border-top-color: var(--c-gold-86c);
+  box-shadow: var(--shadow-seat-won);
+}
+.gs-seat-won .gs-life-shield {
+  filter: var(--drop-life-shield-2);
+}
+.gs-seat-flare {
+  position: absolute;
+  left: 0;
+  top: -3px;
+  width: 150px;
+  height: 5px;
+  border-radius: var(--radius-4);
+  background: linear-gradient(
+    90deg,
+    rgb(var(--c-gold-91-rgb) / 0%),
+    var(--c-gold-94),
+    var(--c-gold),
+    rgb(var(--c-gold-91-rgb) / 0%)
+  );
+  box-shadow: var(--shadow-seat-flare);
+  opacity: 0;
+  pointer-events: none;
+}
+/* The banner, held until the plates have played the end, then faded in. */
+.gs-over-enter {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.gs-over-entering .gs-over,
+.gs-over-entering .gs-spectator-over {
+  pointer-events: none;
+}
+.gs-life-n {
+  position: relative;
+}
+/* Spec 0067, item 8 (A) -- three characters ("-12", "100") fit the same
+   shield: the number a little smaller, the plate unchanged. */
+.gs-life-long {
+  font-size: var(--pa-size-2xl);
+}
+/* The piles in one row (spec 0250): each zone's picture at the right of its
+   tile, the count large on the left over it, the word under the count. */
+.gs-zones {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+}
+/* Four across: each as wide as its name asks (plate.ts FOUR_PILES). */
+.gs-zones:has([data-zone-tile$="sideboard"]) {
+  grid-template-columns: 44fr 54fr 35fr 53fr;
+}
+/* Spec 0088 (owner Q4 C) -- a library's top card the viewer may see
+   (Courser of Kruphix's, Bolas's Citadel's): small at the right of the
+   Library tile, over its picture and clear of the count, standing a little
+   above the tile. Its place is LibraryTop.tsx's TOP_CARD, set inline. It
+   glows gold when it may be played from there; a click is a click on it. */
+.gs-libtop {
+  position: absolute;
+  z-index: var(--inside-mid);
+  box-sizing: border-box;
+  height: var(--card-h);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: var(--border-1) solid rgb(var(--c-gold-69-rgb) / 55%);
+  border-radius: var(--radius-4);
+  background: linear-gradient(var(--c-moss-13b), var(--c-moss-8b));
+  box-shadow: var(--shadow-libtop);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transform-origin: 50% 50%;
+}
+.gs-libtop-art {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+}
+.gs-libtop-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  padding: var(--space-1) var(--space-2);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: rgb(var(--c-black-rgb) / 60%);
+  color: var(--c-grey-92);
+  font-family: var(--pa-card);
+  font-weight: var(--weight-600);
+  font-size: calc(var(--card-h) * 0.17);
+  line-height: var(--lh-1-25);
+  text-align: left;
+}
+.gs-libtop-back {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: url("../../assets/card-back.webp") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.gs-libtop-playable {
+  border-color: var(--c-gold-81);
+  box-shadow: var(--shadow-libtop-playable);
+}
+.gs-libtop-leaving {
+  pointer-events: none;
+}
+.gs-zone {
+  position: relative;
+  display: block;
+  height: 44px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: var(--border-1) solid var(--c-slate-18);
+  border-radius: var(--radius-8);
+  background: linear-gradient(var(--c-slate-7), var(--c-slate-4));
+  color: var(--c-gold-69);
+  font: inherit;
+  text-align: left;
+}
+button.gs-zone:not(:disabled) {
+  cursor: pointer;
+}
+button.gs-zone:not(:disabled):hover {
+  border-color: var(--c-slate-35);
+}
+button.gs-zone:not(:disabled):hover .gs-zone-art {
+  opacity: 1;
+}
+.gs-zone-art {
+  position: absolute;
+  right: 0;
+  top: 0;
+  /* Clear of the count, in a row of four too. */
+  width: 62%;
+  height: 42px;
+  object-fit: contain;
+  object-position: right center;
+  opacity: var(--o-75);
+  pointer-events: none;
+}
+.gs-zone-n {
+  position: absolute;
+  left: 5px;
+  top: 4px;
+  font-family: var(--pa-text);
+  font-weight: var(--weight-600);
+  font-size: var(--pa-size-lg);
+  line-height: var(--lh-1);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-slate-96);
+  text-shadow: var(--text-shadow-zone-n);
+}
+.gs-zone-key {
+  position: absolute;
+  left: 5px;
+  right: 0;
+  bottom: 4px;
+  white-space: nowrap;
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--pa-size-rail);
+  letter-spacing: -0.02em;
+  font-weight: var(--weight-600);
+  line-height: var(--lh-1);
+  color: var(--c-slate-81);
+  text-shadow: var(--text-shadow-mode);
+}
+.gs-zones:has([data-zone-tile$="sideboard"]) :is(.gs-zone-n, .gs-zone-key) {
+  left: 3px;
+}
+/* Spec 0045 -- a library nearly empty is marked; empty, violet (spec 0171, 0192: something you
+   lose), and says so. Spec 0216 (Phase 12 Decision 91 Q2 A, Canvas 38) -- nearly empty (3 or
+   fewer) is the first step of the same violet: a light violet edge and number, no gold (gold is
+   "you can click this", Decision 26; the tile can't be clicked). The graveyard and exile tiles'
+   "playable from here" gold (gs-zone-playable) is right and stays. */
+.gs-zone-low {
+  border-color: var(--c-lose-text);
+  box-shadow: var(--shadow-zone-low);
+}
+.gs-zone-low .gs-zone-n {
+  color: var(--c-lose-text);
+}
+.gs-zone-empty {
+  border-color: var(--c-lose);
+  background: linear-gradient(var(--c-violet-12), var(--c-mauve-3));
+  box-shadow: var(--shadow-zone-empty);
+}
+.gs-zone-empty .gs-zone-n {
+  color: var(--c-lose-text);
+}
+/* "Next draw loses": two lines under the count. */
+.gs-zone-empty .gs-zone-n {
+  top: 1px;
+}
+.gs-zone-empty .gs-zone-key {
+  left: 3px;
+  bottom: 2px;
+  white-space: normal;
+  color: var(--c-red-90);
+}
+.gs-zone-empty .gs-zone-art {
+  display: none;
+}
+
+/* Spec 0034 (B2, Seal) — a dark rounded button with a gold edge, a coin
+ * at its left saying what pressing does, the words beside it. Combat is
+ * red, Cancel silver; waiting and game over the same shape, dimmed.
+ * Spec 0255 (Decision 122, AGENTS UI-020) -- EVERY act button is this one
+ * box: here, 216 x 58, 12 px corners, never growing; its two lines one line
+ * each (149 px for the words: actFit.ts ACT_ROOM). No other rule moves,
+ * sizes or rounds it (fixes0255act.test.tsx). */
+.gs-act,
+.gs-waiting {
+  position: absolute;
+  left: 9.7px;
+  top: 484px;
+  width: 216px;
+  height: 58px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-8);
+  padding: 0 var(--space-6) 0 var(--space-5);
+  border-radius: var(--radius-12);
+  text-align: left;
+  background: linear-gradient(180deg, var(--c-slate-12) 0%, var(--c-slate-4) 100%);
+  box-shadow: var(--shadow-act);
+}
+/* Spec 0256 item 1 (Canvas 55 A) -- what resolves next, as wide as the act
+   button and 10 under its foot (NextLabel.tsx keeps it off your plate). */
+.gs-next {
+  position: absolute;
+  left: calc(9.7px * var(--rail-scale, 1));
+  top: calc(552px * var(--rail-scale, 1));
+  width: 216px;
+  box-sizing: border-box;
+  padding: var(--space-8) var(--space-11);
+  display: flex;
+  flex-direction: column;
+  border: var(--border-1) solid var(--c-window-edge);
+  border-radius: var(--radius-12);
+  background: var(--c-window);
+  color: var(--c-window-ink);
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-md);
+  line-height: var(--lh-1-25);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  transform: scale(var(--rail-scale, 1));
+  transform-origin: top left;
+}
+.gs-next-cap {
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-xs);
+  font-weight: var(--weight-600);
+  letter-spacing: var(--pa-track-label);
+  text-transform: uppercase;
+}
+.gs-next-cap,
+.gs-next-arrow {
+  color: var(--c-slate-72);
+}
+.gs-next-name {
+  font-size: var(--pa-size-base);
+  font-weight: var(--weight-600);
+}
+.gs-next-small {
+  padding-block: var(--space-4);
+  font-size: var(--pa-size-md);
+}
+.gs-next-small > .gs-next-name {
+  font-size: var(--pa-size-md);
+}
+/* Spec 0265 (Decision 133, Standard 2 item 12) -- the note about a card: the
+   Next box's look (dark face, thin edge, 12 px corners, a small grey capital
+   heading, the name in its owner's colour, the game's words), drawn at the
+   side column's scale (ControlNote.tsx `cardNotePlace`), its pointer on the
+   edge facing the card: the windows' notch, a 16 px square turned 45 degrees. */
+.gs-card-note {
+  position: absolute;
+  width: 250px;
+  box-sizing: border-box;
+  padding: var(--space-8) var(--space-11) var(--space-10);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  border: var(--border-1) solid var(--c-window-edge);
+  border-radius: var(--radius-12);
+  background: var(--c-window);
+  box-shadow: var(--gs-window-shadow);
+  color: var(--c-window-ink);
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-md);
+  line-height: var(--lh-1-3);
+  pointer-events: none;
+  transform-origin: top left;
+}
+.gs-card-note-kicker {
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-xs);
+  font-weight: var(--weight-600);
+  letter-spacing: var(--pa-track-label);
+  text-transform: uppercase;
+  color: var(--c-slate-72);
+}
+.gs-card-note-name {
+  font-size: var(--pa-size-base);
+  font-weight: var(--weight-600);
+  line-height: var(--lh-1-25);
+}
+.gs-card-note-said {
+  text-wrap: pretty;
+}
+.gs-card-note-notch {
+  position: absolute;
+  top: calc(var(--gs-card-note-notch, 26px) - 9px);
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border-top: var(--border-1) solid var(--c-window-edge);
+  border-right: var(--border-1) solid var(--c-window-edge);
+  background: var(--c-window);
+}
+/* Left of its card: on the right edge, pointing right. */
+.gs-card-note[data-side="left"] > .gs-card-note-notch {
+  right: -9px;
+  transform: rotate(45deg);
+}
+/* Right of its card: on the left edge, pointing left. */
+.gs-card-note[data-side="right"] > .gs-card-note-notch {
+  left: -9px;
+  transform: rotate(-135deg);
+}
+/* Spec 0265 item 1 (Decision 132 Q1 B) -- a modal spell's chosen modes, in the
+   card's words, each after the mode gem; a long one ends after two lines with
+   "…" (NextLabel.tsx then names it whole on pointing). */
+.gs-next-mode {
+  display: flex;
+  gap: var(--space-6);
+  margin-top: var(--space-2);
+  align-items: baseline;
+}
+.gs-next-gem {
+  flex: none;
+  color: var(--c-gold);
+}
+.gs-next-mode-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+/* Spec 0258 item 4 -- showing only the first names: pointing at it names every target. */
+.gs-next[data-hover-note] {
+  pointer-events: auto;
+}
+.gs-act {
+  margin: 0;
+  border: var(--border-1) solid var(--c-gold-edge);
+  color: var(--c-gold-86);
+  cursor: pointer;
+  font: inherit;
+}
+.gs-act:hover:not(:disabled) {
+  border-color: var(--c-gold);
+  box-shadow: var(--shadow-act-hover);
+}
+.gs-act:disabled {
+  opacity: var(--o-60);
+  cursor: default;
+}
+.gs-act-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.gs-coin {
+  flex: none;
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-round);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  /* Spec 0254 (Decision 121, Canvas 52 D) -- a dark face for the owner's silver
+     and gold pictures, its ring in the button's own colour (gold; attack
+     orange, block blue, discard violet, cancel and waiting grey). */
+  --coin-ring: var(--c-gold);
+  border: var(--border-3) solid var(--coin-ring);
+  background: radial-gradient(circle at 50% 35%, var(--c-slate-18), var(--c-slate-7) 70%);
+  box-shadow: var(--shadow-coin);
+}
+/* Each picture fitted inside its circle (actPictures.tsx): 3px clear of the ring. */
+.gs-coin-pic {
+  width: 34px;
+  height: 34px;
+}
+/* Spec 0216 (Phase 12 Decision 91 Q3 A, Canvas 38) -- combat on the act
+   button wears combat's own colours (Standard 2, Decision 26): attack orange
+   with the dark sword while choosing attackers, block blue with the light
+   shield while choosing blockers. No red: dark red is the other player's
+   (Decision 64). Was red for both (spec 0034, "Combat is red"). Spec 0253:
+   a pass with the sword or the shield ("To damage", "To blocks") wears them too. */
+.gs-act.gs-act-attack {
+  border-color: var(--c-attack);
+}
+.gs-act.gs-act-attack .gs-coin {
+  --coin-ring: var(--c-attack);
+}
+.gs-act.gs-act-block {
+  border-color: var(--c-block);
+}
+.gs-act.gs-act-block .gs-coin {
+  --coin-ring: var(--c-block);
+}
+.gs-act-cancel {
+  border-color: var(--c-grey-48);
+  color: var(--c-slate-96);
+}
+/* Spec 0061, item 3 (way a) -- "Discard Elvish Warrior": violet (something you lose; spec
+   0192, Decision 64; was red) once a card is picked; grey and unclickable until then ("Click a
+   card to pick it"). Its words `loseText` on the dark violet; its coin's ring violet (spec 0254). */
+.gs-act.gs-act-discard {
+  border-color: var(--c-lose);
+  background: linear-gradient(180deg, var(--c-violet-12) 0%, var(--c-mauve-7) 100%);
+  color: var(--c-lose-text);
+}
+.gs-act-discard .gs-coin {
+  --coin-ring: var(--c-lose);
+}
+.gs-act.gs-act-discard.gs-act-discard-idle {
+  border-color: var(--c-grey-37);
+  background: linear-gradient(180deg, var(--c-slate-12) 0%, var(--c-slate-4) 100%);
+  color: var(--c-moss-86);
+}
+.gs-act-discard-idle .gs-coin {
+  --coin-ring: var(--c-grey-37);
+}
+/* Spec 0061, item 3 -- a hand card picked to discard: lifted, outlined violet (spec 0192). */
+.bf-card.bf-picked,
+.bf-card.bf-choosable.bf-picked {
+  animation: none;
+  outline: var(--border-3) solid var(--c-lose);
+  outline-offset: 2px;
+  box-shadow: 0 0 calc(var(--card-h) * 0.12) rgb(var(--c-lose-rgb) / 75%);
+  translate: 0 calc(var(--card-h) * -0.08);
+}
+.gs-act-cancel .gs-coin {
+  --coin-ring: var(--c-grey-62b);
+}
+/* The countdown: the seconds in the coin, inside a gold ring that empties. */
+.gs-coin-timer {
+  border: none;
+  background: var(--c-gold-6);
+}
+.gs-coin-timer .gs-coin-dial {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.gs-coin-ring {
+  fill: none;
+  stroke: var(--c-gold);
+  stroke-width: 4;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+  animation-name: gs-coin-drain;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes gs-coin-drain {
+  to {
+    stroke-dashoffset: 100;
+  }
+}
+/* Amendment 13 (item 1) -- the pause sign in the countdown's circle, and the
+   button over the circle that pauses (the act button's coin sits at 15px,
+   490px: its left padding and its height centred). */
+.gs-coin .gs-coin-pause {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+}
+.gs-act-pause {
+  position: absolute;
+  left: 14.7px;
+  top: 490px;
+  width: 46px;
+  height: 46px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-round);
+  background: transparent;
+  cursor: pointer;
+}
+.gs-act-pause:hover {
+  box-shadow: var(--shadow-act-pause-hover);
+}
+/* §7.53 extra — under the act button, in the gap above your seat: the
+ * act button and the seats keep their canvas places. */
+/* Combat on the act button (owner 2026-10-22): "All attack" in the space
+ * above it, where the Stack box was, and a refusal's reason above that. */
+.gs-combat-options {
+  position: absolute;
+  left: 9.7px;
+  top: 444px;
+  width: 216px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gs-act-all {
+  width: 100%;
+  height: 34px;
+  margin: 0;
+  border: var(--border-1) solid var(--c-gold-edge);
+  border-radius: var(--radius-8);
+  background: var(--c-gold-6);
+  color: var(--c-gold);
+  cursor: pointer;
+  font-family: var(--pa-text);
+  font-weight: var(--weight-600);
+  font-size: var(--pa-size-base);
+}
+/* Spec 0043's "Let it all resolve", beside the act button: in "All
+   attack"'s place above it. Unplaced, it sat at the top of the column over
+   the opponent's plate (found 2026-11-02, Phase 9 W-20). */
+.gs-act-group > .gs-act-all {
+  position: absolute;
+  left: 9.7px;
+  top: 444px;
+  width: 216px;
+}
+.gs-act-all:hover:not(:disabled) {
+  background: var(--c-sand-13);
+}
+.gs-act-all:disabled {
+  opacity: var(--o-60);
+  cursor: default;
+}
+/* Spec 0251 (Decision 116) -- a message in the standard note (ControlNote.tsx
+   MessageNote), its words in the reading size. */
+.gs-message-note {
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 300px;
+  font-size: var(--pa-size-base);
+}
+/* Spec 0030 — just left of the column, on the board's edge, so it never
+   covers the turn ladder; its bottom lines up with "All attack". At the
+   note's own size, not the rail's. */
+.gs-refusal-note {
+  right: 248px;
+  bottom: 422px;
+  transform: scale(calc(1 / var(--rail-scale, 1)));
+  transform-origin: right bottom;
+}
+/* Spec 0255 -- every line of the act button is one line. The game's own
+   words are chosen to fit (actFit.ts); only a player's long name ends in "…". */
+.gs-act-word,
+.gs-act-sub,
+.gs-waiting-word,
+.gs-waiting-name,
+.gs-waiting-sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gs-act-word {
+  font-family: var(--pa-card);
+  font-weight: var(--weight-600);
+  font-size: var(--pa-size-base);
+  line-height: var(--lh-1-1);
+}
+.gs-act-sub {
+  font-size: var(--pa-size-xs);
+  line-height: var(--lh-1-3);
+  color: var(--c-slate-66);
+}
+.gs-waiting {
+  border: var(--border-1) solid var(--c-slate-18);
+}
+.gs-waiting .gs-coin {
+  --coin-ring: var(--c-grey-59);
+}
+.gs-waiting-word {
+  line-height: var(--lh-1-15);
+  font-family: var(--pa-card);
+  font-weight: var(--weight-600);
+  font-size: var(--pa-size-base);
+  color: var(--c-grey-59);
+}
+/* Spec 0104 (owner 2026-11-19): what they are doing is never cut off --
+   spec 0255: said short enough for one line in the widest letters (actFit.ts),
+   the whole of it in the hover note. */
+.gs-waiting-sub {
+  font-size: var(--pa-size-xs);
+  line-height: var(--lh-1-3);
+  color: var(--c-quiet);
+}
+/* Phase 9 W-25 -- whose move, in plain letters (never capitals), one line
+   (a long name ends in "…"); what they are doing under it. */
+.gs-waiting-name {
+  font-weight: var(--weight-600);
+  font-size: var(--pa-size-base);
+  line-height: var(--lh-1-2);
+  color: var(--c-slate-81);
+}
+/* Spec 0097, item 2 -- your turn passing for you: "Passing / Nothing to
+   play", why in its hover note (spec 0255: the same box, no longer a pill).
+   The gold edge: the canvas's option A. */
+.gs-passing {
+  border-color: var(--c-gold-66b);
+}
+.gs-passing .gs-waiting-word {
+  color: var(--c-gold-82b);
+}
+.gs-passing .gs-waiting-sub {
+  color: var(--c-sand-77);
+}
+
+/* Choosable and selected, in the column too (a life total to target):
+   Amendment 13 (item 5) -- the same breathing glow as the board. */
+.gs-choosable {
+  cursor: pointer;
+}

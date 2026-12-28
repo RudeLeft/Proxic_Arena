@@ -45,6 +45,23 @@ export function gameFiles(dir) {
         .sort();
 }
 
+/**
+ * The game screen's sheets under [dir] in the order the page loads them (spec 0306): battlefield.css and
+ * its parts, then game.css and its parts. A sheet neither brings in is styled by nothing: it throws.
+ */
+export function gameCss(dir) {
+    const order = [];
+    const add = (f) => {
+        for (const m of readFileSync(join(dir, f), "utf8").matchAll(/^@import "([^"]+)";/gm)) add(posix.join(posix.dirname(f), m[1]));
+        order.push(f);
+    };
+    for (const f of ["board/battlefield.css", "game.css"]) add(f);
+    // colours.css is every page's: styles.css brings it in.
+    const lost = gameFiles(dir).filter((f) => f.endsWith(".css") && f !== "look/colours.css" && !order.includes(f));
+    if (lost.length > 0) throw new Error(`no sheet brings in ${lost.join(", ")}`);
+    return order;
+}
+
 /** The path of the game screen's file named [name], whatever folder of [dir] it is in. */
 export function gameFile(dir, name) {
     const at = gameFiles(dir).find((f) => posix.basename(f) === name);

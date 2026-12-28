@@ -1,0 +1,179 @@
+/* The buttons at the bottom left, and the gear menu. */
+
+/* Owner 2026-10-21: the game's controls at the bottom left, where no card
+ * is drawn -- a gear (Stops, Concede, Abandon match) and chat beside it.
+ * The menu and its panels open upwards from the icons. */
+.gs-dock-anchor {
+  position: absolute;
+  left: 20px;
+  bottom: 16px;
+  /* Above the windows (.gs-win, 30000): a wide tray must never cover the
+     gear, Report or "List choices" (PHASE_09 W-00 rule 5). */
+  z-index: var(--layer-gear);
+}
+.gs-dock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+  max-width: min(380px, calc(100vw / var(--ui-scale, 1) - 40px));
+}
+/* Spec 0242 (Decision 105 S2 A) -- "Concede this game?": the shared window, where
+   the menu opened, above the gear. */
+.gs-win.gs-end-ask {
+  position: relative;
+  width: min(470px, calc(100vw / var(--ui-scale, 1) - 40px));
+}
+.gs-end-ask .gs-question-prompt {
+  margin: 0;
+}
+.gs-dock-pop {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+.gs-dock-pop:empty {
+  display: none;
+}
+.gs-dock-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+/* Spec 0262 (Decision 128 S1 A) -- the gear: the second button, round. */
+.gs-win-btn.gs-icon-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: var(--radius-round);
+}
+/* Somebody said something while the chat was closed: its button pulses
+   (owner 2026-10-28) and says how many. */
+.gs-win-btn.gs-chat-button-unread {
+  border-color: var(--c-gold-edge);
+  color: var(--c-gold-88b);
+  animation: gs-chat-flash var(--t-1100) ease-in-out infinite;
+}
+@keyframes gs-chat-flash {
+  0%,
+  100% {
+    box-shadow: var(--shadow-chat-flash-0);
+    background: rgb(var(--c-window-rgb) / 90%);
+  }
+  50% {
+    box-shadow: var(--shadow-chat-flash-50);
+    background: rgb(var(--c-gold-29-rgb) / 95%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-win-btn.gs-chat-button-unread {
+    animation: none;
+    background: rgb(var(--c-gold-29-rgb) / 95%);
+  }
+}
+.gs-dock-menu {
+  display: flex;
+  flex-direction: column;
+  min-width: 170px;
+  padding: var(--space-4);
+}
+.gs-dock-item {
+  margin: 0;
+  padding: var(--space-8) var(--space-12);
+  border: 0;
+  border-radius: var(--radius-4);
+  background: none;
+  color: var(--c-window-ink);
+  font: inherit;
+  font-size: var(--pa-size-base);
+  text-align: left;
+  cursor: pointer;
+}
+/* Spec 0013 — each option says what it does. */
+.gs-dock-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 300px;
+}
+.gs-dock-item-name {
+  font-weight: var(--weight-600);
+}
+.gs-dock-item-what {
+  font-size: var(--pa-size-md);
+  line-height: var(--lh-1-35);
+  color: var(--c-grey-59);
+}
+.gs-dock-item-warn .gs-dock-item-name {
+  color: var(--c-red-85);
+}
+.gs-dock-item:hover {
+  background: var(--c-window-raised);
+}
+
+/* Spec 0190 (Phase 12 Decision 62, Canvas 18 D) -- a spell or ability on
+   the stack targets this player (or you chose them for your own spell): the
+   pointer bobs above the life shield (TargetPointer, sized as on a 96-high
+   card), and a thin outline follows the shield's own shape (still drop
+   shadows on its picture, nothing animated), in the item's owner's colour.
+   Until 0190 the whole banner pulsed a gold glow. Spec 0250: the pointer
+   stands on the shield's top edge, never over the number. Spec 0189's breathing
+   glow (choosable, not targeted) is its own. */
+.gs-life .bf-tpointer {
+  --card-h: 96px;
+}
+.gs-life .bf-tpointer-arrow {
+  bottom: calc(100% - 1px);
+}
+.gs-life .bf-tpointer-outline {
+  display: none;
+}
+.gs-life.gs-targeted .gs-life-shield,
+.gs-life.gs-chosen-target .gs-life-shield {
+  filter: var(--drop-life-shield-3) var(--drop-life-shield-3) var(--drop-life-shield-3);
+}
+.gs-life.gs-targeted-theirs .gs-life-shield {
+  filter: var(--drop-life-shield-4) var(--drop-life-shield-4) var(--drop-life-shield-4);
+}
+/* The player whose turn it is keeps their shield's light under the outline. */
+.gs-life-active.gs-targeted .gs-life-shield,
+.gs-life-active.gs-chosen-target .gs-life-shield {
+  filter: var(--drop-life-shield-3) var(--drop-life-shield-3) var(--drop-life-shield);
+}
+.gs-life-active.gs-targeted-theirs .gs-life-shield {
+  filter: var(--drop-life-shield-4) var(--drop-life-shield-4) var(--drop-life-shield);
+}
+/* Phase 9 Amendment 17: this player is already a chosen target. */
+.gs-life.gs-chosen-target {
+  position: relative;
+}
+.gs-life-target {
+  /* Owner 2026-11-21 (spec 0113 item 10): the tag shows in capitals as before. */
+  text-transform: uppercase;
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%);
+  padding: 0 var(--space-4);
+  border: var(--border-1) solid var(--c-gold-86);
+  border-radius: var(--radius-4);
+  background: var(--c-gold-edge);
+  color: var(--c-gold-6);
+  font: var(--weight-600) var(--pa-size-xs) / var(--lh-1-2) var(--pa-text);
+  letter-spacing: var(--pa-track-label);
+  pointer-events: none;
+}
+
+/* Mana symbols close up: beside the name, and inside the card's text. */
+.gs-inspect-name .bf-cost {
+  margin-left: var(--space-10);
+  vertical-align: -3px;
+}
+.gs-inspect-text p .bf-cost {
+  margin: 0 var(--space-2);
+  vertical-align: -3px;
+}

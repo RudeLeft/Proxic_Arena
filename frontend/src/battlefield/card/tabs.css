@@ -1,0 +1,106 @@
+/* Auras and Equipment: tabs on the card they are on. */
+
+/* --- Auras and Equipment: tabs on the host (Phase 10 A-17) --------------- */
+
+/* Phase 10 A-17 (owner 2026-11-06): attached cards are tabs on the host's
+   right edge, the card's height, reading along it; layout() makes the room
+   (TAB_W each, fanning past TAB_FAN: each tab's left is set inline). */
+.bf-tags {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  height: 100%;
+  width: 0;
+  pointer-events: none;
+}
+.bf-tag {
+  position: absolute;
+  top: 1.5%;
+  height: 97%;
+  width: calc(var(--card-h) * 0.12);
+  writing-mode: vertical-rl;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  margin: 0;
+  padding: 0.35em 0;
+  border: var(--border-1) solid color-mix(in srgb, var(--bar-text) 45%, transparent);
+  border-left: none;
+  border-radius: 0 0.35em 0.35em 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font: inherit;
+  font-size: calc(var(--card-h) * 0.07);
+  font-weight: var(--weight-600);
+  line-height: var(--lh-1);
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: var(--shadow-tag);
+}
+/* Phase 10 A-17 -- Chained on: the tab shows as its card lands on it (after
+   the chain, 260 ms, and the pull, 560 ms), with a glow; the host pulses. */
+.bf-tag.bf-tab-arrive {
+  animation: bf-tab-arrive calc(var(--t-1240) * var(--pa-pace, 1)) ease-out both;
+}
+@keyframes bf-tab-arrive {
+  0%,
+  66% {
+    opacity: 0;
+    box-shadow: var(--shadow-pulled-0);
+  }
+  75% {
+    opacity: 1;
+    box-shadow: var(--shadow-tab-arrive-75);
+  }
+  100% {
+    opacity: 1;
+    box-shadow: var(--shadow-tag);
+  }
+}
+.bf-clink > .bf-card,
+.bf-clink > .bf-flight > .bf-card {
+  animation: bf-clink calc(var(--t-1240) * var(--pa-pace, 1)) ease-out both;
+  /* Spec 0256 (item 10): over its own shadow and its attack or block ring. */
+  animation-composition: add;
+}
+@keyframes bf-clink {
+  0%,
+  66% {
+    box-shadow: var(--shadow-pulled-0);
+  }
+  76% {
+    box-shadow: var(--shadow-clink-76);
+  }
+  100% {
+    box-shadow: var(--shadow-pulled-0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bf-tag.bf-tab-arrive,
+  .bf-clink > .bf-card,
+  .bf-clink > .bf-flight > .bf-card {
+    animation: none;
+  }
+}
+/* A fanned tab pointed at comes to the front, whole. */
+.bf-tag:hover,
+.bf-tag:focus-visible {
+  z-index: var(--inside-hover) !important;
+}
+.bf-tag-glyph {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.bf-tag-name {
+  font-family: var(--pa-card);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

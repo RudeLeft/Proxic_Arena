@@ -794,8 +794,8 @@ export function checkRepo() {
             { file: rel(gameFile(BATTLEFIELD, "tableCard.tsx")), text: read("tableCard.tsx") },
             { file: rel(gameFile(BATTLEFIELD, "marks.tsx")), text: read("marks.tsx") },
             {
-                file: rel(gameFile(BATTLEFIELD, "battlefield.css")),
-                text: read("battlefield.css"),
+                file: rel(gameFile(BATTLEFIELD, "cardFace.css")),
+                text: read("cardFace.css"),
             },
         ),
     );
@@ -814,8 +814,8 @@ export function checkRepo() {
             { file: rel(gameFile(BATTLEFIELD, "handCard.tsx")), text: read("handCard.tsx") },
             { file: rel(gameFile(BATTLEFIELD, "PaySign.tsx")), text: read("PaySign.tsx") },
             {
-                file: rel(gameFile(BATTLEFIELD, "battlefield.css")),
-                text: read("battlefield.css"),
+                file: rel(gameFile(BATTLEFIELD, "cardFace.css")),
+                text: read("cardFace.css"),
             },
         ),
     );
@@ -823,8 +823,8 @@ export function checkRepo() {
         ...checkFanMarks(
             { file: rel(gameFile(BATTLEFIELD, "FanCards.tsx")), text: read("FanCards.tsx") },
             {
-                file: rel(gameFile(BATTLEFIELD, "battlefield.css")),
-                text: read("battlefield.css"),
+                file: rel(gameFile(BATTLEFIELD, "fans.css")),
+                text: read("fans.css"),
             },
         ),
     );
@@ -833,7 +833,7 @@ export function checkRepo() {
         if (p.endsWith(".css")) faults.push(...checkSheet(rel(p), withLookTokens(text)));
         // The rule that sizes every card sigil must be there to be held.
         if (
-            p.endsWith("battlefield.css") &&
+            p.endsWith("marks.css") &&
             !cssRules(text).some((r) => r.selector === ".bf-mark")
         )
             faults.push({
@@ -862,7 +862,8 @@ function selfTest() {
     const parts = read("SigilParts.tsx");
     const tile = read("SigilTile.tsx");
     const emblems = read("sigilEmblems.tsx");
-    const sheet = read("battlefield.css");
+    // The parts of battlefield.css that draw the sigils.
+    const sheet = ["cardFace.css", "marks.css", "fans.css"].map(read).join("\n");
     // The real files are clean ...
     expect(checkSigilsSource("s", sigils), 0, "sigils.tsx as it is");
     expect(checkSigilParts("p", parts), 0, "SigilParts.tsx as it is");
@@ -982,7 +983,7 @@ function selfTest() {
         1,
         "sigilH without the floor",
     );
-    expect(checkSheet("a.css", sheet), 0, "battlefield.css as it is");
+    expect(checkSheet("a.css", sheet), 0, "the sigils' sheets as they are");
     expect(
         checkSheet(
             "a.css",

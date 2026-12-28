@@ -1,0 +1,146 @@
+/* The end of the game, and a player who is away. */
+
+/* Phase 9 W-24 (owner 2026-11-02, option B) -- the result in a banner
+   across the table (drawn in Board's top slot), which dims behind it;
+   the column is left clear. Gold
+   for a win, silver otherwise. */
+/* Phase 9 W-26 (Amendment 20) -- the other player has been gone the away
+   time: a game window at the table's right edge, pointing at their plate
+   (the column's top, 26 to 225 in its units). */
+.gs-away-win {
+  right: 18px;
+  top: calc(40px * var(--rail-scale, 1));
+  width: 420px;
+}
+.gs-away-win .gs-away-pointer {
+  top: calc(60px * var(--rail-scale, 1));
+}
+.gs-away-face {
+  display: grid;
+  place-items: center;
+}
+/* Spec 0128 (owner 2026-11-29) -- the away window's own layer, placed as
+   .bf-top is (the play area's top left) but above the game windows (.gs-win,
+   .gs-opening), so it is in front of the player's own opening question. */
+.gs-away-front {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 0;
+  z-index: var(--layer-state);
+  pointer-events: none;
+}
+/* On their plate, from the moment they drop. */
+.gs-seat-away {
+  justify-self: start;
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0 var(--space-5);
+  border: var(--border-1) solid var(--c-gold-47);
+  border-radius: var(--radius-999);
+  background: var(--c-sand-13);
+  color: var(--c-gold-86);
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-xs);
+  font-weight: var(--weight-600);
+  letter-spacing: -0.01em;
+  line-height: var(--lh-1-15);
+  white-space: nowrap;
+}
+
+.gs-over {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  /* Board's top slot is the table's width; this, its height. */
+  height: calc(900px * var(--rail-scale, 1));
+  box-sizing: border-box;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-12);
+  padding: 0 var(--space-24);
+  background:
+    linear-gradient(
+        90deg,
+        transparent,
+        rgb(var(--c-slate-4-rgb) / 94%) 18%,
+        rgb(var(--c-slate-4-rgb) / 94%) 82%,
+        transparent
+      )
+      center / 100% 300px no-repeat,
+    rgb(var(--c-moss-3-rgb) / 55%);
+  animation: gs-over-in calc(var(--t-450) * var(--pa-pace, 1)) ease-out;
+}
+.gs-over::before,
+.gs-over::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 150px);
+  border-top: var(--border-2) solid rgb(var(--c-slate-67-rgb) / 45%);
+}
+.gs-over::after {
+  top: calc(50% + 150px);
+}
+.gs-over-alone {
+  height: 100%;
+}
+.gs-over-won {
+  background:
+    linear-gradient(
+        90deg,
+        transparent,
+        rgb(var(--c-sand-5-rgb) / 92%) 18%,
+        rgb(var(--c-sand-5-rgb) / 92%) 82%,
+        transparent
+      )
+      center / 100% 300px no-repeat,
+    rgb(var(--c-moss-3-rgb) / 55%);
+}
+.gs-over-won::before,
+.gs-over-won::after {
+  border-top-color: rgb(var(--c-gold-line-rgb) / 55%);
+}
+.gs-over-title {
+  margin: 0;
+  font-family: var(--pa-card);
+  font-weight: var(--weight-600);
+  font-size: var(--pa-size-result);
+  line-height: var(--lh-1);
+  text-align: center;
+  color: var(--c-slate-88);
+}
+.gs-over-won .gs-over-title {
+  color: var(--c-gold-79);
+  text-shadow: var(--text-shadow-over-title);
+}
+.gs-over-why {
+  margin: 0;
+  max-width: 60ch;
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-xl);
+  line-height: var(--lh-1-35);
+  text-align: center;
+  color: var(--c-slate-88);
+}
+.gs-over-buttons {
+  display: flex;
+  gap: var(--space-12);
+  margin-top: var(--space-8);
+}
+@keyframes gs-over-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-over {
+    animation: none;
+  }
+}

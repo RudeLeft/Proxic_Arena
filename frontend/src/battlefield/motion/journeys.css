@@ -1,0 +1,239 @@
+/* Cards on their way: back to a hand, tokens arriving, spells countered or fizzled. */
+
+/* Phase 10 A-14 (Amendment 17, D · Lift and glide): a card going back to a
+ * hand or a library. The back that turns down over its face on the way;
+ * the gold tag at the destination; a riffling library's backs. Each runs on
+ * the board's animation clock (a click hurries it); "reduce motion" never
+ * creates them. */
+.bf-return-back {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+}
+.bf-return-riffle {
+  position: absolute;
+  border-radius: calc(var(--card-h) * 0.03);
+  pointer-events: none;
+  box-shadow: var(--shadow-return-riffle);
+}
+
+/* Spec 0073 (owner 2026-11-12, canvas "piles-1112"): cards and tokens join
+ * a pile and peel off it. The spark a token grows out of (the canvas's: a
+ * white-gold flare with eight rays); the number a pile showed a moment ago,
+ * held over its badge until the card that changes it lands or lifts off.
+ * Each runs on the board's animation clock (a click hurries it); "reduce
+ * motion" never creates them. */
+.bf-token-spark {
+  position: absolute;
+  width: calc(var(--card-h) * 0.63);
+  height: calc(var(--card-h) * 0.63);
+  border-radius: var(--radius-round);
+  background: radial-gradient(
+    circle,
+    var(--c-white) 0,
+    var(--c-gold-92c) 25%,
+    rgb(var(--c-gold-rgb) / 33.3%) 50%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+.bf-token-ray {
+  position: absolute;
+  left: calc(50% - 2px);
+  top: calc(50% - 7px);
+  width: 4px;
+  height: 14px;
+  border-radius: var(--radius-2);
+  background: var(--c-gold-96);
+  box-shadow: var(--shadow-token-ray);
+  transform-origin: 50% 50%;
+}
+.bf-pile {
+  transform-origin: 30% 50%;
+}
+
+/* Spec 0074 (owner 2026-11-12, canvas "grave-1112"): discards, mills,
+ * countered spells, out of a graveyard. A countered spell shows no resolve
+ * glow; grey ash rises off it as the countering spell's beam strikes (the
+ * beam flaring, a pulse running down it, the ripple bursting). Each runs on
+ * the board's animation clock (a click hurries it); "reduce motion" never
+ * creates them. */
+.bf-ghost[data-countered] .bf-card,
+.bf-ghost[data-bundled] .bf-card {
+  box-shadow: none;
+}
+.bf-mote-ash {
+  width: calc(var(--card-h) * 0.04);
+  height: calc(var(--card-h) * 0.04);
+  background: var(--c-grey-71);
+  box-shadow: var(--shadow-mote-ash);
+}
+.bf-strike {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.bf-strike svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+.bf-strike path {
+  filter: var(--drop-strike-path);
+}
+.bf-strike-pulse {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--card-h) * 0.33);
+  height: calc(var(--card-h) * 0.33);
+  border-radius: var(--radius-round);
+  background: radial-gradient(
+    circle,
+    var(--c-white) 0,
+    var(--c-gold-92c) 30%,
+    rgb(var(--c-gold-rgb) / 33.3%) 55%,
+    transparent 72%
+  );
+}
+.bf-strike-ring {
+  position: absolute;
+  border: var(--border-2) solid var(--c-gold);
+  border-radius: var(--radius-round);
+  box-sizing: border-box;
+}
+/* Spec 0100 item 7 (owner 2026-11-18): the other player's strike flares in
+ * their beam's red (Arrows.tsx THEIRS; spec 0171, Decision 25), not gold. */
+.bf-strike[data-tone="theirs"] path {
+  filter: var(--drop-strike-theirs-path);
+}
+.bf-strike[data-tone="theirs"] .bf-strike-pulse {
+  background: radial-gradient(
+    circle,
+    var(--c-white) 0,
+    var(--c-theirs-core) 30%,
+    rgb(var(--c-theirs-rgb) / 33.3%) 55%,
+    transparent 72%
+  );
+}
+.bf-strike[data-tone="theirs"] .bf-strike-ring {
+  border-color: var(--c-theirs-ring);
+}
+
+/* Spec 0079 (owner 2026-11-12, canvas "copies-1112") -- copies, copied
+ * spells, spells that fizzle. The copy mark is 0076's "something the card
+ * is": a gold-rimmed square, two overlapping cards in it -- low on the left
+ * of a copied spell's stack card (a permanent's is one of its badges). */
+.bf-copy-on-stack {
+  position: absolute;
+  left: calc(var(--card-h) * 0.03);
+  bottom: calc(var(--card-h) * 0.15);
+  z-index: var(--inside-mid);
+  pointer-events: none;
+  /* Spec 0265 item 6 (Decision 131 Q6, Canvas 63 result) -- its gold-rimmed
+     square: the picture of two cards was drawn bare (a black block). */
+  border: var(--border-2) solid var(--c-gold-line);
+  border-radius: 14%;
+  background: var(--c-sigil);
+  box-shadow: var(--shadow-act);
+}
+.bf-copy-on-stack > svg {
+  width: 72%;
+  height: 72%;
+}
+/* On a whole card: up on the picture, clear of the printed words. */
+.bf-copy-on-picture {
+  top: calc(var(--card-h) * 0.13);
+  left: calc(var(--card-h) * 0.05);
+  bottom: auto;
+}
+/* An "xN" number held while it ticks (a storm's copies landing, resolving). */
+.bf-stack-many-was {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+/* The HELD SPOT (owner): a permanent gone while a spell still aims at it --
+ * its place a dashed outline with its name faint inside; nothing slides in. */
+.bf-held {
+  position: absolute;
+  inset: 0;
+  border: var(--border-2) dashed var(--c-grey-70);
+  border-radius: calc(var(--card-h) * 0.045);
+  background: rgb(var(--c-grey-70-rgb) / 6%);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+.bf-held-name {
+  font-family: var(--pa-card);
+  font-weight: var(--weight-600);
+  font-size: calc(var(--card-h) * 0.075);
+  color: var(--c-grey-70);
+  opacity: var(--o-55);
+  text-align: center;
+  padding: 0 6%;
+  line-height: var(--lh-1-15);
+}
+.bf-slot:has(> .bf-held) {
+  pointer-events: none;
+}
+/* A copy of a spell, done: it breaks into gold motes where it is. */
+.bf-mote-gold {
+  background: radial-gradient(circle, var(--c-white) 0 25%, var(--c-gold) 50%, transparent 72%);
+  box-shadow: var(--shadow-mote-gold);
+}
+/* A spell that fizzled: smoke rises off it (not a countered spell's grey ash). */
+.bf-mote-smoke {
+  width: calc(var(--card-h) * 0.16);
+  height: calc(var(--card-h) * 0.16);
+  margin: calc(var(--card-h) * -0.08) 0 0 calc(var(--card-h) * -0.08);
+  background: radial-gradient(circle, rgb(var(--c-slate-74-rgb) / 55%), transparent 70%);
+  box-shadow: none;
+  animation-duration: calc(var(--t-1100) * var(--pa-pace, 1));
+}
+/* No resolve glow on a spell that did nothing. */
+.bf-ghost[data-fizzled] .bf-card {
+  box-shadow: none;
+}
+/* Its beam reaching the place of what it aimed at, and the ring finding nothing. */
+.bf-fizzle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.bf-fizzle path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.bf-fizzle-beam {
+  stroke: var(--c-gold-92c);
+}
+.bf-fizzle-glow {
+  stroke: var(--c-gold);
+  filter: blur(3px);
+}
+.bf-fizzle-ring {
+  fill: none;
+  stroke: var(--c-grey-82);
+  stroke-width: 2;
+  stroke-dasharray: 4 5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bf-fizzle {
+    display: none;
+  }
+}

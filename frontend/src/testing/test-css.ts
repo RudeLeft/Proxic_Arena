@@ -11,13 +11,17 @@ import { join, posix } from "node:path";
 import { expect } from "vitest";
 
 const SRC = join(__dirname, "..");
-const APP = readFileSync(join(SRC, "shell/app.css"), "utf8");
 
-/** Spec 0302 -- shell/app.css and the sheets it brings in, in its order: paths under src/. */
-export const APP_SHEETS: readonly string[] = [
-  "shell/app.css",
-  ...[...APP.matchAll(/^@import "([^"]+)";/gm)].map((m) => posix.join("shell", m[1]!)),
+/** A sheet that is a list of others, and the sheets it brings in, in its order: paths under src/. */
+export const sheetParts = (list: string): readonly string[] => [
+  list,
+  ...[...readFileSync(join(SRC, list), "utf8").matchAll(/^@import "([^"]+)";/gm)].map((m) =>
+    posix.join(posix.dirname(list), m[1]!),
+  ),
 ];
+
+/** Spec 0302 -- shell/app.css and the sheets it brings in. */
+export const APP_SHEETS = sheetParts("shell/app.css");
 
 /** The signed-in pages' look as the browser has it: every sheet of APP_SHEETS, the import lines left out. */
 export const appCss = (): string =>

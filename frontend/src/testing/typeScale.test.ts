@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs";
 import { withLookTokens } from "../battlefield/look/lookTokens";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { APP_SHEETS } from "./test-css";
+import { APP_SHEETS, sheetParts } from "./test-css";
 
 // Spec 0171 (Phase 12 Standard 2 item 6) -- the board's own sheet too: the
 // 11px count and the never-shipped "Inter" got in because it was not read.
@@ -22,8 +22,8 @@ const SHEETS = [
   "hall/hall.css",
   "report/report.css",
   "admin/adminReports.css",
-  "battlefield/game.css",
-  "battlefield/board/battlefield.css",
+  ...sheetParts("battlefield/game.css"),
+  ...sheetParts("battlefield/board/battlefield.css"),
 ];
 // Spec 0288 (Decision 165): eight sizes on the screen, two faces, three weights. The rail is
 // drawn 1.2 times on a 1080-high screen: its two own steps are 12 and 48 there.

@@ -300,7 +300,7 @@ describe("F-0189-F · Decision 60: the life shield glows in its own shape and br
   it("the glow is the shield's picture with a still drop shadow, brighter at its peak", () => {
     for (const pseudo of ["before", "after"]) {
       const body = glow(pseudo);
-      expect(body).toContain('url("../assets/life-banner.svg")');
+      expect(body).toMatch(/url\("[./]+assets\/life-banner\.svg"\)/);
       expect(body).toMatch(/filter: drop-shadow\(/);
       expect(body).not.toMatch(/border-radius|box-shadow/);
     }

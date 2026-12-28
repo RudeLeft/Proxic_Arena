@@ -1,0 +1,420 @@
+/* What stands on a card: counters, sigils, its cost. */
+
+/* A face-down card's name, shown to its controller alone (§7.18): set
+ * apart from a face-up name by italics and a darker bar. */
+.bf-bar-secret {
+  font-style: italic;
+  opacity: var(--o-85);
+}
+
+/* Spec 0046 -- what a land makes: its mana symbols in a dark pill, low on
+   the picture, so a dual reads at a glance (owner 2026-10-31). */
+.bf-makes {
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: calc(var(--card-h) * 0.02);
+  padding: calc(var(--card-h) * 0.02) calc(var(--card-h) * 0.04);
+  border: var(--border-1) solid rgb(var(--c-gold-69-rgb) / 70%);
+  border-radius: var(--radius-999);
+  background: rgb(var(--c-slate-4-rgb) / 85%);
+  pointer-events: none;
+}
+.bf-makes-pip {
+  display: grid;
+  place-items: center;
+  width: calc(var(--card-h) * 0.13);
+  height: calc(var(--card-h) * 0.13);
+  border-radius: var(--radius-round);
+  font-size: calc(var(--card-h) * 0.08);
+  font-weight: var(--weight-600);
+  color: var(--c-grey-11);
+  background: var(--c-sand-81);
+}
+img.bf-makes-pip {
+  background: none;
+}
+/* Spec 0076 (canvas counters-1112, option A) -- counters and the
+   Ring-bearer as badges, stacked upward from the lower-left corner just
+   above the bottom bar (the strip a crowded row still shows). A round
+   badge (picture + number) is counted; a gold-rimmed square is something
+   the card is. Sizes follow --card-h, as on the canvas. Where each stands
+   is CardBadges.placeBadges: up the column, stepping over the middle strip
+   and the zZz (or haste), below the name (or a pile's x N), above a
+   land's mana symbols -- one column only (spec 0178: the rest fold into
+   the "+N" at its top) -- so a badge never covers anything, nor is
+   covered. The column spans the card's
+   height; each badge sits at its height by its margin below. Pointing at
+   one shows its own note (spec 0178, SigilParts); the card's click works through it (it
+   is inside the card's button). */
+.bf-badges {
+  position: absolute;
+  left: calc(var(--card-h) * 0.03);
+  top: 0;
+  bottom: 0;
+  display: flex;
+  gap: calc(var(--card-h) * 0.018);
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.bf-badge-col {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+}
+.bf-badge-at {
+  display: block;
+  flex: none;
+  pointer-events: auto;
+  cursor: help;
+}
+.bf-badge {
+  --k: var(--c-grey-43);
+  display: flex;
+  align-items: center;
+  height: calc(var(--card-h) * 0.15);
+  padding-right: calc(var(--card-h) * 0.03);
+  border-radius: var(--radius-999);
+  background: rgb(var(--c-moss-3-rgb) / 90%);
+  border: var(--border-1-5) solid var(--k);
+  box-shadow: var(--shadow-badge);
+  box-sizing: border-box;
+}
+.bf-badge-g {
+  width: calc(var(--card-h) * 0.15 - 3px);
+  height: calc(var(--card-h) * 0.15 - 3px);
+  border-radius: var(--radius-round);
+  background: var(--k);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.bf-badge-g svg {
+  width: 72%;
+  height: 72%;
+}
+.bf-badge-n {
+  font: var(--weight-600) calc(var(--card-h) * 0.098) / var(--lh-1) var(--pa-text);
+  color: var(--c-white);
+  margin-left: calc(var(--card-h) * 0.022);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+/* Spec 0178 (Decisions 49-52) -- a sigil: its tile (spec 0193 below), its
+   picture in one light ink, rimmed by its group -- ice (protection and
+   survival), orange (combat and evasion), violet (can't / must), bone (the
+   rest); blue only for blocking, grey for tapped. Never gold (gold means
+   "you can choose"). 0.17 of the card's height (23 px on a Normal card at
+   1080), never under 20 px: --sigil-h is SigilParts.sigilH. */
+.bf-mark {
+  --rim: var(--c-bone);
+  position: relative;
+  width: calc(var(--card-h) * var(--sigil-h, 0.17));
+  height: calc(var(--card-h) * var(--sigil-h, 0.17));
+  color: var(--c-sigil-ink);
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+}
+/* Spec 0193 (Decision 65, Canvas 20 v2) -- the sigil tile (SigilTile.tsx): a
+   cut-corner silver frame whose rim light is the group's colour (--rim), a
+   dark slate face, a raised ivory emblem with no ring. Its gradients are
+   written once per document; before them, flat list colours. Gradients and
+   flat strokes on cards, no blur; the full tile (close-up, note) adds the
+   canvas's glow and emboss. Never gold, never theirs. */
+.bf-tile {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* On a card (23 px) the rim light is drawn a little bolder than the
+   canvas's 3 units and the glow is a soft wide stroke, so the group's colour
+   still reads at that size without a blur. */
+.bf-tile-glow {
+  fill: none;
+  stroke: var(--rim);
+  stroke-width: 9;
+  opacity: var(--o-45);
+}
+.bf-tile-glow-full {
+  stroke-width: 8;
+  opacity: var(--o-80);
+  filter: url(#bf-sg-glow);
+}
+.bf-tile-metal {
+  fill: url(#bf-sg-metal) var(--c-sigil-metal);
+}
+.bf-tile-bevel {
+  fill: url(#bf-sg-bevel) var(--c-sigil-bevel);
+}
+.bf-tile-face {
+  fill: url(#bf-sg-face) var(--c-sigil-face);
+}
+.bf-tile-texture path {
+  fill: none;
+  stroke: var(--c-white);
+}
+.bf-tile-face-edge {
+  fill: none;
+  stroke: var(--c-black);
+  stroke-width: 1.2;
+}
+.bf-tile-rim {
+  fill: none;
+  stroke: var(--rim);
+  stroke-width: 5;
+}
+/* Full (about 40 px): the canvas's 1.7 and 0.8 drew under a pixel there, so
+   the rim light is 4 units on the frame and 2.4 round the face. */
+.bf-tile-rim-full {
+  stroke-width: 4;
+}
+.bf-tile-rim-inner {
+  fill: none;
+  stroke: var(--rim);
+  stroke-width: 2.4;
+  opacity: var(--o-75);
+}
+/* The emblem's inks (sigilEmblems.tsx): ivory lines, shapes and dots, dark cuts. */
+.bf-gl {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bf-gl .s {
+  fill: none;
+  stroke: url(#bf-sg-iv) var(--c-sigil-ink);
+}
+.bf-gl .f {
+  fill: url(#bf-sg-iv) var(--c-sigil-ink);
+  stroke: url(#bf-sg-iv) var(--c-sigil-ink);
+}
+.bf-gl .d {
+  fill: url(#bf-sg-iv) var(--c-sigil-ink);
+  stroke: none;
+}
+.bf-gl .k {
+  fill: none;
+  stroke: var(--c-sigil-cut);
+}
+.bf-gl .kf {
+  fill: var(--c-sigil-cut);
+  stroke: var(--c-sigil-cut);
+}
+.bf-gl .kd {
+  fill: var(--c-sigil-cut);
+  stroke: none;
+}
+/* On a card the emblem stands raised by a dark copy under it, not a filter. */
+.bf-gl-shade {
+  opacity: var(--o-85);
+}
+.bf-gl-shade .s,
+.bf-gl-shade .k {
+  stroke: var(--c-black);
+}
+.bf-gl-shade .f,
+.bf-gl-shade .kf {
+  fill: var(--c-black);
+  stroke: var(--c-black);
+}
+.bf-gl-shade .d,
+.bf-gl-shade .kd {
+  fill: var(--c-black);
+}
+.bf-gl-shade image {
+  display: none;
+}
+.bf-rim-ice {
+  --rim: var(--c-ice);
+}
+.bf-rim-orange {
+  --rim: var(--c-attack);
+}
+.bf-rim-violet {
+  --rim: var(--c-lose);
+}
+.bf-rim-bone {
+  --rim: var(--c-bone);
+}
+.bf-rim-block {
+  --rim: var(--c-block);
+}
+.bf-rim-tapped {
+  --rim: var(--c-grey-62);
+}
+/* A number on a sigil ("more abilities" 3, sprocket 2): small, low right. */
+.bf-sigil-n {
+  position: absolute;
+  right: -0.25em;
+  bottom: -0.3em;
+  min-width: 1.1em;
+  padding: 0 0.15em;
+  box-sizing: border-box;
+  border-radius: var(--radius-999);
+  background: var(--c-sigil);
+  border: var(--border-1) solid var(--rim);
+  font: var(--weight-600) calc(var(--card-h) * 0.07) / var(--lh-1-1) var(--pa-text);
+  color: var(--c-sigil-ink);
+  text-align: center;
+}
+/* Spec 0182 (Decision 50 D3) -- given, not printed: a plain "+" in the
+   sigil's top right corner, in its ink, on its own dark. A keyword counter's
+   keyword (Standard 6 item 10): a small round in the rim's colour there
+   instead -- the counter, shown once. */
+.bf-mark[data-given]::after,
+.bf-mark[data-kw-counter]::after {
+  position: absolute;
+  top: -0.32em;
+  right: -0.32em;
+  box-sizing: border-box;
+  border-radius: var(--radius-999);
+  border: var(--border-1) solid var(--rim);
+  background: var(--c-sigil);
+  font: var(--weight-600) calc(var(--card-h) * 0.075) / var(--lh-1) var(--pa-text);
+  color: var(--c-sigil-ink);
+  text-align: center;
+}
+.bf-mark[data-given]::after {
+  /* Two bars, not the font's "+": a text plus is 4 px wide at play size. */
+  content: "";
+  width: 1.1em;
+  height: 1.1em;
+  background:
+    linear-gradient(var(--c-sigil-ink), var(--c-sigil-ink)) center / 62% 2px no-repeat,
+    linear-gradient(var(--c-sigil-ink), var(--c-sigil-ink)) center / 2px 62% no-repeat,
+    var(--c-sigil);
+}
+.bf-mark[data-kw-counter]::after {
+  content: "";
+  width: 0.7em;
+  height: 0.7em;
+  background: var(--rim);
+}
+/* Spec 0182 -- pointing at a given sigil lights the card that gives it (its
+   tab when attached, else the card); pointing at a tab lights what it gives.
+   A bone ring, never gold (gold means "you can choose"). */
+.bf-card[data-lit],
+.bf-tag[data-lit],
+.bf-mark[data-lit] {
+  outline: var(--border-2) solid var(--c-bone);
+  outline-offset: 2px;
+}
+.bf-pt[data-lit] {
+  color: var(--c-bone);
+  text-shadow: var(--text-shadow-pt-data-lit);
+  /* The same ring as a lit sigil or tab: the bone glow alone barely shows on the bar. */
+  outline: var(--border-2) solid var(--c-bone);
+  outline-offset: 1px;
+  border-radius: var(--radius-2);
+}
+/* What folded: a dark round with a light edge and a "…" (spec 0257, Decision 124: no count). */
+.bf-badge.bf-badge-more {
+  justify-content: center;
+  width: calc(var(--card-h) * var(--sigil-h, 0.17));
+  height: calc(var(--card-h) * var(--sigil-h, 0.17));
+  padding: 0;
+  border: var(--border-1-5) solid var(--c-sigil-more-edge);
+  background: var(--c-sigil-more);
+}
+.bf-badge-dots {
+  width: 78%;
+  height: 78%;
+  fill: var(--c-sigil-more-edge);
+}
+/* Pointing at a sigil (spec 0178): its own note, in the window family,
+   beside it, over the cards (the pop-out layer); never takes the pointer.
+   Spec 0255 (Decision 122): every hover note has the windows' 12 px corners. */
+.bf-sigil-note {
+  position: absolute;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-10);
+  max-width: 280px;
+  padding: var(--space-8) var(--space-12);
+  border: var(--border-1) solid var(--c-window-edge);
+  border-radius: var(--radius-12);
+  background: var(--c-window);
+  box-shadow: var(--gs-window-shadow);
+  color: var(--c-window-ink);
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-md);
+  line-height: var(--lh-1-3);
+  pointer-events: none;
+  white-space: normal;
+}
+/* Spec 0193 -- drawn large: the full tile at 40 px (the close-up's size). */
+.bf-sigil-note .bf-sigil-big {
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+.bf-sigil-note-words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+/* Spec 0265 -- a note's line keeps its own line breaks (the Next label's modes, one a line). */
+.bf-sigil-note-words > span {
+  white-space: pre-line;
+}
+.bf-sigil-note-words b {
+  font-family: var(--pa-card);
+  font-size: var(--pa-size-base);
+  color: var(--c-window-title);
+}
+
+/* Mana costs as symbols, at the right of a card's name bar (owner
+ * 2026-10-21): hand and stack cards, and close up. The cost the cast would
+ * take right now; a green edge when it is less than printed, red when more. */
+.bf-bar-top {
+  gap: var(--space-4);
+}
+.bf-bar-top .bf-name {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.bf-cost {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+  border-radius: var(--radius-999);
+}
+.bf-pip {
+  display: block;
+  width: 1.15em;
+  height: 1.15em;
+  border-radius: var(--radius-round);
+  box-shadow: var(--shadow-pip);
+}
+/* Mana named in game words: the symbols in the line of text. */
+.bf-mana-inline .bf-cost {
+  margin: 0 0.1em;
+  vertical-align: -0.2em;
+}
+.bf-pip-text {
+  display: grid;
+  place-items: center;
+  background: var(--c-sand-81);
+  color: var(--c-grey-11);
+  font-size: 0.6em;
+  font-weight: var(--weight-600);
+}
+/* Spec 0058, item 2: a lower cost has no ring -- the lower cost itself is
+ * the news, and the close-up says why. A higher one keeps its red edge. */
+.bf-cost-up {
+  box-shadow: var(--shadow-cost-up);
+}
+/* In the hand the next card covers each card's right side: the cost goes
+ * first, where it is always seen. */
+.bf-cost-first .bf-cost {
+  margin-left: 0;
+}

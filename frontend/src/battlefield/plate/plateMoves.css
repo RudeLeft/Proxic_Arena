@@ -1,0 +1,211 @@
+/* Day and night, counts, the dungeon map, a turn beginning, and what flies to a plate. */
+
+/* Spec 0083 (14 C) -- the sun/moon medallion beside the turn's number:
+   gold-ringed, the sun warm, the moon cool (the canvas's). It turns over as
+   day becomes night (DayMedallion's animation) and stays. */
+.gs-medal {
+  position: relative;
+  flex: none;
+  margin-left: auto;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-round);
+}
+.gs-medal-face {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-round);
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-medal-face);
+}
+.gs-medal-face svg {
+  width: 70%;
+  height: 70%;
+}
+.gs-medal-sun {
+  background: radial-gradient(circle at 40% 35%, var(--c-gold-91b), var(--c-gold-65));
+}
+.gs-medal-moon {
+  background: radial-gradient(circle at 40% 35%, var(--c-blue-84), var(--c-blue-33));
+  opacity: 0;
+}
+.gs-medal-night .gs-medal-sun {
+  opacity: 0;
+}
+.gs-medal-night .gs-medal-moon {
+  opacity: 1;
+}
+
+/* Spec 0086 -- the +N / -N rising off a count, in its colours with its picture. */
+.gs-count-pill {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: var(--inside-higher);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-7) var(--space-2) var(--space-4);
+  border: var(--border-1-5) solid var(--count-col, var(--c-gold-80c));
+  border-radius: var(--radius-999);
+  background: var(--count-face, var(--c-sand-10));
+  color: var(--count-col, var(--c-gold-80c));
+  font: var(--weight-600) var(--pa-size-md) / var(--lh-1) var(--pa-card);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  box-shadow: var(--shadow-count-pill);
+  pointer-events: none;
+  opacity: 0;
+  font-family: var(--pa-text);
+}
+.gs-count-pill svg,
+.gs-count-pill img {
+  position: static;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+/* Spec 0086 (8) -- the dungeon's tile: a small map, as a cut-corner card. */
+.gs-map {
+  position: relative;
+  flex: none;
+  display: block;
+  width: 100%;
+  aspect-ratio: 66 / 38;
+  transform-origin: 50% 50%;
+}
+.gs-map-frame {
+  fill: var(--c-mauve-7);
+  stroke: var(--rim, var(--c-sigil-metal));
+  stroke-width: 1.8;
+}
+.gs-map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.gs-map-path {
+  stroke: var(--c-mauve-30);
+  stroke-width: 1;
+}
+.gs-map-room {
+  fill: var(--c-mauve-16);
+  stroke: var(--c-violet-57);
+  stroke-width: 0.8;
+}
+.gs-map-here {
+  fill: var(--c-mauve-36);
+}
+.gs-map-marker {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: var(--space-n3) 0 0 var(--space-n3);
+  border-radius: var(--radius-round);
+  background: var(--c-gold-83);
+  box-shadow: var(--shadow-map-marker);
+  pointer-events: none;
+}
+.gs-map-card {
+  fill: var(--c-mauve-7);
+  stroke: var(--c-violet-57);
+  stroke-width: 1.2;
+}
+.gs-reveal-mark-dungeon svg {
+  width: 130px;
+  height: 60px;
+}
+/* 10 B -- a turn begins: a light runs along the plate's top edge. */
+.gs-seat-run {
+  position: absolute;
+  left: -35px;
+  top: -4px;
+  width: 70px;
+  height: 6px;
+  border-radius: var(--radius-4);
+  background: radial-gradient(
+    ellipse,
+    var(--c-white),
+    var(--c-gold-92c) 35%,
+    var(--c-gold) 60%,
+    transparent 80%
+  );
+  box-shadow: var(--shadow-seat-run);
+  opacity: 0;
+  pointer-events: none;
+}
+/* The turn number and "whose turn" words roll over. */
+.gs-turnword {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.gs-turnword-new {
+  display: inline-block;
+}
+.gs-turnword-old {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+}
+/* 10 C -- only when the turn becomes yours: a soft band of light sweeps
+   across the table toward you. Nothing to click. */
+.gs-turn-sweep {
+  position: absolute;
+  top: 0;
+  z-index: var(--layer-notices);
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgb(var(--c-gold-rgb) / 20%) 42%,
+    rgb(var(--c-gold-92c-rgb) / 32%) 50%,
+    rgb(var(--c-gold-rgb) / 20%) 58%,
+    transparent
+  );
+}
+/* What flies between players' marks (flights.tsx): over the board and the
+   rail, under the question windows, like 0062's balls. */
+.gs-flights {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-marks);
+  pointer-events: none;
+  overflow: visible;
+}
+.gs-flight {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: var(--radius-round);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.gs-flight-big {
+  display: grid;
+  place-items: center;
+  font: var(--weight-600) var(--pa-size-xs) / var(--lh-1) var(--pa-card);
+  color: var(--c-white);
+  text-shadow: var(--text-shadow-mode);
+}
+.gs-flight-copy {
+  pointer-events: none;
+  will-change: transform;
+}
+.gs-flight-pill {
+  position: absolute;
+}
+/* Spec 0086 (8) raised the whole rail while a dungeon's map lifted; since
+   spec 0170 the stepping map is a pop-out (PopOut.tsx, --layer-popouts). */
+
+/* Spec 0087 -- a Graveyard or Exile tile holding a card someone may still
+   play from there glows gold (the canvas's tileGlow at 0.7). */
+.gs-zone.gs-zone-playable {
+  border-color: var(--c-gold-81);
+  box-shadow: var(--shadow-zone-zone-playable);
+}

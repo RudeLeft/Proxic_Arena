@@ -1,0 +1,197 @@
+/* The top of the table: the turn, its steps and the notes. */
+
+/* --- the top of the board ------------------------------------------------------ */
+
+.bf-top {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 0;
+  z-index: var(--layer-notices);
+  pointer-events: none;
+}
+/* Spec 0170 (Standard 1, move 3) -- the game-state windows' holder: the
+   result banner and the pause window, placed as .bf-top is, at the
+   game-state layer with the away window (over the decision and report
+   windows, under the gear, the chat and the close-ups). Replaces spec
+   0169's `.bf-top-over` state. */
+.bf-gamestate {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 0;
+  z-index: var(--layer-state);
+  pointer-events: none;
+}
+/* Spec 0170 (Standard 1, move 2) -- the rail pop-outs' layer: empty and
+   pointer-events: none until a list opens; each pop-out (PopOut.tsx) is
+   placed from its plate piece's measured rectangle and scaled as the rail
+   is, so it lands on the pixels the rail's own CSS gave it. */
+.gs-popouts {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-popouts);
+  pointer-events: none;
+}
+/* Spec 0234 (Decision 101 S2 A) -- the hover note's holder (ControlNote.tsx):
+   one note at a time, over the window or the chat whose control it explains
+   (LEVEL.note, a documented place in the close-ups' family). */
+.gs-notes {
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--layer-closeups) + 100);
+  pointer-events: none;
+}
+.gs-popout {
+  position: absolute;
+  pointer-events: none;
+}
+.gs-popout > * {
+  pointer-events: auto;
+}
+/* Spec 0170 (move 5) -- the Report dialog opened from the game's gear sits
+   with the close-ups (report.css's own number is for the other pages). */
+.gs-screen > .pa-report-backdrop {
+  z-index: var(--layer-closeups);
+}
+/* Spec 0250 (Decision 115) -- the turn between the plates, from 360 of the
+   rail's 900: the head, a bar of eight pieces, the step in large words, and a
+   line for "Game 2" and who is watching. "All attack" starts at 444. */
+.gs-ladder {
+  position: absolute;
+  left: 9.7px;
+  top: 360px;
+  width: 216px;
+}
+.gs-ladder-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: 20px;
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-600);
+  white-space: nowrap;
+  color: var(--c-slate-92);
+}
+.gs-turn {
+  flex: none;
+  margin-left: auto;
+  font-size: var(--pa-size-md);
+  color: var(--c-slate-81);
+}
+.gs-medal + .gs-turn {
+  margin-left: 0;
+}
+.gs-turn-value {
+  font-variant-numeric: tabular-nums;
+}
+.gs-whose {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--pa-size-base);
+}
+.gs-whose-mine {
+  color: var(--c-gold-edge);
+}
+/* At a new turn the bar dims while it starts again (spec 0034, M4). */
+.gs-ladder-head,
+.gs-steps,
+.gs-step-line {
+  transition: opacity var(--t-200) ease;
+}
+.gs-ladder-dim .gs-ladder-head,
+.gs-ladder-dim .gs-steps,
+.gs-ladder-dim .gs-step-line {
+  opacity: var(--o-30);
+}
+.gs-steps {
+  display: flex;
+  gap: var(--space-3);
+  margin: var(--space-8) 0 var(--space-7);
+  padding: 0;
+  list-style: none;
+}
+.gs-step {
+  flex: 1;
+  height: 8px;
+  box-sizing: border-box;
+  border: var(--border-1) solid var(--c-slate-28);
+  border-radius: var(--radius-2);
+  background: var(--c-slate-18);
+  transition:
+    background var(--t-220) ease,
+    border-color var(--t-220) ease;
+}
+.gs-step-past {
+  border-color: var(--c-gold-47);
+  background: var(--c-sand-46);
+}
+.gs-step-now {
+  border-color: var(--c-gold-91);
+  background: var(--c-gold-edge);
+  box-shadow: var(--shadow-gem);
+}
+/* Spec 0213 (Decision 87) -- a step a card skipped this turn: hatched, its
+   note (the app's one hover note) says which card. */
+.gs-step-skipped {
+  border: var(--border-1) dashed var(--c-slate-42);
+  background: repeating-linear-gradient(
+    135deg,
+    var(--c-slate-28) 0 2.5px,
+    var(--c-slate-12) 2.5px 5px
+  );
+}
+.gs-step-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+  height: 17px;
+  margin: 0;
+  white-space: nowrap;
+}
+.gs-step-word {
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-base);
+  font-weight: var(--weight-600);
+  line-height: var(--lh-1);
+  color: var(--c-gold-86);
+}
+.gs-step-part {
+  font-size: var(--pa-size-md);
+  font-weight: var(--weight-600);
+  color: var(--c-gold-edge);
+}
+.gs-step-next {
+  margin-left: auto;
+  font-size: var(--pa-size-xs);
+  color: var(--c-slate-66);
+}
+.gs-ladder-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  height: 15px;
+  margin: var(--space-5) 0 0;
+  font-size: var(--pa-size-xs);
+  line-height: var(--lh-1-2);
+  white-space: nowrap;
+  color: var(--c-slate-72);
+}
+/* Its own line: the game's number and the watchers stand under it. */
+.gs-more-combats {
+  flex-basis: 100%;
+  color: var(--c-gold-edge);
+}
+/* Placed, not swept (the first board, a restart, the top of a new turn). */
+.gs-steps-still .gs-step {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-step,
+  .gs-ladder-head,
+  .gs-steps,
+  .gs-step-line {
+    transition: none;
+  }
+}

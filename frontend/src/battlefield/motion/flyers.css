@@ -1,0 +1,146 @@
+/* A creature that flies hovers; one that just came in rests. */
+
+/* Owner 2026-11-01 (item 3) -- a creature that flies hovers over the table:
+   lifted, bobbing slowly and tilting a little (5 s); in a crowded row it only
+   bobs, so it never swings into the next card. Tapped, it rests. `translate`
+   and `rotate` compose with the slot's placement.
+   Spec 0108, items 8/9: the bob is its wrapper's (`.bf-flight`, the slot's
+   box), which holds the card, its glow, its tabs and its marks, so they
+   rise and tilt as one piece; the card itself does not bob. */
+.bf-flight {
+  position: absolute;
+  inset: 0;
+}
+/* Spec 0256 (item 18): one hover, crowded or not -- its row filling up only
+   takes the tilt away, slowly, and the bob goes on where it was. */
+@property --fly-tilt {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 1deg;
+}
+.bf-flight.bf-fly {
+  animation: bf-fly var(--t-5000) ease-in-out infinite;
+  transition: --fly-tilt var(--t-600);
+}
+.bf-flight.bf-fly.bf-fly-bob {
+  --fly-tilt: 0deg;
+}
+@keyframes bf-fly {
+  0%,
+  100% {
+    translate: 0 calc(var(--card-h) * -0.045);
+    rotate: calc(var(--fly-tilt) * -1);
+  }
+  50% {
+    translate: 0 calc(var(--card-h) * -0.075);
+    rotate: var(--fly-tilt);
+  }
+}
+/* Its shadow on the table, smaller as it rises. */
+.bf-fly-shadow {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: calc(var(--card-h) * -0.05);
+  height: calc(var(--card-h) * 0.08);
+  border-radius: var(--radius-round);
+  background: var(--c-black);
+  filter: blur(calc(var(--card-h) * 0.035));
+  opacity: var(--o-45);
+  pointer-events: none;
+  animation: bf-fly-shadow var(--t-5000) ease-in-out infinite;
+}
+@keyframes bf-fly-shadow {
+  0%,
+  100% {
+    scale: 0.92 1;
+    opacity: var(--o-45);
+  }
+  50% {
+    scale: 0.78 1;
+    opacity: var(--o-30);
+  }
+}
+/* Came in this turn, can't attack yet: little z's drifting up from the
+   left (the part a crowded row still shows), outlined to read on any
+   picture. Gone on its controller's next turn; never with haste.
+   Spec 0092 (3): the three z's ride one straight path a third of a loop
+   apart (Board.tsx zzDelay), so they never meet: a third of the path
+   (0.057 x the card's height across) is wider than the widest z. The box
+   sits above the state words (CardBadges STATE_BAND, ZZZ_BAND); the
+   letters' size and outline scale with the card. */
+.bf-zz {
+  position: absolute;
+  left: calc(var(--card-h) * 0.045);
+  /* Spec 0178: 0.145 (was 0.15), its foot on the middle strip's top. */
+  top: calc(var(--card-h) * 0.145);
+  width: calc(var(--card-h) * 0.25);
+  height: calc(var(--card-h) * 0.27);
+  pointer-events: none;
+}
+.bf-zz i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  font-family: var(--pa-text);
+  font-variant-numeric: tabular-nums;
+  font-style: normal;
+  font-weight: var(--weight-600);
+  font-size: calc(var(--card-h) * 0.098);
+  line-height: var(--lh-1);
+  color: var(--c-blue-95);
+  -webkit-text-stroke: calc(var(--card-h) * 0.009) var(--c-black);
+  paint-order: stroke fill;
+  text-shadow:
+    calc(var(--card-h) * 0.006) calc(var(--card-h) * 0.006) 0 var(--c-black),
+    calc(var(--card-h) * -0.006) calc(var(--card-h) * 0.006) 0 var(--c-black),
+    calc(var(--card-h) * 0.006) calc(var(--card-h) * -0.006) 0 var(--c-black),
+    calc(var(--card-h) * -0.006) calc(var(--card-h) * -0.006) 0 var(--c-black),
+    0 0 calc(var(--card-h) * 0.03) var(--c-blue-41);
+  /* Linear: the three keep the same distance all the way. */
+  animation: bf-zz var(--t-2800) linear infinite;
+}
+/* The floor: the smallest z is still 0.09 of the card's height (was 0.08). */
+.bf-zz i:nth-child(2) {
+  font-size: calc(var(--card-h) * 0.1);
+}
+.bf-zz i:nth-child(3) {
+  font-size: calc(var(--card-h) * 0.09);
+}
+@keyframes bf-zz {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: calc(var(--card-h) * 0.17) calc(var(--card-h) * -0.16);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Still: a flyer rests lifted, the z's stay put. */
+  .bf-flight.bf-fly,
+  .bf-flight.bf-fly.bf-fly-bob {
+    animation: none;
+    translate: 0 calc(var(--card-h) * -0.06);
+  }
+  .bf-fly-shadow,
+  .bf-zz i {
+    animation: none;
+  }
+  .bf-zz i {
+    opacity: 1;
+  }
+  .bf-zz i:nth-child(2) {
+    translate: calc(var(--card-h) * 0.057) calc(var(--card-h) * -0.053);
+  }
+  .bf-zz i:nth-child(3) {
+    translate: calc(var(--card-h) * 0.113) calc(var(--card-h) * -0.107);
+  }
+}

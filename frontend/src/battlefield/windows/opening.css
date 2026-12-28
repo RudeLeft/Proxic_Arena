@@ -1,0 +1,183 @@
+/* The opening hands. */
+
+/* Phase 9 W-15 (owner 2026-11-03, option A) -- the start of the game: the
+   opening hand laid out across the table, readable, the question above it
+   and its two answers under it. Over the table only, not the column. */
+.gs-opening {
+  position: absolute;
+  top: 0;
+  z-index: calc(var(--layer-prompts) + 1000);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-28);
+  padding: 0 var(--space-24);
+  box-sizing: border-box;
+  background: rgb(var(--c-black-rgb) / 66%);
+  /* The board's overlay lets clicks through to the table; this takes them. */
+  pointer-events: auto;
+}
+.gs-opening-head {
+  text-align: center;
+}
+.gs-opening-title {
+  margin: 0;
+  font-family: var(--pa-card);
+  font-weight: var(--weight-600);
+  font-size: var(--pa-size-2xl);
+  color: var(--c-sand-91);
+}
+.gs-opening-line {
+  margin: var(--space-8) 0 0;
+  color: var(--c-slate-84);
+  font-size: var(--pa-size-lg);
+}
+.gs-opening-hand {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gs-opening-card {
+  position: relative;
+  width: 180px;
+  height: 251px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-12);
+  background: var(--c-slate-12);
+  box-shadow: var(--shadow-opening-card);
+  transition:
+    transform calc(var(--t-180) * var(--pa-pace, 1)) ease,
+    filter calc(var(--t-180) * var(--pa-pace, 1)) ease;
+}
+.gs-opening-still {
+  /* Only to read (keeping, or a card not to put back): not greyed; Tab still
+     reaches it for its name note (spec 0264 item 5c). */
+  opacity: 1;
+  filter: none;
+  cursor: default;
+}
+.gs-opening-card:not(.gs-opening-still) {
+  cursor: pointer;
+}
+.gs-opening-card:not(.gs-opening-still):hover {
+  transform: translateY(-8px);
+}
+.gs-opening-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-12);
+}
+.gs-opening-plain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-12);
+  color: var(--c-grey-92);
+  text-align: left;
+}
+.gs-opening-plain span {
+  color: var(--c-slate-66);
+  font-size: var(--pa-size-md);
+}
+/* Spec 0089 (Q2 A) -- a card's back, laid over it while it travels face
+   down (dealt from the library, swept back, put back). */
+.gs-opening-cardback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-12);
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+}
+.gs-opening-card img.gs-opening-cardback {
+  position: absolute;
+}
+/* A card of the window on its way out, drawn where it stood. */
+.gs-opening-leaving {
+  position: absolute;
+  z-index: var(--inside-low);
+  pointer-events: none;
+  transition: none;
+}
+.gs-opening-dropped {
+  filter: grayscale(0.6) brightness(0.55);
+}
+/* Put back: the card drops and greys; begun in play: a gold edge. */
+.gs-opening-back {
+  transform: translateY(36px) scale(0.94);
+  filter: grayscale(0.6) brightness(0.55);
+}
+.gs-opening-on:not(.gs-opening-back) {
+  box-shadow: var(--shadow-opening-on);
+}
+/* Spec 0265 (Decision 132 Q3 A, Canvas 63) -- the picks wear marks, never words:
+   picked to start on the battlefield, the gold tick gem at the card's top
+   middle; going to the bottom, a small round "to the bottom" mark beside the
+   dropped card, outside its darkening. */
+.gs-opening-card > .bf-gem {
+  --card-h: 210px;
+  top: var(--space-n14);
+}
+.gs-opening-hand > li {
+  position: relative;
+}
+.gs-opening-bottom {
+  position: absolute;
+  right: var(--space-n6);
+  top: 50px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-round);
+  background: var(--c-slate-15);
+  box-shadow: var(--shadow-opening-bottom);
+  pointer-events: none;
+}
+.gs-opening-bottom svg {
+  width: 20px;
+  height: 20px;
+}
+.gs-opening-buttons {
+  position: relative;
+  display: flex;
+  gap: var(--space-14);
+}
+/* Amendment 18 -- Peek sits left of the answers, the answers stay centred. */
+.gs-opening-peek {
+  position: absolute;
+  right: calc(100% + 28px);
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+/* Spec 0262 (Decision 128 S1 A) -- the main (or second) button, larger. */
+.gs-win-btn.gs-opening-button {
+  min-width: 170px;
+  padding: var(--space-14) var(--space-24);
+  font-size: var(--pa-size-lg);
+}
+.gs-opening-button small {
+  display: block;
+  margin-top: var(--space-4);
+  font-family: var(--pa-text);
+  font-weight: var(--weight-600);
+  font-size: var(--pa-size-md);
+  letter-spacing: 0;
+  text-transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-opening-card {
+    transition: none;
+  }
+}

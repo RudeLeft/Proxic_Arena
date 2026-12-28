@@ -1,0 +1,211 @@
+/* Beams, lifted targets, soulbond pairs, copies, and shares of damage. */
+
+/* Spec 0089 (Q2 A) -- your hand is in the opening-hand window (dealt into
+   it, swept back, put back): the table's hand is not drawn until Keep has
+   glided the cards down onto it. */
+.bf-veil-hand [data-zone="viewer:hand"],
+.bf-veil-hand [data-zone="viewer:hand"] ~ * {
+  visibility: hidden;
+}
+/* ...and your own cards' leaving ghosts (the window draws their sweep). */
+.bf-veil-hand .bf-ghost[data-ghost-of^="card:"] {
+  visibility: hidden;
+}
+
+/* Item 7 -- yours: a slow glint running down the beam; theirs: soft motes
+   drifting along it. Only opacity animates in CSS; the travel is the SVG's. */
+.bf-beam-glint-dot {
+  opacity: 0;
+  animation: bf-beam-glint var(--t-2200) ease-in-out infinite;
+}
+@keyframes bf-beam-glint {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.bf-beam-mote {
+  opacity: 0;
+  animation: bf-beam-mote var(--t-3600) linear infinite;
+}
+@keyframes bf-beam-mote {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: var(--o-85);
+  }
+}
+/* Item 9 (combat Q3 C) -- pointing at a stack card: its source and its
+   targets glow gold. Nothing dims. Spec 0254 item 7 (owner 2026-12-20): they
+   glow where they are; they no longer lift (and snap back down as it resolves). */
+.bf-card.bf-lifted {
+  box-shadow:
+    0 0 0 2px var(--c-gold-81b),
+    0 0 calc(var(--card-h) * 0.18) calc(var(--card-h) * 0.04) rgb(var(--c-gold-74-rgb) / 70%);
+  z-index: var(--inside-mid);
+  transition: box-shadow calc(var(--t-180) * var(--pa-pace, 1)) ease-out;
+}
+/* Spec 0253 -- a lit target's arrow stays over its card. */
+.bf-tpointer:has(+ .bf-card.bf-lifted) {
+  z-index: var(--inside-high);
+}
+/* Spec 0189 (Decision 61) -- the source of THEIR stack item lights in their
+   colour, red, as their stack edge (spec 0181); yours stays gold. */
+.bf-card.bf-lifted.bf-lifted-theirs {
+  box-shadow:
+    0 0 0 2px var(--c-theirs),
+    0 0 calc(var(--card-h) * 0.18) calc(var(--card-h) * 0.04) rgb(var(--c-theirs-rgb) / 70%);
+}
+/* Spec 0111 (canvas "1" A) -- pointing at one of a soulbond pair: its
+   partner lights (bf-lifted, above) and both link marks glow. Nothing dims. */
+.bf-mark-pair .bf-tile-glow {
+  transition:
+    stroke-width calc(var(--t-180) * var(--pa-pace, 1)) ease-out,
+    opacity calc(var(--t-180) * var(--pa-pace, 1)) ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bf-mark-pair .bf-tile-glow {
+    transition: none;
+  }
+}
+.bf-card.bf-lifted .bf-mark-pair .bf-tile-glow,
+.bf-card[data-pair-pointed="true"] .bf-mark-pair .bf-tile-glow {
+  /* Spec 0178: white, never gold (gold means "you can choose"); spec 0193:
+     round the tile, as its glow. */
+  stroke: var(--c-white);
+  stroke-width: 16;
+  opacity: var(--o-70);
+}
+/* Item 1 (round 2 Q1 B) -- the X medallion: on the stack card's top-right
+   corner at 0.8 the casting card's size (the canvas: 84 px on a 410 px
+   card, 0.8 on the stack). */
+.bf-xmed {
+  position: absolute;
+  z-index: var(--inside-high);
+  top: calc(var(--card-h) * -0.04);
+  /* right: SpellMarks xmedRight (its XMED_OVER past the card's edge, NOTCH_GAP short of the side column; spec 0266). */
+  width: calc(var(--card-h) * 0.164);
+  height: calc(var(--card-h) * 0.164);
+  box-sizing: border-box;
+  border-radius: var(--radius-round);
+  display: grid;
+  place-items: center;
+  font: var(--weight-600) calc(var(--card-h) * 0.055) / var(--lh-1) var(--pa-text);
+  color: var(--c-gold-6);
+  white-space: nowrap;
+  background: radial-gradient(circle at 40% 35%, var(--c-gold-86), var(--c-gold-64));
+  box-shadow:
+    0 0 0 calc(var(--card-h) * 0.006) var(--c-moss-8b),
+    0 0 0 calc(var(--card-h) * 0.011) var(--c-gold-81),
+    0 0 calc(var(--card-h) * 0.035) rgb(var(--c-gold-rgb) / 66.7%),
+    0 calc(var(--card-h) * 0.008) calc(var(--card-h) * 0.02) rgb(var(--c-black-rgb) / 80%);
+  pointer-events: none;
+}
+/* On the card leaving the middle for the stack: full size (0.205 of its
+   height), popped on as it is held, then flown with it to the stack card's
+   corner (it rides the card's own flight). */
+.gs-cast-xmed {
+  position: absolute;
+  z-index: var(--inside-high);
+  top: -4%;
+  right: -9%;
+  width: 29%;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border-radius: var(--radius-round);
+  display: grid;
+  place-items: center;
+  font: var(--weight-600) var(--pa-size-xl) / var(--lh-1) var(--pa-text);
+  color: var(--c-gold-6);
+  white-space: nowrap;
+  background: radial-gradient(circle at 40% 35%, var(--c-gold-86), var(--c-gold-64));
+  box-shadow: var(--shadow-cast-xmed);
+  pointer-events: none;
+  animation: bf-xmed-pop calc(var(--t-350) * var(--pa-pace, 1)) var(--ease-back-out) both;
+}
+@keyframes bf-xmed-pop {
+  from {
+    scale: 0;
+  }
+}
+/* Item 5 (missed Q2 A) -- the card a spell aims at in a pile, peeking out
+   of its tile, face up, with the still corners; it rises out of the tile. */
+.bf-peek {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+/* Spec 0258 item 6 -- beside the spell: whose graveyard, on the line over the card (WITH_SPELL_LABEL). */
+.bf-peek-whose {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: calc(var(--card-h) * 0.11);
+  line-height: calc(var(--card-h) * 0.16);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--c-gold);
+}
+.bf-peek-card {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--card-h) * 0.045);
+  overflow: hidden;
+  box-shadow: var(--shadow-peek-card);
+}
+/* Item 6 (round 2 Q5 A) and item 8: see game.css (the plate's tabs). */
+@media (prefers-reduced-motion: reduce) {
+  .bf-beam-glint,
+  .bf-beam-motes {
+    display: none;
+  }
+  .bf-card.bf-lifted,
+  .gs-cast-xmed {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* Spec 0103, item 6 (Q7 A) -- "Bigger text" (the gear menu): a counter's
+   number 25% larger (--bf-text-scale, set on .gs-screen.gs-bigger in
+   game.css); the badge keeps its size, so the badges' places (BADGE_H) hold. */
+.gs-bigger .bf-badge-n {
+  font-size: calc(var(--card-h) * 0.098 * var(--bf-text-scale, 1));
+}
+
+/* Spec 0107 -- "Change split" under a blocked trampler (the canvas's
+   Q5b button): the player's own page only, on their move at declare
+   blockers; a click opens the damage window, filled in. */
+.bf-split {
+  position: absolute;
+  /* The board's card layer lets clicks through (.bf-cards): this takes them. */
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+  display: inline-flex;
+  align-items: center;
+  /* Narrow: it stands between its attacker's side tabs. */
+  gap: 0.2em;
+  padding: 0.4em 0.3em;
+  border: var(--border-1) solid var(--c-gold-line);
+  border-radius: var(--radius-999);
+  background: var(--c-moss-8b);
+  color: var(--c-gold-86b);
+  font-family: var(--pa-card);
+  font-weight: var(--weight-600);
+  line-height: var(--lh-1);
+  white-space: nowrap;
+  box-shadow: var(--shadow-split);
+  cursor: pointer;
+}
+.bf-split:hover {
+  background: var(--c-moss-13b);
+  box-shadow: var(--shadow-split-hover);
+}

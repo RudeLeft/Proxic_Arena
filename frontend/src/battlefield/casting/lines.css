@@ -1,0 +1,216 @@
+/* The lines on the table: arrows, beams, and the tethers of blocks. */
+
+/* --- lines and combat effects (PHASE 7 AMENDMENTS 4 and 7; spec 0069) ------ */
+
+.bf-lines {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.bf-line path {
+  stroke-linecap: round;
+  fill: none;
+}
+/* Spec 0063: a line arrives over a moment and one that goes fades out
+ * (bf-line-out); spec 0069: only opacity, transforms and dash offsets move. */
+.bf-line-chip {
+  opacity: 0;
+  animation: bf-line-in calc(var(--t-120) * var(--pa-pace, 1)) ease-out
+    calc(var(--t-160) * var(--pa-pace, 1)) forwards;
+}
+.bf-line-out {
+  animation: bf-line-out calc(var(--t-160) * var(--pa-pace, 1)) ease-in forwards;
+}
+.bf-line-out .bf-fire,
+.bf-line-out .bf-beam,
+.bf-line-out .bf-line-thread,
+.bf-line-out .bf-line-chip {
+  animation: none;
+  opacity: 1;
+  stroke-dashoffset: 0;
+}
+@keyframes bf-line-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes bf-line-in {
+  to {
+    opacity: 1;
+  }
+}
+/* Spec 0066 -- the thread back to an ability's source fades in, faint. */
+.bf-line-thread {
+  opacity: 0;
+  animation: bf-line-thread calc(var(--t-300) * var(--pa-pace, 1)) ease-out forwards;
+}
+.bf-line-thread-aura {
+  opacity: var(--o-25);
+}
+@keyframes bf-line-thread {
+  to {
+    opacity: var(--o-80);
+  }
+}
+.bf-line-out .bf-line-thread {
+  opacity: var(--o-80);
+}
+/* Spec 0254 (Decision 120, Canvas 51 look A · Fire arrow): it fades in from
+   its attacker; a light runs along it toward its head. The pointer's copy
+   (CombatAim.tsx) is drawn at once. */
+.bf-line .bf-fire,
+.bf-beam {
+  animation: bf-arrow-in calc(var(--t-220) * var(--pa-pace, 1)) ease-out both;
+}
+@keyframes bf-arrow-in {
+  from {
+    opacity: 0;
+  }
+}
+.bf-fire path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bf-fire-glow {
+  opacity: var(--o-50);
+}
+.bf-fire-run {
+  animation: bf-fire-run var(--t-900) linear infinite;
+}
+@keyframes bf-fire-run {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* Spec 0069, items 2-5 (T4 · Beam): a glow, a gold body, light flowing
+   along it toward what it points at. */
+.bf-beam-aura {
+  opacity: var(--o-35);
+}
+.bf-beam-flow {
+  stroke-dasharray: 0.015 0.035;
+  animation: bf-beam-flow var(--t-800) linear infinite;
+}
+@keyframes bf-beam-flow {
+  from {
+    stroke-dashoffset: 0.05;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* Spec 0069 (L3 · Ripple and sparks): rings grow outward from the ring
+   round the target and fade; small sparks fly off it. */
+.bf-ripple-ring {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bf-ripple var(--t-1200) ease-out infinite;
+}
+@keyframes bf-ripple {
+  0% {
+    opacity: var(--o-90);
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+.bf-ripple-spark {
+  animation: bf-ripple-spark var(--t-1200) ease-out infinite;
+}
+@keyframes bf-ripple-spark {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 var(--fly);
+  }
+}
+/* Spec 0069, item 5 -- choosing targets: the beam follows the pointer from
+   the card being cast (AimPointer.tsx), over the cards on the table. */
+.bf-pointer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.bf-pointer path {
+  fill: none;
+  stroke-linecap: round;
+}
+.bf-pointer [data-off="true"],
+.bf-combat-aim[data-off="true"] {
+  display: none;
+}
+/* Spec 0069, item 7 -- choosing where an Aura or Equipment goes: no line;
+   the creature pointed at shows the tab the card will sit in. */
+.bf-tab-preview {
+  position: absolute;
+  pointer-events: none;
+  writing-mode: vertical-rl;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35em 0;
+  border: var(--border-1) dashed var(--c-gold-81b);
+  border-left: none;
+  border-radius: 0 0.35em 0.35em 0;
+  background: rgb(var(--c-slate-7-rgb) / 88%);
+  color: var(--c-gold-81b);
+  font-weight: var(--weight-600);
+  line-height: var(--lh-1);
+  white-space: nowrap;
+  overflow: hidden;
+  box-shadow: var(--shadow-tab-preview);
+  animation: bf-arrow-in calc(var(--t-140) * var(--pa-pace, 1)) ease-out both;
+}
+.bf-tab-preview[data-off="true"] {
+  display: none;
+}
+/* Spec 0188 (Decision 56, Canvas 14 A) -- the blue tether that ties each
+   blocked attacker to the blockers in line with it: a short line from each
+   blocker's foot to one small blue shield just above the attacker, its soft
+   blue glow under it. It replaced spec 0186's clasp. It arrives once the
+   cards have glided into line (only opacity moves; spec 0069) and fades when
+   combat ends; pointing at one of the fight brightens it and dims the rest. */
+.bf-block-tether {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity calc(var(--t-160) * var(--pa-pace, 1)) ease-out;
+}
+.bf-block-tether-in {
+  opacity: 0;
+  animation: bf-line-in calc(var(--t-160) * var(--pa-pace, 1)) ease-out
+    calc(var(--move-ms, var(--t-320)) * var(--pa-pace, 1)) forwards;
+}
+.bf-line-out .bf-block-tether-in {
+  animation: none;
+  opacity: 1;
+}
+.bf-block-tether-line,
+.bf-block-tether-glow {
+  fill: none;
+}
+.bf-block-tether-glow {
+  opacity: var(--o-35);
+}
+.bf-block-tether-dim {
+  opacity: var(--o-40);
+}
+.bf-block-tether-hot .bf-block-tether-glow {
+  opacity: var(--o-70);
+}

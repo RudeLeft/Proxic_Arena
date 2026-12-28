@@ -1,0 +1,293 @@
+/* What was shown or done: the report windows. */
+
+/* Spec 0045 -- the cards a player was shown (RevealTray.tsx): a tray along
+   the bottom, or the top while a question's window holds the bottom. Not a
+   .gs-win: it asks nothing, and the scripted games find questions by it. */
+.gs-reveal {
+  position: absolute;
+  z-index: var(--layer-reports);
+  /* Spec 0071 -- above the resting hand: RevealTray sets the bottom from the
+     layout (reportBottom); this is only where nothing has measured yet. */
+  bottom: 12px;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: max-content;
+  padding: var(--space-12) var(--space-16) var(--space-14);
+  font-family: var(--pa-text);
+  pointer-events: auto;
+}
+.gs-reveal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  margin-bottom: var(--space-10);
+}
+.gs-reveal-title {
+  margin: 0;
+  font-family: var(--pa-card);
+  font-size: var(--pa-size-xl);
+  color: var(--c-window-title);
+  font-weight: normal;
+  line-height: var(--lh-1-15);
+}
+/* Phase 9 Amendment 12 -- who did it: their picture, name and card, then the sentence. */
+.gs-reveal-who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+}
+.gs-reveal-face {
+  flex: none;
+  display: inline-flex;
+}
+/* Spec 0057, item 7 -- why a card was revealed (a cost). */
+.gs-reveal-why {
+  margin: var(--space-4) 0 0;
+  font-size: var(--pa-size-md);
+  color: var(--c-grey-82);
+}
+.gs-reveal-said {
+  font-size: var(--pa-size-lg);
+  color: var(--c-sand-91);
+  max-width: 60ch;
+}
+.gs-win-bigcard-back {
+  display: block;
+  border-radius: var(--radius-8);
+  background: url("../../assets/card-back.webp") center / 100% 100% no-repeat;
+  box-shadow: var(--shadow-win-bigcard-back);
+}
+.gs-reveal-cards {
+  display: flex;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+}
+.gs-reveal-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  width: 150px;
+}
+.gs-reveal-card .gs-win-bigcard {
+  width: 150px;
+  height: 209px;
+}
+/* Spec 0075 -- a picture that is not a card (a colour chosen, a coin
+   flipped), on a card-sized plate so it lines up with the cards beside it. */
+.gs-reveal-mark {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 150px;
+  height: 209px;
+  border-radius: var(--radius-8);
+  border: var(--border-1) solid var(--c-moss-30);
+  background: radial-gradient(circle at 50% 42%, var(--c-moss-16) 0%, var(--c-moss-3) 78%);
+}
+.gs-reveal-mark img,
+.gs-reveal-mark svg {
+  width: 104px;
+  height: 104px;
+  filter: var(--drop-reveal-mark-img);
+}
+.gs-reveal-mark-color img {
+  border-radius: var(--radius-round);
+}
+.gs-reveal-mark-color b {
+  font-size: var(--pa-size-xl);
+  color: var(--c-sand-91);
+}
+.gs-reveal-mark-white {
+  box-shadow: var(--shadow-reveal-mark-white);
+}
+.gs-reveal-mark-blue {
+  box-shadow: var(--shadow-reveal-mark-blue);
+}
+.gs-reveal-mark-black {
+  box-shadow: var(--shadow-reveal-mark-black);
+}
+.gs-reveal-mark-red {
+  box-shadow: var(--shadow-reveal-mark-red);
+}
+.gs-reveal-mark-green {
+  box-shadow: var(--shadow-reveal-mark-green);
+}
+.gs-reveal-mark-won {
+  box-shadow: var(--shadow-reveal-mark-won);
+}
+.gs-reveal-name {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--pa-size-md);
+  color: var(--c-slate-81);
+}
+/* Spec 0112 -- a sacrifice window's first line: what the players before you
+   sacrificed, in the report style (medallion, WHO · CARD, the sentence, the
+   pictures), above your own question. */
+.gs-earlier {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  margin-bottom: var(--space-10);
+  padding-bottom: var(--space-10);
+  border-bottom: var(--border-1) solid rgb(var(--c-gold-69-rgb) / 35%);
+}
+.gs-earlier .gs-earlier-said {
+  margin: var(--space-2) 0 0;
+  font-size: var(--pa-size-md);
+}
+.gs-earlier-cards {
+  display: flex;
+  gap: var(--space-8);
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.gs-earlier-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100px;
+}
+.gs-reveal-to {
+  padding: var(--space-2) var(--space-10);
+  border: var(--border-1) solid var(--c-gold-69);
+  border-radius: var(--radius-999);
+  background: rgb(var(--c-slate-4-rgb) / 85%);
+  color: var(--c-gold-88e);
+  font-weight: var(--weight-600);
+  font-size: var(--pa-size-md);
+}
+/* Spec 0088 (Q3 C) -- older reports gathered in the same window: one line
+   each at the top (medallion, WHO · CARD, the sentence; spec 0191 took its small picture),
+   the newest in full below; a click opens one. Amendment 1: at most three
+   rows (older ones drop off), so they never scroll. */
+.gs-report-rows {
+  display: flex;
+  flex-direction: column;
+  margin: var(--space-n2) 0 var(--space-10);
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  border-bottom: var(--border-1) solid var(--c-moss-20b);
+}
+.gs-report-row-open {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-11);
+  width: 100%;
+  height: 48px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-bottom: var(--border-1) solid var(--c-moss-20b);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.gs-report-row:last-child .gs-report-row-open {
+  border-bottom: 0;
+}
+.gs-report-row-open:hover {
+  background: rgb(var(--c-hover-rgb) / 8%);
+}
+.gs-report-row-face {
+  flex: none;
+  display: inline-flex;
+}
+.gs-report-row-words {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+.gs-report-row-words .gs-reveal-by {
+  font-size: var(--pa-size-xs);
+}
+/* Spec 0191 (Decision 63) -- the folded line's sentence in the windows'
+   reading text, 16 px (was the card font, 14 px bold);
+   no small picture at its right. */
+.gs-report-row-said {
+  display: block;
+  margin-top: var(--space-3);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--pa-text);
+  font-weight: var(--weight-400);
+  font-size: var(--pa-size-base);
+  color: var(--c-sand-91);
+} /* No picture: the card's words on a plain card. */
+.gs-win-bigcard-words {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-14);
+  border: var(--border-1) solid var(--c-grey-37);
+  background: linear-gradient(180deg, var(--c-moss-13b), var(--c-moss-8b));
+  color: var(--c-grey-92);
+  font-size: var(--pa-size-md);
+  line-height: var(--lh-1-4);
+}
+.gs-win-bigcard-words b {
+  font-family: var(--pa-card);
+  font-size: var(--pa-size-lg);
+}
+.gs-win-bigcard-words i {
+  font-size: var(--pa-size-md);
+  font-style: normal;
+  color: var(--c-grey-70);
+}
+.gs-win-tile-many {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: var(--inside-low);
+  padding: var(--space-3) var(--space-9);
+  font-size: var(--pa-size-md);
+  font-weight: var(--weight-600);
+}
+/* PHASE_09 group 3 -- the card trays (CardTrays.tsx: W-07..W-10). */
+.gs-win-tile.gs-win-tile-pressed .gs-win-bigcard {
+  outline: var(--border-3) solid var(--c-gold-line);
+  outline-offset: 2px;
+  box-shadow: var(--shadow-win-bigcard-2);
+}
+.gs-win-tile-small {
+  width: 150px;
+}
+.gs-win-tile-small .gs-win-bigcard,
+.gs-win-tile-small .gs-win-bigcard-small {
+  width: 150px;
+  height: 209px;
+  border-radius: var(--radius-8);
+}
+.gs-win-tile-name {
+  overflow: hidden;
+  font-size: var(--pa-size-md);
+  font-weight: var(--weight-600);
+  color: var(--c-grey-92);
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.gs-win-tile-caption {
+  font-size: var(--pa-size-md);
+  color: var(--c-grey-82);
+  text-align: center;
+}
+.gs-win-tile:disabled .gs-win-tile-caption {
+  color: var(--c-orange-78);
+}
