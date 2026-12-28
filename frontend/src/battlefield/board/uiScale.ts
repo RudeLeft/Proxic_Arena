@@ -2,7 +2,7 @@
 // with the screen by its height / 1080, all of it, as one.
 //
 // The root cause of F-D: the board, its cards and the side rail were sized
-// from the window (layout.ts `geometry`, the rail's `--rail-scale`), but
+// from the window (geometry.ts `geometry`, the rail's `--rail-scale`), but
 // every window, word and corner button was sized in CSS pixels and
 // in rem on the page's 16 px root (styles.css `--pa-size-*`, game.css's
 // fixed widths, the report column's rows). On a

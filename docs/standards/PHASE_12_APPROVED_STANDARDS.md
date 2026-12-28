@@ -244,7 +244,7 @@ Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. B
       spell or ability aims at cards in a graveyard, it steps down to its 1.5 size at the top of the space its big card
       takes, and those cards stand beside it at table-card size, each saying whose graveyard ("Your graveyard", "Bob's
       graveyard") on the line above it: two under it, the third left of it; four or more overlap down its left, each name
-      bar showing (`effects.ts` `withSpellBoxes`). Nothing new is covered and no row moves. While a card under the column
+      bar showing (`stackPlaces.ts` `withSpellBoxes`). Nothing new is covered and no row moves. While a card under the column
       may be chosen, they stand in the strip by the plate as before (spec 0256), and so do exile targets.
 20. **Even windows (Decision 116, Canvas 48, spec 0251):** every game window has the same space on its
     left and its right. Its cards, piles, dice, colors and short answers stand in the middle, each

@@ -1,6 +1,6 @@
 // Spec 0186 (Phase 12 Standard 6 step e) -- a card's states as the game sends
 // them (the worker's `states`, States.java), and the parser that keeps them to
-// their shapes. The sigils they become are battlefield/states.ts's.
+// their shapes. The sigils they become are battlefield/sigils/states.ts's.
 
 /** What the game sends (States.java), as the page keeps it. */
 export interface CardStates {

@@ -10,12 +10,12 @@ edge. A tapped card tilts 5° and is never clipped (PHASE 7 AMENDMENT 4 item 6
 superseded).
 **Amended by:** spec 0093 (owner 2026-11-16): lands no longer start at the
 left edge; each land row grows leftward from a fixed spot beside the hand
-(`BATTLEFIELD_LAYOUT_CONTRACT.md` §7d, `layout.ts` `landAnchor`).
+(`BATTLEFIELD_LAYOUT_CONTRACT.md` §7d, `landRow.ts` `landAnchor`).
 *(2026-12-06, a documentation check:)* **Amended by** spec 0150 (owner
 2026-12-04): the other (noncreature) permanents are no longer centred on a
 line of their own; they stand right-aligned at the land row's right end,
 the rest at the middle line's right end, and creature rows fill one at a
-time (`BATTLEFIELD_LAYOUT_CONTRACT.md` §7f, `layout.ts` `planRegionSide`,
+time (`BATTLEFIELD_LAYOUT_CONTRACT.md` §7f, `sides.ts` `planRegionSide`,
 `fillFirst`). Centre-out (§4) is now the creatures' rule.
 
 ---
@@ -258,7 +258,7 @@ rather than teleports.
    chain tethers are unchanged. Lines draw in, glow included, over 300 ms
    and fade out over 160 ms. *Spec 0066 (2026-11-08, A · Soft arc, blocks
    2 · Crossed swords) replaced the ride:* attack, target and block lines
-   are one cubic each (`effects.ts` `arc`, `arcToRing`) that rises off the
+   are one cubic each (`arcs.ts` `arc`, `arcToRing`) that rises off the
    table (both handles lifted up the screen: one bend, no corner; higher
    the further it goes) and comes down onto the top of its target or a
    life circle's rim, with a soft shadow on the felt; a stack card's
@@ -294,7 +294,7 @@ rather than teleports.
    0110 (2026-11-20) the card being cast waits at the stack's next slot
    (`stepAside.ts` `castingStackBox`; BATTLEFIELD_LAYOUT_CONTRACT.md §7e),
    so the beam leaves it there; once paid it settles into its slot with one
-   straight Web Animation (`CastingCard.tsx` `CastingFlight`), and the other
+   straight Web Animation (`CastingFlight.tsx` `CastingFlight`), and the other
    player's back rises, flips and is held at the same place.* *Phase 10 (2026-11-06, Amendment 15 of
    `docs/history/phases/phase-10/PHASE_10_ANIMATION_LOCKED.md`) replaced the swoop and spec 0037's riding
    blocker:* attackers are their side's front line, blockers stand facing
@@ -316,7 +316,7 @@ rather than teleports.
    leaving needs a brief exit hold; both are real work and budgeted.
    The flyer bob (owner 2026-11-01, item 3; calmed by spec 0090: still
    while the tab is hidden, and in step past 12 flyers): the card, its glow, tabs
-   and marks bob as one wrapper (spec 0108; `Board.tsx` `Flight`,
+   and marks bob as one wrapper (spec 0108; `tableCard.tsx` `Flight`,
    `.bf-flight` in `battlefield.css`), its shadow on the table outside it.
 
 8. **Fonts are self-hosted.** Screenshot regression (§7.43) is not

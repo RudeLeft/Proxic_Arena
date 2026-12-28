@@ -1,7 +1,7 @@
 // Spec 0222 (Phase 12 Decision 95 S9, finding F-WIN-23) -- the small pieces
 // every game window draws, written once: a card's small picture, a card large
 // enough to read, what a chosen target is called, and an option's words when
-// it has none. They were copied in QuestionWindows.tsx and TriggerWindows.tsx,
+// it has none. They were copied in the question windows and TriggerWindows.tsx,
 // and copies drift apart.
 
 import type { Snapshot, SnapshotCard, TargetRef } from "../../match/board";

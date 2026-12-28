@@ -310,7 +310,7 @@ past `TAB_FAN` = 4 they fan over each other in 4 tabs' room plus
 `FAN_EXTRA` = 0.045), at the line's scale, so tabs never sit under the
 next card while the line has room; when it doesn't, the squeeze of §3
 applies to the wider pitches as to any. The cards beside a host glide
-over to make room (Phase 10 A-00). `layout.ts` `tabRoom`, `tabAt`;
+over to make room (Phase 10 A-00). `sizes.ts` `tabRoom`, `tabAt`;
 `layout.test.ts` "attachments". Owner's reasons and the measurements
 (97 x 136 cards at 1920x1080, 4 px apart on a busy line; 1-2 attached
 common, 3-4 in Aura and Equipment decks, 5-8 rare) are in
@@ -385,7 +385,7 @@ lines follow (`creature-2`, ...):
   or ends is a Glide, never a jump (P10-R1). A 7-card side in combat (two
   attackers, a creature, an artifact, three lands) stays at full size; on
   the canvas's slider mix a side stays full size past 40 cards at
-  1920×1080. `layout.ts` `planShared`, `sizeSide`; `layout.test.ts`
+  1920×1080. `lines.ts` `planShared`, `sizeSide`; `layout.test.ts`
   "sharing a line before shrinking", and the 12-200 permanent sweep now
   also checks card by card, tilt included, that nothing covers anything.
 - Nothing covers anything: the two front lines meet at the middle with
@@ -456,7 +456,7 @@ The big card of a spell being cast (either seat's, and a spectator's view
 of either) is drawn at the stack's next slot, not the middle of the screen
 (spec 0068, superseded here): `stepAside.ts` `castingStackBox(g, stack)`,
 where `stack` is how many entries are on the stack under it
-(`GameScreen.tsx` `stackUnder`, its own spell left out). Its size is spec
+(`castOnItsWay.ts` `stackUnder`, its own spell left out). Its size is spec
 0068's casting size (2.5 table cards tall, at most half the window); its
 right edge and its middle are those of `effects.ts`
 `stackSpotBoxes(g, stack + 1, STACK_SCALE)`'s front box, so it grows left
@@ -477,7 +477,7 @@ from it.
 
 The owner's decisions "D+F", "Tokens by the lands" and "Normal + Compact
 75%" (`docs/features/0150-battlefield-placement-regions.md`), in
-`layout.ts` `planRegionSide`, `fillFirst`, `regionRank`, `sizeSide`:
+`sides.ts` `planRegionSide`, `fillFirst`, `regionRank`, `sizeSide`:
 
 - **Where the other permanents stand.** Lands first, exactly as with no
   other permanents. Then the others, in `regionRank` order -- tokens, then

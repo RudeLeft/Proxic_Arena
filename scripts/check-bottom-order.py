@@ -17,7 +17,7 @@ whole library and puts all of it back on the bottom in the order she
 picks -- after that, her library IS those cards, and the next card she
 draws is whichever ended highest. She picks the Bolt FIRST.
 
-The window (the order tray, battlefield/CardTrays.tsx) reads the
+The window (the order tray, battlefield/windows/CardTrays.tsx) reads the
 question's `arrange`: {"to": "bottom", "first": "bottom"} says "1 goes to
 the very bottom", anything else "1 ends up nearest the top". The check:
 

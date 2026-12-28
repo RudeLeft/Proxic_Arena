@@ -709,7 +709,7 @@ decision.earlier          spec 0112, on the same question: [{seat, cards
                           the asked seat, in its question; the page's
                           sacrifice window opens with it ("RudeLeft
                           sacrificed Abattoir Ghoul and Makeshift Mauler.",
-                          QuestionWindows EarlierLines; parsed by readDecision.ts
+                          questionParts EarlierLines; parsed by readDecision.ts
                           asEarlier)
 player.commandWords       Phase 9 W-21: one entry per `command` entry, in
                           its order -- {name, says} for an emblem (Forge's

@@ -24,16 +24,18 @@ Paths are under `frontend/src/battlefield/`. `catalog/` stays as it is. A test g
 
 ## 2. The splits
 
-| File | Parts |
+| Part of the screen | Its new files |
 |---|---|
-| `Board.tsx` | the table; one card; the hand; piles; tabs and marks; and each kind of movement: opening hand, drawing, the stack, piles, cards leaving, fights |
-| `GameScreen.tsx` | the screen; clicks on the board; which window opens; the turn bar; the plates; the side column; the close-up; the pile viewer; the menu |
-| `game.css`, `battlefield.css` | the styles, beside the folder they style, in the order they load today |
-| `layout.ts` | sizes; rows; the hand; the stack; the plates |
-| `QuestionWindows.tsx` | one file for each kind of question |
-| `fromSnapshot.ts` | players; cards; the stack; combat |
-| `effects.ts` | lines; hits; shields |
-| `CastingCard.tsx` | the card; its choices; its payment |
+| The table (`Board.tsx`, `layout.ts`, `fromSnapshot.ts`) | `boardData.ts`, `boardTypes.ts`, `cardActs.ts`, `connectGame.ts`, `fanViews.tsx`, `fans.css`, `gameMoments.ts`, `geometry.ts`, `handCard.tsx`, `handCards.ts`, `landRow.ts`, `layoutTypes.ts`, `lines.ts`, `membership.ts`, `pickCard.ts`, `pileNumbers.css`, `pileWords.ts`, `readingOf.ts`, `screen.css`, `sides.ts`, `sizes.ts`, `stack.css`, `stackGroups.ts`, `stackViews.tsx`, `table.css`, `tableCard.tsx`, `tableCards.ts`, `tableItems.tsx`, `tableOverlay.tsx`, `tabs.tsx` |
+| One card | `CardFace.tsx`, `ReadingCard.tsx`, `Shields.tsx`, `cardFace.css`, `closeUp.css`, `counterWords.ts`, `marks.css`, `roomDoors.css`, `tabs.css` |
+| Casting (`CastingCard.tsx`, the lines) | `CastingFlight.tsx`, `PayPips.tsx`, `TablePointer.tsx`, `aims.css`, `castAside.ts`, `castFaces.tsx`, `castOnItsWay.ts`, `castingCard.css`, `castingTimes.ts`, `choosing.css`, `combatWords.ts`, `costPips.tsx`, `lineViews.tsx`, `lines.css`, `options.css`, `seeThrough.ts`, `stackBeam.ts`, `targetPointer.css` |
+| Movement (`Board.tsx`, `effects.ts`): one file for each kind | `GhostCard.tsx`, `arcs.ts`, `boardTimes.ts`, `changes.css`, `drawn.ts`, `effectViews.tsx`, `flyers.css`, `ghosts.tsx`, `hitFrames.ts`, `hits.css`, `idle.ts`, `journeys.css`, `leavingCards.css`, `marksDrawn.tsx`, `playAlive.ts`, `playDamage.ts`, `playDeaths.ts`, `playFans.ts`, `playFights.ts`, `playGoneMarks.ts`, `playHands.ts`, `playLandings.ts`, `playLeaving.ts`, `playLife.ts`, `playMoves.ts`, `playOpening.ts`, `playPiles.ts`, `playResolved.ts`, `playShuffles.ts`, `playSizes.ts`, `playStack.ts`, `playSurvive.ts`, `playTabs.ts`, `playTicks.ts`, `poison.tsx`, `restartSweep.ts`, `shields.css`, `stackPlaces.ts`, `stackRest.ts`, `tableUpdate.ts`, `tokensMade.ts` |
+| Plates, turn bar and column (`GameScreen.tsx`) | `Rail.tsx`, `SeatBlock.tsx`, `TurnBar.tsx`, `gameMenu.css`, `plateEnd.tsx`, `plateIcons.tsx`, `plateMoves.css`, `playerMarks.css`, `quietActs.tsx`, `rail.css`, `seats.ts`, `steadyAct.ts`, `thisTurn.css`, `turnBar.css` |
+| Windows (`GameScreen.tsx`, `QuestionWindows.tsx`) | `ActionPopup.tsx`, `ChoiceWindow.tsx`, `GameMenu.tsx`, `Inspect.tsx`, `LookingWindow.tsx`, `NameWindow.tsx`, `NumberWindow.tsx`, `ResultBanner.tsx`, `Spectating.tsx`, `TableQuestionWindow.tsx`, `ZoneViewer.tsx`, `chat.css`, `dice.css`, `modes.css`, `opening.css`, `openingWindow.tsx`, `pause.css`, `playersWords.ts`, `questionParts.tsx`, `questionWindow.tsx`, `questionWords.ts`, `questions.css`, `replay.css`, `reportColumn.css`, `reports.css`, `restart.css`, `result.css`, `spectating.css`, `stickers.css`, `window.css` |
+| The keyboard ring | `focus.css` |
+
+`game.css` and `battlefield.css` are now lists: each part stands in the folder it styles, in the order it loads.
+`Board.tsx` went from 11,900 lines to about 3,500 and `GameScreen.tsx` from 7,800 to about 3,200.
 
 Smaller files that do several jobs follow the same rule. The movement code comes last.
 

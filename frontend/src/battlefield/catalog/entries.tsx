@@ -641,7 +641,7 @@ const SIGIL_ENTRIES: EntryDef[] = (Object.keys(SIGILS) as SigilId[]).map((id) =>
   id: `sigil-${id}`,
   name: SIGILS[id].name,
   what: SIGILS[id].meaning,
-  file: "battlefield/sigils/SigilTile.tsx, battlefield/SigilParts.tsx",
+  file: "battlefield/sigils/SigilTile.tsx, battlefield/sigils/SigilParts.tsx",
   component: '<Sigil> (card tile), <SigilTile mode="full">',
   example: `markOf("${id}")`,
   same: true,
