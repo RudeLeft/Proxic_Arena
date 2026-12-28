@@ -46,7 +46,7 @@ import {
   TAP_GAP,
   TAP_POKE,
   tapPlace,
-} from "./SigilParts";
+} from "./sigils/SigilParts";
 import { gameText } from "../testing/gameFiles";
 
 const css = gameText("battlefield.css") + gameText("game.css");

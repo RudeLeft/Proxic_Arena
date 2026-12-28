@@ -26,7 +26,7 @@ import {
   placeBadges,
 } from "./CardBadges";
 import { Inspect } from "./GameScreen";
-import { stripPlace } from "./SigilParts";
+import { stripPlace } from "./sigils/SigilParts";
 import { gameText } from "../testing/gameFiles";
 
 const size = { width: 1920, height: 1080 };

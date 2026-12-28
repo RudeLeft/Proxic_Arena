@@ -22,7 +22,7 @@ import { rulesLines } from "./closeUpLines";
 import { COLOUR } from "./look/colours";
 import { POISON_DROP_PATH } from "./look/iconPaths";
 import { COUNT_LOOK, CROWN, INITIATIVE, countKind } from "./playerMarks";
-import { SHIELD, type SigilRim } from "./sigils";
+import { SHIELD, type SigilRim } from "./sigils/sigils";
 
 /**
  * The one order (Decision 115): counts, then titles, then rules. A kind the

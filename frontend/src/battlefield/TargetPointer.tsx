@@ -28,7 +28,7 @@
 // (CardBadges `pointerRoof`). A stack card's pointer stays above (Decision
 // 66 left the pile's case as it is).
 
-import { NAME_BAR_H, sigilH, TAP_POKE } from "./SigilParts";
+import { NAME_BAR_H, sigilH, TAP_POKE } from "./sigils/SigilParts";
 
 /** How far above the card's top edge the arrow's point stands, of its height (canvas: 10 / 128). */
 export const POINTER_GAP = 10 / 128;

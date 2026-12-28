@@ -16,9 +16,9 @@ import {
   ptRows,
   type LinkLine,
 } from "./closeUpLines";
-import { SIGILS } from "./sigils";
-import { SaidWords } from "./SigilParts";
-import { SigilTile } from "./SigilTile";
+import { SIGILS } from "./sigils/sigils";
+import { SaidWords } from "./sigils/SigilParts";
+import { SigilTile } from "./sigils/SigilTile";
 import { Titled } from "./Titled";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {

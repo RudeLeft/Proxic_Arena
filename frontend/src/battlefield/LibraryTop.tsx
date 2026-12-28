@@ -27,7 +27,7 @@ import { besideTile, SHOW_SCALE } from "./graves";
 import { COLOUR, tint } from "./look/colours";
 import { O, T } from "./look/lookValues";
 import { reducedMotion } from "./reducedMotion";
-import { cardNoteAttrs } from "./ControlNote";
+import { cardNoteAttrs } from "./sigils/ControlNote";
 
 /** The rise out of the tile, the hold, the settle (the canvas's 0.3, 0.6, 0.4 s). */
 export const TOP_RISE_MS = paced(T[300]);

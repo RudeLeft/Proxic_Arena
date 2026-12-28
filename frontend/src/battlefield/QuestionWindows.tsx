@@ -35,7 +35,7 @@ import { ManaText, symbolUrl } from "./ManaCost";
 import { payMarks, type PayTone } from "./payPicks";
 import { PaySign, SIGN_COLOUR } from "./PaySign";
 import { PickGem } from "./PickGem";
-import { noteAttrs } from "./ControlNote";
+import { noteAttrs } from "./sigils/ControlNote";
 import { BigCard, Picture, cardNote, cardOf } from "./windowParts";
 import { NO_LABEL, labelOf } from "./noLabel";
 import { targetSaid, targetText, type Named, type Speaker } from "./stackRead";

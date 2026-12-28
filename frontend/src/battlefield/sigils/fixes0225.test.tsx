@@ -26,11 +26,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { countRenders } from "../testing/test-renders";
-import { Board, CardFace, type BoardCard } from "./Board";
+import { countRenders } from "../../testing/test-renders";
+import { Board, CardFace, type BoardCard } from "../Board";
 import type { CardMark } from "./marks";
 import { Sigil } from "./SigilParts";
-import { gameText } from "../testing/gameFiles";
+import { gameText } from "../../testing/gameFiles";
 
 let renders = countRenders();
 /** Renders of [name] since the last clear. */

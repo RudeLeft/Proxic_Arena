@@ -51,7 +51,7 @@ import { ManaText } from "./ManaCost";
 import { screenZoom, unzoomRect } from "./uiScale";
 import { EYE_PATH } from "./look/iconPaths";
 import { CloseMark } from "./CloseMark";
-import { noteAttrs } from "./ControlNote";
+import { noteAttrs } from "./sigils/ControlNote";
 import { Titled } from "./Titled";
 
 // Rule 6 (Amendment 18): holding Space, or holding any window's Peek

@@ -34,7 +34,7 @@ import {
   sigilH,
   stripPlace,
   tapPlace,
-} from "./SigilParts";
+} from "./sigils/SigilParts";
 import { pointerBoxes, pointerFoot, pointerTop } from "./TargetPointer";
 import { screenZoom, uiScaleFor, uiScaleStyle, unzoomRect } from "./uiScale";
 import { gameFiles, gameText } from "../testing/gameFiles";

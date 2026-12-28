@@ -35,7 +35,7 @@ import { snapshot } from "./catalog/madeUp";
 import { castGoneTile, combatTone, libraryWarning } from "./GameScreen";
 import { geometry, SIZE_STEPS, type Box } from "./layout";
 import { anchors, boxAt } from "./motion";
-import { RIM_COLOUR, SIGILS } from "./sigils";
+import { RIM_COLOUR, SIGILS } from "./sigils/sigils";
 import {
   CARD_W,
   GEM_SIZE,
@@ -46,7 +46,7 @@ import {
   sigilH,
   TAP_GAP,
   TAP_POKE,
-} from "./SigilParts";
+} from "./sigils/SigilParts";
 import { gameText } from "../testing/gameFiles";
 
 const BOARD_CSS = withLookTokens(gameText("battlefield.css"));

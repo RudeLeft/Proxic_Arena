@@ -12,7 +12,7 @@ import { paced } from "./motion";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type BoardCard, type StackView } from "./Board";
 import { boardFromSnapshot, type Survive } from "./fromSnapshot";
-import { cardMarks } from "./marks";
+import { cardMarks } from "./sigils/marks";
 import { SHAPE_IN_MS, SHIELD_UP_MS, WARD_MS } from "./survive";
 import { SHIELD_LEAD_MS, UNFOLD_MS, umbraTimes } from "./umbra";
 import { PREVENT_STEP_MS, PREVENT_TICK_AT_MS } from "./CardBadges";

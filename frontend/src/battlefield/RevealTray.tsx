@@ -20,7 +20,7 @@ import { PeekFoot, WindowButton, WindowShell } from "./GameWindow";
 import { DungeonPicture } from "./playerMarks";
 import { PICTURE_XS, type PictureSize } from "../ui/pictureSizes";
 import { COLOUR } from "./look/colours";
-import { noteAttrs } from "./ControlNote";
+import { noteAttrs } from "./sigils/ControlNote";
 import { EASE, SPACE } from "./look/lookValues";
 import { andList, capital, colourLetter } from "../base/words";
 import { reducedMotion } from "./reducedMotion";

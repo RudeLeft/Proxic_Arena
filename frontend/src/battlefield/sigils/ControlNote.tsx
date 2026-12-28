@@ -21,8 +21,8 @@
 //
 // `ci/check-notes.mjs` (AGENTS UI-017) fails a `title` on a game-screen control.
 
-import { overlaps } from "./chatPlace";
-import { capital, countWords } from "../base/words";
+import { overlaps } from "../chatPlace";
+import { capital, countWords } from "../../base/words";
 import {
   useEffect,
   useLayoutEffect,
@@ -32,11 +32,11 @@ import {
   type CSSProperties,
 } from "react";
 import { createPortal } from "react-dom";
-import { ManaText } from "./ManaCost";
-import { NOTCH_DEPTH, NOTCH_END, NOTCH_GAP } from "./pointing";
+import { ManaText } from "../ManaCost";
+import { NOTCH_DEPTH, NOTCH_END, NOTCH_GAP } from "../pointing";
 import { NOTE_GAP, notePlace } from "./SigilParts";
-import { bandOf } from "./tabOrder";
-import { screenZoom, uiScaleFor, UI_BASE_HEIGHT, unzoomRect } from "./uiScale";
+import { bandOf } from "../tabOrder";
+import { screenZoom, uiScaleFor, UI_BASE_HEIGHT, unzoomRect } from "../uiScale";
 
 /** Focus by the Tab key (`:focus-visible`), as the white ring shows it. */
 export function focusByKey(el: HTMLElement): boolean {

@@ -20,10 +20,15 @@
 //     that did it): group 3, violet; perpetual (each change, and its card):
 //     group 5, bone.
 
-import { andList, capital, signed } from "../base/words";
+import { andList, capital, signed } from "../../base/words";
 import { SIGILS, type SigilId } from "./sigils";
 import type { CardMark } from "./marks";
-import type { CardStates, PerpetualChange, StatePeople, StickerFacts } from "../cards/cardStates";
+import type {
+  CardStates,
+  PerpetualChange,
+  StatePeople,
+  StickerFacts,
+} from "../../cards/cardStates";
 export { stateCards } from "./stateCards";
 
 export type { CardStates, PerpetualChange, StatePeople };

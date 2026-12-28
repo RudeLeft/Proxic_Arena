@@ -13,11 +13,11 @@ import { TargetPointer } from "./TargetPointer";
 import type { CSSProperties, ReactNode } from "react";
 import type { Box } from "./layout";
 import { type FanCard, type FanMore, type FanZone } from "./pileFan";
-import { noteAttrs } from "./ControlNote";
+import { noteAttrs } from "./sigils/ControlNote";
 import { paced } from "./motion";
 import { Hourglass } from "../ui/Hourglass";
 import { COLOUR } from "./look/colours";
-import { FanMark, sigilH } from "./SigilParts";
+import { FanMark, sigilH } from "./sigils/SigilParts";
 import { O, T } from "./look/lookValues";
 
 /** The canvas's corner signs: an exile star on blue, a tombstone on grey. */

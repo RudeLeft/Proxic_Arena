@@ -20,13 +20,13 @@
 // F-0193-G  the full tile's rim light reads at 40 px; protection's mana
 //           symbol is drawn outside the emboss, at its own colour.
 
-import { withLookTokens } from "./look/lookTokens";
+import { withLookTokens } from "../look/lookTokens";
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { Snapshot, SnapshotCard } from "../match/board";
-import { CardBadges } from "./CardBadges";
-import { COLOUR } from "./look/colours";
-import { Inspect } from "./GameScreen";
+import type { Snapshot, SnapshotCard } from "../../match/board";
+import { CardBadges } from "../CardBadges";
+import { COLOUR } from "../look/colours";
+import { Inspect } from "../GameScreen";
 import { Sigil } from "./SigilParts";
 import { SHIELD, SigilPicture, SIGILS, type SigilId } from "./sigils";
 import {
@@ -37,7 +37,7 @@ import {
   SigilTile,
   TILE,
 } from "./SigilTile";
-import { gameText } from "../testing/gameFiles";
+import { gameText } from "../../testing/gameFiles";
 
 const css = withLookTokens(gameText("battlefield.css")).replace(/\r\n/g, "\n");
 const gameCss = withLookTokens(gameText("game.css")).replace(/\r\n/g, "\n");

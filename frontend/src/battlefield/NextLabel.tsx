@@ -13,7 +13,7 @@
 
 import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { andList } from "../base/words";
-import { noteAttrs } from "./ControlNote";
+import { noteAttrs } from "./sigils/ControlNote";
 import { targetText, type NextSaid, type TargetSaid } from "./stackRead";
 
 /** One target: its lead plain, its name in its owner's colour. */

@@ -14,7 +14,7 @@
 // always the game's own options, by id (UI-001: nothing worked out here).
 
 import { useState } from "react";
-import { noteAttrs } from "./ControlNote";
+import { noteAttrs } from "./sigils/ControlNote";
 import type { StickerLayout, WindowSticker } from "../match/decision";
 import { Bubble } from "./GameWindow";
 import { CountPicture } from "./playerMarks";

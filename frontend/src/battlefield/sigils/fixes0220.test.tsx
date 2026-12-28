@@ -17,20 +17,20 @@
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
-import type { Snapshot, SnapshotCard } from "../match/board";
-import { reduceMatch, type MatchState } from "../match/state";
-import { endLifeSteps } from "./lifeTicks";
+import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
+import type { Snapshot, SnapshotCard } from "../../match/board";
+import { reduceMatch, type MatchState } from "../../match/state";
+import { endLifeSteps } from "../lifeTicks";
 import { cardMarks, columnSigils, holdsOf, protectionColours } from "./marks";
-import { BigCard } from "./windowParts";
+import { BigCard } from "../windowParts";
 import { Sigil } from "./SigilParts";
 import { SigilTile } from "./SigilTile";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
 }));
-vi.mock("../match/connection", async (original) => ({
-  ...(await original<typeof import("../match/connection")>()),
+vi.mock("../../match/connection", async (original) => ({
+  ...(await original<typeof import("../../match/connection")>()),
   connectMatch: (_url: string, onState: (apply: (previous: MatchState) => MatchState) => void) => {
     socket.onState = onState;
     return {
@@ -43,11 +43,11 @@ vi.mock("../match/connection", async (original) => ({
     };
   },
 }));
-vi.mock("../shell/LobbyConnection", () => ({
+vi.mock("../../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: EMPTY_LOBBY, setLobby: () => {}, send: () => {} }),
 }));
 
-const { GameScreen, Inspect } = await import("./GameScreen");
+const { GameScreen, Inspect } = await import("../GameScreen");
 
 beforeEach(() => {
   endLifeSteps();

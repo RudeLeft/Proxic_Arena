@@ -6,8 +6,8 @@
    "checked": "2026-12-13",
    "tests": [
     "ci/check-colours.mjs",
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/src/battlefield/look/look.test.ts"
    ],
    "standard": "Standard 2 items 4-6",
@@ -36,10 +36,10 @@
    "tests": [
     "frontend/e2e/match-sigil-tiles.spec.ts",
     "frontend/e2e/match-sigils.spec.ts",
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
-    "frontend/src/battlefield/fixes0196.test.tsx",
-    "frontend/src/battlefield/fixes0197.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0196.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0197.test.tsx",
     "frontend/src/battlefield/fixes0216.test.tsx"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -70,11 +70,11 @@
     "frontend/src/battlefield/fixes0090.test.tsx",
     "frontend/src/battlefield/fixes0125.test.tsx",
     "frontend/src/battlefield/fixes0175screen.test.tsx",
-    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
     "frontend/src/battlefield/fixes0182.test.tsx",
     "frontend/src/battlefield/fixes0211.test.tsx",
     "frontend/src/battlefield/fixes0216.test.tsx",
-    "frontend/src/battlefield/fixes0220.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0220.test.tsx",
     "frontend/src/battlefield/look/look.test.ts"
    ],
    "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
@@ -91,7 +91,7 @@
     "frontend/e2e/match-states.spec.ts",
     "frontend/src/battlefield/fixes0069.test.tsx",
     "frontend/src/battlefield/fixes0181.test.tsx",
-    "frontend/src/battlefield/fixes0186.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0186.test.tsx",
     "frontend/src/battlefield/fixes0190.test.tsx",
     "frontend/src/battlefield/look/layers.test.tsx",
     "frontend/src/battlefield/layout.test.ts"
@@ -118,17 +118,17 @@
     "frontend/src/battlefield/fixes0057.test.tsx",
     "frontend/src/battlefield/fixes0058.test.tsx",
     "frontend/src/battlefield/fixes0176screen.test.tsx",
-    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
     "frontend/src/battlefield/plate0250.test.tsx",
     "frontend/src/battlefield/fixes0187.test.tsx",
     "frontend/src/battlefield/fixes0189screen.test.tsx",
     "frontend/src/battlefield/fixes0191.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
-    "frontend/src/battlefield/fixes0213.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0213.test.tsx",
     "frontend/src/battlefield/fixes0218.test.tsx",
-    "frontend/src/battlefield/fixes0220.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0220.test.tsx",
     "frontend/src/battlefield/fixes0222screen.test.tsx",
-    "frontend/src/battlefield/fixes0234.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0234.test.tsx",
     "frontend/src/battlefield/look/layers.test.tsx",
     "frontend/src/battlefield/pointing.test.ts",
     "frontend/src/battlefield/sideboard0215.test.tsx",
@@ -175,9 +175,9 @@
     "frontend/src/battlefield/fixes0175screen.test.tsx",
     "frontend/src/battlefield/plate0250.test.tsx",
     "frontend/src/battlefield/fixes0189screen.test.tsx",
-    "frontend/src/battlefield/fixes0213.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0213.test.tsx",
     "frontend/src/battlefield/fixes0216.test.tsx",
-    "frontend/src/battlefield/fixes0220.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0220.test.tsx",
     "frontend/src/battlefield/fixes0222.test.tsx",
     "frontend/src/battlefield/look/look.test.ts",
     "frontend/src/battlefield/sideboard0215.test.tsx"
@@ -202,7 +202,7 @@
     "frontend/src/battlefield/fixes0176screen.test.tsx",
     "frontend/src/battlefield/fixes0189screen.test.tsx",
     "frontend/src/battlefield/fixes0216.test.tsx",
-    "frontend/src/battlefield/fixes0234.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0234.test.tsx",
     "frontend/src/battlefield/look/layers.test.tsx",
     "frontend/src/battlefield/look/look.test.ts"
    ],
@@ -324,7 +324,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
     "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
@@ -338,7 +338,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
     "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
@@ -352,7 +352,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
@@ -1054,10 +1054,10 @@
    "meets": "yes",
    "checked": "2026-12-17",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts",
-    "frontend/src/battlefield/fixes0220.test.tsx"
+    "frontend/src/battlefield/sigils/fixes0220.test.tsx"
    ],
    "standard": "Standard 6 items 2-4, 8",
    "decisions": "Decisions 49-51, 65, 69",
@@ -1069,8 +1069,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1083,10 +1083,10 @@
    "meets": "yes",
    "checked": "2026-12-17",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts",
-    "frontend/src/battlefield/fixes0220.test.tsx"
+    "frontend/src/battlefield/sigils/fixes0220.test.tsx"
    ],
    "standard": "Standard 6 items 2-4, 8",
    "decisions": "Decisions 49-51, 65, 69",
@@ -1098,8 +1098,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1112,8 +1112,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1126,8 +1126,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1140,8 +1140,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1154,10 +1154,10 @@
    "meets": "yes",
    "checked": "2026-12-17",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts",
-    "frontend/src/battlefield/fixes0220.test.tsx"
+    "frontend/src/battlefield/sigils/fixes0220.test.tsx"
    ],
    "standard": "Standard 6 items 2-4, 8",
    "decisions": "Decisions 49-51, 65, 69",
@@ -1169,8 +1169,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1183,8 +1183,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1197,8 +1197,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1211,8 +1211,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1225,8 +1225,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1239,8 +1239,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1253,8 +1253,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1267,8 +1267,8 @@
    "meets": "yes",
    "checked": "2026-12-16",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0213.test.tsx"
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0213.test.tsx"
    ],
    "standard": "Standard 6 items 2-4, 8",
    "decisions": "Decision 87",
@@ -1280,8 +1280,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1294,8 +1294,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1308,8 +1308,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1322,8 +1322,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1336,8 +1336,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1350,8 +1350,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1364,8 +1364,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1378,8 +1378,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1392,8 +1392,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1406,8 +1406,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1420,8 +1420,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1434,8 +1434,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1448,8 +1448,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1462,8 +1462,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1476,8 +1476,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1490,8 +1490,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1504,8 +1504,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1518,8 +1518,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1532,8 +1532,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1546,8 +1546,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1560,8 +1560,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1574,8 +1574,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1588,8 +1588,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1602,8 +1602,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1616,8 +1616,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1630,8 +1630,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1644,8 +1644,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1658,8 +1658,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1672,8 +1672,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1686,8 +1686,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1700,8 +1700,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1714,8 +1714,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1728,8 +1728,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1742,8 +1742,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1756,8 +1756,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1770,8 +1770,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1784,8 +1784,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1798,8 +1798,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1812,8 +1812,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1826,8 +1826,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1840,8 +1840,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1854,10 +1854,10 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts",
-    "frontend/src/battlefield/fixes0196.test.tsx"
+    "frontend/src/battlefield/sigils/fixes0196.test.tsx"
    ],
    "standard": "Standard 6 items 2-4, 8",
    "decisions": "Decisions 49-51, 65, 69",
@@ -1869,8 +1869,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1883,8 +1883,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1897,8 +1897,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1911,8 +1911,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -1925,10 +1925,10 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts",
-    "frontend/src/battlefield/fixes0197.test.tsx"
+    "frontend/src/battlefield/sigils/fixes0197.test.tsx"
    ],
    "standard": "Standard 6 items 2-4, 8",
    "decisions": "Decision 69",
@@ -1940,10 +1940,10 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts",
-    "frontend/src/battlefield/fixes0197.test.tsx"
+    "frontend/src/battlefield/sigils/fixes0197.test.tsx"
    ],
    "standard": "Standard 6 items 2-4, 8",
    "decisions": "Decision 69",
@@ -1955,10 +1955,10 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts",
-    "frontend/src/battlefield/fixes0197.test.tsx"
+    "frontend/src/battlefield/sigils/fixes0197.test.tsx"
    ],
    "standard": "Standard 6 items 2-4, 8",
    "decisions": "Decision 69",
@@ -1970,10 +1970,10 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts",
-    "frontend/src/battlefield/fixes0197.test.tsx"
+    "frontend/src/battlefield/sigils/fixes0197.test.tsx"
    ],
    "standard": "Standard 6 items 2-4, 8",
    "decisions": "Decision 69",
@@ -1985,8 +1985,8 @@
    "meets": "yes",
    "checked": "2026-12-16",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0213.test.tsx"
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0213.test.tsx"
    ],
    "standard": "Standard 6 items 2-4, 8",
    "decisions": "Decision 87",
@@ -1998,7 +1998,7 @@
    "meets": "yes",
    "checked": "2026-12-16",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
     "frontend/src/battlefield/fixes0218.test.tsx"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -2011,8 +2011,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -2025,8 +2025,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -2039,8 +2039,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -2053,8 +2053,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -2067,8 +2067,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -2081,8 +2081,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigil-tiles.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -2095,8 +2095,8 @@
    "meets": "yes",
    "checked": "2026-12-16",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/src/battlefield/fixes0216.test.tsx",
     "ci/check-sigils.mjs"
    ],
@@ -2110,8 +2110,8 @@
    "meets": "yes",
    "checked": "2026-12-17",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/src/battlefield/fixes0227.test.tsx",
     "ci/check-sigils.mjs"
    ],
@@ -2125,8 +2125,8 @@
    "meets": "yes",
    "checked": "2026-12-17",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/src/battlefield/fixes0227.test.tsx",
     "ci/check-sigils.mjs"
    ],
@@ -2140,8 +2140,8 @@
    "meets": "yes",
    "checked": "2026-12-17",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/src/battlefield/fixes0227.test.tsx",
     "ci/check-sigils.mjs"
    ],
@@ -2155,7 +2155,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
     "frontend/e2e/match-sigils.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -2168,7 +2168,7 @@
    "meets": "yes",
    "checked": "2026-12-15",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
     "frontend/e2e/match-sigils.spec.ts",
     "frontend/src/battlefield/fixes0211.test.tsx"
    ],
@@ -2207,7 +2207,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx"
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx"
    ],
    "standard": "Standard 6 items 2-4, 8",
    "decisions": "Decisions 49-51, 65, 69",
@@ -2219,8 +2219,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigils.spec.ts"
    ],
    "standard": "Standard 6 items 2-4, 8",
@@ -2234,7 +2234,7 @@
    "checked": "2026-12-13",
    "tests": [
     "frontend/src/battlefield/fixes0076.test.tsx",
-    "frontend/src/battlefield/fixes0178.test.tsx"
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx"
    ],
    "standard": "Standard 6 item 5",
    "decisions": "Decisions 36, 38, 50",
@@ -2380,7 +2380,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
     "frontend/e2e/match-states.spec.ts"
    ],
    "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
@@ -2418,7 +2418,7 @@
    "meets": "yes",
    "checked": "2026-12-17",
    "tests": [
-    "frontend/src/battlefield/fixes0220.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0220.test.tsx",
     "frontend/e2e/match-card-words.spec.ts"
    ],
    "standard": "Standard 6 items 1-2",
@@ -2431,7 +2431,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx"
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx"
    ],
    "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
    "decisions": "Decisions 36, 38, 50",
@@ -2443,7 +2443,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
     "frontend/e2e/match-sigils.spec.ts"
    ],
    "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
@@ -2486,7 +2486,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0186.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0186.test.tsx",
     "frontend/src/battlefield/layout.test.ts",
     "frontend/e2e/match-states.spec.ts"
    ],
@@ -2827,10 +2827,10 @@
    "checked": "2026-12-17",
    "tests": [
     "frontend/src/battlefield/fixes0187.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-closeup.spec.ts",
-    "frontend/src/battlefield/fixes0213.test.tsx",
-    "frontend/src/battlefield/fixes0220.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0213.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0220.test.tsx",
     "frontend/src/battlefield/fixes0231.test.tsx"
    ],
    "standard": "Standard 6",
@@ -2857,8 +2857,8 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0178.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0193.test.tsx",
     "frontend/e2e/match-sigils.spec.ts"
    ],
    "standard": "Standard 6 item 3",
@@ -2871,7 +2871,7 @@
    "meets": "yes",
    "checked": "2026-12-18",
    "tests": [
-    "frontend/src/battlefield/fixes0234.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0234.test.tsx",
     "ci/check-notes.mjs"
    ],
    "standard": "Standard 2 items 1-2; Standard 6 item 4",
@@ -3193,7 +3193,7 @@
    "meets": "yes",
    "checked": "2026-12-16",
    "tests": [
-    "frontend/src/battlefield/fixes0213.test.tsx"
+    "frontend/src/battlefield/sigils/fixes0213.test.tsx"
    ],
    "standard": "Standard 6",
    "decisions": "Decision 87",
@@ -3450,7 +3450,7 @@
    "meets": "yes",
    "checked": "2026-12-18",
    "tests": [
-    "frontend/src/battlefield/fixes0234.test.tsx"
+    "frontend/src/battlefield/sigils/fixes0234.test.tsx"
    ],
    "standard": "Standard 2 item 3",
    "decisions": "Decisions 101, 102",
@@ -3462,7 +3462,7 @@
    "meets": "yes",
    "checked": "2026-12-18",
    "tests": [
-    "frontend/src/battlefield/fixes0234.test.tsx",
+    "frontend/src/battlefield/sigils/fixes0234.test.tsx",
     "frontend/src/testing/oneStyle0132.test.ts"
    ],
    "standard": "Standard 2 items 3-4",

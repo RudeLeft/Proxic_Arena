@@ -42,7 +42,7 @@ import {
   type Rect,
 } from "./chatPlace";
 import { CloseMark } from "./CloseMark";
-import { ControlNotes, noteAttrs } from "./ControlNote";
+import { ControlNotes, noteAttrs } from "./sigils/ControlNote";
 import { WindowButton } from "./GameWindow";
 import { screenZoom } from "./uiScale";
 import { countWords } from "../base/words";

@@ -22,23 +22,23 @@
 //           (never the tap mark's corner, spec 0211).
 // (Speed, more lands and no maximum hand size on a plate: plate0250.test.tsx.)
 
-import { withLookTokens } from "./look/lookTokens";
+import { withLookTokens } from "../look/lookTokens";
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { asStates } from "../cards/cardStates";
-import type { Snapshot } from "../match/board";
-import { asPlayerStates, asSkipped } from "../match/readBoard";
-import { EMPTY_MATCH, reduceMatch } from "../match/state";
-import { Board } from "./Board";
-import { NoLobby } from "./catalog/stage";
-import { changedLines } from "./closeUpLines";
-import { tableCards } from "./fromSnapshot";
-import { Inspect, Rail, skippedRows } from "./GameScreen";
+import { asStates } from "../../cards/cardStates";
+import type { Snapshot } from "../../match/board";
+import { asPlayerStates, asSkipped } from "../../match/readBoard";
+import { EMPTY_MATCH, reduceMatch } from "../../match/state";
+import { Board } from "../Board";
+import { NoLobby } from "../catalog/stage";
+import { changedLines } from "../closeUpLines";
+import { tableCards } from "../fromSnapshot";
+import { Inspect, Rail, skippedRows } from "../GameScreen";
 import { columnSigils } from "./marks";
 import { EMBLEMS } from "./sigilEmblems";
 import { SIGIL_ORDER, SIGILS } from "./sigils";
 import { mustBlockWords, perpetualWords, stateMarks, type StatePeople } from "./states";
-import { gameText } from "../testing/gameFiles";
+import { gameText } from "../../testing/gameFiles";
 
 const size = { width: 1920, height: 1080 };
 beforeEach(() => {

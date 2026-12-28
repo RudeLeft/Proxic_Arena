@@ -21,7 +21,7 @@ import {
   MARK_H,
   placeBadges,
 } from "./CardBadges";
-import { cardMarks, protectionColours, wardNumber } from "./marks";
+import { cardMarks, protectionColours, wardNumber } from "./sigils/marks";
 import {
   COMBAT_POP_MS,
   FREED_WAIT_MS,

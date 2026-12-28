@@ -7,7 +7,7 @@
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { HiddenZoneTray } from "./CardTrays";
-import { messageWords } from "./ControlNote";
+import { messageWords } from "./sigils/ControlNote";
 import { ChoiceWindow } from "./QuestionWindows";
 import { common, decision, option, snapCard, snapshot } from "./catalog/madeUp";
 import { geometry } from "./layout";

@@ -14,7 +14,7 @@ import type { PlayerState } from "../match/board";
 import { asPlayerStates } from "../match/readBoard";
 import { reduceMatch, type MatchState } from "../match/state";
 import { endLifeSteps } from "./lifeTicks";
-import { plateNotePlace } from "./ControlNote";
+import { plateNotePlace } from "./sigils/ControlNote";
 import {
   FOUR_PILES,
   INNER_LEFT,
@@ -41,7 +41,7 @@ import { PlateFace } from "./PlateFace";
 import { ROW_MS } from "./PlateRows";
 import { symbolUrl } from "./ManaCost";
 import { TestPlate, plainPlayer } from "./testPlate";
-import { RIM_COLOUR } from "./sigils";
+import { RIM_COLOUR } from "./sigils/sigils";
 import { COLOUR } from "./look/colours";
 import { withLookTokens } from "./look/lookTokens";
 import { gameText } from "../testing/gameFiles";

@@ -47,7 +47,13 @@ import { ownVoice, type OwnVoiceMode } from "../lobby/voice";
 import { FitName, useFit } from "../ui/FitName";
 import { TargetPointer } from "./TargetPointer";
 import { extraWords } from "./SpellMarks";
-import { ControlNotes, MessageNote, cardNoteAttrs, countNote, noteAttrs } from "./ControlNote";
+import {
+  ControlNotes,
+  MessageNote,
+  cardNoteAttrs,
+  countNote,
+  noteAttrs,
+} from "./sigils/ControlNote";
 import {
   andList,
   capital,

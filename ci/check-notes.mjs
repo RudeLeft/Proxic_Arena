@@ -1,7 +1,7 @@
 // Spec 0234 (Phase 12 Decision 101 S2 A; AGENTS UI-017) -- one hover note.
 //
 // On the game screen a control that explains itself when pointed at does it
-// with the game's own note (frontend/src/battlefield/ControlNote.tsx: the
+// with the game's own note (frontend/src/battlefield/sigils/ControlNote.tsx: the
 // `data-hover-note` / `data-hover-note-line` attributes, drawn by ONE `ControlNotes` per
 // screen in the sigils' note window), never with the browser's small grey
 // `title` tooltip -- drawn by the operating system, in its own font, outside

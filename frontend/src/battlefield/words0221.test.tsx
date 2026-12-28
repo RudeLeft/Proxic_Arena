@@ -19,7 +19,7 @@ import type { Box, Geometry } from "./layout";
 import { NO_LABEL, forgetLogged, labelOf } from "./noLabel";
 import { ConfirmWindow } from "./TriggerWindows";
 import { HiddenZoneTray } from "./CardTrays";
-import { cardMarks } from "./marks";
+import { cardMarks } from "./sigils/marks";
 import type { SnapshotCard } from "../match/board";
 
 const geometry = {

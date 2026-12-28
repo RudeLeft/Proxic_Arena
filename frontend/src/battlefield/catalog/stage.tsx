@@ -19,8 +19,8 @@ import {
 } from "react";
 import { Board, type BoardProps } from "../Board";
 import { geometry, type Geometry } from "../layout";
-import { sigilH } from "../SigilParts";
-import { ControlNotes } from "../ControlNote";
+import { sigilH } from "../sigils/SigilParts";
+import { ControlNotes } from "../sigils/ControlNote";
 import { LobbyConnectionContext } from "../../shell/LobbyConnection";
 import { EMPTY_LOBBY } from "../../lobby/state";
 import { uiScaleFor, uiScaleStyle } from "../uiScale";

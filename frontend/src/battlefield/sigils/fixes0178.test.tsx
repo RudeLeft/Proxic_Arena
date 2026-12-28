@@ -24,7 +24,7 @@
 
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Board, type BoardCard } from "./Board";
+import { Board, type BoardCard } from "../Board";
 import {
   BADGE_H,
   BADGE_ROOF,
@@ -33,9 +33,9 @@ import {
   fitColumn,
   FOLD_RANK,
   MARK_H,
-} from "./CardBadges";
+} from "../CardBadges";
 import { cardMarks, columnSigils, keywordSigil, middleSigils, stripSigils } from "./marks";
-import { PickGem } from "./PickGem";
+import { PickGem } from "../PickGem";
 import {
   CARD_W,
   COLUMN_LEFT,
@@ -56,8 +56,8 @@ import {
   SUMMARY_KEYWORDS,
   type SigilId,
 } from "./sigils";
-import { COLOUR } from "./look/colours";
-import { gameText } from "../testing/gameFiles";
+import { COLOUR } from "../look/colours";
+import { gameText } from "../../testing/gameFiles";
 
 const size = { width: 1920, height: 1080 };
 beforeEach(() => {

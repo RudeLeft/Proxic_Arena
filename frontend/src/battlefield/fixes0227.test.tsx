@@ -20,8 +20,8 @@ import type { Box, Geometry } from "./layout";
 import type { FanCard } from "./pileFan";
 import { CardFace } from "./Board";
 import { CUT_MARK, RulesWords, cutLines } from "./RulesWords";
-import { SeenMark, sigilH } from "./SigilParts";
-import { SIGILS } from "./sigils";
+import { SeenMark, sigilH } from "./sigils/SigilParts";
+import { SIGILS } from "./sigils/sigils";
 import { gameText } from "../testing/gameFiles";
 
 // --- F-0227-A: the pile fan's marks on the mark tile (S4 A) ---------------------------------

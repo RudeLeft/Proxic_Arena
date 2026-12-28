@@ -13,7 +13,7 @@
 
 import { sameProps } from "./sameProps";
 import { memo, useLayoutEffect, useRef } from "react";
-import { noteAttrs } from "./ControlNote";
+import { noteAttrs } from "./sigils/ControlNote";
 import {
   BADGE_LEAD_MS,
   FLOAT_MS,

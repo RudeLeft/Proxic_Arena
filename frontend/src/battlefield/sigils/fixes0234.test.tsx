@@ -19,16 +19,16 @@ import { act, fireEvent, render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { ControlNotes, countNote, noteAttrs } from "./ControlNote";
-import DevCatalogPage from "./catalog/DevCatalogPage";
-import { PeekButton } from "./GameWindow";
-import { pileNote } from "./GameScreen";
-import { ChatPanel } from "../lobby/LobbyChat";
-import { EMPTY_LOBBY } from "../lobby/state";
-import { FitName } from "../ui/FitName";
-import { BeltMark } from "../hall/BeltMark";
-import { appCss } from "../testing/test-css";
-import { Avatar } from "../ui/avatars";
-import { gameText } from "../testing/gameFiles";
+import DevCatalogPage from "../catalog/DevCatalogPage";
+import { PeekButton } from "../GameWindow";
+import { pileNote } from "../GameScreen";
+import { ChatPanel } from "../../lobby/LobbyChat";
+import { EMPTY_LOBBY } from "../../lobby/state";
+import { FitName } from "../../ui/FitName";
+import { BeltMark } from "../../hall/BeltMark";
+import { appCss } from "../../testing/test-css";
+import { Avatar } from "../../ui/avatars";
+import { gameText } from "../../testing/gameFiles";
 
 const read = (path: string) =>
   readFileSync(join(process.cwd(), "src", path), "utf8").replace(/\r\n/g, "\n");

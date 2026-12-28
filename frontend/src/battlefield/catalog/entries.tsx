@@ -20,8 +20,8 @@ import {
   SPACE_ORDER,
   type LayerName,
 } from "../look/layers";
-import { SIGILS, type SigilId } from "../sigils";
-import { SigilTile } from "../SigilTile";
+import { SIGILS, type SigilId } from "../sigils/sigils";
+import { SigilTile } from "../sigils/SigilTile";
 import {
   HasteSigil,
   HASTE_MARK,
@@ -31,8 +31,8 @@ import {
   noteOf,
   sigilClass,
   sigilH,
-} from "../SigilParts";
-import type { CardMark } from "../marks";
+} from "../sigils/SigilParts";
+import type { CardMark } from "../sigils/marks";
 import { GemTone, PickGem } from "../PickGem";
 import { PaySign } from "../PaySign";
 import { PAY_TONES } from "../payPicks";
@@ -88,7 +88,7 @@ import {
   pileNote,
 } from "../GameScreen";
 import { AwayWindow } from "../AwayWindow";
-import { ControlNote, noteAttrs } from "../ControlNote";
+import { ControlNote, noteAttrs } from "../sigils/ControlNote";
 import { popOutHolder } from "../PopOut";
 import { ChatPanel } from "../../lobby/LobbyChat";
 import { EMPTY_LOBBY } from "../../lobby/state";
@@ -645,7 +645,7 @@ const SIGIL_ENTRIES: EntryDef[] = (Object.keys(SIGILS) as SigilId[]).map((id) =>
   id: `sigil-${id}`,
   name: SIGILS[id].name,
   what: SIGILS[id].meaning,
-  file: "battlefield/SigilTile.tsx, battlefield/SigilParts.tsx",
+  file: "battlefield/sigils/SigilTile.tsx, battlefield/SigilParts.tsx",
   component: '<Sigil> (card tile), <SigilTile mode="full">',
   example: `markOf("${id}")`,
   same: true,
@@ -713,7 +713,7 @@ const SIGILS_FAMILY: EntryDef[] = [
     id: "sigil-state-strip",
     name: "The state strip",
     what: "Attacking or blocking across the middle of the card (tapped is the tap mark on the top-left corner since spec 0211).",
-    file: "battlefield/SigilParts.tsx",
+    file: "battlefield/sigils/SigilParts.tsx",
     component: "<StateStrip>",
     example: "attacking",
     same: true,
@@ -729,7 +729,7 @@ const SIGILS_FAMILY: EntryDef[] = [
     id: "sigil-tap-mark",
     name: "The tap mark",
     what: "Spec 0211 (Decision 85): every tapped card, however it was tapped, wears the grey tapped sigil on its top-left corner; the name starts after it.",
-    file: "battlefield/SigilParts.tsx",
+    file: "battlefield/sigils/SigilParts.tsx",
     component: "<TapMark> (through Board)",
     example: "a tapped creature",
     draw: () => oneCard({ tapped: true }),
@@ -738,7 +738,7 @@ const SIGILS_FAMILY: EntryDef[] = [
     id: "sigil-tap-mark-gem",
     name: "The tap mark beside a gem",
     what: "A tapped card that is also picked: the gem keeps the corner and the tap mark stands just right of it, never on top.",
-    file: "battlefield/SigilParts.tsx",
+    file: "battlefield/sigils/SigilParts.tsx",
     component: "<TapMark gem> (through Board gems)",
     example: "a tapped creature chosen first as a target",
     draw: () =>
@@ -751,7 +751,7 @@ const SIGILS_FAMILY: EntryDef[] = [
     id: "sigil-haste-now",
     name: "Haste, on the turn it matters",
     what: "Where the zZz would be: the bone-rimmed bolt.",
-    file: "battlefield/SigilParts.tsx",
+    file: "battlefield/sigils/SigilParts.tsx",
     component: "<HasteSigil>",
     example: "HASTE_MARK",
     same: true,
@@ -767,7 +767,7 @@ const SIGILS_FAMILY: EntryDef[] = [
     id: "sigil-note",
     name: "The sigil note",
     what: "Pointing at a sigil: its full tile, name and one line.",
-    file: "battlefield/SigilParts.tsx",
+    file: "battlefield/sigils/SigilParts.tsx",
     component: "<SigilNote>",
     example: "haste",
     same: true,
@@ -841,7 +841,7 @@ const MARKS: EntryDef[] = [
     id: "marks-given",
     name: 'Given, not printed: the "+" corner',
     what: 'An ability another card gave: its sigil wears a "+".',
-    file: "battlefield/marks.tsx, battlefield/SigilParts.tsx",
+    file: "battlefield/sigils/marks.tsx, battlefield/SigilParts.tsx",
     component: "<Sigil> (given)",
     example: "flying given by an Aura",
     same: true,
@@ -917,7 +917,7 @@ const MARKS: EntryDef[] = [
     id: "marks-seen-sign",
     name: 'The "seen" eye',
     what: "A hand card the other player has seen: the eye on the cut-corner mark tile, a bone rim, no ring (spec 0216); its top bar starts after it.",
-    file: "battlefield/SigilParts.tsx",
+    file: "battlefield/sigils/SigilParts.tsx",
     component: "<SeenMark> (through Board hand)",
     example: "the middle card of three, seen",
     draw: () => (
@@ -2441,7 +2441,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-sigil-note",
     name: "The sigil note",
     what: "Pointing at a card's sigil: the full tile, its name and one line.",
-    file: "battlefield/SigilParts.tsx",
+    file: "battlefield/sigils/SigilParts.tsx",
     component: "<SigilNote>",
     example: "trample",
     same: true,
@@ -2451,7 +2451,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-control-note",
     name: "The hover note on a control",
     what: "Pointing at a control (or Tab to it): the game's note with a title and a line, never the browser's grey box (Decision 101).",
-    file: "battlefield/ControlNote.tsx",
+    file: "battlefield/sigils/ControlNote.tsx",
     component: "<ControlNotes>, <ControlNote>, noteAttrs",
     example: "the graveyard tile, 3 cards",
     same: true,

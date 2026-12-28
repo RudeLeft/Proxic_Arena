@@ -9,7 +9,7 @@ import { SharpCard, closeUpOf } from "../cards/closeUp";
 import { CardFace, figure, lookOf } from "./Board";
 import { ManaText } from "./ManaCost";
 import { RulesWords } from "./RulesWords";
-import { cardNoteAttrs, noteAttrs, type NoteAttrs } from "./ControlNote";
+import { cardNoteAttrs, noteAttrs, type NoteAttrs } from "./sigils/ControlNote";
 
 /**
  * Spec 0113 (W1-298) -- an option with no words of its own: "This choice",

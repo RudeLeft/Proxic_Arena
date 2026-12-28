@@ -869,7 +869,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   bar starting after it; a pile-fan card's foretold, plotted or
   usable-from-there mark the same mark tile (bone rim, the seen eye's
   size, never spec 0087's gold-rimmed square; Decision 98 S4 A). **No words across a card**; picks are gold gems, never a
-  sigil. **The sigils** (`frontend/src/battlefield/sigils.tsx`,
+  sigil. **The sigils** (`frontend/src/battlefield/sigils/sigils.tsx`,
   `SigilTile.tsx`): a cut-corner tile whose rim light is its group (ice
   protection, orange combat, the `lose` violet for can't / must, bone the
   rest and the seen eye; blocking blue, tapped grey), never gold (`COLOUR.gold` means "you
@@ -1017,7 +1017,7 @@ Release-blocking. Treat every rule here as security, not presentation.
 - **UI-017 — MUST:** Explain a game-screen control with the game's OWN
   note, never the browser's tooltip (owner 2026-12-17, Phase 12 Decision
   101 S2 A, spec 0234): `noteAttrs(title, line?)` in
-  `frontend/src/battlefield/ControlNote.tsx` writes `data-hover-note` (and
+  `frontend/src/battlefield/sigils/ControlNote.tsx` writes `data-hover-note` (and
   `data-hover-note-line`) on the control, and the screen's one
   `ControlNotes` draws the sigils' note window beside it on pointing and on
   the Tab key's focus (not a click's, not a touch). *(2026-12-22, a

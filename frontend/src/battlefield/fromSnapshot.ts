@@ -13,7 +13,7 @@
 
 import type { LifeChanges, Snapshot, SnapshotCard, StackEntry, SurviveHow } from "../match/board";
 import type { StatePeople } from "../cards/cardStates";
-import { stateCards } from "./stateCards";
+import { stateCards } from "./sigils/stateCards";
 import { sameContent } from "./sameProps";
 import { sizeChanges, type SizeChanges } from "./sizeTicks";
 import type {

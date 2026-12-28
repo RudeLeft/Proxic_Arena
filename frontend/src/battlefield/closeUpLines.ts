@@ -15,9 +15,9 @@ import {
   columnSigils,
   keywordCounter,
   stripSigils,
-} from "./marks";
-import { HASTE_MARK } from "./SigilParts";
-import { stateCards } from "./stateCards";
+} from "./sigils/marks";
+import { HASTE_MARK } from "./sigils/SigilParts";
+import { stateCards } from "./sigils/stateCards";
 import { andList, capital, colourLetter, signed, someWords, withArticle } from "../base/words";
 
 /** One line of the "Power and toughness" table. */

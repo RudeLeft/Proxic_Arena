@@ -23,7 +23,7 @@ import { reduceMatch, type MatchState } from "../match/state";
 import { endLifeSteps } from "./lifeTicks";
 import { leave, noteOn, point, wordsOf } from "../testing/test-screen";
 import { AbilityPaying } from "./AbilityPaying";
-import { CARD_NOTE_W, cardNotePlace, type NoteRect } from "./ControlNote";
+import { CARD_NOTE_W, cardNotePlace, type NoteRect } from "./sigils/ControlNote";
 import { NOTCH_DEPTH } from "./pointing";
 import { gameText } from "../testing/gameFiles";
 

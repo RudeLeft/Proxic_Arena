@@ -49,7 +49,7 @@ import {
 import { useFit } from "../ui/FitName";
 import "./battlefield.css";
 import { COLOUR, tint } from "./look/colours";
-import { cardNoteAttrs, noteAttrs } from "./ControlNote";
+import { cardNoteAttrs, noteAttrs } from "./sigils/ControlNote";
 import { EASE, O, SHADOW, T } from "./look/lookValues";
 
 // Spec 0170 -- the layer list as CSS custom properties, once per document.
@@ -332,7 +332,7 @@ import {
   StateStrip,
   TapMark,
   tapPlace,
-} from "./SigilParts";
+} from "./sigils/SigilParts";
 import {
   BADGE_FLOOR,
   CardBadges,
@@ -343,7 +343,7 @@ import {
   TWIN,
   type GoneMark,
 } from "./CardBadges";
-import { cardMarks, HEX_MARK, middleSigils, type CardMark } from "./marks";
+import { cardMarks, HEX_MARK, middleSigils, type CardMark } from "./sigils/marks";
 import {
   FREED_WAIT_MS,
   HELD_ARC,
