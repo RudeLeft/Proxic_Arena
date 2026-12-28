@@ -177,10 +177,10 @@ class FaceDownReturn0200Test {
         assertEquals(List.of(ZoneType.Exile), movedFrom);
         assertEquals(List.of(true), movedFaceDown, "the move out of exile is announced face down");
         // So the card was not public as it left: Bob's report shows a back.
-        assertFalse(ActionReports.returnedInSight(ZoneType.Exile, movedFaceDown.get(0)),
+        assertFalse(ReportReader.returnedInSight(ZoneType.Exile, movedFaceDown.get(0)),
                 "a face-down exiled card was public as it came back");
         // Unchanged: face-up exile and the graveyard were public (spec 0074, Amendment 1).
-        assertTrue(ActionReports.returnedInSight(ZoneType.Exile, false));
-        assertTrue(ActionReports.returnedInSight(ZoneType.Graveyard, false));
+        assertTrue(ReportReader.returnedInSight(ZoneType.Exile, false));
+        assertTrue(ReportReader.returnedInSight(ZoneType.Graveyard, false));
     }
 }

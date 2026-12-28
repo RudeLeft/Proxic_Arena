@@ -123,7 +123,7 @@ public final class TurnReports {
             Card card = now != null ? now : host;
             ZoneType zone = card.getZone() == null ? ZoneType.Graveyard : card.getZone().getZoneType();
             shown.add(new ActionReports.Move(card.getId(), card.getOwner(), ZoneType.Stack, zone, card.isFaceDown()));
-            where.put(card.getId(), reports.whereIs(card.getId()));
+            where.put(card.getId(), reports.reportReader.whereIs(card.getId()));
             host = card;
         }
         ActionReports.Report report = new ActionReports.Report(reports.keys.incrementAndGet(), active, host == null ? "" : host.getName(),
@@ -182,7 +182,7 @@ public final class TurnReports {
             Card card = now != null ? now : host;
             ZoneType zone = card.getZone() == null ? ZoneType.Graveyard : card.getZone().getZoneType();
             shown.add(new ActionReports.Move(card.getId(), card.getOwner(), ZoneType.Stack, zone, card.isFaceDown()));
-            where.put(card.getId(), reports.whereIs(card.getId()));
+            where.put(card.getId(), reports.reportReader.whereIs(card.getId()));
             host = card;
         }
         ActionReports.Report report = new ActionReports.Report(reports.keys.incrementAndGet(), active, host == null ? "" : host.getName(),
@@ -349,7 +349,7 @@ public final class TurnReports {
             java.util.Map<Integer, String> where = new java.util.HashMap<>();
             List<ActionReports.Move> all = List.copyOf(found.values());
             for (ActionReports.Move move : all) {
-                where.put(move.cardId(), reports.whereIs(move.cardId(), all));
+                where.put(move.cardId(), reports.reportReader.whereIs(move.cardId(), all));
             }
             ActionReports.Report report = new ActionReports.Report(reports.keys.incrementAndGet(), search.controller, search.source, ActionReports.Kind.SEARCHED_FOR,
                     search.searcher, all.size(), all, where, false, -1, 0);

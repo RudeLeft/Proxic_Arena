@@ -728,7 +728,7 @@ public final class ViewerSnapshot {
             // Phase 9 Amendment 12 -- who did it and what they did, in this
             // reader's words, with only the cards this reader may know.
             int readerSeat = seatOf.getOrDefault(viewer, 0);
-            JsonObject action = causes.actions().reportFor(viewer,
+            JsonObject action = causes.actions().reportReader.reportFor(viewer,
                     id -> causes.revealedTo(readerSeat, id),
                     card -> describe(card, viewing, seatOf, true),
                     who -> seatOf.getOrDefault(who, 0));

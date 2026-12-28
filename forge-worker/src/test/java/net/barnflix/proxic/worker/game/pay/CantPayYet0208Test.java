@@ -222,8 +222,8 @@ class CantPayYet0208Test {
         ActionReports reports = new ActionReports(game, new AtomicLong());
         Card herbalist = put("Royal Herbalist", ZoneType.Battlefield);
         reports.cantPayYet(alice, herbalist, "Proxic can't do this yet: x. Nothing happened.");
-        JsonObject forAlice = reports.reportFor(alice, id -> true, c -> new JsonObject(), p -> p == alice ? 1 : 2);
-        JsonObject forBob = reports.reportFor(bob, id -> true, c -> new JsonObject(), p -> p == alice ? 1 : 2);
+        JsonObject forAlice = reports.reportReader.reportFor(alice, id -> true, c -> new JsonObject(), p -> p == alice ? 1 : 2);
+        JsonObject forBob = reports.reportReader.reportFor(bob, id -> true, c -> new JsonObject(), p -> p == alice ? 1 : 2);
         assertNotNull(forAlice, "Alice gets the report");
         assertTrue(forAlice.toString().contains("can't do this yet"), forAlice.toString());
         assertTrue(forBob == null || !forBob.toString().contains("can't do this yet"),

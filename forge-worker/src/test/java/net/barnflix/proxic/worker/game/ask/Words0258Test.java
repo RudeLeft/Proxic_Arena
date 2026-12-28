@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
-import net.barnflix.proxic.worker.game.report.ActionReports;
+import net.barnflix.proxic.worker.game.report.ReportReader;
 import net.barnflix.proxic.worker.game.report.PlainWords;
 
 /** Spec 0258 (Phase 12 Decision 125) -- the worker's words for the game screen's questions. */
@@ -45,9 +45,9 @@ class Words0258Test {
         com.google.gson.JsonObject ponder = new com.google.gson.JsonObject();
         ponder.addProperty("title", "Ponder:");
         ponder.addProperty("source", "Ponder");
-        assertEquals("Ponder", ActionReports.nameOf(ponder));
+        assertEquals("Ponder", ReportReader.nameOf(ponder));
         com.google.gson.JsonObject coin = new com.google.gson.JsonObject();
         coin.addProperty("title", "Coin flip:");
-        assertEquals("Coin flip", ActionReports.nameOf(coin));
+        assertEquals("Coin flip", ReportReader.nameOf(coin));
     }
 }
