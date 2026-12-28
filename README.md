@@ -6,7 +6,7 @@ in its Deck Builder, and play a real game of Magic
 adjudicated by Forge — not by a hand-written approximation of the
 rules.
 
-**Version 1.141.0 (2026-12-27).** The main build was completed in 1.1.0,
+**Version 1.142.0 (2026-12-27).** The main build was completed in 1.1.0,
 with every question Forge can ask answered (Phase 8); 1.2.0 added the
 redesigned lobby with avatars, a friendlier chat and card close-ups in
 the Deck Depot; 1.3.0 added online/away badges, the Hall of Champions,
@@ -170,6 +170,7 @@ it pays and adds a play log and a floating window to the game chat;
 1.139.0 puts the Hall of Champions right: the Belt, the badges and the finished seasons.
 1.140.0 mends small faults in the Deck Builder, the Lobby, chat and Admin, and sorts the page code into folders.
 1.141.0 mends faults on the server, such as a room left locked when a game fails to start, and sorts its code into folders.
+1.142.0 makes signing in safer and sets limits on what one account can pile up.
 Two players
 play a real game of Magic, run by Forge, on a graphical battlefield in
 the style of MTG Arena — cards clicked to play, target, attack and
@@ -205,7 +206,7 @@ code, data and connection at once and keeps what it read, pictures are
 WebP, a slow or dropped connection catches up and a dropped player pauses
 the game -- measured before and after in Chromium and WebKit, with
 Firefox in CI. Its exit gate lists what was not met. 1.77.0 released
-2026-11-29, and the feature specs since then shipped in 1.78.0-1.141.0.
+2026-11-29, and the feature specs since then shipped in 1.78.0-1.142.0.
 
 **Phase 10 is complete** (`docs/history/phases/phase-10/`, 1.73.0):
 nothing on the battlefield jumps -- every card that changes place, side

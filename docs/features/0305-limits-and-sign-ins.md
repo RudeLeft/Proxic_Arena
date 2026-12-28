@@ -1,6 +1,6 @@
 # 0305 — Sign-ins and limits
 
-**Status:** Built, not released. Phase 15, area 5; Decisions 177 and 178 (faults against what the app already promises are
+**Status:** Built, released in 1.142.0 (2026-12-27). Phase 15, area 5; Decisions 177 and 178 (faults against what the app already promises are
 fixed without a question each); Decision 181 for part 4 (Canvas 99).
 
 **Rules:** Infrastructure only: no Magic rule is touched. No page, table or saved file changes. The new sentence a player

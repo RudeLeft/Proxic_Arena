@@ -4,6 +4,17 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.142.0 — 2026-12-27
+
+- **Changing your email asks for your current password**, on the Account page.
+- **A new password also cancels an email change** that is still waiting for its link.
+- **Signing out everywhere closes your open games too.** A game left open on another computer closes there within half a minute.
+- **Signing in:** the limit on wrong passwords is stricter, and many people signing in at once no longer slows the other pages.
+- **Reports:** you can send up to 20 in an hour.
+- **Put in Deck Depot** gives each card only its own card's picture.
+- **For administrators:** when an administrator is disabled or made a player, the invitations they sent stop working. When you change the email server or its username, you type the email password again.
+- **For whoever runs the server:** limits on what one account can store or start, and tidier logs. Nothing to do, and no setting changes.
+
 ## 1.141.0 — 2026-12-27
 
 - **A room no longer gets stuck on "Starting"** when a game can't start. The room is given back, and both players can try again.
