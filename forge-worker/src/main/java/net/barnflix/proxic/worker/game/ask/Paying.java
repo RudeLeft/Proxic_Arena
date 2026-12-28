@@ -433,7 +433,7 @@ final class Paying {
             return new forge.game.card.CardCollection(grave.subList(0, most));
         }
         // Spec 0071 -- each card picked shows the exile star, and can be taken back.
-        return new forge.game.card.CardCollection(seat.chooseEntities(
+        return new forge.game.card.CardCollection(seat.picks.chooseEntities(
                 grave, 0, most, null, null,
                 "Delve: exile cards from your graveyard, each paying {1}.", CostPicks.EXILE));
     }

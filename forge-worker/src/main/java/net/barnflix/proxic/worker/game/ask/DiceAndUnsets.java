@@ -147,7 +147,7 @@ public final class DiceAndUnsets {
         if (contraptions.isEmpty()) {
             return contraptions;
         }
-        return seat.pickSeveral("chooseContraptionsToCrank", contraptions, 0, contraptions.size(),
+        return seat.picks.pickSeveral("chooseContraptionsToCrank", contraptions, 0, contraptions.size(),
                 "Crank which Contraptions on sprocket " + player.getCrankCounter() + "?", "", "or pass",
                 CostPicks.CRANK);
     }

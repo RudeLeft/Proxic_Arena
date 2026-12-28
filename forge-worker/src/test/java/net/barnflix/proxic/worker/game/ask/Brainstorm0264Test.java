@@ -16,9 +16,9 @@ class Brainstorm0264Test {
     @Test
     void theQuestionSaysWhatToDoAndThatTheOrderComesNext() {
         assertEquals("Put 2 cards from your hand on top of your library. Choose 2 cards in your hand."
-                + " You choose their order next.", MatchController.putBackWords(2));
+                + " You choose their order next.", CardPicks.putBackWords(2));
         assertEquals("Put a card from your hand on top of your library. Choose a card in your hand.",
-                MatchController.putBackWords(1));
+                CardPicks.putBackWords(1));
         assertTrue(CostPicks.takesBack(2, true, "to", "top"), "picks taken back, then Done");
     }
 }
