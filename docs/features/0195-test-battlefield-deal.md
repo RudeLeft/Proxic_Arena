@@ -38,7 +38,7 @@ when they arrive (they were "always there"). Real games cannot use it.
    `--lab-deal` (WorkerMain's `LAB_DEAL_REFUSED`); the server passes that flag and mounts
    `POST /api/matches/test-deal` only with `PROXIC_TEST_DEALS=true` (spec 0098), which only the
    local and CI compose files set (`scripts/check-test-switch.py`).
-3. **The server** (`server/.../match/TestDeals.kt`): `SeatDeal` and `TestDealSeat` carry
+3. **The server** (`server/.../match/launch/TestDeals.kt`): `SeatDeal` and `TestDealSeat` carry
    `battlefield`, at most 40 names, none blank; `WorkerFrames.startGameFrame` sends it in
    `labDeal` only when named.
 4. **The browser tests** (`frontend/e2e/match-helpers.ts`): `SeatDeal.battlefield`, sent by

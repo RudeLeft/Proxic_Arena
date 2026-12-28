@@ -92,7 +92,7 @@ deck check retry: deck=<deck id> no answer again
 
 ### Tests and results (RUN, this tree)
 
-- `CardCheckerSilenceTest` (4) and `MatchPreflightTest`'s four `0126` tests: pass. They start a real stand-in checker process (`server/src/test/.../deck/FakeChecker.kt`, test sources only), so the exit code, the timing and the stderr pipe are real.
+- `CardCheckerSilenceTest` (4) and `MatchPreflightTest`'s four `0126` tests: pass. They start a real stand-in checker process (`server/src/test/.../deck/check/FakeChecker.kt`, test sources only), so the exit code, the timing and the stderr pipe are real.
 - Gates (`gates.sh`, on the full change): worker-fwd, worker-rev, server, npm-ci, tsc, eslint, prettier, vitest, vite, docrefs, check-deltas self-test, as-sent-traces self-test, test-switch: all PASS.
 
 ### Bites (TEST-004), 10 of 10 caught

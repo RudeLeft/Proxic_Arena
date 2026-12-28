@@ -119,7 +119,7 @@ to games itself.
 - Removed with their code: `WebpOnlyRoutesTest`; F-0161-A and F-0161-B; F-0147-D; F-0121-C and the parts of
   F-0121-A/B about close-up copies and JPEG copies; `admin0161.test.ts`.
 
-The test pictures: `server/src/test/.../deck/TestWebp.kt` writes a real lossless WebP (VP8L) of one colour by
+The test pictures: `server/src/test/.../deck/pictures/TestWebp.kt` writes a real lossless WebP (VP8L) of one colour by
 hand (every prefix code a one-symbol "simple" code, so no bits a pixel), with `StandInWebpDecoder` for a PC
 without `dwebp`; `scripts/make-ci-deck.mjs` writes the same kind in JS (two values a channel at most, so the
 yellow-and-blue crop checker is one bit a channel) for every CI deck, replacing the PNG pictures and the

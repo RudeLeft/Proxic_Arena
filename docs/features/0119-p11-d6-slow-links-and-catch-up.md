@@ -234,7 +234,7 @@ no new message, no new word, no `protocolVersion` bump.
 
 **What was built** (server only; SOURCE):
 
-- `server/.../match/SendQueue.kt` (new): `SendQueue`, one per connection. `offer`
+- `server/.../match/socket/SendQueue.kt` (new): `SendQueue`, one per connection. `offer`
   puts a message at the back and returns at once (never suspends, never
   blocks); one coroutine per connection takes them in order and writes each
   on Ktor's `outgoing`. `Outgoing` is what goes in it: a hub message (a board

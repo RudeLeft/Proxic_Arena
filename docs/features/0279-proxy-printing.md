@@ -102,4 +102,4 @@ Paper sizes, bleed, cut lines or gap choices (the Windows app has none); a numbe
   `scripts/check-test-switch.py`); the browser test serves the pictures itself. With it unset, only https Scryfall is
   fetched.
 - **The mini sheets** draw each place as a colored block with no cutting gap; the real gap is in the PDF.
-- **No software index row**: no library was added (the PDF writer is `server/.../deck/ProxyPdf.kt`).
+- **No software index row**: no library was added (the PDF writer is `server/.../deck/print/ProxyPdf.kt`).

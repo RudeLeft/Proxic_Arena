@@ -83,7 +83,7 @@ Whether Arena would wear one a deck carries was unknown.
 | F-0207-D | A flip and a face-up card are the same report; an ordinary library reveal is unchanged | `Report0207Test.aFlippedCardIsTheSameReport`, `aCardTurnedFaceUpIsTheSameReport`, `anOrdinaryRevealIsUnchanged` |
 | F-0207-E | The page's cut: a note holding a list is cut whole | `frontend/src/battlefield/triggers.test.ts` (spec 0207 block) |
 | F-0207-F | The real game screen: Alice's report (medallion, sentence, card, white plate, no tag), the flip report, the no-picture tile's words clamped | `frontend/src/battlefield/fixes0207screen.test.tsx` |
-| F-0207-G | A Specialize face's picture is worn by the specialized card, never the front's; with none, the name tile | `server/.../match/MatchArtSpecialized0207Test.kt`; `DeckImportTest` "a Specialize card's faces are kept by their names" |
+| F-0207-G | A Specialize face's picture is worn by the specialized card, never the front's; with none, the name tile | `server/.../match/board/MatchArtSpecialized0207Test.kt`; `DeckImportTest` "a Specialize card's faces are kept by their names" |
 | F-0207-H | Lab: FACE-SPECIALIZE and FACE-FLIP's new `reported` step (seat 2's sentence and plate, no `to`, seat 1 none); MECH:Connive; `check-wording.py` (with `note`) over the traces | `scripts/check-groups.py 1`, `5` |
 | F-0207-I | Real clicks on stack C: seat 2's report after Skanos specializes; Raffine's trigger on the stack | `frontend/e2e/match-groups.spec.ts`, shots below |
 
