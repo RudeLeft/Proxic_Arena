@@ -33,7 +33,7 @@ import java.util.Map;
 abstract class RealCardsTest {
 
     @BeforeAll
-    static void loadForge() {
+    protected static void loadForge() {
         List<Path> candidates = new ArrayList<>();
         String given = System.getProperty("forge.res", System.getenv("FORGE_RES"));
         if (given != null) {
@@ -47,7 +47,7 @@ abstract class RealCardsTest {
         new ForgeRuntime(new File(res.toAbsolutePath().toString())).ensureLoaded();
     }
 
-    static final class TestSeat extends LobbyPlayer implements IGameEntitiesFactory {
+    protected static final class TestSeat extends LobbyPlayer implements IGameEntitiesFactory {
         TestSeat(String name) {
             super(name);
         }
@@ -67,12 +67,12 @@ abstract class RealCardsTest {
         }
     }
 
-    Game game;
-    Player alice;
-    Player bob;
-    Map<Player, Integer> seats;
+    protected Game game;
+    protected Player alice;
+    protected Player bob;
+    protected Map<Player, Integer> seats;
 
-    void newGame() {
+    protected void newGame() {
         List<RegisteredPlayer> regs = List.of(
                 new RegisteredPlayer(new Deck()).setPlayer(new TestSeat("Alice")),
                 new RegisteredPlayer(new Deck()).setPlayer(new TestSeat("Bob")));
@@ -85,7 +85,7 @@ abstract class RealCardsTest {
         seats.put(bob, 2);
     }
 
-    Card make(Player owner, String name) {
+    protected Card make(Player owner, String name) {
         PaperCard paper = StaticData.instance().getCommonCards().getCard(name);
         assertNotNull(paper, name + " is not in Forge's cards");
         Card card = CardFactory.getCard(paper, owner, game);
@@ -93,7 +93,7 @@ abstract class RealCardsTest {
         return card;
     }
 
-    Card onBattlefield(Player owner, String name) {
+    protected Card onBattlefield(Player owner, String name) {
         Card card = make(owner, name);
         game.getAction().moveTo(owner.getZone(ZoneType.Battlefield), card, null, null);
         game.getAction().checkStaticAbilities();
@@ -101,7 +101,7 @@ abstract class RealCardsTest {
     }
 
     /** [name]'s spell, its card in the graveyard (where it goes as it resolves: a public zone). */
-    SpellAbility spell(Player owner, String name) {
+    protected SpellAbility spell(Player owner, String name) {
         Card card = make(owner, name);
         Card there = game.getAction().moveTo(owner.getZone(ZoneType.Graveyard), card, null, null);
         SpellAbility sa = there.getFirstSpellAbility();
@@ -109,15 +109,15 @@ abstract class RealCardsTest {
         return sa;
     }
 
-    JsonObject states(Card card) {
+    protected JsonObject states(Card card) {
         return States.of(card, seats, true);
     }
 
-    static boolean has(JsonObject o, String key) {
+    protected static boolean has(JsonObject o, String key) {
         return o != null && o.has(key);
     }
 
-    JsonObject player(Player p, String kind) {
+    protected JsonObject player(Player p, String kind) {
         JsonArray all = PlayerStates.of(game, p, seats);
         if (all == null) {
             return null;
