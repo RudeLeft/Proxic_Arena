@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.report;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -10,6 +10,7 @@ import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 import forge.game.zone.ZoneType;
 
+import net.barnflix.proxic.worker.game.MatchController;
 import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
 
 import java.util.ArrayList;
@@ -50,7 +51,7 @@ public final class ActionReports {
      * chose or flipped, the kind of effect, and the words. {@code sentence}
      * is the reader's sentence; {@code mark} the picture ("color", "coin").
      */
-    record Value(Player who, String sentence, String mark, String detail) {}
+    public record Value(Player who, String sentence, String mark, String detail) {}
 
     /** One finished report: rendered per reader. */
     private static final class Report {
@@ -377,7 +378,7 @@ public final class ActionReports {
      * Liberated): game 1's reports are forgotten for every reader, before the
      * RESTART report is made, so they never gather into its window.
      */
-    void forgetAll() {
+    public void forgetAll() {
         book.clear();
         anteWaiting.clear();
         latest = null;
@@ -390,7 +391,7 @@ public final class ActionReports {
      * reports up to [upTo] (its newest stamp): they are gone for that reader,
      * and the ones every reader has closed are forgotten.
      */
-    void closed(Player reader, long upTo) {
+    public void closed(Player reader, long upTo) {
         book.close(reader, upTo);
         book.prune(game.getRegisteredPlayers());
     }
@@ -414,7 +415,7 @@ public final class ActionReports {
     private final java.util.Set<Integer> drawnUnseen = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /** Forge's events, as it fires them (on the game thread). */
-    final class Listener {
+    public final class Listener {
         @com.google.common.eventbus.Subscribe
         public void on(forge.game.event.GameEvent event) {
             if (!game.getStack().isEmpty()) {
@@ -612,7 +613,7 @@ public final class ActionReports {
      * [by] resolved: a COUNTER_ABILITY report, the ability's source card as
      * its picture (where it is now), told to the ability's controller.
      */
-    void abilityCountered(SpellAbility ability, SpellAbility by) {
+    public void abilityCountered(SpellAbility ability, SpellAbility by) {
         if (ability == null || by == null || ability.getHostCard() == null || ability.getActivatingPlayer() == null
                 || by.getActivatingPlayer() == null || by.getHostCard() == null) {
             return;
@@ -1360,7 +1361,7 @@ public final class ActionReports {
      * (Opposition Agent), not for a turn: the chain round the plate, "X is
      * playing this turn", isn't theirs.
      */
-    boolean controlledForASearch(Player player) {
+    public boolean controlledForASearch(Player player) {
         return player.getControlledWhileSearching() != null && controlToldFor != player;
     }
 
@@ -1544,7 +1545,7 @@ public final class ActionReports {
      * player now (Mindslaver, where it is now), or null: for the chain round
      * that player's plate.
      */
-    Card controlSource(Player player) {
+    public Card controlSource(Player player) {
         if (player == null || !player.isControlled()) {
             return null;
         }
@@ -1685,7 +1686,7 @@ public final class ActionReports {
     }
 
     /** Spec 0092 -- did this ability bring its card somewhere: a spell, or a replacement as it entered? */
-    static boolean arrives(SpellAbility sa) {
+    public static boolean arrives(SpellAbility sa) {
         return sa != null && (sa.isSpell() || sa.isReplacementAbility());
     }
 
@@ -1726,7 +1727,7 @@ public final class ActionReports {
      * enters, choose a color") it is the report at once. A die is not told
      * here: it tumbles in its own window.
      */
-    void valueTold(Player reader, SpellAbility sa, Value value) {
+    public void valueTold(Player reader, SpellAbility sa, Value value) {
         if (reader == null || sa == null || value == null) {
             return;
         }
@@ -1754,7 +1755,7 @@ public final class ActionReports {
      * they couldn't pay {1}." / "Your Lightning Rift did nothing: you
      * couldn't pay {1}.", with the card where it is.
      */
-    void unpaid(SpellAbility sa, String cost) {
+    public void unpaid(SpellAbility sa, String cost) {
         if (sa == null || sa.getHostCard() == null || sa.getActivatingPlayer() == null) {
             return;
         }
@@ -1779,7 +1780,7 @@ public final class ActionReports {
      * to the other player only, with the card that did it (the ability last
      * seen on top of the stack: Karn Liberated).
      */
-    void restarted(forge.game.player.PlayerView who, int number) {
+    public void restarted(forge.game.player.PlayerView who, int number) {
         SpellAbility by = lastTop;
         Player actor = null;
         for (Player each : game.getRegisteredPlayers()) {
@@ -1817,7 +1818,7 @@ public final class ActionReports {
      * opening hand): kept until the game's first turn (releaseAnte), so the
      * window never covers the opening hand's.
      */
-    void anteRemoved(Player owner, java.util.Collection<forge.item.PaperCard> cards) {
+    public void anteRemoved(Player owner, java.util.Collection<forge.item.PaperCard> cards) {
         if (owner == null || cards == null || cards.isEmpty()) {
             return;
         }
@@ -2005,7 +2006,7 @@ public final class ActionReports {
      * alone (ReportBook's onlyFor, as spec 0208's take-back), the card where
      * it is now, its sentence [said]. The other player is told nothing.
      */
-    void foundNothing(Player reader, Card source, String said) {
+    public void foundNothing(Player reader, Card source, String said) {
         if (reader == null || said == null) {
             return;
         }
@@ -2068,7 +2069,7 @@ public final class ActionReports {
      * alone, "You looked at Bob's hand. It has no cards." -- whoever made
      * the look, as its source is the effect resolving (Duress).
      */
-    void emptyLook(Player reader, Player owner, ZoneType zone) {
+    public void emptyLook(Player reader, Player owner, ZoneType zone) {
         if (reader == null || owner == null || zone == null) {
             return;
         }
@@ -2141,7 +2142,7 @@ public final class ActionReports {
      * ..." line are then not shown: they chose, and the other player gets
      * the report.
      */
-    static boolean choosingNow(Game game, Player player) {
+    public static boolean choosingNow(Game game, Player player) {
         if (player == null || !game.getStack().isResolving() || game.getStack().isEmpty()) {
             return false;
         }
@@ -2461,7 +2462,7 @@ public final class ActionReports {
     }
 
     /** Spec 0258 item 23 -- a report as the footer names it: its card, else its heading without the colon. */
-    static String nameOf(JsonObject report) {
+    public static String nameOf(JsonObject report) {
         if (report.has("source") && !report.get("source").isJsonNull()
                 && !report.get("source").getAsString().isBlank()) {
             return report.get("source").getAsString();
@@ -2944,7 +2945,7 @@ public final class ActionReports {
      * reader names them, [whose] the hand's owner: "your"); a card put
      * anywhere else than exile: "Alice put your Hill Giant into your graveyard."
      */
-    static String handExileWords(String who, String whose, String cards, ZoneType to) {
+    public static String handExileWords(String who, String whose, String cards, ZoneType to) {
         if (to == null || to == ZoneType.Exile) {
             return who + " exiled " + whose + " " + cards + ".";
         }
@@ -3416,7 +3417,7 @@ public final class ActionReports {
             java.util.regex.Pattern.compile("[A-Z][A-Za-z'-]*(?: [A-Z][A-Za-z'-]*){0,3}");
 
     /** "Goblin Pikers", "Grizzly Bears" (as it is), "Elves"; a name that would read wrong: "copies of Fact or Fiction". */
-    static String pluralName(String name) {
+    public static String pluralName(String name) {
         if (name.endsWith("s")) {
             return name;
         }

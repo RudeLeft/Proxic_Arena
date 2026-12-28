@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.report;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -6,6 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
+import net.barnflix.proxic.worker.game.GameHost;
+import net.barnflix.proxic.worker.game.MatchController;
+import net.barnflix.proxic.worker.game.PriorityStops;
 import net.barnflix.proxic.worker.game.combat.CombatChoices;
 import net.barnflix.proxic.worker.game.pay.MatchCostDecision;
 

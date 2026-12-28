@@ -4,6 +4,8 @@ import forge.game.ability.AbilityUtils;
 import forge.game.ability.ApiType;
 import forge.game.spellability.SpellAbility;
 
+import net.barnflix.proxic.worker.game.report.PlainWords;
+
 /**
  * Spec 0221 (Phase 12 Decision 95 S7, F-WIN-03 and F-WIN-04; Gate 5
  * proposal 3d rules 1-4) -- a yes-or-no question in our words, one sentence

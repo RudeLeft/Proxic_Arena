@@ -22,6 +22,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import net.barnflix.proxic.worker.ForgeRuntime;
+import net.barnflix.proxic.worker.game.report.PlainWords;
 import net.barnflix.proxic.worker.game.view.SpellChoices;
 
 import java.io.File;

@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.report;
 
 import forge.game.card.Card;
 import forge.game.replacement.ReplacementEffect;

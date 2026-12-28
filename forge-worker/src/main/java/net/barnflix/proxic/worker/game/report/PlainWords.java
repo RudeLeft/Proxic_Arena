@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.report;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -365,7 +365,7 @@ public final class PlainWords {
      * {5}{G}{G}". {@code parts} are the cost's own parts in Forge's words
      * (a mana part as its symbols), {@code printed} the card's mana cost.
      */
-    static String insteadOf(List<String> parts, String printed) {
+    public static String insteadOf(List<String> parts, String printed) {
         List<String> said = new ArrayList<>();
         for (String part : parts) {
             if (part == null || part.isBlank()) {
@@ -473,7 +473,7 @@ public final class PlainWords {
      * or channel ability means, and what is lost: "Discard Forgotten Cave and
      * draw a card. You won't have it as a land."
      */
-    static String discardLine(String cardName, String effect, boolean land) {
+    public static String discardLine(String cardName, String effect, boolean land) {
         String does = effect == null ? "" : effect.trim();
         String lost = land ? "You won't have it as a land." : "You won't cast it.";
         if (does.isEmpty()) {
@@ -501,7 +501,7 @@ public final class PlainWords {
      * Text without "where X is the number of ..." comes back unchanged:
      * then nothing says what was counted.
      */
-    static String countedX(String text, int x, boolean brief) {
+    public static String countedX(String text, int x, boolean brief) {
         if (text == null) {
             return null;
         }
@@ -526,7 +526,7 @@ public final class PlainWords {
      * it: "Gempalm Incinerator may deal 3 damage to target creature (3
      * Goblins)." becomes "deal 3 damage to a creature (3 Goblins)".
      */
-    static String thenWords(String effect, String cardName) {
+    public static String thenWords(String effect, String cardName) {
         String t = effect == null ? "" : effect.trim();
         if (cardName != null) {
             t = t.replaceFirst("^" + Pattern.quote(cardName) + "\\s+(may\\s+)?", "");
@@ -548,7 +548,7 @@ public final class PlainWords {
      * Spec 0057, item 5 -- the title of the option that discards the card:
      * "Cycle it instead", "Swampcycle it instead", "Channel instead".
      */
-    static String discardTitle(String way, String keyword) {
+    public static String discardTitle(String way, String keyword) {
         if ("cycling".equals(way)) {
             return "Cycle it instead";
         }
@@ -567,7 +567,7 @@ public final class PlainWords {
      * Spec 0057, item 7 -- a reveal paid as a cost, for the other player:
      * "Pat revealed Llanowar Elves from their hand.".
      */
-    static String revealSaid(String who, List<String> names, String zone) {
+    public static String revealSaid(String who, List<String> names, String zone) {
         String cards = names.isEmpty() ? "a card" : and(names);
         // Spec 0113 (W1-162) -- a full stop, as the report sentences have.
         return who + " revealed " + cards + " from their " + zone + ".";
@@ -777,7 +777,7 @@ public final class PlainWords {
             " (?:you |with |without |that |from |in |of |named |other than |an opponent |your |each |not )");
 
     /** A cost's kind with its card-type words lowered ("Creature" -> "creature"), a creature type kept ("Elf"). */
-    static String lowerType(String t) {
+    public static String lowerType(String t) {
         StringBuilder out = new StringBuilder();
         for (String word : t.split(" ")) {
             if (out.length() > 0) {
@@ -822,12 +822,12 @@ public final class PlainWords {
             "^(.+?) is suspended with (\\d+) time counters? in\\s*(.*?)\\s*$");
 
     /** Spec 0207 -- whether a reveal is the engine's "Transformed cards in" (a card changed in place). */
-    static boolean changedReveal(String message, boolean addSuffix) {
+    public static boolean changedReveal(String message, boolean addSuffix) {
         return addSuffix && message != null && TRANSFORMED.matcher(message.replaceAll("\\s+", " ").trim()).matches();
     }
 
     /** Spec 0207 (Decision 76) -- "Skanos, Dragon Vassal specialized into Skanos, White Dragon Vassal." */
-    static String specializedInto(String before, String now) {
+    public static String specializedInto(String before, String now) {
         return before + " specialized into " + now + ".";
     }
 
@@ -839,7 +839,7 @@ public final class PlainWords {
      * its MessageUtil's lblPlayerPickedChosen, for a creature type chosen
      * and the like) with our verb: "Alice chose Goblin". Anything else as it is.
      */
-    static String chose(String forgeWords) {
+    public static String chose(String forgeWords) {
         if (forgeWords == null) {
             return null;
         }
@@ -848,12 +848,12 @@ public final class PlainWords {
     }
 
     /** Spec 0207 (Decision 76) -- "Bushi Tenderfoot flipped into Kenzo the Hardhearted." */
-    static String flippedInto(String before, String now) {
+    public static String flippedInto(String before, String now) {
         return before + " flipped into " + now + ".";
     }
 
     /** Spec 0207 (Decision 76) -- "A face-down card was turned face up: Grizzly Bears." */
-    static String turnedFaceUp(String now) {
+    public static String turnedFaceUp(String now) {
         return "A face-down card was turned face up: " + now + ".";
     }
 
@@ -870,7 +870,7 @@ public final class PlainWords {
      * word list's "Choose", Decision 29); anything else: Forge's words (and
      * where), tidied.
      */
-    static String revealTitle(String message, boolean addSuffix, String whose, String zone) {
+    public static String revealTitle(String message, boolean addSuffix, String whose, String zone) {
         String where = whose + " " + zone;
         if (message == null || message.isBlank()) {
             return "Looking at " + where;
@@ -963,7 +963,7 @@ public final class PlainWords {
      * instead of {4}{G}", or, with no cheaper price to name, "to pay for
      * Wren's Run Vanquisher".
      */
-    static String revealWhy(String card, boolean spell, String paid, String instead) {
+    public static String revealWhy(String card, boolean spell, String paid, String instead) {
         if (spell && paid != null && instead != null && !paid.isBlank() && !instead.isBlank()
                 && !paid.equals(instead)) {
             return "to cast " + card + " for " + paid + " instead of " + instead;

@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.report;
 
 import java.util.ArrayList;
 import java.util.List;

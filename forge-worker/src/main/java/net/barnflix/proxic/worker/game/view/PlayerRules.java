@@ -15,7 +15,7 @@ import forge.game.zone.Zone;
 import forge.game.zone.ZoneType;
 import net.barnflix.proxic.worker.game.view.PlayerStates.State;
 
-import net.barnflix.proxic.worker.game.Skips;
+import net.barnflix.proxic.worker.game.report.Skips;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;

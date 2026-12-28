@@ -4,6 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
+import net.barnflix.proxic.worker.game.report.ActionReports;
+import net.barnflix.proxic.worker.game.report.PlainWords;
+
 /** Spec 0258 (Phase 12 Decision 125) -- the worker's words for the game screen's questions. */
 class Words0258Test {
 

@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.report;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -57,7 +57,7 @@ public final class Moves {
             this(card, from, fromSeat, to, toSeat, faceDown, why, into, where, name, power, toughness, null);
         }
 
-        Move withWhere(String place) {
+        public Move withWhere(String place) {
             return new Move(card, from, fromSeat, to, toSeat, faceDown, why, into, place, name, power,
                     toughness);
         }
@@ -69,7 +69,7 @@ public final class Moves {
          * before it shatters. The board already showed both numbers while it
          * was on the table, so this is public; it travels only with the card.
          */
-        Move withLast(Integer lastPower, Integer lastToughness) {
+        public Move withLast(Integer lastPower, Integer lastToughness) {
             return new Move(card, from, fromSeat, to, toSeat, faceDown, why, into, where, name, lastPower,
                     lastToughness);
         }
@@ -82,14 +82,14 @@ public final class Moves {
          * tag it once carried ("Countered by Counterspell") is gone -- no page
          * showed it since 0074/0075.
          */
-        Move withWhy(String reason, String cardName) {
+        public Move withWhy(String reason, String cardName) {
             return new Move(card, from, fromSeat, to, toSeat, faceDown, reason, into, where, cardName, power,
                     toughness);
         }
     }
 
     /** Spec 0061, item 4 -- Forge's facts about one card going to a graveyard, as GameHost#graveFacts reads them. */
-    record GraveFacts(String from, boolean discarded, boolean cycled, boolean cleanup, String counteredBy,
+    public record GraveFacts(String from, boolean discarded, boolean cycled, boolean cleanup, String counteredBy,
             boolean sacrificed, boolean destroyed, boolean creature) {
     }
 
@@ -103,7 +103,7 @@ public final class Moves {
      * these is known (a spell that resolved, a mill). Spec 0097, item 9: the
      * word tag each once carried ("Countered by Counterspell") is gone.
      */
-    static String graveReason(GraveFacts f) {
+    public static String graveReason(GraveFacts f) {
         switch (f.from()) {
             case "hand" -> {
                 if (!f.discarded()) {
@@ -144,7 +144,7 @@ public final class Moves {
      * after the card was added). Anywhere else ("third from the top") is
      * null: said as nothing rather than as a wrong place.
      */
-    static String libraryPlace(int index, int size) {
+    public static String libraryPlace(int index, int size) {
         if (index < 0 || size <= 0) {
             return null;
         }
@@ -160,7 +160,7 @@ public final class Moves {
      * card, a tutor's shuffle after a card was put back). Its place is no
      * longer known to anyone, so a top or bottom said earlier is replaced.
      */
-    static void shuffled(List<Move> moves, Integer seat) {
+    public static void shuffled(List<Move> moves, Integer seat) {
         if (seat == null) {
             return;
         }
@@ -182,7 +182,7 @@ public final class Moves {
      * the battlefield for exile -- so a partner moving on later (the melded
      * permanent leaving play) is never taken for a new merge.
      */
-    static List<Move> withInto(List<Move> moves, Map<Integer, Integer> hostOf) {
+    public static List<Move> withInto(List<Move> moves, Map<Integer, Integer> hostOf) {
         if (hostOf.isEmpty()) {
             return moves;
         }
@@ -211,7 +211,7 @@ public final class Moves {
      * pair of the same card in the same round; a card returned in a later
      * round (Flickerwisp's end-of-turn return) keeps its two moves.
      */
-    static List<Move> flickers(List<Move> moves) {
+    public static List<Move> flickers(List<Move> moves) {
         List<Move> out = new ArrayList<>(moves.size());
         java.util.Map<Integer, Integer> exiledAt = new java.util.HashMap<>();
         for (Move move : moves) {
@@ -233,7 +233,7 @@ public final class Moves {
     }
 
     /** Forge's zone type, as the protocol names it. */
-    static String zoneName(forge.game.zone.ZoneType type) {
+    public static String zoneName(forge.game.zone.ZoneType type) {
         if (type == null) {
             return "nowhere";
         }
@@ -257,7 +257,7 @@ public final class Moves {
      * a graveyard as it leaves the stack ceases to exist there at once (CR
      * 704.5d): it goes nowhere, as a copied spell does.
      */
-    static boolean ceasesOffStack(String from, String to, boolean token) {
+    public static boolean ceasesOffStack(String from, String to, boolean token) {
         return token && "stack".equals(from) && "graveyard".equals(to);
     }
 

@@ -1,5 +1,7 @@
 package net.barnflix.proxic.worker.game;
 
+import net.barnflix.proxic.worker.game.report.ActionReports;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;

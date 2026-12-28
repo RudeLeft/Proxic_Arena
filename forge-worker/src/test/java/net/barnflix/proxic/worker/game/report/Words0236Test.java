@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.report;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

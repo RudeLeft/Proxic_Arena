@@ -11,7 +11,7 @@ import forge.game.spellability.AbilitySub;
 import forge.game.spellability.AlternativeCost;
 import forge.game.spellability.SpellAbility;
 
-import net.barnflix.proxic.worker.game.PlainWords;
+import net.barnflix.proxic.worker.game.report.PlainWords;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.report;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -56,20 +56,20 @@ import java.util.Map;
  * deathtouch damage, or damage at least its lethal) yet is indestructible.
  * Presentation only: Forge has already decided the card stays.
  */
-final class Survivors {
+public final class Survivors {
 
     private Survivors() {
     }
 
     /** One phase change. */
-    record Phase(int card, boolean out) {}
+    public record Phase(int card, boolean out) {}
 
     /**
      * One survivor: how it survived. Spec 0089 (Q4 B) -- [by] the card that
      * was destroyed instead (an umbra), or 0 when nothing was.
      */
-    record Survived(int card, String how, int by) {
-        Survived(int card, String how) {
+    public record Survived(int card, String how, int by) {
+        public Survived(int card, String how) {
             this(card, how, 0);
         }
     }
@@ -81,13 +81,13 @@ final class Survivors {
      * it (where its prevented hit goes in the wave). Spec 0101 -- [by] what
      * stopped it ("shield", "prevent-next"), or null.
      */
-    record Pending(Object event, String source, JsonObject target, int amount, int at, String by) {
+    public record Pending(Object event, String source, JsonObject target, int amount, int at, String by) {
         Pending(Object event, String source, JsonObject target, int amount, int at) {
             this(event, source, target, amount, at, null);
         }
     }
 
-    static JsonArray phasedJson(List<Phase> phases) {
+    public static JsonArray phasedJson(List<Phase> phases) {
         JsonArray out = new JsonArray();
         for (Phase phase : phases) {
             JsonObject entry = new JsonObject();
@@ -98,7 +98,7 @@ final class Survivors {
         return out;
     }
 
-    static JsonArray survivedJson(List<Survived> survived) {
+    public static JsonArray survivedJson(List<Survived> survived) {
         JsonArray out = new JsonArray();
         java.util.Set<String> said = new java.util.HashSet<>();
         for (Survived each : survived) {
@@ -122,7 +122,7 @@ final class Survivors {
      * dealt that target (all of it under Holy Day; part of it under "prevent
      * the next 2"). Pure, for the unit test.
      */
-    static List<JsonObject> withPrevented(List<JsonObject> hits, List<Pending> pending) {
+    public static List<JsonObject> withPrevented(List<JsonObject> hits, List<Pending> pending) {
         if (pending.isEmpty()) {
             return hits;
         }
@@ -178,7 +178,7 @@ final class Survivors {
      * Destroy event, never a card's name. Returns {aura, creature} -- the
      * effect's host and what it enchants as it is chosen -- or null.
      */
-    static Card[] umbraSave(ReplacementEffect re) {
+    public static Card[] umbraSave(ReplacementEffect re) {
         if (re == null || re.getMode() != ReplacementType.Destroy || !re.isKeyword(Keyword.UMBRA_ARMOR)) {
             return null;
         }
@@ -196,7 +196,7 @@ final class Survivors {
      * ... ShieldCounter$ True", Forge's own parameter, never a card's name):
      * the card it saves, or null.
      */
-    static Card shieldSave(ReplacementEffect re) {
+    public static Card shieldSave(ReplacementEffect re) {
         if (re == null || re.getMode() != ReplacementType.Destroy || !"True".equals(re.getParam("ShieldCounter"))) {
             return null;
         }
@@ -210,7 +210,7 @@ final class Survivors {
      * "prevent the next N damage" shield (DamagePreventEffect's
      * "PreventionEffect$ NextN"), else null (Fog, protection, Holy Day).
      */
-    static String preventedBy(ReplacementEffect re) {
+    public static String preventedBy(ReplacementEffect re) {
         if (re == null || re.getMode() != ReplacementType.DamageDone) {
             return null;
         }
@@ -226,7 +226,7 @@ final class Survivors {
     }
 
     /** Whether this replacement effect prevents damage (Fog, protection, "prevent the next N"). */
-    static boolean isPrevention(ReplacementEffect re) {
+    public static boolean isPrevention(ReplacementEffect re) {
         if (re == null || re.getMode() != ReplacementType.DamageDone) {
             return false;
         }
@@ -282,7 +282,7 @@ final class Survivors {
     }
 
     /** Whether Forge is in the middle of replacing damage (a question can be asked then). */
-    static boolean replacingDamage(Game game) {
+    public static boolean replacingDamage(Game game) {
         for (Map<ReplacementEffect, List<Map<AbilityKey, Object>>> each : damageEvents(game)) {
             if (!each.isEmpty()) {
                 return true;
@@ -292,7 +292,7 @@ final class Survivors {
     }
 
     /** The damage events [chosen] is about to prevent, as {event, source, target, amount}. */
-    static List<Object[]> preventing(Game game, ReplacementEffect chosen) {
+    public static List<Object[]> preventing(Game game, ReplacementEffect chosen) {
         List<Object[]> out = new ArrayList<>();
         for (Map<ReplacementEffect, List<Map<AbilityKey, Object>>> each : damageEvents(game)) {
             List<Map<AbilityKey, Object>> events = each.get(chosen);
@@ -317,7 +317,7 @@ final class Survivors {
      * The permanents a Destroy or DestroyAll part of [root] aimed at that are
      * still on the battlefield, indestructible -- read after it resolved.
      */
-    static List<Card> stoodDestroy(Game game, SpellAbility root) {
+    public static List<Card> stoodDestroy(Game game, SpellAbility root) {
         List<Card> out = new ArrayList<>();
         for (SpellAbility part = root; part != null; part = part.getSubAbility()) {
             ApiType api = part.getApi();
@@ -369,7 +369,7 @@ final class Survivors {
      * GameAction#checkStateEffects makes it; toughness 0 or less is 704.5f
      * and kills it anyway).
      */
-    static boolean heldLethal(Card card) {
+    public static boolean heldLethal(Card card) {
         return card != null && card.isInPlay() && card.isCreature() && card.hasKeyword(Keyword.INDESTRUCTIBLE)
                 && card.getNetToughness() > 0
                 && (card.hasBeenDealtDeathtouchDamage() || (card.getDamage() > 0 && card.getLethal() <= card.getDamage()));

@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.report;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -10,6 +10,8 @@ import forge.game.card.Card;
 import forge.game.card.CardView;
 import forge.game.player.Player;
 import forge.game.player.PlayerView;
+
+import net.barnflix.proxic.worker.game.GameHost;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -47,7 +49,7 @@ import java.util.Set;
 public final class PlayLog {
 
     /** At most this many lines in one round; the rest is one OVERFLOW line (flush). */
-    static final int ROUND_LIMIT = 300;
+    public static final int ROUND_LIMIT = 300;
 
     /** Spec 0267 (Decision 138 Q3 A) -- the line in place of what is past ROUND_LIMIT in one round. */
     static final String OVERFLOW = "Lots more happened this round, too much to list here.";
@@ -668,7 +670,7 @@ public final class PlayLog {
      * Thumbless, 2026-11-08). The server applies the same rule to the whole
      * log it sends on a reconnect.
      */
-    static void keepShownIds(JsonArray lines, java.util.Set<String> shown) {
+    public static void keepShownIds(JsonArray lines, java.util.Set<String> shown) {
         for (JsonElement line : lines) {
             JsonElement parts = line.isJsonObject() ? line.getAsJsonObject().get("parts") : null;
             if (parts == null || !parts.isJsonArray()) {
@@ -686,7 +688,7 @@ public final class PlayLog {
     // --- what the worker tells it directly ----------------------------------------------------
 
     /** Forge showed [seat] these cards (a reveal, a look): named for that seat alone. */
-    synchronized void shown(int seat, List<Integer> ids, String said) {
+    public synchronized void shown(int seat, List<Integer> ids, String said) {
         if (ids == null || ids.isEmpty()) {
             return;
         }
@@ -719,7 +721,7 @@ public final class PlayLog {
     }
 
     /** A die rolled (public). */
-    synchronized void rolled(int seat, Card source, int sides, List<Integer> results) {
+    public synchronized void rolled(int seat, Card source, int sides, List<Integer> results) {
         Fact fact = fact("other");
         if (source != null) {
             addCard(fact, source, null);
@@ -1457,7 +1459,7 @@ public final class PlayLog {
      * flag) is nobody countering, not a peek at a missing top -- the peek
      * threw, about twice a game, and the whole move was dropped from the log.
      */
-    boolean countered(int id) {
+    public boolean countered(int id) {
         forge.game.zone.MagicStack stack = game.getStack();
         if (!stack.isResolving() || stack.isEmpty()) {
             return false;
@@ -1489,7 +1491,7 @@ public final class PlayLog {
      * cards, from [owner]'s [zone] ("'s graveyard"); from their own: "Alice
      * exiled A from their graveyard", as the hand's lines say it.
      */
-    static JsonArray leadFrom(int by, String verb, List<JsonElement> items, String from, int owner,
+    public static JsonArray leadFrom(int by, String verb, List<JsonElement> items, String from, int owner,
                               String zone) {
         JsonArray out = lead(player(by), verb, items, from);
         if (by == owner) {
@@ -1502,7 +1504,7 @@ public final class PlayLog {
     }
 
     /** Spec 0104 -- who chose a card out of another's hand, and with what card. */
-    record Chooser(int seat, String source) {}
+    public record Chooser(int seat, String source) {}
 
     /**
      * Spec 0104 -- the player whose resolving effect chooses from another
@@ -1530,7 +1532,7 @@ public final class PlayLog {
     }
 
     /** "Alice exiled Hill Giant from Bob's hand (Appetite for Brains)". */
-    static JsonArray handExile(Chooser by, int ownerSeat, List<JsonElement> items) {
+    public static JsonArray handExile(Chooser by, int ownerSeat, List<JsonElement> items) {
         JsonArray out = lead(player(by.seat()), " exiled ", items, " from ");
         out.add(player(ownerSeat));
         text(out, "'s hand" + (by.source() == null ? "" : " (" + by.source() + ")"));

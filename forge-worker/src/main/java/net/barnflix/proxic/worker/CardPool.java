@@ -63,7 +63,7 @@ final class CardPool {
     private CardPool() {
     }
 
-    static JsonObject describe(ForgeRuntime runtime) {
+    public static JsonObject describe(ForgeRuntime runtime) {
         runtime.ensureLoaded();
         StaticData data = StaticData.instance();
 

@@ -7,10 +7,10 @@ import forge.game.combat.CombatUtil;
 import forge.game.player.Player;
 import forge.game.zone.ZoneType;
 
-import net.barnflix.proxic.worker.game.ActionReports;
+import net.barnflix.proxic.worker.game.report.ActionReports;
 import net.barnflix.proxic.worker.game.DecisionGate;
 import net.barnflix.proxic.worker.game.GameHost;
-import net.barnflix.proxic.worker.game.PlainWords;
+import net.barnflix.proxic.worker.game.report.PlainWords;
 import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
 import net.barnflix.proxic.worker.game.WhyNot;
 

@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.report;
 
 import forge.game.Game;
 import forge.game.ability.AbilityUtils;
@@ -53,10 +53,10 @@ public final class Copies {
     }
 
     /** Forge's events, as it fires them: a token copy entering is recorded then. */
-    static final class Listener {
+    public static final class Listener {
         private final Game game;
 
-        Listener(Game game) {
+        public Listener(Game game) {
             this.game = game;
         }
 
@@ -106,7 +106,7 @@ public final class Copies {
      * (MatchController#orderAndPlaySimultaneousSa): one batch, its id the
      * lowest spell ability id among them. Not a batch of copies (ordinary triggers): nothing.
      */
-    void batch(java.util.List<SpellAbility> copies) {
+    public void batch(java.util.List<SpellAbility> copies) {
         if (copies.isEmpty() || !copies.stream().allMatch(SpellAbility::isCopied)) {
             return;
         }
@@ -115,14 +115,14 @@ public final class Copies {
     }
 
     /** [copy]'s new targets are being asked for now. */
-    void aiming(SpellAbility copy) {
+    public void aiming(SpellAbility copy) {
         if (copy != null && copy.isCopied()) {
             aiming = copy;
         }
     }
 
     /** [copy] was put onto the stack (held there by Forge until its maker has resolved). */
-    void put(SpellAbility copy) {
+    public void put(SpellAbility copy) {
         if (copy == null || !copy.isCopied()) {
             return;
         }
@@ -135,7 +135,7 @@ public final class Copies {
     }
 
     /** The batch is all on (or the question was abandoned): nobody is being aimed. */
-    void batchDone() {
+    public void batchDone() {
         aiming = null;
     }
 

@@ -8,6 +8,8 @@ import forge.game.phase.PhaseType;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 
+import net.barnflix.proxic.worker.game.report.PlainWords;
+
 import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
@@ -376,7 +378,7 @@ public final class PriorityStops {
      * for the turn already played). A creature that could attack is not
      * said: that question is still asked, on the same button.
      */
-    static String nothingToPlay(int lands, int landsInHand, boolean landPlayed) {
+    public static String nothingToPlay(int lands, int landsInHand, boolean landPlayed) {
         // Spec 0113 (W1-246) -- "Two lands; no land in hand", one voice throughout.
         String have = lands == 0 ? "No lands" : PlainWords.capital(PlainWords.count(lands, "land"));
         String hand = landsInHand == 0

@@ -384,8 +384,8 @@ public final class WorkerMain {
                         if (pending.prompt() != null && !pending.prompt().isBlank()) {
                             // Spec 0057, item 1 -- never Forge's script shorthand.
                             // Spec 0113 -- then the cleanup, safety net 2.
-                            ask.addProperty("prompt", GAME.tidy(net.barnflix.proxic.worker.game.PlainWords.forgeWords(
-                                    net.barnflix.proxic.worker.game.PlainWords.humanise(pending.prompt()))));
+                            ask.addProperty("prompt", GAME.tidy(net.barnflix.proxic.worker.game.report.PlainWords.forgeWords(
+                                    net.barnflix.proxic.worker.game.report.PlainWords.humanise(pending.prompt()))));
                         }
                         JsonArray options = new JsonArray();
                         if (pending.searchable()) {
@@ -420,8 +420,8 @@ public final class WorkerMain {
                             JsonObject option = new JsonObject();
                             option.addProperty("actionId", id);
                             option.addProperty("label",
-                                    GAME.tidy(net.barnflix.proxic.worker.game.PlainWords.forgeWords(
-                                            net.barnflix.proxic.worker.game.PlainWords.humanise(labels.get(id)))));
+                                    GAME.tidy(net.barnflix.proxic.worker.game.report.PlainWords.forgeWords(
+                                            net.barnflix.proxic.worker.game.report.PlainWords.humanise(labels.get(id)))));
                             // Spec 0172 (proposal 3d rule 2) -- a yes/no question's
                             // yes and no told as roles, so the page never reads
                             // them from a label's first word.
@@ -476,8 +476,8 @@ public final class WorkerMain {
                                 JsonArray rows = new JsonArray();
                                 for (String[] row : list) {
                                     JsonObject one = new JsonObject();
-                                    one.addProperty("label", GAME.tidy(net.barnflix.proxic.worker.game.PlainWords
-                                            .forgeWords(net.barnflix.proxic.worker.game.PlainWords.humanise(row[0]))));
+                                    one.addProperty("label", GAME.tidy(net.barnflix.proxic.worker.game.report.PlainWords
+                                            .forgeWords(net.barnflix.proxic.worker.game.report.PlainWords.humanise(row[0]))));
                                     one.addProperty("why", GAME.tidy(row[1]));
                                     // Spec 0061, item 1 -- the play a card
                                     // can't make now ("land" or "spell").

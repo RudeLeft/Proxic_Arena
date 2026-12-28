@@ -261,7 +261,7 @@ export const ALLOW = [
         "Forge's keyword line, matched (hasStartOfKeyword) to read a lure; never shown",
     ],
     [
-        "forge-worker/src/main/java/net/barnflix/proxic/worker/game/PlainWords.java",
+        "forge-worker/src/main/java/net/barnflix/proxic/worker/game/report/PlainWords.java",
         "number word",
         /^(?:Two|Three)$/,
         'the first words of the engine\'s effect text that read on in lower case after "and" (LOWERABLE); never shown alone',

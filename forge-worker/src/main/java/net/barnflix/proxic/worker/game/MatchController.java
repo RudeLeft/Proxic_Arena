@@ -14,6 +14,10 @@ import net.barnflix.proxic.worker.game.pay.NumberCosts;
 import net.barnflix.proxic.worker.game.pay.OneMove;
 import net.barnflix.proxic.worker.game.pay.PayingFor;
 import net.barnflix.proxic.worker.game.pay.Payments;
+import net.barnflix.proxic.worker.game.report.ActionReports;
+import net.barnflix.proxic.worker.game.report.Causes;
+import net.barnflix.proxic.worker.game.report.Copies;
+import net.barnflix.proxic.worker.game.report.PlainWords;
 import net.barnflix.proxic.worker.game.view.LibraryTops;
 import net.barnflix.proxic.worker.game.view.PileUses;
 import net.barnflix.proxic.worker.game.view.Stickers;
@@ -1338,7 +1342,7 @@ public final class MatchController extends GeneratedControllerBase {
      * may deal 1 damage to target player or planeswalker." Empty when there
      * is nothing to say.
      */
-    static String triggerEffect(String description, String name) {
+    public static String triggerEffect(String description, String name) {
         if (description == null) {
             return "";
         }
@@ -1452,7 +1456,7 @@ public final class MatchController extends GeneratedControllerBase {
      * number ("Glistener Elf (46)"); the same name twice is told apart by
      * order: "Storm-Charged Slasher (first)", "(second)".
      */
-    static java.util.List<String> targetLabels(java.util.List<String> names) {
+    public static java.util.List<String> targetLabels(java.util.List<String> names) {
         java.util.Map<String, Integer> total = new java.util.HashMap<>();
         for (String n : names) {
             total.merge(n, 1, Integer::sum);
@@ -3344,7 +3348,7 @@ public final class MatchController extends GeneratedControllerBase {
      * card"; a face-up one is named, a locked Room by its own name (its
      * current name is empty, which once read as "face down").
      */
-    static String revealName(forge.game.card.CardView card) {
+    public static String revealName(forge.game.card.CardView card) {
         if (card.isFaceDown()) {
             return "Face-down card";
         }
@@ -3382,7 +3386,7 @@ public final class MatchController extends GeneratedControllerBase {
      * Impulse and Forest." ([prefix] Forge's own, its colon dropped; blank:
      * ours). Every card is named (spec 0267: no "and 44 more").
      */
-    static String revealedWords(String prefix, java.util.List<String> names) {
+    public static String revealedWords(String prefix, java.util.List<String> names) {
         String p = prefix == null || prefix.isBlank() ? "You are looking at" : prefix.trim().replaceAll(":$", "");
         return p + " " + PlainWords.and(names) + ".";
     }
@@ -4897,7 +4901,7 @@ public final class MatchController extends GeneratedControllerBase {
     }
 
     /** Spec 0113 (W1-203) -- "4 and 5", "3, 4 and 6" (a roll keeps its digit). */
-    static String rollList(List<Integer> rolls) {
+    public static String rollList(List<Integer> rolls) {
         return PlainWords.and(rolls.stream().map(String::valueOf).toList());
     }
 
@@ -5375,7 +5379,7 @@ public final class MatchController extends GeneratedControllerBase {
     }
 
     /** What a player reads for each ability: its own description. */
-    static java.util.List<String> describe(java.util.List<SpellAbility> spells) {
+    public static java.util.List<String> describe(java.util.List<SpellAbility> spells) {
         java.util.List<String> texts = new java.util.ArrayList<>();
         for (SpellAbility spell : spells) {
             String text = spell.getDescription();
@@ -7748,7 +7752,7 @@ public final class MatchController extends GeneratedControllerBase {
      * "Yes, pay {2} for Rhystic Study" for a question that starts with a
      * verb; "Yes: Mages' Contest: top the bid?" keeps a name's capital.
      */
-    static String yesLabel(String question) {
+    public static String yesLabel(String question) {
         String q = question == null ? "" : question.trim();
         int space = q.indexOf(' ');
         String first = space > 0 ? q.substring(0, space) : q;
@@ -7985,7 +7989,7 @@ public final class MatchController extends GeneratedControllerBase {
      * Bears - Creature 2 / 2" is "Grizzly Bears, a 2/2 creature". [zone] where
      * the card is now (our word); [adventure] its adventure's name, or null.
      */
-    static String actionWords(String what, String zone, String adventure) {
+    public static String actionWords(String what, String zone, String adventure) {
         if (what == null || what.isBlank()) {
             return what;
         }
@@ -8031,17 +8035,17 @@ public final class MatchController extends GeneratedControllerBase {
     }
 
     /** W1-178 -- "Keep this hand of 7 cards, or mulligan?" */
-    static String keepWords(int cards) {
+    public static String keepWords(int cards) {
         return "Keep this hand of " + PlainWords.count(cards, "card") + ", or mulligan?";
     }
 
     /** W1-179 -- "Choose a card to put on the bottom (2 to go)." */
-    static String tuckWords(int toGo) {
+    public static String tuckWords(int toGo) {
         return "Choose a card to put on the bottom (" + PlainWords.number(toGo) + " to go).";
     }
 
     /** W1-220 -- "Costs {1} less (Goblin Electromancer and Baral)"; no cards named: the change alone. */
-    static String costWhyWords(String change, java.util.List<String> by) {
+    public static String costWhyWords(String change, java.util.List<String> by) {
         return by == null || by.isEmpty() ? change : change + " (" + PlainWords.and(by) + ")";
     }
 
@@ -8050,14 +8054,14 @@ public final class MatchController extends GeneratedControllerBase {
      * Bob). Or pass to keep its targets." ([copy] a copy's; [now] its targets
      * by name; [optional] a pass keeps them.)
      */
-    static String newTargetWords(String card, boolean copy, java.util.List<String> now, boolean optional) {
+    public static String newTargetWords(String card, boolean copy, java.util.List<String> now, boolean optional) {
         return "New target for " + (copy ? "the copy of " : "") + card
                 + (now.isEmpty() ? "" : " (now targeting " + PlainWords.and(now) + ")") + "."
                 + (optional ? " Or pass to keep its targets." : "");
     }
 
     /** W1-003 -- a spell or an ability on the stack, as a target: "Lightning Bolt on the stack", "Prodigal Pyromancer's ability". */
-    static String onStackWords(String card, boolean spell) {
+    public static String onStackWords(String card, boolean spell) {
         if (card == null || card.isBlank()) {
             return spell ? "A spell on the stack" : "An ability on the stack";
         }
@@ -8065,7 +8069,7 @@ public final class MatchController extends GeneratedControllerBase {
     }
 
     /** W1-184 -- "How much damage goes to Bob? (Five left to divide.)", by the ability's kind (Forge's ApiType). */
-    static String divideWords(String api, String target, int left) {
+    public static String divideWords(String api, String target, int left) {
         String asked = switch (api) {
             case "DealDamage" -> "How much damage goes to " + target + "?";
             case "PreventDamage" -> "How much damage do you prevent for " + target + "?";
@@ -8076,7 +8080,7 @@ public final class MatchController extends GeneratedControllerBase {
     }
 
     /** W1-193 -- "First of 2 mana from Manamorphose: which color?" ([source] null: no card). */
-    static String manaComboWords(String source, int n, int of, boolean different) {
+    public static String manaComboWords(String source, int n, int of, boolean different) {
         String from = source == null || source.isBlank() ? "" : " from " + source;
         if (of == 1) {
             return "Which color" + (from.isEmpty() ? "" : " of mana" + from) + "?";
@@ -8090,17 +8094,17 @@ public final class MatchController extends GeneratedControllerBase {
         "Eighth", "Ninth", "Tenth"};
 
     /** W1-212, W1-260 -- Forge's "Kicker – {2}{R}" (OptionalCostValue's en dash) as "Kicker {2}{R}". */
-    static String optionalCostWords(String forge) {
+    public static String optionalCostWords(String forge) {
         return forge == null ? null : forge.replaceAll("\\s*[–—]\\s*", " ").replaceAll("\\s+-\\s+", " ").trim();
     }
 
     /** W1-198 -- "Fact or Fiction: choose a pile."; no card: "Choose a pile.", never "Choose: choose ...". */
-    static String asked(String card, String question) {
+    public static String asked(String card, String question) {
         return card == null || card.isBlank() ? PlainWords.capital(question) : card + ": " + question;
     }
 
     /** Spec 0113 (W1-218) -- "Ante isn't played, so every copy of A and B was taken out of your deck." */
-    static String anteWords(java.util.List<String> names) {
+    public static String anteWords(java.util.List<String> names) {
         return "Ante isn't played, so every copy of " + PlainWords.and(names) + " was taken out of your deck.";
     }
 
@@ -8487,7 +8491,7 @@ public final class MatchController extends GeneratedControllerBase {
      * other value. [name] the player as the reader names them ("You", "Bob");
      * [card] the card whose ability it was.
      */
-    static String valueWords(String name, String card, String value) {
+    public static String valueWords(String name, String card, String value) {
         if (value == null || value.isBlank()) {
             return null;
         }

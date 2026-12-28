@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.report;
 
 /**
  * Spec 0129 -- which card leaving the battlefield Forge DESTROYED, read from
@@ -28,7 +28,7 @@ package net.barnflix.proxic.worker.game;
  * fired while the tracker is frozen is therefore not marked: Pyroclasm's
  * creatures still "died" (check-wipes), Wrath's are "destroyed".
  */
-final class DestroyWatch {
+public final class DestroyWatch {
 
     private boolean pending;
 
@@ -37,7 +37,7 @@ final class DestroyWatch {
      * when Forge's tracker was not frozen ({@code Tracker.isFrozen}), as the
      * 2.0.15 mark was.
      */
-    void destroyed(boolean trackerFrozen) {
+    public void destroyed(boolean trackerFrozen) {
         pending = !trackerFrozen;
     }
 
@@ -45,7 +45,7 @@ final class DestroyWatch {
      * A card move Forge just reported, from the zone named: true when it is
      * the destroyed card leaving the battlefield. Every move clears the mark.
      */
-    boolean moved(String from) {
+    public boolean moved(String from) {
         boolean destroyed = pending && "battlefield".equals(from);
         pending = false;
         return destroyed;

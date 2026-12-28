@@ -12,6 +12,7 @@ import forge.game.staticability.StaticAbilityCantAttackBlock;
 import forge.game.staticability.StaticAbilityMode;
 import forge.game.zone.ZoneType;
 
+import net.barnflix.proxic.worker.game.report.PlainWords;
 import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
 
 import java.util.LinkedHashSet;

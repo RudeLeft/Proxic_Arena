@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.report;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -29,20 +29,20 @@ import java.util.Set;
  * shown are listed (#json, against GameHost's toldStack), and `by` is a card id HiddenIds strips
  * when that card is now somewhere the viewer cannot see.
  */
-final class StackLeft {
+public final class StackLeft {
 
     private StackLeft() {
     }
 
     /** One entry that left: its stack instance id, why, and the card whose effect did it (0: none). */
-    record Left(int stack, String why, int by) {}
+    public record Left(int stack, String why, int by) {}
 
     /**
      * Why an entry leaving the stack while [resolving] resolves did not
      * resolve: "countered" when a part of it counters, "ended" when a part of
      * it ends the turn, else null (it left some other way: told by nothing).
      */
-    static String why(SpellAbility resolving) {
+    public static String why(SpellAbility resolving) {
         boolean counters = false;
         boolean ends = false;
         for (SpellAbility part = resolving; part != null; part = part.getSubAbility()) {
@@ -54,7 +54,7 @@ final class StackLeft {
     }
 
     /** The round's entries as the snapshot says them, those in [told] only (a board showed them). */
-    static JsonArray json(List<Left> left, Set<Integer> told) {
+    public static JsonArray json(List<Left> left, Set<Integer> told) {
         JsonArray out = new JsonArray();
         Set<Integer> said = new java.util.HashSet<>();
         for (Left each : left) {
@@ -73,7 +73,7 @@ final class StackLeft {
     }
 
     /** For the unit test: the entries of [all] other than [resolving] that a clear ended. */
-    static List<Left> ended(Iterable<Integer> all, int resolving, int by) {
+    public static List<Left> ended(Iterable<Integer> all, int resolving, int by) {
         List<Left> out = new ArrayList<>();
         for (int id : all) {
             if (id != resolving) {

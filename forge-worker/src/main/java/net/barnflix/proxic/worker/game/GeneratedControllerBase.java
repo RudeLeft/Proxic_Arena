@@ -31,6 +31,8 @@ import forge.util.collect.FCollectionView;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.apache.commons.lang3.tuple.Pair;
 
+import net.barnflix.proxic.worker.game.report.PlainWords;
+
 import java.util.*;
 import java.util.function.Predicate;
 

@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.barnflix.proxic.worker.game.GameHost;
-import net.barnflix.proxic.worker.game.PlainWords;
+import net.barnflix.proxic.worker.game.report.PlainWords;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;

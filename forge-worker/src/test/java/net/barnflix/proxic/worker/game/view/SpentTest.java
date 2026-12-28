@@ -4,7 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import org.junit.jupiter.api.Test;
 
-import net.barnflix.proxic.worker.game.Moves;
+import net.barnflix.proxic.worker.game.report.Moves;
 
 import java.util.List;
 import java.util.Set;

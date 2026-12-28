@@ -1,7 +1,9 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.report;
 
 import com.google.gson.JsonObject;
 import org.junit.jupiter.api.Test;
+
+import net.barnflix.proxic.worker.game.PriorityStops;
 
 import java.util.List;
 

@@ -87,7 +87,7 @@ internals, each owner-approved in its spec and each failing soft (the
 detail is simply not told): `CostAdjustment.checkRequirement`, to name
 cost changes (spec 0058; code: forge-worker/.../game/MatchController.java, `costApplies`),
 and `ReplacementHandler.replaceDamageList`, for prevented damage (spec
-0080; code: forge-worker/.../game/Survivors.java, `damageList`). AGENTS VEND-004's
+0080; code: forge-worker/.../game/report/Survivors.java, `damageList`). AGENTS VEND-004's
 record of them is in those two specs.
 
 *Added 2026-12-11 (owner decision, Decision 55, spec 0180):* no reflection,

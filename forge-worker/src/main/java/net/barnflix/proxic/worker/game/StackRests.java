@@ -7,6 +7,8 @@ import forge.game.Game;
 import forge.game.card.Card;
 import forge.game.spellability.SpellAbilityStackInstance;
 
+import net.barnflix.proxic.worker.game.report.Copies;
+
 import java.util.HashSet;
 import java.util.Set;
 

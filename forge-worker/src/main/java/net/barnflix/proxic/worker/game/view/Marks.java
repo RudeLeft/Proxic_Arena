@@ -12,7 +12,7 @@ import forge.game.staticability.StaticAbility;
 import forge.game.staticability.StaticAbilityMode;
 import forge.game.zone.ZoneType;
 
-import net.barnflix.proxic.worker.game.Causes;
+import net.barnflix.proxic.worker.game.report.Causes;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

@@ -88,7 +88,7 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
 
 - **The helpers.** Worker: `PlainWords.number`, `PlainWords.count`,
   `PlainWords.some`, `PlainWords.withArticle`, `PlainWords.and`
-  (`forge-worker/.../game/PlainWords.java`, on Forge's
+  (`forge-worker/.../game/report/PlainWords.java`, on Forge's
   `forge.util.Lang`). Page: `numberWord`, `countWords`, `someWords`,
   `ordinalWord`, `timesWord`, `andList`, `symbolWords` in
   `frontend/src/base/words.ts` (`manaWords` and `manaTextWords`, which only

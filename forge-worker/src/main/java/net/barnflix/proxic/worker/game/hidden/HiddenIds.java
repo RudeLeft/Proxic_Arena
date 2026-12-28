@@ -4,7 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
-import net.barnflix.proxic.worker.game.PlayLog;
+import net.barnflix.proxic.worker.game.report.PlayLog;
 
 import java.util.ArrayList;
 import java.util.HashSet;

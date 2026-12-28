@@ -11,9 +11,11 @@ import forge.game.card.CardFactory;
 import forge.game.replacement.ReplacementEffect;
 import forge.game.spellability.SpellAbility;
 import forge.item.PaperCard;
-import net.barnflix.proxic.worker.ForgeRuntime;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import net.barnflix.proxic.worker.ForgeRuntime;
+import net.barnflix.proxic.worker.game.report.ActionReports;
 
 import java.io.File;
 import java.nio.file.Files;

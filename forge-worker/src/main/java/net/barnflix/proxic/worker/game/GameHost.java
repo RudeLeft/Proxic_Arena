@@ -24,6 +24,16 @@ import net.barnflix.proxic.worker.game.lab.LabDice;
 import net.barnflix.proxic.worker.game.lab.Timing;
 import net.barnflix.proxic.worker.game.pay.OneMove;
 import net.barnflix.proxic.worker.game.pay.Payments;
+import net.barnflix.proxic.worker.game.report.ActionReports;
+import net.barnflix.proxic.worker.game.report.Causes;
+import net.barnflix.proxic.worker.game.report.Copies;
+import net.barnflix.proxic.worker.game.report.DestroyWatch;
+import net.barnflix.proxic.worker.game.report.LifeChanges;
+import net.barnflix.proxic.worker.game.report.Moves;
+import net.barnflix.proxic.worker.game.report.PlainWords;
+import net.barnflix.proxic.worker.game.report.PlayLog;
+import net.barnflix.proxic.worker.game.report.StackLeft;
+import net.barnflix.proxic.worker.game.report.Survivors;
 import net.barnflix.proxic.worker.game.view.Lasting;
 import net.barnflix.proxic.worker.game.view.Spent;
 import net.barnflix.proxic.worker.game.view.States;
@@ -830,7 +840,7 @@ public final class GameHost {
      * [created]. Start's own step; spec 0207's tests call it on a game of
      * their own.
      */
-    Causes watchCauses(Game created) {
+    public Causes watchCauses(Game created) {
         Causes found = new Causes(created);
         this.causes = found;
         created.subscribeToEvents(found.new Listener());
@@ -2891,7 +2901,7 @@ public final class GameHost {
      * card's {@code costWhy}. Never a card's own fields (name, types, printed
      * text): those are not walked.
      */
-    static void tidyTexts(com.google.gson.JsonObject snapshot, java.util.Collection<String> names) {
+    public static void tidyTexts(com.google.gson.JsonObject snapshot, java.util.Collection<String> names) {
         java.util.function.Consumer<com.google.gson.JsonObject> said = o -> tidyField(o, names, "said", "title", "why");
         com.google.gson.JsonObject action = object(snapshot, "action");
         if (action != null) {

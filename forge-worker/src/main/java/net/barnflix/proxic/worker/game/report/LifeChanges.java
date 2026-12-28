@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.report;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -42,7 +42,7 @@ import java.util.Set;
  * source is an id only -- HiddenIds.strip removes it, per seat, when the card
  * is by then in a zone that seat cannot see (HID-001, HID-005).
  */
-final class LifeChanges {
+public final class LifeChanges {
 
     /** Non-infect damage dealt to each seat that Forge has not yet taken from its life. */
     private final Map<Integer, Integer> pendingDamage = new HashMap<>();
@@ -61,7 +61,7 @@ final class LifeChanges {
     private final List<JsonObject> changes = new ArrayList<>();
 
     /** A hit on [seat] (GameEventPlayerDamaged). */
-    synchronized void damaged(int seat, String source, int amount, boolean infect, boolean combat) {
+    public synchronized void damaged(int seat, String source, int amount, boolean infect, boolean combat) {
         if (amount <= 0) {
             return;
         }
@@ -87,7 +87,7 @@ final class LifeChanges {
      * [gainSource] names a lifelink gain's source; [resolving] is the card
      * whose spell or ability is resolving, or null.
      */
-    synchronized void lives(int seat, int oldLife, int newLife, String gainSource, String resolving, boolean combat) {
+    public synchronized void lives(int seat, int oldLife, int newLife, String gainSource, String resolving, boolean combat) {
         int change = newLife - oldLife;
         if (change == 0) {
             return;
@@ -108,7 +108,7 @@ final class LifeChanges {
     }
 
     /** [seat] was given [amount] poison counters (GameEventPlayerPoisoned); a removal is not told. */
-    synchronized void poisoned(int seat, int amount, boolean combat) {
+    public synchronized void poisoned(int seat, int amount, boolean combat) {
         Set<String> infecting = infectBy.remove(seat);
         Set<String> hits = hitBy.remove(seat);
         if (amount <= 0) {
@@ -123,7 +123,7 @@ final class LifeChanges {
     }
 
     /** The round's changes as sent, {key, changes}, or null when there were none; then empty. */
-    synchronized JsonObject flush(String key) {
+    public synchronized JsonObject flush(String key) {
         // A round's hits never name a later round's poison.
         hitBy.clear();
         infectBy.clear();
@@ -139,12 +139,12 @@ final class LifeChanges {
         return out;
     }
 
-    synchronized boolean isEmpty() {
+    public synchronized boolean isEmpty() {
         return changes.isEmpty();
     }
 
     /** A new game (a restart): nothing from the old one carries over. */
-    synchronized void clear() {
+    public synchronized void clear() {
         changes.clear();
         pendingDamage.clear();
         pendingSources.clear();

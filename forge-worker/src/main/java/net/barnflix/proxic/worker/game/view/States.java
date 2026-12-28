@@ -23,8 +23,8 @@ import forge.game.trigger.Trigger;
 import forge.game.trigger.TriggerType;
 import forge.game.zone.ZoneType;
 
-import net.barnflix.proxic.worker.game.Copies;
-import net.barnflix.proxic.worker.game.PlainWords;
+import net.barnflix.proxic.worker.game.report.Copies;
+import net.barnflix.proxic.worker.game.report.PlainWords;
 
 import java.util.ArrayList;
 import java.util.Arrays;

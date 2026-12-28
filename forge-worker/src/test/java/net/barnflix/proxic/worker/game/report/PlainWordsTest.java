@@ -1,6 +1,8 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.report;
 
 import org.junit.jupiter.api.Test;
+
+import net.barnflix.proxic.worker.game.MatchController;
 
 import java.util.List;
 

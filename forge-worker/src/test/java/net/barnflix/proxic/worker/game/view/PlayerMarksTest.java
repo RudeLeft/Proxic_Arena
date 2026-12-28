@@ -2,7 +2,7 @@ package net.barnflix.proxic.worker.game.view;
 
 import org.junit.jupiter.api.Test;
 
-import net.barnflix.proxic.worker.game.ActionReports;
+import net.barnflix.proxic.worker.game.report.ActionReports;
 
 import java.util.List;
 

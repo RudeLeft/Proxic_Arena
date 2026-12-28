@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.report;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -104,8 +104,8 @@ public final class Causes {
      * the cards changed where they are (specialized, flipped, turned face
      * up), so no card carries a "where it went" tag.
      */
-    record Told(int by, String source, String said, String why, String colour, boolean inPlace) {
-        Told(int by, String source, String said, String why) {
+    public record Told(int by, String source, String said, String why, String colour, boolean inPlace) {
+        public Told(int by, String source, String said, String why) {
             this(by, source, said, why, null, false);
         }
     }
@@ -118,7 +118,7 @@ public final class Causes {
     /** Phase 9 Amendment 12 -- who did what, with this reveal's numbering. */
     private final ActionReports actions;
 
-    Causes(Game game) {
+    public Causes(Game game) {
         this.game = game;
         this.actions = new ActionReports(game, revealKeys);
     }
@@ -137,7 +137,7 @@ public final class Causes {
     }
 
     /** Forge's events, as it fires them (on the game thread). */
-    final class Listener {
+    public final class Listener {
         @com.google.common.eventbus.Subscribe
         public void on(forge.game.event.GameEvent event) {
             if (event instanceof forge.game.event.GameEventCardCounters counted
@@ -553,7 +553,7 @@ public final class Causes {
     private volatile Pulse pulse;
     private final java.util.concurrent.atomic.AtomicLong pulseKeys = new java.util.concurrent.atomic.AtomicLong();
 
-    void sameReplaced(java.util.List<Card> hosts) {
+    public void sameReplaced(java.util.List<Card> hosts) {
         java.util.List<Integer> ids = new java.util.ArrayList<>();
         for (Card host : hosts) {
             if (host != null && !ids.contains(host.getId())) {
@@ -595,15 +595,15 @@ public final class Causes {
      * ([told], spec 0057), else names what showed them -- the card
      * resolving -- or, outside a resolution, Forge's own words.
      */
-    void revealed(int seat, java.util.List<Integer> cardIds, String forgeWords) {
+    public void revealed(int seat, java.util.List<Integer> cardIds, String forgeWords) {
         revealed(seat, cardIds, forgeWords, null);
     }
 
-    void revealed(int seat, java.util.List<Integer> cardIds, String forgeWords, Told told) {
+    public void revealed(int seat, java.util.List<Integer> cardIds, String forgeWords, Told told) {
         revealed(seat, cardIds, forgeWords, told, false);
     }
 
-    void revealed(int seat, java.util.List<Integer> cardIds, String forgeWords, Told told, boolean own) {
+    public void revealed(int seat, java.util.List<Integer> cardIds, String forgeWords, Told told, boolean own) {
         if (cardIds.isEmpty()) {
             return;
         }
@@ -650,17 +650,17 @@ public final class Causes {
      * [upTo] (the stamp reveals share with the reports): its reveal, when no
      * newer, is gone from its next boards.
      */
-    void closed(int seat, long upTo) {
+    public void closed(int seat, long upTo) {
         reveals.computeIfPresent(seat, (at, reveal) -> closes(reveal.key, upTo) ? null : reveal);
     }
 
     /** Spec 0245 -- the newest stamp given to a reveal or a report so far. */
-    long latestStamp() {
+    public long latestStamp() {
         return revealKeys.get();
     }
 
     /** Whether closing up to [upTo] closes the reveal stamped [key]. */
-    static boolean closes(long key, long upTo) {
+    public static boolean closes(long key, long upTo) {
         return key <= upTo;
     }
 
