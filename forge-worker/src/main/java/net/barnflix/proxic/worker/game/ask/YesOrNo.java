@@ -85,7 +85,7 @@ final class YesOrNo {
         labels.put("binary:yes", firstOf(kind));
         labels.put("binary:no", secondOf(kind));
         // Phase 9 W-17 -- which kind, so only a coin call reads as one.
-        String answer = seat.arranged(MatchController.layout("binary", kind.name()), () ->
+        String answer = seat.looking.arranged(MatchController.layout("binary", kind.name()), () ->
                 seat.askOne(
                         "chooseBinary",
                         question == null || question.isBlank() ? labelOf(kind) : question,

@@ -58,7 +58,7 @@ final class Ordering {
         pilesSay(sa, how);
         java.util.List<String> texts =
                 java.util.List.of(pile("Pile 1", pile1, firstShown), pile("Pile 2", pile2, secondShown));
-        return seat.shownNow(seen, how, () -> seat.askIndex("chooseCardsPile", texts, true, ActionWords.asked(card, "choose a pile."))) == 0;
+        return seat.looking.shownNow(seen, how, () -> seat.askIndex("chooseCardsPile", texts, true, ActionWords.asked(card, "choose a pile."))) == 0;
     }
 
     /** "Pile 1: Island, Lightning Bolt", or "Pile 1: 2 face-down cards". */
@@ -95,7 +95,7 @@ final class Ordering {
                     : org.apache.commons.lang3.tuple.ImmutablePair.of(null, topN);
         }
         // Phase 9 W-08 -- the tray's second row is the bottom.
-        return seat.arranged(MatchController.layout("to", "bottom"), () -> arrange("arrangeForScry", topN,
+        return seat.looking.arranged(MatchController.layout("to", "bottom"), () -> arrange("arrangeForScry", topN,
                 "Scry " + topN.size() + ": choose any cards to put on the bottom of your library."));
     }
 
@@ -119,7 +119,7 @@ final class Ordering {
             // "both players saw these cards".
             how.addProperty("clash", true);
         }
-        boolean top = looking(one, () -> seat.arranged(how, () -> seat.askIndex("willPutCardOnTop", java.util.List.of("Top", "Bottom"), true,
+        boolean top = looking(one, () -> seat.looking.arranged(how, () -> seat.askIndex("willPutCardOnTop", java.util.List.of("Top", "Bottom"), true,
                 "Put " + ViewerSnapshot.nameFor(card, player.getView())
                         + " on the top or the bottom of your library?"))) != 1;
         if (top) {
@@ -164,7 +164,7 @@ final class Ordering {
         com.google.gson.JsonObject how = MatchController.layout("to", "graveyard");
         if (topN.size() == 1) {
             forge.game.card.Card card = topN.get(0);
-            int picked = looking(topN, () -> seat.arranged(how, () -> seat.askIndex("arrangeForSurveil",
+            int picked = looking(topN, () -> seat.looking.arranged(how, () -> seat.askIndex("arrangeForSurveil",
                     java.util.List.of("Keep it on top", "Put it into your graveyard"), true,
                     "Surveil 1: keep " + ViewerSnapshot.nameFor(card, player.getView())
                             + " on top of your library, or put it into your graveyard?")));
@@ -175,7 +175,7 @@ final class Ordering {
                     ? org.apache.commons.lang3.tuple.ImmutablePair.of(null, topN)
                     : org.apache.commons.lang3.tuple.ImmutablePair.of(topN, null);
         }
-        return seat.arranged(how, () -> arrange("arrangeForSurveil", topN,
+        return seat.looking.arranged(how, () -> arrange("arrangeForSurveil", topN,
                 "Surveil " + topN.size() + ": choose any cards to put into your graveyard."));
     }
 
@@ -378,7 +378,7 @@ final class Ordering {
                 String prompt = orderPrompt(destinationZone, topOfDeck && ownLibrary && !underneath, end,
                         ordered.isEmpty(), remaining.size(), ownLibrary);
                 String choice =
-                        seat.shown(remaining, how, () -> seat.host.gate().ask(
+                        seat.looking.shown(remaining, how, () -> seat.host.gate().ask(
                                 seat.actedForSeat,
                                 seat.authorisedSeat,
                                 "orderMoveToZoneList",

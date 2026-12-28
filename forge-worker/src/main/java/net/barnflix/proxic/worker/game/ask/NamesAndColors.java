@@ -88,7 +88,7 @@ final class NamesAndColors {
         if (dungeons.size() == faces.size()) {
             how.add("dungeons", dungeons);
         }
-        int picked = seat.arranged(how, () -> seat.askIndex("chooseSingleCardFace", names, true, message));
+        int picked = seat.looking.arranged(how, () -> seat.askIndex("chooseSingleCardFace", names, true, message));
         return faces.get(Math.max(picked, 0));
     }
 

@@ -7,7 +7,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
 import net.barnflix.proxic.worker.game.run.GameHost;
-import net.barnflix.proxic.worker.game.ask.MatchController;
+import net.barnflix.proxic.worker.game.ask.Looking;
 import net.barnflix.proxic.worker.game.ask.DiceAndUnsets;
 import net.barnflix.proxic.worker.game.ask.Targets;
 import net.barnflix.proxic.worker.game.ask.ToldValues;
@@ -336,10 +336,10 @@ class Words0113Test {
     @Test
     void w1_189_253_310_lookingAt() {
         assertEquals("You are looking at Island, Island, Impulse and Impulse.",
-                MatchController.revealedWords(null, List.of("Island", "Island", "Impulse", "Impulse")));
+                Looking.revealedWords(null, List.of("Island", "Island", "Impulse", "Impulse")));
         // Spec 0267 (B-03): a list past what is shown is not said at all, so never "and 44 more".
         assertEquals("You are looking at Island.",
-                MatchController.revealedWords("You are looking at:", List.of("Island")));
+                Looking.revealedWords("You are looking at:", List.of("Island")));
         assertEquals("Choose a card to put into your hand. You are looking at Island, Island, Impulse and Impulse.",
                 PlainWords.forgeWords("Choose card(s) to put into hand You are looking at Island, Island, Impulse "
                         + "and Impulse."));

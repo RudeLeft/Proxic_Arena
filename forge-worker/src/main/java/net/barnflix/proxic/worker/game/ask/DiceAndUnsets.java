@@ -52,7 +52,7 @@ public final class DiceAndUnsets {
         String price = by.isEmpty() ? null : costWords(by.get(0).getSVar("RollRerollCost"));
         while (!left.isEmpty()) {
             List<Integer> offered = new java.util.ArrayList<>(left);
-            int picked = seat.arranged(diceLayout("reroll", offered, by, price), () -> seat.askIndex("chooseDiceToReroll",
+            int picked = seat.looking.arranged(diceLayout("reroll", offered, by, price), () -> seat.askIndex("chooseDiceToReroll",
                     rollLabels(offered), false, "You rolled " + rollList(rolls)
                     + ". Choose dice to reroll" + (chosen.isEmpty() ? ", or pass." : " (" + rollList(chosen)
                     + " chosen), or pass when done.")));
@@ -68,14 +68,14 @@ public final class DiceAndUnsets {
     public Integer chooseRollToModify(List<Integer> rolls) {
         List<forge.game.card.Card> by = forge.game.ability.effects.RollDiceEffect.getIncrementCards(player, XENO,
                 NIGHT_SHIFT);
-        int picked = seat.arranged(diceLayout("nudge", rolls, by, null), () -> seat.askIndex("chooseRollToModify",
+        int picked = seat.looking.arranged(diceLayout("nudge", rolls, by, null), () -> seat.askIndex("chooseRollToModify",
                 rollLabels(rolls), false, "You rolled " + rollList(rolls) + ". Choose a roll to change by one, or pass."));
         return picked < 0 ? null : rolls.get(picked);
     }
 
     /** Which roll to ignore (one must be). Was a loud stub. */
     public Integer chooseRollToIgnore(List<Integer> rolls) {
-        int picked = seat.arranged(diceLayout("ignore", rolls, java.util.List.of(), null), () -> seat.askIndex(
+        int picked = seat.looking.arranged(diceLayout("ignore", rolls, java.util.List.of(), null), () -> seat.askIndex(
                 "chooseRollToIgnore", rollLabels(rolls), true, "You rolled " + rollList(rolls) + ". Choose a roll to ignore."));
         return rolls.get(Math.max(0, picked));
     }
@@ -87,7 +87,7 @@ public final class DiceAndUnsets {
         rolls.forEach(r -> labels.add("Roll: " + r.getModifiedValue()));
         List<Integer> values = new java.util.ArrayList<>();
         rolls.forEach(r -> values.add(r.getModifiedValue()));
-        int picked = seat.arranged(diceLayout("swap", values, java.util.List.of(), null), () -> seat.askIndex(
+        int picked = seat.looking.arranged(diceLayout("swap", values, java.util.List.of(), null), () -> seat.askIndex(
                 "chooseRollToSwap", labels, false,
                 "Choose a roll to exchange with a creature's power or toughness, or pass."));
         return picked < 0 ? null : rolls.get(picked);
@@ -99,7 +99,7 @@ public final class DiceAndUnsets {
                 java.util.List.of(), null);
         how.getAsJsonObject("dice").addProperty("power", power);
         how.getAsJsonObject("dice").addProperty("toughness", toughness);
-        int picked = seat.arranged(how, () -> seat.askIndex("chooseRollSwapValue", swapChoices, false, "Exchange the roll of "
+        int picked = seat.looking.arranged(how, () -> seat.askIndex("chooseRollSwapValue", swapChoices, false, "Exchange the roll of "
                 + currentResult + " with power (" + power + ") or toughness (" + toughness + ")? Pass for neither."));
         return picked < 0 ? null : swapChoices.get(picked);
     }
@@ -133,7 +133,7 @@ public final class DiceAndUnsets {
                     + (sprocket == next ? ", cranks next turn" : ""));
         }
         // Phase 9 W-17 -- the sprocket the crank marker moves to next turn.
-        return sprockets.get(Math.max(0, seat.arranged(MatchController.layout("crankNext", String.valueOf(next)), () -> seat.askIndex(
+        return sprockets.get(Math.max(0, seat.looking.arranged(MatchController.layout("crankNext", String.valueOf(next)), () -> seat.askIndex(
                 "chooseSprocket", labels, true,
                 "Assemble " + ViewerSnapshot.nameFor(assignee, player.getView()) + " onto a sprocket."))));
     }
@@ -177,7 +177,7 @@ public final class DiceAndUnsets {
         if (sa != null) {
             seat.host.offerSubject(sa, player.getView());
         }
-        int picked = seat.arranged(how, () -> seat.askIndex("chooseSticker", labels, !isOptional,
+        int picked = seat.looking.arranged(how, () -> seat.askIndex("chooseSticker", labels, !isOptional,
                 "Choose a sticker. It goes on " + on + "."));
         forge.game.card.sticker.Sticker chosen = picked < 0
                 ? (isOptional ? null : options.get(0)) : options.get(picked);
@@ -213,7 +213,7 @@ public final class DiceAndUnsets {
             facts.addProperty("word", sticker.getWord());
             facts.addProperty("target", "card:" + target.getId());
             how.add("stickerName", facts);
-            position = Math.max(0, seat.arranged(how, () -> seat.askIndex("chooseStickerNamePosition", names, true,
+            position = Math.max(0, seat.looking.arranged(how, () -> seat.askIndex("chooseStickerNamePosition", names, true,
                     "Where does \"" + sticker.getWord() + "\" go? Choose the card's new name.")));
         }
         if (target != null) {

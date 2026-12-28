@@ -502,7 +502,7 @@ final class Numbers {
         com.google.gson.JsonObject how = numberLayout(values, null, null, null, lets);
         how.getAsJsonObject("number").addProperty("counts", "votes");
         seat.host.offerSubject(sa, player.getView());
-        String answer = seat.arranged(how, () -> seat.askOne("chooseNumber", "How many extra votes?", labels, true));
+        String answer = seat.looking.arranged(how, () -> seat.askOne("chooseNumber", "How many extra votes?", labels, true));
         return answer == null ? min : Integer.parseInt(answer.substring("number:".length()));
     }
 
@@ -521,7 +521,7 @@ final class Numbers {
         seat.host.offerSubject(sa);
         String says = sa == null || sa.getHostCard() == null ? null
                 : NumberCosts.sentence(sa.getHostCard().getOracleText(), "that much|that many|the amount|\\bX\\b");
-        String answer = seat.arranged(numberLayout(values, null, null, null, says),
+        String answer = seat.looking.arranged(numberLayout(values, null, null, null, says),
                 () -> seat.askOne("chooseNumber", title, labels, true));
         return answer == null ? values.get(0) : Integer.parseInt(answer.substring("number:".length()));
     }

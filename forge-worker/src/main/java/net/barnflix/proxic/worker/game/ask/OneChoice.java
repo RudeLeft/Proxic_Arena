@@ -615,7 +615,7 @@ public final class OneChoice {
         // arrived without the context that made it a decision
         // rather than a guess. It goes in the prompt, which travels
         // to the one authorised seat exactly as the options do.
-        String context = MatchController.revealed(delayedReveal);
+        String context = Looking.revealed(delayedReveal);
         String words = cardWords && choiceInCardWords(sa) ? choicePrompt(sa) : null;
         String asked = words == null ? title : words;
         String prompt = context.isEmpty() ? asked : asked + " " + context;
@@ -671,8 +671,8 @@ public final class OneChoice {
 
         // Phase 9 W-09 -- a search, the top few, another player's hand:
         // the cards as pictures in the tray.
-        String zone = seat.zoneToShow(candidates);
-        java.util.List<forge.game.card.Card> showing = MatchController.cardsAmong(candidates);
+        String zone = seat.looking.zoneToShow(candidates);
+        java.util.List<forge.game.card.Card> showing = Looking.cardsAmong(candidates);
         com.google.gson.JsonObject how = zone == null ? null : MatchController.layout("zone", zone);
         // Spec 0215 (Phase 12 Decision 90, S2) -- the engine's companion choice
         // before the opening hands (Player#assignCompanion: CompanionChoose):
@@ -680,12 +680,12 @@ public final class OneChoice {
         if (how != null && sa != null && sa.getApi() == forge.game.ability.ApiType.CompanionChoose) {
             how.addProperty("companion", true);
         }
-        seat.whoseLibrary(zone, showing, how);
+        seat.looking.whoseLibrary(zone, showing, how);
         if ("hand".equals(zone)) {
             alsoShown(showing, delayedReveal, sa, how);
         }
         try {
-            MatchController.Asking<String> asking = () -> seat.host.gate().ask(
+            Looking.Asking<String> asking = () -> seat.host.gate().ask(
                     seat.actedForSeat,
                     seat.authorisedSeat,
                     "chooseSingleEntityForEffect",
@@ -695,7 +695,7 @@ public final class OneChoice {
                     pending -> seat.host.publishDecision(pending, labels));
             String choice = zone == null
                     ? asking.ask()
-                    : seat.shown(showing, how, asking);
+                    : seat.looking.shown(showing, how, asking);
             if (DecisionGate.PASS.equals(choice)) {
                 // Only reachable when the choice was optional;
                 // the gate refuses a pass otherwise.

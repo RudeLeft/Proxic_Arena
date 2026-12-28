@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 import net.barnflix.proxic.worker.ForgeRuntime;
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.ask.MatchController;
+import net.barnflix.proxic.worker.game.ask.Looking;
 import net.barnflix.proxic.worker.game.ask.PlayLines;
 import net.barnflix.proxic.worker.game.view.States;
 import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
@@ -164,7 +165,7 @@ class WordFixes0205Test {
             assertEquals(full, ViewerSnapshot.nameFor(room, viewer.getView()));
         }
         assertEquals(full, ViewerSnapshot.cardName(room.getView()));
-        assertEquals(full, MatchController.revealName(room.getView()));
+        assertEquals(full, Looking.revealName(room.getView()));
     }
 
     /** F-0205-B -- HID: a real face-down card stays hidden from the other seat and known to its own (HID-003). */
@@ -179,7 +180,7 @@ class WordFixes0205Test {
         assertFalse(bobs.toString().contains("Willbender"), "Bob is told what Alice's face-down card is: " + bobs);
         assertEquals("Face-down", bobs.get("name").getAsString());
         assertEquals("Face-down", ViewerSnapshot.nameFor(morph, bob.getView()));
-        assertEquals("Face-down card", MatchController.revealName(morph.getView()));
+        assertEquals("Face-down card", Looking.revealName(morph.getView()));
         JsonObject alices = ViewerSnapshot.describe(morph, alice.getView(), seats);
         assertEquals("Willbender", alices.get("name").getAsString(), "Alice knows her own: " + alices);
     }

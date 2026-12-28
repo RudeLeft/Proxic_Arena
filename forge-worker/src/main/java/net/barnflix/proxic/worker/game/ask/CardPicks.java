@@ -168,7 +168,7 @@ final class CardPicks {
         // Shown with the first question only. Repeating seven card
         // names above every pick is noise, and the player has
         // already read them.
-        String context = MatchController.revealed(delayedReveal);
+        String context = Looking.revealed(delayedReveal);
         // Phase 9 W-10 -- Fact or Fiction's split: the cards are picked
         // for pile 1 one at a time; the page shows both piles. W-09 -- a
         // search, the top few, another player's hand: the cards as
@@ -180,10 +180,10 @@ final class CardPicks {
             how = MatchController.layout("split", "piles");
             seat.ordering.pilesSay(sa, how);
         } else {
-            String zone = seat.zoneToShow(list);
+            String zone = seat.looking.zoneToShow(list);
             if (zone != null) {
                 how = MatchController.layout("zone", zone);
-                seat.whoseLibrary(zone, list, how);
+                seat.looking.whoseLibrary(zone, list, how);
             }
         }
         // Spec 0071 -- the picks so far stay in the window, signed, and can
@@ -192,14 +192,14 @@ final class CardPicks {
         boolean split = outer != null && outer.has("split");
         String to = outer != null && outer.has("to") ? outer.get("to").getAsString() : null;
         CostPicks.Pay signed = CostPicks.takesBack(
-                Math.min(max, list.size()), MatchController.cardsAmong(list).size() == list.size(),
+                Math.min(max, list.size()), Looking.cardsAmong(list).size() == list.size(),
                 split ? "split" : to != null ? "to" : null, to) ? pay : null;
         if (how == null) {
             // Spec 0264 item 3 -- Brainstorm's put-back says its count itself ("Put 2 cards ...").
             return pickSeveral("chooseEntitiesForEffect", optionList, min, max, title, context,
                     "top".equals(to) ? null : "or pass", signed);
         }
-        return seat.shownNow(MatchController.cardsAmong(list), how,
+        return seat.looking.shownNow(Looking.cardsAmong(list), how,
                 () -> pickSeveral("chooseEntitiesForEffect", list, min, max, title, context, "or pass", signed));
     }
 
@@ -651,7 +651,7 @@ final class CardPicks {
     }
 
     /** As [#arranged], for a gate question asked directly (spec 0061, item 3). */
-    private String arrangedAsk(com.google.gson.JsonObject how, MatchController.Asking<String> ask) throws InterruptedException {
+    private String arrangedAsk(com.google.gson.JsonObject how, Looking.Asking<String> ask) throws InterruptedException {
         com.google.gson.JsonObject before = seat.host.arrange();
         seat.host.arranging(how);
         try {
@@ -712,7 +712,7 @@ final class CardPicks {
         if (destination == forge.game.zone.ZoneType.Library && origin != null
                 && origin.contains(forge.game.zone.ZoneType.Hand)
                 && seat.toTopOfOwnLibrary(destination, sa)) {
-            return seat.arranged(MatchController.layout("to", "top"), () -> chooseEntitiesForEffect(
+            return seat.looking.arranged(MatchController.layout("to", "top"), () -> chooseEntitiesForEffect(
                     fetchList, min, max, delayedReveal, sa, putBackWords(max), decider, null));
         }
         // Spec 0071 -- each pick signed with where it goes (Escape: exile).

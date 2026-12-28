@@ -230,9 +230,9 @@ class DeepDive0267Test {
         for (int i = 0; i < 20; i++) {
             library.add(put("Island", alice, ZoneType.Library));
         }
-        assertEquals("", MatchController.revealed(new DelayedReveal(library, ZoneType.Library, alice.getView())));
+        assertEquals("", Looking.revealed(new DelayedReveal(library, ZoneType.Library, alice.getView())));
         assertEquals("You are looking at Island, Island and Island.",
-                MatchController.revealed(new DelayedReveal(library.subList(0, 3), ZoneType.Library,
+                Looking.revealed(new DelayedReveal(library.subList(0, 3), ZoneType.Library,
                         alice.getView())));
     }
 
