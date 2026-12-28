@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Test;
 
 import net.barnflix.proxic.worker.ForgeRuntime;
 import net.barnflix.proxic.worker.game.run.GameHost;
-import net.barnflix.proxic.worker.game.combat.CombatChoices;
+import net.barnflix.proxic.worker.game.combat.Attacks;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
@@ -357,17 +357,17 @@ class States0186Test {
         bears.setSickness(false);
         game.getPhaseHandler().devModeSet(forge.game.phase.PhaseType.COMBAT_DECLARE_ATTACKERS, alice);
         forge.game.combat.Combat combat = new forge.game.combat.Combat(alice);
-        assertNull(CombatChoices.mustAttackLeftOut(combat), "nothing must attack");
+        assertNull(Attacks.mustAttackLeftOut(combat), "nothing must attack");
         bears.addGoad(game.getNextTimestamp(), bob);
-        String[] left = CombatChoices.mustAttackLeftOut(combat);
+        String[] left = Attacks.mustAttackLeftOut(combat);
         assertNotNull(left, "the goaded Bears were left home");
         assertEquals("Grizzly Bears", left[0]);
         assertEquals("goaded", left[1]);
         combat.addAttacker(bears, bob);
-        assertNull(CombatChoices.mustAttackLeftOut(combat), "it attacks: nothing left home");
+        assertNull(Attacks.mustAttackLeftOut(combat), "it attacks: nothing left home");
         Card bird = onBattlefield(alice, "Akoum Firebird");
         bird.setSickness(false);
-        String[] must = CombatChoices.mustAttackLeftOut(combat);
+        String[] must = Attacks.mustAttackLeftOut(combat);
         assertNotNull(must, "the Firebird must attack");
         assertEquals("must", must[1]);
     }
@@ -395,9 +395,9 @@ class States0186Test {
     @Test
     void theRefusalNamesIt() {
         assertEquals("Grizzly Bears is goaded: it must attack this combat. Change your attackers.",
-                CombatChoices.attackRefused(new String[] {"Grizzly Bears", "goaded"}));
+                Attacks.attackRefused(new String[] {"Grizzly Bears", "goaded"}));
         assertEquals("Akoum Firebird must attack this combat. Change your attackers.",
-                CombatChoices.attackRefused(new String[] {"Akoum Firebird", "must"}));
-        assertEquals(CombatChoices.ATTACK_REFUSED, CombatChoices.attackRefused(null));
+                Attacks.attackRefused(new String[] {"Akoum Firebird", "must"}));
+        assertEquals(Attacks.ATTACK_REFUSED, Attacks.attackRefused(null));
     }
 }

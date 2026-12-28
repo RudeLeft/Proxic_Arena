@@ -30,7 +30,7 @@ class Words0172Test {
     @Test
     void combatSaysItsLineOnce() {
         // Proposal 3c row 13.
-        assertEquals("Choose attackers, then what they attack.", CombatChoices.ATTACK_PROMPT);
+        assertEquals("Choose attackers, then what they attack.", Attacks.ATTACK_PROMPT);
         assertEquals("Choose blockers, then what they block.", CombatChoices.BLOCK_PROMPT);
         assertEquals("That block isn't allowed: Grizzly Bears can't block alone.",
                 CombatChoices.blockRefused("Grizzly Bears (12) can't block alone."));

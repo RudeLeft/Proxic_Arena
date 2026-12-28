@@ -812,7 +812,7 @@ public final class MatchController extends GeneratedControllerBase {
     @Override
     public void declareAttackers(Player attacker, forge.game.combat.Combat combat) {
         try {
-            new CombatChoices(host, actedForSeat, authorisedSeat, player.getView())
+            new CombatChoices(host, actedForSeat, authorisedSeat, player.getView()).attacks
                     .declareAttackers(attacker, combat);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

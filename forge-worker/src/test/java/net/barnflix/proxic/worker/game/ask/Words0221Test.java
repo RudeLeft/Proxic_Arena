@@ -34,6 +34,7 @@ import net.barnflix.proxic.worker.ForgeRuntime;
 import net.barnflix.proxic.worker.game.run.DecisionGate;
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.combat.CombatChoices;
+import net.barnflix.proxic.worker.game.combat.Attacks;
 import net.barnflix.proxic.worker.game.report.PlayLog;
 import net.barnflix.proxic.worker.game.report.MoveLines;
 
@@ -187,13 +188,13 @@ class Words0221Test {
         combat.addAttacker(flunkies, bob);
         assertFalse(CombatUtil.validateAttackers(combat), "Forge refuses Mogg Flunkies attacking alone");
         assertEquals("Mogg Flunkies can't attack alone. Choose another attacker with it.",
-                CombatChoices.restrictionBroken(combat));
+                Attacks.restrictionBroken(combat));
         // The words the refused player is shown (CombatChoices#attacksAccepted offers these).
         assertEquals("Mogg Flunkies can't attack alone. Choose another attacker with it.",
-                CombatChoices.refusalWords(combat));
+                Attacks.refusalWords(combat));
         combat.addAttacker(bears, bob);
         assertTrue(CombatUtil.validateAttackers(combat), "with the Bears beside it, Forge allows it");
-        assertNull(CombatChoices.restrictionBroken(combat), "no restriction broken: no words");
+        assertNull(Attacks.restrictionBroken(combat), "no restriction broken: no words");
     }
 
     /** Silent Arbiter: one attacker at most, said as the rule. */
@@ -212,27 +213,27 @@ class Words0221Test {
         combat.addAttacker(b, bob);
         assertFalse(CombatUtil.validateAttackers(combat), "Forge refuses two attackers");
         assertEquals("Only one creature can attack this combat. Change your attackers.",
-                CombatChoices.restrictionBroken(combat));
+                Attacks.restrictionBroken(combat));
     }
 
     /** Every restriction Forge has, in words naming the card. */
     @Test
     void everyRestrictionHasItsWords() {
         assertEquals("Mogg Flunkies can't attack alone. Choose another attacker with it.",
-                CombatChoices.restrictionWords("Mogg Flunkies", AttackRestrictionType.NOT_ALONE));
+                Attacks.restrictionWords("Mogg Flunkies", AttackRestrictionType.NOT_ALONE));
         assertEquals("Ironclaw Orcs can only attack alone. Attack with it alone, or without it.",
-                CombatChoices.restrictionWords("Ironclaw Orcs", AttackRestrictionType.ONLY_ALONE));
+                Attacks.restrictionWords("Ironclaw Orcs", AttackRestrictionType.ONLY_ALONE));
         assertEquals("Goblin Goon can't attack unless 2 other creatures attack. Choose 2 more attackers with it.",
-                CombatChoices.restrictionWords("Goblin Goon", AttackRestrictionType.NEED_TWO_OTHERS));
-        assertTrue(CombatChoices.restrictionWords("Goblin Cohort", AttackRestrictionType.NEED_GREATER_POWER)
+                Attacks.restrictionWords("Goblin Goon", AttackRestrictionType.NEED_TWO_OTHERS));
+        assertTrue(Attacks.restrictionWords("Goblin Cohort", AttackRestrictionType.NEED_GREATER_POWER)
                 .startsWith("Goblin Cohort can't attack unless a creature with greater power also attacks."));
-        assertTrue(CombatChoices.restrictionWords("Pygmy Troll", AttackRestrictionType.NEED_BLACK_OR_GREEN)
+        assertTrue(Attacks.restrictionWords("Pygmy Troll", AttackRestrictionType.NEED_BLACK_OR_GREEN)
                 .startsWith("Pygmy Troll can't attack unless a black or green creature also attacks."));
-        assertNull(CombatChoices.restrictionWords("Wall", AttackRestrictionType.NEVER), "no words: recorded");
+        assertNull(Attacks.restrictionWords("Wall", AttackRestrictionType.NEVER), "no words: recorded");
         assertEquals("Only 2 creatures can attack Bob this combat. Change your attackers.",
-                CombatChoices.tooMany(2, "Bob"));
+                Attacks.tooMany(2, "Bob"));
         assertEquals("No creature can attack Bob this combat. Change your attackers.",
-                CombatChoices.tooMany(0, "Bob"));
+                Attacks.tooMany(0, "Bob"));
     }
 
     // --- F-0221-G: the play log in the active voice ----------------------------------------------
