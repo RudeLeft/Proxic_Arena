@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Test;
 
 import net.barnflix.proxic.worker.ForgeRuntime;
 import net.barnflix.proxic.worker.game.run.GameHost;
-import net.barnflix.proxic.worker.game.ask.MatchController;
+import net.barnflix.proxic.worker.game.ask.Targets;
 
 import java.io.File;
 import java.nio.file.Files;
@@ -115,18 +115,18 @@ class Choosing0175Test {
         Player alice = game.getPlayers().get(0);
         WrappedAbility kavu = triggered(card(game, alice, "Flametongue Kavu"), alice);
         assertTrue(kavu.isTrigger());
-        assertFalse(MatchController.targetsCancellable(kavu), "Flametongue Kavu's trigger must happen");
-        assertFalse(MatchController.optionalTrigger(kavu));
+        assertFalse(Targets.targetsCancellable(kavu), "Flametongue Kavu's trigger must happen");
+        assertFalse(Targets.optionalTrigger(kavu));
 
         WrappedAbility boggart = triggered(card(game, alice, "Boggart Shenanigans"), alice);
         // Spec 0176 (Decision 53): a may's targets are chosen, its "no" asked when it resolves.
-        assertFalse(MatchController.targetsCancellable(boggart), "Boggart Shenanigans' trigger: no no at its targets");
-        assertTrue(MatchController.optionalTrigger(boggart));
+        assertFalse(Targets.targetsCancellable(boggart), "Boggart Shenanigans' trigger: no no at its targets");
+        assertTrue(Targets.optionalTrigger(boggart));
 
         SpellAbility shock = card(game, alice, "Shock").getFirstSpellAbility();
-        assertTrue(MatchController.targetsCancellable(shock), "a spell you started can be cancelled");
-        assertFalse(MatchController.optionalTrigger(shock), "a spell is never a may trigger");
-        assertTrue(MatchController.targetsCancellable(null));
+        assertTrue(Targets.targetsCancellable(shock), "a spell you started can be cancelled");
+        assertFalse(Targets.optionalTrigger(shock), "a spell is never a may trigger");
+        assertTrue(Targets.targetsCancellable(null));
     }
 
     /** F-0175-C (Decision 37) -- several picks wait for Done at the count; one pick is its click. */

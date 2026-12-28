@@ -63,7 +63,7 @@ public final class ToldValues {
         // and takes the spell back. Never dropped: said on this seat's next
         // question, as every other refused answer is (decision.refused).
         if (isTargetsRefused(sa, value)) {
-            seat.host.offerRefused(seat.actedForSeat, seat.mustTargetRefused(seat.lastTargeted));
+            seat.host.offerRefused(seat.actedForSeat, seat.targeting.mustTargetRefused(seat.targeting.lastTargeted));
             return;
         }
         // Forge's own wording (forge-game's MessageUtil, which its

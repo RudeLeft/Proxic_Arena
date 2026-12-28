@@ -20,24 +20,24 @@ class SpellTargetOnceTest {
     @Test
     void aCardOnTheStackIsLeftOutWhenTheStackCanBeTargeted() {
         // Counterspell, Spellskite: the zone is the stack.
-        assertTrue(MatchController.offeredAsItsSpell(List.of(ZoneType.Stack), ZoneType.Stack));
+        assertTrue(Targets.offeredAsItsSpell(List.of(ZoneType.Stack), ZoneType.Stack));
         // Remand-like "spell or permanent": the stack and the battlefield.
-        assertTrue(MatchController.offeredAsItsSpell(List.of(ZoneType.Battlefield, ZoneType.Stack), ZoneType.Stack));
+        assertTrue(Targets.offeredAsItsSpell(List.of(ZoneType.Battlefield, ZoneType.Stack), ZoneType.Stack));
     }
 
     @Test
     void aCardInAnotherZoneStays() {
         // Unsubstantiate's creatures stay beside the Bolt on the stack.
-        assertFalse(MatchController.offeredAsItsSpell(List.of(ZoneType.Battlefield, ZoneType.Stack),
+        assertFalse(Targets.offeredAsItsSpell(List.of(ZoneType.Battlefield, ZoneType.Stack),
                 ZoneType.Battlefield));
-        assertFalse(MatchController.offeredAsItsSpell(List.of(ZoneType.Graveyard, ZoneType.Stack), ZoneType.Graveyard));
+        assertFalse(Targets.offeredAsItsSpell(List.of(ZoneType.Graveyard, ZoneType.Stack), ZoneType.Graveyard));
     }
 
     @Test
     void withoutTheStackInTheZoneNothingIsLeftOut() {
-        assertFalse(MatchController.offeredAsItsSpell(List.of(ZoneType.Battlefield), ZoneType.Battlefield));
-        assertFalse(MatchController.offeredAsItsSpell(List.of(ZoneType.Battlefield), ZoneType.Stack));
-        assertFalse(MatchController.offeredAsItsSpell(null, ZoneType.Stack));
-        assertFalse(MatchController.offeredAsItsSpell(List.of(ZoneType.Stack), null));
+        assertFalse(Targets.offeredAsItsSpell(List.of(ZoneType.Battlefield), ZoneType.Battlefield));
+        assertFalse(Targets.offeredAsItsSpell(List.of(ZoneType.Battlefield), ZoneType.Stack));
+        assertFalse(Targets.offeredAsItsSpell(null, ZoneType.Stack));
+        assertFalse(Targets.offeredAsItsSpell(List.of(ZoneType.Stack), null));
     }
 }

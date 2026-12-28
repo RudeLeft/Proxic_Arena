@@ -166,7 +166,7 @@ class MustTarget0206Test {
         assertNotNull(q, "Shock asks its target");
         assertEquals("chooseTargetsFor", q.kind());
         java.util.Set<String> targets = new java.util.HashSet<>(q.options());
-        targets.remove(MatchController.CANCEL_TARGETS);
+        targets.remove(Targets.CANCEL_TARGETS);
         targets.removeIf(o -> o.startsWith("unpick:"));
         assertEquals(java.util.Set.of("target:card:" + bearer.getId()), targets,
                 "Standard Bearer alone: " + labels.get());
@@ -194,7 +194,7 @@ class MustTarget0206Test {
         assertTrue(q.options().contains("target:card:" + bears.getId()));
         assertTrue(q.options().contains("target:player:" + alice.getId()));
         assertTrue(q.options().contains("target:player:" + bob.getId()));
-        answer(q, MatchController.CANCEL_TARGETS);
+        answer(q, Targets.CANCEL_TARGETS);
         t.join(5000);
     }
 
@@ -214,7 +214,7 @@ class MustTarget0206Test {
         Card warp = put("Agony Warp", alice, ZoneType.Hand);
         SpellAbility sa = warp.getFirstSpellAbility();
         sa.setActivatingPlayer(alice);
-        assertFalse(MatchController.canFilterMustTarget(sa), "the engine's client does not filter two parts");
+        assertFalse(Targets.canFilterMustTarget(sa), "the engine's client does not filter two parts");
         host.onDecision((pending, l) -> { });
         AtomicReference<Boolean> setUp = new AtomicReference<>();
         Thread t = run("spec-0206-c", () -> setUp.set(sa.setupTargets()));
@@ -237,13 +237,13 @@ class MustTarget0206Test {
     @Test
     void theRefusalWords() {
         assertEquals("Shock wasn't cast: you must choose a Flagbearer if you can.",
-                MatchController.mustTargetRefused("Shock", true, List.of("a Flagbearer")));
+                Targets.mustTargetRefused("Shock", true, List.of("a Flagbearer")));
         assertEquals("Prodigal Sorcerer's ability wasn't used: you must choose a Flagbearer if you can.",
-                MatchController.mustTargetRefused("Prodigal Sorcerer", false, List.of("a Flagbearer")));
+                Targets.mustTargetRefused("Prodigal Sorcerer", false, List.of("a Flagbearer")));
         assertEquals("Shock wasn't cast: not all of its targets were allowed.",
-                MatchController.mustTargetRefused("Shock", true, List.of()));
+                Targets.mustTargetRefused("Shock", true, List.of()));
         assertEquals("You must choose Standard Bearer or Coalition Honor Guard if you can.",
-                MatchController.mustChooseWords(List.of("Standard Bearer", "Coalition Honor Guard")));
+                Targets.mustChooseWords(List.of("Standard Bearer", "Coalition Honor Guard")));
         assertFalse(ToldValues.isTargetsRefused(null, "Bob chose white."));
     }
 

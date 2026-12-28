@@ -184,7 +184,7 @@ class DeepDive0267Test {
         for (int i = 0; i < 100 && arrange.get() == null; i++) {
             Thread.sleep(10);
         }
-        answer(q, MatchController.CANCEL_TARGETS);
+        answer(q, Targets.CANCEL_TARGETS);
         t.join(5000);
         assertNotNull(arrange.get());
         return arrange.get().getAsJsonObject("targets");
@@ -216,7 +216,7 @@ class DeepDive0267Test {
         }
         // Strive (a keyword Forge turns into the same rule): Launch the Fleet, "{1}".
         Card strive = put("Launch the Fleet", alice, ZoneType.Hand);
-        assertEquals("{1}", MatchController.perTargetCost(strive.getFirstSpellAbility()));
+        assertEquals("{1}", Targets.perTargetCost(strive.getFirstSpellAbility()));
     }
 
     /**

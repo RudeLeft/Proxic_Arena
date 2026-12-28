@@ -134,8 +134,8 @@ class Taste0266Test {
         Game game = game();
         Player alice = game.getPlayers().get(0);
         SpellAbility umbra = spell(inHand(game, alice, "Hyena Umbra"), alice);
-        assertEquals("Hyena Umbra: Enchant creature", MatchController.targetPrompt(umbra));
+        assertEquals("Hyena Umbra: Enchant creature", Targets.targetPrompt(umbra));
         SpellAbility animate = spell(inHand(game, alice, "Animate Dead"), alice);
-        assertEquals("Animate Dead: Enchant creature card in a graveyard", MatchController.targetPrompt(animate));
+        assertEquals("Animate Dead: Enchant creature card in a graveyard", Targets.targetPrompt(animate));
     }
 }

@@ -40,11 +40,11 @@ public final class PlayLines {
             } catch (RuntimeException e) {
                 continue;
             }
-            Integer x = MatchController.countedX(effect);
+            Integer x = Targets.countedX(effect);
             if (x == null) {
                 continue;
             }
-            String said = MatchController.triggerEffect(trigger.toString(), card.getName());
+            String said = Targets.triggerEffect(trigger.toString(), card.getName());
             String counted = PlainWords.countedX(said, x, true);
             if (said.isEmpty() || counted.equals(said)) {
                 continue;

@@ -8,6 +8,7 @@ import com.google.gson.JsonObject;
 
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.ask.MatchController;
+import net.barnflix.proxic.worker.game.ask.Targets;
 import net.barnflix.proxic.worker.game.ask.ToldValues;
 import net.barnflix.proxic.worker.game.ask.PlayLines;
 import net.barnflix.proxic.worker.game.ask.ActionWords;
@@ -321,7 +322,7 @@ class Words0113Test {
         assertEquals("Lightning Bolt on the stack", ActionWords.onStackWords("Lightning Bolt", true));
         assertEquals("Slayer of the Wicked's ability", ActionWords.onStackWords("Slayer of the Wicked", false));
         assertEquals(List.of("Slayer of the Wicked's ability (first)", "Slayer of the Wicked's ability (second)"),
-                MatchController.targetLabels(List.of("Slayer of the Wicked's ability",
+                Targets.targetLabels(List.of("Slayer of the Wicked's ability",
                         "Slayer of the Wicked's ability")));
     }
 

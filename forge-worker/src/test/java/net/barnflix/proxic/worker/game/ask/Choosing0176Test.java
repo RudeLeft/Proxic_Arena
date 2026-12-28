@@ -120,13 +120,13 @@ class Choosing0176Test {
         Game game = game();
         Player alice = game.getPlayers().get(0);
         WrappedAbility boggart = triggered(card(game, alice, "Boggart Shenanigans"), alice);
-        assertTrue(MatchController.optionalTrigger(boggart), "Boggart Shenanigans' trigger is a may");
-        assertFalse(MatchController.targetsCancellable(boggart), "its targets are chosen, its may asked later");
+        assertTrue(Targets.optionalTrigger(boggart), "Boggart Shenanigans' trigger is a may");
+        assertFalse(Targets.targetsCancellable(boggart), "its targets are chosen, its may asked later");
         WrappedAbility kavu = triggered(card(game, alice, "Flametongue Kavu"), alice);
-        assertFalse(MatchController.targetsCancellable(kavu));
+        assertFalse(Targets.targetsCancellable(kavu));
         SpellAbility shock = card(game, alice, "Shock").getFirstSpellAbility();
-        assertTrue(MatchController.targetsCancellable(shock), "a spell you started can still be cancelled");
-        assertTrue(MatchController.targetsCancellable(null));
+        assertTrue(Targets.targetsCancellable(shock), "a spell you started can still be cancelled");
+        assertTrue(Targets.targetsCancellable(null));
     }
 
     /** F-0176-A (Decision 40) -- the game's reason a card on the table can't be its target, by Forge's own facts. */

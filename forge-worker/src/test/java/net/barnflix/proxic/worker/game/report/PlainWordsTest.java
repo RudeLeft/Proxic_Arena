@@ -2,7 +2,7 @@ package net.barnflix.proxic.worker.game.report;
 
 import org.junit.jupiter.api.Test;
 
-import net.barnflix.proxic.worker.game.ask.MatchController;
+import net.barnflix.proxic.worker.game.ask.Targets;
 
 import java.util.List;
 
@@ -111,7 +111,7 @@ class PlainWordsTest {
 
     @Test
     void aCountedXIsFilledInAndSaysWhatWasCounted() {
-        String said = MatchController.triggerEffect("When you cycle CARDNAME, you may have it deal X damage to target "
+        String said = Targets.triggerEffect("When you cycle CARDNAME, you may have it deal X damage to target "
                 + "creature, where X is the number of Goblins on the battlefield.", "Gempalm Incinerator");
         assertEquals("Gempalm Incinerator may deal X damage to target creature, where X is the number of Goblins "
                 + "on the battlefield.", said);
