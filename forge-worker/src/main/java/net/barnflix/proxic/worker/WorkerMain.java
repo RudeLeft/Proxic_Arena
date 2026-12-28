@@ -408,7 +408,7 @@ public final class WorkerMain {
                             if (GAME.arrange() != null) {
                                 ask.add("arrange", GAME.arrange());
                             }
-                            send(GAME.wired(pending.authorisedSeat(), ask));
+                            send(GAME.seenCards.wired(pending.authorisedSeat(), ask));
                             return;
                         }
                         for (String id : pending.options()) {
@@ -530,7 +530,7 @@ public final class WorkerMain {
                             turns.entrySet().forEach(e -> ask.add(e.getKey(), e.getValue()));
                         }
                         // Spec 0245 -- each card by the number it goes by for the seat asked (WireIds).
-                        send(GAME.wired(pending.authorisedSeat(), ask));
+                        send(GAME.seenCards.wired(pending.authorisedSeat(), ask));
                     });
                     // §6.40 — one snapshot per viewer, and the
                     // seat it is for is on the frame. The server
@@ -673,7 +673,7 @@ public final class WorkerMain {
                                 request.get("decisionId").getAsLong(),
                                 request.get("seat").getAsInt(),
                                 request.get("stateVersion").getAsLong(),
-                                GAME.unwired(request.get("seat").getAsInt(),
+                                GAME.seenCards.unwired(request.get("seat").getAsInt(),
                                         request.has("actionId") && !request.get("actionId").isJsonNull()
                                                 ? request.get("actionId").getAsString() : null));
 

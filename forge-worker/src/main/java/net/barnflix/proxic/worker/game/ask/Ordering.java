@@ -146,7 +146,7 @@ final class Ordering {
             }
             ids.add(card.getId());
         }
-        seat.host.choseLibraryTop(seat.actedForSeat, ids);
+        seat.host.seenCards.choseLibraryTop(seat.actedForSeat, ids);
     }
 
     /**

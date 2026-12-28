@@ -315,7 +315,7 @@ public final class OneChoice {
             delayedReveal.getCards().forEach(view -> inReveal.add(view.getId()));
             // Spec 0245 -- shown to this seat with the question: a look at that hand like any other.
             if (owner != player && delayedReveal.getZone().contains(forge.game.zone.ZoneType.Hand)) {
-                seat.host.seenInHand(seat.actedForSeat, new java.util.ArrayList<>(inReveal));
+                seat.host.seenCards.seenInHand(seat.actedForSeat, new java.util.ArrayList<>(inReveal));
             }
         }
         java.util.Set<Integer> offered = new java.util.HashSet<>();
@@ -325,7 +325,7 @@ public final class OneChoice {
             if (offered.contains(card.getId())) {
                 continue;
             }
-            if (!inReveal.contains(card.getId()) && !seat.host.seenInHandBy(card.getId(), seat.actedForSeat)) {
+            if (!inReveal.contains(card.getId()) && !seat.host.seenCards.seenInHandBy(card.getId(), seat.actedForSeat)) {
                 continue;
             }
             showing.add(card);

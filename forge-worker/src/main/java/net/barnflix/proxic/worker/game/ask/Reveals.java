@@ -88,7 +88,7 @@ final class Reveals {
         // Spec 0070, Amendment 1 -- another player's hand card shown to
         // this seat: remembered until it leaves that hand (SeenHands).
         if (to != player && zone == forge.game.zone.ZoneType.Hand) {
-            seat.host.seenInHand(seat.actedForSeat, inHand);
+            seat.host.seenCards.seenInHand(seat.actedForSeat, inHand);
         }
         tellRevealed(names, ids, zone, to, to == null ? null : to.getName(), to == player, message, addSuffix);
     }
@@ -114,7 +114,7 @@ final class Reveals {
                     inHand.add(card.getId());
                 }
             }
-            seat.host.seenInHand(seat.actedForSeat, inHand);
+            seat.host.seenCards.seenInHand(seat.actedForSeat, inHand);
         }
         tellRevealed(names, ids, zone, playerOfView(to), to == null ? null : to.getName(), own, message, addSuffix);
     }
