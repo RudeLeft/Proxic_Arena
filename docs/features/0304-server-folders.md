@@ -1,6 +1,6 @@
 # 0304 — The server's files in folders, and the largest ones split
 
-**Status: APPROVED** (owner, 2026-12-27, by prompt, "Approve the layout", Canvas 98; Decision 180). Phase 15, Epics 3 and 6.
+**Status:** Built, released in 1.141.0 (2026-12-27). Approved by the owner 2026-12-27, by prompt ("Approve the layout", Canvas 98; Decision 180). Phase 15, Epics 3 and 6.
 
 **Rules:** Presentation only -- where the server's code lives; no Magic rule changes and players see no change. No table,
 saved file, address or message changes.

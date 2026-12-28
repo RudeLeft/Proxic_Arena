@@ -4,6 +4,22 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.141.0 — 2026-12-27
+
+- **A room no longer gets stuck on "Starting"** when a game can't start. The room is given back, and both players can try again.
+- **A game that ends is saved once, with its result**, even if the server has trouble at that moment.
+- **After a deck check fails**, both players see the room as it is now, so the next choice isn't refused.
+- **A room isn't closed as idle** just as somebody comes back to it.
+- **Your deck changes stay:** a new printing chosen in Deck Depot isn't undone by an old Deck Builder tab, and a deck renamed while it goes into Deck Depot keeps its new name.
+- **A deck deleted in another tab** says so, and the page stops trying to save it.
+- **Cancelling a proxy PDF that is still waiting** really cancels it.
+- **Opening new card pictures** no longer holds up other pages.
+- **Invitations:** joining ends any other invitation waiting for the same email address, and Send Again tells you when the address already has an account.
+- **Password reset and email change:** if a second email can't be sent, the link in the first one still works.
+- **A report you send is kept whole**, and every new report is counted. If a game's record is damaged, the report is kept without it.
+- **Closing a page that was open before the game began** now pauses the game, as closing any other page does.
+- **For whoever runs the server:** Stop always stops the picture copy, a copy that failed starts again, a Scryfall download that goes silent is tried again, and Discord's table channels recover after a database failure. The server's code is sorted into folders. Nothing to do, and no setting changes.
+
 ## 1.140.0 — 2026-12-27
 
 - **A new game starts with an empty chat.** If you opened the Lobby within half an hour of finishing a game and then started another, the last game's messages were still there.

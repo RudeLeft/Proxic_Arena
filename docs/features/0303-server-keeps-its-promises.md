@@ -1,6 +1,6 @@
 # 0303 — The server does what it already promises
 
-**Status: APPROVED** (owner, 2026-12-27, by prompt, "Start, fewer questions"; Decisions 177 and 178). Phase 15, Epic 6, area 3:
+**Status:** Built, released in 1.141.0 (2026-12-27). Approved by the owner 2026-12-27, by prompt ("Start, fewer questions"; Decisions 177 and 178). Phase 15, Epic 6, area 3:
 the server and database.
 
 **Rules:** Presentation only -- decks, rooms, accounts, reports, Discord and card pictures; no Magic rule changes.
@@ -39,6 +39,7 @@ always keep. How a game starts and ends is repaired apart from this, with its ow
 4. Stop holds, also when pressed as a run begins.
 5. A pasted list finds a two-faced card by its front with the index made for it.
 6. Opening new pictures does not keep other pages waiting.
+7. A picture somebody else has just opened is not fetched a second time.
 
 ## D. Accounts, Admin, reports and Discord
 
