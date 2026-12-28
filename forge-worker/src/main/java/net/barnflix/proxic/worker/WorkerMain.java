@@ -12,6 +12,19 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
+import net.barnflix.proxic.worker.game.ask.GeneratedControllerBase;
+import net.barnflix.proxic.worker.game.ask.Rebalanced;
+import net.barnflix.proxic.worker.game.lab.LabDeal;
+import net.barnflix.proxic.worker.game.lab.Timing;
+import net.barnflix.proxic.worker.game.pay.CostPicks;
+import net.barnflix.proxic.worker.game.pay.GeneratedCostDecisionBase;
+import net.barnflix.proxic.worker.game.report.EngineWords;
+import net.barnflix.proxic.worker.game.report.PlainWords;
+import net.barnflix.proxic.worker.game.run.BoardSender;
+import net.barnflix.proxic.worker.game.run.DecisionGate;
+import net.barnflix.proxic.worker.game.run.GameHost;
+import net.barnflix.proxic.worker.game.run.QuestionFacts;
+
 /**
  * The Forge worker process — PHASE_01 §1.63–§1.67.
  *
@@ -58,7 +71,7 @@ public final class WorkerMain {
     private static boolean LAB_DEAL;
 
     public static void main(String[] args) throws Exception {
-        LAB_DEAL = net.barnflix.proxic.worker.game.lab.LabDeal.allowed(args);
+        LAB_DEAL = LabDeal.allowed(args);
         protocol = new PrintStream(new java.io.FileOutputStream(java.io.FileDescriptor.out),
                 false, StandardCharsets.UTF_8);
         // See (1) above.
@@ -108,7 +121,7 @@ public final class WorkerMain {
      */
     private static boolean handle(String line, File resRoot) {
         // P11-D0 (test only): when the line was read; 0 while timing is off.
-        long read = net.barnflix.proxic.worker.game.lab.Timing.now();
+        long read = Timing.now();
         JsonObject request;
         try {
             request = JsonParser.parseString(line).getAsJsonObject();
@@ -258,7 +271,7 @@ public final class WorkerMain {
                 // LAUNCHING and RUNNING made meaningless.
                 try {
                     JsonArray players = request.getAsJsonArray("players");
-                    java.util.List<net.barnflix.proxic.worker.game.run.GameHost.Seat> seats =
+                    java.util.List<GameHost.Seat> seats =
                             new java.util.ArrayList<>();
                     // Spec 0035 — the seats the stops rule applies to.
                     java.util.Set<Integer> stops = new java.util.HashSet<>();
@@ -290,17 +303,17 @@ public final class WorkerMain {
                         // from a worker started with --lab-deal (the Lab's
                         // command line, or the server's when
                         // PROXIC_TEST_DEALS=true -- spec 0098's test switch).
-                        net.barnflix.proxic.worker.game.lab.LabDeal deal =
-                                net.barnflix.proxic.worker.game.lab.LabDeal.read(seat);
+                        LabDeal deal =
+                                LabDeal.read(seat);
                         if (deal != null) {
                             if (!LAB_DEAL) {
                                 dealRefused = "labDeal is test-only: this worker was not started with "
-                                        + net.barnflix.proxic.worker.game.lab.LabDeal.FLAG;
+                                        + LabDeal.FLAG;
                             } else {
                                 java.util.Map<String, Integer> counts = new java.util.HashMap<>();
                                 // Spec 0215: dealt from the deck, never the sideboard.
                                 entries.stream().filter(e -> !e.sideboard())
-                                        .forEach(e -> net.barnflix.proxic.worker.game.lab.LabDeal.count(counts, e.name, e.quantity));
+                                        .forEach(e -> LabDeal.count(counts, e.name, e.quantity));
                                 String problem = deal.problem(counts, 7);
                                 if (problem != null) {
                                     dealRefused = problem;
@@ -319,7 +332,7 @@ public final class WorkerMain {
                         } catch (IllegalArgumentException e) {
                             dealRefused = e.getMessage();
                         }
-                        seats.add(new net.barnflix.proxic.worker.game.run.GameHost.Seat(
+                        seats.add(new GameHost.Seat(
                                 name, seatNumber, built.deck, deal));
                         // Spec 0035 — present (whatever its value): this seat
                         // follows the one stops rule. Absent: asked every
@@ -346,7 +359,7 @@ public final class WorkerMain {
                         break;
                     }
 
-                    GAME = new net.barnflix.proxic.worker.game.run.GameHost();
+                    GAME = new GameHost();
                     stops.forEach(GAME.stops()::follow);
                     // Spec 0120 -- a HOLD that came before the game: held from its start.
                     if (HELD) {
@@ -384,8 +397,8 @@ public final class WorkerMain {
                         if (pending.prompt() != null && !pending.prompt().isBlank()) {
                             // Spec 0057, item 1 -- never Forge's script shorthand.
                             // Spec 0113 -- then the cleanup, safety net 2.
-                            ask.addProperty("prompt", GAME.cardNames.tidy(net.barnflix.proxic.worker.game.report.EngineWords.forgeWords(
-                                    net.barnflix.proxic.worker.game.report.PlainWords.humanise(pending.prompt()))));
+                            ask.addProperty("prompt", GAME.cardNames.tidy(EngineWords.forgeWords(
+                                    PlainWords.humanise(pending.prompt()))));
                         }
                         JsonArray options = new JsonArray();
                         if (pending.searchable()) {
@@ -414,18 +427,18 @@ public final class WorkerMain {
                         for (String id : pending.options()) {
                             // Spec 0070 -- a take-back is an answer, not an option:
                             // it travels in `picking`.
-                            if (net.barnflix.proxic.worker.game.pay.CostPicks.isUnpick(id)) {
+                            if (CostPicks.isUnpick(id)) {
                                 continue;
                             }
                             JsonObject option = new JsonObject();
                             option.addProperty("actionId", id);
                             option.addProperty("label",
-                                    GAME.cardNames.tidy(net.barnflix.proxic.worker.game.report.EngineWords.forgeWords(
-                                            net.barnflix.proxic.worker.game.report.PlainWords.humanise(labels.get(id)))));
+                                    GAME.cardNames.tidy(EngineWords.forgeWords(
+                                            PlainWords.humanise(labels.get(id)))));
                             // Spec 0172 (proposal 3d rule 2) -- a yes/no question's
                             // yes and no told as roles, so the page never reads
                             // them from a label's first word.
-                            String role = net.barnflix.proxic.worker.game.run.QuestionFacts.roleOf(id);
+                            String role = QuestionFacts.roleOf(id);
                             if (role != null) {
                                 option.addProperty("role", role);
                             }
@@ -476,8 +489,8 @@ public final class WorkerMain {
                                 JsonArray rows = new JsonArray();
                                 for (String[] row : list) {
                                     JsonObject one = new JsonObject();
-                                    one.addProperty("label", GAME.cardNames.tidy(net.barnflix.proxic.worker.game.report.EngineWords
-                                            .forgeWords(net.barnflix.proxic.worker.game.report.PlainWords.humanise(row[0]))));
+                                    one.addProperty("label", GAME.cardNames.tidy(EngineWords
+                                            .forgeWords(PlainWords.humanise(row[0]))));
                                     one.addProperty("why", GAME.cardNames.tidy(row[1]));
                                     // Spec 0061, item 1 -- the play a card
                                     // can't make now ("land" or "spell").
@@ -668,8 +681,8 @@ public final class WorkerMain {
                     send(error("NO_GAME", "no game has been started"));
                     break;
                 }
-                net.barnflix.proxic.worker.game.run.DecisionGate.Response answer =
-                        new net.barnflix.proxic.worker.game.run.DecisionGate.Response(
+                DecisionGate.Response answer =
+                        new DecisionGate.Response(
                                 request.get("decisionId").getAsLong(),
                                 request.get("seat").getAsInt(),
                                 request.get("stateVersion").getAsLong(),
@@ -677,12 +690,12 @@ public final class WorkerMain {
                                         request.has("actionId") && !request.get("actionId").isJsonNull()
                                                 ? request.get("actionId").getAsString() : null));
 
-                net.barnflix.proxic.worker.game.lab.Timing.markAt("rx", read,
+                Timing.markAt("rx", read,
                         "decisionId", answer.decisionId(), "seat", answer.seat(),
-                        "parse", net.barnflix.proxic.worker.game.lab.Timing.now() - read);
-                net.barnflix.proxic.worker.game.run.DecisionGate.Reject refused =
+                        "parse", Timing.now() - read);
+                DecisionGate.Reject refused =
                         GAME.gate().submit(answer);
-                net.barnflix.proxic.worker.game.lab.Timing.mark("gate",
+                Timing.mark("gate",
                         "decisionId", answer.decisionId(), "accepted", refused == null);
                 if (refused == null) {
                     JsonObject ok = frame("DECISION_ACCEPTED", messageId);
@@ -704,7 +717,7 @@ public final class WorkerMain {
                     break;
                 }
                 long decisionId = request.get("decisionId").getAsLong();
-                net.barnflix.proxic.worker.game.run.GameHost.Found found =
+                GameHost.Found found =
                         GAME.boardSender.search(decisionId, request.get("seat").getAsInt(),
                                 request.has("query") ? request.get("query").getAsString() : "");
                 if (found == null) {
@@ -724,7 +737,7 @@ public final class WorkerMain {
                     option.addProperty("actionId", id);
                     option.addProperty("label", label);
                     // Phase 9 W-12 -- what the card costs and is.
-                    String[] facts = net.barnflix.proxic.worker.game.run.BoardSender.cardFacts(label);
+                    String[] facts = BoardSender.cardFacts(label);
                     if (facts != null && facts[0] != null) {
                         option.addProperty("cost", facts[0]);
                     }
@@ -852,7 +865,7 @@ public final class WorkerMain {
      * One per process, because Phase 0A chose one JVM per match and
      * nothing here should quietly make that untrue.
      */
-    private static net.barnflix.proxic.worker.game.run.GameHost GAME;
+    private static GameHost GAME;
 
     /** Spec 0120 -- the server's last word was HOLD (the game is paused), not GO. */
     private static volatile boolean HELD;
@@ -905,19 +918,19 @@ public final class WorkerMain {
      * it would look like a protocol bug on the server.
      */
     private static synchronized void send(JsonObject frame) {
-        long start = net.barnflix.proxic.worker.game.lab.Timing.now();
+        long start = Timing.now();
         String text = GSON.toJson(frame);
         // Spec 0245 (Decision 107 S10) -- a rebalanced card by its real name.
-        if (frame.has("type") && net.barnflix.proxic.worker.game.ask.Rebalanced.touches(
+        if (frame.has("type") && Rebalanced.touches(
                 frame.get("type").getAsString(), text)) {
-            text = GSON.toJson(net.barnflix.proxic.worker.game.ask.Rebalanced.plain(frame, PLAYERS));
+            text = GSON.toJson(Rebalanced.plain(frame, PLAYERS));
         }
         protocol.print(text);
         protocol.print('\n');
         // See (2) above. Without this the parent can wait forever for
         // a line that was written and never left the buffer.
         protocol.flush();
-        if (net.barnflix.proxic.worker.game.lab.Timing.on()) {
+        if (Timing.on()) {
             try {
                 sentMark(frame, text.length(), start);
             } catch (RuntimeException e) {
@@ -944,9 +957,9 @@ public final class WorkerMain {
         Object revision = frame.has("state") && frame.get("state").isJsonObject()
                 ? number(frame.getAsJsonObject("state"), "stateRevision") : null;
         Object decision = number(frame, "decisionId");
-        net.barnflix.proxic.worker.game.lab.Timing.markAt("sent", start, "type", type, "n", n,
+        Timing.markAt("sent", start, "type", type, "n", n,
                 "seat", seat, "rev", revision, "decisionId", decision, "chars", chars,
-                "dur", net.barnflix.proxic.worker.game.lab.Timing.now() - start);
+                "dur", Timing.now() - start);
     }
 
     /** A number field of [object], or null when it is absent or not a number. */
@@ -976,11 +989,11 @@ public final class WorkerMain {
      */
     private static void addCounters(JsonObject frame) {
         JsonObject stubs = new JsonObject();
-        net.barnflix.proxic.worker.game.ask.GeneratedControllerBase.REACHED_STUBS
+        GeneratedControllerBase.REACHED_STUBS
                 .forEach(stubs::addProperty);
         frame.add("stubsReached", stubs);
         JsonObject costs = new JsonObject();
-        net.barnflix.proxic.worker.game.pay.GeneratedCostDecisionBase.REACHED_COSTS
+        GeneratedCostDecisionBase.REACHED_COSTS
                 .forEach(costs::addProperty);
         frame.add("costsReached", costs);
         JsonObject asked = new JsonObject();
@@ -998,7 +1011,7 @@ public final class WorkerMain {
      */
     private static File resolveResRoot(String[] args) {
         if (args.length > 0 && !args[0].isBlank()
-                && !net.barnflix.proxic.worker.game.lab.LabDeal.FLAG.equals(args[0])) {
+                && !LabDeal.FLAG.equals(args[0])) {
             return new File(args[0]);
         }
         String env = System.getenv("PROXIC_FORGE_RES");
