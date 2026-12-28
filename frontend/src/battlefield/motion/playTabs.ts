@@ -138,9 +138,24 @@ export function playNewTabs(
 }
 
 /** Cards that were tucked under another and are not now. */
-export function playLeavingTabs(update: TableUpdate, { leaving }: { leaving: Ghost[] }) {
-  const { before, tabs, chains, centre, arriving, now, survive, departures, where, g, moments } =
-    update;
+export function playLeavingTabs(
+  update: TableUpdate,
+  { leaving, hold }: { leaving: Ghost[]; hold: number },
+) {
+  const {
+    before,
+    tabs,
+    chains,
+    centre,
+    arriving,
+    now,
+    survive,
+    departures,
+    where,
+    g,
+    moments,
+    struckLeft,
+  } = update;
 
   // A tab that moved to another host (Equipment re-equipped) is
   // chained across; one whose card left the table (an Aura with its
@@ -186,7 +201,8 @@ export function playLeavingTabs(update: TableUpdate, { leaving }: { leaving: Gho
       to: boxAt(where[dest], g),
       toOrigin: { x: 0.5, y: 0.5 },
       fade: true,
-      delay: 0,
+      // With the creature it is on: after the fights still playing.
+      delay: Math.max(hold, struckLeft(was.host)),
       fate: dest.endsWith(":graveyard")
         ? moments?.spent.has(id)
           ? "spent"

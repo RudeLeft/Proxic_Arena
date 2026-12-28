@@ -385,15 +385,15 @@ const STRIKE_BEAM_SAMPLES: readonly number[] = [
   ),
 ];
 
-/** The beam's keyframes (stroke width `w`): flaring white-gold, then fading. */
-export function strikeBeamFrames(w: number): Keyframe[] {
+/** The beam's keyframes (stroke width `w`): yours flares white-gold, theirs in their red; then fading. */
+export function strikeBeamFrames(w: number, tone: "mine" | "theirs" = "mine"): Keyframe[] {
   const at = (ms: number) => ms / STRIKE_FX_MS;
   const frames: Keyframe[] = [];
   for (const ms of STRIKE_BEAM_SAMPLES) {
     frames.push({
       offset: at(ms),
       strokeWidth: `${w * strikeFlare(ms)}px`,
-      stroke: ms < paced(T[40]) ? COLOUR.gold : COLOUR.gold96b,
+      stroke: tone === "theirs" ? COLOUR.theirs : ms < paced(T[40]) ? COLOUR.gold : COLOUR.gold96b,
       opacity: 1 - S(ms, STRIKE_MS + paced(T[80]), STRIKE_FX_MS),
     });
   }

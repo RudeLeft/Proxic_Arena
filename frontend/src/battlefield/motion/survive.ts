@@ -73,6 +73,8 @@ export const SHIELD_UP_MS = paced(T[150]);
 export const SHAPE_IN_MS = paced(T[120]);
 /** When a shape starts coming up, for a blow at `delay` (never before now). */
 const shapeStart = (delay: number) => Math.max(0, delay - SHIELD_UP_MS - SHAPE_IN_MS);
+/** When it is fully up: never after the blow, however soon that comes. */
+const shapeUp = (start: number, delay: number) => Math.min(start + SHAPE_IN_MS, delay);
 
 /**
  * The grey number a save shows, rising off the card's top
@@ -135,7 +137,7 @@ export function regenShieldMarks(key: string, box: Box, delay: number, of: strin
       style: { left: c.x - w / 2, top: c.y - h / 2, width: w, height: h },
       frames: [
         { offset: 0, opacity: 0, transform: "scale(0.5)" },
-        { offset: at(start + SHAPE_IN_MS), opacity: 1, transform: "scale(1)" },
+        { offset: at(shapeUp(start, delay)), opacity: 1, transform: "scale(1)" },
         { offset: at(delay), opacity: 1, transform: "scale(1)" },
         { offset: at(delay + paced(T[60])), opacity: 1, transform: "scale(1.06)" },
         { offset: at(delay + REGEN_BURST_AT), opacity: 1, transform: "scale(1)" },
@@ -183,7 +185,7 @@ export function silverShieldMarks(key: string, box: Box, delay: number, of: stri
       },
       frames: [
         { offset: 0, opacity: 0, transform: "scale(0.72)" },
-        { offset: at(start + SHAPE_IN_MS), opacity: 1, transform: "scale(1)" },
+        { offset: at(shapeUp(start, delay)), opacity: 1, transform: "scale(1)" },
         { offset: at(delay), opacity: 1, transform: "scale(1)" },
         { offset: at(delay + paced(T[120])), opacity: 1, transform: "scale(1.08)" },
         { offset: at(delay + paced(T[250])), opacity: 1, transform: "scale(1)" },

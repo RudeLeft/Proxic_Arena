@@ -165,7 +165,7 @@ export interface FightPlan {
   total: number;
   /** 1, or less when many fights were sped up together. */
   speed: number;
-  /** Every drawn card that fights, and the fight it fights in. */
+  /** Every drawn card that fights, and the last fight it is in (it dies after that one). */
   fighters: Map<string, number>;
   /** Life gained with no source the game could name: shown at the last blow. */
   unsourced: { player: number; amount: number; at: number }[];
@@ -246,12 +246,14 @@ export function planFights(input: FightInput): FightPlan | null {
     }
     groups.set(item, group);
   }
-  // Each hit belongs to the fight its source fights in.
-  const fightOf = new Map<string, Group>();
-  for (const group of groups.values()) for (const id of group.ids) fightOf.set(id, group);
+  // Each hit belongs to the fight its source fights in; a blocker of several
+  // attackers (Brave the Sands) is in each of their fights, and hits each there.
+  const fightsOf = (id: string) => [...groups.values()].filter((g) => g.ids.has(id));
   const hitsOf = new Map<Group, CombatWave["hits"][number][]>();
   for (const hit of wave.hits) {
-    const group = fightOf.get(hit.source);
+    const its = fightsOf(hit.source);
+    const struckItem = "object" in hit.target ? itemOf(hit.target.object) : null;
+    const group = its.find((g) => g.attacker === struckItem) ?? its[0];
     if (!group) continue;
     hitsOf.set(group, [...(hitsOf.get(group) ?? []), hit]);
   }
@@ -279,7 +281,8 @@ export function planFights(input: FightInput): FightPlan | null {
 
   const fights: PlannedFight[] = [];
   const fighters = new Map<string, number>();
-  const sources = new Set((wave.gains ?? []).flatMap((g) => (g.source ? [g.source] : [])));
+  /** The gains already shown: each once, in its source's first fight. */
+  const gained = new Set<object>();
   let t = 0;
   for (const group of ordered) {
     const a = input.at(group.attacker);
@@ -670,11 +673,11 @@ export function planFights(input: FightInput): FightPlan | null {
         at: carry ? carry.at : impact,
       });
     }
-    const gains = (wave.gains ?? []).flatMap((g) =>
-      g.source && group.ids.has(g.source)
-        ? [{ player: g.player, amount: g.amount, at: impact }]
-        : [],
-    );
+    const gains = (wave.gains ?? []).flatMap((g) => {
+      if (!g.source || !group.ids.has(g.source) || gained.has(g)) return [];
+      gained.add(g);
+      return [{ player: g.player, amount: g.amount, at: impact }];
+    });
     const fight: PlannedFight = {
       attacker: group.attacker,
       blockers: blockers.map((b) => b.id),
@@ -690,7 +693,7 @@ export function planFights(input: FightInput): FightPlan | null {
       moves,
     };
     fights.push(fight);
-    for (const item of moves.keys()) if (!fighters.has(item)) fighters.set(item, fights.length - 1);
+    for (const item of moves.keys()) fighters.set(item, fights.length - 1);
     // The next fight starts once this one's dead have cracked.
     const dies = blockers.length > 0 || "object" in group.defender;
     t = end + (dies ? k(FIGHT_CRACKED_MS) : 0);
@@ -699,9 +702,7 @@ export function planFights(input: FightInput): FightPlan | null {
   const last = fights[fights.length - 1]!;
   const total = Math.max(t, last.end) + k(FIGHTS_FADE_MS);
   const unsourced = (wave.gains ?? []).flatMap((g) =>
-    !g.source || !fightOf.has(g.source) || !sources.has(g.source)
-      ? [{ player: g.player, amount: g.amount, at: last.impact }]
-      : [],
+    gained.has(g) ? [] : [{ player: g.player, amount: g.amount, at: last.impact }],
   );
   return {
     key: wave.key,
@@ -742,13 +743,11 @@ const filterOf = (p: { red: number; bright: number }) =>
  * so the place itself can hold still -- or Glide home afterwards -- on its
  * own: offsets are turned into the card's own frame (its tilt and size).
  * While another fight plays it is dimmed like the table; a card that dies
- * stays lit after its fight (it shatters). The first and last frames are
+ * stays lit after its last fight (it shatters); between two fights of its own
+ * that follow each other it stays lit. The first and last frames are
  * exactly its rest: it starts and ends where the layout puts it.
  */
 export function fighterFrames(plan: FightPlan, item: string, box: Box, dies = false): Keyframe[] {
-  const index = plan.fighters.get(item);
-  const fight = index === undefined ? undefined : plan.fights[index];
-  const poses = fight?.moves.get(item) ?? [];
   const theta = (-box.rotation * Math.PI) / 180;
   const scale = box.scale || 1;
   const local = (p: Pose) => ({
@@ -758,18 +757,23 @@ export function fighterFrames(plan: FightPlan, item: string, box: Box, dies = fa
   const dim = FIGHT_DIMMED;
   const all: Pose[] = [still(0, 1)];
   const fade = Math.min(FIGHTS_FADE_MS * plan.speed, plan.total);
-  if (fight) {
-    all.push(still(Math.min(fight.start, FIGHT_FOCUS_MS * plan.speed), fight.start > 0 ? dim : 1));
-    for (const p of poses) all.push(p);
+  const focus = FIGHT_FOCUS_MS * plan.speed;
+  const own = plan.fights.flatMap((fight, n) => (fight.moves.has(item) ? [{ fight, n }] : []));
+  own.forEach(({ fight, n }, i) => {
+    const next = own[i + 1];
+    if (i === 0) all.push(still(Math.min(fight.start, focus), fight.start > 0 ? dim : 1));
+    all.push(...fight.moves.get(item)!);
     // Dimmed right up to its own fight (this replaces its first pose, at
     // the same moment), then lit as the table dims to it.
-    if (fight.start > 0) all.push(still(fight.start, dim));
-    const after = dies ? 1 : dim;
-    if (fight.end + FIGHT_FOCUS_MS * plan.speed < plan.total - fade) {
-      all.push(still(fight.end + FIGHT_FOCUS_MS * plan.speed, after));
-      all.push(still(plan.total - fade, after));
+    if (fight.start > 0 && own[i - 1]?.n !== n - 1) all.push(still(fight.start, dim));
+    if (next?.n === n + 1) return;
+    const after = dies && !next ? 1 : dim;
+    const until = next ? next.fight.start : plan.total - fade;
+    if (fight.end + focus < until) {
+      all.push(still(fight.end + focus, after));
+      all.push(still(until, after));
     }
-  }
+  });
   all.push(still(plan.total, 1));
   const total = Math.max(1, plan.total);
   // In time order; a pose at the same moment as the one before replaces it.

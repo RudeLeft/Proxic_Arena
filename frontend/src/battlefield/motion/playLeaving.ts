@@ -194,6 +194,7 @@ export function playLeaving(
       returning: { zone: ret.zone, seen: back ? "out" : "sink", back: !back && ret.hidden },
     });
     markReturn(id, ret, delay);
+    leaveAt.set(id, delay);
   };
   // (D · Peel off) a card leaving a pile lifts off its top
   // as the number drops, then plays its fate; several from one pile

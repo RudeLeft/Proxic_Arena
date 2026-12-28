@@ -103,7 +103,7 @@ export function lineViews({
   g,
 }: {
   lines: Line[];
-  sizes: { burst: number; number: number; line: number };
+  sizes: { number: number; line: number };
   g: Geometry;
 }) {
   return lines.map((line) => {

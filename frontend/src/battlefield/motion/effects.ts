@@ -16,10 +16,9 @@ export function playerPoint(seat: number, viewerSeat: number, where: Record<stri
   return where[`${seat === viewerSeat ? "viewer" : "opponent"}:life`]!;
 }
 
-/** How big the impact burst and the damage number are, from the card. */
+/** How big a damage number and a line are, from the card. */
 export function effectSizes(g: Geometry) {
   return {
-    burst: g.cardW, // About a card wide
     number: g.cardH * 0.22,
     line: Math.max(2, g.cardH * 0.035),
   };

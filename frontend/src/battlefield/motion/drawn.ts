@@ -83,35 +83,57 @@ export function glide(element: HTMLElement, frames: Keyframe[], delay = 0, durat
   return animation;
 }
 
+/** Each number's tick still playing: what it is owed, and on which movement. */
+const ticking = new WeakMap<Element, { run: Animation; changes: readonly BadgeChange[] }>();
+
 /**
- * A pile's number changing as its cards land and lift off: the
- * badge React drew says the newest number; until the last change it is
- * hidden, and each number before it is held over it, from `start` cards, as
- * a copy shown only for its own stretch of time (popping as it begins). All
- * of it is one length of time, on the board's animation clock, so a click
- * hurries it with the cards. The copies are the page's own, gone with
- * their animation.
+ * A number changing as its cards land and lift off: the one React drew says
+ * the newest; until the last change it is hidden, and each number before it
+ * is held over it, from `start` cards, as a copy shown only for its own
+ * stretch of time (popping as it begins). All of it is one length of time,
+ * on the board's animation clock, so a click hurries it with the cards. The
+ * copies are the page's own, gone with their animation. A tick cut short by
+ * a newer one hands over what it still owed.
  */
-export function tickBadge(slot: HTMLElement, start: number, changes: readonly BadgeChange[]) {
-  const card = slot.querySelector<HTMLElement>(SLOT_CARD);
-  if (!card || typeof card.animate !== "function") return;
-  for (const old of card.querySelectorAll(":scope > .bf-pile-was")) old.remove();
-  const total = Math.max(...changes.map((c) => c.at));
-  const spells = badgeSpells(start, changes);
-  const badge = card.querySelector<HTMLElement>(":scope > .bf-pile:not(.bf-pile-was)");
+function tickNumber(
+  host: HTMLElement,
+  name: string,
+  mark: string,
+  start: number,
+  changes: readonly BadgeChange[],
+) {
+  const badge = host.querySelector<HTMLElement>(`:scope > .${name}:not(.${name}-was)`);
+  const old = badge ? ticking.get(badge) : undefined;
+  const played = Number(old?.run.currentTime ?? Infinity);
+  const owed = (old?.changes ?? []).flatMap((c) =>
+    c.at > played ? [{ ...c, at: c.at - played }] : [],
+  );
+  old?.run.cancel();
+  for (const was of host.querySelectorAll(`:scope > .${name}-was`)) was.remove();
+  const all = [...owed, ...changes];
+  const total = Math.max(...all.map((c) => c.at));
+  if (total <= 0) return;
+  const spells = badgeSpells(start - owed.reduce((n, c) => n + c.by, 0), all);
   spells.forEach((spell, i) => {
     if (spell.n < 2) return;
     const frames = badgeFrames(spell, total, i === 0);
     if (i === spells.length - 1) {
-      badge?.animate(frames, { duration: total, easing: "linear" });
+      if (!badge) return;
+      const run = badge.animate(frames, { duration: total, easing: "linear" });
+      ticking.set(badge, { run, changes: all });
+      const over = () => {
+        if (ticking.get(badge)?.run === run) ticking.delete(badge);
+      };
+      run.onfinish = over;
+      run.oncancel = over;
       return;
     }
     const held = document.createElement("span");
-    held.className = "bf-pile bf-pile-was";
+    held.className = `${name} ${name}-was`;
     held.textContent = `×${spell.n}`;
-    held.dataset["pileWas"] = String(spell.n);
+    held.dataset[mark] = String(spell.n);
     held.style.opacity = "0";
-    card.appendChild(held);
+    host.appendChild(held);
     const run = held.animate(frames, { duration: total, easing: "linear" });
     const gone = () => held.remove();
     run.onfinish = gone;
@@ -119,37 +141,18 @@ export function tickBadge(slot: HTMLElement, start: number, changes: readonly Ba
   });
 }
 
-/**
- * A stack card's "xN" (a storm's copies) changing as
- * copies peel onto it and resolve off it: a pile's ticking badge, on the
- * stack card's own number. On the board's animation clock.
- */
+/** A pile's "×N". */
+export function tickBadge(slot: HTMLElement, start: number, changes: readonly BadgeChange[]) {
+  const card = slot.querySelector<HTMLElement>(SLOT_CARD);
+  if (card && typeof card.animate === "function")
+    tickNumber(card, "bf-pile", "pileWas", start, changes);
+}
+
+/** A stack card's "×N" (a storm's copies), as copies peel onto it and resolve off it. */
 export function tickMany(slot: HTMLElement, start: number, changes: readonly BadgeChange[]) {
   const tag = slot.querySelector<HTMLElement>(":scope > .bf-stack-tag");
-  if (!tag || typeof tag.animate !== "function") return;
-  for (const old of tag.querySelectorAll(":scope > .bf-stack-many-was")) old.remove();
-  const total = Math.max(...changes.map((c) => c.at));
-  if (total <= 0) return;
-  const spells = badgeSpells(start, changes);
-  const badge = tag.querySelector<HTMLElement>(":scope > .bf-stack-many:not(.bf-stack-many-was)");
-  spells.forEach((spell, i) => {
-    const frames = badgeFrames(spell, total, i === 0);
-    if (i === spells.length - 1) {
-      badge?.animate(frames, { duration: total, easing: "linear" });
-      return;
-    }
-    if (spell.n < 2) return;
-    const held = document.createElement("span");
-    held.className = "bf-stack-many bf-stack-many-was";
-    held.textContent = `×${spell.n}`;
-    held.dataset["manyWas"] = String(spell.n);
-    held.style.opacity = "0";
-    tag.appendChild(held);
-    const run = held.animate(frames, { duration: total, easing: "linear" });
-    const gone = () => held.remove();
-    run.onfinish = gone;
-    run.oncancel = gone;
-  });
+  if (tag && typeof tag.animate === "function")
+    tickNumber(tag, "bf-stack-many", "manyWas", start, changes);
 }
 
 /**

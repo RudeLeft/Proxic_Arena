@@ -490,6 +490,34 @@ describe("the board: the tile glows, the card rises and is shown, the trigger li
     expect(startOf(rise).x).toBeCloseTo(12 - (g.cardW * CASCADE_FROM) / 2, 0);
   });
 
+  it("cascade: a click that ended its wait early still lets it land with its spell", () => {
+    const spell: StackView = {
+      id: "stack:5",
+      name: "Bloodbraid Elf",
+      by: "Alice",
+      seat: 1,
+      kind: "spell",
+      source: null,
+      targets: [],
+      card: "card:43",
+    };
+    const trigger: StackView = {
+      ...spell,
+      id: "stack:6",
+      kind: "trigger",
+      leftFrom: "card:43",
+      riseFrom: "spell:card:43",
+      card: null,
+    };
+    const view = render(draw([]));
+    view.rerender(draw([trigger, spell], { hiddenStack: "stack:5" }));
+    const el = slotOf(view.container, "stack:6");
+    const waiting = calls.find((c) => c.element === el && c.options.id === "await-spell")!;
+    Object.assign(waiting.animation, { playState: "finished" });
+    view.rerender(draw([trigger, spell], { hiddenStack: null }));
+    expect(riseOf(el)).toBeTruthy();
+  });
+
   it("cycling in the other player's view: the ability lifts off the middle back of their fan", () => {
     const backs = Array.from({ length: 5 }, (_, i) => ({ id: `hidden-hand:2:${i}`, shown: null }));
     const ability: StackView = {

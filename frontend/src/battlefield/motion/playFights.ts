@@ -24,7 +24,16 @@ import { LIFE_R, paced, type Point } from "./motion";
 import { endLifeSteps, lifeSteps, lifeStillPlaying, startLifeSteps } from "./lifeTicks";
 import { LEVEL } from "../look/layers";
 import { O, T } from "../look/lookValues";
-import { domeMarks, greyNumber, numberPoint, silverShieldMarks, wardMarks } from "./survive";
+import {
+  domeMarks,
+  greyNumber,
+  numberPoint,
+  regenShieldMarks,
+  shieldBreakMarks,
+  silverShieldMarks,
+  wardMarks,
+} from "./survive";
+import { BADGE_FLOOR, MARK_H } from "../card/CardBadges";
 import { centreOf } from "./arcs";
 import { POISON_R, poisonMark } from "./poison";
 
@@ -131,7 +140,7 @@ export function playFightsOf({
   // the board's life when it ends.
   startLifeSteps(
     () => Number(clock.currentTime ?? total),
-    [...carried, ...lifeSteps(plan, hold, life?.changes)],
+    [...carried, ...lifeSteps(plan, hold, life?.changes ?? [])],
   );
   // The fights over (or hurried to their end): everyone goes home.
   clock.onfinish = () => {
@@ -299,7 +308,7 @@ export function playFightsOf({
         continue;
       }
       // (Q4b F1) a lethal blow on an indestructible card: the
-      // gold hex dome flickers up as it lands; the number is gold.
+      // gold hex dome flickers up as it lands; the number is grey.
       const held = box && survive?.survived.get(strike.target) === "indestructible";
       const lives = held || survive?.survived.get(strike.target) === "regenerated";
       if (held)
@@ -314,6 +323,23 @@ export function playFightsOf({
           ...asMarks(
             domeMarks(key(`dome:${n}:${strike.target}`), box, hold + strike.at, strike.target),
           ),
+        );
+      }
+      // Regenerated: its green shield takes the blow that would have
+      // killed it, the last one to land on it, and its badge bursts.
+      if (
+        box &&
+        survive?.survived.get(strike.target) === "regenerated" &&
+        !plan.fights.slice(n + 1).some((f) => f.strikes.some((s) => s.target === strike.target))
+      ) {
+        fightSurvivors.current.add(strike.target);
+        const at = hold + strike.at;
+        const regen = key(`regen:${n}:${strike.target}`);
+        added.push(
+          ...asMarks([
+            ...regenShieldMarks(regen, box, at, strike.target),
+            ...shieldBreakMarks(regen, box, MARK_H, BADGE_FLOOR, at, strike.target),
+          ]),
         );
       }
       if (box) {

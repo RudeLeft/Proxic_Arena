@@ -465,7 +465,7 @@ export function PlayerFlights({ board }: { board: Snapshot }) {
       const glow = kind === "monarch" ? COLOUR.gold : COLOUR.violet72;
       if (!a) {
         // Held for the first time: it grows in on its face.
-        (dest as HTMLElement).animate?.(
+        const grow = (dest as HTMLElement).animate?.(
           [
             { offset: 0, transform: "scale(0)", opacity: 0 },
             {
@@ -478,7 +478,11 @@ export function PlayerFlights({ board }: { board: Snapshot }) {
           ],
           { duration: paced(T[520]), easing: "ease-out" },
         );
+        if (!grow) continue;
         landing.current.add(dest);
+        const grown = () => landing.current.delete(dest);
+        grow.onfinish = grown;
+        grow.oncancel = grown;
         continue;
       }
       const k = b.w / 24;

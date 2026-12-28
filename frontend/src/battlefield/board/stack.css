@@ -188,11 +188,17 @@
     rgb(var(--c-gold-74-rgb) / 0%) 72%
   );
   box-shadow: var(--shadow-spark);
+  /* Unseen until it sets off with its card, which may wait. */
+  visibility: hidden;
   animation: bf-spark calc(var(--spark-ms, var(--t-380)) * var(--pa-catch-up, 1)) var(--ease-spark)
-    forwards;
+    calc(var(--fx-delay, 0ms) * var(--pa-catch-up, 1)) forwards;
 }
 @keyframes bf-spark {
+  from {
+    visibility: visible;
+  }
   to {
+    visibility: visible;
     transform: translate(var(--dx), var(--dy)) scale(1.6);
     opacity: var(--o-20);
   }

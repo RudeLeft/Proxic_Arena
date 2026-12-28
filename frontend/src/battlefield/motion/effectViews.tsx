@@ -19,7 +19,7 @@ export function effectViews({
   sizes,
 }: {
   effects: Effect[];
-  sizes: { burst: number; number: number; line: number };
+  sizes: { number: number; line: number };
 }) {
   return effects.map((effect) =>
     effect.kind === "spark" ? (
@@ -33,6 +33,7 @@ export function effectViews({
           ["--dx" as string]: `${(effect.to?.x ?? effect.at.x) - effect.at.x}px`,
           ["--dy" as string]: `${(effect.to?.y ?? effect.at.y) - effect.at.y}px`,
           ["--spark-ms" as string]: `${RESOLVE_MS}ms`,
+          ["--fx-delay" as string]: `${effect.delay}ms`,
         }}
       />
     ) : (

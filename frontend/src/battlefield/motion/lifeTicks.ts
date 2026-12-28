@@ -60,14 +60,15 @@ function isBlow(step: LifeStep): boolean {
  * Every life change a plan's fights show, timed from the plan's start plus
  * [hold]. An infect hit is poison, on the badge at its blow; and
  * poison the round's changes tell beyond those hits (toxic) lands at its
- * attacker's blow, else the last.
+ * attacker's blow, else the last. A blow takes no more life than the round's
+ * changes say was lost (Platinum Emperion: none); with no changes told, all of it.
  */
-export function lifeSteps(
-  plan: FightPlan,
-  hold = 0,
-  changes: readonly LifeChange[] = [],
-): LifeStep[] {
+export function lifeSteps(plan: FightPlan, hold = 0, changes?: readonly LifeChange[]): LifeStep[] {
   const out: LifeStep[] = [];
+  const lost = new Map<number, number>();
+  for (const c of changes ?? [])
+    if (c.combat && (c.kind === "damage" || c.kind === "loss"))
+      lost.set(c.player, (lost.get(c.player) ?? 0) + c.amount);
   const infected = new Map<number, number>();
   plan.fights.forEach((fight, n) => {
     for (const strike of fight.strikes) {
@@ -93,7 +94,10 @@ export function lifeSteps(
         infected.set(seat, (infected.get(seat) ?? 0) + strike.amount);
         continue;
       }
-      out.push({ seat, at: hold + strike.at, amount: -strike.amount });
+      const left = changes ? (lost.get(seat) ?? 0) : Infinity;
+      const taken = Math.min(strike.amount, left);
+      lost.set(seat, left - taken);
+      if (taken > 0) out.push({ seat, at: hold + strike.at, amount: -taken });
     }
     const gains = [...fight.gains, ...(n === plan.fights.length - 1 ? plan.unsourced : [])];
     for (const gain of gains) {
@@ -101,7 +105,7 @@ export function lifeSteps(
     }
   });
   const last = plan.fights[plan.fights.length - 1];
-  for (const change of changes) {
+  for (const change of changes ?? []) {
     if (!change.combat || change.kind !== "poison" || !last) continue;
     const covered = Math.min(change.amount, infected.get(change.player) ?? 0);
     infected.set(change.player, (infected.get(change.player) ?? 0) - covered);
@@ -117,6 +121,8 @@ export function lifeSteps(
 export const LIFE_POINT_MS = T[90]; // not paced: a wait
 /** ... never longer than this for the whole change (a drain of 20 does not hold the table). */
 export const LIFE_CHANGE_MAX_MS = 900; // not paced: a limit
+/** The most steps one change plays in: past it, a step is worth several points. */
+const LIFE_STEPS_MAX = 60;
 /** One change (a trigger) to the next, so each reads as its own. */
 export const LIFE_BEAT_MS = T[450]; // not paced: a wait
 
@@ -129,9 +135,12 @@ interface PlayedChange {
   span: number;
 }
 
-/** The ms between two points of an [amount]-point change. */
-function pointMs(amount: number): number {
-  return amount <= 1 ? 0 : Math.min(LIFE_POINT_MS, LIFE_CHANGE_MAX_MS / amount);
+/** How many steps an [amount]-point change plays in. */
+const stepsOf = (amount: number) => Math.min(amount, LIFE_STEPS_MAX);
+
+/** The ms between two of a change's [steps]. */
+function stepMs(steps: number): number {
+  return steps <= 1 ? 0 : Math.min(LIFE_POINT_MS, LIFE_CHANGE_MAX_MS / steps);
 }
 
 /**
@@ -155,7 +164,8 @@ export function planChanges(changes: readonly LifeChange[], start: number): Play
       at += Math.max(LIFE_BEAT_MS, ...group.map((g) => g.span + LIFE_POINT_MS * 2));
       group = [];
     }
-    const span = pointMs(change.amount) * (change.amount - 1);
+    const count = stepsOf(change.amount);
+    const span = stepMs(count) * (count - 1);
     const played = { change, at, span };
     group.push(played);
     out.push(played);
@@ -163,17 +173,19 @@ export function planChanges(changes: readonly LifeChange[], start: number): Play
   return out;
 }
 
-/** A played change's points: one a step, the first a blow (not a gain's). */
+/** A played change's points: one a step (several, in a very large change), the first a blow (not a gain's). */
 export function changeSteps(played: readonly PlayedChange[]): LifeStep[] {
   const out: LifeStep[] = [];
   for (const { change, at } of played) {
-    const ms = pointMs(change.amount);
+    const count = stepsOf(change.amount);
+    const ms = stepMs(count);
+    const worth = (i: number) => Math.floor((change.amount * i) / count);
     const sign = change.kind === "damage" || change.kind === "loss" ? -1 : 1;
-    for (let i = 0; i < change.amount; i++) {
+    for (let i = 0; i < count; i++) {
       out.push({
         seat: change.player,
         at: at + i * ms,
-        amount: sign,
+        amount: sign * (worth(i + 1) - worth(i)),
         ...(change.kind === "poison" ? { poison: true } : {}),
         blow: i === 0 && change.kind !== "gain",
       });

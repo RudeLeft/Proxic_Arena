@@ -597,6 +597,12 @@ describe("countered: struck by the beam, grey ash, to the graveyard", () => {
     expect(cs.dataset.countered).toBeUndefined();
   });
 
+  it("the beam keeps its owner's colour through every frame", () => {
+    expect(strikeBeamFrames(10, "theirs").map((f) => f["stroke"])).toEqual(
+      strikeBeamFrames(10, "theirs").map(() => "#a81c1c"),
+    );
+  });
+
   it("the beam's frames follow its flare and fade over the whole paced run", () => {
     // The beam runs STRIKE_FX_MS (paced); its keyframes must trace the flare
     // (strikeFlare) and the fade from STRIKE_MS + paced(80) to the end at

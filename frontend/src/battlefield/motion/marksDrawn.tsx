@@ -131,7 +131,7 @@ export function StrikeView({
       fill: "both" as const,
     };
     const runs = [
-      b.animate(strikeBeamFrames(strike.w), timing),
+      b.animate(strikeBeamFrames(strike.w, strike.tone), timing),
       pulse.current?.animate(strikePulseFrames(strike.points), timing),
       ring.current?.animate(strikeRingFrames(strike.ring.r, k), timing),
     ];

@@ -391,7 +391,7 @@ export function playResolved(
             at: centreBox,
             to: at,
             amount: 0,
-            delay: 0,
+            delay: hold,
           });
       }
       const k = box.h / 134;
@@ -435,7 +435,7 @@ export function playResolved(
           at: centreBox,
           to: at,
           amount: 0,
-          delay: 0,
+          delay: hold,
         });
       }
     }

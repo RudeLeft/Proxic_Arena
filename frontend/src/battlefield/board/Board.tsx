@@ -2342,7 +2342,7 @@ export function Board({
         tick,
         landAt,
       });
-      const { umbrasGoing } = playLeavingTabs(update, { leaving });
+      const { umbrasGoing } = playLeavingTabs(update, { leaving, hold });
       playDeaths(update, { leaving, umbrasGoing, hold });
       if (leaving.length + joins.length > 0) setGhosts((list) => [...list, ...joins, ...leaving]);
       // The shrinking dead count down on a clock of
@@ -2550,7 +2550,7 @@ export function Board({
         timers.current.push(
           window.setTimeout(
             () => setEffects((list) => list.filter((e) => !sparks.includes(e))),
-            RESOLVE_MS + paced(T[200]),
+            Math.max(...sparks.map((e) => e.delay)) + RESOLVE_MS + paced(T[200]),
           ),
         );
       }

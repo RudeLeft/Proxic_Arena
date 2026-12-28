@@ -606,7 +606,6 @@ export function playStack({
         id: "await-spell",
       });
       const lift = () => {
-        if (unseen.playState !== "running") return;
         unseen.cancel();
         const off = railBox(s);
         if (off) riseOff(el, outOf(off), to, 0, arrived);
