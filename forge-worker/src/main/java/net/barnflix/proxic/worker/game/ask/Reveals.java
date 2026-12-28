@@ -130,7 +130,7 @@ final class Reveals {
      * even start a game. Each player is told about their OWN cards only:
      * less than Forge shows, never more. Spec 0124 (owner 2026-11-27, Q3
      * "Report window"): in the standard report window, with each card's
-     * picture, once the opening hands are kept (ActionReports#releaseAnte);
+     * picture, once the opening hands are kept (TurnReports#releaseAnte);
      * it was the last grey "GAME" notice.
      */
     public void revealAnte(String message, com.google.common.collect.Multimap<Player, forge.item.PaperCard> removed) {

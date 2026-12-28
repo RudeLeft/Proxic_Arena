@@ -112,7 +112,7 @@ They are recorded below.
   only inside 734.1's limits on mana abilities (no trigger, nothing else done, mana not spent
   elsewhere, no library moved). Forge's own client offers the same Cancel and the same undo
   (`Game.clearTopLibsCast`, `SpellAbility.undo`); the worker uses Forge's, never its own.
-- **Evidence**: SOURCE (`ManaPayment.whyNotBack`, `MatchController.cancelsAtModes`, Forge's
+- **Evidence**: SOURCE (`ManaPayment.whyNotBack`, `Modes.cancelsAtModes`, Forge's
   `TriggerHandler.adjustUndoStack`) and RUN (the Lab's `check-modes.py` and
   `check-mana-take-back.py`).
 - **Where it comes from**: Forge's client convention, reached by the worker. The owner approved

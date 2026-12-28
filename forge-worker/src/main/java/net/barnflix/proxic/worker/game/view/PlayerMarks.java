@@ -44,7 +44,7 @@ final class PlayerMarks {
 
     private static final String[] LETTERS = {"W", "U", "B", "R", "G", "C"};
 
-    /** A mana's colour letter, as the pool's own (ViewerSnapshot#manaPool). */
+    /** A mana's colour letter, as the pool's own (CardFacts#manaPool). */
     static String letter(byte colour) {
         byte[] types = forge.card.mana.ManaAtom.MANATYPES;
         for (int i = 0; i < types.length; i++) {

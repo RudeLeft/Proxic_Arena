@@ -15,7 +15,7 @@ export interface LayoutCard {
   seat: number;
   name: string;
   /** Forge's precedence already: creature, else land, else other
-   * (ViewerSnapshot.kindOf). "unknown" falls back to other (§7.10). */
+   * (CardFacts.kindOf). "unknown" falls back to other (§7.10). */
   kind: string;
   types: string;
   tapped: boolean;

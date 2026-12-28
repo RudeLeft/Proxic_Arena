@@ -644,7 +644,7 @@ public final class ActionReports {
             // Spec 0109, item 7 (owner, canvas "7" A) -- no window for what the
             // animation already showed: the arrow pointed at the card, it
             // landed in sight, nothing was hidden. The play log keeps its line
-            // (PlayLog#moved, which never reads these reports).
+            // (MoveLines#moved, which never reads these reports).
             if (report != null && values.isEmpty() && quiet(report, sa)) {
                 report = null;
             }

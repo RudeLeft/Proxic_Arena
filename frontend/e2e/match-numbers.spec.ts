@@ -225,7 +225,7 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
           // A divided spell gets exactly two, on purpose: the other player,
           // then a creature (theirs, else one's own), else one's own life,
           // and then no more. Three damage over three targets is one each,
-          // which nobody is asked (MatchController.divide), and a third
+          // which nobody is asked (Divisions.divide), and a third
           // target was there whenever a creature was on the table: the
           // split was never asked in CI 41972497084.
           const targeting = panel.locator('[data-kind="chooseTargetsFor"]');

@@ -80,7 +80,7 @@ public final class CostPicks {
     /**
      * Spec 0176 (Standard 4 item 3, Decision 37) -- the other questions that
      * list cards one at a time: picked cards are held and signed, and Done
-     * comes at the count (MatchController's pickSeveral). The sign is the
+     * comes at the count (CardPicks's pickSeveral). The sign is the
      * plain dot ("other"), a revealed or spliced card the reveal's.
      */
     public static final Pay ENLIST = new Pay("ENLIST", "other", false);

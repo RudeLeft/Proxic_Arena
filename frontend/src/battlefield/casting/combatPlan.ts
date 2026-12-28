@@ -18,7 +18,7 @@ const FOLLOW_UP: Record<string, string> = {
   declareAttackers: "chooseDefender",
   declareBlockers: "chooseBlockTarget",
 };
-/** Forge's "every creature still offered" (CombatChoices.ALL_ATTACK). */
+/** Forge's "every creature still offered" (Attacks.ALL_ATTACK). */
 export const ALL_ATTACK = "attackers:all";
 
 /** One creature and where it goes. */

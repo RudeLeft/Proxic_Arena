@@ -307,7 +307,7 @@ public final class MoveLines {
 
     /**
      * Spec 0104 -- the player whose resolving effect chooses from another
-     * player's hand (ActionReports#choosesFromAnotherHand), when that is not
+     * player's hand (WhoChooses#choosesFromAnotherHand), when that is not
      * [ownerSeat]; null otherwise.
      */
     private Chooser chooserOf(int ownerSeat) {

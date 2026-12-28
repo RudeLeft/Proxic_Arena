@@ -3,7 +3,7 @@
     python -I scripts/check-soulbond.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 A paired creature's snapshot entry carries `pairedWith`, its partner's id
-(ViewerSnapshot#pairedWith: Forge's Card#getPairedWith, only while both
+(CardFacts#pairedWith: Forge's Card#getPairedWith, only while both
 cards are on the battlefield). Alice (seat 1) pairs; Bob (seat 2) kills.
 Somebody watches from the start, so the public view (seat 0) is read too.
 

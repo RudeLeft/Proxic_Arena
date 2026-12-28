@@ -653,7 +653,7 @@ public final class CardFacts {
      * card's parts ("Exchange your hand and graveyard.  Exile Harness
      * Infinity.", "Forecast —  {0}"), and the English Forge's cost text
      * gets wrong as it builds it ("Untap two tapped creaturess",
-     * PlainWords#brokenEnglish, as every other cost the worker says).
+     * EngineWords#brokenEnglish, as every other cost the worker says).
      */
     static String plain(String text) {
         if (text == null) {

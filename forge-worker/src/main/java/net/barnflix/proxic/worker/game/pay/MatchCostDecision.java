@@ -929,7 +929,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
      * nothing picked before it). With [done], "Done" may end the picking.
      *
      * Spec 0070 -- the question carries the cards picked so far and what
-     * the cost does to them (GameHost.offerPicking; to this seat only, as
+     * the cost does to them (QuestionFacts.offerPicking; to this seat only, as
      * the whole question goes), and accepts a take-back of any of them.
      */
     Pick pick(forge.game.card.CardCollectionView cards, java.util.List<Card> chosen, CostPicks.Pay pay,

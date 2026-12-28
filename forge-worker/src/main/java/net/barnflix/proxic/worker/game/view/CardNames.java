@@ -27,7 +27,7 @@ public final class CardNames {
     }
 
     /**
-     * How an answer's id ends: "card:N", the card to click (GameHost#objectIdOf),
+     * How an answer's id ends: "card:N", the card to click (QuestionFacts#objectIdOf),
      * or "effect:N" for a piece no board shows, so the choice is its words alone.
      */
     public static String choiceId(Card card) {

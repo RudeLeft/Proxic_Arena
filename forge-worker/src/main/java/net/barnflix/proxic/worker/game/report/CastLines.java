@@ -169,7 +169,7 @@ final class CastLines {
         PlayLog.Fact fact = log.fact("death");
         log.addCard(fact, source, null);
         // Spec 0113 (W1-172) -- the report window's reason: one target or
-        // many, gone or no longer allowed (ActionReports#fizzleWhy).
+        // many, gone or no longer allowed (ReportWords#fizzleWhy).
         int aimed = 0;
         boolean gone = true;
         for (forge.game.spellability.SpellAbility part = sa; part != null; part = part.getSubAbility()) {

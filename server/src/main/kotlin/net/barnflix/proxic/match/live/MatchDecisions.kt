@@ -312,5 +312,5 @@ class MatchDecisions(
     }
 }
 
-/** The worker's refusal of a concession while the opening hands are chosen (GameHost.concede). */
+/** The worker's refusal of a concession while the opening hands are chosen (GameEnd.concede). */
 private const val NOT_STARTED = "NOT_STARTED"

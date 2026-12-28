@@ -42,7 +42,7 @@ test is by id:
               seat can see, and none was revealed to it in otherHands
 
 A reveal was once also a "Looking at Bob's hand: ..." notice
-(MatchController.tellRevealed), and this check counted the names in it as
+(Reveals.tellRevealed), and this check counted the names in it as
 shown. Since specs 0075 and 0097 a reveal is a tray or a report window,
 never such a notice (check-multiface, check-cost-kinds and check-polish
 hold that none comes), so the exceptions come from otherHands alone and

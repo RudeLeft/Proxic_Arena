@@ -97,15 +97,15 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
 - **Safety net 2, the worker cleanup.** `PlainWords.tidy` runs on every
   player-visible string the worker sends that holds Forge's pass-through
   words, after our own rewrites: `WorkerMain` (a question's prompt,
-  labels, refusal, reasons; `about` through `GameHost.tidyAbout`) and `GameHost.tidyTexts` (every
+  labels, refusal, reasons; `about` through `CardNamesKept.tidyAbout`) and `CardNamesKept.tidyTexts` (every
   board: report window, reveal tray, stack, play log, notices, passing,
   moves, command list). It strips " (N)" card numbers (digits only: a
   card's own name in brackets, "Hazmat Suit (Used)", is kept, read from
-  Forge's cards by `GameHost.namesToKeep`), fixes "(s)" by the count
+  Forge's cards by `CardNamesKept.namesToKeep`), fixes "(s)" by the count
   beside it, turns a joining " - " into ": " (a type line's into the
   printed "—"), collapses spaces and trims. Forge's English file is never
   edited (VEND-001); Forge's own question templates are reworded in
-  `PlainWords.forgeWords`.
+  `EngineWords.forgeWords`.
 - **Safety net 1, the CI check.** `scripts/check-wording.py`, run in
   ci.yml over every Mechanics Lab trace: it reads every player-visible
   text field of the game frames (never Forge's `GAME_LOG`), with card and

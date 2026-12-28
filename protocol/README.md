@@ -165,7 +165,7 @@ card.rulesText  spec 0220 (Phase 12 Decision 95 S4 A): the card's words as
              picture fails to load (never while it loads). The words add
              about 2% to the bytes a seat is sent (spec 0230's measured
              game: 1.6-2.4 KB of about 75-100 KB). Also on a spell on the
-             stack (stack[].rulesText). Worker: ViewerSnapshot.rulesText;
+             stack (stack[].rulesText). Worker: CardFacts.rulesText;
              tests RulesText0220Test, MatchArtRulesText0220Test (F-0230-S1,
              S2)
 card.flipped  spec 0230 (Phase 12 Decision 100; CR 710): true on a flip
@@ -185,7 +185,7 @@ card.whole    spec 0230, WORKER TO SERVER ONLY: the name of the whole
              its first half, "Fire"), then drops `whole`: a browser never
              receives it. Only for a card this viewer may identify, never
              face down (HID-003); also on stack[] and copying[] entries
-             and on `casting`. Worker: ViewerSnapshot.halfOf; tests
+             and on `casting`. Worker: CardNames.halfOf; tests
              Halves0230Test, MatchArtHalves0230Test
 card.faceDown  true for a face-down permanent. For its controller it
              carries the REAL name (and `known`); for anyone else
@@ -284,7 +284,7 @@ arrangeForScry            scry N: both steps are kind arrangeForScry,
                           "Which goes on top of your library?" one at
                           a time. Scry 1 is not arrangeForScry: it asks
                           willPutCardOnTop (corrected 2026-11-18;
-                          MatchController.java, arrangeForScry)
+                          Ordering.java, arrangeForScry)
 willPutCardOnTop          one card: "Top" or "Bottom"; arrange.to
                           "bottom", and arrange.clash true when it is
                           the engine's clash (both top cards revealed to
@@ -1029,7 +1029,7 @@ card.states.onceOnly      its once-only abilities, [{kind "exhaust" |
 card.pairedWith           spec 0111: on a soulbond-paired permanent, its
                           partner's id ("card:N", the snapshot's own id,
                           PROTO-001), from Forge's current pair
-                          (Card#getPairedWith; ViewerSnapshot#pairedWith),
+                          (Card#getPairedWith; CardFacts#pairedWith),
                           only while both cards are on the battlefield and
                           phased in; both cards carry it, each naming the
                           other. Absent when unpaired. Public, the same for
@@ -1290,7 +1290,7 @@ choice the other player's `action` report, a coin flip both players'
 A reveal shown in the report window (`reveal`, `action`) is no "Looking
 at ..." notice either; since spec 0097 (item 9) a reveal with no window
 (before a game has begun) is only logged by the worker, never a notice
-(corrected 2026-11-18; MatchController.java, `tellRevealed`).
+(corrected 2026-11-18; Reveals.java, `tellRevealed`).
 Spec 0083 (17): a card revealed from an opening hand before the game
 began (Chancellor of the Annex) is the other player's `reveal`, with `by`,
 `source` (the card) and `said` ("Bob revealed Chancellor of the Annex from

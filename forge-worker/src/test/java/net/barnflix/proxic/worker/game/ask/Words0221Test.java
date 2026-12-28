@@ -189,7 +189,7 @@ class Words0221Test {
         assertFalse(CombatUtil.validateAttackers(combat), "Forge refuses Mogg Flunkies attacking alone");
         assertEquals("Mogg Flunkies can't attack alone. Choose another attacker with it.",
                 Attacks.restrictionBroken(combat));
-        // The words the refused player is shown (CombatChoices#attacksAccepted offers these).
+        // The words the refused player is shown (Attacks#attacksAccepted offers these).
         assertEquals("Mogg Flunkies can't attack alone. Choose another attacker with it.",
                 Attacks.refusalWords(combat));
         combat.addAttacker(bears, bob);

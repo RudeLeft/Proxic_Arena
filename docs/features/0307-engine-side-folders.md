@@ -29,7 +29,16 @@ Java keeps a class or a method that is not `public` to its own folder. Where ano
 The largest files are split by job. The class the engine calls stays, and each question it is asked is answered by the file for
 that kind of question.
 
-The files, and what each became, are listed here as they are split.
+| File | Lines before | Lines now | Its new files, beside it |
+|---|---|---|---|
+| `MatchController.java` | 8,534 | 927 | `ActionWords.java`, `CanPay.java`, `CardPicks.java`, `DiceAndUnsets.java`, `Divisions.java`, `Looking.java`, `Modes.java`, `NamesAndColors.java`, `Numbers.java`, `OneChoice.java`, `OpeningChoices.java`, `Ordering.java`, `Paying.java`, `Playing.java`, `PlayLines.java`, `Reveals.java`, `Targets.java`, `ToldValues.java`, `TriggerOrder.java`, `YesOrNo.java` |
+| `GameHost.java` | 4,013 | 1,106 | `BoardSender.java`, `CardNamesKept.java`, `DamageWatch.java`, `GameEnd.java`, `LabHands.java`, `MovesWatch.java`, `QuestionFacts.java`, `SeenCards.java` |
+| `ActionReports.java` | 3,458 | 1,140 | `ReportReader.java`, `ReportWords.java`, `TargetWatch.java`, `TurnReports.java`, `WhoChooses.java` |
+| `MatchCostDecision.java` | 2,569 | 1,172 | `CardCosts.java`, `CostTotals.java`, `CounterCosts.java`, `TapCosts.java` |
+| `ViewerSnapshot.java` | 1,746 | 784 | `CardFacts.java`, `CardNames.java`, `CombatFacts.java`, `StackEntries.java` |
+| `PlayLog.java` | 1,566 | 844 | `CastLines.java`, `CombatLines.java`, `MoveLines.java` |
+| `PlainWords.java` | 1,269 | 788 | `CostSentences.java`, `EngineWords.java` |
+| `CombatChoices.java` | 1,092 | 316 | `Attacks.java`, `DamageSplits.java` |
 
 ## What proves it
 

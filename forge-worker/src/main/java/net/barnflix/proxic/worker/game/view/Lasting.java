@@ -249,7 +249,7 @@ public final class Lasting {
     }
 
     /**
-     * Forge chose [chosen] to apply (GameHost#replacementChosen): a step's
+     * Forge chose [chosen] to apply (MovesWatch#replacementChosen): a step's
      * beginning replaced is that step skipped this turn (PhaseHandler#onPhaseBegin
      * -- the phase is already the one beginning). Taken back if the step then
      * begins after all ({@link #began}).

@@ -123,7 +123,7 @@ test("0266: the taste notes, seen on the game page", async ({ browser }) => {
     const win = guest.locator(".gs-win").first();
 
     // Item 1 -- List choices with seven cards: the last row starts at the left.
-    // The worker's lines for permanent spells (MatchController.castLine, Taste0266Test).
+    // The worker's lines for permanent spells (PlayLines.castLine, Taste0266Test).
     const SAID: Record<string, string> = {
       Bonesplitter: "Cast Bonesplitter. Equipped creature gets +2/+0. Equip {1}",
       Pacifism: "Cast Pacifism. Enchant creature. Enchanted creature can't attack or block.",

@@ -520,7 +520,7 @@ public final class PlayLines {
     /**
      * The name a spell is cast UNDER: its face's ("Fire", "Stomp", "Locker
      * Room") rather than the whole card's. Face-down cards keep
-     * {@link ViewerSnapshot#nameFor}'s rules.
+     * {@link CardNames#nameFor}'s rules.
      */
     private String spellName(SpellAbility sa) {
         forge.game.card.Card host = sa.getHostCard();

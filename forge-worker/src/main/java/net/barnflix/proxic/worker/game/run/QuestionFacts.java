@@ -185,7 +185,7 @@ public final class QuestionFacts {
     /**
      * Spec 0172 (Phase 12 Standard 3, proposal 3d rule 2) -- the role of a
      * yes/no question's option, from the worker's own option ids
-     * (MatchController#askYesNo, MatchCostDecision's "Pay the cost"): "yes",
+     * (YesOrNo#askYesNo, MatchCostDecision's "Pay the cost"): "yes",
      * "no", or null for any other option.
      */
     public static String roleOf(String optionId) {
@@ -385,7 +385,7 @@ public final class QuestionFacts {
         }
     }
 
-    /** Spec 0176 -- one more fact on the subject of the question being asked (MatchController#subjectStops). */
+    /** Spec 0176 -- one more fact on the subject of the question being asked (Targets#subjectStops). */
     public void subjectSays(String key, String value) {
         com.google.gson.JsonObject now = subject;
         if (now != null) {

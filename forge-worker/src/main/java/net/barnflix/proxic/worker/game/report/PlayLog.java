@@ -376,7 +376,7 @@ public final class PlayLog {
     /**
      * Spec 0113 (W1-164) -- hidden cards in a list: "a card", "7 cards";
      * beside named ones "another card", "2 other cards" (as the report
-     * windows' ActionReports#cardWords say it).
+     * windows' ReportWords#cardWords say it).
      */
     static String hiddenWords(int hidden, boolean other, String one, String many) {
         if (!other) {

@@ -301,7 +301,7 @@ public final class OneChoice {
      * the hand's owner and, per card not offered, Forge's reason
      * ({@link NotChosen}). They travel WITH the question, to this seat
      * alone: the reveal itself may not be shown to the one choosing
-     * (ActionReports#choosingNow). A card Forge did not show stays out.
+     * (WhoChooses#choosingNow). A card Forge did not show stays out.
      */
     private void alsoShown(java.util.List<forge.game.card.Card> showing,
             forge.game.player.DelayedReveal delayedReveal, SpellAbility sa, com.google.gson.JsonObject how) {

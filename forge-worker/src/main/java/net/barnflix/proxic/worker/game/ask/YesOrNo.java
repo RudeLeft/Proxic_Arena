@@ -175,7 +175,7 @@ final class YesOrNo {
      * Spec 0221 (Phase 12 Decision 95 S7) -- a yes-or-no question in our
      * words: [words]' title as the question's prompt (the window's title, so
      * the page never builds one from a label), its buttons' own words; the
-     * yes and the no told by their roles (GameHost#roleOf), not their words.
+     * yes and the no told by their roles (QuestionFacts#roleOf), not their words.
      */
     boolean askYesNo(String kind, YesNoWords.Words words, boolean fallback) {
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
@@ -305,7 +305,7 @@ final class YesOrNo {
     /**
      * Spec 0172 (Phase 12 Standard 3, proposal 3d rule 4) -- a yes/no question
      * in the engine's own words: when none of our patterns rewrites it
-     * (PlainWords#forgeWords leaves it as it is), it is recorded in the
+     * (EngineWords#forgeWords leaves it as it is), it is recorded in the
      * worker's log with its kind and card. Returns [question] unchanged.
      */
     static String engineWords(String kind, forge.game.card.Card card, String question) {

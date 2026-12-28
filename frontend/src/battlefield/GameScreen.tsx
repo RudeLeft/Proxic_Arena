@@ -3220,5 +3220,5 @@ interface RestartHold {
   started: number;
 }
 
-/** Forge's "every creature still offered" (CombatChoices.ALL_ATTACK). */
+/** Forge's "every creature still offered" (Attacks.ALL_ATTACK). */
 const ALL_ATTACK = "attackers:all";

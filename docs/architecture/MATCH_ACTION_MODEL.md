@@ -2,7 +2,7 @@
 
 PHASE_06 §6.180. How a player acts, and what a client may and may not
 assume. Written from `MatchController.java` (the worker's Forge
-controller) and the regressions that exercise it.
+controller, with the files beside it in `game/ask`) and the regressions that exercise it.
 
 ---
 
@@ -17,7 +17,7 @@ pay for -- and undoes them when they do; the client must not "fix" that
 by hiding options on its own judgement (§6.142; see the Phase 7 notes).
 *As of 2026-11-28 (a documentation check):* one option is the worker's
 own, not Forge's: "Change split" for a blocked trampler (spec 0107,
-`CombatChoices.SPLIT`; nothing goes to Forge). And what Forge says cannot
+`DamageSplits.SPLIT`; nothing goes to Forge). And what Forge says cannot
 be used now (restrictions and timing: owner decision 2026-10-20; nothing
 to target: spec 0108) is left
 out before it is offered; a spell nobody can pay for is still offered.
@@ -45,7 +45,7 @@ attackers step ("Choose attackers, then what they attack.", spec
 0172), offering exactly the creatures that may attack, one at a
 time (*as of 2026-11-28, a documentation check:* plus "All attack" when
 two or more can, Phase 7 Amendment 13, and a take-back for each one
-already declared; `CombatChoices.java`); blocking is the same (P6-V). A creature on the battlefield outside
+already declared; `Attacks.java`); blocking is the same (P6-V). A creature on the battlefield outside
 that context offers only what Forge says it can do there -- often nothing.
 Agent of Kotis on the battlefield offers nothing; in the graveyard it
 offers Renew (P6-AA).
@@ -62,7 +62,7 @@ action keeps its id from one question to the next and two never share
 one (a position in the offer did both by chance, CI 2026-10-21; an
 ability id offered twice gets a suffix, `action:3-4:card:57`). One
 question still numbers by position: "which ability?" for one card
-(`action:<n>:card:<id>`, `MatchController.java`), where every option is
+(`action:<n>:card:<id>`, `Playing.java`), where every option is
 the same card's and the list is asked once.
 
 Distinct by construction (P6-AB). One object may have:

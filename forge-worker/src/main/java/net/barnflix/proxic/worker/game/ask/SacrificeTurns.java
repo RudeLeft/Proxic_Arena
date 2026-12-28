@@ -72,7 +72,7 @@ final class SacrificeTurns extends forge.game.ability.SpellAbilityEffect {
      * Will Forge ask [player] for [sa]? As `SacrificeEffect.resolve` decides:
      * not for a random sacrifice, not when a strict amount cannot be met, and
      * not when Forge's own filter leaves them nothing (the controller is then
-     * never asked, MatchController#choosePermanents).
+     * never asked, CardPicks#choosePermanents).
      */
     static boolean hasChoice(SpellAbility sa, Player player) {
         if (sa.hasParam("Random")) {
@@ -96,7 +96,7 @@ final class SacrificeTurns extends forge.game.ability.SpellAbilityEffect {
             }
             return !offered.isEmpty();
         } catch (RuntimeException e) {
-            // Not resolvable now: treated as asked, as ActionReports#handHasChoice does.
+            // Not resolvable now: treated as asked, as WhoChooses#handHasChoice does.
             return true;
         }
     }

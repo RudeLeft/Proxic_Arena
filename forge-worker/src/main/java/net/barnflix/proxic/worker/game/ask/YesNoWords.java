@@ -15,13 +15,13 @@ import net.barnflix.proxic.worker.game.report.PlainWords;
  * two buttons say what happens ("Draw 2 cards" / "Don't draw").
  *
  * The page tells the yes from the no by the role the worker gives each
- * option ("yes", "no"; GameHost#roleOf), never by its words (spec 0172), so
+ * option ("yes", "no"; QuestionFacts#roleOf), never by its words (spec 0172), so
  * the buttons may say anything.
  *
  * A question with no pattern here keeps the engine's own sentence, only
- * cleaned (PlainWords#forgeWords, no ids or engine name), as its title with
+ * cleaned (EngineWords#forgeWords, no ids or engine name), as its title with
  * "Yes" and "No", and is recorded in the worker's log
- * (MatchController#engineWords) so it can join this list.
+ * (YesOrNo#engineWords) so it can join this list.
  */
 final class YesNoWords {
 

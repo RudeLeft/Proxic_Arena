@@ -90,7 +90,7 @@ public final class PriorityStops {
      *                   paid now (§7.54); a hint for "anything to do"
      * @param splitOpen  spec 0107 -- on the seat's own turn at declare
      *                   blockers, one of its blocked tramplers can trample
-     *                   over (CombatChoices#trampleSplits, the public board
+     *                   over (DamageSplits#trampleSplits, the public board
      *                   only): asked even with nothing else to do, so the
      *                   player can see "Change split" before damage
      */

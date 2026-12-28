@@ -154,10 +154,10 @@ its own library once a look ends (`CardView#canBeShownTo` hides a library
 card from its owner after the prompt's temporary look,
 `PlayerControllerHuman.endTempShowCards`), so the worker keeps it from
 that player's own answers -- Brainstorm's put back, a scry or surveil kept
-on top, a look-and-reorder (`MatchController.knownOnTop`, never when
+on top, a look-and-reorder (`Ordering.knownOnTop`, never when
 another seat answers for the player, never for another player's cards)
 -- in `KnownTops`, as `SeenHands` keeps what a seat was shown of a hand.
-It is sent in the owner's own snapshot only (`GameHost.addKnownTop`;
+It is sent in the owner's own snapshot only (`SeenCards.addKnownTop`;
 never the other seat's, never the public view's), each card under a
 stand-in id ("known:SEAT:I"), and only while those cards are exactly the
 library's top cards: a draw pops the first, any other card moved into or
@@ -190,9 +190,9 @@ When Forge reveals cards to a player ("look at the top card",
 face up, never a grey notice since spec 0075; spec 0097, item 9: a reveal
 with no tray, before a game has begun, is only logged), in Forge's
 wording ("Looking at your library: ...", "Looking at RudeLeft's hand:
-Plains"; `MatchController.java`, `tellRevealed`; *as of 2026-11-28, a
+Plains"; `Reveals.java`, `tellRevealed`; *as of 2026-11-28, a
 documentation check:* since spec 0113 the title is in our own words,
-built from Forge's message, `PlainWords.revealTitle`: "<card> revealed
+built from Forge's message, `EngineWords.revealTitle`: "<card> revealed
 cards from your library", and "Looking at ..." only when Forge
 sent none). Delver of Secrets' look reaches its controller before the
 "Reveal?" question (P6-J). How a reveal is drawn is Phase 7's.
@@ -213,7 +213,7 @@ name; ids are `action:<n>:<i>`, never a card's own (`ActionReports`,
 newer is shown. Amendment 13 (item 7): the seat that made the choices
 (the actor; for a discard the target chooses, the target) is sent no
 `action` for it, and Forge's reveal to it during that effect is not a
-`reveal` (`ActionReports.choosingNow`; no reveal is a notice since spec
+`reveal` (`WhoChooses.choosingNow`; no reveal is a notice since spec
 0097, item 9): it saw the cards in its own question.
 
 ## Face-down objects
@@ -300,7 +300,7 @@ only in an opponent's hand (P6-G).
 have been report windows since spec 0075 and a game restart a RESTART
 report since spec 0097 (item 4). Since spec 0124 (owner 2026-11-27) no
 notice is sent at all: the last one, the ante cards taken out, is an ANTE
-report made for that deck's owner alone (`ActionReports#releaseAnte`,
+report made for that deck's owner alone (`TurnReports#releaseAnte`,
 `ReportBook` onlyFor), from the game's first turn; the board's `notices`
 list stays on the wire, always empty.*
 

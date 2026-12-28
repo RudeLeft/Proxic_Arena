@@ -305,7 +305,7 @@ public final class GameHost {
     // Spec 0124 (A5, owner 2026-11-27, Q4 "Remove both") -- the grey "GAME"
     // notices (P6-AM's per-seat list, GameHost#note) are gone: their last
     // line, the ante cards taken out, is a report window now
-    // (ActionReports#releaseAnte). The board's `notices` stays on the wire,
+    // (TurnReports#releaseAnte). The board's `notices` stays on the wire,
     // always empty, so the board's history lists (P11-D3) and older traces
     // read the same (protocol/README.md).
 

@@ -215,7 +215,7 @@ describe("F-0258-B · item 8: the attacker list says it once", () => {
     send({ phase: "COMBAT_DECLARE_ATTACKERS", battlefield: [bears] });
     ask({
       kind: "declareAttackers",
-      // The worker's question (CombatChoices.ATTACK_PROMPT).
+      // The worker's question (Attacks.ATTACK_PROMPT).
       prompt: "Choose attackers, then what they attack.",
       options: [{ actionId: "attacker:card:62", label: "Grizzly Bears", objectId: "card:62" }],
     });
@@ -430,7 +430,7 @@ describe("F-0258-E · item 19: foretell is called foretell", () => {
         }),
       ],
     });
-    // The worker's payment question for the foretell (GameHost.offerSubject, PlainWords.payFor).
+    // The worker's payment question for the foretell (QuestionFacts.offerSubject, CostSentences.payFor).
     ask({
       kind: "applyManaToCost",
       prompt: "Pay {2} to foretell Saw It Coming.",
@@ -475,7 +475,7 @@ describe("F-0258-F · item 20: casting face down is said as a choice", () => {
           label:
             "Exalted Angel · {3} · (You may cast this card face down as a 2/2 creature for {3}.)",
           objectId: "card:30",
-          // The worker's words for it (MatchController.faceDownUse).
+          // The worker's words for it (PlayLines.faceDownUse).
           use: {
             kind: "facedown",
             title: "Cast face down · 3 mana",

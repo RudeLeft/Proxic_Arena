@@ -88,7 +88,7 @@ public final class Moves {
         }
     }
 
-    /** Spec 0061, item 4 -- Forge's facts about one card going to a graveyard, as GameHost#graveFacts reads them. */
+    /** Spec 0061, item 4 -- Forge's facts about one card going to a graveyard, as MovesWatch#graveFacts reads them. */
     public record GraveFacts(String from, boolean discarded, boolean cycled, boolean cleanup, String counteredBy,
             boolean sacrificed, boolean destroyed, boolean creature) {
     }

@@ -5,7 +5,7 @@
 
 In CI's Mechanics Lab list since P11-B4 (2026-11-22).
 
-A card's `seat` is its CONTROLLER (ViewerSnapshot.describe). The server
+A card's `seat` is its CONTROLLER (CardFacts.describe). The server
 finds a card's picture in its OWNER's deck, so the snapshot must say who
 that is: before spec 0049 a creature taken with Act of Treason was looked
 for in the thief's deck and came out bare. Checked off the protocol:

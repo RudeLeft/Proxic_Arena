@@ -62,7 +62,7 @@ public final class WhoChooses {
                 return false;
             }
             // Spec 0104: the one choosing from another's hand is shown it in the
-            // question (MatchController#alsoShown); nothing to choose, the reveal stays.
+            // question (OneChoice#alsoShown); nothing to choose, the reveal stays.
             if (kind == ActionReports.Kind.HAND_EXILE) {
                 if (root.getActivatingPlayer() != player) {
                     return false;
