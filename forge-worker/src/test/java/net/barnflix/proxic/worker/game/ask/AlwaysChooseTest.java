@@ -84,11 +84,11 @@ class AlwaysChooseTest {
         // Owner 2026-11-19, "Ask her too": cascade (DigUntil, then Play) into Brazen Borrower.
         java.util.List<forge.game.ability.ApiType> cascade =
                 List.of(forge.game.ability.ApiType.DigUntil, forge.game.ability.ApiType.Play);
-        assertTrue(MatchController.asksForTheHalf(true, cascade));
+        assertTrue(Playing.asksForTheHalf(true, cascade));
         // Not an adventure card, or not a free cast (the card clicked in hand): the click was the choice.
-        assertFalse(MatchController.asksForTheHalf(false, cascade));
-        assertFalse(MatchController.asksForTheHalf(true, List.of(forge.game.ability.ApiType.DigUntil)));
-        assertFalse(MatchController.asksForTheHalf(true, List.of()));
+        assertFalse(Playing.asksForTheHalf(false, cascade));
+        assertFalse(Playing.asksForTheHalf(true, List.of(forge.game.ability.ApiType.DigUntil)));
+        assertFalse(Playing.asksForTheHalf(true, List.of()));
     }
 
     @Test
