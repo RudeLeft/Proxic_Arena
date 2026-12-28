@@ -156,10 +156,10 @@ final class CardPicks {
         if (optionList == null || optionList.isEmpty()) {
             return new java.util.ArrayList<>();
         }
-        if (optionList.anyMatch(seat::outsideTheirGame)) {
+        if (optionList.anyMatch(seat.oneChoice::outsideTheirGame)) {
             forge.util.collect.FCollection<T> inside = new forge.util.collect.FCollection<>();
             optionList.forEach(one -> {
-                if (!seat.outsideTheirGame(one)) {
+                if (!seat.oneChoice.outsideTheirGame(one)) {
                     inside.add(one);
                 }
             });
@@ -638,7 +638,7 @@ final class CardPicks {
             forge.game.card.CardCollectionView sourceList, SpellAbility sa, String title,
             int min, int max, boolean isOptional, java.util.Map<String, Object> params) {
         // Spec 0214 -- Wizened Arbiter: a white card from outside the game, and there is no sideboard.
-        seat.foundNothingOutside(sa, choiceZones(sa), sourceList);
+        seat.oneChoice.foundNothingOutside(sa, choiceZones(sa), sourceList);
         if (min == 1 && max == 1) {
             forge.game.card.Card one = seat.chooseSingleEntityForEffect(sourceList, sa, title, isOptional, params);
             return one == null ? forge.game.card.CardCollection.EMPTY : new forge.game.card.CardCollection(one);
@@ -703,7 +703,7 @@ final class CardPicks {
             String selectPrompt,
             Player decider) {
         // Spec 0214 -- Research: up to four from outside the game, and there is no sideboard.
-        seat.foundNothingOutside(sa, origin, fetchList);
+        seat.oneChoice.foundNothingOutside(sa, origin, fetchList);
         // Phase 9 W-07 -- Brainstorm's two from the hand go on top. Spec 0264
         // item 3 (Decision 131 Q4 A): said as it is ("Put 2 cards from your
         // hand on top of your library", never Forge's "up to" with "2 more

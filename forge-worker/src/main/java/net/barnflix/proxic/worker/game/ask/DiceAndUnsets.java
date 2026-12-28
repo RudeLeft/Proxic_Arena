@@ -237,7 +237,7 @@ public final class DiceAndUnsets {
         if (options == null || options.isEmpty()) {
             return null;
         }
-        forge.game.card.Card chosen = seat.chooseOne(options, null, null, "Choose the card that keeps the stickers.",
+        forge.game.card.Card chosen = seat.oneChoice.chooseOne(options, null, null, "Choose the card that keeps the stickers.",
                 false, false);
         return chosen == null ? options.get(0) : chosen;
     }

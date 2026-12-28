@@ -199,15 +199,15 @@ class FirstBugBatch0169Test {
         SpellAbility equip = equipOf(splitter);
         assertTrue(equip.usesTargeting(), "Bonesplitter's equip targets a creature");
         equip.getTargets().add(goblin);
-        assertTrue(MatchController.answeredByTheTargetClick(equip, List.of(goblin), false));
+        assertTrue(OneChoice.answeredByTheTargetClick(equip, List.of(goblin), false));
         // Still asked: a candidate the equip did not target, an optional choice,
         // two candidates, or an ability with no targets at all.
-        assertFalse(MatchController.answeredByTheTargetClick(equip, List.of(other), false));
-        assertFalse(MatchController.answeredByTheTargetClick(equip, List.of(goblin), true));
-        assertFalse(MatchController.answeredByTheTargetClick(equip, List.of(goblin, other), false));
+        assertFalse(OneChoice.answeredByTheTargetClick(equip, List.of(other), false));
+        assertFalse(OneChoice.answeredByTheTargetClick(equip, List.of(goblin), true));
+        assertFalse(OneChoice.answeredByTheTargetClick(equip, List.of(goblin, other), false));
         SpellAbility rites = spell(card("Village Rites"));
         assertFalse(rites.usesTargeting());
-        assertFalse(MatchController.answeredByTheTargetClick(rites, List.of(goblin), false));
-        assertFalse(MatchController.answeredByTheTargetClick(null, List.of(goblin), false));
+        assertFalse(OneChoice.answeredByTheTargetClick(rites, List.of(goblin), false));
+        assertFalse(OneChoice.answeredByTheTargetClick(null, List.of(goblin), false));
     }
 }

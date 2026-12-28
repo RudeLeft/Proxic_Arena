@@ -267,8 +267,8 @@ class MustTarget0206Test {
         list.add(bears);
         list.add(spells);
         list.add(way);
-        assertTrue(MatchController.isListHeading(permanents));
-        assertFalse(MatchController.isListHeading(bears));
+        assertTrue(OneChoice.isListHeading(permanents));
+        assertFalse(OneChoice.isListHeading(bears));
         AtomicReference<Map<String, String>> labels = new AtomicReference<>();
         host.onDecision((pending, l) -> labels.set(l));
         SpellAbility sa = way.getFirstSpellAbility();

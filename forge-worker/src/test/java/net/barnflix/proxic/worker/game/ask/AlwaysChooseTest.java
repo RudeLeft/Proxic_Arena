@@ -65,18 +65,18 @@ class AlwaysChooseTest {
     @Test
     void thePromptIsTheEffectsOwnWordsWhole() {
         assertEquals("Appetite for Brains: You choose a card from it with mana value 4 or greater and exile that card.",
-                MatchController.choiceWords(
+                OneChoice.choiceWords(
                         "You choose a card from it with mana value 4 or greater and exile that card.",
                         "Appetite for Brains", false));
         // Not cut at the first sentence, as a target's prompt is.
         assertEquals("Divine Reckoning: Each player chooses a creature they control. Destroy the rest.",
-                MatchController.choiceWords("Each player chooses a creature they control. Destroy the rest.",
+                OneChoice.choiceWords("Each player chooses a creature they control. Destroy the rest.",
                         "Divine Reckoning", false));
         // An ability's cost is not what is chosen for.
         assertEquals("Elvish Visionary: Return a card.",
-                MatchController.choiceWords("{T}: Return a card", "Elvish Visionary", true));
-        assertNull(MatchController.choiceWords("", "Anything", false));
-        assertNull(MatchController.choiceWords(null, "Anything", false));
+                OneChoice.choiceWords("{T}: Return a card", "Elvish Visionary", true));
+        assertNull(OneChoice.choiceWords("", "Anything", false));
+        assertNull(OneChoice.choiceWords(null, "Anything", false));
     }
 
     @Test

@@ -334,7 +334,7 @@ final class Paying {
             return null; // a cost being checked, not paid: no one is asked
         }
         String card = sa.getHostCard() == null ? "This spell" : sa.getHostCard().getName();
-        return seat.chooseOne(optionList, null, sa,
+        return seat.oneChoice.chooseOne(optionList, null, sa,
                 card + " has assist: choose a player to help pay up to " + max + " generic mana, or pass.",
                 true, false);
     }

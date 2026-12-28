@@ -26,10 +26,10 @@ class Battle0258Test extends RealCardsTest {
         Card invasion = make(alice, "Invasion of Zendikar");
         List<ReplacementEffect> own = new ArrayList<>(invasion.getReplacementEffects());
         assertEquals(2, own.size(), "the protector and the defense counters: " + own);
-        ReplacementEffect protector = MatchController.battleProtectorOfPair(own);
+        ReplacementEffect protector = OneChoice.battleProtectorOfPair(own);
         assertTrue(protector != null && protector.hasParam("BattleProtector"), "the protector: " + protector);
         // Either order Forge lists them in.
-        assertEquals(protector, MatchController.battleProtectorOfPair(List.of(own.get(1), own.get(0))));
+        assertEquals(protector, OneChoice.battleProtectorOfPair(List.of(own.get(1), own.get(0))));
     }
 
     @Test
@@ -42,8 +42,8 @@ class Battle0258Test extends RealCardsTest {
         ReplacementEffect protector = invasion.getReplacementEffects().stream()
                 .filter(re -> re.hasParam("BattleProtector")).findFirst().orElseThrow();
         ReplacementEffect other = leyline.getReplacementEffects().get(0);
-        assertNull(MatchController.battleProtectorOfPair(List.of(protector, other)));
-        assertNull(MatchController.battleProtectorOfPair(List.of(counters, other)));
-        assertNull(MatchController.battleProtectorOfPair(List.of(protector)));
+        assertNull(OneChoice.battleProtectorOfPair(List.of(protector, other)));
+        assertNull(OneChoice.battleProtectorOfPair(List.of(counters, other)));
+        assertNull(OneChoice.battleProtectorOfPair(List.of(protector)));
     }
 }

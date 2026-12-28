@@ -13,7 +13,7 @@ import forge.game.staticability.StaticAbility;
 import forge.game.zone.ZoneType;
 
 import net.barnflix.proxic.worker.game.run.GameHost;
-import net.barnflix.proxic.worker.game.ask.MatchController;
+import net.barnflix.proxic.worker.game.ask.OneChoice;
 import net.barnflix.proxic.worker.game.report.PlainWords;
 import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
 
@@ -222,7 +222,7 @@ public final class PayingFor {
         if (text == null) {
             return "";
         }
-        String s = PlainWords.stackText(MatchController.withoutCardNumbers(text)).trim();
+        String s = PlainWords.stackText(OneChoice.withoutCardNumbers(text)).trim();
         if (host != null && s.startsWith(host.getName() + " - ")) {
             s = s.substring(host.getName().length() + 3).trim();
         }
