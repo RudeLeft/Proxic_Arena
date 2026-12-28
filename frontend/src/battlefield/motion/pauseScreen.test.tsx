@@ -315,6 +315,23 @@ describe("the pause on the game screen", () => {
     expect(c.querySelector("button.gs-act")).not.toBeNull();
   });
 
+  it("a look ended by a click is over: a quick refresh later shows nothing", () => {
+    const c = open();
+    priority();
+    pausedAt(2);
+    tick(2_000);
+    backAt(2, 2_000);
+    resumed(2);
+    fireEvent.click(act0(c)!);
+    tick(20_000);
+    pausedAt(2);
+    tick(600);
+    backAt(2, 600);
+    resumed(2);
+    tick(100);
+    expect(act0(c)).toBeNull();
+  });
+
   it("the 'is back' look lasts 1 s, and a drop too short to show its look shows nothing", () => {
     const c = open();
     pausedAt(2);

@@ -267,8 +267,6 @@ export function RevealTray({
   whoOf?: (seat: number | null, size?: PictureSize) => { name: string; face: ReactNode } | null;
   reveal: SnapshotReveal;
   geometry: Geometry;
-  /** No longer moves the column (it is docked at the top left); kept for callers. */
-  atTop?: boolean;
   artUrl: (art: string) => string;
   /** CLOSE: every report in the column closes (the only way; no × per report). */
   onClose: () => void;
@@ -299,7 +297,8 @@ export function RevealTray({
   /** The picture clicked: its report and its card, while the table is dimmed to it. */
   const [lit, setLit] = useState<{ report: string; card: string } | null>(null);
   // The owner's choice: the picture pointed at, big beside the column (the reading card).
-  const [reading, setReading] = useState<SnapshotCard | null>(null);
+  // Kept with its column: a newer report moves every picture from under the pointer.
+  const [reading, setReading] = useState<{ column: string; id: string } | null>(null);
   const point = (key: string, card: SnapshotCard | null) => {
     // Dimmed only when something could be kept bright (lightOn's count).
     if (card && lightOn(screenOf(), [card], viewerSeat) > 0) {
@@ -317,7 +316,8 @@ export function RevealTray({
     ? (all.find((r) => r.key === lit.report)?.cards.find((c) => c.id === lit.card) ?? null)
     : null;
   // The card pointed at, while this window still shows it.
-  const readCard = reading ? (full.cards.find((c) => c.id === reading.id) ?? null) : null;
+  const readCard =
+    reading?.column === reveal.key ? (full.cards.find((c) => c.id === reading.id) ?? null) : null;
   // Kept across redraws: a board redrawn under the dim (a new snapshot) may
   // rewrite a card's classes, so the dim is laid again after each render;
   // when the card is no longer anywhere to light, the table comes back.
@@ -401,7 +401,7 @@ export function RevealTray({
               n={all.length > 1 ? (order.get(r.key) ?? null) : null}
               litCard={litCard && lit?.report === r.key ? lit.card : null}
               onPick={(card) => pick(r.key, card)}
-              onRead={setReading}
+              onRead={(card) => setReading(card && { column: reveal.key, id: card.id })}
             />
           ) : (
             <ReportRow

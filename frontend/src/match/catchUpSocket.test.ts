@@ -354,13 +354,8 @@ describe("the queue in the reducer", () => {
     s = parse(board(), s, true);
     s = settleCatchUp(s, 1, true);
     vi.advanceTimersByTime(60_000);
-    s = arrive(
-      { ...s, playLog: [{ n: 9 }] as unknown as MatchState["playLog"] },
-      {
-        type: "MATCH_CATCHUP",
-        count: 2,
-      },
-    );
+    const later = { ...s, playLog: [{ n: 9 }] } as unknown as MatchState;
+    s = arrive(later, { type: "MATCH_CATCHUP", count: 2 });
     expect([s.catchUp?.logFrom, s.catchUp?.missed, s.catchUp?.jump]).toEqual([9, 2, undefined]);
   });
 });

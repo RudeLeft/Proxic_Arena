@@ -242,7 +242,6 @@ function SceneBench({ name, reportCards }: { name: string; reportCards: number }
               <RevealTray
                 reveal={withCards(board.reports, reportCards)}
                 geometry={g}
-                atTop={false}
                 artUrl={artUrl}
                 onClose={() => {}}
               />

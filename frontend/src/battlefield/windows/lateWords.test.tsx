@@ -221,6 +221,7 @@ describe("a yes-or-no in our words (S7, F-WIN-03, F-WIN-04)", () => {
         busy={false}
         artUrl={(a) => a}
         onAnswer={onAnswer}
+        onEach={vi.fn()}
         onYesToAll={vi.fn()}
         onSkipAll={vi.fn()}
       />,

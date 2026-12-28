@@ -40,6 +40,15 @@ describe("the graveyard and exile tray", () => {
     expect(grouped.map((g) => g.copies)).toEqual([1, 1, 1, 1, 1]);
   });
 
+  it("the copy a spell aims at stands on its own, whichever it is", () => {
+    const bears = [card("card:1", "Grizzly Bears"), card("card:2", "Grizzly Bears")];
+    for (const aimed of ["card:1", "card:2"])
+      expect(groupCopies(bears, new Set([aimed])).map((g) => g.card.id)).toEqual([
+        "card:1",
+        "card:2",
+      ]);
+  });
+
   it("says why a card is in exile", () => {
     const lit = card("card:1", "Mountain", { exiledBy: "Light Up the Stage", playable: true });
     expect(zoneNotes(lit, "exile")).toEqual(["You may play it", "Exiled by Light Up the Stage"]);

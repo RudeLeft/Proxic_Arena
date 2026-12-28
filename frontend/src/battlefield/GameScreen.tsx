@@ -110,7 +110,7 @@ import { binaryTitle, ROLL_LINGER_MS } from "./windows/DiceWindows";
 import { AskedTitle } from "./windows/GameWindow";
 import { handSubjectId, type PointAsk, subjectOf, windowAsk } from "./casting/pointing";
 import { type PlanStep, stepAnswer, trayOf } from "./casting/cardPlans";
-import { afterAuto, autoAnswer, type Copies, endsCopies, isCopyTarget } from "./windows/triggers";
+import { afterAuto, autoAnswer, type Copies, endsCopies, speaksForAll } from "./windows/triggers";
 import { holdActive } from "../lobby/activity";
 import { useSettled } from "../ui/useSettled";
 import { NoticeStack } from "../shell/NoticeStack";
@@ -1036,7 +1036,7 @@ export function GameScreen({
       // resolving the spell, or moving on.
       if (actionId === null && decision.kind === "chooseSpellAbilityToPlay") setPaused(false);
       // The first copy's target, however it was chosen (window or battlefield).
-      if (actionId && isCopyTarget(decision) && (decision.about?.copy ?? 1) === 1) {
+      if (actionId && speaksForAll(decision)) {
         const chosen = decision.options.find((o) => o.actionId === actionId);
         const declined = actionId === decision.arrange?.targets?.cancel;
         setCopies({
@@ -2613,6 +2613,7 @@ export function GameScreen({
       refusedWhilePaused,
       setPlan,
       setCopies,
+      copies,
       eachCopy,
       setEachCopy,
       setOrderQueue,
@@ -2973,7 +2974,6 @@ export function GameScreen({
                     replayNow,
                     setReplaying,
                     awayRefusal,
-                    windowed,
                     setGame,
                     reveal,
                     catching,

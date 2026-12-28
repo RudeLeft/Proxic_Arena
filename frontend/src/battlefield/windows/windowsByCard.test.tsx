@@ -112,13 +112,7 @@ describe("every window's Peek says 'or hold Space'", () => {
       cards: [card({ id: "revealed:1:0", name: "Goblin Piker" })],
     };
     const c = render(
-      <RevealTray
-        reveal={reveal}
-        geometry={geometry}
-        atTop={false}
-        artUrl={(a) => a}
-        onClose={vi.fn()}
-      />,
+      <RevealTray reveal={reveal} geometry={geometry} artUrl={(a) => a} onClose={vi.fn()} />,
     ).container;
     const foot = hint(c);
     // Close is in the footer's right half, not beside Peek.
@@ -214,6 +208,7 @@ describe("a chosen cost: the effect, 'Cancel' and the action", () => {
         busy={false}
         artUrl={(a) => a}
         onAnswer={onAnswer}
+        onEach={vi.fn()}
         onYesToAll={vi.fn()}
         onSkipAll={vi.fn()}
       />,
@@ -257,6 +252,7 @@ describe("a chosen cost: the effect, 'Cancel' and the action", () => {
         busy={false}
         artUrl={(a) => a}
         onAnswer={vi.fn()}
+        onEach={vi.fn()}
         onYesToAll={vi.fn()}
         onSkipAll={vi.fn()}
       />,

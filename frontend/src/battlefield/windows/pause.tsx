@@ -155,7 +155,9 @@ export function usePauseLook(
     },
     poked,
     endLook: () => {
-      if (resumed) setEnded(resumed.at);
+      if (!resumed) return;
+      setEnded(resumed.at);
+      lookShown.current = false;
     },
   };
 }

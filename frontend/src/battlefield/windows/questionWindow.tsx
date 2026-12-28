@@ -72,6 +72,7 @@ export function questionWindowAt({
   refusedWhilePaused,
   setPlan,
   setCopies,
+  copies,
   eachCopy,
   setEachCopy,
   setOrderQueue,
@@ -114,6 +115,7 @@ export function questionWindowAt({
   refusedWhilePaused: () => boolean;
   setPlan: Dispatch<SetStateAction<PlanStep[]>>;
   setCopies: Dispatch<SetStateAction<Copies | null>>;
+  copies: Copies | null;
   eachCopy: boolean;
   setEachCopy: (next: SetStateAction<boolean>) => void;
   setOrderQueue: Dispatch<SetStateAction<string[]>>;
@@ -291,6 +293,17 @@ export function questionWindowAt({
         artUrl={artUrl}
         onInspect={setInspecting}
         onAnswer={(id) => answer(id === PASS_ANSWER ? null : id)}
+        alone={copies?.alone === true ? copies.on! : []}
+        onEach={(on) =>
+          setCopies({
+            name: decision.about?.name ?? "",
+            target: null,
+            yesLeft: 0,
+            noLeft: 0,
+            on,
+            alone: true,
+          })
+        }
         onYesToAll={(count, actionId) => {
           if (!answer(actionId === PASS_ANSWER ? null : actionId)) return;
           setCopies((previous) => ({

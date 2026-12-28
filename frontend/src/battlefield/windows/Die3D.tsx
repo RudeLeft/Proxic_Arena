@@ -99,7 +99,8 @@ export function Die3D({
     return undefined;
   }, [value, roll]);
 
-  if (sides !== 6) {
+  // A roll changed past the cube's faces (a 6 made 7) is written, as on any other die.
+  if (sides !== 6 || !TURN[value]) {
     return (
       <span
         className={`gs-die gs-die-poly${spin ? " gs-die-spinning" : ""} ${className}`.trim()}

@@ -165,6 +165,8 @@ export function listGroups(
     const key = card
       ? JSON.stringify([
           card.name,
+          // Two that differ on the table are two here: a click takes the one shown.
+          [card.seat, card.tapped, card.counters],
           ...group.options.map((o) => optionWords(o, card.name)),
           ...group.notNow.map((row) => `${row.label}|${row.why}`),
         ])
@@ -364,6 +366,8 @@ export function dialWords(
 } {
   const layout = decision.arrange?.number;
   const card = name ?? "it";
+  // An ability or a trigger is not cast, and has no hand to go back to.
+  const spell = decision.about?.kind !== "ability" && decision.about?.kind !== "trigger";
   const said = layout?.says ? `${layout.says} ` : "";
   const make = layout?.canMake != null ? `You can make ${numberWord(layout.canMake)} mana.` : "";
   if (decision.kind === "announceRequirements" && layout?.counts === "bid") {
@@ -379,7 +383,6 @@ export function dialWords(
     // The owner's choice: an optional extra cost paid
     // any number of times (Taste of Paradise): not an X. At 0 a spell is
     // cast as it is; an ability (an Adversary's "you may pay") pays nothing.
-    const spell = decision.about?.kind !== "ability";
     return {
       title: "Pay the extra cost how many times?",
       says: said.trim(),
@@ -389,7 +392,6 @@ export function dialWords(
   if (decision.kind === "announceRequirements") {
     // The owner's choice (owner's version): the card's words
     // alone; the mana you have under the dial; a spell backs out to the hand.
-    const spell = decision.about?.kind !== "ability";
     return {
       title: "Choose X",
       says: said.trim(),

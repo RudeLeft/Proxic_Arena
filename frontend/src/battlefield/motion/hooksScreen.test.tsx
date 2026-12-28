@@ -224,6 +224,42 @@ describe("a new question is drawn without the last one's list, selection or offe
   });
 });
 
+describe("Choose Each One on a yes or no", () => {
+  it("is not asked again at the next copy", () => {
+    const c = open();
+    const button = (word: string) =>
+      [...c.querySelectorAll<HTMLButtonElement>(".gs-bubble button")].find(
+        (b) => b.textContent === word,
+      );
+    const copies = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({
+        id: `stack:${10 + i}`,
+        source: "card:1",
+        name: "Soul Warden",
+        owner: 1,
+        controller: 1,
+        kind: "trigger",
+      }));
+    const may = () =>
+      ask(
+        "confirmTrigger",
+        [
+          { actionId: "yes", label: "Gain life", role: "yes" },
+          { actionId: "no", label: "Don't gain life", role: "no" },
+        ],
+        { prompt: "Gain 1 life?", about: { name: "Soul Warden", kind: "trigger" } },
+      );
+    send(state({ stack: copies(3).reverse() }));
+    may();
+    fireEvent.click(button("Choose Each One")!);
+    fireEvent.click(button("Gain Life")!);
+    send(state({ stack: copies(2).reverse() }));
+    may();
+    expect(button("Choose Each One")).toBeUndefined();
+    expect(button("Gain Life")).toBeTruthy();
+  });
+});
+
 // The owner's choice: the copies window has no tick box, it offers
 // "Choose Each One". A new batch's first copy
 // is drawn as the one window for all of them from its first frame, never

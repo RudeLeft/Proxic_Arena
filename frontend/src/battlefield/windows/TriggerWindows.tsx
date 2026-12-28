@@ -10,16 +10,19 @@ import { ManaText } from "../card/ManaCost";
 import { PickGem } from "../casting/PickGem";
 import { BigCard, Picture, cardOf, targetName } from "./windowParts";
 import { labelOf } from "./noLabel";
-import { doneOf, doneWords } from "../casting/choosing";
+import { ChosenLine } from "./questionParts";
+import { doneOf, doneOption, doneWords } from "../casting/choosing";
 import { splitQuestion } from "../../match/questionWords";
 import { targetWords } from "../../match/targetWords";
 import { allWord, andList, capitalNumber, timesWord } from "../../base/words";
 import {
   abilityWords,
+  copiesOf,
   copiesOnStack,
   orderGroups,
   orderOf,
   sensibleOrder,
+  speaksForAll,
   yesNo,
 } from "./triggers";
 
@@ -62,6 +65,8 @@ export function ConfirmWindow({
   busy,
   artUrl,
   onAnswer,
+  alone = [],
+  onEach,
   onYesToAll,
   onSkipAll,
   onInspect = null,
@@ -74,6 +79,9 @@ export function ConfirmWindow({
   busy: boolean;
   artUrl: (art: string) => string;
   onAnswer: (actionId: string) => void;
+  /** The copies on the stack "Choose each one" was said about: each asked alone. */
+  alone?: readonly string[];
+  onEach: (on: string[]) => void;
   onYesToAll: (count: number, actionId: string) => void;
   /** "Skip all N", "No to both": no to this one and the rest of the batch. */
   onSkipAll: (count: number, actionId: string) => void;
@@ -82,8 +90,6 @@ export function ConfirmWindow({
 }) {
   const pair = yesNo(decision)!;
   const name = decision.about?.name ?? "";
-  // "Choose each one": this window asks for this copy alone.
-  const [each, setEach] = useState(false);
   // A trigger's own cost ("you may pay {2}{R}") asked first.
   const paying = decision.kind === "confirmPayment";
   // A cost the player chose to pay (Elvish Eulogist's
@@ -94,8 +100,8 @@ export function ConfirmWindow({
     !act && (decision.kind === "confirmTrigger" || paying) && name
       ? copiesOnStack(board.stack, name)
       : 0;
-  const many = copies > 1 && !each;
   const top = name ? board.stack.find((s) => s.kind === "trigger" && s.name === name) : undefined;
+  const many = copies > 1 && !(top && alone.includes(top.id));
   const source = name ? sourceOf(board, name, decision.about?.card) : null;
   // A trigger's title is its action ("Deal 1 damage?").
   // The owner's choice: otherwise the worker's question for its kind,
@@ -177,7 +183,11 @@ export function ConfirmWindow({
             >
               No to {allWord(copies)}
             </WindowButton>
-            <WindowButton className="gs-copies-each" disabled={busy} onClick={() => setEach(true)}>
+            <WindowButton
+              className="gs-copies-each"
+              disabled={busy}
+              onClick={() => onEach(copiesOf(board.stack, name).map((s) => s.id))}
+            >
               Choose each one
             </WindowButton>
             <WindowButton
@@ -262,7 +272,7 @@ export function CopyTargetWindow({
   const about = decision.about!;
   const source = sourceOf(board, about.name, about.card);
   const count = about.copies ?? 1;
-  const all = (about.copy ?? 1) === 1 && !each;
+  const all = speaksForAll(decision) && !each;
   // What the card will do, and what to choose.
   const words = targetWords(decision.prompt, about.name, decision.arrange?.targets ?? null);
   const cancel = decision.arrange?.targets?.cancel ?? null;
@@ -329,10 +339,11 @@ export function CopyTargetWindow({
       <p className="gs-win-prompt">
         <ManaText text={all ? `${choose.replace(/\.$/, "")} for ${allWord(count)}.` : choose} />
       </p>
+      <ChosenLine decision={decision} board={board} />
       <div className="gs-win-chips">
-        {/* The question's own cancel is not a target. */}
+        {/* The question's own cancel and Done are not targets. */}
         {decision.options
-          .filter((o) => o.actionId !== decision.arrange?.targets?.cancel)
+          .filter((o) => o.actionId !== cancel && o !== doneOption(decision))
           .map((o) => (
             <button
               key={o.actionId}

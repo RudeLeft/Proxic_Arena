@@ -138,6 +138,7 @@ export function GameMenu({
     if (!result.ok) setFailure(result.failure.detail);
   };
   const choose = (what: "concede" | "abandon") => {
+    setFailure(null);
     setMenuOpen(false);
     setConfirming(what);
   };

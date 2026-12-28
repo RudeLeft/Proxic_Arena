@@ -41,7 +41,9 @@ export function Inspect({
   const hidden = card && card.faceDown && !card.known;
   // The owner's choice: a two-faced card's other face, when its
   // deck brought that face's picture (`backArt`).
-  const [turned, setTurned] = useState(false);
+  // Kept with its card: another card opened in its place stands front up.
+  const [turnedCard, setTurnedCard] = useState<string | null>(null);
+  const turned = card !== null && turnedCard === card.id;
   const shownArt = card && turned && card.backArt ? card.backArt : card?.art;
   // The owner's choice: a picture that would not load: the card's name and type on the block.
   const [failedArt, setFailedArt] = useState<string | null>(null);
@@ -141,7 +143,10 @@ export function Inspect({
         {/* Peek and "or hold Space" left, Close right. */}
         <PeekFoot className="gs-inspect-foot">
           {card?.backArt && !hidden && (
-            <WindowButton className="gs-inspect-turn" onClick={() => setTurned(!turned)}>
+            <WindowButton
+              className="gs-inspect-turn"
+              onClick={() => setTurnedCard(turned ? null : card.id)}
+            >
               Turn over
             </WindowButton>
           )}

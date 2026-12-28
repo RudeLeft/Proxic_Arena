@@ -497,6 +497,32 @@ describe("W1 QuestionWindows: targets, the dial, the lists", () => {
   });
 });
 
+describe("a name question sent again", () => {
+  it("looks the typed name up again when its results are gone", () => {
+    vi.useFakeTimers();
+    try {
+      const onSearch = vi.fn();
+      const d = (results: unknown) =>
+        decision({ kind: "chooseCardName", prompt: "Name a card.", results });
+      const window = (results: unknown) => (
+        <NameWindow {...common(d(results), board())} onSearch={onSearch} naming={null} />
+      );
+      const view = render(window(null));
+      fireEvent.change(view.container.querySelector("input")!, { target: { value: "bolt" } });
+      vi.advanceTimersByTime(300);
+      expect(onSearch).toHaveBeenCalledTimes(1);
+      view.rerender(window({ query: "bolt", total: 0, options: [] }));
+      vi.advanceTimersByTime(300);
+      expect(onSearch).toHaveBeenCalledTimes(1);
+      view.rerender(window(null));
+      vi.advanceTimersByTime(300);
+      expect(onSearch).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe("W1 TriggerWindows", () => {
   const goblin = (n: number, targets: unknown[] = []) =>
     Array.from({ length: n }, (_, i) => ({
@@ -525,6 +551,7 @@ describe("W1 TriggerWindows", () => {
         busy={false}
         artUrl={(a) => a}
         onAnswer={vi.fn()}
+        onEach={vi.fn()}
         onYesToAll={vi.fn()}
         onSkipAll={vi.fn()}
       />,
@@ -553,6 +580,36 @@ describe("W1 TriggerWindows", () => {
   it("Don't pay for all 7 (\"Don't\" for a decline)", () => {
     const c = confirm("confirmPayment", board({ stack: goblin(7) as never }));
     expect(c.textContent).toContain("Don't Pay for All 7");
+  });
+  it("a trigger with several targets is asked one copy at a time, with one Done", () => {
+    const d = decision({
+      kind: "chooseTargetsFor",
+      prompt: "Gravegouger exiles up to two target cards from a single graveyard.",
+      about: { name: "Gravegouger", kind: "trigger", copy: 1, copies: 2 },
+      arrange: {
+        targets: { chosen: ["card:9", "card:8"], enough: true, more: 0, least: 0, most: 2 },
+      },
+      options: [option("picks:done", { label: "Done" })],
+    });
+    const c = render(
+      <CopyTargetWindow
+        decision={d}
+        board={board()}
+        anchor={anchor}
+        geometry={geometry}
+        busy={false}
+        each={false}
+        artUrl={(a) => a}
+        onEach={vi.fn()}
+        onAnswer={vi.fn()}
+        onDeclineAll={vi.fn()}
+        onDone={vi.fn()}
+      />,
+    ).container;
+    expect(text(c, ".gs-win-from")).toBe("Gravegouger · trigger 1 of 2");
+    expect(c.textContent).not.toContain("Choose Each One");
+    expect(c.querySelectorAll(".gs-win-chip")).toHaveLength(0);
+    expect(c.querySelectorAll(".gs-targets-done")).toHaveLength(1);
   });
   it("the copy's target window", () => {
     const d = decision({

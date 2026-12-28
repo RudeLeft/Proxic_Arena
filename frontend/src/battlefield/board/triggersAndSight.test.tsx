@@ -651,7 +651,6 @@ describe("reports gather in one window", () => {
       who={who(r.by ?? null)}
       whoOf={who}
       geometry={g}
-      atTop={false}
       artUrl={(a) => a}
       onClose={() => {}}
     />

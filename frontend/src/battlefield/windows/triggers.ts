@@ -34,6 +34,8 @@ export interface Copies {
   on?: readonly string[];
   /** The owner's choice: "Don't ...": every copy's target question declined. */
   decline?: boolean;
+  /** "Choose each one" on a yes or no: each of [on] is asked alone. */
+  alone?: boolean;
 }
 
 /** The yes/no questions (askYesNo in the worker: its options carry the roles "yes" and "no"). */
@@ -186,6 +188,18 @@ export function autoAnswer(
     return yesNo(decision)?.no.actionId ?? null;
   }
   return null;
+}
+
+/**
+ * Whether a target question can speak for every copy: the first copy's, for one target.
+ * A trigger with several is asked one copy at a time.
+ */
+export function speaksForAll(decision: Decision): boolean {
+  return (
+    isCopyTarget(decision) &&
+    (decision.about?.copy ?? 1) === 1 &&
+    (decision.arrange?.targets?.most ?? 1) <= 1
+  );
 }
 
 /** After the page answered for the player: one fewer yes (or "Skip all" no) to give. */

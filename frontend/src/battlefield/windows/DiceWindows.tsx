@@ -13,18 +13,21 @@
 // The game's own facts come in `decision.arrange` (dice, crankNext,
 // binary); the answers are always the game's own options.
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Snapshot, SnapshotCard, SnapshotRoll } from "../../match/board";
 import type { Decision, DecisionOption } from "../../match/decision";
 import { cardOf } from "./windowParts";
 import { andList, capital, capitalNumber, countWords, numberWord, plural } from "../../base/words";
 import { modesHeading } from "../../match/questionWords";
+import { allPicked, pickGems } from "../casting/choosing";
+import { payMarks } from "../casting/payPicks";
+import { PickedTile } from "./ChoiceWindow";
 import { Die3D } from "./Die3D";
 import { Bubble, WindowButton } from "./GameWindow";
 import { ManaText } from "../card/ManaCost";
 import { labelOf } from "./noLabel";
 import { BigCard, cardNote, Picture } from "./windowParts";
-import { CantMode, PassButton, withCantModes, type Common } from "./questionParts";
+import { CantMode, DoneButton, PassButton, withCantModes, type Common } from "./questionParts";
 import { beingCast, sourceOf } from "./questionWords";
 import { T } from "../look/lookValues";
 
@@ -389,11 +392,31 @@ export function CrankWindow(props: Common) {
   const cards = decision.options
     .map((o) => ({ option: o, card: o.objectId ? cardOf(board, o.objectId) : null }))
     .filter((x): x is { option: DecisionOption; card: SnapshotCard } => x.card !== null);
-  const one = cards.length === 1 ? cards[0]! : null;
+  // Those chosen so far stay, signed; a click takes one back.
+  const picked = (decision.picking?.picked ?? []).flatMap((p) => {
+    const card = p.objectId ? cardOf(board, p.objectId) : null;
+    return card ? [{ card, answer: p.actionId }] : [];
+  });
+  const gems = pickGems(decision);
+  const one = cards.length === 1 && picked.length === 0 ? cards[0]! : null;
   const sprocket = /sprocket (\d)/i.exec(decision.prompt ?? "")?.[1] ?? null;
   const title = one ? `Crank ${one.card.name}?` : "Crank which Contraptions?";
   const body: ReactNode = (
     <ul className="gs-win-list gs-crank-cards">
+      {picked.map(({ card, answer }) => (
+        <li key={answer}>
+          <PickedTile
+            card={card}
+            answer={answer}
+            tone={payMarks(decision).get(card.id)?.tone}
+            artUrl={artUrl}
+            small={cards.length + picked.length > 2}
+            busy={busy}
+            onAnswer={onAnswer}
+            gem={gems.get(card.id)}
+          />
+        </li>
+      ))}
       {cards.map(({ option, card }) => (
         <li key={option.actionId}>
           <button
@@ -404,7 +427,7 @@ export function CrankWindow(props: Common) {
             {...cardNote(card)}
           >
             {/* Three stand two to a row, so the buttons stay on the screen. */}
-            <BigCard card={card} artUrl={artUrl} small={cards.length > 2} named />
+            <BigCard card={card} artUrl={artUrl} small={cards.length + picked.length > 2} named />
           </button>
         </li>
       ))}
@@ -419,21 +442,31 @@ export function CrankWindow(props: Common) {
       titleClass="gs-question-title"
       kind={decision.kind}
       actions={
-        <>
-          <PassButton word="Don't crank" busy={busy} onPass={() => onAnswer(null)} />
-          {one && (
-            <WindowButton look="main" disabled={busy} onClick={() => onAnswer(one.option.actionId)}>
-              Crank
-            </WindowButton>
-          )}
-        </>
+        allPicked(decision) ? (
+          <DoneButton decision={decision} busy={busy} onAnswer={onAnswer} />
+        ) : (
+          <>
+            <PassButton word="Don't crank" busy={busy} onPass={() => onAnswer(null)} />
+            {one && (
+              <WindowButton
+                look="main"
+                disabled={busy}
+                onClick={() => onAnswer(one.option.actionId)}
+              >
+                Crank
+              </WindowButton>
+            )}
+          </>
+        )
       }
     >
-      <p className="gs-win-prompt">
-        {one
-          ? "When cranked, it does what it says right away."
-          : "Choose each one you want to crank, then choose Don't crank for the rest."}
-      </p>
+      {!allPicked(decision) && (
+        <p className="gs-win-prompt">
+          {one
+            ? "When cranked, it does what it says right away."
+            : "Choose each one you want to crank, then choose Don't crank for the rest."}
+        </p>
+      )}
       {body}
     </Bubble>
   );
@@ -442,6 +475,19 @@ export function CrankWindow(props: Common) {
 /** How long a die stays after its ability has left the stack. */
 export const ROLL_LINGER_MS = T[3000]; // not paced: a wait
 const ROLL_SIZE = 60;
+
+/** Says [then] once, [ms] after it is first drawn. */
+function After({ ms, then }: { ms: number; then: () => void }) {
+  const last = useRef(then);
+  useEffect(() => {
+    last.current = then;
+  });
+  useEffect(() => {
+    const timer = window.setTimeout(() => last.current(), ms);
+    return () => window.clearTimeout(timer);
+  }, [ms]);
+  return null;
+}
 
 /**
  * W-17 (owner's choice 2) -- a die tumbles out beside the card that rolled,
@@ -478,6 +524,8 @@ export function RollsOverlay({
   // as it resolves; one never seen there (rolled and resolved at once) tosses
   // in and fades by itself.
   const onStack = useRef(new Set<number>());
+  // Those whose ability resolved a moment ago, their moment over.
+  const [gone, setGone] = useState<ReadonlySet<number>>(new Set());
   // The newest roll per card: a reroll replaces the die, it doesn't add one.
   const newest = new Map<string, (typeof rolls)[number]>();
   for (const roll of rolls) {
@@ -491,15 +539,13 @@ export function RollsOverlay({
       {[...newest.values()].map((roll) => {
         const entry = roll.source ? stack.find((e) => e.source === roll.source) : undefined;
         const seen = arrived.get(roll.n) ?? now;
-        if (!entry && now - seen > ROLL_LINGER_MS + T[600]) return null;
+        const resolved = !entry && onStack.current.has(roll.n);
+        if (resolved ? gone.has(roll.n) : !entry && now - seen > ROLL_LINGER_MS + T[600])
+          return null;
         const box = entry ? at(entry.id) : ((roll.source ? at(roll.source) : null) ?? spot);
         if (!box) return null;
         if (entry) onStack.current.add(roll.n);
-        const after = entry
-          ? ""
-          : onStack.current.has(roll.n)
-            ? " gs-roll-fading"
-            : " gs-roll-brief";
+        const after = entry ? "" : resolved ? " gs-roll-fading" : " gs-roll-brief";
         return (
           <div
             key={roll.n}
@@ -510,6 +556,12 @@ export function RollsOverlay({
               top: box.y + box.h - ROLL_SIZE * 0.9,
             }}
           >
+            {resolved && (
+              <After
+                ms={ROLL_LINGER_MS + T[600]}
+                then={() => setGone((was) => new Set(was).add(roll.n))}
+              />
+            )}
             <span className="gs-roll-dice">
               {roll.results.map((value, i) => (
                 <Die3D key={i} value={value} sides={roll.sides} size={ROLL_SIZE} roll={roll.n} />

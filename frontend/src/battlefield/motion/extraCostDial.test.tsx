@@ -18,6 +18,8 @@ import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
 import { reduceMatch, type MatchState } from "../../match/state";
+import type { Decision } from "../../match/decision";
+import { dialWords } from "../windows/questionWords";
 import { endLifeSteps } from "./lifeTicks";
 
 const socket = vi.hoisted(() => ({
@@ -217,9 +219,23 @@ describe("the extra-cost dial", () => {
     ask({
       ...extraCost,
       prompt: "Pay the extra cost for Intrepid Adversary how many times?",
-      about: { name: "Intrepid Adversary", kind: "ability", from: "stack" },
+      about: { name: "Intrepid Adversary", kind: "trigger", from: "stack" },
     });
     expect(go(c).textContent).toBe("Don't Pay");
+  });
+
+  it("a trigger's X (Flameblast Dragon attacks) is never 'Cast', and has no hand to go back to", () => {
+    const words = dialWords(
+      {
+        kind: "announceRequirements",
+        about: { name: "Flameblast Dragon", kind: "trigger" },
+        arrange: { number: { canMake: 4 } },
+      } as unknown as Decision,
+      "Flameblast Dragon",
+      null,
+    );
+    expect(words.button(3)).toBe("X = 3");
+    expect(words.back).toBeNull();
   });
 });
 

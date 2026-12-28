@@ -35,13 +35,15 @@ export function NameWindow(
   const [query, setQuery] = useState("");
   // The server trims and caps what it searches for; compare like with like.
   const asked = query.trim().slice(0, 64);
+  const results = decision.results?.query === asked ? decision.results : null;
+  // Asked again when its results are gone: the game sends the whole question again without them.
+  const missing = asked !== "" && !results;
   useEffect(() => {
-    if (!asked) return undefined;
+    if (!missing) return undefined;
     // Wait for a pause in typing rather than searching every key.
     const timer = window.setTimeout(() => onSearch(asked), 200);
     return () => window.clearTimeout(timer);
-  }, [asked, onSearch]);
-  const results = decision.results?.query === asked ? decision.results : null;
+  }, [asked, missing, onSearch]);
   return (
     <Bubble
       anchor={props.anchor}

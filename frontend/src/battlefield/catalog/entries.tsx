@@ -1796,6 +1796,7 @@ const WINDOWS: EntryDef[] = [
             busy={false}
             artUrl={asIs}
             onAnswer={() => {}}
+            onEach={() => {}}
             onYesToAll={() => {}}
             onSkipAll={() => {}}
           />
@@ -2269,7 +2270,6 @@ const WINDOWS: EntryDef[] = [
               ],
             }}
             geometry={ctx.g}
-            atTop={false}
             artUrl={asIs}
             onClose={() => {}}
           />

@@ -25,6 +25,7 @@ import {
   diceWords,
   rollWords,
 } from "./DiceWindows";
+import { Die3D } from "./Die3D";
 import type { Geometry } from "../board/layoutTypes";
 import type { Question } from "../board/interaction";
 
@@ -301,6 +302,41 @@ describe("sectors and sprockets", () => {
     fireEvent.click([...c.querySelectorAll("button")].find((x) => x.textContent === "Crank")!);
     expect(onAnswer).toHaveBeenCalledWith("card:68");
   });
+
+  it("every Contraption chosen: they stay, signed, and Done cranks them; a click takes one back", () => {
+    const onAnswer = vi.fn();
+    const two = ["68", "69"].map((n) =>
+      card({ id: `card:${n}`, name: `Contraption ${n}`, kind: "artifact", sprocket: 3 }),
+    );
+    const d = decision({
+      kind: "chooseContraptionsToCrank",
+      prompt: "Crank which Contraptions on sprocket 3? (up to 2, or pass)",
+      options: [{ actionId: "picks:done", label: "Done", objectId: null }] as Decision["options"],
+      picking: {
+        word: "CRANK",
+        tone: "other",
+        picked: two.map((c) => ({ objectId: c.id, actionId: `unpick:${c.id}`, label: c.name })),
+        least: 0,
+        most: 2,
+      },
+    });
+    const c = render(
+      <CrankWindow {...common(d, board({ battlefield: two }), onAnswer)} />,
+    ).container;
+    expect(c.textContent).not.toContain("Don't Crank");
+    expect(c.querySelectorAll(".gs-win-tile-picked")).toHaveLength(2);
+    fireEvent.click(c.querySelector(".gs-win-tile-picked")!);
+    expect(onAnswer).toHaveBeenLastCalledWith("unpick:card:68");
+    fireEvent.click(c.querySelector(".gs-targets-done")!);
+    expect(onAnswer).toHaveBeenLastCalledWith("picks:done");
+  });
+});
+
+describe("a six-sided roll changed past its faces", () => {
+  it.each([0, 7, 12])("%i is written, never drawn as the 1 face", (value) => {
+    const c = render(<Die3D value={value} sides={6} />).container;
+    expect(c.querySelector(".gs-die-poly")?.textContent).toBe(String(value));
+  });
 });
 
 describe("a roll on the stack", () => {
@@ -341,9 +377,18 @@ describe("a roll on the stack", () => {
     );
     expect(on.querySelector("[data-roll] .gs-die")!.getAttribute("data-value")).toBe("4");
     expect(on.querySelector(".gs-roll-fading")).toBeNull();
-    // Resolved: a moment more, fading, then gone.
-    expect(draw(1500, false).querySelector(".gs-roll-fading")).not.toBeNull();
-    expect(draw(1000 + ROLL_LINGER_MS + 700, false).querySelector("[data-roll]")).toBeNull();
+    // Resolved: a moment more, fading, then gone. The moment is counted from when it
+    // resolved, however long its ability took (Ebony Fly's question).
+    vi.useFakeTimers();
+    try {
+      expect(draw(60_000, false).querySelector(".gs-roll-fading")).not.toBeNull();
+      act(() => void vi.advanceTimersByTime(ROLL_LINGER_MS));
+      expect(view.container.querySelector("[data-roll]")).not.toBeNull();
+      act(() => void vi.advanceTimersByTime(700));
+      expect(view.container.querySelector("[data-roll]")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("rolls made before the page opened don't tumble", () => {

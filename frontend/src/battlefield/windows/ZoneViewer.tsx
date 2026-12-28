@@ -92,7 +92,8 @@ export function ZoneViewer({
           .slice()
           // Newest first: Forge's timestamp is when it arrived where it is.
           .sort((a, b) => (b.enteredAt ?? 0) - (a.enteredAt ?? 0)),
-    castable ?? undefined,
+    // Each card that can be played, or that a spell aims at, on its own.
+    new Set([...(castable ?? []), ...(aimed?.ids ?? [])]),
   );
   const count = pile(seat, zone).length;
   const title = asSeen

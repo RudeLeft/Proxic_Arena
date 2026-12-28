@@ -548,13 +548,7 @@ describe("Bolt at the Bears, Unsummoned: the held spot, nothing found, smoke", (
       ["Alice's Lightning Bolt did nothing: its target was gone.", "in your hand"],
     ] as const) {
       const c = render(
-        <RevealTray
-          reveal={report(said, at)}
-          geometry={g}
-          atTop={false}
-          artUrl={(a) => a}
-          onClose={vi.fn()}
-        />,
+        <RevealTray reveal={report(said, at)} geometry={g} artUrl={(a) => a} onClose={vi.fn()} />,
       ).container;
       expect(c.querySelector(".gs-reveal-said")!.textContent).toBe(said);
       expect([...c.querySelectorAll(".gs-reveal-to")].map((e) => e.textContent)).toEqual([

@@ -187,7 +187,6 @@ export function tableOverlay({
   replayNow,
   setReplaying,
   awayRefusal,
-  windowed,
   setGame,
   reveal,
   catching,
@@ -294,7 +293,6 @@ export function tableOverlay({
   replayNow: { pair: ReplayPair; n: number } | null;
   setReplaying: Dispatch<SetStateAction<{ pair: ReplayPair; n: number } | null>>;
   awayRefusal: SnapshotReveal | null;
-  windowed: boolean;
   setGame: Dispatch<SetStateAction<MatchState>>;
   reveal: SnapshotReveal | null;
   catching: boolean;
@@ -558,7 +556,6 @@ export function tableOverlay({
         <RevealTray
           reveal={awayRefusal}
           geometry={geometry}
-          atTop={windowed}
           artUrl={artUrl}
           onClose={() => setGame((previous) => ({ ...previous, awayEnd: null }))}
         />
@@ -581,7 +578,6 @@ export function tableOverlay({
           who={acting}
           whoOf={actingAs}
           geometry={geometry}
-          atTop={windowed}
           artUrl={artUrl}
           onClose={() => closeReports(reveal)}
           onEarlier={() => {
