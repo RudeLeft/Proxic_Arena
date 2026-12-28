@@ -66,7 +66,7 @@ final class DamageWatch {
                 // dealt (all of it prevented, else it was sent at the first
                 // priority). What follows is not combat damage.
                 synchronized (damageDealt) {
-                    if (damageDealt.isEmpty() && gameHost.preventing.isEmpty()) {
+                    if (damageDealt.isEmpty() && gameHost.movesWatch.preventing.isEmpty()) {
                         beginDamageStep(null);
                     }
                 }
@@ -83,8 +83,8 @@ final class DamageWatch {
                 // spell resolving says (never a combat step's).
                 String fight = damageStep == null ? Spent.fightKind(gameHost.game, hit.source()) : null;
                 if (fight != null && hit.source() != null) {
-                    synchronized (gameHost.spellFights) {
-                        Spent.addFight(gameHost.spellFights, fight, "card:" + hit.source().getId(),
+                    synchronized (gameHost.movesWatch.spellFights) {
+                        Spent.addFight(gameHost.movesWatch.spellFights, fight, "card:" + hit.source().getId(),
                                 "card:" + hit.card().getId());
                     }
                 }

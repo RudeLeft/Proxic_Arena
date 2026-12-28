@@ -45,7 +45,7 @@ public final class OneChoice {
         forge.game.replacement.ReplacementEffect chosen = chooseReplacement(possible);
         // Spec 0080 -- a prevention chosen: the damage it is about to stop is noted.
         try {
-            seat.host.replacementChosen(chosen);
+            seat.host.movesWatch.replacementChosen(chosen);
         } catch (RuntimeException e) {
             System.err.println("proxic: prevented damage not noted: " + e);
         }

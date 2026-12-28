@@ -474,7 +474,7 @@ final class Playing {
         // cost) is told as "Cycled", not "Discarded".
         boolean cycling = sa != null && sa.isCycling() && sa.getHostCard() != null;
         if (cycling) {
-            seat.host.cycling(sa.getHostCard().getId());
+            seat.host.movesWatch.cycling(sa.getHostCard().getId());
         }
         // Spec 0180 (Decision 55) -- the card cast from priority, so its first
         // "Choose one" may be backed out of. Not a face-down card: Forge turns
@@ -495,7 +495,7 @@ final class Playing {
         } finally {
             seat.castingAtPriority = was;
             if (cycling) {
-                seat.host.cycling(-1);
+                seat.host.movesWatch.cycling(-1);
             }
         }
     }
