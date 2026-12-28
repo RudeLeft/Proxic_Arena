@@ -411,6 +411,8 @@ export function CastingCard({
       if (timer !== null) window.clearTimeout(timer);
       glide?.cancel();
       moves.forEach((m) => m.cancel());
+      // Cast again on its way home: it sways again.
+      if (sway) sway.style.animation = "";
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per journey
   }, [leave?.key]);

@@ -15,7 +15,6 @@ import {
   noteOf,
   Sigil,
   SIGIL_H,
-  SigilNote,
   sigilH,
   stripPlace,
   tapPlace,
@@ -516,7 +515,7 @@ function CardBadgesView({
     return next ? next.from : c.count;
   };
   const ref = useRef<HTMLSpanElement>(null);
-  const { pointed, on } = useSigilPointing();
+  const { noteNow, on } = useSigilPointing();
   useLayoutEffect(() => {
     if (!ref.current) return;
     playBadges(ref.current, card.id ? changes : []);
@@ -638,14 +637,14 @@ function CardBadgesView({
               className="bf-badge-at"
               data-note={item.note.title}
               style={{ marginBottom: `calc(var(--card-h) * ${item.below.toFixed(4)})` }}
-              {...on(item.note)}
+              {...on(item.note, item.key)}
             >
               {item.node}
             </span>
           ))}
         </span>
       ))}
-      {pointed && <SigilNote anchor={pointed.el} note={pointed.note} />}
+      {noteNow()}
     </span>
   );
 }
@@ -742,6 +741,8 @@ function usePreventStart(
   return blow && blow.used === used ? blow.at : PREVENT_TICK_AT_MS;
 }
 
+/** The shrinking's own name. */
+const MARK_OUT = "mark-out";
 /** Each mark's leaving plays once (its key is the round's). */
 const goneStarted = new Set<string>();
 
@@ -756,7 +757,13 @@ function playGone(
     const mark = root.querySelector<HTMLElement>(
       `.bf-mark[data-mark="${g.mark.key}"][data-leaving]`,
     );
-    if (!mark) continue;
+    if (!mark) {
+      // Folded away, or back already: nothing to shrink, and what was shrinking stays.
+      const back = root.querySelector<HTMLElement>(`.bf-mark[data-mark="${g.mark.key}"]`);
+      for (const run of back?.getAnimations?.() ?? []) if (run.id === MARK_OUT) run.cancel();
+      onGone?.(g.key);
+      continue;
+    }
     goneStarted.add(g.key);
     if (goneStarted.size > 400) {
       const oldest = goneStarted.values().next();
@@ -771,7 +778,13 @@ function playGone(
         { offset: 0, transform: "scale(1)", opacity: 1 },
         { offset: 1, transform: "scale(0)", opacity: 0 },
       ],
-      { duration: MARK_OUT_MS, delay: Math.max(0, g.delay), easing: "ease-in", fill: "forwards" },
+      {
+        id: MARK_OUT,
+        duration: MARK_OUT_MS,
+        delay: Math.max(0, g.delay),
+        easing: "ease-in",
+        fill: "forwards",
+      },
     );
     const done = () => onGone?.(g.key);
     shrink.onfinish = done;

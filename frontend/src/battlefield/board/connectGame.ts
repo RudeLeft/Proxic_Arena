@@ -28,6 +28,7 @@ export function connectGame({
     return undefined;
   }
   setGame(EMPTY_MATCH);
+  let gone = false;
   const socket = connectMatch(matchUrl(matchId), (apply) => setGame(apply), undefined, undefined, {
     // The connection the page opened beside "who am I", if any.
     first: (_url, own) =>
@@ -43,13 +44,14 @@ export function connectGame({
           : {
               noGame: () =>
                 void stillInGame(matchId).then((still) => {
-                  if (still === false) leaveRef.current();
+                  if (still === false && !gone) leaveRef.current();
                 }),
             }),
       }),
   });
   socketRef.current = socket;
   return () => {
+    gone = true;
     socketRef.current = null;
     socket.close();
   };

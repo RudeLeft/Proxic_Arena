@@ -525,6 +525,30 @@ describe("pointing at a row says what it means", () => {
   });
 });
 
+describe("what was shown for a row that went does not come back by itself", () => {
+  it("the note of floating mana spent under the pointer", () => {
+    const c = open(1).container;
+    const mana = (R: number) => send(state(1, { players: [alice({ manaPool: { R } }), bob] }));
+    mana(2);
+    fireEvent.pointerEnter(c.querySelector('[data-row="mana"]')!, { pointerType: "mouse" });
+    expect(note()?.textContent).toContain("Floating mana");
+    mana(0);
+    expect(note()).toBeNull();
+    mana(1);
+    expect(note()).toBeNull();
+  });
+  it("the list, when its last mark went", () => {
+    const c = open(1).container;
+    send(withStates(1, [LEYLINE]));
+    fireEvent.click(row(c, "target"));
+    expect(list()).not.toBeNull();
+    send(withStates(1, []));
+    send(withStates(1, [LEYLINE]));
+    expect(rows(c, 1)).toEqual(["target"]);
+    expect(list()).toBeNull();
+  });
+});
+
 describe("the picture's note", () => {
   const face = (userId: string, you = false) => {
     document.body.appendChild(document.createElement("div")).className = "gs-popouts";
@@ -743,6 +767,25 @@ describe("nothing jumps", () => {
     expect(anims(row(c, "monarch"))[0]!.frames[0]).toEqual({ transform: "translateY(32px)" });
     expect(anims(row(c, "blessing"))).toEqual([]);
     expect(anims(row(c, "initiative"))[0]!.frames[0]).toEqual({ opacity: 0 });
+  });
+
+  it("a row comes in while the last is still opening: on from the height it shows", () => {
+    heights();
+    const at = (designations: string[]) => <TestPlate player={plainPlayer({ designations })} />;
+    const view = render(at(["monarch"]));
+    view.rerender(at(["monarch", "initiative"]));
+    const block = view.container.querySelector(".gs-marks")!;
+    const opening = anims(block)[0]!.animation as unknown as { cancel: () => void };
+    let shows = 40;
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this === block ? shows : 28;
+    });
+    opening.cancel = () => (shows = 96);
+    animations = [];
+    view.rerender(at(["monarch", "initiative", "city's blessing"]));
+    expect(anims(block)[0]!.frames).toEqual([{ height: "40px" }, { height: "96px" }]);
   });
 
   it("a row goes: it fades where it stood, not clickable, then is gone", () => {
@@ -1061,5 +1104,14 @@ describe("a Curse's light", () => {
     expect(rows(late, 1)).toEqual(["curse", "curse"]);
     await frame();
     expect(light(late)).toBeNull();
+  });
+
+  it("two at once: each has its light", async () => {
+    const c = open(1).container;
+    send(state(1, { battlefield: [curse("card:40"), curse("card:41")] }));
+    await frame();
+    expect(
+      [...c.querySelectorAll<HTMLElement>(".gs-curse-light")].map((l) => l.dataset.lightOf),
+    ).toEqual(["card:40", "card:41"]);
   });
 });

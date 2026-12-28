@@ -111,7 +111,7 @@ export function playGoneMarks({
       if (sq && typeof sq.animate === "function")
         sq.animate(combatPopFrames(), {
           duration: COMBAT_POP_MS,
-          delay: m.combat ? start : delay,
+          delay,
           easing: "linear",
           fill: "backwards",
         });

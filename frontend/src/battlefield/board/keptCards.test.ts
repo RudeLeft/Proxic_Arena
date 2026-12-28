@@ -485,3 +485,36 @@ describe("a drawing is made again when what it reads changed", () => {
     expect(s3.hand[0]).toBe(s1.hand[0]);
   });
 });
+
+describe("a board never drawn hands on what it alone said", () => {
+  it("a trigger countered in it, a shuffle, a crewed vehicle", () => {
+    const p = page();
+    const drawn = p.whole(board(1, { stack: [{ id: "stack:4", name: "Soul Warden" }] }));
+    const skipped = p.delta(
+      board(2, {
+        left: [{ stack: "stack:4", why: "countered", by: "card:9" }],
+        shuffles: [2],
+        crewed: [{ card: "card:3", by: ["card:2"] }],
+      }),
+    );
+    const newest = p.delta(board(3));
+    expect(carryMoments(newest, [drawn, skipped])).toMatchObject({
+      left: [{ stack: "stack:4", why: "countered" }],
+      shuffles: [2],
+      crewed: [{ card: "card:3" }],
+    });
+  });
+
+  it("a face-down attacker turned up: the creature that must block it names it anew", () => {
+    const p = page();
+    const rows = (name: string) => [
+      card("card:2", 1, "Grizzly Bears", { states: { mustBlock: { attackers: ["card:3"] } } }),
+      card("card:3", 2, name),
+    ];
+    const first = tableCards(p.whole(board(1, { battlefield: rows("Face-down") })), null);
+    const next = tableCards(p.delta(board(2, { battlefield: rows("Exalted Angel") })), null);
+    const named = (cards: typeof first) => JSON.stringify(cards[0]!.statePeople);
+    expect(named(first)).toContain("a face-down creature");
+    expect(named(next)).toContain("Exalted Angel");
+  });
+});

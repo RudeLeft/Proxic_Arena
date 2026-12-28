@@ -403,7 +403,7 @@
     0 0 calc(var(--card-h) * 0.09) rgb(var(--c-attack-glow-rgb) / 45%),
     0 calc(var(--card-h) * 0.02) calc(var(--card-h) * 0.08) rgb(var(--c-black-rgb) / 55%);
 }
-.bf-card[data-attacked]:not(.bf-look-walker) {
+.bf-card[data-attacked]:not(.bf-look-walker, [data-attacked="hot"]) {
   box-shadow:
     0 0 0 2px rgb(var(--c-orange-55-rgb) / 80%),
     0 0 calc(var(--card-h) * 0.09) rgb(var(--c-orange-42-rgb) / 55%),

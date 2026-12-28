@@ -233,7 +233,7 @@ function TurnBarView({
               className={`gs-step${i === now ? " gs-step-now" : i < now ? " gs-step-past" : ""}${skip ? " gs-step-skipped" : ""}`}
               style={{ transitionDelay: delayOf(i) }}
               // The owner's choice: a step a card skipped this turn: which card, on pointing.
-              {...(skip ? on(step.label) : {})}
+              {...on(step.label)}
             />
           );
         })}

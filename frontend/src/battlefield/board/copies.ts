@@ -422,7 +422,8 @@ export function nextHeld(
   const aims = new Map<string, Set<string>>();
   for (const s of stack) {
     for (const id of [s.id, ...(s.members ?? [])]) {
-      const seen = new Set(memory.aims.get(id) ?? []);
+      // A card on the table it no longer names: it was turned to another.
+      const seen = new Set([...(memory.aims.get(id) ?? [])].filter((card) => !onTable.has(card)));
       for (const t of s.targets)
         if ("object" in t && t.object.startsWith("card:")) seen.add(t.object);
       aims.set(id, seen);

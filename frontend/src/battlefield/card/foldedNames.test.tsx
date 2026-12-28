@@ -17,6 +17,7 @@
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { CardBadges } from "./CardBadges";
+import { cardMarks } from "../sigils/marks";
 import { NoticeStack } from "../../shell/NoticeStack";
 import type { Notice } from "../../shell/notices";
 
@@ -39,6 +40,51 @@ function withHolder() {
   const holder = document.body.appendChild(document.createElement("div"));
   holder.className = "gs-popouts";
 }
+
+describe("a card's marks as they change", () => {
+  it("one that ended while folded away is dropped, not named for ever", () => {
+    withHolder();
+    const ended: string[] = [];
+    const trample = cardMarks({ keywords: ["Trample"] })[0]!;
+    render(
+      <CardBadges
+        card={{ id: "card:1", keywords: ["Hexproof", "Flying", "Menace", "Vigilance"] }}
+        pile={false}
+        room={room}
+        drawnH={60}
+        gone={[{ key: "g1", mark: trample, delay: 0 }]}
+        onGone={(key) => ended.push(key)}
+      />,
+    );
+    expect(ended).toEqual(["g1"]);
+  });
+  it("a count changing under the pointer changes the note", () => {
+    withHolder();
+    const at = (preventNext: number) => (
+      <CardBadges card={{ id: "card:1", preventNext }} pile={false} room={room} drawnH={160} />
+    );
+    const view = render(at(3));
+    expect(pointAt(view.container, '[data-note^="Prevent"] *')[0]).toBe(
+      "Prevent the next 3 damage",
+    );
+    view.rerender(at(1));
+    expect(document.querySelector(".bf-sigil-note-words")!.firstChild!.textContent).toBe(
+      "Prevent the next 1 damage",
+    );
+  });
+  it("indestructible from a counter is one mark, not a sigil and a badge", () => {
+    const c = render(
+      <CardBadges
+        card={{ indestructible: true, counters: [{ name: "INDESTRUCTIBLE", count: 1 }] }}
+        pile={false}
+        room={room}
+        drawnH={160}
+      />,
+    ).container;
+    expect(c.querySelectorAll(".bf-badge-at")).toHaveLength(1);
+    expect(c.querySelector('[data-mark="indestructible"]')).toBeTruthy();
+  });
+});
 
 describe("a card's folded marks", () => {
   it('a "…" mark with no number; its note is "Also on this card" and names each', () => {

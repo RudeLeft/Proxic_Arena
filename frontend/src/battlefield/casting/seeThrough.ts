@@ -1,6 +1,7 @@
 // The big card goes see-through over what a player must click.
 
 import { useEffect, useRef, useState } from "react";
+import { focusByKey } from "../sigils/ControlNote";
 
 /**
  * Something to click for the question being asked (Board marks it, a stack
@@ -73,6 +74,8 @@ export function useSeeThrough(
         !!el &&
           !!target &&
           !el.contains(target) &&
+          // A click focuses a card too; the pointer says for itself.
+          focusByKey(event.target as HTMLElement) &&
           overlap(el.getBoundingClientRect(), target.getBoundingClientRect()),
       );
     };

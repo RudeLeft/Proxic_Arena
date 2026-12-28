@@ -62,13 +62,15 @@ const COMBAT_STEPS = new Set([
 /**
  * What each table card was drawn as, by its card object, and what
  * else that drawing read: its prepared spell and held cards (exile's card
- * objects) and whether it was in combat. A card the update did not touch is
+ * objects), the names of the attackers it must block and whether it was in
+ * combat. A card the update did not touch is
  * the same object (readCards.ts `keptCards`), so while those are the same too its
  * drawing is the one made before: derived once, then kept, never compared.
  */
 interface Derived {
   prepared: SnapshotCard | undefined;
   held: readonly (SnapshotCard | undefined)[];
+  must: string;
   inCombat: boolean;
   out: BoardCard;
 }
@@ -119,6 +121,7 @@ export function tableCards(snapshot: Snapshot, previous: Snapshot | null): Board
     const prep = prepared.get(card.id);
     const held = card.holds?.length ? card.holds.map(inExile) : [];
     const inCombat = fighting && (card.attacking || card.blocking || candidates.has(card.id));
+    const must = Object.values(stateCards(card, snapshot.battlefield) ?? {}).join();
     let used: BoardCard["preventUsed"];
     if (soaked.has(card.id)) {
       // From what was left before the hit: the count now plus
@@ -136,6 +139,7 @@ export function tableCards(snapshot: Snapshot, previous: Snapshot | null): Board
       was &&
       was.prepared === prep &&
       was.inCombat === inCombat &&
+      was.must === must &&
       sameRefs(was.held, held)
     )
       return was.out;
@@ -145,7 +149,7 @@ export function tableCards(snapshot: Snapshot, previous: Snapshot | null): Board
       inCombat,
       used,
     );
-    if (!used) derived.set(card, { prepared: prep, held, inCombat, out });
+    if (!used) derived.set(card, { prepared: prep, held, must, inCombat, out });
     return out;
   });
 }

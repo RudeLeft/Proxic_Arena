@@ -8,6 +8,7 @@
 
 import { Breath } from "../motion/Breath";
 import { TargetPointer } from "../casting/TargetPointer";
+import { PickGem } from "../casting/PickGem";
 import type { CSSProperties, ReactNode } from "react";
 import type { Box } from "./layoutTypes";
 import { type FanCard, type FanMore, type FanZone } from "./pileFan";
@@ -36,6 +37,7 @@ export function FanCardView({
   className,
   breathes = false,
   sight = null,
+  gem,
   data,
   handlers,
 }: {
@@ -49,6 +51,8 @@ export function FanCardView({
   className: string;
   /** It breathes "you can pick this": its soft glow layer (Breath). */
   breathes?: boolean;
+  /** Chosen: its number, as on every card. */
+  gem?: number | undefined;
   data: Record<string, string | undefined>;
   handlers: {
     onClick?: (() => void) | undefined;
@@ -85,6 +89,7 @@ export function FanCardView({
         data-face={card.faceDown ? "down" : "up"}
       >
         {face}
+        {gem !== undefined && <PickGem n={gem} />}
       </button>
       {breathes && <Breath />}
       {sight && <TargetPointer theirs={sight === "theirs"} />}

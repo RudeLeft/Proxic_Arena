@@ -394,6 +394,18 @@ describe("the dungeon is a map card whose marker steps", () => {
     expect(marker.frames[2]!.left).toBe(`${(plan.rooms[2]!.x / 66) * 100}%`);
   });
 
+  it("another dungeon with fewer rooms: the marker is simply at its first", () => {
+    const view = render(<DungeonMap rooms={at("Trap!")} side="viewer" />);
+    calls.length = 0;
+    const tomb = [{ name: "Trapped Entry", says: "Lose 1.", next: [], here: true }];
+    view.rerender(<DungeonMap rooms={tomb} side="viewer" />);
+    expect(view.container.querySelector<HTMLElement>(".gs-map[data-room]")!.dataset["room"]).toBe(
+      "Trapped Entry",
+    );
+    const marker = calls.find((c) => c.element.classList.contains("gs-map-marker"))!;
+    expect(marker.frames[0]!.left).toBe(marker.frames[2]!.left);
+  });
+
   it("completing it: its row goes, with the count in its place; the other player's report shows its map", () => {
     const at77 = (over: Partial<Player>) => <TestPlate player={player(over)} />;
     const view = render(

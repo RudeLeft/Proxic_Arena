@@ -149,6 +149,7 @@ export function useCatchUp(
   const now = options.now ?? Date.now;
   const [step, setStep] = useState(0);
   const started = useRef<number | null>(null);
+  const stepAt = useRef<{ step: number; at: number } | null>(null);
   const opts = useRef(options);
   opts.current = options;
   const boards = useMemo(() => catchUp?.boards ?? [], [catchUp]);
@@ -159,6 +160,7 @@ export function useCatchUp(
     (jumped: boolean) => {
       if (!catchUp) return;
       started.current = null;
+      stepAt.current = null;
       setStep(0);
       if (jumped && board) {
         const lines = awayLines(log ?? [], catchUp.logFrom, board.stateRevision);
@@ -193,7 +195,10 @@ export function useCatchUp(
       return;
     }
     const before = step === 0 ? catchUp.from : boards[step - 1]!;
-    const timer = window.setTimeout(() => setStep((n) => n + 1), holdOf(before, boards[step]!));
+    // Counted from when it was first shown: a board joining the queue starts nothing again.
+    if (stepAt.current?.step !== step) stepAt.current = { step, at: now() };
+    const left = holdOf(before, boards[step]!) - (now() - stepAt.current.at);
+    const timer = window.setTimeout(() => setStep((n) => n + 1), Math.max(0, left));
     return () => window.clearTimeout(timer);
   }, [waiting, jump, over, step, boards, catchUp, finish, now]);
 

@@ -172,7 +172,8 @@ export function planAnswer(decision: Decision, plan: CombatPlan): PlanMove {
     const why = target ? decision.unavailable[target] : undefined;
     if (!option && why) return { ...stop(plan.steps, why), back: true };
     // Not offered: the player answers this one; the rest stay selected.
-    if (!option) return stop(plan.steps.slice(1), null);
+    // (All of them at once: whoever this one is, the others are sent.)
+    if (!option) return stop(plan.all !== null ? [] : plan.steps.slice(1), null);
     return {
       answer: option.actionId,
       plan: plan.all !== null ? plan : { ...plan, steps: plan.steps.slice(1) },

@@ -451,3 +451,26 @@ describe("a spell held on screen is not drawn once the table catches up", () => 
     expect(seen.filter((drawn) => drawn === heldAt)).toEqual([]);
   });
 });
+
+describe("reading a spell on the stack that then resolves", () => {
+  it("the next response window counts down again", () => {
+    const c = open();
+    const spell = (id: string, name: string) => ({
+      id,
+      source: null,
+      name,
+      controller: 2,
+      kind: "trigger",
+      targets: [],
+    });
+    send(state({ activeSeat: 2, stack: [spell("stack:1", "Soul Warden")] }));
+    const top = c.querySelector<HTMLElement>('[data-object-id="stack:1"]')!;
+    fireEvent.contextMenu(top);
+    expect(c.querySelector(".gs-inspect, [data-stack-inspect]")).not.toBeNull();
+    send(state({ activeSeat: 2, stack: [spell("stack:2", "Essence Warden")] }));
+    act(() => void vi.advanceTimersByTime(3000));
+    ask("chooseSpellAbilityToPlay", [], { window: true });
+    act(() => void vi.advanceTimersByTime(20000));
+    expect(socket.answers).toEqual([null]);
+  });
+});

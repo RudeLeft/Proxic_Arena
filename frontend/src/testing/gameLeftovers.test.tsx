@@ -103,12 +103,12 @@ describe("G21: the bug-report log goes with its person", () => {
 describe("G18: a sigil's note goes with its sigil", () => {
   function Card() {
     const [there, setThere] = useState(true);
-    const { pointed, on } = useSigilPointing();
+    const { noteNow, on } = useSigilPointing();
     return (
       <div>
-        {there && <i data-testid="sigil" {...on({} as never)} />}
+        {there && <i data-testid="sigil" {...on({ title: "Flying" })} />}
         <button onClick={() => setThere(false)}>goes</button>
-        <output>{pointed ? "note" : "none"}</output>
+        <output>{noteNow() ? "note" : "none"}</output>
       </div>
     );
   }

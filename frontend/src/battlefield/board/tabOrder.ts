@@ -57,9 +57,11 @@ const CARD = "button.bf-card:not([tabindex='-1']):not([disabled])";
 const TABBABLE =
   "button:not([disabled]):not([tabindex='-1']), a[href], input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
 
-/** Drawn and in sight: a stack strip rolled out of sight is hidden, so no stop. */
+/** Drawn, in sight and live: a stack strip rolled out of sight is hidden, a replay's board inert. */
 const shown = (el: Element) =>
-  el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
+  el.getClientRects().length > 0 &&
+  getComputedStyle(el).visibility !== "hidden" &&
+  !el.closest("[inert]");
 
 /**
  * The board's stops in screen order: its cards, each followed by its own

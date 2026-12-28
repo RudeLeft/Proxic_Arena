@@ -414,18 +414,23 @@ export function Rail({
   // the table, gliding there, each keyed by its seat so it is the
   // same plate that moves. At once with reduced motion.
   const railRef = useRef<HTMLDivElement>(null);
-  const plates = useRef(new Map<string, number>());
-  useLayoutEffect(() => {
-    const rail = railRef.current;
-    if (!rail) return;
-    const before = plates.current;
-    const now = new Map<string, number>();
-    for (const plate of rail.querySelectorAll<HTMLElement>(".gs-seat[data-seat]")) {
-      const seat = plate.dataset["seat"] ?? "";
+  const platesNow = () =>
+    [...(railRef.current?.querySelectorAll<HTMLElement>(".gs-seat[data-seat]") ?? [])].map(
       // In the screen's own units (its zoom undone).
-      const top = plate.getBoundingClientRect().top / screenZoom(plate);
-      now.set(seat, top);
-      const was = before.get(seat);
+      (plate) => ({ plate, top: plate.getBoundingClientRect().top / screenZoom(plate) }),
+    );
+  // Where the plates stand just before the swap: their rows move them all game.
+  const swap = useRef({ mySeat, before: new Map<string | undefined, number>() });
+  if (swap.current.mySeat !== mySeat)
+    swap.current = {
+      mySeat,
+      before: new Map(platesNow().map(({ plate, top }) => [plate.dataset["seat"], top])),
+    };
+  useLayoutEffect(() => {
+    const { before } = swap.current;
+    if (before.size === 0) return;
+    for (const { plate, top } of platesNow()) {
+      const was = before.get(plate.dataset["seat"]);
       if (
         was !== undefined &&
         Math.abs(was - top) > 1 &&
@@ -438,7 +443,6 @@ export function Rail({
         );
       }
     }
-    plates.current = now;
   }, [mySeat]);
   return (
     <div className="gs-rail" ref={railRef}>

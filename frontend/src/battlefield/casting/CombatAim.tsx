@@ -35,47 +35,56 @@ export function CombatAim({
   const own = useRef<SVGGElement>(null);
   const cardH = geometry.cardH;
   const cards: ArrowCard[] = from.map((box) => ({ box, origin: TAPPED_ORIGIN }));
-  // Where the chosen cards are now, for the listener (it is not set up again per drawing).
-  const chosen = useRef(cards);
+  // The arrow to where the pointer was last, from the cards chosen now.
+  const last = useRef<PointerEvent | null>(null);
+  const aim = () => {
+    const e = last.current;
+    if (!e) return;
+    const g = own.current;
+    const board = g?.closest<HTMLElement>(".bf-board");
+    if (!g || !board) return;
+    // Window pixels to the board's own (the screen's zoom).
+    const z = screenZoom(board);
+    const frame = unzoomRect(board.getBoundingClientRect(), z);
+    const hit =
+      e.target instanceof Element
+        ? e.target.closest<HTMLElement>('[data-choosable="true"][data-object-id]')
+        : null;
+    const id = hit?.dataset.objectId;
+    let end: ArrowEnd = {
+      point: { x: e.clientX / z - frame.left, y: e.clientY / z - frame.top },
+    };
+    if (hit && id && targets.has(id)) {
+      const r = unzoomRect(hit.getBoundingClientRect(), z);
+      const box = { x: r.left - frame.left, y: r.top - frame.top, w: r.width, h: r.height };
+      end = id.startsWith("player:")
+        ? {
+            ring: { x: box.x + box.w / 2, y: box.y + box.h / 2 },
+            r: LIFE_R * geometry.height + TIP_GAP * cardH,
+          }
+        : {
+            card: { box: { ...box, scale: 1, rotation: 0, z: 0 }, origin: TAPPED_ORIGIN },
+            gap: TIP_GAP * cardH,
+          };
+    }
+    const shape: FireShape | null = fireArrow(cards, end, cardH);
+    g.dataset.off = String(!shape);
+    if (shape) paintFire(g, shape);
+  };
+  const aimNow = useRef(aim);
+  // Each drawing writes the stand-in shape below: straight back to the pointer.
   useLayoutEffect(() => {
-    chosen.current = cards;
+    aimNow.current = aim;
+    aim();
   });
   useEffect(() => {
     const move = (e: PointerEvent) => {
-      const g = own.current;
-      const board = g?.closest<HTMLElement>(".bf-board");
-      if (!g || !board) return;
-      // Window pixels to the board's own (the screen's zoom).
-      const z = screenZoom(board);
-      const frame = unzoomRect(board.getBoundingClientRect(), z);
-      const hit =
-        e.target instanceof Element
-          ? e.target.closest<HTMLElement>('[data-choosable="true"][data-object-id]')
-          : null;
-      const id = hit?.dataset.objectId;
-      let end: ArrowEnd = {
-        point: { x: e.clientX / z - frame.left, y: e.clientY / z - frame.top },
-      };
-      if (hit && id && targets.has(id)) {
-        const r = unzoomRect(hit.getBoundingClientRect(), z);
-        const box = { x: r.left - frame.left, y: r.top - frame.top, w: r.width, h: r.height };
-        end = id.startsWith("player:")
-          ? {
-              ring: { x: box.x + box.w / 2, y: box.y + box.h / 2 },
-              r: LIFE_R * geometry.height + TIP_GAP * cardH,
-            }
-          : {
-              card: { box: { ...box, scale: 1, rotation: 0, z: 0 }, origin: TAPPED_ORIGIN },
-              gap: TIP_GAP * cardH,
-            };
-      }
-      const shape: FireShape | null = fireArrow(chosen.current, end, cardH);
-      g.dataset.off = String(!shape);
-      if (shape) paintFire(g, shape);
+      last.current = e;
+      aimNow.current();
     };
     window.addEventListener("pointermove", move);
     return () => window.removeEventListener("pointermove", move);
-  }, [targets, cardH, geometry.height]);
+  }, []);
   // Drawn once, hidden until the pointer moves; paintFire moves it after.
   const shape = fireArrow(cards, { point: { x: 0, y: -geometry.height } }, cardH);
   if (!layer || !shape) return null;

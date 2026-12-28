@@ -127,6 +127,7 @@ import { useBiggerText } from "./board/biggerText";
 import { uiScaleStyle, useUiScale } from "./board/uiScale";
 import { type ReplayPair, replayPairOf } from "./board/replay";
 import {
+  ALL_ATTACK,
   type CombatPlan,
   combatTargets,
   DECLARE_KINDS,
@@ -401,18 +402,25 @@ export function GameScreen({
   // The turn: the table fades to the felt, turns round under it, and fades
   // back while the plates glide to their new ends (nothing jumps).
   const [turning, setTurning] = useState(0);
+  const isTurning = useRef(false);
   const switchSides = useCallback(() => {
     // With reduced motion there is no fade to turn under: at once.
     if (reducedMotion()) {
       setFlipped((was) => !was);
       return;
     }
+    // Turning already: a second click is not another turn.
+    if (isTurning.current) return;
+    isTurning.current = true;
     setTurning((n) => n + 1);
     window.setTimeout(() => setFlipped((was) => !was), SWITCH_SIDES_MS / 2);
   }, []);
   useEffect(() => {
     if (turning === 0) return undefined;
-    const timer = window.setTimeout(() => setTurning(0), SWITCH_SIDES_MS);
+    const timer = window.setTimeout(() => {
+      isTurning.current = false;
+      setTurning(0);
+    }, SWITCH_SIDES_MS);
     return () => window.clearTimeout(timer);
   }, [turning]);
   // The owner's choice: a spell's target changed: that
@@ -811,7 +819,11 @@ export function GameScreen({
   // And the card being cast keeps the cost it had in
   // the hand until the game says what is being paid (items 6-7).
   const lastHandCosts = useRef(new Map<string, string>());
-  for (const [id, cost] of handCosts) lastHandCosts.current.set(id, cost);
+  for (const card of board?.hand ?? []) {
+    // Back at its printed cost: nothing to remember.
+    if (card.costNow) lastHandCosts.current.set(card.id, card.costNow);
+    else lastHandCosts.current.delete(card.id);
+  }
   const unpayable = useMemo(() => {
     const dim = new Set<string>();
     for (const [id, options] of question?.onBoard ?? []) {
@@ -846,6 +858,11 @@ export function GameScreen({
     return () => window.clearTimeout(timer);
   }, [wrong]);
   const [inspecting, setInspecting] = useState<string | null>(null);
+  // A stack card being read has resolved: its close-up is over, and with it the pause.
+  useEffect(() => {
+    if (inspecting?.startsWith("stack:") && board && !board.stack.some((e) => e.id === inspecting))
+      setInspecting(null);
+  }, [inspecting, board]);
   // A companion beside a plate draws its picture and opens its close-up.
   const companionTools = useMemo(() => ({ artUrl: pictureUrl, onInspect: setInspecting }), []);
   const [viewer, setViewer] = useState<{
@@ -1313,19 +1330,14 @@ export function GameScreen({
   // This cast's payment: its steps since the card appeared (an
   // earlier cast of the same card, cancelled, is not this one).
   const castSince = useRef<{ id: string; n: number } | null>(null);
-  if (casting && castSince.current?.id !== casting.id) {
+  if (!casting) castSince.current = null;
+  else if (castSince.current?.id !== casting.id) {
     castSince.current = {
       id: casting.id,
       n: (payments ?? []).reduce((most, p) => Math.max(most, p.n), 0),
     };
   }
-  const castPaid = casting
-    ? paymentFor(
-        payments,
-        casting.id,
-        castSince.current?.id === casting.id ? castSince.current.n : 0,
-      )
-    : null;
+  const castPaid = casting ? paymentFor(payments, casting.id, castSince.current?.n ?? 0) : null;
   // The cost under the card being cast: the cost
   // being PAID (the first payment question's "still owing": mutate's
   // {2}{B/G}{B/G}, an evoke or a reduced cost), and the last "still owing"
@@ -2310,8 +2322,9 @@ export function GameScreen({
       setResolveAll(null);
       return;
     }
+    if (gamePaused) return;
     if (decision?.kind === "chooseSpellAbilityToPlay" && game.awaiting === null) answer(null);
-  }, [resolveAll, board, decision, game.awaiting, answer]);
+  }, [resolveAll, board, decision, game.awaiting, answer, gamePaused]);
 
   const busy = game.awaiting !== null;
 
@@ -3165,8 +3178,6 @@ export function GameScreen({
   );
 }
 
-/** The question's bar, drawn again only when what it shows changed. */
-
 /** [next], or the set kept in [before] when it holds the same ids. */
 function keptSet(before: { current: ReadonlySet<string> }, next: Set<string>): ReadonlySet<string> {
   const was = before.current;
@@ -3183,8 +3194,6 @@ const KeptGameMenu = memo(GameMenu, sameProps);
 
 /** The chat and play log, drawn again only when what they show changed. */
 const KeptGameChat = memo(GameChat, sameProps);
-
-// --- the question ----------------------------------------------------------------------
 
 /** A restart in progress, from game 1's last board. */
 interface RestartHold {
@@ -3204,6 +3213,3 @@ interface RestartHold {
   sweep: Snapshot | null;
   started: number;
 }
-
-/** Forge's "every creature still offered" (Attacks.ALL_ATTACK). */
-const ALL_ATTACK = "attackers:all";

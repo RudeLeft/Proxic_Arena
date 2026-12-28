@@ -275,13 +275,19 @@ export function lightGiven(doc: Document, sourceId: string, on: boolean): void {
  * and its element (the note stands beside it). One per card piece.
  */
 export function useSigilPointing(): {
-  pointed: { el: HTMLElement; note: NoteText } | null;
-  on: (note: NoteText) => {
+  /** The note of the sigil pointed at, as that sigil is drawn now; after the sigils in the page. */
+  noteNow: () => ReactNode;
+  on: (
+    note: NoteText,
+    key?: string,
+  ) => {
     onPointerEnter: (event: PointerEvent<HTMLElement>) => void;
     onPointerLeave: (event: PointerEvent<HTMLElement>) => void;
   };
 } {
-  const [pointed, setPointed] = useState<{ el: HTMLElement; note: NoteText } | null>(null);
+  const [pointed, setPointed] = useState<{ el: HTMLElement; key: string; note: NoteText } | null>(
+    null,
+  );
   // A sigil that goes (or changes) while pointed at leaves nothing lit.
   useEffect(
     () => () => {
@@ -296,22 +302,28 @@ export function useSigilPointing(): {
   useEffect(() => {
     if (pointed && !pointed.el.isConnected) setPointed(null);
   });
+  // The notes of this drawing: a count changing under the pointer changes its note.
+  const drawn = new Map<string, NoteText>();
   return {
-    pointed,
-    on: (note) => ({
-      onPointerEnter: (event) => {
-        if (event.pointerType === "touch") return;
-        setPointed({ el: event.currentTarget, note });
-        const by = note.mark?.given?.by ?? [];
-        if (by.length) lightSources(event.currentTarget.ownerDocument, by, true);
-      },
-      onPointerLeave: (event) => {
-        const el = event.currentTarget;
-        setPointed((was) => (was && was.el === el ? null : was));
-        const by = note.mark?.given?.by ?? [];
-        if (by.length) lightSources(el.ownerDocument, by, false);
-      },
-    }),
+    noteNow: () =>
+      pointed && <SigilNote anchor={pointed.el} note={drawn.get(pointed.key) ?? pointed.note} />,
+    on: (note, key = note.mark?.key ?? note.title) => {
+      drawn.set(key, note);
+      return {
+        onPointerEnter: (event) => {
+          if (event.pointerType === "touch") return;
+          setPointed({ el: event.currentTarget, key, note });
+          const by = note.mark?.given?.by ?? [];
+          if (by.length) lightSources(event.currentTarget.ownerDocument, by, true);
+        },
+        onPointerLeave: (event) => {
+          const el = event.currentTarget;
+          setPointed((was) => (was && was.el === el ? null : was));
+          const by = note.mark?.given?.by ?? [];
+          if (by.length) lightSources(el.ownerDocument, by, false);
+        },
+      };
+    },
   };
 }
 
@@ -412,7 +424,7 @@ export function StateStrip({
   /** How much of its card shows, from its left (effects.ts shownShare). */
   shown?: number;
 }) {
-  const { pointed, on } = useSigilPointing();
+  const { noteNow, on } = useSigilPointing();
   if (marks.length === 0) return null;
   return (
     <span
@@ -429,7 +441,7 @@ export function StateStrip({
           <Sigil mark={m} />
         </span>
       ))}
-      {pointed && <SigilNote anchor={pointed.el} note={pointed.note} />}
+      {noteNow()}
     </span>
   );
 }
@@ -460,7 +472,7 @@ interface TapPick {
  * below).
  */
 function TapMarkView({ h, pick }: { h: number; pick?: TapPick | undefined }) {
-  const { pointed, on } = useSigilPointing();
+  const { noteNow, on } = useSigilPointing();
   const at = tapPlace(h);
   const { onClick, onContextMenu } = pick
     ? actHandlers(pick.id, pick.ids, pick.onPick, pick.onInspect)
@@ -478,7 +490,7 @@ function TapMarkView({ h, pick }: { h: number; pick?: TapPick | undefined }) {
       {...on(noteOf(TAPPED_MARK))}
     >
       <Sigil mark={TAPPED_MARK} />
-      {pointed && <SigilNote anchor={pointed.el} note={pointed.note} />}
+      {noteNow()}
     </span>
   );
 }
@@ -586,7 +598,7 @@ export const HASTE_MARK: CardMark = {
 };
 
 export function HasteSigil({ h }: { h: number }) {
-  const { pointed, on } = useSigilPointing();
+  const { noteNow, on } = useSigilPointing();
   return (
     <span
       className="bf-haste"
@@ -594,7 +606,7 @@ export function HasteSigil({ h }: { h: number }) {
       {...on(noteOf(HASTE_MARK))}
     >
       <Sigil mark={HASTE_MARK} />
-      {pointed && <SigilNote anchor={pointed.el} note={pointed.note} />}
+      {noteNow()}
     </span>
   );
 }

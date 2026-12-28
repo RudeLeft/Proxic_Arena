@@ -10,8 +10,9 @@
 // them from the board drawn before). The one-time moments a single board
 // carries are carried too, onto the board that IS drawn, for the cards
 // still there: survivors (a shield counter, indestructible, a regeneration
-// shield, an umbra), phase changes, flickers, and the round's damage wave and
-// life changes when the board drawn has none of its own. Each skipped board
+// shield, an umbra), phase changes, flickers, the abilities countered or ended,
+// shuffles, crews, a block refused, and the round's damage wave, life changes
+// and pulse when the board drawn has none of its own. Each skipped board
 // is one this seat was sent (nothing new is shown, HID-001); only boards
 // never drawn are carried, so nothing plays twice.
 
@@ -63,7 +64,18 @@ export function carryMoments(board: Snapshot, skipped: readonly Snapshot[]): Sna
     (lives.length > 0
       ? { key: lives[lives.length - 1]!.key, changes: lives.flatMap((l) => l.changes) }
       : null);
+  const onStack = new Set(board.stack.map((e) => e.id));
+  const left = gap.flatMap((s) => (s.left ?? []).filter((l) => !onStack.has(l.stack)));
+  const shuffles = gap.flatMap((s) => s.shuffles ?? []);
+  const crewed = gap.flatMap((s) => (s.crewed ?? []).filter((c) => onBoard.has(c.card)));
+  const attacking = new Set((board.combat?.attackers ?? []).map((a) => a.id));
+  const blockRefused = gap.flatMap((s) =>
+    (s.blockRefused ?? []).filter((r) => attacking.has(r.attacker)),
+  );
+  const pulse = board.pulse ?? [...gap].reverse().find((s) => s.pulse)?.pulse ?? null;
   const changed =
+    left.length + shuffles.length + crewed.length + blockRefused.length > 0 ||
+    pulse !== (board.pulse ?? null) ||
     survived.length !== (board.survived ?? []).length ||
     phased.length !== (board.phased ?? []).length ||
     flickers.length > 0 ||
@@ -78,6 +90,11 @@ export function carryMoments(board: Snapshot, skipped: readonly Snapshot[]): Sna
     moves: [...flickers, ...moved, ...(board.moves ?? [])],
     damage,
     life,
+    pulse,
+    left: [...left, ...(board.left ?? [])],
+    shuffles: [...shuffles, ...(board.shuffles ?? [])],
+    crewed: [...crewed, ...(board.crewed ?? [])],
+    blockRefused: [...blockRefused, ...(board.blockRefused ?? [])],
   };
 }
 

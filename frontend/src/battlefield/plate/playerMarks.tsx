@@ -290,7 +290,8 @@ export function DungeonMap({
   const ref = useRef<HTMLSpanElement>(null);
   const plan = rooms.length > 0 ? mapLayout(rooms) : FINISHED;
   const here = rooms.findIndex((r) => r.here);
-  const was = useRef(here);
+  /** The room last stood in; by name, for another dungeon's rooms are other rooms. */
+  const was = useRef(rooms[here]?.name);
   const [stepping, setStepping] = useState(false);
   // (Standard 1, move 2) while it steps, the map is drawn in the
   // pop-out layer (PopOut.tsx) over the cards and the stack, where a span of
@@ -299,14 +300,15 @@ export function DungeonMap({
   const [hold, setHold] = useState<HTMLElement | null>(null);
   const step = useRef<{ from: number } | null>(null);
   useLayoutEffect(() => {
-    const from = was.current;
-    was.current = here;
+    const from = rooms.findIndex((r) => r.name === was.current);
+    was.current = rooms[here]?.name;
     const el = ref.current;
     if (from === here || here < 0 || !el || typeof el.animate !== "function" || reducedMotion())
       return;
     step.current = { from };
     setStepping(true);
-  }, [here]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per room
+  }, [here, rooms[here]?.name]);
   useLayoutEffect(() => {
     const el = ref.current;
     const pending = step.current;

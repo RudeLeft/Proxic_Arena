@@ -649,6 +649,16 @@ describe("a click hurries it; reduce motion; nothing hidden is shown", () => {
       0,
     );
     expect(memory.held.size).toBe(0);
+    // Turned to another card (Redirect) while the first still stood there: no outline for the first.
+    const bears = card("card:1", 1, "Grizzly Bears");
+    const angel = card("card:2", 1, "Serra Angel");
+    const aim = (at: string) => [
+      spell("stack:3", "Lightning Bolt", 2, "card:6", { targets: [{ object: at }] }),
+    ];
+    let aimed = nextHeld(NO_HELD, [bears, angel], aim("card:1"), 0, new Set(), 0);
+    aimed = nextHeld(aimed, [bears, angel], aim("card:2"), 1, new Set(), 0);
+    aimed = nextHeld(aimed, [angel], aim("card:2"), 2, new Set(), 0);
+    expect(aimed.held.size).toBe(0);
     const copy = card("card:61", 1, "Serra Angel", { copy: true });
     const v2 = render(draw([copy]));
     expect(slotOf(v2.container, copy.id).querySelector(".bf-mark-copy")).toBeTruthy();

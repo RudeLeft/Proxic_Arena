@@ -280,9 +280,14 @@ function useRowsGlide(ref: RefObject<HTMLElement | null>, side: PlateSide, keys:
     h: number;
     rows: Map<string, { at: number; tall: number; el: HTMLElement }>;
   } | null>(null);
+  const opening = useRef<Animation | null>(null);
   useLayoutEffect(() => {
     const block = ref.current;
     if (!block) return;
+    // Still opening or closing from the last change: on from the height it
+    // shows, to its real one.
+    const from = opening.current ? block.offsetHeight : last.current?.h;
+    opening.current?.cancel();
     const h = block.offsetHeight;
     const edge = side === "opponent" ? 0 : h;
     const rows = new Map<string, { at: number; tall: number; el: HTMLElement }>(
@@ -295,7 +300,13 @@ function useRowsGlide(ref: RefObject<HTMLElement | null>, side: PlateSide, keys:
     last.current = { h, rows };
     if (!was || typeof block.animate !== "function" || reducedMotion()) return;
     const how = { duration: ROW_MS, easing: EASE.spark };
-    if (was.h !== h) block.animate([{ height: `${was.h}px` }, { height: `${h}px` }], how);
+    if (from !== h) {
+      const run = block.animate([{ height: `${from}px` }, { height: `${h}px` }], how);
+      opening.current = run;
+      run.onfinish = run.oncancel = () => {
+        if (opening.current === run) opening.current = null;
+      };
+    }
     for (const [key, { at, el }] of rows) {
       const before = was.rows.get(key);
       if (!before) el.animate([{ opacity: 0 }, { opacity: 1 }], how);
@@ -334,7 +345,7 @@ function useCurseLight(
   side: PlateSide,
   marks: readonly PlateMark[],
 ) {
-  const [light, setLight] = useState<{ path: string; card: string } | null>(null);
+  const [light, setLight] = useState<readonly { path: string; card: string }[] | null>(null);
   useGoneAfter(light, CURSE_LIGHT_MS, setLight);
   const curses = marks.flatMap((m) => (m.kind === "curse" ? [m.card!] : []));
   const seen = useRef(curses);
@@ -342,8 +353,11 @@ function useCurseLight(
   useEffect(() => {
     const before = seen.current;
     seen.current = curses;
-    const card = curses.find((id) => !before.includes(id));
-    if (!card || reducedMotion()) return;
+    if (reducedMotion()) return;
+    for (const card of curses) if (!before.includes(card)) shine(card);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new Curse, not a new board
+  }, [now]);
+  function shine(card: string) {
     const onTable = () =>
       document.querySelector(
         // Or the pile of copies it lies in.
@@ -365,10 +379,8 @@ function useCurseLight(
       const [sx, sy] = [(a.x + a.width / 2 - c.x) / k, (a.bottom - edge) / k];
       const [ex, ey] = [(b.x + b.width / 2 - c.x) / k, (b.y + b.height / 2 - edge) / k];
       const at = (...p: number[]) => p.map((v) => v.toFixed(1)).join(" ");
-      setLight({
-        card,
-        path: `M${at(sx, sy)} C ${at(sx, (sy + ey) / 2)}, ${at(ex - 160, ey - 160)}, ${at(ex, ey)}`,
-      });
+      const path = `M${at(sx, sy)} C ${at(sx, (sy + ey) / 2)}, ${at(ex - 160, ey - 160)}, ${at(ex, ey)}`;
+      setLight((lit) => [...(lit ?? []), { card, path }]);
     };
     // Once the card has landed: its place on the table glides in from the stack, or
     // is not drawn until its caster's big card has flown onto it.
@@ -382,8 +394,7 @@ function useCurseLight(
       });
     };
     whenStill();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new Curse, not a new board
-  }, [now]);
+  }
   return light;
 }
 
@@ -451,12 +462,12 @@ export function PlateRows({
         </button>
       )}
       {side === "opponent" && manaLine}
-      {light && (
-        <svg className="gs-curse-light" data-light-of={light.card}>
-          <path d={light.path} className="gs-curse-light-glow" />
-          <path d={light.path} className="gs-curse-light-core" pathLength={1} />
+      {light?.map(({ card, path }) => (
+        <svg key={card} className="gs-curse-light" data-light-of={card}>
+          <path d={path} className="gs-curse-light-glow" />
+          <path d={path} className="gs-curse-light-core" pathLength={1} />
         </svg>
-      )}
+      ))}
       {pointed && note && (
         <PlateNote
           anchor={pointed.el}
@@ -492,6 +503,11 @@ function RingSteps({ tempted }: { tempted: number }) {
 export function usePointing() {
   const [pointed, setPointed] = useState<{ el: HTMLElement; key: string } | null>(null);
   const leave = (el: HTMLElement) => setPointed((was) => (was?.el === el ? null : was));
+  // A browser says nothing when what is under the pointer is taken away.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- after EVERY drawing; it ends at null
+  useEffect(() => {
+    if (pointed && !pointed.el.isConnected) setPointed(null);
+  });
   return {
     pointed,
     on: (key: string) => ({

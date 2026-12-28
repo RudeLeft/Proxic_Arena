@@ -1085,6 +1085,12 @@ export function Board({
     before: ReadonlySet<string>;
   } | null>(null);
   const [, setPayLinger] = useState(0);
+  // The ability's own stack card, once it is there (the front one).
+  const landedPay = (held: NonNullable<typeof heldPayCard.current>) =>
+    (stack ?? []).some(
+      (s) =>
+        s.kind === "ability" && (s.source ?? s.leftFrom) === held.card.id && !held.before.has(s.id),
+    );
   {
     const held = heldPayCard.current;
     if (stackPayCard)
@@ -1092,8 +1098,11 @@ export function Board({
         card: stackPayCard,
         pips: stackPay && stackPay.length > 0 ? stackPay : (held?.pips ?? []),
         until: null,
+        // Its last activation is on the stack: this pays for another.
         before:
-          held?.card.id === stackPayCard.id ? held.before : new Set((stack ?? []).map((s) => s.id)),
+          held?.card.id === stackPayCard.id && !landedPay(held)
+            ? held.before
+            : new Set((stack ?? []).map((s) => s.id)),
       };
     else if (held && stackPay && stackPay.length > 0)
       heldPayCard.current = { ...held, pips: stackPay };
@@ -1106,15 +1115,7 @@ export function Board({
   // A tax's card, where it is drawn now (none: the stack spot, as before).
   const payFoot = stackPayAt ? (positions.get(stackPayAt)?.box ?? null) : null;
   const payCard = stackPayCard ?? payHeld?.card ?? null;
-  // The ability's own stack card, once it is there (the front one).
-  const payLanded =
-    !!payHeld &&
-    (stack ?? []).some(
-      (s) =>
-        s.kind === "ability" &&
-        (s.source ?? s.leftFrom) === payHeld.card.id &&
-        !payHeld.before.has(s.id),
-    );
+  const payLanded = !!payHeld && landedPay(payHeld);
   const payUntil = payHeld?.until ?? null;
   useEffect(() => {
     if (payUntil === null) return undefined;
@@ -1339,6 +1340,8 @@ export function Board({
       restSeen.current.delete(id);
       restLanded.current.delete(id);
     }
+    for (const id of [...rose.current]) if (!here.has(id)) rose.current.delete(id);
+    for (const id of [...arriving.current.keys()]) if (!here.has(id)) arriving.current.delete(id);
   }, [stack]);
   useLayoutEffect(() => {
     const was = wasHidden.current;

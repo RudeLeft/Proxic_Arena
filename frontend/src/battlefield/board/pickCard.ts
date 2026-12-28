@@ -109,11 +109,10 @@ export function pickCard({
   // A card picked to pay a cost, clicked again: taken back.
   const back = payPicks.get(objectId);
   if (back) {
-    setHeldPicks(withoutPick(payPicks, objectId));
     setSelected(null);
     setOffer(null);
     setWhy(null);
-    answer(back.actionId);
+    if (answer(back.actionId)) setHeldPicks(withoutPick(payPicks, objectId));
     return;
   }
   // The owner's choice: a chosen target clicked again: taken back.
@@ -196,10 +195,8 @@ export function pickCard({
   if (result.kind === "answer") {
     // The card picked is marked at once, before the game asks again.
     const pickedId = decision?.options.find((o) => o.actionId === result.actionId)?.objectId;
-    if (decision?.picking && pickedId) {
+    if (answer(result.actionId) && decision?.picking && pickedId)
       setHeldPicks(withPick(payPicks, decision.picking, pickedId, paysMana(decision)));
-    }
-    answer(result.actionId);
     return;
   }
   // A stack card with nothing to do opens its close-up.

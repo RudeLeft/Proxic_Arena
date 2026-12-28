@@ -16,6 +16,9 @@ function board(
     activeSeat,
     stack,
     battlefield,
+    hand: [],
+    graveyard: [],
+    exile: [],
     players: [
       { seat: 1, name: "Alice" },
       { seat: 2, name: "Bob" },
@@ -112,6 +115,37 @@ describe("passWords", () => {
     } as unknown as Snapshot;
     expect(passWords(atBear, 1).note).toBe("Bob's Lightning Bolt at Bear card:7 and you");
     expect(passWords(bolt(2, []), 1).note).toBe("Bob's Lightning Bolt");
+  });
+
+  it("names a target in a graveyard", () => {
+    const reanimate = {
+      ...board("MAIN1", 1, [
+        {
+          name: "Reanimate",
+          kind: "spell",
+          controller: 1,
+          targets: [{ object: "card:8" }],
+        } as never,
+      ]),
+      graveyard: [{ id: "card:8", name: "Griselbrand", faceDown: false, known: true }],
+    } as unknown as Snapshot;
+    expect(passWords(reanimate, 1).note).toBe("Your Reanimate at Griselbrand");
+  });
+
+  it("an extra or a skipped turn: says whose turn is really next", () => {
+    const with_ = (active: number, seat: number, kind: string) => {
+      const b = board("MAIN2", active);
+      return {
+        ...b,
+        players: b.players.map((p) => (p.seat === seat ? { ...p, states: [{ kind, n: 1 }] } : p)),
+      } as Snapshot;
+    };
+    expect(passWords(board("MAIN2", 1), 1).sub).toBe("Their turn next");
+    expect(passWords(with_(1, 1, "extraTurn"), 1).sub).toBe("Your turn next");
+    expect(passWords(with_(1, 2, "skipTurn"), 1).sub).toBe("Your turn next");
+    const end = (b: Snapshot) => passWords({ ...b, phase: "END_OF_TURN" }, 1).sub;
+    expect(end(board("MAIN2", 2))).toBe("Your turn next");
+    expect(end(with_(2, 2, "extraTurn"))).toBe("Their turn next");
   });
 
   it("while they attack, says the blocks come next, with the power coming", () => {

@@ -68,8 +68,6 @@ export interface CardMark {
   theirs?: string;
   /** A sector's Greek letter, drawn in place of a picture. */
   letter?: string;
-  /** An in-place pop in combat; no sigil sets it (they show all the time). */
-  combat?: boolean;
   /**
    * The owner's choice: given, not printed: the plain "+" corner.
    * [by]: the cards the game named as giving it (pointing lights each: its
@@ -395,7 +393,7 @@ export function cardMarks(card: Marked): CardMark[] {
       words: `Paired with ${card.pairedName ?? "another creature"}`,
       meaning: "Each gets the pair's bonus.",
     });
-  if (card.unblockable && !seen.has("kw:can't be blocked"))
+  if (card.unblockable)
     add({
       key: "unblockable",
       sigil: "unblockable",
@@ -449,7 +447,10 @@ export function columnSigils(card: ColumnFacts): CardMark[] {
   const out = cardMarks(card);
   const state = (sigil: SigilId, key: string, words: string, extra: Partial<CardMark> = {}) =>
     out.push({ key, sigil, words, meaning: SIGILS[sigil].meaning, ...extra });
-  if (card.indestructible) state("indestructible", "indestructible", "Indestructible");
+  if (card.indestructible) {
+    state("indestructible", "indestructible", "Indestructible");
+    givenMark(card, "Indestructible", out[out.length - 1]!);
+  }
   const shields = card.shields ?? 0;
   // The owner's choice: two or more shields: one sigil with the
   // count drawn on it, as prevent damage and a sprocket draw theirs.

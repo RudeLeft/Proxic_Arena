@@ -63,6 +63,7 @@ export function fanViews({
         className={a.className}
         breathes={a.breathing && !a.pay && !a.still}
         sight={a.targeted ? (a.theirs ? "theirs" : "mine") : null}
+        gem={a.gem}
         data={a.data}
         handlers={a.handlers}
         face={

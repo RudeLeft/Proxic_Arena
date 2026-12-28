@@ -182,16 +182,18 @@ describe("while choosing: the arrow follows the pointer", () => {
     { x: 910, y: 700, w: W, h: H, scale: 1, rotation: 0, z: 0 },
   ];
   function table(tone: "attack" | "block") {
-    const view = render(
+    const drawn = (from: readonly Box[]) => (
       <Layer>
         <CombatAim
           geometry={geo}
-          from={boxes}
+          from={from}
           targets={new Set(["card:9", "player:2"])}
           tone={tone}
         />
-      </Layer>,
+      </Layer>
     );
+    const view = render(drawn(boxes));
+    const again = () => view.rerender(drawn([...boxes, { ...boxes[1]!, x: 1020 }]));
     const c = view.container;
     const el = (q: string) => c.querySelector<HTMLElement>(q)!;
     vi.spyOn(el(".bf-board"), "getBoundingClientRect").mockReturnValue(rect(0, 0, 1920, 1080));
@@ -201,7 +203,7 @@ describe("while choosing: the arrow follows the pointer", () => {
     vi.spyOn(el('[data-object-id="player:2"]'), "getBoundingClientRect").mockReturnValue(
       rect(1838, 40, 55, 65),
     );
-    return { c, el };
+    return { c, el, again };
   }
   const tipOf = (c: Element) =>
     c
@@ -210,6 +212,16 @@ describe("while choosing: the arrow follows the pointer", () => {
       .match(/-?[\d.]+/g)!
       .slice(0, 2)
       .map(Number);
+
+  it("another attacker chosen: the arrow stays at the pointer", () => {
+    const { c, el, again } = table("attack");
+    fireEvent.pointerMove(el(".bf-board"), { clientX: 1000, clientY: 400 });
+    const tip = tipOf(c);
+    again();
+    expect(el(".bf-combat-aim").dataset.off).toBe("false");
+    expect(Math.abs(tipOf(c)[0]! - tip[0]!)).toBeLessThan(40);
+    expect(Math.abs(tipOf(c)[1]! - tip[1]!)).toBeLessThan(40);
+  });
 
   it("from both chosen attackers, one joined arrow to the pointer; it snaps onto what may be attacked", () => {
     const { c, el } = table("attack");

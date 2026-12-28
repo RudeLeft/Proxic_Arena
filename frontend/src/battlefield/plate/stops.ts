@@ -10,6 +10,7 @@ import type { Snapshot } from "../../match/board";
 import { andList, capital, numberWord, timesWord } from "../../base/words";
 import { FAILED_WORDS, winWords } from "../../match/resultWords";
 import { fitted } from "./actFit";
+import { targetName } from "../windows/windowParts";
 
 type BoardCard = Snapshot["battlefield"][number];
 
@@ -72,15 +73,7 @@ function stackLine(board: Snapshot, mySeat: number): string {
         : "";
   const targets = top.targets ?? [];
   if (!targets.length) return owned(whose, top.name);
-  const at = targets.map((t) =>
-    "player" in t
-      ? t.player === mySeat
-        ? "you"
-        : (board.players.find((p) => p.seat === t.player)?.name ?? "a player")
-      : (board.battlefield.find((c) => c.id === t.object)?.name ??
-        board.stack.find((s) => s.id === t.object)?.name ??
-        "a card"),
-  );
+  const at = targets.map((t) => targetName({ ...board, seat: mySeat }, t, "you"));
   return `${owned(whose, top.name)} at ${andList(at)}`;
 }
 
@@ -119,6 +112,16 @@ function stackWhose(board: Snapshot, mySeat: number): string {
   // A spectator (mySeat -1) reads whose by name.
   const name = mySeat < 0 ? board.players.find((p) => p.seat === top.controller)?.name : undefined;
   return fitted("line", name ? `${name}'s ${what}` : `Their ${what}`, `Their ${what}`);
+}
+
+/** Whether [seat]'s turn is followed by another of its own: an extra turn, or the other's skipped. */
+function againTurn(board: Snapshot, seat: number): boolean {
+  const has = (kind: "extraTurn" | "skipTurn", mine: boolean) =>
+    board.players.some(
+      (p) => (p.seat === seat) === mine && (p.states ?? []).some((s) => s.kind === kind),
+    );
+  if (has("extraTurn", false)) return false;
+  return has("extraTurn", true) || (has("skipTurn", false) && !has("skipTurn", true));
 }
 
 /**
@@ -166,7 +169,9 @@ export function passWords(board: Snapshot, mySeat: number): ActWords {
         : NEXT_STEP[board.phase];
     return next
       ? { word: "Pass", sub: `On to ${next}`, note: `${them} goes on to ${next}` }
-      : { word: "Pass", sub: "Your turn next", note: "Your turn next" };
+      : againTurn(board, board.activeSeat)
+        ? { word: "Pass", sub: "Their turn next", note: "Their turn next" }
+        : { word: "Pass", sub: "Your turn next", note: "Your turn next" };
   }
   const next = (sub: string, note = sub) => ({ word: "Next", sub, note });
   switch (board.phase) {
@@ -190,7 +195,9 @@ export function passWords(board: Snapshot, mySeat: number): ActWords {
     case "MAIN2":
     case "END_OF_TURN":
     case "CLEANUP":
-      return { word: "End Turn", sub: "Their turn next", note: `Over to ${other}` };
+      return againTurn(board, mySeat)
+        ? { word: "End Turn", sub: "Your turn next", note: "Your turn next" }
+        : { word: "End Turn", sub: "Their turn next", note: `Over to ${other}` };
     default:
       return next("To Main 2");
   }

@@ -60,7 +60,9 @@ export function dealingOf(decision: Decision | null | undefined, board: Snapshot
     );
     const givenPlayer = soFar(decision.options.find((o) => o.actionId === DAMAGE_TO_PLAYER)?.label);
     const total = fight.damage - given.reduce((a, b) => a + b, 0) - givenPlayer;
-    const defender = board.players.find((p) => p.seat !== board.seat);
+    // The attacker's opponent, whoever divides (Defensive Formation: the defender does).
+    const attackerSeat = board.battlefield.find((c) => c.id === fight.attacker)?.seat ?? board.seat;
+    const defender = board.players.find((p) => p.seat !== attackerSeat);
     // What is past the blockers goes to what it attacks: a
     // planeswalker or battle, not its player (CR 702.19b). One that tramples over
     // planeswalkers has it among its targets, and the player after it.

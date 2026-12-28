@@ -112,6 +112,10 @@ const fight = (trample: boolean, labels: [string, string] = ["", ""]) =>
   });
 
 describe("damage dealt by clicking (dealing.ts)", () => {
+  it("divided by the player attacked: what is past the blockers is theirs, not the attacker's", () => {
+    const attacker = { ...card("card:9", "Colossal Dreadmaw"), seat: 2 };
+    expect(dealingOf(fight(true), board({ battlefield: [attacker] }))!.player).toBe("player:1");
+  });
   it("starts with everything left; each click gives 1; none past the total", () => {
     const d = dealingOf(fight(false), board())!;
     expect(d.total).toBe(5);

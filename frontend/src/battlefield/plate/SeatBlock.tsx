@@ -285,6 +285,12 @@ function SeatBlockView({
     [onOpen, seat],
   );
   const closeHere = useCallback(() => onOpen(null), [onOpen]);
+  // What was open has gone: closed, so it never comes back by itself.
+  const emptied =
+    (open === "list" && marks.length === 0) || (open === "sheets" && !player.stickerSheets);
+  useEffect(() => {
+    if (emptied) closeHere();
+  }, [emptied, closeHere]);
   const lifeRef = useRef<HTMLButtonElement>(null);
   // A turn begins for this player: the light runs along
   // the plate's top edge and the shield glows.
@@ -431,11 +437,7 @@ function SeatBlockView({
           )}
           {/* The owner's choice: chosen: the gold gem, never a word tag. */}
           {/* Or, while damage is dealt, the damage it takes (orange). */}
-          {chosenGem !== null ? (
-            <PickGem n={chosenGem} />
-          ) : (
-            chosenTarget && <span className="gs-life-target">Target</span>
-          )}
+          {chosenGem !== null && <PickGem n={chosenGem} />}
         </button>
       </div>
       <div className="gs-zones">

@@ -494,9 +494,9 @@ describe("printed combat abilities, all the time", () => {
       null,
     );
     const m = cardMarks(gained.battlefield[0]!);
-    expect(m.map((x) => [x.key, x.words, !!x.combat])).toEqual([
-      ["kw:first strike", "First strike", false],
-      ["kw:deathtouch", "Deathtouch", false],
+    expect(m.map((x) => [x.key, x.words])).toEqual([
+      ["kw:first strike", "First strike"],
+      ["kw:deathtouch", "Deathtouch"],
     ]);
   });
 
