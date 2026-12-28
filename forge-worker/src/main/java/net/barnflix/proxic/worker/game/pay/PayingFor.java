@@ -12,7 +12,7 @@ import forge.game.spellability.SpellAbility;
 import forge.game.staticability.StaticAbility;
 import forge.game.zone.ZoneType;
 
-import net.barnflix.proxic.worker.game.GameHost;
+import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.ask.MatchController;
 import net.barnflix.proxic.worker.game.report.PlainWords;
 import net.barnflix.proxic.worker.game.view.ViewerSnapshot;

@@ -3,7 +3,7 @@ package net.barnflix.proxic.worker.game.pay;
 import com.google.gson.JsonObject;
 import org.junit.jupiter.api.Test;
 
-import net.barnflix.proxic.worker.game.DecisionGate;
+import net.barnflix.proxic.worker.game.run.DecisionGate;
 
 import java.util.LinkedHashMap;
 import java.util.List;

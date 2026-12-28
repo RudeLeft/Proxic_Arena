@@ -11,7 +11,7 @@ import forge.game.card.CardView;
 import forge.game.player.Player;
 import forge.game.player.PlayerView;
 
-import net.barnflix.proxic.worker.game.GameHost;
+import net.barnflix.proxic.worker.game.run.GameHost;
 
 import java.util.ArrayList;
 import java.util.HashMap;

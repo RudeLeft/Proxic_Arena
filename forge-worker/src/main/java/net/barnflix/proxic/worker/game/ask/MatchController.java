@@ -5,10 +5,10 @@ import forge.game.Game;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 
-import net.barnflix.proxic.worker.game.DecisionGate;
-import net.barnflix.proxic.worker.game.GameHost;
-import net.barnflix.proxic.worker.game.PriorityStops;
-import net.barnflix.proxic.worker.game.StackRests;
+import net.barnflix.proxic.worker.game.run.DecisionGate;
+import net.barnflix.proxic.worker.game.run.GameHost;
+import net.barnflix.proxic.worker.game.run.PriorityStops;
+import net.barnflix.proxic.worker.game.run.StackRests;
 import net.barnflix.proxic.worker.game.combat.CombatChoices;
 import net.barnflix.proxic.worker.game.lab.Timing;
 import net.barnflix.proxic.worker.game.pay.CostPicks;

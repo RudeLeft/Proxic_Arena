@@ -8,7 +8,7 @@ import forge.game.card.Card;
 import forge.game.replacement.ReplacementEffect;
 import org.junit.jupiter.api.Test;
 
-import net.barnflix.proxic.worker.game.RealCardsTest;
+import net.barnflix.proxic.worker.game.run.RealCardsTest;
 
 import java.util.ArrayList;
 import java.util.List;

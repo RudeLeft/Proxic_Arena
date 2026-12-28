@@ -37,7 +37,7 @@ SELF_TEST = sys.argv[1:] == ["--self-test"]
 ROOT = sys.argv[1] if len(sys.argv) > 1 and not SELF_TEST else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 WORKER = os.path.join("forge-worker", "src", "main", "java")
 DICE = "net/barnflix/proxic/worker/game/lab/LabDice.java"
-HOST = "net/barnflix/proxic/worker/game/GameHost.java"
+HOST = "net/barnflix/proxic/worker/game/run/GameHost.java"
 
 
 def dice_problems(sources):

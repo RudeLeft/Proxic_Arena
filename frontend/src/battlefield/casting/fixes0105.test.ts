@@ -21,7 +21,7 @@ function worker(name: string): number {
   const source = readFileSync(
     resolve(
       process.cwd(),
-      "../forge-worker/src/main/java/net/barnflix/proxic/worker/game/StackRests.java",
+      "../forge-worker/src/main/java/net/barnflix/proxic/worker/game/run/StackRests.java",
     ),
     "utf8",
   );

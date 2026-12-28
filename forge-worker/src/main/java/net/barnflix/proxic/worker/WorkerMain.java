@@ -258,7 +258,7 @@ public final class WorkerMain {
                 // LAUNCHING and RUNNING made meaningless.
                 try {
                     JsonArray players = request.getAsJsonArray("players");
-                    java.util.List<net.barnflix.proxic.worker.game.GameHost.Seat> seats =
+                    java.util.List<net.barnflix.proxic.worker.game.run.GameHost.Seat> seats =
                             new java.util.ArrayList<>();
                     // Spec 0035 — the seats the stops rule applies to.
                     java.util.Set<Integer> stops = new java.util.HashSet<>();
@@ -319,7 +319,7 @@ public final class WorkerMain {
                         } catch (IllegalArgumentException e) {
                             dealRefused = e.getMessage();
                         }
-                        seats.add(new net.barnflix.proxic.worker.game.GameHost.Seat(
+                        seats.add(new net.barnflix.proxic.worker.game.run.GameHost.Seat(
                                 name, seatNumber, built.deck, deal));
                         // Spec 0035 — present (whatever its value): this seat
                         // follows the one stops rule. Absent: asked every
@@ -346,7 +346,7 @@ public final class WorkerMain {
                         break;
                     }
 
-                    GAME = new net.barnflix.proxic.worker.game.GameHost();
+                    GAME = new net.barnflix.proxic.worker.game.run.GameHost();
                     stops.forEach(GAME.stops()::follow);
                     // Spec 0120 -- a HOLD that came before the game: held from its start.
                     if (HELD) {
@@ -425,7 +425,7 @@ public final class WorkerMain {
                             // Spec 0172 (proposal 3d rule 2) -- a yes/no question's
                             // yes and no told as roles, so the page never reads
                             // them from a label's first word.
-                            String role = net.barnflix.proxic.worker.game.GameHost.roleOf(id);
+                            String role = net.barnflix.proxic.worker.game.run.GameHost.roleOf(id);
                             if (role != null) {
                                 option.addProperty("role", role);
                             }
@@ -668,8 +668,8 @@ public final class WorkerMain {
                     send(error("NO_GAME", "no game has been started"));
                     break;
                 }
-                net.barnflix.proxic.worker.game.DecisionGate.Response answer =
-                        new net.barnflix.proxic.worker.game.DecisionGate.Response(
+                net.barnflix.proxic.worker.game.run.DecisionGate.Response answer =
+                        new net.barnflix.proxic.worker.game.run.DecisionGate.Response(
                                 request.get("decisionId").getAsLong(),
                                 request.get("seat").getAsInt(),
                                 request.get("stateVersion").getAsLong(),
@@ -680,7 +680,7 @@ public final class WorkerMain {
                 net.barnflix.proxic.worker.game.lab.Timing.markAt("rx", read,
                         "decisionId", answer.decisionId(), "seat", answer.seat(),
                         "parse", net.barnflix.proxic.worker.game.lab.Timing.now() - read);
-                net.barnflix.proxic.worker.game.DecisionGate.Reject refused =
+                net.barnflix.proxic.worker.game.run.DecisionGate.Reject refused =
                         GAME.gate().submit(answer);
                 net.barnflix.proxic.worker.game.lab.Timing.mark("gate",
                         "decisionId", answer.decisionId(), "accepted", refused == null);
@@ -704,7 +704,7 @@ public final class WorkerMain {
                     break;
                 }
                 long decisionId = request.get("decisionId").getAsLong();
-                net.barnflix.proxic.worker.game.GameHost.Found found =
+                net.barnflix.proxic.worker.game.run.GameHost.Found found =
                         GAME.search(decisionId, request.get("seat").getAsInt(),
                                 request.has("query") ? request.get("query").getAsString() : "");
                 if (found == null) {
@@ -724,7 +724,7 @@ public final class WorkerMain {
                     option.addProperty("actionId", id);
                     option.addProperty("label", label);
                     // Phase 9 W-12 -- what the card costs and is.
-                    String[] facts = net.barnflix.proxic.worker.game.GameHost.cardFacts(label);
+                    String[] facts = net.barnflix.proxic.worker.game.run.GameHost.cardFacts(label);
                     if (facts != null && facts[0] != null) {
                         option.addProperty("cost", facts[0]);
                     }
@@ -852,7 +852,7 @@ public final class WorkerMain {
      * One per process, because Phase 0A chose one JVM per match and
      * nothing here should quietly make that untrue.
      */
-    private static net.barnflix.proxic.worker.game.GameHost GAME;
+    private static net.barnflix.proxic.worker.game.run.GameHost GAME;
 
     /** Spec 0120 -- the server's last word was HOLD (the game is paused), not GO. */
     private static volatile boolean HELD;

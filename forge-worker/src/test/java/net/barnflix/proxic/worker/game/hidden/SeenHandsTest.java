@@ -5,7 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 
-import net.barnflix.proxic.worker.game.GameHost;
+import net.barnflix.proxic.worker.game.run.GameHost;
 
 import java.util.HashMap;
 import java.util.HashSet;

@@ -13,7 +13,7 @@ import forge.game.spellability.SpellAbility;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import net.barnflix.proxic.worker.game.RealCardsTest;
+import net.barnflix.proxic.worker.game.run.RealCardsTest;
 
 /**
  * Spec 0252 (Decision 117) -- the rules on a player, the fuller "this turn"

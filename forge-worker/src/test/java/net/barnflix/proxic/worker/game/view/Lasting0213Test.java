@@ -13,7 +13,7 @@ import forge.game.phase.PhaseType;
 import forge.game.spellability.SpellAbility;
 import org.junit.jupiter.api.Test;
 
-import net.barnflix.proxic.worker.game.RealCardsTest;
+import net.barnflix.proxic.worker.game.run.RealCardsTest;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;

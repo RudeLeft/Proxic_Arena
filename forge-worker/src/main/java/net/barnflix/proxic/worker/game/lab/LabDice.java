@@ -1,6 +1,6 @@
 package net.barnflix.proxic.worker.game.lab;
 
-import net.barnflix.proxic.worker.game.GameHost;
+import net.barnflix.proxic.worker.game.run.GameHost;
 
 import java.security.SecureRandom;
 import java.util.ArrayDeque;
