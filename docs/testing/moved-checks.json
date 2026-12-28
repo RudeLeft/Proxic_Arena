@@ -1,1 +1,6 @@
-[]
+[
+  {
+    "was": "expect(email.getByLabel(\"Current Password\")).toHaveCount(0)",
+    "now": "admin.spec.ts, the other way round by Decision 181: the email change is off without the current password, a wrong one is refused in words, and the right one goes on"
+  }
+]

@@ -190,7 +190,7 @@ test("an administrator invites someone, who makes their own account; then sends 
     await expect(row).toContainText(`${id}.new@example.com`);
 
     // The player sees it on the Account page and asks to change it there,
-    // with no password asked (owner 2026-10-28). Spec 0154 decision 3: a
+    // with their current password (Decision 181). Spec 0154 decision 3: a
     // link goes to the new address first; with no email account on this
     // stack it cannot, so it is refused in words and nothing changes. (The
     // link itself: server tests, and the real-click run with test mail.)
@@ -200,9 +200,14 @@ test("an administrator invites someone, who makes their own account; then sends 
     await expect(email.getByLabel("Email Address", { exact: true })).toHaveValue(
       `${id}.new@example.com`,
     );
-    await expect(email.getByLabel("Current Password")).toHaveCount(0);
     await email.getByLabel("Email Address", { exact: true }).fill(`${id}.mine@example.com`);
-    await email.getByRole("button", { name: "Change", exact: true }).click();
+    const change = email.getByRole("button", { name: "Change", exact: true });
+    await expect(change).toBeDisabled();
+    await email.getByLabel("Current Password").fill("not the password");
+    await change.click();
+    await expect(email.locator(".pa-notice-bad")).toHaveText("That password is not correct.");
+    await email.getByLabel("Current Password").fill(first);
+    await change.click();
     await expect(email.locator(".pa-notice-bad")).toContainText(/can't send email yet|didn't go/);
     await admin.reload();
     await expect(row).toContainText(`${id}.new@example.com`);
