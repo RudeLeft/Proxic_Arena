@@ -241,11 +241,11 @@ class WordFixes0205Test {
     void putBackSaysWhereTheCardsWent() {
         newGame();
         Card seek = inHand(alice, "Seek New Knowledge");
-        assertEquals("bottom", ActionReports.putBackPlace(changeZoneOf(seek), chainOf(seek)));
+        assertEquals("bottom", WhoChooses.putBackPlace(changeZoneOf(seek), chainOf(seek)));
         Card perish = inHand(alice, "Perish the Thought");
-        assertEquals("shuffled", ActionReports.putBackPlace(changeZoneOf(perish), chainOf(perish)));
+        assertEquals("shuffled", WhoChooses.putBackPlace(changeZoneOf(perish), chainOf(perish)));
         Card brainstorm = inHand(alice, "Brainstorm");
-        assertEquals("top", ActionReports.putBackPlace(changeZoneOf(brainstorm), chainOf(brainstorm)));
+        assertEquals("top", WhoChooses.putBackPlace(changeZoneOf(brainstorm), chainOf(brainstorm)));
 
         assertEquals("Alice put a card from their hand on the bottom of their library.",
                 ReportWords.putBackWords("Alice", "their", "a card", 0, "bottom"));

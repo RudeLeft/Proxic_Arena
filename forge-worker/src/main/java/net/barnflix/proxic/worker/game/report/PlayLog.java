@@ -1521,7 +1521,7 @@ public final class PlayLog {
         }
         boolean chooses = false;
         for (forge.game.spellability.SpellAbility each = top; each != null; each = each.getSubAbility()) {
-            chooses |= ActionReports.choosesFromAnotherHand(each);
+            chooses |= WhoChooses.choosesFromAnotherHand(each);
         }
         int by = seat(top.getActivatingPlayer());
         if (!chooses || by <= 0 || by == ownerSeat) {

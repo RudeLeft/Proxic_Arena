@@ -6,6 +6,7 @@ import forge.game.spellability.SpellAbility;
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.run.QuestionFacts;
 import net.barnflix.proxic.worker.game.report.ActionReports;
+import net.barnflix.proxic.worker.game.report.WhoChooses;
 import net.barnflix.proxic.worker.game.report.ReportWords;
 import net.barnflix.proxic.worker.game.report.Causes;
 import net.barnflix.proxic.worker.game.report.PlainWords;
@@ -173,7 +174,7 @@ final class Reveals {
         // Phase 9 Amendment 13 (item 7) -- the player making the choices for
         // an effect that is reported (ActionReports) is not shown what they
         // are choosing again, nor told afterwards: the other player is.
-        if (ActionReports.choosingNow(player.getGame(), player)) {
+        if (WhoChooses.choosingNow(player.getGame(), player)) {
             return;
         }
         String whose = own ? "your" : (ownerName == null ? "a player's" : ownerName + "'s");

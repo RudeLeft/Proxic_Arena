@@ -23,7 +23,7 @@ class ActionReportsTest {
         // Spec 0124 (owner Q3 "Report window"): Alice's Contract from Below.
         assertTrue(ReportWords.tells(ActionReports.Kind.ANTE, ALICE, ALICE, ALICE, ALICE));
         assertFalse(ReportWords.tells(ActionReports.Kind.ANTE, BOB, ALICE, ALICE, ALICE));
-        assertFalse(ActionReports.toBoth(ActionReports.Kind.ANTE));
+        assertFalse(WhoChooses.toBoth(ActionReports.Kind.ANTE));
     }
 
     @Test
@@ -154,7 +154,7 @@ class ActionReportsTest {
         // F-0079-D (owner Q4 A): Alice's Bolt fizzled -- Alice's window and Bob's.
         assertTrue(ReportWords.tells(ActionReports.Kind.FIZZLE, ALICE, ALICE, ALICE, ALICE));
         assertTrue(ReportWords.tells(ActionReports.Kind.FIZZLE, BOB, ALICE, ALICE, ALICE));
-        assertTrue(ActionReports.toBoth(ActionReports.Kind.FIZZLE));
+        assertTrue(WhoChooses.toBoth(ActionReports.Kind.FIZZLE));
     }
 
     @Test
