@@ -7,6 +7,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
 import net.barnflix.proxic.worker.game.combat.CombatChoices;
+import net.barnflix.proxic.worker.game.pay.MatchCostDecision;
 
 import java.util.List;
 import java.util.Map;

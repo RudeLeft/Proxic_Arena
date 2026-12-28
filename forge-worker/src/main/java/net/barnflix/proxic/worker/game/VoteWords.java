@@ -10,7 +10,7 @@ import java.util.Map;
  * "Your two Ballot Brokers let you vote up to two additional times." Words
  * only; who may vote, and how often, is the game's.
  */
-final class VoteWords {
+public final class VoteWords {
 
     private static final String[] NUMBER = {"", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
         "ten"};
@@ -19,7 +19,7 @@ final class VoteWords {
     }
 
     /** [from] each card that gives an extra vote, by name, and how many of it; [most] how many more times they may vote. */
-    static String extra(Map<String, Integer> from, int most) {
+    public static String extra(Map<String, Integer> from, int most) {
         String times = most == 1 ? "an additional time" : "up to " + number(most) + " additional times";
         if (from.isEmpty()) {
             return "You may vote " + times + ".";

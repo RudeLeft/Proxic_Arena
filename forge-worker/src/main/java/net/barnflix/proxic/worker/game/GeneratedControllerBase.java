@@ -123,7 +123,7 @@ public abstract class GeneratedControllerBase extends PlayerController {
      * class — an unimplemented COST, which fails a match for the
      * same reason and deserves the same announcement.
      */
-    static void notifyStubReached(String what) {
+    public static void notifyStubReached(String what) {
         watcher.accept(what);
     }
 
@@ -160,7 +160,7 @@ public abstract class GeneratedControllerBase extends PlayerController {
      * and the admin's match record, and no further, but it still tells
      * nobody what they could not have seen at the table.
      */
-    static String about(Object... arguments) {
+    public static String about(Object... arguments) {
         java.util.LinkedHashSet<String> cards = new java.util.LinkedHashSet<>();
         for (Object argument : arguments) {
             forge.game.card.Card card = argument instanceof forge.game.card.Card c ? c

@@ -22,6 +22,8 @@ import net.barnflix.proxic.worker.game.hidden.WireIds;
 import net.barnflix.proxic.worker.game.lab.LabDeal;
 import net.barnflix.proxic.worker.game.lab.LabDice;
 import net.barnflix.proxic.worker.game.lab.Timing;
+import net.barnflix.proxic.worker.game.pay.OneMove;
+import net.barnflix.proxic.worker.game.pay.Payments;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -291,7 +293,7 @@ public final class GameHost {
      * reason survives: a bare exception out of the game thread
      * says "IllegalStateException" and nothing about why.
      */
-    void failRunaway(String detail) {
+    public void failRunaway(String detail) {
         if (failure.compareAndSet(null, new IllegalStateException(detail))) {
             failedWhere.compareAndSet(null, whereNow());
         }
@@ -348,7 +350,7 @@ public final class GameHost {
      * that then threw at every subsequent decision is the §6.189
      * spin this project measures rather than invites.
      */
-    void failUnsupported(String method) {
+    public void failUnsupported(String method) {
         failure.compareAndSet(null, new UnsupportedOperationException(
                 "Forge asked for " + method + ", which this adapter does not implement" + whereNow()));
     }
@@ -750,7 +752,7 @@ public final class GameHost {
         return current == null ? actionId : wireIds.answer(seat, actionId, handWires(current, seat));
     }
 
-    Payments payments() {
+    public Payments payments() {
         return payments;
     }
 
@@ -760,13 +762,13 @@ public final class GameHost {
      * not yet on the stack: the page draws it face down to the others) and
      * an ability of a face-down permanent keep their cost to the payer.
      */
-    int paid(int seat, Payments.Payment payment, forge.game.spellability.SpellAbility paidFor, String owing,
+    public int paid(int seat, Payments.Payment payment, forge.game.spellability.SpellAbility paidFor, String owing,
             java.util.List<Payments.Mana> mana) {
         return record(seat, payment, paidFor, owing, mana, 0);
     }
 
     /** Spec 0183 -- step [step] of [payment] taken back; [owing] is what is due again. */
-    void takenBack(int seat, Payments.Payment payment, forge.game.spellability.SpellAbility paidFor, String owing,
+    public void takenBack(int seat, Payments.Payment payment, forge.game.spellability.SpellAbility paidFor, String owing,
             int step) {
         record(seat, payment, paidFor, owing, java.util.List.of(), step);
     }
@@ -870,23 +872,23 @@ public final class GameHost {
      * cantPayYet, accepted only behind spec 0098's switch). Always false in
      * a real game.
      */
-    boolean labCantPayYet(forge.game.card.Card card) {
+    public boolean labCantPayYet(forge.game.card.Card card) {
         return card != null && !labCantPayYet.isEmpty() && labCantPayYet.contains(card.getName());
     }
 
     /** TEST ONLY (spec 0208) -- the deal's cantPayYet names (start sets them; the unit test too). */
-    void labCantPayYet(java.util.Set<String> names) {
+    public void labCantPayYet(java.util.Set<String> names) {
         this.labCantPayYet = java.util.Set.copyOf(names);
     }
 
     /** Spec 0208 -- who was last told "can't do this yet", and the words; for the admin log and tests. */
-    record TakenBack(Player player, forge.game.card.Card source, String said) {
+    public record TakenBack(Player player, forge.game.card.Card source, String said) {
     }
 
     private volatile TakenBack lastTakenBack;
 
     /** Spec 0208 -- the last take-back of this match, or null. */
-    TakenBack lastTakenBack() {
+    public TakenBack lastTakenBack() {
         return lastTakenBack;
     }
 
@@ -907,7 +909,7 @@ public final class GameHost {
      * report window for that player alone, "Proxic can't do this yet:
      * [cost]. Nothing happened, and your {R} is back."
      */
-    void cantPayYet(Player player, forge.game.spellability.SpellAbility ability, forge.game.card.Card source,
+    public void cantPayYet(Player player, forge.game.spellability.SpellAbility ability, forge.game.card.Card source,
             String cost) {
         if (player == null) {
             return;
@@ -2758,7 +2760,7 @@ public final class GameHost {
 
     private volatile CostReveal costReveal;
 
-    void payingByReveal(Iterable<forge.game.card.Card> cards, Player payer,
+    public void payingByReveal(Iterable<forge.game.card.Card> cards, Player payer,
             forge.game.spellability.SpellAbility ability) {
         java.util.Set<Integer> ids = new java.util.HashSet<>();
         cards.forEach(card -> ids.add(card.getId()));
@@ -2792,7 +2794,7 @@ public final class GameHost {
     }
 
     /** Spec 0183 -- card id to "convoke" / "improvise" / "waterbend", for [paidFor] only. */
-    java.util.Map<Integer, String> convoked(Object paidFor) {
+    public java.util.Map<Integer, String> convoked(Object paidFor) {
         return paidFor != null && paidFor == convokedFor ? convoked : java.util.Map.of();
     }
 
@@ -2988,7 +2990,7 @@ public final class GameHost {
      *  the payment question it was set for; null otherwise. */
     private volatile String owing;
 
-    void offerOwing(String symbols) {
+    public void offerOwing(String symbols) {
         owing = symbols;
     }
 
@@ -3012,7 +3014,7 @@ public final class GameHost {
      */
     private volatile forge.game.spellability.SpellAbility subjectAbility = null;
 
-    void offerSubject(forge.game.spellability.SpellAbility sa) {
+    public void offerSubject(forge.game.spellability.SpellAbility sa) {
         offerSubject(sa, null);
     }
 
@@ -3037,7 +3039,7 @@ public final class GameHost {
      * its target): named as [viewer] may know it, so a face-down source
      * stays "Face-down" (P6-I). Null: the asker's own card, its real name.
      */
-    void offerSubject(forge.game.spellability.SpellAbility sa, forge.game.player.PlayerView viewer) {
+    public void offerSubject(forge.game.spellability.SpellAbility sa, forge.game.player.PlayerView viewer) {
         if (sa == null || sa.getHostCard() == null) {
             subject = null;
             subjectAbility = null;
@@ -3133,7 +3135,7 @@ public final class GameHost {
     private volatile String[] costWords = null;
     private volatile forge.game.spellability.SpellAbility costWordsFor = null;
 
-    void costWords(String[] titleAndLine, forge.game.spellability.SpellAbility paidFor) {
+    public void costWords(String[] titleAndLine, forge.game.spellability.SpellAbility paidFor) {
         costWords = titleAndLine;
         costWordsFor = paidFor;
     }
@@ -3146,11 +3148,11 @@ public final class GameHost {
      */
     private java.util.Set<forge.game.card.Card> tappedByCost = java.util.Set.of();
 
-    void tappedByCost(java.util.Set<forge.game.card.Card> cards) {
+    public void tappedByCost(java.util.Set<forge.game.card.Card> cards) {
         tappedByCost = java.util.Set.copyOf(cards);
     }
 
-    java.util.Set<forge.game.card.Card> takeTappedByCost() {
+    public java.util.Set<forge.game.card.Card> takeTappedByCost() {
         java.util.Set<forge.game.card.Card> cards = tappedByCost;
         tappedByCost = java.util.Set.of();
         return cards;
@@ -3267,7 +3269,7 @@ public final class GameHost {
      * battlefield, "casting" for the face-up spell being cast; null for
      * anything a player other than its controller may not see.
      */
-    static String seenSubject(Game g, forge.game.card.Card card, forge.game.zone.ZoneType zone) {
+    public static String seenSubject(Game g, forge.game.card.Card card, forge.game.zone.ZoneType zone) {
         if (card == null || card.isFaceDown()) {
             return null;
         }
@@ -3344,7 +3346,7 @@ public final class GameHost {
         return "stack:" + top.getId();
     }
 
-    void offerSubject(forge.game.card.Card card) {
+    public void offerSubject(forge.game.card.Card card) {
         subjectAbility = null;
         if (card == null) {
             subject = null;
@@ -3405,7 +3407,7 @@ public final class GameHost {
     }
 
     /** Spec 0203 -- dress the subject of [paidFor]'s payment question. Set after offerSubject and offerPurpose. */
-    void dressPayment(forge.game.spellability.SpellAbility paidFor) {
+    public void dressPayment(forge.game.spellability.SpellAbility paidFor) {
         com.google.gson.JsonObject facts = dress;
         if (facts == null || paidFor == null || paidFor != dressedFor) {
             return;
@@ -3459,7 +3461,7 @@ public final class GameHost {
      * says "Pay {R} " + `pay` ("to cycle Forgotten Cave"), and `then`
      * under it. Set after offerSubject.
      */
-    void offerPurpose(String pay, String then) {
+    public void offerPurpose(String pay, String then) {
         com.google.gson.JsonObject about = subject;
         if (about == null || pay == null) {
             return;
@@ -3475,7 +3477,7 @@ public final class GameHost {
      * word ("Sacrifice") and what the ability does, for the window's line.
      * Set after offerSubject.
      */
-    void offerCostChoice(String act, String effect) {
+    public void offerCostChoice(String act, String effect) {
         com.google.gson.JsonObject about = subject;
         if (about == null) {
             return;
@@ -3520,7 +3522,7 @@ public final class GameHost {
      */
     private volatile com.google.gson.JsonObject picking = null;
 
-    void offerPicking(com.google.gson.JsonObject picks) {
+    public void offerPicking(com.google.gson.JsonObject picks) {
         picking = picks;
     }
 

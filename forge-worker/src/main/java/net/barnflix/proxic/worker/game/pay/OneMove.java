@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.pay;
 
 import forge.game.cost.*;
 import forge.game.player.Player;
@@ -26,7 +26,7 @@ import java.util.Map;
  *
  * A cost with one part never comes to {@link #ask}, and is asked as before.
  */
-final class OneMove extends CostDecisionMakerBase {
+public final class OneMove extends CostDecisionMakerBase {
 
     private final MatchCostDecision inner;
 
@@ -37,13 +37,13 @@ final class OneMove extends CostDecisionMakerBase {
     private Map<CostPart, PaymentDecision> settled;
     private boolean exiledCounted;
 
-    OneMove(MatchCostDecision inner, Player player, boolean effect, SpellAbility ability) {
+    public OneMove(MatchCostDecision inner, Player player, boolean effect, SpellAbility ability) {
         super(player, effect, ability, ability.getHostCard());
         this.inner = inner;
     }
 
     /** Ask everything: [ordered] as Forge will pay them, [all] the same parts as Forge keeps them. */
-    boolean ask(List<CostPart> ordered, List<CostPart> all) {
+    public boolean ask(List<CostPart> ordered, List<CostPart> all) {
         boolean mana = false;
         parts = new ArrayList<>();
         for (CostPart part : ordered) {
@@ -85,7 +85,7 @@ final class OneMove extends CostDecisionMakerBase {
     }
 
     /** Check every answer against the game as it is now, and keep the decisions. False: backed out. */
-    boolean settle() {
+    public boolean settle() {
         if (exiledCounted) {
             ability.resetPaidHash();
             exiledCounted = false;
@@ -98,7 +98,7 @@ final class OneMove extends CostDecisionMakerBase {
     }
 
     /** Whether [part] was asked with the rest already (its yes or no was answered there). */
-    boolean asked(CostPart part) {
+    public boolean asked(CostPart part) {
         return settled != null && settled.containsKey(part);
     }
 
@@ -117,7 +117,7 @@ final class OneMove extends CostDecisionMakerBase {
     }
 
     /** The cards chosen for [part], when Forge asks the controller for them instead. */
-    forge.game.card.CardCollectionView cardsFor(CostPart part) {
+    public forge.game.card.CardCollectionView cardsFor(CostPart part) {
         PaymentDecision decision = decide(part);
         return decision == null ? null : decision.cards;
     }

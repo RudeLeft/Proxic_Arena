@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.pay;
 
 /**
  * Phase 9 W-11 (Amendment 14) -- what a number costs, for the dial: X filled
@@ -7,7 +7,7 @@ package net.barnflix.proxic.worker.game;
  * writes them; the generic part is summed, everything else kept in order.
  * Only words for the page: Forge prices and pays the real cost.
  */
-final class NumberCosts {
+public final class NumberCosts {
 
     private static final java.util.regex.Pattern SYMBOL = java.util.regex.Pattern.compile("\\{([^}]+)\\}");
 
@@ -15,12 +15,12 @@ final class NumberCosts {
     }
 
     /** [cost] with every {X} worth [x]. */
-    static String withX(String cost, int x) {
+    public static String withX(String cost, int x) {
         return sum(java.util.List.of(cost), x, true);
     }
 
     /** [base] plus [each] paid [times] times; an {X} in [base] stays an X. */
-    static String plus(String base, String each, int times) {
+    public static String plus(String base, String each, int times) {
         java.util.List<String> parts = new java.util.ArrayList<>();
         parts.add(base == null ? "" : base);
         for (int i = 0; i < times; i++) {
@@ -30,7 +30,7 @@ final class NumberCosts {
     }
 
     /** How much mana [cost] takes, an X as nothing: "{3}{R}{R}" is 5. */
-    static int manaValue(String cost) {
+    public static int manaValue(String cost) {
         int value = 0;
         java.util.regex.Matcher m = SYMBOL.matcher(cost == null ? "" : cost);
         while (m.find()) {
@@ -49,7 +49,7 @@ final class NumberCosts {
      * reminder text dropped: "Fireball deals X damage divided evenly,
      * rounded down, among any number of targets." Null when none does.
      */
-    static String sentence(String text, String pattern) {
+    public static String sentence(String text, String pattern) {
         if (text == null || text.isBlank()) {
             return null;
         }

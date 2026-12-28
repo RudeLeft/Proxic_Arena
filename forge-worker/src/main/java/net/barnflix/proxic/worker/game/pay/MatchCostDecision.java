@@ -1,10 +1,17 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.pay;
 
 import forge.game.card.Card;
 import forge.game.cost.CostPartMana;
 import forge.game.cost.PaymentDecision;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
+
+import net.barnflix.proxic.worker.game.ActionReports;
+import net.barnflix.proxic.worker.game.DecisionGate;
+import net.barnflix.proxic.worker.game.GameHost;
+import net.barnflix.proxic.worker.game.GeneratedControllerBase;
+import net.barnflix.proxic.worker.game.PlainWords;
+import net.barnflix.proxic.worker.game.ViewerSnapshot;
 
 /**
  * What a cost decides — PHASE_06 §6.91, §6.105.
@@ -20,13 +27,13 @@ import forge.game.spellability.SpellAbility;
  * shipped, and the reason §6.105 lists "do not choose first option"
  * alongside "do not choose randomly".
  */
-final class MatchCostDecision extends GeneratedCostDecisionBase {
+public final class MatchCostDecision extends GeneratedCostDecisionBase {
 
     private final GameHost host;
     private final int actedForSeat;
     private final int authorisedSeat;
 
-    MatchCostDecision(
+    public MatchCostDecision(
             Player player,
             boolean effect,
             SpellAbility ability,
@@ -1883,7 +1890,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
      * Spec 0113 (W1-238) -- "a 6-sided die", "2 dice with 6 sides" ([sides] Forge's "6"); spec 0232:
      * digits, and two numbers never side by side ("2 6-sided dice").
      */
-    static String diceWords(int amount, String sides) {
+    public static String diceWords(int amount, String sides) {
         int faces;
         try {
             faces = Integer.parseInt(sides.trim());

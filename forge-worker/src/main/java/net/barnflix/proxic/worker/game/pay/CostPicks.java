@@ -1,7 +1,9 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.pay;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+
+import net.barnflix.proxic.worker.game.ViewerSnapshot;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -51,7 +53,7 @@ public final class CostPicks {
      * may be picked (most above one) and at least one is. One pick needed
      * is answered by its click (Decision 37).
      */
-    static boolean waitsForDone(int most, int chosen, boolean full) {
+    public static boolean waitsForDone(int most, int chosen, boolean full) {
         return most > 1 && chosen > 0 && full;
     }
 
@@ -59,17 +61,17 @@ public final class CostPicks {
      * What the cost does to the cards picked for it: the Ribbon's word,
      * its tone (the page's colour), and whether a picked card leans.
      */
-    record Pay(String word, String tone, boolean lean) {
+    public record Pay(String word, String tone, boolean lean) {
     }
 
-    static final Pay TAP = new Pay("TAP", "tap", true);
+    public static final Pay TAP = new Pay("TAP", "tap", true);
     static final Pay UNTAP = new Pay("UNTAP", "untap", false);
     static final Pay SACRIFICE = new Pay("SACRIFICE", "sacrifice", false);
-    static final Pay EXILE = new Pay("EXILE", "exile", false);
+    public static final Pay EXILE = new Pay("EXILE", "exile", false);
     static final Pay TO_HAND = new Pay("TO HAND", "hand", false);
     static final Pay TO_LIBRARY = new Pay("TO LIBRARY", "library", false);
     static final Pay TO_GRAVEYARD = new Pay("TO GRAVEYARD", "other", false);
-    static final Pay REVEAL = new Pay("REVEAL", "reveal", false);
+    public static final Pay REVEAL = new Pay("REVEAL", "reveal", false);
     static final Pay BEHOLD = new Pay("BEHOLD", "reveal", false);
     static final Pay DISCARD = new Pay("DISCARD", "discard", false);
     static final Pay UNATTACH = new Pay("UNATTACH", "other", false);
@@ -81,10 +83,10 @@ public final class CostPicks {
      * comes at the count (MatchController's pickSeveral). The sign is the
      * plain dot ("other"), a revealed or spliced card the reveal's.
      */
-    static final Pay ENLIST = new Pay("ENLIST", "other", false);
-    static final Pay EXERT = new Pay("EXERT", "other", false);
-    static final Pay SPLICE = new Pay("SPLICE", "reveal", false);
-    static final Pay CRANK = new Pay("CRANK", "other", false);
+    public static final Pay ENLIST = new Pay("ENLIST", "other", false);
+    public static final Pay EXERT = new Pay("EXERT", "other", false);
+    public static final Pay SPLICE = new Pay("SPLICE", "reveal", false);
+    public static final Pay CRANK = new Pay("CRANK", "other", false);
     /**
      * Spec 0183 (Decision 54) -- a permanent tapped for mana while paying:
      * the TAP sign, not leaning (it is tapped already); clicked again, it
@@ -98,7 +100,7 @@ public final class CostPicks {
      * return an Island"). A class not named here pays with the plain
      * "PAY" -- the cost's own word where Forge names another.
      */
-    static Pay of(String costClass) {
+    public static Pay of(String costClass) {
         return switch (costClass == null ? "" : costClass) {
             case "CostTapType", "CostTap" -> TAP;
             case "CostUntapType", "CostUntap" -> UNTAP;
@@ -123,10 +125,10 @@ public final class CostPicks {
      * library their signs; a graveyard has no sign of its own in 0070 (as
      * CostExiledMoveToGrave), so it and anything else get the plain dot.
      */
-    static final Pay PICK = new Pay("PICK", "other", false);
+    public static final Pay PICK = new Pay("PICK", "other", false);
 
     /** The Pay of picks going to [zone] (Forge's ZoneType name), or PICK. */
-    static Pay toZone(String zone) {
+    public static Pay toZone(String zone) {
         return switch (zone == null ? "" : zone) {
             case "Exile" -> EXILE;
             case "Hand" -> TO_HAND;
@@ -154,7 +156,7 @@ public final class CostPicks {
      *               "to"; MatchController passes no other), or null
      * @param layoutValue the "to" layout's value ("top": Brainstorm's), or null
      */
-    static boolean takesBack(int max, boolean allCards, String layout, String layoutValue) {
+    public static boolean takesBack(int max, boolean allCards, String layout, String layoutValue) {
         if (max <= 1 || !allCards) {
             return false;
         }
@@ -162,7 +164,7 @@ public final class CostPicks {
     }
 
     /** "unpick:card:12" for the card picked as "card:12". */
-    static String unpickId(String objectId) {
+    public static String unpickId(String objectId) {
         return UNPICK + objectId;
     }
 
@@ -170,7 +172,7 @@ public final class CostPicks {
      * The answers the gate accepts: the cards that may be picked, then a
      * take-back for each card picked so far.
      */
-    static List<String> answers(Collection<String> optionIds, Collection<String> pickedObjectIds) {
+    public static List<String> answers(Collection<String> optionIds, Collection<String> pickedObjectIds) {
         List<String> out = new ArrayList<>(optionIds);
         for (String objectId : pickedObjectIds) {
             out.add(unpickId(objectId));
@@ -179,7 +181,7 @@ public final class CostPicks {
     }
 
     /** The object a take-back answer gives back ("card:12"), or null for any other answer. */
-    static String unpicked(String choice) {
+    public static String unpicked(String choice) {
         return choice != null && choice.startsWith(UNPICK) ? choice.substring(UNPICK.length()) : null;
     }
 
@@ -195,7 +197,7 @@ public final class CostPicks {
      *
      * @param picked object id to name, in the order picked
      */
-    static JsonObject picking(Pay pay, Map<String, String> picked) {
+    public static JsonObject picking(Pay pay, Map<String, String> picked) {
         JsonObject out = new JsonObject();
         out.addProperty("word", pay.word());
         out.addProperty("tone", pay.tone());
@@ -215,7 +217,7 @@ public final class CostPicks {
     }
 
     /** The same, from Forge's cards, named as [viewer] may know them. */
-    static JsonObject picking(Pay pay, Iterable<forge.game.card.Card> chosen, forge.game.player.PlayerView viewer) {
+    public static JsonObject picking(Pay pay, Iterable<forge.game.card.Card> chosen, forge.game.player.PlayerView viewer) {
         Map<String, String> picked = new java.util.LinkedHashMap<>();
         for (forge.game.card.Card card : chosen) {
             picked.put("card:" + card.getId(), ViewerSnapshot.nameFor(card, viewer));
@@ -228,7 +230,7 @@ public final class CostPicks {
      * at least [least], at most [most] ("1 of 2" in the window). Facts from
      * the loop asking, never read from the words.
      */
-    static JsonObject picking(Pay pay, Iterable<forge.game.card.Card> chosen, forge.game.player.PlayerView viewer,
+    public static JsonObject picking(Pay pay, Iterable<forge.game.card.Card> chosen, forge.game.player.PlayerView viewer,
                               int least, int most) {
         JsonObject out = picking(pay, chosen, viewer);
         counted(out, least, most);
@@ -246,7 +248,7 @@ public final class CostPicks {
      * Spec 0071 -- what is still offered: [options] in Forge's order without
      * [chosen], so a card taken back is offered again where it was.
      */
-    static <T> List<T> left(Iterable<T> options, Collection<T> chosen) {
+    public static <T> List<T> left(Iterable<T> options, Collection<T> chosen) {
         List<T> out = new ArrayList<>();
         for (T one : options) {
             if (!chosen.contains(one)) {
@@ -257,7 +259,7 @@ public final class CostPicks {
     }
 
     /** Which of [chosen] a take-back answer names, or null. */
-    static forge.game.card.Card taken(String choice, Iterable<forge.game.card.Card> chosen) {
+    public static forge.game.card.Card taken(String choice, Iterable<forge.game.card.Card> chosen) {
         String objectId = unpicked(choice);
         if (objectId == null) {
             return null;

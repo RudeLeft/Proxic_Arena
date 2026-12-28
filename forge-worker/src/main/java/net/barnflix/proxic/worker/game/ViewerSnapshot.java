@@ -756,7 +756,7 @@ public final class ViewerSnapshot {
      * for the turn): no player put it there and no board shows it. Not an
      * emblem, a dungeon or The Ring, which are shown.
      */
-    static boolean effectPiece(Card card) {
+    public static boolean effectPiece(Card card) {
         return card.isImmutable() && !card.isEmblem() && !card.getType().isDungeon()
                 && (card.getOwner() == null || card != card.getOwner().getTheRing());
     }
@@ -765,7 +765,7 @@ public final class ViewerSnapshot {
      * How an answer's id ends: "card:N", the card to click (GameHost#objectIdOf),
      * or "effect:N" for a piece no board shows, so the choice is its words alone.
      */
-    static String choiceId(Card card) {
+    public static String choiceId(Card card) {
         return (effectPiece(card) ? "effect:" : "card:") + card.getId();
     }
 

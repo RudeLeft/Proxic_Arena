@@ -2090,7 +2090,7 @@ public final class ActionReports {
      * alone (ReportBook's onlyFor, as an empty look), the card where it is
      * now, its sentence [said]. The other player is told nothing.
      */
-    void cantPayYet(Player reader, Card source, String said) {
+    public void cantPayYet(Player reader, Card source, String said) {
         if (reader == null || said == null) {
             return;
         }
@@ -2116,7 +2116,7 @@ public final class ActionReports {
      * happened, and your [mana] is back." ([mana] empty: no mana was paid,
      * "Nothing happened.").
      */
-    static String cantPayYetWords(String cost, String mana) {
+    public static String cantPayYetWords(String cost, String mana) {
         String what = cost == null || cost.isBlank() ? "pay this cost" : cost.trim();
         if (what.endsWith(".")) {
             what = what.substring(0, what.length() - 1);
@@ -3332,7 +3332,7 @@ public final class ActionReports {
     }
 
     /** Spec 0113 (W1-155) -- a zone in our own words ("hand", "command zone"), never Forge's translated name. */
-    static String zoneWords(ZoneType zone) {
+    public static String zoneWords(ZoneType zone) {
         return switch (zone) {
             case Hand -> "hand";
             case Library -> "library";

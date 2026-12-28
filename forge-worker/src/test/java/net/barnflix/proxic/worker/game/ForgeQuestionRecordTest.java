@@ -2,6 +2,8 @@ package net.barnflix.proxic.worker.game;
 
 import org.junit.jupiter.api.Test;
 
+import net.barnflix.proxic.worker.game.pay.MatchCostDecision;
+
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;

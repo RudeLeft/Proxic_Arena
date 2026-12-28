@@ -7,6 +7,13 @@ import forge.game.spellability.SpellAbility;
 
 import net.barnflix.proxic.worker.game.combat.CombatChoices;
 import net.barnflix.proxic.worker.game.lab.Timing;
+import net.barnflix.proxic.worker.game.pay.CostPicks;
+import net.barnflix.proxic.worker.game.pay.ManaPayment;
+import net.barnflix.proxic.worker.game.pay.MatchCostDecision;
+import net.barnflix.proxic.worker.game.pay.NumberCosts;
+import net.barnflix.proxic.worker.game.pay.OneMove;
+import net.barnflix.proxic.worker.game.pay.PayingFor;
+import net.barnflix.proxic.worker.game.pay.Payments;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -2000,7 +2007,7 @@ public final class MatchController extends GeneratedControllerBase {
      * started and a copy's new targets; no for a trigger, a "may" trigger
      * included since spec 0176.
      */
-    static boolean targetsCancellable(SpellAbility ability) {
+    public static boolean targetsCancellable(SpellAbility ability) {
         // Spec 0176 (Decision 53, rule 603.3d) -- a trigger's targets are chosen
         // as it goes on the stack, a "may" trigger's too: no "no" here. Its one
         // "no" is asked when it resolves (confirmTrigger, rule 603.5).
@@ -2008,7 +2015,7 @@ public final class MatchController extends GeneratedControllerBase {
     }
 
     /** Spec 0175 -- a "may" trigger: Forge's own flag, on the ability or the trigger it is part of. */
-    static boolean optionalTrigger(SpellAbility ability) {
+    public static boolean optionalTrigger(SpellAbility ability) {
         if (ability == null || !ability.isTrigger()) {
             return false;
         }
@@ -2623,7 +2630,7 @@ public final class MatchController extends GeneratedControllerBase {
     }
 
     /** "Leyline of the Void (37) - If a card..." -> "Leyline of the Void - If a card...". */
-    static String withoutCardNumbers(String text) {
+    public static String withoutCardNumbers(String text) {
         return text == null ? "" : text.replaceAll(" \\(\\d+\\)", "");
     }
 

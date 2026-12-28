@@ -1,10 +1,12 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.pay;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import com.google.gson.JsonParser;
 
+import net.barnflix.proxic.worker.game.PlainWords;
+import net.barnflix.proxic.worker.game.VoteWords;
 import net.barnflix.proxic.worker.game.lab.LabDeal;
 
 import java.util.ArrayList;

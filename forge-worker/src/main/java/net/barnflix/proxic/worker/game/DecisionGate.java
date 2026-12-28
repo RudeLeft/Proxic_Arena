@@ -177,7 +177,7 @@ public final class DecisionGate {
      * The index in an answer "kind:3", or -1 for a pass -- the player's, or
      * the gate's own once the game is over.
      */
-    static int index(String choice, String kind) {
+    public static int index(String choice, String kind) {
         return choice == null || PASS.equals(choice) ? -1 : Integer.parseInt(choice.substring(kind.length() + 1));
     }
 

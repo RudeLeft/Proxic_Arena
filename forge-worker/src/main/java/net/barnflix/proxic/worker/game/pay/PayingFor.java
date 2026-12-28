@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.pay;
 
 import com.google.gson.JsonObject;
 import forge.game.Game;
@@ -11,6 +11,11 @@ import forge.game.player.PlayerView;
 import forge.game.spellability.SpellAbility;
 import forge.game.staticability.StaticAbility;
 import forge.game.zone.ZoneType;
+
+import net.barnflix.proxic.worker.game.GameHost;
+import net.barnflix.proxic.worker.game.MatchController;
+import net.barnflix.proxic.worker.game.PlainWords;
+import net.barnflix.proxic.worker.game.ViewerSnapshot;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,17 +40,17 @@ import java.util.List;
  *
  * No Forge patch: everything here only reads Forge's objects.
  */
-final class PayingFor {
+public final class PayingFor {
 
     private PayingFor() {
     }
 
     /** An attack or block tax: the window's subject and the line under its title. */
-    record Tax(JsonObject about, String line) {
+    public record Tax(JsonObject about, String line) {
     }
 
     /** An "unless": the line under the title, and the facts added to the subject. */
-    record Unless(String line, JsonObject facts) {
+    public record Unless(String line, JsonObject facts) {
     }
 
     /**
@@ -57,7 +62,7 @@ final class PayingFor {
      * not taxes: Forge counts them only for the attackers that chose them,
      * and none is passed here.
      */
-    static List<Card> taxSources(Card creature, boolean blocks) {
+    public static List<Card> taxSources(Card creature, boolean blocks) {
         List<Card> out = new ArrayList<>();
         Game game = creature == null ? null : creature.getGame();
         if (game == null) {
@@ -100,7 +105,7 @@ final class PayingFor {
      * doesn't attack.", pointing at the creature, the first source's picture
      * in its corner, every source on the battlefield lit.
      */
-    static Tax tax(Card creature, List<Card> sources, boolean blocks, PlayerView viewer) {
+    public static Tax tax(Card creature, List<Card> sources, boolean blocks, PlayerView viewer) {
         String verb = blocks ? "block" : "attack";
         String name = ViewerSnapshot.nameFor(creature, viewer);
         List<String> names = new ArrayList<>();
@@ -138,7 +143,7 @@ final class PayingFor {
      * title's "for Giant Growth"), and what passing does ("Giant Growth is
      * countered."). `cancel` "decline": the Esc button is "Don't pay".
      */
-    static Unless unless(SpellAbility sa, Cost cost, PlayerView viewer) {
+    public static Unless unless(SpellAbility sa, Cost cost, PlayerView viewer) {
         Card host = sa.getHostCard();
         String hostName = host == null ? "It" : ViewerSnapshot.nameFor(host, viewer);
         String param = sa.getParamOrDefault("UnlessCost", "").trim();

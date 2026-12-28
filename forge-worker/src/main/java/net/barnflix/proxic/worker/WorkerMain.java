@@ -414,7 +414,7 @@ public final class WorkerMain {
                         for (String id : pending.options()) {
                             // Spec 0070 -- a take-back is an answer, not an option:
                             // it travels in `picking`.
-                            if (net.barnflix.proxic.worker.game.CostPicks.isUnpick(id)) {
+                            if (net.barnflix.proxic.worker.game.pay.CostPicks.isUnpick(id)) {
                                 continue;
                             }
                             JsonObject option = new JsonObject();
@@ -980,7 +980,7 @@ public final class WorkerMain {
                 .forEach(stubs::addProperty);
         frame.add("stubsReached", stubs);
         JsonObject costs = new JsonObject();
-        net.barnflix.proxic.worker.game.GeneratedCostDecisionBase.REACHED_COSTS
+        net.barnflix.proxic.worker.game.pay.GeneratedCostDecisionBase.REACHED_COSTS
                 .forEach(costs::addProperty);
         frame.add("costsReached", costs);
         JsonObject asked = new JsonObject();

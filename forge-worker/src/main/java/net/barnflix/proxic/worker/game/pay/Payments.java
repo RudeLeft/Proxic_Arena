@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.pay;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -37,17 +37,17 @@ import java.util.Map;
  * trigger or a spell already on the stack is public: everyone is told all
  * of it.
  */
-final class Payments {
+public final class Payments {
 
     /** How many records are kept: enough for a long payment, a few at once. */
     static final int KEPT = 24;
 
     /** One mana: its colour, the cost's symbol it paid ("1" generic; null if unknown), and its source. */
-    record Mana(String colour, String shard, String from) {
+    public record Mana(String colour, String shard, String from) {
     }
 
     /** One payment: its number and the cost being paid when it began ("{2}{B}{B}"). */
-    record Payment(int id, String cost) {
+    public record Payment(int id, String cost) {
     }
 
     private record Paid(int n, int seat, int payment, String forId, String kind, boolean hidden, String cost,
@@ -69,7 +69,7 @@ final class Payments {
      * The payment [paidFor] is starting: a new one -- or, for its mana after
      * convoke ([convoke] false), the one convoke began.
      */
-    synchronized Payment open(Object paidFor, String cost, boolean convoke) {
+    public synchronized Payment open(Object paidFor, String cost, boolean convoke) {
         if (convoked != null && convokedFor == paidFor) {
             Payment same = convoked;
             if (!convoke) {
@@ -93,7 +93,7 @@ final class Payments {
      * One step of [payment] paid [mana]; [owing] is what is still due after it.
      * Its number (0 when nothing was paid, so nothing is recorded).
      */
-    synchronized int paid(int seat, Payment payment, String forId, String kind, boolean hidden, String owing,
+    public synchronized int paid(int seat, Payment payment, String forId, String kind, boolean hidden, String owing,
             List<Mana> mana) {
         if (mana == null || mana.isEmpty()) {
             return 0;
@@ -109,13 +109,13 @@ final class Payments {
      * step's number, so a page drops that step's symbols; [owing] is what is
      * due again after it.
      */
-    synchronized void takenBack(int seat, Payment payment, String forId, String kind, boolean hidden,
+    public synchronized void takenBack(int seat, Payment payment, String forId, String kind, boolean hidden,
             String owing, int step) {
         add(new Paid(++seen, seat, payment.id(), forId, kind, hidden, payment.cost(), owing, List.of(), step));
     }
 
     /** Spec 0245 -- the number of the latest record. */
-    synchronized int latest() {
+    public synchronized int latest() {
         return seen;
     }
 
@@ -127,7 +127,7 @@ final class Payments {
     }
 
     /** What [viewer] (a seat; null for spectators) may be told, oldest first. */
-    synchronized JsonArray forViewer(Integer viewer) {
+    public synchronized JsonArray forViewer(Integer viewer) {
         JsonArray out = new JsonArray();
         for (Paid p : kept) {
             boolean all = !p.hidden() || (viewer != null && viewer == p.seat());
@@ -167,7 +167,7 @@ final class Payments {
     }
 
     /** A mana's colour as players read it: one of W U B R G, otherwise colourless C. */
-    static String colour(int mask) {
+    public static String colour(int mask) {
         return switch (mask) {
             case 1 -> "W";
             case 2 -> "U";

@@ -335,12 +335,12 @@ public final class PlainWords {
     }
 
     /** First letter up. */
-    static String capital(String text) {
+    public static String capital(String text) {
         return text == null || text.isEmpty() ? "" : Character.toUpperCase(text.charAt(0)) + text.substring(1);
     }
 
     /** First letter down, unless the sentence begins with a name ("Boseiju deals..."). */
-    static String lower(String text) {
+    public static String lower(String text) {
         if (text == null || text.isEmpty()) {
             return "";
         }
@@ -401,7 +401,7 @@ public final class PlainWords {
      * The worker owns these questions, so reading them is not the page
      * parsing a prompt (PROTO-006).
      */
-    static String costAct(String question) {
+    public static String costAct(String question) {
         String q = question == null ? "" : question.trim();
         Matcher pay = Pattern.compile("^Pay (\\d+|X) (life|energy)\\b").matcher(q);
         if (pay.find()) {
@@ -432,7 +432,7 @@ public final class PlainWords {
      * A keyword's bracketed reminder ("({R}, Discard this card: Draw a
      * card.)") gives what follows its colon.
      */
-    static String effectWords(String description, String cardName) {
+    public static String effectWords(String description, String cardName) {
         if (description == null) {
             return "";
         }
@@ -456,7 +456,7 @@ public final class PlainWords {
      * "Pay 1 life, Sacrifice another creature" is "pay 1 life, sacrifice
      * another creature". Only the word that begins a part is lowered.
      */
-    static String costInSentence(String cost) {
+    public static String costInSentence(String cost) {
         Matcher part = COST_PART.matcher(cost == null ? "" : cost.trim());
         StringBuilder out = new StringBuilder();
         while (part.find()) {
@@ -730,7 +730,7 @@ public final class PlainWords {
      */
     private static final String ARTICLE = "(?<![-\\w])([Aa]) (?=[aeiouAEIOU][a-z])(?!one\\b|[Uu]ni|use|[Ee]u|ur)";
 
-    static String articles(String text) {
+    public static String articles(String text) {
         return text == null ? null : text.replaceAll(ARTICLE, "$1n ");
     }
 
@@ -919,7 +919,7 @@ public final class PlainWords {
      * Prodigal Sorcerer's ability", its words the line under it. Index 1 is
      * null when there is no line.
      */
-    static String[] payFor(String way, String card, String effect) {
+    public static String[] payFor(String way, String card, String effect) {
         String does = effect == null ? "" : effect.trim();
         if ("cycling".equals(way)) {
             String then = "Then " + card + " goes to your graveyard";

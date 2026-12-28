@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.pay;
 
 import forge.card.ColorSet;
 import forge.card.MagicColor;
@@ -11,6 +11,11 @@ import forge.game.player.PlaySpellAbility;
 import forge.game.spellability.AbilityManaPart;
 import forge.game.spellability.SpellAbility;
 import forge.game.zone.ZoneType;
+
+import net.barnflix.proxic.worker.game.DecisionGate;
+import net.barnflix.proxic.worker.game.GameHost;
+import net.barnflix.proxic.worker.game.PlainWords;
+import net.barnflix.proxic.worker.game.ViewerSnapshot;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -42,7 +47,7 @@ import java.util.List;
  * ability (chooseAbility) -- it does not port InputPayMana's guess
  * between a card's abilities ("express mana").
  */
-final class ManaPayment {
+public final class ManaPayment {
 
     /**
      * §6.189 — the loop guard, and it is not decoration.
@@ -66,7 +71,7 @@ final class ManaPayment {
     /** Spec 0243 -- what this same cost taps ({T}, or a creature picked to tap): no mana from tapping it. */
     private java.util.Set<Card> tappedByCost = java.util.Set.of();
 
-    ManaPayment(
+    public ManaPayment(
             GameHost host,
             PlayerController controller,
             Player player,
@@ -86,7 +91,7 @@ final class ManaPayment {
      * answer — a player who starts casting something and changes
      * their mind has not done anything wrong. Forge unwinds it.
      */
-    boolean pay(ManaCostBeingPaid toPay, SpellAbility paidFor) throws InterruptedException {
+    public boolean pay(ManaCostBeingPaid toPay, SpellAbility paidFor) throws InterruptedException {
         return pay(toPay, paidFor, false);
     }
 
@@ -100,7 +105,7 @@ final class ManaPayment {
     private static final byte[] POOL_KINDS = ManaAtom.MANATYPES;
     private static final String POOL_LETTERS = "WUBRGC";
 
-    boolean pay(ManaCostBeingPaid toPay, SpellAbility paidFor, boolean effect) throws InterruptedException {
+    public boolean pay(ManaCostBeingPaid toPay, SpellAbility paidFor, boolean effect) throws InterruptedException {
         return pay(toPay, paidFor, effect, null);
     }
 
@@ -111,7 +116,7 @@ final class ManaPayment {
      * a payment no spell was cast for read as bare "tap something for
      * mana" (found proving Phase 8's payCostToPreventEffect).
      */
-    boolean pay(ManaCostBeingPaid toPay, SpellAbility paidFor, boolean effect, String prompt)
+    public boolean pay(ManaCostBeingPaid toPay, SpellAbility paidFor, boolean effect, String prompt)
             throws InterruptedException {
         String lastRemaining = toPay.toString();
         int stalled = 0;
@@ -271,7 +276,7 @@ final class ManaPayment {
     }
 
     /** K'rrik, Son of Yawgmoth: 2 life for a {B} in a cost (Forge's keyword for it). */
-    static boolean lifeForBlack(Player player) {
+    public static boolean lifeForBlack(Player player) {
         return player.hasKeyword("PayLifeInsteadOf:B");
     }
 

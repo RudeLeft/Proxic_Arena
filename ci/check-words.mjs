@@ -217,7 +217,7 @@ export const ALLOW = [
     ],
     // Spec 0224 -- the worker's own files, read since the second analysis.
     [
-        "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ManaPayment.java",
+        "forge-worker/src/main/java/net/barnflix/proxic/worker/game/pay/ManaPayment.java",
         "middle dot",
         /^·$/,
         'the worker\'s "Name · words" option label (spec 0113 W1-027, PLAYER_WORDS.md): the card and its option, two facts on one button, which the page splits (questionWords optionWords)',
@@ -248,7 +248,7 @@ export const ALLOW = [
     ],
     // Spec 0243 -- the owner's picture (Decision 106 S3 C, Canvas 44 v2): the click itself pays.
     [
-        "forge-worker/src/main/java/net/barnflix/proxic/worker/game/CostWords.java",
+        "forge-worker/src/main/java/net/barnflix/proxic/worker/game/pay/CostWords.java",
         "click",
         /^Click (?:the$|a permanent for each counter\.$)/,
         "a cost's one question, where the click pays it all",

@@ -1,4 +1,6 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.pay;
+
+import net.barnflix.proxic.worker.game.PlainWords;
 
 import java.util.ArrayList;
 import java.util.List;
