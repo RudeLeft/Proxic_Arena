@@ -41,30 +41,22 @@ import {
   useRef,
   useState,
 } from "react";
-import { COLOUR, tint } from "../look/colours";
+import { COLOUR } from "../look/colours";
 import { cardNoteAttrs } from "../sigils/ControlNote";
-import { EASE, O, SHADOW, T } from "../look/lookValues";
+import { T } from "../look/lookValues";
 import { FanCardView, FanMoreView } from "./FanCards";
 import { fanBoxes, type FanCard, fanMore, fanReach, peekBox } from "./pileFan";
 import { type CompanionSides, handKeep, withCompanions } from "./companion";
 import { NextLabel } from "./NextLabel";
 import { costChange } from "../card/ManaCost";
 import type { PayPip } from "../casting/manaBalls";
-import { signed } from "../../base/words";
-import {
-  abilityPayBox,
-  ASIDE_MS,
-  castCoverBox,
-  castingStackBox,
-  chooseUnderStack,
-  covers,
-} from "../casting/stepAside";
+import { abilityPayBox, chooseUnderStack } from "../casting/stepAside";
 import { type Named, nextSaid, type Speaker } from "./stackRead";
 import { closeUpOf, SharpCard } from "../../cards/closeUp";
 import { AbilityPaying } from "../casting/AbilityPaying";
 import { PAY_LINGER_MS, PAY_RISE_FRESH_MS } from "../casting/leaving";
 import { inCombat } from "./membership";
-import { HAND_ORIGIN, OPPONENT_HAND_ORIGIN, type Side, TAB_W, tabAt, TAPPED_ORIGIN } from "./sizes";
+import { HAND_ORIGIN, OPPONENT_HAND_ORIGIN, type Side, TAPPED_ORIGIN } from "./sizes";
 import { geometry } from "./geometry";
 import { layout } from "./layout";
 import type { Box, Geometry, Layout, Viewport } from "./layoutTypes";
@@ -75,13 +67,8 @@ import {
   BANISH_MS,
   boxAt,
   boxOfPlaced,
-  COIN_MS,
   drawnNow,
-  type Fate,
-  fateFrames,
   fateMs,
-  FLIP_MS,
-  flipFrames,
   glideFrames,
   handReadBox,
   handRiseBox,
@@ -93,7 +80,6 @@ import {
   MERGE_MS,
   MERGE_PULL_MS,
   MERGE_RING_MS,
-  mergeFrames,
   MOVE_MS,
   PACE,
   paced,
@@ -101,21 +87,16 @@ import {
   placedNow,
   plateRects,
   type Point,
-  PULL_ARC,
-  PULL_LEAN,
   PULL_MS,
   RETURN_MS,
-  returnFrames,
   RIFFLE_BEAT_MS,
   RIFFLE_CARDS,
   RIFFLE_MS,
   riffleFrames,
   SETTLE_EASING,
   SETTLE_MS,
-  SPENT_BEAT_MS,
   SWEEP_MS,
   TETHER_MS,
-  WIPE_AT,
 } from "../motion/motion";
 import { FireArrow, TargetBeam } from "../casting/Arrows";
 import { fireArrow } from "../casting/fireArrow";
@@ -138,7 +119,7 @@ import {
   TIP_GAP,
   topOf,
 } from "../motion/arcs";
-import { effectSizes, NUMBER_MS, playerPoint } from "../motion/effects";
+import { effectSizes, playerPoint } from "../motion/effects";
 import {
   drawnWhole,
   stackMarkAt,
@@ -150,118 +131,36 @@ import {
 } from "../motion/stackPlaces";
 import { ensureLayerStyles, INSIDE, LAYER, LEVEL } from "../look/layers";
 import { AimLayerContext } from "../casting/AimPointer";
+import { type FightPlan, type Stand } from "../motion/fights";
+import { endLifeSteps } from "../motion/lifeTicks";
+import { type BadgeChange, PEEL_MS, TOKEN_MS, WAVE_NUMBER_AT, waves } from "./piles";
 import {
-  FIGHT_DIM,
-  FIGHT_FOCUS_MS,
-  fighterFrames,
-  type FightPlan,
-  FIGHTS_FADE_MS,
-  HURT_EDGE_MS,
-  planFights,
-  SLASH_GAP_MS,
-  SLASH_MS,
-  SLASH_NUMBER_MS,
-  type Stand,
-} from "../motion/fights";
-import {
-  changeSteps,
-  endLifeSteps,
-  lifeSteps,
-  lifeStillPlaying,
-  planChanges,
-  startLifeSteps,
-} from "../motion/lifeTicks";
-import {
-  type BadgeChange,
-  boxOn,
-  PEEL_MS,
-  peelOffset,
-  SPARK_LEAD_MS,
-  SPARK_MS,
-  sparkFrames,
-  sparks as sparksFor,
-  TOKEN_AFTER_MS,
-  TOKEN_BEAT_ABILITY_MS,
-  TOKEN_BEAT_MS,
-  TOKEN_MS,
-  tokenFrames,
-  tokenStart,
-  turnUp,
-  WAVE_NUMBER_AT,
-  WAVE_SPARK,
-  waves,
-  waveSpread,
-} from "./piles";
-import {
-  besideTile,
   CANVAS_H,
-  COUNTER_MS,
-  counterFrames,
-  DISCARD_BEAT_MS,
-  DISCARD_MS,
-  discardFrames,
   MILL_BEAT_MS,
-  MILL_MS,
-  MILL_SCALE,
-  MILL_SHOWN,
-  millFrames,
-  millOut,
   type Pose,
   poseOf,
-  SHOW_BEAT_MS,
-  SHOW_HOLD_MS,
-  SHOW_MS,
-  SHOW_RISE_MS,
-  SHOW_SCALE,
   showAt,
   showFrames,
-  type ShowTo,
-  SWEPT_MS,
-  sweptAt,
-  sweptFrames,
   type TileChange,
 } from "../motion/graves";
-import type { TileMove, TileZone } from "./boardData";
+import type { TileMove } from "./boardData";
 import {
-  DEAL_MS,
-  DEAL_NUMBER_AT,
-  dealAt,
-  DRAW_BEAT_MS,
-  PUT_BACK_MS,
-  RIFFLE_AT as OPENING_RIFFLE_AT,
-  sweepAt,
-  sweptAt as sweptInAt,
-} from "../windows/opening";
-import {
-  domeMarks,
   greyNumber,
   numberPoint,
-  regenShieldMarks,
-  shieldBreakMarks,
-  silverShieldMarks,
   WARD_FLARE_MS,
   wardFlareFrames,
-  wardMarks,
   wardRingMarks,
 } from "../motion/survive";
-import { GHOST_AT as UMBRA_GHOST_AT, umbraGhostBox, umbraMarks, umbraTimes } from "../motion/umbra";
 import { PickGem } from "../casting/PickGem";
 import { actHandlers } from "./cardClicks";
-import { BADGE_FLOOR, type GoneMark, MARK_H } from "../card/CardBadges";
+import { type GoneMark } from "../card/CardBadges";
 import { type CardMark, cardMarks, HEX_MARK } from "../sigils/marks";
 import {
   COMBAT_POP_MS,
   combatPopFrames,
-  FREED_WAIT_MS,
-  freedGlowFrames,
-  HELD_ARC,
   HELD_IN_MS,
-  heldFlyFrames,
   heldInFrames,
   MARK_BEAT_MS,
-  TILE_GLOW_LEAD_MS,
-  TILE_GLOW_MS,
-  tileGlowFrames,
   WHY_PULSE_MS,
   whyPulseFrames,
 } from "../motion/markMotion";
@@ -278,51 +177,22 @@ import {
 import { TargetPointer } from "../casting/TargetPointer";
 import { modeLines, XMedallion, xmedRight } from "../card/SpellMarks";
 import { useGoneAfter } from "../motion/goneAfter";
+import { ALIVE_BACK_MS, aliveTimes } from "../motion/alive";
 import {
-  ALIVE_BACK_MS,
-  ALIVE_PULSE_MS,
-  aliveTimes,
-  breathFrames,
-  moteMarks,
-  numberInFrames,
-  ptFloat,
-  ringMark,
-} from "../motion/alive";
-import {
-  COPY_FLIP_AT,
-  COPY_GHOST_MS,
-  COPY_MARK_AT,
-  copyEndFrames,
-  copyGhostFrames,
-  FIZZLE_GREY_AT,
   FIZZLE_HOLD_MS,
-  FIZZLE_MS,
-  fizzleFrames,
   glowFrames,
-  heldBreakFrames,
   heldCard,
-  heldId,
   type HeldMemory,
-  holdThenFlip,
   MARK_GROW_MS,
   markFrames,
   nextHeld,
   NO_HELD,
   ORIGINAL_GLOW_MS,
-  PEEL_BEAT_MS,
-  PEEL_IN_MS,
-  PEEL_MARK_AT,
-  peelInFrames,
   waitingBoxes,
 } from "./copies";
-import { shakeFrames } from "../card/SizeFigure";
 import {
-  countSpan,
   endSizeSteps,
   type PlayedSize,
-  SHAKE_MS,
-  SHRINK_BEAT_MS,
-  sizeOf,
   sizesLength,
   sizesStillPlaying,
   startSizeSteps,
@@ -345,7 +215,6 @@ import {
   gliding,
   SLOT_CARD,
   tickBadge,
-  tickMany,
   tickTile,
 } from "../motion/drawn";
 import {
@@ -355,17 +224,12 @@ import {
   ATTACK_SHOWN_MS,
   BLOCK_BEAT_MS,
   BLOCK_MS,
-  coinFrames,
   type Effect,
   type FightMark,
   type Fizzle,
   type Fusion,
   type Ghost,
   ghostKey,
-  hitMarks,
-  LIFE_CRACK_MS,
-  LIFE_GLOW_MS,
-  LIFE_MARK_MS,
   type Line,
   MERGE_SPARKS,
   type ReturnMark,
@@ -373,33 +237,24 @@ import {
   type Strike,
   type Tab,
 } from "../motion/ghosts";
-import { POISON_R, poisonMark, poisonPoint } from "../motion/poison";
 import {
-  CASCADE_FROM,
-  FIZZLE_WARD_MS,
   LANDED_FADE_MS,
   LINE_OUT_MS,
   NOT_PAUSED,
-  PHASE_IN_MS,
   PULSE_MS,
   RESOLVE_MS,
   REST_AGAIN_MS,
   REST_RING,
   REST_RING_X,
   REST_RING_Y,
-  RISE_MS,
   SAME_BOARD_MS,
-  SHOW_LIFT_AT,
-  SHUFFLE_AFTER_MS,
   SPELL_HIT_MS,
-  SPELL_WAIT_MS,
   SPLIT_LIFT_MS,
-  STACK_IN_MS,
   TETHERS_GONE_MS,
   WASH_MS,
 } from "../motion/boardTimes";
 import { PeekCard, tabBox } from "./tabs";
-import { refKey, stackBeam, studAtOf } from "../casting/stackBeam";
+import { refKey } from "../casting/stackBeam";
 import {
   type Drawing,
   type Item,
@@ -425,6 +280,25 @@ import {
   StrikeView,
 } from "../motion/marksDrawn";
 import "./battlefield.css";
+import { playDamage } from "../motion/playDamage";
+import { playStack } from "../motion/playStack";
+import { playLife } from "../motion/playLife";
+import { playFightsOf } from "../motion/playFights";
+import { playSurvive } from "../motion/playSurvive";
+import { readHands } from "../motion/playHands";
+import { playDiscards, playIntoPiles, playOutOfPiles } from "../motion/playPiles";
+import { readTokensMade } from "../motion/tokensMade";
+import { playLandings } from "../motion/playLandings";
+import { playNewTabs, playLeavingTabs } from "../motion/playTabs";
+import { playMoves } from "../motion/playMoves";
+import { playLeaving } from "../motion/playLeaving";
+import { playDeaths, playHeldFlights } from "../motion/playDeaths";
+import { playResolved } from "../motion/playResolved";
+import { playOpening } from "../motion/playOpening";
+import { playTicks } from "../motion/playTicks";
+import { playAlive } from "../motion/playAlive";
+import { playShuffles } from "../motion/playShuffles";
+import { type TableUpdate } from "../motion/tableUpdate";
 
 // Spec 0170 -- the layer list as CSS custom properties, once per document.
 ensureLayerStyles();
@@ -1870,759 +1744,64 @@ export function Board({
   // (a spell) cracks what it hit (spec 0083) and the amount rises there.
   useLayoutEffect(() => {
     if (!result || !damage || damage.key === wave.current?.key) return;
-    wave.current = { key: damage.key };
-    // Spec 0239 (G11) -- the first board drawn (a refresh, a spectator joining)
-    // carries moments already seen: noted as played, never played again. So the
-    // life changes, sizes, survivors and refused block below.
-    if (!previous.current) return;
-    const g = result.geometry;
-    const where = anchors(g);
-    const still = reducedMotion();
-    const before = previous.current;
-    // Where an object stood: as drawn before this update (so the dead too),
-    // else as drawn now.
-    const standOf = (id: string): Stand | null => {
-      const was = before?.at.get(id);
-      const item = before?.itemOf.get(id) ?? positions.get(id)?.item;
-      const box = was?.box ?? positions.get(id)?.box;
-      const card = before?.cards.get(id) ?? byId.get(id);
-      if (!box || !item || !card) return null;
-      return { box, item };
-    };
-    const lifeOf = (seat: number) => playerPoint(seat, viewerSeat, where);
-    const plan =
-      still || !(damage.combat || damage.fight)
-        ? null
-        : planFights({
-            wave: damage,
-            at: standOf,
-            life: lifeOf,
-            lifeR: LIFE_R * g.height,
-            // Spec 0077: an infect hit lands on the Poison row.
-            poison: (seat) => poisonPoint(ref.current, seat, lifeOf(seat)),
-            poisonR: (POISON_R * g.height) / 900,
-            viewerSeat,
-          });
-    // Spec 0084: a fight or bite spell's fight starts once the spell's
-    // spark has reached the fighters (it resolved on this board).
-    const hold = damage.fight ? Math.max(holdLeft(), RESOLVE_MS) : holdLeft();
-    if (plan && ref.current && typeof ref.current.animate === "function") {
-      // Spec 0080 (Q4b F1): the blow bounces off an indestructible card's
-      // dome -- it is knocked, but never flashes red as if it were hurt.
-      for (const [id, how] of survive?.survived ?? [])
-        if (how === "indestructible")
-          for (const fight of plan.fights) {
-            const poses = fight.moves.get(standOf(id)?.item ?? id);
-            if (poses) for (const pose of poses) pose.red = 0;
-          }
-      playFights(plan, hold, standOf, lifeOf, g, !damage.fight);
-      if (damage.combat) popCombatSquares(plan, hold, standOf);
-      return;
-    }
-    // No fights to play after all: nothing is held.
-    if (pins.current?.key === damage.key) setReleased(damage.key);
-    // A spell's damage (or an older worker's combat): a burst and the
-    // amount on everything hit, after any fights still playing.
-    const pointOf = (ref: TargetRef): Point | null => {
-      if ("player" in ref) return lifeOf(ref.player);
-      const p = positions.get(ref.object) ?? before?.at.get(ref.object);
-      return p ? centreOf(p.box, p.origin) : null;
-    };
-    // Spec 0077: a player's damage is shown on their shield by the life
-    // changes (the Impact look, on its own clock), not as a burst.
-    const told = new Set(
-      (life?.changes ?? [])
-        .filter((c) => !c.combat && (c.kind === "damage" || c.kind === "poison"))
-        .map((c) => c.player),
-    );
-    const totals = new Map<string, { ref: TargetRef; amount: number }>();
-    for (const hit of damage.hits) {
-      if (hit.prevented && hit.amount === 0) continue;
-      if ("player" in hit.target && told.has(hit.target.player)) continue;
-      const k = refKey(hit.target);
-      totals.set(k, { ref: hit.target, amount: (totals.get(k)?.amount ?? 0) + hit.amount });
-    }
-    const added: Effect[] = [];
-    const cracks: FightMark[] = [];
-    // Spec 0083 (13 B) -- 0077's timing: a hit lands when the resolving
-    // spell's spark reaches it (RESOLVE_MS after it starts), as the life
-    // shield's crack does; at once with no spark, and after any fights.
-    const stackNow = new Set((stack ?? []).map((s) => s.id));
-    const sparked = new Set<string>();
-    for (const { s } of before?.stack ?? []) {
-      if (stackNow.has(s.id)) continue;
-      for (const t of s.targets) sparked.add(refKey(t));
-    }
-    const landsAt = (k: string) => Math.max(hold, sparked.has(k) ? RESOLVE_MS : 0);
-    // Spec 0080 (Q5 A) -- damage a prevention stopped (Pyroclasm on a
-    // creature with protection from red): the pale shield, a grey "0".
-    // Spec 0101 -- fully up 0.15 s before the blow, which is when the
-    // spell's spark lands; a shield counter's hit is the silver shield
-    // (row 3); protection's squares pulse (row 5); "prevent the next N"
-    // ticks its square down (row 7, CardBadges).
-    const wards: FightMark[] = [];
-    for (const hit of damage.hits) {
-      if (!hit.prevented || hit.amount > 0) continue;
-      const k = refKey(hit.target);
-      // Spec 0125, item 2 (one look, owner) -- part of a hit stopped (Lava
-      // Axe's 5 into "prevent the next 3", on a player or a creature): the
-      // rest's red −N and the badge's tick say it; no pale shield. All of it
-      // stopped keeps the pale shield and the grey 0.
-      if (
-        damage.hits.some((h) => h.amount > 0 && h.source === hit.source && refKey(h.target) === k)
-      )
-        continue;
-      const point = pointOf(hit.target);
-      if (!point || still) continue;
-      const blow = landsAt(k);
-      const at = "object" in hit.target ? positions.get(hit.target.object) : undefined;
-      const box = at?.box;
-      if (box && at && hit.by === "shield") {
-        wards.push(...asMarks(silverShieldMarks(`${damage.key}:${k}:shield`, box, blow, k)));
-        wards.push(
-          ...asMarks([
-            greyNumber(
-              `${damage.key}:${k}:shield`,
-              numberPoint(box),
-              "0",
-              blow + paced(T[50]),
-              g.cardH * 0.3,
-              k,
-            ),
-          ]),
-        );
-        pulseSquare(at.item, '.bf-badge[data-counter="SHIELD"]', blow + paced(T[100]));
-        continue;
-      }
-      if (at && !hit.by) pulseSquare(at.item, ".bf-mark-kw:not([data-folds])", blow);
-      wards.push(
-        ...asMarks(
-          wardMarks(
-            `${damage.key}:${k}:prevented`,
-            point,
-            box ? box.h * 0.5 : LIFE_R * g.height * 1.9,
-            blow,
-            k,
-            true,
-            g.cardH * 0.3,
-            box
-              ? numberPoint(box)
-              : { x: point.x - (52 * g.height) / 900, y: point.y - (4 * g.height) / 900 },
-          ),
-        ),
-      );
-    }
-    if (wards.length > 0) setMarks((list) => [...list, ...wards]);
-    // Spec 0101, rows 1-2 -- a card that lived through the hit
-    // (regenerated, indestructible) shows its shield and a grey number (the
-    // survive effect), never the red "−N" and crack of a wound.
-    const lived = (k: string) => {
-      const how = survive?.survived.get(k);
-      return how === "regenerated" || how === "indestructible";
-    };
-    let lastLanding = hold;
-    const landed = new Map<string, number>();
-    for (const [k, { ref, amount }] of totals) {
-      const point = pointOf(ref);
-      if (!point) continue;
-      const lands = landsAt(k);
-      lastLanding = Math.max(lastLanding, lands);
-      landed.set(k, lands);
-      if (lived(k)) continue;
-      // Spec 0083 (13 B, owner) -- one hit look: a spell or ability hitting
-      // anything cracks it -- on a creature exactly as on a life shield
-      // (0077's crack, its red flash and shake, its timing). Combat still
-      // slashes (A-13, above). The old orange starburst is gone.
-      if (!still) {
-        const box =
-          "object" in ref
-            ? (positions.get(ref.object)?.box ?? before?.at.get(ref.object)?.box)
-            : undefined;
-        const unit = g.height / 900;
-        cracks.push(
-          ...hitMarks(
-            `${damage.key}:${k}`,
-            point,
-            box ? box.w : 46 * unit,
-            box ? box.h : 54 * unit,
-            lands,
-            k,
-          ),
-        );
-        if (box && "object" in ref) {
-          const item = positions.get(ref.object)?.item;
-          const card = item
-            ? elements.current.get(item)?.querySelector<HTMLElement>(SLOT_CARD)
-            : null;
-          if (card && typeof card.animate === "function")
-            card.animate(shakeFrames(box.h), {
-              duration: SHAKE_MS,
-              delay: lands,
-              easing: "linear",
-              composite: "add",
-            });
-        }
-        // The red "−N" rises off what was hit with the crack (the canvas's
-        // B: off the card's right, as 0077's rises off a shield's left), on
-        // the board's clock, so a slowed or hurried clock keeps it with the
-        // crack (a page timer cut it short on a slowed clock).
-        const w = box ? box.w : 46 * unit;
-        const h = box ? box.h : 54 * unit;
-        cracks.push({
-          key: `${damage.key}:${k}:number`,
-          kind: "number",
-          damageNumber: k,
-          style: {
-            left: box ? point.x + w * 0.34 : point.x - 52 * unit,
-            top: box ? point.y - h * 0.1 : point.y - 4 * unit,
-            fontSize: box ? h * 0.24 : 34 * unit,
-          },
-          frames: [
-            { offset: 0, opacity: 0, transform: "translate(-50%, -50%) translateY(-30%)" },
-            { offset: 0.12, opacity: 1 },
-            { offset: 0.7, opacity: 1 },
-            { offset: 1, opacity: 0, transform: "translate(-50%, -50%) translateY(-130%)" },
-          ],
-          duration: LIFE_MARK_MS,
-          delay: lands,
-          text: `−${amount}`,
-          of: k,
-        });
-        continue;
-      }
-      // Reduce motion: the number alone, still (bf-number-still).
-      added.push({
-        key: `${damage.key}:${k}:number`,
-        kind: "number",
-        target: k,
-        at: point,
-        amount,
-        delay: lands,
-      });
-    }
-    setEffects((list) => [...list.filter((e) => !e.key.startsWith(`${damage.key}:`)), ...added]);
-    if (cracks.length > 0) setMarks((list) => [...list, ...cracks]);
-    timers.current.push(
-      window.setTimeout(
-        () => setEffects((list) => list.filter((e) => !added.includes(e))),
-        lastLanding + NUMBER_MS + paced(T[50]),
-      ),
-    );
-    spellHits.current = {
-      ids: new Set(totals.keys()),
-      delay: lastLanding + SPELL_HIT_MS,
-      landed,
-      at: performance.now(),
-    };
+    return playDamage({
+      result,
+      damage,
+      wave,
+      previous,
+      positions,
+      byId,
+      viewerSeat,
+      ref,
+      holdLeft,
+      survive,
+      playFights,
+      popCombatSquares,
+      pins,
+      setReleased,
+      life,
+      stack,
+      pulseSquare,
+      setMarks,
+      elements,
+      setEffects,
+      timers,
+      spellHits,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [damage, result, positions, viewerSeat]);
 
   useLayoutEffect(() => {
-    const before = previous.current;
-    const then = copyCards.current;
-    const g = result?.geometry;
-    const spotsNow = g
-      ? stackPlaces(g, (stack ?? []).length, stackScale, rolled.roll, stackHigh).boxes
-      : [];
-    const waitAt = waitingBoxes(copying, stack ?? [], spotsNow);
-    // What each card of copies is drawn as now, for the next update.
-    const remember = () => {
-      const next = new Map<string, { n: number; box: Box; things: readonly string[] }>();
-      (stack ?? []).slice(0, spotsNow.length).forEach((s, i) => {
-        if (s.key)
-          next.set(keyOf(s), { n: s.count ?? 1, box: spotsNow[i]!, things: s.things ?? [] });
-      });
-      for (const w of copying) {
-        const box = waitAt.get(w.id);
-        if (w.key && box) next.set(keyOf(w), { n: w.count ?? 1, box, things: w.things ?? [] });
-      }
-      copyCards.current = next;
-    };
-    if (!result || !before || !g) {
-      remember();
-      return;
-    }
-    const still0 = reducedMotion();
-    // Spec 0082 (owner C) -- copies put straight onto the stack: each card
-    // of them peels off the entry it copies (0079's peel, gold mark) and
-    // waits beside it while targets are picked, its "xN" counting up as each
-    // copy peels on; landing, it glides to its place on the stack (the same
-    // element: its box changes); it ticks down as each resolves. A copy that
-    // picked another target peels off the card it was on to a card of its
-    // own. The maker (the storm trigger, Fork, the Resonator's ability, and
-    // the permanent it came from) pulses gold as each copy is made.
-    const keyed = [
-      ...(stack ?? []).slice(0, spotsNow.length).map((s, i) => ({ s, box: spotsNow[i]! })),
-      ...copying.flatMap((s) => {
-        const box = waitAt.get(s.id);
-        return box ? [{ s, box }] : [];
-      }),
-    ].filter(({ s }) => s.copy && s.key);
-    const handledKeys = new Set<string>();
-    const peelGhosts: Ghost[] = [];
-    const maker = (stack ?? [])[0];
-    const pulseMaker = (delay: number, copyOf: string | null | undefined) => {
-      if (!maker || maker.copy || maker.id === copyOf || maker.members?.includes(copyOf ?? ""))
-        return;
-      stackEls.current
-        .get(keyOf(maker))
-        ?.querySelector<HTMLElement>(":scope > .bf-stack-card")
-        ?.animate(glowFrames(), { duration: ORIGINAL_GLOW_MS, delay, easing: "linear" });
-      const item = maker.source ? positions.get(maker.source)?.item : undefined;
-      if (item)
-        elements.current
-          .get(item)
-          ?.querySelector<HTMLElement>(SLOT_CARD)
-          ?.animate(glowFrames(), { duration: ORIGINAL_GLOW_MS, delay, easing: "linear" });
-    };
-    for (const { s, box: to } of keyed) {
-      const k = keyOf(s);
-      handledKeys.add(s.id);
-      const el0 = stackEls.current.get(k);
-      const was = then.get(k);
-      const had = was?.n ?? 0;
-      const n = s.count ?? 1;
-      const things = s.things ?? [];
-      if (n > had && !still0 && el0) {
-        const j = s.copyOf
-          ? (stack ?? [])
-              .slice(0, spotsNow.length)
-              .findIndex((e) => e.id === s.copyOf || e.members?.includes(s.copyOf!))
-          : -1;
-        const original = j >= 0 ? spotsNow[j]! : null;
-        // A copy drawn on another card just before (it picked another target).
-        const moved = [...then].find(
-          ([other, v]) => other !== k && things.some((t) => v.things.includes(t)),
-        );
-        const from = had === 0 && moved ? moved[1].box : original;
-        if (!from) continue;
-        const side = s.seat === undefined || s.seat === viewerSeat ? "viewer" : "opponent";
-        const whole = drawnWhole(s, to.scale);
-        const fresh = had === 0;
-        if (fresh && typeof el0.animate === "function") {
-          arriving.current.set(s.id, Infinity);
-          const run = el0.animate(peelInFrames(from, to, g.cardW, g.cardH), {
-            duration: PEEL_IN_MS,
-            easing: "linear",
-            fill: "backwards",
-          });
-          const landed = () => {
-            arriving.current.set(s.id, 0);
-            setArrived((m) => m + 1);
-          };
-          const done = run.finished as Promise<Animation> | undefined;
-          if (done !== undefined) void done.then(landed, landed);
-          timers.current.push(window.setTimeout(landed, PEEL_IN_MS * 20));
-          const mark = el0.querySelector<HTMLElement>(".bf-mark-copy");
-          if (mark && typeof mark.animate === "function")
-            mark.animate(markFrames(), {
-              duration: MARK_GROW_MS,
-              delay: PEEL_MARK_AT,
-              easing: "linear",
-              fill: "backwards",
-            });
-          if (!moved) pulseMaker(0, s.copyOf);
-        }
-        // Each other new copy: its own see-through card peeling onto it.
-        const fresher = things.filter((t) => !(was?.things ?? []).includes(t));
-        const peelers = fresh ? fresher.slice(1) : fresher;
-        const changes: BadgeChange[] = [];
-        peelers.forEach((t, c) => {
-          const delay = (c + (fresh ? 1 : 0)) * PEEL_BEAT_MS;
-          const elsewhere = [...then].find(([other, v]) => other !== k && v.things.includes(t));
-          const fromHere = elsewhere?.[1].box ?? original ?? from;
-          peeling.current.add(t);
-          timers.current.push(
-            window.setTimeout(() => {
-              peeling.current.delete(t);
-              setArrived((m) => m + 1);
-            }, delay + PEEL_IN_MS),
-          );
-          peelGhosts.push({
-            name: s.name,
-            look: "artifact",
-            type: STACK_KIND[s.kind ?? "spell"] ?? "Spell",
-            fit: true,
-            pt: "",
-            art: s.art ? artUrl(s.art) : null,
-            crop: s.crop ? artUrl(s.crop) : null,
-            faceDown: false,
-            known: false,
-            cost: s.manaCost ?? null,
-            side,
-            // The copy itself, peeling on: the jump check follows it here.
-            id: t,
-            box: fromHere,
-            origin: { x: 0, y: 0 },
-            to,
-            toOrigin: { x: 0, y: 0 },
-            fade: false,
-            delay,
-            own: { frames: peelInFrames(fromHere, to, g.cardW, g.cardH), duration: PEEL_IN_MS },
-            waits: true,
-            mark: true,
-            zIndex: LEVEL.stackPeel,
-            stack: whole
-              ? {
-                  low: artUrl(s.art),
-                  high: closeUpOf(artUrl(s.art)),
-                  whose: side === "viewer" ? " bf-stack-mine" : " bf-stack-theirs",
-                }
-              : undefined,
-          });
-          changes.push({ at: delay + PEEL_IN_MS, by: 1 });
-          if (!elsewhere) pulseMaker(delay, s.copyOf);
-        });
-        if (changes.length > 0) tickMany(el0, fresh ? 1 : had, changes);
-        continue;
-      }
-      // One resolved, or went to a card of its own: the number drops as it
-      // breaks off (after the resolve glow, for one that resolved).
-      if (had > n && !still0 && el0) {
-        const resolvedOff = (was?.things ?? []).some(
-          (t) => !things.includes(t) && !keyed.some(({ s: o }) => o.things?.includes(t)),
-        );
-        tickMany(el0, had, [{ at: resolvedOff ? RESOLVE_MS : 0, by: n - had }]);
-      }
-    }
-    if (peelGhosts.length > 0) setGhosts((list) => [...list, ...peelGhosts]);
-    remember();
-    const seen = new Set(before.stack.flatMap((was) => [was.s.id, ...(was.s.members ?? [])]));
-    // Spec 0079 (Q3 B) -- an "xN" copy card's number: up as more copies peel
-    // onto it, down as each resolves (the one resolving breaks off it).
-    const wasCount = new Map<string, number>();
-    for (const was of before.stack) {
-      const n = was.s.count ?? 1;
-      for (const id of [was.s.id, ...(was.s.members ?? [])]) wasCount.set(id, n);
-    }
-    const peels: Ghost[] = [];
-    const spots = spotsNow;
-    const still = reducedMotion();
-    /** Out of its card, up off the table in a short arc, growing to the stack card's size (520 ms). */
-    const riseOff = (
-      el: HTMLElement,
-      from: Box,
-      to: Box,
-      delay: number,
-      arrived: () => void,
-      paid = false,
-    ) => {
-      const k0 = from.h / g.cardH;
-      // Spec 0184 (E7 b) -- from the ability's own paying card: solid all the
-      // way, a short glide with a slight grow (no rise out of nothing).
-      const lift = g.cardH * (paid ? 0.08 : 0.4);
-      const at = (f: number) =>
-        `translate3d(${from.x + (to.x - from.x) * f}px, ${
-          from.y + (to.y - from.y) * f - Math.sin(Math.PI * f) * lift
-        }px, 0) scale(${k0 + (to.scale - k0) * f})`;
-      const rise = el.animate(
-        [0, 0.15, 0.35, 0.5, 0.65, 0.85, 1].map((f) => ({
-          offset: f,
-          transform: at(f),
-          opacity: f === 0 && !paid ? 0 : 1,
-        })),
-        {
-          duration: RISE_MS,
-          delay,
-          easing: EASE.spark,
-          fill: "backwards",
-        },
-      );
-      // (A test's stand-in animation may have no promise.)
-      const done = rise.finished as Promise<Animation> | undefined;
-      if (done !== undefined) void done.then(arrived, arrived);
-    };
-    /**
-     * Spec 0088 (Q1 A) -- where the middle back of the other player's fan
-     * was drawn (the card they cycled left from there: spec 0072's rule, by
-     * place only, never an id).
-     */
-    const middleBack = (seat: number): Box | undefined => {
-      const backs = [...before.at.keys()].filter((k) => k.startsWith(`hidden-hand:${seat}:`));
-      if (backs.length === 0) return undefined;
-      return before.at.get(`hidden-hand:${seat}:${Math.floor((backs.length - 1) / 2)}`)?.box;
-    };
-    const resolvedNow = before.stack.some((e) => !(stack ?? []).some((x) => x.id === e.s.id));
-    /**
-     * Spec 0088 (Q1 A) -- a trigger whose card is in a graveyard or exile
-     * tile: once the card has landed there (its fate off the table, or its
-     * drop out of a hand, when it went there now), the tile glows and the
-     * card rises out of it and is shown (0074's rise and show); the trigger
-     * lifts off it while it is shown; the card sinks back. The shown card is
-     * a ghost of the board (a click hurries it). Returns the shown card's
-     * box, and when the trigger lifts (after the board's own hold).
-     */
-    // Two triggers of one card (both of a creature's "dies" triggers): one
-    // card shown, both lift off it.
-    const shownNow = new Map<string, { box: Box; lift: number }>();
-    const showTrigger = (s: StackView, ghosts: Ghost[]): { box: Box; lift: number } | undefined => {
-      const sf = s.showFrom;
-      if (!sf) return undefined;
-      const already = shownNow.get(sf.card);
-      if (already) return already;
-      const anchor = anchors(g)[`${sf.side}:${sf.zone}` as AnchorId];
-      const lead = resolvedNow ? RESOLVE_MS : 0;
-      const land =
-        sf.came === null
-          ? 0
-          : sf.came === "hand"
-            ? lead + DISCARD_MS
-            : lead + fateMs(sf.came) + MOVE_MS;
-      const wait = holdLeft() + land;
-      const centred = { x: 0.5, y: 0.5 };
-      const tile: Pose = { x: anchor.x, y: anchor.y, r: 0, s: AT_ZONE_SCALE, o: 1 };
-      const spot = besideTile(g.rail.x, g.height, anchor.y);
-      const at = boxAt(anchor, g);
-      ghosts.push({
-        name: sf.face.name,
-        look: lookOf(sf.face.kind, sf.face.types),
-        type: shortType(sf.face.types),
-        pt: figure(sf.face),
-        art: sf.face.art ? artUrl(sf.face.art) : null,
-        crop: sf.face.crop ? artUrl(sf.face.crop) : null,
-        faceDown: sf.face.faceDown,
-        known: sf.face.known,
-        side: sf.side,
-        id: `show:${sf.card}`,
-        box: at,
-        origin: centred,
-        to: at,
-        toOrigin: centred,
-        fade: false,
-        delay: wait,
-        own: {
-          frames: showFrames(tile, spot, tile, g.cardW, g.cardH, centred, sf.zone, null),
-          duration: SHOW_MS,
-        },
-        waits: true,
-        zIndex: LEVEL.pileFlight,
-      });
-      // The tile glows while its card is shown: up 0.2 s, held, then down from
-      // paced(T[120]) before the show ends to paced(T[300]) after it -- 0.42 s of
-      // canvas time, about 0.53 s at the table's pace (PACE 1.25). The canvas
-      // said 0.3 s down; the longer fade is kept (owner 2026-12-07, noted in
-      // spec 0088).
-      const tileEl =
-        typeof document === "undefined"
-          ? null
-          : document.querySelector<HTMLElement>(`[data-rise-from="${s.riseFrom}"]`);
-      if (tileEl && typeof tileEl.animate === "function") {
-        const lit = SHADOW.riseTileLit;
-        const dark = `0 0 0 0 ${tint(COLOUR.gold, 0)}, 0 0 0 ${tint(COLOUR.gold, 0)}, inset 0 0 0 ${tint(COLOUR.gold81b, 0)}`;
-        const total = SHOW_MS + paced(T[300]);
-        tileEl.animate(
-          [
-            { offset: 0, boxShadow: dark },
-            { offset: T[200] / total, boxShadow: lit },
-            { offset: (SHOW_MS - paced(T[120])) / total, boxShadow: lit },
-            { offset: 1, boxShadow: dark },
-          ],
-          { duration: total, delay: wait, easing: "linear" },
-        );
-      }
-      const w = g.cardW * SHOW_SCALE;
-      const h = g.cardH * SHOW_SCALE;
-      const shown = {
-        box: { x: spot.x - w / 2, y: spot.y - h / 2, w, h, scale: 1, rotation: 0, z: 0 },
-        lift: land + SHOW_RISE_MS + SHOW_LIFT_AT,
-      };
-      shownNow.set(sf.card, shown);
-      return shown;
-    };
-    (stack ?? []).slice(0, spots.length).forEach((s, i) => {
-      if (handledKeys.has(s.id)) return;
-      const el0 = stackEls.current.get(s.id);
-      // Spec 0079 (Q2 A, Q3 B) -- a copied spell peels off the original
-      // stack card, see-through, and settles in front of it, solid, its
-      // gold mark growing in; more copies of a storm peel onto the same
-      // card one after another, its "xN" counting up as each lands.
-      const copyOf = s.copy && s.copyOf ? s.copyOf : null;
-      const j = copyOf
-        ? (stack ?? []).findIndex((e) => e.id === copyOf || e.members?.includes(copyOf))
-        : -1;
-      const before0 = [s.id, ...(s.members ?? [])].map((id) => wasCount.get(id) ?? 0);
-      const had =
-        seen.has(s.id) || (s.members ?? []).some((id) => seen.has(id)) ? Math.max(...before0) : 0;
-      const n = s.count ?? 1;
-      if (copyOf && j >= 0 && j < spots.length && n > had && !still && el0) {
-        const from = spots[j]!;
-        const to = spots[i]!;
-        const fresh = had === 0;
-        const side = s.seat === undefined || s.seat === viewerSeat ? "viewer" : "opponent";
-        const whole = drawnWhole(s, to.scale);
-        if (fresh && typeof el0.animate === "function") {
-          arriving.current.set(s.id, Infinity);
-          const run = el0.animate(peelInFrames(from, to, g.cardW, g.cardH), {
-            duration: PEEL_IN_MS,
-            easing: "linear",
-            fill: "backwards",
-          });
-          const landed = () => {
-            arriving.current.set(s.id, 0);
-            setArrived((k) => k + 1);
-          };
-          const done = run.finished as Promise<Animation> | undefined;
-          if (done !== undefined) void done.then(landed, landed);
-          timers.current.push(window.setTimeout(landed, PEEL_IN_MS * 20));
-          const mark = el0.querySelector<HTMLElement>(".bf-mark-copy");
-          if (mark && typeof mark.animate === "function")
-            mark.animate(markFrames(), {
-              duration: MARK_GROW_MS,
-              delay: PEEL_MARK_AT,
-              easing: "linear",
-              fill: "backwards",
-            });
-        }
-        // The rest, each its own see-through card peeling onto it.
-        const first = fresh ? 1 : had;
-        const changes: BadgeChange[] = [];
-        for (let c = first; c < n; c++) {
-          const delay = (c - first + (fresh ? 1 : 0)) * PEEL_BEAT_MS;
-          peels.push({
-            name: s.name,
-            look: "artifact",
-            type: STACK_KIND[s.kind ?? "spell"] ?? "Spell",
-            fit: true,
-            pt: "",
-            art: s.art ? artUrl(s.art) : null,
-            crop: s.crop ? artUrl(s.crop) : null,
-            faceDown: false,
-            known: false,
-            cost: s.manaCost ?? null,
-            side,
-            id: `peel:${s.id}:${c}`,
-            box: from,
-            origin: { x: 0, y: 0 },
-            to,
-            toOrigin: { x: 0, y: 0 },
-            fade: false,
-            delay,
-            own: { frames: peelInFrames(from, to, g.cardW, g.cardH), duration: PEEL_IN_MS },
-            waits: true,
-            mark: true,
-            zIndex: LEVEL.stackWaiting,
-            stack: whole
-              ? {
-                  low: artUrl(s.art),
-                  high: closeUpOf(artUrl(s.art)),
-                  whose: side === "viewer" ? " bf-stack-mine" : " bf-stack-theirs",
-                }
-              : undefined,
-          });
-          changes.push({ at: delay + PEEL_IN_MS, by: 1 });
-        }
-        if (changes.length > 0) tickMany(el0, fresh ? 1 : had, changes);
-        return;
-      }
-      // Spec 0079 (Q3 B) -- one of an "xN" copy card resolved: the number
-      // drops as it breaks off (the resolve glow, then its motes).
-      if (s.copy && had > n && !still && el0) {
-        tickMany(el0, had, [{ at: RESOLVE_MS, by: n - had }]);
-        return;
-      }
-      if (seen.has(s.id) || s.id === hiddenStack || quietStack?.has(s.id)) return;
-      const el = stackEls.current.get(s.id);
-      // Spec 0086, Amendment 1 -- its picture in the rail came with this
-      // very board (the initiative taken and its venture at once, the
-      // dungeon entered with its first room): it is there now, so the
-      // trigger rises from it instead of sliding in.
-      if (
-        !still &&
-        !rose.current.has(s.id) &&
-        !s.copy &&
-        (s.kind === "trigger" || s.kind === "ability") &&
-        !!s.riseFrom &&
-        !reducedMotion() &&
-        el &&
-        railBox(s) !== undefined
-      ) {
-        rose.current.add(s.id);
-        el.style.animation = "none";
-        if (typeof el.getAnimations === "function")
-          for (const a of el.getAnimations())
-            if (typeof CSSAnimation !== "undefined" && a instanceof CSSAnimation) a.cancel();
-      }
-      const rises = rose.current.has(s.id);
-      const ms = still ? 0 : rises ? RISE_MS : STACK_IN_MS;
-      // Spec 0088 (owner Q1 A) -- a trigger of a card in a graveyard or exile
-      // tile lifts off it once it has risen and been shown; an ability of a
-      // card the other player cycled lifts off the middle of their fan.
-      const shown = rises && !still && s.showFrom ? showTrigger(s, peels) : undefined;
-      const theirBack =
-        rises && s.fromTheirHand !== undefined ? middleBack(s.fromTheirHand) : undefined;
-      const paid = paidFrom(s);
-      if (paid) payRise.current = null;
-      const from =
-        paid ??
-        shown?.box ??
-        theirBack ??
-        (s.source ? sourceBox(s.source) : s.leftFrom ? sourceBox(s.leftFrom) : undefined) ??
-        railBox(s);
-      const to = spots[i]!;
-      // Arrived when its own animation ends (a click's hurry, or the jump
-      // tool's slow motion, move that end too); a timer in case none runs.
-      const arrived = () => {
-        if (!arriving.current.has(s.id)) return;
-        arriving.current.set(s.id, 0);
-        setArrived((n) => n + 1);
-      };
-      const sliding =
-        !still && !rises && el && typeof el.getAnimations === "function"
-          ? el.getAnimations().find((a) => a instanceof CSSAnimation)
-          : undefined;
-      // Spec 0086 -- fights still to play (this update's own, started just
-      // above, or an older wave's): a card that arrives with them waits until
-      // their blows have landed. A trigger the hit caused (the monarch's, a
-      // "deals combat damage" trigger) never rises before the hit.
-      const hold = (still ? 0 : holdLeft()) + (shown?.lift ?? 0);
-      if (sliding && hold > 0) sliding.effect?.updateTiming({ delay: hold, fill: "backwards" });
-      arriving.current.set(s.id, still ? 0 : Infinity);
-      timers.current.push(
-        window.setTimeout(arrived, hold + (sliding || (rises && el?.animate) ? ms * 20 : ms + 16)),
-      );
-      if (sliding) void sliding.finished.then(arrived, arrived);
-      if (!rises || !from || !el || typeof el.animate !== "function") return;
-      // Spec 0088 (Q1 A) -- a trigger of the spell being cast (cascade) lifts
-      // off that spell: when the spell is still flying onto the stack (it
-      // arrived with this very board), the trigger waits, unseen, until the
-      // spell has landed, then lifts off it there.
-      const spellOf = s.riseFrom?.startsWith("spell:")
-        ? (stack ?? []).find((e) => e.kind === "spell" && e.card === s.riseFrom!.slice(6))
-        : undefined;
-      // Out of the spell's own card: from its middle, small (the canvas: a
-      // box 0.42 of a table card at the spell's centre), growing to its place.
-      const outOf = (spell: Box): Box => {
-        const w = g.cardW * CASCADE_FROM;
-        const h = g.cardH * CASCADE_FROM;
-        return {
-          x: spell.x + spell.w / 2 - w / 2,
-          y: spell.y + spell.h / 2 - h / 2,
-          w,
-          h,
-          scale: 1,
-          rotation: 0,
-          z: 0,
-        };
-      };
-      if (spellOf && spellOf.id === hiddenStack) {
-        const unseen = el.animate([{ opacity: 0 }, { opacity: 0, offset: 0.9 }, { opacity: 1 }], {
-          duration: SPELL_WAIT_MS,
-          id: "await-spell",
-        });
-        const lift = () => {
-          if (unseen.playState !== "running") return;
-          unseen.cancel();
-          const off = railBox(s);
-          if (off) riseOff(el, outOf(off), to, 0, arrived);
-          else arrived();
-        };
-        const others = afterLanding.current.get(spellOf.id) ?? [];
-        afterLanding.current.set(spellOf.id, [...others, lift]);
-        return;
-      }
-      riseOff(el, spellOf ? outOf(from) : from, to, hold, arrived, paid !== undefined);
+    return playStack({
+      previous,
+      copyCards,
+      result,
+      stack,
+      stackScale,
+      rolled,
+      stackHigh,
+      copying,
+      keyOf,
+      stackEls,
+      positions,
+      elements,
+      viewerSeat,
+      arriving,
+      setArrived,
+      timers,
+      peeling,
+      artUrl,
+      setGhosts,
+      holdLeft,
+      hiddenStack,
+      quietStack,
+      rose,
+      railBox,
+      paidFrom,
+      payRise,
+      sourceBox,
+      afterLanding,
     });
-    if (peels.length > 0) setGhosts((list) => [...list, ...peels]);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per stack
   }, [stack, copying]);
 
@@ -2671,126 +1850,18 @@ export function Board({
   const lifeClock = useRef<Animation | null>(null);
   useLayoutEffect(() => {
     if (!result || !life || life.key === lifeRound.current) return;
-    lifeRound.current = life.key;
-    if (!previous.current) return; // spec 0239 (G11)
-    const root = ref.current;
-    const changes = life.changes.filter((c) => !c.combat);
-    if (changes.length === 0 || reducedMotion() || !root || typeof root.animate !== "function")
-      return;
-    const g = result.geometry;
-    const where = anchors(g);
-    const lifeOf = (seat: number) => playerPoint(seat, viewerSeat, where);
-    // A stack object that resolved in this update and targeted a player: its
-    // spark (spec 0028) is travelling to that shield now.
-    const stackNow = new Set((stack ?? []).map((s) => s.id));
-    const beamed = new Set<number>();
-    for (const { s } of previous.current?.stack ?? []) {
-      if (stackNow.has(s.id)) continue;
-      for (const t of s.targets) if ("player" in t) beamed.add(t.player);
-    }
-    const first = changes[0]!;
-    const start = Math.max(holdLeft(), beamed.has(first.player) ? RESOLVE_MS : 0);
-    const played = planChanges(changes, start);
-    const carried = lifeStillPlaying("life");
-    const steps = [...carried, ...changeSteps(played)];
-    const total =
-      Math.max(...steps.map((s) => s.at), ...played.map((p) => p.at + p.span)) + LIFE_MARK_MS;
-    lifeClock.current?.cancel();
-    const clock = root.animate([{ opacity: 1 }, { opacity: 1 }], {
-      duration: total,
-      id: "life-clock",
+    return playLife({
+      result,
+      life,
+      lifeRound,
+      previous,
+      ref,
+      viewerSeat,
+      stack,
+      holdLeft,
+      lifeClock,
+      setMarks,
     });
-    lifeClock.current = clock;
-    startLifeSteps(() => Number(clock.currentTime ?? total), steps, "life");
-    clock.onfinish = () => {
-      if (lifeClock.current === clock) endLifeSteps("life");
-    };
-    clock.oncancel = () => {
-      if (lifeClock.current === clock) endLifeSteps("life");
-    };
-    const unit = g.height / 900;
-    const added: FightMark[] = [];
-    played.forEach(({ change, at }, i) => {
-      const p = lifeOf(change.player);
-      const key = `${life.key}:${i}:${change.player}`;
-      const of = `player:${change.player}`;
-      const rise = (lift: number): Keyframe[] => [
-        { offset: 0, opacity: 0, transform: "translate(-50%, -50%) translateY(-30%)" },
-        { offset: 0.12, opacity: 1 },
-        { offset: 0.7, opacity: 1 },
-        {
-          offset: 1,
-          opacity: 0,
-          transform: `translate(-50%, -50%) translateY(-${lift}%)`,
-        },
-      ];
-      if (change.kind === "poison") {
-        added.push(
-          poisonMark(
-            `${key}:poison`,
-            poisonPoint(root, change.player, p),
-            change.amount,
-            g,
-            LIFE_MARK_MS,
-            at,
-            of,
-          ),
-        );
-        return;
-      }
-      if (change.kind === "gain") {
-        added.push({
-          key: `${key}:glow`,
-          kind: "glow",
-          style: {
-            left: p.x - 40 * unit,
-            top: p.y - 40 * unit,
-            width: 80 * unit,
-            height: 80 * unit,
-          },
-          frames: [
-            { offset: 0, opacity: 0 },
-            { offset: 0.2, opacity: O[90] },
-            { offset: 1, opacity: 0 },
-          ],
-          duration: LIFE_GLOW_MS,
-          delay: at,
-          of,
-        });
-      } else {
-        // Damage and loss: one look. The crack, over the shield.
-        added.push({
-          key: `${key}:crack`,
-          kind: "crack",
-          style: {
-            left: p.x - 23 * unit,
-            top: p.y - 27 * unit,
-            width: 46 * unit,
-            height: 54 * unit,
-          },
-          frames: [
-            { offset: 0, opacity: 0 },
-            { offset: 0.15, opacity: 1 },
-            { offset: 1, opacity: 0 },
-          ],
-          duration: LIFE_CRACK_MS,
-          delay: at,
-          of,
-        });
-      }
-      // The amount rises off the shield, to its left (the canvas's).
-      added.push({
-        key: `${key}:number`,
-        kind: change.kind === "gain" ? "gain" : "number",
-        style: { left: p.x - 52 * unit, top: p.y - 4 * unit, fontSize: 34 * unit },
-        frames: rise(130),
-        duration: LIFE_MARK_MS,
-        delay: at,
-        text: `${change.kind === "gain" ? "+" : "−"}${change.amount}`,
-        of,
-      });
-    });
-    setMarks((list) => [...list, ...added]);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per round
   }, [life, result]);
   useEffect(() => () => lifeClock.current?.cancel(), []);
@@ -3124,376 +2195,33 @@ export function Board({
      */
     combatStep = true,
   ) {
-    const root = ref.current!;
-    const total = hold + plan.total;
-    strikeAt.current.clear();
-    if (!combatStep)
-      for (const fight of plan.fights)
-        for (const strike of fight.strikes)
-          if (strike.box) strikeAt.current.set(strike.target, hold + strike.at);
-    // Any dead from an older wave have long been handed to their ghosts.
-    fightGhosts.current.clear();
-    // Spec 0073 -- a pile's member that dies peels off it as its fight ends.
-    fightEnds.current.clear();
-    for (const [item, n] of plan.fighters) {
-      fightEnds.current.set(item, hold + plan.fights[n]!.shatterAt);
-    }
-    // Spec 0067 -- what the older fights have still to land on a plate,
-    // read before their clock goes.
-    const carried = lifeStillPlaying();
-    fightClock.current?.cancel();
-    const clock = root.animate([{ opacity: 1 }, { opacity: 1 }], {
-      duration: total,
-      id: "fight-clock",
+    playFightsOf({
+      ref,
+      hold,
+      plan,
+      strikeAt,
+      combatStep,
+      fightGhosts,
+      fightEnds,
+      fightClock,
+      spellFight,
+      life,
+      setReleased,
+      items,
+      standOf,
+      previous,
+      positions,
+      elements,
+      g,
+      damage,
+      pulseSquare,
+      survive,
+      fightSurvivors,
+      viewerName,
+      viewerSeat,
+      lifeOf,
+      setMarks,
     });
-    fightClock.current = clock;
-    spellFight.current = combatStep ? null : clock;
-    // Spec 0067, item 1 -- the plates step at each blow on this clock (a
-    // hurry or a slowed clock keeps them with the slashes), and settle on
-    // the board's life when it ends.
-    startLifeSteps(
-      () => Number(clock.currentTime ?? total),
-      [...carried, ...lifeSteps(plan, hold, life?.changes)],
-    );
-    // The fights over (or hurried to their end): everyone goes home.
-    clock.onfinish = () => {
-      if (fightClock.current === clock) {
-        endLifeSteps("fights");
-        setReleased(plan.key);
-      }
-    };
-    clock.oncancel = () => {
-      if (fightClock.current === clock) endLifeSteps("fights");
-    };
-    const alive = new Set(items.map((item) => item.id));
-    for (const [item] of plan.fighters) {
-      const stand = standOf(item);
-      if (!stand) continue;
-      // Spec 0073: a pile whose own card died but whose others live on
-      // fights as the pile it was -- drawn now by the next of them -- and
-      // the dead peel off it as the fight ends.
-      const heir = alive.has(item)
-        ? undefined
-        : previous.current?.piles
-            .get(item)
-            ?.map((id) => positions.get(id)?.item)
-            .find((x) => x !== undefined && alive.has(x));
-      const frames = fighterFrames(plan, item, stand.box, !alive.has(item) && !heir);
-      if (!alive.has(item) && !heir) {
-        // It died: its ghost fights, then shatters (A-04) after the beat.
-        const fight = plan.fights[plan.fighters.get(item)!]!;
-        fightGhosts.current.set(item, {
-          frames,
-          duration: plan.total,
-          delay: hold,
-          shatterAt: hold + fight.shatterAt,
-        });
-        continue;
-      }
-      const slot = elements.current.get(heir ?? item);
-      const card = slot?.querySelector<HTMLElement>(SLOT_CARD);
-      if (!slot || !card || typeof card.animate !== "function") continue;
-      card.animate(frames, {
-        duration: plan.total,
-        delay: hold,
-        easing: "linear",
-        id: "fight",
-      });
-      // Above the dimming while the fights play.
-      slot.animate([{ zIndex: LEVEL.fight }, { zIndex: LEVEL.fight }], {
-        duration: plan.total,
-        delay: hold,
-        id: "fight",
-      });
-    }
-    const k = plan.speed;
-    const added: FightMark[] = [];
-    const key = (what: string) => `${plan.key}:${what}`;
-    const dimIn = (FIGHT_FOCUS_MS * k) / plan.total;
-    const dimOut = 1 - (FIGHTS_FADE_MS * k) / plan.total;
-    added.push({
-      key: key("dim"),
-      kind: "dim",
-      style: { zIndex: LEVEL.dim },
-      frames: [
-        { offset: 0, opacity: 0 },
-        { offset: Math.min(dimIn, 0.5), opacity: FIGHT_DIM },
-        { offset: Math.max(dimOut, 0.5), opacity: FIGHT_DIM },
-        { offset: 1, opacity: 0 },
-      ],
-      duration: plan.total,
-      delay: hold,
-    });
-    const slashMs = SLASH_MS * k;
-    const numberMs = SLASH_NUMBER_MS * k;
-    plan.fights.forEach((fight, n) => {
-      // Sparks where they meet.
-      const spark = g.cardW * 0.8;
-      added.push({
-        key: key(`hit:${n}`),
-        kind: "hit",
-        style: {
-          left: fight.contact.x - spark / 2,
-          top: fight.contact.y - spark / 2,
-          width: spark,
-          height: spark,
-        },
-        frames: [
-          { offset: 0, opacity: 0, transform: "scale(0.3)" },
-          { offset: 0.3, opacity: 1, transform: "scale(1.1)" },
-          { offset: 1, opacity: 0, transform: "scale(1.6)" },
-        ],
-        duration: paced(T[420]) * k,
-        delay: hold + fight.impact,
-        of: fight.attacker,
-      });
-      // Spec 0107 -- and where the carry-on lands, at the shield.
-      if (fight.carry)
-        added.push({
-          key: key(`hit:${n}:carry`),
-          kind: "hit",
-          style: {
-            left: fight.carry.contact.x - spark / 2,
-            top: fight.carry.contact.y - spark / 2,
-            width: spark,
-            height: spark,
-          },
-          frames: [
-            { offset: 0, opacity: 0, transform: "scale(0.3)" },
-            { offset: 0.3, opacity: 1, transform: "scale(1.1)" },
-            { offset: 1, opacity: 0, transform: "scale(1.6)" },
-          ],
-          duration: paced(T[420]) * k,
-          delay: hold + fight.carry.at,
-          of: fight.attacker,
-        });
-      for (const strike of fight.strikes) {
-        const box = strike.box;
-        // Spec 0080 (Q5 A) -- all of it prevented (Holy Day, protection): the
-        // blow lands on a pale shield in front of what it hit, which soaks
-        // it up, and a grey "0" rises. No slash, no red, no hurt.
-        if (strike.prevented && strike.amount === 0) {
-          // Spec 0101 -- what stopped it: a shield counter is the silver
-          // shield (row 3); a plain prevention pulses protection (row 5).
-          const stoppedBy = damage?.hits.find(
-            (h) => "object" in h.target && h.target.object === strike.target && h.by,
-          )?.by;
-          const item = standOf(strike.target)?.item ?? strike.target;
-          if (box && stoppedBy === "shield") {
-            added.push(
-              ...asMarks(
-                silverShieldMarks(key(`silver:${n}:${strike.target}`), box, hold + strike.at, item),
-              ),
-              ...asMarks([
-                greyNumber(
-                  key(`silver:${n}:${strike.target}`),
-                  numberPoint(box),
-                  "0",
-                  hold + strike.at + paced(T[50]),
-                  g.cardH * 0.3,
-                  strike.target,
-                ),
-              ]),
-            );
-            pulseSquare(item, '.bf-badge[data-counter="SHIELD"]', hold + strike.at + paced(T[100]));
-            continue;
-          }
-          if (box && !stoppedBy)
-            pulseSquare(item, ".bf-mark-kw:not([data-folds])", hold + strike.at);
-          const at = box ? centreOf(box, { x: 0.5, y: 0.5 }) : strike.point!;
-          const r = box ? box.h * 0.5 : LIFE_R * g.height * 1.9;
-          added.push(
-            ...asMarks(
-              wardMarks(
-                key(`ward:${n}:${strike.target}`),
-                at,
-                r,
-                hold + strike.at,
-                strike.target,
-                true,
-                box ? g.cardH * 0.3 : (34 * g.height) / 900,
-                // The "0" never over the life total: to the shield's left, as 0077's numbers.
-                box
-                  ? { x: at.x, y: box.y + box.h * 0.12 }
-                  : { x: at.x - (52 * g.height) / 900, y: at.y - (4 * g.height) / 900 },
-              ),
-            ),
-          );
-          continue;
-        }
-        // Spec 0080 (Q4b F1) -- a lethal blow on an indestructible card: the
-        // gold hex dome flickers up as it lands; the number is gold.
-        const held = box && survive?.survived.get(strike.target) === "indestructible";
-        const lives = held || survive?.survived.get(strike.target) === "regenerated";
-        if (held)
-          pulseSquare(
-            standOf(strike.target)?.item ?? strike.target,
-            '.bf-mark[data-mark="indestructible"]',
-            hold + strike.at,
-          );
-        if (held && box) {
-          fightSurvivors.current.add(strike.target);
-          added.push(
-            ...asMarks(
-              domeMarks(key(`dome:${n}:${strike.target}`), box, hold + strike.at, strike.target),
-            ),
-          );
-        }
-        if (box) {
-          // Three glowing slash marks across the card it strikes.
-          for (let i = 0; i < 3; i++) {
-            added.push({
-              key: key(`slash:${n}:${strike.target}:${i}`),
-              kind: "slash",
-              style: {
-                left: box.x + (0.083 + i * 0.146) * box.w,
-                top: box.y + (0.164 + i * 0.194) * box.h,
-                width: box.w * 1.17,
-                height: Math.max(3, box.h * 0.037),
-              },
-              frames: [
-                { offset: 0, opacity: 1, transform: "rotate(32deg) scaleX(0)" },
-                { offset: 0.35, opacity: 1, transform: "rotate(32deg) scaleX(1)" },
-                { offset: 1, opacity: 0, transform: "rotate(32deg) scaleX(1)" },
-              ],
-              duration: slashMs,
-              delay: hold + strike.at + i * SLASH_GAP_MS * k,
-              of: strike.target,
-              deathtouch: strike.deathtouch,
-            });
-          }
-        }
-        const at = box ? { x: box.x + box.w / 2, y: box.y + box.h * 0.12 } : strike.point!;
-        if (!box && strike.point && strike.poison) {
-          // Spec 0077: poison is not life -- the blow lands on the Poison
-          // row (strike.point is its tile): a short green slash across it,
-          // and no hurt on the shield or the screen's edge.
-          const p = strike.point;
-          const w = (POISON_R * 2.6 * g.height) / 900;
-          added.push({
-            key: key(`slash:${n}:${strike.target}`),
-            kind: "slash",
-            style: {
-              left: p.x - w / 2,
-              top: p.y,
-              width: w,
-              height: Math.max(3, g.cardH * 0.03),
-            },
-            frames: [
-              { offset: 0, opacity: 1, transform: "rotate(20deg) scaleX(0)" },
-              { offset: 0.35, opacity: 1, transform: "rotate(20deg) scaleX(1)" },
-              { offset: 1, opacity: 0, transform: "rotate(20deg) scaleX(1)" },
-            ],
-            duration: slashMs,
-            delay: hold + strike.at,
-            of: strike.target,
-            poison: true,
-          });
-        } else if (!box && strike.point) {
-          // At the player: a slash across the plate, and their hurt shown --
-          // the screen's red edge for you, a red glow on their plate for them.
-          const p = strike.point;
-          added.push({
-            key: key(`slash:${n}:${strike.target}`),
-            kind: "slash",
-            style: {
-              left: p.x - g.cardW * 0.55,
-              top: p.y - g.cardH * 0.12,
-              width: g.cardW * 1.1,
-              height: Math.max(3, g.cardH * 0.037),
-            },
-            frames: [
-              { offset: 0, opacity: 1, transform: "rotate(20deg) scaleX(0)" },
-              { offset: 0.35, opacity: 1, transform: "rotate(20deg) scaleX(1)" },
-              { offset: 1, opacity: 0, transform: "rotate(20deg) scaleX(1)" },
-            ],
-            duration: slashMs,
-            delay: hold + strike.at,
-            of: strike.target,
-          });
-          // A spectator is nobody: every hurt player's plate glows.
-          const you = !viewerName && strike.target === `player:${viewerSeat}`;
-          const ring = LIFE_R * g.height * 3.2;
-          added.push({
-            key: key(`hurt:${n}:${strike.target}`),
-            kind: you ? "edge" : "plate",
-            style: you
-              ? {}
-              : { left: p.x - ring / 2, top: p.y - ring / 2, width: ring, height: ring },
-            frames: [
-              { offset: 0, opacity: 0 },
-              { offset: 0.2, opacity: O[90] },
-              { offset: 1, opacity: 0 },
-            ],
-            duration: HURT_EDGE_MS * k,
-            delay: hold + strike.at,
-            of: strike.target,
-          });
-        }
-        // Spec 0077: an infect hit gives poison -- the poison mark at the badge.
-        if (strike.poison && strike.point) {
-          added.push(
-            poisonMark(
-              key(`number:${n}:${strike.target}`),
-              strike.point,
-              strike.amount,
-              g,
-              numberMs,
-              hold + strike.at,
-              strike.target,
-            ),
-          );
-          continue;
-        }
-        added.push({
-          key: key(`number:${n}:${strike.target}`),
-          kind: "number",
-          style: { left: at.x, top: at.y, fontSize: g.cardH * 0.3 },
-          frames: [
-            {
-              offset: 0,
-              opacity: 0,
-              transform: "translate(-50%, -50%) translateY(-30%) scale(2.2)",
-            },
-            { offset: 0.18, opacity: 1, transform: "translate(-50%, -50%) scale(1)" },
-            {
-              offset: 0.8,
-              opacity: 1,
-              transform: "translate(-50%, -50%) translateY(-6%) scale(1)",
-            },
-            { offset: 1, opacity: 0, transform: "translate(-50%, -50%) translateY(-14%) scale(1)" },
-          ],
-          duration: numberMs,
-          delay: hold + strike.at,
-          // Spec 0101 (rows 1-2) -- lived through it: a grey number (was gold).
-          text: lives ? `${strike.amount}` : `−${strike.amount}`,
-          of: strike.target,
-          ...(lives ? { tone: "grey" as const } : {}),
-        });
-      }
-      // Lifelink: the life rises as the slash lands.
-      [...fight.gains, ...(n === plan.fights.length - 1 ? plan.unsourced : [])].forEach(
-        (gain, i) => {
-          const p = lifeOf(gain.player);
-          added.push({
-            key: key(`gain:${n}:${gain.player}:${i}`),
-            kind: "gain",
-            style: { left: p.x, top: p.y, fontSize: g.cardH * 0.24 },
-            frames: [
-              { offset: 0, opacity: 0, transform: "translate(-50%, -20%) scale(0.8)" },
-              { offset: 0.2, opacity: 1, transform: "translate(-50%, -50%) scale(1.1)" },
-              { offset: 0.8, opacity: 1, transform: "translate(-50%, -90%) scale(1)" },
-              { offset: 1, opacity: 0, transform: "translate(-50%, -120%) scale(1)" },
-            ],
-            duration: numberMs,
-            delay: hold + gain.at,
-            text: `+${gain.amount}`,
-            of: `player:${gain.player}`,
-          });
-        },
-      );
-    });
-    setMarks((list) => [...list, ...added]);
   }
 
   // Spec 0101, row 6 (combat Q6 v3; Decided 2) -- ward. As a ward trigger
@@ -3563,101 +2291,21 @@ export function Board({
   // before is still `previous`. Reduce motion: none of it (the marks show).
   useLayoutEffect(() => {
     if (!result || !survive || survive.key === playedSurvive.current) return;
-    playedSurvive.current = survive.key;
-    if (!previous.current) return; // spec 0239 (G11)
-    const handled = fightSurvivors.current;
-    fightSurvivors.current = new Set();
-    if (reducedMotion()) return;
-    const before = previous.current;
-    const stackNow = new Set((stack ?? []).map((x) => x.id));
-    const resolved = (before?.stack ?? []).some((e) => !stackNow.has(e.s.id));
-    const onTable = new Set(battlefield.map((c) => c.id));
-    const leaving = before ? [...before.cards.keys()].filter((id) => !onTable.has(id)).length : 0;
-    const blow = holdLeft() + (resolved ? RESOLVE_MS : 0) + (leaving >= WIPE_AT ? SWEEP_MS : 0);
-    const added: FightMark[] = [];
-    // Spec 0101 -- the damage each card lived through on this board (a
-    // Bolt's 3): its grey number; 0 when nothing was dealt (a Murder).
-    const dealt = (id: string) =>
-      (damage?.hits ?? [])
-        .filter((h) => "object" in h.target && h.target.object === id)
-        .reduce((n, h) => n + h.amount, 0);
-    for (const [id, how] of survive.survived) {
-      const item = positions.get(id)?.item ?? id;
-      const box = positions.get(id)?.box ?? before?.at.get(id)?.box;
-      if (!box) continue;
-      const key = `survive:${survive.key}:${id}`;
-      const size = g ? g.cardH * 0.3 : box.h * 0.3;
-      // Spec 0089 -- an umbra's save is its shield (the movement effect);
-      // spec 0101 -- with a grey 0 rising as it shatters.
-      if (how === "umbra") {
-        added.push(
-          ...asMarks([
-            greyNumber(
-              key,
-              numberPoint(box),
-              "0",
-              umbraTimes(blow).blow + paced(T[50]),
-              size,
-              item,
-            ),
-          ]),
-        );
-        continue;
-      }
-      if (handled.has(id)) continue;
-      if (how === "indestructible") {
-        added.push(...asMarks(domeMarks(key, box, blow, item)));
-        // Spec 0101, row 2 -- the hexagon pulses and stays; a grey number.
-        pulseSquare(item, '.bf-mark[data-mark="indestructible"]', blow);
-        added.push(
-          ...asMarks([
-            greyNumber(key, numberPoint(box), `${dealt(id)}`, blow + paced(T[50]), size, item),
-          ]),
-        );
-      } else if (how === "shield") {
-        // Spec 0101, row 3 (missed Q3 A) -- a destroy stopped by a shield
-        // counter: the silver shield cracks and shatters; the badge pops as
-        // its count ticks (0078's tick). No number on the destroy path.
-        added.push(...asMarks(silverShieldMarks(key, box, blow, item)));
-        pulseSquare(item, '.bf-badge[data-counter="SHIELD"]', blow + paced(T[100]));
-      } else {
-        // Spec 0101, row 1 -- regenerated: the green shield over the card
-        // takes the hit and bursts; the badge bursts and goes (0080); a grey number.
-        added.push(...asMarks(regenShieldMarks(key, box, blow, item)));
-        added.push(...asMarks(shieldBreakMarks(key, box, MARK_H, BADGE_FLOOR, blow, item)));
-        added.push(
-          ...asMarks([
-            greyNumber(key, numberPoint(box), `${dealt(id)}`, blow + paced(T[50]), size, item),
-          ]),
-        );
-      }
-    }
-    if (added.length > 0) setMarks((list) => [...list, ...added]);
-    for (const [id, out] of survive.phased) {
-      if (out) continue;
-      const card = elements.current
-        .get(positions.get(id)?.item ?? id)
-        ?.querySelector<HTMLElement>(SLOT_CARD);
-      if (!card || typeof card.animate !== "function") continue;
-      card.animate(
-        [
-          {
-            offset: 0,
-            opacity: O[34],
-            filter: "grayscale(0.7) brightness(1.15)",
-            boxShadow: SHADOW.phaseIn,
-          },
-          {
-            offset: 0.5,
-            opacity: O[80],
-            filter: "grayscale(0.2) brightness(1.3)",
-            boxShadow: SHADOW.phaseInPeak,
-          },
-          { offset: 1, opacity: 1, filter: "grayscale(0) brightness(1)" },
-        ],
-        { duration: PHASE_IN_MS, delay: holdLeft(), easing: "ease-in-out", fill: "backwards" },
-      );
-    }
+    return playSurvive({
+      survive,
+      playedSurvive,
+      previous,
+      fightSurvivors,
+      stack,
+      battlefield,
+      holdLeft,
+      damage,
+      positions,
+      g,
+      pulseSquare,
+      setMarks,
+      elements,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per update
   }, [survive, result]);
 
@@ -3887,74 +2535,88 @@ export function Board({
           });
         }
       };
-      // A card going into the other player's hidden hand becomes the hand's
-      // new card back on the way: the back flies the same path, fading in as
-      // the card fades out, so it lands as a card of that hand (no pop).
-      // Each such card, in the record's order, to each new back.
-      const newBacks = items.filter(
-        (item) => !before.mounted.has(item.id) && item.id.startsWith("hidden-hand:"),
-      );
-      const handOver = new Map<string, Item>();
-      const flights = new Map<string, { from: Box; origin: Point; delay: number }>();
-      for (const [id, ret] of returns ?? []) {
-        if (ret.zone !== "hand" || !ret.hidden || newBacks.length === 0) continue;
-        // On the table as itself, or in a pile (its look is the pile's).
-        const look = before.drawn.get(before.itemOf.get(id) ?? id);
-        const onTable = look?.table ? before.at.get(id) : undefined;
-        const onStack = onTable ? undefined : before.stack.find((e) => e.s.card === id);
-        if (!onTable && !onStack) continue;
-        const back = newBacks.shift()!;
-        const struck = struckLeft(id);
-        handOver.set(id, back);
-        flights.set(
-          back.id,
-          onTable
-            ? { from: onTable.box, origin: onTable.origin, delay: Math.max(hold, struck) }
-            : { from: onStack!.box, origin: { x: 0, y: 0 }, delay: hold },
-        );
-      }
-      // Spec 0073 -- when each card joining a pile lands on it, and when each
-      // one leaving lifts off it: the pile's number changes then, never before.
-      const landAt = new Map<string, number>();
-      const leaveAt = new Map<string, number>();
-      // Spec 0072 -- the backs of the other player's hidden hand. Spec 0073:
-      // their land played from it leaves from the middle of the fan, as their
-      // casts do (theirCast.ts) -- which hidden card it was is never known.
-      const isBack = (id: string) => id.startsWith("hidden-hand:");
-      const backsBefore = [...before.mounted].filter(isBack);
-      const backsNow = items.filter((i) => isBack(i.id)).length;
-      const theirLand = battlefield.filter(
-        (c) => !before.cards.has(c.id) && arrivals?.get(c.id) === "opponent:hand" && now.has(c.id),
-      );
-      const lost = backsBefore.length === backsNow + 1;
-      const landGap =
-        handLeft === null && lost && theirLand.length === 1
-          ? Math.floor((backsBefore.length - 1) / 2)
-          : null;
-      const gap = handLeft !== null && lost ? handLeft : landGap;
-      const leftBack =
-        landGap !== null
-          ? before.at.get(`hidden-hand:${backsBefore[0]!.split(":")[1]}:${landGap}`)
-          : undefined;
-      const fromTheirHand = (id: string) =>
-        leftBack !== undefined && theirLand.some((c) => c.id === id);
-      const backGhost = (id: string, to: Box, toOrigin: Point): Ghost => ({
-        name: "",
-        look: "artifact",
-        type: "",
-        pt: "",
-        art: null,
-        faceDown: true,
-        side: "opponent",
-        id,
-        box: leftBack!.box,
-        origin: leftBack!.origin,
-        to,
-        toOrigin,
-        fade: false,
-        delay: hold,
-        turn: "back",
-      });
+      const update: TableUpdate = {
+        items,
+        before,
+        returns,
+        struckLeft,
+        battlefield,
+        arrivals,
+        now,
+        handLeft,
+        g,
+        freed,
+        ref,
+        fanWas,
+        where,
+        markReturn,
+        stack,
+        byId,
+        elements,
+        returning,
+        flyingOnto,
+        pace,
+        viewerSeat,
+        artUrl,
+        drawn,
+        result,
+        survive,
+        playedFlickers,
+        merges,
+        playedMerges,
+        pointed,
+        setGhosts,
+        setFusions,
+        timers,
+        setTethers,
+        sizes0078,
+        leftFrom,
+        castCoverRef,
+        castCoverSeenRef,
+        castCoverManyRef,
+        departures,
+        moments,
+        fightEnds,
+        fightClock,
+        castingId,
+        fightGhosts,
+        tabs,
+        chains,
+        centre,
+        arriving,
+        setSweep,
+        setMarks,
+        countered,
+        leftBy,
+        fizzled,
+        heldMemory,
+        positions,
+        breaking,
+        releaseHeld,
+        opening,
+        playedOpening,
+        openingDelay,
+        tileRuns,
+        living,
+        aliveSeen,
+        shuffledKey,
+        tagged,
+      };
+
+      const {
+        newBacks,
+        handOver,
+        flights,
+        landAt,
+        leaveAt,
+        isBack,
+        backsBefore,
+        backsNow,
+        gap,
+        leftBack,
+        fromTheirHand,
+        backGhost,
+      } = readHands(update, { hold });
 
       // Spec 0074 (owner 2026-11-12, canvas "grave-1112") -- discards, mills,
       // and cards out of a graveyard or exile, each from where the game moved
@@ -4020,288 +2682,44 @@ export function Board({
         box: boxAt(where[`${side}:${zone}` as AnchorId], g),
         origin: centred,
       });
-
-      // A · Lift and drop: discarded, one after another. Spec 0081 -- a card
-      // exiled straight from a hand (Force of Will's cost, Karn) lifts and
-      // drops the same way, into its owner's exile pile.
-      const discards = tm.filter(
-        (m) => m.from.zone === "hand" && (m.to.zone === "graveyard" || m.to.zone === "exile"),
-      );
-      /** Your hand's cards (and theirs shown to you) leaving for a graveyard: their order. */
-      const discardOrder = new Map<string, number>();
-      discards.forEach((m, i) => discardOrder.set(m.card, i));
-      // Their hidden cards: which back is which is never known -- they leave
-      // the middle of the fan (spec 0072), the fan closing on the gap.
-      const hiddenDiscards = discards.filter(
-        (m) => m.from.side === "opponent" && !before.drawn.has(m.card),
-      );
-      const lostBacks = backsBefore.length - backsNow;
-      /** Each hand that lost cards to a graveyard closes when they lift. */
-      const closeAt = new Map<Side, number>();
-      for (const m of discards) closeAt.set(m.from.side, closeTime);
-      const discardGap =
-        gap === null && hiddenDiscards.length > 0 && lostBacks === hiddenDiscards.length
-          ? Math.floor((backsBefore.length - 1) / 2) - Math.floor((hiddenDiscards.length - 1) / 2)
-          : null;
-      if (discardGap !== null) {
-        const seat = backsBefore[0]!.split(":")[1];
-        hiddenDiscards.forEach((m, j) => {
-          const at = before.at.get(`hidden-hand:${seat}:${discardGap + j}`);
-          if (!at) return;
-          const delay = closeTime + (discardOrder.get(m.card) ?? j) * DISCARD_BEAT_MS;
-          const from = poseOf(at.box, at.origin);
-          const pile = m.to.zone as TileZone;
-          const to = tileAt(m.to.side, pile);
-          const frames = (half?: "before" | "after") =>
-            discardFrames(from, to, g.cardW, g.cardH, at.origin, true, half);
-          // Spec 0081 -- exiled face down: a back the whole way, never turned.
-          if (m.face.faceDown && !m.face.known) {
-            graveGhosts.push(
-              ghostAt(backLook, m.card, at, frames(), DISCARD_MS, delay, {
-                turn: "back",
-                waits: false,
-              }),
-            );
-            tick(`${m.to.side}:${pile}`, delay + DISCARD_MS, 1);
-            return;
-          }
-          graveGhosts.push(
-            // Held in the fan until each lifts (no gap in it before then).
-            ghostAt(backLook, m.card, at, frames("before"), DISCARD_MS, delay, {
-              turn: "back",
-              waits: false,
-            }),
-            ghostAt(faceLook(m), m.card, at, frames("after"), DISCARD_MS, delay, {
-              fade: true,
-              waits: false,
-            }),
-          );
-          tick(`${m.to.side}:${pile}`, delay + DISCARD_MS, 1);
-        });
-      }
-
-      // C · Stream: milled, one after another; past ten, the rest as one bundle.
-      // Spec 0081 -- cards exiled straight from a library (cascade, Karn)
-      // stream the same way, to the exile pile.
-      for (const side of ["viewer", "opponent"] as const) {
-        for (const pileZone of ["graveyard", "exile"] as const) {
-          const milled = tm.filter(
-            (m) => m.from.zone === "library" && m.to.zone === pileZone && m.to.side === side,
-          );
-          if (milled.length === 0) continue;
-          const library = tileAt(side, "library");
-          const graveyard = tileAt(side, pileZone);
-          const lib = tileBox(side, "library");
-          const shown = milled.slice(0, MILL_SHOWN);
-          const rest = milled.slice(MILL_SHOWN);
-          const one = (m: TileMove, i: number, n: number, top: boolean) => {
-            const o = millOut(i, g.rail.x, g.height, side === "opponent");
-            const out: Pose = { ...o, r: 0, s: MILL_SCALE, o: 1 };
-            const delay = closeTime + i * MILL_BEAT_MS;
-            const frames = (half: "before" | "after" | null) =>
-              millFrames(library, out, graveyard, g.cardW, g.cardH, centred, half);
-            // Spec 0081 -- exiled face down: a back the whole way, never turned.
-            const down = m.face.faceDown && !m.face.known;
-            if (top && !down)
-              graveGhosts.push(
-                ghostAt(backLook, m.card, lib, frames("before"), MILL_MS, delay, { turn: "back" }),
-              );
-            graveGhosts.push(
-              ghostAt(
-                down ? backLook : faceLook(m),
-                m.card,
-                lib,
-                frames(down ? null : "after"),
-                MILL_MS,
-                delay,
-                {
-                  ...(down ? { turn: "back" as const } : {}),
-                  ...(n > 1 && top ? { badge: n } : {}),
-                  ...(n > 1 && !top ? { bundled: true } : {}),
-                },
-              ),
-            );
-            return delay;
-          };
-          shown.forEach((m, i) => {
-            const delay = one(m, i, 1, true);
-            tick(`${side}:library`, delay, -1);
-            tick(`${side}:${pileZone}`, delay + MILL_MS, 1);
-          });
-          if (rest.length > 0) {
-            // Every card of the bundle is drawn going, on one path; the top shows how many.
-            let delay = 0;
-            rest.forEach((m, j) => {
-              delay = one(m, MILL_SHOWN, rest.length, j === rest.length - 1);
-            });
-            tick(`${side}:library`, delay, -rest.length);
-            tick(`${side}:${pileZone}`, delay + MILL_MS, rest.length);
-          }
-        }
-      }
-
-      // Spec 0085 (4 A) -- the cards held by a permanent that has left the
-      // table: its tab flies to their exile pile (below), and a card that
-      // comes out of exile now rises FREED_WAIT_MS later, once the tab has
-      // got there, the pile glowing, the card glowing gold. One that comes
-      // out later (Oblivion Ring's trigger) glows the same then.
-      const freedNow = new Set<string>();
-      for (const [id, card] of before.cards)
-        if (!now.has(id) && !battlefield.some((c) => c.id === id))
-          for (const h of card.holding ?? []) freedNow.add(h.id);
-      for (const id of freedNow) freed.current.add(id);
-      const freedGlow = (m: TileMove, start: number) => {
-        if (m.from.zone !== "exile" || !freed.current.has(m.card)) return;
-        freed.current.delete(m.card);
-        const tile = ref.current?.querySelector<HTMLElement>(
-          `[data-zone-tile="${m.from.side}:exile"]`,
-        );
-        if (tile && typeof tile.animate === "function")
-          tile.animate(tileGlowFrames(), {
-            duration: TILE_GLOW_MS,
-            delay: Math.max(0, start - TILE_GLOW_LEAD_MS),
-            easing: "linear",
-          });
-        freedRise.set(m.card, start);
-      };
-      /** Freed cards rising now: when each starts (its own element glows gold). */
-      const freedRise = new Map<string, number>();
-
-      // H · Rise and show: out of a graveyard or exile -- risen, shown, then
-      // where it goes. A whole graveyard exiled at once is swept as one.
-      const outOf = tm.filter((m) => m.from.zone === "graveyard" || m.from.zone === "exile");
-      const sweeps = new Map<string, TileMove[]>();
-      for (const m of outOf) {
-        if (m.from.zone !== "graveyard" || m.to.zone !== "exile") continue;
-        const key = m.from.side;
-        sweeps.set(key, [...(sweeps.get(key) ?? []), m]);
-      }
-      for (const [key, list] of sweeps) if (list.length < 2) sweeps.delete(key);
-      for (const [side, list] of sweeps) {
-        const from = tileAt(side as Side, "graveyard");
-        const to = tileAt(side as Side, "exile");
-        list.forEach((m, i) => {
-          const held = sweptAt(i, list.length, g.rail.x, g.height, side === "opponent");
-          graveGhosts.push(
-            ghostAt(
-              faceLook(m),
-              m.card,
-              tileBox(side as Side, "graveyard"),
-              sweptFrames(from, held, to, g.cardW, g.cardH, centred),
-              SWEPT_MS,
-              closeTime,
-              { motes: true, zIndex: LEVEL.pileFlight + i },
-            ),
-          );
-        });
-        tick(`${side}:graveyard`, closeTime, -list.length);
-        tick(`${side}:exile`, closeTime + SWEPT_MS, list.length);
-      }
-      /** A card risen out of a tile onto the table or into a hand: when it starts, from where. */
-      // Spec 0087 -- a card that stood in a fan leaves from there (Unearth's
-      // creature, a land Light Up the Stage let her play), not from its tile.
-      const fanStood = (m: TileMove) => (m.card ? fanWas.current.boxes.get(m.card) : undefined);
-      const outPose = (m: TileMove): Pose => {
-        const stood = fanStood(m);
-        return stood ? poseOf(stood, centred) : tileAt(m.from.side, m.from.zone);
-      };
-      const riseOf = new Map<string, { start: number; move: TileMove }>();
-      /** The other player's new back taking over a card risen into his hidden hand. */
-      const riseInto = new Map<string, { start: number; move: TileMove }>();
-      const shows = outOf.filter((m) => !sweeps.get(m.from.side)?.includes(m));
-      shows.forEach((m, i) => {
-        const start =
-          closeTime +
-          i * SHOW_BEAT_MS +
-          (m.from.zone === "exile" && freedNow.has(m.card) ? FREED_WAIT_MS : 0);
-        freedGlow(m, start);
-        const fromPose = outPose(m);
-        const show = showAt(g.rail.x, g.height, m.from.side === "opponent");
-        const stood = fanStood(m);
-        const fromTile = stood
-          ? { box: stood, origin: centred }
-          : tileBox(m.from.side, m.from.zone);
-        tick(`${m.from.side}:${m.from.zone}`, start, -1);
-        // A hand makes room for it as it sets off from being shown.
-        if (m.to.zone === "hand")
-          closeAt.set(
-            m.to.side,
-            Math.max(closeAt.get(m.to.side) ?? 0, start + SHOW_RISE_MS + SHOW_HOLD_MS),
-          );
-        if (m.to.zone === "battlefield" || (m.to.zone === "hand" && !m.hidden)) {
-          riseOf.set(m.card, { start, move: m });
-          return;
-        }
-        if (m.to.zone === "hand") {
-          // Into the other player's hidden hand: it turns face down near his
-          // fan, his newest back taking over on the same path.
-          const back = newBacks.shift();
-          const to = back
-            ? poseOf(back.box, back.origin)
-            : { ...where[`${m.to.side}:hand`], r: 0, s: 1, o: 1 };
-          if (back) riseInto.set(back.id, { start, move: m });
-          graveGhosts.push(
-            ghostAt(
-              faceLook(m),
-              m.card,
-              fromTile,
-              showFrames(fromPose, show, to, g.cardW, g.cardH, centred, "theirHand", "before"),
-              SHOW_MS,
-              start,
-            ),
-          );
-          if (back)
-            markReturn(
-              m.card,
-              { zone: "hand", side: m.to.side, where: null, hidden: true },
-              start,
-              SHOW_MS,
-            );
-          return;
-        }
-        const where_ = m.to.zone as ShowTo;
-        const to = tileAt(m.to.side, m.to.zone);
-        const hidden = m.to.zone === "library";
-        graveGhosts.push(
-          ghostAt(
-            faceLook(m),
-            m.card,
-            fromTile,
-            showFrames(
-              fromPose,
-              show,
-              to,
-              g.cardW,
-              g.cardH,
-              centred,
-              where_,
-              hidden ? "before" : null,
-            ),
-            SHOW_MS,
-            start,
-            m.to.zone === "exile" ? { motes: true } : {},
-          ),
-        );
-        if (hidden) {
-          graveGhosts.push(
-            ghostAt(
-              backLook,
-              m.card,
-              fromTile,
-              showFrames(fromPose, show, to, g.cardW, g.cardH, centred, "library", "after"),
-              SHOW_MS,
-              start,
-              { turn: "back" },
-            ),
-          );
-          markReturn(
-            m.card,
-            { zone: "library", side: m.to.side, where: m.where, hidden: true },
-            start,
-            SHOW_MS,
-          );
-        }
-        tick(`${m.to.side}:${m.to.zone}`, start + SHOW_MS, 1);
+      const { discards, discardOrder, hiddenDiscards, closeAt, discardGap } = playDiscards(update, {
+        tm,
+        backsBefore,
+        backsNow,
+        closeTime,
+        gap,
+        tileAt,
+        graveGhosts,
+        ghostAt,
+        backLook,
+        tick,
+        faceLook,
+      });
+      playIntoPiles(update, {
+        tm,
+        tileAt,
+        tileBox,
+        closeTime,
+        centred,
+        graveGhosts,
+        ghostAt,
+        backLook,
+        faceLook,
+        tick,
+      });
+      const { freedRise, outPose, riseOf, riseInto } = playOutOfPiles(update, {
+        tm,
+        tileAt,
+        graveGhosts,
+        ghostAt,
+        faceLook,
+        tileBox,
+        centred,
+        closeTime,
+        tick,
+        closeAt,
+        newBacks,
+        backLook,
       });
       /** A risen card's frames onto its place (the table, a hand), landing exactly. */
       const risen = (
@@ -4321,79 +2739,17 @@ export function Board({
           half,
           box,
         );
-
-      // Spec 0073 -- tokens made this update spark out of what made them:
-      // the stack object that resolved (the permanent whose ability it was,
-      // for an ability: Krenko), one after another. Two resolving at once,
-      // or none seen: the stack.
-      const stackAfter = new Set((stack ?? []).map((s) => s.id));
-      const resolved = before.stack.filter((e) => !stackAfter.has(e.s.id));
-      const maker = resolved.length === 1 ? resolved[0]! : undefined;
-      const makerCard =
-        maker && maker.s.kind !== "spell" && maker.s.source ? now.get(maker.s.source) : undefined;
-      const sparkAt: Point = makerCard
-        ? centreOf(makerCard.box, makerCard.origin)
-        : maker
-          ? centreOf(maker.box, { x: 0, y: 0 })
-          : where.stack;
-      const made = battlefield
-        .filter((c) => c.token === true && !before.cards.has(c.id) && now.has(c.id))
-        .map((c) => c.id)
-        .sort((a, b) => Number(a.replace(/\D/g, "")) - Number(b.replace(/\D/g, "")));
-      const tokenIndex = new Map(made.map((id, i) => [id, i]));
-      // Spec 0089 (Q5 B) -- more than 8 at once (Krenko, Avenger): waves of 8.
-      const madeAt = (i: number) =>
-        (maker ? hold + TOKEN_AFTER_MS : hold) +
-        tokenStart(i, made.length, makerCard ? TOKEN_BEAT_ABILITY_MS : TOKEN_BEAT_MS);
-      const spreadOf = (id: string) => waveSpread(tokenIndex.get(id) ?? 0, made.length, g.cardH);
-      // Spec 0079 (Q1 A) -- a token copy sparks out of the creature it
-      // copies (the game names it, while this viewer may see it), which glows.
-      const copySource = (id: string): Point | null => {
-        const of = byId.get(id)?.copyOf;
-        const at = of ? (now.get(of) ?? before.at.get(of)) : undefined;
-        return at ? centreOf(at.box, at.origin) : null;
-      };
-      const glowing = new Set<string>();
-      const glowOriginal = (id: string, delay: number) => {
-        const of = byId.get(id)?.copyOf;
-        const item = of ? items.find((one) => one.ids.includes(of))?.id : undefined;
-        if (!item || glowing.has(item)) return;
-        glowing.add(item);
-        elements.current
-          .get(item)
-          ?.querySelector<HTMLElement>(SLOT_CARD)
-          ?.animate(glowFrames(), {
-            duration: ORIGINAL_GLOW_MS,
-            delay: Math.max(0, delay - paced(T[80])),
-            easing: "linear",
-          });
-      };
-      /** Spec 0079 -- a copy's gold mark grows in, on its card, at `delay`. */
-      const markIn = (element: HTMLElement | undefined, delay: number) => {
-        const mark = element?.querySelector<HTMLElement>(".bf-mark-copy");
-        if (mark && typeof mark.animate === "function")
-          mark.animate(markFrames(), {
-            duration: MARK_GROW_MS,
-            delay,
-            easing: "linear",
-            fill: "backwards",
-          });
-      };
-      const spark = (id: string, delay: number) => {
-        // Spec 0089 (Q5 B) -- in waves, one bigger spark a wave.
-        const nth = tokenIndex.get(id) ?? 0;
-        if (!sparksFor(nth, made.length)) return;
-        const at = copySource(id) ?? sparkAt;
-        returning.push({
-          key: `spark:${id}:${performance.now()}`,
-          kind: "spark",
-          style: { left: at.x, top: at.y },
-          frames: sparkFrames(made.length > 8 ? WAVE_SPARK : 1),
-          duration: SPARK_MS,
-          delay: Math.max(0, delay - SPARK_LEAD_MS),
-          of: id,
-        });
-      };
+      const {
+        sparkAt,
+        made,
+        tokenIndex,
+        madeAt,
+        spreadOf,
+        copySource,
+        glowOriginal,
+        markIn,
+        spark,
+      } = readTokensMade(update, { hold });
       // Spec 0123 (P11-A2) -- when a library's first drawn card lifts off:
       // after the spell that did it has glowed, and after this board's mill
       // stream off that library (its cards counted by the mill above).
@@ -4405,1199 +2761,85 @@ export function Board({
       const drawStart = (tile: string) =>
         Math.max(hold + (spellLeft ? RESOLVE_MS : 0), milledUntil.get(tile) ?? 0);
       const joins: Ghost[] = [];
-      for (const item of items) {
-        if (before.mounted.has(item.id)) continue; // the same element: CSS glides it
-        // Spec 0079: a held spot is drawn where its card stood, from the first frame.
-        if (item.id.startsWith("held:")) continue;
-        // The cast card is flying onto it: it appears where that lands.
-        if (item.id === flyingOnto && item.ids.length === 1) continue;
-        const element = elements.current.get(item.id);
-        if (!element || typeof element.animate !== "function") continue;
-        // A-14: the other player's new card back, taking over a card going there.
-        const flight = flights.get(item.id);
-        if (flight) {
-          glide(
-            element,
-            returnFrames(flight.from, item.box, g.cardW, g.cardH, flight.origin, item.origin, "in"),
-            flight.delay,
-            RETURN_MS,
-          );
-          continue;
-        }
-        // Spec 0073: a token grows out of what made it, then Glides here.
-        const nth = tokenIndex.get(item.id);
-        if (nth !== undefined) {
-          const delay = madeAt(nth);
-          glide(
-            element,
-            tokenFrames(
-              boxOn(copySource(item.id) ?? sparkAt, item.box),
-              item.box,
-              g.cardW,
-              g.cardH,
-              item.origin,
-              spreadOf(item.id),
-            ),
-            delay,
-            TOKEN_MS,
-          );
-          spark(item.id, delay);
-          if (byId.get(item.id)?.copy) {
-            glowOriginal(item.id, delay);
-            markIn(element, delay + TOKEN_MS);
-          }
-          landAt.set(item.id, delay + TOKEN_MS);
-          continue;
-        }
-        // Spec 0074 (H · Rise and show): out of a graveyard or exile onto the
-        // table or into a hand you can see -- the same element all the way,
-        // landing as that card; or the other player's new back, taking over
-        // a card risen into his hidden hand (it turns face down near his fan).
-        const rise = riseOf.get(item.id);
-        const into = rise ? undefined : riseInto.get(item.id);
-        if (rise || into) {
-          const r = (rise ?? into)!;
-          glide(element, risen(r, item.box, item.origin, into ? "after" : null), r.start, SHOW_MS);
-          landAt.set(item.id, r.start + SHOW_MS);
-          // Spec 0085 -- freed from its holder: it glows gold as it rises.
-          const freedAt = freedRise.get(item.id);
-          const face = element.querySelector<HTMLElement>(SLOT_CARD);
-          if (freedAt !== undefined && face && typeof face.animate === "function")
-            face.animate(freedGlowFrames(SHOW_MS), {
-              duration: SHOW_MS,
-              delay: freedAt,
-              easing: "linear",
-              fill: "backwards",
-            });
-          if (rise && r.move.to.zone === "hand")
-            markReturn(
-              item.id,
-              { zone: "hand", side: r.move.to.side, where: null, hidden: false },
-              r.start,
-              SHOW_MS,
-            );
-          continue;
-        }
-        // Spec 0073: out of the other player's hidden hand, from the back
-        // that left, turning face up on the way (the back narrows away).
-        if (fromTheirHand(item.id)) {
-          glide(
-            element,
-            turnUp(
-              glideFrames(leftBack!.box, item.box, g.cardW, g.cardH, leftBack!.origin, item.origin),
-              "face",
-            ),
-            hold,
-            MOVE_MS,
-          );
-          joins.push(backGhost(item.id, item.box, item.origin));
-          landAt.set(item.id, hold + MOVE_MS);
-          continue;
-        }
-        // Spec 0079 (Q1 A) -- a permanent spell that enters as a copy (Clone):
-        // it glides to its place as it was on the stack; a see-through copy
-        // of what it copied lifts off that creature and glides onto it; then
-        // it lifts, flips (A-09) and settles as the copied face, and the gold
-        // copy mark grows in. Nothing to point at (the original out of
-        // sight): it lands, then flips.
-        const copied = byId.get(item.id);
-        const cast =
-          copied?.copy && !copied.token
-            ? before.stack.find((e) => e.s.card === item.id)
-            : undefined;
-        if (cast && !before.at.has(item.id)) {
-          const s = cast.s;
-          const { delay } = pace(item.id);
-          const of = copied!.copyOf;
-          const original = of ? (before.at.get(of) ?? now.get(of)) : undefined;
-          const flipAt = delay + (original ? COPY_FLIP_AT : MOVE_MS);
-          const side = s.seat === undefined || s.seat === viewerSeat ? "viewer" : "opponent";
-          const whole = drawnWhole(s, cast.box.scale);
-          const run = holdThenFlip(
-            glideFrames(cast.box, item.box, g.cardW, g.cardH, { x: 0, y: 0 }, item.origin),
-            flipAt - delay,
-          );
-          joins.push({
-            name: s.name,
-            look: "artifact",
-            type: STACK_KIND[s.kind ?? "spell"] ?? "Spell",
-            fit: true,
-            pt: "",
-            art: s.art ? artUrl(s.art) : null,
-            crop: s.crop ? artUrl(s.crop) : null,
-            faceDown: s.name === "Face-down",
-            known: false,
-            cost: s.manaCost ?? null,
-            side,
-            id: item.id,
-            box: cast.box,
-            origin: { x: 0, y: 0 },
-            to: item.box,
-            toOrigin: item.origin,
-            fade: false,
-            delay,
-            own: { frames: run.frames, duration: run.ms },
-            waits: false,
-            inner: {
-              frames: flipFrames(g.cardH * item.box.scale, "out"),
-              duration: FLIP_MS,
-              delay: flipAt,
-            },
-            stack: whole
-              ? {
-                  low: artUrl(s.art),
-                  high: closeUpOf(artUrl(s.art)),
-                  whose: side === "viewer" ? " bf-stack-mine" : " bf-stack-theirs",
-                }
-              : undefined,
-            zIndex: LEVEL.leaveResolving,
-          });
-          // The card itself: unseen until the flip turns its new face round.
-          element.animate(
-            [
-              { offset: 0, opacity: 0 },
-              { offset: 0.47, opacity: 0 },
-              { offset: 0.48, opacity: 1 },
-              { offset: 1, opacity: 1 },
-            ],
-            { duration: FLIP_MS, delay: flipAt, easing: "linear", fill: "backwards" },
-          );
-          element
-            .querySelector<HTMLElement>(SLOT_CARD)
-            ?.animate(flipFrames(g.cardH * item.box.scale, "in"), {
-              duration: FLIP_MS,
-              delay: flipAt,
-              easing: "linear",
-              fill: "backwards",
-            });
-          if (original && of) {
-            const lookOfOriginal =
-              before.drawn.get(before.itemOf.get(of) ?? of) ??
-              drawn.get(items.find((one) => one.ids.includes(of))?.id ?? of);
-            if (lookOfOriginal)
-              joins.push({
-                ...lookOfOriginal,
-                id: `copy:${item.id}`,
-                box: original.box,
-                origin: original.origin,
-                to: item.box,
-                toOrigin: item.origin,
-                fade: false,
-                delay,
-                own: {
-                  frames: copyGhostFrames(
-                    original.box,
-                    original.origin,
-                    item.box,
-                    item.origin,
-                    g.cardW,
-                    g.cardH,
-                  ),
-                  duration: COPY_GHOST_MS,
-                },
-                waits: true,
-                zIndex: LEVEL.leaveCopy,
-              });
-            glowOriginal(item.id, delay + paced(T[80]));
-          }
-          markIn(element, flipAt + (COPY_MARK_AT - COPY_FLIP_AT));
-          landAt.set(item.id, flipAt + FLIP_MS);
-          continue;
-        }
-        // A new element: from wherever the object was drawn before (a
-        // pile it left, the hand), or else from its zone in the rail.
-        const was = before.at.get(item.id);
-        const fromStack = was ? undefined : before.stack.find((e) => e.s.card === item.id);
-        // A-17: off its tab (Equipment left behind by a host that went).
-        const offTab = before.tabs.get(item.id);
-        // Phase 10 A-00: Glide, from wherever it was drawn.
-        const fromBox = offTab
-          ? offTab.box
-          : was
-            ? was.box
-            : fromStack
-              ? fromStack.box
-              : boxAt(where[arrivals?.get(item.id) ?? "stack"], g);
-        const fromOrigin = was && !offTab ? was.origin : item.origin;
-        // A-14: back to a hand it can be seen in, from the table (out of a
-        // pile) or the stack (a spell returned): it lifts and glides there.
-        const back = returns?.get(item.id);
-        if (back?.zone === "hand" && (was || fromStack) && !offTab) {
-          glide(
-            element,
-            returnFrames(fromBox, item.box, g.cardW, g.cardH, fromOrigin, item.origin),
-            hold,
-            RETURN_MS,
-          );
-          markReturn(item.id, back, hold);
-          continue;
-        }
-        // Spec 0123 (P11-A2, owner 2026-11-27: "As it leaves") -- drawn, or
-        // found by a search, from a library into a hand: it lifts off its
-        // owner's Library tile and glides to the hand, the number dropping
-        // by one as it leaves. After the spell that did it has resolved
-        // (RESOLVE_MS), after a mill off the same library, a beat apart.
-        // Yours (or one you are shown) turns face up on the way, as the
-        // other player's hand card does (0073's turn); their hidden card is
-        // a back the whole way.
-        const drawnFrom = arrivals?.get(item.id);
-        if (
-          !was &&
-          !fromStack &&
-          !offTab &&
-          !byId.has(item.id) &&
-          drawnFrom?.endsWith(":library")
-        ) {
-          const nth = drawn0.get(drawnFrom) ?? 0;
-          drawn0.set(drawnFrom, nth + 1);
-          const delay = drawStart(drawnFrom) + nth * DRAW_BEAT_MS;
-          const path = glideFrames(fromBox, item.box, g.cardW, g.cardH, item.origin, item.origin);
-          if (isBack(item.id)) {
-            // Unseen until it lifts (a back on the tile's back would be one too many).
-            glide(
-              element,
-              path.map((f, i) => ({ ...f, opacity: i === 0 ? 0 : 1 })),
-              delay,
-              MOVE_MS,
-            );
-          } else {
-            glide(element, turnUp(path, "face"), delay, MOVE_MS);
-            joins.push({
-              ...backLook,
-              side: drawnFrom.startsWith("viewer") ? "viewer" : "opponent",
-              id: item.id,
-              box: fromBox,
-              origin: item.origin,
-              to: item.box,
-              toOrigin: item.origin,
-              fade: false,
-              delay,
-              turn: "back",
-              waits: true,
-            });
-          }
-          tick(drawnFrom, delay, -1);
-          landAt.set(item.id, delay + MOVE_MS);
-          continue;
-        }
-        const { delay, duration } = pace(item.id);
-        glide(
-          element,
-          glideFrames(fromBox, item.box, g.cardW, g.cardH, fromOrigin, item.origin, {
-            // Spec 0184 (E5 A) -- a permanent spell leaves the stack as its
-            // own card, solid: never faint at its stack spot.
-            from: was || fromStack ? 1 : 0.2,
-            to: 1,
-          }),
-          delay,
-          duration,
-        );
-        landAt.set(item.id, delay + duration);
-      }
-      // Spec 0073 (A · Glide onto the pile) -- a card joining a pile it was
-      // not drawn in before has no element of its own: only the count
-      // changed. Each comes as its own card, from where it came from, and
-      // lands on the pile. (One drawn before -- your hand card -- leaves as
-      // a ghost into the pile, below; your cast card's flight lands on it.)
-      for (const slot of result.slots) {
-        const lead = slot.ids[0]!;
-        const look = drawn.get(lead);
-        const at = now.get(lead);
-        if (!look?.table || !at) continue;
-        slot.ids.forEach((id, n) => {
-          if (n === 0 || before.at.has(id) || before.cards.has(id) || id === flyingOnto) return;
-          const nth = tokenIndex.get(id);
-          if (nth !== undefined) {
-            const delay = madeAt(nth);
-            if (byId.get(id)?.copy) glowOriginal(id, delay);
-            joins.push({
-              ...look,
-              id,
-              box: boxOn(copySource(id) ?? sparkAt, at.box),
-              origin: at.origin,
-              to: at.box,
-              toOrigin: at.origin,
-              fade: false,
-              delay,
-              token: true,
-              spread: spreadOf(id),
-            });
-            spark(id, delay);
-            landAt.set(id, delay + TOKEN_MS);
-            return;
-          }
-          if (fromTheirHand(id)) {
-            joins.push({
-              ...look,
-              id,
-              box: leftBack!.box,
-              origin: leftBack!.origin,
-              to: at.box,
-              toOrigin: at.origin,
-              fade: false,
-              delay: hold,
-              turn: "face",
-            });
-            joins.push(backGhost(id, at.box, at.origin));
-            landAt.set(id, hold + MOVE_MS);
-            return;
-          }
-          // Spec 0074: out of a graveyard or exile, risen and shown first.
-          const rise = riseOf.get(id);
-          if (rise) {
-            joins.push(
-              ghostAt(look, id, at, risen(rise, at.box, at.origin, null), SHOW_MS, rise.start),
-            );
-            landAt.set(id, rise.start + SHOW_MS);
-            return;
-          }
-          const fromStack = before.stack.find((e) => e.s.card === id);
-          joins.push({
-            ...look,
-            id,
-            box: fromStack ? fromStack.box : boxAt(where[arrivals?.get(id) ?? "stack"], g),
-            origin: at.origin,
-            to: at.box,
-            toOrigin: at.origin,
-            fade: false,
-            delay: hold,
-            faint: !fromStack,
-          });
-          landAt.set(id, hold + MOVE_MS);
-        });
-      }
+      playLandings(update, {
+        flights,
+        tokenIndex,
+        madeAt,
+        copySource,
+        sparkAt,
+        spreadOf,
+        spark,
+        glowOriginal,
+        markIn,
+        landAt,
+        riseOf,
+        riseInto,
+        risen,
+        freedRise,
+        fromTheirHand,
+        leftBack,
+        hold,
+        joins,
+        backGhost,
+        drawn0,
+        drawStart,
+        isBack,
+        backLook,
+        tick,
+      });
+      playNewTabs(update, {
+        tokenIndex,
+        madeAt,
+        glowOriginal,
+        joins,
+        copySource,
+        sparkAt,
+        spreadOf,
+        spark,
+        landAt,
+        fromTheirHand,
+        leftBack,
+        hold,
+        backGhost,
+        riseOf,
+        ghostAt,
+        risen,
+      });
       const stackNow = new Set((stack ?? []).map((s) => s.id));
-      const pulls: { key: string; from: Point; to: Point }[] = [];
-      const flips: Ghost[] = [];
-      // Phase 10 A-10 -- the cards merged into a permanent this update, each
-      // played by its merge (not a Glide to exile, not a stack card resolving).
-      const merged = new Set<string>();
-      const fused: Fusion[] = [];
-      // Phase 10 A-00 -- the same card, somewhere new (a tap, a row
-      // re-centring, a stolen creature crossing the table): Glide there,
-      // not the old straight CSS slide. A pointed-at hand card rising is
-      // not a journey: its quick CSS settle stays.
-      // Spec 0072, item 1 -- the other player cast from their hidden hand:
-      // the back at `handLeft` rose to the middle (the casting card starts
-      // there), so each back after it takes the place of the one after it
-      // and the fan closes on the gap -- not its last back vanishing.
-      const wasAt = (id: string) => {
-        if (gap !== null && isBack(id)) {
-          const [, seat, index] = id.split(":");
-          if (Number(index) >= gap)
-            return before.at.get(`hidden-hand:${seat}:${Number(index) + 1}`);
-        }
-        // Spec 0074: their discards left the middle of the fan; it closes.
-        if (discardGap !== null && isBack(id)) {
-          const [, seat, index] = id.split(":");
-          if (Number(index) >= discardGap)
-            return before.at.get(`hidden-hand:${seat}:${Number(index) + hiddenDiscards.length}`);
-        }
-        return before.at.get(id);
-      };
-      // Spec 0080 (Q1 A) -- flickered (Ephemerate): Banished (A-05) to its
-      // exile, then risen and shown (0074) straight back to its place. Once
-      // per board: pointing at a card re-runs this.
-      const flickering =
-        survive && survive.key !== playedFlickers.current ? survive.flickers : undefined;
-      // Spec 0095 -- what each card is playing, read once for the whole
-      // table (the first time a card has to glide) instead of once per card
-      // between the animations this loop starts: asking each card in turn
-      // made the browser work out every style again for each.
-      let playing: Map<Element, Animation[]> | null = null;
-      const animationsOf = (element: HTMLElement): Animation[] => {
-        if (playing === null) {
-          playing = new Map();
-          const root = ref.current;
-          if (root && typeof root.getAnimations === "function")
-            for (const a of root.getAnimations({ subtree: true })) {
-              const effect = a.effect as KeyframeEffect | null;
-              const target = effect?.target;
-              if (!target || effect.pseudoElement) continue;
-              const list = playing.get(target);
-              if (list) list.push(a);
-              else playing.set(target, [a]);
-            }
-          else return element.getAnimations?.() ?? [];
-        }
-        return playing.get(element) ?? [];
-      };
-      for (const item of items) {
-        if (!before.mounted.has(item.id)) continue;
-        const was = wasAt(item.id);
-        if (!was) continue;
-        const via = flickering?.get(item.id);
-        const flickHost = via ? elements.current.get(item.id) : undefined;
-        const flickLook = via ? before.drawn.get(item.id) : undefined;
-        if (via && flickHost && flickLook?.table && typeof flickHost.animate === "function") {
-          const exile = tileBox(via, "exile");
-          const out = fateFrames(
-            "exiled",
-            was.box,
-            exile.box,
-            g.cardW,
-            g.cardH,
-            was.origin,
-            exile.origin,
-          );
-          graveGhosts.push(
-            ghostAt(flickLook, `flicker:${item.id}`, was, out.frames, out.duration, hold, {
-              motes: true,
-              zIndex: LEVEL.pileFlight,
-            }),
-          );
-          const start = hold + out.duration;
-          glide(
-            flickHost,
-            showFrames(
-              tileAt(via, "exile"),
-              showAt(g.rail.x, g.height, via === "opponent"),
-              poseOf(item.box, item.origin),
-              g.cardW,
-              g.cardH,
-              item.origin,
-              "table",
-              null,
-              item.box,
-            ),
-            start,
-            SHOW_MS,
-          );
-          // Not drawn in its place while its ghost goes.
-          flickHost.animate([{ opacity: 0 }, { opacity: 0 }], {
-            duration: start,
-            id: "flicker-away",
-          });
-          tick(`${via}:exile`, start, 1);
-          tick(`${via}:exile`, start + paced(T[120]), -1);
-          landAt.set(item.id, start + SHOW_MS);
-          continue;
-        }
-        // A-10 (owner 2026-11-06, Amendment 13): two cards become one -- the
-        // table dims, both are pulled together and slam at the merged card's
-        // spot, a flash with sparks and a ring, and the merged card rises
-        // out of the light and settles. Its new face is NOT also flipped
-        // (A-09), and its partner does not also Glide to exile or resolve.
-        // Once per board: pointing at a card re-runs this, and must not merge again.
-        const merge = merges !== playedMerges.current ? merges?.get(item.id) : undefined;
-        const oldLook = before.drawn.get(item.id);
-        const host = elements.current.get(item.id);
-        if (merge && item.drawn.table && oldLook && host && typeof host.animate === "function") {
-          const colour = MERGE_COLOUR[merge.kind];
-          const moving = host.getAnimations?.().some((a) => a.playState === "running") ?? false;
-          const start = moving ? placedNow(host) : null;
-          if (moving) for (const a of host.getAnimations()) if (a.id !== "fight") a.cancel();
-          // Above the dimmed table while it runs; its own place after.
-          host.style.zIndex = String(LEVEL.mergeHost);
-          const run = host.animate(
-            mergeFrames("new", was.box, item.box, g.cardW, g.cardH, item.origin, colour, start),
-            { duration: MERGE_MS, easing: "linear" },
-          );
-          const settled = () => {
-            host.style.zIndex = host.dataset["z"] ?? "";
-          };
-          run.onfinish = settled;
-          run.oncancel = settled;
-          // Its old face, pulled in from where it was, gone at the slam.
-          flips.push({
-            ...oldLook,
-            id: `merge:${item.id}`,
-            box: was.box,
-            origin: item.origin,
-            to: item.box,
-            toOrigin: item.origin,
-            fade: false,
-            delay: 0,
-            zIndex: LEVEL.merge,
-            merge: { part: "old", colour, start },
-          });
-          for (const partner of merge.partners) {
-            const onTable = before.at.get(partner);
-            const looks = before.drawn.get(partner);
-            const onStack = before.stack.find((e) => e.s.card === partner);
-            if (onTable && looks) {
-              // A meld partner, from its place on the table.
-              flips.push({
-                ...looks,
-                id: partner,
-                ...onTable,
-                to: item.box,
-                toOrigin: onTable.origin,
-                fade: false,
-                delay: 0,
-                zIndex: LEVEL.mergePartner,
-                merge: { part: "partner", colour, start: null },
-              });
-            } else if (onStack) {
-              // A mutating spell, from its place on the stack, as it looked there.
-              const s = onStack.s;
-              const side = s.seat === undefined || s.seat === viewerSeat ? "viewer" : "opponent";
-              const whole = drawnWhole(s, onStack.box.scale);
-              flips.push({
-                name: s.name,
-                look: "artifact",
-                type: STACK_KIND[s.kind ?? "spell"] ?? "Spell",
-                fit: true,
-                pt: "",
-                art: s.art ? artUrl(s.art) : null,
-                crop: s.crop ? artUrl(s.crop) : null,
-                faceDown: s.name === "Face-down",
-                known: false,
-                cost: s.manaCost ?? null,
-                side,
-                id: s.id,
-                box: onStack.box,
-                origin: { x: 0, y: 0 },
-                to: item.box,
-                toOrigin: { x: 0, y: 0 },
-                fade: false,
-                delay: 0,
-                stack: whole
-                  ? {
-                      low: artUrl(s.art),
-                      high: closeUpOf(artUrl(s.art)),
-                      whose: side === "viewer" ? " bf-stack-mine" : " bf-stack-theirs",
-                    }
-                  : undefined,
-                zIndex: LEVEL.mergePartner,
-                merge: { part: "partner", colour, start: null },
-              });
-            }
-            merged.add(partner);
-          }
-          fused.push({
-            key: `merge:${item.id}:${performance.now()}`,
-            kind: merge.kind,
-            at: centreOf(item.box, item.origin),
-            size: g.cardW * item.box.scale,
-          });
-          continue;
-        }
-        // A-09: a card that changed form -- transformed, day or night, turned
-        // face up -- lifts, flips over in the air and settles: its old face a
-        // ghost turning away, the card itself turning round.
-        const oldFace = before.drawn.get(item.id);
-        if (
-          item.drawn.table &&
-          oldFace &&
-          (oldFace.faceDown !== item.drawn.faceDown ||
-            // Spec 0083 (15 A): a Room's door unlocking renames it; only that
-            // door opens (RoomDoors), the card does not turn over.
-            (oldFace.name !== item.drawn.name && !(oldFace.room && item.drawn.room)))
-        ) {
-          const card = elements.current.get(item.id)?.querySelector<HTMLElement>(SLOT_CARD);
-          if (card && typeof card.animate === "function") {
-            card.animate(flipFrames(g.cardH * item.box.scale, "in"), {
-              duration: FLIP_MS,
-              easing: "linear",
-              fill: "backwards",
-            });
-            flips.push({
-              ...oldFace,
-              id: item.id,
-              box: was.box,
-              origin: was.origin,
-              to: was.box,
-              toOrigin: was.origin,
-              fade: false,
-              delay: 0,
-              flip: true,
-              zIndex: was.box.z + 1,
-            });
-          }
-        }
-        const same =
-          Math.abs(was.box.x - item.box.x) < 0.5 &&
-          Math.abs(was.box.y - item.box.y) < 0.5 &&
-          Math.abs(was.box.scale - item.box.scale) < 0.001 &&
-          was.box.rotation === item.box.rotation;
-        // A hand card pointed at rises on its own (CSS); played, it glides (spec 0256).
-        const inHand = !item.drawn.table && !before.drawn.get(item.id)?.table;
-        if (same || (inHand && (item.id === pointed || before.pointed === item.id))) continue;
-        const element = elements.current.get(item.id);
-        if (!element || typeof element.animate !== "function") continue;
-        // Still gliding from the last board: set off from where it is now.
-        const moving = animationsOf(element).some(
-          (a) => a.playState === "running" && a.id !== "fight",
-        );
-        // Spec 0072: a back closing the gap sets off from the place of the
-        // back after it (the CSS transition the new place just started says
-        // nothing about that).
-        const start = moving && was === before.at.get(item.id) ? placedNow(element) : null;
-        // A fight's moves are on its card, not its place: they play on.
-        if (moving) for (const a of animationsOf(element)) if (a.id !== "fight") a.cancel();
-        // A-14: off the table and back into a hand it can be seen in (yours,
-        // or a card shown to you): the same card lifts and glides into its
-        // place there -- a card of that hand, no pop.
-        const goingBack = returns?.get(item.id);
-        if (goingBack?.zone === "hand" && before.drawn.get(item.id)?.table && !item.drawn.table) {
-          glide(
-            element,
-            returnFrames(
-              was.box,
-              item.box,
-              g.cardW,
-              g.cardH,
-              was.origin,
-              item.origin,
-              "whole",
-              start,
-            ),
-            hold,
-            RETURN_MS,
-          );
-          markReturn(item.id, goingBack, hold);
-          continue;
-        }
-        // A-08: a permanent that changed sides is pulled across.
-        const was_ = before.drawn.get(item.id);
-        if (item.drawn.table && was_ && was_.side !== item.drawn.side) {
-          const taker = before.stack.find(
-            (entry) =>
-              !stackNow.has(entry.s.id) &&
-              entry.s.targets.some((t) => "object" in t && item.ids.includes(t.object)),
-          );
-          const from = taker
-            ? { x: taker.box.x + taker.box.w / 2, y: taker.box.y + taker.box.h / 2 }
-            : where[`${item.drawn.side}:life`];
-          pulls.push({
-            key: `${item.id}:${performance.now()}`,
-            from,
-            to: centreOf(was.box, was.origin),
-          });
-          glide(
-            element,
-            glideFrames(was.box, item.box, g.cardW, g.cardH, was.origin, item.origin, null, start, {
-              arc: PULL_ARC,
-              lean: PULL_LEAN,
-            }),
-            TETHER_MS + hold,
-            PULL_MS,
-          );
-          element.classList.remove("bf-pulled");
-          void element.offsetWidth;
-          element.classList.add("bf-pulled");
-          continue;
-        }
-        const { delay, duration } = pace(item.id);
-        // Spec 0074: a hand closes on its discards as they lift, not before.
-        const closing =
-          item.origin === HAND_ORIGIN
-            ? closeAt.get("viewer")
-            : item.origin === OPPONENT_HAND_ORIGIN
-              ? closeAt.get("opponent")
-              : undefined;
-        glide(
-          element,
-          glideFrames(was.box, item.box, g.cardW, g.cardH, was.origin, item.origin, null, start),
-          Math.max(delay, closing ?? 0),
-          duration,
-        );
-      }
-      if (flips.length > 0) setGhosts((list) => [...list, ...flips]);
-      if (fused.length > 0) {
-        setFusions((list) => [...list, ...fused]);
-        timers.current.push(
-          window.setTimeout(
-            () => setFusions((list) => list.filter((f) => !fused.includes(f))),
-            TETHERS_GONE_MS,
-          ),
-        );
-      }
-      if (pulls.length > 0) {
-        setTethers((list) => [...list, ...pulls]);
-        timers.current.push(
-          window.setTimeout(
-            () => setTethers((list) => list.filter((t) => !pulls.includes(t))),
-            TETHERS_GONE_MS,
-          ),
-        );
-      }
-      // A card that no longer has an element of its own leaves as a ghost:
-      // into the spot of the card it joined (a land into its pile), or,
-      // gone from the board, toward its zone in the rail.
-      const leaving: Ghost[] = [];
-      // Spec 0078, item 4 -- a creature killed by shrinking (Grasp of
-      // Darkness on a 4/4): the game says the size it last stood at, so it
-      // visibly shrinks to it (0/0, the red float) and THEN breaks (A-04).
-      // Not one killed in a fight: the fight shows its own number (A-13).
-      const shrinks: PlayedSize[] = [];
-      const shrinkFirst = (id: string, look: Drawn, delay: number): [Drawn, number] => {
-        const was = before.cards.get(id);
-        const last = sizes0078?.last.get(id);
-        if (!was || !last || was.power === null || was.toughness === null || reducedMotion())
-          return [look, delay];
-        const from = sizeOf(was);
-        const damage = Math.max(0, was.damage ?? 0);
-        const to = {
-          power: last.power,
-          toughness: last.toughness - (was.dies ? 0 : damage),
-          loyalty: null,
-        };
-        const dP = last.power - was.power;
-        const dT = last.toughness - was.toughness;
-        if (dP === 0 && dT === 0) return [look, delay];
-        const change = {
-          card: id,
-          from,
-          to,
-          look: dP + dT > 0 ? ("up" as const) : ("down" as const),
-          float: `${signed(dP)}/${signed(dT)}`,
-          badges: [],
-          fromBadge: false,
-        };
-        // It shrinks when the spell's beam lands on it (Grasp's), as a creature that lives does.
-        const stackNow = new Set((stack ?? []).map((s) => s.id));
-        const beamed = before.stack.some(
-          (e) => !stackNow.has(e.s.id) && e.s.targets.some((t) => "object" in t && t.object === id),
-        );
-        const from0 = beamed ? Math.max(delay, hold + RESOLVE_MS) : delay;
-        shrinks.push({ key: `death:${sizes0078!.key}:${id}`, change, at: from0 });
-        return [
-          {
-            ...look,
-            figure: {
-              card: id,
-              size: to,
-              basePower: was.basePower,
-              baseToughness: was.baseToughness,
-              damage: was.dies ? 0 : damage,
-            },
-          },
-          from0 + countSpan(change) + SHRINK_BEAT_MS,
-        ];
-      };
-      const elementsNow = new Set(items.map((item) => item.id));
-      // Spec 0256 (item 14): a card leaves from where it is drawn -- floating, or
-      // mid-Glide -- not from its place (a pile's others, from their pile's card).
-      const lastAt = (id: string, lead = id) => {
-        const at = before.at.get(id);
-        const slot = elements.current.get(lead);
-        const seen = leftFrom.current.get(lead) ?? (slot && !atRest(slot) ? drawnNow(slot) : null);
-        return at && seen
-          ? { ...at, box: boxOfPlaced(seen, g.cardW, g.cardH, at.origin, at.box.z) }
-          : at;
-      };
-      // A-14: one card going back to a hidden hand or a library, as a ghost.
-      const returnGhost = (
-        id: string,
-        ret: Return,
-        d: Drawn,
-        at: { box: Box; origin: Point },
-        delay: number,
-      ) => {
-        const back = handOver.get(id);
-        const to = back ? back.box : boxAt(where[`${ret.side}:${ret.zone}`], g);
-        const toOrigin = back ? back.origin : at.origin;
-        leaving.push({
-          ...d,
-          id,
-          ...at,
-          to,
-          toOrigin,
-          fade: false,
-          delay,
-          returning: { zone: ret.zone, seen: back ? "out" : "sink", back: !back && ret.hidden },
-        });
-        markReturn(id, ret, delay);
-      };
-      // Spec 0073 (D · Peel off) -- a card leaving a pile lifts off its top
-      // as the number drops, then plays its fate; several from one pile
-      // fan off together. When the whole pile goes, its own card stays put
-      // (its ghost is the pile until then) and the rest peel off it.
-      const peelOf = new Map<string, { dx: number; dy: number }>();
-      const waitsOf = new Set<string>();
-      // Spec 0084 -- how many spent cards have been sent off so far this update.
-      let spentN = 0;
-      // Spec 0091 -- the casting card covers it: it waits for the step aside.
-      const cover =
-        castCoverRef.current !== null && !reducedMotion()
-          ? castCoverBox(
-              castingStackBox(
-                g,
-                castCoverRef.current,
-                castCoverSeenRef.current,
-                castCoverManyRef.current,
-              ),
-            )
-          : null;
-      const asideWait = (box: Box) => (cover && covers(cover, box) ? ASIDE_MS : 0);
-      for (const [lead, ids] of before.piles) {
-        if (ids.length < 2) continue;
-        const left = ids.filter((id) => !now.has(id) && !merged.has(id) && !returns?.has(id));
-        const box = before.at.get(lead)?.box;
-        if (left.length === 0 || !box) continue;
-        const survives = ids.some((id) => now.has(id));
-        const peeling = survives ? left : left.slice(1);
-        peeling.forEach((id, i) => {
-          const o = peelOffset(i, peeling.length);
-          peelOf.set(id, { dx: o.x * box.w, dy: o.y * box.h });
-        });
-        // Until it lifts off, the pile (or its own card's ghost) draws it.
-        for (const id of left) if (survives || id !== left[0]) waitsOf.add(id);
-      }
-      // A pile's other members have no element of their own: each leaving
-      // goes as its own ghost from the pile, in the pile's look. Killed in a
-      // fight the pile fought, it lifts off as that fight ends.
-      for (const [lead, ids] of before.piles) {
-        const look = before.drawn.get(lead);
-        if (!look?.table) continue;
-        ids.forEach((id, n) => {
-          if (n === 0 || now.has(id) || merged.has(id) || returns?.has(id)) return;
-          const at = lastAt(id, lead);
-          if (!at) return;
-          const dest = departures?.get(id) ?? `${look.side}:graveyard`;
-          const fate: Fate | undefined = dest.endsWith(":graveyard")
-            ? moments?.spent.has(id)
-              ? "spent"
-              : "defeated"
-            : dest.endsWith(":exile")
-              ? "exiled"
-              : undefined;
-          const end = fightEnds.current.get(lead);
-          const fighting = hold > 0 && end !== undefined;
-          const elapsed = Number(fightClock.current?.currentTime ?? 0);
-          const struck = struckLeft(id);
-          const [shown, delay0] =
-            fate === "defeated" && !fighting
-              ? shrinkFirst(id, look, Math.max(hold, struck))
-              : [look, fighting ? Math.max(0, end - elapsed) : Math.max(hold, struck)];
-          // Spec 0084: spent ones go one after another (one per mana).
-          // Spec 0091: under the casting card, after it has stepped aside.
-          const delay =
-            fate === "spent" ? delay0 + SPENT_BEAT_MS * spentN++ + asideWait(at.box) : delay0;
-          const peel = peelOf.get(id);
-          leaving.push({
-            ...shown,
-            id,
-            ...at,
-            to: boxAt(where[dest], g),
-            toOrigin: at.origin,
-            fade: true,
-            delay,
-            fate,
-            waits: true,
-            ...(peel ? { peel } : {}),
-            // Above the fights' dimming and fighters, as its pile's own card.
-            ...(fighting ? { inFight: true, zIndex: LEVEL.fightGhost } : {}),
-          });
-          leaveAt.set(id, delay);
-        });
-      }
-      for (const [id, d] of before.drawn) {
-        if (elementsNow.has(id) || merged.has(id)) continue;
-        // Spec 0079: a held spot let go -- its outline is already gone; the gap closes.
-        if (id.startsWith("held:")) continue;
-        // Spec 0072: the back that rose to the middle is the casting card now
-        // (the fan closed on it, above): no ghost of it leaves for a pile.
-        if (gap !== null && isBack(id)) continue;
-        // Spec 0074: nor do the backs their discards left (the fan closed on them).
-        if (discardGap !== null && isBack(id)) continue;
-        // Spec 0249 -- a hand card being cast, or on the stack already (a free
-        // spell), is the casting card or the stack's: nothing of it leaves.
-        if (!d.table && (id === castingId || stack?.some((s) => s.card === id))) continue;
-        const at = lastAt(id);
-        if (!at) continue;
-        // Spec 0074 (A · Lift and drop): a hand card discarded -- yours, or
-        // theirs shown to you -- lifts out of the hand and drops, face up,
-        // into its owner's graveyard; several, one after another.
-        const nth = d.table ? undefined : discardOrder.get(id);
-        if (nth !== undefined && !now.has(id)) {
-          const m = discards[nth]!;
-          const delay = closeTime + nth * DISCARD_BEAT_MS;
-          const theirs = d.side === "opponent";
-          const from = poseOf(at.box, at.origin);
-          graveGhosts.push(
-            ghostAt(
-              d,
-              id,
-              at,
-              discardFrames(
-                from,
-                tileAt(m.to.side, m.to.zone),
-                g.cardW,
-                g.cardH,
-                at.origin,
-                theirs,
-              ),
-              DISCARD_MS,
-              delay,
-              { fade: true, waits: false, zIndex: LEVEL.discard },
-            ),
-          );
-          tick(`${m.to.side}:${m.to.zone}`, delay + DISCARD_MS, 1);
-          continue;
-        }
-        const joined = now.get(id);
-        // Phase 10 A-13: killed in a fight -- it fights, then shatters after
-        // the beat; anything else leaving waits for the fights to end.
-        const fought = fightGhosts.current.get(id);
-        fightGhosts.current.delete(id);
-        const elapsed = Number(fightClock.current?.currentTime ?? 0);
-        const struck = struckLeft(id);
-        // Spec 0073: its pile fought on (the next of it drew the fight): it
-        // peels off as that fight ends.
-        const fightEnd = hold > 0 && !fought ? fightEnds.current.get(id) : undefined;
-        const delay = fought
-          ? Math.max(0, fought.shatterAt - elapsed)
-          : fightEnd !== undefined
-            ? Math.max(0, fightEnd - elapsed)
-            : Math.max(hold, struck);
-        const fight = fought
-          ? { frames: fought.frames, duration: fought.duration, delay: fought.delay - elapsed }
-          : undefined;
-        const dest = departures?.get(id) ?? `${d.side}:graveyard`;
-        // A-14: back into the other player's hidden hand, or onto or into a
-        // library: it lifts and glides there, turning face down on the way
-        // -- handing over to the hand's new card back, or sinking into the
-        // library pile.
-        const ret = returns?.get(id);
-        if (ret && d.table && !joined) {
-          returnGhost(id, ret, d, at, delay);
-          continue;
-        }
-        // Phase 10 A-04/A-05 (owner 2026-11-06): a permanent leaving the
-        // table for a graveyard was defeated (Shatter); for exile, banished.
-        // Spec 0084 (1 A): spent -- sacrificed as a cost, by its own ability
-        // or a Saga's end -- folds and goes; never the defeated look.
-        const fate: Fate | undefined =
-          joined || !d.table
-            ? undefined
-            : dest.endsWith(":graveyard")
-              ? moments?.spent.has(id)
-                ? "spent"
-                : "defeated"
-              : dest.endsWith(":exile")
-                ? "exiled"
-                : undefined;
-        // A-17: equipped -- chained into its tab on the host.
-        const into = tabs.get(id);
-        if (into && !before.tabs.has(id)) {
-          chains.push({
-            key: `chain:${id}:${performance.now()}`,
-            from: centre(at.box),
-            to: centre(into.box),
-          });
-          arriving.push(id);
-          leaving.push({
-            ...d,
-            id,
-            ...at,
-            to: into.box,
-            toOrigin: at.origin,
-            fade: false,
-            delay: TETHER_MS,
-            chained: true,
-          });
-          continue;
-        }
-        // Spec 0078, item 4: shrunk to death -- it shrinks, then breaks.
-        const [shown, breaks0] =
-          fate === "defeated" && !fought && fightEnd === undefined
-            ? shrinkFirst(id, d, delay)
-            : [d, delay];
-        const breaks =
-          fate === "spent" ? breaks0 + SPENT_BEAT_MS * spentN++ + asideWait(at.box) : breaks0;
-        // Spec 0073: into a pile, the number ticks as it lands; out of one,
-        // as it lifts off (peeling, D, when it was defeated or exiled).
-        if (joined) landAt.set(id, delay + MOVE_MS);
-        else leaveAt.set(id, breaks);
-        const peel = fate ? peelOf.get(id) : undefined;
-        leaving.push(
-          joined
-            ? { ...d, id, ...at, to: joined.box, toOrigin: joined.origin, fade: false, delay }
-            : {
-                ...shown,
-                id,
-                ...at,
-                to: boxAt(where[dest], g),
-                toOrigin: at.origin,
-                fade: true,
-                delay: breaks,
-                fate,
-                ...(fight ? { fight, zIndex: LEVEL.fightGhost } : {}),
-                ...(peel ? { peel } : {}),
-                // A fighting card shows its fight, over the pile it leaves.
-                ...(waitsOf.has(id) && !fight ? { waits: true } : {}),
-                ...(fightEnd !== undefined ? { inFight: true, zIndex: LEVEL.fightGhost } : {}),
-              },
-        );
-      }
-      // A-14: a card going back out of a pile (Hallowed Burial's Bears from
-      // a pile of five) has no element of its own -- only the pile's count
-      // changed. Each leaves as its own ghost from the pile, in its look.
-      for (const [id, ret] of returns ?? []) {
-        if (before.drawn.has(id) || now.has(id) || merged.has(id)) continue;
-        const lead = before.itemOf.get(id);
-        const look = lead ? before.drawn.get(lead) : undefined;
-        const at = lastAt(id, lead);
-        if (!look?.table || !at) continue;
-        const struck = struckLeft(id);
-        returnGhost(id, ret, look, at, Math.max(hold, struck));
-      }
-      // A-17: a tab that moved to another host (Equipment re-equipped) is
-      // chained across; one whose card left the table (an Aura with its
-      // creature) goes as any permanent leaving does, from its tab.
-      const umbrasGoing: { id: string; was: Tab; host: string }[] = [];
-      for (const [id, was] of before.tabs) {
-        const nowTab = tabs.get(id);
-        if (nowTab && nowTab.host !== was.host) {
-          chains.push({
-            key: `chain:${id}:${performance.now()}`,
-            from: centre(was.box),
-            to: centre(nowTab.box),
-          });
-          arriving.push(id);
-          leaving.push({
-            ...was.drawn,
-            id,
-            box: was.box,
-            origin: { x: 0.5, y: 0.5 },
-            to: nowTab.box,
-            toOrigin: { x: 0.5, y: 0.5 },
-            fade: false,
-            delay: TETHER_MS,
-            chained: true,
-          });
-          continue;
-        }
-        if (nowTab || now.has(id)) continue;
-        // Spec 0089 (Q4 B, b) -- an umbra destroyed instead of its creature:
-        // its tab unfolds into a shield over the creature, which the blow
-        // shatters (below, once the wipe's flash is known).
-        const saved = survive?.umbras?.get(id);
-        if (saved && now.has(saved)) {
-          umbrasGoing.push({ id, was, host: saved });
-          continue;
-        }
-        const dest = departures?.get(id) ?? `${was.drawn.side}:graveyard`;
-        leaving.push({
-          ...was.drawn,
-          id,
-          box: was.box,
-          origin: { x: 0.5, y: 0.5 },
-          to: boxAt(where[dest], g),
-          toOrigin: { x: 0.5, y: 0.5 },
-          fade: true,
-          delay: 0,
-          fate: dest.endsWith(":graveyard")
-            ? moments?.spent.has(id)
-              ? "spent"
-              : "defeated"
-            : dest.endsWith(":exile")
-              ? "exiled"
-              : undefined,
-        });
-      }
-      // A-07: several leaving the table at once is a board wipe -- a pale
-      // flash sweeps the table first, then they all go together.
-      // Spec 0084: spent cards never count toward a wipe, and never wait for its flash.
-      const killed = (ghost: Ghost) => !!ghost.fate && ghost.fate !== "spent";
-      // Spec 0089: an umbra destroyed instead is destroyed too (it counts).
-      const wiped =
-        leaving.filter((ghost) => killed(ghost) && !ghost.fight && !ghost.inFight).length +
-          umbrasGoing.length >=
-        WIPE_AT;
-      if (wiped) {
-        setSweep(performance.now());
-        for (const ghost of leaving)
-          if (killed(ghost)) ghost.delay = Math.max(ghost.delay, SWEEP_MS);
-      }
-      // Spec 0089 (Q4 B, variant b) -- when the blow lands (the survivors'
-      // moment, spec 0080: after any fights, the resolving spell's beam, a
-      // wipe's flash), the umbra's shield takes it: the tab swings out and
-      // unfolds into the shield before it, the shield cracks and shatters, and
-      // a small ghost of the umbra goes to its owner's graveyard (the pile's
-      // number ticks as it lands). The creature stays, glowing softly.
-      if (umbrasGoing.length > 0) {
-        const resolvedNow = before.stack.some((e) => !(stack ?? []).some((x) => x.id === e.s.id));
-        const times = umbraTimes(hold + (resolvedNow ? RESOLVE_MS : 0) + (wiped ? SWEEP_MS : 0));
-        const added: FightMark[] = [];
-        for (const { id, was, host } of umbrasGoing) {
-          const at = now.get(host);
-          const hostBefore = before.at.get(host)?.box ?? at?.box;
-          if (!at || !hostBefore) continue;
-          const tw = TAB_W * hostBefore.h;
-          const tab: Box = {
-            ...was.box,
-            x: was.box.x + was.box.w / 2 - tw / 2,
-            y: hostBefore.y + hostBefore.h * 0.015,
-            w: tw,
-            h: hostBefore.h * 0.97,
-          };
-          const toMiddle = was.drawn.side === "viewer" ? -1 : 1;
-          for (const mark of umbraMarks(
-            `umbra:${id}:${performance.now()}`,
-            id,
-            at.box,
-            tab,
-            times.start,
-            times.blow,
-            toMiddle,
-          ))
-            added.push({
-              ...mark,
-              ...(mark.kind === "umbratab"
-                ? { heldTab: { name: was.drawn.name, known: true, src: null } }
-                : mark.kind === "umbrashield"
-                  ? { src: was.drawn.crop ?? was.drawn.art ?? null }
-                  : {}),
-              style: { ...mark.style, zIndex: INSIDE.high },
-            });
-          const dest = departures?.get(id) ?? `${was.drawn.side}:graveyard`;
-          leaving.push({
-            ...was.drawn,
-            id,
-            box: umbraGhostBox(at.box, g.cardW, g.cardH),
-            origin: { x: 0.5, y: 0.5 },
-            to: boxAt(where[dest], g),
-            toOrigin: { x: 0.5, y: 0.5 },
-            fade: true,
-            delay: times.blow + UMBRA_GHOST_AT,
-            waits: true,
-          });
-          // The creature it saved: a soft pale-gold glow as the blow meets the shield.
-          elements.current
-            .get(result.slots.find((x) => x.ids.includes(host))?.ids[0] ?? host)
-            ?.querySelector<HTMLElement>(SLOT_CARD)
-            ?.animate(
-              [
-                { offset: 0, boxShadow: `0 0 0 0 ${tint(COLOUR.gold94, 0)}` },
-                {
-                  offset: 0.5,
-                  boxShadow: SHADOW.umbraSaved,
-                },
-                { offset: 1, boxShadow: `0 0 0 0 ${tint(COLOUR.gold94, 0)}` },
-              ],
-              { duration: paced(T[500]), delay: times.blow, easing: "ease-in-out" },
-            );
-        }
-        if (added.length > 0) setMarks((list) => [...list, ...added]);
-      }
-      // Spec 0084 (1 A) -- a spent Treasure gives a small coin spark as its
-      // mana flies: a coin flips up off it, a spark swelling behind it.
-      const coins: FightMark[] = [];
-      for (const ghost of leaving) {
-        // A Treasure by its type line, as the game sent it (never its name).
-        const types = before.cards.get(ghost.id)?.types ?? "";
-        if (ghost.fate !== "spent" || !/\bTreasure\b/.test(types)) continue;
-        const size = ghost.box.h * 0.2;
-        coins.push({
-          key: `coin:${ghost.id}:${performance.now()}`,
-          kind: "coin",
-          style: {
-            left: ghost.box.x + ghost.box.w / 2 - size / 2,
-            top: ghost.box.y + ghost.box.h * 0.2 - size / 2,
-            width: size,
-            height: size,
-          },
-          frames: coinFrames(ghost.box.h),
-          duration: COIN_MS,
-          delay: ghost.delay + (ghost.peel ? PEEL_MS : 0),
-          of: ghost.id,
-        });
-      }
-      if (coins.length > 0) setMarks((list) => [...list, ...coins]);
+      const { merged } = playMoves(update, {
+        gap,
+        isBack,
+        discardGap,
+        hiddenDiscards,
+        tileBox,
+        graveGhosts,
+        ghostAt,
+        hold,
+        tileAt,
+        tick,
+        landAt,
+        stackNow,
+        closeAt,
+      });
+      const { leaving, shrinks } = playLeaving(update, {
+        hold,
+        handOver,
+        merged,
+        leaveAt,
+        gap,
+        isBack,
+        discardGap,
+        discardOrder,
+        discards,
+        closeTime,
+        graveGhosts,
+        ghostAt,
+        tileAt,
+        tick,
+        landAt,
+      });
+      const { umbrasGoing } = playLeavingTabs(update, { leaving });
+      playDeaths(update, { leaving, umbrasGoing, hold });
       if (leaving.length + joins.length > 0) setGhosts((list) => [...list, ...joins, ...leaving]);
       // Spec 0078, item 4 -- the shrinking dead count down on a clock of
       // their own on the board (a click hurries it with their shatter).
@@ -5692,447 +2934,21 @@ export function Board({
       if (landing && before.stack.some((e) => e.s.id === landing.id)) {
         hold = Math.max(hold, landing.ms);
       }
-      for (const { s, box } of before.stack) {
-        if (stillThere.has(s.id) || (s.card && merged.has(s.card))) continue;
-        // A-17: an Aura resolving onto its creature is chained into its tab.
-        const ontoTab = s.card ? tabs.get(s.card) : undefined;
-        if (s.card && ontoTab && !before.tabs.has(s.card)) {
-          chains.push({
-            key: `chain:${s.card}:${performance.now()}`,
-            from: centre(box),
-            to: centre(ontoTab.box),
-          });
-          arriving.push(s.card);
-          gone.push({
-            ...ontoTab.drawn,
-            id: s.id,
-            box,
-            origin: { x: 0, y: 0 },
-            to: ontoTab.box,
-            toOrigin: { x: 0, y: 0 },
-            fade: false,
-            delay: TETHER_MS,
-            chained: true,
-            zIndex: LEVEL.leaveResolving,
-          });
-          continue;
-        }
-        if (s.card && now.has(s.card)) continue;
-        const side = s.seat === undefined || s.seat === viewerSeat ? "viewer" : "opponent";
-        const centreBox = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
-        // A-14: a spell sent back -- onto a library (Memory Lapse), into the
-        // other player's hidden hand -- did not resolve: no spark, no glow
-        // first; it lifts off the stack and glides there, turning face down.
-        const ret = s.card ? returns?.get(s.card) : undefined;
-        const handBack = s.card ? handOver.get(s.card) : undefined;
-        const retTo = ret
-          ? handBack
-            ? handBack.box
-            : boxAt(where[`${ret.side}:${ret.zone}`], g)
-          : null;
-        const retOrigin = handBack ? handBack.origin : { x: 0, y: 0 };
-        if (ret && retTo) markReturn(s.card!, ret, hold);
-        // Spec 0099 Amendment 1 -- the pile the game sent the spell card to
-        // (exile for flashback, an Adventure, rebound), its graveyard if not said.
-        const sentTo = s.card ? departures?.get(s.card) : undefined;
-        const pile: AnchorId =
-          sentTo && (sentTo.endsWith(":graveyard") || sentTo.endsWith(":exile"))
-            ? sentTo
-            : `${side}:graveyard`;
-        const [pileSide, pileZone] = pile.split(":") as [Side, TileZone];
-        // Spec 0074 (F · Struck by the beam): a countered spell never shows a
-        // resolve glow or spark; the countering spell's beam strikes it, and
-        // it crumbles to grey ash where it is, then goes to its graveyard.
-        // Spec 0101, item 2 -- and so does any entry the game says left
-        // without resolving (`left`, by its stack id): a countered ability
-        // (Stifle), a spell Time Stop exiled, one ward countered.
-        const struckDown =
-          !ret && ((!!s.card && !!countered?.has(s.card)) || !!countered?.has(s.id));
-        if (struckDown) {
-          const spots = before.stack.map((e) => e.box);
-          // What struck it: the entry that left aiming at it, or the ward
-          // trigger of the creature that countered it (ward aims at nothing).
-          const wardBy = leftBy?.get(s.id);
-          const by = before.stack.findIndex(
-            (e) =>
-              !stillThere.has(e.s.id) &&
-              (e.s.targets.some((t) => "object" in t && t.object === s.id) ||
-                (!!wardBy && e.s.ward === wardBy)),
-          );
-          const from = by >= 0 ? studAtOf(spots, by, g.cardH) : null;
-          const to = before.stack.findIndex((e) => e.s.id === s.id);
-          if (from && to >= 0) {
-            const beam = stackBeam(spots, from, to, g.cardH, TIP_GAP * g.cardH);
-            struck.push({
-              key: `strike:${s.id}:${performance.now()}`,
-              of: s.card ?? s.id,
-              d: pathOf(beam.route),
-              points: Array.from({ length: 13 }, (_, i) => routeAt(beam.route, i / 12)),
-              ring: beam.aim,
-              w: effectSizes(g).line,
-              delay: hold,
-              tone:
-                before.stack[by]!.s.seat !== undefined && before.stack[by]!.s.seat !== viewerSeat
-                  ? "theirs"
-                  : "mine",
-            });
-          }
-          const at = { box, origin: { x: 0, y: 0 } };
-          const whole = drawnWhole(s, box.scale);
-          gone.push(
-            ghostAt(
-              {
-                name: s.name,
-                look: "artifact",
-                type: STACK_KIND[s.kind ?? "spell"] ?? "Spell",
-                fit: true,
-                pt: "",
-                art: s.art ? artUrl(s.art) : null,
-                crop: s.crop ? artUrl(s.crop) : null,
-                faceDown: s.name === "Face-down",
-                known: false,
-                cost: s.manaCost ?? null,
-                side,
-              },
-              s.id,
-              at,
-              counterFrames(
-                poseOf(box, at.origin),
-                tileAt(pileSide, pileZone),
-                g.cardW,
-                g.cardH,
-                at.origin,
-              ),
-              COUNTER_MS,
-              hold,
-              {
-                waits: false,
-                ash: true,
-                // Under the stack cards above it, as on the stack (the countering
-                // spell, resolving, in front of it).
-                zIndex: LEVEL.leaveCountered - Math.max(0, to),
-                stack: whole
-                  ? {
-                      low: artUrl(s.art),
-                      high: closeUpOf(artUrl(s.art)),
-                      whose: side === "viewer" ? " bf-stack-mine" : " bf-stack-theirs",
-                    }
-                  : undefined,
-              },
-            ),
-          );
-          // An ability goes nowhere (Forge moves nothing for it).
-          if (s.card) tick(pile, hold + COUNTER_MS, 1);
-          continue;
-        }
-        const stackLook = (): Ghost["stack"] =>
-          drawnWhole(s, box.scale)
-            ? {
-                low: artUrl(s.art),
-                high: closeUpOf(artUrl(s.art)),
-                whose: side === "viewer" ? " bf-stack-mine" : " bf-stack-theirs",
-              }
-            : undefined;
-        const lookOfSpell: Drawn = {
-          name: s.name,
-          look: "artifact",
-          type: STACK_KIND[s.kind ?? "spell"] ?? "Spell",
-          fit: true,
-          pt: "",
-          art: s.art ? artUrl(s.art) : null,
-          crop: s.crop ? artUrl(s.crop) : null,
-          faceDown: s.name === "Face-down",
-          known: false,
-          cost: s.manaCost ?? null,
-          side,
-        };
-        const spotOf = before.stack.findIndex((e) => e.s.id === s.id);
-        // Spec 0079 (Q4 A) -- a spell that did nothing: its beam reaches the
-        // place of what it aimed at (held, an outline) and finds nothing; the
-        // ring and the outline break up; it goes grey and see-through as
-        // smoke rises, then drifts to its graveyard (a copy just fades away).
-        if (!ret && !!s.card && !!fizzled?.has(s.card)) {
-          const entries = [s.id, ...(s.members ?? [])];
-          const spots = [...heldMemory.current.held]
-            .filter(([, spot]) => entries.some((e) => spot.by.has(e)))
-            .map(([card]) => card);
-          const aims = (
-            spots.length > 0
-              ? spots.map((card) => now.get(heldId(card)))
-              : s.targets.map((t) => ("object" in t ? now.get(t.object) : undefined))
-          ).filter((at): at is { box: Box; origin: Point } => at !== undefined);
-          const from = studAtOf(
-            before.stack.map((e) => e.box),
-            Math.max(0, spotOf),
-            g.cardH,
-          );
-          // Spec 0080 (Q5 A) -- its target is still on the table, no longer
-          // allowed (protection from red): the pale shield flares in front of
-          // it as the beam reaches it (no number: nothing was dealt).
-          // Spec 0085 -- and its protection marks pulse once: that is why.
-          if (spots.length === 0)
-            for (const t of s.targets) {
-              if (!("object" in t)) continue;
-              const item = positions.get(t.object)?.item;
-              const el = item ? elements.current.get(item) : undefined;
-              for (const square of el?.querySelectorAll<HTMLElement>(
-                ".bf-mark-kw:not([data-folds])",
-              ) ?? [])
-                if (typeof square.animate === "function")
-                  square.animate(whyPulseFrames(), {
-                    duration: WHY_PULSE_MS,
-                    delay: hold + FIZZLE_WARD_MS,
-                    easing: "ease-in-out",
-                  });
-            }
-          if (spots.length === 0)
-            for (const at of aims)
-              fizzleWards.push(
-                ...asMarks(
-                  wardMarks(
-                    `fizzle-ward:${s.id}:${fizzleWards.length}`,
-                    centreOf(at.box, at.origin),
-                    at.box.h * 0.5,
-                    hold + FIZZLE_WARD_MS,
-                    s.card,
-                    false,
-                    g.cardH * 0.3,
-                  ),
-                ),
-              );
-          for (const at of aims) {
-            if (!from) break;
-            const c = centreOf(at.box, at.origin);
-            const end = { x: c.x, y: c.y - (g.cardH * at.box.scale) / 2 - 3 };
-            const lift = Math.min(from.y, end.y) - g.cardH * 0.4;
-            fizzles.push({
-              key: `fizzle:${s.id}:${fizzles.length}:${performance.now()}`,
-              of: s.card,
-              d: `M${from.x} ${from.y} Q ${(from.x + end.x) / 2} ${lift} ${end.x} ${end.y}`,
-              ring: {
-                x: c.x,
-                y: c.y - g.cardH * at.box.scale * 0.08,
-                r: g.cardH * at.box.scale * 0.22,
-              },
-              w: effectSizes(g).line,
-              delay: hold,
-            });
-          }
-          for (const card of spots) {
-            const outline = elements.current
-              .get(heldId(card))
-              ?.querySelector<HTMLElement>(".bf-held");
-            if (outline && typeof outline.animate === "function") {
-              const breaks = outline.animate(heldBreakFrames(), {
-                duration: FIZZLE_HOLD_MS,
-                delay: hold,
-                easing: "linear",
-                fill: "forwards",
-              });
-              breaking.current.add(card);
-              const letGo = () => {
-                breaking.current.delete(card);
-                releaseHeld(card);
-              };
-              breaks.onfinish = letGo;
-              breaks.oncancel = letGo;
-            }
-          }
-          const copy = s.copy === true;
-          const at = { box, origin: { x: 0, y: 0 } };
-          gone.push(
-            ghostAt(
-              lookOfSpell,
-              s.id,
-              at,
-              fizzleFrames(
-                poseOf(box, at.origin),
-                copy ? null : tileAt(pileSide, pileZone),
-                g.cardW,
-                g.cardH,
-                at.origin,
-              ),
-              FIZZLE_MS,
-              hold,
-              {
-                waits: false,
-                smoke: true,
-                fxAt: FIZZLE_GREY_AT,
-                mark: copy,
-                zIndex: LEVEL.leaveCountered - Math.max(0, spotOf),
-                stack: stackLook(),
-              },
-            ),
-          );
-          if (!copy) tick(pile, hold + FIZZLE_MS, 1);
-          continue;
-        }
-        // Spec 0079 (Q2 A) -- a copy of a spell resolved: it glows, its spark
-        // runs to what it aimed at, and it breaks into gold motes where it is
-        // -- off the "xN" card it was part of, a little up and left -- never
-        // to a graveyard.
-        if (!ret && s.copy) {
-          for (const t of s.targets) {
-            const at =
-              "player" in t
-                ? where[`${t.player === viewerSeat ? "viewer" : "opponent"}:life`]
-                : (() => {
-                    const p = before.at.get(t.object);
-                    return p ? centreOf(p.box, p.origin) : null;
-                  })();
-            if (at)
-              sparks.push({
-                key: `spark:${s.id}:${sparks.length}`,
-                kind: "spark",
-                target: "player" in t ? `player:${t.player}` : t.object,
-                at: centreBox,
-                to: at,
-                amount: 0,
-                delay: 0,
-              });
-          }
-          const k = box.h / 134;
-          const apart = (s.count ?? 1) > 1 ? { x: -8 * k, y: -6 * k } : { x: 0, y: 0 };
-          const end = copyEndFrames(box, g.cardW, g.cardH, RESOLVE_MS, apart);
-          gone.push(
-            // Spec 0082 -- an ability copy's ghost is the copy it was on its
-            // card (its host is the original's too), for the jump check.
-            ghostAt(
-              lookOfSpell,
-              s.kind && s.kind !== "spell" && s.things?.[0] ? s.things[0] : s.id,
-              { box, origin: { x: 0, y: 0 } },
-              end.frames,
-              end.ms,
-              hold,
-              {
-                waits: false,
-                gold: true,
-                fxAt: RESOLVE_MS,
-                mark: true,
-                zIndex: LEVEL.leaveResolving,
-                stack: stackLook(),
-              },
-            ),
-          );
-          continue;
-        }
-        for (const t of ret ? [] : s.targets) {
-          const at =
-            "player" in t
-              ? where[`${t.player === viewerSeat ? "viewer" : "opponent"}:life`]
-              : (() => {
-                  const p = before.at.get(t.object);
-                  return p ? centreOf(p.box, p.origin) : null;
-                })();
-          if (at) {
-            sparks.push({
-              key: `spark:${s.id}:${sparks.length}`,
-              kind: "spark",
-              target: "player" in t ? `player:${t.player}` : t.object,
-              at: centreBox,
-              to: at,
-              amount: 0,
-              delay: 0,
-            });
-          }
-        }
-        const into = s.source ? now.get(s.source) : undefined;
-        const whole = drawnWhole(s, box.scale);
-        gone.push({
-          name: s.name,
-          look: "artifact",
-          type: STACK_KIND[s.kind ?? "spell"] ?? "Spell",
-          fit: true,
-          pt: "",
-          art: s.art ? artUrl(s.art) : null,
-          crop: s.crop ? artUrl(s.crop) : null,
-          faceDown: s.name === "Face-down",
-          known: false,
-          cost: s.manaCost ?? null,
-          side,
-          id: s.id,
-          box,
-          origin: { x: 0, y: 0 },
-          to: retTo ?? (into ? into.box : boxAt(where[pile], g)),
-          card: s.card ?? undefined,
-          toOrigin: ret ? retOrigin : into ? into.origin : { x: 0, y: 0 },
-          fade: !ret,
-          delay: ret ? hold : RESOLVE_MS + hold,
-          // Spec 0184 (Decision 46 E5 A) -- the same card leaves: it lifts a
-          // little while its spark runs (RESOLVE_MS), then glides solid all
-          // the way into its pile (no fading out on the way).
-          ...(ret ? {} : { lift: RESOLVE_MS }),
-          ...(ret
-            ? {
-                returning: {
-                  zone: ret.zone,
-                  seen: handBack ? ("out" as const) : ("sink" as const),
-                  back: !handBack && ret.hidden,
-                },
-              }
-            : {}),
-          stack: whole
-            ? {
-                low: artUrl(s.art),
-                high: closeUpOf(artUrl(s.art)),
-                whose: side === "viewer" ? " bf-stack-mine" : " bf-stack-theirs",
-              }
-            : undefined,
-          zIndex: LEVEL.leaveResolving,
-        });
-      }
-      // Spec 0085 (4 A) -- a holder leaving: each held card's tab flies from
-      // its edge to that card's exile pile as the holder's fate starts; a
-      // card that stays in exile (an imprint, a Hideaway card) sinks there
-      // with its tab, and never rises.
-      const heldFlights: FightMark[] = [];
-      for (const ghost of leaving) {
-        const card = before.cards.get(ghost.id);
-        const holding = card?.holding ?? [];
-        if (holding.length === 0) continue;
-        const attachedN = before.cards.size
-          ? [...before.cards.values()].filter((c) => c.attachedTo === ghost.id).length
-          : 0;
-        const total = attachedN + holding.length;
-        const h = ghost.box.h;
-        holding.forEach((held, j) => {
-          const fromX = ghost.box.x + ghost.box.w + (tabAt(attachedN + j, total) + TAB_W / 2) * h;
-          const fromY = ghost.box.y + h / 2;
-          const side: Side = held.seat === viewerSeat ? "viewer" : "opponent";
-          const pile = where[`${side}:exile`];
-          const stays = !tm.some((m) => m.card === held.id && m.from.zone === "exile");
-          const tw = TAB_W * h;
-          const th = 0.97 * h;
-          const flight = heldFlyFrames(
-            pile.x - fromX,
-            pile.y - fromY,
-            HELD_ARC * h,
-            stays,
-            Math.max(0, ghost.delay - paced(T[50])),
-          );
-          heldFlights.push({
-            key: `heldtab:${ghost.id}:${held.id}:${performance.now()}`,
-            kind: "heldtab",
-            style: {
-              left: fromX - tw / 2,
-              top: fromY - th / 2,
-              width: tw,
-              height: th,
-              ["--card-h" as string]: `${h}px`,
-            },
-            frames: flight.frames,
-            duration: flight.duration,
-            delay: 0,
-            of: held.id,
-            heldTab: {
-              name: held.name,
-              known: held.known,
-              src: held.known && (held.crop ?? held.art) ? artUrl((held.crop ?? held.art)!) : null,
-            },
-          });
-        });
-      }
-      if (heldFlights.length > 0) setMarks((list) => [...list, ...heldFlights]);
+      playResolved(update, {
+        stillThere,
+        merged,
+        gone,
+        handOver,
+        hold,
+        struck,
+        ghostAt,
+        tileAt,
+        tick,
+        fizzleWards,
+        fizzles,
+        sparks,
+      });
+      playHeldFlights(update, { leaving, tm });
       if (graveGhosts.length > 0) setGhosts((list) => [...list, ...graveGhosts]);
       if (struck.length > 0) setStrikes((list) => [...list, ...struck]);
       if (fizzles.length > 0) setFizzles((list) => [...list, ...fizzles]);
@@ -6141,106 +2957,7 @@ export function Board({
       // break): let go now.
       for (const [card, spot] of heldMemory.current.held)
         if (spot.until !== undefined && !breaking.current.has(card)) releaseHeld(card);
-      // Spec 0074 -- each tile's number as its cards leave and land: the
-      // number it showed, then each change at its moment (popping), on the
-      // board's animation clock (a click hurries it with the cards).
-      // Spec 0089 (Q2 A) -- before the first turn: the libraries count the
-      // deal down and a mulligan's seven (or a put-back) up, card by card, with
-      // a rising "−7" / "+7" / "+1" by the tile; the other player's backs go
-      // into their library and come back (by place: which back is which is
-      // never known); the riffle waits for the seven (below).
-      if (opening && opening.key !== playedOpening.current) {
-        playedOpening.current = opening.key;
-        const numbers: FightMark[] = [];
-        const say = (side: Side, n: number, at: number) => {
-          const pile = where[`${side}:library`];
-          const k = g.height / UI_BASE_HEIGHT;
-          numbers.push({
-            key: `opening:${opening.key}:${side}:${n}:${at}`,
-            kind: "number",
-            ...(n > 0 ? { tone: "green" as const } : {}),
-            // The canvas's: just right of the tile's count, rising.
-            style: {
-              left: pile.x - 38 * k,
-              top: pile.y,
-              fontSize: 36 * k,
-              zIndex: INSIDE.top,
-            },
-            frames: [
-              { offset: 0, opacity: 0, transform: "translate(-50%, -50%)" },
-              { offset: 0.12, opacity: 1, transform: `translate(-50%, calc(-50% - ${4 * k}px))` },
-              { offset: 0.7, opacity: 1, transform: `translate(-50%, calc(-50% - ${21 * k}px))` },
-              { offset: 1, opacity: 0, transform: `translate(-50%, calc(-50% - ${30 * k}px))` },
-            ],
-            duration: T[1100], // not paced: a number to read (spec 0106)
-            delay: at + openingDelay,
-            text: `${n > 0 ? "+" : "−"}${Math.abs(n)}`,
-            of: `library:${side}`,
-          });
-        };
-        for (const [side, o] of opening.sides) {
-          const tile = `${side}:library`;
-          const swept = o.out > 0 && o.where === "shuffled";
-          for (let j = 0; j < o.out; j++)
-            tick(tile, openingDelay + (swept ? sweptInAt(j) : PUT_BACK_MS + j * 60), 1);
-          if (o.out > 0) say(side, o.out, swept ? sweptInAt(o.out - 1) : PUT_BACK_MS);
-          for (let i = 0; i < o.dealt; i++) tick(tile, openingDelay + dealAt(i, swept) + 1, -1);
-          if (o.dealt > 0) say(side, -o.dealt, dealAt(0, swept) + DEAL_NUMBER_AT);
-          if (side !== "opponent") continue;
-          // Their backs: those that go leave their fan -- all of them for a
-          // mulligan, the middle ones for a put-back -- for their library.
-          const backs = [...before.at.keys()]
-            .filter((k) => k.startsWith("hidden-hand:"))
-            .sort((a, b) => Number(a.split(":")[2]) - Number(b.split(":")[2]));
-          const from =
-            o.out >= backs.length
-              ? 0
-              : Math.max(0, Math.floor((backs.length - 1) / 2) - Math.floor((o.out - 1) / 2));
-          backs.slice(from, from + o.out).forEach((key, j) => {
-            const at = before.at.get(key);
-            if (!at) return;
-            gone.push({
-              ...backLook,
-              id: `${key}:opening:${opening.key}`,
-              box: at.box,
-              origin: at.origin,
-              to: boxAt(where["opponent:library"], g),
-              toOrigin: { x: 0.5, y: 0.5 },
-              fade: true,
-              delay: openingDelay + (swept ? sweepAt(j) : j * 60),
-              waits: true,
-            });
-          });
-          // Dealt again after a mulligan: the fan's backs are the same places,
-          // so each flies in from the library on its own (hidden until it goes).
-          if (swept && o.dealt > 0) {
-            const lib = boxAt(where["opponent:library"], g);
-            items
-              .filter((item) => item.id.startsWith("hidden-hand:"))
-              .slice(-o.dealt)
-              .forEach((item, i) => {
-                const element = elements.current.get(item.id);
-                if (!element || typeof element.animate !== "function") return;
-                const frames = glideFrames(
-                  {
-                    ...lib,
-                    x: lib.x + lib.w / 2 - item.box.w / 2,
-                    y: lib.y + lib.h / 2 - item.box.h / 2,
-                  },
-                  item.box,
-                  g.cardW,
-                  g.cardH,
-                  item.origin,
-                  item.origin,
-                );
-                frames[0] = { ...frames[0], opacity: 0 };
-                for (let f = 1; f < frames.length; f++) frames[f] = { ...frames[f], opacity: 1 };
-                glide(element, frames, openingDelay + dealAt(i, true), DEAL_MS);
-              });
-          }
-        }
-        if (numbers.length > 0) setMarks((list) => [...list, ...numbers]);
-      }
+      playOpening(update, { tick, gone, backLook });
       // A tile already ticking counts the other cards landing in it this
       // update too (the spell that did it, a creature that died), as each
       // lands -- never one number early.
@@ -6264,57 +2981,7 @@ export function Board({
         const lead = ghost.fate ? fateMs(ghost.fate) + (ghost.peel ? PEEL_MS : 0) : 0;
         tick(tile, ghost.delay + lead + MOVE_MS, 1);
       }
-      for (const [tile, changes] of ticks) {
-        const n = ref.current?.querySelector<HTMLElement>(
-          `[data-zone-tile="${tile}"] .gs-zone-n:not(.gs-zone-was)`,
-        );
-        if (!n || !changes.some((c) => c.at > 0)) continue;
-        // Spec 0099 Amendment 1 (3) -- the last board's changes to this tile
-        // not yet reached (a card still flying to it) come first, at their
-        // remaining times on the animation clock; only when the numbers agree
-        // (the last run's number plus this board's changes is the number now).
-        const was = tileRuns.current.get(tile);
-        const shown = Number(n.textContent);
-        const mine = changes.reduce((sum, c) => sum + c.by, 0);
-        const elapsed = Number(was?.run.currentTime ?? 0);
-        const carried =
-          was && was.run.playState === "running" && was.end + mine === shown
-            ? was.changes
-                .filter((c) => c.at > elapsed)
-                .map((c) => ({ at: c.at - elapsed, by: c.by }))
-            : [];
-        const all = [...carried, ...changes];
-        was?.run.cancel();
-        const run = tickTile(n, all);
-        if (run) tileRuns.current.set(tile, { run, changes: all, end: shown });
-        else tileRuns.current.delete(tile);
-      }
-      // Spec 0108 follow-up (2026-11-21) -- a board that changes a tile still
-      // ticking without timing the change (the player's draw while Thought
-      // Scour's second card is still on top): the change shows at once, as
-      // it does on a tile at rest, and the numbers the last run still owes
-      // follow at their remaining times -- never the new number in the slot
-      // of one still owed (68, 67, 65: 66 never shown).
-      for (const [tile, was] of tileRuns.current) {
-        if (ticks.get(tile)?.some((c) => c.at > 0)) continue;
-        if (was.run.playState !== "running") continue;
-        const n = ref.current?.querySelector<HTMLElement>(
-          `[data-zone-tile="${tile}"] .gs-zone-n:not(.gs-zone-was)`,
-        );
-        if (!n) continue;
-        const shown = Number(n.textContent);
-        if (!Number.isFinite(shown) || shown === was.end) continue;
-        const elapsed = Number(was.run.currentTime ?? 0);
-        const owed = was.changes
-          .filter((c) => c.at > elapsed)
-          .map((c) => ({ at: c.at - elapsed, by: c.by }));
-        if (owed.length === 0) continue;
-        const all = [{ at: 0, by: shown - was.end }, ...owed];
-        was.run.cancel();
-        const run = tickTile(n, all);
-        if (run) tileRuns.current.set(tile, { run, changes: all, end: shown });
-        else tileRuns.current.delete(tile);
-      }
+      playTicks(update, { ticks });
       // Spec 0106 Amendment 1 (owner 2026-11-19) -- what an EARLIER board is
       // still bringing to a tile (Glimpse's ten-card mill, its cards still
       // flying when the board that makes them usable arrives): how long
@@ -6347,75 +3014,8 @@ export function Board({
         for (const ghost of gone) if (ghost.id === landing.id) ghost.unseen = landing.ms;
       }
       if (gone.length > 0) setGhosts((list) => [...list, ...gone]);
-      // Spec 0084 (6 B) -- coming alive, and back: the marks, the breath, the number.
-      if (living.length > 0) {
-        aliveSeen.current = before;
-        const marks: FightMark[] = [];
-        for (const l of living) {
-          const home = before.at.get(l.id)?.box;
-          const now = positions.get(l.id)?.box;
-          if (!home || !now) continue;
-          const key = `alive:${l.id}:${performance.now()}`;
-          const card = elements.current.get(l.item)?.querySelector<HTMLElement>(SLOT_CARD);
-          if (l.up) {
-            marks.push(...moteMarks(key, l.from, home, l.times.motes, l.id));
-            marks.push(ringMark(key, home, l.times.pulse, l.id, false));
-            if (l.pt) marks.push(ptFloat(key, now, l.pt, l.times.number, l.id, false));
-            if (card && typeof card.animate === "function") {
-              card.animate(breathFrames(), {
-                duration: ALIVE_PULSE_MS,
-                delay: l.times.pulse,
-                easing: "ease-in-out",
-                composite: "add",
-              });
-              const pt = card.querySelector<HTMLElement>(".bf-pt");
-              if (pt && typeof pt.animate === "function") {
-                const pop = numberInFrames(l.times.number);
-                pt.animate(pop.frames, { duration: pop.duration, easing: "linear", fill: "both" });
-              }
-            }
-          } else {
-            marks.push(ringMark(key, home, l.times.pulse, l.id, true));
-            if (l.pt) marks.push(ptFloat(key, home, l.pt, l.times.number, l.id, true));
-          }
-        }
-        if (marks.length > 0) setMarks((list) => [...list, ...marks]);
-      }
-      // Spec 0084 (5 A) -- a library shuffled on its own (a fetch land, a
-      // tutor, Rampant Growth): the same riffle on that player's library
-      // pile, for both seats; once the card that came out of it has landed.
-      // On the pile at the top of the screen the backs fan downward, so they
-      // stay on screen. A card shuffled in already riffles it (A-14, above).
-      if (moments && moments.shuffles.length > 0 && shuffledKey.current !== moments.key) {
-        shuffledKey.current = moments.key;
-        for (const side of moments.shuffles) {
-          const key = `library:${side}:shuffled`;
-          if (tagged.has(key)) continue;
-          tagged.add(key);
-          const fetched = battlefield.some(
-            (c) => !before.cards.has(c.id) && arrivals?.get(c.id) === `${side}:library`,
-          );
-          const pile = where[`${side}:library`];
-          const w = g.cardW * AT_ZONE_SCALE;
-          const h = g.cardH * AT_ZONE_SCALE;
-          // Spec 0089 (Q2 A) -- a mulligan's riffle waits for its seven to be in.
-          const start =
-            hold +
-            (fetched ? SHUFFLE_AFTER_MS : 0) +
-            (opening?.sides.get(side)?.where === "shuffled" ? openingDelay + OPENING_RIFFLE_AT : 0);
-          for (let i = 0; i < RIFFLE_CARDS; i++) {
-            returning.push({
-              key: `riffle:shuffle:${moments.key}:${side}:${i}`,
-              kind: "riffle",
-              style: { left: pile.x, top: pile.y, width: w, height: h },
-              frames: riffleFrames(i, h / 56, side === "opponent"),
-              duration: RIFFLE_MS,
-              delay: start + i * RIFFLE_BEAT_MS,
-              of: `library:${side}`,
-            });
-          }
-        }
-      }
+      playAlive(update);
+      playShuffles(update, { hold });
       if (returning.length > 0) setReturnMarks((list) => [...list, ...returning]);
       if (chains.length > 0) {
         setTethers((list) => [...list, ...chains]);
