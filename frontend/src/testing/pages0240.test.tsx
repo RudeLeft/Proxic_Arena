@@ -210,7 +210,7 @@ describe("Account, with the server out of reach", () => {
     fireEvent.submit(screen.getByLabelText("Display Name").closest("form")!);
     await settle();
     expect(screen.getAllByText("The server could not be reached. Try again.")).toHaveLength(1);
-    const current = screen.getByLabelText<HTMLInputElement>("Current Password");
+    const current = document.querySelector<HTMLInputElement>("#current")!;
     fireEvent.change(current, { target: { value: "a-test-passphrase" } });
     for (const label of ["New Password", "Confirm Password"])
       fireEvent.change(screen.getByLabelText(label), { target: { value: "another-passphrase" } });

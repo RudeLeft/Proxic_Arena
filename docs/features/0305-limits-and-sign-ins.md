@@ -1,10 +1,10 @@
 # 0305 — Sign-ins and limits
 
 **Status:** Built, not released. Phase 15, area 5; Decisions 177 and 178 (faults against what the app already promises are
-fixed without a question each).
+fixed without a question each); Decision 181 for part 4 (Canvas 99).
 
-**Rules:** Infrastructure only: no Magic rule is touched. No page, table or saved file changes. The one new sentence a player
-can meet is in part 2.
+**Rules:** Infrastructure only: no Magic rule is touched. No page, table or saved file changes. The new sentence a player
+can meet is in part 2; part 4 changes the Account and Admin pages as the owner chose.
 
 ## 1. Sign-ins
 
@@ -32,8 +32,18 @@ can meet is in part 2.
 Put in Deck Depot gives a line a printing's picture only when the printing is of that card. A line whose set and number belong
 to another card is refused in the words a missing picture already has.
 
+## 4. The owner's three choices (Decision 181)
+
+- **Changing your email asks for your current password**, in a box beside the address. A wrong one says "That password is not
+  correct." and counts with sign-in's guesses; nothing is told about the new address before it is right.
+- **An administrator's waiting invitations end** when they are disabled or made a player. Example: Pat is an administrator no
+  more, and the link Pat sent an hour ago says it no longer works. Everybody else's stay.
+- **The saved email password is only for the server and username it was typed for.** Change either and the password box says
+  "Type the password again: the server or username changed."
+
 ## Tests
 
 `GuessingTest`, `PasswordHasherTest`, `OneJobTest`, `EmailChangeTest`, `LimitsTest`, `EarlyMatchSocketsTest`, `CheckTurnsTest`,
-`WorkingDecksTest`, `ProxyPrintsTest`, `GameRecordTest`, `BoardDeltaTest`, `ReportsTest`, `ErrorRepliesTest`: each new test
+`WorkingDecksTest`, `ProxyPrintsTest`, `GameRecordTest`, `BoardDeltaTest`, `ReportsTest`, `ErrorRepliesTest`, `InviteApiTest`,
+`MailSettingsTest`, `PasswordResetTest`, `accountForms`, `adminPage`: each new test
 failed on the code before it.

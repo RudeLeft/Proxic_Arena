@@ -3,8 +3,8 @@
 // Where a password reset goes, and since spec 0154 what you sign in with.
 // Decision 3: a new address gets a link first, and nothing changes until
 // it is clicked (one use, one hour), so a typo cannot lock anyone out. The
-// old address is told when it changes (no password asked since owner
-// 2026-10-28).
+// old address is told when it changes. It asks for the current password
+// (spec 0305, owner 2026-12-27), so an open laptop is not enough to move an account.
 
 import { Sign } from "../ui/Sign";
 import { useEffect, useLayoutEffect, useState, type FormEvent } from "react";
@@ -36,6 +36,7 @@ async function readEmail(): Promise<EmailAnswer | null> {
 export function AccountEmail() {
   const [email, setEmail] = useState<string | null | undefined>(undefined);
   const [draft, setDraft] = useState("");
+  const [password, setPassword] = useState("");
   /** With `sentTo`: a link was just sent there, and this says so in place of the waiting line. */
   const [message, setMessage] = useState<{ ok: boolean; text: string; sentTo?: string } | null>(
     null,
@@ -73,12 +74,14 @@ export function AccountEmail() {
   const save = async (event: FormEvent) => {
     event.preventDefault();
     setBusy(true);
-    const response = await postJson("/api/auth/email", { email: draft });
+    const response = await postJson("/api/auth/email", { email: draft, currentPassword: password });
     setBusy(false);
     if (!response) {
       setMessage({ ok: false, text: `${NETWORK_FAILURE.detail} Try again.` });
       return;
     }
+    // Kept after any other refusal, so another address can be tried.
+    if (response.ok || response.status === 401) setPassword("");
     const body = (await response.json().catch(() => null)) as {
       email?: string | null;
       sentTo?: string | null;
@@ -110,30 +113,50 @@ export function AccountEmail() {
         <h2 className="pa-panel-title">Email</h2>
       </div>
       <form className="pa-account-body" onSubmit={(event) => void save(event)}>
-        <label className="pa-label" htmlFor="account-email">
-          Email Address
-        </label>
-        <div className="pa-account-inline">
-          <input
-            className="pa-input"
-            id="account-email"
-            type="email"
-            autoComplete="email"
-            // Spec 0259 item 8: no sample address while the real one is read.
-            placeholder={email === undefined && !failed ? "Loading…" : "you@example.com"}
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            required
-          />
-          {/* "Change" (spec 0154 decision 3: it sends a link first); its name
-              says what it changes, as there are two buttons on the page. */}
-          <button
-            type="submit"
-            className="pa-btn"
-            disabled={busy || draft.trim().toLowerCase() === (email ?? "")}
-          >
-            Change
-          </button>
+        <div className="pa-account-pair">
+          <div>
+            <label className="pa-label" htmlFor="account-email">
+              Email Address
+            </label>
+            <input
+              className="pa-input"
+              id="account-email"
+              type="email"
+              autoComplete="email"
+              // Spec 0259 item 8: no sample address while the real one is read.
+              placeholder={email === undefined && !failed ? "Loading…" : "you@example.com"}
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              required
+            />
+          </div>
+          <div>
+            <label className="pa-label" htmlFor="account-email-password">
+              Current Password
+            </label>
+            <div className="pa-account-inline">
+              <input
+                className="pa-input"
+                id="account-email-password"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+              />
+              {/* "Change" (spec 0154 decision 3: it sends a link first); its name
+                  says what it changes, as there are two buttons on the page. */}
+              <button
+                type="submit"
+                className="pa-btn"
+                disabled={
+                  busy || password.length === 0 || draft.trim().toLowerCase() === (email ?? "")
+                }
+              >
+                Change
+              </button>
+            </div>
+          </div>
         </div>
         {/* Its line kept while the address is read, so nothing moves when it lands. */}
         <p className="pa-account-hint" id="account-email-hint">

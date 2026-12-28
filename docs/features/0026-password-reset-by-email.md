@@ -105,3 +105,5 @@ change works without a password, and only for the signed-in player.
 *(2026-12-06, a documentation check: released in 1.16.0, 60c42164; since
 spec 0154, f03ed044, the change waits for a confirmation link sent to the
 new address, `AccountRoutes.kt` `POST /api/auth/email/confirm`.)*
+*(2026-12-27: the owner brought the password back, Decision 181, spec
+0305.)*

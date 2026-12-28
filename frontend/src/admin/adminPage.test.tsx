@@ -356,4 +356,23 @@ describe("the email account", () => {
     await settle();
     expect(screen.queryByText(/The test email went\./)).toBeNull();
   });
+
+  it("a new server or username asks for the password again, and the old one does not", async () => {
+    await open("/admin?tab=email");
+    const password = () => screen.getByLabelText<HTMLInputElement>("Password");
+    const again = "Type the password again: the server or username changed.";
+    const saved = "A password is saved. Type a new one to replace it.";
+    for (const [box, other, own] of [
+      ["Email Server", "smtp.other.example", "smtp.example.com"],
+      ["Username", "pat", "arena"],
+    ] as const) {
+      expect(password().placeholder).toBe(saved);
+      fireEvent.change(screen.getByLabelText(box), { target: { value: other } });
+      expect(password().placeholder).toBe(again);
+      expect(password().required).toBe(true);
+      fireEvent.change(screen.getByLabelText(box), { target: { value: own } });
+    }
+    expect(password().placeholder).toBe(saved);
+    expect(password().required).toBe(false);
+  });
 });

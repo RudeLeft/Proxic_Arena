@@ -340,7 +340,7 @@ class PasswordResetTest {
         }
 
     @Test
-    fun `F-0026-F the player asks to change their own address, without a password, and nothing changes yet`() =
+    fun `F-0026-F the player asks to change their own address with their password, and nothing changes yet`() =
         testApplication {
             withAccounts { _, _ -> }
             application { module(config()) }
@@ -348,25 +348,33 @@ class PasswordResetTest {
             val session = login.cookie(SESSION_COOKIE)
             val csrf = login.cookie(CSRF_COOKIE)
 
-            suspend fun change(body: String) =
-                client.post("/api/auth/email") {
-                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=$session; $CSRF_COOKIE=$csrf")
-                    header(CSRF_HEADER, csrf)
-                    contentType(ContentType.Application.Json)
-                    setBody(body)
-                }
+            suspend fun change(
+                email: String,
+                with: String = password,
+            ) = client.post("/api/auth/email") {
+                header(HttpHeaders.Cookie, "$SESSION_COOKIE=$session; $CSRF_COOKIE=$csrf")
+                header(CSRF_HEADER, csrf)
+                contentType(ContentType.Application.Json)
+                setBody("""{"email":"$email","currentPassword":"$with"}""")
+            }
 
             suspend fun mine() =
                 client.get("/api/auth/email") { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$session") }.bodyAsText()
 
             assertEquals("""{"email":"${emailOf("Pat")}","sentTo":null,"waiting":null}""", mine())
-            assertEquals(HttpStatusCode.UnprocessableEntity, change("""{"email":"no"}""").status)
+            assertEquals(HttpStatusCode.UnprocessableEntity, change("no").status)
+            // Spec 0305: a borrowed session learns nothing and changes nothing without the password.
+            for (wrong in listOf("", "not the password")) {
+                val refused = change(emailOf("RudeLeft"), wrong)
+                assertEquals(HttpStatusCode.Unauthorized, refused.status)
+                assertTrue(refused.bodyAsText().contains("That password is not correct."), refused.bodyAsText())
+            }
             // Spec 0154 decision 3: another account's address is refused...
-            val taken = change("""{"email":"${emailOf("RudeLeft").uppercase()}"}""")
+            val taken = change(emailOf("RudeLeft").uppercase())
             assertEquals(HttpStatusCode.Conflict, taken.status, taken.bodyAsText())
             assertTrue(taken.bodyAsText().contains("EMAIL_TAKEN"), taken.bodyAsText())
             // ...and with no email account set up here, no link can go: refused, nothing changed.
-            val unsent = change("""{"email":"Pat@Example.com"}""")
+            val unsent = change("Pat@Example.com")
             assertEquals(HttpStatusCode.UnprocessableEntity, unsent.status, unsent.bodyAsText())
             assertTrue(unsent.bodyAsText().contains("EMAIL_NOT_SET_UP"), unsent.bodyAsText())
             assertEquals(
@@ -374,6 +382,9 @@ class PasswordResetTest {
                 mine(),
                 "nothing changes until the link is clicked",
             )
+            // Guesses here count with sign-in's: the 10 it allows, then none.
+            val guesses = List(11) { change("pat.new@example.com", "guess $it").status }
+            assertEquals(HttpStatusCode.TooManyRequests, guesses.last(), "$guesses")
             val anonymous = client.post("/api/auth/email") { contentType(ContentType.Application.Json) }
             assertEquals(HttpStatusCode.Unauthorized, anonymous.status, "only the signed-in player")
         }

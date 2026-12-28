@@ -180,6 +180,9 @@ describe("spec 0154: the pages", () => {
     fireEvent.change(within(panel).getByLabelText("Email Address", { exact: true }), {
       target: { value: "pat.new@example.com" },
     });
+    fireEvent.change(within(panel).getByLabelText("Current Password"), {
+      target: { value: "a-test-passphrase" },
+    });
     fireEvent.click(within(panel).getByRole("button", { name: "Change" }));
     expect(
       await within(panel).findByText(

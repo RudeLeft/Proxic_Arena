@@ -60,6 +60,12 @@ export function EmailPanel() {
 
   const { failed, again } = useRead(fetchMailSettings, adopt);
 
+  /** Spec 0305 -- the saved password is only for the server and username it was typed for. */
+  const passwordAgain =
+    view?.source === "ADMIN" &&
+    view.passwordSaved &&
+    (host.trim().toLowerCase() !== view.host.toLowerCase() || username.trim() !== view.username);
+
   const save = async (event: FormEvent) => {
     event.preventDefault();
     setBusy(true);
@@ -221,12 +227,15 @@ export function EmailPanel() {
                   type="password"
                   autoComplete="new-password"
                   placeholder={
-                    view?.passwordSaved
-                      ? "A password is saved. Type a new one to replace it."
-                      : "The app password"
+                    passwordAgain
+                      ? "Type the password again: the server or username changed."
+                      : view?.passwordSaved
+                        ? "A password is saved. Type a new one to replace it."
+                        : "The app password"
                   }
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
+                  required={passwordAgain}
                 />
                 <span className="pa-admin-email-hint">
                   Saved encrypted on the server and never shown again, here or anywhere.

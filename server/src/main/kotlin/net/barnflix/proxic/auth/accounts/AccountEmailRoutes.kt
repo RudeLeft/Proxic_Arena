@@ -48,6 +48,7 @@ data class EmailView(
 @Serializable
 data class EmailChangeRequest(
     val email: String = "",
+    val currentPassword: String = "",
 )
 
 @Serializable
@@ -63,6 +64,7 @@ data class EmailConfirmRequest(
  */
 internal fun Route.accountEmailRoutes(
     config: ServerConfig,
+    accounts: Accounts,
     sessions: Sessions,
     resets: ResetDesk,
     throttle: LoginThrottle,
@@ -93,6 +95,8 @@ internal fun Route.accountEmailRoutes(
                 )
         val old = addresses.of(principal.user.userId)
         if (old == email) return@post call.respond(EmailView(old))
+        // Spec 0305 (owner 2026-12-27; Amendment 1 of spec 0026 had asked for none): before anything is told or sent.
+        if (!call.provesPassword(principal, body.currentPassword, accounts, throttle, "email")) return@post
         when (val sent = withContext(Dispatchers.IO) { resets.requestEmailChange(principal.user, email) }) {
             is EmailChangeSend.Sent -> {
                 call.respond(HttpStatusCode.Accepted, EmailView(old, sentTo = sent.to))

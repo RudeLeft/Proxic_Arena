@@ -67,10 +67,15 @@ afterEach(() => {
   window.location.hash = "";
 });
 
+const emailPassword = (value: string) =>
+  fireEvent.change(document.querySelector("#account-email-password")!, { target: { value } });
+
 describe("a form being sent", () => {
   it("the password is sent once, and its button waits for the answer", async () => {
     await open(<AccountPage />);
-    type("Current Password", "a-test-passphrase");
+    fireEvent.change(document.querySelector("#current")!, {
+      target: { value: "a-test-passphrase" },
+    });
     type("New Password", "another-passphrase");
     type("Confirm Password", "another-passphrase");
     await press("Change Password");
@@ -84,6 +89,7 @@ describe("a form being sent", () => {
   it("so is a new email address, and it can be sent again after a refusal", async () => {
     await open(<AccountPage />);
     type("Email Address", "pat.new@example.com");
+    emailPassword("a-test-passphrase");
     await press("Change");
     await press("Change");
     expect(posts.map((p) => p.url)).toEqual(["/api/auth/email"]);
@@ -92,12 +98,31 @@ describe("a form being sent", () => {
     await press("Change");
     expect(posts).toHaveLength(2);
   });
+
+  it("a new email needs the current password, and a wrong one is typed again", async () => {
+    await open(<AccountPage />);
+    const box = () => document.querySelector<HTMLInputElement>("#account-email-password")!;
+    type("Email Address", "pat.new@example.com");
+    await press("Change");
+    expect(posts).toHaveLength(0);
+    emailPassword("not-it");
+    await press("Change");
+    expect(posts).toHaveLength(1);
+    posts[0]!.answer(json({ detail: "That password is not correct." }, 401));
+    await settle();
+    expect(screen.getByText("That password is not correct.")).toBeTruthy();
+    expect(box().value).toBe("");
+    expect(screen.getByLabelText<HTMLInputElement>("Email Address").value).toBe(
+      "pat.new@example.com",
+    );
+  });
 });
 
 describe("a new email address", () => {
   it("shows on coming back from its link, with the words that said it was sent gone", async () => {
     await open(<AccountPage />);
     type("Email Address", "pat.new@example.com");
+    emailPassword("a-test-passphrase");
     await press("Change");
     posts[0]!.answer(json({ email: "pat@example.com", sentTo: "pat.new@example.com" }, 202));
     await settle();

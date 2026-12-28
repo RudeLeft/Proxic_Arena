@@ -9,6 +9,7 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
@@ -26,6 +27,7 @@ import net.barnflix.proxic.auth.signin.SESSION_COOKIE
 import net.barnflix.proxic.base.Database
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf
+import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
 import net.barnflix.proxic.start.ServerConfig
 import org.junit.jupiter.api.Assumptions.assumeTrue
@@ -240,26 +242,26 @@ class InviteApiTest {
             val settings =
                 """{"host":"127.0.0.1","port":1,"security":"starttls","username":"me@example.com",""" +
                     """"from":"Proxic Arena <me@example.com>","password":"$secret"}"""
-            val saved = asAdmin(admin, io.ktor.http.HttpMethod.Put, "/api/admin/email", settings)
+            val saved = asAdmin(admin, HttpMethod.Put, "/api/admin/email", settings)
             assertEquals(HttpStatusCode.OK, saved.status, saved.bodyAsText())
             assertFalse(saved.bodyAsText().contains(secret), "the password never comes back")
             assertTrue(saved.bodyAsText().contains("\"passwordSaved\":true"))
 
-            val read = asAdmin(admin, io.ktor.http.HttpMethod.Get, "/api/admin/email")
+            val read = asAdmin(admin, HttpMethod.Get, "/api/admin/email")
             assertFalse(read.bodyAsText().contains(secret))
-            val invites = asAdmin(admin, io.ktor.http.HttpMethod.Get, "/api/admin/invites")
+            val invites = asAdmin(admin, HttpMethod.Get, "/api/admin/invites")
             assertTrue(invites.bodyAsText().contains("\"emailReady\":true"), "the Email tab's account is used")
 
             val test =
-                asAdmin(admin, io.ktor.http.HttpMethod.Post, "/api/admin/email/test", """{"to":"me@example.com"}""")
+                asAdmin(admin, HttpMethod.Post, "/api/admin/email/test", """{"to":"me@example.com"}""")
             assertTrue(test.bodyAsText().contains("\"sent\":false"), test.bodyAsText())
             assertTrue(test.bodyAsText().contains("Couldn't reach the email server"), test.bodyAsText())
             assertFalse(test.bodyAsText().contains(secret))
 
             // A player gets nothing; removing goes back to no email.
-            val player = asAdmin(signIn("Pat"), io.ktor.http.HttpMethod.Get, "/api/admin/email")
+            val player = asAdmin(signIn("Pat"), HttpMethod.Get, "/api/admin/email")
             assertEquals(HttpStatusCode.Forbidden, player.status)
-            val removed = asAdmin(admin, io.ktor.http.HttpMethod.Delete, "/api/admin/email")
+            val removed = asAdmin(admin, HttpMethod.Delete, "/api/admin/email")
             assertTrue(removed.bodyAsText().contains("\"source\":\"NONE\""), removed.bodyAsText())
         }
 
@@ -289,5 +291,38 @@ class InviteApiTest {
             }
             assertEquals(HttpStatusCode.OK, resend("kim@example.test"))
             assertEquals(HttpStatusCode.Conflict, resend(emailOf("Sam")))
+        }
+
+    /** Spec 0305: an administrator no more, by a demotion or a disabling. */
+    @Test
+    fun `an administrator's waiting invitations end when they stop being one, and nobody else's`() =
+        testApplication {
+            application { module(config()) }
+            val admin = signIn("RudeLeft")
+            val pat =
+                Database.connect(config())!!.use { Accounts(it.dataSource()).findByName("Pat")!!.userId }
+
+            suspend fun link(
+                by: Signed,
+                email: String,
+            ) = invite(by, email).bodyAsText().substringAfter("/join#").substringBefore('"')
+
+            suspend fun works(code: String) =
+                anonymous("/api/auth/join/peek", """{"token":"$code"}""").status == HttpStatusCode.OK
+
+            suspend fun change(
+                what: String,
+                to: String,
+            ) = asAdmin(admin, HttpMethod.Put, "/api/admin/accounts/$pat/$what", """{"$what":"$to"}""").status
+
+            val mine = link(admin, "mine@example.com")
+            listOf("role" to "PLAYER", "status" to "DISABLED").forEach { (what, to) ->
+                assertEquals(HttpStatusCode.OK, change("role", "ADMIN"))
+                val theirs = link(signIn("Pat"), "$what@example.com")
+                assertTrue(works(theirs), "Pat's link works while Pat is an administrator")
+                assertEquals(HttpStatusCode.OK, change(what, to))
+                assertFalse(works(theirs), "it ended with Pat's $what")
+            }
+            assertTrue(works(mine), "RudeLeft's still works")
         }
 }

@@ -89,8 +89,9 @@ to say. That takes version 1.110.0 once, whose Admin page lists them.
 
 ### Changing an email (spec 0154 decision 3)
 
-A player's change on the Account page (`POST /api/auth/email`) changes
-nothing yet: `ResetDesk.requestEmailChange` emails a link to the NEW
+A player's change on the Account page (`POST /api/auth/email`) asks for
+the current password, checked and counted as the password change's is
+(`provesPassword`, spec 0305), and changes nothing yet: `ResetDesk.requestEmailChange` emails a link to the NEW
 address (`EmailChanges`, table `email_change`: one use, one hour, only
 the code's SHA-256 kept, a newer request or any other change of the
 address ends it; at most one a minute, five a day). The link opens
@@ -327,7 +328,7 @@ POST /api/auth/password       change password; revokes EVERY session
 POST /api/auth/display-name   change display name
 POST /api/auth/avatar         change avatar (spec 0006)
 GET  /api/auth/email          your email address (spec 0026)
-POST /api/auth/email          change it: a link to the new address first (spec 0154)
+POST /api/auth/email          change it, with the current password: a link to the new address first (spec 0154)
 POST /api/auth/email/confirm  open: that link -> the new address; the old one is told
 POST /api/auth/join/peek      open: is this invitation still live (spec 0014)
 POST /api/auth/join           open: an invitation -> an account and a session

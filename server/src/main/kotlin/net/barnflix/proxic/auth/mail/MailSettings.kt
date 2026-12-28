@@ -94,6 +94,7 @@ class MailSettings(
         by: UUID,
     ): MailSave {
         problem(input)?.let { return MailSave.Refused(it) }
+        if (input.password == null && wouldSendItElsewhere(input)) return MailSave.Refused(PASSWORD_AGAIN)
         val sealed: ByteArray? =
             when {
                 input.password == null -> storedSealed()
@@ -159,6 +160,13 @@ class MailSettings(
             }
         }
 
+    /** Spec 0305 -- a saved password goes only to the server and username it was typed for. */
+    private fun wouldSendItElsewhere(input: MailSettingsInput): Boolean {
+        val saved = stored()?.first?.takeIf { storedSealed() != null } ?: return false
+        return !input.host.trim().equals(saved.host, ignoreCase = true) ||
+            input.username.trim() != saved.username.orEmpty()
+    }
+
     private fun storedSealed(): ByteArray? =
         dataSource.connection.use { connection ->
             connection.createStatement().use { statement ->
@@ -192,6 +200,7 @@ class MailSettings(
 
     private companion object {
         const val MAX_PORT = 65535
+        const val PASSWORD_AGAIN = "The email server or username changed. Type the email password again."
         const val NO_SECRET =
             "This server isn't set up to keep passwords safely yet, so the email password can't be saved. " +
                 "(Set PROXIC_SESSION_SECRET.)"

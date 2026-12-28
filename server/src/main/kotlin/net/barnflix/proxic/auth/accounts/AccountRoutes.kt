@@ -1,6 +1,8 @@
 package net.barnflix.proxic.auth.accounts
 
 import io.ktor.http.HttpStatusCode
+import io.ktor.server.application.ApplicationCall
+import io.ktor.server.application.application
 import io.ktor.server.application.call
 import io.ktor.server.application.log
 import io.ktor.server.request.receive
@@ -49,7 +51,7 @@ fun Route.accountRoutes(
     // Spec 0026 — the "password was changed" and "email was changed" notices.
     resets: ResetDesk? = null,
 ) {
-    resets?.let { accountEmailRoutes(config, sessions, it, throttle) }
+    resets?.let { accountEmailRoutes(config, accounts, sessions, it, throttle) }
 
     post("/password") {
         // §3.35, §3.36.
@@ -63,33 +65,7 @@ fun Route.accountRoutes(
                     "Enter your current password and a new one.",
                 )
 
-        // The current password is re-verified even though the caller
-        // is authenticated: a borrowed session must not be enough to
-        // take the account. It is checked without opening a session,
-        // and every wrong guess counts against the same (address,
-        // email) limit as signing in (2026-11-18: through login()
-        // it was neither, so a session could guess without limit).
-        val source = call.clientSource()
-        val key = principal.user.email
-        throttle.begin(source, key)?.let { seconds ->
-            call.application.log.authEvent(
-                AuthEvent.LOGIN_THROTTLED,
-                AuthResult.REFUSED,
-                account = principal.user.email,
-                userId = principal.user.userId,
-                sessionId = principal.sessionId,
-                detail = "route=password",
-            )
-            return@post call.respondThrottled(seconds)
-        }
-        if (!throttle.guess(source, key) { accounts.passwordMatches(principal.user.userId, body.currentPassword) }) {
-            return@post call.respondError(
-                HttpStatusCode.Unauthorized,
-                "INVALID_CREDENTIALS",
-                "That password is not correct.",
-            )
-        }
-        throttle.recordSuccess(source, key)
+        if (!call.provesPassword(principal, body.currentPassword, accounts, throttle, "password")) return@post
         PasswordHasher.rejectionReason(body.newPassword)?.let { reason ->
             return@post call.respondError(HttpStatusCode.UnprocessableEntity, "WEAK_PASSWORD", reason)
         }
@@ -153,4 +129,41 @@ fun Route.accountRoutes(
         changes.changed()
         call.respond(HttpStatusCode.NoContent)
     }
+}
+
+/**
+ * The current password is re-verified even though the caller is
+ * authenticated: a borrowed session must not be enough to take the account,
+ * by a new password or a new email (spec 0305). It is checked without
+ * opening a session, and every wrong guess counts against the same (address,
+ * email) limit as signing in (2026-11-18: through login() it was neither, so
+ * a session could guess without limit). False when the refusal is answered.
+ */
+internal suspend fun ApplicationCall.provesPassword(
+    principal: Principal,
+    currentPassword: String,
+    accounts: Accounts,
+    throttle: LoginThrottle,
+    route: String,
+): Boolean {
+    val source = clientSource()
+    val key = principal.user.email
+    throttle.begin(source, key)?.let { seconds ->
+        application.log.authEvent(
+            AuthEvent.LOGIN_THROTTLED,
+            AuthResult.REFUSED,
+            account = principal.user.email,
+            userId = principal.user.userId,
+            sessionId = principal.sessionId,
+            detail = "route=$route",
+        )
+        respondThrottled(seconds)
+        return false
+    }
+    if (!throttle.guess(source, key) { accounts.passwordMatches(principal.user.userId, currentPassword) }) {
+        respondError(HttpStatusCode.Unauthorized, "INVALID_CREDENTIALS", "That password is not correct.")
+        return false
+    }
+    throttle.recordSuccess(source, key)
+    return true
 }

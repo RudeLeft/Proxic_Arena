@@ -5,6 +5,7 @@ import net.barnflix.proxic.auth.accounts.AccountStatus
 import net.barnflix.proxic.auth.accounts.Accounts
 import net.barnflix.proxic.auth.accounts.LastSeen
 import net.barnflix.proxic.auth.accounts.Role
+import net.barnflix.proxic.auth.links.endInvitesFrom
 import net.barnflix.proxic.auth.signin.AuthEvent
 import net.barnflix.proxic.auth.signin.AuthResult
 import net.barnflix.proxic.auth.signin.Sessions
@@ -139,7 +140,10 @@ class AdminAccounts(
                     it.executeUpdate()
                 }
                 // Spec 0241: with the change, never after it: a disabled account has no session left.
-                if (status == AccountStatus.DISABLED) revoked = revokeAllFor(connection, userId)
+                if (status == AccountStatus.DISABLED) {
+                    revoked = revokeAllFor(connection, userId)
+                    endInvitesFrom(connection, userId)
+                }
             }
         if (change !is AdminChange.Done) return change
         log.authEvent(
@@ -163,6 +167,7 @@ class AdminAccounts(
                 it.setObject(2, userId)
                 it.executeUpdate()
             }
+            if (role == Role.PLAYER) endInvitesFrom(connection, userId)
         }.also { change ->
             if (change is AdminChange.Done) {
                 log.authEvent(

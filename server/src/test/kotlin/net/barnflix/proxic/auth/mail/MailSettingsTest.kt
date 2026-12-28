@@ -97,11 +97,27 @@ class MailSettingsTest {
     @Test
     fun `a blank password keeps the saved one, an empty one removes it`() {
         settings().save(gmail, admin())
-        settings().save(gmail.copy(host = "smtp.example.com", password = null), admin())
+        settings().save(gmail.copy(from = "Arena <proxicarena@gmail.com>", password = null), admin())
         assertEquals(appPassword, settings().current().password(), "kept")
-        assertEquals("smtp.example.com", settings().current().host)
+        assertEquals("Arena <proxicarena@gmail.com>", settings().current().from)
         settings().save(gmail.copy(password = ""), admin())
         assertNull(settings().current().password(), "removed")
+    }
+
+    /** Spec 0305: a saved password goes only to the server and username it was typed for. */
+    @Test
+    fun `a new server or username asks for the password again`() {
+        settings().save(gmail, admin())
+        listOf(gmail.copy(host = "smtp.example.com"), gmail.copy(username = "pat@example.com")).forEach { moved ->
+            val refused = assertIs<MailSave.Refused>(settings().save(moved.copy(password = null), admin()))
+            assertEquals("The email server or username changed. Type the email password again.", refused.detail)
+        }
+        assertEquals("smtp.gmail.com", settings().current().host, "nothing was saved")
+        assertIs<MailSave.Saved>(settings().save(gmail.copy(host = "SMTP.gmail.com", password = null), admin()))
+        assertEquals(appPassword, settings().current().password(), "the same server in capitals keeps it")
+        val moved = gmail.copy(host = "smtp.example.com", password = "typed again")
+        assertIs<MailSave.Saved>(settings().save(moved, admin()))
+        assertEquals("typed again", settings().current().password())
     }
 
     @Test

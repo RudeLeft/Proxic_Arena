@@ -871,3 +871,12 @@ change. One folder at a time, with the full page tests after each. The game scre
 **Owner, 2026-12-27, by prompt (Canvas 98):** "Approve the layout". Spec 0304. Moving and splitting only: players see no
 change and no saved data is touched. The faults of spec 0303 come first; then one file or folder at a time, with all server
 tests after each. The files that start and end a game come last.
+
+## Decision 181 — An email change asks for the password; two Admin rules follow the administrator
+
+**Owner, 2026-12-27, by prompt (Canvas 99 for the first).** Spec 0305.
+
+- **"A: ask for the password":** changing your email on the Account page asks for your current password. This reverses
+  Amendment 1 of spec 0026 (2026-10-28), which the owner was shown before answering.
+- **"Yes, end them":** when an administrator is disabled or made a player, the invitations they sent and nobody has used end.
+- **"Yes, ask again":** when the mail server or its username changes, the saved email password is not used; it is typed again.

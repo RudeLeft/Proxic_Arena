@@ -353,6 +353,21 @@ private fun cancel(
             it.executeUpdate() == 1
         }
 
+/** [userId] is an administrator no more: the invitations they sent and nobody has used yet end with it (spec 0305). */
+internal fun endInvitesFrom(
+    connection: Connection,
+    userId: UUID,
+) {
+    connection
+        .prepareStatement(
+            "UPDATE account_invite SET cancelled_at = now() " +
+                "WHERE invited_by = ? AND used_at IS NULL AND cancelled_at IS NULL",
+        ).use {
+            it.setObject(1, userId)
+            it.executeUpdate()
+        }
+}
+
 /** Spec 0241 -- every invitation still waiting, as [InviteView.state] has it; [Invites.recent] stops at 50. */
 fun Invites.waiting(): Int =
     dataSource.connection.use { connection ->
