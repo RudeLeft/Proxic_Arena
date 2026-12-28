@@ -3,12 +3,13 @@
 // card lookup. The gate is `node ci/check-look-tokens.mjs` (CI's checks job); the proof
 // that nothing changed on screen is the spec's before/after pictures.
 
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Snapshot, SnapshotCard } from "../match/board";
 import { lookTokens, withLookTokens } from "./lookTokens";
 import { cardOf, targetName } from "./windowParts";
+import { gameFiles } from "../testing/gameFiles";
 
 const sheet = (name: string) => readFileSync(join(__dirname, name), "utf8");
 const FAMILIES = /var\((--(?:space|radius|o|weight|lh|border)-[\w-]+)\)/g;
@@ -97,11 +98,11 @@ describe("F-0226-B · one card lookup", () => {
   });
 
   it("written once: no other battlefield file defines its own cardOf", () => {
-    const own = readdirSync(__dirname).filter((f) => {
-      if (!/\.tsx?$/.test(f) || /\.test\.tsx?$/.test(f) || f === "windowParts.tsx") return false;
-      const text = readFileSync(join(__dirname, f), "utf8");
-      return /\bfunction cardOf\b|\bconst cardOf = \((?:board|b)\b/.test(text);
-    });
-    expect(own).toEqual([]);
+    const own = gameFiles().filter(
+      ({ name, text }) =>
+        name !== "windowParts.tsx" &&
+        /\bfunction cardOf\b|\bconst cardOf = \((?:board|b)\b/.test(text),
+    );
+    expect(own.map(({ name }) => name)).toEqual([]);
   });
 });

@@ -49,11 +49,12 @@
 //   node ci/check-stack-fades.mjs              over the repository
 //   node ci/check-stack-fades.mjs --root <dir> over another checkout (the bite check)
 //   node ci/check-stack-fades.mjs --self-test  planted faults are caught, the clean text passes
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join, relative } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { withLookTokens } from "./check-look-tokens.mjs";
+import { gameFiles } from "./game-scope.mjs";
 
 const here = join(dirname(fileURLToPath(import.meta.url)), "..");
 const atRoot = process.argv.indexOf("--root");
@@ -321,7 +322,8 @@ export function checkCode(file, text) {
 const rel = (p) => relative(root, p).replace(/\\/g, "/");
 
 export function checkRepo() {
-    const sheets = readdirSync(BATTLEFIELD)
+    const names = gameFiles(BATTLEFIELD);
+    const sheets = names
         .filter((n) => n.endsWith(".css"))
         .map((n) => join(BATTLEFIELD, n));
     const texts = sheets.map((p) => readFileSync(p, "utf8"));
@@ -330,9 +332,9 @@ export function checkRepo() {
     sheets.forEach((p, i) =>
         faults.push(...checkSheet(rel(p), texts[i], fading)),
     );
-    const cast = join(BATTLEFIELD, "CastingCard.tsx");
+    const cast = join(BATTLEFIELD, names.find((n) => basename(n) === "CastingCard.tsx"));
     faults.push(...checkCastingCard(rel(cast), readFileSync(cast, "utf8")));
-    for (const n of readdirSync(BATTLEFIELD))
+    for (const n of names)
         if (/\.tsx?$/.test(n) && !/\.test\.tsx?$|\.d\.ts$/.test(n))
             faults.push(
                 ...checkCode(

@@ -22,9 +22,10 @@
 //   node ci/check-style-names.mjs              over the repository
 //   node ci/check-style-names.mjs --root <dir> over another checkout (the bite check)
 //   node ci/check-style-names.mjs --self-test  planted faults are caught, clean text passes
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gameFiles } from "./game-scope.mjs";
 
 const here = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIR = "frontend/src/battlefield";
@@ -92,10 +93,9 @@ export function checkRepo(root = here) {
     const read = (f) => readFileSync(join(dir, f), "utf8").replace(/\r\n/g, "\n");
     const sheets = {};
     const files = {};
-    for (const f of readdirSync(dir).sort()) {
-        if (statSync(join(dir, f)).isDirectory()) continue; // catalog/ is the dev page
+    for (const f of gameFiles(dir)) {
         if (f.endsWith(".css")) sheets[f] = read(f);
-        else if (/\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f) && !/^Dev\w*Page\.tsx$/.test(f)) files[f] = read(f);
+        else if (/\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f) && !/(?:^|\/)Dev\w*Page\.tsx$/.test(f)) files[f] = read(f);
     }
     return { faults: faultsOf(sheets, files), sheets: Object.keys(sheets).length, files: Object.keys(files).length };
 }

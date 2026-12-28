@@ -4,8 +4,7 @@
 // meaning, one window family, one button set, one keyboard ring, one number
 // bubble, close drawn one way, corners from a short list. F-0171-A..G.
 
-import { readdirSync, readFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { COLOUR, rgbOf, tint } from "./colours";
@@ -14,6 +13,7 @@ import { SIGN_COLOUR } from "./PaySign";
 import { SIZE_COLOUR } from "./sizeTicks";
 import { CLOSE_PATH } from "./CloseMark";
 import { withLookTokens } from "./lookTokens";
+import { gameFiles } from "../testing/gameFiles";
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
 // Spec 0223: the sheets name their shadows and times from look-tokens.css; read with the values in place.
@@ -217,9 +217,8 @@ describe("F-0171-D one button set", () => {
     expect(off).toContain("color: var(--c-off-ink);");
     expect(off).not.toContain("opacity");
     expect(GAME).not.toMatch(/\n\.gs-win-btn-second \{/);
-    const dir = dirname(fileURLToPath(import.meta.url));
-    for (const f of readdirSync(dir).filter((n) => /\.tsx$/.test(n) && !/test|Dev/.test(n))) {
-      expect(read(`./${f}`), f).not.toMatch(/className="pa-button/);
+    for (const { name, text } of gameFiles(/\.tsx$/).filter((f) => !/Dev/.test(f.name))) {
+      expect(text, name).not.toMatch(/className="pa-button/);
     }
     // Spec 0231 -- CLOSE is the shell's plain window button (WindowButton: gs-win-btn).
     expect(read("./RevealTray.tsx")).toMatch(/<WindowButton className="gs-reveal-close"/);
@@ -297,9 +296,8 @@ describe("F-0171-F common fixes", () => {
   });
 
   it("no file of the game screen names a face of its own (spec 0288)", () => {
-    const dir = dirname(fileURLToPath(import.meta.url));
-    for (const f of readdirSync(dir).filter((n) => /\.(css|tsx?)$/.test(n) && !/test/.test(n))) {
-      expect(read(`./${f}`), f).not.toMatch(/["'](Inter|Segoe UI|Arial|Barlow[^"']*)["']/);
+    for (const { name, text } of gameFiles(/\.(css|tsx?)$/)) {
+      expect(text, name).not.toMatch(/["'](Inter|Segoe UI|Arial|Barlow[^"']*)["']/);
     }
   });
 });

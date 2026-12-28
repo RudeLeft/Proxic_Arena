@@ -70,12 +70,13 @@
 //                                              the page sheets are not read)
 //   node ci/check-look-tokens.mjs --write-mirror  write lookValues.ts again from look-tokens.css
 //   node ci/check-look-tokens.mjs --self-test  planted faults are caught, the clean text passes
-import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync, writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
     colourEntries,
     cssName,
+    gameFiles,
     gameSheets,
     pageLooks,
     pageSheets,
@@ -325,15 +326,13 @@ function tsxIn(dir) {
  * the tests' sheet reader (lookTokens.ts). */
 function codeIn(dir) {
     const out = [];
-    for (const f of readdirSync(dir).sort()) {
+    for (const f of gameFiles(dir)) {
         const p = join(dir, f);
-        if (statSync(p).isDirectory()) continue; // catalog/ is the dev page
         if (
             /\.tsx?$/.test(f) &&
             !/\.test\.tsx?$|\.d\.ts$/.test(f) &&
-            !/^Dev\w*Page\.tsx$/.test(f) &&
-            f !== MIRROR_NAME &&
-            f !== "lookTokens.ts"
+            !/(?:^|\/)Dev\w*Page\.tsx$/.test(f) &&
+            ![MIRROR_NAME, "lookTokens.ts"].includes(basename(f))
         )
             out.push({ name: f, text: readFileSync(p, "utf8") });
     }
@@ -793,9 +792,8 @@ export function tsFaults(text) {
 }
 
 function sheetsIn(dir) {
-    return readdirSync(dir)
-        .filter((f) => f.endsWith(".css") && f !== LIST_NAME)
-        .sort()
+    return gameFiles(dir)
+        .filter((f) => f.endsWith(".css") && basename(f) !== LIST_NAME)
         .map((f) => ({ name: f, text: readFileSync(join(dir, f), "utf8") }));
 }
 

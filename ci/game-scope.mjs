@@ -18,7 +18,7 @@
 //     colour list's entries and its CSS name rule, read once for every check.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join, posix } from "node:path";
+import { dirname, join, posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -30,7 +30,20 @@ export function rootOf(argv = process.argv) {
     return at > 0 ? argv[at + 1] : here;
 }
 
-const SKIP = /\.test\.tsx?$|\.d\.ts$|^Dev\w*Page\.tsx$/;
+const SKIP = /\.test\.tsx?$|\.d\.ts$|(?:^|\/)Dev\w*Page\.tsx$/;
+
+/**
+ * Spec 0306: every file under [dir] (frontend/src/battlefield), its folders' too, as "casting/PaySign.tsx",
+ * sorted. catalog/ is the dev page and left out. The one list the checks read, so a file moved into a
+ * folder is never a file no check sees.
+ */
+export function gameFiles(dir) {
+    return readdirSync(dir, { recursive: true, withFileTypes: true })
+        .filter((f) => f.isFile())
+        .map((f) => posix.join(relative(dir, f.parentPath).replaceAll("\\", "/"), f.name))
+        .filter((f) => !f.startsWith("catalog/"))
+        .sort();
+}
 
 /** The match's own words, which the game screen says: no component, and held like one (spec 0301). */
 const MATCH_WORDS = ["match/cancelWords.ts", "match/questionWords.ts", "match/resultWords.ts", "match/targetWords.ts"];
@@ -38,10 +51,10 @@ const MATCH_WORDS = ["match/cancelWords.ts", "match/questionWords.ts", "match/re
 /** The .tsx outside battlefield/ that its code imports, and the match's words, relative to frontend/src, sorted. */
 export function sharedPieces(src) {
     const out = new Set();
-    for (const n of readdirSync(join(src, "battlefield"))) {
+    for (const n of gameFiles(join(src, "battlefield"))) {
         if (!/\.tsx?$/.test(n) || SKIP.test(n)) continue;
         const text = readFileSync(join(src, "battlefield", n), "utf8");
-        for (const m of text.matchAll(/\bfrom "\.\.\/([\w/]+)";/g))
+        for (const m of text.matchAll(/\bfrom "(?:\.\.\/)+([\w/]+)";/g))
             if (MATCH_WORDS.includes(`${m[1]}.ts`)) out.add(`${m[1]}.ts`);
             else if (existsSync(join(src, `${m[1]}.tsx`))) out.add(`${m[1]}.tsx`);
     }

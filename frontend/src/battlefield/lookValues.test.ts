@@ -1,14 +1,14 @@
 // Spec 0235 (Phase 12 Decision 99; AGENTS UI-015) -- the looks written in the code are the
 // look list's names: lookValues.ts mirrors look-tokens.css, value for value, and the code
 // hands the browser exactly what it handed it before the names.
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { COLOUR, tint } from "./colours";
 import { lookTokens } from "./lookTokens";
 import { DROP, EASE, O, SHADOW, SPACE, T, TEXT_SHADOW } from "./lookValues";
 import { MOVE_EASING, SETTLE_EASING, cubicBezier, curveOf } from "./motion";
+import { gameFiles } from "../testing/gameFiles";
 
 const FAMILIES = [
   ["t", T],
@@ -109,12 +109,10 @@ describe("F-0235-A · the mirror is the list (spec 0235)", () => {
   });
 
   it("no battlefield code types a curve: only the list's mirror holds one", () => {
-    const here = __dirname;
     const typed: string[] = [];
-    for (const f of readdirSync(here)) {
-      if (!/\.tsx?$/.test(f) || /\.test\.tsx?$|^lookValues\.ts$|^Dev\w*Page\.tsx$/.test(f))
-        continue;
-      const text = readFileSync(join(here, f), "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "");
+    for (const { name: f, text: written } of gameFiles()) {
+      if (/^lookValues\.ts$|^Dev\w*Page\.tsx$/.test(f)) continue;
+      const text = written.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "");
       if (/["'`](?:cubic-bezier|steps)\(/.test(text) || /cubicBezier\(\s*[\d.]/.test(text))
         typed.push(f);
     }

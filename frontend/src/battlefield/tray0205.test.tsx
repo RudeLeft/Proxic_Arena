@@ -12,13 +12,14 @@
 //           every other question keeps the game's order.
 
 import { render } from "@testing-library/react";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DecisionOption } from "../match/decision";
 import { TRAY_EDGE, Tray, liftedStyle, trayLift } from "./GameWindow";
 import { geometry as layoutGeometry } from "./layout";
 import { sortedChoices } from "./QuestionWindows";
+import { gameFiles } from "../testing/gameFiles";
 
 const HEIGHT = 1080;
 const frame = { top: 0, bottom: HEIGHT };
@@ -56,10 +57,9 @@ describe("a lifted tray stays on the screen at 1920x1080 (F-0205-F)", () => {
   });
 
   it("every lifted window is the one Tray: nothing else rises above the corner buttons", () => {
-    const dir = join(process.cwd(), "src", "battlefield");
-    const lifting = readdirSync(dir)
-      .filter((f) => /\.tsx?$/.test(f) && !f.includes(".test."))
-      .filter((f) => readFileSync(join(dir, f), "utf8").includes("gs-dock-anchor"))
+    const lifting = gameFiles()
+      .filter(({ text }) => text.includes("gs-dock-anchor"))
+      .map(({ name }) => name)
       .filter((f) => f !== "GameScreen.tsx"); // the corner buttons themselves
     expect(lifting).toEqual(["GameWindow.tsx"]);
   });

@@ -1,5 +1,3 @@
-import { readFileSync, readdirSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   HAND_ORIGIN,
@@ -46,6 +44,7 @@ import {
 } from "./motion";
 import { applyChanges, syntheticBoard } from "./fixture";
 import { SCENARIO_NAMES, scenarioBoard } from "./scenarios";
+import { gameFiles, gameModule } from "../testing/gameFiles";
 
 /**
  * Movement geometry — BATTLEFIELD_RENDERING.md §7 step 4, PHASE 7
@@ -1047,8 +1046,8 @@ const UNPACED: [string, string, number][] = [
   ["catchUp.ts", "CATCH_UP_LIMIT_MS", 6000],
 ];
 
-const here = resolve(__dirname);
-const sourceOf = (file: string) => readFileSync(resolve(here, file), "utf8");
+const SOURCES = new Map(gameFiles().map(({ name, text }) => [name, text]));
+const sourceOf = (file: string) => SOURCES.get(file) ?? expect.fail(`no game file named ${file}`);
 /** `const NAME... = rhs;` and the rest of its line. */
 function declaration(source: string, name: string): { rhs: string; line: string } | null {
   const m = new RegExp(`^\\s*(?:export )?const ${name}\\b[^=]*= (.+?);(.*)$`, "m").exec(source);
@@ -1063,12 +1062,8 @@ describe("F-0106-A · the table's pace (spec 0106, item 1)", () => {
   });
 
   it("every timing constant on the battlefield is classified (a new one must be)", () => {
-    const files = readdirSync(here).filter(
-      (f) => /\.(ts|tsx)$/.test(f) && !/\.test\.tsx?$/.test(f),
-    );
     const missing: string[] = [];
-    for (const file of files) {
-      const source = sourceOf(file);
+    for (const [file, source] of SOURCES) {
       const names = [
         ...source.matchAll(/^\s*(?:export )?const ([A-Z][A-Z0-9_]*_MS)\b[^=]*=/gm),
         ...source.matchAll(/^\s*(?:export )?const ([A-Z][A-Z0-9_]*_(?:AT|AFTER))\s*=\s*(\d+)/gm),
@@ -1081,11 +1076,10 @@ describe("F-0106-A · the table's pace (spec 0106, item 1)", () => {
   });
 
   it("each movement is paced(<the canvas's ms>); each wait, limit and loop says it is not", async () => {
-    const modules = import.meta.glob<Record<string, unknown>>("./*.{ts,tsx}");
     const wrong: string[] = [];
     for (const [file, names] of Object.entries(PACE_TABLE)) {
       const source = sourceOf(file);
-      const mod = await modules[`./${file}`]!();
+      const mod = await gameModule(file);
       for (const [name, how] of Object.entries(names)) {
         const d = declaration(source, name);
         if (!d) {
@@ -1112,7 +1106,6 @@ describe("F-0106-A · the table's pace (spec 0106, item 1)", () => {
   }, 30_000);
 
   it("the waits and limits spec 0106 names keep their numbers", async () => {
-    const modules = import.meta.glob<Record<string, unknown>>("./*.{ts,tsx}");
     for (const [file, name, ms] of UNPACED) {
       expect(PACE_TABLE[file]![name], `${file} ${name}`).toMatch(/wait|limit/);
       const d = declaration(sourceOf(file), name)!;
@@ -1120,7 +1113,7 @@ describe("F-0106-A · the table's pace (spec 0106, item 1)", () => {
       expect(Number(d.rhs.replace(/_/g, "").replace(/^T\[(\d+)\]$/, "$1")), `${file} ${name}`).toBe(
         ms,
       );
-      const mod = await modules[`./${file}`]!();
+      const mod = await gameModule(file);
       if (name in mod) expect(mod[name], `${file} ${name}`).toBe(ms);
     }
   });

@@ -187,6 +187,7 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0303 | The server keeps its promises, Phase 15 (Decisions 177, 178) | Presentation only: decks, rooms, card pictures, accounts, reports and Discord. No game rule changes | Faithful |
 | 0304 | The server's files in folders, Phase 15 (Decision 180) | Presentation only: where the server's code lives. No game rule changes | Faithful |
 | 0305 | Sign-ins that end everywhere they are used, and limits on what one account can pile up | Presentation only | Faithful |
+| 0306 | The game screen's files in folders, Phase 15 (Decision 182) | Presentation only: where the game screen's code lives. No game rule changes | Faithful |
 
 ## Summary
 

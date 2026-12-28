@@ -4,11 +4,12 @@
 // The gate is `node ci/check-look-tokens.mjs` (CI's checks job); the proof that nothing
 // changed on screen is the spec's before/after pictures. These hold the pieces the code uses.
 
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { lookTokens, lookTokensText, withLookTokens } from "./lookTokens";
 import { EYE_PATH, POISON_DROP_PATH } from "./iconPaths";
+import { gameFiles } from "../testing/gameFiles";
 
 const sheet = (name: string) => readFileSync(join(__dirname, name), "utf8");
 const SHEETS = ["battlefield.css", "game.css"];
@@ -53,12 +54,9 @@ describe("F-0223-A · the sheets read the one list", () => {
 
 describe("F-0223-B · each shared line icon written once", () => {
   it("the eye and the poison drop paths appear only in iconPaths.ts", () => {
-    const code = readdirSync(__dirname).filter(
-      (f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f) && f !== "iconPaths.ts",
-    );
+    const code = gameFiles().filter(({ name }) => name !== "iconPaths.ts");
     const users = { eye: [] as string[], drop: [] as string[] };
-    for (const f of code) {
-      const text = readFileSync(join(__dirname, f), "utf8");
+    for (const { name: f, text } of code) {
       expect(text, f).not.toContain(EYE_PATH);
       expect(text, f).not.toContain(POISON_DROP_PATH);
       if (text.includes("EYE_PATH")) users.eye.push(f);

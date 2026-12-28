@@ -31,10 +31,11 @@
 //   node ci/check-motion.mjs              over the repository
 //   node ci/check-motion.mjs --root <dir> over another checkout (the bite check)
 //   node ci/check-motion.mjs --self-test  planted faults are caught, clean text passes
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gameFiles } from "./game-scope.mjs";
 
 const here = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ts = createRequire(join(here, "frontend", "package.json"))("typescript");
@@ -385,7 +386,7 @@ export function codeFaults(file, text, allow = [], used = new Map()) {
 
 export function checkRepo(root = here) {
     const dir = join(root, "frontend", "src", "battlefield");
-    const names = readdirSync(dir).sort();
+    const names = gameFiles(dir);
     // battlefield.css, then game.css, as the page loads them.
     const sheets = names
         .filter((n) => n.endsWith(".css"))
@@ -395,7 +396,7 @@ export function checkRepo(root = here) {
     const usedCode = new Map();
     const faults = sheetFaults(sheets, ALLOW_CSS, usedCss, PART_OF, usedPart);
     for (const n of names)
-        if (/\.tsx?$/.test(n) && !/\.test\.tsx?$|\.d\.ts$|^Dev\w*Page\.tsx$|^reducedMotion\.ts$/.test(n))
+        if (/\.tsx?$/.test(n) && !/\.test\.tsx?$|\.d\.ts$|(?:^|\/)Dev\w*Page\.tsx$|(?:^|\/)reducedMotion\.ts$/.test(n))
             faults.push(...codeFaults(`frontend/src/battlefield/${n}`, readFileSync(join(dir, n), "utf8"), ALLOW_CODE, usedCode));
     ALLOW_CSS.forEach(([s], i) => {
         if (!usedCss.has(i)) faults.push({ file: "ci/check-motion.mjs", line: 0, why: `ALLOW_CSS "${s}" matches nothing: remove it` });

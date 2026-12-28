@@ -880,3 +880,8 @@ tests after each. The files that start and end a game come last.
   Amendment 1 of spec 0026 (2026-10-28), which the owner was shown before answering.
 - **"Yes, end them":** when an administrator is disabled or made a player, the invitations they sent and nobody has used end.
 - **"Yes, ask again":** when the mail server or its username changes, the saved email password is not used; it is typed again.
+
+## Decision 182 — The game screen's files go into folders by job, and the largest are split
+
+**Owner, 2026-12-27, by prompt (Canvas 100):** "Approve the layout". Spec 0306. Moving and splitting only: every look, word,
+click and movement in a game stays as it is. The movement code comes last.

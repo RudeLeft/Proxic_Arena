@@ -11,8 +11,6 @@
 // F-0222-F  the window helpers are written once.
 
 import { act, fireEvent, render } from "@testing-library/react";
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { useRef, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Snapshot, SnapshotCard } from "../match/board";
@@ -22,6 +20,7 @@ import { combatScript } from "./fixture";
 import { holdingWindow, useHoldsFocus } from "./focusHold";
 import { GONE_MARGIN_MS, useGoneAfter } from "./goneAfter";
 import { BigCard, NO_LABEL, targetName } from "./windowParts";
+import { gameFiles } from "../testing/gameFiles";
 
 beforeEach(() => {
   vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1920);
@@ -301,9 +300,7 @@ describe("F-0222-C · marks go in their time, not only at their animation's end 
 // --- F-0222-F · the window helpers, written once --------------------------------------------
 
 describe("F-0222-F · one shared piece for the window helpers (F-WIN-23)", () => {
-  const sources = readdirSync(__dirname)
-    .filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f))
-    .map((f) => ({ f, text: readFileSync(join(__dirname, f), "utf-8") }));
+  const sources = gameFiles().map(({ name, text }) => ({ f: name, text }));
 
   it("Picture, BigCard and targetName are defined in windowParts.tsx alone", () => {
     for (const name of ["Picture", "BigCard", "targetName", "cardOfAny"]) {
