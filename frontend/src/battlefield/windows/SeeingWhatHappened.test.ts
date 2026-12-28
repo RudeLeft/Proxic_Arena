@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 import { counterName, counterWords } from "../board/Board";
-import { libraryWarning, libraryWords } from "../GameScreen";
+import { libraryWarning, libraryWords } from "../board/pileWords";
 import { wentWords } from "./RevealTray";
 import { stackWords } from "./triggers";
 

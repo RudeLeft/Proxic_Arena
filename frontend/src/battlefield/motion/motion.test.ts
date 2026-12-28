@@ -723,24 +723,40 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     STACK_IN_MS: "move",
     LANDED_FADE_MS: "move",
   },
-  "GameScreen.tsx": {
+  "plateIcons.tsx": {
     RESPONSE_WINDOW_MS: "wait",
+  },
+  "quietActs.tsx": {
     // Spec 0120 -- a click's reply while paused (not the table's motion).
     PAUSE_SHAKE_MS: "wait",
+    STEADY_MS: "wait",
+    PLACING_QUIET_MS: "wait",
+  },
+  "GameScreen.tsx": {
     LANDING_BEAT_MS: "wait",
     THEIR_SPELL_HOLD_MS: "derived",
-    SWEEP_MS: "move",
     RETARGET_HOLD_MS: "limit",
+  },
+  "TurnBar.tsx": {
+    SWEEP_MS: "move",
     HANDOFF_MS: "move",
+  },
+  "castOnItsWay.ts": {
     RISE_CAP_MS: "limit",
     // Spec 0174 (E0 0.1) -- the flight goes after a painted frame, or this at most.
     AFTER_PAINT_CAP_MS: "limit",
+  },
+  "steadyAct.ts": {
     RESOLVING_AFTER_MS: "wait",
-    STEADY_MS: "wait",
-    PLACING_QUIET_MS: "wait",
+  },
+  "Spectating.tsx": {
     SWITCH_SIDES_MS: "move",
+  },
+  "hitFrames.ts": {
     LIFE_HIT_MS: "move",
     POISON_PULSE_MS: "move",
+  },
+  "ActionPopup.tsx": {
     // Spec 0222 (F-LAY-14) -- the "nothing to do" note's own time (game.css).
     NOTHING_NOTE_MS: "limit",
   },
@@ -1083,7 +1099,7 @@ const UNPACED: [string, string, number][] = [
   ["restart.ts", "RESTART_HOLD_MS", 4000],
   ["restart.ts", "RESTART_WAIT_MS", 30_000],
   ["Board.tsx", "SPELL_WAIT_MS", 6500],
-  ["GameScreen.tsx", "RESPONSE_WINDOW_MS", 5000],
+  ["plateIcons.tsx", "RESPONSE_WINDOW_MS", 5000],
   ["GameScreen.tsx", "RETARGET_HOLD_MS", 1200],
   ["catchUp.ts", "CATCH_UP_LIMIT_MS", 6000],
 ];

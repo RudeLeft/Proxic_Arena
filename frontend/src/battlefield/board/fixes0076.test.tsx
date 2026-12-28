@@ -25,7 +25,7 @@ import {
   ZZZ_BAND,
   placeBadges,
 } from "../card/CardBadges";
-import { Inspect } from "../GameScreen";
+import { Inspect } from "../windows/Inspect";
 import { stripPlace } from "../sigils/SigilParts";
 import { gameText } from "../../testing/gameFiles";
 

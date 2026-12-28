@@ -26,7 +26,7 @@ import {
   type PointAsk,
   type WindowSide,
 } from "./pointing";
-import { gameText } from "../../testing/gameFiles";
+import { gameFiles, gameText } from "../../testing/gameFiles";
 
 const g = layoutGeometry({ width: 1920, height: 1080 });
 const table = tableFor(g);
@@ -414,7 +414,7 @@ describe("one placement for every pointing window (F-0173-F)", () => {
   const read = (f: string) => gameText(f);
   it("the window and the action pop-up both place by placeWindow; the old anchors are gone", () => {
     const windowSrc = read("GameWindow.tsx");
-    const screenSrc = read("GameScreen.tsx");
+    const screenSrc = read("ActionPopup.tsx");
     // Spec 0231 -- the one shell places them: the bubble and the pop-up hand it
     // their card and width, and it places by placeWindow at the measured height.
     expect(windowSrc).toMatch(/const ask = place \? askOf\(place\.anchor\)/);
@@ -428,7 +428,7 @@ describe("one placement for every pointing window (F-0173-F)", () => {
       "askingCardAnchor",
       "bubbleSpot",
     ]) {
-      expect(windowSrc + screenSrc, old).not.toContain(old);
+      for (const { name, text } of gameFiles()) expect(text, `${name}: ${old}`).not.toContain(old);
     }
   });
 });

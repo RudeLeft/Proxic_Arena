@@ -20,7 +20,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FAMILIES } from "./catalog/entries";
 import { CtxContext, ctxOf } from "./catalog/stage";
-import { EndAsk } from "./GameScreen";
+import { EndAsk } from "./windows/GameMenu";
 import { resetKeyOwners, useKeyOwner } from "./windows/keys";
 import { ENTER_ORDER } from "./look/layers";
 import { saidWithoutWho } from "./board/reports";

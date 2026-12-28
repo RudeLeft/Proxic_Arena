@@ -31,7 +31,7 @@ import {
   ptRows,
 } from "../card/closeUpLines";
 import { signed } from "../../base/words";
-import { Inspect } from "../GameScreen";
+import { Inspect } from "../windows/Inspect";
 
 function card(over: Partial<SnapshotCard>): SnapshotCard {
   return {

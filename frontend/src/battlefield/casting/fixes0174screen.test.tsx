@@ -51,7 +51,8 @@ vi.mock("../../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: EMPTY_LOBBY, setLobby: () => {}, send: () => {} }),
 }));
 
-const { GameScreen, castOnItsWay, announcedFromHand, CAST_PLACE } = await import("../GameScreen");
+const { GameScreen } = await import("../GameScreen");
+const { castOnItsWay, announcedFromHand, CAST_PLACE } = await import("./castOnItsWay");
 const { LANDED_FADE_MS } = await import("../board/Board");
 
 type Recorded = { element: Element; frames: Keyframe[]; animation: Animation };

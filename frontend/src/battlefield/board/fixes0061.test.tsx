@@ -10,7 +10,8 @@ import type { Decision, DecisionOption } from "../../match/decision";
 import { DISCARD_KIND, discardCount, discardWords, togglePick } from "../casting/discard";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { geometry as layoutGeometry } from "./geometry";
-import { ActionPopup, DiscardAct } from "../GameScreen";
+import { ActionPopup } from "../windows/ActionPopup";
+import { DiscardAct } from "../plate/quietActs";
 import { PRIORITY_KIND, clickOn, questionOf, throwsAway } from "./interaction";
 import { payLine, payTitle } from "../windows/questionWords";
 

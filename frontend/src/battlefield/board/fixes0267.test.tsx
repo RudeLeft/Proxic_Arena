@@ -24,7 +24,7 @@ import type { Question } from "./interaction";
 import { ChoiceWindow, ListTray } from "../windows/ChoiceWindow";
 import { perTargetLine } from "../windows/questionWords";
 import { TableQuestionWindow } from "../windows/TableQuestionWindow";
-import { ActionPopup } from "../GameScreen";
+import { ActionPopup } from "../windows/ActionPopup";
 import { NO_TRAY } from "../casting/choosing";
 import type { Snapshot, SnapshotCard } from "../../match/board";
 import type { Decision, DecisionOption } from "../../match/decision";

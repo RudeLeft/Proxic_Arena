@@ -27,7 +27,7 @@ import { geometry } from "../board/geometry";
 import { popOutPlace } from "../plate/PopOut";
 import { TestPlate, plainPlayer, thisTurn } from "../plate/testPlate";
 import { ThisTurnButton } from "../board/thisTurn";
-import { gameText } from "../../testing/gameFiles";
+import { gameFiles, gameText } from "../../testing/gameFiles";
 
 const src = (name: string) => gameText(name).replace(/\r\n/g, "\n");
 const size = { width: 1920, height: 1080 };
@@ -305,7 +305,8 @@ describe("F-0170-D · moves 3 to 5: game-state windows, notices, the Report dial
     expect(css).toMatch(/\.bf-gamestate \{[^}]*z-index: var\(--layer-state\);/);
     expect(css).toMatch(/\.gs-away-front \{[^}]*z-index: var\(--layer-state\);/);
     expect(css).not.toMatch(/\.bf-top\.bf-top-over\s*\{/);
-    expect(src("Board.tsx")).not.toMatch(/topRaised|bf-top-over/);
+    for (const { name, text } of gameFiles())
+      expect(text, name).not.toMatch(/topRaised|bf-top-over/);
     expect(src("GameScreen.tsx")).toMatch(/state=\{/);
   });
 
@@ -516,11 +517,11 @@ describe("F-0170-F · one key, one owner (Standard 1, item 7; Decision 22)", () 
   });
 
   it("no piece listens for Escape or Space on its own any more", () => {
-    const screen = src("GameScreen.tsx");
-    expect(screen).not.toMatch(/event\.key === "Escape"/);
-    expect(screen).not.toMatch(/event\.key !== "Escape"/);
-    expect(screen).not.toMatch(/event\.key !== " "/);
-    expect(src("PlateRows.tsx")).not.toMatch(/event\.key === "Escape"/);
+    // keys.ts is the one reader of both keys; the reveal tray's Space presses its own row.
+    for (const { name, text } of gameFiles().filter((f) => f.name !== "keys.ts")) {
+      expect(text, name).not.toMatch(/event\.key [!=]== "Escape"/);
+      if (name !== "RevealTray.tsx") expect(text, name).not.toMatch(/event\.key !== " "/);
+    }
     expect(src("GameWindow.tsx")).not.toMatch(/event\.code !== "Space"/);
   });
 });

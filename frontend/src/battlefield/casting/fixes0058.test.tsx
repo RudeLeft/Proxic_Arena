@@ -9,14 +9,9 @@ import type { Snapshot, SnapshotCard } from "../../match/board";
 import type { Decision } from "../../match/decision";
 import { CastingCard } from "./CastingCard";
 import { costPips, keepPaying } from "./costPips";
-import {
-  Inspect,
-  NothingNote,
-  PLACING_QUIET_MS,
-  STEADY_MS,
-  placingTriggers,
-  useSteadyAct,
-} from "../GameScreen";
+import { Inspect } from "../windows/Inspect";
+import { NothingNote } from "../windows/ActionPopup";
+import { PLACING_QUIET_MS, STEADY_MS, placingTriggers, useSteadyAct } from "../plate/quietActs";
 import type { Box, Geometry } from "../board/layoutTypes";
 import { OrderTray } from "../windows/TriggerWindows";
 

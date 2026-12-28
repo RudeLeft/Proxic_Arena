@@ -21,7 +21,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { ControlNotes, countNote, noteAttrs } from "./ControlNote";
 import DevCatalogPage from "../catalog/DevCatalogPage";
 import { PeekButton } from "../windows/GameWindow";
-import { pileNote } from "../GameScreen";
+import { pileNote } from "../board/pileWords";
 import { ChatPanel } from "../../lobby/LobbyChat";
 import { EMPTY_LOBBY } from "../../lobby/state";
 import { FitName } from "../../ui/FitName";

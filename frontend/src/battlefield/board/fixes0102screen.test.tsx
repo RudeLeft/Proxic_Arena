@@ -19,7 +19,7 @@ import { endLifeSteps } from "../motion/lifeTicks";
 import { openingOf } from "./gameMoments";
 import { RESTART_HOLD_MS, betweenGames } from "../windows/restart";
 import { carryMoments } from "./carry";
-import { gameText } from "../../testing/gameFiles";
+import { gameFiles, gameText } from "../../testing/gameFiles";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -498,8 +498,7 @@ describe("F-0102-C · Mindslaver: 'Playing for Alice'; the chain round the contr
   });
 
   it("no heading in the game screen names a seat number", () => {
-    const source = gameText("GameScreen.tsx");
-    expect(source).not.toMatch(/Playing for seat/);
+    for (const { name, text } of gameFiles()) expect(text, name).not.toMatch(/Playing for seat/);
   });
 });
 

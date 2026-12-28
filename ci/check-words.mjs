@@ -192,7 +192,7 @@ const WHO_CARD =
  */
 export const ALLOW = [
     [
-        "frontend/src/battlefield/GameScreen.tsx",
+        "frontend/src/battlefield/casting/combatWords.ts",
         "click",
         /^Click to resolve now$/,
         'Decision 122\'s countdown line, "Resolves in 5 / Click to resolve now", as Canvas 53 section 5 has it (owner-approved)',
@@ -241,7 +241,7 @@ export const ALLOW = [
         'Forge\'s own target prompt, matched to be read ("Select target creature"), never shown',
     ],
     [
-        "frontend/src/battlefield/GameScreen.tsx",
+        "frontend/src/battlefield/windows/GameMenu.tsx",
         "click",
         /^Couldn't move you\. Click again to open Discord\.$/,
         "a link to press again, not a decision in the game",

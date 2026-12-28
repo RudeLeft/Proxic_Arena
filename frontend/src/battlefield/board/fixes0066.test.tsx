@@ -10,7 +10,7 @@ import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, LANDED_FADE_MS, RISE_MS, STACK_IN_MS, type StackView } from "./Board";
 import { paced } from "../motion/motion";
-import { castOnItsWay, spellOf } from "../GameScreen";
+import { castOnItsWay, spellOf } from "../casting/castOnItsWay";
 import { combatScript } from "../dev/fixture";
 import { inCombat } from "./membership";
 import { layout } from "./layout";

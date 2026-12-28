@@ -55,8 +55,10 @@ vi.mock("../../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: EMPTY_LOBBY, setLobby: () => {}, send: () => {} }),
 }));
 
-const { GameScreen, Rail, combatWords, markedWords, resolveWords, yourMoveWords } =
-  await import("../GameScreen");
+const { GameScreen } = await import("../GameScreen");
+const { Rail } = await import("./Rail");
+const { combatWords, markedWords, resolveWords, yourMoveWords } =
+  await import("../casting/combatWords");
 
 beforeEach(() => {
   socket.answers = [];

@@ -12,7 +12,7 @@ import { EMPTY_MATCH, reduceMatch } from "./state";
 import { SERVER_UPDATE_WORDS, resultText, serverWasUpdated } from "./resultWords";
 import { updateNoticeFor, updateWaitingNotice } from "../shell/notices";
 import { SAFE_TO_UPDATE, runningGameText } from "../admin/updateWaiting";
-import { endingWords } from "../battlefield/GameScreen";
+import { endingWords } from "../battlefield/windows/ResultBanner";
 
 const room = (status: string) => ({ roomId: "r1", status }) as unknown as RoomView;
 

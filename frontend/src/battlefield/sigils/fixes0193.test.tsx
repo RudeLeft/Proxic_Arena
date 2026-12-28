@@ -26,7 +26,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Snapshot, SnapshotCard } from "../../match/board";
 import { CardBadges } from "../card/CardBadges";
 import { COLOUR } from "../look/colours";
-import { Inspect } from "../GameScreen";
+import { Inspect } from "../windows/Inspect";
 import { Sigil } from "./SigilParts";
 import { SHIELD, SigilPicture, SIGILS, type SigilId } from "./sigils";
 import {

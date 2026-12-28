@@ -14,7 +14,7 @@ import { promptOf } from "../../match/questionWords";
 import { targetWords } from "../../match/targetWords";
 import { ptRows } from "./closeUpLines";
 import { boardFromSnapshot } from "../board/fromSnapshot";
-import { voteLine, voteTitle } from "../GameScreen";
+import { voteLine, voteTitle } from "../windows/playersWords";
 import { dialWords } from "../windows/questionWords";
 import { SizeFigure } from "./SizeFigure";
 import { sizeChanges, sizeOf } from "../motion/sizeTicks";

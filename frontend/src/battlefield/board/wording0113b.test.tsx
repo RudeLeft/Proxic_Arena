@@ -39,17 +39,12 @@ vi.mock("../../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: EMPTY_LOBBY, setLobby: () => {}, send: () => {} }),
 }));
 
-const {
-  ATTACK_ALL_WORDS,
-  combatWords,
-  GameScreen,
-  Inspect,
-  libraryWords,
-  markedWords,
-  resolveWords,
-  StackInspect,
-  ZoneViewer,
-} = await import("../GameScreen");
+const { ATTACK_ALL_WORDS, combatWords, markedWords, resolveWords } =
+  await import("../casting/combatWords");
+const { GameScreen } = await import("../GameScreen");
+const { Inspect, StackInspect } = await import("../windows/Inspect");
+const { libraryWords } = await import("./pileWords");
+const { ZoneViewer } = await import("../windows/ZoneViewer");
 
 beforeEach(() => {
   vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1920);

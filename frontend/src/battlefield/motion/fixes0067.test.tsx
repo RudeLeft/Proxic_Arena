@@ -18,7 +18,8 @@ import {
   startLifeSteps,
   useShownPlate,
 } from "./lifeTicks";
-import { lifeIsLong, turnedRound } from "../GameScreen";
+import { lifeIsLong } from "./hitFrames";
+import { turnedRound } from "../windows/Spectating";
 import type { Snapshot } from "../../match/board";
 import { EMPTY_MATCH, reduceMatch } from "../../match/state";
 import { EMPTY_LOBBY } from "../../lobby/state";

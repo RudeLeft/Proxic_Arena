@@ -275,13 +275,15 @@ describe("F-0171-F common fixes", () => {
     expect(CLOSE_PATH).toBe("M7 7l10 10M17 7L7 17");
     for (const text of [
       gameText("GameChat.tsx"),
-      gameText("GameScreen.tsx"),
+      gameText("ZoneViewer.tsx"),
       page("shell/NoticeStack.tsx"),
       page("report/ReportDialog.tsx"),
     ]) {
       expect(text).not.toMatch(/>\s*[×✕]\s*<\/button>/);
       expect(text).toContain("<CloseMark />");
     }
+    for (const { name, text } of gameFiles())
+      expect(text, name).not.toMatch(/>\s*[×✕]\s*<\/button>/);
   });
 
   it("corners from a short list: 2, 4, 8, 12 px, a pill, a circle, or a shape that grows with its thing", () => {

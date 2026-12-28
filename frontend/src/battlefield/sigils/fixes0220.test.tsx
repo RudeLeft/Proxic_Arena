@@ -47,7 +47,8 @@ vi.mock("../../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: EMPTY_LOBBY, setLobby: () => {}, send: () => {} }),
 }));
 
-const { GameScreen, Inspect } = await import("../GameScreen");
+const { GameScreen } = await import("../GameScreen");
+const { Inspect } = await import("../windows/Inspect");
 
 beforeEach(() => {
   endLifeSteps();
