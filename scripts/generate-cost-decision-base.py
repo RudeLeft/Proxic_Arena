@@ -43,12 +43,14 @@ methods = "\n".join(
     for cost in seen
 )
 
-out = f'''package net.barnflix.proxic.worker.game;
+out = f'''package net.barnflix.proxic.worker.game.pay;
 
 import forge.game.card.Card;
 import forge.game.cost.*;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
+
+import net.barnflix.proxic.worker.game.ask.GeneratedControllerBase;
 
 /**
  * Every cost Forge can ask about, refused loudly by default.

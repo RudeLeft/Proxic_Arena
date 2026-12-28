@@ -885,3 +885,8 @@ tests after each. The files that start and end a game come last.
 
 **Owner, 2026-12-27, by prompt (Canvas 100):** "Approve the layout". Spec 0306. Moving and splitting only: every look, word,
 click and movement in a game stays as it is. The movement code comes last.
+
+## Decision 183 — Our code around the rules engine goes into folders by job, and the largest files are split
+
+**Owner, 2026-12-27, by prompt (Canvas 101):** "Approve the layout". Spec 0307. Moving and splitting only: every rule, question,
+word and report in a game stays as it is, and Forge's own code is not touched.

@@ -125,6 +125,7 @@ they are in `local/notes/canvases/`.
 | Canvas 98 | v1 | `canvas-98-server-folders/index.html` | Where the server files live, before and after (spec 0304) | Approved, Decision 180 |
 | Canvas 99 | v1 | `canvas-99-email-change/index.html` | Changing your email on the Account page: with the password or without (spec 0305) | A, Decision 181 |
 | Canvas 100 | v1 | `canvas-100-game-screen-folders/index.html` | Where the game screen's files live, before and after (spec 0306) | Approved, Decision 182 |
+| Canvas 101 | v1 | `canvas-101-engine-side-folders/index.html` | Where our code around the rules engine lives, before and after (spec 0307) | Approved, Decision 183 |
 
 *(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
 stopped at Canvas 49.)*
