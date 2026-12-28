@@ -490,7 +490,7 @@ function After({ ms, then }: { ms: number; then: () => void }) {
 }
 
 /**
- * W-17 (owner's choice 2) -- a die tumbles out beside the card that rolled,
+ * The owner's choice: a die tumbles out beside the card that rolled,
  * on the stack, on every screen, and stays until the ability resolves;
  * once it has resolved it lingers a moment, then fades. Only rolls made
  * since this page opened tumble (`since`).

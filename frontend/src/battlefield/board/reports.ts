@@ -87,7 +87,7 @@ export const COLUMN_W = 440;
 export const FOLD_MS = T[300]; // not paced: a wait
 
 /**
- * The owner's choice (proposal 3c row 17): a
+ * The owner's choice: a
  * report's sentence without the WHO line's player and card in front: the
  * column's line reads "RUDELEFT · OPT", so "RudeLeft scried 1: on top."
  * reads "Scried 1: on top.", "RudeLeft's Shock did nothing: ..." reads

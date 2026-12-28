@@ -1,17 +1,16 @@
-// (missed Q6 + round 2 Q6 B; canvases
-// deep3-missed-1117 "Q6" A and deep3-round2-1117 "Q6" B) Karn Liberated
+// Karn Liberated
 // restarts the game.
 //
 //   - The other player's report window opens first ("Bob restarted the
 //     game. This is game 2."), a bar along its foot draining over 4 s.
 //     Nothing on the table moves while it is open: the page keeps drawing
 //     the last board of game 1. When it is closed, or the 4 s run out, the
-//     sweep plays (after 4 s the window stays open until closed, Decided 3).
+//     sweep plays (after 4 s the window stays open until closed).
 //   - The sweep: every card on the table and in both hands glides into its
 //     OWNER's library tile, one after another, turning face down; each
 //     graveyard and exile pile empties into its library; the library counts
 //     rise as they land; both lives go back to 20 (rising numbers).
-//   - Both libraries riffle; then 0089's deal plays for game 2.
+//   - Both libraries riffle; then the opening deal plays for game 2.
 //   - Whoever restarted it gets no window: their table sweeps at once.
 //
 // The page plays nothing across an epoch change on its own (fromSnapshot):
@@ -29,7 +28,7 @@ import type { Snapshot } from "../../match/board";
 import { paced, RETURN_MS, RIFFLE_BEAT_MS, RIFFLE_CARDS, RIFFLE_MS } from "../motion/motion";
 import { T } from "../look/lookValues";
 
-/** The window holds the sweep this long at most (round 2 Q6 B). */
+/** The window holds the sweep this long at most. */
 export const RESTART_HOLD_MS = 4000; // not paced: a limit
 /** Each card sets off this long after the one before (the canvas's 0.05 s)... */
 export const SWEEP_BEAT_MS = paced(T[50]);
@@ -124,7 +123,7 @@ export function betweenGames(game2: Snapshot): Snapshot {
 /**
  * Game 2's first board follows the sweep's empty table: that table is game
  * 2's own start (nothing on it but what game 2 brings), so it is compared as
- * game 2's -- the deal (0089) and Karn's cards rising out of exile play as
+ * game 2's -- the deal and Karn's cards rising out of exile play as
  * they would at any game's start. Any other board is compared as it was.
  */
 export function afterSweep(previous: Snapshot | null, next: Snapshot): Snapshot | null {

@@ -1,8 +1,8 @@
-// (section Q3, option A) replay a report's move on the table, at
+// Replay a report's move on the table, at
 // half speed: a click on the window's medallion, or R. The window stays
 // open; the medallion's ring fills over the replay.
 //
-// Decided 5: only while the table is unchanged since that report. The game
+// Only while the table is unchanged since that report. The game
 // screen keeps the board pair the newest report arrived with (the board
 // before it, and its own), and drops it the moment another board comes: the
 // medallion then offers nothing and R does nothing. So the replay always
@@ -40,7 +40,7 @@ export interface ReplayPair {
 /**
  * The pair the newest report arrived with, when [board] (the board now drawn)
  * brought a new report: the board before it and this one. Null otherwise --
- * any other board drops it (Decided 5).
+ * any other board drops it.
  */
 export function replayPairOf(before: Snapshot | null, board: Snapshot): ReplayPair | null {
   const key = board.action?.key;

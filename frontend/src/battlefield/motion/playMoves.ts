@@ -125,7 +125,7 @@ export function playMoves(
     return before.at.get(id);
   };
   // Flickered (Ephemerate): Banished to its
-  // exile, then risen and shown (0074) straight back to its place. Once
+  // exile, then risen and shown straight back to its place. Once
   // per board: pointing at a card re-runs this.
   const flickering =
     survive && survive.key !== playedFlickers.current ? survive.flickers : undefined;
@@ -202,7 +202,7 @@ export function playMoves(
       landAt.set(item.id, start + SHOW_MS);
       continue;
     }
-    // A-10 (the owner's choice): two cards become one -- the
+    // Two cards become one (the owner's choice): the
     // table dims, both are pulled together and slam at the merged card's
     // spot, a flash with sparks and a ring, and the merged card rises
     // out of the light and settles. Its new face is NOT also flipped,

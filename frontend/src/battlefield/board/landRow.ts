@@ -13,7 +13,7 @@ import { type LinePlan, tiltOverhang } from "./lines";
  * so it never follows the live hand: drawing or playing a card moves no land.
  */
 const LAND_ANCHOR_HAND = 7;
-/** (C) the gap before the tapped group, in reference pitches (the canvas's). */
+/** The gap before the tapped group, in reference pitches (the canvas's). */
 const END_GAP = 0.25;
 
 /** The other permanents always leave room for this many tapped piles... */

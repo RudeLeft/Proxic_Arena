@@ -1,5 +1,5 @@
 // The yes/no question, a trigger's target for many copies, and putting
-// different triggers in order group 1, in the W-00 frame (GameWindow.tsx).
+// different triggers in order, in the game window's frame (GameWindow.tsx).
 
 import { useState } from "react";
 import type { Snapshot, SnapshotCard } from "../../match/board";
@@ -42,7 +42,7 @@ function sourceOf(
 }
 
 /**
- * The owner's choice (proposal 3c row 1): an optional trigger's title
+ * The owner's choice: an optional trigger's title
  * as its action ("Deal 1 damage?"), from what the game says it does; null
  * when its words don't say one.
  */
@@ -232,7 +232,7 @@ export function ConfirmWindow({
 
 /**
  * The target of several copies of one trigger, beside the stack.
- * The owner's choice (canvas option c; no tick box): one window for
+ * The owner's choice: one window for
  * all the copies -- "BOGGART SHENANIGANS · 2 TRIGGERS", "Deal 1 damage,
  * twice" -- where the target chosen aims every copy (a copy that can't
  * take it is asked on its own), "Choose each one" asks per copy, and

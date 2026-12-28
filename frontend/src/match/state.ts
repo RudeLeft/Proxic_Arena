@@ -65,7 +65,7 @@ export interface MatchState {
   /** The board, or null before the first snapshot arrives. */
   board: Snapshot | null;
   /**
-   * Owner 2026-10-22 — the last board that brought something the OTHER
+   * The last board that brought something the OTHER
    * player put on the stack. Kept here, not left to the screen, because
    * when nobody could answer it the next board arrives milliseconds
    * later and the page would never draw this one; the screen shows it
@@ -149,7 +149,7 @@ export interface MatchState {
    */
   catchUp?: CatchUp | null;
   /**
-   * (owner answer 4) nothing heard on an open
+   * Nothing heard on an open
    * connection for SILENCE_MS: the screen says "Reconnecting to the game…"
    * after its usual settle (about 6.5 s in all).
    */
@@ -172,7 +172,7 @@ export interface SeatPaused {
   since: number;
   /** When "End the game" opens against it (the away clock, or its budget spent). */
   awayAt: number;
-  /** It has a connection again and is catching up (canvas "Bob's return"). */
+  /** It has a connection again and is catching up. */
   back: boolean;
 }
 

@@ -94,7 +94,7 @@
     animation: none;
   }
 }
-/* (round 2 Q6 B) the restart's window holds the table at
+/* The restart's window holds the table at
    most 4 s: a thin bar along its foot drains over them (compositor-only). */
 .gs-reveal-drain {
   position: absolute;

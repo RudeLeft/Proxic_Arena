@@ -309,7 +309,6 @@ export function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode }
                 locked={lead.lockedHalves ?? []}
                 art={drawn.art}
                 crop={drawn.crop ?? null}
-                look={look}
               />
             ) : (
               <CardFace {...drawn} />
@@ -362,7 +361,7 @@ export function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode }
                 })}
               </span>
             )}
-            {/* Owner 2026-11-01 (item 3) -- came in this turn: drifting zZz. */}
+            {/* Came in this turn: drifting zZz. */}
             {sick(lead) && (
               // A third of a loop apart, so they never stack.
               <span className="bf-zz" data-in-step={k.zzStep ? "true" : undefined}>
@@ -578,11 +577,6 @@ function keyboardFocus(element: Element): boolean {
   }
 }
 
-/**
- * One mark of a fight: the dimming, sparks, a
- * slash mark, a number, the hurt. Its animation is on the board's clock
- * (a click hurries it); it is gone when its animation ends.
- */
 /**
  * A held card's picture on its tab: its art crop (else the
  * card), in a small gold-rimmed square; a back for a card the viewer may not

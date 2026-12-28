@@ -60,7 +60,7 @@ export function playGoneMarks({
     battlefield.map((c) => [
       c.id,
       {
-        // 0080's hexagon grows in and shrinks away as the others do.
+        // Indestructible's hexagon grows in and shrinks away as the others do.
         marks: [...cardMarks(c), ...(c.indestructible ? [HEX_MARK] : [])],
         holding: (c.holding ?? []).map((h) => h.id),
       },

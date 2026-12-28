@@ -298,7 +298,7 @@ export function playFightsOf({
               strike.target,
               true,
               box ? g.cardH * 0.3 : (34 * g.height) / 900,
-              // The "0" never over the life total: to the shield's left, as 0077's numbers.
+              // The "0" never over the life total: to the shield's left, as the other numbers.
               box
                 ? { x: at.x, y: box.y + box.h * 0.12 }
                 : { x: at.x - (52 * g.height) / 900, y: at.y - (4 * g.height) / 900 },
@@ -307,7 +307,7 @@ export function playFightsOf({
         );
         continue;
       }
-      // (Q4b F1) a lethal blow on an indestructible card: the
+      // A lethal blow on an indestructible card: the
       // gold hex dome flickers up as it lands; the number is grey.
       const held = box && survive?.survived.get(strike.target) === "indestructible";
       const lives = held || survive?.survived.get(strike.target) === "regenerated";

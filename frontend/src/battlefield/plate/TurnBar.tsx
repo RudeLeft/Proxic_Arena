@@ -115,7 +115,7 @@ function TurnBarView({
   // turn's rectangle, opened by pointing at (or focusing) the pill.
   const [watchingOpen, setWatchingOpen] = useState(false);
   const pill = useRef<HTMLSpanElement | null>(null);
-  // Owner 2026-10-22: steps nobody stops at went by in one jump, and the
+  // Steps nobody stops at went by in one jump, and the
   // game felt fast-forwarded. The bar fills over every step passed, one
   // piece after another. It only shows; the game is never held
   // for it. `from`: where this sweep started; `still`: placed, not swept.
@@ -171,7 +171,7 @@ function TurnBarView({
   // Before turn 1 no step is on, also when a card restarted the game (Karn) mid-turn.
   const now = board.turn === 0 ? -1 : shown.index;
   const mine = board.activeSeat === mySeat;
-  // Owner 2026-10-29: "Your turn" and "Opponent's turn", not a name --
+  // "Your turn" and "Opponent's turn", not a name --
   // except to a spectator, whose turn it is nobody's.
   // "Your opponent's turn" did not fit
   // the head's line at 1920x1080 and was cut to "YOUR OPPONENT'S T" with no

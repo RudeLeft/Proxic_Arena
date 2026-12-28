@@ -3,7 +3,7 @@ import { T } from "../look/lookValues";
 //
 // The glow used to animate the card's own box-shadow,
 // so every marked card was repainted on every frame. Now the card keeps the
-// still drop shadow, and a soft layer (`.bf-breath`, game.css) drawn right
+// still drop shadow, and a soft layer (`.bf-breath`, casting/choosing.css) drawn right
 // after it, over that shadow as the glow was, carries the glow; only the
 // opacity of the glow's two halves animates, which the browser composites
 // without repainting.
@@ -11,7 +11,7 @@ import { T } from "../look/lookValues";
 // the layer too, so the glow goes where the card goes, as it did when it was
 // the card's shadow.
 //
-// Flyers (item 3) bob on their own; above FLY_SYNC_AT on
+// Flyers bob on their own; above FLY_SYNC_AT on
 // the table they bob in step on one clock (the page's timeline), and while
 // the tab is hidden they do not bob at all.
 
@@ -20,7 +20,7 @@ export const FLY_SYNC_AT = 12;
 
 /** The CSS animations that make a flyer hover: its wrapper's (`.bf-flight`) and its shadow's. */
 const FLY_ANIMATIONS: ReadonlySet<string> = new Set(["bf-fly", "bf-fly-shadow"]);
-/** One bob (battlefield.css `bf-fly`). */
+/** One bob (flyers.css `bf-fly`). */
 const FLY_LOOP_MS = T[5000]; // not paced: a loop
 
 /** More sick creatures than this on the table drift their z's in step. */

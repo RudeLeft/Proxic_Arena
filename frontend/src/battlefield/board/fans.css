@@ -42,7 +42,7 @@
   box-shadow: var(--shadow-fan-sign);
   pointer-events: none;
 }
-/* The "+N" in a fan's last place: a card back with the count. */
+/* A full fan's last place: a card back saying "Open pile". */
 .bf-fan-more {
   border: var(--border-1-5) solid var(--c-gold-69);
   box-sizing: border-box;

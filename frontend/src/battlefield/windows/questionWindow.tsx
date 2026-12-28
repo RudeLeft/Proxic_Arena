@@ -147,7 +147,7 @@ export function questionWindowAt({
     onInspect: setInspecting,
   };
   // Naming a card, beside the card asking.
-  // (F-WIN-05) also with no name layout from the game, list or no list.
+  // Also with no name layout from the game, list or no list.
   if (decision.searchable && (decision.kind === "chooseCardName" || !decision.arrange?.name)) {
     return <NameWindow key={decision.decisionId} {...common} onSearch={search} naming={naming} />;
   }
@@ -168,7 +168,7 @@ export function questionWindowAt({
   if (decision.kind === "chooseSprocket") {
     return <SprocketWindow key={decision.decisionId} {...common} onLight={lightCards} />;
   }
-  // The owner's choice (Q1 A / Q2 A): the sticker sheets; a name's new place.
+  // The owner's choice: the sticker sheets; a name's new place.
   if (decision.kind === "chooseSticker" && decision.arrange?.stickers) {
     return <StickerWindow key={decision.decisionId} {...common} />;
   }
@@ -247,7 +247,7 @@ export function questionWindowAt({
       />
     );
   }
-  // The card trays (CardTrays.tsx: W-07 to W-10).
+  // The card trays (CardTrays.tsx).
   const tray = trayOf(decision);
   if (tray) {
     const trayProps = {
@@ -361,14 +361,14 @@ export function questionWindowAt({
       />
     );
   }
-  // (F-WIN-05) no window: your move with nothing to say, and combat.
+  // No window: your move with nothing to say, and combat.
   if (noWindow) return null;
-  // (F-WIN-05) cards you are looking at with no tray of their
+  // Cards you are looking at with no tray of their
   // own: the standard tray, the cards as cards.
   if (decision.looking.length > 0) {
     return <LookingWindow key={decision.decisionId} {...common} />;
   }
-  // (F-WIN-05) your move with a refusal to show: the standard
+  // Your move with a refusal to show: the standard
   // bubble says it (WindowFacts), beside the card asking.
   if (question.context === "priority" && question.listed.length === 0) {
     return <TableQuestionWindow key={decision.decisionId} {...common} />;

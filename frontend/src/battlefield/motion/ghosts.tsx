@@ -105,7 +105,7 @@ export interface Ghost extends Drawn {
   motes?: boolean;
   /**
    * The card inside turns while it goes (`own`): Clone's old
-   * face flipping away (A-09's "out") once the ghost of what it copied has
+   * face flipping away once the ghost of what it copied has
    * landed on it.
    */
   inner?: { frames: Keyframe[]; duration: number; delay: number };

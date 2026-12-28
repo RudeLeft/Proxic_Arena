@@ -27,7 +27,7 @@
 // red, orange, gold, yellow, green, teal, blue, violet, pink. A new colour
 // needs a name here first; reuse a meaning when the job is one.
 export const COLOUR = Object.freeze({
-  // ---- MEANINGS (Standard 2 item 4). A meaning may share its value with a
+  // ---- MEANINGS. A meaning may share its value with a
   // palette colour below; where the job is the meaning, use the meaning.
 
   /** Gold: you can click or choose it -- choosable and playable cards, your aim, "Your turn", the step now. */
@@ -38,18 +38,18 @@ export const COLOUR = Object.freeze({
    *  waiting button's second line, the play log's steps (the owner's choice). The
    *  smallest lift that reads: at least 4.5:1 on the lightest ground behind them (look.test.ts). */
   quiet: "#7d8aa0",
-  /** The act button's edge and your TARGET tag. */
+  /** The act button's edge. */
   goldEdge: "#e0a44a",
   /** The main button: a gold gradient, top to bottom, dark figures. */
   mainTop: "#e6c27a",
   mainBottom: "#c89a4c",
   mainEdge: "#f0d49a",
   mainInk: "#1a1206",
-  /** Orange: attack and damage -- the blade, the attacker's glow, the ATTACKING tag, the attacked life circle. */
+  /** Orange: attack and damage -- the blade, the attacker's glow, the attacked life circle. */
   attack: "#ff6a2a",
   attackGlow: "#ff5a1f",
   attackInk: "#1a0a02",
-  /** Blue: block -- the block beam, the BLOCKING tag, the blocker's glow. Nothing else. */
+  /** Blue: block -- the block arrow, the blocker's glow. Nothing else. */
   block: "#3aa8ff",
   blockTag: "#2f6fae",
   blockInk: "#eaf4ff",
@@ -77,7 +77,7 @@ export const COLOUR = Object.freeze({
   bone: "#d8ccb0",
   sigil: "#161b20",
   sigilInk: "#f3efe4",
-  /** The "+N" of folded sigils: a dark round with a light edge (the approved sheet). */
+  /** The "…" of folded sigils: a dark round with a light edge (the approved sheet). */
   sigilMore: "#232a32",
   sigilMoreEdge: "#cfd6de",
   /** The owner's choice: the sigil tile: a silver metal frame (its rim light

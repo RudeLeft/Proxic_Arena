@@ -167,7 +167,7 @@ export function PeekHint({
   className = "",
 }: {
   after?: ReactNode;
-  /** (F-WIN-23) the opening hand's own place for it. */
+  /** The opening hand's own place for it. */
   className?: string;
 }) {
   return (
@@ -391,7 +391,7 @@ export function WindowShell({
   const own = usePeek(given === undefined);
   const peek = given ?? own;
   const [self, height, measured] = useMeasuredHeight(rootRef, place !== undefined);
-  // (F-LAY-12) Tab stays inside the open window.
+  // Tab stays inside the open window.
   useHoldsFocus(self, holds === "closeUp", holds !== "none");
   // The owner's choice: Escape's one owner at this window's place.
   useKeyOwner("Escape", escape?.rank ?? ESCAPE_ORDER.closeUp, !!escape, escape?.on ?? NOTHING);
@@ -534,7 +534,7 @@ const LOOKS: Record<ButtonLook, string> = {
 
 /**
  * Every button in a game window, drawn once: the one button set
- * (Standard 2 item 3) by its look. The one place a window's buttons are made,
+ * by its look. The one place a window's buttons are made,
  * so the game's own hover note on a button (the owner's choice) and the button look
  * the pages will share (the owner's choice) are each added here once, for every
  * window.
@@ -642,7 +642,6 @@ export function Bubble({
   );
 }
 
-/** A big question, many cards: a tray from the bottom of the table. */
 /** The tray's gap to the table's top and bottom edges (game.css .gs-tray). */
 export const TRAY_EDGE = 12;
 
@@ -692,7 +691,7 @@ export function trayLift(
 }
 
 /**
- * (Gate 9 G9-B2-D04) a lifted tray's place: raised by the lift,
+ * A lifted tray's place: raised by the lift,
  * and its tallest made shorter by the same amount, so its top stays
  * TRAY_EDGE inside the table. It once kept its full height and a long list
  * ("Choose a type", 382 types) pushed its title off the screen.

@@ -134,7 +134,7 @@ export function ReportMarkPicture({ mark }: { mark: ReportMark }) {
 }
 
 /**
- * (owner Q3 "Report window") the game's own medallion, for a
+ * The game's own medallion, for a
  * report no player made (the ante cards taken out): the game's shield, gold
  * on the medallion's ground, the canvas's ("a4-a5", Option A).
  */
@@ -227,8 +227,8 @@ function ReportRow({
 
 /**
  * A report's replay: which report it is for, and
- * whether it is offered now (only while the table is unchanged since it,
- * Decided 5) or playing.
+ * whether it is offered now (only while the table is unchanged since it)
+ * or playing.
  */
 interface ReportReplay {
   key: string;
@@ -257,7 +257,7 @@ export function RevealTray({
   /** The newest report's replay, or null. */
   replay?: ReportReplay | null;
   /**
-   * (round 2 Q6 B) the window holds the table (Karn's
+   * The window holds the table (Karn's
    * restart) this long at most: a thin bar along its foot drains over it.
    */
   drainMs?: number | null;
@@ -291,7 +291,7 @@ export function RevealTray({
     return screenEl.current;
   };
   const all = reportsOf(reveal);
-  // (canvas 9 v3, Q1) the newest at the top of the column, the older folded under it.
+  // The newest at the top of the column, the older folded under it.
   const column = [...all].reverse();
   const order = new Map(all.map((r, i) => [r.key, i + 1]));
   /** The picture clicked: its report and its card, while the table is dimmed to it. */
@@ -462,7 +462,7 @@ export const COLUMN_LEFT = 44;
 /** The column's top, below the battlefield's top edge, at 1080. */
 const COLUMN_TOP = 12;
 
-/** One report in full: who, the sentence, the cards as pictures, then Peek and Close. */
+/** One report in full: who, the sentence, the cards as pictures. */
 function ReportBody({
   report: reveal,
   who,

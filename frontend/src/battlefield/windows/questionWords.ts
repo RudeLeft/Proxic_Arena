@@ -50,7 +50,7 @@ export function colourSymbol(label: string | null): string | null {
   return colourLetter(word) ?? null;
 }
 
-/** Whether W-02 puts these choices in a bubble (else the tray). */
+/** Whether these choices go in a bubble (else the tray). */
 export function fitsBubble(options: readonly DecisionOption[], board: Snapshot): boolean {
   return (
     options.length <= BUBBLE_MOST &&
@@ -102,9 +102,9 @@ export function sourceOf(board: Snapshot, decision: Decision): SnapshotCard | nu
 }
 
 /**
- * (Gate 9 G9-B2-D04) "Choose a type" lists its types A to Z (the
+ * "Choose a type" lists its types A to Z (the
  * game sends them in its own order). Only the order: every option is kept,
- * by its own words and answer (UI-002). Any other question keeps the game's order.
+ * by its own words and answer. Any other question keeps the game's order.
  */
 export function sortedChoices(
   decision: Pick<Decision, "kind">,

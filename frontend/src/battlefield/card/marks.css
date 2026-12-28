@@ -41,7 +41,7 @@ img.bf-makes-pip {
    (picture + number) is counted; a gold-rimmed square is something the card is. Sizes
    follow --card-h. Where each stands is CardBadges.placeBadges: up the column,
    stepping over the middle strip and the zZz (or haste), below the name (or a pile's
-   x N), above a land's mana symbols -- one column only (the rest fold into the "+N"
+   x N), above a land's mana symbols -- one column only (the rest fold into the "…"
    at its top) -- so a badge never covers anything, nor is covered. The column spans
    the card's height; each badge sits at its height by its margin below. Pointing at
    one shows its own note (SigilParts); the card's click works through it (it is
@@ -369,7 +369,7 @@ img.bf-makes-pip {
 
 /* Mana costs as symbols, at the right of a card's name bar.
  * Hand and stack cards, and close up. The cost the cast would
- * take right now; a green edge when it is less than printed, red when more. */
+ * take right now; a red edge when it is more than printed. */
 .bf-bar-top {
   gap: var(--space-4);
 }

@@ -1,4 +1,4 @@
-// (canvas deep2-gameflow-1113) the
+// The
 // opening hand and mulligans: dealt from the library.
 //
 //   - The 7 are dealt one by one from the Library tile into the opening-hand
@@ -64,7 +64,7 @@ export function sweptAt(i: number): number {
 // The shared curves (lookValues.ts), as graves.ts reads them.
 const easeIO = curveOf(EASE.cubicInOut);
 
-/** A point on the A-00 Glide (a bow of 14% of the distance, lifting 8%) from a to b at p. */
+/** A point on the Glide (a bow of 14% of the distance, lifting 8%) from a to b at p. */
 function glidePose(
   a: { x: number; y: number; s: number },
   b: { x: number; y: number; s: number },

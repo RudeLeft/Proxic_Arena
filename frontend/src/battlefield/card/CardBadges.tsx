@@ -126,8 +126,7 @@ function Glyph({ name }: { name: string }) {
 }
 
 /**
- * The copy mark's picture: two overlapping cards, gold (the
- * canvas copies-1112's). A gold-rimmed square, as the Ring-bearer's: a copy
+ * The copy mark's picture: two overlapping cards, gold (the canvas's). A gold-rimmed square, as the Ring-bearer's: a copy
  * is something the card is.
  */
 export const TWIN = (
@@ -248,7 +247,7 @@ export const BADGE_ROOF = 0.86;
  * card's padding box, its 2 px of borders shorter than the card, so its top
  * clears the name bar (0.132) only below 1 - 0.132 - 2/H: under 250 px
  * that is below BADGE_ROOF. It matters where 20 px sigils fill the column on a
- * shrunk card (90 px, the 200-permanent board at 1920x947), and the "+N" met
+ * shrunk card (90 px, the 200-permanent board at 1920x947), and the "…" met
  * the name bar (CI run 48819142537).
  */
 export function badgeRoof(drawnH: number | undefined): number {
@@ -290,12 +289,8 @@ export const STATE_BAND: readonly [number, number] = stateBand();
 /** The zZz's box (top 0.145, 0.27 tall): above the middle strip, whose sigils it
  *  clears; haste stands in it. */
 export const ZZZ_BAND: readonly [number, number] = [0.585, 0.855];
-/** A sector or sprocket word (top 38%, 0.1 tall + borders): no card has one
- * now, they are sigils. */
-const ZONE_BAND: readonly [number, number] = [0.5, 0.635];
 /**
- * (Standard 6 item 3; the catalog's Akroma example) ONE left
- * column: what does not fit up it folds into the "+N" at its top, never a
+ * One left column: what does not fit up it folds into the "…" at its top, never a
  * second column to the right.
  */
 const BADGE_COLUMNS = 1;
@@ -315,8 +310,6 @@ interface BadgeRoom {
   shown?: number;
   /** The zZz, or haste in its place. */
   zzz: boolean;
-  /** A sector or sprocket word (none now: they are sigils). */
-  zone?: boolean;
   /** Tapped: the column's top keeps below the tap mark (tapRoof). */
   tapped?: boolean;
   /**
@@ -345,7 +338,7 @@ export function placeBadges(
 ): { column: number; y: number }[] | null {
   const floor = room.mana ? BADGE_FLOOR_MANA : BADGE_FLOOR;
   const roof = room.pile ? BADGE_ROOF_PILE : (room.roof ?? BADGE_ROOF);
-  const others = [...(room.zzz ? [ZZZ_BAND] : []), ...(room.zone ? [ZONE_BAND] : [])];
+  const others = room.zzz ? [ZZZ_BAND] : [];
   const strip = room.state ? stateBand(room.sigilH) : null;
   const sigilClears =
     room.stripN !== undefined && stripPlace(room.stripN, room.sigilH ?? MARK_H, room.shown).clears;
@@ -379,13 +372,13 @@ export function placeBadges(
 }
 
 /**
- * The owner's choice ("too many fold into a +N"): which go first when
+ * The owner's choice ("too many fold"): which go first when
  * the column is full: "more abilities", then what it is, then combat, then
  * can't / must; protection and survival fold last. Lower folds first;
  * inside a rank, the higher on the card first. Counters (group 1) are not
  * sigils and never fold (the coordinator's ruling): they always
  * stand at the column's foot. Their rank here is only a last resort, for a
- * card with no room even for its counters and the "+N".
+ * card with no room even for its counters and the "…".
  */
 export const FOLD_RANK: Readonly<Record<number, number>> = Object.freeze({
   6: 0,
@@ -398,9 +391,9 @@ export const FOLD_RANK: Readonly<Record<number, number>> = Object.freeze({
 
 /**
  * The column, folded to fit: which items stay (in order, bottom up), and
- * where each stands, with the "+N" last (at the top) when any folded.
+ * where each stands, with the "…" last (at the top) when any folded.
  * [extra] are items already folded (a fourth kind of counter and on). When
- * not even one item fits beside the "+N", only the "+N" stands.
+ * not even one item fits beside the "…", only the "…" stands.
  */
 export function fitColumn(
   items: readonly { h: number; group: number }[],
@@ -436,8 +429,7 @@ export function fitColumn(
 
 /**
  * A sigil that has just ended (the turn's end took the trample
- * away): drawn where it stood until it has shrunk away (0078's leaving
- * look), then gone. `key` is this leaving's own (one per round).
+ * away): drawn where it stood until it has shrunk away, then gone. `key` is this leaving's own (one per round).
  */
 export interface GoneMark {
   key: string;
@@ -746,7 +738,7 @@ const MARK_OUT = "mark-out";
 /** Each mark's leaving plays once (its key is the round's). */
 const goneStarted = new Set<string>();
 
-/** A mark just ended shrinks away (0078's leaving look), then it is gone. */
+/** A mark just ended shrinks away, then it is gone. */
 function playGone(
   root: HTMLElement,
   gone: readonly GoneMark[],

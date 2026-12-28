@@ -137,7 +137,7 @@ export function passWords(board: Snapshot, mySeat: number): ActWords {
   const other = board.players.find((p) => p.seat !== mySeat)?.name ?? "your opponent";
   const active = board.players.find((p) => p.seat === board.activeSeat);
   if (board.activeSeat !== mySeat) {
-    // Owner 2026-10-22: "Pass" while they attack read as giving up the
+    // "Pass" while they attack read as giving up the
     // block. Say what comes next, so it is plain that blocks are still yours.
     const them = active?.name ?? other;
     const attacking =
@@ -203,7 +203,7 @@ export function passWords(board: Snapshot, mySeat: number): ActWords {
   }
 }
 
-/** The act line while the top of the stack rests (canvas feedback-1119 "Q2"); its note. */
+/** The act line while the top of the stack rests; its note. */
 export const RESTING_WORDS = "Resolving. Nobody can respond.";
 
 /** The canvas's eight steps; Forge's phase names fold into them. */

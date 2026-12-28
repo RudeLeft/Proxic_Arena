@@ -62,7 +62,7 @@ export function droppedWord(ms: number): string {
   return ms < DROPPED_WORD_MS ? "Dropped" : `Away ${Math.floor(ms / 60_000)} min`;
 }
 
-/** The plate's part (answer 4): its pill, green when back, the picture greyed, the glow. */
+/** The plate's part: its pill, green when back, the picture greyed, the glow. */
 export interface PlateLink {
   word: string;
   ok: boolean;
@@ -83,7 +83,7 @@ export interface PauseLook {
   /** A refused move: the look shows at once, the act button nudges ([poked] counts them). */
   poke: () => void;
   poked: number;
-  /** A click on the act button during "is back": the look ends (answer 3). */
+  /** A click on the act button during "is back": the look ends. */
   endLook: () => void;
 }
 
@@ -172,9 +172,8 @@ function PauseCoin({ picture }: { picture: ActPicture }) {
 }
 
 /**
- * The act button while the game is paused (canvas "Q1" B, "Bob's return",
- * "Q4" B). [onEnd] (the "is back" look only): a click there ends the look
- * and shows the player's own button, without acting (answer 3).
+ * The act button while the game is paused. [onEnd] (the "is back" look only): a click there ends the look
+ * and shows the player's own button, without acting.
  */
 export function PauseAct({
   look,
@@ -266,9 +265,9 @@ export function PauseAct({
 }
 
 /**
- * The pause window beside the dropped player's plate (canvas "Q1" B; the
+ * The pause window beside the dropped player's plate (the
  * away window's look and place). OK closes it; the dim and the act button
- * stay. Shown once per drop (answer 2).
+ * stay. Shown once per drop.
  */
 export function PauseWindow({
   name,

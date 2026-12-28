@@ -13,8 +13,7 @@ import { Coin } from "./plateIcons";
 /**
  * The owner's choice: the act button while the table
  * catches up: "Catching up… / Tap to skip", a fast-forward sign with a gold
- * ring turning round it, a thin gold bar filling (canvas catchup-1119.html,
- * "Q3" option A). The button itself skips, as a click on the table does.
+ * ring turning round it, a thin gold bar filling. The button itself skips, as a click on the table does.
  */
 export function CatchUpAct({ progress, onSkip }: { progress: number; onSkip: () => void }) {
   return (
@@ -174,9 +173,9 @@ export function QuietAct({
 }
 
 /**
- * (owner's way "a") the act button while discarding to
+ * The act button while discarding to
  * hand size: grey until the cards are picked ("Discard one · Click a card to
- * pick it"), then red and naming them ("Discard Elvish Warrior"); only it
+ * pick it"), then violet and naming them ("Discard Elvish Warrior"); only it
  * discards.
  */
 export function DiscardAct({

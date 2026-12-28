@@ -46,10 +46,10 @@ export function stackFocus(
   return pointed && stack.some((s) => s.id === pointed) ? pointed : stack[0]!.id;
 }
 
-/** What a land makes, said: "green or blue mana". */
 /** A note's line starts with a capital. */
 export const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/** What a land makes, said: "green or blue mana". */
 export function makesWords(makes: readonly string[]): string {
   return `${orList(makes.map((m) => symbolWords(pictureSymbol(m))))} mana`;
 }

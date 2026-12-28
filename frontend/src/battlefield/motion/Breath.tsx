@@ -3,7 +3,7 @@
 // a box, so it lies over the card's drop shadow and never over the card, as
 // the card's own animated shadow did. Only the opacity of its two halves
 // animates
-// (game.css `.bf-breath`); see breathMotion.ts.
+// (casting/choosing.css `.bf-breath`); see breathMotion.ts.
 
 import type { CSSProperties } from "react";
 

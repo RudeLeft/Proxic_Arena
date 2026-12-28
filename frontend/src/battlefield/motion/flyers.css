@@ -65,7 +65,7 @@
    left (the part a crowded row still shows), outlined to read on any
    picture. Gone on its controller's next turn; never with haste.
    The three z's ride one straight path a third of a loop
-   apart (Board.tsx zzDelay), so they never meet: a third of the path
+   apart (idle.ts zzDelay), so they never meet: a third of the path
    (0.057 x the card's height across) is wider than the widest z. The box
    sits above the state words (CardBadges STATE_BAND, ZZZ_BAND); the
    letters' size and outline scale with the card. */

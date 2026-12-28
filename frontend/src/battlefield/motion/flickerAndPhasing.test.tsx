@@ -556,7 +556,7 @@ describe("a click hurries it; reduce motion keeps the marks; marks never cover t
   });
 
   it("every square fits between the bottom bar and the name bar, clear of the state word", () => {
-    const room = { pile: false, mana: false, state: true, zzz: false, zone: false };
+    const room = { pile: false, mana: false, state: true, zzz: false };
     // Tapped, a counter and a square: the marks' one column holds them, one
     // each side of the strip; a third piece does not fit (it folds).
     const placed = placeBadges([0.15, MARK_H], room);

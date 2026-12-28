@@ -80,7 +80,7 @@ export function headingFor(kind: string): string {
       return "Choose what to destroy";
     case "orderMoveToZoneList":
       return "Put them in order";
-    // The owner's choice (F-WIN-17): a label title becomes the
+    // The owner's choice: a label title becomes the
     // question its buttons answer, or a command.
     case "mulliganKeepHand":
       return "Keep this hand?";
@@ -233,7 +233,7 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
     case "chooseCardsToDiscardToMaximumHandSize":
       return "You are over your maximum hand size. This can't be skipped.";
     case "declareAttackers":
-      // The owner's choice (F-WIN-24): the act button's own words.
+      // The owner's choice: the act button's own words.
       return "Choose attackers, then what they attack.";
     case "declareBlockers":
       return "Choose blockers one at a time. Pass to take the damage.";
@@ -446,7 +446,7 @@ export function headingOf(decision: {
 }
 
 /**
- * The owner's choice (F-WIN-06): the kinds whose
+ * The owner's choice: the kinds whose
  * title was a bare label ("Choose one", "Choose from these", "Confirm"):
  * the question itself is the game's own sentence for this card, sent as the
  * prompt ("Choose a creature to sacrifice", "Draw two cards?").

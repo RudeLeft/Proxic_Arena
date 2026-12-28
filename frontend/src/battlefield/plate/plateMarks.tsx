@@ -5,7 +5,7 @@
 //
 // Everything is what the game sent (counters, designations, the command zone,
 // states, sticker sheets): never read off a card's name or text, and a source
-// the game does not link is never guessed (Standard 6 item 11).
+// the game does not link is never guessed.
 
 import type { ReactNode } from "react";
 import type {

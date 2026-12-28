@@ -698,8 +698,8 @@ function turnGroups(lines: PlayLogLine[]): TurnGroup[] {
 }
 
 /**
- * The owner's choice: the mark's sentence: the count in
- * words, the battlefield already up to date ("You missed three moves. The
+ * The owner's choice: the mark's sentence: how many moves,
+ * the battlefield already up to date ("You missed 3 moves. The
  * battlefield is up to date.").
  */
 export function awayWords(count: number): string {

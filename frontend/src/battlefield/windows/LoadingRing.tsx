@@ -1,4 +1,4 @@
-// While a game starts "Mana vortex" (canvas loading-1107): no logo; the five mana symbols orbit
+// While a game starts the "Mana vortex": no logo; the five mana symbols orbit
 // with glowing trails, faster and faster into a swirl, and when the table
 // arrives they collapse into the centre and burst into light, the table
 // opening out from the flash. The line underneath says what the wait is,
@@ -16,7 +16,6 @@ import { curveOf } from "../motion/motion";
 import { reducedMotion } from "../motion/reducedMotion";
 import { WUBRG, type ColourLetter } from "../../base/words";
 
-/** The colour pie, clockwise from the top, as on the back of a card. */
 /** Each symbol's light (the canvas's colours). */
 const LIGHT: Record<ColourLetter, string> = {
   W: COLOUR.gold96b,

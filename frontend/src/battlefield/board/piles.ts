@@ -1,4 +1,4 @@
-// (on the canvas "piles-1112") cards and
+// Cards and
 // tokens visibly join a pile, and peel off it.
 //
 // Pure, like motion.ts: the numbers of the approved canvas and the frames

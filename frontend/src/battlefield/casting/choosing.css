@@ -219,7 +219,7 @@
   pointer-events: none;
 }
 /* By a clicked card with nothing to do: a short note
- * that fades after about two seconds (the ring stays, owner). */
+ * that fades after 2.7 seconds (the ring stays, owner). */
 .gs-nothing-note {
   position: absolute;
   z-index: var(--layer-notices);
@@ -316,7 +316,7 @@
   box-shadow: 0 0 calc(var(--card-h) * 0.12) rgb(var(--c-gold-87-rgb) / 55%);
   translate: 0 calc(var(--card-h) * -0.06);
 }
-/* (item 10, owner's option 1) a gold seal with a check on
+/* A gold seal with a check on
    the card's corner; on a pile, the count in a dark bubble. */
 .bf-marked-n {
   position: absolute;

@@ -213,10 +213,6 @@ export interface StackView {
   rest?: { ms: number; arriveMs: number };
   /** Every mode as printed, the chosen ones lit, the rest struck through. */
   modes?: readonly { text: string; chosen: boolean }[];
-  /** The extra costs paid: "kicked" (a doubled beam), "overloaded" (the fan to `hits`), "evoked" (a grey beam to its caster's graveyard). */
-  extra?: readonly string[];
-  /** Multikicker's count. */
-  kicks?: number;
   /** An overloaded spell: what it would hit now. */
   hits?: readonly string[];
   /** Each target's share of divided damage, by target key ("card:N", "player:N"). */
@@ -308,12 +304,12 @@ export interface BoardProps {
    * stack, which is where most permanents come from). */
   arrivals?: ReadonlyMap<string, AnchorId>;
   /**
-   * Owner 2026-11-01 (item 2) -- a card the cast card is flying onto: not
+   * A card the cast card is flying onto: not
    * drawn until the flight has landed, and it does not slide in itself.
    */
   flyingOnto?: string | null;
   /**
-   * (Gate 7a E0 0.4) the card in your hand floating as the
+   * The card in your hand floating as the
    * casting card before the game has cast it (a modal spell's modes, an
    * optional cost): not drawn in the hand meanwhile (its place kept).
    */
@@ -398,7 +394,7 @@ export interface BoardProps {
    */
   hiddenStack?: string | null;
   /**
-   * (Gate 7a E0 0.2) told whether the stack's front card is
+   * Told whether the stack's front card is
    * still on its way here (under its flight, rising, sliding in, just
    * landed): the response countdown starts only once it is not.
    */
@@ -530,8 +526,8 @@ export interface BoardProps {
   pileCards?: ReadonlySet<string>;
   /**
    * Each card in a graveyard or an exile this viewer
-   * may see, where it lies: a spell aiming at one draws its beam to the
-   * tile, and the card peeks out of it.
+   * may see, where it lies: a card a spell aims at peeks out of its tile
+   * and wears the pointer.
    */
   piled?: ReadonlyMap<string, PiledCard>;
   /** The stack entry whose targets wear the pointer now (pointed at, else the front). */

@@ -21,10 +21,10 @@ import type { Drawn } from "./drawn";
 import type { Ghost, ReturnMark } from "./ghosts";
 
 /**
- * (canvas deep3-missed-1117 "Q6" A) the restart's sweep,
+ * The restart's sweep,
  * from what the last board drew: every card on the table and in both hands
  * glides home into its OWNER's library tile, one after another (SWEEP_BEAT_MS,
- * the whole within SWEEP_SPAN_MS), turning face down (A-14's Lift and glide;
+ * the whole within SWEEP_SPAN_MS), turning face down (as a card returning to its library does;
  * the other player's hidden cards are backs all the way, HID-005); a token
  * fades where it stood; each graveyard and exile pile empties into its
  * library; each library's number rises as they land (the game's counts); then

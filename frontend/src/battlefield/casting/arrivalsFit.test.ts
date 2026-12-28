@@ -55,7 +55,7 @@ describe("the page's arrivals fit the worker's allowances", () => {
     expect(worker("ARRIVE_SPELL_MS") - theirArrival).toBe(530);
     // ...and even were the hold paced too (the worst case 0105 first sized 3100 for).
     expect(theirArrival - HOLD_MS + paced(HOLD_MS)).toBeLessThanOrEqual(worker("ARRIVE_SPELL_MS"));
-    // The caster's own: it waits DECIDE_MS, then flies.
+    // A hidden card: it waits DECIDE_MS, then flies.
     expect(DECIDE_MS + FLY_MS).toBeLessThanOrEqual(worker("ARRIVE_SPELL_MS"));
   });
 

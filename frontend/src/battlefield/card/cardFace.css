@@ -70,7 +70,7 @@
   gap: 0.3em;
   padding: 0 calc(var(--card-h) * 0.035);
   background: var(--bar);
-  font-size: calc(var(--card-h) * 0.075); /* canvas 0.062, +21% */
+  font-size: calc(var(--card-h) * 0.075);
   line-height: var(--lh-1);
   white-space: nowrap;
 }
@@ -273,7 +273,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  /* The Proxic card back (docs/assets/brand), owner 2026-10-28. */
+  /* The Proxic card back (docs/assets/brand). */
   background: url("../../assets/card-back.webp") center / 100% 100% no-repeat;
 }
 
@@ -379,8 +379,7 @@
   color: var(--c-moss-3);
 }
 
-/* (R2 "the target glows") no badge, no name
-   pill. An attacker wears its ATTACKING tag and warm edge; pointed at (its
+/* An attacker has a warm edge and no name on it; pointed at (its
    arrow drawn), the edge brightens. A blocked attacker's blockers light up
    blue while it is pointed at. What is attacked glows: a planeswalker's
    frame ember, a battle's rust (a player's life circle: .bf-attacked-life). */

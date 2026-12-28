@@ -78,7 +78,7 @@ export function AimPointer({
       const box = hit ? unzoomRect(hit.getBoundingClientRect(), z) : undefined;
       const player = hit?.dataset.objectId?.startsWith("player:") ?? false;
       if (attach !== null) {
-        // Item 7: the tab the card will sit in, on the creature pointed at.
+        // The tab the card will sit in, on the creature pointed at.
         const el = tab.current;
         if (!el) return;
         if (!box || player || !hit?.classList.contains("bf-card")) {

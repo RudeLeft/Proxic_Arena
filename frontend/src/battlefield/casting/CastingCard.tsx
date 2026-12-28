@@ -113,7 +113,7 @@ export function CastingCard({
   /**
    * The other player's spell (a spectator's: either player's):
    * where it rose from -- the middle back of their fan, a card of theirs you
-   * were shown, or a pile -- making the A-00 Glide to its place (the stack's next slot).
+   * were shown, or a pile -- making the Glide to its place (the stack's next slot).
    */
   theirs?: TheirGlide | null;
   /** Forge's "still owing", while it is being paid for (the last one, kept). */
@@ -339,7 +339,7 @@ export function CastingCard({
     let glide: Animation | null = null;
     const toward = (there: Box) => ({
       transform: `translate(${there.x + there.w / 2 - (box.x + box.w / 2)}px, ${there.y + there.h / 2 - (box.y + box.h / 2)}px) scale(${there.h / box.h}) rotate(${there.rotation}deg)`,
-      // Gate 7a E0 0.1, E1 A -- at full strength the whole way.
+      // At full strength the whole way.
       opacity: FLIGHT_END_OPACITY,
     });
     // Its place, or -- its spell already gone before this viewer saw it on

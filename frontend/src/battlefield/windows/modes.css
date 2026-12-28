@@ -68,7 +68,7 @@
 }
 
 /* A cast copy (a prepared spell) wears the gold copy mark while
- * it is paid in the middle and as it flies to the stack (0079's mark, low on
+ * it is paid in the middle and as it flies to the stack (low on
  * the left, as on a copy's stack card). */
 .gs-cast-copy-mark {
   position: absolute;

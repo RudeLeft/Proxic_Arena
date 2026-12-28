@@ -10,11 +10,10 @@
   z-index: var(--layer-notices);
   pointer-events: none;
 }
-/* (Standard 1, move 3) the game-state windows' holder: the
+/* The game-state windows' holder: the
    result banner and the pause window, placed as .bf-top is, at the
    game-state layer with the away window (over the decision and report
-   windows, under the gear, the chat and the close-ups). Replaces spec
-   0169's `.bf-top-over` state. */
+   windows, under the gear, the chat and the close-ups). */
 .bf-gamestate {
   position: absolute;
   left: 0;

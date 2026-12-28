@@ -473,7 +473,7 @@ export function subjectOf(
     if (box) return { id: resolving, box, inHand: false };
   }
   const id = decision.about?.card ?? null;
-  // (Gate 7a E0 0.4) the hand card floating as the casting card
+  // The hand card floating as the casting card
   // (a modal spell's mode, an optional cost): the window points at that card.
   if (id && casting && id === castingFromHand)
     return { id: "casting", box: casting, inHand: false };

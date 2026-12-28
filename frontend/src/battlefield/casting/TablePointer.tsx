@@ -6,7 +6,7 @@ import type { CombatView } from "../board/boardTypes";
 import { UntilSizeShows } from "../board/tableCard";
 
 /**
- * (F-LAY-13) the attacker pointed at, while it is still one of
+ * The attacker pointed at, while it is still one of
  * this combat's attackers; else none.
  */
 export function liveAimed(

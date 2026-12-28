@@ -2,7 +2,7 @@
 // beam of a spell or ability with its ripple and sparks on what it targets. All motion is
 // CSS or SVG animation (nothing per frame in script); with "reduce motion" each is a still
 // picture.
-import { pathOf, routeAt, type Route } from "../motion/arcs";
+import { pathOf, type Route } from "../motion/arcs";
 import { firePath, type FireShape } from "./fireArrow";
 import type { Point } from "../motion/motion";
 import { COLOUR } from "../look/colours";
@@ -16,29 +16,6 @@ const GOLD = {
   flow: COLOUR.gold98,
   ring: COLOUR.gold91b,
 } as const;
-
-/**
- * The other player's beams: dark red (the owner's choice; a blue-violet could pass for the block
- * blue): beam `theirs`, flow `theirsCore`, corners `theirs` (Sight).
- */
-export const THEIRS_BEAM = {
-  aura: COLOUR.theirs,
-  body: COLOUR.theirs,
-  flow: COLOUR.theirsCore,
-  ring: COLOUR.theirsRing,
-} as const;
-
-/** An evoked spell's grey beam to its caster's graveyard (canvas #8d9a92 / #d5dcd8). */
-const GREY = {
-  aura: COLOUR.grey62,
-  body: COLOUR.grey72,
-  flow: COLOUR.moss86,
-  ring: COLOUR.moss86,
-} as const;
-
-/** A beam's colours: yours, the other player's, or an evoked spell's grey. */
-type BeamTone = "mine" | "theirs" | "grey";
-const TONES = { mine: GOLD, theirs: THEIRS_BEAM, grey: GREY } as const;
 
 /**
  * The owner's choice (the fire arrow): the attack arrow, and the block arrow in
@@ -167,15 +144,13 @@ export function Ripple({
   r,
   w,
   reduced,
-  tone = "mine",
 }: {
   at: Point;
   r: number;
   w: number;
   reduced: boolean;
-  tone?: BeamTone;
 }) {
-  const c = TONES[tone];
+  const c = GOLD;
   return (
     <g
       className="bf-ripple"
@@ -216,8 +191,8 @@ export function Ripple({
 }
 
 /** (T4 · Beam) a shining gold beam, light flowing along it toward its end. */
-export function Beam({ d, w, tone = "mine" }: { d: string; w: number; tone?: BeamTone }) {
-  const c = TONES[tone];
+export function Beam({ d, w }: { d: string; w: number }) {
+  const c = GOLD;
   return (
     <>
       <path
@@ -233,88 +208,28 @@ export function Beam({ d, w, tone = "mine" }: { d: string; w: number; tone?: Bea
   );
 }
 
-/**
- * (combat Q2 A, reworked) whose beam it is, by itself:
- * yours, a slow glint running down it every 2.2 s; theirs, a few soft motes
- * drifting along it. Drawn only while the beam is up, never with motion
- * turned down; the grey (evoked) beam has neither.
- */
-function BeamLife({ d, w, tone }: { d: string; w: number; tone: BeamTone }) {
-  if (tone === "grey") return null;
-  if (tone === "mine")
-    return (
-      <g className="bf-beam-glint" data-glint="true">
-        <circle
-          r={w * 1.1}
-          fill={COLOUR.gold96b}
-          className="bf-beam-glint-dot"
-          filter="url(#bf-glow)"
-        >
-          <animateMotion
-            dur="2.2s"
-            repeatCount="indefinite"
-            path={d}
-            keyPoints="0;1"
-            keyTimes="0;1"
-            calcMode="spline"
-            keySplines="0.45 0 0.55 1"
-          />
-        </circle>
-      </g>
-    );
+/** A slow glint running down the beam every 2.2 s; never with motion turned down. */
+function BeamGlint({ d, w }: { d: string; w: number }) {
   return (
-    <g className="bf-beam-motes" data-motes="true">
-      {[0, 1, 2, 3, 4].map((i) => (
-        <circle
-          key={i}
-          r={w * 0.55}
-          fill={COLOUR.theirsCore}
-          stroke={COLOUR.theirs}
-          strokeWidth={w * 0.25}
-          className="bf-beam-mote"
-          style={{ animationDelay: `${-i * 0.72}s` }}
-        >
-          <animateMotion dur="3.6s" begin={`${-i * 0.72}s`} repeatCount="indefinite" path={d} />
-        </circle>
-      ))}
-    </g>
-  );
-}
-
-/** A share of divided damage: a gold number standing at the beam's ripple end. */
-function Share({ at, w, n }: { at: Point; w: number; n: number }) {
-  const r = w * 3.4;
-  return (
-    <g className="bf-beam-share" data-share={n} transform={`translate(${f1(at.x)} ${f1(at.y)})`}>
-      <circle r={r} fill={COLOUR.gold77} stroke={COLOUR.slate7} strokeWidth={w * 0.6} />
-      <circle r={r * 0.82} fill={COLOUR.gold86} opacity={0.55} />
-      <text
-        dy="0.36em"
-        textAnchor="middle"
-        fontSize={r * 1.25}
-        fontWeight={800}
-        fill={COLOUR.gold6}
+    <g className="bf-beam-glint" data-glint="true">
+      <circle
+        r={w * 1.1}
+        fill={COLOUR.gold96b}
+        className="bf-beam-glint-dot"
+        filter="url(#bf-glow)"
       >
-        {n}
-      </text>
+        <animateMotion
+          dur="2.2s"
+          repeatCount="indefinite"
+          path={d}
+          keyPoints="0;1"
+          keyTimes="0;1"
+          calcMode="spline"
+          keySplines="0.45 0 0.55 1"
+        />
+      </circle>
     </g>
   );
-}
-
-/** A route moved sideways by `by`: the second strand of a kicked spell's doubled beam. */
-function beside(route: Route, by: number): Route {
-  const a = route[0]!.start;
-  const b = route[route.length - 1]!.end;
-  const len = Math.max(1e-6, Math.hypot(b.x - a.x, b.y - a.y));
-  const nx = (-(b.y - a.y) / len) * by;
-  const ny = ((b.x - a.x) / len) * by;
-  const move = (p: Point) => ({ x: p.x + nx, y: p.y + ny });
-  return route.map((c) => ({
-    start: move(c.start),
-    c1: move(c.c1),
-    c2: move(c.c2),
-    end: move(c.end),
-  }));
 }
 
 /**
@@ -327,37 +242,18 @@ export function TargetBeam({
   aim,
   w,
   reduced,
-  tone = "mine",
-  doubled = false,
-  share,
 }: {
   route: Route;
   aim: { at: Point; r: number } | undefined;
   w: number;
   reduced: boolean;
-  /** Yours gold, the other player's blue-violet; item 3 -- an evoked spell's grey. */
-  tone?: BeamTone;
-  /** Kicked: two strands side by side. */
-  doubled?: boolean;
-  /** Its share of divided damage, standing at its ripple end. */
-  share?: number | undefined;
 }) {
   const d = pathOf(route);
   return (
-    <g
-      className={`bf-beam bf-beam-${tone}`}
-      data-tone={tone}
-      data-doubled={doubled ? "true" : undefined}
-    >
-      <Beam d={d} w={w} tone={tone} />
-      {doubled && (
-        <g className="bf-beam-strand" data-strand="2">
-          <Beam d={pathOf(beside(route, w * 2.6))} w={w} tone={tone} />
-        </g>
-      )}
-      {!reduced && <BeamLife d={d} w={w} tone={tone} />}
-      {aim && <Ripple at={aim.at} r={aim.r} w={w} reduced={reduced} tone={tone} />}
-      {share !== undefined && <Share at={routeAt(route, 0.88)} w={w} n={share} />}
+    <g className="bf-beam">
+      <Beam d={d} w={w} />
+      {!reduced && <BeamGlint d={d} w={w} />}
+      {aim && <Ripple at={aim.at} r={aim.r} w={w} reduced={reduced} />}
     </g>
   );
 }

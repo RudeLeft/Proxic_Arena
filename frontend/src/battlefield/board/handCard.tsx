@@ -154,7 +154,7 @@ export function theirHandCard(k: TheirHandCardKey): { drawn: Drawn; content: Rea
           {shown ? (
             <CardFace {...drawn} />
           ) : (
-            // The Proxic card back (docs/assets/brand), owner 2026-10-28.
+            // The Proxic card back (docs/assets/brand).
             <img className="bf-opp-back" src={cardBack} alt="" draggable={false} />
           )}
         </button>

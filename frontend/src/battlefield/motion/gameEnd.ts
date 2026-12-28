@@ -1,11 +1,10 @@
-// (canvas deep2-gameflow-1113) the end
+// The end
 // of the game: hold the banner, break the loser's shield, flare the winner.
 //
 // The result banner waits until the last hit has landed and the count reads
 // what the game says (lifeTicks: nothing still to come on any plate). Then
 // the loser's life shield cracks apart into pieces and dims, the loser's
-// plate dims, and the winner's plate flares gold along its top edge (0086's
-// plate light) as its shield glows. Only then does the banner fade in.
+// plate dims, and the winner's plate flares gold along its top edge (the turn's plate light) as its shield glows. Only then does the banner fade in.
 // Poison: the badge's ring closes and glows, and the shield only dims (poison
 // never looks like a hit). A concession: the plate dims, no hit, nothing
 // breaks. Both seats alike; the banner's words are unchanged.

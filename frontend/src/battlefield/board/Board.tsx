@@ -341,7 +341,7 @@ export function Board({
   // The attacker pointed at (or focused, or tapped on a
   // touch screen): its attack line shows; at rest none do, its badge says.
   const [aimedSet, setAimed] = useState<string | null>(null);
-  // (F-LAY-13) only while that card is still attacking: an
+  // Only while that card is still attacking: an
   // attacker that dies or leaves under the pointer (or a combat that ends
   // with it pointed at) gets no pointer-leave, and its line and the dimming
   // of the other fights outlived it. Read from the combat itself, as the
@@ -385,7 +385,7 @@ export function Board({
   const [ghosts, setGhosts] = useState<Ghost[]>([]);
   /** The board wipe's flash, keyed by when it began. */
   const [sweep, setSweep] = useState<number | null>(null);
-  // (F-LAY-14) gone in its time, whether or not its animation ran.
+  // Gone in its time, whether or not its animation ran.
   useGoneAfter(sweep, SWEEP_MS, setSweep);
   /** The opening update last played. */
   const playedOpening = useRef<string | null>(null);
@@ -431,11 +431,11 @@ export function Board({
   const deathClock = useRef<Animation | null>(null);
   // A board that goes takes its fights' life steps with it.
   useEffect(() => () => endLifeSteps(), []);
-  /** A spell's damage: what it hit waits for its burst before it leaves. */
   /** The update whose library shuffles have riffled. */
   const shuffledKey = useRef<string | null>(null);
   /** The board whose comings alive have played (each once). */
   const aliveSeen = useRef<unknown>(null);
+  /** A spell's damage: what it hit waits for its burst before it leaves. */
   const spellHits = useRef<{
     ids: Set<string>;
     delay: number;
@@ -797,11 +797,6 @@ export function Board({
   const slots = result ? stackSpotBoxes(result.geometry, stackCount, stackScale).length : 0;
   const rolled = useStackRoll(stackIds, slots > 1 ? Math.max(0, stackCount - slots) : 0);
 
-  /**
-   * What one object's button does and says. A pile answers
-   * as its first choosable member (tapping "a Forest" is choosing one of
-   * them), else as its lead.
-   */
   // The owner's choice: what the stack item in focus
   // targets wears the pointer: always the front item's, the one pointed at
   // instead while it is pointed at. An overloaded
@@ -837,9 +832,9 @@ export function Board({
   useEffect(() => {
     onStackFocus?.(focusNow);
   }, [focusNow, onStackFocus]);
-  // (combat Q3 C) pointing at a stack card lifts its
+  // Pointing at a stack card lifts its
   // source and its targets a little, glowing gold; nothing dims.
-  // (canvas "1" A) and pointing at one of a soulbond pair lifts
+  // And pointing at one of a soulbond pair lifts
   // its partner, the same light.
   const pairPartner = pointedPair ? byId.get(pointedPair)?.pairedWith : undefined;
   // A pair that ended (or a card that left) under the pointer is let go: its
@@ -878,6 +873,11 @@ export function Board({
       ),
     [sourceLight, byId, viewerSeat],
   );
+  /**
+   * What one object's button does and says. A pile answers
+   * as its first choosable member (tapping "a Forest" is choosing one of
+   * them), else as its lead.
+   */
   const act = useMemo(() => {
     return cardActs({
       choosable,
@@ -1321,7 +1321,7 @@ export function Board({
     }
     return Math.max(0, s.rest.ms - (landed - seen));
   };
-  // (Gate 7a E0 0.2) the front card still on its way: the
+  // The front card still on its way: the
   // response countdown waits for it (GameScreen `counting`), told before
   // this frame is painted, so no ring is drawn for it while it is unseen.
   const frontCard = stack?.[0];
@@ -1467,7 +1467,7 @@ export function Board({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per board
   }, [battlefield]);
 
-  // (canvas life-1112) every life change
+  // Every life change
   // that is not combat's (combat's play with the fights above), once per
   // round: damage and loss look alike (A · Impact: the shield shakes, a
   // crack flashes, a red "−N" rises), a gain rises green with a soft glow,
@@ -1501,7 +1501,7 @@ export function Board({
   // day or night a daybound card makes: only a change.
   const dayWas = useRef(dayTime);
   const [wash, setWash] = useState<{ key: number; to: "day" | "night" } | null>(null);
-  // (F-LAY-14) gone in its time, whether or not its animation ran.
+  // Gone in its time, whether or not its animation ran.
   useGoneAfter(wash, WASH_MS, setWash);
   useLayoutEffect(() => {
     const was = dayWas.current;
@@ -1563,7 +1563,7 @@ export function Board({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per stack
   }, [stack]);
 
-  // (canvas pt-1112) a permanent's number
+  // A permanent's number
   // and badges changing (sizeTicks.ts), once per round, all on one clock on
   // the board so a click hurries it: together (an Anthem's creatures
   // all at once, 4 A), when the resolving spell's beam lands on it (a
@@ -1630,13 +1630,6 @@ export function Board({
     [],
   );
 
-  /**
-   * Play a combat damage step's fights, after any still
-   * playing (`hold`). Every part is an animation on the board's clock -- the
-   * fighters' moves (on their cards, so their places can hold or Glide on
-   * their own), the dimming, the slash marks and numbers -- so a
-   * click hurries all of it together and nothing waits on a timer.
-   */
   /** A square on a drawn card ([selector] inside it) pulses once at [delay]. */
   function pulseSquare(
     item: string,
@@ -1651,7 +1644,7 @@ export function Board({
   }
 
   /**
-   * (combat Q1 A) each combat square pops as it works:
+   * Each combat square pops as it works:
    * first strike (and double strike) as the first-strike damage lands,
    * deathtouch with its deathtouch hit, lifelink as the life rises, trample
    * as a blocked attacker's damage reaches the player. Read from the damage
@@ -1690,6 +1683,13 @@ export function Board({
     }
   }
 
+  /**
+   * Play a combat damage step's fights, after any still
+   * playing (`hold`). Every part is an animation on the board's clock -- the
+   * fighters' moves (on their cards, so their places can hold or Glide on
+   * their own), the dimming, the slash marks and numbers -- so a
+   * click hurries all of it together and nothing waits on a timer.
+   */
   function playFights(
     plan: FightPlan,
     hold: number,
@@ -1731,7 +1731,7 @@ export function Board({
     });
   }
 
-  // (combat Q6 v3; Decided 2) ward. As a ward trigger
+  // Ward. As a ward trigger
   // rises onto the stack (`ward`: the game's keyword origin), its creature's
   // ward square flares and a ring pulses out from it; as the trigger leaves,
   // the square flares again, and when it countered the spell (`left`, by the
@@ -1788,9 +1788,9 @@ export function Board({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per board
   }, [moments]);
 
-  // (canvas survive-1112) once per update:
+  // Once per update:
   // a regeneration shield breaking instead of its card, the hex dome
-  // round an indestructible card something tried to destroy (Q4b F1: a
+  // round an indestructible card something tried to destroy (a
   // Wrath, a Murder; a lethal fight plays its dome with the blow, above),
   // and a permanent turning solid again as it phases in. When the
   // blow lands: after any fights, after the resolving spell's beam, after a
@@ -2644,7 +2644,7 @@ export function Board({
     sizes0078,
   ]);
 
-  // (owner, at lock and on the canvas) the player acts while
+  // The player acts while
   // cards move -- a click, a key -- and what is moving finishes in a tenth
   // of a second. Never a snap, never a wait.
   useEffect(() => {

@@ -10,7 +10,7 @@
 //   Comes alive: gold motes run from the cause into the card; a gold ring
 //   breathes out from it and the card breathes (a little bigger, a gold
 //   glow); it slides to the creature line (the layout's own move, held until
-//   then); its power/toughness pops in as a green "3/3" rises (0078).
+//   then); its power/toughness pops in as a green "3/3" rises.
 //   End of turn: a grey ring closes in on it, a grey "3/3" rises off, and
 //   it slides back to its line.
 
@@ -29,9 +29,9 @@ export const ALIVE_RING_MS = paced(T[450]);
 /** End of turn: the grey ring closes (0.4 s); it slides back after 0.3 s. */
 export const ALIVE_CLOSE_MS = paced(T[400]);
 export const ALIVE_BACK_MS = paced(T[300]);
-/** The rising number's life (0078's). */
+/** The rising number's life. */
 export const ALIVE_FLOAT_MS = T[1100]; // not paced: a wait
-/** The number's pop on the card (0078's). */
+/** The number's pop on the card. */
 export const ALIVE_POP_MS = paced(T[240]);
 
 /** A mark, as the board draws its fights' marks. */
@@ -147,7 +147,7 @@ export function ringMark(
   };
 }
 
-/** The power/toughness rising off the card's right (0078's float): green in, grey off. */
+/** The power/toughness rising off the card's right: green in, grey off. */
 export function ptFloat(
   key: string,
   box: Box,
@@ -192,7 +192,7 @@ export function breathFrames(): Keyframe[] {
   ];
 }
 
-/** Its number hidden until it arrives, then popping in (0078's pop). */
+/** Its number hidden until it arrives, then popping in. */
 export function numberInFrames(wait: number): { frames: Keyframe[]; duration: number } {
   const duration = wait + ALIVE_POP_MS;
   const at = (ms: number) => Math.min(1, ms / duration);

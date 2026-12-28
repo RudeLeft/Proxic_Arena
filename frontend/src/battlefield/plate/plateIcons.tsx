@@ -118,7 +118,7 @@ export function passEmblem(word: string): ActPicture {
 }
 
 /**
- * The coin; with `seconds`, the countdown's seconds inside a gold ring
+ * The coin; with `seconds`, the countdown's pause sign inside a gold ring
  * that empties once over the response window (it starts when the
  * countdown button appears, as the countdown does).
  */

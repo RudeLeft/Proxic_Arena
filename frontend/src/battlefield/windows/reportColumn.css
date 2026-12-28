@@ -9,9 +9,6 @@
    centred, no × (CLOSE closes the column). The chat opens over it
    (--layer-chat is above --layer-reports). */
 .gs-reveal.gs-report-column {
-  transform: none;
-  bottom: auto;
-  right: auto;
   max-width: none;
   padding: var(--space-10) var(--space-12) var(--space-10);
   display: flex;

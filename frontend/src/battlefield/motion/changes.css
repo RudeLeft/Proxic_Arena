@@ -143,8 +143,7 @@
 
 /* --- Protection and gained-ability marks; what a card holds ------ */
 
-/* 4 A -- a held card: a picture tab on the holder's edge, in A-17's tab look
-   (the canvas's), its picture in a small gold-rimmed square, then its name. */
+/* A held card: a picture tab on the holder's edge, its picture in a small gold-rimmed square, then its name. */
 .bf-tag.bf-tag-held {
   background: var(--c-blue-12);
   color: var(--c-slate-86);

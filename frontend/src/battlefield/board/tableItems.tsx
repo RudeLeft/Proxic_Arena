@@ -141,7 +141,7 @@ export function tableItems({
     return made.item;
   };
 
-  // Owner 2026-11-01 (item 3) -- rows whose cards overlap: a flyer there
+  // Rows whose cards overlap: a flyer there
   // only bobs (no sway into the next card).
   const crowded = new Set<string>();
   const byRow = new Map<string, Box[]>();
@@ -277,7 +277,7 @@ export function tableItems({
     const zoomed = card.id !== castFromHand && (pointed === card.id || liftHand === card.id);
     const key: HandCardKey = {
       card,
-      // Owner 2026-10-21: the cost the cast would take right now when
+      // The cost the cast would take right now when
       // Forge has said (you hold priority), the printed cost otherwise.
       now: handCosts?.get(card.id) ?? null,
       zoomed,

@@ -44,7 +44,7 @@
     opacity: 1;
   }
 }
-/* The thread back to an ability's source fades in, faint. */
+/* The dotted bar of a blocker not facing its attacker fades in, faint. */
 .bf-line-thread {
   opacity: 0;
   animation: bf-line-thread calc(var(--t-300) * var(--pa-pace, 1)) ease-out forwards;

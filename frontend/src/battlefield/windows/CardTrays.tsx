@@ -2,20 +2,20 @@
 // handle cards nobody else sees, all in one tray from the bottom, the
 // cards as pictures:
 //
-// W-07  putting cards back in order (Ponder, Sensei's Divining Top,
+// Order: putting cards back in order (Ponder, Sensei's Divining Top,
 //       Impulse's rest): click them in the order they go -- the gold gem with
 //       a number each, "2 of 3", the last card clicked too; a numbered card
 //       clicked again is taken back, with the ones after it, and Start over.
 //       Ponder: "Shuffle instead". The bottom: "Any order".
-// W-08  scry and surveil: two rows, top and bottom (or graveyard); a click
+// Rows: scry and surveil: two rows, top and bottom (or graveyard); a click
 //       moves a card across; two or more on top are numbered in draw
 //       order, "Sooner" moves one up. One window for the cards and their
 //       order.
-// W-09  choosing from a hidden zone (a search, the top few, another
+// Search: choosing from a hidden zone (a search, the top few, another
 //       player's hand): one picture per card with a count, lands last,
 //       All / Spells / Lands for a mixed library (no search box); cards that can't be chosen
 //       dimmed, with why.
-// W-10  Fact or Fiction: the split (click a card to move it between the
+// Piles: Fact or Fiction: the split (click a card to move it between the
 //       piles) and the choice (the two piles, "Take this pile").
 // (Damage and counters "divided as you choose" have no tray: they are dealt
 // by clicking on the table -- dealing.ts.)
@@ -401,7 +401,7 @@ export function HiddenZoneTray(props: TrayProps) {
   // Another player's hand: the cards it showed that are not offered, dimmed.
   // They come with the question itself (its `looking`, beside
   // the offered ones), each with the game's reason in `arrange.why`; the
-  // page infers none (UI-001).
+  // page infers none.
   const shownOnly = useMemo(() => {
     if (zone !== "hand") return [];
     return cards.filter((c) => !open.has(c.id) && !marks.has(c.id));
@@ -441,7 +441,7 @@ export function HiddenZoneTray(props: TrayProps) {
   // Each picked tile's gold gem, in the order picked.
   const gems = pickGems(decision);
   const done = doneOf(decision);
-  // (canvas Q1) "Look at Bob's hand.": whose hand, from the game.
+  // "Look at Bob's hand.": whose hand, from the game.
   const ownerName =
     zone === "hand" && decision.arrange?.owner != null
       ? (board.players.find((p) => p.seat === decision.arrange?.owner)?.name ?? null)
@@ -458,7 +458,7 @@ export function HiddenZoneTray(props: TrayProps) {
   const companion = zone === "sideboard" && decision.arrange?.companion === true;
   const lone = companion && offered.length === 1 ? offered[0] : null;
   const loneOption = lone ? decision.options.find((o) => o.objectId === lone.id) : undefined;
-  // The owner's choice (F-WIN-06): a few cards: the game's own
+  // The owner's choice: a few cards: the game's own
   // question for this card is the title ("Choose a card to put into your
   // hand"), not "Choose from these"; the rest of it stays the line.
   const said = plainPrompt(decision.prompt, name);

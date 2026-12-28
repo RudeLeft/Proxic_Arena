@@ -1,11 +1,11 @@
-// (canvas pt-1112) a creature getting bigger
+// A creature getting bigger
 // or smaller, the damage left on it, a planeswalker's loyalty, and the
 // counters on a card, changing as they change instead of in one step.
 //
 // The page sees numbers change, never what changed them (ARCH-002: no rule
 // is worked out here). Comparing the board drawn with the new one gives,
 // for each permanent still on the table, its size before and now -- power,
-// the toughness it has LEFT (toughness less damage, look A of item 6) and
+// the toughness it has LEFT (toughness less damage) and
 // loyalty -- and its counters. What kind of change it was is read from what
 // the game sent: a counter that came or went, damage the round's damage
 // wave dealt, the turn's end (cleanup), or anything else.
@@ -77,7 +77,7 @@ export interface SizeChanges {
   key: string;
   changes: SizeChange[];
   /**
-   * Item 4 -- each creature that left the battlefield this round: its size as
+   * Each creature that left the battlefield this round: its size as
    * it last stood there, as the game sent it with its move (`last`).
    */
   last: ReadonlyMap<string, { power: number; toughness: number }>;
@@ -118,7 +118,7 @@ export function sizeChanges(
     const old = was.get(card.id);
     // The very same card (nothing happened to it): nothing changed.
     if (old === card) continue;
-    // A card that changed what it is (flipped, turned face up) is A-09's.
+    // A card that changed what it is (flipped, turned face up) has its own movement.
     if (!old || old.faceDown !== card.faceDown || old.name !== card.name) continue;
     const from = sizeOf(old);
     const to = sizeOf(card);
@@ -193,7 +193,7 @@ export const TINT_AFTER_MS = paced(T[120]);
 export const BADGE_GROW_MS = paced(T[380]);
 export const BADGE_POP_MS = paced(T[360]);
 export const BADGE_OUT_MS = paced(T[320]);
-/** Item 4 -- a creature shrunk to death breaks this long after it reached its last size. */
+/** A creature shrunk to death breaks this long after it reached its last size. */
 export const SHRINK_BEAT_MS = T[600]; // not paced: a wait
 
 /** The colours, the life shield's too: up, down, gold, quiet. */

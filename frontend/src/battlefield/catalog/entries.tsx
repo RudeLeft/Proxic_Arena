@@ -773,7 +773,6 @@ const SIGILS_FAMILY: EntryDef[] = [
 
 // -------------------------------------------------------- 4. card marks and badges
 
-/** One creature (yours, or theirs with the seat switch), on a table. */
 /** A made-up card in your hand ([seen]: the other player has seen it). */
 function handOf(id: string, name: string, manaCost: string, seen = false): BoardHandCard {
   return {
@@ -789,6 +788,7 @@ function handOf(id: string, name: string, manaCost: string, seen = false): Board
   };
 }
 
+/** One creature (yours, or theirs with the seat switch), on a table. */
 function oneCard(over: Partial<BoardCard>, extra: Partial<Parameters<typeof BoardStage>[0]> = {}) {
   return (
     <BoardStage

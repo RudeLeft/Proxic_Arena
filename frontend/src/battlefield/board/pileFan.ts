@@ -6,8 +6,8 @@
 //
 // Pure, like fromSnapshot and layout: the snapshot in, the fan out. Which
 // cards, and how each may be used, is the game's own list (the worker's
-// `uses`, PileUses.java), never read off a card's name, type or text
-// (UI-001); a card hidden from this viewer is a back with no name.
+// `uses`, PileUses.java), never read off a card's name, type or text;
+// a card hidden from this viewer is a back with no name.
 
 import type { Snapshot, SnapshotCard } from "../../match/board";
 import { BAND_EDGE, type Side } from "./sizes";

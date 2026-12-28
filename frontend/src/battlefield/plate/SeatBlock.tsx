@@ -161,7 +161,7 @@ function soakedOn(board: Snapshot, seat: number): { key: string; prevented: numb
     : null;
 }
 
-/** What the question (and W-14's selection) makes of a plate, as plain answers. */
+/** What the question (and combat's selection) makes of a plate, as plain answers. */
 export function plateChoice(
   board: Snapshot,
   seat: number,
@@ -234,7 +234,7 @@ function SeatBlockView({
   link?: PlateLink | null;
   /** It is this player's move and you are waiting: the plate glows. */
   deciding?: boolean;
-  /** The question (or W-14's selection) can point at this player. */
+  /** The question (or combat's selection) can point at this player. */
   choosable: boolean;
   /** Already chosen as a target of the spell being cast. */
   chosenTarget: boolean;
@@ -550,7 +550,7 @@ function SeatBlockView({
 export const SeatBlock = memo(SeatBlockView, sameProps);
 
 /**
- * (owner, missed Q7 A, canvas deep3-missed-1117 "Q7" A) while another player controls this one (Mindslaver: `controlledBy`), a thin
+ * While another player controls this one (Mindslaver: `controlledBy`), a thin
  * gold chain runs round the plate, the card that did it in a gold-rimmed
  * square at its top-left corner (`controlledFrom`, when this viewer sees it).
  * It comes in as the turn begins and goes when control ends (CSS, so reduce

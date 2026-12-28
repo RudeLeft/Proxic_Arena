@@ -406,7 +406,7 @@ export const RIM_COLOUR: Record<SigilRim, string> = {
 };
 
 /**
- * The 37 "summary" keyword kinds of the Gate 7 count (proposal B4): abilities
+ * The 37 "summary" keyword kinds: abilities
  * that matter at one moment, which share the one "more abilities" sigil with
  * their number (the owner's choice). Forge's keyword names, lower case.
  */

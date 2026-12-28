@@ -298,7 +298,7 @@ describe("Q1: no stack or casting card goes see-through", () => {
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
-  it("F6: the other player's card, turned over, glides solid to their graveyard tile", () => {
+  it("F6: the other player's card, still face down, glides solid to their graveyard tile", () => {
     vi.useFakeTimers();
     try {
       const gone = boxAt(anchors(g)["opponent:graveyard"], g);
@@ -309,7 +309,7 @@ describe("Q1: no stack or casting card goes see-through", () => {
           box={place}
           to={null}
           gone={gone}
-          reveal
+          hidden
           artUrl={(a) => a}
           onDone={() => {}}
         />,

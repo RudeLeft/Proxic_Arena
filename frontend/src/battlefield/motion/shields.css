@@ -56,8 +56,8 @@
     animation: none;
   }
 }
-/* The phased sigil stays readable on the faded card: the card's opacity is
-   the button's, so the sigil (inside it) is lifted back with its own glow. */
+/* The phased sigil stays readable on the faded card: the badges are left out
+   of the fade above, and the sigil has its own glow. */
 .bf-mark-phased .bf-tile-glow {
   stroke-width: 14;
   opacity: var(--o-60);
@@ -96,7 +96,7 @@
 .bf-fight-number.bf-fight-green {
   color: var(--c-gain);
 }
-/* Q4b F1 -- the hex-grid dome: gold, wrapped round the card, flickering up
+/* The hex-grid dome: gold, wrapped round the card, flickering up
    at the blow; sparks bounce off it. Nothing like the pale prevention shield. */
 .bf-fight-dome {
   position: absolute;

@@ -37,7 +37,7 @@ export function AwayWindow({
 }) {
   const title = `${name} has been gone ${countWords(minutes, "minute")}`;
   return (
-    // (F-LAY-12) in front of every window, it holds the keyboard.
+    // In front of every window, it holds the keyboard.
     <WindowShell frame="away" holds="closeUp" pointer="gs-away-pointer">
       <WindowHead
         picture={face}

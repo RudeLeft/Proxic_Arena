@@ -192,7 +192,7 @@ export function ActionPopup({
   );
 }
 
-/** (F-LAY-14) the "nothing to do" note's time (game.css `.gs-nothing-note`, 2.7s). */
+/** The "nothing to do" note's time (game.css `.gs-nothing-note`, 2.7s). */
 export const NOTHING_NOTE_MS = 2700; // not paced: a limit
 
 /** The action pop-up's width (game.css `.gs-popup`). */

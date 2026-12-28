@@ -154,7 +154,7 @@
   gap: var(--space-1);
 }
 .gs-sticker-ticket {
-  /* On the icon sizes (UI-008), 14 -> 16. */
+  /* On the icon sizes, 14 -> 16. */
   width: 16px;
   height: 16px;
   vertical-align: -2px;
@@ -183,8 +183,8 @@
   padding: 0;
   list-style: none;
 }
-/* Q2's finished-name buttons (not .gs-sticker-name: that is a name sticker in
-   Q1's sheets, and this rule's full width put each on its own line). */
+/* The finished-name buttons (not .gs-sticker-name: that is a name sticker in
+   the sheets, and this rule's full width put each on its own line). */
 .gs-sticker-newname {
   width: 100%;
   font-family: var(--pa-card);

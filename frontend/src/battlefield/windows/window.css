@@ -125,7 +125,7 @@
   border-color: var(--c-gold);
   box-shadow: var(--shadow-asking-ring);
 }
-/* Step 4's thin dashed gold line (Standard 2's arrow line, dashed), from the
+/* The thin dashed gold line, from the
    window to its card. */
 .gs-far-line {
   position: absolute;
@@ -466,7 +466,7 @@
 .gs-win-tile:disabled .gs-win-bigcard {
   opacity: var(--o-55);
 }
-/* (F-WIN-05) a card you are looking at that is only shown, not
+/* A card you are looking at that is only shown, not
    chosen from: full strength, never the faded disabled tile. */
 .gs-win-tile-shown:disabled {
   cursor: default;
@@ -474,7 +474,7 @@
 .gs-win-tile-shown:disabled .gs-win-bigcard {
   opacity: 1;
 }
-/* (canvas Q1) the card you may take from another player's hand
+/* The card you may take from another player's hand
    breathes gold among the dimmed ones, as a choosable card on the table does
    (gs-breathe's colours and clock); nothing happens until it is clicked. */
 .gs-win-tile-lit .gs-win-bigcard {

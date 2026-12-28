@@ -7,7 +7,6 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { COLOUR, rgbOf, tint } from "./colours";
-import { THEIRS_BEAM } from "../casting/Arrows";
 import { SIGN_COLOUR } from "../casting/PaySign";
 import { SIZE_COLOUR } from "../motion/sizeTicks";
 import { CLOSE_PATH } from "../windows/CloseMark";
@@ -121,9 +120,7 @@ describe("one colour, one meaning", () => {
     expect(BOARD).not.toMatch(/--rim: var\(--c-gold/);
   });
 
-  it("the other player's beam, strike and target pointer are red; nothing is periwinkle", () => {
-    expect(THEIRS_BEAM.body).toBe(COLOUR.theirs);
-    expect(THEIRS_BEAM.flow).toBe(COLOUR.theirsCore);
+  it("the other player's target pointer is red; nothing is periwinkle", () => {
     expect(rule(BOARD, ".bf-tpointer-theirs")).toContain("--pointer: var(--c-theirs);");
     expect(Object.values(COLOUR)).not.toContain("#8f9cff");
   });

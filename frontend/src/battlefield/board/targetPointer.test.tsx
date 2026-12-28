@@ -130,7 +130,6 @@ describe("no beam from a stack card", () => {
       kind: "spell",
       source: null,
       targets: [],
-      extra: ["overloaded"],
       hits: ["card:201", "card:202", "card:203"],
     };
     const c = render(board([rift])).container;
@@ -147,7 +146,6 @@ describe("no beam from a stack card", () => {
       kind: "spell",
       source: null,
       targets: [],
-      extra: ["evoked"],
     };
     const c = render(board([mull])).container;
     expect(c.querySelectorAll("[data-line]")).toHaveLength(0);

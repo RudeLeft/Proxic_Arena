@@ -4,7 +4,7 @@
 // action pop-up, cancel a target or payment, unselect attackers; SPACE_ORDER:
 // "resolve now", then Peek, and typing in the chat before either). One
 // document-level listener decides; the pieces register what they own instead
-// of each listening for the key (the inventory's F-LAY-12: one press closed
+// of each listening for the key (one press closed
 // the status list AND cancelled the spell).
 import { useEffect, useRef } from "react";
 

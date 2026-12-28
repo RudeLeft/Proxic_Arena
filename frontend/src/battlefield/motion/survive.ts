@@ -1,15 +1,15 @@
-// (canvas survive-1112) cards that survive,
+// Cards that survive,
 // and damage that never landed. Pure, like fights.ts: from where a card or a
 // player's shield stands and when the blow lands, the marks to play -- each
 // one animation on the board's clock (a click hurries it). The Board
 // only applies them. Nothing here decides that a card survived or that
 // damage was prevented: the game says so (`survived`, a hit's `prevented`).
 //
-//   Q3 B   regenerated: the shield mark breaks -- it bursts in green with
+//   Regenerated: the shield mark breaks -- it bursts in green with
 //          green sparks -- instead of the card.
-//   Q4b F1 indestructible: a gold hex-grid dome flickers up round the card at
+//   Indestructible: a gold hex-grid dome flickers up round the card at
 //          the blow, sparks bounce off top and bottom, and it fades.
-//   Q5 A   prevented: a pale see-through round shield in front of what was
+//   Prevented: a pale see-through round shield in front of what was
 //          hit soaks the blow up (it ripples), and a grey "0" rises.
 //          Protection from a colour stopping a spell uses the same shield.
 //
@@ -60,7 +60,7 @@ export const ZERO_MS = T[1400]; // not paced: a wait
 
 const centre = (b: Box): Point => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
 
-// (combat Q6 v3, missed Q3 A) one shared
+// One shared
 // lead: every shield shape is fully up SHIELD_UP_MS before the blow (it
 // takes SHAPE_IN_MS to come up), and every save shows a grey number rising
 // (greyNumber: 0 when nothing got through, or the damage it lived through).
@@ -118,7 +118,7 @@ export const REGEN_BURST_AT = paced(T[350]);
 export const REGEN_BURST_MS = paced(T[200]);
 
 /**
- * (combat Q6 v3) a green shield comes up over the card
+ * A green shield comes up over the card
  * (fully up SHIELD_UP_MS before the blow), takes the hit, then bursts with
  * green sparks REGEN_BURST_AT after it.
  */
@@ -295,7 +295,7 @@ export function sparks(
 }
 
 /**
- * Q4b F1 -- the hex dome round a card whose blow lands at `delay`: it
+ * The hex dome round a card whose blow lands at `delay`: it
  * flickers up just before, swells a little with the blow, and fades; sparks
  * bounce off its top and bottom.
  */

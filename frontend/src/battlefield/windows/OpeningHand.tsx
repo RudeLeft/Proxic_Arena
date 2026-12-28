@@ -268,7 +268,7 @@ export function OpeningHand({
 
   if (waiting || closing) buttons = [];
   return (
-    // (F-LAY-12) Tab stays inside the open window.
+    // Tab stays inside the open window.
     // Space or Peek fades this window too.
     <WindowShell
       frame="opening"

@@ -1,4 +1,4 @@
-// The owner's choice (F-WIN-22 and F-WIN-23): an option
+// The owner's choice: an option
 // the game sent with no words of its own.
 //
 // NO_LABEL is the last resort (written once in windowParts.tsx),

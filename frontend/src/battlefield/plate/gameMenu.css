@@ -1,6 +1,6 @@
 /* The buttons at the bottom left, and the gear menu. */
 
-/* Owner 2026-10-21: the game's controls at the bottom left, where no card
+/* The game's controls at the bottom left, where no card
  * is drawn -- a gear (Stops, Concede, Abandon match) and chat beside it.
  * The menu and its panels open upwards from the icons. */
 .gs-dock-anchor {
@@ -149,22 +149,6 @@
 /* This player is already a chosen target. */
 .gs-life.gs-chosen-target {
   position: relative;
-}
-.gs-life-target {
-  /* Owner 2026-11-21: the tag shows in capitals as before. */
-  text-transform: uppercase;
-  position: absolute;
-  left: 50%;
-  bottom: -6px;
-  transform: translateX(-50%);
-  padding: 0 var(--space-4);
-  border: var(--border-1) solid var(--c-gold-86);
-  border-radius: var(--radius-4);
-  background: var(--c-gold-edge);
-  color: var(--c-gold-6);
-  font: var(--weight-600) var(--pa-size-xs) / var(--lh-1-2) var(--pa-text);
-  letter-spacing: var(--pa-track-label);
-  pointer-events: none;
 }
 
 /* Mana symbols close up: beside the name, and inside the card's text. */

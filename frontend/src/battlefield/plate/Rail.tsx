@@ -231,7 +231,7 @@ export function Rail({
       </span>
     </div>
   ) : combat ? (
-    // Owner 2026-10-22: combat on the act button, as MTG Arena has it --
+    // Combat on the act button, as MTG Arena has it --
     // no bar over the table. It says what pressing it does, and counts.
     <div className="gs-combat" data-kind={combat.kind}>
       {combat.notice && <MessageNote className="gs-refusal-note" text={combat.notice} />}
@@ -245,7 +245,7 @@ export function Rail({
         </ul>
       )}
       {combat.marked > 0 ? (
-        // W-14 (owner: the button locked) -- selected but not pointed:
+        // The button is locked (the owner's choice): selected but not pointed:
         // nothing moves on until they are pointed or unselected.
         <button
           type="button"
@@ -281,7 +281,7 @@ export function Rail({
     // (way a) pick, then confirm.
     <DiscardAct discard={discard} busy={busy} onDiscard={onDiscard} />
   ) : cancel ? (
-    // Owner 2026-10-22: a misclick must be undoable where every other
+    // A misclick must be undoable where every other
     // answer is -- the act button. Esc does the same. The card
     // and the whole sentence are its note.
     <button

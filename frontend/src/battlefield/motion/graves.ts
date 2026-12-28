@@ -1,12 +1,11 @@
-// (on the canvas "grave-1112") discards,
+// Discards,
 // mills, countered spells, and cards leaving a graveyard or exile.
 //
 // Pure, like motion.ts and piles.ts: the approved canvas's numbers and the
 // frames they make. The Board decides what moved (from the game's moves and
 // the boards it drew); these say how it looks.
 //
-//   Discarded, A · Lift and drop: the card lifts out of the hand (A-14's
-//   lift) and drops, face up and whole, into its owner's graveyard tile;
+//   Discarded, A · Lift and drop: the card lifts out of the hand and drops, face up and whole, into its owner's graveyard tile;
 //   the other player's leaves the middle of his fan as a back and turns
 //   face up on the way. Several, one after another.
 //   Milled, C · Stream: cards slide off the library tile one after another,
@@ -139,7 +138,7 @@ function turning(q: number, half: Side2): { sx: number; seen: boolean } {
 
 // --- A · Lift and drop (discarded) ----------------------------------------------
 
-/** The lift (A-14's: 12 of the canvas card's 134 pixels, growing to 1.05), then the drop. */
+/** The lift (12 of the canvas card's 134 pixels, growing to 1.05), then the drop. */
 export const DISCARD_LIFT_MS = paced(T[180]);
 export const DISCARD_DROP_MS = paced(T[520]);
 export const DISCARD_MS = DISCARD_LIFT_MS + DISCARD_DROP_MS;
@@ -232,7 +231,7 @@ export const MILL_SHOWN = 10;
 export const MILL_SCALE = 0.78;
 const MILL_TURN = [0.25, 0.75] as const;
 
-/** A-00's Glide in the canvas's form: eased, bowing up by 14% of the way, lifting up to 8%. */
+/** The Glide in the canvas's form: eased, bowing up by 14% of the way, lifting up to 8%. */
 export function glideAt(a: Pose, b: Pose, p: number, cardH: number): Pose {
   const e = ease(p);
   const dx = b.x - a.x;

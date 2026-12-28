@@ -12,8 +12,7 @@
   visibility: hidden;
 }
 
-/* Item 7 -- yours: a slow glint running down the beam; theirs: soft motes
-   drifting along it. Only opacity animates in CSS; the travel is the SVG's. */
+/* A slow glint running down the beam. Only opacity animates in CSS; the travel is the SVG's. */
 .bf-beam-glint-dot {
   opacity: 0;
   animation: bf-beam-glint var(--t-2200) ease-in-out infinite;
@@ -25,19 +24,6 @@
   }
   50% {
     opacity: 1;
-  }
-}
-.bf-beam-mote {
-  opacity: 0;
-  animation: bf-beam-mote var(--t-3600) linear infinite;
-}
-@keyframes bf-beam-mote {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  50% {
-    opacity: var(--o-85);
   }
 }
 /* Pointing at a stack card: its source and its targets glow gold. Nothing dims.
@@ -81,7 +67,7 @@
   stroke-width: 16;
   opacity: var(--o-70);
 }
-/* Item 1 (round 2 Q1 B) -- the X medallion: on the stack card's top-right
+/* The X medallion: on the stack card's top-right
    corner at 0.8 the casting card's size (the canvas: 84 px on a 410 px
    card, 0.8 on the stack). */
 .bf-xmed {
@@ -133,7 +119,7 @@
     scale: 0;
   }
 }
-/* Item 5 (missed Q2 A) -- the card a spell aims at in a pile, peeking out
+/* The card a spell aims at in a pile, peeking out
    of its tile, face up, with the still corners; it rises out of the tile. */
 .bf-peek {
   position: absolute;
@@ -161,10 +147,8 @@
   overflow: hidden;
   box-shadow: var(--shadow-peek-card);
 }
-/* Item 6 (round 2 Q5 A) and item 8: see game.css (the plate's tabs). */
 @media (prefers-reduced-motion: reduce) {
-  .bf-beam-glint,
-  .bf-beam-motes {
+  .bf-beam-glint {
     display: none;
   }
   .bf-card.bf-lifted,

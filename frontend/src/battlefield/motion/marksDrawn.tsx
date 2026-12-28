@@ -342,7 +342,7 @@ export function ReturnMarkView({ mark, done }: { mark: ReturnMark; done: () => v
 /**
  * Shatter's red flash and cracks, drawn on the card; its
  * shake, darkening and tilt are the ghost's own animation (fateFrames).
- * A-05's light is the ghost's filter; its rising motes are Motes.
+ * A creature's light as it comes alive is the ghost's filter; its rising motes are Motes.
  */
 export function FateMarks({ fate }: { fate: Fate }) {
   if (fate !== "defeated") return null;

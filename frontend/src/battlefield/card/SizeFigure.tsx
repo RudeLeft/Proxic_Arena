@@ -1,8 +1,7 @@
-// (canvas pt-1112) a permanent's number in its
+// A permanent's number in its
 // bottom bar: power / the toughness it has left, or a planeswalker's loyalty.
 //
-// At rest (the owner's choice: replacing 0078's green and red against
-// printed): only the size it has now, in the bar's own colour; damage on a
+// At rest (the owner's choice): only the size it has now, in the bar's own colour; damage on a
 // creature that lives shows as the toughness taken down, in orange ("7/5" on
 // a 7/7 with 2 damage), until cleanup resets it. Printed numbers and the
 // breakdown are the close-up's. Pointing at it says the size and the damage;
@@ -65,7 +64,7 @@ export function floatFrames(h: number): Keyframe[] {
   return frames;
 }
 
-/** The small shake (0077's impact): dying away over SHAKE_MS. */
+/** The small shake: dying away over SHAKE_MS. */
 export function shakeFrames(h: number): Keyframe[] {
   const frames: Keyframe[] = [];
   for (let i = 0; i <= 12; i++) {

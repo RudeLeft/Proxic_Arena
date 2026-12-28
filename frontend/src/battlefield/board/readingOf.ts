@@ -10,7 +10,7 @@ import { handReadBox } from "../motion/motion";
 import { handKeep } from "./companion";
 import { figure, lookOf, shortType } from "../card/CardFace";
 
-/** How much higher 0061's discard pick lifts a hand card (game.css `.bf-picked`). */
+/** How much higher a card picked to discard stands in the hand (game.css `.bf-picked`). */
 const PICK_LIFT = 0.08;
 
 /** The hand card being read, and where its reading card goes. */

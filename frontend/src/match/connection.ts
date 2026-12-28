@@ -28,7 +28,7 @@ export const MATCH_RESYNC_WAIT_MS = 3_000;
 export const LATE_MS = 1_500;
 
 /**
- * (owner answer 4) nothing heard on an open connection
+ * Nothing heard on an open connection
  * for this long: the page says it is reconnecting (after the notice's own
  * 1.5 s settle: about 6.5 s). The server's beat (MATCH_BEAT, every 2 s of
  * quiet) keeps a healthy quiet line from ever reaching it.
@@ -150,8 +150,7 @@ export function connectMatch(
   });
 
   const open = () => {
-    // A fresh page asks for nothing (a refresh starts fresh: owner
-    // answer 5); a page coming back says which board it holds.
+    // A fresh page asks for nothing (a refresh starts fresh); a page coming back says which board it holds.
     const early = opened === 0 ? (options.first?.(url, () => factory(url)) ?? null) : null;
     const current = early ?? factory(opened > 0 ? resumeUrl(url, held) : url);
     const resuming = opened > 0 && held !== null;
@@ -298,7 +297,7 @@ export function connectMatch(
       });
       // A resumed page sent today's whole board: it is drawn at once (no replay).
       if (how.jump) sayCaughtUp();
-      // A fresh page (a refresh starts fresh, answer 5) is live as
+      // A fresh page (a refresh starts fresh) is live as
       // soon as it has its board: said at once, so the game goes on 2 s later
       // rather than at the server's 8 s cap.
       if (!resuming && isBoard) sayCaughtUp();

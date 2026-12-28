@@ -140,7 +140,7 @@ export function stackViews({
     // shows its line and fades the rest.
     const whose =
       s.seat === undefined ? "" : s.seat === viewerSeat ? " bf-stack-mine" : " bf-stack-theirs";
-    // (combat Q3 C) pointing at one no longer fades
+    // Pointing at one no longer fades
     // the others: nothing dims; its source and targets lift instead.
     // The whole card, readable, when it has a picture this
     // viewer may see; a trigger or ability with its own words on it.
@@ -189,9 +189,9 @@ export function stackViews({
           ...(waiting ? {} : { ["--stack-band" as string]: places.band[i]!.toFixed(4) }),
           ...(rolled.mine ? { ["--move-ms" as string]: "var(--t-200)" } : {}),
           // Hidden under its own flight,
-          // it takes no clicks until it lands (F-LAY-11).
+          // it takes no clicks until it lands.
           ...(hiddenStack === s.id ? { opacity: 0, pointerEvents: "none" as const } : {}),
-          // (Gate 7a E0 0.1) its flight has landed on it:
+          // Its flight has landed on it:
           // shown whole at once, under the flight still there (no
           // 160 ms fade-in from nothing after the flight has gone).
           ...(justLanded === s.id ? { transitionProperty: "transform" } : {}),
@@ -291,7 +291,7 @@ export function stackViews({
           )}
         </button>
         {a.breathing && !a.pay && !a.still && <Breath />}
-        {/* (round 2 Q1 B) the X its caster paid, a gold
+        {/* The X its caster paid, a gold
                   medallion on the card's top-right corner while it is on the stack. */}
         {s.x !== undefined && <XMedallion x={s.x} right={xmedRight(g, box)} />}
         {/* Split second: a gold ring closes round

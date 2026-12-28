@@ -118,7 +118,7 @@
   --ease-steps-1-end: steps(1, end);
   --ease-thisturn-list: cubic-bezier(0.3, 0.7, 0.2, 1);
 
-  /* The window family's shadow (Standard 2 item 1): the drop and
+  /* The window family's shadow: the drop and
      the thin gold inner line of today's question window. */
   --gs-window-shadow:
     0 16px 44px rgb(var(--c-black-rgb) / 70%), inset 0 0 0 1px rgb(var(--c-gold-line-rgb) / 20%);

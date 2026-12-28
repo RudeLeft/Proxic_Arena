@@ -1,12 +1,12 @@
 // The owner's choice: Unfinity's sticker
 // questions, each in the standard window beside the card asking:
 //
-//   - Q1 A, which sticker: the player's three sheets laid out as on paper.
+//   - Which sticker: the player's three sheets laid out as on paper.
 //     A sticker the game offers glows and is one click; a used one says
 //     "used"; any other is dimmed, and pointing at it says the game's reason
 //     ("Needs 5 tickets. You have 3."). "Don't put a sticker" only when the
 //     card says "may" (the question is not mandatory);
-//   - Q2 A, where a name sticker's word goes: each finished name a button.
+//   - Where a name sticker's word goes: each finished name a button.
 //
 // The same sheets to look at, with nothing to choose, from the
 // Stickers row on a plate (PlateRows.tsx PlateSheets). Every fact is

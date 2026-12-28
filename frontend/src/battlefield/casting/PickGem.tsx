@@ -3,7 +3,7 @@
 // of golden light (game.css `.bf-gem`; still under reduced motion). The same
 // gem on a card on the battlefield, in the hand, on the stack, on a life total
 // and on a window's tile; the window says "1 of 2". A pick is never drawn like
-// a state (Standard 6 item 1): it is a gem, never a word tag.
+// a state: it is a gem, never a word tag.
 //
 // Chosen with no number (a target, a window's "Chosen"): the same gem with a
 // tick.

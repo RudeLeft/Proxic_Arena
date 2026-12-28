@@ -36,7 +36,7 @@ export interface DecisionOption {
    */
   fight?: DamageFight | null;
   /**
-   * (proposal 3d rule 2) a yes/no
+   * A yes/no
    * question's yes or no, from the worker; absent for any other option. The
    * page never tells them apart by a label's first word.
    */
@@ -131,7 +131,7 @@ export interface Decision {
    */
   refused?: string | null;
   /**
-   * Owner 2026-10-22 — what a question you can back out of is about (the
+   * What a question you can back out of is about (the
    * spell being cast, the ability being paid for), so Cancel says what it
    * undoes. Null when the server says nothing.
    */
@@ -204,7 +204,7 @@ export interface DecisionPicking {
   most?: number;
 }
 
-/** Item 5 -- one attacker's combat damage, to split among its blockers. */
+/** One attacker's combat damage, to split among its blockers. */
 export interface DamageFight {
   damage: number;
   attacker: string | null;
@@ -263,7 +263,7 @@ export interface DecisionArrange {
   /** Fact or Fiction: the two piles to choose from -- the cards you may see, and how many. */
   piles: { cards: string[]; count: number }[] | null;
   /**
-   * Owner 2026-11-01 (item 5) -- combat damage to assign: how much, each
+   * Combat damage to assign: how much, each
    * blocker in the game's order with what it still needs to die, and
    * whether the player can take some (trample, or a creature that divides
    * its damage as it chooses).

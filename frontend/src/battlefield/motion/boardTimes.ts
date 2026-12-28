@@ -32,7 +32,7 @@ export const SHUFFLE_AFTER_MS = paced(T[850]);
 /** A safety net: a chain line still there this long after it began is removed. */
 export const TETHERS_GONE_MS = 30_000; // not paced: a limit
 
-/** How long a line takes to fade out when it goes (battlefield.css bf-line-out). */
+/** How long a line takes to fade out when it goes (casting/lines.css bf-line-out). */
 export const LINE_OUT_MS = paced(T[160]);
 
 /** How long a resolving stack card glows, its spark travelling, before it leaves. */
@@ -68,7 +68,7 @@ export const STACK_IN_MS = paced(T[260]);
  */
 export const LANDED_FADE_MS = paced(T[176]);
 /**
- * (canvas feedback-1119 "Q2") the resting ring: 54 px on the
+ * The resting ring: 54 px on the
  * canvas's 293 x 410 stack card; as fractions of the card. Its
  * centre 40 px in from the right edge and 40 px up from the bottom (the
  * canvas had 36 and 29): its dark edge (3 px on the card, scaled with it,

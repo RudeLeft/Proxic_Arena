@@ -342,7 +342,7 @@ export function playLandings(
     // by one as it leaves. After the spell that did it has resolved
     // (RESOLVE_MS), after a mill off the same library, a beat apart.
     // Yours (or one you are shown) turns face up on the way, as the
-    // other player's hand card does (0073's turn); their hidden card is
+    // other player's hand card does; their hidden card is
     // a back the whole way.
     const drawnFrom = arrivals?.get(item.id);
     if (!was && !fromStack && !offTab && !byId.has(item.id) && drawnFrom?.endsWith(":library")) {

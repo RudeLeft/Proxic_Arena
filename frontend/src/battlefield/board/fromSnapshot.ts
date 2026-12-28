@@ -145,8 +145,6 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
     // overload's reach, each target's share.
     ...(entry.x !== undefined ? { x: entry.x } : {}),
     ...(entry.modes ? { modes: entry.modes } : {}),
-    ...(entry.extra ? { extra: entry.extra } : {}),
-    ...(entry.kicks ? { kicks: entry.kicks } : {}),
     ...(entry.hits ? { hits: entry.hits } : {}),
     ...(entry.shares ? { shares: entry.shares } : {}),
     id: entry.id,

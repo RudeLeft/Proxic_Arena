@@ -7,8 +7,6 @@ import { STACK_READ_SCALE } from "../motion/stackPlaces";
 import type { Box, Geometry } from "../board/layoutTypes";
 import { anchors, boxAt } from "../motion/motion";
 
-// --- the right-hand column ------------------------------------------------------------
-
 /**
  * A cast card's rise reports when it lands (CastingCard's
  * onRisen); in case nothing ever draws it (or the tab is hidden), a free
@@ -43,19 +41,11 @@ export function spellOf(entry: { source?: string | null; kind?: string }, card: 
   return entry.source === card && (entry.kind ?? "spell") === "spell";
 }
 
-/**
- * The card whose spell is still on
- * its way to the stack, so its stack card (and its arrows) wait: a cast
- * card in the air -- yours, or the other player's turning over, held and
- * flying (a reveal flight) -- or lingering for its balls, or cast this very
- * frame (before its flight exists). Null for none. (A cancelled hidden cast
- * goes back to a hand: no stack card has it as its source.)
- */
 /** The longest `afterPaint` waits when no frame comes (a hidden tab). */
 export const AFTER_PAINT_CAP_MS = 100; // not paced: a limit
 
 /**
- * (Gate 7a E0 0.1) runs [then] once the frame being drawn now
+ * Runs [then] once the frame being drawn now
  * has been painted: two animation frames (the first runs before that paint,
  * the second after it), or AFTER_PAINT_CAP_MS when no frame comes.
  */
@@ -75,10 +65,10 @@ export function afterPaint(then: () => void): void {
 const ANNOUNCE_KINDS: ReadonlySet<string> = new Set(["chooseModeForAbility"]);
 
 /**
- * (Gate 7a E0 0.4) the spell in your hand a mode question is
+ * The spell in your hand a mode question is
  * about, before the game has made it a cast (no `casting` entry yet): the
  * card the worker names (`about.card`), a spell, in this hand.
- * Never a guess by name (PROTO-001), never another player's card.
+ * Never a guess by name, never another player's card.
  */
 export function announcedFromHand(
   board: Snapshot | null,
@@ -97,13 +87,21 @@ export function announcedFromHand(
  */
 export const CAST_PLACE = STACK_READ_SCALE;
 
+/**
+ * The card whose spell is still on
+ * its way to the stack, so its stack card (and its arrows) wait: a cast
+ * card in the air -- yours, or the other player's turning over, held and
+ * flying (a reveal flight) -- or lingering for its balls, or cast this very
+ * frame (before its flight exists). Null for none. (A cancelled hidden cast
+ * goes back to a hand: no stack card has it as its source.)
+ */
 export function castOnItsWay(
   flight: { card: { id: string }; hidden: boolean; landed?: boolean } | null,
   lingering: string | null,
   lastCast: string | null,
   casting: string | null,
 ): string | null {
-  // (Gate 7a E0 0.1) landed: its stack card is shown, solid,
+  // Landed: its stack card is shown, solid,
   // under it, for the frame before the flight goes.
   if (flight && !flight.hidden) return flight.landed ? null : flight.card.id;
   // (The other player's too, face down while its balls fly.)

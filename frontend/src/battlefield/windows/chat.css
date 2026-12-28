@@ -60,7 +60,7 @@
   }
 }
 
-/* (canvas chat-1107) the game chat window: two tabs (Chat and
+/* The game chat window: two tabs (Chat and
    Play log) with unread counts, the play log, and the window undocked:
    floating on the table or popped out into its own browser window. */
 .gs-chat-floating,

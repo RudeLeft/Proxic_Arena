@@ -2,7 +2,7 @@
 
 import { COLOUR } from "../look/colours";
 
-/** (Q4b F1) the dome's hex grid (the canvas's), one pattern per dome. */
+/** The dome's hex grid (the canvas's), one pattern per dome. */
 export function HexDome({ id }: { id: string }) {
   const grid = `bf-hex-${id.replace(/[^a-zA-Z0-9_-]/g, "_")}`;
   return (

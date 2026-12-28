@@ -18,7 +18,7 @@
 }
 .gs-inspect-art {
   flex: none;
-  /* Owner 2026-12-11 (1.98.0, Orc Army Token): a flex row stretches its
+  /* A flex row stretches its
      items to the tallest, so a long text column made the picture's box
      taller than a card and object-fit cut its sides off. It keeps its
      own card shape. */

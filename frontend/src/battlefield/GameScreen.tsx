@@ -262,13 +262,13 @@ export function GameScreen({
   // The keyboard ring on a typing box waits for the Tab key.
   useFocusBy();
   // Shown only when it lasts: a refresh or a blip is not news.
-  // (owner answer 4) or an open connection silent for
+  // An open connection may also have been silent for
   // 5 s (connection.ts SILENCE_MS): the notice after the same settle, ~6.5 s.
   const reconnecting = useSettled(
     game.connection === "reconnecting" || game.stalled === true,
     1500,
   );
-  // The page's notices, top right of the table. (Q4 "Remove both") the game's own grey "GAME"
+  // The page's notices, top right of the table. The game's own grey "GAME"
   // notices are
   // gone; what the game tells a player is a report window.
   const pageNotices = usePageNotices();
@@ -307,7 +307,7 @@ export function GameScreen({
     return connectGame({ live, setGame, matchId: match.matchId, watching, leaveRef, socketRef });
   }, [match.matchId, live, watching]);
 
-  // Owner 2026-10-22: a spell the other player cast, that you could not
+  // A spell the other player cast, that you could not
   // answer, resolved before it was ever drawn -- it read as being skipped.
   // A board that shows it on the stack is held THEIR_SPELL_HOLD_MS before the next is
   // drawn, unless a question for you arrives first (then you see it on
@@ -443,7 +443,7 @@ export function GameScreen({
     const timer = window.setTimeout(() => setRetargetHeld(null), RETARGET_HOLD_MS);
     return () => window.clearTimeout(timer);
   }, [retargetHeld]);
-  // (owner, round 2 Q6 B) Karn restarted the game. Game
+  // Karn restarted the game. Game
   // 1's last board is kept drawn (its restarting ability resolved) while the
   // other player's report window is open -- at most RESTART_HOLD_MS -- and
   // only then does the sweep play: to the empty table between the games (the
@@ -558,7 +558,7 @@ export function GameScreen({
     // A spectator's table turned round is not a move: nothing
     // flies from where it was drawn on the other side (the turn is a fade).
     const turned = frames.current.current !== null && frames.current.current.seat !== board.seat;
-    // (Decided 5) the pair the newest report came with;
+    // The pair the newest report came with;
     // any other board drops it (the table is no longer what it showed).
     replayPair.current = restarting || turned ? null : replayPairOf(frames.current.current, board);
     // Game 2's board after the sweep's empty table is
@@ -807,7 +807,7 @@ export function GameScreen({
   // clicked is marked at once.
   const answeredPick = decision !== null && game.awaiting === decision.decisionId;
   const payPicks = decision && !answeredPick ? askedMarks : heldPicks;
-  // Owner 2026-10-21: what each hand card's cast costs right now.
+  // What each hand card's cast costs right now.
   // From every snapshot of your hand (`costNow`), not only
   // the options of a "what will you play" question -- so the cost stays
   // reduced while you pay, target, wait, and on the other player's turn.
@@ -817,7 +817,7 @@ export function GameScreen({
     return costs;
   }, [board]);
   // And the card being cast keeps the cost it had in
-  // the hand until the game says what is being paid (items 6-7).
+  // the hand until the game says what is being paid.
   const lastHandCosts = useRef(new Map<string, string>());
   for (const card of board?.hand ?? []) {
     // Back at its printed cost: nothing to remember.
@@ -846,7 +846,7 @@ export function GameScreen({
   const [nothing, setNothing] = useState<{ objectId: string; n: number; text: string } | null>(
     null,
   );
-  // (F-LAY-14) gone in its time, whether or not its fade ran.
+  // Gone in its time, whether or not its fade ran.
   useGoneAfter(nothing, NOTHING_NOTE_MS, setNothing);
   // The owner's choice: a wrong click while the game asks for a choice:
   // the card shakes, then the game's reason sits at it for about 3 s. `n`
@@ -1085,8 +1085,6 @@ export function GameScreen({
   // Kept across the other questions casting asks between them (a cost);
   // the next priority question ends it.
   const [modeQueue, setModeQueue] = useState<string[] | null>(null);
-  // The cards still to put back, or to begin in play
-  // (then no more), clicked at once and asked one at a time.
   // The opening window held after its question was
   // answered: waiting for the next one (a mulligan, a put-back), or closing
   // after Keep (KEEP_MS). Gone with the next question of another kind, or
@@ -1203,7 +1201,7 @@ export function GameScreen({
     from?: Offset | null;
     spot?: Box | null;
     /**
-     * (Gate 7a E0 0.1) it has landed: its stack card is drawn,
+     * It has landed: its stack card is drawn,
      * solid, under it (no longer `hiddenStack`), and the flight goes only
      * once that has been painted (`afterPaint`).
      */
@@ -1568,12 +1566,12 @@ export function GameScreen({
     const later = window.setTimeout(() => setRollsNow(Date.now()), left);
     return () => window.clearTimeout(later);
   }, [board]);
-  // Owner 2026-11-01 (item 2) -- the spell being flown already resolved
+  // The spell being flown already resolved
   // onto the battlefield (nothing answered it): the flight lands on its
   // place there, and the board shows the card only once it has.
   const castFrom = useRef<{ id: string; box: Box } | null>(null);
   const handCountOf = (seat: number) => board?.players.find((p) => p.seat === seat)?.handCount ?? 0;
-  // (Gate 7a E0 0.1) the flight landed: first its stack card is
+  // The flight landed: first its stack card is
   // drawn under it, then, a painted frame later, the flight goes. Before,
   // both happened in one render and the stack card faded in from nothing.
   const landFlight = useCallback((key: number) => {
@@ -2202,10 +2200,10 @@ export function GameScreen({
   // keyed to the question and the stack's top).
   const [paused, setPaused] = useState(false);
   const windowPaused = windowId !== null && paused;
-  // (Gate 7a E0 0.2) the board says whether the stack's front
+  // The board says whether the stack's front
   // card is still on its way (rising, sliding in, or just under its flight).
   const [frontArriving, setFrontArriving] = useState(false);
-  // Owner 2026-11-04: only the tab in front counts down. A hidden tab (a
+  // Only the tab in front counts down. A hidden tab (a
   // second one, forgotten) never resolves anything for the player; back
   // in front, its countdown starts again from 5.
   const [hidden, setHidden] = useState(() => document.hidden);

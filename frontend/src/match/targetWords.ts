@@ -212,7 +212,7 @@ export function targetWords(
     said,
     hint,
     choose: hint,
-    // The owner's choice (canvas option c): "Don't deal damage" -- the decline names the act, not its amount.
+    // The owner's choice: "Don't deal damage" -- the decline names the act, not its amount.
     decline:
       optional && title ? `Don't ${lowerFirst(title.replace(/\b\d+ (?=damage\b)/, ""))}` : null,
     noun: one,

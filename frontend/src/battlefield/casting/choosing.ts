@@ -20,7 +20,7 @@
 //
 // Pure: what is chosen, how many are needed, and what ends the question are
 // the game's (the question's `arrange.targets`, `picking`, options); the page
-// only draws them (UI-001).
+// only draws them.
 
 import { overlaps, type Rect } from "../windows/chatPlace";
 import type { Snapshot } from "../../match/board";
@@ -343,7 +343,7 @@ export function keyButton(root: ParentNode, key: "Enter" | "Escape"): HTMLButton
 }
 
 /**
- * (the 0176 note fix) where a wrong click's note goes: never
+ * Where a wrong click's note goes: never
  * over the card it is about, never over a gem (the card's own or a
  * neighbour's). Tried in turn: above the card, below it, to its right, to
  * its left (each kept inside [bounds]); then above every gem it would

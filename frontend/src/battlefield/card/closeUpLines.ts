@@ -174,7 +174,6 @@ export function givenAbilities(
   });
 }
 
-/** Its counters, one line each, with the rewritten source sentence. */
 /** A changed word as the card says it: colour words in lower case, land types as they are. */
 const said = (word: string) => (colourLetter(word) ? word.toLowerCase() : word);
 

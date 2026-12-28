@@ -1,4 +1,4 @@
-// (variant b -- owner 2026-11-13, canvas deep2-gameflow-1113) an umbra saves its creature. As the effect that would destroy the
+// An umbra saves its creature. As the effect that would destroy the
 // creature resolves, the umbra's side tab swings out and unfolds into a gold
 // heater shield with the umbra's picture inside, covering the creature; the
 // blow (a wipe's flash, the spell's beam) cracks it and it shatters, and a
@@ -33,9 +33,9 @@ export const TAB_GO_MS = paced(T[300]);
 export const UNFOLD_MS = paced(T[550]);
 export const SLIDE_MS = paced(T[300]);
 /**
- * (combat Q6 v3) it starts unfolding this long before the
+ * It starts unfolding this long before the
  * blow: its unfold, then whole 150 ms before the blow, the lead every shield
- * shape shares (survive.ts SHIELD_UP_MS). Was 650 (0089: whole 100 ms before).
+ * shape shares (survive.ts SHIELD_UP_MS).
  */
 export const SHIELD_LEAD_MS = UNFOLD_MS + paced(T[150]);
 /** The blow: it brightens (0.3 s); it cracks 80 ms in; it goes from 250 ms over 200. */

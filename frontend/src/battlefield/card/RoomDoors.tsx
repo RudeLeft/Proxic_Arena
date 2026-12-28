@@ -1,10 +1,10 @@
-// (canvas gaps-polish-1113, 15 A) a Room on
+// A Room on
 // the table is drawn as its two doors, one above the other, each with its
 // own name bar (the canvas's). A locked door's half is a closed wooden door
-// wearing 0076's gold-rimmed square, a keyhole ("something the card is").
+// wearing the gold-rimmed square, a keyhole ("something the card is").
 // On unlocking, the square shrinks away, that half's door swings open on its
 // hinge and light spills out; the other half does not move, and the card
-// does not turn over (A-09's flip is not used: Board skips it for a Room).
+// does not turn over (Board skips it for a Room).
 // The movements are CSS animations on the board, so a click hurries them;
 // with reduce motion the door is simply gone.
 
@@ -102,7 +102,6 @@ export function RoomFace({
   locked: readonly Half[];
   art: string | null;
   crop: string | null;
-  look?: string;
 }) {
   const key = [...locked].sort().join(",");
   const [seen, setSeen] = useState(key);

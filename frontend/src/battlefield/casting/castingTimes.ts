@@ -17,12 +17,7 @@ export interface TheirGlide {
 
 /** Rises out of the hand, and flies away, in this long. */
 export const FLY_MS = paced(T[560]);
-/**
- * Owner 2026-11-01 (item 2) -- how long the cast card waits before it sets
- * off: long enough to hear that nobody answered and the permanent is
- * already on the battlefield (a few hundredths of a second in practice),
- * too short to notice.
- */
+/** How long a hidden card waits before it sets off: long enough to hear where it went. */
 export const DECIDE_MS = T[150]; // not paced: a wait
 /** The short glide after landing when its place moved during the flight. */
 export const SETTLE_MS = paced(T[140]);
@@ -30,9 +25,8 @@ export const SETTLE_MS = paced(T[140]);
 export const FLIP_MS = paced(T[420]);
 export const HOLD_MS = T[650]; // not paced: a wait
 /**
- * (Gate 7a E0 0.1) how solid the flight is as it lands on its
- * stack card: whole, so the card drawn under it in that frame takes over
- * with no dip (it was 0.35, then nothing, then a fade-in from 0).
+ * How solid the flight is as it lands on its stack card: whole, so the card drawn
+ * under it in that frame takes over with no dip.
  */
 export const FLIGHT_END_OPACITY = 1;
 /**

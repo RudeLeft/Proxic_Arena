@@ -67,10 +67,6 @@ export function withLeavers(
 }
 
 /**
- * The board for this snapshot. [previous] is the snapshot drawn before
- * it, or null on the first one (nothing animates in from anywhere).
- */
-/**
  * The owner's choice: the stack as it is drawn: the same trigger
  * many times over (nine Skirk Drill Sergeants' "may pay {2}{R}") is one card,
  * "×9" -- the object that resolves next leads, and the order stays Forge's.

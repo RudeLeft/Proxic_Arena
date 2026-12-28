@@ -3,7 +3,6 @@
 import { symbolUrl } from "../card/ManaCost";
 import { litShadow, type PayPip } from "./manaBalls";
 
-/** The board fills its container and lays itself out for that size. */
 /**
  * Every symbol of the cost being paid for an ability or trigger,
  * each lit as it is paid, in that mana's colour.

@@ -69,7 +69,7 @@ export const LAYER = Object.freeze({
 
 export type LayerName = keyof typeof LAYER;
 
-/** The list's order, bottom to top (the order of the standard's item 2). */
+/** The list's order, bottom to top. */
 export const LAYER_ORDER: readonly LayerName[] = Object.freeze(Object.keys(LAYER) as LayerName[]);
 
 /**

@@ -10,7 +10,6 @@
 .gs-away-win {
   right: 18px;
   top: calc(40px * var(--rail-scale, 1));
-  width: 420px;
 }
 .gs-away-win .gs-away-pointer {
   top: calc(60px * var(--rail-scale, 1));

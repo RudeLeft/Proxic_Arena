@@ -27,7 +27,7 @@ export function emberColour(manaCost: string | null): string {
  *
  * Generic mana is one grey pip per point ({2} is two),
  * lit from the left as Forge's "still owing" counts it down -- it was one
- * number that turned from 2 into 1. Item 7: `cost` is the cost actually
+ * number that turned from 2 into 1. `cost` is the cost actually
  * being paid (the first payment question's "still owing": mutate's
  * {2}{B/G}{B/G}, ninjutsu, evoke, an X announced), not the printed one; a
  * symbol of each kind lights from the left too. `owing` is null when

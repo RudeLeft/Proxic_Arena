@@ -1,8 +1,8 @@
 // The owner's choice: the state sigils
 // the game now sends (the worker's `states`, States.java), each a sigil in the
 // card's left column with its pointing note. Read only from what the game
-// sent (ARCH-002, UI-005): never the card's name or its rules text, and a
-// source or duration only when the game named it (Standard 6 item 11).
+// sent: never the card's name or its rules text, and a
+// source or duration only when the game named it.
 //
 //   - can't attack / can't block (both: one "can't attack or block"), must
 //     attack, must be blocked (lure), goaded (by whom), detained, doesn't

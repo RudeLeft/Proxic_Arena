@@ -594,7 +594,7 @@ export interface StackEntry {
    * The top of the stack resting before it resolves, nobody
    * having been asked about it: the game waits `ms` from this board
    * (`arriveMs` of it allowed for the card to reach the stack on the
-   * slowest screen). Presentation only (PROTO-007): absent, there is no ring.
+   * slowest screen). Presentation only: absent, there is no ring.
    */
   rest?: StackRest | undefined;
   /** A spell that can't be countered (Abrupt Decay). */
@@ -789,7 +789,7 @@ export interface Snapshot {
   graveyard: SnapshotCard[];
   /**
    * Every player's exile, as this viewer may know it (public; a
-   * face-down exiled card stays "Face-down"). Owner 2026-10-21: counted
+   * face-down exiled card stays "Face-down"). Counted
    * beside each graveyard, and opened the same way.
    */
   exile: SnapshotCard[];

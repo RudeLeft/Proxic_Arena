@@ -1,5 +1,4 @@
-// (look "C · Corner sign" on the
-// canvas pay-effects-1111) no words on a picked card: a small round sign
+// No words on a picked card: a small round sign
 // on its top-right corner, half over the felt, in the cost's colour, and a
 // thin outline in the same colour. The icons are the canvas's, exactly:
 // tap (a turning arrow), untap (the same, the other way), sacrifice (a

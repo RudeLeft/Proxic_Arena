@@ -5,7 +5,7 @@ import { ZZ_GAP_MS } from "./breathMotion";
 import type { BoardCard } from "../board/boardTypes";
 
 /**
- * Owner 2026-11-01 (item 3) -- a creature that flies, untapped and face up:
+ * A creature that flies, untapped and face up:
  * it hovers over the table. A tapped one rests (the board's 5-degree tilt).
  */
 export function flies(card: BoardCard): boolean {
@@ -16,12 +16,12 @@ export function flies(card: BoardCard): boolean {
   );
 }
 
-/** Came in this turn and cannot attack yet: not with haste. */
 /** Haste matters this turn (the worker's `hasty`): its sigil stands where the zZz would. */
 export function hasty(card: BoardCard): boolean {
   return card.hasty === true && !card.faceDown && !sick(card);
 }
 
+/** Came in this turn and cannot attack yet: not with haste. */
 export function sick(card: BoardCard): boolean {
   return (
     card.sick === true &&

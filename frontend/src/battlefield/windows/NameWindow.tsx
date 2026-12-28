@@ -8,7 +8,7 @@ import { sourceOf } from "./questionWords";
 import type { Common } from "./questionParts";
 
 /**
- * W-12 (the owner's choice: option A) -- naming a card, beside
+ * The owner's choice: naming a card, beside
  * the card asking: its own words, and a search for any card's name, each
  * result with its cost and type. The cards on the table it may name glow
  * there: a click names one (GameScreen). The answer is always one of the
@@ -22,7 +22,7 @@ export function NameWindow(
   },
 ) {
   const { decision, board, busy, onAnswer, onSearch } = props;
-  // (F-WIN-05) with no name layout from the game, the question's
+  // With no name layout from the game, the question's
   // own heading and words (it was the old question bar's search box).
   const layout = decision.arrange?.name ?? {
     title: props.heading,

@@ -10,7 +10,7 @@ import { costHint } from "./questionWords";
 import { type Common, OptionButton, PassButton } from "./questionParts";
 
 /**
- * The owner's choice (F-WIN-05): cards you are looking at
+ * The owner's choice: cards you are looking at
  * that no tray is made for (they were the old question bar's): the standard
  * tray, each card as a card -- a card the question is about clicked to
  * choose it, one already chosen with its gem, one only shown at full

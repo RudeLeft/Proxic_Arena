@@ -83,7 +83,7 @@ export interface CardMark {
 }
 
 /**
- * (Standard 6 item 10; rule 122.1b) the keyword counters, by
+ * (Rule 122.1b) the keyword counters, by
  * their keyword (lower case): a counter of one of these kinds is the keyword
  * it gives, so it shows once, on that keyword's sigil.
  */
@@ -203,7 +203,7 @@ const TYPES =
   /^(Protection from )(creature|artifact|enchantment|planeswalker|instant|sorcery|land|battle)$/i;
 
 /**
- * Standard 6 item 10 (Gate 7 P-05) -- an ability's words as a player reads
+ * An ability's words as a player reads
  * them: Forge titles a protection from a card type in the singular
  * ("Protection from creature"); it is "Protection from creatures".
  */
@@ -522,7 +522,7 @@ export function middleSigils(card: {
   return stripSigils(card).filter((m) => m.sigil !== "tapped");
 }
 
-/** Indestructible as a mark, for its icon growing in and shrinking away (the Board's 0085 motion). */
+/** Indestructible as a mark, for its icon growing in and shrinking away. */
 export const HEX_MARK: CardMark = {
   key: "indestructible",
   sigil: "indestructible",

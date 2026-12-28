@@ -1,22 +1,21 @@
 // Creature copies, copied spells, and spells that fizzle
-// (owner 2026-11-12 on the canvas copies-1112).
 //
 // Pure: frames and the held spots, from the boards and what the game says
 // (a card's `copy` and `copyOf`, a stack entry's `copy` and `copyOf`, a
 // move's "fizzled"). Nothing here decides a rule: which card a copy copied,
 // and that a spell did nothing, are the game's.
 //
-//   Q1 A  A ghost lifts off the original: a see-through copy of the copied
+//   Copy  A ghost lifts off the original: a see-through copy of the copied
 //         creature lifts off it and glides onto the copying card, which then
 //         lifts, flips and settles as the copied face; the gold copy
 //         mark grows in. A token copy sparks out of the creature it copies
-//         (0073's spark, moved to the original) and glides to its place.
-//   Q2 A  A copied spell peels off the original stack card: see-through,
+//         (a spark on the original) and glides to its place.
+//   Spell A copied spell peels off the original stack card: see-through,
 //         lifting off it and settling in front, turning solid. Done, it
 //         breaks into gold motes where it is -- never to a graveyard.
-//   Q3 B  Storm: the copies aiming at the same thing are one card "xN",
+//   Storm Storm: the copies aiming at the same thing are one card "xN",
 //         ticking up as they land and down as each resolves.
-//   Q4 A  A spell whose target is gone reaches for its place, finds
+//   Gone  A spell whose target is gone reaches for its place, finds
 //         nothing (a dashed ring that breaks up), goes grey and see-through
 //         as smoke rises, and drifts to its graveyard.
 //   Owner The HELD SPOT: while a spell on the stack still aims at a
@@ -31,7 +30,7 @@ import { curveOf, paced, FLIP_MS, MOVE_MS } from "../motion/motion";
 import { COLOUR, tint } from "../look/colours";
 import { EASE, O, T } from "../look/lookValues";
 
-// --- Q1 A · the ghost of the original -----------------------------------------------
+// --- the ghost of the original -----------------------------------------------
 
 /** The ghost lifts off the original (the canvas's 150 ms, 12 of 134 px up, to 105%). */
 export const COPY_LIFT_MS = paced(T[150]);
@@ -46,7 +45,7 @@ export const COPY_GHOST_OPACITY = 0.6;
 export const COPY_FLIP_AT = COPY_LIFT_MS + COPY_GLIDE_MS;
 /** The copy mark grows in once the flip has settled (the canvas: 0.8 s after the flip began). */
 export const COPY_MARK_AT = COPY_FLIP_AT + paced(T[800]);
-/** The mark's grow (0076's backOut): 380 ms. */
+/** The mark's grow: 380 ms. */
 export const MARK_GROW_MS = paced(T[380]);
 /** The original glows while its ghost lifts and goes (the canvas's 700 ms). */
 export const ORIGINAL_GLOW_MS = paced(T[700]);
@@ -95,7 +94,7 @@ export function copyGhostFrames(
  * The copying card's own look on its way from the stack (Clone, as it was
  * there): it glides to its place (`glide`, MOVE_MS), waits there while the
  * ghost comes, and is gone in the flip -- `hold` ms after it set off, the
- * flip's first half turns it edge-on (its old face, A-09's "out").
+ * flip's first half turns it edge-on (its old face turning away).
  */
 export function holdThenFlip(glide: Keyframe[], hold: number): { frames: Keyframe[]; ms: number } {
   const ms = Math.max(MOVE_MS, hold) + FLIP_MS;
@@ -106,7 +105,7 @@ export function holdThenFlip(glide: Keyframe[], hold: number): { frames: Keyfram
   return { frames, ms };
 }
 
-/** The copy mark growing in (0076's backOut: a little past its size, then settling). */
+/** The copy mark growing in (a little past its size, then settling). */
 export function markFrames(): Keyframe[] {
   const back = (p: number) => {
     const c1 = 1.9;
@@ -119,7 +118,7 @@ export function markFrames(): Keyframe[] {
   }));
 }
 
-/** The original glowing gold while its ghost lifts off (a bump, as A-09's). */
+/** The original glowing gold while its ghost lifts off (a bump). */
 export function glowFrames(): Keyframe[] {
   const glow = (g: number) =>
     `drop-shadow(0px 0px ${(14 * g).toFixed(1)}px ${tint(COLOUR.gold, 0.9 * g)})`;
@@ -129,7 +128,7 @@ export function glowFrames(): Keyframe[] {
   }));
 }
 
-// --- Q2 A · a copied spell peels off the original -----------------------------------
+// --- a copied spell peels off the original -----------------------------------
 
 /** It lifts off the original (150 ms, 14 and 10 of the canvas's px), then settles in front (450 ms). */
 export const PEEL_IN_LIFT_MS = paced(T[150]);
@@ -216,7 +215,7 @@ export function copyEndFrames(
   return { frames, ms };
 }
 
-// --- Q4 A · reaches, finds nothing --------------------------------------------------
+// --- reaches, finds nothing --------------------------------------------------
 
 /** Its beam reaches the held spot (300 ms) and finds nothing: the ring breaks up (500 ms). */
 export const FIZZLE_REACH_MS = paced(T[300]);
@@ -279,7 +278,7 @@ export function heldBreakFrames(): Keyframe[] {
   ];
 }
 
-// --- Q3 B · storm: one card xN ------------------------------------------------------
+// --- storm: one card xN ------------------------------------------------------
 
 /**
  * Two copies of one spell are drawn as one card "xN"
@@ -492,7 +491,7 @@ export function waitingBoxes(
 
 /**
  * The prepared mark's place on its creature (`box`, as drawn):
- * the badge column's first square (0076's placement), as a small card there,
+ * the badge column's first square, as a small card there,
  * for the cast copy to rise out of.
  */
 export function preparedMarkBox(box: Box, cardW: number, cardH: number): Box {

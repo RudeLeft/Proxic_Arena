@@ -9,7 +9,7 @@ import { fitted } from "../battlefield/plate/actFit";
  * undoes the whole thing -- Forge returns the card where it came from and
  * refunds any mana paid. whole sentences, no
  * " · ". The owner's choice ("saying what comes
- * back", Gate 6 I-6): what the mana paid so far does, from the game's own
+ * back"): what the mana paid so far does, from the game's own
  * facts -- what was tapped for mana untaps, and mana that can't be undone (a
  * Treasure sacrificed, a pain land) stays in the pool -- and, while new
  * targets are chosen for a spell on the stack, backing out only stops the
@@ -123,7 +123,7 @@ export function cancelLine(words: { word: string; of?: string }): string {
 
 /**
  * What happens to the mana paid so far when backing out, short
- * (canvas 10: "your lands untap"): what you tapped untaps; mana from a
+ * : what you tapped untaps; mana from a
  * source that can't be undone (a Treasure, a pain land's damage) stays.
  */
 export function spentWords(about: DecisionAbout): string {

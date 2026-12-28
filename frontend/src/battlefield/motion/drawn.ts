@@ -46,7 +46,7 @@ export interface Drawn {
   figure?: Figure | undefined;
   /**
    * A Room on the table: unlocking a door renames it, and
-   * only that half's door opens (RoomDoors) -- never A-09's whole-card flip.
+   * only that half's door opens (RoomDoors) -- never the whole card's flip.
    */
   room?: boolean;
 }
@@ -65,7 +65,7 @@ export const gliding = new WeakMap<Element, Animation>();
 export function glide(element: HTMLElement, frames: Keyframe[], delay = 0, duration = MOVE_MS) {
   // Held at its first frame while it waits (a stolen creature, while its
   // gold line draws): otherwise the CSS settle would slide it there first
-  // and the Glide would start by jumping it back (seen in A-08's check).
+  // and the Glide would start by jumping it back.
   const animation = element.animate(frames, {
     duration,
     easing: "linear",

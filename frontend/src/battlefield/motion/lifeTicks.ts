@@ -1,4 +1,4 @@
-// (canvas batch-1109 "A · Step per hit") the life on a plate steps down as each attacker hits.
+// The life on a plate steps down as each attacker hits.
 //
 // The board the game sends already holds the life after the whole damage
 // step, but the fights play one at a time (fights.ts) and an attacker
@@ -12,7 +12,7 @@
 // the board, not a second count). A pile of identical tokens fights as one
 // drawn card (fights.ts), so it is one step for the pile's total.
 //
-// (canvas life-1112) every other life change
+// Every other life change
 // steps too: damage and loss (one look, "A · Impact"), gain (a green rise)
 // and poison (the badge by the shield), point by point, on a clock of their
 // own that starts when the spell's beam lands (or at once, with no beam).

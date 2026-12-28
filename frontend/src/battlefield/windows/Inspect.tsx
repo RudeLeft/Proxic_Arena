@@ -54,7 +54,7 @@ export function Inspect({
       ? (card.faces.find((f) => f !== card.name) ?? name)
       : name;
   return (
-    // Space or Peek fades this window too. The owner's choice: a close-up owns Escape first. (F-LAY-12) a close-up
+    // Space or Peek fades this window too. The owner's choice: a close-up owns Escape first. a close-up
     // holds the keyboard: Tab stays inside it.
     <WindowShell
       frame="closeUp"

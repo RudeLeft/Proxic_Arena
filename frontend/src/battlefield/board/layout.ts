@@ -209,7 +209,7 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
     const tapped = new Map(
       [...kinds].map(([kind, list]) => [kind, list.map((members) => members[0]!.tapped)]),
     );
-    // A host's tabs need room beside it. A-12: an attacker
+    // A host's tabs need room beside it. An attacker
     // needs room for the blockers standing side by side facing it, half
     // each side of it, so they stand centred on it.
     const facingRoom = (kind: LineKind, members: readonly LayoutCard[]) => {

@@ -1,4 +1,4 @@
-// (canvas gaps-polish-1113, 14 C) the
+// The
 // sun/moon medallion by the turn ladder. When day becomes night (or back)
 // it turns over -- growing a little and glowing gold as it does -- and stays,
 // showing which it is (the table's wash says "it changed"). A click hurries

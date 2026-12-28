@@ -57,7 +57,7 @@ export const FIGHT_SECOND_MS = paced(T[120]); // the attacker's own slashes, aft
 export const FIGHT_KNOCK_MS = paced(T[420]); // knocked back
 export const FIGHT_BACK_MS = paced(T[260]); // step back to their places
 export const FIGHT_BEAT_MS = T[450]; // a beat, then the dead shatter; not paced: a wait
-/** The next fight starts as the dead have cracked (A-04's shake and crack). */
+/** The next fight starts as the dead have cracked (their shake and crack). */
 export const FIGHT_CRACKED_MS = paced(T[520]);
 /** An unblocked attacker at a player, planeswalker or battle. */
 export const STRIKE_REAR_MS = paced(T[260]);

@@ -36,12 +36,6 @@ export interface Reading {
 }
 
 /**
- * (A) the reading card: the whole printed
- * card at HAND_READ times the card's size, clear of the fan, with the hand
- * card's marks. It can't be clicked or pointed at. Drawn at its real size, not
- * scaled, so the scan is sharp; its marks size off its own height.
- */
-/**
  * The owner's choice: a card wearing the seen eye: its corner's
  * bar (the top in your hand, the bottom in theirs) starts after the eye
  * (`seenPlace`'s clear), so the eye covers no name, cost or type.
@@ -69,7 +63,7 @@ function ReadingCardView({ reading: r }: { reading: Reading }) {
       data-reading={r.id}
       data-read-side={r.side}
       // A click on the reading card goes to
-      // its own hand card, never to a neighbour it covers (F-LAY-11).
+      // its own hand card, never to a neighbour it covers.
       onClick={(event) => {
         const own = event.currentTarget.parentElement?.querySelector<HTMLElement>(
           `[data-object-id="${r.id}"]`,

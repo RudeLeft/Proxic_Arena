@@ -489,9 +489,8 @@ describe("an older worker: no new fields, today's look", () => {
     const s: StackView = data.stack[0]!;
     expect(s.x).toBeUndefined();
     expect(s.modes).toBeUndefined();
-    expect(s.extra).toBeUndefined();
     expect(s.shares).toBeUndefined();
     const c = render(draw(data)).container;
-    expect(c.querySelector(".bf-xmed, [data-share], [data-doubled]")).toBeNull();
+    expect(c.querySelector(".bf-xmed, [data-share]")).toBeNull();
   });
 });

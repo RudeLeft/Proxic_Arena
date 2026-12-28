@@ -21,7 +21,7 @@ export type PlanStep =
   | { kind: string; pass: true }
   /** A yes or a no -- Ponder's "Do you want to shuffle the library?". */
   | { kind: string; yes: boolean }
-  /** An option by its id -- the defending player, for trample (item 5). */
+  /** An option by its id -- the defending player, for trample. */
   | { kind: string; action: string }
   /** The option worth this number (arrange's values, in the options' order). */
   | { kind: string; value: number };
@@ -45,7 +45,7 @@ export function stepAnswer(step: PlanStep, decision: Decision): string | null | 
     const at = values.indexOf(step.value);
     return at >= 0 ? (decision.options[at]?.actionId ?? undefined) : undefined;
   }
-  // (proposal 3d rule 2) the yes and the no by the roles the worker gives them.
+  // The yes and the no by the roles the worker gives them.
   const role = step.yes ? "yes" : "no";
   return decision.options.find((o) => o.role === role)?.actionId ?? undefined;
 }
@@ -93,9 +93,8 @@ export function splitSteps(
 const ROW_KINDS = new Set(["arrangeForScry", "arrangeForSurveil", "willPutCardOnTop"]);
 
 /**
- * Which tray, if any, a question is: W-07 order, W-08 rows, W-09 a hidden
- * zone, W-10 the split or the piles, item 5 combat damage, W-11 a divided
- * split. Null: it keeps its own window.
+ * Which tray, if any, a question is: order, rows, a hidden zone, the split
+ * or the piles, combat damage, a divided split. Null: it keeps its own window.
  */
 export function trayOf(
   decision: Decision,
@@ -104,7 +103,7 @@ export function trayOf(
   // A split, the whole of it in one tray -- from its first share
   // (a share asked again part way keeps its own window).
   if (decision.kind === "divideAsYouChoose" && arrange?.divide?.at === 0) return "divide";
-  // Item 5: combat damage among blockers, the whole fight in one tray.
+  // Combat damage among blockers, the whole fight in one tray.
   if (decision.kind === "assignCombatDamage" && arrange?.damage) return "damage";
   if (decision.kind === "chooseCardsPile" && arrange?.piles) return "piles";
   if (arrange?.split) return "split";
@@ -150,7 +149,7 @@ export function plainPrompt(prompt: string | null, asking: string | null): strin
   return /[.?!)]$/.test(words) ? words : `${words}.`;
 }
 
-/** Cards grouped by name, for W-09's "one picture per card, ×4". */
+/** Cards grouped by name, for a hidden zone's "one picture per card, ×4". */
 interface CardGroup {
   card: SnapshotCard;
   /** The copies' ids, each the object of an option. */
@@ -165,7 +164,7 @@ const isLand = (card: SnapshotCard) => card.kind === "land" || /\bLand\b/.test(c
  * Why a card the player can see is not offered. The
  * game's own words for it ("mana value 1", "a land"), sent with the
  * question in `arrange.why`; the page no longer works it out from the
- * cards' types (UI-001). "can't be chosen" when the game gave none.
+ * cards' types. "can't be chosen" when the game gave none.
  */
 export function notOffered(
   cardId: string,
@@ -215,7 +214,7 @@ export function placeWords(index: number, to: string | null, first: string | nul
 export const DAMAGE_TO_PLAYER = "damage:defender";
 
 /**
- * Item 5 -- the damage questions, one point each, from the split: every
+ * The damage questions, one point each, from the split: every
  * blocker's points first (trample reaches the player only once each has
  * lethal, CR 702.19c), then the player's.
  */

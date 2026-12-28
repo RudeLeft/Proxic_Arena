@@ -24,7 +24,7 @@ export interface PayMark {
    * Picked for a mana payment (a land, mana rock or mana
    * creature tapped while "Pay the mana" is asked; or a creature or artifact
    * tapped for Convoke, Improvise or Waterbend). The owner's choice: such a
-   * card wears its TAP sign and never a numbered gem. Kept on the mark, so it
+   * card wears a gold edge and the tap mark, never a numbered gem. Kept on the mark, so it
    * holds while the answer travels and through PAY_HOLD_MS, when there is no
    * question left to read it from.
    */
@@ -70,8 +70,8 @@ export function payMarks(decision: Decision | null | undefined): ReadonlyMap<str
  * Whether [decision] pays a cost's mana: the mana payment ("Pay
  * the mana") or (the owner's choice) the creatures and artifacts tapped to help pay
  * it (Convoke, Improvise, Waterbend: the worker's
- * `chooseCardsForConvokeOrImprovise`, asked for nothing else). Their picks wear the
- * TAP sign and no numbered gem. A cost that taps as a cost ("Tap an untapped
+ * `chooseCardsForConvokeOrImprovise`, asked for nothing else). Their picks wear
+ * the gold edge and the tap mark, no numbered gem. A cost that taps as a cost ("Tap an untapped
  * creature you control", `CostTapType`) is a counted pick and keeps its gems.
  */
 export function paysMana(decision: Decision | null | undefined): boolean {

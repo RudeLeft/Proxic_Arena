@@ -36,7 +36,7 @@ export function passingOf(board: Snapshot, mySeat: number): SnapshotPassing | nu
 }
 
 /**
- * (Q2 "Bob's move") the other player is acting during your turn:
+ * The other player is acting during your turn:
  * they are being asked something, or something is on the stack (theirs, or
  * a trigger resolving). "Passing" then gives way to the waiting line.
  */

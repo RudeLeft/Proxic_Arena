@@ -7,7 +7,7 @@ import { dialWords, sourceOf } from "./questionWords";
 import { type Common, PassButton } from "./questionParts";
 
 /**
- * W-11 (the owner's choice: option A) -- one number, on a dial:
+ * The owner's choice: one number, on a dial:
  * the number large with − and +, "None" and "Most you can pay", the cost
  * as it changes, and one button that answers. A number that can't be paid
  * now stays choosable and says so (the rules decide, as before).

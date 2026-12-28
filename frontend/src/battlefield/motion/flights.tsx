@@ -1,4 +1,4 @@
-// (canvas gaps-players-1113) what flies
+// What flies
 // between the players' marks, once per board, over everything (a fixed layer
 // on the page, as the mana balls are):
 //
@@ -7,7 +7,7 @@
 //         land with a pulse; the first time either is held it grows in on
 //         its row (playerMarks.tsx). An emblem grows out of the ability that
 //         made it on the stack and flies to its row on its owner's plate,
-//         whose tile pulses. The Ring's gold ring (0076's mark) flies
+//         whose tile pulses. The Ring's gold ring flies
 //         from the old Ring-bearer to the new one instead of popping.
 //   7 B   paying energy sends sparks from the energy row to what it paid
 //         for: the spell being cast, or the one on the stack.
@@ -15,7 +15,7 @@
 //         land, Dark Ritual on the stack, a creature) into the pool's chip,
 //         whose count steps up as each lands (poolHeld.ts), with a rising +N;
 //         past 6 from one source, one larger ball with "xN". Spending keeps
-//         0062's balls, with a rising -N. Mana lost at the end
+//         the mana balls, with a rising -N. Mana lost at the end
 //         of a step fades out of the chip with a grey -N.
 //
 // Each is a Web Animation in the layer or on its destination, so a click or
@@ -347,7 +347,7 @@ export function PlayerFlights({ board }: { board: Snapshot }) {
     flight.oncancel = gone;
   }
 
-  /** One ball (0062's look) [a] -> [b], with a short trail; [label] "x12" on a big one. */
+  /** One ball [a] -> [b], with a short trail; [label] "x12" on a big one. */
   function ball(
     colour: { core: string; body: string; glow: string } | string,
     a: Point,

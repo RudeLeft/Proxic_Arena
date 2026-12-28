@@ -1,13 +1,13 @@
-// The everyday questions group 2, in the W-00 frame (GameWindow.tsx): the pieces they are built
+// The everyday questions, in the game window's frame (GameWindow.tsx): the pieces they are built
 // from.
 //
-// W-01  the answer is a click on the table (a target, paying mana, a
+// Table: the answer is a click on the table (a target, paying mana, a
 //       sacrifice): a bubble beside the card asking -- what to click, what
 //       is still owed, Cancel.
-// W-02  choices the table cannot show: a bubble for up to six short ones;
+// Bubble or tray: choices the table cannot show: a bubble for up to six short ones;
 //       the tray for more, or when they are cards, with a search box when
 //       a list of words is long (never over cards); colours as the mana symbols.
-// W-03  "List choices": every option in the tray, grouped by its card.
+// "List choices": every option in the tray, grouped by its card.
 //
 // The class names the scripted games read (`gs-question-title`, list
 // buttons `gs-option`, a "Pass" button) are kept on purpose.

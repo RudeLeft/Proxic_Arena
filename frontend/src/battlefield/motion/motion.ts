@@ -53,7 +53,7 @@ export const GLIDE_LIFT = 0.08;
 export const SETTLE_MS = paced(T[250]);
 export const SETTLE_EASING = EASE.settle;
 /**
- * (owner 2026-10-30 at lock, shown on the A-00 canvas) when the
+ * The owner's choice: when the
  * player acts while things move, what is moving finishes in this long --
  * never snaps.
  */
@@ -236,7 +236,7 @@ export function glideFrames(
   toOrigin: { x: number; y: number } = origin,
   opacity: { from: number; to: number } | null = null,
   start: Placed | null = null,
-  /** A-08's pull: a wider bow, and a lean into the turn (degrees). */
+  /** A merge's pull: a wider bow, and a lean into the turn (degrees). */
   shape: { arc?: number; lean?: number } = {},
 ): Keyframe[] {
   const a = start ?? parts(from, cardW, cardH, origin);
@@ -928,7 +928,7 @@ export function handRiseBox(rest: Box, g: Geometry, side: Side = "viewer"): Box 
  * hand (its bottom over the top of the risen card, and of the resting fan),
  * below theirs -- centred on the card as drawn, kept inside the play area
  * and clear of the pile fan beside the plate (`keep`, the hand's keepRight).
- * `lift` is how much more the card is lifted (0061's discard pick, 0.08 of
+ * `lift` is how much more the card is lifted (a card picked to discard, 0.08 of
  * its height). A Box like any other: CastingCard rises from it.
  */
 export function handReadBox(

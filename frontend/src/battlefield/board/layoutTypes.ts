@@ -87,7 +87,7 @@ export interface LayoutCard {
   /**
    * The exiled cards it holds: each a picture tab on its
    * right edge, after any Aura and Equipment tabs, so its slot is wider by
-   * them (A-17's room) and it never stacks.
+   * them and it never stacks.
    */
   holding?: readonly { id: string }[] | undefined;
   /**

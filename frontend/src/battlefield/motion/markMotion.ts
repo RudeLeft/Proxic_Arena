@@ -1,4 +1,4 @@
-// (canvas gaps-marks-1113) how the marks and
+// How the marks and
 // the held-card tabs move. Pure, like motion.ts: the canvas's numbers and the
 // frames they make; the Board decides what changed (from the game's boards).
 //
@@ -9,7 +9,7 @@
 //   4 A · A picture tab on the holder: it shows once the held card has gone
 //   into exile, with a glow, and the holder glows. When the holder goes, the
 //   tab flies to the held card's exile pile (HELD_FLY_MS), the pile glows,
-//   and the card rises out of it (0074's Rise and show) FREED_WAIT_MS after
+//   and the card rises out of it FREED_WAIT_MS after
 //   the holder set off; a card that stays in exile (an imprint, a Hideaway
 //   card) is sunk into the pile with its tab and never rises.
 import { curveOf, paced } from "./motion";
@@ -35,9 +35,9 @@ export function whyPulseFrames(): Keyframe[] {
 }
 
 /**
- * (combat Q1 A) a printed combat square popping on as
+ * A printed combat square popping on as
  * the attack is declared (the canvas's markIn: from nothing, past its size,
- * settling), compositor-only. (item 7) every new mark
+ * settling), compositor-only. Every new mark
  * grows in this way, in place, as its effect arrives.
  */
 export const COMBAT_POP_MS = paced(T[360]);

@@ -15,10 +15,10 @@
 /* The owner's choice: each player on a raised plate, in the rail's
    900-pixel units. Its places are plate.ts's (PLATE_*, HEAD, PILES), which
    motion.ts reads to put the points cards fly to and from on the piles: 216
-   wide, a 2 px top border and 1 px elsewhere, 8 px padding, a 55 px head, a
+   wide, a 2 px top border and 1 px elsewhere, 8 px padding, a 68 px head, a
    gap of 8, then the piles, 44 high, 4 apart. The other player's plate hangs
    from the top, yours stands on the bottom, and the rows of marks grow from
-   each toward the middle. Change one, change both (plateRows.test.ts). */
+   each toward the middle. Change one, change both (plateRows.test.tsx). */
 .gs-seat {
   position: absolute;
   left: 9.7px;
@@ -429,9 +429,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   display: none;
 }
 
-/* (B2, Seal) a dark rounded button with a gold edge, a coin
- * at its left saying what pressing does, the words beside it. Combat is
- * red, Cancel silver; waiting and game over the same shape, dimmed.
+/* A dark rounded button with a gold edge, a coin
+ * at its left saying what pressing does, the words beside it. Attack is
+ * orange, block blue, Cancel silver; waiting and game over the same shape, dimmed.
  * The owner's choice (AGENTS UI-020): EVERY act button is this one
  * box: here, 216 x 58, 12 px corners, never growing; its two lines one line
  * each (149 px for the words: actFit.ts ACT_ROOM). No other rule moves,
@@ -680,7 +680,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-act-cancel .gs-coin {
   --coin-ring: var(--c-grey-62b);
 }
-/* The countdown: the seconds in the coin, inside a gold ring that empties. */
+/* The countdown: a pause sign in the coin, inside a gold ring that empties. */
 .gs-coin-timer {
   border: none;
   background: var(--c-gold-6);

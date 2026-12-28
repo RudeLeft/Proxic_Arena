@@ -1,6 +1,6 @@
 // A report window points at the table (the owner's choice).
 //
-// (canvas "13" option A; the read-through removed) a click on a card picture in the full report (no
+// A click on a card picture in the full report (no
 // longer any
 // pointing, row or read-through) dims everything on the table and
 // the piles with the split-second dim, brightness(0.45) saturate(0.4) (CSS:
@@ -11,7 +11,7 @@
 // game screen, and one on each card or tile kept bright: no style per card,
 // and nothing about the seats is redrawn (Risks: speed).
 //
-// Not while choosing (Decided 1): only a report window's picture click calls it.
+// Not while choosing: only a report window's picture click calls it.
 
 import type { SnapshotCard } from "../../match/board";
 

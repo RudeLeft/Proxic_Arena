@@ -1,6 +1,5 @@
 // State that belongs to one question: the card it had
-// selected, the actions offered for it, the list opened for it, "Same
-// target for all", the cards lit while a choice is pointed at, the name
+// selected, the actions offered for it, the list opened for it, the cards lit while a choice is pointed at, the name
 // being looked up. Each was cleared by an effect when a new question came,
 // so for one paint the new question was drawn with the last one's state,
 // and the clear cost the game screen a second render.

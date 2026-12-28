@@ -41,7 +41,7 @@ export const UNDER = 66;
  * growing left from the stack column, kept inside the play area: under the turn
  * track, its cost pips above the hand, never right of the stack column (so
  * never under the rail, which holds the act panel). A pure function of the
- * board's size and the stack's count (UI-003). [many]: the digits of the
+ * board's size and the stack's count. [many]: the digits of the
  * stack's biggest "×N" (0: none), so the place is the same whichever card is
  * rolled into view.
  */

@@ -67,7 +67,7 @@ export function isCopyTarget(decision: Decision): boolean {
 
 /**
  * The yes and the no of a yes/no question, when it is one.
- * (proposal 3d rule 2) told by the roles the worker gives them, never by a
+ * Told by the roles the worker gives them, never by a
  * label's first word.
  */
 export function yesNo(decision: Decision): { yes: DecisionOption; no: DecisionOption } | null {
@@ -153,7 +153,7 @@ export function copiesOnStack(stack: readonly StackEntry[], name: string): numbe
 
 /**
  * The answer the page gives for the player, or null to ask them: the same
- * target again ("Same target for all"), or yes again ("Yes to all"). Only
+ * target again (chosen once for all the copies), or yes again ("Yes to all"). Only
  * for the same card's copies, and only while the remembered target is
  * still one of the choices -- otherwise the player is asked.
  */

@@ -97,7 +97,7 @@
   color: var(--c-slate-88);
 }
 
-/* (canvas pause-1119.html "Q1" option B; owner answers 1-7) the
+/* The
    game is paused while a player's connection is down. One look for every
    drop: the quiet dim over the table (not the rail), the act button's pause
    words, a sign and a pill on the dropped player's plate, and the window
@@ -248,7 +248,7 @@
   color: var(--c-slate-66);
   white-space: nowrap;
 }
-/* (owner Q3 "Report window") the game's own medallion (no player
+/* The game's own medallion (no player
    did it): its shield, gold, on the medallion's dark ground and gold ring. */
 .gs-reveal-game {
   align-items: center;
