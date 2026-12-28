@@ -244,7 +244,7 @@ class MustTarget0206Test {
                 MatchController.mustTargetRefused("Shock", true, List.of()));
         assertEquals("You must choose Standard Bearer or Coalition Honor Guard if you can.",
                 MatchController.mustChooseWords(List.of("Standard Bearer", "Coalition Honor Guard")));
-        assertFalse(MatchController.isTargetsRefused(null, "Bob chose white."));
+        assertFalse(ToldValues.isTargetsRefused(null, "Bob chose white."));
     }
 
     /**

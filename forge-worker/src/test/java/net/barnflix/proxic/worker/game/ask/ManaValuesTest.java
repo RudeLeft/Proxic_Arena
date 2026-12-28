@@ -64,14 +64,14 @@ class ManaValuesTest {
     @Test
     void aGainLandTappedForBlackIsNotAWindow() {
         SpellAbility tap = manaAbility("Dismal Backwater");
-        assertTrue(MatchController.isManaValue(tap), "Dismal Backwater's {U} or {B}");
+        assertTrue(ToldValues.isManaValue(tap), "Dismal Backwater's {U} or {B}");
         // Its ability is not an arrival either: no "-> battlefield" under a land already there.
         assertFalse(ActionReports.arrives(tap));
     }
 
     @Test
     void birdsOfParadiseTappedForGreenIsNotAWindow() {
-        assertTrue(MatchController.isManaValue(manaAbility("Birds of Paradise")));
+        assertTrue(ToldValues.isManaValue(manaAbility("Birds of Paradise")));
     }
 
     @Test
@@ -87,18 +87,18 @@ class ManaValuesTest {
             }
         }
         assertNotNull(choose, "Voice of All's \"as it enters, choose a color\"");
-        assertFalse(MatchController.isManaValue(choose));
+        assertFalse(ToldValues.isManaValue(choose));
         assertTrue(ActionReports.arrives(choose), "Voice of All arrives on the battlefield");
         // The creature spell itself, if the colour is told while it resolves.
         SpellAbility spell = voice.getFirstSpellAbility();
         assertNotNull(spell);
-        assertFalse(MatchController.isManaValue(spell));
+        assertFalse(ToldValues.isManaValue(spell));
         assertTrue(ActionReports.arrives(spell));
     }
 
     @Test
     void noAbilityIsNoManaValue() {
-        assertFalse(MatchController.isManaValue(null));
+        assertFalse(ToldValues.isManaValue(null));
         assertFalse(ActionReports.arrives(null));
     }
 }

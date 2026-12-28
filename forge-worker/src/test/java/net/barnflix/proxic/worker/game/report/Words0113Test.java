@@ -8,6 +8,7 @@ import com.google.gson.JsonObject;
 
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.ask.MatchController;
+import net.barnflix.proxic.worker.game.ask.ToldValues;
 import net.barnflix.proxic.worker.game.ask.PlayLines;
 import net.barnflix.proxic.worker.game.ask.ActionWords;
 import net.barnflix.proxic.worker.game.run.PriorityStops;
@@ -156,17 +157,17 @@ class Words0113Test {
 
     @Test
     void w1_158_159_316_320_values() {
-        assertEquals("Alice won the flip.", MatchController.valueWords("Alice", "Karplusan Minotaur", "win"));
+        assertEquals("Alice won the flip.", ToldValues.valueWords("Alice", "Karplusan Minotaur", "win"));
         assertEquals("Alice revealed the opponent they chose for Stalking Leonin: Bob.",
-                MatchController.valueWords("Alice", "Stalking Leonin", "Alice reveals Bob"));
-        assertEquals("Alice took the second pile.", MatchController.valueWords("Alice", "Fact or Fiction",
+                ToldValues.valueWords("Alice", "Stalking Leonin", "Alice reveals Bob"));
+        assertEquals("Alice took the second pile.", ToldValues.valueWords("Alice", "Fact or Fiction",
                 "Alice chooses Pile 2:\nFact or Fiction\nFact or Fiction"));
         assertEquals("Bob raised the bid to 3 life.",
-                MatchController.valueWords("Bob", "Mages' Contest", "topped bid with 3 life"));
+                ToldValues.valueWords("Bob", "Mages' Contest", "topped bid with 3 life"));
         assertEquals("Bob voted for Grizzly Bears. Votes so far: Grizzly Bears, 2 (Alice and Bob).",
-                MatchController.valueWords("Bob", "Tivadar's Crusade",
+                ToldValues.valueWords("Bob", "Tivadar's Crusade",
                         "Grizzly Bears (68)\r\nCurrent Votes:{Grizzly Bears (68)=[Alice, Bob]}"));
-        assertNull(MatchController.valueWords("Bob", "Something", "Combat phase"));
+        assertNull(ToldValues.valueWords("Bob", "Something", "Combat phase"));
     }
 
     @Test
