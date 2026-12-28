@@ -240,8 +240,8 @@ class ExtraCost0204Test {
         Card adversary = put("Intrepid Adversary", alice, ZoneType.Battlefield);
         SpellAbility pay = AbilityFactory.getAbility(adversary.getSVar("TrigPay"), adversary);
         pay.setActivatingPlayer(alice);
-        assertTrue(MatchController.isExtraCost("NumTimes"));
-        assertEquals("{1}{W}", MatchController.extraEach(pay, "NumTimes"));
+        assertTrue(Numbers.isExtraCost("NumTimes"));
+        assertEquals("{1}{W}", Numbers.extraEach(pay, "NumTimes"));
         AtomicReference<Integer> answer = new AtomicReference<>(-1);
         Asked a = ask(pay, 0, 4, "NumTimes", answer);
         assertEquals("extra", a.arrange().getAsJsonObject("number").get("counts").getAsString());
@@ -256,7 +256,7 @@ class ExtraCost0204Test {
         SpellAbility destroy = justice.getFirstSpellAbility();
         destroy.setActivatingPlayer(alice);
         destroy.setSVar("AdditionalCostPayTimesR", "1");
-        assertEquals("{1}{G}", MatchController.extraEach(destroy, "AdditionalCostPayTimesG"));
+        assertEquals("{1}{G}", Numbers.extraEach(destroy, "AdditionalCostPayTimesG"));
         Asked g = ask(destroy, 0, 4, "AdditionalCostPayTimesG", answer);
         assertEquals("{3}{R}{R}{G}", g.costs().get("number:1"), "{1}{R}, the {1}{R} once, and {1}{G} once");
         answer(g.q(), "number:1");
@@ -265,10 +265,10 @@ class ExtraCost0204Test {
     /** F-0204-C -- narrow: a real X keeps its words; the other announces are not extra costs. */
     @Test
     void aRealXIsNotAnExtraCost() throws Exception {
-        assertFalse(MatchController.isExtraCost("X"));
-        assertFalse(MatchController.isExtraCost("Exiled"));
-        assertFalse(MatchController.isExtraCost("TgtNum"));
-        assertFalse(MatchController.isExtraCost(null));
+        assertFalse(Numbers.isExtraCost("X"));
+        assertFalse(Numbers.isExtraCost("Exiled"));
+        assertFalse(Numbers.isExtraCost("TgtNum"));
+        assertFalse(Numbers.isExtraCost(null));
         newGame();
         Card fireball = put("Fireball", alice, ZoneType.Hand);
         SpellAbility sa = fireball.getFirstSpellAbility();

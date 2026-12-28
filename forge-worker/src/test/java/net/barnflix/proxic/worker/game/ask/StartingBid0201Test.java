@@ -220,7 +220,7 @@ class StartingBid0201Test {
         Card fireball = put("Fireball", alice, ZoneType.Hand);
         SpellAbility sa = fireball.getFirstSpellAbility();
         sa.setActivatingPlayer(alice);
-        assertFalse(MatchController.isStartingBid(sa));
+        assertFalse(Numbers.isStartingBid(sa));
         AtomicReference<Map<String, String>> labels = new AtomicReference<>();
         AtomicReference<JsonObject> arranged = new AtomicReference<>();
         host.onDecision((pending, l) -> {
@@ -248,9 +248,9 @@ class StartingBid0201Test {
         String oracle = "Each player may bid life. You start the bidding with a bid of any number. In turn order, "
                 + "each player may top the high bid.";
         assertEquals("Each player may bid life. You start the bidding with a bid of any number.",
-                MatchController.bidSentence(oracle));
+                Numbers.bidSentence(oracle));
         assertEquals("You start the bidding with a bid of any number.",
-                MatchController.bidSentence("You start the bidding with a bid of any number."));
-        assertNull(MatchController.bidSentence("Draw a card."));
+                Numbers.bidSentence("You start the bidding with a bid of any number."));
+        assertNull(Numbers.bidSentence("Draw a card."));
     }
 }
