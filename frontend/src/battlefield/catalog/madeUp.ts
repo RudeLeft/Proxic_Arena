@@ -9,7 +9,7 @@ import type { BoardCard, StackView } from "../board/Board";
 import type { Question } from "../board/interaction";
 import type { Anchor } from "../windows/GameWindow";
 import type { Geometry } from "../board/layoutTypes";
-import type { Common } from "../windows/QuestionWindows";
+import type { Common } from "../windows/questionParts";
 import { syntheticScan } from "../dev/fixture";
 import { avatarUrl } from "../../ui/avatars";
 

@@ -6,7 +6,7 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { keyButton } from "./choosing";
-import { PassButton } from "../windows/QuestionWindows";
+import { PassButton } from "../windows/questionParts";
 
 const esc = (buttons: React.ReactNode) =>
   keyButton(render(<div className="gs-win">{buttons}</div>).container, "Escape")?.textContent ??

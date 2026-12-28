@@ -120,7 +120,12 @@ describe("F-0172-C · no tick boxes in the battlefield's playing windows", () =>
   it("no checkbox in any game window's source (Decision 32)", () => {
     for (const f of [
       "TriggerWindows.tsx",
-      "QuestionWindows.tsx",
+      "questionParts.tsx",
+      "ChoiceWindow.tsx",
+      "NumberWindow.tsx",
+      "NameWindow.tsx",
+      "TableQuestionWindow.tsx",
+      "LookingWindow.tsx",
       "CardTrays.tsx",
       "DiceWindows.tsx",
     ]) {

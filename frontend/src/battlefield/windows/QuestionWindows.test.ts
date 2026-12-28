@@ -12,7 +12,7 @@ import {
   sourceOf,
   chosenTargets,
   targetsTitle,
-} from "./QuestionWindows";
+} from "./questionWords";
 
 const option = (label: string, objectId: string | null = null): DecisionOption =>
   ({ actionId: label, label, objectId, payable: true }) as DecisionOption;

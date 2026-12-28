@@ -18,7 +18,9 @@ import { noteAttrs } from "../sigils/ControlNote";
 import type { StickerLayout, WindowSticker } from "../../match/decision";
 import { Bubble } from "./GameWindow";
 import { CountPicture } from "../plate/playerMarks";
-import { PassButton, Picture, beingCast, sourceOf, type Common } from "./QuestionWindows";
+import { PassButton, type Common } from "./questionParts";
+import { Picture } from "./windowParts";
+import { beingCast, sourceOf } from "./questionWords";
 
 /** The order the stickers sit on a paper sheet: names, art, abilities, sizes. */
 const PAPER = ["name", "art", "ability", "pt"] as const;

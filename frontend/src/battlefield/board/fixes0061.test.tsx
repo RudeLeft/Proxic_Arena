@@ -12,7 +12,7 @@ import { boardFromSnapshot } from "./fromSnapshot";
 import { geometry as layoutGeometry } from "./geometry";
 import { ActionPopup, DiscardAct } from "../GameScreen";
 import { PRIORITY_KIND, clickOn, questionOf, throwsAway } from "./interaction";
-import { payLine, payTitle } from "../windows/QuestionWindows";
+import { payLine, payTitle } from "../windows/questionWords";
 
 function decision(kind: string, options: DecisionOption[], over: Partial<Decision> = {}): Decision {
   return {

@@ -210,7 +210,7 @@ export const ALLOW = [
         'reads the worker\'s "Name · words" label apart; never shown',
     ],
     [
-        "frontend/src/battlefield/windows/QuestionWindows.tsx",
+        "frontend/src/battlefield/windows/questionWords.ts",
         "middle dot",
         /^·$/,
         'reads the worker\'s "Name · words" label apart; never shown',
@@ -220,13 +220,13 @@ export const ALLOW = [
         "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ManaPayment.java",
         "middle dot",
         /^·$/,
-        'the worker\'s "Name · words" option label (spec 0113 W1-027, PLAYER_WORDS.md): the card and its option, two facts on one button, which the page splits (QuestionWindows optionWords)',
+        'the worker\'s "Name · words" option label (spec 0113 W1-027, PLAYER_WORDS.md): the card and its option, two facts on one button, which the page splits (questionWords optionWords)',
     ],
     [
         "forge-worker/src/main/java/net/barnflix/proxic/worker/game/MatchController.java",
         "middle dot",
         /^·$/,
-        'the worker\'s "Name · {cost} · words" option label (spec 0113 W1-027, PLAYER_WORDS.md), which the page splits (QuestionWindows optionWords)',
+        'the worker\'s "Name · {cost} · words" option label (spec 0113 W1-027, PLAYER_WORDS.md), which the page splits (questionWords optionWords)',
     ],
     [
         "forge-worker/src/main/java/net/barnflix/proxic/worker/game/MatchController.java",

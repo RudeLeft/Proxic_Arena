@@ -33,16 +33,10 @@ import type { Question } from "../board/interaction";
 import type { Geometry } from "../board/layoutTypes";
 import { OpeningHand, times } from "./OpeningHand";
 import { PlayLogView } from "./GameChat";
-import {
-  ChoiceWindow,
-  ListTray,
-  NameWindow,
-  NumberWindow,
-  chosenTargets,
-  dialWords,
-  optionWords,
-  targetsTitle,
-} from "./QuestionWindows";
+import { ChoiceWindow, ListTray } from "./ChoiceWindow";
+import { NameWindow } from "./NameWindow";
+import { NumberWindow } from "./NumberWindow";
+import { chosenTargets, dialWords, optionWords, targetsTitle } from "./questionWords";
 import { RESTING_WORDS, gameOverWords, passWords, waitingLine } from "../plate/stops";
 import { ConfirmWindow, CopyTargetWindow, OrderTray } from "./TriggerWindows";
 

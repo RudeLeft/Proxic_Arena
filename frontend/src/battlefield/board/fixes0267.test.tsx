@@ -21,12 +21,9 @@ import { useFocusBy } from "../windows/keys";
 import { geometry } from "./geometry";
 import { type Geometry } from "./layoutTypes";
 import type { Question } from "./interaction";
-import {
-  ChoiceWindow,
-  ListTray,
-  perTargetLine,
-  TableQuestionWindow,
-} from "../windows/QuestionWindows";
+import { ChoiceWindow, ListTray } from "../windows/ChoiceWindow";
+import { perTargetLine } from "../windows/questionWords";
+import { TableQuestionWindow } from "../windows/TableQuestionWindow";
 import { ActionPopup } from "../GameScreen";
 import { NO_TRAY } from "../casting/choosing";
 import type { Snapshot, SnapshotCard } from "../../match/board";

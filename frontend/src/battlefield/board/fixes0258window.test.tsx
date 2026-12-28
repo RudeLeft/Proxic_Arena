@@ -14,7 +14,7 @@ import type { Question } from "./interaction";
 import type { Geometry } from "./layoutTypes";
 import { geometry as tableGeometryOf } from "./geometry";
 import { placeWindow, tableFor, windowAsk } from "../casting/pointing";
-import { NameWindow } from "../windows/QuestionWindows";
+import { NameWindow } from "../windows/NameWindow";
 
 const tableGeometry = (width: number, height: number) => tableGeometryOf({ width, height });
 

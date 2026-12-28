@@ -38,15 +38,12 @@ import { PaySign } from "../casting/PaySign";
 import { PAY_TONES } from "../casting/payPicks";
 import { TargetPointer } from "../casting/TargetPointer";
 import { AimPointer } from "../casting/AimPointer";
-import {
-  ChoiceWindow,
-  ListTray,
-  LookingWindow,
-  NameWindow,
-  NumberWindow,
-  PassButton,
-  TableQuestionWindow,
-} from "../windows/QuestionWindows";
+import { ChoiceWindow, ListTray } from "../windows/ChoiceWindow";
+import { LookingWindow } from "../windows/LookingWindow";
+import { NameWindow } from "../windows/NameWindow";
+import { NumberWindow } from "../windows/NumberWindow";
+import { PassButton } from "../windows/questionParts";
+import { TableQuestionWindow } from "../windows/TableQuestionWindow";
 import {
   CrankWindow,
   DiceWindow,
@@ -104,7 +101,7 @@ import { Avatar } from "../../ui/avatars";
 import { PICTURE_M } from "../../ui/pictureSizes";
 import { RESTING_WORDS } from "../plate/stops";
 import { NOTHING_NOW, WAIT_YOUR_TURN } from "../casting/choosing";
-import { NO_LABEL } from "../windows/QuestionWindows";
+import { NO_LABEL } from "../windows/noLabel";
 import type { BoardCard, BoardHandCard, CombatView, StackView } from "../board/Board";
 import type { Snapshot, SnapshotCard, SnapshotPlayer } from "../../match/board";
 import {

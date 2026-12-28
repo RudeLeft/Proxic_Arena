@@ -23,17 +23,9 @@ import { Die3D } from "./Die3D";
 import { Bubble, WindowButton } from "./GameWindow";
 import { ManaText } from "../card/ManaCost";
 import { labelOf } from "./noLabel";
-import {
-  BigCard,
-  CantMode,
-  cardNote,
-  PassButton,
-  Picture,
-  beingCast,
-  sourceOf,
-  withCantModes,
-  type Common,
-} from "./QuestionWindows";
+import { BigCard, cardNote, Picture } from "./windowParts";
+import { CantMode, PassButton, withCantModes, type Common } from "./questionParts";
+import { beingCast, sourceOf } from "./questionWords";
 import { T } from "../look/lookValues";
 
 export const DICE_KINDS = new Set([

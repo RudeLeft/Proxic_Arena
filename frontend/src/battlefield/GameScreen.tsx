@@ -188,18 +188,12 @@ import {
   pending,
   type PayPip,
 } from "./casting/manaBalls";
-import {
-  ChoiceWindow,
-  ListTray,
-  LookingWindow,
-  NameWindow,
-  NUMBER_KINDS,
-  NumberWindow,
-  TableQuestionWindow,
-  payTitle,
-  sourceOf,
-  targetsTitle,
-} from "./windows/QuestionWindows";
+import { ChoiceWindow, ListTray } from "./windows/ChoiceWindow";
+import { LookingWindow } from "./windows/LookingWindow";
+import { NameWindow } from "./windows/NameWindow";
+import { NUMBER_KINDS, payTitle, sourceOf, targetsTitle } from "./windows/questionWords";
+import { NumberWindow } from "./windows/NumberWindow";
+import { TableQuestionWindow } from "./windows/TableQuestionWindow";
 import { REPLAY_RING_C, RevealTray } from "./windows/RevealTray";
 import { openReports } from "./board/reports";
 import { carryMoments } from "./board/carry";
@@ -2848,7 +2842,7 @@ export function GameScreen({
   };
   // Phase 9 Amendment 12 -- a report's acting player: their picture and
   // name. Spec 0088 (Q3 C) -- each gathered row has its own (smaller).
-  // Spec 0168: the acting player M 56, a gathered row's XS 28 (QuestionWindows).
+  // Spec 0168: the acting player M 56, a gathered row's XS 28 (TableQuestionWindow).
   const actingAs = (actingSeat: number | null, size: PictureSize = PICTURE_M) => {
     const actingUser = match.participants.find((p) => p.seatNumber === actingSeat)?.userId ?? null;
     return actingSeat

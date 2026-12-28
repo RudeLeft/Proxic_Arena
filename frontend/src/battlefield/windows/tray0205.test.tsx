@@ -16,7 +16,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DecisionOption } from "../../match/decision";
 import { TRAY_EDGE, Tray, liftedStyle, trayLift } from "./GameWindow";
 import { geometry as layoutGeometry } from "../board/geometry";
-import { sortedChoices } from "./QuestionWindows";
+import { sortedChoices } from "./questionWords";
 import { gameFiles, gameText } from "../../testing/gameFiles";
 
 const HEIGHT = 1080;
@@ -158,7 +158,7 @@ describe('"Choose a type" A to Z (F-0205-H)', () => {
   });
 
   it("the choice window lists them through sortedChoices", () => {
-    const src = gameText("QuestionWindows.tsx");
+    const src = gameText("ChoiceWindow.tsx");
     expect(src).toMatch(
       /const choices = useMemo\(\s*\(\) => sortedChoices\(decision, question\.listed\)/,
     );
