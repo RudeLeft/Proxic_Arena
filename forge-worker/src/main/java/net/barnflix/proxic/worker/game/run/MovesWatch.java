@@ -246,7 +246,7 @@ public final class MovesWatch {
         if (!gone.isSpell()) {
             ActionReports reports = gameHost.actions();
             if (reports != null) {
-                reports.abilityCountered(gone.getSpellAbility(), by);
+                reports.targetWatch.abilityCountered(gone.getSpellAbility(), by);
             }
         }
     }
