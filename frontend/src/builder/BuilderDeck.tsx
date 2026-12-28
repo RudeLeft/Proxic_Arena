@@ -469,6 +469,13 @@ export interface OpenMain {
 }
 
 function SavedLine({ state }: { state: SaveState }) {
+  if (state === "refused")
+    return (
+      <p className="pa-builder-saved pa-builder-not-saved" title="Not saved">
+        <Mark stops small />
+        This deck list couldn&rsquo;t be saved. Your last saved version is kept.
+      </p>
+    );
   if (state === "offline")
     return (
       <p className="pa-builder-saved pa-builder-not-saved" title="No connection">

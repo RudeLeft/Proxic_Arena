@@ -26,7 +26,12 @@
     <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
         <!-- No whole email address leaves in a line. -->
         <encoder class="net.barnflix.proxic.base.AddressHidingEncoder">
-            <pattern>%d{HH:mm:ss.SSS} %-5level ${service} [req=%X{requestId:-} conn=%X{connectionId:-} sess=%X{sessionId:-} match=%X{matchId:-} player=%X{playerId:-} err=%X{errorCode:-}] %logger{24} - %msg%n</pattern>
+            <!-- Timestamp carries the date and the zone (UTC, 'Z'), so a line
+                 is unambiguous wherever it is read. %replace collapses any
+                 CR/LF inside the message to a space, so a crafted display
+                 name or report text cannot forge a second log line; a real
+                 exception's stack trace is appended after %n and left intact. -->
+            <pattern>%d{yyyy-MM-dd'T'HH:mm:ss.SSS'Z', UTC} %-5level ${service} [req=%X{requestId:-} conn=%X{connectionId:-} sess=%X{sessionId:-} match=%X{matchId:-} player=%X{playerId:-} err=%X{errorCode:-}] %logger{24} - %replace(%msg){'[\r\n]+', ' '}%n</pattern>
         </encoder>
     </appender>
 

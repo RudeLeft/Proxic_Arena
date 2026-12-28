@@ -5,6 +5,7 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.request.header
+import io.ktor.server.request.httpMethod
 import io.ktor.server.websocket.DefaultWebSocketServerSession
 import io.ktor.websocket.CloseReason
 import io.ktor.websocket.close
@@ -12,9 +13,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.barnflix.proxic.auth.accounts.Principal
 import net.barnflix.proxic.auth.accounts.Role
+import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.start.ServerConfig
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
+import net.barnflix.proxic.web.routedPath
+import org.slf4j.LoggerFactory
 
 // The gates.
 //
@@ -111,11 +115,23 @@ suspend fun ApplicationCall.requireAuth(sessions: Sessions): Principal? {
 suspend fun ApplicationCall.requireAdmin(sessions: Sessions): Principal? {
     val principal = requireAuth(sessions) ?: return null
     if (principal.user.role != Role.ADMIN) {
+        // An access-control denial worth a trace: a signed-in non-admin
+        // reaching an Admin route. The user id is an id, not a secret, and
+        // no email is written (the encoder would hide one anyway).
+        gateLog.warnCoded(
+            "FORBIDDEN",
+            "admin action refused for {} at {} {}",
+            principal.user.userId,
+            request.httpMethod.value,
+            routedPath().orEmpty(),
+        )
         respondError(HttpStatusCode.Forbidden, "FORBIDDEN", "That action needs an administrator account.")
         return null
     }
     return principal
 }
+
+private val gateLog = LoggerFactory.getLogger("net.barnflix.proxic.auth.AuthGates")
 
 /**
  * CSRF, plus an origin check.

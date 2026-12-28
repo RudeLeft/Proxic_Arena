@@ -13,7 +13,7 @@ const RETRY_MS = 3000;
 /** A closed tab's last changes are tried this often in all: a minute's lost connection. */
 const LEAVE_TRIES = 20;
 
-export type SaveState = "saved" | "saving" | "offline";
+export type SaveState = "saved" | "saving" | "offline" | "refused";
 
 /**
  * Decks whose tab closed with changes still being saved: opened again, a deck
@@ -106,6 +106,13 @@ export function useDeckSaving(id: string, onChanged: () => Promise<void>, onEdit
         setDeck((d) => d && { ...d, revision: now, changed, waits });
         // The list beside it shows the new card count.
         void onChanged();
+      } else if (outcome.kind === "refused") {
+        // The server refused the list itself (not a connection hiccup):
+        // retrying the same list would loop for ever. Stop and say so.
+        dirty.current = false;
+        unanswered.current = [];
+        setSave("refused");
+        return true;
       } else if (outcome.kind === "failed" || !(await adopt())) {
         dirty.current = true;
         setSave("offline");

@@ -53,6 +53,7 @@ const deck = (more: Partial<WorkingDeck> = {}): WorkingDeck => ({
 let shown: WorkingDeck;
 let saves: { revision: number; lines: unknown[] }[];
 let saveFails: number;
+let saveRefused: boolean;
 let putAnswer: () => Promise<Response>;
 
 beforeEach(() => {
@@ -60,6 +61,7 @@ beforeEach(() => {
   shown = deck();
   saves = [];
   saveFails = 0;
+  saveRefused = false;
   checked = NOTHING;
   putAnswer = () =>
     reply({
@@ -75,6 +77,7 @@ beforeEach(() => {
           decks: [{ workingDeckId: "w1", displayName: shown.displayName, cards: 4, updatedAt: "" }],
         });
       if (url.endsWith("/lines")) {
+        if (saveRefused) return reply({ errorCode: "INVALID_REQUEST", detail: "no" }, 400);
         if (saveFails > 0) {
           saveFails--;
           return Promise.reject(new TypeError("offline"));
@@ -180,6 +183,25 @@ describe("the Saved line", () => {
     expect(saves).toEqual([{ revision: 3, lines: [expect.objectContaining({ quantity: 3 })] }]);
     expect(text()).toContain("Saved");
     expect(text()).not.toContain("Not saved");
+  });
+
+  it("stops and says so when the server refuses the list, instead of retrying for ever", async () => {
+    saveRefused = true;
+    await open();
+    point("Lightning Bolt");
+    fireEvent.click(screen.getAllByText("−")[0]!);
+    act(() => void vi.advanceTimersByTime(2000));
+    await settle();
+    expect(text()).toContain("Your last saved version is kept");
+    // It must NOT keep retrying: no "trying again", no further attempts.
+    const tries = (globalThis.fetch as unknown as { mock: { calls: unknown[] } }).mock.calls.length;
+    act(() => void vi.advanceTimersByTime(9000));
+    await settle();
+    expect(text()).toContain("Your last saved version is kept");
+    expect(text()).not.toContain("Saving…");
+    expect((globalThis.fetch as unknown as { mock: { calls: unknown[] } }).mock.calls.length).toBe(
+      tries,
+    );
   });
 });
 

@@ -43,9 +43,10 @@ private val CONTENT_SECURITY_POLICY =
         // by 'self' in current browsers.
         "connect-src 'self'",
         "font-src 'self' data:",
-        // No plugins, and no <base> rewriting where links point.
+        // No plugins, and no <base> element at all: no page uses one, so
+        // 'none' shuts the door rather than leaving it open to same-origin.
         "object-src 'none'",
-        "base-uri 'self'",
+        "base-uri 'none'",
         "form-action 'self'",
         // Clickjacking, in its modern form. X-Frame-Options is also sent
         // below for older browsers.

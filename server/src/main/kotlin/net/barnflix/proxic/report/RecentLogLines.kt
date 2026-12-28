@@ -33,7 +33,7 @@ class RecentLogLines : AppenderBase<ILoggingEvent>() {
                             append(event.loggerName.substringAfterLast('.')).append(" - ")
                             append(event.formattedMessage)
                             event.throwableProxy?.let { append(" [${it.className}: ${it.message}]") }
-                        },
+                        }.replace(NEWLINES, " "),
                     ),
             )
         synchronized(lines) {
@@ -51,6 +51,9 @@ class RecentLogLines : AppenderBase<ILoggingEvent>() {
 
     companion object {
         const val CAPACITY = 20_000
+
+        /** CR/LF in a logged message is collapsed, so user text can't forge a line in a report. */
+        private val NEWLINES = Regex("[\\r\\n]+")
         private val lines = ArrayDeque<Line>()
 
         /** The kept lines about this match or this player, since [sinceMillis], oldest first. */

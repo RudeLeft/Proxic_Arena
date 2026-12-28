@@ -58,6 +58,7 @@ type SaveOutcome =
   | { kind: "saved"; revision: number; changed: number; waits: string[] }
   /** Another tab saved a later list, or deleted the deck: to be read again. */
   | { kind: "stale" }
+  | { kind: "refused" }
   | { kind: "failed" };
 
 type NameOutcome =
@@ -160,6 +161,8 @@ export async function saveLines(
       fetchFn,
     );
     if (response.status === 409 || response.status === 404) return { kind: "stale" };
+    // A 400 means the list itself was refused; retrying the same list can't help.
+    if (response.status === 400) return { kind: "refused" };
     const saved = response.ok
       ? await body<{ revision: number; changed: number; waits: string[] }>(response)
       : null;

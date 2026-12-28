@@ -187,6 +187,14 @@
 .gs-seat-lost .gs-life-shield {
   filter: grayscale(0.85) brightness(0.55);
 }
+/* A lost seat that is still a target (e.g. conceded in answer to a bolt)
+   keeps the lost, greyed shield -- the loss outweighs the target glow, whose
+   rule (gameMenu.css) would otherwise win on specificity and un-dim it. */
+.gs-life.gs-seat-lost.gs-targeted .gs-life-shield,
+.gs-life.gs-seat-lost.gs-chosen-target .gs-life-shield,
+.gs-life.gs-seat-lost.gs-targeted-theirs .gs-life-shield {
+  filter: grayscale(0.85) brightness(0.55);
+}
 .gs-life-broken .gs-life-shield {
   background: none;
 }

@@ -128,7 +128,7 @@ class SecurityHeadersTest {
         assertFalse(policy.contains("worker-src"), policy)
         assertTrue(policy.contains("object-src 'none'"), policy)
         assertTrue(policy.contains("frame-ancestors 'none'"), policy)
-        assertTrue(policy.contains("base-uri 'self'"), policy)
+        assertTrue(policy.contains("base-uri 'none'"), policy)
         assertTrue(policy.contains("form-action 'self'"), policy)
 
         // No remote origin is permitted anywhere in the policy.
