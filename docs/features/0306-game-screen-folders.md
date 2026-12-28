@@ -46,3 +46,12 @@ Smaller files that do several jobs follow the same rule. The movement code comes
 - One folder or one file a commit, with no other change in it, so each can be undone.
 - After each: types, ESLint, Prettier, the source checks and the whole page suite, with the same tests as before.
 - After each split: whole games in the browser. At the end: pictures and movements before and after, and what a game loads.
+
+## Measured, 2026-12-27
+
+- **Pictures:** 20 test boards the same to the pixel. The catalogue of game pieces (93 screens, file names hidden) differs only
+  by the few stray pixels that two runs of the old version differ by.
+- **Styles:** the built style sheets are byte for byte the same.
+- **Movement:** the timed moments (F-0090-A) measured on both versions, one after the other: the usual frame 16.7 ms in both, and
+  every moment within its budget.
+- **What a game loads:** the same styles; 29 code files for 25, 458 KB compressed for 447 KB (2.5% more).
