@@ -26,7 +26,7 @@ import {
   sweepAt,
   turnDownFrames,
 } from "./opening";
-import { useHurry } from "./playerMarks";
+import { useHurry } from "./plate/playerMarks";
 import { reducedMotion } from "./reducedMotion";
 import { paced } from "./motion";
 import { COLOUR, tint } from "./look/colours";

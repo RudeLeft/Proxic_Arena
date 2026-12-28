@@ -14,7 +14,7 @@
 import { useFocusBy, useKeyOwner } from "./keys";
 import { useGoneAfter } from "./goneAfter";
 import { ENTER_ORDER, ESCAPE_ORDER, SPACE_ORDER } from "./look/layers";
-import { PopOut } from "./PopOut";
+import { PopOut } from "./plate/PopOut";
 import { AimPointer } from "./AimPointer";
 import { CombatAim } from "./CombatAim";
 import { ReportButton, whoseTurnWords, type ReportGame } from "../report/ReportDialog";
@@ -214,7 +214,7 @@ import {
 } from "./restart";
 import { LibraryTop, libraryTopBox } from "./LibraryTop";
 import { listedName, REBALANCED_LINE } from "../cards/cardNames";
-import { PlateFace } from "./PlateFace";
+import { PlateFace } from "./plate/PlateFace";
 import {
   PlateList,
   PlateNote,
@@ -223,13 +223,13 @@ import {
   usePointing,
   useShownPrevent,
   type PlateOpen,
-} from "./PlateRows";
+} from "./plate/PlateRows";
 import { PlayerFlights } from "./flights";
 import type { CompanionSides } from "./companion";
-import { useHurry } from "./playerMarks";
+import { useHurry } from "./plate/playerMarks";
 import { reducedMotion } from "./reducedMotion";
-import { manaLines, plateMarks, plateWho, poisonOf, type MarkFacts } from "./plateMarks";
-import { PLATE_LEFT } from "./plate";
+import { manaLines, plateMarks, plateWho, poisonOf, type MarkFacts } from "./plate/plateMarks";
+import { PLATE_LEFT } from "./plate/plate";
 import { Rolling, TurnSweep, usePlateLight } from "./turnStart";
 import {
   BANNER_AT,
@@ -314,8 +314,8 @@ import {
   unblockedPower,
   waitingLine,
   type ActWords,
-} from "./stops";
-import { fitted } from "./actFit";
+} from "./plate/stops";
+import { fitted } from "./plate/actFit";
 import { groupCopies, lookedOn, sinceThen, zoneNotes, type ZoneName } from "./zoneTray";
 import { OpeningHand, OPENING_KINDS, optionFor } from "./OpeningHand";
 import { KEEP_MS } from "./opening";
@@ -341,7 +341,7 @@ import { COLOUR, tint } from "./look/colours";
 import { CloseMark } from "./CloseMark";
 import { EYE_PATH } from "./look/iconPaths";
 import { DROP, EASE, SHADOW, SPACE, T } from "./look/lookValues";
-import { CoinPicture, type ActPicture } from "./actPictures";
+import { CoinPicture, type ActPicture } from "./plate/actPictures";
 import { OwnNames, Titled } from "./Titled";
 
 /** Spec 0005 — the response window on your own spell or trigger (spec 0035, owner 2026-10-29: 5 s). */

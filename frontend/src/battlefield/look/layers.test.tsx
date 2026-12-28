@@ -24,8 +24,8 @@ import {
   SPACE_ORDER,
 } from "./layers";
 import { geometry } from "../layout";
-import { popOutPlace } from "../PopOut";
-import { TestPlate, plainPlayer, thisTurn } from "../testPlate";
+import { popOutPlace } from "../plate/PopOut";
+import { TestPlate, plainPlayer, thisTurn } from "../plate/testPlate";
 import { ThisTurnButton } from "../thisTurn";
 import { gameText } from "../../testing/gameFiles";
 

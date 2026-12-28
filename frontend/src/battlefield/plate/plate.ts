@@ -6,7 +6,7 @@
 // (`.gs-seat`, `.gs-seat-head`, `.gs-zones`); change one, change both
 // (plate0250.test.tsx reads them).
 
-import type { Side } from "./layout";
+import type { Side } from "../layout";
 
 /** The plate's left edge and width: the same margin on both sides of the 235.4 column. */
 export const PLATE_LEFT = 9.7;

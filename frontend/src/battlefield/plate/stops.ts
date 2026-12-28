@@ -5,10 +5,10 @@
 // passed -- targets, payments and blocks are always asked). This module
 // says what the Pass button will do.
 
-import type { MatchOutcome } from "../lobby/state";
-import type { Snapshot } from "../match/board";
-import { andList, capital, numberWord, timesWord } from "../base/words";
-import { FAILED_WORDS, winWords } from "../match/resultWords";
+import type { MatchOutcome } from "../../lobby/state";
+import type { Snapshot } from "../../match/board";
+import { andList, capital, numberWord, timesWord } from "../../base/words";
+import { FAILED_WORDS, winWords } from "../../match/resultWords";
 import { fitted } from "./actFit";
 
 type BoardCard = Snapshot["battlefield"][number];

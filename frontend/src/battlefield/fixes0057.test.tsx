@@ -15,7 +15,7 @@ import { Bubble } from "./GameWindow";
 import { placeWindow, subjectOf, tableFor } from "./pointing";
 import { geometry as layoutGeometry, type Box, type Geometry } from "./layout";
 import { RevealTray } from "./RevealTray";
-import { TestPlate, plainPlayer } from "./testPlate";
+import { TestPlate, plainPlayer } from "./plate/testPlate";
 import { ConfirmWindow } from "./TriggerWindows";
 
 const geometry = {

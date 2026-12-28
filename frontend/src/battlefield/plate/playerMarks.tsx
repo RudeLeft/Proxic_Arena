@@ -8,12 +8,12 @@
 // it (A-00); with reduce motion nothing moves, it simply changes.
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import type { CommandWords } from "../match/board";
-import { paced, hurry } from "./motion";
+import type { CommandWords } from "../../match/board";
+import { paced, hurry } from "../motion";
 import { PopOut } from "./PopOut";
-import { COLOUR } from "./look/colours";
-import { EASE, T } from "./look/lookValues";
-import { reducedMotion } from "./reducedMotion";
+import { COLOUR } from "../look/colours";
+import { EASE, T } from "../look/lookValues";
+import { reducedMotion } from "../reducedMotion";
 
 /** A click or a key hurries [ref]'s movements to their end, as the board does (A-00). */
 export function useHurry(ref: { current: Element | null }, active: boolean) {

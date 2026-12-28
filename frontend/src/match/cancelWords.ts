@@ -2,7 +2,7 @@
 
 import type { DecisionAbout } from "./decision";
 import { andList } from "../base/words";
-import { fitted } from "../battlefield/actFit";
+import { fitted } from "../battlefield/plate/actFit";
 
 /**
  * What Cancel says (owner 2026-10-22: "cancel all, by name"): backing out

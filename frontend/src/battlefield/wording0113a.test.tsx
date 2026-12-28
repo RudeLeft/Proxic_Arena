@@ -43,7 +43,7 @@ import {
   optionWords,
   targetsTitle,
 } from "./QuestionWindows";
-import { RESTING_WORDS, gameOverWords, passWords, waitingLine } from "./stops";
+import { RESTING_WORDS, gameOverWords, passWords, waitingLine } from "./plate/stops";
 import { ConfirmWindow, CopyTargetWindow, OrderTray } from "./TriggerWindows";
 
 const geometry = {

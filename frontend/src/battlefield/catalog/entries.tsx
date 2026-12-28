@@ -62,8 +62,8 @@ import { StickerNameWindow, StickerWindow } from "../StickerWindows";
 import { ConfirmWindow, CopyTargetWindow, OrderTray } from "../TriggerWindows";
 import { Bubble, PeekButton } from "../GameWindow";
 import { RevealTray } from "../RevealTray";
-import { PlateList, PlateNote, PlateSheets, MarkTile } from "../PlateRows";
-import { plateMarks, plateWho } from "../plateMarks";
+import { PlateList, PlateNote, PlateSheets, MarkTile } from "../plate/PlateRows";
+import { plateMarks, plateWho } from "../plate/plateMarks";
 import { ABILITY_PAY_SCALE } from "../leaving";
 import { AbilityPaying } from "../AbilityPaying";
 import { CastingCard, castingStackBox } from "../CastingCard";
@@ -89,14 +89,14 @@ import {
 } from "../GameScreen";
 import { AwayWindow } from "../AwayWindow";
 import { ControlNote, noteAttrs } from "../sigils/ControlNote";
-import { popOutHolder } from "../PopOut";
+import { popOutHolder } from "../plate/PopOut";
 import { ChatPanel } from "../../lobby/LobbyChat";
 import { EMPTY_LOBBY } from "../../lobby/state";
 import { PauseWindow } from "../pause";
 import { OpeningHand } from "../OpeningHand";
 import { Avatar } from "../../ui/avatars";
 import { PICTURE_M } from "../../ui/pictureSizes";
-import { RESTING_WORDS } from "../stops";
+import { RESTING_WORDS } from "../plate/stops";
 import { NOTHING_NOW, WAIT_YOUR_TURN } from "../choosing";
 import { NO_LABEL } from "../QuestionWindows";
 import type { BoardCard, BoardHandCard, CombatView, StackView } from "../Board";
@@ -2476,7 +2476,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-player-note",
     name: "The player note",
     what: "Pointing at a mark's row on a plate: its picture, name and what it means.",
-    file: "battlefield/PlateRows.tsx",
+    file: "battlefield/plate/PlateRows.tsx",
     component: "<PlateNote>",
     example: "the monarch",
     same: true,
@@ -2868,7 +2868,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-status-list",
     name: "In effect for a player",
     what: "A click on a mark's row or on See all: every mark the player has, in the plate's order, each with what it means; Peek and Close.",
-    file: "battlefield/PlateRows.tsx",
+    file: "battlefield/plate/PlateRows.tsx",
     component: "<PlateList>",
     example: "every kind of mark",
     same: true,
@@ -2893,7 +2893,7 @@ const WINDOWS: EntryDef[] = [
     id: "win-plate-sheets",
     name: "A player's sticker sheets, to look at",
     what: "A click on the Stickers row: that player's sheets, the used ones marked; both players may look, nothing to choose.",
-    file: "battlefield/PlateRows.tsx",
+    file: "battlefield/plate/PlateRows.tsx",
     component: "<PlateSheets>",
     example: "one sticker used, two tickets",
     same: true,
@@ -3396,7 +3396,7 @@ const PLATE: EntryDef[] = [
     id: "plate-marks",
     name: "A player's marks",
     what: "Spec 0250 (Decision 115): a row each, its own box, the number in a shaded end; violet hurts you, ice protects you, bone the rest. At most six rows, five while mana floats; the rest behind See all.",
-    file: "battlefield/PlateRows.tsx",
+    file: "battlefield/plate/PlateRows.tsx",
     component: "<PlateRows>",
     example: "poison, energy and the monarch, with mana floating",
     draw: () => (

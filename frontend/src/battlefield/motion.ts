@@ -22,7 +22,7 @@ import {
   PLATE_LEFT,
   PLATE_W,
   pileX,
-} from "./plate";
+} from "./plate/plate";
 
 /**
  * Spec 0106, item 1 (owner 2026-11-19, Q3 C) -- the pace of every movement

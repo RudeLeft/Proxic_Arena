@@ -30,7 +30,7 @@ import {
   withCompanions,
   type CompanionSides,
 } from "./companion";
-import { cornerButtons } from "./cornerButtons";
+import { cornerButtons } from "./plate/cornerButtons";
 import { STACK_READ_SCALE, STACK_SCALE, stackBadgeRects, stackSpotBoxes } from "./effects";
 import {
   geometry,

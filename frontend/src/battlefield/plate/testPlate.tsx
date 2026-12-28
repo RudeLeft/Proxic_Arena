@@ -8,7 +8,7 @@ import type {
   SnapshotPlayer,
   StackEntry,
   ThisTurn,
-} from "../match/board";
+} from "../../match/board";
 import { PlateList, PlateRows, PlateSheets, type PlateOpen, type PlateSide } from "./PlateRows";
 import { plateMarks, poisonOf, type Who } from "./plateMarks";
 

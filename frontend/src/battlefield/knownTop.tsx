@@ -16,7 +16,7 @@
 import { useState } from "react";
 import type { SnapshotCard } from "../match/board";
 import { pictureUrl } from "../cards/closeUp";
-import { PopOut } from "./PopOut";
+import { PopOut } from "./plate/PopOut";
 
 export function KnownTop({ cards }: { cards: readonly SnapshotCard[] }) {
   // Spec 0170 -- a pop-out (PopOut.tsx) over the table, placed from the

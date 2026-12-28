@@ -26,8 +26,8 @@
 // over the whole table, the same for every board.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CoinPicture, type ActPicture } from "./actPictures";
-import { fitsAct } from "./actFit";
+import { CoinPicture, type ActPicture } from "./plate/actPictures";
+import { fitsAct } from "./plate/actFit";
 import { noteAttrs } from "./sigils/ControlNote";
 import type { SeatPaused } from "../match/state";
 import { WindowActions, WindowButton, WindowHead, WindowShell } from "./GameWindow";

@@ -27,7 +27,7 @@ import type { ManaRun, Snapshot, SnapshotPlayer } from "../match/board";
 import { ballBackground, ballColour, ballPath, BALL_MS, BALL_LAG_MS } from "./manaBalls";
 import { curveOf, paced, hurry } from "./motion";
 import { symbolUrl } from "./card/ManaCost";
-import { pillFrames, COUNT_PILL_MS } from "./playerMarks";
+import { pillFrames, COUNT_PILL_MS } from "./plate/playerMarks";
 import { reducedMotion } from "./reducedMotion";
 import { holdPool, poolKey, releaseAllPools, releasePool } from "./poolHeld";
 import { COLOUR } from "./look/colours";

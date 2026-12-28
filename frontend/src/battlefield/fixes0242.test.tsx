@@ -24,7 +24,7 @@ import { EndAsk } from "./GameScreen";
 import { resetKeyOwners, useKeyOwner } from "./keys";
 import { ENTER_ORDER } from "./look/layers";
 import { saidWithoutWho } from "./reports";
-import { TestPlate } from "./testPlate";
+import { TestPlate } from "./plate/testPlate";
 import { player } from "./catalog/madeUp";
 import { gameText } from "../testing/gameFiles";
 

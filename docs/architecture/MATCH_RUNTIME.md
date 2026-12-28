@@ -126,7 +126,7 @@ visible (P6-BA, P6-AP).
 *As of 2026-11-18 (a documentation check):* since Phase 9 W-24 those
 sentences are what a screen reader hears; the banner itself shows "You
 won" or "Pat won" (the winner's name), why, and "Turn 9" (code:
-frontend/src/battlefield/stops.ts `gameOverWords`,
+frontend/src/battlefield/plate/stops.ts `gameOverWords`,
 frontend/src/battlefield/GameScreen.tsx `ResultBanner`). *(2026-12-22, a
 documentation check: since spec 0260 (Decision 125) there are no
 screen-reader words; the sentence shows only under "Game over" when the

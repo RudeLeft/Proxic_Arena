@@ -21,7 +21,7 @@ import { anchors, fateMs, MOVE_MS, paced } from "./motion";
 import { DISCARD_MS, SHOW_MS, SHOW_RISE_MS, SHOW_SCALE, besideTile } from "./graves";
 import { ROWS, layoutOf, openReports } from "./reports";
 import { RevealTray } from "./RevealTray";
-import { pileW } from "./plate";
+import { pileW } from "./plate/plate";
 import { POINTER_GAP, POINTER_H, POINTER_W } from "./TargetPointer";
 import {
   TOP_HOLD_MS,

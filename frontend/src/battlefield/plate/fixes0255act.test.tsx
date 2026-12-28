@@ -20,25 +20,25 @@ import { act, fireEvent, render } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
-import type { Snapshot } from "../match/board";
-import { EMPTY_MATCH, reduceMatch, type MatchState } from "../match/state";
-import { headingFor } from "../match/questionWords";
-import { cancelWords } from "../match/cancelWords";
+import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
+import type { Snapshot } from "../../match/board";
+import { EMPTY_MATCH, reduceMatch, type MatchState } from "../../match/state";
+import { headingFor } from "../../match/questionWords";
+import { cancelWords } from "../../match/cancelWords";
 import { ACT_ROOM, actWidth, fitsAct, type ActFace } from "./actFit";
-import { discardWords } from "./discard";
-import { endLifeSteps } from "./lifeTicks";
-import { withLookTokens } from "./look/lookTokens";
-import { LONGEST_CLOCK, PauseAct, type PauseLook } from "./pause";
+import { discardWords } from "../discard";
+import { endLifeSteps } from "../lifeTicks";
+import { withLookTokens } from "../look/lookTokens";
+import { LONGEST_CLOCK, PauseAct, type PauseLook } from "../pause";
 import { passWords, waitingLine } from "./stops";
-import { gameText } from "../testing/gameFiles";
+import { gameText } from "../../testing/gameFiles";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
   answers: [] as (string | null)[],
 }));
-vi.mock("../match/connection", async (original) => ({
-  ...(await original<typeof import("../match/connection")>()),
+vi.mock("../../match/connection", async (original) => ({
+  ...(await original<typeof import("../../match/connection")>()),
   connectMatch: (_url: string, onState: (apply: (previous: MatchState) => MatchState) => void) => {
     socket.onState = onState;
     return {
@@ -51,12 +51,12 @@ vi.mock("../match/connection", async (original) => ({
     };
   },
 }));
-vi.mock("../shell/LobbyConnection", () => ({
+vi.mock("../../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: EMPTY_LOBBY, setLobby: () => {}, send: () => {} }),
 }));
 
 const { GameScreen, Rail, combatWords, markedWords, resolveWords, yourMoveWords } =
-  await import("./GameScreen");
+  await import("../GameScreen");
 
 beforeEach(() => {
   socket.answers = [];

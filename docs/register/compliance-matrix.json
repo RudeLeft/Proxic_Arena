@@ -115,7 +115,7 @@
         "frontend/src/battlefield/fixes0058.test.tsx",
         "frontend/src/battlefield/fixes0176screen.test.tsx",
         "frontend/src/battlefield/sigils/fixes0178.test.tsx",
-        "frontend/src/battlefield/plate0250.test.tsx",
+        "frontend/src/battlefield/plate/plate0250.test.tsx",
         "frontend/src/battlefield/fixes0187.test.tsx",
         "frontend/src/battlefield/fixes0189screen.test.tsx",
         "frontend/src/battlefield/fixes0191.test.tsx",
@@ -167,7 +167,7 @@
         "frontend/src/battlefield/fixes0089screen.test.tsx",
         "frontend/src/battlefield/fixes0125screen.test.tsx",
         "frontend/src/battlefield/fixes0175screen.test.tsx",
-        "frontend/src/battlefield/plate0250.test.tsx",
+        "frontend/src/battlefield/plate/plate0250.test.tsx",
         "frontend/src/battlefield/fixes0189screen.test.tsx",
         "frontend/src/battlefield/sigils/fixes0213.test.tsx",
         "frontend/src/battlefield/fixes0216.test.tsx",
@@ -2875,7 +2875,7 @@
       "meets": "yes",
       "checked": "2026-12-19",
       "tests": [
-        "frontend/src/battlefield/plate0250.test.tsx",
+        "frontend/src/battlefield/plate/plate0250.test.tsx",
         "frontend/e2e/match-player-sigils.spec.ts"
       ],
       "standard": "Standard 6 item 7",
@@ -3061,7 +3061,7 @@
       "meets": "yes",
       "checked": "2026-12-19",
       "tests": [
-        "frontend/src/battlefield/plate0250.test.tsx",
+        "frontend/src/battlefield/plate/plate0250.test.tsx",
         "frontend/src/battlefield/fixes0222.test.tsx",
         "frontend/src/battlefield/fixes0231.test.tsx",
         "frontend/src/battlefield/fixes0242.test.tsx"
@@ -3076,7 +3076,7 @@
       "meets": "yes",
       "checked": "2026-12-19",
       "tests": [
-        "frontend/src/battlefield/plate0250.test.tsx",
+        "frontend/src/battlefield/plate/plate0250.test.tsx",
         "frontend/e2e/match-stickers.spec.ts"
       ],
       "standard": "Standard 6",
@@ -3196,7 +3196,7 @@
       "meets": "yes",
       "checked": "2026-12-19",
       "tests": [
-        "frontend/src/battlefield/plate0250.test.tsx",
+        "frontend/src/battlefield/plate/plate0250.test.tsx",
         "frontend/e2e/match-plate-rules.spec.ts"
       ],
       "standard": "Standard 6",
@@ -3222,7 +3222,7 @@
       "meets": "yes",
       "checked": "2026-12-19",
       "tests": [
-        "frontend/src/battlefield/plate0250.test.tsx",
+        "frontend/src/battlefield/plate/plate0250.test.tsx",
         "frontend/e2e/match-player-sigils.spec.ts",
         "frontend/e2e/match-plate-rules.spec.ts"
       ],
@@ -3237,7 +3237,7 @@
       "checked": "2026-12-19",
       "tests": [
         "frontend/e2e/plate-lines.spec.ts",
-        "frontend/src/battlefield/plate0250.test.tsx"
+        "frontend/src/battlefield/plate/plate0250.test.tsx"
       ],
       "standard": "Standard 3",
       "decisions": "Decisions 105 S1, 115, 117",
@@ -3326,7 +3326,7 @@
       "meets": "yes",
       "checked": "2026-12-20",
       "tests": [
-        "frontend/src/battlefield/fixes0255act.test.tsx",
+        "frontend/src/battlefield/plate/fixes0255act.test.tsx",
         "frontend/e2e/match-act-button.spec.ts"
       ],
       "standard": "Standard 4 item 7",

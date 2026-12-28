@@ -12,7 +12,7 @@
 
 import type { Decision } from "../match/decision";
 import { capitalNumber, countWords, numberWord } from "../base/words";
-import { fitted } from "./actFit";
+import { fitted } from "./plate/actFit";
 
 /** Forge's question: discard down to the maximum hand size. */
 export const DISCARD_KIND = "chooseCardsToDiscardToMaximumHandSize";

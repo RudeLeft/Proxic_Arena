@@ -1084,7 +1084,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   line, with no card names or sentences (the details are its hover note,
   UI-017); and some act button shows in every moment of a game ("Your move"
   while a window holds the choice). **Gate:**
-  `frontend/src/battlefield/fixes0255act.test.tsx` (every kind's box and
+  `frontend/src/battlefield/plate/fixes0255act.test.tsx` (every kind's box and
   every sentence's width) and `frontend/e2e/match-act-button.spec.ts` (a
   real game: one act button in every frame, one box). _AUTO._
 - **UI-021 — MUST:** Use two fonts, on every page, in the game and in new

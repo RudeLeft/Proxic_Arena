@@ -18,7 +18,7 @@ import { snapshot } from "./catalog/madeUp";
 import { holdingWindow, useHoldsFocus } from "./focusHold";
 import { geometry } from "./layout";
 import { anchors, boxAt } from "./motion";
-import { waitingLine } from "./stops";
+import { waitingLine } from "./plate/stops";
 
 let reduce = false;
 let animated = 0;

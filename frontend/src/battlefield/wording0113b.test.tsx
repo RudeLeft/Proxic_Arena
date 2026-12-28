@@ -13,7 +13,7 @@ import { abilityParts } from "./card/abilities";
 import { Board, counterName, counterWords, makesWords, type BoardCard } from "./Board";
 import { FanMoreView } from "./FanCards";
 import { extraWords } from "./card/SpellMarks";
-import { TestPlate, plainPlayer, thisTurn } from "./testPlate";
+import { TestPlate, plainPlayer, thisTurn } from "./plate/testPlate";
 import { ThisTurnButton } from "./thisTurn";
 import { zoneNotes } from "./zoneTray";
 import { symbolUrl } from "./card/ManaCost";

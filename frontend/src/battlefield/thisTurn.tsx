@@ -9,7 +9,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ThisTurn } from "../match/board";
-import { PopOut } from "./PopOut";
+import { PopOut } from "./plate/PopOut";
 import { useKeyOwner } from "./keys";
 import { ESCAPE_ORDER } from "./look/layers";
 

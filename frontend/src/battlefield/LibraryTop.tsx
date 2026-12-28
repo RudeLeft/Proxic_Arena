@@ -21,7 +21,7 @@ import { memo, useLayoutEffect, useRef, useState, type CSSProperties } from "rea
 import type { SnapshotCard } from "../match/board";
 import type { Box, Geometry } from "./layout";
 import { paced, anchors } from "./motion";
-import { PILE_H, pileW } from "./plate";
+import { PILE_H, pileW } from "./plate/plate";
 import { pictureUrl } from "../cards/closeUp";
 import { besideTile, SHOW_SCALE } from "./graves";
 import { COLOUR, tint } from "./look/colours";

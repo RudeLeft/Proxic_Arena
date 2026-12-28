@@ -5,20 +5,20 @@
 // 128 px for screens up to 3840 wide. The coin itself (a dark face, its ring
 // in the button's colour) is game.css `.gs-coin`.
 
-import nextPic from "../assets/act/next.webp";
-import endPic from "../assets/act/end.webp";
-import resolvePic from "../assets/act/resolve.webp";
-import swordPic from "../assets/act/sword.webp";
-import shieldPic from "../assets/act/shield.webp";
-import cancelPic from "../assets/act/cancel.webp";
-import waitPic from "../assets/act/wait.webp";
-import flagPic from "../assets/act/flag.webp";
-import askPic from "../assets/act/ask.webp";
-import leavePic from "../assets/act/leave.webp";
-import pausePic from "../assets/act/pause.webp";
-import playPic from "../assets/act/play.webp";
-import checkPic from "../assets/act/check.webp";
-import fastforwardPic from "../assets/act/fastforward.webp";
+import nextPic from "../../assets/act/next.webp";
+import endPic from "../../assets/act/end.webp";
+import resolvePic from "../../assets/act/resolve.webp";
+import swordPic from "../../assets/act/sword.webp";
+import shieldPic from "../../assets/act/shield.webp";
+import cancelPic from "../../assets/act/cancel.webp";
+import waitPic from "../../assets/act/wait.webp";
+import flagPic from "../../assets/act/flag.webp";
+import askPic from "../../assets/act/ask.webp";
+import leavePic from "../../assets/act/leave.webp";
+import pausePic from "../../assets/act/pause.webp";
+import playPic from "../../assets/act/play.webp";
+import checkPic from "../../assets/act/check.webp";
+import fastforwardPic from "../../assets/act/fastforward.webp";
 
 const ACT_PICTURE = {
   next: nextPic,

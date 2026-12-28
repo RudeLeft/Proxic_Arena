@@ -21,7 +21,7 @@ import {
   countStepMs,
   mapLayout,
   steppedCount,
-} from "./playerMarks";
+} from "./plate/playerMarks";
 import {
   BALLS_ONE_BY_ONE,
   EMBLEM_AFTER_MS,
@@ -32,7 +32,7 @@ import {
   poolOut,
 } from "./flights";
 import { heldPool, releaseAllPools } from "./poolHeld";
-import { TestPlate } from "./testPlate";
+import { TestPlate } from "./plate/testPlate";
 import { Rolling, TurnSweep, turnBecameYours, turnBeganFor, usePlateLight } from "./turnStart";
 import { ReportMarkPicture } from "./RevealTray";
 import { boardFromSnapshot } from "./fromSnapshot";

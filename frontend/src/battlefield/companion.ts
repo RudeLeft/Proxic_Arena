@@ -17,9 +17,9 @@
 // never move). Change one, change both
 // (companion0215.test.ts reads game.css).
 
-import { cornerButtons } from "./cornerButtons";
+import { cornerButtons } from "./plate/cornerButtons";
 import type { Geometry, Rect, Side } from "./layout";
-import { PLATE_BOTTOM, PLATE_LEFT, PLATE_TOP } from "./plate";
+import { PLATE_BOTTOM, PLATE_LEFT, PLATE_TOP } from "./plate/plate";
 
 export const COMPANION_W = 72;
 export const COMPANION_CARD_W = 64;

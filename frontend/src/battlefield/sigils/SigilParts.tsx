@@ -37,7 +37,7 @@ import { type CardMark } from "./marks";
 import { sameProps } from "../sameProps";
 import { SIGILS } from "./sigils";
 import { SigilTile } from "./SigilTile";
-import { popOutHolder } from "../PopOut";
+import { popOutHolder } from "../plate/PopOut";
 import { screenZoom, uiScaleFor, unzoomRect } from "../uiScale";
 import { andList } from "../../base/words";
 

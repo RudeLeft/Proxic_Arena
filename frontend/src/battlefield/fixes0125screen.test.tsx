@@ -13,7 +13,7 @@ import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
 import { reduceMatch, type MatchState } from "../match/state";
 import { endLifeSteps, lifeStillPlaying, startLifeSteps } from "./lifeTicks";
 import { PREVENT_STEP_MS, PREVENT_TICK_AT_MS } from "./card/CardBadges";
-import { useShownPrevent } from "./PlateRows";
+import { useShownPrevent } from "./plate/PlateRows";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),

@@ -5,8 +5,8 @@
 // (`.gs-dock-row`, `.gs-list-room`, `.gs-btn-corner`), at 1080 high; change
 // one, change both (e2e/match-next-label.spec.ts measures them on the page).
 
-import { uiScaleFor } from "./uiScale";
-import type { Geometry, Rect } from "./layout";
+import { uiScaleFor } from "../uiScale";
+import type { Geometry, Rect } from "../layout";
 
 /** The row's right end, with a two-digit count on Chat & Log, and its top, up from the bottom edge. */
 const RIGHT = 408;
