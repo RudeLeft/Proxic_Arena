@@ -10,7 +10,7 @@ import net.barnflix.proxic.worker.game.run.DecisionGate;
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.ask.GeneratedControllerBase;
 import net.barnflix.proxic.worker.game.report.PlainWords;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardNames;
 
 /**
  * What a cost decides — PHASE_06 §6.91, §6.105.
@@ -189,7 +189,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
             taken(one.part, decided);
             if (!decided.cards.isEmpty()) {
                 java.util.List<String> names = new java.util.ArrayList<>();
-                decided.cards.forEach(card -> names.add(ViewerSnapshot.nameFor(card, player.getView())));
+                decided.cards.forEach(card -> names.add(CardNames.nameFor(card, player.getView())));
                 String done = CostWords.chosen(one.choice.which, names);
                 if (done != null) {
                     says.put(one.part, done);
@@ -957,7 +957,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
             // §6.46 -- typed, like every other object id.
             String id = "cost:card:" + card.getId();
             byId.put(id, card);
-            labels.put(id, ViewerSnapshot.nameFor(card, player.getView()));
+            labels.put(id, CardNames.nameFor(card, player.getView()));
         }
         if (done) {
             labels.put("cost:done", "Done");

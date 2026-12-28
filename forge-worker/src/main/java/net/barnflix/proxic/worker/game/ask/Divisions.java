@@ -4,7 +4,7 @@ import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 
 import net.barnflix.proxic.worker.game.run.DecisionGate;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.List;
 
@@ -100,7 +100,7 @@ final class Divisions {
         seat.host.questionFacts.offerSubject(ability);
         // Spec 0113 (W1-184) -- "How much damage goes to Bob? (Five left to divide.)"
         String prompt = ActionWords.divideWords(String.valueOf(ability.getApi()), target instanceof forge.game.card.Card card
-                ? ViewerSnapshot.nameFor(card, player.getView()) : String.valueOf(target), left);
+                ? CardNames.nameFor(card, player.getView()) : String.valueOf(target), left);
         try {
             String choice = seat.askArranged(how, "divideAsYouChoose", new java.util.ArrayList<>(labels.keySet()),
                     true, prompt, labels);
@@ -160,7 +160,7 @@ final class Divisions {
                 break;
             }
             String who = entity instanceof forge.game.card.Card card
-                    ? ViewerSnapshot.nameFor(card, player.getView()) : String.valueOf(entity);
+                    ? CardNames.nameFor(card, player.getView()) : String.valueOf(entity);
             List<String> amounts = new java.util.ArrayList<>();
             for (int amount = 0; amount <= most; amount++) {
                 amounts.add(String.valueOf(amount));

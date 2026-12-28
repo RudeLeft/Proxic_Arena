@@ -8,7 +8,7 @@ import forge.game.spellability.SpellAbility;
 import net.barnflix.proxic.worker.game.report.ReportWords;
 import net.barnflix.proxic.worker.game.run.DecisionGate;
 import net.barnflix.proxic.worker.game.report.PlainWords;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardNames;
 
 /**
  * Costs paid with cards: sacrificed, exiled, discarded, revealed, returned, put back.
@@ -581,7 +581,7 @@ final class CardCosts {
         }
         if (needed == 1 && spells.size() == 1 && "Card.Self".equals(cost.getType())) {
             // Spec 0243 -- the spell itself (Dragon's Approach): no choice, only named with the rest.
-            decision.agreed = "exile " + ViewerSnapshot.nameFor(source, player.getView());
+            decision.agreed = "exile " + CardNames.nameFor(source, player.getView());
             decision.quiet = true;
             return PaymentDecision.spellabilities(spells);
         }
@@ -666,7 +666,7 @@ final class CardCosts {
         return pickByRule(cards, needed, pay, kind, said, (chosen, card) -> {
             for (Card one : chosen) {
                 if (one.sharesNameWith(card)) {
-                    return "You already chose " + ViewerSnapshot.nameFor(one, player.getView())
+                    return "You already chose " + CardNames.nameFor(one, player.getView())
                             + ": the names must be different.";
                 }
             }
@@ -678,7 +678,7 @@ final class CardCosts {
     private java.util.List<Card> sameName(forge.game.card.CardCollectionView cards, int needed, String said) {
         return pickByRule(cards, needed, CostPicks.DISCARD, "CostDiscard", said, (chosen, card) ->
                 chosen.isEmpty() || chosen.get(0).getName().equals(card.getName()) ? null
-                        : "It doesn't have the same name as " + ViewerSnapshot.nameFor(chosen.get(0), player.getView())
+                        : "It doesn't have the same name as " + CardNames.nameFor(chosen.get(0), player.getView())
                                 + ".");
     }
 
@@ -690,7 +690,7 @@ final class CardCosts {
         return MatchCostDecision.paid(pickByRule(cards, needed, CostPicks.EXILE, "CostExile",
                 "Exile " + PlainWords.counted(needed, "card") + " that share a card type",
                 (chosen, card) -> chosen.isEmpty() || chosen.get(0).sharesCardTypeWith(card) ? null
-                        : "It shares no card type with " + ViewerSnapshot.nameFor(chosen.get(0), player.getView())
+                        : "It shares no card type with " + CardNames.nameFor(chosen.get(0), player.getView())
                                 + "."));
     }
 

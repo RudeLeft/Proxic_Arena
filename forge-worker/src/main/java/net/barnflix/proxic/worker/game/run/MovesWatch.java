@@ -13,7 +13,7 @@ import net.barnflix.proxic.worker.game.report.StackLeft;
 import net.barnflix.proxic.worker.game.report.Survivors;
 import net.barnflix.proxic.worker.game.view.Lasting;
 import net.barnflix.proxic.worker.game.view.Spent;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -155,12 +155,12 @@ public final class MovesWatch {
                 // graveyard; exile, cast with flashback): said so. The report
                 // window explains it, so no tag rides on the card.
                 if ("stack".equals(from) && fizzling.remove(card.getId())) {
-                    move = move.withWhy("fizzled", ViewerSnapshot.cardName(card));
+                    move = move.withWhy("fizzled", CardNames.cardName(card));
                 } else if ("graveyard".equals(to)) {
                     // Spec 0061, item 4 -- why it went there, said on its way.
                     String reason = Moves.graveReason(graveFacts(card, from, moved.from(), why));
                     if (reason != null) {
-                        move = move.withWhy(reason, ViewerSnapshot.cardName(card));
+                        move = move.withWhy(reason, CardNames.cardName(card));
                     }
                 }
                 movesMade.add(move);

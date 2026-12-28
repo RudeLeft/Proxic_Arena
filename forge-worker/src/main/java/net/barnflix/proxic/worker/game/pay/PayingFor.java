@@ -15,7 +15,7 @@ import forge.game.zone.ZoneType;
 import net.barnflix.proxic.worker.game.run.QuestionFacts;
 import net.barnflix.proxic.worker.game.ask.OneChoice;
 import net.barnflix.proxic.worker.game.report.PlainWords;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -107,11 +107,11 @@ public final class PayingFor {
      */
     public static Tax tax(Card creature, List<Card> sources, boolean blocks, PlayerView viewer) {
         String verb = blocks ? "block" : "attack";
-        String name = ViewerSnapshot.nameFor(creature, viewer);
+        String name = CardNames.nameFor(creature, viewer);
         List<String> names = new ArrayList<>();
         List<String> lit = new ArrayList<>();
         for (Card source : sources) {
-            names.add(ViewerSnapshot.nameFor(source, viewer));
+            names.add(CardNames.nameFor(source, viewer));
             if (source.isInPlay() && !source.isFaceDown()) {
                 lit.add("card:" + source.getId());
             }
@@ -145,7 +145,7 @@ public final class PayingFor {
      */
     public static Unless unless(SpellAbility sa, Cost cost, PlayerView viewer) {
         Card host = sa.getHostCard();
-        String hostName = host == null ? "It" : ViewerSnapshot.nameFor(host, viewer);
+        String hostName = host == null ? "It" : CardNames.nameFor(host, viewer);
         String param = sa.getParamOrDefault("UnlessCost", "").trim();
         String mana = cost.getCostMana() == null ? null : cost.getCostMana().getMana().getSimpleString();
         // What resolves (the stack's words, its targets named: "Counter Giant
@@ -184,7 +184,7 @@ public final class PayingFor {
             List<String> countered = new ArrayList<>();
             for (SpellAbility target : sa.getTargets().getTargetSpells()) {
                 Card card = target.getHostCard();
-                String n = card == null ? "it" : ViewerSnapshot.nameFor(card, viewer);
+                String n = card == null ? "it" : CardNames.nameFor(card, viewer);
                 countered.add(target.isAbility() ? n + "'s ability" : n);
             }
             protects = PlainWords.and(countered);

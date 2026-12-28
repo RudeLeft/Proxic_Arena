@@ -5,7 +5,7 @@ import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 
 import net.barnflix.proxic.worker.game.pay.ManaPayment;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.List;
 
@@ -194,7 +194,7 @@ public final class CanPay {
                 }
                 try {
                     if (Boolean.TRUE.equals(COST_APPLIES.invoke(null, sa, st))) {
-                        String name = ViewerSnapshot.nameFor(source, player.getView());
+                        String name = CardNames.nameFor(source, player.getView());
                         if (!names.contains(name)) {
                             names.add(name);
                         }

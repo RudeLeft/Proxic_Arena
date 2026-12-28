@@ -32,6 +32,7 @@ import net.barnflix.proxic.worker.game.ask.Looking;
 import net.barnflix.proxic.worker.game.ask.PlayLines;
 import net.barnflix.proxic.worker.game.view.States;
 import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.io.File;
 import java.nio.file.Files;
@@ -162,9 +163,9 @@ class WordFixes0205Test {
         for (Player viewer : List.of(alice, bob)) {
             JsonObject entry = ViewerSnapshot.describe(room, viewer.getView(), seats);
             assertEquals(full, entry.get("name").getAsString(), "seat " + seats.get(viewer) + ": " + entry);
-            assertEquals(full, ViewerSnapshot.nameFor(room, viewer.getView()));
+            assertEquals(full, CardNames.nameFor(room, viewer.getView()));
         }
-        assertEquals(full, ViewerSnapshot.cardName(room.getView()));
+        assertEquals(full, CardNames.cardName(room.getView()));
         assertEquals(full, Looking.revealName(room.getView()));
     }
 
@@ -179,7 +180,7 @@ class WordFixes0205Test {
         JsonObject bobs = ViewerSnapshot.describe(morph, bob.getView(), seats);
         assertFalse(bobs.toString().contains("Willbender"), "Bob is told what Alice's face-down card is: " + bobs);
         assertEquals("Face-down", bobs.get("name").getAsString());
-        assertEquals("Face-down", ViewerSnapshot.nameFor(morph, bob.getView()));
+        assertEquals("Face-down", CardNames.nameFor(morph, bob.getView()));
         assertEquals("Face-down card", Looking.revealName(morph.getView()));
         JsonObject alices = ViewerSnapshot.describe(morph, alice.getView(), seats);
         assertEquals("Willbender", alices.get("name").getAsString(), "Alice knows her own: " + alices);

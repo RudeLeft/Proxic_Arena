@@ -5,7 +5,7 @@ import forge.game.spellability.SpellAbility;
 
 import net.barnflix.proxic.worker.game.report.Copies;
 import net.barnflix.proxic.worker.game.report.PlainWords;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.List;
 
@@ -167,7 +167,7 @@ final class TriggerOrder {
         }
         com.google.gson.JsonObject out = new com.google.gson.JsonObject();
         out.addProperty("card", "card:" + origin.getId());
-        String name = ViewerSnapshot.ownName(origin, null);
+        String name = CardNames.ownName(origin, null);
         out.addProperty("name", name);
         out.addProperty("place", origin == parts.get(0) ? "top" : "underneath");
         String effect = trigger == null ? "" : Targets.triggerEffect(trigger.toString(), name);

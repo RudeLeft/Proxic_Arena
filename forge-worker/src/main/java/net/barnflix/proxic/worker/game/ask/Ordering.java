@@ -4,7 +4,7 @@ import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 
 import net.barnflix.proxic.worker.game.report.PlainWords;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.List;
 
@@ -70,7 +70,7 @@ final class Ordering {
             return title + ": " + PlainWords.count(cards.size(), "face-down card");
         }
         java.util.List<String> names = new java.util.ArrayList<>();
-        cards.forEach(c -> names.add(ViewerSnapshot.nameFor(c, player.getView())));
+        cards.forEach(c -> names.add(CardNames.nameFor(c, player.getView())));
         return title + ": " + PlainWords.and(names);
     }
 
@@ -120,7 +120,7 @@ final class Ordering {
             how.addProperty("clash", true);
         }
         boolean top = looking(one, () -> seat.looking.arranged(how, () -> seat.askIndex("willPutCardOnTop", java.util.List.of("Top", "Bottom"), true,
-                "Put " + ViewerSnapshot.nameFor(card, player.getView())
+                "Put " + CardNames.nameFor(card, player.getView())
                         + " on the top or the bottom of your library?"))) != 1;
         if (top) {
             knownOnTop(one);
@@ -166,7 +166,7 @@ final class Ordering {
             forge.game.card.Card card = topN.get(0);
             int picked = looking(topN, () -> seat.looking.arranged(how, () -> seat.askIndex("arrangeForSurveil",
                     java.util.List.of("Keep it on top", "Put it into your graveyard"), true,
-                    "Surveil 1: keep " + ViewerSnapshot.nameFor(card, player.getView())
+                    "Surveil 1: keep " + CardNames.nameFor(card, player.getView())
                             + " on top of your library, or put it into your graveyard?")));
             if (picked != 1) {
                 knownOnTop(topN);
@@ -194,7 +194,7 @@ final class Ordering {
         forge.game.card.CardCollection toTop = new forge.game.card.CardCollection();
         while (remaining.size() > 1) {
             String under = toTop.isEmpty() ? ""
-                    : ", under " + ViewerSnapshot.nameFor(toTop.get(toTop.size() - 1), player.getView());
+                    : ", under " + CardNames.nameFor(toTop.get(toTop.size() - 1), player.getView());
             java.util.List<forge.game.card.Card> left = remaining;
             java.util.List<forge.game.card.Card> next = looking(left, () -> seat.picks.pickSeveral(kind, left, 1, 1,
                     "Which goes on top of your library" + under + "?", ""));
@@ -370,7 +370,7 @@ final class Ordering {
                 // §6.46 — typed, like every other object id.
                 String id = "order:card:" + card.getId();
                 byId.put(id, card);
-                labels.put(id, ViewerSnapshot.nameFor(card, player.getView()));
+                labels.put(id, CardNames.nameFor(card, player.getView()));
             }
 
             forge.game.card.Card picked;

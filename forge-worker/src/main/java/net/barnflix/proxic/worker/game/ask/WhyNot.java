@@ -13,7 +13,7 @@ import forge.game.staticability.StaticAbilityMode;
 import forge.game.zone.ZoneType;
 
 import net.barnflix.proxic.worker.game.report.PlainWords;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -284,7 +284,7 @@ public final class WhyNot {
      */
     static String target(SpellAbility sa, forge.game.GameEntity entity, Player viewer) {
         String source = sa.getHostCard() == null ? "This"
-                : ViewerSnapshot.nameFor(sa.getHostCard(), viewer.getView());
+                : CardNames.nameFor(sa.getHostCard(), viewer.getView());
         String it = entity instanceof Player p ? (p == viewer ? "you" : p.getName()) : "it";
         forge.game.staticability.StaticAbility stops =
                 forge.game.staticability.StaticAbilityCantTarget.cantTarget(entity, sa);
@@ -303,7 +303,7 @@ public final class WhyNot {
             }
             Card from = stops.getHostCard();
             if (from != null && from != entity && !from.isFaceDown()) {
-                return ViewerSnapshot.nameFor(from, viewer.getView()) + ": " + source + " can't target " + it + ".";
+                return CardNames.nameFor(from, viewer.getView()) + ": " + source + " can't target " + it + ".";
             }
             return source + " can't target " + it + " right now.";
         }

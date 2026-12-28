@@ -11,7 +11,7 @@ import net.barnflix.proxic.worker.game.report.ActionReports;
 import net.barnflix.proxic.worker.game.run.DecisionGate;
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.report.PlainWords;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardNames;
 import net.barnflix.proxic.worker.game.ask.WhyNot;
 
 import java.util.ArrayList;
@@ -465,7 +465,7 @@ public final class CombatChoices {
                     ? "defender:card:" + card.getId()
                     : "defender:player:" + defender.getId();
             byId.put(id, defender);
-            labels.put(id, defender instanceof Card card ? ViewerSnapshot.nameFor(card, viewer) : String.valueOf(defender));
+            labels.put(id, defender instanceof Card card ? CardNames.nameFor(card, viewer) : String.valueOf(defender));
         }
         String choice =
                 host.gate().ask(
@@ -1092,7 +1092,7 @@ public final class CombatChoices {
 
     /** A creature, as a player needs to see it in combat. */
     private String describe(Card creature) {
-        return ViewerSnapshot.nameFor(creature, viewer) + " (" + creature.getNetPower() + "/"
+        return CardNames.nameFor(creature, viewer) + " (" + creature.getNetPower() + "/"
                 + creature.getNetToughness()
                 + (creature.isTapped() ? ", tapped)" : ")");
     }

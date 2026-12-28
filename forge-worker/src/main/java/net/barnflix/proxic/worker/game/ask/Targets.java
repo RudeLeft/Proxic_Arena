@@ -6,7 +6,7 @@ import forge.game.spellability.SpellAbility;
 import net.barnflix.proxic.worker.game.run.DecisionGate;
 import net.barnflix.proxic.worker.game.pay.CostPicks;
 import net.barnflix.proxic.worker.game.report.PlainWords;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.List;
 
@@ -282,10 +282,10 @@ public final class Targets {
         // Spec 0113 (W1-182, W1-270) -- the targets by their names, never Forge's TargetChoices text.
         java.util.List<String> now = new java.util.ArrayList<>();
         for (forge.game.GameObject target : old) {
-            now.add(target instanceof forge.game.card.Card card ? ViewerSnapshot.nameFor(card, player.getView())
+            now.add(target instanceof forge.game.card.Card card ? CardNames.nameFor(card, player.getView())
                     : target instanceof Player p ? (p == player ? "you" : p.getName())
                     : target instanceof SpellAbility spell && spell.getHostCard() != null
-                    ? ViewerSnapshot.nameFor(spell.getHostCard(), player.getView()) : String.valueOf(target));
+                    ? CardNames.nameFor(spell.getHostCard(), player.getView()) : String.valueOf(target));
         }
         String prompt = ActionWords.newTargetWords(sa.getHostCard().getName(), sa.isCopied(), now, optional);
         boolean was = choosingNewTargets;
@@ -440,7 +440,7 @@ public final class Targets {
                 byId.put(id, candidate);
                 // Spec 0055: the card's name, not Forge's "Name (46)".
                 names.add(candidate instanceof forge.game.card.Card card
-                        ? ViewerSnapshot.nameFor(card, player.getView()) : candidate.toString());
+                        ? CardNames.nameFor(card, player.getView()) : candidate.toString());
             }
             java.util.List<String> shown = targetLabels(names);
             int at = 0;
@@ -450,7 +450,7 @@ public final class Targets {
             // Spec 0113 (W1-003, W1-183, W1-250) -- the spell or ability by its card's name.
             java.util.List<String> stackWords = new java.util.ArrayList<>();
             onStack.forEach((id, spell) -> stackWords.add(ActionWords.onStackWords(spell.getHostCard() == null ? null
-                    : ViewerSnapshot.nameFor(spell.getHostCard(), player.getView()), spell.isSpell())));
+                    : CardNames.nameFor(spell.getHostCard(), player.getView()), spell.isSpell())));
             java.util.List<String> stackShown = targetLabels(stackWords);
             int on = 0;
             for (String id : onStack.keySet()) {
@@ -726,7 +726,7 @@ public final class Targets {
         java.util.List<String> names = new java.util.ArrayList<>();
         for (forge.game.GameEntity entity : offered) {
             if (entity instanceof forge.game.card.Card card) {
-                String name = ViewerSnapshot.nameFor(card, player.getView());
+                String name = CardNames.nameFor(card, player.getView());
                 if (!names.contains(name)) {
                     names.add(name);
                 }
@@ -762,7 +762,7 @@ public final class Targets {
             }
         }
         return mustTargetRefused(ability == null || ability.getHostCard() == null ? null
-                : ViewerSnapshot.nameFor(ability.getHostCard(), player.getView()),
+                : CardNames.nameFor(ability.getHostCard(), player.getView()),
                 ability != null && ability.isSpell(), kinds);
     }
 
@@ -950,7 +950,7 @@ public final class Targets {
                 id = id + ":" + n; // the same object in two places of one spell
             }
             String name = it instanceof forge.game.card.Card card
-                    ? ViewerSnapshot.nameFor(card, player.getView()) : String.valueOf(it);
+                    ? CardNames.nameFor(card, player.getView()) : String.valueOf(it);
             String spell = allTargets.get(n).getLeft().getSourceCard() == null ? "the spell"
                     : allTargets.get(n).getLeft().getSourceCard().getName();
             byId.put(id, n);

@@ -11,7 +11,7 @@ import net.barnflix.proxic.worker.game.pay.PayingFor;
 import net.barnflix.proxic.worker.game.pay.Payments;
 import net.barnflix.proxic.worker.game.report.ActionReports;
 import net.barnflix.proxic.worker.game.report.PlainWords;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.List;
 
@@ -272,7 +272,7 @@ final class Paying {
         // What paying is for, and what passing does -- the mana question
         // shows it (it would otherwise read bare "tap something for mana").
         String prompt = null;
-        String card = sa.getHostCard() == null ? "it" : ViewerSnapshot.nameFor(sa.getHostCard(), player.getView());
+        String card = sa.getHostCard() == null ? "it" : CardNames.nameFor(sa.getHostCard(), player.getView());
         if (sa.isKeyword(forge.game.keyword.Keyword.ECHO)) {
             prompt = "Echo for " + card + ": pay it, or pass and " + card + " is sacrificed.";
         } else if (sa.isKeyword(forge.game.keyword.Keyword.CUMULATIVE_UPKEEP)) {
@@ -302,7 +302,7 @@ final class Paying {
      * creature doesn't attack (or block). Was a loud stub.
      */
     public boolean payCombatCost(forge.game.card.Card card, forge.game.cost.Cost cost, SpellAbility sa, String prompt) {
-        String name = ViewerSnapshot.nameFor(card, player.getView());
+        String name = CardNames.nameFor(card, player.getView());
         boolean blocks = prompt != null && prompt.contains("blocker");
         // Spec 0203 (Decision 72) -- a tax (Propaganda, Ghostly Prison, War
         // Cadence) is not the creature's ability: the window comes from its
@@ -480,7 +480,7 @@ final class Paying {
             for (forge.game.card.Card card : left) {
                 String id = "card:" + card.getId();
                 byId.put(id, card);
-                labels.put(id, ViewerSnapshot.nameFor(card, player.getView()));
+                labels.put(id, CardNames.nameFor(card, player.getView()));
             }
             String choice;
             java.util.List<String> pickedIds = new java.util.ArrayList<>();
@@ -536,7 +536,7 @@ final class Paying {
                     colours = forge.card.ColorSet.fromMask(colours.getColor() & remaining.getUnpaidColors());
                 }
                 colour = colours.isMulticolor()
-                        ? seat.chooseColorAllowColorless("Which color does " + ViewerSnapshot.nameFor(picked, player.getView())
+                        ? seat.chooseColorAllowColorless("Which color does " + CardNames.nameFor(picked, player.getView())
                                 + " pay for " + keyword.toLowerCase(java.util.Locale.ROOT) + "?", picked, colours)
                         : colours.getColor();
             }

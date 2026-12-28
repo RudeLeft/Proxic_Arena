@@ -6,7 +6,7 @@ import forge.game.spellability.SpellAbility;
 import net.barnflix.proxic.worker.game.run.DecisionGate;
 import net.barnflix.proxic.worker.game.pay.NumberCosts;
 import net.barnflix.proxic.worker.game.report.PlainWords;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.List;
 
@@ -486,7 +486,7 @@ final class Numbers {
         }
         sources.sort(java.util.Comparator.comparingInt(forge.game.card.Card::getId));
         java.util.Map<String, Integer> from = new java.util.LinkedHashMap<>();
-        sources.forEach(card -> from.merge(ViewerSnapshot.nameFor(card, player.getView()), 1, Integer::sum));
+        sources.forEach(card -> from.merge(CardNames.nameFor(card, player.getView()), 1, Integer::sum));
         String lets = VoteWords.extra(from, max);
         if (min == 0 && max == 1) {
             seat.host.questionFacts.offerSubject(sa, player.getView());

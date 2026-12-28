@@ -6,7 +6,7 @@ import forge.game.spellability.SpellAbility;
 import net.barnflix.proxic.worker.game.run.DecisionGate;
 import net.barnflix.proxic.worker.game.pay.CostPicks;
 import net.barnflix.proxic.worker.game.report.PlainWords;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.List;
 
@@ -253,7 +253,7 @@ final class CardPicks {
                     // its internal number ("Grizzly Bears (62)"), and a list
                     // of cards off the board shows the label as it is.
                     labels.put(id, candidate instanceof forge.game.card.Card card
-                            ? ViewerSnapshot.nameFor(card, player.getView())
+                            ? CardNames.nameFor(card, player.getView())
                             : String.valueOf(candidate));
                 }
 
@@ -413,7 +413,7 @@ final class CardPicks {
         forge.game.card.Card source = sa == null ? null : sa.getHostCard();
         String title = source == null
                 ? verb + " " + count
-                : ViewerSnapshot.nameFor(source, player.getView()) + ": "
+                : CardNames.nameFor(source, player.getView()) + ": "
                         + verb.toLowerCase(java.util.Locale.ROOT) + " " + count;
         // Spec 0112 -- an "each player" sacrifice: who chooses after this
         // player (for the server's waiting line) and what the players before
@@ -492,7 +492,7 @@ final class CardPicks {
             for (forge.game.card.Card card : left) {
                 String id = "card:" + card.getId();
                 byId.put(id, card);
-                labels.put(id, ViewerSnapshot.nameFor(card, player.getView()));
+                labels.put(id, CardNames.nameFor(card, player.getView()));
             }
             String count = amount > 1 && !what.contains("%d") ? " (" + (chosen.size() + 1) + " of " + amount + ")" : "";
             String line = what.replace("%d", String.valueOf(amount - chosen.size()));

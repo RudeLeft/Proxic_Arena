@@ -5,7 +5,7 @@ import forge.game.spellability.SpellAbility;
 
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.report.PlainWords;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.List;
 
@@ -211,7 +211,7 @@ final class YesOrNo {
         if (sa.hasParam("Cost") && !"0".equals(sa.getParam("Cost"))) {
             return true;
         }
-        String card = ViewerSnapshot.nameFor(wrapper.getTrigger().getHostCard(), player.getView());
+        String card = CardNames.nameFor(wrapper.getTrigger().getHostCard(), player.getView());
         // Phase 9 W-04: the bubble shows the card asking, by name.
         seat.host.questionFacts.offerSubject(wrapper, player.getView());
         // Spec 0172 (Decision 31, proposal 3c row 1) -- what the trigger does, in

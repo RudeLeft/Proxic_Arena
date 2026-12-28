@@ -4,7 +4,7 @@ import forge.game.player.Player;
 
 import net.barnflix.proxic.worker.game.report.PlainWords;
 import net.barnflix.proxic.worker.game.view.LibraryTops;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.List;
 
@@ -46,7 +46,7 @@ public final class Looking {
         if (card.isFaceDown()) {
             return "Face-down card";
         }
-        String name = ViewerSnapshot.cardName(card);
+        String name = CardNames.cardName(card);
         return name == null || name.isEmpty() ? "Face-down card" : name;
     }
 

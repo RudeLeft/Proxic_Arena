@@ -6,7 +6,7 @@ import forge.game.spellability.SpellAbility;
 import net.barnflix.proxic.worker.game.pay.CostPicks;
 import net.barnflix.proxic.worker.game.report.PlainWords;
 import net.barnflix.proxic.worker.game.view.Stickers;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.List;
 
@@ -112,7 +112,7 @@ public final class DiceAndUnsets {
      */
     public String chooseSector(forge.game.card.Card assignee, String ai, List<String> sectors) {
         String prompt = assignee == null ? "Choose a sector."
-                : "Assign " + ViewerSnapshot.nameFor(assignee, player.getView()) + " to a sector.";
+                : "Assign " + CardNames.nameFor(assignee, player.getView()) + " to a sector.";
         return sectors.get(Math.max(0, seat.askIndex("chooseSector", sectors, true, prompt)));
     }
 
@@ -135,7 +135,7 @@ public final class DiceAndUnsets {
         // Phase 9 W-17 -- the sprocket the crank marker moves to next turn.
         return sprockets.get(Math.max(0, seat.looking.arranged(MatchController.layout("crankNext", String.valueOf(next)), () -> seat.askIndex(
                 "chooseSprocket", labels, true,
-                "Assemble " + ViewerSnapshot.nameFor(assignee, player.getView()) + " onto a sprocket."))));
+                "Assemble " + CardNames.nameFor(assignee, player.getView()) + " onto a sprocket."))));
     }
 
     /**
@@ -173,7 +173,7 @@ public final class DiceAndUnsets {
         options.forEach(s -> labels.add(Stickers.label(s, free)));
         com.google.gson.JsonObject how = new com.google.gson.JsonObject();
         how.add("stickers", Stickers.window(player, options, target, sa));
-        String on = target == null ? "it" : ViewerSnapshot.nameFor(target, player.getView());
+        String on = target == null ? "it" : CardNames.nameFor(target, player.getView());
         if (sa != null) {
             seat.host.questionFacts.offerSubject(sa, player.getView());
         }
@@ -267,7 +267,7 @@ public final class DiceAndUnsets {
         for (forge.game.card.Card card : by) {
             com.google.gson.JsonObject one = new com.google.gson.JsonObject();
             one.addProperty("id", "card:" + card.getId());
-            one.addProperty("name", ViewerSnapshot.nameFor(card, player.getView()));
+            one.addProperty("name", CardNames.nameFor(card, player.getView()));
             cards.add(one);
         }
         dice.add("by", cards);

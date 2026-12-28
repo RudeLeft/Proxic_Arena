@@ -11,6 +11,7 @@ import net.barnflix.proxic.worker.game.report.ActionReports;
 import net.barnflix.proxic.worker.game.report.Causes;
 import net.barnflix.proxic.worker.game.report.Moves;
 import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -68,7 +69,7 @@ public final class SeenCards {
             com.google.gson.JsonObject face = ViewerSnapshot.describeShown(card, viewer.getView(), seats);
             ActionReports.withoutCardIds(face);
             byOwner.computeIfAbsent(seats.getOrDefault(card.getZone().getPlayer(), 0), k -> new java.util.ArrayList<>())
-                    .add(new SeenHands.Shown(id, wholeName(card), ViewerSnapshot.cardName(card), printing(card), face));
+                    .add(new SeenHands.Shown(id, wholeName(card), CardNames.cardName(card), printing(card), face));
         }
         byOwner.forEach((owner, shown) -> {
             Player hand = playerAt(seats, owner);
@@ -115,7 +116,7 @@ public final class SeenCards {
         boolean inSight = !WireIds.hidden(GameHost.PUBLIC_SEAT, from, fromSeat) || !WireIds.hidden(GameHost.PUBLIC_SEAT, to, toSeat);
         boolean down = card.isFaceDown();
         seen.moved(new SeenHands.Fact(card.getId(), from, fromSeat, to, toSeat, down,
-                down || !inSight ? null : ViewerSnapshot.cardName(card),
+                down || !inSight ? null : CardNames.cardName(card),
                 real == null ? null : wholeName(real),
                 down || !inSight ? null : printing(real), where,
                 current != null && current.getStack().isResolving()));
@@ -151,7 +152,7 @@ public final class SeenCards {
 
             @Override
             public String name(int card) {
-                return ViewerSnapshot.cardName(current.findById(card));
+                return CardNames.cardName(current.findById(card));
             }
 
             @Override

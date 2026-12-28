@@ -15,7 +15,7 @@ import forge.game.zone.ZoneType;
 import net.barnflix.proxic.worker.game.run.DecisionGate;
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.report.PlainWords;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -155,7 +155,7 @@ public final class ManaPayment {
             // buttons say only what each one does.
             floating.forEach((id, kind) -> labels.put(id, "Use {" + id.substring(POOL.length())
                     + "} you already made (" + PlainWords.number(player.getManaPool().getAmountOfColor(kind)) + " left)"));
-            sources.forEach((id, card) -> labels.put(id, ViewerSnapshot.effectPiece(card)
+            sources.forEach((id, card) -> labels.put(id, CardNames.effectPiece(card)
                     ? abilityLabel(card, manaAbilitiesOf(card).get(0)) : card.getName()));
             if (lifeForMana) {
                 labels.put(PHYREXIAN, "Pay 2 life instead (you have " + (player.getLife() - lifeToLose) + ")");
@@ -184,7 +184,7 @@ public final class ManaPayment {
             }
             tappedBefore(tapped, paidFor, why);
             java.util.Map<String, String> picked = new java.util.LinkedHashMap<>();
-            backs.forEach((objectId, one) -> picked.put(objectId, ViewerSnapshot.nameFor(one.card, player.getView())));
+            backs.forEach((objectId, one) -> picked.put(objectId, CardNames.nameFor(one.card, player.getView())));
             host.questionFacts.offerPicking(picked.isEmpty() ? null : CostPicks.picking(CostPicks.MANA, picked));
             host.questionFacts.offerUnavailable(why);
             String choice =
@@ -311,7 +311,7 @@ public final class ManaPayment {
                 if (ability.isManaAbilityFor(paidFor, canUse)) {
                     // §6.46 — typed, because a card id and a
                     // player id share a number space.
-                    sources.put("mana:" + ViewerSnapshot.choiceId(card), card);
+                    sources.put("mana:" + CardNames.choiceId(card), card);
                     break;
                 }
             }
@@ -528,7 +528,7 @@ public final class ManaPayment {
 
     /** "Channel · Pay 1 life: Add {C}." */
     private String abilityLabel(Card card, SpellAbility ability) {
-        return ViewerSnapshot.nameFor(card, player.getView()) + " · " + ability;
+        return CardNames.nameFor(card, player.getView()) + " · " + ability;
     }
 
     /**
@@ -545,7 +545,7 @@ public final class ManaPayment {
         LinkedHashMap<String, SpellAbility> byId = new LinkedHashMap<>();
         LinkedHashMap<String, String> labels = new LinkedHashMap<>();
         for (SpellAbility ability : usable) {
-            String id = "mana:ability:" + byId.size() + ":" + ViewerSnapshot.choiceId(card);
+            String id = "mana:ability:" + byId.size() + ":" + CardNames.choiceId(card);
             byId.put(id, ability);
             labels.put(id, abilityLabel(card, ability));
         }

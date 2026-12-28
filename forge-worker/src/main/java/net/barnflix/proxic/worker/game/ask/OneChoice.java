@@ -8,7 +8,7 @@ import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.report.ActionReports;
 import net.barnflix.proxic.worker.game.report.Causes;
 import net.barnflix.proxic.worker.game.report.PlainWords;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.List;
 
@@ -249,7 +249,7 @@ public final class OneChoice {
         }
         java.util.List<String> texts = new java.util.ArrayList<>();
         // Spec 0113 (W1-196, W1-261) -- the card by its name, never Card.toString's "(12)".
-        possible.forEach(st -> texts.add(ViewerSnapshot.nameFor(st.getHostCard(), player.getView()) + " · "
+        possible.forEach(st -> texts.add(CardNames.nameFor(st.getHostCard(), player.getView()) + " · "
                 + withoutCardNumbers(String.valueOf(st))));
         int picked = seat.askIndex("chooseSingleStaticAbility", texts, true, "Which applies first?");
         return picked < 0 ? first : possible.get(picked);
@@ -665,7 +665,7 @@ public final class OneChoice {
             // internal number ("Island (69)"), which a search showed on
             // every button (Phase 9 W-09, rule 2).
             labels.put(id, candidate instanceof forge.game.card.Card card
-                    ? ViewerSnapshot.nameFor(card, player.getView())
+                    ? CardNames.nameFor(card, player.getView())
                     : String.valueOf(candidate));
         }
 

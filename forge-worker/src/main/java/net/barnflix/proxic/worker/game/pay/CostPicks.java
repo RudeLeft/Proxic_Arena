@@ -3,7 +3,7 @@ package net.barnflix.proxic.worker.game.pay;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -220,7 +220,7 @@ public final class CostPicks {
     public static JsonObject picking(Pay pay, Iterable<forge.game.card.Card> chosen, forge.game.player.PlayerView viewer) {
         Map<String, String> picked = new java.util.LinkedHashMap<>();
         for (forge.game.card.Card card : chosen) {
-            picked.put("card:" + card.getId(), ViewerSnapshot.nameFor(card, viewer));
+            picked.put("card:" + card.getId(), CardNames.nameFor(card, viewer));
         }
         return picking(pay, picked);
     }

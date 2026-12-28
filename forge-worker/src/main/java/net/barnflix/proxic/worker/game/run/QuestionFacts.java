@@ -7,6 +7,7 @@ import net.barnflix.proxic.worker.game.ask.MatchController;
 import net.barnflix.proxic.worker.game.combat.BlockRefusals;
 import net.barnflix.proxic.worker.game.pay.OneMove;
 import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -210,8 +211,8 @@ public final class QuestionFacts {
         }
         forge.game.card.Card card = sa.getHostCard();
         com.google.gson.JsonObject about = new com.google.gson.JsonObject();
-        about.addProperty("name", viewer == null && !ViewerSnapshot.effectPiece(card)
-                ? card.getName() : ViewerSnapshot.nameFor(card, viewer));
+        about.addProperty("name", viewer == null && !CardNames.effectPiece(card)
+                ? card.getName() : CardNames.nameFor(card, viewer));
         // Spec 0172 (Decision 31) -- by the root ability: a modal spell's chosen
         // mode (Abrade) and a spell's second part (Arc Trail's "another
         // target") are the spell's, so their windows sit short beside its big
@@ -343,7 +344,7 @@ public final class QuestionFacts {
             if (paid.isUndoable()) {
                 untap = true;
             } else if (from != null) {
-                String name = ViewerSnapshot.effectPiece(from) ? ViewerSnapshot.nameFor(from, null) : from.getName();
+                String name = CardNames.effectPiece(from) ? CardNames.nameFor(from, null) : from.getName();
                 if (!kept.contains(name)) {
                     kept.add(name);
                 }

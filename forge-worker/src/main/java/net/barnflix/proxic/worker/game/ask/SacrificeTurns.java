@@ -11,7 +11,7 @@ import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 import forge.game.zone.ZoneType;
 
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -169,7 +169,7 @@ final class SacrificeTurns extends forge.game.ability.SpellAbilityEffect {
                     }
                     com.google.gson.JsonObject one = new com.google.gson.JsonObject();
                     one.addProperty("id", "card:" + card.getId());
-                    one.addProperty("name", ViewerSnapshot.nameFor(card, asked.getView()));
+                    one.addProperty("name", CardNames.nameFor(card, asked.getView()));
                     cards.add(one);
                 }
                 if (!cards.isEmpty()) {

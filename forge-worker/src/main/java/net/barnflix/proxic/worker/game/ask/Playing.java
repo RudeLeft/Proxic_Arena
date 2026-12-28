@@ -10,7 +10,7 @@ import net.barnflix.proxic.worker.game.run.StackRests;
 import net.barnflix.proxic.worker.game.combat.CombatChoices;
 import net.barnflix.proxic.worker.game.lab.Timing;
 import net.barnflix.proxic.worker.game.view.PileUses;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.List;
 
@@ -187,9 +187,9 @@ final class Playing {
                 // graveyard could land where its cast from hand had been
                 // (a Mechanics Lab check, CI 2026-10-21).
                 // (The card stays last: the board reads the object from it.)
-                String key = "action:" + sa.getId() + ":" + ViewerSnapshot.choiceId(card);
+                String key = "action:" + sa.getId() + ":" + CardNames.choiceId(card);
                 if (byId.containsKey(key)) {
-                    key = "action:" + sa.getId() + "-" + byId.size() + ":" + ViewerSnapshot.choiceId(card);
+                    key = "action:" + sa.getId() + "-" + byId.size() + ":" + CardNames.choiceId(card);
                 }
                 byId.put(key, sa);
             }

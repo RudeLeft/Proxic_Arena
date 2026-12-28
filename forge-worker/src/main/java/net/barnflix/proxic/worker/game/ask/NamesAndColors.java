@@ -5,7 +5,7 @@ import forge.game.spellability.SpellAbility;
 
 import net.barnflix.proxic.worker.game.pay.NumberCosts;
 import net.barnflix.proxic.worker.game.report.PlainWords;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.List;
 
@@ -103,7 +103,7 @@ final class NamesAndColors {
             return options.isEmpty() ? null : options.get(0);
         }
         String card = sa.getHostCard() == null ? null : sa.getHostCard().getName();
-        String who = tgtCard == null ? "it" : ViewerSnapshot.nameFor(tgtCard, player.getView());
+        String who = tgtCard == null ? "it" : CardNames.nameFor(tgtCard, player.getView());
         return options.get(Math.max(0, seat.askIndex("chooseKeywordForPump", options, true,
                 ActionWords.asked(card, "choose what " + who + " gains."))));
     }

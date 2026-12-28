@@ -6,6 +6,7 @@ import forge.game.spellability.SpellAbility;
 import net.barnflix.proxic.worker.game.report.ReportWords;
 import net.barnflix.proxic.worker.game.report.PlainWords;
 import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.List;
 
@@ -63,7 +64,7 @@ public final class PlayLines {
             // Spec 0205 -- Forge's "CARDNAME" / "NICKNAME" as the card's name
             // (Petals of Insight's "return CARDNAME to its owner's hand").
             text = PlainWords.named(text, spell.getHostCard() == null ? null
-                    : ViewerSnapshot.cardName(spell.getHostCard()));
+                    : CardNames.cardName(spell.getHostCard()));
             // Phase 9 Amendment 20: a dungeon room, named ("Forge: Put two...").
             if (spell.hasParam("RoomName") && !text.startsWith(spell.getParam("RoomName"))) {
                 // Spec 0113 (W1-197) -- "Trapped Entry: Each player loses 1 life.", no dash.
@@ -527,6 +528,6 @@ public final class PlayLines {
                 return face;
             }
         }
-        return ViewerSnapshot.nameFor(host, player.getView());
+        return CardNames.nameFor(host, player.getView());
     }
 }
