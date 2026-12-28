@@ -3,7 +3,7 @@
  * next and names every target. Pure: NextLabel draws it. (Spec 0261, Decision
  * 126: the stack card's own line of words, "Pat's → Hill Giant", is gone.)
  */
-import type { TargetRef } from "../motion/effects";
+import type { TargetRef } from "../motion/arcs";
 import { capital } from "../../base/words";
 import { chosenModes } from "../card/SpellMarks";
 

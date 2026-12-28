@@ -137,7 +137,7 @@ import {
   wrongWords,
 } from "./casting/choosing";
 import { BURST_MS, LoadingRing, useVortexHandover } from "./windows/LoadingRing";
-import { STACK_READ_SCALE, stackSpotBoxes } from "./motion/effects";
+import { STACK_READ_SCALE, stackSpotBoxes } from "./motion/stackPlaces";
 import { payingAbility, watchedAbility } from "./casting/leaving";
 import { OPPONENT_HAND_ORIGIN } from "./board/sizes";
 import { type Box, type Geometry } from "./board/layoutTypes";

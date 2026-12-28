@@ -22,7 +22,7 @@ import { UI_BASE_HEIGHT } from "../board/uiScale";
 import type { Snapshot, SnapshotCard } from "../../match/board";
 import type { Decision } from "../../match/decision";
 import { cornerButtons } from "../plate/cornerButtons";
-import { stackBadgeRects } from "../motion/effects";
+import { stackBadgeRects } from "../motion/stackPlaces";
 import type { Question } from "../board/interaction";
 import { TAPPED_ORIGIN } from "../board/sizes";
 import { type Box, type Geometry, type Rect } from "../board/layoutTypes";

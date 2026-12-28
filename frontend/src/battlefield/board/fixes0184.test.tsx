@@ -22,7 +22,7 @@ import {
   PAY_LINGER_MS,
   payingAbility,
 } from "../casting/leaving";
-import { STACK_READ_SCALE, STACK_SCALE } from "../motion/effects";
+import { STACK_READ_SCALE, STACK_SCALE } from "../motion/stackPlaces";
 import type { PayPip } from "../casting/manaBalls";
 import { gameText } from "../../testing/gameFiles";
 

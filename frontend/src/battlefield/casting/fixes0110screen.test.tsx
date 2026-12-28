@@ -32,7 +32,7 @@ import { reduceMatch, type MatchState } from "../../match/state";
 import { FLIP_MS, HOLD_MS } from "./CastingCard";
 import { geometry as layoutGeometry } from "../board/geometry";
 import { type Box } from "../board/layoutTypes";
-import { STACK_READ_SCALE } from "../motion/effects";
+import { STACK_READ_SCALE } from "../motion/stackPlaces";
 import { BALLS_LONGEST_MS } from "./manaBalls";
 import { castingStackBox } from "./stepAside";
 import { gameText } from "../../testing/gameFiles";

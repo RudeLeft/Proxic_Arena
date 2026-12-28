@@ -168,17 +168,24 @@ import {
   beamToBanner,
   centreOf,
   ringEdge,
-  effectSizes,
   LINE_THEME,
-  NUMBER_MS,
   pathOf,
-  playerPoint,
   facingPort,
   arc,
   arcToRing,
   pointOn,
   routeAt,
   shownShare,
+  STUD_AT,
+  TIP_GAP,
+  topOf,
+  type LineKind,
+  type Port,
+  type Route,
+  type TargetRef,
+} from "../motion/arcs";
+import { effectSizes, NUMBER_MS, playerPoint } from "../motion/effects";
+import {
   drawnWhole,
   stackScaleSeen,
   stackMarkAt,
@@ -186,16 +193,9 @@ import {
   stackSpotBoxes,
   withSpellBoxes,
   stripStep,
-  STUD_AT,
   studY,
   stackBadgeRects,
-  TIP_GAP,
-  topOf,
-  type LineKind,
-  type Port,
-  type Route,
-  type TargetRef,
-} from "../motion/effects";
+} from "../motion/stackPlaces";
 import { ensureLayerStyles, INSIDE, LAYER, LEAVING_LIFT, LEVEL } from "../look/layers";
 import { AimLayerContext } from "../casting/AimPointer";
 import {
@@ -428,7 +428,7 @@ import {
   type SizeChanges,
 } from "../motion/sizeTicks";
 
-export type { TargetRef } from "../motion/effects";
+export type { TargetRef } from "../motion/arcs";
 
 /** A permanent as the board needs it: layout's fields plus its picture. */
 export interface BoardCard extends LayoutCard {

@@ -21,7 +21,7 @@ import type { Snapshot } from "../../match/board";
 import { EMPTY_MATCH, reduceMatch } from "../../match/state";
 import { Board, type PiledCard, type StackView } from "./Board";
 import { boardFromSnapshot } from "./fromSnapshot";
-import { withSpellBoxes } from "../motion/effects";
+import { withSpellBoxes } from "../motion/stackPlaces";
 import { geometry } from "./geometry";
 import { gameText } from "../../testing/gameFiles";
 

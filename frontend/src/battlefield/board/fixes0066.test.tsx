@@ -14,7 +14,7 @@ import { castOnItsWay, spellOf } from "../GameScreen";
 import { combatScript } from "../dev/fixture";
 import { inCombat } from "./membership";
 import { layout } from "./layout";
-import { STACK_READ_SCALE } from "../motion/effects";
+import { STACK_READ_SCALE } from "../motion/stackPlaces";
 import { boardFromSnapshot } from "./fromSnapshot";
 import type { Snapshot } from "../../match/board";
 import { EMPTY_MATCH, reduceMatch } from "../../match/state";

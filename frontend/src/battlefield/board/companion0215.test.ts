@@ -31,7 +31,12 @@ import {
   type CompanionSides,
 } from "./companion";
 import { cornerButtons } from "../plate/cornerButtons";
-import { STACK_READ_SCALE, STACK_SCALE, stackBadgeRects, stackSpotBoxes } from "../motion/effects";
+import {
+  STACK_READ_SCALE,
+  STACK_SCALE,
+  stackBadgeRects,
+  stackSpotBoxes,
+} from "../motion/stackPlaces";
 import { geometry } from "./geometry";
 import { HAND_ORIGIN, OPPONENT_HAND_ORIGIN, TAPPED_ORIGIN, type Side } from "./sizes";
 import { layout } from "./layout";

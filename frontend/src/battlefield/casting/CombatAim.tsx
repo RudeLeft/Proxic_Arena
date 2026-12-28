@@ -10,7 +10,7 @@ import { useContext, useEffect, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { AimLayerContext } from "./AimPointer";
 import { FireArrow, paintFire, type FireTone } from "./Arrows";
-import { TIP_GAP } from "../motion/effects";
+import { TIP_GAP } from "../motion/arcs";
 import { fireArrow, type ArrowCard, type ArrowEnd, type FireShape } from "./fireArrow";
 import { TAPPED_ORIGIN } from "../board/sizes";
 import { type Box, type Geometry } from "../board/layoutTypes";

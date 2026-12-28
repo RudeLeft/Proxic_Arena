@@ -15,7 +15,7 @@ import { fireEvent, render, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type StackView } from "./Board";
 import { CardNote } from "../sigils/ControlNote";
-import { stackPlaces, STACK_SCALE } from "../motion/effects";
+import { stackPlaces, STACK_SCALE } from "../motion/stackPlaces";
 import { combatScript } from "../dev/fixture";
 import { useFocusBy } from "../windows/keys";
 import { geometry } from "./geometry";

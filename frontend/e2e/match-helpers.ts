@@ -30,7 +30,7 @@ import { emailOf, importPackage, secondUser, shareOpenDeckWith, testUser } from 
 import { motionOver, until } from "./waits";
 import { geometry } from "../src/battlefield/board/geometry";
 import { castingStackBox } from "../src/battlefield/casting/stepAside";
-import { STACK_READ_SCALE } from "../src/battlefield/motion/effects";
+import { STACK_READ_SCALE } from "../src/battlefield/motion/stackPlaces";
 import { WholeBoards } from "../src/testing/test-boards";
 
 // --- the real mouse (P11-B7: one copy, for every spec) ---------------------

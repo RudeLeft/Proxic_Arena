@@ -41,12 +41,8 @@ import {
   handReadBox,
   handRiseBox,
 } from "../src/battlefield/motion/motion";
-import {
-  STACK_READ_SCALE,
-  TIP_GAP,
-  stackSpotBoxes,
-  studY,
-} from "../src/battlefield/motion/effects";
+import { STACK_READ_SCALE, stackSpotBoxes, studY } from "../src/battlefield/motion/stackPlaces";
+import { TIP_GAP } from "../src/battlefield/motion/arcs";
 
 type Point = [number, number];
 

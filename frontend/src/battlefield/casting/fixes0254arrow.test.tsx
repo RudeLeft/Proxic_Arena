@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AimLayerContext } from "./AimPointer";
 import { Board } from "../board/Board";
 import { CombatAim } from "./CombatAim";
-import { routePoints, type Route } from "../motion/effects";
+import { routePoints, type Route } from "../motion/arcs";
 import { fireArrow, insideCard, type ArrowCard, type ArrowEnd } from "./fireArrow";
 import { combatScript } from "../dev/fixture";
 import { geometry } from "../board/geometry";

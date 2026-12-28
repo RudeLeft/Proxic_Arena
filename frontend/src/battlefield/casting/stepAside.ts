@@ -23,7 +23,7 @@ import {
   stackBadgeRects,
   stackManyW,
   stackSpotBoxes,
-} from "../motion/effects";
+} from "../motion/stackPlaces";
 import type { Box, Geometry } from "../board/layoutTypes";
 import { stackLane } from "../board/companion";
 import { ABILITY_PAY_SCALE } from "./leaving";

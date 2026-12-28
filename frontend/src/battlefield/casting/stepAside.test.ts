@@ -16,7 +16,7 @@ import {
   stackBadgeRects,
   stackMarkAt,
   stackSpotBoxes,
-} from "../motion/effects";
+} from "../motion/stackPlaces";
 import { geometry } from "../board/geometry";
 import { type Box } from "../board/layoutTypes";
 import { BALL_LAG_MS, BALL_MS, POP_MS } from "./manaBalls";

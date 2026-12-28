@@ -10,7 +10,7 @@ import {
   WITH_SPELL_LABEL,
   stackSpotBoxes,
   withSpellBoxes,
-} from "./effects";
+} from "./stackPlaces";
 import { geometry } from "../board/geometry";
 import { type Box } from "../board/layoutTypes";
 

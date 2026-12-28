@@ -4,7 +4,7 @@ import { TAPPED_ORIGIN } from "../board/sizes";
 import { inCombat } from "../board/membership";
 import { layout } from "../board/layout";
 import { type Box } from "../board/layoutTypes";
-import { pointOn } from "./effects";
+import { pointOn } from "./arcs";
 import { combatScript } from "../dev/fixture";
 import {
   FIGHT_BEAT_MS,

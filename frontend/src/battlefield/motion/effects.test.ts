@@ -21,17 +21,19 @@ import {
   routePoints,
   shownShare,
   STUD_AT,
-  stackBadgeRects,
-  studY,
   TIP_GAP,
   topOf,
   type Route,
+} from "./arcs";
+import {
+  stackBadgeRects,
+  studY,
   STACK_READ_SCALE,
   STACK_SCALE,
   stackSpotBoxes,
   STACK_PEEK,
   STACK_PEEK_MIN,
-} from "./effects";
+} from "./stackPlaces";
 import { combatScript } from "../dev/fixture";
 import { anchors, LIFE_R, plateRects } from "./motion";
 import { SCENARIO_NAMES, scenarioBoard } from "../dev/scenarios";

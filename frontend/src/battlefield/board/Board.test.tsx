@@ -9,7 +9,7 @@ import { TAPPED_ORIGIN } from "./sizes";
 import { inCombat } from "./membership";
 import { layout } from "./layout";
 import { anchors, LIFE_R, paced, placement, RETURN_MS, type AnchorId } from "../motion/motion";
-import { pointOn, TIP_GAP } from "../motion/effects";
+import { pointOn, TIP_GAP } from "../motion/arcs";
 import { LAYER, LEVEL } from "../look/layers";
 import { COLOUR } from "../look/colours";
 
