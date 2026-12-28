@@ -45,7 +45,7 @@ public final class DamagePlans {
                     return false;
                 }
                 int planned = toBlockers.getOrDefault(blocker.getId(), 0);
-                if (toDefender > 0 && planned < CombatChoices.lethal(attacker, blocker)) {
+                if (toDefender > 0 && planned < DamageSplits.lethal(attacker, blocker)) {
                     return false;
                 }
                 sum += planned;

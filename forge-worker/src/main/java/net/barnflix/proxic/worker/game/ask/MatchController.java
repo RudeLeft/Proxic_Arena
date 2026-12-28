@@ -828,7 +828,7 @@ public final class MatchController extends GeneratedControllerBase {
             forge.game.GameEntity defender,
             boolean overrideOrder) {
         try {
-            return new CombatChoices(host, actedForSeat, authorisedSeat, player.getView())
+            return new CombatChoices(host, actedForSeat, authorisedSeat, player.getView()).splits
                     .assignCombatDamage(attacker, blockers, damageDealt, defender, overrideOrder);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

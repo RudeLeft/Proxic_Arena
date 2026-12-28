@@ -8,6 +8,7 @@ import net.barnflix.proxic.worker.game.run.DecisionGate;
 import net.barnflix.proxic.worker.game.run.PriorityStops;
 import net.barnflix.proxic.worker.game.run.StackRests;
 import net.barnflix.proxic.worker.game.combat.CombatChoices;
+import net.barnflix.proxic.worker.game.combat.DamageSplits;
 import net.barnflix.proxic.worker.game.lab.Timing;
 import net.barnflix.proxic.worker.game.view.PileUses;
 import net.barnflix.proxic.worker.game.view.CardNames;
@@ -202,8 +203,8 @@ final class Playing {
         // split is otherwise made for them at damage. Not a game action
         // (nothing goes to Forge), so it is offered beside Forge's.
         java.util.LinkedHashMap<String, forge.game.card.Card> splits = new java.util.LinkedHashMap<>();
-        for (forge.game.card.Card trampler : CombatChoices.trampleSplits(player, player.getGame())) {
-            splits.put(CombatChoices.SPLIT + trampler.getId(), trampler);
+        for (forge.game.card.Card trampler : DamageSplits.trampleSplits(player, player.getGame())) {
+            splits.put(DamageSplits.SPLIT + trampler.getId(), trampler);
         }
         if (byId.isEmpty() && splits.isEmpty()) {
             // Everything Forge offered has already failed here.
@@ -388,7 +389,7 @@ final class Playing {
         java.util.List<String> offered = new java.util.ArrayList<>(byId.keySet());
         splits.forEach((id, trampler) -> {
             labels.put(id, "Change split");
-            splitFights.put(id, CombatChoices.splitFight(trampler, player.getGame().getCombat()));
+            splitFights.put(id, DamageSplits.splitFight(trampler, player.getGame().getCombat()));
             offered.add(id);
         });
         seat.host.offerFights(splitFights);
@@ -405,7 +406,7 @@ final class Playing {
             if (splits.containsKey(choice)) {
                 // Spec 0107 -- today's damage window, now; its answer kept for
                 // damage (DamagePlans). Then the same priority question again.
-                new CombatChoices(seat.host, seat.actedForSeat, seat.authorisedSeat, player.getView())
+                new CombatChoices(seat.host, seat.actedForSeat, seat.authorisedSeat, player.getView()).splits
                         .changeSplit(splits.get(choice), player.getGame().getCombat());
                 return chooseSpellAbilityToPlay();
             }
