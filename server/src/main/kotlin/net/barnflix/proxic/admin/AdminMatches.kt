@@ -45,8 +45,8 @@ data class AdminMatchView(
     val turns: Int? = null,
     /**
      * The owner's choice ("Makes sure that the logging on the
-     * issue is good so that the admin can determine the problem later"): for a game that stopped while it was played, the worker's record of
-     * why: the engine question, the card, the turn, the step and the stack
+     * issue is good so that the admin can determine the problem later"): for a game that stopped while it was played,
+     * the worker's record of why: the engine question, the card, the turn, the step and the stack
      * (`failure_detail`, V016). Admin only, never a player's screen. Null for
      * every other ending.
      */

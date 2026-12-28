@@ -22,8 +22,8 @@ import java.util.zip.GZIPInputStream
 
 // (P13-01) the daily card update.
 //
-// Every day at 04:00 in PROXIC_CARD_LIST_ZONE, America/Denver (the owner's choice: PROXIC_CARD_LIST_HOURS, 24, counted from 04:00; 0 = never, the default for
-// the Kotlin tests and the test stacks), a minute after the server starts,
+// Every day at 04:00 in PROXIC_CARD_LIST_ZONE, America/Denver (the owner's choice: PROXIC_CARD_LIST_HOURS, 24, counted
+// from 04:00; 0 = never, the default for the Kotlin tests and the test stacks), a minute after the server starts,
 // and when an administrator presses Check Now, the server asks Scryfall for
 // the date of its `default_cards` file. The same date as the live list's:
 // nothing is downloaded. A new date: the file is downloaded to

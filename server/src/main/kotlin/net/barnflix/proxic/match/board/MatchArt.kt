@@ -296,8 +296,8 @@ class MatchArt(
         crop?.let(allowed::add)
         back?.let(allowed::add)
         return buildJsonObject {
-            // The owner's choice (replacing spec 0220's drop): a pictured card keeps its rules text (`rulesText`), so the page
-            // can show the words where its picture fails to load.
+            // The owner's choice (replacing spec 0220's drop): a pictured card keeps its rules text (`rulesText`), so
+            // the page can show the words where its picture fails to load.
             entry.forEach { (key, value) -> put(key, value) }
             put("art", JsonPrimitive(asset))
             crop?.let { put("crop", JsonPrimitive(it)) }

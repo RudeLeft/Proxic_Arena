@@ -80,7 +80,8 @@ fun concedeRefusedMessage(reason: String): JsonObject = concedeMessage("CONCEDE_
  * why (NOT_AWAY, NOT_A_PLAYER, UNREACHABLE). Its own type, so the page
  * never says "You conceded" to the player who stayed. Also
  * sent later, after AWAY_END_ACCEPTED, when the game refused that
- * concession (the worker's reason: GAME_OVER, NO_GAME, NO_SEAT; NOT_STARTED ends the game with no winner instead, MatchDecisions).
+ * concession (the worker's reason: GAME_OVER, NO_GAME, NO_SEAT; NOT_STARTED ends the game with no winner instead,
+ * MatchDecisions).
  */
 fun awayEndMessage(refusal: String?): JsonObject {
     val type = if (refusal == null) "AWAY_END_ACCEPTED" else "AWAY_END_REFUSED"

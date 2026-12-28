@@ -415,7 +415,8 @@ class MatchDecisionsTest {
      * THE REPORTED BUG. Bob was away; Alice pressed "End the
      * game", which sent Bob's concession; the game refused it. The refusal
      * went to Bob, whose page is closed, and Alice was never told. Now it is
-     * Alice's, as the button's answer, and Bob is told nothing. (NOT_STARTED no longer comes back as a refusal; GAME_OVER still does.)
+     * Alice's, as the button's answer, and Bob is told nothing. (NOT_STARTED no longer comes back as a refusal;
+     * GAME_OVER still does.)
      */
     @Test
     fun `a refused away ending goes to the player who pressed End the game`() {

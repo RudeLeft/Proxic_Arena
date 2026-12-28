@@ -13,8 +13,8 @@ import net.barnflix.proxic.admin.asAdmin
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
 
-// "Update waiting", from the Admin page's Server tab; "Update coming": the same switch also cancels the automatic hold for
-// the release it is for (UpdateWaiting.set), and GET says what the hold
+// "Update waiting", from the Admin page's Server tab; "Update coming": the same switch also cancels the automatic hold
+// for the release it is for (UpdateWaiting.set), and GET says what the hold
 // waits for (games AND rooms) and whether it is safe (UpdateDesk.view).
 //
 //GET says whether it is on and which games are still being played (who,

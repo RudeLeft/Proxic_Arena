@@ -37,8 +37,8 @@ import kotlin.test.assertIs
 
 /**
  * The owner's choice: "End the game" before the first
- * turn ends the match as Abandon match does: TERMINATED, no result (nobody won), not a failure, the room back. The lobby is told it as an
- * ending before the start, for the away seat, not as a plain TERMINATED.
+ * turn ends the match as Abandon match does: TERMINATED, no result (nobody won), not a failure, the room back. The
+ * lobby is told it as an ending before the start, for the away seat, not as a plain TERMINATED.
  * The room set-up is MatchLauncherTest's (that class is at detekt's size).
  */
 class AwayEndBeforeStart0128Test {

@@ -14,7 +14,8 @@ import java.util.UUID
 // Builder's deck/arena_tokens.py and arena_check.py do (ported). Put in Deck
 // Depot brings each with its picture: a token or Role as one of the deck's
 // token cards (matched by name in a game, ARN-013), a meld result or
-// Specialize face as a picture filed under its own name (the owner's choice). Never counted in the deck's size, never a reason to refuse.
+// Specialize face as a picture filed under its own name (the owner's choice). Never counted in the deck's size, never a
+// reason to refuse.
 
 /** What kind of thing a deck brings. */
 enum class BroughtKind { TOKEN, ROLES, MELD, SPECIALIZE }
