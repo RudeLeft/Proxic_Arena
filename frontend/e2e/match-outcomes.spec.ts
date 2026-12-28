@@ -42,6 +42,7 @@ import {
   sharedDeck,
   stackCard,
   startAMatch,
+  MODES,
   TARGETING,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
@@ -685,6 +686,10 @@ const overlap = (a: Box | null, b: Box | null) =>
     : Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
       Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
 
+/** The windows this game answers itself: the catch-all clicks leave them alone, even one that opens between a look
+ * and its click (the Salve's first line is "gain 3 life"). */
+const READ_HERE = `${TARGETING}, ${MODES}`;
+
 test("menace pops at a refused lone block on both pages; a player's Prevent damage row of 3, ticking, and a part of a hit", async ({
   browser,
 }) => {
@@ -982,11 +987,11 @@ test("menace pops at a refused lone block on both pages; a player's Prevent dama
             .filter({ hasText: LANDS });
           const listedNow = panel.locator(".gs-win li button, .gs-question li button");
           if ((await tap.count()) > 0) await clickIf(tap, PAYING);
-          else if ((await listedNow.count()) > 0) await clickUnlessCombat(listedNow, TARGETING);
+          else if ((await listedNow.count()) > 0) await clickUnlessCombat(listedNow, READ_HERE);
           else
             await clickUnlessCombat(
               panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)"),
-              TARGETING,
+              READ_HERE,
             );
           continue;
         }
@@ -998,8 +1003,8 @@ test("menace pops at a refused lone block on both pages; a player's Prevent dama
         if (!priority) {
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
           const listed = panel.locator(".gs-question li button, .gs-win li button");
-          if ((await listed.count()) > 0) await clickUnlessCombat(listed);
-          else if ((await main.count()) > 0) await clickUnlessCombat(main);
+          if ((await listed.count()) > 0) await clickUnlessCombat(listed, READ_HERE);
+          else if ((await main.count()) > 0) await clickUnlessCombat(main, READ_HERE);
           else await clickNow(passButton(page));
           continue;
         }
@@ -1032,6 +1037,8 @@ test("menace pops at a refused lone block on both pages; a player's Prevent dama
             console.log(`[a6] guest casts Healing Salve (${salves})`);
           }
         }
+        // A burn is due its answer: passing now would let it resolve without one. Look again.
+        if (!isHost && !pick && (salves === 0 ? bolted : salves === 1 && axed)) continue;
         if (!pick && stackN === 0) {
           if ((await inHand(LANDS).count()) > 0) pick = inHand(LANDS);
           else if (isHost) {
