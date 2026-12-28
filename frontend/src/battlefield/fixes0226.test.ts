@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { Snapshot, SnapshotCard } from "../match/board";
-import { lookTokens, withLookTokens } from "./lookTokens";
+import { lookTokens, withLookTokens } from "./look/lookTokens";
 import { cardOf, targetName } from "./windowParts";
 import { gameFiles, gameText } from "../testing/gameFiles";
 

@@ -28,7 +28,7 @@ import { cancelWords } from "../match/cancelWords";
 import { ACT_ROOM, actWidth, fitsAct, type ActFace } from "./actFit";
 import { discardWords } from "./discard";
 import { endLifeSteps } from "./lifeTicks";
-import { withLookTokens } from "./lookTokens";
+import { withLookTokens } from "./look/lookTokens";
 import { LONGEST_CLOCK, PauseAct, type PauseLook } from "./pause";
 import { passWords, waitingLine } from "./stops";
 import { gameText } from "../testing/gameFiles";

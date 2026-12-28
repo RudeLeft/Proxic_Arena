@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 import { COLOUR, tint } from "./colours";
 import { lookTokens } from "./lookTokens";
 import { DROP, EASE, O, SHADOW, SPACE, T, TEXT_SHADOW } from "./lookValues";
-import { MOVE_EASING, SETTLE_EASING, cubicBezier, curveOf } from "./motion";
-import { gameFiles, gameText } from "../testing/gameFiles";
+import { MOVE_EASING, SETTLE_EASING, cubicBezier, curveOf } from "../motion";
+import { gameFiles, gameText } from "../../testing/gameFiles";
 
 const FAMILIES = [
   ["t", T],

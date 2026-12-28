@@ -10,7 +10,7 @@
 // the sheets' declarations are read as text and evaluated at the root's
 // pace; a card's glide, a Web Animation, is measured on the real screen.
 
-import { withLookTokens } from "./lookTokens";
+import { withLookTokens } from "./look/lookTokens";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/state";

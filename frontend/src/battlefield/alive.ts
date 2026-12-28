@@ -17,8 +17,8 @@
 import type { Box } from "./layout";
 import type { Point } from "./motion";
 import { curveOf, paced } from "./motion";
-import { COLOUR, tint } from "./colours";
-import { DROP, EASE, T } from "./lookValues";
+import { COLOUR, tint } from "./look/colours";
+import { DROP, EASE, T } from "./look/lookValues";
 
 /** The motes run for this long (the canvas's 0.5 s): each one half of it, spread over the other half. */
 export const ALIVE_MOTES_MS = paced(T[500]);

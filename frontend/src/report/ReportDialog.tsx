@@ -15,7 +15,7 @@ import { usePageWindow } from "../ui/pageWindow";
 import { WindowClose } from "../ui/WindowClose";
 import { logLine, recentLog } from "./reportLog";
 import "./report.css";
-import { COLOUR } from "../battlefield/colours";
+import { COLOUR } from "../battlefield/look/colours";
 import { CloseMark } from "../battlefield/CloseMark";
 
 /** What a game screen knows about the moment a report is about. */

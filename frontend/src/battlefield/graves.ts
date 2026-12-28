@@ -29,8 +29,8 @@
 import { UI_BASE_HEIGHT } from "./uiScale";
 import type { Box } from "./layout";
 import { paced, curveOf, MOVE_MS, placement, type Point } from "./motion";
-import { COLOUR, tint } from "./colours";
-import { EASE, T } from "./lookValues";
+import { COLOUR, tint } from "./look/colours";
+import { EASE, T } from "./look/lookValues";
 
 /** A card drawn at a moment: centre, rotation, scale (sx squeezes it edge-on), opacity, filter. */
 export interface Pose {

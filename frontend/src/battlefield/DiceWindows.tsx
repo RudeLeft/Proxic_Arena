@@ -34,7 +34,7 @@ import {
   withCantModes,
   type Common,
 } from "./QuestionWindows";
-import { T } from "./lookValues";
+import { T } from "./look/lookValues";
 
 export const DICE_KINDS = new Set([
   "chooseDiceToReroll",

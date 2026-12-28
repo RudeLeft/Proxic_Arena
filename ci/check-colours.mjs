@@ -1,5 +1,5 @@
 // Spec 0171 (Phase 12 Standard 2, Decision 26; AGENTS UI-010) -- every colour
-// on the game screen is a name from frontend/src/battlefield/colours.ts.
+// on the game screen is a name from frontend/src/battlefield/look/colours.ts.
 //
 // Fails the build when a game-screen file writes a colour itself instead of
 // naming one from the list:
@@ -36,7 +36,7 @@
 // Not seen: a listed name used for another meaning (block's blue on an
 // attacker); look.test.ts and the catalog hold the meanings.
 //
-// The list as CSS (spec 0260 part 2c): frontend/src/battlefield/colours.css, the
+// The list as CSS (spec 0260 part 2c): frontend/src/battlefield/look/colours.css, the
 // `--c-<name>` and `--c-<name>-rgb` names on :root, is WRITTEN from colours.ts by
 // `--write-css` and read by styles.css, so the very first paint has the colours
 // before any script runs. It is never edited by hand; the check fails when it
@@ -271,7 +271,7 @@ export function staleCss(listSource, cssText) {
         ? []
         : [
               {
-                  file: "frontend/src/battlefield/colours.css",
+                  file: "frontend/src/battlefield/look/colours.css",
                   line: 1,
                   text: "",
                   why: "not what colours.ts makes: run node ci/check-colours.mjs --write-css",
@@ -339,7 +339,7 @@ export function unusedNames(listSource, texts) {
     return colourEntries(listSource)
         .filter(([key]) => !new RegExp(`\\b(?:${owners})\\.${key}\\b|--c-${cssName(key)}(?:-rgb)?(?![\\w-])`).test(all))
         .map(([key]) => ({
-            file: "frontend/src/battlefield/colours.ts",
+            file: "frontend/src/battlefield/look/colours.ts",
             line: listSource.slice(0, listSource.search(new RegExp(`^\\s*${key}:`, "m"))).split("\n").length,
             text: key,
             why: `"${key}" is drawn by nothing: take it out of the list`,
@@ -556,7 +556,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
             for (const f of faults)
                 console.error(`${f.file}:${f.line}: ${f.why}\n    ${f.text}`);
             console.error(
-                `\ncheck-colours: ${faults.length} fault(s). Every colour on the game screen and in the page sheets is a name from frontend/src/battlefield/colours.ts (specs 0171 and 0260, AGENTS UI-010).`,
+                `\ncheck-colours: ${faults.length} fault(s). Every colour on the game screen and in the page sheets is a name from frontend/src/battlefield/look/colours.ts (specs 0171 and 0260, AGENTS UI-010).`,
             );
             process.exit(1);
         }

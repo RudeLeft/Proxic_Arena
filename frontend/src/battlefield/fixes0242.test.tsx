@@ -22,7 +22,7 @@ import { FAMILIES } from "./catalog/entries";
 import { CtxContext, ctxOf } from "./catalog/stage";
 import { EndAsk } from "./GameScreen";
 import { resetKeyOwners, useKeyOwner } from "./keys";
-import { ENTER_ORDER } from "./layers";
+import { ENTER_ORDER } from "./look/layers";
 import { saidWithoutWho } from "./reports";
 import { TestPlate } from "./testPlate";
 import { player } from "./catalog/madeUp";

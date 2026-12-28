@@ -9,7 +9,7 @@
 // browser's (match-mana-colours.spec.ts).
 
 import { act, render } from "@testing-library/react";
-import { withLookTokens } from "./lookTokens";
+import { withLookTokens } from "./look/lookTokens";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
 import { reduceMatch, type MatchState } from "../match/state";

@@ -646,7 +646,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   are words and follow the text. Gate: F-0262-I in the same file. _AUTO._
 - **UI-009 — MUST:** Give every layer number on the game screen a name
   from ONE list (owner 2026-12-09, Phase 12 Standard 1, Decisions 18-22,
-  spec 0170): `frontend/src/battlefield/layers.ts` (`LAYER`, bottom to
+  spec 0170): `frontend/src/battlefield/look/layers.ts` (`LAYER`, bottom to
   top: table, rail, cards, table light, raised cards, stack, pile fans,
   hand, arrows, flights and effects, player marks, rail pop-outs,
   casting, notices, prompts, replay, report windows, decision windows,
@@ -688,7 +688,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   tether and the wash; `fixes0258board.test.tsx` (F-0258-L) holds it there. _AUTO._
 - **UI-010 — MUST:** Give every colour on the game screen a name from
   ONE list (owner 2026-12-10, Phase 12 Standard 2, Decisions 24-27,
-  spec 0171): `frontend/src/battlefield/colours.ts` (`COLOUR`: the
+  spec 0171): `frontend/src/battlefield/look/colours.ts` (`COLOUR`: the
   meanings first -- gold = you can click or choose it, orange = attack
   and damage, blue = block, dark red = the other player's (their aim,
   edges and ring; their words in the lighter `theirsText`), dark violet =
@@ -921,7 +921,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   _AUTO._
 - **UI-015 — MUST:** Name every shadow, time and easing curve in the
   battlefield's style sheets from ONE list (owner 2026-12-17, Phase 12
-  Decision 95 S8 B, spec 0223): `frontend/src/battlefield/look-tokens.css`,
+  Decision 95 S8 B, spec 0223): `frontend/src/battlefield/look/look-tokens.css`,
   a `:root` block `battlefield.css` `@import`s once for both battlefield
   sheets (spec 0225) -- `--t-<N>` (N milliseconds;
   `0.15s` and `150ms` one name), `--ease-<name>` (every `cubic-bezier()` and
@@ -1093,7 +1093,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   sizes, Regular and Semibold (Bold for life totals alone), capitals only for
   12 px labels, a sign neither font has drawn (`Sign.tsx`). The table is
   `docs/standards/FONTS.md`. **Gate:** `frontend/src/testing/typeScale.test.ts` and
-  `frontend/src/battlefield/look.test.ts`. _AUTO._
+  `frontend/src/battlefield/look/look.test.ts`. _AUTO._
 - **UI-022 — MUST:** Capitalize the main words of what names a thing or does
   something (titles, buttons, menus, settings, labels), and only the first
   word of what is read (notes, statuses, messages, emails) (owner

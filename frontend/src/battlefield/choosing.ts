@@ -28,7 +28,7 @@ import type { Snapshot } from "../match/board";
 import type { Decision, DecisionOption } from "../match/decision";
 import { countWords } from "../base/words";
 import type { Question } from "./interaction";
-import { T } from "./lookValues";
+import { T } from "./look/lookValues";
 
 /** The answers that end a question needing several picks (worker CostPicks.DONE, MatchCostDecision). */
 export function isDoneId(actionId: string): boolean {

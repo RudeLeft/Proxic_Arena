@@ -14,7 +14,7 @@
 // F-0215-W  game.css draws the block companion.ts measures (one source).
 // F-0215-X  the sides passed to the board: a companion's owner's side.
 
-import { withLookTokens } from "./lookTokens";
+import { withLookTokens } from "./look/lookTokens";
 import { describe, expect, it } from "vitest";
 import {
   COMPANION_CARD_H,

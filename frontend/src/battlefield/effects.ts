@@ -11,9 +11,9 @@
 
 import type { Box, Geometry, Slot } from "./layout";
 import type { Point } from "./motion";
-import { COLOUR } from "./colours";
+import { COLOUR } from "./look/colours";
 import { stackLane } from "./companion";
-import { T } from "./lookValues";
+import { T } from "./look/lookValues";
 
 // Stacking: every layer number is a name in layers.ts (spec 0170, Phase 12
 // Standard 1); Z_MARKED, Z_LINES and Z_EFFECTS lived here until then.

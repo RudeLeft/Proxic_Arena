@@ -19,8 +19,8 @@ import type { SnapshotPayment } from "../match/board";
 import type { Box, Geometry } from "./layout";
 import { curveOf, paced, hurry } from "./motion";
 import { offsetAt, type AsideRun } from "./stepAside";
-import { COLOUR } from "./colours";
-import { EASE, O, T } from "./lookValues";
+import { COLOUR } from "./look/colours";
+import { EASE, O, T } from "./look/lookValues";
 import { reducedMotion } from "./reducedMotion";
 
 /** One ball's flight (the canvas's look C: 0.62 s). */

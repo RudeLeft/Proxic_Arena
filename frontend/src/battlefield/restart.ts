@@ -27,7 +27,7 @@
 
 import type { Snapshot } from "../match/board";
 import { paced, RETURN_MS, RIFFLE_BEAT_MS, RIFFLE_CARDS, RIFFLE_MS } from "./motion";
-import { T } from "./lookValues";
+import { T } from "./look/lookValues";
 
 /** The window holds the sweep this long at most (round 2 Q6 B). */
 export const RESTART_HOLD_MS = 4000; // not paced: a limit (spec 0106)

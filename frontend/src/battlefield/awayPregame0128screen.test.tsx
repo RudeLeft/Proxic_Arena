@@ -16,7 +16,7 @@ import { awayEndText } from "../match/words";
 import type { MatchState } from "../match/state";
 import { arrive, type Arrival } from "../match/catchUpQueue";
 import { endLifeSteps } from "./lifeTicks";
-import { LAYER } from "./layers";
+import { LAYER } from "./look/layers";
 import { gameText } from "../testing/gameFiles";
 
 const socket = vi.hoisted(() => ({

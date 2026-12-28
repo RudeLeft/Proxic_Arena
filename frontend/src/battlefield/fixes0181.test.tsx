@@ -8,7 +8,7 @@
 // on an arrow mark, and it rolls: fixes0245.test.tsx). The real-click
 // game is `e2e/match-stack-read.spec.ts` (F-0181-F).
 
-import { withLookTokens } from "./lookTokens";
+import { withLookTokens } from "./look/lookTokens";
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type StackView } from "./Board";

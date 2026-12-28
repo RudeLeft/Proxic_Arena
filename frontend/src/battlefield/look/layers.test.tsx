@@ -9,11 +9,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AimLayerContext, AimPointer } from "./AimPointer";
-import { Board } from "./Board";
-import { combatScript } from "./fixture";
-import { keyOwners, resetKeyOwners, typing, useKeyOwner } from "./keys";
-import { KnownTop } from "./knownTop";
+import { AimLayerContext, AimPointer } from "../AimPointer";
+import { Board } from "../Board";
+import { combatScript } from "../fixture";
+import { keyOwners, resetKeyOwners, typing, useKeyOwner } from "../keys";
+import { KnownTop } from "../knownTop";
 import {
   ESCAPE_ORDER,
   INSIDE,
@@ -23,11 +23,11 @@ import {
   layerStyleText,
   SPACE_ORDER,
 } from "./layers";
-import { geometry } from "./layout";
-import { popOutPlace } from "./PopOut";
-import { TestPlate, plainPlayer, thisTurn } from "./testPlate";
-import { ThisTurnButton } from "./thisTurn";
-import { gameText } from "../testing/gameFiles";
+import { geometry } from "../layout";
+import { popOutPlace } from "../PopOut";
+import { TestPlate, plainPlayer, thisTurn } from "../testPlate";
+import { ThisTurnButton } from "../thisTurn";
+import { gameText } from "../../testing/gameFiles";
 
 const src = (name: string) => gameText(name).replace(/\r\n/g, "\n");
 const size = { width: 1920, height: 1080 };

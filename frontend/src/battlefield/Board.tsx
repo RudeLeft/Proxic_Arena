@@ -48,9 +48,9 @@ import {
 } from "react";
 import { useFit } from "../ui/FitName";
 import "./battlefield.css";
-import { COLOUR, tint } from "./colours";
+import { COLOUR, tint } from "./look/colours";
 import { cardNoteAttrs, noteAttrs } from "./ControlNote";
-import { EASE, O, SHADOW, T } from "./lookValues";
+import { EASE, O, SHADOW, T } from "./look/lookValues";
 
 // Spec 0170 -- the layer list as CSS custom properties, once per document.
 ensureLayerStyles();
@@ -201,7 +201,7 @@ import {
   type Route,
   type TargetRef,
 } from "./effects";
-import { ensureLayerStyles, INSIDE, LAYER, LEAVING_LIFT, LEVEL } from "./layers";
+import { ensureLayerStyles, INSIDE, LAYER, LEAVING_LIFT, LEVEL } from "./look/layers";
 import { AimLayerContext } from "./AimPointer";
 import {
   FIGHT_DIM,
@@ -415,7 +415,7 @@ import {
   waitingBoxes,
   type HeldMemory,
 } from "./copies";
-import { POISON_DROP_PATH } from "./iconPaths";
+import { POISON_DROP_PATH } from "./look/iconPaths";
 import { SizeFigure, shakeFrames, type Figure } from "./SizeFigure";
 import {
   countFrom,

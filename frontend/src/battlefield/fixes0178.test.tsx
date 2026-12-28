@@ -56,7 +56,7 @@ import {
   SUMMARY_KEYWORDS,
   type SigilId,
 } from "./sigils";
-import { COLOUR } from "./colours";
+import { COLOUR } from "./look/colours";
 import { gameText } from "../testing/gameFiles";
 
 const size = { width: 1920, height: 1080 };

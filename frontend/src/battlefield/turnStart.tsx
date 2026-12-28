@@ -20,8 +20,8 @@ import type { Geometry } from "./layout";
 import { useHurry } from "./playerMarks";
 import { reducedMotion } from "./reducedMotion";
 import { paced } from "./motion";
-import { COLOUR, tint } from "./colours";
-import { DROP, EASE, T } from "./lookValues";
+import { COLOUR, tint } from "./look/colours";
+import { DROP, EASE, T } from "./look/lookValues";
 
 /** The light along the plate's top edge (the canvas: 0.45 s). */
 export const PLATE_RUN_MS = paced(T[450]);

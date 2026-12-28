@@ -26,7 +26,7 @@ import {
 } from "./GameWindow";
 import type { Geometry } from "./layout";
 import { resetKeyOwners } from "./keys";
-import { ESCAPE_ORDER } from "./layers";
+import { ESCAPE_ORDER } from "./look/layers";
 
 beforeEach(() => {
   vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1920);

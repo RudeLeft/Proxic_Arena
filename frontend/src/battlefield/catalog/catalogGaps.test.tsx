@@ -8,12 +8,12 @@
 // Standard 4 items 1 and 4) and the act button's coins (Standard 2 items 3
 // and 7).
 
-import { withLookTokens } from "../lookTokens";
+import { withLookTokens } from "../look/lookTokens";
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import DevCatalogPage from "./DevCatalogPage";
-import { COLOUR } from "../colours";
+import { COLOUR } from "../look/colours";
 import { SIGN_COLOUR } from "../PaySign";
 import { gameText } from "../../testing/gameFiles";
 

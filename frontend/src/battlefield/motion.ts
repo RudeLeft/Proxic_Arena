@@ -9,9 +9,9 @@
 
 import { UI_BASE_HEIGHT } from "./uiScale";
 import type { Box, Geometry, Side } from "./layout";
-import { HAND_READ_LIFT, HAND_RISE_LIFT } from "./layers";
-import { COLOUR, rgbOf, tint } from "./colours";
-import { DROP, EASE, T } from "./lookValues";
+import { HAND_READ_LIFT, HAND_RISE_LIFT } from "./look/layers";
+import { COLOUR, rgbOf, tint } from "./look/colours";
+import { DROP, EASE, T } from "./look/lookValues";
 import {
   HEAD,
   INNER_LEFT,

@@ -11,7 +11,7 @@
 
 import { useMemo, useState } from "react";
 import { ManaCost } from "../battlefield/ManaCost";
-import { COLOUR } from "../battlefield/colours";
+import { COLOUR } from "../battlefield/look/colours";
 import { Mark } from "./BuilderDeckLines";
 import { BuilderWindow } from "./BuilderWindow";
 import { CardPicture, CardWords } from "../cards/cardPicture";

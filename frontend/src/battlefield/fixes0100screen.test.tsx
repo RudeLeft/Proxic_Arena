@@ -18,7 +18,7 @@
 //  item 8    a spell's target changed: the board is held RETARGET_HOLD_MS so
 //            its pointer is seen on the new target (spec 0190: no swing).
 
-import { withLookTokens } from "./lookTokens";
+import { withLookTokens } from "./look/lookTokens";
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/state";

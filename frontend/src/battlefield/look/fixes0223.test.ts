@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { lookTokens, lookTokensText, withLookTokens } from "./lookTokens";
 import { EYE_PATH, POISON_DROP_PATH } from "./iconPaths";
-import { gameFiles, gameText } from "../testing/gameFiles";
+import { gameFiles, gameText } from "../../testing/gameFiles";
 
 const sheet = (name: string) => gameText(name);
 const SHEETS = ["battlefield.css", "game.css"];
@@ -16,8 +16,8 @@ describe("F-0223-A · the sheets read the one list", () => {
   it("the list is imported once, and every name each sheet uses is in it", () => {
     const tokens = lookTokens();
     // Spec 0225 (fix 5): battlefield.css only, so its block ships once (F-0225-E).
-    expect(sheet("battlefield.css")).toContain('@import "./look-tokens.css";');
-    expect(sheet("game.css")).not.toContain('@import "./look-tokens.css";');
+    expect(sheet("battlefield.css")).toMatch(/@import "[./]+look\/look-tokens\.css";/);
+    expect(sheet("game.css")).not.toMatch(/@import "[./]+look\/look-tokens\.css";/);
     for (const name of SHEETS) {
       const css = sheet(name);
       const used = [...css.matchAll(/var\((--(?:t|ease|shadow|text-shadow|drop)-[\w-]+)\)/g)];

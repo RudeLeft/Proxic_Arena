@@ -7,7 +7,7 @@
 // board, and spec 0017 leaves it alone.
 
 import { readFileSync } from "node:fs";
-import { withLookTokens } from "../battlefield/lookTokens";
+import { withLookTokens } from "../battlefield/look/lookTokens";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { APP_SHEETS } from "./test-css";

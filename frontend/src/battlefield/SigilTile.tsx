@@ -18,7 +18,7 @@
 // flat list colours (battlefield.css `.bf-tile`).
 
 import { memo, type ReactNode } from "react";
-import { COLOUR } from "./colours";
+import { COLOUR } from "./look/colours";
 import { sameProps } from "./sameProps";
 import { protectionMana, sigilBody, type Holds, type SigilId } from "./sigils";
 

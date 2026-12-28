@@ -7,7 +7,7 @@
 // in step above 12, paused while the tab is hidden). The real Board.
 
 import { act, render } from "@testing-library/react";
-import { withLookTokens } from "./lookTokens";
+import { withLookTokens } from "./look/lookTokens";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type BoardCard, type BoardHandCard, type StackView } from "./Board";
 import { BUDGETS, SCENES } from "./benchBudgets";

@@ -13,7 +13,7 @@
 
 import type { Box } from "./layout";
 import { curveOf, paced } from "./motion";
-import { EASE, T } from "./lookValues";
+import { EASE, T } from "./look/lookValues";
 
 /** One mark, as the Board's FightMark takes it. */
 interface UmbraMark {

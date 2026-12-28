@@ -24,8 +24,8 @@ import { paced, anchors } from "./motion";
 import { PILE_H, pileW } from "./plate";
 import { pictureUrl } from "../cards/closeUp";
 import { besideTile, SHOW_SCALE } from "./graves";
-import { COLOUR, tint } from "./colours";
-import { O, T } from "./lookValues";
+import { COLOUR, tint } from "./look/colours";
+import { O, T } from "./look/lookValues";
 import { reducedMotion } from "./reducedMotion";
 import { cardNoteAttrs } from "./ControlNote";
 

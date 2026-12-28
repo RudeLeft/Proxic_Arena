@@ -268,8 +268,8 @@ describe("F-0234-C · one button look on the pages and in the game chat", () => 
   it("the pages keep their two sizes, and read the one list and the one colour list", () => {
     expect(rule(base, ".pa-btn")).toContain("min-height: 40px;");
     expect(rule(base, ".pa-btn-sm")).toContain("min-height: 32px;");
-    expect(base).toMatch(/@import "\.\.\/battlefield\/look-tokens\.css";/);
-    expect(read("styles.css")).toMatch(/@import "\.\/battlefield\/(?:look\/)?colours\.css";/);
+    expect(base).toMatch(/@import "\.\.\/battlefield\/look\/look-tokens\.css";/);
+    expect(read("styles.css")).toMatch(/@import "\.\/battlefield\/look\/colours\.css";/);
     expect(base).not.toMatch(/#ebb25a|#d6963c/);
   });
 

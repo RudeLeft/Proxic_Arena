@@ -5,7 +5,7 @@
 // (F-0191-B), the sentences in the 16 px reading text (F-0191-C), the cards
 // centred (F-0191-D; measured in a real browser by e2e/report-window.spec.ts).
 import { readFileSync } from "node:fs";
-import { withLookTokens } from "./lookTokens";
+import { withLookTokens } from "./look/lookTokens";
 import { resolve } from "node:path";
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -132,7 +132,7 @@ describe("F-0191-C · the sentences in the 16 px reading text", () => {
       expect(r, sel).toMatch(/font-weight: 400;/);
       expect(r, sel).not.toMatch(/--pa-card|font-weight: 700|--pa-size-md/);
     }
-    expect(readFileSync(resolve(__dirname, "../styles.css"), "utf8")).toMatch(
+    expect(readFileSync(resolve(process.cwd(), "src", "styles.css"), "utf8")).toMatch(
       /--pa-size-base: 1rem;/,
     );
   });

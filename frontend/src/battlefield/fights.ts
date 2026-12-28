@@ -21,7 +21,7 @@
 import type { Box } from "./layout";
 import type { Point } from "./motion";
 import { paced } from "./motion";
-import { EASE, T } from "./lookValues";
+import { EASE, T } from "./look/lookValues";
 
 /** What a hit or a fight points at: a permanent, or a player. */
 type FightRef = { object: string } | { player: number };

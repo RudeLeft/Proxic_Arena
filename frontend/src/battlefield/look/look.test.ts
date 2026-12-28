@@ -8,12 +8,12 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { COLOUR, rgbOf, tint } from "./colours";
-import { THEIRS_BEAM } from "./Arrows";
-import { SIGN_COLOUR } from "./PaySign";
-import { SIZE_COLOUR } from "./sizeTicks";
-import { CLOSE_PATH } from "./CloseMark";
+import { THEIRS_BEAM } from "../Arrows";
+import { SIGN_COLOUR } from "../PaySign";
+import { SIZE_COLOUR } from "../sizeTicks";
+import { CLOSE_PATH } from "../CloseMark";
 import { withLookTokens } from "./lookTokens";
-import { gameFiles, gameText } from "../testing/gameFiles";
+import { gameFiles, gameText } from "../../testing/gameFiles";
 
 const page = (path: string) => readFileSync(join(process.cwd(), "src", path), "utf8");
 // Spec 0223: the sheets name their shadows and times from look-tokens.css; read with the values in place.

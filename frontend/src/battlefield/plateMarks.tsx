@@ -19,8 +19,8 @@ import type {
 } from "../match/board";
 import { andList, capital, countWords, numberWord, orList, plural, timesWord } from "../base/words";
 import { rulesLines } from "./closeUpLines";
-import { COLOUR } from "./colours";
-import { POISON_DROP_PATH } from "./iconPaths";
+import { COLOUR } from "./look/colours";
+import { POISON_DROP_PATH } from "./look/iconPaths";
 import { COUNT_LOOK, CROWN, INITIATIVE, countKind } from "./playerMarks";
 import { SHIELD, type SigilRim } from "./sigils";
 

@@ -2,7 +2,7 @@
 // -- leaving the stack, and an ability paid like a spell: the pure parts.
 
 import { STACK_SCALE } from "./effects";
-import { EASE, T } from "./lookValues";
+import { EASE, T } from "./look/lookValues";
 
 /**
  * E7 b -- an activated ability's own card while it is paid: about 1.5 times

@@ -1,6 +1,6 @@
 // Spec 0223 (Phase 12 Decision 95, S8 B; AGENTS UI-015) -- every shadow, time and
 // easing curve in the battlefield's style sheets is a name from ONE list,
-// frontend/src/battlefield/look-tokens.css.
+// frontend/src/battlefield/look/look-tokens.css.
 //
 // Fails the build when a battlefield sheet (frontend/src/battlefield/*.css) writes
 // one itself instead of naming it:
@@ -342,7 +342,7 @@ function codeIn(dir) {
 
 // ---- Spec 0235 (Phase 12 Decision 99): the looks written in the code -------------------
 //
-// The list's TypeScript mirror, frontend/src/battlefield/lookValues.ts, is WRITTEN from
+// The list's TypeScript mirror, frontend/src/battlefield/look/lookValues.ts, is WRITTEN from
 // look-tokens.css by this script (`--write-mirror`) and checked against it on every run, so
 // the two never drift: T (times, ms), EASE (curves), SHADOW, TEXT_SHADOW, DROP (a sheet's
 // `var(--c-gold)` is `${COLOUR.gold}`, `rgb(var(--c-gold-rgb) / 40%)` is

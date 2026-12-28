@@ -13,7 +13,7 @@
 
 import { useFocusBy, useKeyOwner } from "./keys";
 import { useGoneAfter } from "./goneAfter";
-import { ENTER_ORDER, ESCAPE_ORDER, SPACE_ORDER } from "./layers";
+import { ENTER_ORDER, ESCAPE_ORDER, SPACE_ORDER } from "./look/layers";
 import { PopOut } from "./PopOut";
 import { AimPointer } from "./AimPointer";
 import { CombatAim } from "./CombatAim";
@@ -331,10 +331,10 @@ import {
 } from "./combatPlan";
 import { useVoiceClick } from "../lobby/voiceClick";
 import "./game.css";
-import { COLOUR, tint } from "./colours";
+import { COLOUR, tint } from "./look/colours";
 import { CloseMark } from "./CloseMark";
-import { EYE_PATH } from "./iconPaths";
-import { DROP, EASE, SHADOW, SPACE, T } from "./lookValues";
+import { EYE_PATH } from "./look/iconPaths";
+import { DROP, EASE, SHADOW, SPACE, T } from "./look/lookValues";
 import { CoinPicture, type ActPicture } from "./actPictures";
 import { OwnNames, Titled } from "./Titled";
 

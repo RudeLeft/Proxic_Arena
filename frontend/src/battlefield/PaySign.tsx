@@ -9,7 +9,7 @@
 
 import type { ReactNode } from "react";
 import type { PayTone } from "./payPicks";
-import { COLOUR } from "./colours";
+import { COLOUR } from "./look/colours";
 
 /** The canvas's colours (KC), by what the cost does. */
 export const SIGN_COLOUR: Record<PayTone, string> = {

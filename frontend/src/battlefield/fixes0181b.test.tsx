@@ -4,14 +4,14 @@
 // stack card wears (F-0181b-B). The real-click game is
 // `e2e/match-stack-read.spec.ts` (F-0181b-C).
 
-import { withLookTokens } from "./lookTokens";
+import { withLookTokens } from "./look/lookTokens";
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type StackView } from "./Board";
 import { combatScript } from "./fixture";
 import { REST_RING, REST_RING_X, REST_RING_Y } from "./Board";
 import { geometry } from "./layout";
-import { INSIDE } from "./layers";
+import { INSIDE } from "./look/layers";
 import { gameText } from "../testing/gameFiles";
 
 const size = { width: 1920, height: 1080 };

@@ -1,4 +1,4 @@
-import { T } from "./lookValues";
+import { T } from "./look/lookValues";
 // Spec 0090 (items 2 and 3) -- cheaper "you can pick this" glow, calmer flyers.
 //
 // The glow (Phase 9 Amendment 13, item 5) used to animate the card's own box-shadow,

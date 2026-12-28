@@ -18,7 +18,7 @@ import { TOKEN_AFTER_MS, TOKEN_MS, tokenStart } from "./piles";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { openReports } from "./reports";
 import { SCENES, type SceneName } from "./benchBudgets";
-import { T } from "./lookValues";
+import { T } from "./look/lookValues";
 export { SCENES, type SceneName };
 import type {
   BoardCard,

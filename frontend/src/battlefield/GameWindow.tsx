@@ -46,10 +46,10 @@ import {
 } from "./pointing";
 import { useKeyOwner } from "./keys";
 import { useHoldsFocus } from "./focusHold";
-import { ESCAPE_ORDER, SPACE_ORDER } from "./layers";
+import { ESCAPE_ORDER, SPACE_ORDER } from "./look/layers";
 import { ManaText } from "./ManaCost";
 import { screenZoom, unzoomRect } from "./uiScale";
-import { EYE_PATH } from "./iconPaths";
+import { EYE_PATH } from "./look/iconPaths";
 import { CloseMark } from "./CloseMark";
 import { noteAttrs } from "./ControlNote";
 import { Titled } from "./Titled";

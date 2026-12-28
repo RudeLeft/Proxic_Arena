@@ -16,9 +16,9 @@ import { type FanCard, type FanMore, type FanZone } from "./pileFan";
 import { noteAttrs } from "./ControlNote";
 import { paced } from "./motion";
 import { Hourglass } from "../ui/Hourglass";
-import { COLOUR } from "./colours";
+import { COLOUR } from "./look/colours";
 import { FanMark, sigilH } from "./SigilParts";
-import { O, T } from "./lookValues";
+import { O, T } from "./look/lookValues";
 
 /** The canvas's corner signs: an exile star on blue, a tombstone on grey. */
 const SIGN: Record<FanZone, ReactNode> = {

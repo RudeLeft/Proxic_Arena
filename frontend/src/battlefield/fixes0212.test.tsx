@@ -15,7 +15,7 @@
 //           style sheets' viewport units are divided by it.
 
 import { readFileSync } from "node:fs";
-import { withLookTokens } from "./lookTokens";
+import { withLookTokens } from "./look/lookTokens";
 import { join } from "node:path";
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

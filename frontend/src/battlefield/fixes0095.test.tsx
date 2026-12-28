@@ -7,7 +7,7 @@
 
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { withLookTokens } from "./lookTokens";
+import { withLookTokens } from "./look/lookTokens";
 import { endLifeSteps, startLifeSteps, useLifeLanded, useShownPlate } from "./lifeTicks";
 import { PlayerFlights, flyingFrom } from "./flights";
 import { followStarted } from "./breathMotion";

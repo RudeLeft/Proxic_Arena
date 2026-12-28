@@ -22,7 +22,7 @@
 //           (never the tap mark's corner, spec 0211).
 // (Speed, more lands and no maximum hand size on a plate: plate0250.test.tsx.)
 
-import { withLookTokens } from "./lookTokens";
+import { withLookTokens } from "./look/lookTokens";
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { asStates } from "../cards/cardStates";

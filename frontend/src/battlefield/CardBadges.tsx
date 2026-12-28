@@ -37,8 +37,8 @@ import { paced } from "./motion";
 import { onLifeClocks, preventedBlowIn } from "./lifeTicks";
 import { capital } from "../base/words";
 import { Hourglass } from "../ui/Hourglass";
-import { COLOUR } from "./colours";
-import { SHADOW, T } from "./lookValues";
+import { COLOUR } from "./look/colours";
+import { SHADOW, T } from "./look/lookValues";
 
 const W = COLOUR.white;
 

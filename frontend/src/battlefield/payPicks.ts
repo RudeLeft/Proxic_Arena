@@ -11,7 +11,7 @@
 // is tested without a board.
 
 import type { Decision } from "../match/decision";
-import { T } from "./lookValues";
+import { T } from "./look/lookValues";
 
 /** One card picked to pay: its Ribbon, whether it leans, and the answer that takes it back. */
 export interface PayMark {

@@ -28,8 +28,8 @@ import type { BoardCard, StackView } from "./Board";
 import { glideAt, poseOf, track, type Pose } from "./graves";
 import type { Box } from "./layout";
 import { curveOf, paced, FLIP_MS, MOVE_MS } from "./motion";
-import { COLOUR, tint } from "./colours";
-import { EASE, O, T } from "./lookValues";
+import { COLOUR, tint } from "./look/colours";
+import { EASE, O, T } from "./look/lookValues";
 
 // --- Q1 A · the ghost of the original -----------------------------------------------
 

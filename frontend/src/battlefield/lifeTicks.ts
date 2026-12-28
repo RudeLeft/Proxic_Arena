@@ -23,7 +23,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { FightPlan } from "./fights";
 import type { LifeChange } from "../match/board";
-import { T } from "./lookValues";
+import { T } from "./look/lookValues";
 
 /** One change still to come on a plate: when (on its clock) and by how much (-3, +2). */
 interface LifeStep {

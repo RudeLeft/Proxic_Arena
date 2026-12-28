@@ -16,7 +16,7 @@
 // movement is a Web Animation (A-00: a click hurries it); with reduce motion
 // nothing moves -- the cards simply are where the game says.
 import { curveOf, paced } from "./motion";
-import { EASE, T } from "./lookValues";
+import { EASE, T } from "./look/lookValues";
 
 /** One card dealt to the next (the canvas's 0.1 s); each glides 0.5 s. */
 export const DEAL_BEAT_MS = paced(T[100]);

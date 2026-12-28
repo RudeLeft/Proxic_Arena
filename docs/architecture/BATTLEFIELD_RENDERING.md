@@ -232,7 +232,7 @@ rather than teleports.
    bursts, numbers and the fights' marks 6000, hand 10000+). *As of
    2026-12-09 (spec 0170, Phase 12 Standard 1, Decisions 18 and 21): "below
    the hand" is amended. The one arrow SVG (`svg.bf-lines`, now also holding
-   the aiming beam) is `LAYER.arrows` in `frontend/src/battlefield/layers.ts`,
+   the aiming beam) is `LAYER.arrows` in `frontend/src/battlefield/look/layers.ts`,
    OVER every card: the table's, the stack's, the pile fans' and the hand's
    (the reading card too); under the casting card, the plate pop-outs,
    notices, prompts and every window. Every number above is a name in that

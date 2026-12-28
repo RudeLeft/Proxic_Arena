@@ -13,7 +13,7 @@
 // (ReportBook), and sends the newest with the older ones `gathered`.
 
 import type { SnapshotReveal } from "../match/board";
-import { T } from "./lookValues";
+import { T } from "./look/lookValues";
 
 /**
  * The reports the player has not closed (stamps above [closedUpTo]; spec

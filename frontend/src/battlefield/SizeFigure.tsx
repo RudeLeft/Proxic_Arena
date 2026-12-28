@@ -27,7 +27,7 @@ import {
   type Size,
 } from "./sizeTicks";
 import { curveOf } from "./motion";
-import { EASE } from "./lookValues";
+import { EASE } from "./look/lookValues";
 
 /** What the number is drawn from: the board's size, and what is printed. */
 export interface Figure {

@@ -29,9 +29,9 @@ import {
 import { useHurry } from "./playerMarks";
 import { reducedMotion } from "./reducedMotion";
 import { paced } from "./motion";
-import { COLOUR, tint } from "./colours";
+import { COLOUR, tint } from "./look/colours";
 import { screenZoom } from "./uiScale";
-import { EASE, T } from "./lookValues";
+import { EASE, T } from "./look/lookValues";
 
 /** The questions this window answers. */
 export const OPENING_KINDS = new Set([

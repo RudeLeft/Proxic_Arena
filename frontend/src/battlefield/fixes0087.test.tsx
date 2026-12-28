@@ -23,7 +23,7 @@ import {
   pileGlows,
   type FanCard,
 } from "./pileFan";
-import { LAYER } from "./layers";
+import { LAYER } from "./look/layers";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { BAND_EDGE, geometry, layout, type Box } from "./layout";
 import { syntheticBoard } from "./fixture";

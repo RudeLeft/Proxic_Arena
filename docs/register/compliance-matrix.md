@@ -29,42 +29,42 @@ One row per family and per entry of the component catalog (`/dev/catalog`, spec 
 
 | Entry | Meets | Tests | Standard | Decisions | Spec | Checked | Note |
 |---|---|---|---|---|---|---|---|
-| <a id="colour-gold"></a>`colour-gold` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-main-button"></a>`colour-main-button` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-attack"></a>`colour-attack` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-block"></a>`colour-block` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-theirs"></a>`colour-theirs` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-lose"></a>`colour-lose` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-gain"></a>`colour-gain` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-ice"></a>`colour-ice` | yes | `frontend/src/battlefield/fixes0178.test.tsx`<br>`frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-bone"></a>`colour-bone` | yes | `frontend/src/battlefield/fixes0178.test.tsx`<br>`frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-sigil"></a>`colour-sigil` | yes | `frontend/src/battlefield/fixes0193.test.tsx`<br>`frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-focus"></a>`colour-focus` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-bubble"></a>`colour-bubble` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-hover"></a>`colour-hover` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-window"></a>`colour-window` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-off"></a>`colour-off` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-quiet"></a>`colour-quiet` | yes | `frontend/src/battlefield/look.test.ts` | Standard 2 item 4 | Decision 105 S4 | spec 0242 | 2026-12-18 |  |
-| <a id="colour-pay-hand"></a>`colour-pay-hand` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-palette-black"></a>`colour-palette-black` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-palette-white"></a>`colour-palette-white` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-palette-grey"></a>`colour-palette-grey` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-palette-slate"></a>`colour-palette-slate` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-palette-moss"></a>`colour-palette-moss` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-palette-sand"></a>`colour-palette-sand` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-palette-rose"></a>`colour-palette-rose` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-palette-mauve"></a>`colour-palette-mauve` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-palette-navy"></a>`colour-palette-navy` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-palette-red"></a>`colour-palette-red` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-palette-orange"></a>`colour-palette-orange` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-palette-gold"></a>`colour-palette-gold` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-palette-green"></a>`colour-palette-green` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-palette-teal"></a>`colour-palette-teal` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-palette-blue"></a>`colour-palette-blue` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-palette-violet"></a>`colour-palette-violet` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-palette-frames"></a>`colour-palette-frames` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-palette-lights"></a>`colour-palette-lights` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
-| <a id="colour-palette-stats"></a>`colour-palette-stats` | yes | `frontend/src/battlefield/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 153 | spec 0277 | 2026-12-24 |  |
+| <a id="colour-gold"></a>`colour-gold` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-main-button"></a>`colour-main-button` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-attack"></a>`colour-attack` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-block"></a>`colour-block` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-theirs"></a>`colour-theirs` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-lose"></a>`colour-lose` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-gain"></a>`colour-gain` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-ice"></a>`colour-ice` | yes | `frontend/src/battlefield/fixes0178.test.tsx`<br>`frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-bone"></a>`colour-bone` | yes | `frontend/src/battlefield/fixes0178.test.tsx`<br>`frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-sigil"></a>`colour-sigil` | yes | `frontend/src/battlefield/fixes0193.test.tsx`<br>`frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-focus"></a>`colour-focus` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-bubble"></a>`colour-bubble` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-hover"></a>`colour-hover` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-window"></a>`colour-window` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-off"></a>`colour-off` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-quiet"></a>`colour-quiet` | yes | `frontend/src/battlefield/look/look.test.ts` | Standard 2 item 4 | Decision 105 S4 | spec 0242 | 2026-12-18 |  |
+| <a id="colour-pay-hand"></a>`colour-pay-hand` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-palette-black"></a>`colour-palette-black` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-palette-white"></a>`colour-palette-white` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-palette-grey"></a>`colour-palette-grey` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-palette-slate"></a>`colour-palette-slate` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-palette-moss"></a>`colour-palette-moss` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-palette-sand"></a>`colour-palette-sand` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-palette-rose"></a>`colour-palette-rose` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-palette-mauve"></a>`colour-palette-mauve` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-palette-navy"></a>`colour-palette-navy` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-palette-red"></a>`colour-palette-red` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-palette-orange"></a>`colour-palette-orange` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-palette-gold"></a>`colour-palette-gold` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-palette-green"></a>`colour-palette-green` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-palette-teal"></a>`colour-palette-teal` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-palette-blue"></a>`colour-palette-blue` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-palette-violet"></a>`colour-palette-violet` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-palette-frames"></a>`colour-palette-frames` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-palette-lights"></a>`colour-palette-lights` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 64 | spec 0171 | 2026-12-13 |  |
+| <a id="colour-palette-stats"></a>`colour-palette-stats` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`ci/check-colours.mjs` | Standard 2 items 4-6 | Decisions 24-26, 153 | spec 0277 | 2026-12-24 |  |
 
 ## Layers
 
@@ -74,33 +74,33 @@ One row per family and per entry of the component catalog (`/dev/catalog`, spec 
 
 | Entry | Meets | Tests | Standard | Decisions | Spec | Checked | Note |
 |---|---|---|---|---|---|---|---|
-| <a id="layer-levels"></a>`layer-levels` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
-| <a id="layer-inside"></a>`layer-inside` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
-| <a id="layer-keys"></a>`layer-keys` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`frontend/src/battlefield/fixes0176screen.test.tsx` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
-| <a id="layer-table"></a>`layer-table` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
-| <a id="layer-rail"></a>`layer-rail` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
-| <a id="layer-cards"></a>`layer-cards` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
-| <a id="layer-light"></a>`layer-light` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
-| <a id="layer-raised"></a>`layer-raised` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
-| <a id="layer-stack"></a>`layer-stack` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
-| <a id="layer-fans"></a>`layer-fans` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
-| <a id="layer-hand"></a>`layer-hand` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
-| <a id="layer-arrows"></a>`layer-arrows` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
-| <a id="layer-effects"></a>`layer-effects` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
-| <a id="layer-marks"></a>`layer-marks` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
-| <a id="layer-popouts"></a>`layer-popouts` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
-| <a id="layer-casting"></a>`layer-casting` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
-| <a id="layer-notices"></a>`layer-notices` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
-| <a id="layer-prompts"></a>`layer-prompts` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
-| <a id="layer-replay"></a>`layer-replay` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
-| <a id="layer-reports"></a>`layer-reports` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
-| <a id="layer-decision"></a>`layer-decision` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
-| <a id="layer-state"></a>`layer-state` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
-| <a id="layer-gear"></a>`layer-gear` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
-| <a id="layer-chat"></a>`layer-chat` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
-| <a id="layer-closeups"></a>`layer-closeups` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
-| <a id="layer-loading"></a>`layer-loading` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
-| <a id="layer-dev"></a>`layer-dev` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
+| <a id="layer-levels"></a>`layer-levels` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
+| <a id="layer-inside"></a>`layer-inside` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
+| <a id="layer-keys"></a>`layer-keys` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`frontend/src/battlefield/fixes0176screen.test.tsx` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
+| <a id="layer-table"></a>`layer-table` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
+| <a id="layer-rail"></a>`layer-rail` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
+| <a id="layer-cards"></a>`layer-cards` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
+| <a id="layer-light"></a>`layer-light` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
+| <a id="layer-raised"></a>`layer-raised` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
+| <a id="layer-stack"></a>`layer-stack` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
+| <a id="layer-fans"></a>`layer-fans` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
+| <a id="layer-hand"></a>`layer-hand` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
+| <a id="layer-arrows"></a>`layer-arrows` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
+| <a id="layer-effects"></a>`layer-effects` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
+| <a id="layer-marks"></a>`layer-marks` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
+| <a id="layer-popouts"></a>`layer-popouts` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
+| <a id="layer-casting"></a>`layer-casting` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
+| <a id="layer-notices"></a>`layer-notices` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
+| <a id="layer-prompts"></a>`layer-prompts` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
+| <a id="layer-replay"></a>`layer-replay` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
+| <a id="layer-reports"></a>`layer-reports` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
+| <a id="layer-decision"></a>`layer-decision` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
+| <a id="layer-state"></a>`layer-state` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
+| <a id="layer-gear"></a>`layer-gear` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
+| <a id="layer-chat"></a>`layer-chat` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
+| <a id="layer-closeups"></a>`layer-closeups` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
+| <a id="layer-loading"></a>`layer-loading` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
+| <a id="layer-dev"></a>`layer-dev` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`ci/check-layers.mjs` | Standard 1 | Decisions 18-22 | spec 0170 | 2026-12-13 |  |
 
 ## Sigils
 
@@ -213,7 +213,7 @@ One row per family and per entry of the component catalog (`/dev/catalog`, spec 
 | <a id="marks-pay-signs"></a>`marks-pay-signs` | yes | `frontend/src/battlefield/fixes0070.test.tsx`<br>`frontend/src/battlefield/fixes0211.test.tsx` | Standard 4 items 2, 4; Standard 6 items 4-5 | Decisions 36, 38, 50, 85 | specs 0070, 0211 | 2026-12-15 |  |
 | <a id="marks-seen-sign"></a>`marks-seen-sign` | yes | `frontend/src/battlefield/catalog/catalogGaps.test.tsx`<br>`frontend/src/battlefield/fixes0070.test.tsx`<br>`frontend/src/battlefield/fixes0071.test.tsx`<br>`frontend/src/battlefield/fixes0216.test.tsx`<br>`ci/check-sigils.mjs` | Standard 4 items 2, 4; Standard 6 items 4-5 | Decisions 36, 38, 50, 65, 91 | specs 0175, 0177, 0182, 0216 | 2026-12-16 |  |
 | <a id="marks-pay-on-card"></a>`marks-pay-on-card` | yes | `frontend/src/battlefield/fixes0070.test.tsx`<br>`frontend/src/battlefield/fixes0071.test.tsx`<br>`frontend/src/battlefield/fixes0211.test.tsx` | Standard 4 items 2, 4; Standard 6 items 4-5 | Decisions 36, 38, 50, 85 | specs 0070, 0211 | 2026-12-15 |  |
-| <a id="marks-choosable"></a>`marks-choosable` | yes | `frontend/src/battlefield/fixes0090.test.tsx`<br>`frontend/src/battlefield/look.test.ts` | Standard 4 items 2, 4; Standard 6 items 4-5 | Decision 26 | spec 0090 | 2026-12-13 |  |
+| <a id="marks-choosable"></a>`marks-choosable` | yes | `frontend/src/battlefield/fixes0090.test.tsx`<br>`frontend/src/battlefield/look/look.test.ts` | Standard 4 items 2, 4; Standard 6 items 4-5 | Decision 26 | spec 0090 | 2026-12-13 |  |
 | <a id="marks-attacker"></a>`marks-attacker` | yes | `frontend/src/battlefield/fixes0178.test.tsx`<br>`frontend/e2e/match-states.spec.ts` | Standard 4 items 2, 4; Standard 6 items 4-5 | Decision 51 | specs 0175, 0177, 0182 | 2026-12-13 |  |
 | <a id="marks-marked"></a>`marks-marked` | yes | `frontend/src/battlefield/fixes0090.test.tsx`<br>`frontend/e2e/match-private-attack.spec.ts` | Standard 4 item 2 | Decision 36 | spec 0177 | 2026-12-13 |  |
 | <a id="marks-prevent"></a>`marks-prevent` | yes | `frontend/src/battlefield/fixes0125.test.tsx` | Standard 4 items 2, 4; Standard 6 items 4-5 | Decisions 36, 38, 50 | spec 0101 | 2026-12-13 |  |
@@ -230,10 +230,10 @@ One row per family and per entry of the component catalog (`/dev/catalog`, spec 
 
 | Entry | Meets | Tests | Standard | Decisions | Spec | Checked | Note |
 |---|---|---|---|---|---|---|---|
-| <a id="attack-blade"></a>`attack-blade` | yes | `frontend/src/battlefield/fixes0069.test.tsx`<br>`frontend/src/battlefield/layers.test.tsx` | Standard 1 item 4 | Decision 21 | specs 0069, 0170 | 2026-12-13 |  |
+| <a id="attack-blade"></a>`attack-blade` | yes | `frontend/src/battlefield/fixes0069.test.tsx`<br>`frontend/src/battlefield/look/layers.test.tsx` | Standard 1 item 4 | Decision 21 | specs 0069, 0170 | 2026-12-13 |  |
 | <a id="block-tether"></a>`block-tether` | yes | `frontend/src/battlefield/fixes0186.test.tsx`<br>`frontend/src/battlefield/layout.test.ts`<br>`frontend/e2e/match-states.spec.ts` | Standard 6 item 9 | Decision 56 | spec 0188 | 2026-12-13 |  |
 | <a id="target-pointer"></a>`target-pointer` | yes | `frontend/src/battlefield/fixes0190.test.tsx`<br>`frontend/src/battlefield/fixes0181.test.tsx`<br>`frontend/e2e/match-stack-read.spec.ts` | Standard 5 item 5 | Decisions 62, 64 | spec 0190 | 2026-12-13 |  |
-| <a id="aim-beam"></a>`aim-beam` | yes | `frontend/src/battlefield/layers.test.tsx`<br>`frontend/src/battlefield/fixes0069.test.tsx` | Standard 5 item 3 | Decision 21 | spec 0170 | 2026-12-13 |  |
+| <a id="aim-beam"></a>`aim-beam` | yes | `frontend/src/battlefield/look/layers.test.tsx`<br>`frontend/src/battlefield/fixes0069.test.tsx` | Standard 5 item 3 | Decision 21 | spec 0170 | 2026-12-13 |  |
 
 ## Windows
 
@@ -273,13 +273,13 @@ One row per family and per entry of the component catalog (`/dev/catalog`, spec 
 | <a id="win-control-note"></a>`win-control-note` | yes | `frontend/src/battlefield/fixes0234.test.tsx`<br>`ci/check-notes.mjs` | Standard 2 items 1-2; Standard 6 item 4 | Decision 101 | spec 0234 | 2026-12-18 |  |
 | <a id="win-player-note"></a>`win-player-note` | yes | `frontend/src/battlefield/plate0250.test.tsx`<br>`frontend/e2e/match-player-sigils.spec.ts` | Standard 6 item 7 | Decisions 50, 115, 117 | specs 0185, 0250 | 2026-12-19 |  |
 | <a id="win-wrong-note"></a>`win-wrong-note` | yes | `frontend/src/battlefield/choosing0176.test.ts`<br>`frontend/src/battlefield/fixes0176screen.test.tsx`<br>`frontend/e2e/match-clicks.spec.ts` | Standard 4 item 6 | Decision 40 | specs 0176, 0177 | 2026-12-13 |  |
-| <a id="win-nothing-note"></a>`win-nothing-note` | yes | `frontend/src/battlefield/fixes0189screen.test.tsx`<br>`frontend/src/battlefield/layers.test.tsx` | Standard 2 items 1-3; Standard 3; Standard 4 items 1, 5-6 | Decision 59 | spec 0189 | 2026-12-13 |  |
+| <a id="win-nothing-note"></a>`win-nothing-note` | yes | `frontend/src/battlefield/fixes0189screen.test.tsx`<br>`frontend/src/battlefield/look/layers.test.tsx` | Standard 2 items 1-3; Standard 3; Standard 4 items 1, 5-6 | Decision 59 | spec 0189 | 2026-12-13 |  |
 | <a id="win-looking"></a>`win-looking` | yes | `frontend/src/battlefield/fixes0222screen.test.tsx` | Standard 2 items 1-3; Standard 3; Standard 4 items 2-3 | Decisions 24, 29, 36-37, 95 | spec 0222 | 2026-12-17 |  |
 | <a id="win-companion"></a>`win-companion` | yes | `frontend/src/battlefield/sideboard0215.test.tsx` | Standard 2 items 1-3; Standard 3; Standard 4 item 3 | Decision 90 | spec 0215 | 2026-12-17 | Its title is a statement ("Lurrus of the Dream-Den can be your companion"), where Decision 95 S6 makes titles questions or commands: an owner question (second analysis, finding 11). (2026-12-22, a documentation check: answered by Decision 98 S6 A; since spec 0227 the title is the question "Use Lurrus of the Dream-Den as your companion?".) |
 | <a id="win-away"></a>`win-away` | yes | `frontend/src/battlefield/fixes0222.test.tsx`<br>`frontend/src/battlefield/wording0113a.test.tsx`<br>`frontend/src/battlefield/fixes0231.test.tsx` | Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape) | Decisions 24, 95 S9 | specs 0054, 0128, 0222, 0231 | 2026-12-18 |  |
 | <a id="win-pause"></a>`win-pause` | yes | `frontend/src/battlefield/fixes0222.test.tsx`<br>`frontend/src/battlefield/fixes0231.test.tsx` | Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape) | Decisions 24, 95 S9 | specs 0120, 0222, 0231 | 2026-12-18 |  |
 | <a id="win-game-over"></a>`win-game-over` | yes | `frontend/src/battlefield/fixes0169screen.test.tsx`<br>`frontend/src/battlefield/fixes0089screen.test.tsx`<br>`frontend/src/battlefield/fixes0231.test.tsx` | Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape) | Decisions 24, 95 S9 | specs 0221, 0222, 0231 | 2026-12-18 |  |
-| <a id="win-spectator-over"></a>`win-spectator-over` | yes | `frontend/src/battlefield/look.test.ts`<br>`frontend/src/battlefield/fixes0231.test.tsx` | Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape) | Decisions 24, 95 S9 | specs 0067, 0222, 0231 | 2026-12-18 |  |
+| <a id="win-spectator-over"></a>`win-spectator-over` | yes | `frontend/src/battlefield/look/look.test.ts`<br>`frontend/src/battlefield/fixes0231.test.tsx` | Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape) | Decisions 24, 95 S9 | specs 0067, 0222, 0231 | 2026-12-18 |  |
 | <a id="win-concede"></a>`win-concede` | yes | `frontend/src/battlefield/fixes0242.test.tsx` | Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape) | Decision 105 S2 | spec 0242 | 2026-12-18 |  |
 | <a id="win-abandon"></a>`win-abandon` | yes | `frontend/src/battlefield/fixes0242.test.tsx` | Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape) | Decision 105 S2 | spec 0242 | 2026-12-18 |  |
 | <a id="win-action-popup"></a>`win-action-popup` | yes | `frontend/src/battlefield/fixes0057.test.tsx`<br>`frontend/src/battlefield/fixes0061.test.tsx`<br>`frontend/src/battlefield/pointing.test.ts`<br>`frontend/src/battlefield/fixes0231.test.tsx` | Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape) | Decisions 24, 35, 43 | specs 0057, 0173, 0231 | 2026-12-18 |  |
@@ -317,7 +317,7 @@ One row per family and per entry of the component catalog (`/dev/catalog`, spec 
 | <a id="plate-this-turn"></a>`plate-this-turn` | yes | `frontend/src/battlefield/fixes0103screen.test.tsx`<br>`frontend/e2e/match-plate-rules.spec.ts` | Standard 6 | Decision 117 | spec 0252 | 2026-12-19 |  |
 | <a id="plate-marks"></a>`plate-marks` | yes | `frontend/src/battlefield/plate0250.test.tsx`<br>`frontend/e2e/match-player-sigils.spec.ts`<br>`frontend/e2e/match-plate-rules.spec.ts` | Standard 2 items 1-3; Standard 3 | Decisions 115, 117, 118 | specs 0250, 0252 | 2026-12-19 |  |
 | <a id="plate-name"></a>`plate-name` | yes | `frontend/e2e/plate-lines.spec.ts`<br>`frontend/src/battlefield/plate0250.test.tsx` | Standard 3 | Decisions 105 S1, 115, 117 | spec 0250 | 2026-12-19 |  |
-| <a id="plate-zones"></a>`plate-zones` | yes | `frontend/src/battlefield/SeeingWhatHappened.test.ts`<br>`frontend/src/battlefield/look.test.ts`<br>`frontend/src/battlefield/fixes0216.test.tsx` | Standard 4 item 2; Standard 6 item 7 | Decisions 26, 50, 60, 64, 91 | specs 0185, 0189, 0216 | 2026-12-16 |  |
+| <a id="plate-zones"></a>`plate-zones` | yes | `frontend/src/battlefield/SeeingWhatHappened.test.ts`<br>`frontend/src/battlefield/look/look.test.ts`<br>`frontend/src/battlefield/fixes0216.test.tsx` | Standard 4 item 2; Standard 6 item 7 | Decisions 26, 50, 60, 64, 91 | specs 0185, 0189, 0216 | 2026-12-16 |  |
 | <a id="plate-sideboard"></a>`plate-sideboard` | yes | `frontend/src/battlefield/sideboard0215.test.tsx` | Standard 6 item 7 | Decision 90 | spec 0215 | 2026-12-17 |  |
 | <a id="plate-companion"></a>`plate-companion` | yes | `frontend/src/battlefield/companion0215.test.ts` | Standard 2 item 4; Standard 6 item 7 | Decisions 26, 90 | spec 0215 | 2026-12-17 |  |
 
@@ -334,13 +334,13 @@ One row per family and per entry of the component catalog (`/dev/catalog`, spec 
 | <a id="act-waiting"></a>`act-waiting` | yes | `frontend/src/battlefield/fixes0124screen.test.tsx`<br>`frontend/src/battlefield/fixes0189screen.test.tsx` | Standard 4 item 7 | Decisions 37, 41 | spec 0124 | 2026-12-13 |  |
 | <a id="act-your-move"></a>`act-your-move` | yes | `frontend/src/battlefield/fixes0255act.test.tsx`<br>`frontend/e2e/match-act-button.spec.ts` | Standard 4 item 7 | Decision 122 | spec 0255 | 2026-12-20 |  |
 | <a id="act-cancel"></a>`act-cancel` | yes | `frontend/src/battlefield/fixes0176screen.test.tsx` | Standard 4 item 7 | Decision 41 | spec 0176 | 2026-12-13 |  |
-| <a id="act-discard"></a>`act-discard` | yes | `frontend/src/battlefield/fixes0061.test.tsx`<br>`frontend/src/battlefield/look.test.ts` | Standard 2 item 4 | Decision 64 | spec 0192 | 2026-12-13 |  |
+| <a id="act-discard"></a>`act-discard` | yes | `frontend/src/battlefield/fixes0061.test.tsx`<br>`frontend/src/battlefield/look/look.test.ts` | Standard 2 item 4 | Decision 64 | spec 0192 | 2026-12-13 |  |
 | <a id="act-combat"></a>`act-combat` | yes | `frontend/src/battlefield/fixes0216.test.tsx`<br>`frontend/src/battlefield/fixes0097.test.tsx`<br>`ci/check-colours.mjs` | Standard 2 items 3-4, 7 | Decisions 26, 64, 91 | specs 0171, 0216 | 2026-12-16 |  |
-| <a id="act-coins"></a>`act-coins` | yes | `frontend/src/battlefield/catalog/catalogGaps.test.tsx`<br>`frontend/src/battlefield/look.test.ts` | Standard 2 item 3 | Decisions 37, 41 | spec 0171 | 2026-12-14 |  |
-| <a id="btn-window-quiet"></a>`btn-window-quiet` | yes | `frontend/src/battlefield/look.test.ts` | Standard 2 item 3 | Decision 37 | spec 0171 | 2026-12-13 |  |
-| <a id="btn-done-count"></a>`btn-done-count` | yes | `frontend/src/battlefield/clicks0177.test.tsx`<br>`frontend/src/battlefield/look.test.ts` | Standard 2 item 3; Standard 4 item 3 | Decision 37 | spec 0177 | 2026-12-13 |  |
-| <a id="btn-peek"></a>`btn-peek` | yes | `frontend/src/battlefield/fixes0057.test.tsx`<br>`frontend/src/battlefield/layers.test.tsx` | Standard 2 item 3 | Decisions 37, 41 | spec 0057 | 2026-12-13 |  |
-| <a id="btn-close"></a>`btn-close` | yes | `frontend/src/battlefield/look.test.ts` | Standard 2 item 3 | Decisions 37, 41 | spec 0171 | 2026-12-13 |  |
+| <a id="act-coins"></a>`act-coins` | yes | `frontend/src/battlefield/catalog/catalogGaps.test.tsx`<br>`frontend/src/battlefield/look/look.test.ts` | Standard 2 item 3 | Decisions 37, 41 | spec 0171 | 2026-12-14 |  |
+| <a id="btn-window-quiet"></a>`btn-window-quiet` | yes | `frontend/src/battlefield/look/look.test.ts` | Standard 2 item 3 | Decision 37 | spec 0171 | 2026-12-13 |  |
+| <a id="btn-done-count"></a>`btn-done-count` | yes | `frontend/src/battlefield/clicks0177.test.tsx`<br>`frontend/src/battlefield/look/look.test.ts` | Standard 2 item 3; Standard 4 item 3 | Decision 37 | spec 0177 | 2026-12-13 |  |
+| <a id="btn-peek"></a>`btn-peek` | yes | `frontend/src/battlefield/fixes0057.test.tsx`<br>`frontend/src/battlefield/look/layers.test.tsx` | Standard 2 item 3 | Decisions 37, 41 | spec 0057 | 2026-12-13 |  |
+| <a id="btn-close"></a>`btn-close` | yes | `frontend/src/battlefield/look/look.test.ts` | Standard 2 item 3 | Decisions 37, 41 | spec 0171 | 2026-12-13 |  |
 | <a id="btn-chat"></a>`btn-chat` | yes | `frontend/src/battlefield/fixes0234.test.tsx` | Standard 2 item 3 | Decisions 101, 102 | spec 0234 | 2026-12-18 |  |
 | <a id="btn-page"></a>`btn-page` | yes | `frontend/src/battlefield/fixes0234.test.tsx`<br>`frontend/src/testing/oneStyle0132.test.ts` | Standard 2 items 3-4 | Decision 102 | spec 0234 | 2026-12-18 |  |
 

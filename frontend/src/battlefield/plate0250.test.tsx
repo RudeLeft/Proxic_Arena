@@ -42,8 +42,8 @@ import { ROW_MS } from "./PlateRows";
 import { symbolUrl } from "./ManaCost";
 import { TestPlate, plainPlayer } from "./testPlate";
 import { RIM_COLOUR } from "./sigils";
-import { COLOUR } from "./colours";
-import { withLookTokens } from "./lookTokens";
+import { COLOUR } from "./look/colours";
+import { withLookTokens } from "./look/lookTokens";
 import { gameText } from "../testing/gameFiles";
 
 const socket = vi.hoisted(() => ({

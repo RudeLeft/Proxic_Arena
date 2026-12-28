@@ -26,7 +26,7 @@
 // have their pictures here already; spec 0178's later steps send them.
 
 import type { ReactNode } from "react";
-import { COLOUR } from "./colours";
+import { COLOUR } from "./look/colours";
 import { symbolUrl } from "./manaPictures";
 import { EMBLEMS, HEX_FRAME, holdsPicture, PRO_ANY, type Holds } from "./sigilEmblems";
 

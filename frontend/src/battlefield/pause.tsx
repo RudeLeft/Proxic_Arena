@@ -31,7 +31,7 @@ import { fitsAct } from "./actFit";
 import { noteAttrs } from "./ControlNote";
 import type { SeatPaused } from "../match/state";
 import { WindowActions, WindowButton, WindowHead, WindowShell } from "./GameWindow";
-import { T } from "./lookValues";
+import { T } from "./look/lookValues";
 
 /** The look shows this long after the pause began on this page (a refresh never shows it). */
 export const PAUSE_SETTLE_MS = T[1500]; // not paced: a wait

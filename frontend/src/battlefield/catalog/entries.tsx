@@ -10,7 +10,7 @@
 // and a row in the matrix, or `matrix.py --check` fails.
 
 import type { ReactNode } from "react";
-import { COLOUR, type ColourName } from "../colours";
+import { COLOUR, type ColourName } from "../look/colours";
 import {
   ESCAPE_ORDER,
   ENTER_ORDER,
@@ -19,7 +19,7 @@ import {
   LEVEL,
   SPACE_ORDER,
   type LayerName,
-} from "../layers";
+} from "../look/layers";
 import { SIGILS, type SigilId } from "../sigils";
 import { SigilTile } from "../SigilTile";
 import {
@@ -205,7 +205,7 @@ function colourEntry(
     id,
     name,
     what,
-    file: "battlefield/colours.ts",
+    file: "battlefield/look/colours.ts",
     component: "COLOUR",
     example: `${names.length} names`,
     same: true,
@@ -438,7 +438,7 @@ const LAYERS: EntryDef[] = [
     id: `layer-${n.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
     name: `Layer: ${n}`,
     what: LAYER_WHAT[n] ?? `The ${n} layer, at ${LAYER[n]}, between its neighbours.`,
-    file: "battlefield/layers.ts",
+    file: "battlefield/look/layers.ts",
     component: `LAYER.${n}`,
     example: "the layer and its neighbours, drawn at their real z-index",
     same: true,
@@ -448,7 +448,7 @@ const LAYERS: EntryDef[] = [
     id: "layer-levels",
     name: "Levels inside the table",
     what: "The named steps inside a layer (marked cards, the dim, the stack caption...).",
-    file: "battlefield/layers.ts",
+    file: "battlefield/look/layers.ts",
     component: "LEVEL",
     example: "every LEVEL name",
     same: true,
@@ -458,7 +458,7 @@ const LAYERS: EntryDef[] = [
     id: "layer-inside",
     name: "Inside a piece",
     what: "The order of parts inside one piece (behind, base, top, hover).",
-    file: "battlefield/layers.ts",
+    file: "battlefield/look/layers.ts",
     component: "INSIDE",
     example: "every INSIDE name",
     same: true,
@@ -468,7 +468,7 @@ const LAYERS: EntryDef[] = [
     id: "layer-keys",
     name: "Key owners: Escape, Enter, Space",
     what: "One key, one owner (Decision 22): who gets Escape, Enter and Space first.",
-    file: "battlefield/layers.ts",
+    file: "battlefield/look/layers.ts",
     component: "ESCAPE_ORDER, ENTER_ORDER, SPACE_ORDER",
     example: "the three orders",
     same: true,

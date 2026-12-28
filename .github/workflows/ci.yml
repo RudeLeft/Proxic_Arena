@@ -340,10 +340,10 @@ jobs:
       # Spec 0238: the looks checks read the code through TypeScript too (ci/game-scope.mjs),
       # so they run after npm ci.
       # Spec 0170 (Phase 12 Standard 1, AGENTS UI-009): every z-index on the game
-      # screen is a name from frontend/src/battlefield/layers.ts; a bare number fails.
+      # screen is a name from frontend/src/battlefield/look/layers.ts; a bare number fails.
       - run: node ci/check-layers.mjs --self-test && node ci/check-layers.mjs
       # Spec 0171 (Phase 12 Standard 2, AGENTS UI-010): every colour on the game
-      # screen is a name from frontend/src/battlefield/colours.ts; a loose colour fails.
+      # screen is a name from frontend/src/battlefield/look/colours.ts; a loose colour fails.
       - run: node ci/check-colours.mjs --self-test && node ci/check-colours.mjs
       # Spec 0223 (Phase 12 Decision 95 S8 B, AGENTS UI-015): every shadow, time and easing
       # curve in the battlefield sheets is a name from look-tokens.css, one name per value.

@@ -10,8 +10,8 @@
 
 import { useEffect, useState } from "react";
 import { paced } from "./motion";
-import { COLOUR } from "./colours";
-import { T } from "./lookValues";
+import { COLOUR } from "./look/colours";
+import { T } from "./look/lookValues";
 import { reducedMotion } from "./reducedMotion";
 
 export type Half = "top" | "bottom";

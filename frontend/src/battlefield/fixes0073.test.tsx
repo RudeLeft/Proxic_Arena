@@ -13,7 +13,7 @@ import { MOVE_MS, type AnchorId } from "./motion";
 import { PEEL_MS, TOKEN_AFTER_MS, TOKEN_BEAT_ABILITY_MS, TOKEN_BEAT_MS, TOKEN_MS } from "./piles";
 import type { CombatWave } from "./fights";
 import { geometry } from "./layout";
-import { LEVEL } from "./layers";
+import { LEVEL } from "./look/layers";
 
 const size = { width: 1920, height: 1080 };
 type Call = {

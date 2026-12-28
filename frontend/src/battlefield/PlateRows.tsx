@@ -29,9 +29,9 @@ import { WUBRG } from "../base/words";
 import { PREVENT_STEP_MS, PREVENT_TICK_AT_MS } from "./CardBadges";
 import { focusByKey, plateNotePlace } from "./ControlNote";
 import { PeekFoot, WindowButton, WindowShell } from "./GameWindow";
-import { ESCAPE_ORDER } from "./layers";
+import { ESCAPE_ORDER } from "./look/layers";
 import { onLifeClocks, preventedBlowIn } from "./lifeTicks";
-import { EASE, T } from "./lookValues";
+import { EASE, T } from "./look/lookValues";
 import { ManaText, symbolUrl } from "./ManaCost";
 import {
   MARK_PICTURES,

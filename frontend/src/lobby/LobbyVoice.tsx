@@ -23,7 +23,7 @@ import { Sign } from "../ui/Sign";
 import { useState } from "react";
 import type { LobbyState, VoiceInfo } from "./state";
 import { Avatar } from "../ui/avatars";
-import { COLOUR } from "../battlefield/colours";
+import { COLOUR } from "../battlefield/look/colours";
 import { discordClick } from "../account/discordApp";
 import { ICON } from "../ui/pictureSizes";
 import { useVoiceClick } from "./voiceClick";

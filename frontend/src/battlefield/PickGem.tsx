@@ -10,7 +10,7 @@
 // 17's "Target", a window's "Chosen"): the same gem with a tick.
 
 import { createContext, useContext } from "react";
-import { COLOUR } from "./colours";
+import { COLOUR } from "./look/colours";
 
 /**
  * Spec 0177 (Decision 38: "a: orange damage gem") -- while damage is dealt

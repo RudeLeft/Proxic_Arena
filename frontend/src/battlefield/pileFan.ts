@@ -13,7 +13,7 @@
 import type { Snapshot, SnapshotCard } from "../match/board";
 import { BAND_EDGE, type Box, type Geometry, type Side } from "./layout";
 import { exilePile } from "./fromSnapshot";
-import { LAYER } from "./layers";
+import { LAYER } from "./look/layers";
 
 export type FanZone = "graveyard" | "exile";
 type FanHow = "cast" | "ability" | "suspended";

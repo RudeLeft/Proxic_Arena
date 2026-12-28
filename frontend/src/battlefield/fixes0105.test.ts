@@ -20,8 +20,8 @@ import { THEIR_SPELL_HOLD_MS } from "./GameScreen";
 function worker(name: string): number {
   const source = readFileSync(
     resolve(
-      __dirname,
-      "../../../forge-worker/src/main/java/net/barnflix/proxic/worker/game/StackRests.java",
+      process.cwd(),
+      "../forge-worker/src/main/java/net/barnflix/proxic/worker/game/StackRests.java",
     ),
     "utf8",
   );

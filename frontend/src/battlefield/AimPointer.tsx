@@ -18,7 +18,7 @@ import { createPortal } from "react-dom";
 import { screenZoom, unzoomRect } from "./uiScale";
 import { Beam, Ripple } from "./Arrows";
 import { effectSizes, rectEdge } from "./effects";
-import { LAYER } from "./layers";
+import { LAYER } from "./look/layers";
 import type { Box, Geometry } from "./layout";
 import { reducedMotion } from "./reducedMotion";
 

@@ -8,7 +8,7 @@
     "ci/check-colours.mjs",
     "frontend/src/battlefield/fixes0178.test.tsx",
     "frontend/src/battlefield/fixes0193.test.tsx",
-    "frontend/src/battlefield/look.test.ts"
+    "frontend/src/battlefield/look/look.test.ts"
    ],
    "standard": "Standard 2 items 4-6",
    "decisions": "Decisions 24-26, 64",
@@ -22,7 +22,7 @@
    "tests": [
     "ci/check-layers.mjs",
     "frontend/src/battlefield/fixes0176screen.test.tsx",
-    "frontend/src/battlefield/layers.test.tsx"
+    "frontend/src/battlefield/look/layers.test.tsx"
    ],
    "standard": "Standard 1",
    "decisions": "Decisions 18-22",
@@ -75,7 +75,7 @@
     "frontend/src/battlefield/fixes0211.test.tsx",
     "frontend/src/battlefield/fixes0216.test.tsx",
     "frontend/src/battlefield/fixes0220.test.tsx",
-    "frontend/src/battlefield/look.test.ts"
+    "frontend/src/battlefield/look/look.test.ts"
    ],
    "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
    "decisions": "Decisions 36, 38, 50",
@@ -93,7 +93,7 @@
     "frontend/src/battlefield/fixes0181.test.tsx",
     "frontend/src/battlefield/fixes0186.test.tsx",
     "frontend/src/battlefield/fixes0190.test.tsx",
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "frontend/src/battlefield/layout.test.ts"
    ],
    "standard": "Standard 1 item 4; Standard 5 items 3, 5; Standard 6 item 9",
@@ -129,7 +129,7 @@
     "frontend/src/battlefield/fixes0220.test.tsx",
     "frontend/src/battlefield/fixes0222screen.test.tsx",
     "frontend/src/battlefield/fixes0234.test.tsx",
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "frontend/src/battlefield/pointing.test.ts",
     "frontend/src/battlefield/sideboard0215.test.tsx",
     "frontend/src/battlefield/wording0113a.test.tsx",
@@ -179,7 +179,7 @@
     "frontend/src/battlefield/fixes0216.test.tsx",
     "frontend/src/battlefield/fixes0220.test.tsx",
     "frontend/src/battlefield/fixes0222.test.tsx",
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "frontend/src/battlefield/sideboard0215.test.tsx"
    ],
    "standard": "Standard 4 item 2; Standard 6 item 7",
@@ -203,8 +203,8 @@
     "frontend/src/battlefield/fixes0189screen.test.tsx",
     "frontend/src/battlefield/fixes0216.test.tsx",
     "frontend/src/battlefield/fixes0234.test.tsx",
-    "frontend/src/battlefield/layers.test.tsx",
-    "frontend/src/battlefield/look.test.ts"
+    "frontend/src/battlefield/look/layers.test.tsx",
+    "frontend/src/battlefield/look/look.test.ts"
    ],
    "standard": "Standard 2 items 3-4; Standard 4 items 3, 7",
    "decisions": "Decisions 37, 41",
@@ -233,7 +233,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -246,7 +246,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -259,7 +259,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -272,7 +272,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -285,7 +285,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -298,7 +298,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -311,7 +311,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -325,7 +325,7 @@
    "checked": "2026-12-13",
    "tests": [
     "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -339,7 +339,7 @@
    "checked": "2026-12-13",
    "tests": [
     "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -353,7 +353,7 @@
    "checked": "2026-12-13",
    "tests": [
     "frontend/src/battlefield/fixes0193.test.tsx",
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -366,7 +366,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -379,7 +379,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -392,7 +392,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -405,7 +405,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -418,7 +418,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -431,7 +431,7 @@
    "meets": "yes",
    "checked": "2026-12-18",
    "tests": [
-    "frontend/src/battlefield/look.test.ts"
+    "frontend/src/battlefield/look/look.test.ts"
    ],
    "standard": "Standard 2 item 4",
    "decisions": "Decision 105 S4",
@@ -443,7 +443,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -456,7 +456,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -469,7 +469,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -482,7 +482,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -495,7 +495,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -508,7 +508,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -521,7 +521,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -534,7 +534,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -547,7 +547,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -560,7 +560,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -573,7 +573,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -586,7 +586,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -599,7 +599,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -612,7 +612,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -625,7 +625,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -638,7 +638,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -651,7 +651,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -664,7 +664,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -677,7 +677,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -690,7 +690,7 @@
    "meets": "yes",
    "checked": "2026-12-24",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "ci/check-colours.mjs"
    ],
    "standard": "Standard 2 items 4-6",
@@ -703,7 +703,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "ci/check-layers.mjs"
    ],
    "standard": "Standard 1",
@@ -716,7 +716,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "ci/check-layers.mjs"
    ],
    "standard": "Standard 1",
@@ -729,7 +729,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "frontend/src/battlefield/fixes0176screen.test.tsx"
    ],
    "standard": "Standard 1",
@@ -742,7 +742,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "ci/check-layers.mjs"
    ],
    "standard": "Standard 1",
@@ -755,7 +755,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "ci/check-layers.mjs"
    ],
    "standard": "Standard 1",
@@ -768,7 +768,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "ci/check-layers.mjs"
    ],
    "standard": "Standard 1",
@@ -781,7 +781,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "ci/check-layers.mjs"
    ],
    "standard": "Standard 1",
@@ -794,7 +794,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "ci/check-layers.mjs"
    ],
    "standard": "Standard 1",
@@ -807,7 +807,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "ci/check-layers.mjs"
    ],
    "standard": "Standard 1",
@@ -820,7 +820,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "ci/check-layers.mjs"
    ],
    "standard": "Standard 1",
@@ -833,7 +833,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "ci/check-layers.mjs"
    ],
    "standard": "Standard 1",
@@ -846,7 +846,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "ci/check-layers.mjs"
    ],
    "standard": "Standard 1",
@@ -859,7 +859,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "ci/check-layers.mjs"
    ],
    "standard": "Standard 1",
@@ -872,7 +872,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "ci/check-layers.mjs"
    ],
    "standard": "Standard 1",
@@ -885,7 +885,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "ci/check-layers.mjs"
    ],
    "standard": "Standard 1",
@@ -898,7 +898,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "ci/check-layers.mjs"
    ],
    "standard": "Standard 1",
@@ -911,7 +911,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "ci/check-layers.mjs"
    ],
    "standard": "Standard 1",
@@ -924,7 +924,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "ci/check-layers.mjs"
    ],
    "standard": "Standard 1",
@@ -937,7 +937,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "ci/check-layers.mjs"
    ],
    "standard": "Standard 1",
@@ -950,7 +950,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "ci/check-layers.mjs"
    ],
    "standard": "Standard 1",
@@ -963,7 +963,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "ci/check-layers.mjs"
    ],
    "standard": "Standard 1",
@@ -976,7 +976,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "ci/check-layers.mjs"
    ],
    "standard": "Standard 1",
@@ -989,7 +989,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "ci/check-layers.mjs"
    ],
    "standard": "Standard 1",
@@ -1002,7 +1002,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "ci/check-layers.mjs"
    ],
    "standard": "Standard 1",
@@ -1015,7 +1015,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "ci/check-layers.mjs"
    ],
    "standard": "Standard 1",
@@ -1028,7 +1028,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "ci/check-layers.mjs"
    ],
    "standard": "Standard 1",
@@ -1041,7 +1041,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "ci/check-layers.mjs"
    ],
    "standard": "Standard 1",
@@ -2368,7 +2368,7 @@
    "checked": "2026-12-13",
    "tests": [
     "frontend/src/battlefield/fixes0090.test.tsx",
-    "frontend/src/battlefield/look.test.ts"
+    "frontend/src/battlefield/look/look.test.ts"
    ],
    "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
    "decisions": "Decision 26",
@@ -2474,7 +2474,7 @@
    "checked": "2026-12-13",
    "tests": [
     "frontend/src/battlefield/fixes0069.test.tsx",
-    "frontend/src/battlefield/layers.test.tsx"
+    "frontend/src/battlefield/look/layers.test.tsx"
    ],
    "standard": "Standard 1 item 4",
    "decisions": "Decision 21",
@@ -2514,7 +2514,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look/layers.test.tsx",
     "frontend/src/battlefield/fixes0069.test.tsx"
    ],
    "standard": "Standard 5 item 3",
@@ -2912,7 +2912,7 @@
    "checked": "2026-12-13",
    "tests": [
     "frontend/src/battlefield/fixes0189screen.test.tsx",
-    "frontend/src/battlefield/layers.test.tsx"
+    "frontend/src/battlefield/look/layers.test.tsx"
    ],
    "standard": "Standard 2 items 1-3; Standard 3; Standard 4 items 1, 5-6",
    "decisions": "Decision 59",
@@ -2990,7 +2990,7 @@
    "meets": "yes",
    "checked": "2026-12-18",
    "tests": [
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "frontend/src/battlefield/fixes0231.test.tsx"
    ],
    "standard": "Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape)",
@@ -3259,7 +3259,7 @@
    "checked": "2026-12-16",
    "tests": [
     "frontend/src/battlefield/SeeingWhatHappened.test.ts",
-    "frontend/src/battlefield/look.test.ts",
+    "frontend/src/battlefield/look/look.test.ts",
     "frontend/src/battlefield/fixes0216.test.tsx"
    ],
    "standard": "Standard 4 item 2; Standard 6 item 7",
@@ -3361,7 +3361,7 @@
    "checked": "2026-12-13",
    "tests": [
     "frontend/src/battlefield/fixes0061.test.tsx",
-    "frontend/src/battlefield/look.test.ts"
+    "frontend/src/battlefield/look/look.test.ts"
    ],
    "standard": "Standard 2 item 4",
    "decisions": "Decision 64",
@@ -3388,7 +3388,7 @@
    "checked": "2026-12-14",
    "tests": [
     "frontend/src/battlefield/catalog/catalogGaps.test.tsx",
-    "frontend/src/battlefield/look.test.ts"
+    "frontend/src/battlefield/look/look.test.ts"
    ],
    "standard": "Standard 2 item 3",
    "decisions": "Decisions 37, 41",
@@ -3400,7 +3400,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts"
+    "frontend/src/battlefield/look/look.test.ts"
    ],
    "standard": "Standard 2 item 3",
    "decisions": "Decision 37",
@@ -3413,7 +3413,7 @@
    "checked": "2026-12-13",
    "tests": [
     "frontend/src/battlefield/clicks0177.test.tsx",
-    "frontend/src/battlefield/look.test.ts"
+    "frontend/src/battlefield/look/look.test.ts"
    ],
    "standard": "Standard 2 item 3; Standard 4 item 3",
    "decisions": "Decision 37",
@@ -3426,7 +3426,7 @@
    "checked": "2026-12-13",
    "tests": [
     "frontend/src/battlefield/fixes0057.test.tsx",
-    "frontend/src/battlefield/layers.test.tsx"
+    "frontend/src/battlefield/look/layers.test.tsx"
    ],
    "standard": "Standard 2 item 3",
    "decisions": "Decisions 37, 41",
@@ -3438,7 +3438,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/look.test.ts"
+    "frontend/src/battlefield/look/look.test.ts"
    ],
    "standard": "Standard 2 item 3",
    "decisions": "Decisions 37, 41",

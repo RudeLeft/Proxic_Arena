@@ -20,7 +20,7 @@ import type { MatchOutcome } from "../lobby/state";
 import type { Snapshot } from "../match/board";
 import { poisonOf } from "./plateMarks";
 import { paced } from "./motion";
-import { T } from "./lookValues";
+import { T } from "./look/lookValues";
 
 /** How the loser lost, as the plates show it. */
 export type EndHow = "life" | "poison" | "conceded" | "other";

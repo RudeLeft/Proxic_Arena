@@ -30,9 +30,9 @@ import { symbolUrl } from "./ManaCost";
 import { pillFrames, COUNT_PILL_MS } from "./playerMarks";
 import { reducedMotion } from "./reducedMotion";
 import { holdPool, poolKey, releaseAllPools, releasePool } from "./poolHeld";
-import { COLOUR } from "./colours";
+import { COLOUR } from "./look/colours";
 import { screenZoom, unzoomRect } from "./uiScale";
-import { EASE, O, T } from "./lookValues";
+import { EASE, O, T } from "./look/lookValues";
 
 interface Point {
   x: number;

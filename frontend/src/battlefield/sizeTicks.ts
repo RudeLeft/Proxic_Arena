@@ -19,8 +19,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { paced } from "./motion";
-import { COLOUR } from "./colours";
-import { T } from "./lookValues";
+import { COLOUR } from "./look/colours";
+import { T } from "./look/lookValues";
 import { signed } from "../base/words";
 
 /** What a card's number says: power, the toughness it has left, loyalty. */

@@ -10,8 +10,8 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import DevCatalogPage from "./DevCatalogPage";
 import { COLOUR_ENTRY_NAMES, FAMILIES } from "./entries";
 import { ENTRY_ROWS, FAMILY_ROWS } from "./matrix";
-import { COLOUR, type ColourName } from "../colours";
-import { LAYER } from "../layers";
+import { COLOUR, type ColourName } from "../look/colours";
+import { LAYER } from "../look/layers";
 import { SIGILS } from "../sigils";
 import source from "./entries.tsx?raw";
 

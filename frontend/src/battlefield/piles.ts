@@ -16,8 +16,8 @@
 
 import type { Box } from "./layout";
 import { curveOf, paced, fateFrames, glideFrames, MOVE_MS, type Fate } from "./motion";
-import { COLOUR, tint } from "./colours";
-import { EASE, T } from "./lookValues";
+import { COLOUR, tint } from "./look/colours";
+import { EASE, T } from "./look/lookValues";
 
 /** D · Peel off: the lift off the top of the pile (the canvas's 160 ms, eased out). */
 export const PEEL_MS = paced(T[160]);

@@ -207,7 +207,7 @@ describe("spec 0132: the shared pieces", () => {
     }
     expect(base).toMatch(/\.pa-page-title \{[^}]*font-size: var\(--pa-size-2xl\);/);
     expect(base).toMatch(/\.pa-panel-title \{[^}]*font-size: var\(--pa-size-xl\);/);
-    expect(read("battlefield/look-tokens.css")).toMatch(/--lh-1-1: 1\.1;/);
+    expect(read("battlefield/look/look-tokens.css")).toMatch(/--lh-1-1: 1\.1;/);
   });
 
   it("the card-title font is swapped in, never preloaded (P11-E14)", () => {

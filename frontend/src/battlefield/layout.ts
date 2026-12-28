@@ -47,7 +47,7 @@ import {
   withCompanions,
   type CompanionSides,
 } from "./companion";
-import { LAYER } from "./layers";
+import { LAYER } from "./look/layers";
 import type { GivenBy } from "../match/board";
 import type { CardStates, StatePeople } from "../cards/cardStates";
 

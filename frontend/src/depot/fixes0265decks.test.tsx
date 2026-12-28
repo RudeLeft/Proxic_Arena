@@ -47,7 +47,7 @@ beforeEach(() => {
   forgetKept();
   vi.stubGlobal("matchMedia", () => ({ matches: false }));
   const style = document.createElement("style");
-  style.textContent = sheet("battlefield/colours.css") + appCss();
+  style.textContent = sheet("battlefield/look/colours.css") + appCss();
   document.head.append(style);
 });
 afterEach(() => {

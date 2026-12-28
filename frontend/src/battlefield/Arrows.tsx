@@ -6,7 +6,7 @@
 import { pathOf, routeAt, type Route } from "./effects";
 import { firePath, type FireShape } from "./fireArrow";
 import type { Point } from "./motion";
-import { COLOUR } from "./colours";
+import { COLOUR } from "./look/colours";
 
 const f1 = (n: number) => n.toFixed(1);
 

@@ -1,5 +1,5 @@
 // Spec 0170 (Phase 12 Standard 1, Decision 18; AGENTS UI-009) -- every layer
-// number on the game screen is a name from frontend/src/battlefield/layers.ts.
+// number on the game screen is a name from frontend/src/battlefield/look/layers.ts.
 //
 // Fails the build when, under frontend/src/battlefield (the game screen's
 // code and its style sheets, catalog/ included), a `z-index` or `zIndex` is a bare number,
@@ -276,7 +276,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
             for (const f of faults)
                 console.error(`${f.file}:${f.line}: ${f.why}\n    ${f.text}`);
             console.error(
-                `\ncheck-layers: ${faults.length} fault(s). Every layer number on the game screen is a name from frontend/src/battlefield/layers.ts (spec 0170, AGENTS UI-009).`,
+                `\ncheck-layers: ${faults.length} fault(s). Every layer number on the game screen is a name from frontend/src/battlefield/look/layers.ts (spec 0170, AGENTS UI-009).`,
             );
             process.exit(1);
         }

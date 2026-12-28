@@ -8,8 +8,8 @@ import { applyChanges, combatScript, syntheticBoard } from "./fixture";
 import { TAPPED_ORIGIN, inCombat, layout } from "./layout";
 import { anchors, LIFE_R, paced, placement, RETURN_MS, type AnchorId } from "./motion";
 import { pointOn, TIP_GAP } from "./effects";
-import { LAYER, LEVEL } from "./layers";
-import { COLOUR } from "./colours";
+import { LAYER, LEVEL } from "./look/layers";
+import { COLOUR } from "./look/colours";
 
 /**
  * The drawn board — PHASE_07 §7.42 and §7.45, BATTLEFIELD_RENDERING.md §7

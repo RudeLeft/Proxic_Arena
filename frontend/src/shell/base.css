@@ -8,7 +8,7 @@
 /* Spec 0234 (Phase 12 Decision 102 S2 A) -- the game's look list, so the
  * page buttons read the same names as the game's (one source; the colours
  * are colours.ts's, in colours.css, which styles.css reads). */
-@import "../battlefield/look-tokens.css";
+@import "../battlefield/look/look-tokens.css";
 
 :root {
   --pa-bg: var(--c-slate-4);

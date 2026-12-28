@@ -11,8 +11,8 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { symbolUrl } from "./ManaCost";
-import { COLOUR, tint } from "./colours";
-import { EASE, T } from "./lookValues";
+import { COLOUR, tint } from "./look/colours";
+import { EASE, T } from "./look/lookValues";
 import { curveOf } from "./motion";
 import { reducedMotion } from "./reducedMotion";
 import { WUBRG, type ColourLetter } from "../base/words";

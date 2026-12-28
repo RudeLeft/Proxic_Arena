@@ -19,8 +19,8 @@
 import type { Box } from "./layout";
 import type { Point } from "./motion";
 import { curveOf, paced } from "./motion";
-import { COLOUR, tint } from "./colours";
-import { EASE, O, SHADOW, T } from "./lookValues";
+import { COLOUR, tint } from "./look/colours";
+import { EASE, O, SHADOW, T } from "./look/lookValues";
 
 /** One mark, as the Board's FightMark takes it. */
 export interface SurviveMark {

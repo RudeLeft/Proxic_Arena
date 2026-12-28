@@ -13,8 +13,8 @@
 //   the holder set off; a card that stays in exile (an imprint, a Hideaway
 //   card) is sunk into the pile with its tab and never rises.
 import { curveOf, paced } from "./motion";
-import { COLOUR, tint } from "./colours";
-import { EASE, SHADOW, T } from "./lookValues";
+import { COLOUR, tint } from "./look/colours";
+import { EASE, SHADOW, T } from "./look/lookValues";
 
 /** Several cards gaining at once (Heroic Intervention) start this far apart (the canvas's 0.1 s). */
 export const MARK_BEAT_MS = paced(T[100]);
