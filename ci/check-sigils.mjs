@@ -94,7 +94,7 @@ import { fileURLToPath } from "node:url";
 // Spec 0223: the sheets name their shadows from look-tokens.css; a sigil rule is read
 // with the values put back, so a gold shadow behind a name is still seen.
 import { withLookTokens } from "./check-look-tokens.mjs";
-import { colourEntries, cssName, rootOf } from "./game-scope.mjs";
+import { colourEntries, cssName, gameFile, rootOf } from "./game-scope.mjs";
 
 const root = rootOf();
 const BATTLEFIELD = join(root, "frontend", "src", "battlefield");
@@ -141,7 +141,7 @@ const SIGIL_SELECTOR =
 /** The gold and theirs names (the main button is gold too), and every other name with one's value. */
 function goldNames() {
     const named = "\\bCOLOUR\\.(?:gold|theirs|main[A-Z])\\w*|--c-(?:gold|theirs|main)[\\w-]*";
-    const list = colourEntries(readFileSync(join(BATTLEFIELD, "colours.ts"), "utf8"));
+    const list = colourEntries(readFileSync(gameFile(BATTLEFIELD, "colours.ts"), "utf8"));
     const gold = (name) => /^(?:gold|theirs|main[A-Z])/.test(name);
     const values = new Set(list.filter(([name]) => gold(name)).map(([, hex]) => hex));
     const twins = list.filter(([name, hex]) => values.has(hex) && !gold(name)).map(([name]) => name);
@@ -756,31 +756,31 @@ function* files(dir) {
 }
 
 const rel = (p) => relative(root, p).replace(/\\/g, "/");
-const read = (name) => readFileSync(join(BATTLEFIELD, name), "utf8");
+const read = (name) => readFileSync(gameFile(BATTLEFIELD, name), "utf8");
 
 export function checkRepo() {
     const faults = [];
     faults.push(
         ...checkSigilsSource(
-            rel(join(BATTLEFIELD, "sigils.tsx")),
+            rel(gameFile(BATTLEFIELD, "sigils.tsx")),
             read("sigils.tsx"),
         ),
     );
     faults.push(
         ...checkSigilParts(
-            rel(join(BATTLEFIELD, "SigilParts.tsx")),
+            rel(gameFile(BATTLEFIELD, "SigilParts.tsx")),
             read("SigilParts.tsx"),
         ),
     );
     faults.push(
         ...checkTile(
-            rel(join(BATTLEFIELD, "SigilTile.tsx")),
+            rel(gameFile(BATTLEFIELD, "SigilTile.tsx")),
             read("SigilTile.tsx"),
         ),
     );
     faults.push(
         ...checkEmblems(
-            rel(join(BATTLEFIELD, "sigilEmblems.tsx")),
+            rel(gameFile(BATTLEFIELD, "sigilEmblems.tsx")),
             read("sigilEmblems.tsx"),
             read("sigils.tsx"),
         ),
@@ -791,39 +791,39 @@ export function checkRepo() {
         );
     faults.push(
         ...checkTapMark(
-            { file: rel(join(BATTLEFIELD, "Board.tsx")), text: read("Board.tsx") },
-            { file: rel(join(BATTLEFIELD, "marks.tsx")), text: read("marks.tsx") },
+            { file: rel(gameFile(BATTLEFIELD, "Board.tsx")), text: read("Board.tsx") },
+            { file: rel(gameFile(BATTLEFIELD, "marks.tsx")), text: read("marks.tsx") },
             {
-                file: rel(join(BATTLEFIELD, "battlefield.css")),
+                file: rel(gameFile(BATTLEFIELD, "battlefield.css")),
                 text: read("battlefield.css"),
             },
         ),
     );
     faults.push(
         ...checkHolds(
-            { file: rel(join(BATTLEFIELD, "marks.tsx")), text: read("marks.tsx") },
-            { file: rel(join(BATTLEFIELD, "sigils.tsx")), text: read("sigils.tsx") },
+            { file: rel(gameFile(BATTLEFIELD, "marks.tsx")), text: read("marks.tsx") },
+            { file: rel(gameFile(BATTLEFIELD, "sigils.tsx")), text: read("sigils.tsx") },
             {
-                file: rel(join(BATTLEFIELD, "sigilEmblems.tsx")),
+                file: rel(gameFile(BATTLEFIELD, "sigilEmblems.tsx")),
                 text: read("sigilEmblems.tsx"),
             },
         ),
     );
     faults.push(
         ...checkSeenMark(
-            { file: rel(join(BATTLEFIELD, "Board.tsx")), text: read("Board.tsx") },
-            { file: rel(join(BATTLEFIELD, "PaySign.tsx")), text: read("PaySign.tsx") },
+            { file: rel(gameFile(BATTLEFIELD, "Board.tsx")), text: read("Board.tsx") },
+            { file: rel(gameFile(BATTLEFIELD, "PaySign.tsx")), text: read("PaySign.tsx") },
             {
-                file: rel(join(BATTLEFIELD, "battlefield.css")),
+                file: rel(gameFile(BATTLEFIELD, "battlefield.css")),
                 text: read("battlefield.css"),
             },
         ),
     );
     faults.push(
         ...checkFanMarks(
-            { file: rel(join(BATTLEFIELD, "FanCards.tsx")), text: read("FanCards.tsx") },
+            { file: rel(gameFile(BATTLEFIELD, "FanCards.tsx")), text: read("FanCards.tsx") },
             {
-                file: rel(join(BATTLEFIELD, "battlefield.css")),
+                file: rel(gameFile(BATTLEFIELD, "battlefield.css")),
                 text: read("battlefield.css"),
             },
         ),

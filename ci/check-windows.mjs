@@ -39,7 +39,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { scopeSelfTest, sharedPieces, ts } from "./game-scope.mjs";
+import { gameFile, scopeSelfTest, sharedPieces, ts } from "./game-scope.mjs";
 
 const here = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -214,7 +214,7 @@ function* files(dir) {
 
 export function checkRepo(root = here) {
     const dir = join(root, "frontend", "src", "battlefield");
-    const shellPath = join(dir, "GameWindow.tsx");
+    const shellPath = gameFile(dir, "GameWindow.tsx");
     const shellText = readFileSync(shellPath, "utf8");
     const frames = framesOf(shellText);
     const forbidden = new Set([...(frames ? [...frames.values()].flat() : []), ...PARTS]);

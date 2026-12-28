@@ -49,13 +49,13 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { colourEntries, cssName, pageSheets, rootOf, scopeSelfTest, sharedPieces } from "./game-scope.mjs";
+import { colourEntries, cssName, gameFile, pageSheets, rootOf, scopeSelfTest, sharedPieces } from "./game-scope.mjs";
 
 const root = rootOf();
 const SRC = join(root, "frontend", "src");
 const BATTLEFIELD = join(SRC, "battlefield");
-const LIST = join(BATTLEFIELD, "colours.ts");
-const LIST_CSS = join(BATTLEFIELD, "colours.css");
+const LIST = gameFile(BATTLEFIELD, "colours.ts");
+const LIST_CSS = gameFile(BATTLEFIELD, "colours.css");
 const EXTRA = [...new Set(["report/ReportDialog.tsx", "ui/Hourglass.tsx", ...sharedPieces(SRC)])].map((f) =>
     join(SRC, f),
 );

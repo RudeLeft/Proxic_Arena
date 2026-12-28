@@ -76,6 +76,7 @@ import { fileURLToPath } from "node:url";
 import {
     colourEntries,
     cssName,
+    gameFile,
     gameFiles,
     gameSheets,
     pageLooks,
@@ -312,7 +313,7 @@ export function valueOfName(name) {
 /** A sheet's text with every look token put back as its value, on the same line -- for a
  * gate that reads values in rules (check-sigils: a sigil rule never reads gold or theirs). */
 export function withLookTokens(text, dir = BATTLEFIELD) {
-    const tokens = tokensOf(readFileSync(join(dir, LIST_NAME), "utf8"));
+    const tokens = tokensOf(readFileSync(gameFile(dir, LIST_NAME), "utf8"));
     return text.replace(TOKEN_REF, (m, name) => tokens.get(name) ?? m);
 }
 
@@ -798,7 +799,7 @@ function sheetsIn(dir) {
 }
 
 export function check(dir = BATTLEFIELD) {
-    const tokens = tokensOf(readFileSync(join(dir, LIST_NAME), "utf8"));
+    const tokens = tokensOf(readFileSync(gameFile(dir, LIST_NAME), "utf8"));
     const sheets = sheetsIn(dir);
     const out = [];
     for (const s of sheets)
@@ -813,10 +814,10 @@ export function check(dir = BATTLEFIELD) {
     for (const s of code)
         for (const f of tsFaults(s.text))
             out.push(`frontend/src/battlefield/${s.name}:${f.line}: ${f.what}`);
-    const colours = colourKeys(readFileSync(join(dir, "colours.ts"), "utf8"));
+    const colours = colourKeys(readFileSync(gameFile(dir, "colours.ts"), "utf8"));
     let mirror = "";
     try {
-        mirror = readFileSync(join(dir, MIRROR_NAME), "utf8");
+        mirror = readFileSync(gameFile(dir, MIRROR_NAME), "utf8");
     } catch {
         // no mirror yet: every entry is missing
     }
@@ -838,7 +839,7 @@ export function check(dir = BATTLEFIELD) {
 
 /** Spec 0238: the faults in the page sheets' rules for the game's pieces, past those counted. */
 export function pageFaults() {
-    const tokens = tokensOf(readFileSync(join(BATTLEFIELD, LIST_NAME), "utf8"));
+    const tokens = tokensOf(readFileSync(gameFile(BATTLEFIELD, LIST_NAME), "utf8"));
     const page = gameSheets(root).flatMap((s) =>
         sheetFaults(s.text, tokens).map((f) => ({ file: s.file, line: f.line, why: f.what })),
     );
@@ -854,7 +855,7 @@ export function pageFaults() {
  * pieces ([pageFaults]).
  */
 function pageFamilyFaults(sheets, family) {
-    const tokens = tokensOf(readFileSync(join(BATTLEFIELD, LIST_NAME), "utf8"));
+    const tokens = tokensOf(readFileSync(gameFile(BATTLEFIELD, LIST_NAME), "utf8"));
     return sheets.flatMap((s) =>
         sheetFaults(s.text, tokens)
             .filter((f) => family.test(f.what))
@@ -866,9 +867,9 @@ export const pageSpacingFaults = (sheets = pageSheets(root)) => pageFamilyFaults
 
 /** Spec 0235: write lookValues.ts from the list. */
 function writeMirror(dir = BATTLEFIELD) {
-    const tokens = tokensOf(readFileSync(join(dir, LIST_NAME), "utf8"));
-    const colours = colourKeys(readFileSync(join(dir, "colours.ts"), "utf8"));
-    writeFileSync(join(dir, MIRROR_NAME), mirrorText(tokens, colours));
+    const tokens = tokensOf(readFileSync(gameFile(dir, LIST_NAME), "utf8"));
+    const colours = colourKeys(readFileSync(gameFile(dir, "colours.ts"), "utf8"));
+    writeFileSync(gameFile(dir, MIRROR_NAME), mirrorText(tokens, colours));
     console.log(`wrote frontend/src/battlefield/${MIRROR_NAME} from ${LIST_NAME} (run prettier on it)`);
 }
 

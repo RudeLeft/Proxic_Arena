@@ -51,10 +51,10 @@
 //   node ci/check-stack-fades.mjs --self-test  planted faults are caught, the clean text passes
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { basename, dirname, join, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { withLookTokens } from "./check-look-tokens.mjs";
-import { gameFiles } from "./game-scope.mjs";
+import { gameFile, gameFiles } from "./game-scope.mjs";
 
 const here = join(dirname(fileURLToPath(import.meta.url)), "..");
 const atRoot = process.argv.indexOf("--root");
@@ -332,7 +332,7 @@ export function checkRepo() {
     sheets.forEach((p, i) =>
         faults.push(...checkSheet(rel(p), texts[i], fading)),
     );
-    const cast = join(BATTLEFIELD, names.find((n) => basename(n) === "CastingCard.tsx"));
+    const cast = gameFile(BATTLEFIELD, "CastingCard.tsx");
     faults.push(...checkCastingCard(rel(cast), readFileSync(cast, "utf8")));
     for (const n of names)
         if (/\.tsx?$/.test(n) && !/\.test\.tsx?$|\.d\.ts$/.test(n))

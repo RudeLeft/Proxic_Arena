@@ -45,6 +45,13 @@ export function gameFiles(dir) {
         .sort();
 }
 
+/** The path of the game screen's file named [name], whatever folder of [dir] it is in. */
+export function gameFile(dir, name) {
+    const at = gameFiles(dir).find((f) => posix.basename(f) === name);
+    if (!at) throw new Error(`no file named ${name} under ${dir}`);
+    return join(dir, at);
+}
+
 /** The match's own words, which the game screen says: no component, and held like one (spec 0301). */
 const MATCH_WORDS = ["match/cancelWords.ts", "match/questionWords.ts", "match/resultWords.ts", "match/targetWords.ts"];
 

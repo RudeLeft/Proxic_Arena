@@ -28,7 +28,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { gameSheets, pageLooks, ratchet, rootOf, scopeSelfTest, sharedPieces, ts } from "./game-scope.mjs";
+import { gameFile, gameSheets, pageLooks, ratchet, rootOf, scopeSelfTest, sharedPieces, ts } from "./game-scope.mjs";
 
 const root = rootOf();
 const BATTLEFIELD = join(root, "frontend", "src", "battlefield");
@@ -154,7 +154,7 @@ function* files(dir) {
 }
 
 export function checkRepo() {
-    const names = namesOf(readFileSync(join(BATTLEFIELD, "layers.ts"), "utf8"));
+    const names = namesOf(readFileSync(gameFile(BATTLEFIELD, "layers.ts"), "utf8"));
     const faults = [];
     for (const file of files(BATTLEFIELD)) {
         faults.push(
@@ -173,7 +173,7 @@ export function checkRepo() {
 }
 
 function selfTest() {
-    const names = namesOf(readFileSync(join(BATTLEFIELD, "layers.ts"), "utf8"));
+    const names = namesOf(readFileSync(gameFile(BATTLEFIELD, "layers.ts"), "utf8"));
     let cases = 0;
     const expectFaults = (file, text, n, what) => {
         cases += 1;
