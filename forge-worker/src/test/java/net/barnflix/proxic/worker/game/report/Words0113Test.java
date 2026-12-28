@@ -283,10 +283,10 @@ class Words0113Test {
 
     @Test
     void w1_177_tokens() {
-        assertEquals("an", PlayLog.tokenCount(1, "Elf Warrior"));
-        assertEquals("a", PlayLog.tokenCount(1, null));
-        assertEquals("2", PlayLog.tokenCount(2, "Goblin"));
-        assertEquals("12", PlayLog.tokenCount(12, "Goblin"));
+        assertEquals("an", MoveLines.tokenCount(1, "Elf Warrior"));
+        assertEquals("a", MoveLines.tokenCount(1, null));
+        assertEquals("2", MoveLines.tokenCount(2, "Goblin"));
+        assertEquals("12", MoveLines.tokenCount(12, "Goblin"));
     }
 
     @Test

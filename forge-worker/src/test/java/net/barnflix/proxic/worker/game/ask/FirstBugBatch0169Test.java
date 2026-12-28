@@ -119,9 +119,9 @@ class FirstBugBatch0169Test {
         game.getStack().setResolving(true);
         assertTrue(game.getStack().isEmpty(), "the test's stack is empty");
         // Before spec 0169: NullPointerException from MagicStack.peekAbility.
-        assertFalse(log.countered(7));
+        assertFalse(log.moveLines.countered(7));
         game.getStack().setResolving(false);
-        assertFalse(log.countered(7), "nothing resolving: nothing countered");
+        assertFalse(log.moveLines.countered(7), "nothing resolving: nothing countered");
     }
 
     // --- B3 -------------------------------------------------------------------------------------

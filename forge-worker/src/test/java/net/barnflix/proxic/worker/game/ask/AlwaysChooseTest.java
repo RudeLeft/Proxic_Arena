@@ -13,7 +13,7 @@ import forge.game.zone.ZoneType;
 import net.barnflix.proxic.worker.game.report.ActionReports;
 import net.barnflix.proxic.worker.game.report.ReportWords;
 import net.barnflix.proxic.worker.game.report.Causes;
-import net.barnflix.proxic.worker.game.report.PlayLog;
+import net.barnflix.proxic.worker.game.report.MoveLines;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -105,7 +105,7 @@ class AlwaysChooseTest {
         // F-0104-D: "Alice exiled Hill Giant from Bob's hand (Appetite for Brains)".
         JsonObject giant = new JsonObject();
         giant.addProperty("name", "Hill Giant");
-        JsonArray line = PlayLog.handExile(new PlayLog.Chooser(1, "Appetite for Brains"), 2, List.<JsonElement>of(giant));
+        JsonArray line = MoveLines.handExile(new MoveLines.Chooser(1, "Appetite for Brains"), 2, List.<JsonElement>of(giant));
         assertEquals(1, line.get(0).getAsJsonObject().get("player").getAsInt());
         assertEquals(" exiled ", line.get(1).getAsString());
         assertEquals("Hill Giant", line.get(2).getAsJsonObject().get("name").getAsString());

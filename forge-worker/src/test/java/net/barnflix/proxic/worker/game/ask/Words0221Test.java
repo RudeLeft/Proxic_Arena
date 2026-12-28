@@ -35,6 +35,7 @@ import net.barnflix.proxic.worker.game.run.DecisionGate;
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.combat.CombatChoices;
 import net.barnflix.proxic.worker.game.report.PlayLog;
+import net.barnflix.proxic.worker.game.report.MoveLines;
 
 import java.io.File;
 import java.nio.file.Files;
@@ -284,10 +285,10 @@ class Words0221Test {
     /** "from their library" when the actor owns it; the other's name otherwise. */
     @Test
     void fromTheirOwnZone() {
-        JsonArray mine = PlayLog.leadFrom(1, " exiled ", List.of(new com.google.gson.JsonPrimitive("x")),
+        JsonArray mine = MoveLines.leadFrom(1, " exiled ", List.of(new com.google.gson.JsonPrimitive("x")),
                 " from ", 1, "'s graveyard");
         assertTrue(mine.toString().endsWith(" from their graveyard\"]"), mine.toString());
-        JsonArray theirs = PlayLog.leadFrom(1, " exiled ", List.of(new com.google.gson.JsonPrimitive("x")),
+        JsonArray theirs = MoveLines.leadFrom(1, " exiled ", List.of(new com.google.gson.JsonPrimitive("x")),
                 " from ", 2, "'s graveyard");
         assertTrue(theirs.toString().contains("{\"player\":2}"), theirs.toString());
     }
