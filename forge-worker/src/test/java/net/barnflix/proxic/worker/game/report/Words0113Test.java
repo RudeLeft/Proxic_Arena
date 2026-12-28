@@ -8,6 +8,7 @@ import com.google.gson.JsonObject;
 
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.ask.MatchController;
+import net.barnflix.proxic.worker.game.ask.DiceAndUnsets;
 import net.barnflix.proxic.worker.game.ask.Targets;
 import net.barnflix.proxic.worker.game.ask.ToldValues;
 import net.barnflix.proxic.worker.game.ask.PlayLines;
@@ -359,7 +360,7 @@ class Words0113Test {
 
     @Test
     void w1_203_204_rolls() {
-        assertEquals("4 and 5", MatchController.rollList(List.of(4, 5)));
+        assertEquals("4 and 5", DiceAndUnsets.rollList(List.of(4, 5)));
     }
 
     @Test
