@@ -314,21 +314,21 @@ class States0186Test {
         attach(bob, "Pacifism", angel);
         angel.setChosenColors(List.of("red"));
         for (Player viewer : List.of(alice, bob)) {
-            JsonObject entry = ViewerSnapshot.describeShown(angel, viewer.getView(), seats);
+            JsonObject entry = CardFacts.describeShown(angel, viewer.getView(), seats);
             String json = entry.toString();
             assertFalse(json.contains("Flying"), viewer + " sees no flying: " + json);
             assertTrue(entry.has("keywords") && json.contains("Ward"), viewer + " sees the ward: " + json);
             assertTrue(entry.getAsJsonObject("states").has("cantAttack"), viewer + ": Pacifism is public " + json);
         }
         // A choice made for it is known only to who may look at it.
-        assertFalse(ViewerSnapshot.describeShown(angel, bob.getView(), seats).getAsJsonObject("states")
+        assertFalse(CardFacts.describeShown(angel, bob.getView(), seats).getAsJsonObject("states")
                 .has("chosenColors"), "Bob is not told the choice made for a face-down card");
-        assertTrue(ViewerSnapshot.describeShown(angel, alice.getView(), seats).getAsJsonObject("states")
+        assertTrue(CardFacts.describeShown(angel, alice.getView(), seats).getAsJsonObject("states")
                 .has("chosenColors"), "Alice may know it");
-        JsonObject theirs = ViewerSnapshot.describeShown(angel, bob.getView(), seats);
+        JsonObject theirs = CardFacts.describeShown(angel, bob.getView(), seats);
         assertFalse(theirs.toString().contains("Serra"), "Bob is never told what it is: " + theirs);
         assertEquals("Face-down", theirs.get("name").getAsString());
-        JsonObject mine = ViewerSnapshot.describeShown(angel, alice.getView(), seats);
+        JsonObject mine = CardFacts.describeShown(angel, alice.getView(), seats);
         assertEquals("Serra Angel", mine.get("name").getAsString(), "Alice may look at her own (CR 708.5)");
     }
 

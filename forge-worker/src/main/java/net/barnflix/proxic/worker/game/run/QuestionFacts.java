@@ -6,7 +6,7 @@ import forge.game.player.Player;
 import net.barnflix.proxic.worker.game.ask.MatchController;
 import net.barnflix.proxic.worker.game.combat.BlockRefusals;
 import net.barnflix.proxic.worker.game.pay.OneMove;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardFacts;
 import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.ArrayList;
@@ -694,7 +694,7 @@ public final class QuestionFacts {
         }
         java.util.Map<Player, Integer> seats = gameHost.boardSender.seatsByPlayer(current);
         com.google.gson.JsonArray out = new com.google.gson.JsonArray();
-        cards.forEach(card -> out.add(ViewerSnapshot.describeFor(card, viewer, seats)));
+        cards.forEach(card -> out.add(CardFacts.describeFor(card, viewer, seats)));
         looking = out;
     }
 

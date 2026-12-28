@@ -32,8 +32,8 @@ class PairedWithTest {
         lookout.setZone(battlefield);
         cathar.setZone(battlefield);
         paired(lookout, cathar);
-        assertEquals("card:2", ViewerSnapshot.pairedWith(lookout));
-        assertEquals("card:1", ViewerSnapshot.pairedWith(cathar));
+        assertEquals("card:2", CardFacts.pairedWith(lookout));
+        assertEquals("card:1", CardFacts.pairedWith(cathar));
     }
 
     @Test
@@ -48,8 +48,8 @@ class PairedWithTest {
         // The token has left and still holds its link (as Forge leaves it);
         // here the survivor still holds one too, the worst case.
         token.setZone(graveyard);
-        assertNull(ViewerSnapshot.pairedWith(token), "the card that left names nobody");
-        assertNull(ViewerSnapshot.pairedWith(lookout), "the survivor names no card off the battlefield");
+        assertNull(CardFacts.pairedWith(token), "the card that left names nobody");
+        assertNull(CardFacts.pairedWith(lookout), "the survivor names no card off the battlefield");
     }
 
     @Test
@@ -57,6 +57,6 @@ class PairedWithTest {
         Zone battlefield = new Zone(ZoneType.Battlefield, null);
         Card lookout = new Card(1, null);
         lookout.setZone(battlefield);
-        assertNull(ViewerSnapshot.pairedWith(lookout));
+        assertNull(CardFacts.pairedWith(lookout));
     }
 }

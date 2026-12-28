@@ -246,7 +246,7 @@ class Stickers0218Test {
                 .orElseThrow();
         put(goblin, ability, 0);
         game.getAction().checkStateEffects(true);
-        JsonObject mine = ViewerSnapshot.describeShown(goblin, alice.getView(), seats);
+        JsonObject mine = CardFacts.describeShown(goblin, alice.getView(), seats);
         assertEquals("Minotaur Goblin", mine.get("name").getAsString());
         assertEquals("_____ Goblin", mine.get("printedName").getAsString());
         JsonArray on = mine.getAsJsonObject("states").getAsJsonArray("stickers");
@@ -266,7 +266,7 @@ class Stickers0218Test {
         }
         assertTrue(named, "the ability sticker's keyword names the sticker: " + pt);
         // Both seats: stickers are public on a face-up permanent (CR 123.3).
-        JsonObject theirs = ViewerSnapshot.describeShown(goblin, bob.getView(), seats);
+        JsonObject theirs = CardFacts.describeShown(goblin, bob.getView(), seats);
         assertEquals(on, theirs.getAsJsonObject("states").getAsJsonArray("stickers"));
     }
 
@@ -280,11 +280,11 @@ class Stickers0218Test {
                 .filter(s -> s.getKind() == StickerKind.NAME && "Minotaur".equals(s.getWord())).findFirst()
                 .orElseThrow(), 0);
         assertTrue(goblin.turnFaceDown(true));
-        JsonObject theirs = ViewerSnapshot.describeShown(goblin, bob.getView(), seats);
+        JsonObject theirs = CardFacts.describeShown(goblin, bob.getView(), seats);
         String json = theirs.toString();
         assertFalse(json.contains("Minotaur") || json.contains("Goblin") || json.contains("sticker"),
                 "Bob is told nothing about it: " + json);
-        JsonObject mine = ViewerSnapshot.describeShown(goblin, alice.getView(), seats);
+        JsonObject mine = CardFacts.describeShown(goblin, alice.getView(), seats);
         assertTrue(mine.toString().contains("Goblin"), "Alice may look at her own (CR 708.5): " + mine);
     }
 

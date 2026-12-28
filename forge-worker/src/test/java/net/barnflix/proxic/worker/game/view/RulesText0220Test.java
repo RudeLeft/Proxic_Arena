@@ -112,17 +112,17 @@ class RulesText0220Test {
     void aCardsRulesTextIsSent() {
         newGame();
         Card elves = onBattlefield(alice, "Llanowar Elves");
-        JsonObject seen = ViewerSnapshot.describeFor(elves, bob.getView(), seats);
+        JsonObject seen = CardFacts.describeFor(elves, bob.getView(), seats);
         assertTrue(seen.has("rulesText"), "Bob may read a card on the table: " + seen);
         assertTrue(seen.get("rulesText").getAsString().contains("{T}: Add {G}."), seen + "");
         // Forge's placeholder never reaches a player (spec 0205).
         Card fire = onBattlefield(alice, "Fire Imp");
-        String imp = ViewerSnapshot.describeFor(fire, alice.getView(), seats).get("rulesText").getAsString();
+        String imp = CardFacts.describeFor(fire, alice.getView(), seats).get("rulesText").getAsString();
         assertFalse(imp.contains("CARDNAME"), imp);
         assertTrue(imp.contains("Fire Imp"), imp);
         // A vanilla creature has nothing to say: no field at all.
         Card bears = onBattlefield(alice, "Grizzly Bears");
-        assertFalse(ViewerSnapshot.describeFor(bears, alice.getView(), seats).has("rulesText"));
+        assertFalse(CardFacts.describeFor(bears, alice.getView(), seats).has("rulesText"));
     }
 
     /** F-0220-W2 -- a token's words: Food's ability (the case no picture covered). */
@@ -132,7 +132,7 @@ class RulesText0220Test {
         IPaperCard food = StaticData.instance().getAllTokens().getToken("c_a_food_sac");
         assertNotNull(food, "Forge's Food token script");
         Card token = put(alice, food, ZoneType.Battlefield);
-        JsonObject seen = ViewerSnapshot.describeFor(token, alice.getView(), seats);
+        JsonObject seen = CardFacts.describeFor(token, alice.getView(), seats);
         String text = seen.get("rulesText").getAsString();
         assertTrue(text.contains("{2}, {T}, Sacrifice"), text);
         assertTrue(text.contains("You gain 3 life."), text);
@@ -146,7 +146,7 @@ class RulesText0220Test {
         Card rancor = onBattlefield(alice, "Rancor");
         rancor.attachToEntity(bears, null);
         game.getAction().checkStaticAbilities();
-        String text = ViewerSnapshot.describeFor(bears, alice.getView(), seats).get("rulesText").getAsString();
+        String text = CardFacts.describeFor(bears, alice.getView(), seats).get("rulesText").getAsString();
         assertTrue(text.contains("Trample"), text);
     }
 
@@ -167,7 +167,7 @@ class RulesText0220Test {
         };
         for (String[] each : cases) {
             Card card = onBattlefield(alice, each[0]);
-            JsonObject seen = ViewerSnapshot.describeFor(card, bob.getView(), seats);
+            JsonObject seen = CardFacts.describeFor(card, bob.getView(), seats);
             assertTrue(seen.getAsJsonArray("keywords").toString().contains("\"" + each[1] + "\""),
                     each[0] + ": " + seen.getAsJsonArray("keywords"));
         }
@@ -179,10 +179,10 @@ class RulesText0220Test {
         newGame();
         Card elves = onBattlefield(alice, "Llanowar Elves");
         assertTrue(elves.turnFaceDown(true));
-        JsonObject theirs = ViewerSnapshot.describeFor(elves, bob.getView(), seats);
+        JsonObject theirs = CardFacts.describeFor(elves, bob.getView(), seats);
         assertFalse(theirs.has("rulesText"), "Bob may not know it: " + theirs);
         assertFalse(theirs.toString().contains("Add {G}"), theirs + "");
-        JsonObject mine = ViewerSnapshot.describeFor(elves, alice.getView(), seats);
+        JsonObject mine = CardFacts.describeFor(elves, alice.getView(), seats);
         assertEquals("Llanowar Elves", mine.get("name").getAsString(), "Alice may know it: " + mine);
         assertFalse(mine.has("rulesText"), "its back is all the table shows: " + mine);
     }
@@ -204,7 +204,7 @@ class RulesText0220Test {
         };
         for (String[] each : cases) {
             Card card = onBattlefield(alice, each[0]);
-            JsonObject seen = ViewerSnapshot.describeFor(card, alice.getView(), seats);
+            JsonObject seen = CardFacts.describeFor(card, alice.getView(), seats);
             String text = seen.get("rulesText").getAsString();
             assertTrue(text.contains(each[1]), each[0] + ": " + text);
             assertFalse(text.contains("Developer's note"), each[0] + ": " + text);

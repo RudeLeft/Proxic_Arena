@@ -148,10 +148,10 @@ class States0196Test {
         Card mage = onBattlefield(alice, "Meddling Mage");
         mage.addNamedCard("Counterspell");
         mage.turnFaceDown(true);
-        JsonObject theirs = ViewerSnapshot.describeShown(mage, bob.getView(), seats);
+        JsonObject theirs = CardFacts.describeShown(mage, bob.getView(), seats);
         assertFalse(theirs.toString().contains("Counterspell"), "Bob is not told the name: " + theirs);
         assertFalse(theirs.toString().contains("chosenNames"), theirs + "");
-        JsonObject mine = ViewerSnapshot.describeShown(mage, alice.getView(), seats);
+        JsonObject mine = CardFacts.describeShown(mage, alice.getView(), seats);
         assertTrue(mine.getAsJsonObject("states").has("chosenNames"), "Alice may know it: " + mine);
     }
 }

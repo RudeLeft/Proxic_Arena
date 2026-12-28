@@ -11,6 +11,7 @@ import net.barnflix.proxic.worker.game.report.ActionReports;
 import net.barnflix.proxic.worker.game.report.Causes;
 import net.barnflix.proxic.worker.game.report.Moves;
 import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardFacts;
 import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.ArrayList;
@@ -66,7 +67,7 @@ public final class SeenCards {
                     || !card.getZone().is(forge.game.zone.ZoneType.Hand)) {
                 continue;
             }
-            com.google.gson.JsonObject face = ViewerSnapshot.describeShown(card, viewer.getView(), seats);
+            com.google.gson.JsonObject face = CardFacts.describeShown(card, viewer.getView(), seats);
             ActionReports.withoutCardIds(face);
             byOwner.computeIfAbsent(seats.getOrDefault(card.getZone().getPlayer(), 0), k -> new java.util.ArrayList<>())
                     .add(new SeenHands.Shown(id, wholeName(card), CardNames.cardName(card), printing(card), face));
@@ -296,7 +297,7 @@ public final class SeenCards {
         }
         knownTops.addTo(snapshot, seat, ids, id -> {
             forge.game.card.Card card = byId.get(id);
-            return card == null ? null : ViewerSnapshot.describeShown(card, owner.getView(), seats);
+            return card == null ? null : CardFacts.describeShown(card, owner.getView(), seats);
         });
     }
 }

@@ -116,8 +116,8 @@ class Halves0230Test {
 
     /** Both seats' view of [card]: Alice's, then Bob's. */
     private List<JsonObject> bothSeats(Card card) {
-        return List.of(ViewerSnapshot.describeFor(card, alice.getView(), seats),
-                ViewerSnapshot.describeFor(card, bob.getView(), seats));
+        return List.of(CardFacts.describeFor(card, alice.getView(), seats),
+                CardFacts.describeFor(card, bob.getView(), seats));
     }
 
     /** [name] cast from Alice's hand as the spell whose state is [state], left on the stack. */
@@ -227,6 +227,6 @@ class Halves0230Test {
             assertFalse(seen.has("whole"), seen + "");
             assertFalse(seen.has("flipped"), seen + "");
         }
-        assertFalse(ViewerSnapshot.describeFor(giant, bob.getView(), seats).toString().contains("Bonecrusher"));
+        assertFalse(CardFacts.describeFor(giant, bob.getView(), seats).toString().contains("Bonecrusher"));
     }
 }

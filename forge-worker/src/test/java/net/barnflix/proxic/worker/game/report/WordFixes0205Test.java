@@ -31,7 +31,7 @@ import net.barnflix.proxic.worker.game.ask.MatchController;
 import net.barnflix.proxic.worker.game.ask.Looking;
 import net.barnflix.proxic.worker.game.ask.PlayLines;
 import net.barnflix.proxic.worker.game.view.States;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardFacts;
 import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.io.File;
@@ -161,7 +161,7 @@ class WordFixes0205Test {
         assertEquals("", room.getName(), "Forge's locked Room has no name of its own (the trap)");
         String full = "Bottomless Pool // Locker Room";
         for (Player viewer : List.of(alice, bob)) {
-            JsonObject entry = ViewerSnapshot.describe(room, viewer.getView(), seats);
+            JsonObject entry = CardFacts.describe(room, viewer.getView(), seats);
             assertEquals(full, entry.get("name").getAsString(), "seat " + seats.get(viewer) + ": " + entry);
             assertEquals(full, CardNames.nameFor(room, viewer.getView()));
         }
@@ -177,12 +177,12 @@ class WordFixes0205Test {
         morph.turnFaceDown(true);
         game.getAction().checkStaticAbilities();
         assertTrue(morph.isFaceDown());
-        JsonObject bobs = ViewerSnapshot.describe(morph, bob.getView(), seats);
+        JsonObject bobs = CardFacts.describe(morph, bob.getView(), seats);
         assertFalse(bobs.toString().contains("Willbender"), "Bob is told what Alice's face-down card is: " + bobs);
         assertEquals("Face-down", bobs.get("name").getAsString());
         assertEquals("Face-down", CardNames.nameFor(morph, bob.getView()));
         assertEquals("Face-down card", Looking.revealName(morph.getView()));
-        JsonObject alices = ViewerSnapshot.describe(morph, alice.getView(), seats);
+        JsonObject alices = CardFacts.describe(morph, alice.getView(), seats);
         assertEquals("Willbender", alices.get("name").getAsString(), "Alice knows her own: " + alices);
     }
 

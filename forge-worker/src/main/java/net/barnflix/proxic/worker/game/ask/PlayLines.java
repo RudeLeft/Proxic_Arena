@@ -6,6 +6,7 @@ import forge.game.spellability.SpellAbility;
 import net.barnflix.proxic.worker.game.report.ReportWords;
 import net.barnflix.proxic.worker.game.report.PlainWords;
 import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardFacts;
 import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.List;
@@ -179,7 +180,7 @@ public final class PlayLines {
             return null;
         }
         String name = host.getName();
-        String rules = ViewerSnapshot.rulesText(host.getView(), host.getView().getCurrentState(), name);
+        String rules = CardFacts.rulesText(host.getView(), host.getView().getCurrentState(), name);
         StringBuilder line = new StringBuilder("Cast ").append(name).append('.');
         for (String part : rules == null ? new String[0] : rules.split("\n")) {
             String said = part.replaceAll("\\s*\\([^()]*\\)", "").trim();

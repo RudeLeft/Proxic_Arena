@@ -220,7 +220,7 @@ class PlayerRules0252Test extends RealCardsTest {
         alice.commitCrime();
         assertEquals("{\"spells\":0,\"drawn\":0,\"landPlayed\":true,\"lifeGained\":3,\"lifeLost\":2,"
                 + "\"attacked\":false,\"leftBattlefield\":false,\"crime\":true}",
-                ViewerSnapshot.thisTurn(alice).toString());
-        assertFalse(ViewerSnapshot.thisTurn(bob).get("landPlayed").getAsBoolean());
+                CardFacts.thisTurn(alice).toString());
+        assertFalse(CardFacts.thisTurn(bob).get("landPlayed").getAsBoolean());
     }
 }

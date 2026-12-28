@@ -31,7 +31,7 @@ import net.barnflix.proxic.worker.game.report.ActionReports;
 import net.barnflix.proxic.worker.game.report.ReportWords;
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.ask.MatchController;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardFacts;
 
 import java.io.File;
 import java.nio.file.Files;
@@ -182,7 +182,7 @@ class Sideboard0215Test {
         newGame();
         ActionReports reports = new ActionReports(game, new AtomicLong());
         Card lurrus = put(alice, "Lurrus of the Dream-Den", ZoneType.Command);
-        assertTrue(ViewerSnapshot.isCompanion(lurrus));
+        assertTrue(CardFacts.isCompanion(lurrus));
         reports.turnReports.releaseAnte();
         JsonObject forBob = reports.reportReader.reportFor(bob, id -> false, Sideboard0215Test::named, p -> p == alice ? 1 : 2);
         JsonObject forAlice = reports.reportReader.reportFor(alice, id -> false, Sideboard0215Test::named, p -> p == alice ? 1 : 2);

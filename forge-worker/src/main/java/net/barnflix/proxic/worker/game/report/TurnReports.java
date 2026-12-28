@@ -9,7 +9,7 @@ import forge.game.spellability.SpellAbility;
 import forge.game.zone.ZoneType;
 
 import net.barnflix.proxic.worker.game.ask.MatchController;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.CardFacts;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -624,7 +624,7 @@ public final class TurnReports {
     /** Spec 0215 -- the owner has a chosen companion waiting in the command zone. */
     private static boolean hasCompanion(Player owner) {
         for (Card card : owner.getCardsIn(ZoneType.Command)) {
-            if (ViewerSnapshot.isCompanion(card)) {
+            if (CardFacts.isCompanion(card)) {
                 return true;
             }
         }
@@ -640,7 +640,7 @@ public final class TurnReports {
      */
     private void chosenCompanions(Player owner) {
         for (Card card : owner.getCardsIn(ZoneType.Command)) {
-            if (!ViewerSnapshot.isCompanion(card)) {
+            if (!CardFacts.isCompanion(card)) {
                 continue;
             }
             for (Player reader : reports.game.getRegisteredPlayers()) {
