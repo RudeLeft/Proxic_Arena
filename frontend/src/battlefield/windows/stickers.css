@@ -6,7 +6,7 @@
   position: absolute;
   /* On the board side of the plate (the rail is the screen's right edge).
      Spec 0215 -- its box is companion.ts's companionRect (72 x 120 here, 8
-     from the plate): the board keeps that column clear. Change one, change both (companion0215.test.ts). */
+     from the plate): the board keeps that column clear. Change one, change both (companion.test.ts). */
   right: calc(100% + 10px);
   top: 8px;
   z-index: var(--inside-top);

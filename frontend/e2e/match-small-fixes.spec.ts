@@ -695,7 +695,7 @@ test("the mill re-checked: Screeching Skaab's two and Thought Scour's two each s
         // lists every number the run has started since the last one, in
         // order, by the run's own clock; a run cancelled for a new one
         // (Board's carry-over) counts only what it showed, and a number the
-        // page wrote over one still owed (fixes0074 ) is read as it
+        // page wrote over one still owed (discardsAndMills ) is read as it
         // is now -- a real skip still shows as one.
         type Spell = { n: number; start: number };
         type Run = { a: Animation; spells: Spell[]; at: number };

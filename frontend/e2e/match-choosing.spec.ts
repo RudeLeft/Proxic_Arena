@@ -9,7 +9,7 @@
 //  - a second click on a picked card sends its take-back;
 //  - the other player sees the card ringed and no gem (the owner's choice).
 //
-// What the game sends was proven by the worker (Choosing0175Test: Done at
+// What the game sends was proven by the worker (SeveralPicksTest: Done at
 // the count, the counts on the picking, Cancel only where legal) and the
 // Mechanics Lab. Here a real game is started; the questions are said to the
 // guest as the worker says them (routeWebSocket), on a board with the guest's

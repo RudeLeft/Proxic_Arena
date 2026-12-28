@@ -1,5 +1,5 @@
 // The owner's choice: how far a long stack is rolled, and where each card is then.
-// The board itself, with the wheel, a drag and a click: fixes0245.test.tsx.
+// The board itself, with the wheel, a drag and a click: gameChoices.test.tsx.
 
 import { describe, expect, it } from "vitest";
 import { STACK_READ_SCALE, stackPlaces, stackSpotBoxes, stripStep } from "../motion/stackPlaces";

@@ -164,7 +164,7 @@ def self_test():
         "See `battlefield.css:2312-2353`.\n\n"
         "The tag (`Board.tsx` ~2997, ~3281).\n\n"
         "`Moves.java` lines 236-281 name it.\n\n"
-        "The test is in `fixes0074.test.tsx`\nat line 509.\n\n"
+        "The test is in `discardsAndMills.test.tsx`\nat line 509.\n\n"
         "The rise (`Board.tsx` `stackCaption`, `:904`); `MagicStack` ~587.\n\n"
         "The pile in `layout.ts`; it is drawn for its oldest member (~2301).\n"
     )

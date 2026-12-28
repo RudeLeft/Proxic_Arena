@@ -95,7 +95,7 @@ function stripAt(w: number, h: number): { left: number; clears: boolean } {
  * edge on the left column's; the name starts after it (`nameClear`). Every
  * box here is in card heights from the card's top-left corner, the numbers
  * the style sheets use (battlefield.css `.bf-tap`, `.bf-bar`; game.css
- * `.bf-gem`), held by fixes0211.test.tsx.
+ * `.bf-gem`), held by tapMark.test.tsx.
  */
 /** The name bar's height (battlefield.css .bf-bar). */
 export const NAME_BAR_H = 0.132;
@@ -116,7 +116,7 @@ export const TAP_GAP = 0.02;
  * of the size on the bottom bar of a card in the line above. On a card under
  * 116 px the 20 px sigil is taller than the bar and this much above it: on
  * the smallest card drawn (90 px, 1920x947 Compact) its foot stays above the
- * zZz, the pile's count and the column (fixes0211.test.tsx ).
+ * zZz, the pile's count and the column (tapMark.test.tsx ).
  */
 export const TAP_POKE = 0.068;
 

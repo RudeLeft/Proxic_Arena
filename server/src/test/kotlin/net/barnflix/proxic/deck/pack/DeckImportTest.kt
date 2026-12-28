@@ -544,7 +544,7 @@ class DeckImportTest {
     /**
      * The owner's choice: a Specialize card's five
      * faces, sent by the Deck Builder as pictures no line names, are kept by
-     * their names as any other face (MatchArtSpecialized0207Test shows them
+     * their names as any other face (MatchArtSpecializedTest shows them
      * worn): no import change.
      */
     @Test

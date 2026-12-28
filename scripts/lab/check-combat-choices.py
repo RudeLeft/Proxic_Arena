@@ -724,7 +724,7 @@ def trample_deathtouch():
     """A Typhoid Rats (deathtouch) with Rancor (+2/+0, trample),
     3/1, blocked by a Wall of Wood (0/3): lethal is 1, so the split is 1 and
     2, no question. The Wall deals nothing, so the Rats lives (its squares
-    are on the table for the page's pops, fixes0107screen.test.tsx)."""
+    are on the table for the page's pops, trampleScreen.test.tsx)."""
     seat1 = [("Swamp", 15), ("Forest", 15), ("Typhoid Rats", 15), ("Rancor", 15)]
     deal = {1: {"hand": ["Swamp", "Forest", "Swamp", "Forest", "Typhoid Rats", "Rancor", "Typhoid Rats"],
                 "top": ["Swamp", "Forest", "Rancor", "Swamp"]}, 2: curve(WALLS)}

@@ -21,7 +21,7 @@
 //    protector's page, the other's name in their colour on the other), and
 //    the close-ups list them.
 //
-// What the worker sends was proven by its own tests (States0186Test) and the
+// What the worker sends was proven by its own tests (CardStatesTest) and the
 // Mechanics Lab (check-states.py: Pacifism, Act of Treason, a goad and its
 // refusal, Ball Lightning, against the real worker). Here a real game is
 // started and the board is said to both pages as the worker says it

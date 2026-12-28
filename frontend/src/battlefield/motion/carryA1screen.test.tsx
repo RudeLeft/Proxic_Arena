@@ -6,7 +6,7 @@
 // now carries their moves (carry.ts movesCarried): a creature that died
 // leaves with its death, a discarded card streams into its graveyard tile,
 // and the tile's number waits for the card to land. The real game screen,
-// its socket replaced, handed the boards the worker sends (fixes0102screen's
+// its socket replaced, handed the boards the worker sends (gameRestart's
 // harness).
 
 import { act, render } from "@testing-library/react";

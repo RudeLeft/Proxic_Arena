@@ -218,7 +218,7 @@ Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. B
       what you keep; 'yes' comes last and says what it does, red when risky, gold when not." One
       piece, `Ask.tsx`. The game's Concede window keeps its Canvas 44 look.
     - **Emails (S2 A):** "all nine emails in the one look, dark words on the gold button, a darker
-      bottom line" (`EmailFrame`, `Emails0244Test`).
+      bottom line" (`EmailFrame`, `EmailLookTest`).
     - **Every page matches (S3):** the error page and the sign-in titles have today's look; a tab is
       named page first ("Deck Depot - Proxic Arena", `tabTitle.ts`). There is no Server check page:
       Admin's Server and Checks has the checks. Admin is no option for a player: its address lands
@@ -480,7 +480,7 @@ question, window and choice, now and in future.
     *(2026-12-22, spec 0263: since spec 0227 (Decision 98 S6 A, Standard 3 item 6) the window asks "Use Lurrus of the
     Dream-Den as your companion?"; the buttons are still Use Lurrus / Not this game, `CardTrays.tsx`.)*
     *(2026-12-22, a documentation check: the button carries the card's full name, "Use Lurrus of the Dream-Den",
-    `CardTrays.tsx`, `sideboard0215.test.tsx`.)*
+    `CardTrays.tsx`, `sideboard.test.tsx`.)*
 12. **Stickers (Decision 92, Canvas 39):** "Q1 A: the sticker window shows your three sheets as on
     paper; usable stickers glow, used ones say 'used', too dear or the wrong kind are dimmed with the
     reason when pointed at; 'Don't put a sticker' only when the card says 'may'." "Q2 A: where a name

@@ -437,7 +437,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": "The recipe plays Thrull Parasite (picked: Fate Transfer). B4-D2 resolved by spec 0205 (docs/features/0205-gate-9-word-window-mark-fixes.md): the engine's glued \"fromBoot Nipper\" is mended in the stack words (PlainWords.tidyJoins). Lab (scripts/lab/check-fixes-0205.py counter) and real clicks on stack C."
+   "notes": "The recipe plays Thrull Parasite (picked: Fate Transfer). B4-D2 resolved by spec 0205 (docs/features/0205-gate-9-word-window-mark-fixes.md): the engine's glued \"fromBoot Nipper\" is mended in the stack words (PlainWords.tidyJoins). Lab (scripts/lab/check-rooms-and-words.py counter) and real clicks on stack C."
   },
   "ST-GOAD": {
    "bg": "BG-171",
@@ -1050,7 +1050,7 @@
    "proposedDisposition": null,
    "decisionRef": "Phase 12 Decision 93",
    "defectRef": "B4-D1",
-   "notes": "The recipe plays Hellspark Elemental (picked: Mardu Scout). Defect B4-D1 (a dashed or blitzed creature had no hourglass) was fixed by spec 0205 in 1.102.0 (docs/features/0205-gate-9-word-window-mark-fixes.md, item 6): the engine marks a dashed creature \"AtEOT\" before \"Dash\"/\"Blitz\" and the worker read the first mark; States now reads the way the card was cast (getCastSA isDash/isBlitz/isWarp). Re-run 2026-12-17 (spec 0219's builder, forge-2.0.16 resources): Lab groups-4 ST-LEAVES-EOT PASS (the leaves field on both seats' boards) and check-fixes-0205.py dash and blitz PASS (a dashed Mardu Scout returns to the hand, a blitzed Riveteers Requisitioner is sacrificed, both seats); real clicks: KW-ALT-CAST's shots (batch 1) show the dashed Mardu Scout with the hourglass on both seats. Verified by Phase 12 Decision 93. Known limit, unchanged: another card's delayed \"exile it at the next end step\" is not marked (STUB-005, States.leaves)."
+   "notes": "The recipe plays Hellspark Elemental (picked: Mardu Scout). Defect B4-D1 (a dashed or blitzed creature had no hourglass) was fixed by spec 0205 in 1.102.0 (docs/features/0205-gate-9-word-window-mark-fixes.md, item 6): the engine marks a dashed creature \"AtEOT\" before \"Dash\"/\"Blitz\" and the worker read the first mark; States now reads the way the card was cast (getCastSA isDash/isBlitz/isWarp). Re-run 2026-12-17 (spec 0219's builder, forge-2.0.16 resources): Lab groups-4 ST-LEAVES-EOT PASS (the leaves field on both seats' boards) and check-rooms-and-words.py dash and blitz PASS (a dashed Mardu Scout returns to the hand, a blitzed Riveteers Requisitioner is sacrificed, both seats); real clicks: KW-ALT-CAST's shots (batch 1) show the dashed Mardu Scout with the hourglass on both seats. Verified by Phase 12 Decision 93. Known limit, unchanged: another card's delayed \"exile it at the next end step\" is not marked (STUB-005, States.leaves)."
   },
   "SA-PT": {
    "bg": "BG-207",
@@ -1368,7 +1368,7 @@
    "proposedDisposition": null,
    "decisionRef": "Decision 87",
    "defectRef": null,
-   "notes": "The recipe plays Leyline of Sanctity (picked: Dryad of the Ilysian Grove). Proposed partial-backlog: the player keywords hexproof, shroud and protection are sent and shown since spec 0185 (Leyline of Sanctity witnessed); extra land plays and hand-size changes (Dryad of the Ilysian Grove, Reliquary Tower) are still not shown. Not verified: only the hexproof player status is shown; the plan's partial-backlog stands. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/card-groups/recipes/groups-0213.json)."
+   "notes": "The recipe plays Leyline of Sanctity (picked: Dryad of the Ilysian Grove). Proposed partial-backlog: the player keywords hexproof, shroud and protection are sent and shown since spec 0185 (Leyline of Sanctity witnessed); extra land plays and hand-size changes (Dryad of the Ilysian Grove, Reliquary Tower) are still not shown. Not verified: only the hexproof player status is shown; the plan's partial-backlog stands. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/card-groups/recipes/groups-lasting.json)."
   },
   "SA-CONTROL": {
    "bg": "BG-214",
@@ -2656,7 +2656,7 @@
    "proposedDisposition": null,
    "decisionRef": "Decision 87",
    "defectRef": null,
-   "notes": "Proposed partial-backlog: the skip happens (no board is ever in an upkeep under Eon Hub, turns 2-3) but nothing on screen says so; the register's SKIP report is not sent. Not verified: nothing on screen says the upkeep was skipped. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/card-groups/recipes/groups-0213.json)."
+   "notes": "Proposed partial-backlog: the skip happens (no board is ever in an upkeep under Eon Hub, turns 2-3) but nothing on screen says so; the register's SKIP report is not sent. Not verified: nothing on screen says the upkeep was skipped. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/card-groups/recipes/groups-lasting.json)."
   },
   "RP-MANA": {
    "bg": "BG-243",
@@ -3011,7 +3011,7 @@
    "proposedDisposition": null,
    "decisionRef": "Decision 87",
    "defectRef": null,
-   "notes": "Recipe played and witnessed: Mind Bend's lasting change is played; nothing says how long. The indirect-showable proposal stands for the owner. Not verified: nothing on the board shows Mind Bend's change or that it lasts. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/card-groups/recipes/groups-0213.json). Spec 0237: the Lab recipe is now Mind Bend on Black Knight (white to red), held on both seats' boards into the next turn; on Craw Wurm, which has no color word, it proved nothing."
+   "notes": "Recipe played and witnessed: Mind Bend's lasting change is played; nothing says how long. The indirect-showable proposal stands for the owner. Not verified: nothing on the board shows Mind Bend's change or that it lasts. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/card-groups/recipes/groups-lasting.json). Spec 0237: the Lab recipe is now Mind Bend on Black Knight (white to red), held on both seats' boards into the next turn; on Craw Wurm, which has no color word, it proved nothing."
   },
   "GRANT-KW-TEMP": {
    "bg": "BG-279",

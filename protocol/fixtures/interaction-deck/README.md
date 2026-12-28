@@ -17,6 +17,6 @@ is being asked about it (it is selected; nothing attacks), and starts a
 burn spell, then cancels at the target question (nothing is cast).
 
 Used by `frontend/e2e/match-interaction.spec.ts`, `match-window.spec.ts`,
-`match-act-button.spec.ts`, `match-header-0259.spec.ts`,
-`match-stack-rests.spec.ts` and `pages-0259.spec.ts`. CI builds the package
+`match-act-button.spec.ts`, `match-header.spec.ts`,
+`match-stack-rests.spec.ts` and `pages-keyboard.spec.ts`. CI builds the package
 with `scripts/decks/make-ci-deck.mjs`.

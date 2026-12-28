@@ -123,9 +123,9 @@
       }
     },
     {
-      "why": "And spec 0221's words (match-words-0221.spec.ts): Mogg Flunkies' refusal, Consecrated Sphinx's \"Draw two cards?\".",
+      "why": "And spec 0221's words (match-words.spec.ts): Mogg Flunkies' refusal, Consecrated Sphinx's \"Draw two cards?\".",
       "decks": {
-        "words-0221-deck.zip": ["protocol/fixtures/words-0221-deck"]
+        "late-words-deck.zip": ["protocol/fixtures/late-words-deck"]
       }
     },
     {

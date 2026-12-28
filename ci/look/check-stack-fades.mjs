@@ -42,8 +42,8 @@
 // is caught, so none comes back.
 //
 // Not seen: a Web Animation on an element this script cannot follow back to
-// its class (Board.tsx's leave and land, started from a ref); fixes0174screen,
-// fixes0179screen and the match-stack browser specs hold those frame by frame.
+// its class (Board.tsx's leave and land, started from a ref); castingScreen,
+// oneCardJourney and the match-stack browser specs hold those frame by frame.
 //
 //   node ci/look/check-stack-fades.mjs              over the repository
 //   node ci/look/check-stack-fades.mjs --root <dir> over another checkout (the bite check)

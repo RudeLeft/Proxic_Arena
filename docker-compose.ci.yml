@@ -80,7 +80,7 @@ services:
       # above the stack's port (10080 on GitHub; ci/run/test-stack.sh names it
       # for a local stack, empty when a local stack checks Scryfall itself),
       # started by the one test that prints proxies
-      # (e2e/deck-builder-0279.spec.ts), whose printings point there. NEVER
+      # (e2e/deck-builder-print.spec.ts), whose printings point there. NEVER
       # in production (scripts/records/check-test-switch.py).
       PROXIC_TEST_SCRYFALL_URL: "${PROXIC_TEST_SCRYFALL_URL-http://host.docker.internal:10080}"
       # P11-D4 -- spectators' deltas, the server's default since spec 0246, so

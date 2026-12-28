@@ -215,8 +215,8 @@ you were asked to do, stop and say so.
   a main-deck card that reaches outside the game or puts cards there, or a
   companion in it -- and otherwise left out with no pictures and the
   sender told "Sideboard left out: nothing in this deck uses it."
-  (docs/game/OPEN_FORMAT.md §4.2a). Gate: `Sideboard0215Test` and
-  `Sideboard0215ImportTest` (server), `Sideboard0215PoolTest` (worker).
+  (docs/game/OPEN_FORMAT.md §4.2a). Gate: `SideboardTest` and
+  `SideboardImportTest` (server), `SideboardPoolTest` (worker).
   **AMENDED 2026-12-17 (owner decision, Phase 12 Decision 92, spec
   0218; ends spec 0129's sticker refusal).** A card that uses Unfinity's
   stickers is legal. A deck with one gets 10 of the 48 sticker sheets at
@@ -599,7 +599,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   the window, as it always has). Code that mixes window pixels
   (`getBoundingClientRect`, `clientX`) with the screen's own divides by
   `screenZoom`; a viewport unit in the game's style sheets is divided by
-  `--ui-scale`. Gate: `fixes0212.test.tsx` F-0212-C. _AUTO._
+  `--ui-scale`. Gate: `layoutPlaces.test.tsx` F-0212-C. _AUTO._
 - **UI-007 — MUST:** Confirm the game works in the main browsers before a
   release, on the screens UI-006 names *(amended 2026-12-19, owner, in
   chat: Phase 12 Decision 113; was Phase 11 decision 9)*:
@@ -674,7 +674,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   `frontend/src/battlefield` that is a bare number or a name not in
   layers.ts; `layers.test.tsx` (F-0170-A..F) holds the list monotonic
   and complete, the one arrow drawing, the portal, the input rule and
-  the key order; `fixes0176screen.test.tsx` (F-0176-C) Enter and Esc on
+  the key order; `choosingScreen.test.tsx` (F-0176-C) Enter and Esc on
   a window. **Since spec 0238 (Decision 103)** the gate also reads a layer
   that is chosen, kept in a constant, set by `setProperty` or written on the
   next line, and the page sheets' rules for the game's pieces (the chat, the
@@ -682,10 +682,10 @@ Release-blocking. Treat every rule here as security, not presentation.
   shrink (since spec 0260 part 2 finished spec 0259 item 2, their colours and spacing are
   gated: UI-010, UI-015). An opening window takes the keyboard
   and a closing one gives it back to what had it (`focusHold.ts`; never from
-  someone typing, nor from the chat): `fixes0238.test.tsx` (F-0238-C). **Since
+  someone typing, nor from the chat): `castingFaults.test.tsx` (F-0238-C). **Since
   spec 0258 (Decision 125):** a card picked to attack or block stands one step
   above the raised cards (`LEVEL.picked`, `LAYER.raised + 1`), over the steal
-  tether and the wash; `fixes0258board.test.tsx` (F-0258-L) holds it there. _AUTO._
+  tether and the wash; `boardPlaces.test.tsx` (F-0258-L) holds it there. _AUTO._
 - **UI-010 — MUST:** Give every colour on the game screen a name from
   ONE list (owner 2026-12-10, Phase 12 Standard 2, Decisions 24-27,
   spec 0171): `frontend/src/battlefield/look/colours.ts` (`COLOUR`: the
@@ -750,7 +750,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   list of three never read), and fails a word off the list (tests, dev
   pages, code words, exception and log text, and its own short allow list
   excepted; a number word from "two" up is off the list since spec 0232);
-  `targetWords.test.ts`, `triggers.test.ts` and `Words0172Test` hold the
+  `targetWords.test.ts`, `triggers.test.ts` and `CombatWordsTest` hold the
   windows' words. Since spec 0238 it reads every shared piece the game draws
   too (the game chat, the Belt mark, the report window, the dates). _AUTO._
 - **UI-012 — MUST:** Every pointing window points at its card (owner
@@ -824,14 +824,14 @@ Release-blocking. Treat every rule here as security, not presentation.
   (`StackRests`), which are re-measured with any change; motion uses
   transform and opacity only (Phase 10, Phase 11). A change to any of
   this needs the owner's approval and a spec. **Gate:** frontend unit
-  tests `fixes0174screen.test.tsx`, `fixes0179screen.test.tsx`,
-  `fixes0181.test.tsx`, `fixes0181b.test.tsx`, `fixes0184.test.tsx`,
-  `fixes0189screen.test.tsx`, `fixes0190.test.tsx`,
-  `fixes0202screen.test.tsx` (F-0202, "is choosing"),
-  `fixes0212.test.tsx` (F-0212-B the pointer), `nextLabel.test.tsx`,
-  `fixes0261.test.tsx` (F-0261-A, no words on a stack card),
-  `fixes0216.test.tsx` (F-0216-A the six, solid) and
-  `fixes0254pay.test.tsx` (F-0254-F..I, paying on its own card); browser specs
+  tests `castingScreen.test.tsx`, `oneCardJourney.test.tsx`,
+  `readableStack.test.tsx`, `stackNumbers.test.tsx`, `stackLeaves.test.tsx`,
+  `waitingRing.test.tsx`, `targetPointer.test.tsx`,
+  `whoIsChoosing.test.tsx` (F-0202, "is choosing"),
+  `layoutPlaces.test.tsx` (F-0212-B the pointer), `nextLabel.test.tsx`,
+  `stackCardNoWords.test.tsx` (F-0261-A, no words on a stack card),
+  `solidCards.test.tsx` (F-0216-A the six, solid) and
+  `abilityPayment.test.tsx` (F-0254-F..I, paying on its own card); browser specs
   `match-stack-hand-off`, `match-stack-leave`, `match-stack-read`, `match-next-label`,
   `match-cast-landing`, `match-cast-moves`, `match-cast-step-aside` (the
   journey measured frame by frame, steps per frame time, spec 0184c); the Lab's
@@ -887,15 +887,15 @@ Release-blocking. Treat every rule here as security, not presentation.
   face-down card shows only what the rules make public (708.2, 708.5;
   HID-001); new per-snapshot data only on change and measured (Phase 11).
   A new sigil, group or picture needs the owner's approval and a canvas.
-  **Gate:** `fixes0178.test.tsx` (F-0178-A rims by group and never gold,
+  **Gate:** `sigilFamilies.test.tsx` (F-0178-A rims by group and never gold,
   -C the order, -D never under 20 px, -E the fold, -F no words across a
-  card, -G haste), `fixes0193.test.tsx` (F-0193-B nothing gold or
-  theirs), `fixes0182.test.tsx` (sources never guessed),
-  `fixes0186.test.tsx`, `fixes0187.test.tsx`,
-  `fixes0196.test.tsx`, `fixes0197.test.tsx`, `fixes0211.test.tsx`
+  card, -G haste), `sigilTiles.test.tsx` (F-0193-B nothing gold or
+  theirs), `givenAbilities.test.tsx` (sources never guessed),
+  `stateSigils.test.tsx`, `closeUpSections.test.tsx`,
+  `chosenNames.test.tsx`, `statusSigils.test.tsx`, `tapMark.test.tsx`
   (F-0211-B the tap mark's box against every other mark at every card
-  size, tilted), `fixes0216.test.tsx` (F-0216-D the seen eye's box against
-  the hand's gem at every card size); worker `States0186Test` and
+  size, tilted), `solidCards.test.tsx` (F-0216-D the seen eye's box against
+  the hand's gem at every card size); worker `CardStatesTest` and
   `PlayerStatesTest`; the Lab's `check-states.py`,
   `check-player-sigils.py` and `check-hidden-information.py` (only public
   states on a face-down card); and `node ci/look/check-sigils.mjs` in CI's
@@ -915,7 +915,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   with no ring, and the `seen` sigil's rim is bone; `checkFanMarks` (spec
   0227): the pile fan (`FanCards.tsx`) reads no gold or theirs colour, draws
   `<FanMark` and no `bf-fan-square`, no `.bf-fan-square` rule is left and
-  `.bf-fan-mark` draws no rim of its own; `fixes0227.test.tsx` (F-0227-A).
+  `.bf-fan-mark` draws no rim of its own; `pileFanMarks.test.tsx` (F-0227-A).
   Since spec 0238: a gold under another name, a sigil shrunk by `scale`, a
   state word in any letters, and rules text read in any file that draws one.
   _AUTO._
@@ -939,7 +939,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   a `box-shadow` or `text-shadow` that is not `none` or one name, a
   `drop-shadow()`, a time other than zero, a curve, a name not in the list;
   and in the list, two names with one value, a time not `--t-<N>: <N>ms` and
-  a name no sheet uses; `fixes0223.test.ts` (F-0223-A, -B). **Since spec 0226
+  a name no sheet uses; `lookTokens.test.ts` (F-0223-A, -B). **Since spec 0226
   (Decision 98 S2 A, Decision 99):** every spacing (`--space-<N>`,
   `--space-n<N>` negative, a dash for a decimal point), corner radius
   (`--radius-<N>`, `--radius-round`), opacity (`--o-<N>` hundredths), font
@@ -951,7 +951,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   border width or a numeric opacity, weight or line height written in a
   rule, a family name whose value is not what it says, and an inline
   `style={{ }}` in a battlefield `.tsx` (tests, `Dev*Page`s and `catalog/`
-  aside) that types one; `fixes0226.test.ts` (F-0226-A). **Since spec 0235
+  aside) that types one; `spacingTokens.test.ts` (F-0226-A). **Since spec 0235
   (Decision 99, "the code-written looks moved onto the shared names"):** the
   battlefield's code names every time, easing curve, shadow, opacity and
   distance it hands the browser (`.animate()` keyframes and options, inline
@@ -1007,7 +1007,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   of `useHoldsFocus`, `usePeek`, `useMeasuredHeight` or `placeWindow` or a
   `<FarMarks`; and it fails the shell itself if it stops drawing `FRAMES`,
   fading, holding Tab, owning Escape or placing, if Bubble or Tray is not
-  drawn by it, or if a frame is drawn by no window; `fixes0231.test.tsx`
+  drawn by it, or if a frame is drawn by no window; `windowShell.test.tsx`
   (F-0231-A..C), `catalogWindows.test.ts` (every `<WindowShell` window has
   a catalog entry, with no exception since spec 0263). Since spec 0238: the
   browser's `<dialog>`, a window built by hand under its own class, and the
@@ -1028,7 +1028,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   a picture is named by its note (spec 0260: no `aria-label`), and so is a
   card drawn only as its picture: a choice list's card, a whole stack card,
   an opening-hand card, the pile viewer's cards (Decision 127, spec 0260
-  part 2c; `fixes0260notes.test.tsx`, F-0260-N; not the card being cast
+  part 2c; `nameNotes.test.tsx`, F-0260-N; not the card being cast
   nor the ability being paid for, which the pointer passes through, spec
   0068, spec 0262). A card in a button carries its note on the button
   (`cardNote`), so the Tab key's focus shows it (spec 0262, F-0262-N). A piece shared with the pages (`FitName`, `BeltMark`,
@@ -1039,7 +1039,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   `setAttribute("title", ...)`, `.title =` and an SVG `<title>` in
   `frontend/src/battlefield` (tests, `Dev*Page`s and `catalog/` aside) and
   the shared pieces the game draws; its `ALLOW` list names each page-side
-  exception and why, and a stale entry fails; `fixes0234.test.tsx`
+  exception and why, and a stale entry fails; `hoverNotes.test.tsx`
   (F-0234-A..C: the note's behaviour, no `title` in any catalog drawing,
   one button look on the pages). Since spec 0238: `createElement` with a
   title, a props object kept in a name, sub-folders, every shared piece the
@@ -1047,7 +1047,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   `aria-label` does not count: words or a note). **Since spec 0258
   (Decision 125):** a note that only repeats the control's own words is not
   drawn ("Next / To attacks" on the button "Next / To attacks");
-  `fixes0258screen.test.tsx` (F-0258-A) points at the act button in those
+  `gameScreenPlaces.test.tsx` (F-0258-A) points at the act button in those
   moments and at one whose note adds something. **Since spec 0262 (Decision
   128):** a component that draws only a picture (`PICTURES`: `CloseMark`,
   `BigCard`, `Avatar` ...) is not words, and a spread names a button only
@@ -1068,7 +1068,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   in a function that never asks, and a second reading of the setting; its
   lists name each exception and why, and a stale one fails.
   `frontend/e2e/reduced-motion.spec.ts` holds the developer board and the
-  catalog still in a real browser; `fixes0238.test.tsx` (F-0238-A). _AUTO._
+  catalog still in a real browser; `castingFaults.test.tsx` (F-0238-A). _AUTO._
 - **UI-019 — MUST:** A style name on the game screen means ONE thing (owner
   2026-12-18, Phase 12 Decision 103, spec 0239): two pieces that share a
   class get each other's look (the known cards on top of the library were
@@ -1084,7 +1084,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   line, with no card names or sentences (the details are its hover note,
   UI-017); and some act button shows in every moment of a game ("Your move"
   while a window holds the choice). **Gate:**
-  `frontend/src/battlefield/plate/fixes0255act.test.tsx` (every kind's box and
+  `frontend/src/battlefield/plate/actButton.test.tsx` (every kind's box and
   every sentence's width) and `frontend/e2e/match-act-button.spec.ts` (a
   real game: one act button in every frame, one box). _AUTO._
 - **UI-021 — MUST:** Use two fonts, on every page, in the game and in new

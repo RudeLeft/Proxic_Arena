@@ -15,7 +15,7 @@
 // padding box; the other player's hangs 8 below their plate's top border,
 // yours stands 8 above your plate's bottom one (the edges that
 // never move). Change one, change both
-// (companion0215.test.ts reads game.css).
+// (companion.test.ts reads game.css).
 
 import { cornerButtons } from "../plate/cornerButtons";
 import type { Geometry, Rect } from "./layoutTypes";

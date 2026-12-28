@@ -33,13 +33,13 @@ const chromium = {
 // The specs every engine runs (P11-E13's hidden tab; spec 0121's WebP
 // pictures; spec 0122's early game connection, ; spec 0136's game
 // played to its end; Phase 12 Gate 9's match-screens, which has tests only with PROXIC_SCREENS,
-// run by hand; spec 0259's header and room-name checks, pages-0259-browsers), as projects named for the engines in PROXIC_E2E_ENGINES
+// run by hand; spec 0259's header and room-name checks, pages-browsers), as projects named for the engines in PROXIC_E2E_ENGINES
 // ("firefox,webkit": CI's engines job), Playwright's bundled ones. Without it, none: a plain run here never starts Firefox (it
 // doesn't start on the owner's PC; the owner's choice). Chromium runs them
 // in "other", or "match" for a game spec. Here a test gets the page limit
 // (45 s), so a game spec on this list sets its own.
 const ENGINE_SPEC =
-  /(^|[\\/])(hidden-tab|match-webp-pictures|match-early-connection|match-game-numbers|match-screens|pages-0259-browsers)\.spec\.ts$/;
+  /(^|[\\/])(hidden-tab|match-webp-pictures|match-early-connection|match-game-numbers|match-screens|pages-browsers)\.spec\.ts$/;
 const ENGINES: Record<string, string> = { firefox: "Desktop Firefox", webkit: "Desktop Safari" };
 const engines = (process.env.PROXIC_E2E_ENGINES ?? "")
   .split(",")

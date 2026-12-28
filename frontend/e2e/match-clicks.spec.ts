@@ -10,7 +10,7 @@
 //  - enlist waits for Done at the count; attackers selected wear the gem;
 //    a library search's pick wears it with the gold Done.
 //
-// What the game sends was proven by the worker (Choosing0176Test: the
+// What the game sends was proven by the worker (ChoosingTargetsTest: the
 // reasons, no cancel at a may's target, the signed pickers, the refund facts)
 // and the Mechanics Lab. Harness as match-choosing.spec.ts: a real game is
 // started, the guest's questions said as the worker says them, the answers

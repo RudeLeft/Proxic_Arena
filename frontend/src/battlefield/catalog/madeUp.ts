@@ -1,7 +1,7 @@
 // The catalog's made-up cards, players, boards and questions.
 // Not a game: nothing here is sent or received. The cards' pictures are the
 // made-up scans /dev/board uses (fixture.ts syntheticScan); the shapes are
-// the ones the page tests build (wording0113a.test.tsx's board/decision).
+// the ones the page tests build (questionWording.test.tsx's board/decision).
 
 import type { Snapshot, SnapshotCard, SnapshotPlayer, StackEntry } from "../../match/board";
 import type { Decision, DecisionOption } from "../../match/decision";

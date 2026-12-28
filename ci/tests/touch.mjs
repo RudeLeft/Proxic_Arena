@@ -238,7 +238,7 @@ function selfTest() {
     "frontend/e2e/battlefield.spec.ts",
     "frontend/e2e/bench-scenes.spec.ts",
     "frontend/src/battlefield/board/Board.tsx",
-    "frontend/src/battlefield/casting/fixes0091.test.tsx",
+    "frontend/src/battlefield/casting/castingCardSteps.test.tsx",
     "frontend/src/battlefield/board/layout.test.ts",
     "frontend/src/battlefield/board/layout.ts",
   ]);

@@ -102,7 +102,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Mind Rot (picked: Smuggler's Copter). G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Not re-shot: the same plaque code path, held by fixes0202screen.test.tsx (F-0202-A..C) and EF-SCRY's live shots."
+   "notes": " The recipe plays Mind Rot (picked: Smuggler's Copter). G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Not re-shot: the same plaque code path, held by whoIsChoosing.test.tsx (F-0202-A..C) and EF-SCRY's live shots."
   },
   "EF-DISCARD-LOOK": {
    "bg": "BG-089",
@@ -322,7 +322,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Thirst for Knowledge (picked: Wrench Mind). G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Not re-shot: the same plaque code path, held by fixes0202screen.test.tsx (F-0202-A..C) and EF-SCRY's live shots."
+   "notes": " The recipe plays Thirst for Knowledge (picked: Wrench Mind). G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Not re-shot: the same plaque code path, held by whoIsChoosing.test.tsx (F-0202-A..C) and EF-SCRY's live shots."
   },
   "EF-MILL": {
    "bg": "BG-093",
@@ -618,7 +618,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Consider (picked: Thought Erasure). G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Not re-shot: the same plaque code path, held by fixes0202screen.test.tsx (F-0202-A..C) and EF-SCRY's live shots."
+   "notes": " The recipe plays Consider (picked: Thought Erasure). G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Not re-shot: the same plaque code path, held by whoIsChoosing.test.tsx (F-0202-A..C) and EF-SCRY's live shots."
   },
   "EF-REORDER": {
    "bg": "BG-098",
@@ -676,7 +676,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Ponder (picked: Index). G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Not re-shot: the same plaque code path, held by fixes0202screen.test.tsx (F-0202-A..C) and EF-SCRY's live shots."
+   "notes": " The recipe plays Ponder (picked: Index). G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Not re-shot: the same plaque code path, held by whoIsChoosing.test.tsx (F-0202-A..C) and EF-SCRY's live shots."
   },
   "EF-REVEAL": {
    "bg": "BG-099",
@@ -832,7 +832,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Not re-shot: the same plaque code path, held by fixes0202screen.test.tsx (F-0202-A..C) and EF-SCRY's live shots."
+   "notes": " G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Not re-shot: the same plaque code path, held by whoIsChoosing.test.tsx (F-0202-A..C) and EF-SCRY's live shots."
   },
   "EF-TOKEN": {
    "bg": "BG-102",
@@ -1150,7 +1150,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Invoke Calamity (picked: Creative Technique). G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Not re-shot: the same plaque code path, held by fixes0202screen.test.tsx (F-0202-A..C) and EF-SCRY's live shots."
+   "notes": " The recipe plays Invoke Calamity (picked: Creative Technique). G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Not re-shot: the same plaque code path, held by whoIsChoosing.test.tsx (F-0202-A..C) and EF-SCRY's live shots."
   },
   "EF-EFFECT": {
    "bg": "BG-109",
@@ -1340,7 +1340,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Harnessed Lightning (picked: Anafenza, Kin-Tree Spirit). G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Not re-shot: the same plaque code path, held by fixes0202screen.test.tsx (F-0202-A..C) and EF-SCRY's live shots."
+   "notes": " The recipe plays Harnessed Lightning (picked: Anafenza, Kin-Tree Spirit). G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Not re-shot: the same plaque code path, held by whoIsChoosing.test.tsx (F-0202-A..C) and EF-SCRY's live shots."
   },
   "EF-COUNTERS-ALL": {
    "bg": "BG-113",
@@ -1564,7 +1564,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Grim Affliction (picked: Contagion Clasp). The recipe plays Contagion Clasp (picked: Grim Affliction). G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Not re-shot: the same plaque code path, held by fixes0202screen.test.tsx (F-0202-A..C) and EF-SCRY's live shots."
+   "notes": " The recipe plays Grim Affliction (picked: Contagion Clasp). The recipe plays Contagion Clasp (picked: Grim Affliction). G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Not re-shot: the same plaque code path, held by whoIsChoosing.test.tsx (F-0202-A..C) and EF-SCRY's live shots."
   },
   "EF-TIMETRAVEL": {
    "bg": "BG-118",
@@ -2566,7 +2566,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Not re-shot: the same plaque code path, held by fixes0202screen.test.tsx (F-0202-A..C) and EF-SCRY's live shots."
+   "notes": " G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Not re-shot: the same plaque code path, held by whoIsChoosing.test.tsx (F-0202-A..C) and EF-SCRY's live shots."
   },
   "EF-PERPETUAL": {
    "bg": "BG-148",
@@ -2630,7 +2630,7 @@
    "proposedDisposition": null,
    "decisionRef": "Decision 87",
    "defectRef": null,
-   "notes": "Proposed partial-backlog: the screen shows the new 2/1 but no perpetual mark, so a player cannot tell it lasts in every zone; the Lab sees it. Until a perpetual mark exists the screen half is partial. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/card-groups/recipes/groups-0213.json)."
+   "notes": "Proposed partial-backlog: the screen shows the new 2/1 but no perpetual mark, so a player cannot tell it lasts in every zone; the Lab sees it. Until a perpetual mark exists the screen half is partial. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/card-groups/recipes/groups-lasting.json)."
   },
   "EF-TRANSFORM": {
    "bg": "BG-149",
@@ -3138,7 +3138,7 @@
    "proposedDisposition": null,
    "decisionRef": "Decision 87",
    "defectRef": null,
-   "notes": " The recipe plays Hunt Down (picked: Maraleaf Rider).  Proposed partial-backlog: after Hunt Down nothing on the screen marks that Wind Drake must block Grizzly Bears this turn; the Lab sees the requirement. The stack and its two targets show. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/card-groups/recipes/groups-0213.json)."
+   "notes": " The recipe plays Hunt Down (picked: Maraleaf Rider).  Proposed partial-backlog: after Hunt Down nothing on the screen marks that Wind Drake must block Grizzly Bears this turn; the Lab sees the requirement. The stack and its two targets show. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/card-groups/recipes/groups-lasting.json)."
   },
   "EF-MANA-FIXED": {
    "bg": "BG-160",
@@ -3604,7 +3604,7 @@
    "proposedDisposition": null,
    "decisionRef": "Decision 87",
    "defectRef": null,
-   "notes": "Proposed partial-backlog: Start your engines!/speed (BG-169) has no Lab recipe - the Lab cannot raise speed in a scripted game and the screen has no speed display yet. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/card-groups/recipes/groups-0213.json)."
+   "notes": "Proposed partial-backlog: Start your engines!/speed (BG-169) has no Lab recipe - the Lab cannot raise speed in a scripted game and the screen has no speed display yet. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/card-groups/recipes/groups-lasting.json)."
   },
   "EF-VENTURE": {
    "bg": "BG-170",

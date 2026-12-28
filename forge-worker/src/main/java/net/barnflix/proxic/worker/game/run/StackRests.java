@@ -49,7 +49,7 @@ public final class StackRests {
      * unpaced, 2870 at spec 0106's 1.25 pace (the face-up hold is a wait, not
      * paced). A presentation allowance held here so each seat's ring runs at
      * least REST_MS after its card lands; the page tests pin the page to it
-     * (fixes0105.test.ts). (owner 2026-11-19, "Wait 1 s
+     * (arrivalsFit.test.ts). (owner 2026-11-19, "Wait 1 s
      * longer") 3100, was 2000, which left the other player about 2.0 s of
      * ring.
      * (owner 2026-11-20, "Wait 0.3 s longer") 3400, was 3100 -- on a slow CI runner the other player's card arrived

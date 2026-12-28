@@ -81,7 +81,7 @@
 //   - marks.tsx's `columnSigils` draws several regeneration shields without
 //     their count (`n: shields`), as prevent damage and a sprocket draw theirs.
 //
-// The unit tests (fixes0178, fixes0193 and the rest) hold what is drawn;
+// The unit tests (sigilFamilies, sigilTiles and the rest) hold what is drawn;
 // this scan holds the source, so a new sigil, rim or style sheet rule meets
 // the standard before anything draws it.
 //

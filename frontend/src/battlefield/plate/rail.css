@@ -18,7 +18,7 @@
    wide, a 2 px top border and 1 px elsewhere, 8 px padding, a 55 px head, a
    gap of 8, then the piles, 44 high, 4 apart. The other player's plate hangs
    from the top, yours stands on the bottom, and the rows of marks grow from
-   each toward the middle. Change one, change both (plate0250.test.ts). */
+   each toward the middle. Change one, change both (plateRows.test.ts). */
 .gs-seat {
   position: absolute;
   left: 9.7px;
@@ -436,7 +436,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
  * The owner's choice (AGENTS UI-020): EVERY act button is this one
  * box: here, 216 x 58, 12 px corners, never growing; its two lines one line
  * each (149 px for the words: actFit.ts ACT_ROOM). No other rule moves,
- * sizes or rounds it (fixes0255act.test.tsx). */
+ * sizes or rounds it (actButton.test.tsx). */
 .gs-act,
 .gs-waiting {
   position: absolute;

@@ -2,7 +2,7 @@
 
 // The board's Tab order is the screen's: row by row, top
 // to bottom, left to right, whatever order the cards came in. (The browser
-// gate, on a real board at 1920 x 1080, is e2e/fixes0258.spec.ts.)
+// gate, on a real board at 1920 x 1080, is e2e/game-screen-places.spec.ts.)
 
 import { fireEvent, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";

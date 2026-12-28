@@ -1,6 +1,6 @@
 // The owner's choice: the component catalog, /dev/catalog.
 //
-// The unit test (catalog0198.test.tsx) proves the page mounts every family and
+// The unit test (catalogFamilies.test.tsx) proves the page mounts every family and
 // that every entry has its matrix row. This proves it through the real path: the
 // real server, a real browser, the real CSS. Signed in, the page loads; every
 // family is there in the standards' order; drawn in full (?all=1) no piece fails

@@ -913,7 +913,7 @@
    "witness": {
     "field": "states:leaves"
    },
-   "notes": "Its own end-step sacrifice. A dashed Mardu Scout's missing leaves sigil (defect B4-D1) was fixed by spec 0205 (check-fixes-0205.py dash, blitz); another card's delayed \"exile it at the next end step\" is not marked (STUB-005, States.leaves); the group re-verified by Phase 12 Decision 93."
+   "notes": "Its own end-step sacrifice. A dashed Mardu Scout's missing leaves sigil (defect B4-D1) was fixed by spec 0205 (check-rooms-and-words.py dash, blitz); another card's delayed \"exile it at the next end step\" is not marked (STUB-005, States.leaves); the group re-verified by Phase 12 Decision 93."
   },
   {
    "group": "SA-PT",
@@ -2668,7 +2668,7 @@
     ],
     "fill": "Swamp"
    },
-   "fixture": "groups-0213",
+   "fixture": "groups-lasting",
    "screen": "live",
    "steps": [
     {

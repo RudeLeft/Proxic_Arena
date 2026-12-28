@@ -128,7 +128,7 @@ test("an administrator invites someone, who makes their own account; then sends 
     await form.getByLabel("Their Email Address").fill(invited);
     // The note never speaks of a username. (Its "They choose a
     // display name and password." shows only with an email account set up,
-    // which this stack has not: email0154pages.test.tsx and the real-click
+    // which this stack has not: emailPages.test.tsx and the real-click
     // run read it.)
     await expect(form.locator(".pa-admin-invite-note")).toContainText("48 hours");
     await expect(form.locator(".pa-admin-invite-note")).not.toContainText(/username/i);

@@ -71,7 +71,7 @@ class UnreachableQuestionsTest {
     // wrong thing: it searched the card scripts for "ChooseColor<", found
     // none, and called the cost unreachable, while Forge builds that cost in
     // Java from the Specialize keyword (CardFactoryUtil) for 19 cards. The
-    // cost is now asked; Specialize0199Test finds Specialize as its source.
+    // cost is now asked; SpecializeTest finds Specialize as its source.
 
     /** A search that finds nothing proves nothing: the same search finds a cost that is used. */
     @Test

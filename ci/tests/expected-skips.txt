@@ -22,7 +22,7 @@
 # One class per line, then how many of its tests may skip (spec 0237; the
 # numbers are CI run 50368918590's). More is an error: a class allowed one
 # skip could lose all of its tests otherwise. DeckApiTest, DeckImportTest and
-# Words0114ImportTest skip whole. Anything else is a comment.
+# PackageImportWordsTest skip whole. Anything else is a comment.
 
 net.barnflix.proxic.deck.depot.DeckApiTest 7
 net.barnflix.proxic.deck.pack.DeckImportTest 16
@@ -44,8 +44,8 @@ net.barnflix.proxic.deck.pictures.MechanicsLabArtTest 1
 # Spec 0114: imports the real Deck Builder export to prove the import
 # words (unknown card, bad picture) on a genuine package. On CI the same
 # words are proven through the real route by match-wording-pages.spec.ts
-# (pages-deck fixture) and by Words0114DeckTest, which runs everywhere.
-net.barnflix.proxic.deck.pack.Words0114ImportTest 10
+# (pages-deck fixture) and by DeckImportWordsTest, which runs everywhere.
+net.barnflix.proxic.deck.pack.PackageImportWordsTest 10
 
 # P11-E10: a measure, not a check (it asserts nothing). It runs only when
 # asked, with -PmeasureHall=<numbers of games>; its numbers are in

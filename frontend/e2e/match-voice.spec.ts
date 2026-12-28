@@ -90,7 +90,7 @@ async function voiceShot(page: Page, name: string, what?: ReturnType<Page["locat
  * a browser's "Open Discord?" prompt can hold every later click on the page,
  * so the links are read here, not clicked. One plain click, the test's last
  * action, checks the fall-back to the browser tab (appFallsBack below); the
- * app-first logic is tested in discordApp0155.test.ts.
+ * app-first logic is tested in discordApp.test.ts.
  */
 async function opens(_page: Page, link: ReturnType<Page["locator"]>): Promise<string> {
   await expect(link).toHaveAttribute("target", "_blank");

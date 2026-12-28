@@ -369,7 +369,7 @@ describe("the input rule (Standard 1, item 6)", () => {
   it("the reading card takes the pointer only to hand its click to its own hand card", () => {
     expect(src("battlefield.css")).toMatch(/\.bf-read \{[^}]*pointer-events: auto;/);
     expect(src("battlefield.css")).toMatch(/\.bf-read \* \{\s*pointer-events: none;/);
-    // The real click is checked in fixes0094.test.tsx ("hands its click to its own card").
+    // The real click is checked in readingCard.test.tsx ("hands its click to its own card").
   });
 
   it("the arrows, the table light, effects, marks, notices and the replay never take the pointer", () => {

@@ -558,7 +558,7 @@ The owner's decisions "D+F", "Tokens by the lands" and "Normal + Compact
   the screen (`Board.tsx` `ownSides`).
 
 `layout.test.ts` "the battlefield holds still (spec 0256)";
-`fixes0256.test.tsx`; `e2e/match-battlefield-steady.spec.ts`.
+`boardHoldsStill.test.tsx`; `e2e/match-battlefield-steady.spec.ts`.
 
 ## 8. Provenance
 

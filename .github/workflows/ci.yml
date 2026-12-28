@@ -265,7 +265,7 @@ jobs:
       - run: python3 -I scripts/traces/check-deltas.py --self-test
       # (Gate 9's word, window and mark fixes) each of its Lab games'
       # trace checks passes a planted good trace and fails a planted bad one.
-      - run: python3 -I -X utf8 scripts/lab/check-fixes-0205.py --self-test
+      - run: python3 -I -X utf8 scripts/lab/check-rooms-and-words.py --self-test
       # The optional sideboard's Lab check, its planted faults caught.
       - run: python3 -I scripts/lab/check-sideboard.py --self-test
       # The sticker Lab check, its planted faults caught.
@@ -655,7 +655,7 @@ jobs:
               attachments printings face-down costs results \
               tracked-state text-effects coin-flip board-data concede mana-cost \
               library-order bottom-order search-words mana-pool mulligan unreachable dice unset \
-              take-backs trigger-costs land-mana spectator moves thrown-away mana-balls               play-log pay-picks seen-hands seen-worlds game-choices life-changes pt-changes copies survivors wipes polish spent marks players piles anywhere game-flow top-goes-home spell-choices survive-rows didnt-happen turn-ends known-top always-choose stack-rests no-target quiet-reports soulbond card-owner semantic-choices moments trample-walkers player-sigils states battlefield-deal fixes-0205 cost-forms \
+              take-backs trigger-costs land-mana spectator moves thrown-away mana-balls               play-log pay-picks seen-hands seen-worlds game-choices life-changes pt-changes copies survivors wipes polish spent marks players piles anywhere game-flow top-goes-home spell-choices survive-rows didnt-happen turn-ends known-top always-choose stack-rests no-target quiet-reports soulbond card-owner semantic-choices moments trample-walkers player-sigils states battlefield-deal rooms-and-words cost-forms \
               groups-1 groups-2 groups-3 groups-4 groups-5 worked-cards deep-dive-3 found-nothing sideboard stickers \
               one-move-1 one-move-2 one-move-3 one-move-4 votes-and-kill \
             | python3 -I ci/tests/lab-shard.py "$shard" 4 \
@@ -1202,19 +1202,19 @@ jobs:
         working-directory: frontend
         env:
           PROXIC_E2E_ENGINES: ${{ matrix.engine }}
-          PROXIC_E2E_JSON: playwright-report/pages-0259.json
-        run: npx playwright test --project=${{ matrix.engine }} pages-0259-browsers.spec.ts
+          PROXIC_E2E_JSON: playwright-report/pages-keyboard.json
+        run: npx playwright test --project=${{ matrix.engine }} pages-browsers.spec.ts
       # As in the browser tests: a test that passed only on its retry is listed.
       - name: Tests that passed only on their retry
         if: ${{ !cancelled() }}
         env:
           PROXIC_REPORT_LABEL: ${{ matrix.engine }}
-        run: node ci/tests/flaky-report.mjs frontend/playwright-report/hidden-tab.json frontend/playwright-report/webp-pictures.json frontend/playwright-report/whole-game.json frontend/playwright-report/pages-0259.json
+        run: node ci/tests/flaky-report.mjs frontend/playwright-report/hidden-tab.json frontend/playwright-report/webp-pictures.json frontend/playwright-report/whole-game.json frontend/playwright-report/pages-keyboard.json
       # Passed, but used half or more of the time allowed -- the next flake.
       # Report only; the rows are kept 30 days.
       - name: Close calls
         if: ${{ !cancelled() }}
-        run: node ci/tests/close-calls.mjs frontend/playwright-report/hidden-tab.json frontend/playwright-report/webp-pictures.json frontend/playwright-report/whole-game.json frontend/playwright-report/pages-0259.json --out "$RUNNER_TEMP/close-calls.json"
+        run: node ci/tests/close-calls.mjs frontend/playwright-report/hidden-tab.json frontend/playwright-report/webp-pictures.json frontend/playwright-report/whole-game.json frontend/playwright-report/pages-keyboard.json --out "$RUNNER_TEMP/close-calls.json"
       - uses: actions/upload-artifact@v7.0.2
         if: ${{ !cancelled() }}
         with:

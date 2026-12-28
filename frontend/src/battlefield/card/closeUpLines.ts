@@ -2,7 +2,7 @@
 // game sent it (never inferred, UI-005): the power and toughness, line by
 // line with a total; printed and given abilities; counters; each attached
 // card and the pair; the sigils on the card; the owner. Pure: the close-up
-// (CloseUpSections) draws these, and fixes0187 tests them.
+// (CloseUpSections) draws these, and closeUpSections tests them.
 
 import type { GivenBy, Snapshot, SnapshotCard } from "../../match/board";
 import { counterWords } from "./counterWords";

@@ -8,7 +8,7 @@
 // (the owner's choice: no window any more); a click skips; the
 // question waits until the table is live; reports open once it is live;
 // motion turned down always jumps; CAUGHT_UP once live. (Harness as
-// fixes0102screen's.)
+// gameRestart's.)
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

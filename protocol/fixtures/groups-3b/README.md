@@ -9,7 +9,7 @@ EF-CONTROL-PLAYER EF-ATTACH EF-TURNS EF-COMBAT-CHANGE EF-MUST-BLOCK EF-MANA-FIXE
 EF-MANA-OTHER EF-GAME-END EF-RESTART EF-MONARCH EF-INITIATIVE EF-RING EF-DAYNIGHT EF-VENTURE
 ```
 
-Every other batch 3 recipe plays with part a, but EF-SPEED, which brings `groups-0213`. Not built on CI (the shots are local); build it with
+Every other batch 3 recipe plays with part a, but EF-SPEED, which brings `groups-lasting`. Not built on CI (the shots are local); build it with
 `node scripts/decks/make-ci-deck.mjs --pictures "Test Deck/Testing Deck/real_cards" <folder>/groups-3-pictures.zip protocol/fixtures/groups-3b`,
 and the same again as `<folder>/groups-3b-pictures.zip` for EF-COMBAT-CHANGE, the one recipe that
 names `groups-3b` as its `fixture`.

@@ -333,7 +333,7 @@ card wears it (`MatchArt`: its printing is filed under the front face's
 name and never matches a specialized face; then its name; then
 `face:<name>`). A deck sent before the Deck Builder sends them shows the
 name tile, never the front's picture. Proof:
-`MatchArtSpecialized0207Test`, `DeckImportTest` ("a Specialize card's
+`MatchArtSpecializedTest`, `DeckImportTest` ("a Specialize card's
 faces are kept by their names").
 
 **Meld results (Phase 12 Decision 100, Deck Builder 1.5.1).** A melded

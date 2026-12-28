@@ -1,5 +1,5 @@
 // The owner's choice: the
-// choosing rules, pure (choosing.ts). The real game screen: fixes0175screen;
+// choosing rules, pure (choosing.ts). The real game screen: choosingLook;
 // a real game: e2e/match-choosing.spec.ts.
 
 import { describe, expect, it } from "vitest";

@@ -166,7 +166,7 @@ card.rulesText  spec 0220 (Phase 12 Decision 95 S4 A): the card's words as
              about 2% to the bytes a seat is sent (spec 0230's measured
              game: 1.6-2.4 KB of about 75-100 KB). Also on a spell on the
              stack (stack[].rulesText). Worker: CardFacts.rulesText;
-             tests RulesText0220Test, MatchArtRulesText0220Test (F-0230-S1,
+             tests RulesTextTest, MatchArtRulesTextTest (F-0230-S1,
              S2)
 card.flipped  spec 0230 (Phase 12 Decision 100; CR 710): true on a flip
              card turned (Akki Lavarunner as Tok-Tok, Volcano Born). Its
@@ -186,7 +186,7 @@ card.whole    spec 0230, WORKER TO SERVER ONLY: the name of the whole
              receives it. Only for a card this viewer may identify, never
              face down (HID-003); also on stack[] and copying[] entries
              and on `casting`. Worker: CardNames.halfOf; tests
-             Halves0230Test, MatchArtHalves0230Test
+             CardHalvesTest, MatchArtHalvesTest
 card.faceDown  true for a face-down permanent. For its controller it
              carries the REAL name (and `known`); for anyone else
              `name` is "Face-down", `known` false, and only what the

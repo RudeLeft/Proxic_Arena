@@ -968,7 +968,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": "G9-B2-D04 resolved by spec 0205 (docs/features/0205-gate-9-word-window-mark-fixes.md): a tray lifted above the corner buttons is cut to the room left (GameWindow.tsx liftedStyle), and \"Choose a type\" is sorted A to Z (QuestionWindows.tsx sortedChoices). Unit tests (tray0205.test.tsx) and real clicks on stack C."
+   "notes": "G9-B2-D04 resolved by spec 0205 (docs/features/0205-gate-9-word-window-mark-fixes.md): a tray lifted above the corner buttons is cut to the room left (GameWindow.tsx liftedStyle), and \"Choose a type\" is sorted A to Z (QuestionWindows.tsx sortedChoices). Unit tests (trayPlace.test.tsx) and real clicks on stack C."
   },
   "CH-NAME": {
    "bg": "BG-050",
