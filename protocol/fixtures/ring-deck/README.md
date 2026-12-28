@@ -14,4 +14,4 @@ Ring Test Deck.txt   20 Swamp, 16 Plains
 ```
 
 Both players play the same way. Used by `frontend/e2e/match-ring.spec.ts`;
-the worker-level check is `scripts/check-tracked-state.py`.
+the worker-level check is `scripts/lab/check-tracked-state.py`.

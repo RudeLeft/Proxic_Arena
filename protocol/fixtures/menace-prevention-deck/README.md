@@ -21,5 +21,5 @@ half. Used by `frontend/e2e/match-outcomes.spec.ts` (its second game),
 builds the package; locally:
 
 ```text
-node scripts/make-ci-deck.mjs "Test Deck/menace-prevention-deck.zip" protocol/fixtures/menace-prevention-deck
+node scripts/decks/make-ci-deck.mjs "Test Deck/menace-prevention-deck.zip" protocol/fixtures/menace-prevention-deck
 ```

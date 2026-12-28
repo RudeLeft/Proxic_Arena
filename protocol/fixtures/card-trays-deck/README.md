@@ -14,6 +14,6 @@ Card Trays Test Deck.txt   14 Island, 10 Swamp, 4 Evolving Wilds
 
 Both players cast whatever of these they can and answer every tray by
 clicking. Used by `frontend/e2e/match-card-trays.spec.ts`. CI builds the
-package with `scripts/make-ci-deck.mjs`:
+package with `scripts/decks/make-ci-deck.mjs`:
 
-    node scripts/make-ci-deck.mjs "Test Deck/card-trays-deck.zip" protocol/fixtures/card-trays-deck
+    node scripts/decks/make-ci-deck.mjs "Test Deck/card-trays-deck.zip" protocol/fixtures/card-trays-deck

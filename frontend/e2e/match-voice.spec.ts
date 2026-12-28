@@ -9,7 +9,7 @@
 // still works. Discord links open in a new tab; the test answers discord.com
 // itself, so nothing leaves the machine.
 //
-// The stack must point at the stand-in: ci/local-stack.sh does (port + 1000),
+// The stack must point at the stand-in: ci/run/local-stack.sh does (port + 1000),
 // CI's compose file names 9080. Every other spec runs with nothing listening
 // there, Discord "down": no box, no buttons.
 //

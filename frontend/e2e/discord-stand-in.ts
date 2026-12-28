@@ -3,7 +3,7 @@
 // connection (Hello, Identify, Ready, Guild Create, voice updates and
 // heartbeats) and the picture server. The real Discord is never called.
 //
-// The test stacks point at it with PROXIC_TEST_DISCORD_URL (ci/local-stack.sh:
+// The test stacks point at it with PROXIC_TEST_DISCORD_URL (ci/run/local-stack.sh:
 // http://host.docker.internal:<the stack's port + 1000>; CI: 9080), so the
 // test that wants Discord starts this on that port and every other test runs
 // with Discord "down": no box, no buttons, as today. The server's own tests
@@ -69,7 +69,7 @@ export class DiscordStandIn {
     return standIn;
   }
 
-  /** The port the stand-in for [baseUrl]'s stack listens on (ci/local-stack.sh). */
+  /** The port the stand-in for [baseUrl]'s stack listens on (ci/run/local-stack.sh). */
   static portFor(baseUrl: string): number {
     return Number(new URL(baseUrl).port || "80") + 1000;
   }

@@ -14,7 +14,7 @@ import java.util.List;
  * Spec 0125, item 1 (F-0125-A) -- a lone block refused because the attacker
  * has menace is told to every board, once; any other refusal is not. The
  * game itself (both seats, the board after the refusal) is
- * scripts/check-blocks.py's menace scenario.
+ * scripts/lab/check-blocks.py's menace scenario.
  */
 class BlockRefusalsTest {
 

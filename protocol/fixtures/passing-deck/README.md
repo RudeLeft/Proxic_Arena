@@ -18,4 +18,4 @@ isn't played, so every Contract from Below is taken out before the game and
 each player gets the report window for their own deck.
 
 Used by `frontend/e2e/match-passing.spec.ts`. CI builds the package with
-`scripts/make-ci-deck.mjs`.
+`scripts/decks/make-ci-deck.mjs`.

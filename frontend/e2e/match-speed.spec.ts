@@ -604,7 +604,7 @@ async function playAndTime(
 }
 
 // Spec 0280 (Decision 156): the daily run on GitHub plays this five times and judges the
-// median of each number (ci/speed-median.mjs, .github/workflows/speed-daily.yml): one game
+// median of each number (ci/speed/speed-median.mjs, .github/workflows/speed-daily.yml): one game
 // on a shared machine swings too much to hold up a push. PROXIC_SPEED_JUDGE=median makes a
 // game write its numbers (speed-<cpu>x.json) and print its misses without failing on them;
 // the checks that are not timings (the waiting plate's glow, every moment timed) still fail it.

@@ -32,7 +32,7 @@ public final class Looking {
      * prompt read "Evolving Wilds: Looking at cards in Island, ..."
      * and the search tray, which cuts the list off, showed "... then
      * shuffle. Evolving Wilds:." -- Forge's words, half cut. Proved by
-     * scripts/check-search-words.py.
+     * scripts/lab/check-search-words.py.
      *
      * Empty when there is nothing to show, which is the common
      * case: most choices have no reveal attached.

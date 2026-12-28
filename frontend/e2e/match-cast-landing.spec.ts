@@ -22,7 +22,7 @@
 // Grizzly Bears in hand: two creatures on its first turn (spec 0271).
 // CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/landing-deck.zip" protocol/fixtures/landing-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/landing-deck.zip" protocol/fixtures/landing-deck
 
 import { expect, test, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";

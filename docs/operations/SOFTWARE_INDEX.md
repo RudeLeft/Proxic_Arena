@@ -10,7 +10,7 @@ Gradle Plugin Portal, services.gradle.org, npm, nodejs.org, Adoptium,
 Docker Hub, Alpine's package index, GitHub releases and the GitHub
 Advisory Database).
 
-**Kept in step with the code.** `scripts/check-software-index.py` (CI,
+**Kept in step with the code.** `scripts/records/check-software-index.py` (CI,
 "Static analysis and unit tests"; AGENTS ENV-005) reads the versions set
 in the code and fails if this page does not say the same. A version
 change updates this page in the same commit. How the check reads the
@@ -43,7 +43,7 @@ the `Dockerfile`'s `runtime` stage.
 | --- | --- | --- | --- | --- |
 | Java runtime (Temurin JRE on Alpine) | `25.0.5.1_2-jre-alpine` @ `69c2a26e9894` | `Dockerfile` `runtime` stage, `eclipse-temurin` image | Yes | Current. Temurin 25.0.5.1+2 (2026-11-17), the newest Java 25. Java 25 is supported to 2033. |
 | Alpine Linux | 3.24.4 | comes with the JRE image | Yes | Current. Supported to 2028-06-01. |
-| Alpine's packages (55: OpenSSL 3.5.10, zlib 1.4, expat 2.11.0, BusyBox 1.37.0-r35 (Alpine's 2026-12-17 fix), musl 1.2.6, fontconfig, freetype, libpng, libjpeg-turbo, tzdata 2026f and the rest) | newest Alpine 3.24 builds at build time | `Dockerfile` `runtime` stage, `apk upgrade` (AGENTS ENV-003's exception) | Yes | Current: `ci/check-os-fixes.sh` fails CI if any is left `apk list --upgradable`. |
+| Alpine's packages (55: OpenSSL 3.5.10, zlib 1.4, expat 2.11.0, BusyBox 1.37.0-r35 (Alpine's 2026-12-17 fix), musl 1.2.6, fontconfig, freetype, libpng, libjpeg-turbo, tzdata 2026f and the rest) | newest Alpine 3.24 builds at build time | `Dockerfile` `runtime` stage, `apk upgrade` (AGENTS ENV-003's exception) | Yes | Current: `ci/run/check-os-fixes.sh` fails CI if any is left `apk list --upgradable`. |
 | WebP picture tools (`cwebp`, `dwebp`) | `1.6.0-r0` | `Dockerfile` `apk add` `libwebp-tools` | Yes | Current (libwebp 1.6.0). Since spec 0165 `dwebp` is required: every card picture is a WebP, and a server without it takes no deck with pictures (it logs an error at start). `cwebp` makes the table copies. |
 | Java's own trusted certificates | the JRE's own list (2026-11-17) | comes with the JRE image | Yes | Follows the JRE. Java's mail and web connections trust this list, not Alpine's `ca-certificates`, so `apk upgrade` does not refresh it; a new JRE does. |
 
@@ -169,7 +169,7 @@ libraries packed inside it, plus Forge's data files in `/app/forge/res`.
 | jsdom (fake browser for unit tests) | `31.0.1` | `frontend/package.json` `jsdom` | Test | Current. |
 | @testing-library/react | `16.3.3` | `frontend/package.json` `@testing-library/react` | Test | Current. |
 | @testing-library/dom | `10.4.2` | `frontend/package.json` `@testing-library/dom` | Test | Current. |
-| Playwright (drives real browsers) | `1.66.1` | `frontend/package.json` `@playwright/test` | Test | Current. Moved from 1.64.1 on 2026-12-26 (owner) after a full CI trial passed (spec 0130, step 8f). 1.65.x was refused: its Firefox (159, rev 1572) crashes our pages in CI on Linux (step 8e). Try each newer one on a side branch first; the weekly version watch opens an issue for it (`scripts/version-watch.py`; raise `PLAYWRIGHT_REFUSED` after a refused trial). |
+| Playwright (drives real browsers) | `1.66.1` | `frontend/package.json` `@playwright/test` | Test | Current. Moved from 1.64.1 on 2026-12-26 (owner) after a full CI trial passed (spec 0130, step 8f). 1.65.x was refused: its Firefox (159, rev 1572) crashes our pages in CI on Linux (step 8e). Try each newer one on a side branch first; the weekly version watch opens an issue for it (`scripts/upkeep/version-watch.py`; raise `PLAYWRIGHT_REFUSED` after a refused trial). |
 | Playwright's browsers | Chromium 161, Firefox 162, WebKit 27.2 | follow Playwright | Test | Current with Playwright 1.66.1 (rev 1260, 1589 and 2413). |
 | The rest of `frontend/package-lock.json` (229 packages) | as locked | `frontend/package-lock.json` | mostly Build | Follow their parents. `npm audit`: 0. |
 
@@ -192,7 +192,7 @@ Actions are pinned by exact tag, not by commit.
 | actions/checkout | `v7.0.1` | `actions/checkout` | Build | Current. |
 | actions/setup-java | `v6.3.0` | `actions/setup-java` | Build | Current. |
 | actions/setup-node | `v7.2.0` | `actions/setup-node` | Build | Current. |
-| actions/cache (and its `restore` and `save` halves) | `v6.1.0` | `actions/cache`, `actions/cache/restore`, `actions/cache/save` | Build | Current. The browser's system packages are restored and saved in two steps (`ci/browser-deps.sh`), so a job that later runs out of time still keeps them. |
+| actions/cache (and its `restore` and `save` halves) | `v6.1.0` | `actions/cache`, `actions/cache/restore`, `actions/cache/save` | Build | Current. The browser's system packages are restored and saved in two steps (`ci/tests/browser-deps.sh`), so a job that later runs out of time still keeps them. |
 | actions/upload-artifact | `v7.0.2` | `actions/upload-artifact` | Build | Current. |
 | actions/download-artifact | `v8.0.2` | `actions/download-artifact` | Build | Current. |
 | docker/setup-buildx-action | `v4.4.1` | `docker/setup-buildx-action` | Build | Current. |
@@ -201,7 +201,7 @@ Actions are pinned by exact tag, not by commit.
 | Node in CI | `24.24.0` | `ci.yml` `node-version` | Build | Held on 24 (above). |
 | Python 3 (runs `scripts/` and `ci/` checks; standard library only) | the runner's, 3.14.4 | not set | Build | Unpinned on purpose: every script uses only Python's own library. |
 | `webp` (apt, for the server's picture tests) | the runner's, 1.5.0 | `ci.yml` `apt-get install webp` | Test | Unpinned. Older than the image's libwebp 1.6.0; the browser tests use the image, so 1.6.0 is still tested end to end. |
-| Playwright's system libraries and fonts | Ubuntu's | `ci/browser-deps.sh` (`npx playwright install-deps`, the packages cached between runs) | Test | Unpinned (Ubuntu's packages). |
+| Playwright's system libraries and fonts | Ubuntu's | `ci/tests/browser-deps.sh` (`npx playwright install-deps`, the packages cached between runs) | Test | Unpinned (Ubuntu's packages). |
 | Docker Engine, Compose, Buildx | the runner's (29.4.2, 5.1.3, 0.39.1 on 20261122.9) | not set | Build | Follow the runner. |
 | BuildKit (`moby/buildkit:buildx-stable-1`) | floating tag | setup-buildx-action's default | Build | Floating by design of the action. |
 | GitHub CLI (`gh`, the Forge and version watches) | the runner's | not set | Build | Follows the runner. |
@@ -212,7 +212,7 @@ Actions are pinned by exact tag, not by commit.
 | --- | --- | --- | --- | --- |
 | Our app image | `latest` | `docker-compose.yml` and `docker-compose.ci.yml` (default), `ghcr.io/rudeleft/proxic_arena` | Yes | Floating on purpose: `latest` moves only when a release is published (`.github/workflows/release.yml`, spec 0146 "Releases only"), to the image CI tested on that release's commit; every fully green push to main moves `main` and `<sha>` instead. |
 | Folder-owner helper (`init-data`, Unraid only) | `3.25.1` @ `deacde40308b` | `docker-compose.unraid.yml` `alpine` image | Yes (runs on the host at each start) | Current tag and digest. Docker rebuilds `alpine` only at point releases, so its own packages lag Alpine's fixes (it only runs `chown`, then stops). |
-| Local stacks (a, the owner's, on 8080, `docker-compose.local.yml`; test stacks b-z on 8081 up, `ci/test-stack.sh`, the same `docker-compose.ci.yml` as GitHub's, spec 0280) | built from the tree | `docker-compose.local.yml`, `docker-compose.ci.yml` | PC | Built locally (`proxic-arena-local`). |
+| Local stacks (a, the owner's, on 8080, `docker-compose.local.yml`; test stacks b-z on 8081 up, `ci/run/test-stack.sh`, the same `docker-compose.ci.yml` as GitHub's, spec 0280) | built from the tree | `docker-compose.local.yml`, `docker-compose.ci.yml` | PC | Built locally (`proxic-arena-local`). |
 | Unraid and its Docker Compose Manager plugin | the host's | not in the repository | Yes (the host) | Not checkable from here; `UNRAID_INSTALL.md` was verified on Unraid 6.12/7.x. |
 | Email (SMTP), Discord, Scryfall (card list and pictures), GitHub (the release check) and Cloudflare (DNS, tunnel) | services, not software we version | Admin's Email Account tab and Discord box (or `.env`, `PROXIC_SMTP_*`, `PROXIC_DISCORD_*`); `PROXIC_CARD_LIST_*`, `PROXIC_PICTURE_COPY`, `PROXIC_RELEASE_CHECK_MINUTES` | Yes | Outside services. |
 
@@ -220,10 +220,10 @@ Actions are pinned by exact tag, not by commit.
 
 | Software | Version we use | Where it's set | Shipped? | Status |
 | --- | --- | --- | --- | --- |
-| Python scripts (`scripts/*.py`, `ci/*.py`) | any Python 3 with its standard library | run with `python -I` | Build | No third-party modules (checked 2026-12-02). |
-| Node scripts (`ci/*.mjs`, `scripts/*.mjs`) | Node 24 | | Build | Node's own modules, plus the project's TypeScript and Playwright. |
-| `scripts/run-production-check.ps1` | Windows PowerShell 5.1 | | PC | |
-| `scripts/unraid-setup.sh` | the host's shell | | Host | Uses `openssl` if the host has it. |
+| Python scripts (`scripts/**/*.py`, `ci/**/*.py`) | any Python 3 with its standard library | run with `python -I` | Build | No third-party modules (checked 2026-12-02). |
+| Node scripts (`ci/**/*.mjs`, `scripts/**/*.mjs`) | Node 24 | | Build | Node's own modules, plus the project's TypeScript and Playwright. |
+| `scripts/upkeep/run-production-check.ps1` | Windows PowerShell 5.1 | | PC | |
+| `scripts/upkeep/unraid-setup.sh` | the host's shell | | Host | Uses `openssl` if the host has it. |
 | Phase 0A harnesses (`spikes/forge-phase0a/*/pom.xml`: shade 3.5.3, Java 17) | historical | `spikes/` | No | Not built by anything; kept as evidence. Only the folder's `forge-upstream` path is still used, as where local tools look for Forge's files. |
 
 ## 9. A developer's PC
@@ -241,7 +241,7 @@ owner's call. Nothing here ships.
 | Docker Desktop (engine, Compose, Buildx) | 29.9.3, 5.7.1, 0.38.1 | 29.10.1, 5.8.1, 0.39.1 | |
 | Git / GitHub CLI | 2.55.0 / 2.102.0 | 2.56.1 / 2.106.0 | |
 | Browser for local browser tests | Microsoft Edge 158 | (Chrome 159 is current) | `PROXIC_E2E_CHANNEL` defaults to `msedge`; updates itself. |
-| Local Forge checkout (`spikes/forge-phase0a/forge-upstream`) | forge-2.0.15 | forge-2.0.16 | The main checkout's copy is one release behind the pin, so `scripts/check-integrity.py` reports it; `local/forge-2.0.16-src` is the 2.0.16 copy. |
+| Local Forge checkout (`spikes/forge-phase0a/forge-upstream`) | forge-2.0.15 | forge-2.0.16 | The main checkout's copy is one release behind the pin, so `scripts/records/check-integrity.py` reports it; `local/forge-2.0.16-src` is the 2.0.16 copy. |
 
 ---
 
@@ -259,7 +259,7 @@ owner's call. Nothing here ships.
 ## How to check each layer for updates
 
 **Every week, by itself:** `.github/workflows/version-watch.yml`
-(`scripts/version-watch.py`, Mondays) does part of steps 1 and 5 below
+(`scripts/upkeep/version-watch.py`, Mondays) does part of steps 1 and 5 below
 and opens one GitHub issue per new thing it finds: an image pinned by
 digest (the `Dockerfile`, every `docker-compose*.yml`) whose tag now
 points at a new build; a newer tag of the same variant and major version
@@ -273,7 +273,7 @@ input (a fake old digest or version).
 
 Run these from the repository folder. None of them installs or changes
 anything; the image ones need an image built on a local stack
-(`bash ci/local-stack-b.sh`, port 8081).
+(`bash ci/run/local-stack-b.sh`, port 8081).
 
 1. **Base images.** For each image in the `Dockerfile` and the compose
    files, compare our digest with what the tag points at now:
@@ -284,7 +284,7 @@ anything; the image ones need an image built on a local stack
 2. **Operating-system packages in the images.** A current digest is not
    current packages:
    `docker run --rm -u root --entrypoint sh <image> -c 'apk update -q; apk list --upgradable'`
-   (empty means current), or `sh ci/check-os-fixes.sh <image>`. To see
+   (empty means current), or `sh ci/run/check-os-fixes.sh <image>`. To see
    what a fix is for, Alpine's security database
    (`https://secdb.alpinelinux.org/v3.24/main.json`). Also look for
    programs that are not Alpine packages: `ls /usr/local/bin` (in the
@@ -322,7 +322,7 @@ anything; the image ones need an image built on a local stack
 
 ## How the check reads this page
 
-`scripts/check-software-index.py` reads the versions from the code:
+`scripts/records/check-software-index.py` reads the versions from the code:
 `gradle.properties`; the plugins in `build.gradle.kts`; the server's
 toolchain, code level and ktlint in `server/build.gradle.kts`; the
 Gradle wrapper; `frontend/package.json` (`dependencies`,
@@ -344,6 +344,6 @@ read (the lockfiles' transitive versions, CI's unpinned tools) are kept
 here by hand at each audit.
 
 ```text
-python -I scripts/check-software-index.py              check the tree
-python -I scripts/check-software-index.py --self-test  the check's own cases
+python -I scripts/records/check-software-index.py              check the tree
+python -I scripts/records/check-software-index.py --self-test  the check's own cases
 ```

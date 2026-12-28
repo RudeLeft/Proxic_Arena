@@ -18,4 +18,4 @@ card across, the ones on top are numbered in draw order, then Done. No
 Cancel.
 
 Used by `frontend/e2e/match-surveil.spec.ts`. CI builds the package
-with `scripts/make-ci-deck.mjs`.
+with `scripts/decks/make-ci-deck.mjs`.

@@ -19,4 +19,4 @@ burn spell, then cancels at the target question (nothing is cast).
 Used by `frontend/e2e/match-interaction.spec.ts`, `match-window.spec.ts`,
 `match-act-button.spec.ts`, `match-header-0259.spec.ts`,
 `match-stack-rests.spec.ts` and `pages-0259.spec.ts`. CI builds the package
-with `scripts/make-ci-deck.mjs`.
+with `scripts/decks/make-ci-deck.mjs`.

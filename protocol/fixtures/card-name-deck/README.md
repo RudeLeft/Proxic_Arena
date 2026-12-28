@@ -26,6 +26,6 @@ or two off Mountains alone; eight of them in sixty cards so that one
 is drawn early in most games, by one player or the other.
 
 Used by `frontend/e2e/match-card-name.spec.ts`. CI builds the
-package from this folder with `scripts/make-ci-deck.mjs`, which
+package from this folder with `scripts/decks/make-ci-deck.mjs`, which
 generates placeholder art -- no Wizards artwork is committed
 (AGENTS GIT-001).

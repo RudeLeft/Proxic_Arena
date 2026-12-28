@@ -27,7 +27,7 @@
 // Every wait is on a state, never an animation's length. The deck is
 // protocol/fixtures/stack-leave-deck. CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/stack-leave-deck.zip" protocol/fixtures/stack-leave-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/stack-leave-deck.zip" protocol/fixtures/stack-leave-deck
 
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";

@@ -10,7 +10,7 @@ import net.barnflix.proxic.base.warnCoded
  * and its plain text, links and all. Only once an email account is set up
  * (as the real one): with none, nothing is "sent", as [SmtpMailer] says.
  * For the real-click run, which follows a new email's confirmation link;
- * never in production (scripts/check-test-switch.py).
+ * never in production (scripts/records/check-test-switch.py).
  */
 class TestMailer(
     private val settings: () -> MailConfig,

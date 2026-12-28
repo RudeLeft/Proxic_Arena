@@ -17,6 +17,6 @@ Both seats bring it; spec 0098's test deal gives the host Islands, Swamps,
 Nagging Thoughts and Weaponcraft Enthusiast, with an Island and a Swamp as
 the two cards Nagging Thoughts looks at, and the guest lands only. Used by
 `frontend/e2e/match-wording.spec.ts`. CI builds the package with
-`scripts/make-ci-deck.mjs`:
+`scripts/decks/make-ci-deck.mjs`:
 
-    node scripts/make-ci-deck.mjs "Test Deck/wording-deck.zip" protocol/fixtures/wording-deck
+    node scripts/decks/make-ci-deck.mjs "Test Deck/wording-deck.zip" protocol/fixtures/wording-deck

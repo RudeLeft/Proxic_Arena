@@ -22,7 +22,7 @@
 // Every wait is on a state. The deck is protocol/fixtures/quiet-windows-deck.
 // CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/quiet-windows-deck.zip" protocol/fixtures/quiet-windows-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/quiet-windows-deck.zip" protocol/fixtures/quiet-windows-deck
 
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";

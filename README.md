@@ -353,7 +353,7 @@ green push to main moves `main` instead.
   `JAVA_HOME_25_X64` the 25 (`gradle.properties`). The Forge worker is Java 25 bytecode (spec 0130
   step 3b), so **Maven and the Mechanics Lab scripts need Java 25**:
   `JAVA_HOME` the 25 when you run `mvn`, and the `java` on your `PATH`
-  the 25 when you run `scripts/check-*.py` or `scripts/play-a-game.py`
+  the 25 when you run `scripts/lab/check-*.py` or `scripts/engine/play-a-game.py`
   (on Java 17 the worker stops at once with `UnsupportedClassVersionError`).
   One shell for both: `JAVA_HOME` and `PATH` the 25, and Gradle pointed
   at the 17 with `GRADLE_OPTS=-Dorg.gradle.java.home=<the 17>`.
@@ -469,8 +469,8 @@ cd frontend && npm test                      # unit tests (Vitest)
 cd frontend && npm run e2e                   # browser tests (Playwright)
 ./gradlew :server:ktlintCheck :server:detekt # Kotlin analysis
 cd frontend && npm run lint                  # ESLint (types: npx tsc --noEmit, then npx tsc -p tsconfig.e2e.json --noEmit for the browser tests, as CI does)
-python -I scripts/check-blocks.py <worker.jar> <forge res>  # Mechanics Lab games (menace, reasons)
-python -I scripts/check-software-index.py    # every version in the code is in docs/operations/SOFTWARE_INDEX.md
+python -I scripts/lab/check-blocks.py <worker.jar> <forge res>  # Mechanics Lab games (menace, reasons)
+python -I scripts/records/check-software-index.py    # every version in the code is in docs/operations/SOFTWARE_INDEX.md
 ```
 
 Run the server suite and the browser tests **one at a time**: the
@@ -530,7 +530,7 @@ schema from scratch on next start.
 ## Forge version
 
 The pinned commit lives in `forge-pin.properties`, read by both build
-systems and by `scripts/check-integrity.py` (since 2026-11-04; it read
+systems and by `scripts/records/check-integrity.py` (since 2026-11-04; it read
 `PHASE_00_ACCEPTED_DECISIONS.md` before):
 
 ```text
@@ -590,7 +590,7 @@ architecture — amd64 here and on the Unraid host.
 > that Alpine has since fixed. The `Dockerfile`'s runtime stage therefore
 > runs `apk upgrade` at build time, keyed on the commit so a build cache
 > cannot reuse an old one, and CI checks every candidate image with
-> `sh ci/check-os-fixes.sh <image>` (nothing may be left
+> `sh ci/run/check-os-fixes.sh <image>` (nothing may be left
 > `apk list --upgradable`). The database image is used as published, so
 > it moves only when its digest does.
 
@@ -610,7 +610,7 @@ placeholders only.
 In production the server **refuses to start** when the session secret
 is missing or still holds a placeholder (`changeme` and the like), or
 the database address is missing — exit code 78. The database password
-is not checked that way: `scripts/unraid-setup.sh` generates it. That is
+is not checked that way: `scripts/upkeep/unraid-setup.sh` generates it. That is
 deliberate: a server that boots with an insecure default is worse
 than one that does not boot.
 
@@ -646,10 +646,19 @@ docs/
   assets/                  logo, icon, brand images
   history/phases/          the main build's phase documents, frozen
 forge_patches/             owner-approved Forge fixes; see its README
-scripts/                   Mechanics Lab scenarios (check-*.py), tools
+scripts/lab/               Mechanics Lab scenarios (check-*.py) and what they share
+scripts/card-groups/       proof that each behaviour group works
+scripts/traces/            checks that read the Lab's recorded games
+scripts/records/           checks that the documents match the code
+scripts/engine/            tools for a new Forge version
+scripts/upkeep/            releases, version and Scryfall watches, Unraid setup
+scripts/decks/             test deck makers
 Test Deck/                 Mechanics Lab corpus (read-only input)
 spikes/                    Phase 0A measurement harnesses
-ci/                        CI helpers: the local preflight (docs/testing/PREFLIGHT.md), touch map, browser and Lab sharding by measured time, CI decks, skip lists, docs-only check, flake report, CI-speed runs, measuring kit, local stacks, retries and the ghcr sign-in, OS-fix check, release promotion
+ci/tests/                  which test runs where, skip lists, decks, flake report
+ci/look/                   the checks of the owner's standards (AGENTS UI rules)
+ci/run/                    preflight (docs/testing/PREFLIGHT.md), test-first, test stacks, release promotion
+ci/speed/                  the measuring kit and the daily speed run's judge
 ```
 
 ## Where to start reading

@@ -260,7 +260,7 @@ class ActionReportsTest {
      * Spec 0109, item 7 -- the kinds whose window may go when the animation
      * showed it all, and the places a card lands in sight (test 2): a
      * library or a face-down card keeps the window. The five tests as a
-     * whole are scripts/check-quiet-reports.py's, on real games.
+     * whole are scripts/lab/check-quiet-reports.py's, on real games.
      */
     @Test
     void onlyAShownMoveToASeenPlaceMayBeQuiet() {

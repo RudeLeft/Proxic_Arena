@@ -16,7 +16,7 @@ targeted"), Angel's Grace ("can't lose", until end of turn) and Teferi's
 Protection ("life can't change" until the host's next turn, and protection
 from everything). The guest holds Plains only.
 
-CI builds the package with `scripts/make-ci-deck.mjs`, which generates
+CI builds the package with `scripts/decks/make-ci-deck.mjs`, which generates
 placeholder art; locally:
 
-    node scripts/make-ci-deck.mjs "Test Deck/player-sigils-deck.zip" protocol/fixtures/player-sigils-deck
+    node scripts/decks/make-ci-deck.mjs "Test Deck/player-sigils-deck.zip" protocol/fixtures/player-sigils-deck

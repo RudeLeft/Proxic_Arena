@@ -46,7 +46,7 @@ path.
 
 Evidence: `p6-af-leyline-unpatched.trace.json` -- the protocol trace
 from seat 2's discard question to the board after it, run with
-`scripts/check-leyline.py` against a worker built from the pinned
+`scripts/lab/check-leyline.py` against a worker built from the pinned
 commit with no patches. The check reports: "seat 2's discard reached
 its graveyard under seat 1's Leyline, before anyone acted".
 
@@ -64,14 +64,14 @@ checkout is unmodified.
 The discarded card is exiled; seat 2's graveyard stays at 0.
 
 Evidence: `p6-af-leyline-patched.trace.json`, the same run against the
-patched worker. `scripts/check-leyline.py` forces this case on every CI
+patched worker. `scripts/lab/check-leyline.py` forces this case on every CI
 run, so a Forge update that drops or breaks the patch fails the build
 (`git apply` refuses a patch that no longer applies, and the check
 fails a worker without it).
 
 ## For a Forge update (AGENTS VEND-005)
 
-Re-run `scripts/check-leyline.py` against the new commit WITHOUT the
+Re-run `scripts/lab/check-leyline.py` against the new commit WITHOUT the
 patch. If it passes, upstream has fixed the defect: retire patch 0001
 and record that here. If it fails, re-apply the patch and record the
 new commit.

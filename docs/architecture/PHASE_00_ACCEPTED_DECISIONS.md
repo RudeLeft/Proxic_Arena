@@ -109,7 +109,7 @@ dice (`LabDice`, behind the test-deal switch only) go behind Forge's public
 drawing `source.nextInt() >>> (32 - bits)`. Every fixed roll is checked
 against Forge's `GameEventRollDie`, and a roll that is not the planned one
 stops the game (`LabDiceTest`, Lab `groups-5` MECH:ClaimThePrize). Never in
-a real game: `scripts/check-test-switch.py`.
+a real game: `scripts/records/check-test-switch.py`.
 
 ## Forge adapter strategy
 

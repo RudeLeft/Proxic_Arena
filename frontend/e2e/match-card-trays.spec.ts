@@ -20,7 +20,7 @@
 // Both players use the card trays test deck (protocol/fixtures/
 // card-trays-deck). CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/card-trays-deck.zip" protocol/fixtures/card-trays-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/card-trays-deck.zip" protocol/fixtures/card-trays-deck
 
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";

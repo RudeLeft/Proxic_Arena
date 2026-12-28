@@ -24,4 +24,4 @@ the real shape.
 
 Used by `frontend/e2e/match-multiface.spec.ts` and
 `match-cast-from-pile.spec.ts`; the worker-level check
-(`scripts/check-multiface.py`) uses its own non-legal deck.
+(`scripts/lab/check-multiface.py`) uses its own non-legal deck.

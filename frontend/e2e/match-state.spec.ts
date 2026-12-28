@@ -1,6 +1,6 @@
 // Player state on the board — PHASE_06 §6.96, P6-AO.
 //
-// The worker-level check (scripts/check-player-state.py) proves the
+// The worker-level check (scripts/lab/check-player-state.py) proves the
 // protocol carries Forge's player and global state. This proves a
 // PLAYER can see it: poison, energy and the monarch, on the totals
 // line of the player they belong to.
@@ -8,7 +8,7 @@
 // The deck is protocol/fixtures/state-deck; both players play it the
 // same way. CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/state-deck.zip" protocol/fixtures/state-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/state-deck.zip" protocol/fixtures/state-deck
 
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";

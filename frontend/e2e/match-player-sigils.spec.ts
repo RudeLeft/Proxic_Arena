@@ -15,7 +15,7 @@
 // Protection and Plains; the guest Plains only. The deck is
 // protocol/fixtures/player-sigils-deck; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/player-sigils-deck.zip" protocol/fixtures/player-sigils-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/player-sigils-deck.zip" protocol/fixtures/player-sigils-deck
 
 import { expect, test, type Page } from "@playwright/test";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";

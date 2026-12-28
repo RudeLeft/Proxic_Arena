@@ -14,6 +14,6 @@ board names its own card and says it is face down; the guest's shows a
 "Face-down" creature with no name and no picture.
 
 Used by `frontend/e2e/match-face-down.spec.ts`. CI builds the package
-with `scripts/make-ci-deck.mjs`. The worker-level check
-(`scripts/check-face-down.py`) also turns it face up and reads every
+with `scripts/decks/make-ci-deck.mjs`. The worker-level check
+(`scripts/lab/check-face-down.py`) also turns it face up and reads every
 frame the opponent is sent.

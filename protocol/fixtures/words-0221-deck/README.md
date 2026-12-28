@@ -14,4 +14,4 @@ Words 0221 Test Deck.txt   20 Mountain, 20 Island
 Dealt (spec 0098): the host begins with Mogg Flunkies and Consecrated Sphinx on the battlefield.
 Used by `frontend/e2e/match-words-0221.spec.ts`. Locally:
 
-    node scripts/make-ci-deck.mjs "Test Deck/words-0221-deck.zip" protocol/fixtures/words-0221-deck
+    node scripts/decks/make-ci-deck.mjs "Test Deck/words-0221-deck.zip" protocol/fixtures/words-0221-deck

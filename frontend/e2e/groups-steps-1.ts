@@ -1,5 +1,5 @@
 // Phase 12 Gate 9, batch 1's own recipe steps: the browser half of
-// scripts/phase12/steps_batch1.py (same names, same meaning), played by real clicks.
+// scripts/card-groups/steps_batch1.py (same names, same meaning), played by real clicks.
 //
 //   {"custom": "cast-from", "what": <card>, "contains": <label part>}
 //     The card's line in "List choices" whose words hold `contains` (else that start

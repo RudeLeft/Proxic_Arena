@@ -9,7 +9,7 @@
   "KW"
  ],
  "stack": "B (8081)",
- "what": "Gate 9 evidence, one entry per behaviour group of these families. Hand-kept (the batch's builder and its tools write it); scripts/phase12/evidence.py --check guards it.",
+ "what": "Gate 9 evidence, one entry per behaviour group of these families. Hand-kept (the batch's builder and its tools write it); scripts/card-groups/evidence.py --check guards it.",
  "groups": {
   "BASE-LAND": {
    "bg": "BG-001",
@@ -3481,7 +3481,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": "Fixed by spec 0236 (was P12-G9-IGNORE). 52 cards: 48 whose Activator$ names another player, 4 with IgnoreEffectCost$. An ordinary ability of another player's permanent played live by real clicks. Lab: scripts/check-worked-cards.py oonas-prowler (the power), damping-engine, leonin-arbiter, volraths-curse, lost-in-thought; scripts/check-deep-dive-3.py others_clergy, others_knight, others_goat (only an opponent may; its controller is never offered it), others_lightning_storm (on the stack), others_pace (stops only in one's own main phases). Detention Vortex, Soul Ransom and Merseine read, not played."
+   "notes": "Fixed by spec 0236 (was P12-G9-IGNORE). 52 cards: 48 whose Activator$ names another player, 4 with IgnoreEffectCost$. An ordinary ability of another player's permanent played live by real clicks. Lab: scripts/lab/check-worked-cards.py oonas-prowler (the power), damping-engine, leonin-arbiter, volraths-curse, lost-in-thought; scripts/lab/check-deep-dive-3.py others_clergy, others_knight, others_goat (only an opponent may; its controller is never offered it), others_lightning_storm (on the stack), others_pace (stops only in one's own main phases). Detention Vortex, Soul Ransom and Merseine read, not played."
   }
  }
 }

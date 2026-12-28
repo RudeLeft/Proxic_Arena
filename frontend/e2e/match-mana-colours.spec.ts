@@ -14,7 +14,7 @@
 //
 // Uses protocol/fixtures/mana-colours-deck. CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/mana-colours-deck.zip" protocol/fixtures/mana-colours-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/mana-colours-deck.zip" protocol/fixtures/mana-colours-deck
 
 import { expect, test, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";

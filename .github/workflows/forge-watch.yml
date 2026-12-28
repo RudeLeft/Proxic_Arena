@@ -89,7 +89,7 @@ jobs:
           NEW: ${{ steps.tags.outputs.new }}
           TITLE: ${{ steps.tags.outputs.title }}
         run: |
-          python3 -I scripts/forge-release-report.py \
+          python3 -I scripts/engine/forge-release-report.py \
             "$RUNNER_TEMP/$OLD" "$RUNNER_TEMP/$NEW" "$OLD" "$NEW" > "$RUNNER_TEMP/report.md"
           cat "$RUNNER_TEMP/report.md"
           url=$(gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/report.md")

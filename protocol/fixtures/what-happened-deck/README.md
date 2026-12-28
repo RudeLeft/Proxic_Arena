@@ -19,4 +19,4 @@ marked where it went, to the other player; the player who chose sees no
 tray (Phase 9 Amendment 13, item 7).
 
 Used by `frontend/e2e/match-what-happened.spec.ts`. CI builds the package
-with `scripts/make-ci-deck.mjs`, which generates placeholder art.
+with `scripts/decks/make-ci-deck.mjs`, which generates placeholder art.

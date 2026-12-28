@@ -1,4 +1,4 @@
-/* WRITTEN by `node ci/check-colours.mjs --write-css` from colours.ts, the one colour
+/* WRITTEN by `node ci/look/check-colours.mjs --write-css` from colours.ts, the one colour
    list: never edit it by hand (AGENTS UI-010). styles.css reads it, so the first paint
    has every colour before any script runs. */
 :root {

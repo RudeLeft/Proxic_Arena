@@ -19,7 +19,7 @@
 // how long a movement took. The deck is protocol/fixtures/pace-fan-deck. CI
 // builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/pace-fan-deck.zip" protocol/fixtures/pace-fan-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/pace-fan-deck.zip" protocol/fixtures/pace-fan-deck
 
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";

@@ -151,7 +151,7 @@ public final class CanPay {
      * item 2) by Forge's own test rather than a rival one. If Forge
      * renames or changes it, this is null and the words say the change
      * without names ("Costs {1} less") -- nothing else depends on it.
-     * Covered by scripts/check-costs.py's "warchief" scenario (the names)
+     * Covered by scripts/lab/check-costs.py's "warchief" scenario (the names)
      * and TargetWordsTest.forgeStillHasTheCostTest (that it is found).
      */
     static final java.lang.reflect.Method COST_APPLIES = costApplies();

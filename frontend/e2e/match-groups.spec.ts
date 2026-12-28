@@ -7,9 +7,9 @@
 //   [PROXIC_GROUP_DECKS=<main checkout>/local/group-decks] \
 //   npx playwright test e2e/match-groups.spec.ts
 //
-// One real game per recipe (scripts/phase12/recipes/groups-N.json), both seats bringing
+// One real game per recipe (scripts/card-groups/recipes/groups-N.json), both seats bringing
 // the batch's deck (protocol/fixtures/groups-N, built by
-//   node scripts/make-ci-deck.mjs "Test Deck/groups-N-deck.zip" protocol/fixtures/groups-N)
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/groups-N-deck.zip" protocol/fixtures/groups-N)
 // and dealt the recipe's hand, top and battlefield (specs 0098, 0195: the stack must run
 // with PROXIC_TEST_DEALS). Live recipes are played by real clicks (groups-driver.ts);
 // replay recipes push their Lab boards into the real game page. Every shot has a sidecar;

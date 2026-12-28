@@ -23,7 +23,7 @@
 // (protocol/fixtures/numbers-deck), dealt (spec 0098: the stack runs with
 // PROXIC_TEST_DEALS); locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/numbers-deck.zip" protocol/fixtures/numbers-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/numbers-deck.zip" protocol/fixtures/numbers-deck
 
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";

@@ -1,6 +1,6 @@
 // Phase 12 Gate 9, Batch 4 (SA, RP, ST, CNT, DUR, GRANT) -- this batch's own recipe steps
 // for the browser half (groups-driver.ts loads STEPS by name). The Lab half has the same
-// names in scripts/phase12/steps_batch4.py; there they also hold the machine check (a field
+// names in scripts/card-groups/steps_batch4.py; there they also hold the machine check (a field
 // the witness mapper does not read). Here a step only brings the page to its moment, by
 // real clicks, so the next "shoot" takes it. Each returns true when its step is over.
 

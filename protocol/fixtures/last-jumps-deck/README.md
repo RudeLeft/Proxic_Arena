@@ -19,6 +19,6 @@ Last Jumps Test Deck.txt   16 Forest, 12 Island, 8 Swamp
 Both seats bring it; spec 0098's test deal gives each the cards for its
 half. Used by `frontend/e2e/match-last-jumps.spec.ts` and
 `match-draw-from-library.spec.ts`. CI builds the
-package with `scripts/make-ci-deck.mjs`:
+package with `scripts/decks/make-ci-deck.mjs`:
 
-    node scripts/make-ci-deck.mjs "Test Deck/last-jumps-deck-2.zip" protocol/fixtures/last-jumps-deck
+    node scripts/decks/make-ci-deck.mjs "Test Deck/last-jumps-deck-2.zip" protocol/fixtures/last-jumps-deck

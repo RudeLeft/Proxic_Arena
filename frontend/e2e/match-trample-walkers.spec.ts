@@ -21,7 +21,7 @@
 // Every wait is on a state. The deck is protocol/fixtures/trample-walkers-deck;
 // CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/trample-walkers-deck.zip" protocol/fixtures/trample-walkers-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/trample-walkers-deck.zip" protocol/fixtures/trample-walkers-deck
 
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";

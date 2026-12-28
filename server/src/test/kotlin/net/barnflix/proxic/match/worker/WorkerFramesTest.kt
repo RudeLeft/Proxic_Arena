@@ -482,7 +482,7 @@ class WorkerFramesTest {
      * §6.33, P6-BD — the PRINTING travels, not just the name: two
      * printings of one card stay two entries, each with its own set
      * and collector number, which the worker builds exactly
-     * (scripts/check-printings.py). A name with no printing sends
+     * (scripts/lab/check-printings.py). A name with no printing sends
      * none rather than an empty one.
      */
     @Test

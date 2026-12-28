@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Spec 0070 -- a cost paid card by card says what is picked so far, and a
  * picked card can be taken back (F-0070-B, F-0070-C). The game itself is
- * proven by scripts/check-pay-picks.py.
+ * proven by scripts/lab/check-pay-picks.py.
  */
 class CostPicksTest {
 

@@ -4,7 +4,7 @@
 // Mindslaver: "You control target player during that player's next
 // turn. (You see all cards that player could see and make all
 // decisions for the player.)" The worker-level check
-// (scripts/check-mindslaver.py) proves the gate refuses the
+// (scripts/lab/check-mindslaver.py) proves the gate refuses the
 // controlled player. This proves the whole chain to the pages:
 //
 //   routed     during the guest's controlled turn, the HOST's page is
@@ -21,7 +21,7 @@
 //
 // The deck is protocol/fixtures/mindslaver-deck. CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/mindslaver-deck.zip" protocol/fixtures/mindslaver-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/mindslaver-deck.zip" protocol/fixtures/mindslaver-deck
 
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";

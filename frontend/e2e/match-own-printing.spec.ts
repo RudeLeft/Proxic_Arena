@@ -9,7 +9,7 @@
 //
 // The deck is protocol/fixtures/own-printing-deck. CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/own-printing-deck.zip" protocol/fixtures/own-printing-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/own-printing-deck.zip" protocol/fixtures/own-printing-deck
 
 import { test, expect } from "@playwright/test";
 import { existsSync } from "node:fs";

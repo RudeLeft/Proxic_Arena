@@ -17,7 +17,7 @@
 // settled, the report present). The deck is protocol/fixtures/trample-deck.
 // CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/trample-deck.zip" protocol/fixtures/trample-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/trample-deck.zip" protocol/fixtures/trample-deck
 
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";

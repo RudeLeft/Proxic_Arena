@@ -53,10 +53,10 @@ on:
     branches: [main]
   pull_request:
   # Spec 0280 (Decision 156): every change runs this whole workflow on a test branch
-  # first (ci/test-first.mjs pushes refs/heads/test/<sha> and starts it here), and
+  # first (ci/run/test-first.mjs pushes refs/heads/test/<sha> and starts it here), and
   # main is fast-forwarded to that same commit only when the run is green. Main's own
   # run of that commit then only promotes the image that passed ("What changed" says
-  # tested=true; ci/tested.py). Spec 0269's Lab-only run grew into this.
+  # tested=true; ci/run/tested.py). Spec 0269's Lab-only run grew into this.
   workflow_dispatch:
 
 # On main a newer push waits for the run in progress instead of killing
@@ -90,7 +90,7 @@ jobs:
     name: What changed
     runs-on: ubuntu-26.04
     timeout-minutes: 5
-    # Spec 0280: reads this commit's test-branch run (ci/tested.py).
+    # Spec 0280: reads this commit's test-branch run (ci/run/tested.py).
     permissions:
       contents: read
       packages: read
@@ -102,16 +102,16 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
-      # Retried: ghcr.io drops connections now and then (ci/ghcr-login.sh).
+      # Retried: ghcr.io drops connections now and then (ci/run/ghcr-login.sh).
       - name: Sign in to ghcr.io
         env:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: sh ci/ghcr-login.sh
+        run: sh ci/run/ghcr-login.sh
       - name: Classify the push
         id: classify
         run: |
-          python3 -I ci/changes.py | tee -a "$GITHUB_OUTPUT"
+          python3 -I ci/run/changes.py | tee -a "$GITHUB_OUTPUT"
           grep -q 'code=true' "$GITHUB_OUTPUT"             && echo '### Full suite' >> "$GITHUB_STEP_SUMMARY"             || echo '### Documentation only: the checks alone' >> "$GITHUB_STEP_SUMMARY"
       # Spec 0280: a push to main whose exact commit passed every part on its test
       # branch is not tested twice; anything uncertain runs everything.
@@ -121,7 +121,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 -I ci/tested.py | tee -a "$GITHUB_OUTPUT"
+          python3 -I ci/run/tested.py | tee -a "$GITHUB_OUTPUT"
           grep -q 'tested=true' "$GITHUB_OUTPUT" \
             && echo '### Tested on its test branch: promoting the image that passed' >> "$GITHUB_STEP_SUMMARY" || true
       - name: Sign out of ghcr.io
@@ -137,12 +137,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: docker/setup-buildx-action@v4.4.1
-      # Retried: ghcr.io drops connections now and then (ci/ghcr-login.sh).
+      # Retried: ghcr.io drops connections now and then (ci/run/ghcr-login.sh).
       - name: Sign in to ghcr.io
         env:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: sh ci/ghcr-login.sh
+        run: sh ci/run/ghcr-login.sh
 
       - name: Build and push candidate
         uses: docker/build-push-action@v7.4.0
@@ -211,164 +211,164 @@ jobs:
       # The Mechanics Lab ledger is generated from the read-only
       # corpus and a hand-maintained status file. Stale means one was
       # edited without regenerating, and the ledger is lying.
-      - run: python3 scripts/mechanics-lab-ledger.py --check
+      - run: python3 scripts/records/mechanics-lab-ledger.py --check
 
       # Phase 12 Gate 9 (Decisions 66, 67): every behaviour group in exactly one
       # evidence batch, no "verified" without a machine PASS and a seen shot, no
       # disposition without the owner's decisionRef, the generated files current.
-      - run: python3 -I -X utf8 scripts/phase12/evidence.py --self-test && python3 -I -X utf8 scripts/phase12/evidence.py --check
+      - run: python3 -I -X utf8 scripts/card-groups/evidence.py --self-test && python3 -I -X utf8 scripts/card-groups/evidence.py --check
       # Gate 9's tools: the recipe runner refuses bad recipes (and every committed
       # one is valid), the witness gate refuses a wrong witness, the picker its rules.
       - run: |
-          python3 -I -X utf8 scripts/check-groups.py --self-test
-          python3 -I -X utf8 scripts/check-group-witness.py --self-test
-          python3 -I -X utf8 scripts/phase12/pick-representatives.py --self-test
+          python3 -I -X utf8 scripts/lab/check-groups.py --self-test
+          python3 -I -X utf8 scripts/traces/check-group-witness.py --self-test
+          python3 -I -X utf8 scripts/card-groups/pick-representatives.py --self-test
       # Spec 0198 (Phase 12 Decisions 66, 68): the compliance matrix has a row
       # for every entry of /dev/catalog, names only test files that exist, and
       # its .md and the page's copy are generated from the JSON, not stale.
-      - run: python3 -I scripts/phase12/matrix.py --self-test && python3 -I scripts/phase12/matrix.py --check
+      - run: python3 -I scripts/card-groups/matrix.py --self-test && python3 -I scripts/card-groups/matrix.py --check
 
       # PHASE_08 P8-C, P8-D: every piece of evidence the record of Forge's
       # questions names exists and runs in CI. (The worker's own build holds
       # the record to the compiled code: ForgeQuestionRecordTest.)
-      - run: python3 -I scripts/check-question-record.py
+      - run: python3 -I scripts/records/check-question-record.py
 
       # Spec 0025 F-0025-A: the Forge release watch's report reads a new
       # question, a stale patch and a printing-dependent card correctly.
-      - run: python3 -I scripts/forge-release-report.py --self-test
+      - run: python3 -I scripts/engine/forge-release-report.py --self-test
 
       # Spec 0268 (Decision 145, AGENTS CARD-002): the weekly Scryfall check's
       # headers, spacing, 429 wait, new-word report and one-issue rule.
-      - run: python3 -I scripts/scryfall-weekly.py --self-test
+      - run: python3 -I scripts/upkeep/scryfall-weekly.py --self-test
 
       # Spec 0098 F-0098-B: the test-only deal switch is set by the local
       # and CI overrides only, never by a production compose file or the image.
       # Spec 0219: and only LabDice sets Forge's MyRandom, only from a deal's dice.
-      - run: python3 -I scripts/check-test-switch.py
-      - run: python3 -I scripts/check-test-switch.py --self-test
+      - run: python3 -I scripts/records/check-test-switch.py
+      - run: python3 -I scripts/records/check-test-switch.py --self-test
       # check-moves' own rule, on saved boards (Chaos Warp's reveal, 2026-11-18).
-      - run: python3 -I scripts/check-moves.py --self-test
+      - run: python3 -I scripts/lab/check-moves.py --self-test
       # check-hidden-tops' table-link rule (spec 0103): a library card's link fails.
-      - run: python3 -I scripts/check-hidden-tops.py --self-test
+      - run: python3 -I scripts/traces/check-hidden-tops.py --self-test
       # check-hidden-mulligans' one exception (Gate 9 groups-4, SA-MAYPLAY): a
       # deal Forge revealed as it was drawn passes; each planted fault fails.
-      - run: python3 -I scripts/check-hidden-mulligans.py --self-test
+      - run: python3 -I scripts/traces/check-hidden-mulligans.py --self-test
       # P11-B4: each rule of the board-shape hidden check, of the Lab's owner and
       # creature-type scenarios, and the as-sent rewrite the hidden checks read
       # (P11-R4), on made-up boards: a clean board passes, each planted fault fails.
-      - run: python3 -I scripts/check-hidden-information.py --self-test
-      - run: python3 -I scripts/check-card-owner.py --self-test
-      - run: python3 -I scripts/check-semantic-choices.py --self-test
-      - run: python3 -I scripts/as-sent-traces.py --self-test
+      - run: python3 -I scripts/traces/check-hidden-information.py --self-test
+      - run: python3 -I scripts/lab/check-card-owner.py --self-test
+      - run: python3 -I scripts/lab/check-semantic-choices.py --self-test
+      - run: python3 -I scripts/traces/as-sent-traces.py --self-test
       # P11-D4: the Lab gate's model held to the server's and the page's (the shared
       # fixtures in protocol/fixtures/delta/), and its planted faults caught.
-      - run: python3 -I scripts/check-deltas.py --self-test
+      - run: python3 -I scripts/traces/check-deltas.py --self-test
       # Spec 0205 (Gate 9's word, window and mark fixes): each of its Lab games'
       # trace checks passes a planted good trace and fails a planted bad one.
-      - run: python3 -I -X utf8 scripts/check-fixes-0205.py --self-test
+      - run: python3 -I -X utf8 scripts/lab/check-fixes-0205.py --self-test
       # Spec 0215: the optional sideboard's Lab check, its planted faults caught.
-      - run: python3 -I scripts/check-sideboard.py --self-test
+      - run: python3 -I scripts/lab/check-sideboard.py --self-test
       # Spec 0218: the sticker Lab check, its planted faults caught.
-      - run: python3 -I scripts/check-stickers.py --self-test
+      - run: python3 -I scripts/lab/check-stickers.py --self-test
       # Phase 12 Decision 8: the 24 cards the register could not place, one strict
       # Lab game (or more) each; every game's checks fail a planted bad result.
-      - run: python3 -I -X utf8 scripts/check-worked-cards.py --self-test
+      - run: python3 -I -X utf8 scripts/lab/check-worked-cards.py --self-test
       # Spec 0237: every Lab scenario script judges in lab.py's one order (a crash,
       # then a wrong answer, then "never reached"), so neither can be played again.
-      - run: python3 -I scripts/check-lab-verdicts.py
+      - run: python3 -I scripts/records/check-lab-verdicts.py
       # AGENTS EVID-006: live docs name code by file and symbol, never by line number.
-      - run: python3 -I scripts/check-doc-refs.py --self-test && python3 -I scripts/check-doc-refs.py
+      - run: python3 -I scripts/records/check-doc-refs.py --self-test && python3 -I scripts/records/check-doc-refs.py
       # AGENTS ENV-005 (owner 2026-12-02): every version the code sets is the one
       # docs/operations/SOFTWARE_INDEX.md states, changed in the same commit.
-      - run: python3 -I scripts/check-software-index.py --self-test && python3 -I scripts/check-software-index.py
+      - run: python3 -I scripts/records/check-software-index.py --self-test && python3 -I scripts/records/check-software-index.py
       # Spec 0146 ("Releases only"): what release.yml moves to :latest, and what it refuses.
-      - run: python3 -I ci/release_latest.py --self-test
+      - run: python3 -I ci/run/release_latest.py --self-test
       # The weekly version watch (owner 2026-12-02) finds a rebuilt image, a newer
       # tag and a newer Playwright, and only those, on made-up registry answers.
-      - run: python3 -I scripts/version-watch.py --self-test
+      - run: python3 -I scripts/upkeep/version-watch.py --self-test
       # AGENTS TEST-013 item 4 (owner 2026-11-28): the report of browser tests that
       # passed only on their retry finds a flaky and a failed test in a made-up report.
-      - run: node ci/flaky-report.mjs --self-test
-      - run: node ci/close-calls.mjs --self-test
-      - run: node ci/speed-median.mjs --self-test
+      - run: node ci/tests/flaky-report.mjs --self-test
+      - run: node ci/tests/close-calls.mjs --self-test
+      - run: node ci/speed/speed-median.mjs --self-test
       # Spec 0152, the local preflight and its parts: the touch map selects what 0150
       # needed (bench-scenes included), documentation selects no browser run, and an
       # unmapped file every game spec; every deck is read from this file; a browser skip
       # CI does not make is caught; the preflight's gate covers this job's steps.
-      - run: node ci/touch.mjs --self-test
-      - run: node ci/ci-decks.mjs --self-test
-      - run: node ci/check-browser-skips.mjs --self-test
-      - run: node ci/preflight.mjs --self-test
+      - run: node ci/tests/touch.mjs --self-test
+      - run: node ci/tests/ci-decks.mjs --self-test
+      - run: node ci/tests/check-browser-skips.mjs --self-test
+      - run: node ci/run/preflight.mjs --self-test
       # Spec 0269: which changes run the Mechanics Lab on CI first, read from the Lab job below.
       # Spec 0280: one path to main -- the test branch's run and its verdict.
-      - run: node ci/test-first.mjs --self-test
-      - run: python3 -I ci/tested.py --self-test
+      - run: node ci/run/test-first.mjs --self-test
+      - run: python3 -I ci/run/tested.py --self-test
       # Spec 0271 (TEST-013 item 5): every browser game and Lab scenario sets its cards or says
       # why any shuffle will do; no Lab scenario replays its own games.
-      - run: node ci/check-luck.mjs --self-test && node ci/check-luck.mjs
+      - run: node ci/tests/check-luck.mjs --self-test && node ci/tests/check-luck.mjs
       # Spec 0280 stage 2 (docs/standards/TESTING.md): the testing rules about the code, each
       # against its list of today's offenders, which may only shrink (compared with main's copy).
       # (main's copy is fetched for the comparison; this PC's checkout has it already.)
       - run: git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main || true
-      - run: node ci/check-testing.mjs --self-test && node ci/check-testing.mjs
+      - run: node ci/tests/check-testing.mjs --self-test && node ci/tests/check-testing.mjs
       # Spec 0209 (AGENTS ARCH-007): every spec from 0169 has its rules-fidelity row, every
       # cited Comprehensive Rules number exists (CR_RULE_NUMBERS.txt), every RD entry is whole.
-      - run: python3 -I -X utf8 scripts/check-rules-fidelity.py --self-test && python3 -I -X utf8 scripts/check-rules-fidelity.py
+      - run: python3 -I -X utf8 scripts/records/check-rules-fidelity.py --self-test && python3 -I -X utf8 scripts/records/check-rules-fidelity.py
       # Spec 0152 Amendment 1: the Lab and the page specs are dealt by measured
       # time, every scenario and every page spec to exactly one machine.
-      - run: python3 -I ci/lab-shard.py --self-test
-      - run: node ci/browser-shard.mjs --check 11 --other 2
+      - run: python3 -I ci/tests/lab-shard.py --self-test
+      - run: node ci/tests/browser-shard.mjs --check 11 --other 2
 
       - run: npm ci
         working-directory: frontend
       # Spec 0280 stage 3: the check that no test's checks go missing (it reads TypeScript).
-      - run: node ci/check-moves.mjs --self-test
+      - run: node ci/tests/check-moves.mjs --self-test
       # Spec 0114 F-0114-E: the player pages' and the server's sentences follow
       # the word rules (no "Forge", no dashes, no "colour", no "(s)"); admin and
       # logs exempt. Needs frontend/node_modules (TypeScript reads the pages).
       # Spec 0113, safety net 1: one case per wording rule. After npm ci: since
       # spec 0114 its cases include the source sweep, which needs TypeScript.
-      - run: python3 -I scripts/check-wording.py --self-test
-      - run: python3 -I scripts/check-wording.py --source
+      - run: python3 -I scripts/traces/check-wording.py --self-test
+      - run: python3 -I scripts/traces/check-wording.py --source
       # Spec 0172 (Phase 12 Standard 3, AGENTS UI-011): the battlefield's words
       # follow the word list ("Choose", "battlefield", no "Seat N", one middle
       # dot); beside check-colours in spirit, here because it reads the pages
       # through TypeScript (after npm ci).
-      - run: node ci/check-words.mjs --self-test && node ci/check-words.mjs
+      - run: node ci/look/check-words.mjs --self-test && node ci/look/check-words.mjs
       # Spec 0290 (AGENTS UI-022): a button, title or label has its main words capitalized.
-      - run: node ci/check-capitals.mjs --self-test && node ci/check-capitals.mjs
-      # Spec 0238: the looks checks read the code through TypeScript too (ci/game-scope.mjs),
+      - run: node ci/look/check-capitals.mjs --self-test && node ci/look/check-capitals.mjs
+      # Spec 0238: the looks checks read the code through TypeScript too (ci/look/game-scope.mjs),
       # so they run after npm ci.
       # Spec 0170 (Phase 12 Standard 1, AGENTS UI-009): every z-index on the game
       # screen is a name from frontend/src/battlefield/look/layers.ts; a bare number fails.
-      - run: node ci/check-layers.mjs --self-test && node ci/check-layers.mjs
+      - run: node ci/look/check-layers.mjs --self-test && node ci/look/check-layers.mjs
       # Spec 0171 (Phase 12 Standard 2, AGENTS UI-010): every colour on the game
       # screen is a name from frontend/src/battlefield/look/colours.ts; a loose colour fails.
-      - run: node ci/check-colours.mjs --self-test && node ci/check-colours.mjs
+      - run: node ci/look/check-colours.mjs --self-test && node ci/look/check-colours.mjs
       # Spec 0223 (Phase 12 Decision 95 S8 B, AGENTS UI-015): every shadow, time and easing
       # curve in the battlefield sheets is a name from look-tokens.css, one name per value.
-      - run: node ci/check-look-tokens.mjs --self-test && node ci/check-look-tokens.mjs
+      - run: node ci/look/check-look-tokens.mjs --self-test && node ci/look/check-look-tokens.mjs
       # Spec 0209 (Phase 12 Decision 80, AGENTS UI-014): the sigils keep one language --
       # rims by group, never gold or theirs, never under 20 px, the tile, no words across a card.
-      - run: node ci/check-sigils.mjs --self-test && node ci/check-sigils.mjs
+      - run: node ci/look/check-sigils.mjs --self-test && node ci/look/check-sigils.mjs
       # Spec 0209 (AGENTS UI-013, Standard 5): no stack card or casting card fades; the
       # fades found when it was written are listed as pending the owner and only shrink.
-      - run: node ci/check-stack-fades.mjs --self-test && node ci/check-stack-fades.mjs
+      - run: node ci/look/check-stack-fades.mjs --self-test && node ci/look/check-stack-fades.mjs
       # Spec 0231 (Phase 12 Decision 99, AGENTS UI-016): every game window is drawn by the
       # one shell (WindowShell); none builds its frame, Peek, Tab hold or buttons by hand.
-      - run: node ci/check-windows.mjs --self-test && node ci/check-windows.mjs
+      - run: node ci/look/check-windows.mjs --self-test && node ci/look/check-windows.mjs
       # Spec 0234 (Phase 12 Decision 101 S2 A, AGENTS UI-017): a game-screen control explains
       # itself with the game's own note (ControlNote.tsx), never the browser's title tooltip.
-      - run: node ci/check-notes.mjs --self-test && node ci/check-notes.mjs
+      - run: node ci/look/check-notes.mjs --self-test && node ci/look/check-notes.mjs
       # Spec 0238 (Phase 12 Decision 103, AGENTS UI-018): every movement on the game screen
       # obeys the player's reduced-motion setting, read by one helper (reducedMotion.ts).
-      - run: node ci/check-motion.mjs --self-test && node ci/check-motion.mjs
+      - run: node ci/look/check-motion.mjs --self-test && node ci/look/check-motion.mjs
       # Spec 0239 (Phase 12 Decision 103, AGENTS UI-019): a style name means one thing; two
       # pieces of the game screen sharing one get each other's look.
-      - run: node ci/check-style-names.mjs --self-test && node ci/check-style-names.mjs
+      - run: node ci/look/check-style-names.mjs --self-test && node ci/look/check-style-names.mjs
       # Spec 0247 (Phase 12 Decision 109, AGENTS TEST-014), 0260 (Decision 125): no screen
       # reader pieces at all.
-      - run: node ci/check-spoken.mjs --self-test && node ci/check-spoken.mjs
+      - run: node ci/look/check-spoken.mjs --self-test && node ci/look/check-spoken.mjs
       - run: npx tsc --noEmit
         working-directory: frontend
       # P11-B5: the browser tests and tools type-check too (they had 11
@@ -437,12 +437,12 @@ jobs:
           restore-keys: |
             gradle-server-${{ runner.os }}-
             gradle-${{ runner.os }}-
-      # Retried: ghcr.io drops connections now and then (ci/ghcr-login.sh).
+      # Retried: ghcr.io drops connections now and then (ci/run/ghcr-login.sh).
       - name: Sign in to ghcr.io
         env:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: sh ci/ghcr-login.sh
+        run: sh ci/run/ghcr-login.sh
 
       # Forge is gitignored, so without this the Forge-dependent
       # tests call assumeTrue and SKIP -- a green gate that never ran
@@ -451,8 +451,8 @@ jobs:
       # image that was just built with them.
       - name: Take the Forge worker and resources from the image
         run: |
-          # A pull that fails on the network is tried again (ci/retry.sh).
-          sh ci/retry.sh docker pull "$IMAGE:$CANDIDATE_TAG"
+          # A pull that fails on the network is tried again (ci/run/retry.sh).
+          sh ci/run/retry.sh docker pull "$IMAGE:$CANDIDATE_TAG"
           id=$(docker create "$IMAGE:$CANDIDATE_TAG")
           mkdir -p forge-worker/target spikes/forge-phase0a/forge-upstream/forge-gui
           docker cp "$id:/app/forge/forge-worker.jar" \
@@ -505,7 +505,7 @@ jobs:
       #
       # Classes that legitimately cannot run here -- they need the
       # real Deck Builder export, gitignored because of its artwork --
-      # are declared in ci/expected-skips.txt with the reason. Any
+      # are declared in ci/tests/expected-skips.txt with the reason. Any
       # other skip fails the build, and is named.
       - name: Fail on undeclared skips
         if: always()
@@ -513,7 +513,7 @@ jobs:
           PARTS: ${{ matrix.parts }}
         run: |
           failed=0
-          for p in $PARTS; do sh ci/check-skips.sh "server/build/test-results/part-$p" || failed=1; done
+          for p in $PARTS; do sh ci/tests/check-skips.sh "server/build/test-results/part-$p" || failed=1; done
           exit $failed
 
       # The two Lab checks that time something, on this machine once its tests
@@ -528,7 +528,7 @@ jobs:
       # build. Here because this machine already pulled the image, once.
       - name: The image carries Alpine's newest fixes
         if: matrix.timings
-        run: sh ci/check-os-fixes.sh "$IMAGE:$CANDIDATE_TAG"
+        run: sh ci/run/check-os-fixes.sh "$IMAGE:$CANDIDATE_TAG"
       - name: Mechanics Lab timings
         if: matrix.timings
         env:
@@ -542,9 +542,9 @@ jobs:
           # forge_patches/0002 and ~41 s with it; forge-2.0.16, with the patch
           # dropped (owner 2026-11-29, spec 0129), 38.9 s -- Forge's own lookup
           # is hashed now. The CI budget is generous and unchanged.
-          timeout 900 python3 -I scripts/check-token-speed.py "$jar" "$res" 100
+          timeout 900 python3 -I scripts/engine/check-token-speed.py "$jar" "$res" 100
           # §6.29: a player's pregame thinking time is not Forge's start budget.
-          python3 -I scripts/check-start-budget.py "$jar" "$res"
+          python3 -I scripts/engine/check-start-budget.py "$jar" "$res"
       - name: Sign out of ghcr.io
         if: always()
         run: docker logout ghcr.io
@@ -578,12 +578,12 @@ jobs:
           distribution: temurin
           problem-matcher: true  # setup-java turned it off by default in 6.3.0; on, as before
           java-version: "25"
-      # Retried: ghcr.io drops connections now and then (ci/ghcr-login.sh).
+      # Retried: ghcr.io drops connections now and then (ci/run/ghcr-login.sh).
       - name: Sign in to ghcr.io
         env:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: sh ci/ghcr-login.sh
+        run: sh ci/run/ghcr-login.sh
 
       # Forge is gitignored, so without this the Forge-dependent
       # tests call assumeTrue and SKIP -- a green gate that never ran
@@ -592,7 +592,7 @@ jobs:
       # image that was just built with them.
       - name: Take the Forge worker and resources from the image
         run: |
-          sh ci/retry.sh docker pull "$IMAGE:$CANDIDATE_TAG"
+          sh ci/run/retry.sh docker pull "$IMAGE:$CANDIDATE_TAG"
           id=$(docker create "$IMAGE:$CANDIDATE_TAG")
           mkdir -p forge-worker/target spikes/forge-phase0a/forge-upstream/forge-gui
           docker cp "$id:/app/forge/forge-worker.jar" \
@@ -635,7 +635,7 @@ jobs:
           traces="$RUNNER_TEMP/lab-traces"
           mkdir -p "$traces"
           export traces
-          # Dealt by measured time (ci/lab-shard.py, ci/lab-durations.json;
+          # Dealt by measured time (ci/tests/lab-shard.py, ci/tests/lab-durations.json;
           # spec 0152 Amendment 1, 2026-12-05): longest first, each to the
           # machine with the least so far, and each machine plays its own
           # longest first, so none starts last. Dealt round-robin until then,
@@ -659,10 +659,10 @@ jobs:
               take-backs trigger-costs land-mana spectator moves thrown-away mana-balls               play-log pay-picks seen-hands seen-worlds game-choices life-changes pt-changes copies survivors wipes polish spent marks players piles anywhere game-flow top-goes-home spell-choices survive-rows didnt-happen turn-ends known-top always-choose stack-rests no-target quiet-reports soulbond card-owner semantic-choices moments trample-walkers player-sigils states battlefield-deal fixes-0205 cost-forms \
               groups-1 groups-2 groups-3 groups-4 groups-5 worked-cards deep-dive-3 found-nothing sideboard stickers \
               one-move-1 one-move-2 one-move-3 one-move-4 votes-and-kill \
-            | python3 -I ci/lab-shard.py "$shard" 4 \
+            | python3 -I ci/tests/lab-shard.py "$shard" 4 \
             | xargs -n 1 -P 3 sh -c \
               'limit=300; case $0 in you-choose|cost-kinds|who-did-it|card-actions|shapes|always-choose|stops|stack-rests|combat-choices|worked-cards|deep-dive-3|seen-worlds|one-move-*) limit=900;; groups-*) limit=1800;; esac;
-               run() { timeout $limit python3 -I -u "scripts/check-$0.py" "$jar" "$res" "$traces/$0.jsonl" > "$traces/$0.log" 2>&1; };
+               run() { timeout $limit python3 -I -u "scripts/lab/check-$0.py" "$jar" "$res" "$traces/$0.jsonl" > "$traces/$0.log" 2>&1; };
                run; s=$?;
                if [ $s = 2 ]; then
                  echo "== $0 never reached its moment: one more game, fresh shuffle";
@@ -674,21 +674,21 @@ jobs:
                echo "== $0 (exit $s)"; cat "$traces/$0.log"; exit $s'
           # P6-L, over every game above: no question reaches a seat before
           # the state it refers to.
-          python3 -I scripts/check-snapshot-first.py "$traces"/*.jsonl
+          python3 -I scripts/traces/check-snapshot-first.py "$traces"/*.jsonl
           # P6-G, over the same games: no seat is sent a card from another
           # seat's hand that Forge did not show it.
-          python3 -I scripts/check-hidden-hands.py "$traces"/*.jsonl
+          python3 -I scripts/traces/check-hidden-hands.py "$traces"/*.jsonl
           # Spec 0064, over the same games: every card a seat's play log names
           # is one that seat's own snapshots named, and no line comes ahead
           # of the board it belongs to.
-          python3 -I scripts/check-hidden-log.py "$traces"/*.jsonl
+          python3 -I scripts/traces/check-hidden-log.py "$traces"/*.jsonl
           # PHASE_07 P7-C, over the same games: every permanent Forge put on a
           # battlefield has a row, the one its current type line says.
-          python3 -I scripts/check-kinds.py "$traces"/*.jsonl
+          python3 -I scripts/traces/check-kinds.py "$traces"/*.jsonl
           # Spec 0113, safety net 1, over the same games: the player's words follow the
           # owner's rules (docs/architecture/PLAYER_WORDS.md): no dash outside the type line and
           # quoted card text, no " (N)" card number, "(s)", double space, "colour" or "Forge".
-          python3 -I scripts/check-wording.py --res "$res" "$traces"/*.jsonl
+          python3 -I scripts/traces/check-wording.py --res "$res" "$traces"/*.jsonl
           # Spec 0088, over the same games: a library's top card reaches only a
           # seat the game lets see it (its id nowhere else), and every gathered
           # report's cards carry the report's own ids, hidden ones nameless.
@@ -698,14 +698,14 @@ jobs:
           # top, the same on every seat's board.
           # (Spec 0237: "nothing to check", exit 2, is a failure here too: 38 of the
           # 96 scenarios hold something, so a machine with none has gone blind.)
-          python3 -I scripts/check-hidden-tops.py "$traces"/*.jsonl
+          python3 -I scripts/traces/check-hidden-tops.py "$traces"/*.jsonl
           # Spec 0089, over the same games: before the first turn the other
           # player's deal, mulligan and put-back are told as backs only.
-          python3 -I scripts/check-hidden-mulligans.py "$traces"/*.jsonl
+          python3 -I scripts/traces/check-hidden-mulligans.py "$traces"/*.jsonl
           # P11-B4, over the same games: every board's own shape -- the hand the
           # viewer's own, no library or hand lists, a card the viewer may not see
           # nameless, typed ids, no revision backwards; the public view too.
-          python3 -I scripts/check-hidden-information.py "$traces"/*.jsonl
+          python3 -I scripts/traces/check-hidden-information.py "$traces"/*.jsonl
           # P11-R4 (P11-B4, P11-D4): the same games as a page receives them. The
           # traces are the worker's whole boards; the server sends each connection
           # only what changed since its own last board (MATCH_DELTA, spec 0117),
@@ -716,7 +716,7 @@ jobs:
           # Then every hidden check reads the rebuilt boards and must say exactly
           # what it said over the worker's.
           rebuilt="$RUNNER_TEMP/lab-rebuilt"
-          if ! python3 -I scripts/check-deltas.py "$traces" "$rebuilt" > "$RUNNER_TEMP/deltas.log"; then
+          if ! python3 -I scripts/traces/check-deltas.py "$traces" "$rebuilt" > "$RUNNER_TEMP/deltas.log"; then
             grep -v "^[a-z0-9-]*: [0-9]* boards" "$RUNNER_TEMP/deltas.log" | tail -20; exit 1
           fi
           tail -2 "$RUNNER_TEMP/deltas.log"
@@ -730,20 +730,20 @@ jobs:
             fi
             echo "== $1: the same over the boards as rebuilt ($(echo "$a" | tail -1))"
           }
-          same scripts/check-snapshot-first.py
-          same scripts/check-hidden-hands.py
-          same scripts/check-hidden-log.py
-          same scripts/check-hidden-tops.py
-          same scripts/check-hidden-mulligans.py
-          same scripts/check-hidden-information.py
-          same scripts/check-kinds.py
-          same scripts/check-wording.py --res "$res"
+          same scripts/traces/check-snapshot-first.py
+          same scripts/traces/check-hidden-hands.py
+          same scripts/traces/check-hidden-log.py
+          same scripts/traces/check-hidden-tops.py
+          same scripts/traces/check-hidden-mulligans.py
+          same scripts/traces/check-hidden-information.py
+          same scripts/traces/check-kinds.py
+          same scripts/traces/check-wording.py --res "$res"
           # PHASE_08: every question these games asked, for the job below,
           # which reads all three parts of the Lab together.
-          python3 -I scripts/check-questions-asked.py --summarise "$traces"/*.jsonl             > "$RUNNER_TEMP/questions-asked-$shard.txt"
+          python3 -I scripts/traces/check-questions-asked.py --summarise "$traces"/*.jsonl             > "$RUNNER_TEMP/questions-asked-$shard.txt"
           # Phase 12 Gate 9: what each behaviour group showed in these games, for
           # the witness job below (every credited group still witnessed).
-          python3 -I -X utf8 scripts/check-group-witness.py --summarise "$traces"/*.jsonl \
+          python3 -I -X utf8 scripts/traces/check-group-witness.py --summarise "$traces"/*.jsonl \
             > "$RUNNER_TEMP/group-witness-$shard.txt"
 
       - uses: actions/upload-artifact@v7.0.2
@@ -784,7 +784,7 @@ jobs:
           pattern: questions-asked-*
           merge-multiple: true
           path: asked
-      - run: python3 -I scripts/check-questions-asked.py asked/*.txt
+      - run: python3 -I scripts/traces/check-questions-asked.py asked/*.txt
 
   # Phase 12 Gate 9 (Decisions 66, 67): a behaviour group the evidence records
   # credit to a Lab scenario must still be witnessed by that scenario's games in
@@ -803,7 +803,7 @@ jobs:
           pattern: group-witness-*
           merge-multiple: true
           path: witness
-      - run: python3 -I -X utf8 scripts/check-group-witness.py witness/*.txt
+      - run: python3 -I -X utf8 scripts/traces/check-group-witness.py witness/*.txt
 
   browser-tests:
     name: ${{ matrix.server && format('Browser tests ({0}) and server tests (2/2)', matrix.part) || format('Browser tests ({0})', matrix.part) }}
@@ -811,14 +811,14 @@ jobs:
     needs: [changes, build]
     if: needs.changes.outputs.code == 'true' && needs.changes.outputs.tested != 'true'  # spec 0280
     # 2026-11-29: each game machine is dealt ~14 min of games
-    # (`node ci/browser-shard.mjs --check 8` then; `--check 11 --other 2`
+    # (`node ci/tests/browser-shard.mjs --check 8` then; `--check 11 --other 2`
     # since spec 0152) plus ~2 min of setup, so a
     # normal run is ~16 min (~11 and ~13 over eleven machines, spec 0152)
     # and 25 leaves room for a test's one CI retry
     # (AGENTS TEST-013 item 4) while a hung machine still ends sooner than
     # the old 45. Over six machines the deal had grown to ~18 min each and
     # machine 4 hit the limit (run 46214730647); when the deal nears 18 min
-    # again, add machines or refresh ci/browser-durations.json, do not
+    # again, add machines or refresh ci/tests/browser-durations.json, do not
     # raise this. Refreshed 2026-12-17 (spec 0228, run 50143550111): the
     # deal had drifted to 10-14 min of games a machine; ~12 min each now.
     # "other 2/2" also runs server tests parts 2 and 3 (spec 0260 item 2):
@@ -827,7 +827,7 @@ jobs:
     # Thirteen machines, each with its own server and database, so the
     # test accounts on one cannot trip over another's. "other" is every
     # spec that is not a game spec, dealt over two by measured time; the
-    # game specs (match*.spec.ts) over eleven (ci/browser-shard.mjs). Eight
+    # game specs (match*.spec.ts) over eleven (ci/tests/browser-shard.mjs). Eight
     # game machines until spec 0152 (2026-12-05), twelve for one run, then
     # 0152 Amendment 1 (the same day): eleven, and "other" (14-15 min on one
     # machine, the slowest job once the Lab was dealt by time) on two.
@@ -852,25 +852,25 @@ jobs:
           node-version: "24.24.0"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      # Retried: ghcr.io drops connections now and then (ci/ghcr-login.sh).
+      # Retried: ghcr.io drops connections now and then (ci/run/ghcr-login.sh).
       - name: Sign in to ghcr.io
         env:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: sh ci/ghcr-login.sh
+        run: sh ci/run/ghcr-login.sh
 
       # Spec 0280 (Decision 156, TESTING.md T9): every test stack, GitHub's and this
       # PC's, starts one way -- the same compose file, settings, health wait and test
-      # accounts (ci/test-stack.sh). The candidate is pulled first (retried: ghcr.io
+      # accounts (ci/run/test-stack.sh). The candidate is pulled first (retried: ghcr.io
       # drops connections now and then); the stack never pulls or builds it.
       - name: Start the candidate stack, with the test accounts
         env:
           PROXIC_CI_IMAGE: ${{ env.IMAGE }}:${{ env.CANDIDATE_TAG }}
         run: |
-          sh ci/retry.sh docker pull "$PROXIC_CI_IMAGE"
-          bash ci/test-stack.sh ci
+          sh ci/run/retry.sh docker pull "$PROXIC_CI_IMAGE"
+          bash ci/run/test-stack.sh ci
 
-      # Every test deck the browser suites play, from one list: ci/decks.json
+      # Every test deck the browser suites play, from one list: ci/tests/decks.json
       # says each one's fixture and why it exists (spec 0228; 56 steps until
       # then). The real Deck Builder export is gitignored because it carries
       # Wizards of the Coast artwork, so CI builds legal stand-ins; without
@@ -878,7 +878,7 @@ jobs:
       # tested no deck at all. Built several at once; any that fails fails here.
       - name: Build the test deck packages
         run: |
-          node ci/ci-decks.mjs
+          node ci/tests/ci-decks.mjs
 
       - run: npm ci
         working-directory: frontend
@@ -895,7 +895,7 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
-      # The browser's system packages, kept between runs (ci/browser-deps.sh:
+      # The browser's system packages, kept between runs (ci/tests/browser-deps.sh:
       # the runner's Ubuntu mirror was slow enough three times to time jobs out).
       - name: The browser's system packages
         id: apt
@@ -908,7 +908,7 @@ jobs:
       - if: steps.browsers.outputs.cache-hit != 'true'
         run: npx playwright install chromium
         working-directory: frontend
-      - run: sh ../ci/browser-deps.sh chromium "$HOME/apt-debs"
+      - run: sh ../ci/tests/browser-deps.sh chromium "$HOME/apt-debs"
         working-directory: frontend
       # Saved at once, not when the job ends: a job that later runs out of
       # time (the very case this is for) still keeps what it downloaded.
@@ -923,7 +923,7 @@ jobs:
       # Every game spec dealt to exactly one machine, or this fails.
       - name: The deal covers every game spec
         if: matrix.part == 'other 1/2'
-        run: node ci/browser-shard.mjs --check 11 --other 2
+        run: node ci/tests/browser-shard.mjs --check 11 --other 2
 
       - name: Run the browser suite
         working-directory: frontend
@@ -942,12 +942,12 @@ jobs:
           case "$PART" in
             other*)
               k=${PART#other }; k=${k%/2}
-              mapfile -t files < <(node ../ci/browser-shard.mjs --other "$k" 2)
+              mapfile -t files < <(node ../ci/tests/browser-shard.mjs --other "$k" 2)
               printf 'page specs here:\n'; printf '  %s\n' "${files[@]}"
               npx playwright test --project=other "${files[@]}" ;;
             *)
               k=${PART#match }; k=${k%/11}
-              mapfile -t files < <(node ../ci/browser-shard.mjs "$k" 11)
+              mapfile -t files < <(node ../ci/tests/browser-shard.mjs "$k" 11)
               printf 'game specs here:\n'; printf '  %s\n' "${files[@]}"
               npx playwright test --project=match "${files[@]}" ;;
           esac
@@ -962,19 +962,19 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           PROXIC_REPORT_LABEL: ${{ matrix.part }}
-        run: node ci/flaky-report.mjs frontend/playwright-report/results.json
+        run: node ci/tests/flaky-report.mjs frontend/playwright-report/results.json
 
       # Spec 0152: a skipped test proves nothing. Every skip here must be one
-      # ci/expected-browser-skips.txt lists with its reason (the local preflight
+      # ci/tests/expected-browser-skips.txt lists with its reason (the local preflight
       # holds a developer's PC to the same list).
       - name: Fail on undeclared browser skips
         if: ${{ !cancelled() }}
-        run: node ci/check-browser-skips.mjs frontend/playwright-report/results.json
+        run: node ci/tests/check-browser-skips.mjs frontend/playwright-report/results.json
       # Spec 0280: passed, but used half or more of the time allowed -- the next flake.
       # Report only; the rows are kept 30 days.
       - name: Close calls
         if: ${{ !cancelled() }}
-        run: node ci/close-calls.mjs frontend/playwright-report/results.json --out "$RUNNER_TEMP/close-calls.json"
+        run: node ci/tests/close-calls.mjs frontend/playwright-report/results.json --out "$RUNNER_TEMP/close-calls.json"
       - uses: actions/upload-artifact@v7.0.2
         if: ${{ !cancelled() }}
         with:
@@ -1043,7 +1043,7 @@ jobs:
           PARTS: ${{ matrix.server }}
         run: |
           failed=0
-          for p in $PARTS; do sh ci/check-skips.sh "server/build/test-results/part-$p" || failed=1; done
+          for p in $PARTS; do sh ci/tests/check-skips.sh "server/build/test-results/part-$p" || failed=1; done
           exit $failed
 
       - name: Server log, if anything failed
@@ -1113,26 +1113,26 @@ jobs:
           node-version: "24.24.0"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      # Retried: ghcr.io drops connections now and then (ci/ghcr-login.sh).
+      # Retried: ghcr.io drops connections now and then (ci/run/ghcr-login.sh).
       - name: Sign in to ghcr.io
         env:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: sh ci/ghcr-login.sh
+        run: sh ci/run/ghcr-login.sh
       # Spec 0280 (Decision 156, TESTING.md T9): every test stack, GitHub's and this
       # PC's, starts one way -- the same compose file, settings, health wait and test
-      # accounts (ci/test-stack.sh). The candidate is pulled first (retried: ghcr.io
+      # accounts (ci/run/test-stack.sh). The candidate is pulled first (retried: ghcr.io
       # drops connections now and then); the stack never pulls or builds it.
       - name: Start the candidate stack, with the test accounts
         env:
           PROXIC_CI_IMAGE: ${{ env.IMAGE }}:${{ env.CANDIDATE_TAG }}
         run: |
-          sh ci/retry.sh docker pull "$PROXIC_CI_IMAGE"
-          bash ci/test-stack.sh ci
-      # Three decks of ci/decks.json (spec 0228): the speed game's, the WebP pictures' and the whole game's.
+          sh ci/run/retry.sh docker pull "$PROXIC_CI_IMAGE"
+          bash ci/run/test-stack.sh ci
+      # Three decks of ci/tests/decks.json (spec 0228): the speed game's, the WebP pictures' and the whole game's.
       - name: Build the three deck packages
         run: |
-          node ci/ci-decks.mjs --only green-deck.zip,webp-deck.zip,menace-prevention-deck.zip
+          node ci/tests/ci-decks.mjs --only green-deck.zip,webp-deck.zip,menace-prevention-deck.zip
       - run: npm ci
         working-directory: frontend
       - name: Which Playwright
@@ -1157,7 +1157,7 @@ jobs:
       - if: steps.browsers.outputs.cache-hit != 'true'
         run: npx playwright install ${{ matrix.engine }}
         working-directory: frontend
-      - run: sh ../ci/browser-deps.sh ${{ matrix.engine }} "$HOME/apt-debs"
+      - run: sh ../ci/tests/browser-deps.sh ${{ matrix.engine }} "$HOME/apt-debs"
         working-directory: frontend
       - name: Keep the browser's system packages
         if: steps.apt.outputs.cache-hit != 'true'
@@ -1210,12 +1210,12 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           PROXIC_REPORT_LABEL: ${{ matrix.engine }}
-        run: node ci/flaky-report.mjs frontend/playwright-report/hidden-tab.json frontend/playwright-report/webp-pictures.json frontend/playwright-report/whole-game.json frontend/playwright-report/pages-0259.json
+        run: node ci/tests/flaky-report.mjs frontend/playwright-report/hidden-tab.json frontend/playwright-report/webp-pictures.json frontend/playwright-report/whole-game.json frontend/playwright-report/pages-0259.json
       # Spec 0280: passed, but used half or more of the time allowed -- the next flake.
       # Report only; the rows are kept 30 days.
       - name: Close calls
         if: ${{ !cancelled() }}
-        run: node ci/close-calls.mjs frontend/playwright-report/hidden-tab.json frontend/playwright-report/webp-pictures.json frontend/playwright-report/whole-game.json frontend/playwright-report/pages-0259.json --out "$RUNNER_TEMP/close-calls.json"
+        run: node ci/tests/close-calls.mjs frontend/playwright-report/hidden-tab.json frontend/playwright-report/webp-pictures.json frontend/playwright-report/whole-game.json frontend/playwright-report/pages-0259.json --out "$RUNNER_TEMP/close-calls.json"
       - uses: actions/upload-artifact@v7.0.2
         if: ${{ !cancelled() }}
         with:
@@ -1255,7 +1255,7 @@ jobs:
 
   # Spec 0146 ("Releases only"): a green push moves :main and :<sha>, never
   # :latest. Unraid pulls :latest, which only release.yml moves, from the
-  # :<sha> this job made for the release's commit. scripts/release.py
+  # :<sha> this job made for the release's commit. scripts/upkeep/release.py
   # looks for this job's name (and the old one) to know a commit passed.
   publish:
     name: Promote to main
@@ -1265,7 +1265,7 @@ jobs:
     # changes nothing anyone can deploy. A documentation-only push tests
     # no image, so it promotes none. Every need must have succeeded --
     # unless this exact commit passed every part on its test branch
-    # (spec 0280, ci/tested.py), when they are skipped and the image that
+    # (spec 0280, ci/run/tested.py), when they are skipped and the image that
     # passed there (ci-<sha>) is promoted. A failed or cancelled need
     # never reaches here.
     if: >-
@@ -1282,12 +1282,12 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           sparse-checkout: ci
-      # Retried: ghcr.io drops connections now and then (ci/ghcr-login.sh).
+      # Retried: ghcr.io drops connections now and then (ci/run/ghcr-login.sh).
       - name: Sign in to ghcr.io
         env:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: sh ci/ghcr-login.sh
+        run: sh ci/run/ghcr-login.sh
 
       # Retag, not rebuild. The bytes that ship are the exact bytes
       # that passed, which is the whole point of a candidate tag.
@@ -1308,7 +1308,7 @@ jobs:
             echo "$IMAGE:${{ github.sha }}"
             echo '```'
             echo ''
-            echo 'Not on Unraid yet: it pulls :latest, which moves only with a release (scripts/release.py, then release.yml).'
+            echo 'Not on Unraid yet: it pulls :latest, which moves only with a release (scripts/upkeep/release.py, then release.yml).'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Sign out of ghcr.io
         if: always()

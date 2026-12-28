@@ -16,7 +16,7 @@
 // close-up, and the placement (pointing.ts). The question windows, the
 // reports column, the close-ups, the zone viewer, the opening hand, the away,
 // pause and game-over windows and the status list are all drawn by it; a
-// window that draws its own frame fails `ci/check-windows.mjs` (AGENTS
+// window that draws its own frame fails `ci/look/check-windows.mjs` (AGENTS
 // UI-016).
 
 import {
@@ -284,7 +284,7 @@ function notchStyle(placed: Placed): Record<string, string> {
 /**
  * Spec 0231 (Phase 12 Decision 99) -- every game window's frame, by name: the
  * classes its outside is drawn with, written here and nowhere else (the gate,
- * `ci/check-windows.mjs`, reads this list and fails any of them written by
+ * `ci/look/check-windows.mjs`, reads this list and fails any of them written by
  * hand). The look itself is game.css's, unchanged.
  */
 export const FRAMES = {

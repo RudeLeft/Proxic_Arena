@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * (Other proofs -- no card pays shards, a deck holding Backup Plan is
  * refused before the game, so it never asks for a starting hand -- are
- * scripts/check-unreachable.py.)
+ * scripts/lab/check-unreachable.py.)
  */
 class UnreachableQuestionsTest {
 

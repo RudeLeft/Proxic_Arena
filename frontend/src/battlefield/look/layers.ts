@@ -3,7 +3,7 @@
 // is a name from here: the style sheets read them as CSS custom properties
 // (`--layer-...`, written by `layerStyleText()` into one <style> block at
 // start-up), the code reads `LAYER` and `LEVEL`. A bare number anywhere
-// under frontend/src/battlefield fails the build (ci/check-layers.mjs,
+// under frontend/src/battlefield fails the build (ci/look/check-layers.mjs,
 // AGENTS UI-009). The tree is unchanged (direction A): the game screen stays
 // one flat stacking context, no new box on any card.
 //

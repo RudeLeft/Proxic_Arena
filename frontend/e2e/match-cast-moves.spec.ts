@@ -10,7 +10,7 @@
 //
 // Both players use the stack hand-off deck; locally:
 //
-//   node ci/ci-decks.mjs --only stack-hand-off-deck.zip
+//   node ci/tests/ci-decks.mjs --only stack-hand-off-deck.zip
 
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";

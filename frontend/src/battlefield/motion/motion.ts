@@ -807,7 +807,7 @@ export function riffleFrames(i: number, k: number, down = false): Keyframe[] {
   ];
 }
 
-/** Spec 0256 (item 8) -- the countdowns' keyframes (ci/check-motion.mjs lists them too): time left, not movement. */
+/** Spec 0256 (item 8) -- the countdowns' keyframes (ci/look/check-motion.mjs lists them too): time left, not movement. */
 const CLOCKS = new Set(["bf-stack-rest-drain", "gs-coin-drain", "gs-reveal-drain"]);
 
 /**

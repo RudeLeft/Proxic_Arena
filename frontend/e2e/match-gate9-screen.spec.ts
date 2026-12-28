@@ -14,7 +14,7 @@
 //
 // The deck is protocol/fixtures/gate9-screen-deck; CI builds it; locally:
 //
-//   node ci/ci-decks.mjs --only gate9-screen-deck.zip
+//   node ci/tests/ci-decks.mjs --only gate9-screen-deck.zip
 
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";

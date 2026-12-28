@@ -22,4 +22,4 @@ guest's plate, and the host plays a land for the guest, which lands on
 the guest's side on both pages.
 
 Used by `frontend/e2e/match-mindslaver.spec.ts`; the worker-level
-check (`scripts/check-mindslaver.py`) uses its own non-legal deck.
+check (`scripts/lab/check-mindslaver.py`) uses its own non-legal deck.

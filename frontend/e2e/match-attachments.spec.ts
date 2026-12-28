@@ -1,6 +1,6 @@
 // Attachments on the board — PHASE_06 P6-AK.
 //
-// The worker-level check (scripts/check-attachments.py) proves the
+// The worker-level check (scripts/lab/check-attachments.py) proves the
 // protocol: equipment moves, Auras sit across the table, a stolen
 // creature keeps its Aura, a reconfigured creature becomes Equipment.
 // This proves what a PLAYER sees: each attachment drawn with the
@@ -10,7 +10,7 @@
 //
 // The deck is protocol/fixtures/attachment-deck. CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/attachment-deck.zip" protocol/fixtures/attachment-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/attachment-deck.zip" protocol/fixtures/attachment-deck
 
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";

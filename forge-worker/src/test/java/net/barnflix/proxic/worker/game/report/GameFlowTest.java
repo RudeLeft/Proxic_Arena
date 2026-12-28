@@ -16,7 +16,7 @@ import java.util.List;
  * instead of its creature (F-0089-D): who is told, in their words, and the
  * survivor the page draws the shield for (the umbra has no report window
  * since 2026-11-18, owner). The games themselves are
- * scripts/check-game-flow.py (Aurelia, Relentless Assault; Hyena Umbra and
+ * scripts/lab/check-game-flow.py (Aurelia, Relentless Assault; Hyena Umbra and
  * Wrath of God), from both seats.
  */
 class GameFlowTest {
@@ -45,7 +45,7 @@ class GameFlowTest {
         // Owner 2026-11-18 (spec 0101's rule for every survive look): the umbra's
         // shield on the table shows it; no report window for either player. The
         // game itself (no "instead of" report to either seat) is
-        // scripts/check-game-flow.py's umbra scenario.
+        // scripts/lab/check-game-flow.py's umbra scenario.
         for (ActionReports.Kind kind : ActionReports.Kind.values()) {
             assertFalse(kind.name().contains("UMBRA"), "a report kind for the umbra: " + kind);
         }

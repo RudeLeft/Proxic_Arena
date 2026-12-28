@@ -13,6 +13,6 @@ Cast At Stack Test Deck.txt   24 Swamp, 12 Plains, 12 Island
 
 Both seats bring it; spec 0098's test deal gives each seat its cards,
 whoever goes first. Used by `frontend/e2e/match-cast-at-stack.spec.ts`. CI
-builds the package with `scripts/make-ci-deck.mjs`:
+builds the package with `scripts/decks/make-ci-deck.mjs`:
 
-    node scripts/make-ci-deck.mjs "Test Deck/cast-at-stack-deck.zip" protocol/fixtures/cast-at-stack-deck
+    node scripts/decks/make-ci-deck.mjs "Test Deck/cast-at-stack-deck.zip" protocol/fixtures/cast-at-stack-deck

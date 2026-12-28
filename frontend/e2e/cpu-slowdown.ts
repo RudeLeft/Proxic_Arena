@@ -1,7 +1,7 @@
 // CI speed on this machine (P11-B7): every page of every browser the run
 // launches gets its CPU slowed by PROXIC_E2E_CPU (Chrome's own
 // Emulation.setCPUThrottlingRate, as match-speed's 4x row uses). Off unless
-// that variable is above 1; ci/ci-speed.mjs sets it.
+// that variable is above 1; ci/speed/ci-speed.mjs sets it.
 //
 // Why here: the specs make their own contexts (browser.newContext()), so no
 // fixture sees their pages. playwright.config.ts imports this file, and the

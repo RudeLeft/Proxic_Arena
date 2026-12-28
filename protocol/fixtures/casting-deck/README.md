@@ -21,4 +21,4 @@ mouse); Archon's Glory
 asks its Bargain question while it is still in the hand.
 
 Used by `frontend/e2e/match-casting-dock.spec.ts`. CI builds the package
-with `scripts/make-ci-deck.mjs`, which generates placeholder art.
+with `scripts/decks/make-ci-deck.mjs`, which generates placeholder art.

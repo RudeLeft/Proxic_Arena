@@ -37,7 +37,7 @@ import kotlin.test.assertTrue
  * decides whether to install it), which writes a WebP header of the size it
  * was given and keeps the pixels it was handed. The tests that need the real
  * `cwebp` run in CI (the server-tests job installs Ubuntu's `webp`) and skip
- * here; CI fails a skip it does not expect (ci/check-skips.sh).
+ * here; CI fails a skip it does not expect (ci/tests/check-skips.sh).
  */
 class WebpPicturesTest {
     private val dir = Files.createTempDirectory("webp").toFile()

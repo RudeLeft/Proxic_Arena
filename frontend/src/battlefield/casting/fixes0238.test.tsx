@@ -7,7 +7,7 @@
 // F-0238-C  an opening window takes the keyboard and a closing one gives it back; typing is
 //           never interrupted; a window the pointer closed leaves the keyboard on nothing.
 // F-0238-E  the waiting words while the other player answers "play first or draw first?".
-// (The sheets and every other movement: ci/check-motion.mjs and e2e/reduced-motion.spec.ts.)
+// (The sheets and every other movement: ci/look/check-motion.mjs and e2e/reduced-motion.spec.ts.)
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { useRef } from "react";

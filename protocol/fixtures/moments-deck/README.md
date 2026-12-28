@@ -16,6 +16,6 @@ Moments Test Deck.txt   12 Forest, 12 Swamp, 12 Plains
 
 Both seats bring it; spec 0098's test deal gives the host what each moment
 needs and the guest lands and Grizzly Bears. CI builds the package with
-`scripts/make-ci-deck.mjs`:
+`scripts/decks/make-ci-deck.mjs`:
 
-    node scripts/make-ci-deck.mjs "Test Deck/moments-deck.zip" protocol/fixtures/moments-deck
+    node scripts/decks/make-ci-deck.mjs "Test Deck/moments-deck.zip" protocol/fixtures/moments-deck

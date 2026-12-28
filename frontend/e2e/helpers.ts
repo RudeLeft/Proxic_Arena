@@ -1,6 +1,6 @@
 // Shared end-to-end helpers — PHASE_03.
 //
-// The accounts must exist before these run (ci/local-stack.sh makes them):
+// The accounts must exist before these run (ci/run/local-stack.sh makes them):
 //
 //   echo "<password>" | docker compose exec -T arena-server \
 //     /app/bin/arena-admin create rudeleft@proxic.test --name RudeLeft --admin --password-stdin
@@ -27,9 +27,9 @@ export const secondUser = process.env.PROXIC_E2E_USER_2 ?? "Pat";
 
 /**
  * Spec 0154 — the email a test account signs in with: its display name in
- * lower case at proxic.test, as ci/local-stack.sh and CI make them (and
+ * lower case at proxic.test, as ci/run/local-stack.sh and CI make them (and
  * match-accounts.json lists them). An email is returned as it is. The live
- * check (scripts/run-production-check.ps1) names its players' real emails in
+ * check (scripts/upkeep/run-production-check.ps1) names its players' real emails in
  * PROXIC_E2E_EMAIL and PROXIC_E2E_EMAIL_2, for [testUser] and [secondUser].
  */
 export function emailOf(name: string): string {

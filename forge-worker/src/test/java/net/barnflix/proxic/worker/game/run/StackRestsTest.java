@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Spec 0105 -- the stack always shows: which pass rests, and for how long.
  * The rule as plain state; driven against Forge by the Mechanics Lab
- * (scripts/check-stack-rests.py).
+ * (scripts/lab/check-stack-rests.py).
  */
 class StackRestsTest {
 

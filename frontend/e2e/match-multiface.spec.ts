@@ -2,7 +2,7 @@
 // §6.81, P6-BF and P6-AJ.
 //
 // Delver of Secrets // Insectile Aberration. The worker-level check
-// (scripts/check-multiface.py) proves the protocol: one object id,
+// (scripts/lab/check-multiface.py) proves the protocol: one object id,
 // Forge's other face, the back's characteristics, and the look at the
 // top card reaching the player. This proves what a player SEES:
 //
@@ -16,7 +16,7 @@
 //
 // The deck is protocol/fixtures/delver-deck. CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/delver-deck.zip" protocol/fixtures/delver-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/delver-deck.zip" protocol/fixtures/delver-deck
 
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";

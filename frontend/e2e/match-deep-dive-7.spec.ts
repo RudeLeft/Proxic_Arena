@@ -20,7 +20,7 @@
 //
 // Both players use protocol/fixtures/deep-dive-7-deck. CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/deep-dive-7-deck.zip" protocol/fixtures/deep-dive-7-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/deep-dive-7-deck.zip" protocol/fixtures/deep-dive-7-deck
 
 import { expect, test, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";

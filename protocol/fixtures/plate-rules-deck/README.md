@@ -7,6 +7,6 @@ Curse's light, and three Disenchants to end the ones that stay.
 
 Both seats bring it; spec 0098's test deal gives the host the cards in the
 order they are played, with its lands on the battlefield. The guest holds
-lands only. CI builds it from `ci/decks.json`; locally:
+lands only. CI builds it from `ci/tests/decks.json`; locally:
 
-    node ci/ci-decks.mjs --only plate-rules-deck.zip
+    node ci/tests/ci-decks.mjs --only plate-rules-deck.zip

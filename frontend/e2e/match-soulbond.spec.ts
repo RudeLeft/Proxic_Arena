@@ -19,7 +19,7 @@
 // on, the close-up open), never an animation's length. The deck is
 // protocol/fixtures/soulbond-deck. CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/soulbond-deck.zip" protocol/fixtures/soulbond-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/soulbond-deck.zip" protocol/fixtures/soulbond-deck
 
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";

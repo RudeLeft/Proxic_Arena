@@ -21,7 +21,7 @@
 // changed), never on an animation frame. Dealt (spec 0098). The deck is
 // protocol/fixtures/always-choose-deck. CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/always-choose-deck-2.zip" protocol/fixtures/always-choose-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/always-choose-deck-2.zip" protocol/fixtures/always-choose-deck
 
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";

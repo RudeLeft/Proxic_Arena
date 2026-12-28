@@ -3,7 +3,7 @@
 Written 2026-12-14 for Gate 9 (master prompt §1A Rule 2; §12 completion bullet 10). One row per
 Phase 12 spec, 0169 to 0206, with the fix records kept inside a spec (0180b, 0181c, 0184b, 0184c)
 and 0181b. **From spec 0209 on (AGENTS ARCH-007), every spec numbered 0169 or later adds its row
-here** in the same change; `scripts/check-rules-fidelity.py` (CI) fails a spec with no row, a row
+here** in the same change; `scripts/records/check-rules-fidelity.py` (CI) fails a spec with no row, a row
 naming neither a CR rule nor "Presentation only", and a cited rule number not in the dated rules
 (`CR_RULE_NUMBERS.txt`, numbers only, generated from the copy below). Each row names the Magic
 Comprehensive Rules (CR) the spec touches, or says **presentation only** when it changes how

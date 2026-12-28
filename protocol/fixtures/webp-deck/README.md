@@ -11,7 +11,7 @@ art_crops/           its art crop: the small yellow-and-blue checker (a WebP sin
 ```
 
 The folder holds only the deck list; the pictures are made when the
-package is built (`scripts/make-ci-deck.mjs --crops`). Since spec 0165 every
+package is built (`scripts/decks/make-ci-deck.mjs --crops`). Since spec 0165 every
 CI deck's pictures and crops are WebP (lossless, written by hand by the
 script), the only kind Arena takes: Arena keeps each as it came, its own
 close-up, and makes the table's copy at quality 80 when that is lighter (for
@@ -23,5 +23,5 @@ Used by `frontend/e2e/match-webp-pictures.spec.ts`, in Chromium, Firefox
 and WebKit. CI builds it; locally:
 
 ```text
-node scripts/make-ci-deck.mjs "Test Deck/webp-deck.zip" protocol/fixtures/webp-deck --crops
+node scripts/decks/make-ci-deck.mjs "Test Deck/webp-deck.zip" protocol/fixtures/webp-deck --crops
 ```

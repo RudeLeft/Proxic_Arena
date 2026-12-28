@@ -1,7 +1,7 @@
 // Phase 11's measuring kit (frontend/tools/measure/, PHASE_11 "The measuring
 // kit"). Its own config so the browser suite never runs it: the measures play
 // real games with the shared test accounts and take minutes each. Run them
-// through ci/measure.mjs, which runs each three times and compares the files.
+// through ci/speed/measure.mjs, which runs each three times and compares the files.
 //
 // Playwright's bundled engines only, headless (P11-R6: never an installed
 // browser): "chromium" (Chrome, Edge, Brave, Opera, Vivaldi), "firefox" and

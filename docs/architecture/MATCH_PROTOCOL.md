@@ -139,7 +139,7 @@ MATCH_ASKING      who is being asked now
 
 State before the question: a question names objects by id, so the board
 that holds them arrives first. Proven over every question of every
-regression game (P6-L, `scripts/check-snapshot-first.py`).
+regression game (P6-L, `scripts/traces/check-snapshot-first.py`).
 
 ### Server → browser
 
@@ -346,7 +346,7 @@ as a `MATCH_DELTA` (a spectator's too, unless `PROXIC_SPECTATOR_DELTAS` is off; 
 0246) from the board that connection was last sent (`BoardStream.kt`, `BoardDelta.kt`; the page
 `delta.ts`): whole on a connection's first board, a new game, every new turn (the checkpoint), a resync,
 and whenever the delta would not be shorter; the page's rebuilt board is the worker's board exactly
-(P11-R4's gate: `scripts/check-deltas.py` over the Lab, the test-only `whole` over every browser game).
+(P11-R4's gate: `scripts/traces/check-deltas.py` over the Lab, the test-only `whole` over every browser game).
 Carries the turn, phase, active seat, `dayTime`, `gameEpoch`, `stateRevision`, every player's public
 totals and Forge state (counters, designations, command zone, Ring temptations, completed dungeons), and
 the zones this viewer may see: `hand` (own), `otherHands` (only what Forge reveals; spec 0070: a card
@@ -576,4 +576,4 @@ whoever is playing their turn: during a Mindslaver turn either player's
 concession counts for the one who pressed it (owner 2026-12-07; the worker
 matches seats by `getOriginalLobbyPlayer()`, as it does everywhere else).
 Proved against Forge by
-`scripts/check-concede.py` (its `mindslaver-*` games included) and in the browser by `frontend/e2e/match-concede.spec.ts`.
+`scripts/lab/check-concede.py` (its `mindslaver-*` games included) and in the browser by `frontend/e2e/match-concede.spec.ts`.

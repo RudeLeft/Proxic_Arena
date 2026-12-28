@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** Spec 0236 (E16) -- wording slips, one sentence each. The games that show them: scripts/check-deep-dive-3.py e16_*. */
+/** Spec 0236 (E16) -- wording slips, one sentence each. The games that show them: scripts/lab/check-deep-dive-3.py e16_*. */
 class Words0236Test {
 
     @Test

@@ -12,7 +12,7 @@
 // The deck is protocol/fixtures/delver-deck (Islands, Think Twice and the
 // cantrips that dig for it). CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/delver-deck.zip" protocol/fixtures/delver-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/delver-deck.zip" protocol/fixtures/delver-deck
 //
 // PROXIC_E2E_CLIP=<file.webm> films the host's screen (1920x1080, normal
 // speed) from just before the click until the card is in exile, with stills

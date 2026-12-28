@@ -26,7 +26,7 @@
 // one normal-speed clip per seat. The deck is protocol/fixtures/wording-deck.
 // CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/wording-deck.zip" protocol/fixtures/wording-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/wording-deck.zip" protocol/fixtures/wording-deck
 
 import { test, expect, type Browser, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";

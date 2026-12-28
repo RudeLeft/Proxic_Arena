@@ -10,7 +10,7 @@
 // The deck is protocol/fixtures/leyline-deck: 40 Swamps and five
 // different Leylines, four of each. CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/leyline-deck.zip" protocol/fixtures/leyline-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/leyline-deck.zip" protocol/fixtures/leyline-deck
 
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";

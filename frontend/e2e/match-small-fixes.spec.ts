@@ -33,7 +33,7 @@
 // count, the stack plate there). The deck is protocol/fixtures/small-fixes-deck.
 // CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/small-fixes-deck.zip" protocol/fixtures/small-fixes-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/small-fixes-deck.zip" protocol/fixtures/small-fixes-deck
 
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";

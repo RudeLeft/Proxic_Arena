@@ -22,6 +22,6 @@ the host's hand to foretell (spec 0227). Llanowar Elves and Mountain Mover have 
 in the package (`--no-picture=`), so the game shows their words in the picture's
 place; every other card has its placeholder picture and shows none.
 
-CI builds the package with `scripts/make-ci-deck.mjs`; locally:
+CI builds the package with `scripts/decks/make-ci-deck.mjs`; locally:
 
-    node scripts/make-ci-deck.mjs "Test Deck/card-words-deck.zip" protocol/fixtures/card-words-deck "--no-picture=Llanowar Elves" "--no-picture=Mountain Mover"
+    node scripts/decks/make-ci-deck.mjs "Test Deck/card-words-deck.zip" protocol/fixtures/card-words-deck "--no-picture=Llanowar Elves" "--no-picture=Mountain Mover"

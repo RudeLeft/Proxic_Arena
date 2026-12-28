@@ -1,12 +1,12 @@
 {
-  "_about": "Spec 0198 (Phase 12 Decisions 66 and 68): the battlefield's compliance matrix, one row per family and per entry of /dev/catalog. Hand-maintained; scripts/phase12/matrix.py writes docs/register/compliance-matrix.md and the page's copy from it, and --check fails on a missing row, a missing test file or a stale copy. 'yes' only where a named test proves the piece meets its standard; otherwise 'not yet'.",
+  "_about": "Spec 0198 (Phase 12 Decisions 66 and 68): the battlefield's compliance matrix, one row per family and per entry of /dev/catalog. Hand-maintained; scripts/card-groups/matrix.py writes docs/register/compliance-matrix.md and the page's copy from it, and --check fails on a missing row, a missing test file or a stale copy. 'yes' only where a named test proves the piece meets its standard; otherwise 'not yet'.",
   "families": [
     {
       "id": "colours",
       "meets": "yes",
       "checked": "2026-12-13",
       "tests": [
-        "ci/check-colours.mjs",
+        "ci/look/check-colours.mjs",
         "frontend/src/battlefield/sigils/fixes0178.test.tsx",
         "frontend/src/battlefield/sigils/fixes0193.test.tsx",
         "frontend/src/battlefield/look/look.test.ts"
@@ -20,7 +20,7 @@
       "meets": "yes",
       "checked": "2026-12-13",
       "tests": [
-        "ci/check-layers.mjs",
+        "ci/look/check-layers.mjs",
         "frontend/src/battlefield/motion/fixes0176screen.test.tsx",
         "frontend/src/battlefield/look/layers.test.tsx"
       ],
@@ -50,7 +50,7 @@
       "meets": "yes",
       "checked": "2026-12-17",
       "tests": [
-        "ci/check-sigils.mjs",
+        "ci/look/check-sigils.mjs",
         "frontend/e2e/match-card-words.spec.ts",
         "frontend/e2e/match-choosing.spec.ts",
         "frontend/e2e/match-clicks-0177.spec.ts",
@@ -208,7 +208,7 @@
       "meets": "yes",
       "checked": "2026-12-13",
       "tests": [
-        "ci/check-words.mjs",
+        "ci/look/check-words.mjs",
         "frontend/src/battlefield/windows/wording0113a.test.tsx",
         "frontend/src/match/targetWords.test.ts"
       ],
@@ -225,7 +225,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -238,7 +238,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -251,7 +251,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -264,7 +264,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -277,7 +277,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -290,7 +290,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -303,7 +303,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -317,7 +317,7 @@
       "tests": [
         "frontend/src/battlefield/sigils/fixes0178.test.tsx",
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -331,7 +331,7 @@
       "tests": [
         "frontend/src/battlefield/sigils/fixes0178.test.tsx",
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -345,7 +345,7 @@
       "tests": [
         "frontend/src/battlefield/sigils/fixes0193.test.tsx",
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -358,7 +358,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -371,7 +371,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -384,7 +384,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -397,7 +397,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -410,7 +410,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -435,7 +435,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -448,7 +448,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -461,7 +461,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -474,7 +474,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -487,7 +487,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -500,7 +500,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -513,7 +513,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -526,7 +526,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -539,7 +539,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -552,7 +552,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -565,7 +565,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -578,7 +578,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -591,7 +591,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -604,7 +604,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -617,7 +617,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -630,7 +630,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -643,7 +643,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -656,7 +656,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -669,7 +669,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 64",
@@ -682,7 +682,7 @@
       "checked": "2026-12-24",
       "tests": [
         "frontend/src/battlefield/look/look.test.ts",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 4-6",
       "decisions": "Decisions 24-26, 153",
@@ -695,7 +695,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/layers.test.tsx",
-        "ci/check-layers.mjs"
+        "ci/look/check-layers.mjs"
       ],
       "standard": "Standard 1",
       "decisions": "Decisions 18-22",
@@ -708,7 +708,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/layers.test.tsx",
-        "ci/check-layers.mjs"
+        "ci/look/check-layers.mjs"
       ],
       "standard": "Standard 1",
       "decisions": "Decisions 18-22",
@@ -734,7 +734,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/layers.test.tsx",
-        "ci/check-layers.mjs"
+        "ci/look/check-layers.mjs"
       ],
       "standard": "Standard 1",
       "decisions": "Decisions 18-22",
@@ -747,7 +747,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/layers.test.tsx",
-        "ci/check-layers.mjs"
+        "ci/look/check-layers.mjs"
       ],
       "standard": "Standard 1",
       "decisions": "Decisions 18-22",
@@ -760,7 +760,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/layers.test.tsx",
-        "ci/check-layers.mjs"
+        "ci/look/check-layers.mjs"
       ],
       "standard": "Standard 1",
       "decisions": "Decisions 18-22",
@@ -773,7 +773,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/layers.test.tsx",
-        "ci/check-layers.mjs"
+        "ci/look/check-layers.mjs"
       ],
       "standard": "Standard 1",
       "decisions": "Decisions 18-22",
@@ -786,7 +786,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/layers.test.tsx",
-        "ci/check-layers.mjs"
+        "ci/look/check-layers.mjs"
       ],
       "standard": "Standard 1",
       "decisions": "Decisions 18-22",
@@ -799,7 +799,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/layers.test.tsx",
-        "ci/check-layers.mjs"
+        "ci/look/check-layers.mjs"
       ],
       "standard": "Standard 1",
       "decisions": "Decisions 18-22",
@@ -812,7 +812,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/layers.test.tsx",
-        "ci/check-layers.mjs"
+        "ci/look/check-layers.mjs"
       ],
       "standard": "Standard 1",
       "decisions": "Decisions 18-22",
@@ -825,7 +825,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/layers.test.tsx",
-        "ci/check-layers.mjs"
+        "ci/look/check-layers.mjs"
       ],
       "standard": "Standard 1",
       "decisions": "Decisions 18-22",
@@ -838,7 +838,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/layers.test.tsx",
-        "ci/check-layers.mjs"
+        "ci/look/check-layers.mjs"
       ],
       "standard": "Standard 1",
       "decisions": "Decisions 18-22",
@@ -851,7 +851,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/layers.test.tsx",
-        "ci/check-layers.mjs"
+        "ci/look/check-layers.mjs"
       ],
       "standard": "Standard 1",
       "decisions": "Decisions 18-22",
@@ -864,7 +864,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/layers.test.tsx",
-        "ci/check-layers.mjs"
+        "ci/look/check-layers.mjs"
       ],
       "standard": "Standard 1",
       "decisions": "Decisions 18-22",
@@ -877,7 +877,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/layers.test.tsx",
-        "ci/check-layers.mjs"
+        "ci/look/check-layers.mjs"
       ],
       "standard": "Standard 1",
       "decisions": "Decisions 18-22",
@@ -890,7 +890,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/layers.test.tsx",
-        "ci/check-layers.mjs"
+        "ci/look/check-layers.mjs"
       ],
       "standard": "Standard 1",
       "decisions": "Decisions 18-22",
@@ -903,7 +903,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/layers.test.tsx",
-        "ci/check-layers.mjs"
+        "ci/look/check-layers.mjs"
       ],
       "standard": "Standard 1",
       "decisions": "Decisions 18-22",
@@ -916,7 +916,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/layers.test.tsx",
-        "ci/check-layers.mjs"
+        "ci/look/check-layers.mjs"
       ],
       "standard": "Standard 1",
       "decisions": "Decisions 18-22",
@@ -929,7 +929,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/layers.test.tsx",
-        "ci/check-layers.mjs"
+        "ci/look/check-layers.mjs"
       ],
       "standard": "Standard 1",
       "decisions": "Decisions 18-22",
@@ -942,7 +942,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/layers.test.tsx",
-        "ci/check-layers.mjs"
+        "ci/look/check-layers.mjs"
       ],
       "standard": "Standard 1",
       "decisions": "Decisions 18-22",
@@ -955,7 +955,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/layers.test.tsx",
-        "ci/check-layers.mjs"
+        "ci/look/check-layers.mjs"
       ],
       "standard": "Standard 1",
       "decisions": "Decisions 18-22",
@@ -968,7 +968,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/layers.test.tsx",
-        "ci/check-layers.mjs"
+        "ci/look/check-layers.mjs"
       ],
       "standard": "Standard 1",
       "decisions": "Decisions 18-22",
@@ -981,7 +981,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/layers.test.tsx",
-        "ci/check-layers.mjs"
+        "ci/look/check-layers.mjs"
       ],
       "standard": "Standard 1",
       "decisions": "Decisions 18-22",
@@ -994,7 +994,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/layers.test.tsx",
-        "ci/check-layers.mjs"
+        "ci/look/check-layers.mjs"
       ],
       "standard": "Standard 1",
       "decisions": "Decisions 18-22",
@@ -1007,7 +1007,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/layers.test.tsx",
-        "ci/check-layers.mjs"
+        "ci/look/check-layers.mjs"
       ],
       "standard": "Standard 1",
       "decisions": "Decisions 18-22",
@@ -1020,7 +1020,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/layers.test.tsx",
-        "ci/check-layers.mjs"
+        "ci/look/check-layers.mjs"
       ],
       "standard": "Standard 1",
       "decisions": "Decisions 18-22",
@@ -1033,7 +1033,7 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/look/layers.test.tsx",
-        "ci/check-layers.mjs"
+        "ci/look/check-layers.mjs"
       ],
       "standard": "Standard 1",
       "decisions": "Decisions 18-22",
@@ -2089,7 +2089,7 @@
         "frontend/src/battlefield/sigils/fixes0178.test.tsx",
         "frontend/src/battlefield/sigils/fixes0193.test.tsx",
         "frontend/src/battlefield/board/fixes0216.test.tsx",
-        "ci/check-sigils.mjs"
+        "ci/look/check-sigils.mjs"
       ],
       "standard": "Standard 6 items 2-4, 8",
       "decisions": "Decisions 49-51, 65, 91",
@@ -2104,7 +2104,7 @@
         "frontend/src/battlefield/sigils/fixes0178.test.tsx",
         "frontend/src/battlefield/sigils/fixes0193.test.tsx",
         "frontend/src/battlefield/board/fixes0227.test.tsx",
-        "ci/check-sigils.mjs"
+        "ci/look/check-sigils.mjs"
       ],
       "standard": "Standard 6 items 2-4, 8",
       "decisions": "Decisions 49-51, 65, 98",
@@ -2119,7 +2119,7 @@
         "frontend/src/battlefield/sigils/fixes0178.test.tsx",
         "frontend/src/battlefield/sigils/fixes0193.test.tsx",
         "frontend/src/battlefield/board/fixes0227.test.tsx",
-        "ci/check-sigils.mjs"
+        "ci/look/check-sigils.mjs"
       ],
       "standard": "Standard 6 items 2-4, 8",
       "decisions": "Decisions 49-51, 65, 98",
@@ -2134,7 +2134,7 @@
         "frontend/src/battlefield/sigils/fixes0178.test.tsx",
         "frontend/src/battlefield/sigils/fixes0193.test.tsx",
         "frontend/src/battlefield/board/fixes0227.test.tsx",
-        "ci/check-sigils.mjs"
+        "ci/look/check-sigils.mjs"
       ],
       "standard": "Standard 6 items 2-4, 8",
       "decisions": "Decisions 49-51, 65, 98",
@@ -2332,7 +2332,7 @@
         "frontend/src/battlefield/casting/fixes0070.test.tsx",
         "frontend/src/battlefield/windows/fixes0071.test.tsx",
         "frontend/src/battlefield/board/fixes0216.test.tsx",
-        "ci/check-sigils.mjs"
+        "ci/look/check-sigils.mjs"
       ],
       "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
       "decisions": "Decisions 36, 38, 50, 65, 91",
@@ -2451,7 +2451,7 @@
         "frontend/src/battlefield/fixes0087screen.test.tsx",
         "frontend/src/battlefield/board/fixes0227.test.tsx",
         "frontend/e2e/match-card-words.spec.ts",
-        "ci/check-sigils.mjs"
+        "ci/look/check-sigils.mjs"
       ],
       "standard": "Standard 2 item 4; Standard 6 items 1-3",
       "decisions": "Decisions 26, 49-51, 65, 98",
@@ -2863,7 +2863,7 @@
       "checked": "2026-12-18",
       "tests": [
         "frontend/src/battlefield/sigils/fixes0234.test.tsx",
-        "ci/check-notes.mjs"
+        "ci/look/check-notes.mjs"
       ],
       "standard": "Standard 2 items 1-2; Standard 6 item 4",
       "decisions": "Decision 101",
@@ -3092,7 +3092,7 @@
         "frontend/src/battlefield/board/fixes0181.test.tsx",
         "frontend/src/battlefield/board/fixes0089.test.tsx",
         "frontend/src/battlefield/board/fixes0216.test.tsx",
-        "ci/check-stack-fades.mjs"
+        "ci/look/check-stack-fades.mjs"
       ],
       "standard": "Standard 5",
       "decisions": "Decisions 46, 64, 91",
@@ -3134,7 +3134,7 @@
         "frontend/src/battlefield/casting/CastingCard.test.ts",
         "frontend/src/battlefield/casting/fixes0174screen.test.tsx",
         "frontend/src/battlefield/board/fixes0216.test.tsx",
-        "ci/check-stack-fades.mjs"
+        "ci/look/check-stack-fades.mjs"
       ],
       "standard": "Standard 5",
       "decisions": "Decisions 45, 91",
@@ -3366,7 +3366,7 @@
       "tests": [
         "frontend/src/battlefield/board/fixes0216.test.tsx",
         "frontend/src/battlefield/fixes0097.test.tsx",
-        "ci/check-colours.mjs"
+        "ci/look/check-colours.mjs"
       ],
       "standard": "Standard 2 items 3-4, 7",
       "decisions": "Decisions 26, 64, 91",
@@ -3466,7 +3466,7 @@
       "meets": "yes",
       "checked": "2026-12-13",
       "tests": [
-        "ci/check-words.mjs",
+        "ci/look/check-words.mjs",
         "frontend/src/match/targetWords.test.ts",
         "frontend/src/battlefield/windows/wording0113a.test.tsx"
       ],

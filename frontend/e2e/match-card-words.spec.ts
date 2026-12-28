@@ -32,7 +32,7 @@
 // Shots (PROXIC_SHOTS, default test-results/seen/0220) from both seats.
 // The deck: CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/card-words-deck.zip" protocol/fixtures/card-words-deck "--no-picture=Llanowar Elves" "--no-picture=Mountain Mover"
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/card-words-deck.zip" protocol/fixtures/card-words-deck "--no-picture=Llanowar Elves" "--no-picture=Mountain Mover"
 
 import { expect, test, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";

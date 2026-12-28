@@ -7,7 +7,7 @@
 // corner sign, and a click takes it back (F-0071-C); the other player's page
 // shows none of it (F-0071-D). The real game screen, its socket replaced:
 // the test hands it the server's messages itself. The worker side is
-// CostPicksTest and scripts/check-pay-picks.py (escape, delve).
+// CostPicksTest and scripts/lab/check-pay-picks.py (escape, delve).
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

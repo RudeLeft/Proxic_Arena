@@ -13,6 +13,6 @@ Soulbond Test Deck.txt   24 Plains, 24 Island
 Both seats bring it; spec 0098's test deal gives the host its two
 creatures and lands, and the guest only lands, whoever goes first. Used
 by `frontend/e2e/match-soulbond.spec.ts`. CI builds the package with
-`scripts/make-ci-deck.mjs`:
+`scripts/decks/make-ci-deck.mjs`:
 
-    node scripts/make-ci-deck.mjs "Test Deck/soulbond-deck.zip" protocol/fixtures/soulbond-deck
+    node scripts/decks/make-ci-deck.mjs "Test Deck/soulbond-deck.zip" protocol/fixtures/soulbond-deck

@@ -266,7 +266,7 @@ tasks.test {
         null -> Unit
         else -> throw GradleException("testShard is 1, 2 or 3")
     }
-    // Spec 0152: the local preflight (ci/preflight.mjs) runs the three parts
+    // Spec 0152: the local preflight (ci/run/preflight.mjs) runs the three parts
     // at once, as three Gradle runs of one checkout, after one run compiled
     // everything. Each part then needs its own results folders, or each run
     // would clear and overwrite the others' (-PtestResults=shard-1, ...). CI

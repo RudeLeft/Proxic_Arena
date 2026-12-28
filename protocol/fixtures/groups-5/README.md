@@ -2,7 +2,7 @@
 
 The deck both seats bring to `frontend/e2e/match-groups.spec.ts` with
 `PROXIC_GROUP_BATCH=5` (Phase 12 Gate 9, `local/notes/phase-12/gate-9/GROUP_VERIFICATION_PLAN.md`).
-Every card a batch 5 recipe (`scripts/phase12/recipes/groups-5.json`) with no `fixture` deals --
+Every card a batch 5 recipe (`scripts/card-groups/recipes/groups-5.json`) with no `fixture` deals --
 to the hand, the top or the battlefield (spec 0195) -- must be in it: the deal takes the named
 cards from the deck.
 
@@ -22,4 +22,4 @@ Contraption and Attraction groups `groups-5d`, and the Random Encounter and Cant
 groups `groups-5e` (MECH-PLUMBING brings batch 4's `groups-4`, and MECH-PLANAR-IDLE, ZM-OUTSIDE-REVEAL
 and MECH-COOLNESS bring `groups-4b`).
 
-CI builds the package with `scripts/make-ci-deck.mjs "Test Deck/groups-5-deck.zip" protocol/fixtures/groups-5`.
+CI builds the package with `scripts/decks/make-ci-deck.mjs "Test Deck/groups-5-deck.zip" protocol/fixtures/groups-5`.

@@ -72,7 +72,7 @@ the wrong commit is the kind of thing nobody notices for a week.
 ## Step 2 — Run the setup script
 
 ```bash
-sh scripts/unraid-setup.sh
+sh scripts/upkeep/unraid-setup.sh
 ```
 
 It writes `.env`: production mode, a 32-byte session secret, a
@@ -429,4 +429,4 @@ measurements). `PROXIC_TEST_DELTA_CHECK` adds the whole board to every update so
 `PROXIC_TEST_DISCORD_URL` points the Discord bot at a stand-in Discord, and `PROXIC_TEST_SCRYFALL_URL` points
 the card list and proxy printing at a stand-in Scryfall. None of them must **ever** be set on this server --
 not in the settings file, not in a compose file. The production compose files do not pass them to the
-container, and the project's checks fail if they ever do (`scripts/check-test-switch.py`).
+container, and the project's checks fail if they ever do (`scripts/records/check-test-switch.py`).

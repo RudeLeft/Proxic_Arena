@@ -120,7 +120,7 @@ Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. B
    bubble with dark figures. No red on the combat act buttons (Decision 91 Q3 A: "dark red is 'the
    other player's'", Decision 64).
 5. **One named colour list.** Every game-screen colour is a name from one list; a CI check (like
-   `ci/check-layers.mjs`) fails the build on a loose colour on the game screen.
+   `ci/look/check-layers.mjs`) fails the build on a loose colour on the game screen.
 6. **Fixed in every direction (Canvas 6 "common"):** one number bubble (today ten), close drawn one
    way (today five), corners from a short list (today 39), the never-shipped "Inter" font removed (Decision 165, spec 0288: Inter is now the reading font; `FONTS.md`),
    the type-size check extended to `battlefield.css` and `font:` shorthands.
@@ -156,13 +156,13 @@ Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. B
     placement beside its card are drawn once; the question bubble and tray and the eleven windows
     once built by hand are drawn by it, and every window button is `WindowButton` (where Decision
     101's hover note and Decision 102's one button look attach). Proved pixel-identical before and
-    after; the game menu stays a menu (AGENTS UI-016, `ci/check-windows.mjs`).
+    after; the game menu stays a menu (AGENTS UI-016, `ci/look/check-windows.mjs`).
 12. **One note (Decision 101 S2 A, Canvas 42 section 2, spec 0234):** "the game's own note on all 28
     controls that show the browser's grey tooltip today, and one for the companion card on the
     plate". Built as `ControlNote.tsx`: a control carries its title and line (`noteAttrs`), and the
     screen's one `ControlNotes` draws the sigils' note window beside it on pointing and on the Tab
     key's focus (not a click's, not a touch), at `LEVEL.note` (the close-ups' family, over windows
-    and the chat). No `title` on the game screen (AGENTS UI-017, `ci/check-notes.mjs`). Controls kept
+    and the chat). No `title` on the game screen (AGENTS UI-017, `ci/look/check-notes.mjs`). Controls kept
     their `aria-label` until spec 0260 took every screen-reader name out (Decision 125, AGENTS
     TEST-014): a control that is only a picture is named by its note. **A card drawn only as its
     picture names itself (Decision 127, Canvas 59 A, spec 0260 part 2c):** a card in a choice list, a
@@ -344,7 +344,7 @@ spec 0172. Number words became digits since: Decision 102, spec 0232.
    "both" for two.
    *(2026-12-22, a documentation check: since Decision 102 S1 A (spec 0232) every number in our own words is a digit
    ("Draw 2 cards?"); a card's printed text stays as printed, and "a"/"an", "once"/"twice", "first" to "tenth" and
-   "no cards" stay words; `ci/check-words.mjs` catches slips.)*
+   "no cards" stay words; `ci/look/check-words.mjs` catches slips.)*
    **The minus (2026-12-23, Decision 138 Q6, spec 0267 item 6):** a minus in our own words is the true minus "−"
    ("Perpetually +1/−1"); a card's own words keep the game's hyphen.
    **No count of what is left unsaid (2026-12-23, Decision 138 Q3 A, spec 0267 items 8 and 14):** a search too long
@@ -759,7 +759,7 @@ Not a look: the records that prove the six standards hold.
    Lab may fix die rolls and random picks in test games only (Decision 93, spec 0219). **The nine
    replay groups with a target or cost reshot live (Decision 98 S3 A):** "the nine Gate 9 groups
    seen by replay although they have a target or cost ... are reshot in live games" (with BG-125 and
-   BG-177, whose cost is clicked). Since spec 0226 `scripts/phase12/evidence.py` also reads each
+   BG-177, whose cost is clicked). Since spec 0226 `scripts/card-groups/evidence.py` also reads each
    group's recipe, so a replay of a group whose own card targets, answers a question, activates an
    ability or is plotted fails the check.
 2. **The component catalog (Decisions 66 and 68, Canvas 22, spec 0198):** `/dev/catalog` draws every

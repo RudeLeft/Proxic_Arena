@@ -23,7 +23,7 @@
 // pages at 1920x1080 (PROXIC_SHOTS, default test-results/seen). The deck is
 // protocol/fixtures/moments-deck. CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/moments-deck.zip" protocol/fixtures/moments-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/moments-deck.zip" protocol/fixtures/moments-deck
 
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";

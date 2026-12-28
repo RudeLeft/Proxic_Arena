@@ -32,7 +32,7 @@
 //
 // The deck: CI builds it; locally (PROXIC_HALVES_DECK may name another path):
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/halves-deck.zip" protocol/fixtures/halves-deck "--no-picture=Ice"
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/halves-deck.zip" protocol/fixtures/halves-deck "--no-picture=Ice"
 
 import { expect, test, type Locator, type Page, type WebSocketRoute } from "@playwright/test";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";

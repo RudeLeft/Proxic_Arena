@@ -27,7 +27,7 @@
 // length. The deck is protocol/fixtures/cast-at-stack-deck. CI builds it;
 // locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/cast-at-stack-deck.zip" protocol/fixtures/cast-at-stack-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/cast-at-stack-deck.zip" protocol/fixtures/cast-at-stack-deck
 
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";

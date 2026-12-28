@@ -2,7 +2,7 @@
 #
 #   docker compose up -d
 #
-# No -f flags: `scripts/unraid-setup.sh` writes COMPOSE_FILE into
+# No -f flags: `scripts/upkeep/unraid-setup.sh` writes COMPOSE_FILE into
 # .env, which Compose reads for itself. That matters for the Unraid
 # Compose Manager GUI, whose buttons run plain `docker compose`
 # commands with no way to pass flags.

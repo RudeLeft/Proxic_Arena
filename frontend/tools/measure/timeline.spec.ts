@@ -1,9 +1,9 @@
 // Phase 11 P11-D0, "where the time goes, end to end" (owner 2026-11-21).
-// Not part of the browser suite: run it through ci/measure.mjs (three runs,
+// Not part of the browser suite: run it through ci/speed/measure.mjs (three runs,
 // compared, and a chart per moment):
 //
 //   PROXIC_TEST_TIMING=true docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
-//   node ci/measure.mjs timeline
+//   node ci/speed/measure.mjs timeline
 //
 // For four moments, one timeline each from the player's click to both
 // screens showing the result, every step timed (timeline.ts): the page's

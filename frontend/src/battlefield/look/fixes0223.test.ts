@@ -1,7 +1,7 @@
 // Spec 0223 (Phase 12 Decision 95, S8 B; AGENTS UI-015) -- the look tidied with nothing
 // visible changing: every shadow, time and easing curve in the battlefield's sheets named
 // once in look-tokens.css, and the line icons drawn in several places written once.
-// The gate is `node ci/check-look-tokens.mjs` (CI's checks job); the proof that nothing
+// The gate is `node ci/look/check-look-tokens.mjs` (CI's checks job); the proof that nothing
 // changed on screen is the spec's before/after pictures. These hold the pieces the code uses.
 
 import { describe, expect, it } from "vitest";

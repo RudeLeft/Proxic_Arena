@@ -28,7 +28,7 @@ import java.util.concurrent.ConcurrentHashMap
 // between two named accounts.
 //
 // Off unless PROXIC_TEST_DEALS=true, which only docker-compose.local.yml
-// and docker-compose.ci.yml set (scripts/check-test-switch.py fails CI if
+// and docker-compose.ci.yml set (scripts/records/check-test-switch.py fails CI if
 // the production compose files or the Dockerfile mention it at all, or if
 // either override stops setting it). Off, none of this exists: no store,
 // no route (POST /api/matches/test-deal is a 404), and the worker is

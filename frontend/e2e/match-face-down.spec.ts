@@ -1,13 +1,13 @@
 // A face-down creature on the board — PHASE_06 §6.44, P6-I.
 //
-// The worker-level check (scripts/check-face-down.py) reads every frame
+// The worker-level check (scripts/lab/check-face-down.py) reads every frame
 // the opponent is sent while a morph is face down. This proves what
 // each PLAYER sees: the controller its own card, named and marked face
 // down; the opponent a "Face-down" creature with no name and no picture.
 //
 // The deck is protocol/fixtures/morph-deck. CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/morph-deck.zip" protocol/fixtures/morph-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/morph-deck.zip" protocol/fixtures/morph-deck
 
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";

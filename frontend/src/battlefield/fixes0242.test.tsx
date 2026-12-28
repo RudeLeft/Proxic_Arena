@@ -13,7 +13,7 @@
 //           means in the list, on either player's plate; gone at 0.
 // F-0242-E  Opposition Agent's two sentences as the window says them.
 // (S4's quiet words: look.test.ts. The worker's half: ActionReportsTest,
-// scripts/check-worked-cards.py opposition-agent*, rainbow-dash*.)
+// scripts/lab/check-worked-cards.py opposition-agent*, rainbow-dash*.)
 
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";

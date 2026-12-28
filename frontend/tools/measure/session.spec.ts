@@ -22,7 +22,7 @@
 // PLAYERS, ROOMS and STANDINGS the page read over the whole session, with
 // their bytes, beside the game's own messages.
 //
-//   node ci/measure.mjs session [--out DIR] [--pw-output DIR]
+//   node ci/speed/measure.mjs session [--out DIR] [--pw-output DIR]
 //   PROXIC_MEASURE_LOBBY_MIN (30), PROXIC_MEASURE_GAMES (3), PROXIC_MEASURE_GAME_S (90)
 
 import { expect, test, type CDPSession, type Page } from "@playwright/test";

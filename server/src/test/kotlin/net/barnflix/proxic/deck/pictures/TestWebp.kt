@@ -9,7 +9,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Spec 0165 -- the tests' card pictures: a real lossless WebP (VP8L) of one
- * colour, written by hand, as `scripts/make-ci-deck.mjs` writes the CI decks'.
+ * colour, written by hand, as `scripts/decks/make-ci-deck.mjs` writes the CI decks'.
  *
  * Since spec 0165 Arena takes WebP card pictures only, and Java has no WebP
  * writer; this is the smallest honest one. Every one of the five prefix codes

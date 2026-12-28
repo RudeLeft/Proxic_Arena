@@ -11,7 +11,7 @@
 //
 // The deck is protocol/fixtures/printings-deck. CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/printings-deck.zip" protocol/fixtures/printings-deck --printings
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/printings-deck.zip" protocol/fixtures/printings-deck --printings
 
 import { test, expect } from "@playwright/test";
 import { existsSync } from "node:fs";

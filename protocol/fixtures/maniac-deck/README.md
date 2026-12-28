@@ -21,6 +21,6 @@ guest plays lands and nothing else. Nobody attacks, so life never
 moves and could not have decided the game.
 
 Used by `frontend/e2e/match-alternate-win.spec.ts`. CI builds the
-package with `scripts/make-ci-deck.mjs`, which generates placeholder
-art. The worker-level check (`scripts/check-alternate-win.py`) uses
+package with `scripts/decks/make-ci-deck.mjs`, which generates placeholder
+art. The worker-level check (`scripts/lab/check-alternate-win.py`) uses
 its own non-legal ten-card deck, so it never depends on the draw.

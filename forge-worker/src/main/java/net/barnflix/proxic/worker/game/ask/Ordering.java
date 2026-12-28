@@ -330,7 +330,7 @@ final class Ordering {
         // as the question always said ("closest to the bottom"). It went
         // highest of them: only the top was reversed below, and the tray
         // said "1 ends up nearest the top" to match. Proved by
-        // scripts/check-bottom-order.py.
+        // scripts/lab/check-bottom-order.py.
         boolean toBottom = destinationZone == forge.game.zone.ZoneType.Library && (underneath || !topOfDeck);
         String end = toBottom ? "at the very bottom" : endDescription(destinationZone, topOfDeck);
         // "Draw first" only when it is the player's own library.

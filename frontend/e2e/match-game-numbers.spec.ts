@@ -12,7 +12,7 @@
 // has lands only and passes. The deck is protocol/fixtures/
 // menace-prevention-deck; CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/menace-prevention-deck.zip" protocol/fixtures/menace-prevention-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/menace-prevention-deck.zip" protocol/fixtures/menace-prevention-deck
 
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";

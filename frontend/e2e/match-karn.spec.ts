@@ -1,7 +1,7 @@
 // Karn Liberated restarts the game, in the browser — PHASE_06
 // §6.69-§6.72, P6-AD.
 //
-// The worker-level check (scripts/check-karn.py) proves the protocol:
+// The worker-level check (scripts/lab/check-karn.py) proves the protocol:
 // a new epoch, the old ids dead. This proves what a PLAYER sees: the
 // match carries on in the same page, the board is a new game -- turn
 // one, twenty life -- the turn line says "Game 2", and (spec 0097, item 4)
@@ -17,7 +17,7 @@
 // The deck is protocol/fixtures/karn-deck: 56 Plains, 4 Karn. CI
 // builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/karn-deck.zip" protocol/fixtures/karn-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/karn-deck.zip" protocol/fixtures/karn-deck
 
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";

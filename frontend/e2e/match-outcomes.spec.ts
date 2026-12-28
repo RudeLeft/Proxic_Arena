@@ -20,7 +20,7 @@
 // Dealt (spec 0098), so every moment comes on the first game. The deck is
 // protocol/fixtures/outcomes-deck. CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/outcomes-deck.zip" protocol/fixtures/outcomes-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/outcomes-deck.zip" protocol/fixtures/outcomes-deck
 
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
@@ -584,7 +584,7 @@ test("printed combat squares in combat; a Stifled ping crumbles with a window to
 // test-results/seen). Dealt (spec 0098). The deck is
 // protocol/fixtures/menace-prevention-deck; CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/menace-prevention-deck.zip" protocol/fixtures/menace-prevention-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/menace-prevention-deck.zip" protocol/fixtures/menace-prevention-deck
 
 const pkgA6 = join(process.cwd(), "..", "Test Deck", "menace-prevention-deck.zip");
 const LANDS = /^(Mountain|Forest|Plains)/;

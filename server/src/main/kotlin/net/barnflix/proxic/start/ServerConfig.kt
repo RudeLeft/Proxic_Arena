@@ -77,7 +77,7 @@ data class ServerConfig(
     /**
      * TEST ONLY -- spec 0098 (PROXIC_TEST_DEALS=true). Browser tests may
      * deal set cards (match/launch/TestDeals.kt). Set only by the local and CI
-     * compose overrides; never in production (scripts/check-test-switch.py).
+     * compose overrides; never in production (scripts/records/check-test-switch.py).
      */
     val testDeals: Boolean = false,
     /**
@@ -85,7 +85,7 @@ data class ServerConfig(
      * the server would send is written there as a file instead (TestMailer),
      * for the real-click run to follow a confirmation link. Named only by
      * docker-compose.local.yml, empty unless the shell sets it; never in
-     * production (scripts/check-test-switch.py).
+     * production (scripts/records/check-test-switch.py).
      */
     val testMailDir: String? = null,
     /**
@@ -93,7 +93,7 @@ data class ServerConfig(
      * in the server's log and the worker's (match/worker/MatchTiming.kt, the
      * worker's game/lab/Timing.java, which reads the same variable): nothing a
      * player is sent changes. Set only by docker-compose.local.yml; never
-     * in production (scripts/check-test-switch.py).
+     * in production (scripts/records/check-test-switch.py).
      */
     val testTiming: Boolean = false,
     /**
@@ -120,7 +120,7 @@ data class ServerConfig(
      * TEST ONLY -- P11-D4 (PROXIC_TEST_DELTA_CHECK=true). Every delta also
      * carries the whole board, which the page compares with what it rebuilt
      * (DELTA_MISMATCH in its console). Set only by the local and CI compose
-     * overrides; never in production (scripts/check-test-switch.py).
+     * overrides; never in production (scripts/records/check-test-switch.py).
      */
     val testDeltaCheck: Boolean = false,
     /**
@@ -163,7 +163,7 @@ data class ServerConfig(
      * TEST ONLY -- spec 0268 (PROXIC_TEST_SCRYFALL_URL=<a stand-in>). Scryfall,
      * and the Comprehensive Rules page (its /rules), at a stand-in. Named
      * only by docker-compose.local.yml, empty unless the shell sets it; never
-     * in production (scripts/check-test-switch.py).
+     * in production (scripts/records/check-test-switch.py).
      */
     val testScryfallUrl: String? = null,
     /**

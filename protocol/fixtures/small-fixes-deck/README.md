@@ -15,6 +15,6 @@ Small Fixes Test Deck.txt   20 Plains, 6 Forest, 6 Swamp, 14 Island
 
 Both seats bring it; spec 0098's test deal gives each seat its cards,
 whoever goes first. Used by `frontend/e2e/match-small-fixes.spec.ts`. CI
-builds the package with `scripts/make-ci-deck.mjs`:
+builds the package with `scripts/decks/make-ci-deck.mjs`:
 
-    node scripts/make-ci-deck.mjs "Test Deck/small-fixes-deck.zip" protocol/fixtures/small-fixes-deck
+    node scripts/decks/make-ci-deck.mjs "Test Deck/small-fixes-deck.zip" protocol/fixtures/small-fixes-deck

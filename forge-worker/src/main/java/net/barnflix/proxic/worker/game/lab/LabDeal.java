@@ -50,7 +50,7 @@ import java.util.function.Function;
  */
 public final class LabDeal {
 
-    /** The worker's command-line switch: scripts/lab.py passes it, and the server only with PROXIC_TEST_DEALS=true. */
+    /** The worker's command-line switch: scripts/lab/lab.py passes it, and the server only with PROXIC_TEST_DEALS=true. */
     public static final String FLAG = "--lab-deal";
 
     /** The START_GAME player field. */

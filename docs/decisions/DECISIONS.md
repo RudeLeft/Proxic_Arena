@@ -16,7 +16,7 @@ needs an approved spec (AGENTS "Current work").
 **Owner, 2026-12-22, by prompt.**
 
 - **The one rules list stays** ("Keep the one rules list"): every new spec still adds its line to
-  `docs/register/RULES_FIDELITY.md`, and `scripts/check-rules-fidelity.py` keeps requiring it; AGENTS ARCH-007's
+  `docs/register/RULES_FIDELITY.md`, and `scripts/records/check-rules-fidelity.py` keeps requiring it; AGENTS ARCH-007's
   "(after Phase 12: the spec's own 'Rules' line)" is replaced to match.
 - **The history index lists Phase 12** ("Add Phase 12"): one line in `docs/history/README.md`, the only edit to
   history's index, as Phase 11's close made; no history paper is changed.

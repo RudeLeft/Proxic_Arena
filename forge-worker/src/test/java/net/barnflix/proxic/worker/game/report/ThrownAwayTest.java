@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  * Spec 0061 -- nothing thrown away by one click; say why a card left. The
  * words the worker writes (items 2, 4, 5), as plain functions. Items 1 and 3
  * (the missing play's reason, the discard count) are driven against Forge by
- * the Mechanics Lab (scripts/check-thrown-away.py).
+ * the Mechanics Lab (scripts/lab/check-thrown-away.py).
  */
 class ThrownAwayTest {
 

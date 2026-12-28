@@ -26,9 +26,9 @@
 // each (PROTO-006). Stills go to PROXIC_E2E_STILLS when it is set. Decks:
 // protocol/fixtures/pages-deck (CI builds both packages); locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/pages-deck.zip" protocol/fixtures/pages-deck
-//   node scripts/make-ci-deck.mjs "Test Deck/pages-bad-picture-deck.zip" protocol/fixtures/pages-deck "--not-a-picture=Lightning Bolt"
-//   node scripts/make-ci-deck.mjs "Test Deck/pages-old-pictures-deck.zip" protocol/fixtures/pages-deck --old-pictures
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/pages-deck.zip" protocol/fixtures/pages-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/pages-bad-picture-deck.zip" protocol/fixtures/pages-deck "--not-a-picture=Lightning Bolt"
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/pages-old-pictures-deck.zip" protocol/fixtures/pages-deck --old-pictures
 
 import { test, expect, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
@@ -109,7 +109,11 @@ test("deck import: a card Arena doesn't know and a picture that isn't one, in pl
   const list = join(directory, "Unknown Card Deck.txt");
   writeFileSync(list, "56 Mountain\n4 Mistyped Goblin\n");
   const unknownPkg = join(directory, "unknown-card-deck.zip");
-  execFileSync("node", [join(process.cwd(), "..", "scripts", "make-zip.mjs"), unknownPkg, list]);
+  execFileSync("node", [
+    join(process.cwd(), "..", "scripts", "decks", "make-zip.mjs"),
+    unknownPkg,
+    list,
+  ]);
   const unknown = await uploadPackage(page, unknownPkg);
   expect(unknown.status()).toBe(422);
   const unknownBody = (await unknown.json()) as { errorCode: string; problems: string[] };

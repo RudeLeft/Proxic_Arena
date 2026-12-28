@@ -4,7 +4,7 @@
   "EF"
  ],
  "stack": "D (8083)",
- "what": "Gate 9 evidence, one entry per behaviour group of these families. Hand-kept (the batch's builder and its tools write it); scripts/phase12/evidence.py --check guards it.",
+ "what": "Gate 9 evidence, one entry per behaviour group of these families. Hand-kept (the batch's builder and its tools write it); scripts/card-groups/evidence.py --check guards it.",
  "groups": {
   "EF-DRAW": {
    "bg": "BG-087",
@@ -2630,7 +2630,7 @@
    "proposedDisposition": null,
    "decisionRef": "Decision 87",
    "defectRef": null,
-   "notes": "Proposed partial-backlog: the screen shows the new 2/1 but no perpetual mark, so a player cannot tell it lasts in every zone; the Lab sees it. Until a perpetual mark exists the screen half is partial. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/phase12/recipes/groups-0213.json)."
+   "notes": "Proposed partial-backlog: the screen shows the new 2/1 but no perpetual mark, so a player cannot tell it lasts in every zone; the Lab sees it. Until a perpetual mark exists the screen half is partial. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/card-groups/recipes/groups-0213.json)."
   },
   "EF-TRANSFORM": {
    "bg": "BG-149",
@@ -3138,7 +3138,7 @@
    "proposedDisposition": null,
    "decisionRef": "Decision 87",
    "defectRef": null,
-   "notes": " The recipe plays Hunt Down (picked: Maraleaf Rider).  Proposed partial-backlog: after Hunt Down nothing on the screen marks that Wind Drake must block Grizzly Bears this turn; the Lab sees the requirement. The stack and its two targets show. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/phase12/recipes/groups-0213.json)."
+   "notes": " The recipe plays Hunt Down (picked: Maraleaf Rider).  Proposed partial-backlog: after Hunt Down nothing on the screen marks that Wind Drake must block Grizzly Bears this turn; the Lab sees the requirement. The stack and its two targets show. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/card-groups/recipes/groups-0213.json)."
   },
   "EF-MANA-FIXED": {
    "bg": "BG-160",
@@ -3604,7 +3604,7 @@
    "proposedDisposition": null,
    "decisionRef": "Decision 87",
    "defectRef": null,
-   "notes": "Proposed partial-backlog: Start your engines!/speed (BG-169) has no Lab recipe - the Lab cannot raise speed in a scripted game and the screen has no speed display yet. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/phase12/recipes/groups-0213.json)."
+   "notes": "Proposed partial-backlog: Start your engines!/speed (BG-169) has no Lab recipe - the Lab cannot raise speed in a scripted game and the screen has no speed display yet. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/card-groups/recipes/groups-0213.json)."
   },
   "EF-VENTURE": {
    "bg": "BG-170",

@@ -12,7 +12,7 @@
 //
 // Dealt (spec 0098). The deck is protocol/fixtures/steady-deck; locally:
 //
-//   node ci/ci-decks.mjs --only steady-deck.zip
+//   node ci/tests/ci-decks.mjs --only steady-deck.zip
 
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";

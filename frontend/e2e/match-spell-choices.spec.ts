@@ -27,7 +27,7 @@
 // Dealt (spec 0098), so every moment comes on the first game. The deck is
 // protocol/fixtures/spell-choices-deck. CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/spell-choices-deck.zip" protocol/fixtures/spell-choices-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/spell-choices-deck.zip" protocol/fixtures/spell-choices-deck
 
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";

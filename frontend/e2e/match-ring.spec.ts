@@ -1,6 +1,6 @@
 // The Ring and a dungeon on the board — PHASE_06 §6.96-6.97, P6-AO.
 //
-// The worker-level check (scripts/check-tracked-state.py) proves the
+// The worker-level check (scripts/lab/check-tracked-state.py) proves the
 // protocol carries them. This proves a PLAYER can see them: the
 // Ring-bearer marked on its card for both players, how many times the
 // Ring has tempted its player, the Ring and the Undercity -- with the
@@ -9,7 +9,7 @@
 // The deck is protocol/fixtures/ring-deck; both players play it the
 // same way. CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/ring-deck.zip" protocol/fixtures/ring-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/ring-deck.zip" protocol/fixtures/ring-deck
 
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";

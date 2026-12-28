@@ -4,7 +4,7 @@
 // Your own spell on top of the stack, with something left to respond with:
 // the act button counts down "Resolves in 5" and, if you let it run out,
 // your page passes and the spell resolves. Clicking the countdown resolves
-// it at once. scripts/check-stops.py proves the worker half (only your own
+// it at once. scripts/lab/check-stops.py proves the worker half (only your own
 // spell, only when you could respond).
 
 import { test, expect, type Page } from "@playwright/test";

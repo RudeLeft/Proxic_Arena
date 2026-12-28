@@ -1,6 +1,6 @@
 // An alternate win, in the browser — PHASE_06 §6.149, P6-AP.
 //
-// The worker-level check (scripts/check-alternate-win.py) proves the
+// The worker-level check (scripts/lab/check-alternate-win.py) proves the
 // protocol: Forge declares the win and says why. This proves what a
 // PLAYER sees: the result line names the winner and Forge's reason,
 // with both players still on 20 life -- so nothing about the board
@@ -8,7 +8,7 @@
 //
 // The deck is protocol/fixtures/maniac-deck. CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/maniac-deck.zip" protocol/fixtures/maniac-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/maniac-deck.zip" protocol/fixtures/maniac-deck
 
 import { test, expect, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";

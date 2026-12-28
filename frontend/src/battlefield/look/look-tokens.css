@@ -5,7 +5,7 @@
    Nothing on screen changed when they moved here: a value used in several places is one
    name; values that differ, however close, stay separate names (merging them would change
    a look, and that needs a canvas). A new value is added here, never written in a sheet;
-   a value already here is used by its name. Gate: node ci/check-look-tokens.mjs.
+   a value already here is used by its name. Gate: node ci/look/check-look-tokens.mjs.
    Not here: a shadow that reads the element's own variables (the card's height, a
    pointer or merge colour) -- a :root token can't see them -- and the keywords (none,
    ease, ease-in, ease-out, ease-in-out, linear), which are names already. */

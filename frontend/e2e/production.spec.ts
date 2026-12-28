@@ -20,7 +20,7 @@
 // only decks the guest can already use, and it deletes nothing: no
 // deck, no account, no room it did not make. It refuses to start if
 // either player is already in a room or a match, rather than clearing
-// one. Run it with scripts/run-production-check.ps1, which asks for the
+// one. Run it with scripts/upkeep/run-production-check.ps1, which asks for the
 // two passwords and passes them only to this process; traces are off so
 // no password is ever written to disk.
 //
@@ -166,7 +166,7 @@ async function startWithDecks(host: Page, guest: Page, hostDeck: string, guestDe
 test("one real game on the live site, both players, start to finish", async ({ browser }) => {
   test.skip(
     !process.env.PROXIC_E2E_PRODUCTION,
-    "live-site check; run scripts/run-production-check.ps1",
+    "live-site check; run scripts/upkeep/run-production-check.ps1",
   );
   mkdirSync(OUT, { recursive: true });
   const report: Record<string, unknown> = { site: test.info().project.use.baseURL };

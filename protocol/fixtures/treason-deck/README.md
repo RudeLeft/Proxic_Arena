@@ -25,10 +25,10 @@ graveyard, wears its picture too: graveyards had none before 0049.
 
 Used by `frontend/e2e/match-stolen-picture.spec.ts` (both decks;
 `match-watching.spec.ts` also uses the goblin deck); the worker-level
-check (`scripts/check-card-owner.py`) uses its own non-legal deck. CI
+check (`scripts/lab/check-card-owner.py`) uses its own non-legal deck. CI
 builds both packages; locally:
 
 ```text
-node scripts/make-ci-deck.mjs "Test Deck/treason-deck.zip" protocol/fixtures/treason-deck
-node scripts/make-ci-deck.mjs "Test Deck/goblin-deck.zip" protocol/fixtures/goblin-deck
+node scripts/decks/make-ci-deck.mjs "Test Deck/treason-deck.zip" protocol/fixtures/treason-deck
+node scripts/decks/make-ci-deck.mjs "Test Deck/goblin-deck.zip" protocol/fixtures/goblin-deck
 ```

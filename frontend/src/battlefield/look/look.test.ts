@@ -43,7 +43,7 @@ describe("F-0171-A the colour list", () => {
     for (const [name, value] of Object.entries(COLOUR)) {
       expect(value, name).toMatch(/^#[0-9a-f]{6}$/);
     }
-    // colours.css, written from the list (ci/check-colours.mjs --write-css; the check fails a stale one).
+    // colours.css, written from the list (ci/look/check-colours.mjs --write-css; the check fails a stale one).
     expect(LIST_CSS).toContain(":root {");
     expect(LIST_CSS).toContain("--c-gold-line: #d9b26a;");
     expect(LIST_CSS).toContain("--c-gold-line-rgb: 217 178 106;");

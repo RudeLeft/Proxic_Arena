@@ -39,7 +39,7 @@ import java.util.Map;
  * Spec 0175 (Phase 12 Standard 4, Decisions 36, 37) -- the worker's half of
  * the choosing rules: several picks wait for Done at the count, the picking
  * says how many are needed, and a trigger that must happen offers no Cancel
- * (F-0175-C, F-0175-D). The game itself: scripts/check-pay-picks.py,
+ * (F-0175-C, F-0175-D). The game itself: scripts/lab/check-pay-picks.py,
  * check-numbers.py and the browser's match-choosing spec.
  */
 class Choosing0175Test {

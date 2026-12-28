@@ -15,7 +15,7 @@
 // Both players use the surveil test deck (protocol/fixtures/
 // surveil-deck). CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/surveil-deck.zip" protocol/fixtures/surveil-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/surveil-deck.zip" protocol/fixtures/surveil-deck
 
 import { test, expect } from "@playwright/test";
 import { existsSync } from "node:fs";

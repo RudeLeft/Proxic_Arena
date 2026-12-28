@@ -52,7 +52,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * with no sideboard). S2: a chosen companion is revealed (CR 702.139a): the
  * other player is told, with the card face up, and both see it.
  *
- * The games themselves are scripts/check-sideboard.py (Burning Wish takes a
+ * The games themselves are scripts/lab/check-sideboard.py (Burning Wish takes a
  * sorcery, Lurrus paid for {3}, Wizened Arbiter puts a card into the
  * sideboard), from both seats.
  */

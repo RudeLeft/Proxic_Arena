@@ -3,7 +3,7 @@
     "The HAND-MAINTAINED half of docs/testing/MECHANICS_LAB_COVERAGE.md.",
     "The card list, printings, categories and mechanics come from the read-only TXT and CSV in Test Deck/Testing Deck (PHASE_06 §6.4) and are never copied here.",
     "This file says only what Proxic has DONE with a card: who owns it, what scenario tests it, and what happened.",
-    "Edit this, then run: python scripts/mechanics-lab-ledger.py   (CI runs it with --check).",
+    "Edit this, then run: python scripts/records/mechanics-lab-ledger.py   (CI runs it with --check).",
     "A card not listed here is P8_COVERAGE, Exploratory, NOT_YET_TESTED.",
     "outsideCorpus (spec 0162): cards a scenario plays that the read-only corpus does not hold, each with tests, scenario, result, evidence and notes; the ledger lists them in a section of their own.",
     "result is one of PASSED, FAILED, NOT_YET_TESTED, BLOCKED_BY_FORGE, BLOCKED_BY_DECK_PACKAGE, BLOCKED_BY_PROTOCOL, BLOCKED_BY_UNSUPPORTED_PRESET, CLASSIFIED.",
@@ -21,7 +21,7 @@
       "tests": "P6-AA, §6.60",
       "scenario": "Battlefield: a creature object, no invented Renew, selecting it is not attacking. Graveyard: Renew offered by Forge as its own action, chosen, resolved by Forge.",
       "result": "PASSED",
-      "evidence": "scripts/check-agent-of-kotis.py, run in CI; trace docs/testing/evidence/p6-aa-agent-of-kotis.trace.json (2026-10-20). On the battlefield: a creature, nothing offered for it, attacking only in declareAttackers. Sacrificed to Village Rites, it is in the graveyard under the same id; Forge offers Renew as its own action, it is chosen, paid, the card exiled and two +1/+1 counters placed. No source names the card.",
+      "evidence": "scripts/lab/check-agent-of-kotis.py, run in CI; trace docs/testing/evidence/p6-aa-agent-of-kotis.trace.json (2026-10-20). On the battlefield: a creature, nothing offered for it, attacking only in declareAttackers. Sacrificed to Village Rites, it is in the graveyard under the same id; Forge offers Renew as its own action, it is chosen, paid, the card exiled and two +1/+1 counters placed. No source names the card.",
       "notes": "Forge offers Renew before it is affordable (costs are shown, not pre-filtered); choosing it then rolls back cleanly and the card stays in the graveyard -- seen twice in the trace. Required porting CostExile and CostSacrifice, which were stubs."
     },
     "Panglacial Wurm": {
@@ -30,7 +30,7 @@
       "tests": "P6-AE, §6.63",
       "scenario": "During a library search, Forge offers casting the Wurm from the library; the protocol carries that action inside the search instead of flattening it away.",
       "result": "PASSED",
-      "evidence": "scripts/check-panglacial-wurm.py, run in CI; trace docs/testing/evidence/p6-ae-panglacial-wurm.trace.json (2026-10-20). Evolving Wilds' search is on the stack; Forge asks whether to play the Wurm; it is paid for (seven mana decisions) and goes on the stack ABOVE the search; the search then resumes and a Forest is chosen; the Wurm resolves.",
+      "evidence": "scripts/lab/check-panglacial-wurm.py, run in CI; trace docs/testing/evidence/p6-ae-panglacial-wurm.trace.json (2026-10-20). Evolving Wilds' search is on the stack; Forge asks whether to play the Wurm; it is paid for (seven mana decisions) and goes on the stack ABOVE the search; the search then resumes and a Forest is chosen; the Wurm resolves.",
       "notes": "Forge offers every Wurm in the library in turn; with the mana spent the rest are declined."
     },
     "Leyline of the Void": {
@@ -39,7 +39,7 @@
       "tests": "P6-AC, §6.68",
       "scenario": "In the opening hand, Forge offers beginning the game with it on the battlefield; it arrives without being cast.",
       "result": "PASSED",
-      "evidence": "scripts/check-leyline.py (worker, in CI) and frontend/e2e/match-leyline.spec.ts (browser, in CI), 2026-10-20. Asked before the first turn, one pick per question with Pass for 'no more'; exactly the chosen cards begin on the battlefield, uncast (no stack, no mana); a declined Leyline stays in hand; the opponent's discard is exiled by Forge's replacement -- forced every run in the case that used to fail, before anyone has acted (patch 0001). In the browser: the offer with Forge's wording and a Pass, then the Leyline on the player's own battlefield at turn 1. Screenshots seen/leyline-*.png. Spec 0083 (2026-11-13): two identical Leylines are neither asked nor told (no grey notice); both seats are sent a `pulse` naming both Leylines, which the page pulses gold.",
+      "evidence": "scripts/lab/check-leyline.py (worker, in CI) and frontend/e2e/match-leyline.spec.ts (browser, in CI), 2026-10-20. Asked before the first turn, one pick per question with Pass for 'no more'; exactly the chosen cards begin on the battlefield, uncast (no stack, no mana); a declined Leyline stays in hand; the opponent's discard is exiled by Forge's replacement -- forced every run in the case that used to fail, before anyone has acted (patch 0001). In the browser: the offer with Forge's wording and a Pass, then the Leyline on the player's own battlefield at turn 1. Screenshots seen/leyline-*.png. Spec 0083 (2026-11-13): two identical Leylines are neither asked nor told (no grey notice); both seats are sent a `pulse` naming both Leylines, which the page pulses gold.",
       "notes": "Was a loud stub (chooseSaToActivateFromOpeningHand): any deck with a Leyline stopped the match before turn one. Found 2026-10-20: if nobody acted before the first card moved to a graveyard, Forge skipped the replacement (its last-known battlefield was not refreshed after opening-hand actions). Owner-approved Forge patch forge_patches/0001-leyline-last-known-state.patch fixes it; the rules record is docs/testing/evidence/p6-af-rules-record.md."
     },
     "Karn Liberated": {
@@ -48,7 +48,7 @@
       "tests": "P6-AD, §6.72",
       "scenario": "The -14 restarts the game; the Arena match id stays coherent while Forge starts a new game.",
       "result": "PASSED",
-      "evidence": "scripts/check-karn.py (worker, in CI); trace docs/testing/evidence/p6-ad-karn-liberated.trace.json; frontend/e2e/match-karn.spec.ts (browser), 2026-10-20. Cast, +4, +4, -14 through real play; Forge restarts the game in place; the epoch goes 1 -> 2 on every snapshot and question; turn back to 1, life 20 each; the cards exiled with Karn return under the caster's control; both players told 'The game restarted. This is game 2 of the match.' (as of 2026-11-18, a documentation check: since specs 0097 and 0102 the restart is a report window told only to the other player, 'Bob restarted the game. This is game 2.'; code: forge-worker/src/main/java/net/barnflix/proxic/worker/game/report/ActionReports.java, `restartWords` and `tells`); game 1's last answer re-sent is refused (DUPLICATE) and a game-1 action id against a game-2 question is refused (STALE_DECISION).",
+      "evidence": "scripts/lab/check-karn.py (worker, in CI); trace docs/testing/evidence/p6-ad-karn-liberated.trace.json; frontend/e2e/match-karn.spec.ts (browser), 2026-10-20. Cast, +4, +4, -14 through real play; Forge restarts the game in place; the epoch goes 1 -> 2 on every snapshot and question; turn back to 1, life 20 each; the cards exiled with Karn return under the caster's control; both players told 'The game restarted. This is game 2 of the match.' (as of 2026-11-18, a documentation check: since specs 0097 and 0102 the restart is a report window told only to the other player, 'Bob restarted the game. This is game 2.'; code: forge-worker/src/main/java/net/barnflix/proxic/worker/game/report/ActionReports.java, `restartWords` and `tells`); game 1's last answer re-sent is refused (DUPLICATE) and a game-1 action id against a game-2 question is refused (STALE_DECISION).",
       "notes": "Forge restarts IN PLACE and keeps card id numbers (its Card.resetUniqueNumber call is commented out), so the epoch -- counted from Forge's GameEventGameRestarted -- is what separates the games; decision ids keep rising across the restart, which is what makes an old answer unacceptable."
     },
     "Mindslaver": {
@@ -58,7 +58,7 @@
       "scenario": "The controlling player answers the controlled player's decisions; the controlled player cannot.",
       "result": "PASSED",
       "notes": "Found and fixed: seats were mapped by Player.getLobbyPlayer(), which is the CURRENT controller's, so under Mindslaver the controlled player was filed under the master's seat -- the master got two snapshots a round (one from the controlled player's view) and the controlled player none. Now getOriginalLobbyPlayer(); a mutation run confirms the check catches the old mapping. Other players' hand cards Forge lets the viewer see now travel as otherHands. Found and fixed 2026-12-07 (maintenance, not yet released): the concession and the game result still matched seats by getLobbyPlayer(), so during Bob's Mindslaver turn Alice conceding conceded Bob (Alice won) and Bob conceding was refused NO_SEAT; both now by the original lobby player.",
-      "evidence": "scripts/check-mindslaver.py (worker, in CI) and frontend/e2e/match-mindslaver.spec.ts (browser), 2026-10-20. During the controlled turn every question for seat 2 is actedForSeat 2, authorisedSeat 1; seat 2 answering one is refused WRONG_SEAT; seat 1 sees seat 2's hand then and not before; each seat gets exactly one snapshot per round, its own; seat 2 answers again afterwards. In the browser: the host is asked under 'Playing for seat 2' and shown 'Pat's hand, as far as you may see it' (words as of 2026-11-04), the guest is asked nothing. Screenshots seen/mindslaver-*.png. scripts/check-concede.py mindslaver-master and mindslaver-controlled (worker, in CI), 2026-12-07: either seat conceding during Bob's controlled turn loses, and GAME_ENDED records that seat as having conceded; both WRONG on the unfixed worker (winner seat 1 with conceded seat 2; CONCEDE_REFUSED NO_SEAT)."
+      "evidence": "scripts/lab/check-mindslaver.py (worker, in CI) and frontend/e2e/match-mindslaver.spec.ts (browser), 2026-10-20. During the controlled turn every question for seat 2 is actedForSeat 2, authorisedSeat 1; seat 2 answering one is refused WRONG_SEAT; seat 1 sees seat 2's hand then and not before; each seat gets exactly one snapshot per round, its own; seat 2 answers again afterwards. In the browser: the host is asked under 'Playing for seat 2' and shown 'Pat's hand, as far as you may see it' (words as of 2026-11-04), the guest is asked nothing. Screenshots seen/mindslaver-*.png. scripts/lab/check-concede.py mindslaver-master and mindslaver-controlled (worker, in CI), 2026-12-07: either seat conceding during Bob's controlled turn loses, and GAME_ENDED records that seat as having conceded; both WRONG on the unfixed worker (winner seat 1 with conceded seat 2; CONCEDE_REFUSED NO_SEAT)."
     },
     "Pithing Needle": {
       "owner": "P6_REQUIRED",
@@ -67,7 +67,7 @@
       "scenario": "Choose any card name.",
       "result": "PASSED",
       "notes": "Owner decision 2026-10-20: search, then pick. Forge's own desktop client offers the named card's ability anyway (getAllPossibleAbilities does not consult CantBeActivated) and refuses it on activation; the worker does not offer it at all (it checks Forge's restrictions first, owner decision 2026-10-20).",
-      "evidence": "scripts/check-card-name.py (worker, in CI) and frontend/e2e/match-card-name.spec.ts (browser, in CI), 2026-10-20. The question arrives searchable with 34,334 allowed names and none sent; search ranks the exact name first and ignores accents; a guessed id is refused; the server accepts only names it sent; Evolving Wilds named: its ability is offered before the Needle and not after it. In the browser: a search box, Mountain first for the Needle, no Mountain for Phyrexian Revoker's nonland list. Phase 9 W-12 (Amendment 16, 2026-11-04): the question names Pithing Needle, is titled \"Name a card\" with the card's sentence, lists the cards on the table it may name (they glow; a click names one, checked in the browser on a Mountain), and each search result carries its cost and type line; Phyrexian Revoker's Mountain does not glow and says it can't name a land."
+      "evidence": "scripts/lab/check-card-name.py (worker, in CI) and frontend/e2e/match-card-name.spec.ts (browser, in CI), 2026-10-20. The question arrives searchable with 34,334 allowed names and none sent; search ranks the exact name first and ignores accents; a guessed id is refused; the server accepts only names it sent; Evolving Wilds named: its ability is offered before the Needle and not after it. In the browser: a search box, Mountain first for the Needle, no Mountain for Phyrexian Revoker's nonland list. Phase 9 W-12 (Amendment 16, 2026-11-04): the question names Pithing Needle, is titled \"Name a card\" with the card's sentence, lists the cards on the table it may name (they glow; a click names one, checked in the browser on a Mountain), and each search result carries its cost and type line; Phyrexian Revoker's Mountain does not glow and says it can't name a land."
     },
     "Adaptive Automaton": {
       "owner": "P6_REQUIRED",
@@ -75,7 +75,7 @@
       "tests": "P6-AH",
       "scenario": "Choose a creature type from Forge's own list.",
       "result": "PASSED",
-      "evidence": "scripts/check-semantic-choices.py (2026-10-19): asked with 356 options, Forge's valid-type list. P11-B4 (2026-11-22, in CI since): a dealt game; Alice alone is asked, from Forge's 356 types, picks Goblin (not the first), and on both seats' boards the Automaton is a Goblin and her Raging Goblin a 2/2."
+      "evidence": "scripts/lab/check-semantic-choices.py (2026-10-19): asked with 356 options, Forge's valid-type list. P11-B4 (2026-11-22, in CI since): a dealt game; Alice alone is asked, from Forge's 356 types, picks Goblin (not the first), and on both seats' boards the Automaton is a Goblin and her Raging Goblin a 2/2."
     },
     "Fireball": {
       "owner": "P6_REQUIRED",
@@ -83,8 +83,8 @@
       "tests": "P6-AN, §6.92",
       "scenario": "Announce X from enumerated options; X is paid and the damage dealt.",
       "result": "PASSED",
-      "evidence": "check-x-announcement.py (2026-10-19, retired by P11-B4 on 2026-11-22): X announced, paid and dealt. Phase 9 W-11 (Amendment 14, 2026-11-04): scripts/check-numbers.py (in CI): each X option's cost with X filled in, can't-pay marked from the mana that can be made; since P11-B4 its x scenario also lets Fireball resolve and Bob loses exactly the X announced, on both seats' boards. The browser's X is a dial (match-numbers.spec.ts).",
-      "notes": "Dividing damage as you choose is scripts/check-numbers.py's split scenario, with Arc Lightning: every target first, then one question for the whole split (Amendment 14)."
+      "evidence": "check-x-announcement.py (2026-10-19, retired by P11-B4 on 2026-11-22): X announced, paid and dealt. Phase 9 W-11 (Amendment 14, 2026-11-04): scripts/lab/check-numbers.py (in CI): each X option's cost with X filled in, can't-pay marked from the mana that can be made; since P11-B4 its x scenario also lets Fireball resolve and Bob loses exactly the X announced, on both seats' boards. The browser's X is a dial (match-numbers.spec.ts).",
+      "notes": "Dividing damage as you choose is scripts/lab/check-numbers.py's split scenario, with Arc Lightning: every target first, then one question for the whole split (Amendment 14)."
     },
     "Cryptic Command": {
       "owner": "P6_REQUIRED",
@@ -93,7 +93,7 @@
       "scenario": "Choose two modes, then targets for each.",
       "notes": "Mode choice is MET on Alley Evasion and Abrade; run on this card by check-modes.py cryptic (evidence).",
       "result": "PASSED",
-      "evidence": "scripts/check-modes.py cryptic (worker, in CI), 2026-10-20. Choose two: the creature returns to its owner's hand and a card is drawn."
+      "evidence": "scripts/lab/check-modes.py cryptic (worker, in CI), 2026-10-20. Choose two: the creature returns to its owner's hand and a card is drawn."
     },
     "Collective Brutality": {
       "owner": "P6_REQUIRED",
@@ -101,7 +101,7 @@
       "tests": "P6-AN, §6.92",
       "scenario": "Escalate: modes chosen, an extra cost per extra mode.",
       "result": "PASSED",
-      "evidence": "scripts/check-modes.py escalate (worker, in CI), 2026-10-20. Two modes chosen one at a time; escalate's discard paid; the creature dies to -2/-2 and 2 life moves. Found: the discard cost (CostDiscard) was a loud stub -- ported from Forge's HumanCostDecision."
+      "evidence": "scripts/lab/check-modes.py escalate (worker, in CI), 2026-10-20. Two modes chosen one at a time; escalate's discard paid; the creature dies to -2/-2 and 2 life moves. Found: the discard cost (CostDiscard) was a loud stub -- ported from Forge's HumanCostDecision."
     },
     "Three Steps Ahead": {
       "owner": "P6_REQUIRED",
@@ -109,7 +109,7 @@
       "tests": "P6-AN, §6.92",
       "scenario": "Spree: optional additional costs per mode.",
       "result": "PASSED",
-      "evidence": "scripts/check-modes.py spree (worker, in CI), 2026-10-20. Two spree modes, each with its extra cost: a token copy, two drawn and one discarded. Found: discarding from a hand by an effect was a loud stub -- ported."
+      "evidence": "scripts/lab/check-modes.py spree (worker, in CI), 2026-10-20. Two spree modes, each with its extra cost: a token copy, two drawn and one discarded. Found: discarding from a hand by an effect was a loud stub -- ported."
     },
     "Season of Weaving": {
       "owner": "P6_REQUIRED",
@@ -118,7 +118,7 @@
       "scenario": "Pawprint modes within a budget.",
       "notes": "The Pawprint budget is ported from Forge's own human path; run on this card by check-modes.py pawprint (evidence).",
       "result": "PASSED",
-      "evidence": "scripts/check-modes.py pawprint (worker, in CI), 2026-10-20. Five one-pawprint modes fit the budget, none offered past it; five drawn."
+      "evidence": "scripts/lab/check-modes.py pawprint (worker, in CI), 2026-10-20. Five one-pawprint modes fit the budget, none offered past it; five drawn."
     },
     "Tooth and Nail": {
       "owner": "P6_REQUIRED",
@@ -126,7 +126,7 @@
       "tests": "P6-AN, §6.92",
       "scenario": "Entwine: both modes for an extra cost.",
       "result": "PASSED",
-      "evidence": "scripts/check-modes.py entwine (worker, in CI), 2026-10-20. Entwine offered as an optional cost and paid; creatures searched for and two put onto the battlefield from hand. Found: optional costs were a loud stub -- ported."
+      "evidence": "scripts/lab/check-modes.py entwine (worker, in CI), 2026-10-20. Entwine offered as an optional cost and paid; creatures searched for and two put onto the battlefield from hand. Found: optional costs were a loud stub -- ported."
     },
     "Dismember": {
       "owner": "P6_REQUIRED",
@@ -134,7 +134,7 @@
       "tests": "P6-AN, §6.92",
       "scenario": "Phyrexian mana: pay life or mana per symbol.",
       "result": "PASSED",
-      "evidence": "scripts/check-costs.py dismember (worker, in CI), 2026-10-20. One Swamp pays {1}; {B/P}{B/P} are paid with 4 life (offered as 'Pay 2 life instead (you have N)', words as of 2026-11-04); the creature dies. Found: Phyrexian life payment was not offered at all -- ported from Forge's own input."
+      "evidence": "scripts/lab/check-costs.py dismember (worker, in CI), 2026-10-20. One Swamp pays {1}; {B/P}{B/P} are paid with 4 life (offered as 'Pay 2 life instead (you have N)', words as of 2026-11-04); the creature dies. Found: Phyrexian life payment was not offered at all -- ported from Forge's own input."
     },
     "Force of Will": {
       "owner": "P6_REQUIRED",
@@ -142,7 +142,7 @@
       "tests": "P6-AN, §6.92",
       "scenario": "Alternative cost: exile a blue card and pay life.",
       "result": "PASSED",
-      "evidence": "scripts/check-costs.py force-of-will (worker, in CI), 2026-10-20. With no lands, cast for its alternative cost -- a blue card exiled and 1 life paid -- countering a spell on the stack. Found: NO counterspell could be cast: spells on the stack were never offered as targets (Forge's getAllCandidates excludes the stack); stack targeting ported from Forge's TargetSelection. Also found: exile was missing from the snapshot."
+      "evidence": "scripts/lab/check-costs.py force-of-will (worker, in CI), 2026-10-20. With no lands, cast for its alternative cost -- a blue card exiled and 1 life paid -- countering a spell on the stack. Found: NO counterspell could be cast: spells on the stack were never offered as targets (Forge's getAllCandidates excludes the stack); stack targeting ported from Forge's TargetSelection. Also found: exile was missing from the snapshot."
     },
     "Venerated Loxodon": {
       "owner": "P6_REQUIRED",
@@ -150,7 +150,7 @@
       "tests": "P6-AN, §6.92",
       "scenario": "Convoke: tap creatures to pay.",
       "result": "PASSED",
-      "evidence": "scripts/check-costs.py convoke (worker, in CI), 2026-10-20. Three creatures tapped to convoke {4}{W}; each then gets its +1/+1 counter. Found: convoke/improvise was a loud stub -- ported from Forge's InputSelectCardsForConvokeOrImprovise."
+      "evidence": "scripts/lab/check-costs.py convoke (worker, in CI), 2026-10-20. Three creatures tapped to convoke {4}{W}; each then gets its +1/+1 counter. Found: convoke/improvise was a loud stub -- ported from Forge's InputSelectCardsForConvokeOrImprovise."
     },
     "Reverse Engineer": {
       "owner": "P6_REQUIRED",
@@ -158,7 +158,7 @@
       "tests": "P6-AN, §6.92",
       "scenario": "Improvise: tap artifacts to pay.",
       "result": "PASSED",
-      "evidence": "scripts/check-costs.py improvise (worker, in CI), 2026-10-20. Three artifacts tapped for {3}, two Islands for {U}{U}; three drawn."
+      "evidence": "scripts/lab/check-costs.py improvise (worker, in CI), 2026-10-20. Three artifacts tapped for {3}, two Islands for {U}{U}; three drawn."
     },
     "Treasure Cruise": {
       "owner": "P6_REQUIRED",
@@ -166,7 +166,7 @@
       "tests": "P6-AN, §6.92",
       "scenario": "Delve: exile graveyard cards to pay.",
       "result": "PASSED",
-      "evidence": "scripts/check-costs.py delve (worker, in CI), 2026-10-20. Four graveyard cards exiled pay {4} of {7}{U}; four Islands pay the rest; three drawn. Found: delve was a loud stub (match stopped) -- implemented."
+      "evidence": "scripts/lab/check-costs.py delve (worker, in CI), 2026-10-20. Four graveyard cards exiled pay {4} of {7}{U}; four Islands pay the rest; three drawn. Found: delve was a loud stub (match stopped) -- implemented."
     },
     "Thoughtcast": {
       "owner": "P6_REQUIRED",
@@ -174,7 +174,7 @@
       "tests": "P6-AN, §6.92",
       "scenario": "Affinity: cost reduced by artifacts.",
       "result": "PASSED",
-      "evidence": "scripts/check-costs.py affinity (worker, in CI), 2026-10-20. {4}{U} costs {U} with four artifacts out, none tapped; two drawn. Found: Forge's choice among static abilities was a loud stub -- ported."
+      "evidence": "scripts/lab/check-costs.py affinity (worker, in CI), 2026-10-20. {4}{U} costs {U} with four artifacts out, none tapped; two drawn. Found: Forge's choice among static abilities was a loud stub -- ported."
     },
     "Gemrazer": {
       "owner": "P6_REQUIRED",
@@ -182,7 +182,7 @@
       "tests": "P6-AJ, §6.82",
       "scenario": "Mutate onto a creature: one object, two cards.",
       "result": "PASSED",
-      "evidence": "scripts/check-shapes.py mutate (worker, in CI), 2026-10-20. Cast for its mutate cost onto a non-Human creature: still one creature, now Gemrazer's 4/4."
+      "evidence": "scripts/lab/check-shapes.py mutate (worker, in CI), 2026-10-20. Cast for its mutate cost onto a non-Human creature: still one creature, now Gemrazer's 4/4."
     },
     "Bottomless Pool // Locker Room": {
       "owner": "P6_REQUIRED",
@@ -190,7 +190,7 @@
       "tests": "P6-AJ, P6-BF, §6.82",
       "scenario": "Room: cast one door, unlock the other.",
       "result": "PASSED",
-      "evidence": "scripts/check-shapes.py rooms (worker, in CI), 2026-10-20. Cast by one door ({U}); the other door unlocked for its own {4}{U}. Found: the unlock was offered at the open door's price, {U} -- labels now use the ability's own mana cost. Spec 0083 (2026-11-13): both seats see the Room's locked door by name (`locked`) while one door is open, nothing locked once both are."
+      "evidence": "scripts/lab/check-shapes.py rooms (worker, in CI), 2026-10-20. Cast by one door ({U}); the other door unlocked for its own {4}{U}. Found: the unlock was offered at the open door's price, {U} -- labels now use the ability's own mana cost. Spec 0083 (2026-11-13): both seats see the Room's locked door by name (`locked`) while one door is open, nothing locked once both are."
     },
     "Dollmaker's Shop // Porcelain Gallery": {
       "owner": "P6_REQUIRED",
@@ -198,7 +198,7 @@
       "tests": "P6-AJ, P6-BF, §6.82",
       "scenario": "Room: cast one door, unlock the other.",
       "result": "PASSED",
-      "evidence": "scripts/check-shapes.py rooms (worker, in CI), 2026-10-20. Cast by one door ({1}{W}); Porcelain Gallery unlocked for its own {4}{W}{W}."
+      "evidence": "scripts/lab/check-shapes.py rooms (worker, in CI), 2026-10-20. Cast by one door ({1}{W}); Porcelain Gallery unlocked for its own {4}{W}{W}."
     },
     "Invasion of Zendikar // Awakened Skyclave": {
       "owner": "P6_REQUIRED",
@@ -206,7 +206,7 @@
       "tests": "P6-AJ, P6-BF, §6.82",
       "scenario": "Battle: protected by an opponent, defeated, transforms.",
       "result": "PASSED",
-      "evidence": "scripts/check-shapes.py battle (worker, in CI), 2026-10-20. The Siege enters protected by the opponent, with defense counters; attacked to defeat; exiled and cast transformed as Awakened Skyclave."
+      "evidence": "scripts/lab/check-shapes.py battle (worker, in CI), 2026-10-20. The Siege enters protected by the opponent, with defense counters; attacked to defeat; exiled and cast transformed as Awakened Skyclave."
     },
     "Delver of Secrets // Insectile Aberration": {
       "owner": "P6_REQUIRED",
@@ -214,7 +214,7 @@
       "tests": "P6-AJ, P6-BF, §6.82",
       "scenario": "Transform: the same object, the other face.",
       "result": "PASSED",
-      "evidence": "scripts/check-multiface.py (worker, in CI) and frontend/e2e/match-multiface.spec.ts (browser, in CI), 2026-10-20. One object id throughout; face Original -> Backside with both face names (Forge's); 1/1 Human Wizard -> 3/2 Human Insect from Forge, not printed text. The top card is shown to its controller before 'Reveal?'; the opponent is told of every reveal and of nothing declined. In the browser: front with its imported picture; back as Insectile Aberration 3/2 with no picture borrowed from the front. Screenshots seen/delver-*.png.",
+      "evidence": "scripts/lab/check-multiface.py (worker, in CI) and frontend/e2e/match-multiface.spec.ts (browser, in CI), 2026-10-20. One object id throughout; face Original -> Backside with both face names (Forge's); 1/1 Human Wizard -> 3/2 Human Insect from Forge, not printed text. The top card is shown to its controller before 'Reveal?'; the opponent is told of every reveal and of nothing declined. In the browser: front with its imported picture; back as Insectile Aberration 3/2 with no picture borrowed from the front. Screenshots seen/delver-*.png.",
       "notes": "Found: Forge's 'look at' and 'reveal' (PlayerController.reveal) were no-ops in the adapter, so the reveal question was answered blind and opponents never saw reveals; now a private notice to each entitled player. On 2026-10-20 packages carried front images only, so a transformed card showed no picture rather than the wrong one; since spec 0008 a package may carry the back face's own picture (deck_face_art)."
     },
     "Reckless Stormseeker // Storm-Charged Slasher": {
@@ -224,7 +224,7 @@
       "scenario": "Daybound/nightbound: day/night is global state, and the card transforms with it.",
       "notes": "Its artwork in a match was missing until 2026-10-20 (two-faced lookup); MechanicsLabArtTest now covers every two-faced card. Day/night: entering makes it day, carried as the snapshot's dayTime (check-player-state.py); the night transform is run by check-shapes.py daybound (evidence).",
       "result": "PASSED",
-      "evidence": "scripts/check-shapes.py daybound (worker, in CI), 2026-10-20. Day becomes night and the card shows Storm-Charged Slasher; day returns and it turns back. Found: the board showed day at night and night by day -- Forge's day/night flag is TRUE FOR NIGHT and was read the other way; check-player-state.py now requires 'day' after a daybound card enters."
+      "evidence": "scripts/lab/check-shapes.py daybound (worker, in CI), 2026-10-20. Day becomes night and the card shows Storm-Charged Slasher; day returns and it turns back. Found: the board showed day at night and night by day -- Forge's day/night flag is TRUE FOR NIGHT and was read the other way; check-player-state.py now requires 'day' after a daybound card enters."
     },
     "Studious First-Year": {
       "owner": "P6_REQUIRED",
@@ -232,7 +232,7 @@
       "tests": "P6-AJ, §6.82",
       "scenario": "Prepare: enters prepared; the prepared spell is copied from exile.",
       "result": "PASSED",
-      "evidence": "scripts/check-shapes.py prepare (worker, in CI), 2026-10-20. Enters prepared; a copy of Rampant Growth is cast (a land fetched); the creature stays. Spec 0082 (2026-11-13): both seats see the creature name its prepared spell (`prepared`), the spell a copy of the creature (`copy`, `copyOf`) in exile and while cast, a copy on the stack, ending \"nowhere\"."
+      "evidence": "scripts/lab/check-shapes.py prepare (worker, in CI), 2026-10-20. Enters prepared; a copy of Rampant Growth is cast (a land fetched); the creature stays. Spec 0082 (2026-11-13): both seats see the creature name its prepared spell (`prepared`), the spell a copy of the creature (`copy`, `copyOf`) in exile and while cast, a copy on the stack, ending \"nowhere\"."
     },
     "Emeritus of Ideation // Ancestral Recall": {
       "owner": "P6_REQUIRED",
@@ -240,7 +240,7 @@
       "tests": "P6-AJ, §6.82",
       "scenario": "Prepare.",
       "result": "PASSED",
-      "evidence": "scripts/check-shapes.py prepare (worker, in CI), 2026-10-20. Enters prepared; a copy of Ancestral Recall is cast (three drawn); the creature stays."
+      "evidence": "scripts/lab/check-shapes.py prepare (worker, in CI), 2026-10-20. Enters prepared; a copy of Ancestral Recall is cast (three drawn); the creature stays."
     },
     "Bonecrusher Giant // Stomp": {
       "owner": "P6_REQUIRED",
@@ -248,7 +248,7 @@
       "tests": "P6-AJ, P6-BF, §6.82",
       "scenario": "Adventure: cast Stomp, then the Giant from exile.",
       "result": "PASSED",
-      "evidence": "scripts/check-shapes.py adventure (worker, in CI), 2026-10-20. Stomp offered as 'Stomp · {1}{R}' (words as of 2026-11-04), kills a creature; the Giant waits in exile (now in the snapshot) and is cast from there, the same card. Found: every half was offered at the WHOLE card's cost and name ('Fire // Ice -- {2}{R}{U}'); labels now use the face's own name and cost."
+      "evidence": "scripts/lab/check-shapes.py adventure (worker, in CI), 2026-10-20. Stomp offered as 'Stomp · {1}{R}' (words as of 2026-11-04), kills a creature; the Giant waits in exile (now in the snapshot) and is cast from there, the same card. Found: every half was offered at the WHOLE card's cost and name ('Fire // Ice -- {2}{R}{U}'); labels now use the face's own name and cost."
     },
     "Fire // Ice": {
       "owner": "P6_REQUIRED",
@@ -256,7 +256,7 @@
       "tests": "P6-AJ, P6-BF, §6.82",
       "scenario": "Split card: two castable halves, one object.",
       "result": "PASSED",
-      "evidence": "scripts/check-shapes.py split (worker, in CI), 2026-10-20. Fire's 2 damage divided as the player chooses (1 to the opponent, 1 to a creature); Ice taps and draws. Found: divided damage was a loud stub -- ported from Forge's InputSelectTargets. Found: every half was offered at the WHOLE card's cost and name ('Fire // Ice -- {2}{R}{U}'); labels now use the face's own name and cost."
+      "evidence": "scripts/lab/check-shapes.py split (worker, in CI), 2026-10-20. Fire's 2 damage divided as the player chooses (1 to the opponent, 1 to a creature); Ice taps and draws. Found: divided damage was a loud stub -- ported from Forge's InputSelectTargets. Found: every half was offered at the WHOLE card's cost and name ('Fire // Ice -- {2}{R}{U}'); labels now use the face's own name and cost."
     },
     "Commit // Memory": {
       "owner": "P6_REQUIRED",
@@ -264,7 +264,7 @@
       "tests": "P6-AJ, P6-BF, §6.82",
       "scenario": "Aftermath: one half from hand, the other from the graveyard.",
       "result": "PASSED",
-      "evidence": "scripts/check-shapes.py aftermath (worker, in CI), 2026-10-20. Commit cast from hand; Memory later from the graveyard (each player to seven), after which the card is exiled. Found: every half was offered at the WHOLE card's cost and name ('Fire // Ice -- {2}{R}{U}'); labels now use the face's own name and cost."
+      "evidence": "scripts/lab/check-shapes.py aftermath (worker, in CI), 2026-10-20. Commit cast from hand; Memory later from the graveyard (each player to seven), after which the card is exiled. Found: every half was offered at the WHOLE card's cost and name ('Fire // Ice -- {2}{R}{U}'); labels now use the face's own name and cost."
     },
     "Wear // Tear": {
       "owner": "P6_REQUIRED",
@@ -272,7 +272,7 @@
       "tests": "P6-AJ, P6-BF, §6.82",
       "scenario": "Fuse: both halves at once.",
       "result": "PASSED",
-      "evidence": "scripts/check-shapes.py fuse (worker, in CI), 2026-10-20. Fused for {1}{R}{W}: one cast destroys an artifact and an enchantment; each half also offered alone at its own cost. Found: every half was offered at the WHOLE card's cost and name ('Fire // Ice -- {2}{R}{U}'); labels now use the face's own name and cost."
+      "evidence": "scripts/lab/check-shapes.py fuse (worker, in CI), 2026-10-20. Fused for {1}{R}{W}: one cast destroys an artifact and an enchantment; each half also offered alone at its own cost. Found: every half was offered at the WHOLE card's cost and name ('Fire // Ice -- {2}{R}{U}'); labels now use the face's own name and cost."
     },
     "Humility": {
       "owner": "P6_REQUIRED",
@@ -280,7 +280,7 @@
       "tests": "P6-AL, §6.85",
       "scenario": "Creatures shown as 1/1 with no abilities: current, not printed, characteristics.",
       "result": "PASSED",
-      "evidence": "scripts/check-characteristics.py (worker, in CI), 2026-10-20. Serra Angel is 4/4 with Flying and Vigilance; under Humility the same object is 1/1 with no keywords -- power, toughness and keywords all Forge's current values, sent on the snapshot.",
+      "evidence": "scripts/lab/check-characteristics.py (worker, in CI), 2026-10-20. Serra Angel is 4/4 with Flying and Vigilance; under Humility the same object is 1/1 with no keywords -- power, toughness and keywords all Forge's current values, sent on the snapshot.",
       "notes": "The snapshot had no keywords at all until this; they are now Forge's getUnhiddenKeywords titles, shown on the card chip."
     },
     "Blood Moon": {
@@ -289,7 +289,7 @@
       "tests": "P6-AL, §6.85",
       "scenario": "Nonbasic lands shown as Mountains.",
       "result": "PASSED",
-      "evidence": "scripts/check-characteristics.py (worker, in CI), 2026-10-20. Evolving Wilds is 'Land' with its sacrifice-and-search ability; under Blood Moon it is 'Land - Mountain' and Forge offers only '{T}: Add {R}'."
+      "evidence": "scripts/lab/check-characteristics.py (worker, in CI), 2026-10-20. Evolving Wilds is 'Land' with its sacrifice-and-search ability; under Blood Moon it is 'Land - Mountain' and Forge offers only '{T}: Add {R}'."
     },
     "March of the Machines": {
       "owner": "P6_REQUIRED",
@@ -297,7 +297,7 @@
       "tests": "P6-AL, §6.85",
       "scenario": "Artifacts shown as creatures with P/T equal to mana value.",
       "result": "PASSED",
-      "evidence": "scripts/check-text-effects.py march (worker, in CI), 2026-10-20. Mind Stone (mana value 2) shown as a 2/2 artifact creature to both players."
+      "evidence": "scripts/lab/check-text-effects.py march (worker, in CI), 2026-10-20. Mind Stone (mana value 2) shown as a 2/2 artifact creature to both players."
     },
     "Control Magic": {
       "owner": "P6_REQUIRED",
@@ -305,7 +305,7 @@
       "tests": "P6-AK, P6-AL, P6-U, §6.85",
       "scenario": "Control changes; the object stays the same object.",
       "result": "PASSED",
-      "evidence": "scripts/check-attachments.py (worker, in CI), 2026-10-20. Seat 1's Aura on seat 2's Grizzly Bears: the creature's seat goes 2 -> 1 under the same card id, and Control Magic stays attached to it in both seats' snapshots."
+      "evidence": "scripts/lab/check-attachments.py (worker, in CI), 2026-10-20. Seat 1's Aura on seat 2's Grizzly Bears: the creature's seat goes 2 -> 1 under the same card id, and Control Magic stays attached to it in both seats' snapshots."
     },
     "Mind Bend": {
       "owner": "P6_REQUIRED",
@@ -313,7 +313,7 @@
       "tests": "P6-AL, §6.85",
       "scenario": "Text change: a colour or land-type word replaced.",
       "result": "PASSED",
-      "evidence": "scripts/check-text-effects.py mind-bend (worker, in CI), 2026-10-20. The player chose a land type, Forest -> Island; Shanodin Dryads shows islandwalk to both players. Found: the colour-or-type choice was a loud stub (chooseSpellAbilitiesForEffect), and the two land-type questions read the same ('Choose a basic land type.'); they now say which is replaced and which replaces it."
+      "evidence": "scripts/lab/check-text-effects.py mind-bend (worker, in CI), 2026-10-20. The player chose a land type, Forest -> Island; Shanodin Dryads shows islandwalk to both players. Found: the colour-or-type choice was a loud stub (chooseSpellAbilitiesForEffect), and the two land-type questions read the same ('Choose a basic land type.'); they now say which is replaced and which replaces it."
     },
     "Krark, the Thumbless": {
       "owner": "P6_REQUIRED",
@@ -321,7 +321,7 @@
       "tests": "P6-AM, §6.89",
       "scenario": "Coin flip decided by Forge; the result reaches the player; reconnect and duplicates cannot reroll.",
       "result": "PASSED",
-      "evidence": "scripts/check-coin-flip.py krark (worker, in CI), 2026-10-20. Four calls (heads or tails), each answered twice and the second refused -- no reroll; Forge's outcome told to both players ('You win the flip' / 'Alice wins the flip'); each won flip copied the spell and asked for the copy's new target. Found: the copy stopped the match (chooseNewTargetsFor stub), and the notice read 'Krark, the Thumbless: lose'."
+      "evidence": "scripts/lab/check-coin-flip.py krark (worker, in CI), 2026-10-20. Four calls (heads or tails), each answered twice and the second refused -- no reroll; Forge's outcome told to both players ('You win the flip' / 'Alice wins the flip'); each won flip copied the spell and asked for the copy's new target. Found: the copy stopped the match (chooseNewTargetsFor stub), and the notice read 'Krark, the Thumbless: lose'."
     },
     "Aetherworks Marvel": {
       "owner": "P6_REQUIRED",
@@ -329,7 +329,7 @@
       "tests": "P6-AO, §6.97",
       "scenario": "Energy counters carried as player state.",
       "result": "PASSED",
-      "evidence": "scripts/check-tracked-state.py marvel (worker, in CI), 2026-10-20. Energy shown to both players; six paid; Shivan Dragon cast from the top six with no mana asked; the rest went back. Found: Harnessed Lightning's 'pay any amount of energy' (chooseNumber) and paying it (payCostToPreventEffect) were loud stubs -- each stopped the match; both ported."
+      "evidence": "scripts/lab/check-tracked-state.py marvel (worker, in CI), 2026-10-20. Energy shown to both players; six paid; Shivan Dragon cast from the top six with no mana asked; the rest went back. Found: Harnessed Lightning's 'pay any amount of energy' (chooseNumber) and paying it (payCostToPreventEffect) were loud stubs -- each stopped the match; both ported."
     },
     "Aether Hub": {
       "owner": "P6_REQUIRED",
@@ -337,8 +337,8 @@
       "tests": "P6-AO, §6.97",
       "scenario": "Energy, paid as a cost.",
       "result": "PASSED",
-      "evidence": "scripts/check-player-state.py (worker, in CI) and frontend/e2e/match-state.spec.ts (browser), 2026-10-20. Entering gives an ENERGY counter on its controller, shown as '1 energy'; tapping it for a colour pays {E} (CostPayEnergy, newly ported).",
-      "notes": "Found: CostPayEnergy was a stub, so tapping Aether Hub for a colour ended the match; and declining 'which mana ability?' eight times ended it too (scripts/check-mana-choice.py)."
+      "evidence": "scripts/lab/check-player-state.py (worker, in CI) and frontend/e2e/match-state.spec.ts (browser), 2026-10-20. Entering gives an ENERGY counter on its controller, shown as '1 energy'; tapping it for a colour pays {E} (CostPayEnergy, newly ported).",
+      "notes": "Found: CostPayEnergy was a stub, so tapping Aether Hub for a colour ended the match; and declining 'which mana ability?' eight times ended it too (scripts/lab/check-mana-choice.py)."
     },
     "Glistener Elf": {
       "owner": "P6_REQUIRED",
@@ -346,7 +346,7 @@
       "tests": "P6-AO, §6.97",
       "scenario": "Poison counters carried as player state.",
       "result": "PASSED",
-      "evidence": "scripts/check-player-state.py (worker, in CI) and frontend/e2e/match-state.spec.ts (browser), 2026-10-20. Infect damage arrives as POISON on the defending player, whose life stays 20; shown as '1 poison' on that player's line."
+      "evidence": "scripts/lab/check-player-state.py (worker, in CI) and frontend/e2e/match-state.spec.ts (browser), 2026-10-20. Infect damage arrives as POISON on the defending player, whose life stays 20; shown as '1 poison' on that player's line."
     },
     "Meren of Clan Nel Toth": {
       "owner": "P6_REQUIRED",
@@ -354,7 +354,7 @@
       "tests": "P6-AO, §6.97",
       "scenario": "Experience counters.",
       "result": "PASSED",
-      "evidence": "scripts/check-tracked-state.py meren (worker, in CI), 2026-10-20. An Elf sacrificed to Bone Splinters gave one experience counter, shown to both players; at the end step Meren returned it (mana value 1) to the battlefield."
+      "evidence": "scripts/lab/check-tracked-state.py meren (worker, in CI), 2026-10-20. An Elf sacrificed to Bone Splinters gave one experience counter, shown to both players; at the end step Meren returned it (mana value 1) to the battlefield."
     },
     "Palace Jailer": {
       "owner": "P6_REQUIRED",
@@ -362,7 +362,7 @@
       "tests": "P6-AO, §6.97",
       "scenario": "The monarch designation.",
       "result": "PASSED",
-      "evidence": "scripts/check-player-state.py (worker, in CI) and frontend/e2e/match-state.spec.ts (browser), 2026-10-20. Entering makes its controller the monarch, a Forge designation on the player, shown as 'monarch'. P11-B6, 2026-11-28: scripts/check-moments.py jailer (worker, in CI, three runs): Alice becomes the monarch and exiles Bob's Grizzly Bears (exiledBy Palace Jailer); Bob's Bears hits her, the monarch passes to Bob and the exiled Bears comes back to his battlefield, both seats."
+      "evidence": "scripts/lab/check-player-state.py (worker, in CI) and frontend/e2e/match-state.spec.ts (browser), 2026-10-20. Entering makes its controller the monarch, a Forge designation on the player, shown as 'monarch'. P11-B6, 2026-11-28: scripts/lab/check-moments.py jailer (worker, in CI, three runs): Alice becomes the monarch and exiles Bob's Grizzly Bears (exiledBy Palace Jailer); Bob's Bears hits her, the monarch passes to Bob and the exiled Bears comes back to his battlefield, both seats."
     },
     "White Plume Adventurer": {
       "owner": "P6_REQUIRED",
@@ -370,7 +370,7 @@
       "tests": "P6-AO, §6.97",
       "scenario": "The initiative and the Undercity dungeon.",
       "result": "PASSED",
-      "evidence": "scripts/check-tracked-state.py initiative (worker, in CI), 2026-10-20. The initiative and the Undercity shown to both players with the room its marker is in; the next room the player's choice (Lost Well); its scry 2 asked. Found: taking the initiative stopped the match (chooseSingleCardFace stub), and so would the next room (chooseSingleSpellForEffect), its search (chooseCardsForEffect) and Lost Well (arrangeForScry) -- all ported; the room is now on the board."
+      "evidence": "scripts/lab/check-tracked-state.py initiative (worker, in CI), 2026-10-20. The initiative and the Undercity shown to both players with the room its marker is in; the next room the player's choice (Lost Well); its scry 2 asked. Found: taking the initiative stopped the match (chooseSingleCardFace stub), and so would the next room (chooseSingleSpellForEffect), its search (chooseCardsForEffect) and Lost Well (arrangeForScry) -- all ported; the room is now on the board."
     },
     "Call of the Ring": {
       "owner": "P6_REQUIRED",
@@ -378,7 +378,7 @@
       "tests": "P6-AO, §6.97",
       "scenario": "The Ring tempts you; a Ring-bearer is chosen.",
       "result": "PASSED",
-      "evidence": "scripts/check-tracked-state.py ring (worker, in CI), 2026-10-20. Tempted 1 then 2, counted; the chosen Ring-bearer (not the default) marked for both players; 'pay 2 life to draw' asked each time, taken then declined. Found: neither the Ring-bearer nor the Ring nor the count reached the board; all three now do."
+      "evidence": "scripts/lab/check-tracked-state.py ring (worker, in CI), 2026-10-20. Tempted 1 then 2, counted; the chosen Ring-bearer (not the default) marked for both players; 'pay 2 life to draw' asked each time, taken then declined. Found: neither the Ring-bearer nor the Ring nor the count reached the board; all three now do."
     },
     "Platinum Angel": {
       "owner": "P6_REQUIRED",
@@ -386,7 +386,7 @@
       "tests": "P6-AP",
       "scenario": "You can't lose the game: the result is Forge's, never inferred from life.",
       "result": "PASSED",
-      "evidence": "scripts/check-results.py platinum (worker, in CI), 2026-10-20. Seat 1 at -1 life with the Angel out played on for two turns; Doom Blade on the Angel and Forge ended the game. Never inferred from life."
+      "evidence": "scripts/lab/check-results.py platinum (worker, in CI), 2026-10-20. Seat 1 at -1 life with the Angel out played on for two turns; Doom Blade on the Angel and Forge ended the game. Never inferred from life."
     },
     "Angel's Grace": {
       "owner": "P6_REQUIRED",
@@ -394,7 +394,7 @@
       "tests": "P6-AP",
       "scenario": "Can't lose this turn; life restored.",
       "result": "PASSED",
-      "evidence": "scripts/check-results.py grace (worker, in CI), 2026-10-20. Split second: with it on the stack neither player was offered anything but mana abilities (the opponent held a castable Bolt); a lethal Bolt then left its caster on 1 life, still playing."
+      "evidence": "scripts/lab/check-results.py grace (worker, in CI), 2026-10-20. Split second: with it on the stack neither player was offered anything but mana abilities (the opponent held a castable Bolt); a lethal Bolt then left its caster on 1 life, still playing."
     },
     "Laboratory Maniac": {
       "owner": "P6_REQUIRED",
@@ -402,7 +402,7 @@
       "tests": "P6-AP",
       "scenario": "Win instead of losing to an empty library.",
       "result": "PASSED",
-      "evidence": "scripts/check-alternate-win.py (worker, in CI); trace docs/testing/evidence/p6-ap-laboratory-maniac.trace.json; frontend/e2e/match-alternate-win.spec.ts (browser), 2026-10-20. Seat 1's library empties with the Maniac out and its next draw wins; nobody attacks and both players end on 20 life; GAME_ENDED says WINNER seat 1 with Forge's reason \"has won due to effect of 'Laboratory Maniac'\", which both players read on the result line and the match record keeps."
+      "evidence": "scripts/lab/check-alternate-win.py (worker, in CI); trace docs/testing/evidence/p6-ap-laboratory-maniac.trace.json; frontend/e2e/match-alternate-win.spec.ts (browser), 2026-10-20. Seat 1's library empties with the Maniac out and its next draw wins; nobody attacks and both players end on 20 life; GAME_ENDED says WINNER seat 1 with Forge's reason \"has won due to effect of 'Laboratory Maniac'\", which both players read on the result line and the match record keeps."
     },
     "Felidar Sovereign": {
       "owner": "P6_REQUIRED",
@@ -410,7 +410,7 @@
       "tests": "P6-AP",
       "scenario": "Win at 40 life in the upkeep.",
       "result": "PASSED",
-      "evidence": "scripts/check-results.py felidar (worker, in CI), 2026-10-20. Won in seat 1's upkeep on 41 life with the opponent on 20; Forge's reason names Felidar Sovereign."
+      "evidence": "scripts/lab/check-results.py felidar (worker, in CI), 2026-10-20. Won in seat 1's upkeep on 41 life with the opponent on 20; Forge's reason names Felidar Sovereign."
     },
     "Professor of Symbology": {
       "owner": "P8_COVERAGE",
@@ -471,7 +471,7 @@
       "tests": "P6-AK",
       "scenario": "Equip, then equip to another creature: the attachment moves.",
       "result": "PASSED",
-      "evidence": "scripts/check-attachments.py (worker, in CI) and frontend/e2e/match-attachments.spec.ts (browser), 2026-10-20. Equipped to one creature, then another: attachedTo follows it in both seats' views; the browser draws it on the equipped Goblin (4/2)."
+      "evidence": "scripts/lab/check-attachments.py (worker, in CI) and frontend/e2e/match-attachments.spec.ts (browser), 2026-10-20. Equipped to one creature, then another: attachedTo follows it in both seats' views; the browser draws it on the equipped Goblin (4/2)."
     },
     "Pacifism": {
       "owner": "P8_COVERAGE",
@@ -479,7 +479,7 @@
       "tests": "P6-AK",
       "scenario": "An Aura on the opponent's creature, drawn on that creature.",
       "result": "PASSED",
-      "evidence": "scripts/check-attachments.py (worker, in CI) and frontend/e2e/match-attachments.spec.ts (browser), 2026-10-20. Seat 1's Aura attached to seat 2's creature in both views; the browser draws it on the opponent's creature as 'Pacifism, attached to <creature>, yours' and, for the opponent, '..., opponent's' (words as of 2026-11-04). Found: the board had drawn it nowhere -- attachments were looked for among their own controller's cards only."
+      "evidence": "scripts/lab/check-attachments.py (worker, in CI) and frontend/e2e/match-attachments.spec.ts (browser), 2026-10-20. Seat 1's Aura attached to seat 2's creature in both views; the browser draws it on the opponent's creature as 'Pacifism, attached to <creature>, yours' and, for the opponent, '..., opponent's' (words as of 2026-11-04). Found: the board had drawn it nowhere -- attachments were looked for among their own controller's cards only."
     },
     "Rabbit Battery": {
       "owner": "P8_COVERAGE",
@@ -487,7 +487,7 @@
       "tests": "P6-AK",
       "scenario": "Reconfigure onto a creature: it becomes Equipment.",
       "result": "PASSED",
-      "evidence": "scripts/check-attachments.py (worker, in CI) and frontend/e2e/match-attachments.spec.ts (browser), 2026-10-20. Reconfigured onto a creature: kind no longer creature, types Artifact - Equipment, attachedTo the creature; the browser draws it on the creature and not as a creature of its own."
+      "evidence": "scripts/lab/check-attachments.py (worker, in CI) and frontend/e2e/match-attachments.spec.ts (browser), 2026-10-20. Reconfigured onto a creature: kind no longer creature, types Artifact - Equipment, attachedTo the creature; the browser draws it on the creature and not as a creature of its own."
     },
     "Clone": {
       "owner": "P8_COVERAGE",
@@ -495,7 +495,7 @@
       "tests": "F-0079-A",
       "scenario": "Alice's Clone enters as a copy of Bob's Serra Angel.",
       "result": "PASSED",
-      "evidence": "scripts/check-copies.py, run in CI (2026-11-12, spec 0079). Both seats: Alice's permanent is named Serra Angel with copy true, copyOf Bob's Angel's id and artOwner 2 (it wears Bob's Angel picture); on the stack it was Clone, not a copy."
+      "evidence": "scripts/lab/check-copies.py, run in CI (2026-11-12, spec 0079). Both seats: Alice's permanent is named Serra Angel with copy true, copyOf Bob's Angel's id and artOwner 2 (it wears Bob's Angel picture); on the stack it was Clone, not a copy."
     },
     "Grapeshot": {
       "owner": "P8_COVERAGE",
@@ -503,7 +503,7 @@
       "tests": "F-0079-C",
       "scenario": "Four Ornithopters, then Grapeshot: storm makes four copies, all at Bob.",
       "result": "PASSED",
-      "evidence": "scripts/check-copies.py, run in CI (2026-11-12, spec 0079). Both seats: four stack entries with copy true and copyOf the Grapeshot's own entry; each ends to \"nowhere\" (no graveyard), told once with the board it is gone from; Bob 20 -> 15. Spec 0082 (2026-11-13, storm and storm-split): on their way the copies are in `copying` (never `casting`), counting up 1 -> 4 with the one asked marked `aiming`, one batch (`group`) on the way and on the stack; split, two at Bob and two at his Bears, the Bears die."
+      "evidence": "scripts/lab/check-copies.py, run in CI (2026-11-12, spec 0079). Both seats: four stack entries with copy true and copyOf the Grapeshot's own entry; each ends to \"nowhere\" (no graveyard), told once with the board it is gone from; Bob 20 -> 15. Spec 0082 (2026-11-13, storm and storm-split): on their way the copies are in `copying` (never `casting`), counting up 1 -> 4 with the one asked marked `aiming`, one batch (`group`) on the way and on the stack; split, two at Bob and two at his Bears, the Bears die."
     },
     "Darksteel Myr": {
       "owner": "P8_COVERAGE",
@@ -511,7 +511,7 @@
       "tests": "F-0080-D",
       "scenario": "Alice's Wrath of God with her Darksteel Myr and Bob's Grizzly Bears out; then Bob's Hill Giant attacks and the Myr blocks.",
       "result": "PASSED",
-      "evidence": "scripts/check-survivors.py, run in CI (2026-11-12, spec 0080). Both seats: the Myr is flagged indestructible on every board; after the Wrath, survived [{card: the Myr, how: \"indestructible\"}], the Myr still on the table, the Bears' move \"destroyed\"; blocking the Giant it takes 3 (a hit of 3 in the combat wave), survived \"indestructible\", still on the table."
+      "evidence": "scripts/lab/check-survivors.py, run in CI (2026-11-12, spec 0080). Both seats: the Myr is flagged indestructible on every board; after the Wrath, survived [{card: the Myr, how: \"indestructible\"}], the Myr still on the table, the Bears' move \"destroyed\"; blocking the Giant it takes 3 (a hit of 3 in the combat wave), survived \"indestructible\", still on the table."
     },
     "Flickerwisp": {
       "owner": "P8_COVERAGE",
@@ -519,7 +519,7 @@
       "tests": "F-0080-A",
       "scenario": "Alice's Flickerwisp exiles Bob's Grizzly Bears; they return at the beginning of the end step.",
       "result": "PASSED",
-      "evidence": "scripts/check-survivors.py, run in CI (2026-11-12, spec 0080). Both seats: one move battlefield -> exile, then in a later round exile -> battlefield, the same card id; never a \"flickered\" move (the end-step return is unchanged)."
+      "evidence": "scripts/lab/check-survivors.py, run in CI (2026-11-12, spec 0080). Both seats: one move battlefield -> exile, then in a later round exile -> battlefield, the same card id; never a \"flickered\" move (the end-step return is unchanged)."
     },
     "Fog": {
       "owner": "P8_COVERAGE",
@@ -527,7 +527,7 @@
       "tests": "F-0080-E",
       "scenario": "Alice attacks with two Grizzly Bears; Bob casts Fog.",
       "result": "PASSED",
-      "evidence": "scripts/check-survivors.py, run in CI (2026-11-12, spec 0080), scenario \"fog\" (and \"holy-day\" with Holy Day). Both seats: the combat wave (combat \"regular\", fights kept) carries one prevented hit per attacker {amount 0, prevented 2, target Bob}; Bob stays at 20."
+      "evidence": "scripts/lab/check-survivors.py, run in CI (2026-11-12, spec 0080), scenario \"fog\" (and \"holy-day\" with Holy Day). Both seats: the combat wave (combat \"regular\", fights kept) carries one prevented hit per attacker {amount 0, prevented 2, target Bob}; Bob stays at 20."
     },
     "River Boa": {
       "owner": "P8_COVERAGE",
@@ -535,7 +535,7 @@
       "tests": "F-0080-C",
       "scenario": "Alice's Murder at Bob's River Boa; Bob answers with its {G}: Regenerate.",
       "result": "PASSED",
-      "evidence": "scripts/check-survivors.py, run in CI (2026-11-12, spec 0080). Both seats: the Boa shows shields 1 while the Murder waits; then survived [{card: the Boa, how: \"regenerated\"}], the Boa still on the table, tapped, no shields, and no move off the battlefield."
+      "evidence": "scripts/lab/check-survivors.py, run in CI (2026-11-12, spec 0080). Both seats: the Boa shows shields 1 while the Murder waits; then survived [{card: the Boa, how: \"regenerated\"}], the Boa still on the table, tapped, no shields, and no move off the battlefield."
     },
     "Teferi's Protection": {
       "owner": "P8_COVERAGE",
@@ -543,7 +543,7 @@
       "tests": "F-0080-B",
       "scenario": "Bob casts Teferi's Protection with Grizzly Bears and lands out; his permanents phase in at his next turn.",
       "result": "PASSED",
-      "evidence": "scripts/check-survivors.py, run in CI (2026-11-12, spec 0080). Both seats: Bob's permanents stay in `battlefield` flagged phasedOut, `phased` out true then false; no move to exile; at his turn none is phased out. Alice's report window: \"Bob's permanents phased out until Bob's next turn.\" with the Bears; Bob gets none. (Its protection and \"life can't change\" are Forge's, not checked here.)"
+      "evidence": "scripts/lab/check-survivors.py, run in CI (2026-11-12, spec 0080). Both seats: Bob's permanents stay in `battlefield` flagged phasedOut, `phased` out true then false; no move to exile; at his turn none is phased out. Alice's report window: \"Bob's permanents phased out until Bob's next turn.\" with the Bears; Bob gets none. (Its protection and \"life can't change\" are Forge's, not checked here.)"
     },
     "Wrath of God": {
       "owner": "P8_COVERAGE",
@@ -551,7 +551,7 @@
       "tests": "F-0080-D",
       "scenario": "Alice's Wrath of God with her Darksteel Myr and Bob's Grizzly Bears on the table.",
       "result": "PASSED",
-      "evidence": "scripts/check-survivors.py, run in CI (2026-11-12, spec 0080). Both seats: the Bears' move says \"destroyed\" and they are gone; the indestructible Myr is named in survived (\"indestructible\") and stays."
+      "evidence": "scripts/lab/check-survivors.py, run in CI (2026-11-12, spec 0080). Both seats: the Bears' move says \"destroyed\" and they are gone; the indestructible Myr is named in survived (\"indestructible\") and stays."
     },
     "Counterspell": {
       "owner": "P8_COVERAGE",
@@ -559,7 +559,7 @@
       "tests": "F-0116-A, F-0116-B",
       "scenario": "Alice's Lightning Bolt at Bob's Grizzly Bears; Bob casts Counterspell at it, answering the first target option that names the Bolt.",
       "result": "PASSED",
-      "evidence": "scripts/check-spell-choices.py counter, run in CI (2026-11-22, spec 0116). The target question has one option for the Bolt, \"Lightning Bolt on the stack\" (target:stack:), and no card on the stack offered as a card; the Bolt is countered into Alice's graveyard and the Bears live. With spec 0116's drop removed the list also offered \"Lightning Bolt\" (target:card:), first, and picking it paid for Counterspell, did not counter the Bolt, and the Bears died."
+      "evidence": "scripts/lab/check-spell-choices.py counter, run in CI (2026-11-22, spec 0116). The target question has one option for the Bolt, \"Lightning Bolt on the stack\" (target:stack:), and no card on the stack offered as a card; the Bolt is countered into Alice's graveyard and the Bears live. With spec 0116's drop removed the list also offered \"Lightning Bolt\" (target:card:), first, and picking it paid for Counterspell, did not counter the Bolt, and the Bears died."
     },
     "Deflecting Swat": {
       "owner": "P8_COVERAGE",
@@ -567,7 +567,7 @@
       "tests": "F-0100-B, F-0116-A",
       "scenario": "Alice's Lightning Bolt at Bob's Grizzly Bears; Bob casts Deflecting Swat at it and turns it on Alice.",
       "result": "PASSED",
-      "evidence": "scripts/check-spell-choices.py swat, run in CI (2026-11-22, spec 0116). Deflecting Swat's target question has one option for the Bolt, \"Lightning Bolt on the stack\" (target:stack:), and no card on the stack; the Bolt then aims at Alice for both seats, and Alice gets the report \"Bob changed your Lightning Bolt's target to you.\" (Its free-cast condition is not checked here.)"
+      "evidence": "scripts/lab/check-spell-choices.py swat, run in CI (2026-11-22, spec 0116). Deflecting Swat's target question has one option for the Bolt, \"Lightning Bolt on the stack\" (target:stack:), and no card on the stack; the Bolt then aims at Alice for both seats, and Alice gets the report \"Bob changed your Lightning Bolt's target to you.\" (Its free-cast condition is not checked here.)"
     },
     "Ranger Class": {
       "owner": "P8_COVERAGE",
@@ -575,7 +575,7 @@
       "tests": "P11-B6",
       "scenario": "Cast (its Wolf made), Level 2 then Level 3, each offered only after the level before; the Level 2 attack trigger's counter; at Level 3 a creature cast from the top of the library.",
       "result": "PASSED",
-      "evidence": "scripts/check-moments.py class (worker, in CI), 2026-11-28, three runs. Both seats: the Class's two levels are its abilities on the stack (\"Level 2\", \"Level 3\"), the Wolf token gets its +1/+1 counter when Alice attacks, and Grizzly Bears moves library -> stack; Alice alone is shown her top card (libraryTop, uses cast), Bob never its id before the cast. Found: the board never says which level the Class is at (no field changes between levels); reported to the owner, P11-B6."
+      "evidence": "scripts/lab/check-moments.py class (worker, in CI), 2026-11-28, three runs. Both seats: the Class's two levels are its abilities on the stack (\"Level 2\", \"Level 3\"), the Wolf token gets its +1/+1 counter when Alice attacks, and Grizzly Bears moves library -> stack; Alice alone is shown her top card (libraryTop, uses cast), Bob never its id before the cast. Found: the board never says which level the Class is at (no field changes between levels); reported to the owner, P11-B6."
     },
     "Deadly Dispute": {
       "owner": "P8_COVERAGE",
@@ -583,7 +583,7 @@
       "tests": "P11-B6",
       "scenario": "A creature sacrificed as its cost; two cards drawn and a Treasure token made; the Treasure sacrificed for mana.",
       "result": "PASSED",
-      "evidence": "scripts/check-moments.py dispute (worker, in CI), 2026-11-28, three runs. Both seats: Typhoid Rats moves to the graveyard `sacrificed`; Alice's Treasure token (an artifact) appears; a second Rats is paid with the Treasure's mana and the Treasure's move says `spent`; Bob is never sent the ids of the two cards drawn."
+      "evidence": "scripts/lab/check-moments.py dispute (worker, in CI), 2026-11-28, three runs. Both seats: Typhoid Rats moves to the graveyard `sacrificed`; Alice's Treasure token (an artifact) appears; a second Rats is paid with the Treasure's mana and the Treasure's move says `spent`; Bob is never sent the ids of the two cards drawn."
     }
   },
   "outsideCorpus": {
@@ -591,7 +591,7 @@
       "tests": "Spec 0162, CR 702.19c",
       "scenario": "Trample over planeswalkers. A: Thrasta (7/7) attacks Liliana of the Veil (3 loyalty) unblocked; the attacker is offered Change split and passes: 3 to Liliana, 4 to the player, no question. B: the same, Change split with all 7 on Liliana: the player loses nothing. C: blocked by a Hill Giant (3/3) while attacking Tibalt, the Fiend-Blooded (2 loyalty): the split window holds the Giant then Tibalt, 3 / 2 / 2, asked once at declare blockers. C2: the same block at Chandra Nalaar (6 loyalty): the usual 3 / 4 / 0 made with no question. D (Pelakka Wurm, plain trample, at Liliana): all 7 to her, 0 to the player (702.19f).",
       "result": "PASSED",
-      "evidence": "scripts/check-trample-walkers.py (worker, in CI) walker-usual, walker-all, walker-blocked, walker-short, walker-no-over, 2026-12-07, three runs of all five, OK. Before spec 0162 walker-usual and walker-all failed (no Change split for an unblocked attacker) and walker-blocked failed (the window held the Giant alone and the player was asked again at damage), and so did walker-short (asked at damage); walker-no-over passed before and after.",
+      "evidence": "scripts/lab/check-trample-walkers.py (worker, in CI) walker-usual, walker-all, walker-blocked, walker-short, walker-no-over, 2026-12-07, three runs of all five, OK. Before spec 0162 walker-usual and walker-all failed (no Change split for an unblocked attacker) and walker-blocked failed (the window held the Giant alone and the player was asked again at damage), and so did walker-short (asked at damage); walker-no-over passed before and after.",
       "notes": "Not in the corpus (Test Deck is read-only). Kevin, Questing Dragon (trample over planeswalkers only, a playtest card) takes the same path in the worker; not run."
     }
   }

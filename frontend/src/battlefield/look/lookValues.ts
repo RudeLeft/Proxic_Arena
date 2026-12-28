@@ -1,6 +1,6 @@
 // Spec 0235 (Phase 12 Decision 99; AGENTS UI-015) -- the look list's TypeScript mirror.
 //
-// WRITTEN by `node ci/check-look-tokens.mjs --write-mirror` from look-tokens.css, the one
+// WRITTEN by `node ci/look/check-look-tokens.mjs --write-mirror` from look-tokens.css, the one
 // list: never edit it by hand. A new value is added to look-tokens.css, then this file is
 // written again; the gate fails when the two differ. The game's code names every time,
 // easing curve, shadow, opacity and distance it hands the browser from here (`T[450]`,

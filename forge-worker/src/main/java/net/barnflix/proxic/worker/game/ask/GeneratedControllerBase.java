@@ -71,7 +71,7 @@ import java.util.function.Predicate;
  * behavioural hole into a visible list.
  *
  * DO NOT hand-edit. Regenerate if the Forge pin moves, with
- * scripts/generate-controller-base.py (spec 0129); the diff is then
+ * scripts/engine/generate-controller-base.py (spec 0129); the diff is then
  * the decision-surface change. Each stub passes its own arguments to
  * `loud` (PHASE_08 P8-G, 2026-10-23), so a regeneration keeps that.
  */

@@ -12,8 +12,8 @@
 // The decks are protocol/fixtures/treason-deck and goblin-deck. CI builds
 // them; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/treason-deck.zip" protocol/fixtures/treason-deck
-//   node scripts/make-ci-deck.mjs "Test Deck/goblin-deck.zip" protocol/fixtures/goblin-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/treason-deck.zip" protocol/fixtures/treason-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/goblin-deck.zip" protocol/fixtures/goblin-deck
 
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";

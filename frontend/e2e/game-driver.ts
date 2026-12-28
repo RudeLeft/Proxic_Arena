@@ -29,7 +29,7 @@
 // wait on a random draw, at least half the budget and five minutes (a first
 // run with 3 min failed match-sacrifice, waiting on a second creature; another
 // had a 199 s step where its first run had 90 s). PROXIC_E2E_CPU
-// (ci/ci-speed.mjs's slowed pages) stretches every bound by the same factor.
+// (ci/speed/ci-speed.mjs's slowed pages) stretches every bound by the same factor.
 // The longest step a run took is written to the test's annotations ("longest
 // step"), so the headroom is visible in any report. It never clicks anything:
 // a passing run is unchanged.
@@ -62,7 +62,7 @@ export type DriveOptions = {
   everyMs?: number;
 };
 
-/** How much slower ci/ci-speed.mjs made the pages (PROXIC_E2E_CPU), so how much longer a step may take. */
+/** How much slower ci/speed/ci-speed.mjs made the pages (PROXIC_E2E_CPU), so how much longer a step may take. */
 const slowdown = Math.max(1, Number(process.env.PROXIC_E2E_CPU ?? "1") || 1);
 /** The spec's progress is read at most this often (a `seen` may read the page). */
 const READ_EVERY_MS = 2_000;

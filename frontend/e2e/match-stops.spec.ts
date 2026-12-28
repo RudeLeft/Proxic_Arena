@@ -4,7 +4,7 @@
 // One rule for every player, nothing to set: the game passes for a player
 // wherever nothing can matter -- nobody is asked in an upkeep, a draw step
 // or a cleanup with nothing on the stack -- and turns flow to the main
-// phases. scripts/check-stops.py proves the worker half against Forge (each
+// phases. scripts/lab/check-stops.py proves the worker half against Forge (each
 // moment the rule keeps, a response never skipped, nothing to respond with
 // passed for); this proves what the players meet: no stop options, and no
 // "Skip to end of turn".

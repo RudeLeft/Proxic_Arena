@@ -19,4 +19,4 @@ Triggers Test Deck.txt   24 Mountain
 
 Used by `frontend/e2e/match-many-triggers.spec.ts`. CI builds it; locally:
 
-    node scripts/make-ci-deck.mjs "Test Deck/triggers-deck.zip" protocol/fixtures/triggers-deck
+    node scripts/decks/make-ci-deck.mjs "Test Deck/triggers-deck.zip" protocol/fixtures/triggers-deck

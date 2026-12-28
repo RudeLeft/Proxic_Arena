@@ -16,4 +16,4 @@ Numbers Test Deck.txt   24 Mountain, 4 Gray Ogre, 4 Hill Giant (targets)
 
 Used by `frontend/e2e/match-numbers.spec.ts` and `match-deep-dive-8.spec.ts`. Build the package with:
 
-    node scripts/make-ci-deck.mjs "Test Deck/numbers-deck.zip" protocol/fixtures/numbers-deck
+    node scripts/decks/make-ci-deck.mjs "Test Deck/numbers-deck.zip" protocol/fixtures/numbers-deck

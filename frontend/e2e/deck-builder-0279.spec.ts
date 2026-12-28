@@ -7,7 +7,7 @@
 //
 // No test touches Scryfall: the pictures come from a stand-in on the host
 // (this file's own, at the stack's port + 2000, where PROXIC_TEST_SCRYFALL_URL
-// points the stack: ci/local-stack.sh, docker-compose.ci.yml), and every
+// points the stack: ci/run/local-stack.sh, docker-compose.ci.yml), and every
 // printing this file prints is its own, pointing there. CI's stack holds no
 // card list, so this file puts its printings in it (psql in the stack's
 // database, PROXIC_E2E_CONTAINER, as specs 0274 to 0278 do): made-up cards

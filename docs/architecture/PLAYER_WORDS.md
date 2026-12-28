@@ -106,7 +106,7 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
   printed "—"), collapses spaces and trims. Forge's English file is never
   edited (VEND-001); Forge's own question templates are reworded in
   `EngineWords.forgeWords`.
-- **Safety net 1, the CI check.** `scripts/check-wording.py`, run in
+- **Safety net 1, the CI check.** `scripts/traces/check-wording.py`, run in
   ci.yml over every Mechanics Lab trace: it reads every player-visible
   text field of the game frames (never Forge's `GAME_LOG`), with card and
   player names as placeholders, and fails on a dash outside the type line
@@ -115,7 +115,7 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
   "colour" and "Forge", and on Forge's raw search words "Looking at cards
   in" (2026-12-07: a library search was asked "Evolving Wilds: Looking at
   cards in Island, ..."; the worker says W1-189's "You are looking at
-  Island, ..." instead, `scripts/check-search-words.py`). Since spec 0205
+  Island, ..." instead, `scripts/lab/check-search-words.py`). Since spec 0205
   it also fails on Forge's placeholders "CARDNAME" and "NICKNAME" and on a
   word glued to "from" ("fromBoot Nipper"), read in every string of those
   frames, names and printed text included; the worker substitutes the
@@ -125,17 +125,17 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
   Bears]]"), read in every string as well; the worker cuts it where the
   words are made, `PlainWords.withoutNote` (a card's own brackets, "[+1]:",
   are no label). `--self-test` has one case per rule.
-- **Safety net 3, the source sweep** (spec 0114). `scripts/check-wording.py
+- **Safety net 3, the source sweep** (spec 0114). `scripts/traces/check-wording.py
   --source`, run in ci.yml's checks job: every string of the player pages
   (`frontend/src`, read with the frontend's own TypeScript by
-  `scripts/page-strings.mjs`), every server string
+  `scripts/upkeep/page-strings.mjs`), every server string
   (`server/src/main/kotlin`) and the worker's deck-check words
   (`ForgeRuntime.Resolution`), with the same rules (no dash outside the
   type line, no "(s)", no "colour", no "Forge"). Admin pages and
   `arena-admin`, logs, exception messages, comments and code (class
   names, SQL, CSS, imports) are left out, and so are the development pages and tests (`PAGE_EXEMPT`,
   `SERVER_EXEMPT`, `PAGE_CODE_HOLDERS`, `SERVER_CODE_HOLDERS` and
-  `NOT_WORDS` in `scripts/check-wording.py`; `check_source` applies them).
+  `NOT_WORDS` in `scripts/traces/check-wording.py`; `check_source` applies them).
   Since spec 0244 three rules are read on Admin's pages and routes too
   (`ADMIN_WORDS`): "match" as a noun, "cannot" and the curly apostrophe.
 - **The server's helpers.** `PlayerWords.number`, `PlayerWords.count`,

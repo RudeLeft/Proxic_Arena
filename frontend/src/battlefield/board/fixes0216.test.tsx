@@ -352,7 +352,10 @@ describe("F-0216-A · Q1: no stack or casting card goes see-through", () => {
   });
 
   it("the gate's PENDING list is empty: none of the six comes back", () => {
-    const gate = readFileSync(join(process.cwd(), "..", "ci", "check-stack-fades.mjs"), "utf-8");
+    const gate = readFileSync(
+      join(process.cwd(), "..", "ci", "look", "check-stack-fades.mjs"),
+      "utf-8",
+    );
     expect(gate).toMatch(/export const PENDING = Object\.freeze\(\[\]\);/);
   });
 });

@@ -65,7 +65,7 @@ public final class WorkerMain {
     private static ForgeRuntime runtime;
 
     /**
-     * TEST ONLY -- started with --lab-deal (scripts/lab.py, or the server when
+     * TEST ONLY -- started with --lab-deal (scripts/lab/lab.py, or the server when
      * PROXIC_TEST_DEALS=true), so START_GAME may carry labDeal.
      */
     private static boolean LAB_DEAL;
@@ -802,7 +802,7 @@ public final class WorkerMain {
             case "GAME_RESULT" -> {
                 // Diagnostics: wait for the game to finish and report
                 // what FORGE said (§6.149). Sent by
-                // scripts/survey-decisions.py; the server never sends it.
+                // scripts/engine/survey-decisions.py; the server never sends it.
                 try {
                     if (GAME == null) {
                         send(error("NO_GAME", "no game has been started"));

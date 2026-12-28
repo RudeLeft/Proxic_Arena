@@ -626,7 +626,7 @@ playLog                   spec 0064: this round's play log lines for THIS
                           log. The name and the place stay (they were
                           public); the id, a handle on the card wherever it
                           goes, does not (worker HiddenIds;
-                          scripts/check-hidden-hands.py)
+                          scripts/traces/check-hidden-hands.py)
 (every key)               spec 0245: a card that came out of a zone hidden
                           from this viewer is "card:N" with N from 1,000,001
                           up, made up for this viewer (worker WireIds): two
@@ -756,7 +756,7 @@ decision.picking          spec 0070, on a cost paid by picking cards one at
                           nothing until the cost is paid (Forge pays it at
                           the end, as before). Convoke's mana balls (spec
                           0062) are sent once the picking is over, for the
-                          same reason (scripts/check-pay-picks.py).
+                          same reason (scripts/lab/check-pay-picks.py).
                           Spec 0071: also on chooseEntitiesForEffect when
                           two or more CARDS may be picked one at a time
                           (Escape's "exile five other cards from your
@@ -1311,7 +1311,7 @@ battlefield, which the page pulses gold once per key. Public.
 ## What the board is told (Phase 7, §7.61)
 
 Added 2026-10-21, each read from Forge, per viewer, checked by
-`scripts/check-board-data.py` (Mechanics Lab):
+`scripts/lab/check-board-data.py` (Mechanics Lab):
 
 ```text
 prioritySeat        B1  the seat holding priority now (Forge's priority
@@ -1583,7 +1583,7 @@ MATCH_RESYNC  browser -> server: {have?: {gameEpoch, stateRevision}}
 - Nothing finer than one item: a changed card goes whole. Two values are equal
   when their JSON is equal, ignoring key order. The rule knows keys, lists and
   ids, never cards (ARCH-005): server `BoardDelta.kt`, page `delta.ts`, Lab
-  gate `scripts/check-deltas.py`, held together by `fixtures/delta/`.
+  gate `scripts/traces/check-deltas.py`, held together by `fixtures/delta/`.
 - The page applies a delta only when the base it holds (the last whole board
   it took, as sent; `MATCH_STEP` never changes it) has that `gameEpoch` and
   `stateRevision` = `from`. Revisions rise but are not consecutive for a seat,
@@ -1608,7 +1608,7 @@ MATCH_RESYNC  browser -> server: {have?: {gameEpoch, stateRevision}}
 - Switches: `PROXIC_MATCH_DELTAS` and `PROXIC_SPECTATOR_DELTAS` (both default
   true, the second since spec 0246) are production settings; both off mean
   today's whole boards. `PROXIC_TEST_DELTA_CHECK=true` (TEST ONLY: the local
-  and CI overrides; `scripts/check-test-switch.py` keeps it out of the
+  and CI overrides; `scripts/records/check-test-switch.py` keeps it out of the
   production files) adds `whole` to every delta; the page compares it with
   what it rebuilt and logs `DELTA_MISMATCH` on a difference, which fails any
   browser test (`frontend/e2e/match-helpers.ts`).
@@ -1798,7 +1798,7 @@ Close codes private to Proxic, together: `4000` "no full board" (P11-D4),
 
 ## Test-only: the Lab's deal (worker START_GAME, 2026-11-08)
 
-**Never in a real game.** The Mechanics Lab (`scripts/lab.py`) may give
+**Never in a real game.** The Mechanics Lab (`scripts/lab/lab.py`) may give
 a START_GAME seat a `labDeal`, so a scenario reaches its moment on the
 first game instead of waiting on the shuffle (it was INCONCLUSIVE, or
 WRONG, when the deal differed):
@@ -1823,7 +1823,7 @@ players[i].labDeal.graveyard, .counters   [names] and ["card:KIND:n"], each
                      optional (spec 0243). Cards put into the seat's
                      graveyard the same way, and counters there before turn 1
                      ("Ior Ruin Expedition:QUEST:3"; "me:ENERGY:4" on the
-                     seat). Only `scripts/lab.py` sends them.
+                     seat). Only `scripts/lab/lab.py` sends them.
 players[i].labDeal.contraptions, .attractions   [names], optional (spec
                      0219, Phase 12 Decision 93). The top of the seat's
                      Contraption / Attraction deck, in order, after Forge
@@ -1848,7 +1848,7 @@ players[i].labDeal.cantPayYet   [names], optional (spec 0208, at most
 Why a player cannot use it:
 
 - The worker accepts it only when started with `--lab-deal`.
-  `scripts/lab.py` passes that; the server starts the worker as
+  `scripts/lab/lab.py` passes that; the server starts the worker as
   `java -jar <jar> [res]` (`workerCommand`), adding `--lab-deal` only
   when spec 0098's test switch is on (below). Without the flag, a seat
   carrying it is refused: `ERROR LAB_DEAL_REFUSED`, no game.
@@ -1866,7 +1866,7 @@ Why a player cannot use it:
 **Never set in production.** `PROXIC_TEST_DEALS=true` lets a browser test
 deal set cards, through the Lab's deal above. It is set only in
 `docker-compose.local.yml` and `docker-compose.ci.yml`; CI's
-`scripts/check-test-switch.py` fails if `docker-compose.yml`,
+`scripts/records/check-test-switch.py` fails if `docker-compose.yml`,
 `docker-compose.unraid.yml` or the `Dockerfile` names it at all.
 
 With the switch on (only then):

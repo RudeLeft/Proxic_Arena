@@ -3,7 +3,7 @@
 // A real game. (1) On your own move, the question the game sends is given
 // one ability it does not offer now, for a card you control, as the
 // worker sends Elspeth's -7 ("Needs 7 loyalty"; seen in a real game, and
-// in scripts/check-*): the card's panel shows it greyed, cost first, with
+// in scripts/lab/check-*): the card's panel shows it greyed, cost first, with
 // why. (2) A card in hand that can't be played now, clicked, says why not
 // in the same panel, and stays until closed: on your own turn a second
 // land ("You've already played a land this turn." -- every game reaches

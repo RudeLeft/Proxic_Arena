@@ -17,11 +17,11 @@ Sideboard Deck.txt  60 cards: 50 basic lands (20 Mountain, 20 Plains, 10 Swamp),
 Open Format: 60-100 cards, at most 4 of a card that is not a basic land; a sideboard of up to
 15, kept because Burning Wish and Lurrus use it.
 
-CI builds the package with `scripts/make-ci-deck.mjs "Test Deck/sideboard-deck.zip" protocol/fixtures/sideboard-deck`.
+CI builds the package with `scripts/decks/make-ci-deck.mjs "Test Deck/sideboard-deck.zip" protocol/fixtures/sideboard-deck`.
 For the local shots, real pictures under `local/` (docs/testing/GATE_9_REAL_PICTURES.md):
 
 ```text
-node scripts/make-ci-deck.mjs --pictures "Test Deck/Testing Deck/real_cards" local/group-decks/p0215/sideboard-deck.zip protocol/fixtures/sideboard-deck
+node scripts/decks/make-ci-deck.mjs --pictures "Test Deck/Testing Deck/real_cards" local/group-decks/p0215/sideboard-deck.zip protocol/fixtures/sideboard-deck
 ```
 
 and `PROXIC_SIDEBOARD_DECKS=<main checkout>/local/group-decks/p0215`.

@@ -1,11 +1,11 @@
 # The test stack -- GitHub's and every local test stack's (spec 0280, Decision 156,
-# docs/standards/TESTING.md T9): one file, started one way, by ci/test-stack.sh.
+# docs/standards/TESTING.md T9): one file, started one way, by ci/run/test-stack.sh.
 #
-#   bash ci/test-stack.sh ci                    on a GitHub machine (port 8080)
-#   bash ci/test-stack.sh <letter> [--no-build] on this PC, stacks b-z (port 8080 + n)
+#   bash ci/run/test-stack.sh ci                    on a GitHub machine (port 8080)
+#   bash ci/run/test-stack.sh <letter> [--no-build] on this PC, stacks b-z (port 8080 + n)
 #
 # It does NOT build: the image under test was built once (by CI's build job,
-# or locally by ci/test-stack.sh / ci/preflight.mjs) and is the one tested.
+# or locally by ci/run/test-stack.sh / ci/run/preflight.mjs) and is the one tested.
 # On CI it is the candidate that becomes `main` only once it passed; building
 # again here would test a different image than the one that ships. A local
 # stack differs from GitHub's only in its port, its project name and the
@@ -39,7 +39,7 @@ services:
       PROXIC_STOP_WAIT_MINUTES: "0"
       # Spec 0268 — the card list's own daily check is off: the browser tests
       # don't need it (a choice, not a rule; Decision 145). A local stack may
-      # turn it on (PROXIC_CARD_LIST_HOURS=24 bash ci/test-stack.sh d).
+      # turn it on (PROXIC_CARD_LIST_HOURS=24 bash ci/run/test-stack.sh d).
       PROXIC_CARD_LIST_HOURS: "${PROXIC_CARD_LIST_HOURS:-0}"
       PROXIC_CARD_LIST_ZONE: "${PROXIC_CARD_LIST_ZONE:-America/Denver}"
       # Spec 0270 — no picture copy unless the shell turns it on; the floor of
@@ -50,38 +50,38 @@ services:
       # server starts the worker with --lab-deal and mounts
       # POST /api/matches/test-deal. NEVER in docker-compose.yml,
       # docker-compose.unraid.yml or the Dockerfile; CI fails if they
-      # name it (scripts/check-test-switch.py).
+      # name it (scripts/records/check-test-switch.py).
       PROXIC_TEST_DEALS: "true"
       # TEST ONLY -- Phase 11 P11-D4 (spec 0117). Every delta also carries the
       # whole board, and any page whose rebuilt board differs logs
       # DELTA_MISMATCH, which fails its test (e2e/match-helpers.ts): P11-R4's
       # browser gate, over every browser game. NEVER in production
-      # (scripts/check-test-switch.py).
+      # (scripts/records/check-test-switch.py).
       # The measuring kit turns it off locally (it doubles the bytes).
       PROXIC_TEST_DELTA_CHECK: "${PROXIC_TEST_DELTA_CHECK:-true}"
       # TEST ONLY -- Phase 11 P11-D0. Timing marks in the server's and each
-      # worker's log, for the kit's timeline measure (`node ci/measure.mjs
+      # worker's log, for the kit's timeline measure (`node ci/speed/measure.mjs
       # timeline`); off unless the shell says so. NEVER in production
-      # (scripts/check-test-switch.py).
+      # (scripts/records/check-test-switch.py).
       PROXIC_TEST_TIMING: "${PROXIC_TEST_TIMING:-false}"
       # TEST ONLY -- spec 0154. With a folder, every email the server would
       # send is written there instead (the real-click run:
-      # PROXIC_TEST_MAIL_DIR=/data/test-mail bash ci/test-stack.sh d); off
+      # PROXIC_TEST_MAIL_DIR=/data/test-mail bash ci/run/test-stack.sh d); off
       # unless the shell names one. NEVER in production
-      # (scripts/check-test-switch.py).
+      # (scripts/records/check-test-switch.py).
       PROXIC_TEST_MAIL_DIR: "${PROXIC_TEST_MAIL_DIR:-}"
       # TEST ONLY -- spec 0155. Discord at a stand-in on the machine, 1000
-      # above the stack's port (9080 on GitHub; ci/test-stack.sh names it for
+      # above the stack's port (9080 on GitHub; ci/run/test-stack.sh names it for
       # a local stack), started by the one test that wants Discord
       # (e2e/match-voice.spec.ts); down otherwise. NEVER in production
-      # (scripts/check-test-switch.py).
+      # (scripts/records/check-test-switch.py).
       PROXIC_TEST_DISCORD_URL: "${PROXIC_TEST_DISCORD_URL:-http://host.docker.internal:9080}"
       # TEST ONLY -- spec 0279. Scryfall at a stand-in on the machine, 2000
-      # above the stack's port (10080 on GitHub; ci/test-stack.sh names it
+      # above the stack's port (10080 on GitHub; ci/run/test-stack.sh names it
       # for a local stack, empty when a local stack checks Scryfall itself),
       # started by the one test that prints proxies
       # (e2e/deck-builder-0279.spec.ts), whose printings point there. NEVER
-      # in production (scripts/check-test-switch.py).
+      # in production (scripts/records/check-test-switch.py).
       PROXIC_TEST_SCRYFALL_URL: "${PROXIC_TEST_SCRYFALL_URL-http://host.docker.internal:10080}"
       # P11-D4 -- spectators' deltas, the server's default since spec 0246, so
       # the gate covers the spectators' view too (match-watching,

@@ -10,7 +10,7 @@ Arena's part is four things, and each has its proof:
 1. **Ask the right player every question Forge has** -- 175 entries
    (170 at forge-2.0.15; spec 0129 added forge-2.0.16's three sticker
    questions and two sideboarding entries, all unreachable then, 2026-12-06;
-   spec 0218 made the three sticker questions asked, `scripts/check-stickers.py`),
+   spec 0218 made the three sticker questions asked, `scripts/lab/check-stickers.py`),
    generated from Forge itself and held by the build
    (`forge-worker/src/test/resources/forge-questions.tsv`, Phase 8).
 2. **Show each player only what they may see** -- every Mechanics Lab

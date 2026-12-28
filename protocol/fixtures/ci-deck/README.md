@@ -21,7 +21,7 @@ nothing to do with the code under test.
 
 No card images in this folder, because shipping them in this
 repository is the thing the gitignore exists to prevent.
-`scripts/make-ci-deck.mjs` adds one generated, plain coloured picture
+`scripts/decks/make-ci-deck.mjs` adds one generated, plain coloured picture
 per card name (`real_cards/<Name> [CI].webp`, a lossless WebP written by
 hand; spec 0165, a PNG before) to the built package (and
 a small art crop, `art_crops/<Name> [CI].webp`, only with `--crops`,
@@ -38,6 +38,6 @@ and the gate would pass having tested nothing. That is the failure
 this directory exists to prevent, and it is the same shape as the
 Phase 1 bug where two tests silently never ran.
 
-The zip is built at test time by `scripts/make-ci-deck.mjs`; nothing
+The zip is built at test time by `scripts/decks/make-ci-deck.mjs`; nothing
 here is a `.zip`, because `*.zip` is gitignored and should stay that
 way.

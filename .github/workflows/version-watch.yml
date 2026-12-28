@@ -2,7 +2,7 @@
 # pinned parts"): every week, ask the registries whether anything we pin has
 # moved, and open one issue per new build, tag or version. A report only:
 # pins change by hand, with docs/operations/SOFTWARE_INDEX.md (AGENTS
-# ENV-005). What it reads and asks: scripts/version-watch.py.
+# ENV-005). What it reads and asks: scripts/upkeep/version-watch.py.
 name: Version Watch
 
 on:
@@ -40,7 +40,7 @@ jobs:
           if [ -n "$IMAGE" ]; then args+=(--image "$IMAGE"); fi
           if [ -n "$PLAYWRIGHT" ]; then args+=(--playwright "$PLAYWRIGHT"); fi
           set +e
-          python3 -I scripts/version-watch.py "${args[@]}"
+          python3 -I scripts/upkeep/version-watch.py "${args[@]}"
           rc=$?
           set -e
           # 2 is bad test input: stop here. 1 is a failed lookup: open what was

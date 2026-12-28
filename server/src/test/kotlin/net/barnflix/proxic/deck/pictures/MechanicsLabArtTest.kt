@@ -29,7 +29,7 @@ import kotlin.test.assertTrue
  * until 2026-10-20.
  *
  * Local only: the images are Wizards artwork and never committed
- * (AGENTS GIT-001). Declared in ci/expected-skips.txt.
+ * (AGENTS GIT-001). Declared in ci/tests/expected-skips.txt.
  *
  * Spec 0165: the corpus stays PNG (it is read-only test input), and Arena
  * takes WebP pictures only, so this no longer stores them through

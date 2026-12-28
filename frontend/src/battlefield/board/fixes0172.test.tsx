@@ -5,7 +5,7 @@
 // (F-0172-C), the failed game's words (F-0172-E). The target windows'
 // words are targetWords.test.ts (F-0172-B), the yes/no roles
 // triggers.test.ts and cardPlans.test.ts (F-0172-F), the word list's gate
-// ci/check-words.mjs --self-test (F-0172-G).
+// ci/look/check-words.mjs --self-test (F-0172-G).
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { geometry } from "./geometry";

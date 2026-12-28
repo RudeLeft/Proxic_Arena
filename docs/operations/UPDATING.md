@@ -3,7 +3,7 @@
 **Two clicks. No terminal, no git, no build.**
 
 ```text
-a release is published         (scripts/release.py, with the owner's OK)
+a release is published         (scripts/upkeep/release.py, with the owner's OK)
    -> the server sees it within ~10 minutes and holds: no new rooms or games
    -> Admin -> Server and Checks: "Update 1.83.0 is ready -- safe to update now:
       no games, no rooms" (and one email to the administrators)
@@ -17,7 +17,7 @@ That is the whole procedure.
 ## An update never ends a game (spec 0146)
 
 **Releases only.** Unraid pulls `:latest`, and `:latest` moves only when
-a version is released: `scripts/release.py` publishes the GitHub release,
+a version is released: `scripts/upkeep/release.py` publishes the GitHub release,
 and `.github/workflows/release.yml` retags that commit's tested image
 (`:<sha>`) as `:latest` and `:<version>`. Every other green push to main
 moves `:main` (and `:<sha>`), which Unraid never pulls, so Check for
@@ -104,7 +104,7 @@ image, which is exactly right and completely useless.
 ## What happens now
 
 ```text
-node ci/test-first.mjs: the commit runs on a test branch, test/<sha> (spec 0280)
+node ci/run/test-first.mjs: the commit runs on a test branch, test/<sha> (spec 0280)
    -> build the candidate image          ghcr.io/...:ci-<sha>
    -> static analysis + the frontend tests
    -> the server tests                   against that image's Forge
@@ -112,7 +112,7 @@ node ci/test-first.mjs: the commit runs on a test branch, test/<sha> (spec 0280)
       Mechanics Lab checks
    -> all green? main moves to that commit, and main's run only retags the
       tested image main and <sha>
-   -> a release (scripts/release.py): retag that commit's image latest
+   -> a release (scripts/upkeep/release.py): retag that commit's image latest
       and <version> (release.yml, spec 0146)
    -> Unraid: Check for Updates -> Update Stack
 ```
@@ -123,15 +123,15 @@ Lab's two timing benchmarks after part 1 on its machine (spec 0152
 Amendment 2), parts 2 and 3 after the browser machine "other 2/2" has run
 its specs (spec 0260 item 2), the Mechanics Lab on four (three until 2026-12-13, when Phase
 12 Gate 9 added the groups scenarios; dealt by measured time since
-spec 0152 Amendment 1: `ci/lab-shard.py`, times in
-`ci/lab-durations.json`), and the browser tests on thirteen: everything that is
+spec 0152 Amendment 1: `ci/tests/lab-shard.py`, times in
+`ci/tests/lab-durations.json`), and the browser tests on thirteen: everything that is
 not a game spec on two, the game specs (`match*.spec.ts`) over eleven
 (six until 2026-11-29, when the deal had grown to ~18 min a machine;
 eight until spec 0152, twelve for one run, eleven since its Amendment 1,
-2026-12-05), each dealt by measured time (`ci/browser-shard.mjs`, times in
-`ci/browser-durations.json`). GitHub runs at most 20 jobs of a free
+2026-12-05), each dealt by measured time (`ci/tests/browser-shard.mjs`, times in
+`ci/tests/browser-durations.json`). GitHub runs at most 20 jobs of a free
 account at once and this wave is exactly 20 (server 1, Lab 4, engines 2,
-browser 13; `node ci/preflight.mjs --self-test` counts it): add no machine
+browser 13; `node ci/run/preflight.mjs --self-test` counts it): add no machine
 without taking another away, or a job waits. *(The Lab's fourth machine
 made it 21 on 2026-12-13; spec 0260 put the two shortest jobs, browser
 "other 2/2" and server tests 2/2, on one machine.)* A green run takes about half an hour
@@ -145,7 +145,7 @@ Firefox and WebKit. A failure in Firefox stops a release; one in WebKit
 (Safari) does not (AGENTS UI-007).
 
 **Before committing a new or changed browser spec**, run it at CI speed
-on the local stack: `node ci/ci-speed.mjs <spec> ...` (from the project
+on the local stack: `node ci/speed/ci-speed.mjs <spec> ...` (from the project
 folder; P11-B7). It slows every page's CPU 4x and runs each spec after
 the one that runs before it on its CI machine, the way CI does; `--whole`
 runs that machine's whole list, `--dry` prints the plan. A runner is
@@ -155,18 +155,18 @@ that stack's shared test accounts (`PROXIC_E2E_URL` points it at
 another stack, below).
 
 **Before every push, the preflight** (spec 0152, quick since spec 0280):
-`node ci/preflight.mjs` builds the image once, runs the gate, then the
+`node ci/run/preflight.mjs` builds the image once, runs the gate, then the
 browser spec files the change itself edits, on one test stack. `node
-ci/test-first.mjs` then runs everything on GitHub, and moves main only
+ci/run/test-first.mjs` then runs everything on GitHub, and moves main only
 when it is green. `docs/testing/PREFLIGHT.md` says how.
 
 **A second local stack** (owner 2026-11-21) lets two test runs go at
 once: one run per stack, each with its own database and test accounts.
 
-    bash ci/local-stack-b.sh
+    bash ci/run/local-stack-b.sh
 
 (builds it, waits for it, and creates the same test accounts CI does;
-`bash ci/test-stack.sh <letter>` does the same for stack c, d, e...).
+`bash ci/run/test-stack.sh <letter>` does the same for stack c, d, e...).
 
 Point a run at it with `PROXIC_E2E_URL=http://127.0.0.1:8081` and, for
 the specs that reach into the server, `PROXIC_E2E_CONTAINER=proxic-arena-b-arena-server-1`.
@@ -186,7 +186,7 @@ configured...` in the postgres log; nothing lost). Keep its data with
   checks alone, about three minutes, and publishes nothing: the image
   would be the same. It is compared with the last fully tested commit
   (the revision on `:main`), so a code change folded into it is still
-  tested; anything uncertain runs the full suite (`ci/changes.py`).
+  tested; anything uncertain runs the full suite (`ci/run/changes.py`).
 
 **Nothing becomes `main` until the tests pass, and nothing becomes
 `latest` until a release is made from a commit that passed them.** Deploying is two
@@ -399,8 +399,8 @@ now" (owner, 2026-11-05: ten of twenty releases had gone out before CI
 ran, and one sat green for nine hours waiting for a quiet main):
 
 ```bash
-python3 -I scripts/release.py 1.44.0             # says what it would do
-python3 -I scripts/release.py 1.44.0 --publish   # creates the release
+python3 -I scripts/upkeep/release.py 1.44.0             # says what it would do
+python3 -I scripts/upkeep/release.py 1.44.0 --publish   # creates the release
 ```
 
 It finds the "Version 1.44.0" commit on main and refuses unless a CI

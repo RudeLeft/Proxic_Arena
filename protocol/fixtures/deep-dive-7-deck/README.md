@@ -15,6 +15,6 @@ Deep Dive 7 Test Deck.txt   16 Island, 10 Swamp, 10 Mountain
 ```
 
 Used by `frontend/e2e/match-deep-dive-7.spec.ts`. CI builds the package with
-`scripts/make-ci-deck.mjs`:
+`scripts/decks/make-ci-deck.mjs`:
 
-    node scripts/make-ci-deck.mjs "Test Deck/deep-dive-7-deck.zip" protocol/fixtures/deep-dive-7-deck
+    node scripts/decks/make-ci-deck.mjs "Test Deck/deep-dive-7-deck.zip" protocol/fixtures/deep-dive-7-deck

@@ -18,11 +18,11 @@ import { motionOver } from "./waits";
 
 // --- deck packages ---------------------------------------------------------
 
-/** A deck package in Test Deck/ (ci/decks.json builds the CI ones; the specs run from frontend/). */
+/** A deck package in Test Deck/ (ci/tests/decks.json builds the CI ones; the specs run from frontend/). */
 export const deckZip = (name: string) => join(process.cwd(), "..", "Test Deck", name);
 /** The owner's real Deck Builder export: gitignored (Wizards artwork), so absent on CI. */
 export const realExport = deckZip("Basic_Mono_Red_65_Card_Deck.zip");
-/** CI's stand-in for it: 65 basics (ci/decks.json's gate deck). */
+/** CI's stand-in for it: 65 basics (ci/tests/decks.json's gate deck). */
 export const ciFixture = deckZip("ci-deck.zip");
 
 // --- the board -------------------------------------------------------------

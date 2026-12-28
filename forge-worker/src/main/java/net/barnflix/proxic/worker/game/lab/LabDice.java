@@ -99,7 +99,7 @@ public final class LabDice extends Random {
     /**
      * Puts the dice behind Forge's MyRandom for this worker's game. Called
      * only by {@link GameHost}, only when a seat's deal names dice
-     * (scripts/check-test-switch.py holds both).
+     * (scripts/records/check-test-switch.py holds both).
      */
     public static LabDice install(List<Die> dice) {
         LabDice labDice = new LabDice(dice);

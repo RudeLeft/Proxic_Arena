@@ -10,7 +10,7 @@
 //
 // The deck is protocol/fixtures/crop-deck. CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/crop-deck.zip" protocol/fixtures/crop-deck --crops
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/crop-deck.zip" protocol/fixtures/crop-deck --crops
 
 import { test, expect, type Locator } from "@playwright/test";
 import { existsSync } from "node:fs";

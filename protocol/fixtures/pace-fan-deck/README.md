@@ -15,6 +15,6 @@ Pace Fan Test Deck.txt   24 Island, 20 Swamp
 Both seats bring it; spec 0098's test deal stacks the host's library so
 Glimpse mills nine or ten flashback cards (whoever goes first). Used by
 `frontend/e2e/match-pace-fan.spec.ts`. CI builds the package with
-`scripts/make-ci-deck.mjs`:
+`scripts/decks/make-ci-deck.mjs`:
 
-    node scripts/make-ci-deck.mjs "Test Deck/pace-fan-deck.zip" protocol/fixtures/pace-fan-deck
+    node scripts/decks/make-ci-deck.mjs "Test Deck/pace-fan-deck.zip" protocol/fixtures/pace-fan-deck

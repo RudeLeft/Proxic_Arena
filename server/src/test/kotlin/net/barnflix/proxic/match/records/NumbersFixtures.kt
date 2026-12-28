@@ -16,7 +16,7 @@ import java.io.File
  * players, the round's life changes and moves, the turn, each seat's own hand,
  * and the battlefield, stack and graveyards on the boards with a life change),
  * and the GAME_ENDED where the game reached one. Made from the traces of
- * `scripts/check-life-changes.py`, `check-game-flow.py krenko`,
+ * `scripts/lab/check-life-changes.py`, `check-game-flow.py krenko`,
  * `check-mulligan.py` and `check-combat-choices.py trample-two-blockers`.
  * Spec 0141 added the `board-*` games (only the fields the tally reads), cut
  * from the Lab's `wipes-wrath`, `combat-choices` trample-two-blockers and

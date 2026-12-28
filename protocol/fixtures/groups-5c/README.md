@@ -1,7 +1,7 @@
 # The Gate 9 batch 5 third deck: cards that reach outside the game
 
 The deck both seats bring to `frontend/e2e/match-groups.spec.ts` for the batch 5 recipes
-(`scripts/phase12/recipes/groups-5.json`) marked `"fixture": "groups-5c"`: the four groups that
+(`scripts/card-groups/recipes/groups-5.json`) marked `"fixture": "groups-5c"`: the four groups that
 reach outside the game, ZM:Sideboard>Hand, ZM:Sideboard>Library, ZM:Sideboard>Exile and
 ZM:Hand>Sideboard. Spec 0214 (Decision 88) showed them finding nothing; spec 0215 (Decision 90,
 the optional sideboard) gives the deck a sideboard, so each makes its real move.
@@ -20,4 +20,4 @@ deck, and a deal takes its cards from the seat's own copy). Open Format: 60-100 
 of a card that is not a basic land; a sideboard of up to 15, kept because the deck's wishes use it.
 The Lab recipes deal the same five cards to seat 1's sideboard (`"sideboard"` in each recipe).
 
-CI builds the package with `scripts/make-ci-deck.mjs "Test Deck/groups-5c-deck.zip" protocol/fixtures/groups-5c`.
+CI builds the package with `scripts/decks/make-ci-deck.mjs "Test Deck/groups-5c-deck.zip" protocol/fixtures/groups-5c`.

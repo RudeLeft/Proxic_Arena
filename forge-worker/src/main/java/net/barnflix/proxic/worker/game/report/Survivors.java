@@ -251,7 +251,7 @@ public final class Survivors {
      * renames or changes it, this is null and prevented damage is simply not
      * told (the page plays what it did before) -- nothing else depends on
      * it. Covered by SurvivorsTest.forgeStillHasTheDamageList and
-     * scripts/check-survivors.py's "holy-day" scenario.
+     * scripts/lab/check-survivors.py's "holy-day" scenario.
      */
     static final java.lang.reflect.Field DAMAGE_LIST = damageList();
 

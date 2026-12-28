@@ -1,6 +1,6 @@
 // Spec 0226 (Phase 12 Decisions 98 S2 A and 99; AGENTS UI-015) -- the spacing, corner
 // radius, opacity, font weight, line height and border width names, and the sweep's one
-// card lookup. The gate is `node ci/check-look-tokens.mjs` (CI's checks job); the proof
+// card lookup. The gate is `node ci/look/check-look-tokens.mjs` (CI's checks job); the proof
 // that nothing changed on screen is the spec's before/after pictures.
 
 import { describe, expect, it } from "vitest";

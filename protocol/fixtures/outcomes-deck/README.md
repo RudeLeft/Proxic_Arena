@@ -23,5 +23,5 @@ half. Used by `frontend/e2e/match-outcomes.spec.ts`. CI builds the
 package; locally:
 
 ```text
-node scripts/make-ci-deck.mjs "Test Deck/outcomes-deck.zip" protocol/fixtures/outcomes-deck
+node scripts/decks/make-ci-deck.mjs "Test Deck/outcomes-deck.zip" protocol/fixtures/outcomes-deck
 ```

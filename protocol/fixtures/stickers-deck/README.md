@@ -12,6 +12,6 @@ Stickers Deck.txt  60 cards: 56 Mountain and four _____ Goblin (when it enters, 
 The sheets are not in the list and not in the package: Arena gives them when the game
 starts (never chosen, never counted, never a sideboard).
 
-CI builds the package with `scripts/make-ci-deck.mjs "Test Deck/stickers-deck.zip" protocol/fixtures/stickers-deck`.
+CI builds the package with `scripts/decks/make-ci-deck.mjs "Test Deck/stickers-deck.zip" protocol/fixtures/stickers-deck`.
 The local real-click game builds the same package into the worktree's own git-ignored
 `Test Deck/`.

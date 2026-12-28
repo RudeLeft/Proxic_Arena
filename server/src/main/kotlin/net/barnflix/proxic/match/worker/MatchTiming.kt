@@ -22,7 +22,7 @@ import java.util.UUID
 // log and joins them up.
 //
 // Off unless PROXIC_TEST_TIMING=true, which only docker-compose.local.yml
-// sets (scripts/check-test-switch.py keeps it out of production). Off,
+// sets (scripts/records/check-test-switch.py keeps it out of production). Off,
 // every mark is a test of one boolean; nothing a player is sent changes,
 // on or off: the marks go to the log, never into a message.
 //

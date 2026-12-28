@@ -244,7 +244,7 @@ describe("a search as one picture per card", () => {
     ).toBe("Select a card from your library.");
     // 2026-12-07 -- a library search as the worker words it now (its own
     // "You are looking at", never Forge's "Evolving Wilds: Looking at cards
-    // in"): the effect's words, whole (scripts/check-search-words.py).
+    // in"): the effect's words, whole (scripts/lab/check-search-words.py).
     expect(
       plainPrompt(
         "Evolving Wilds: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle. You are looking at Swamp, Forest and 45 more.",

@@ -14,6 +14,6 @@ Quiet Windows Test Deck.txt   20 Swamp, 20 Island, 8 Forest
 
 Both seats bring it; spec 0098's test deal gives each seat its cards,
 whoever goes first. Used by `frontend/e2e/match-quiet-windows.spec.ts`. CI
-builds the package with `scripts/make-ci-deck.mjs`:
+builds the package with `scripts/decks/make-ci-deck.mjs`:
 
-    node scripts/make-ci-deck.mjs "Test Deck/quiet-windows-deck.zip" protocol/fixtures/quiet-windows-deck
+    node scripts/decks/make-ci-deck.mjs "Test Deck/quiet-windows-deck.zip" protocol/fixtures/quiet-windows-deck

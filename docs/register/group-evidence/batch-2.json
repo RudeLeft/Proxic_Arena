@@ -6,7 +6,7 @@
   "TR"
  ],
  "stack": "C (8082)",
- "what": "Gate 9 evidence, one entry per behaviour group of these families. Hand-kept (the batch's builder and its tools write it); scripts/phase12/evidence.py --check guards it.",
+ "what": "Gate 9 evidence, one entry per behaviour group of these families. Hand-kept (the batch's builder and its tools write it); scripts/card-groups/evidence.py --check guards it.",
  "groups": {
   "TGT-PERM-1": {
    "bg": "BG-030",

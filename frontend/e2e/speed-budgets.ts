@@ -1,5 +1,5 @@
 // Spec 0095's speed budgets and the judge of a run's numbers against them, shared by
-// e2e/match-speed.spec.ts (one game, locally or on CI) and ci/speed-median.mjs (spec 0280,
+// e2e/match-speed.spec.ts (one game, locally or on CI) and ci/speed/speed-median.mjs (spec 0280,
 // Decision 156: the daily run on GitHub judges the median of 5 games). Plain TypeScript
 // only -- no Playwright -- so Node reads it as it is (its type stripping).
 

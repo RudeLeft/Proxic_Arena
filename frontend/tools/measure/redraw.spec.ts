@@ -1,9 +1,9 @@
 // Phase 11's redraw and wire measures (P11-C1, P11-D1). Not part of the
-// browser suite: run it through ci/measure.mjs (three runs, compared), against
+// browser suite: run it through ci/speed/measure.mjs (three runs, compared), against
 // the local stack on :8080, with nothing else using the shared test accounts:
 //
-//   node ci/measure.mjs redraw              both tests, 1x and 4x, 3 runs
-//   node ci/measure.mjs redraw --grep bench only the replayed table
+//   node ci/speed/measure.mjs redraw              both tests, 1x and 4x, 3 runs
+//   node ci/speed/measure.mjs redraw --grep bench only the replayed table
 //
 // Everything is per game update (B7: a per-second figure swings with how long
 // a combat lasts), from Chrome's own account (tools/measure/probes.ts): React

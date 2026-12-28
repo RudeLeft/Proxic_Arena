@@ -11,7 +11,7 @@
 //
 // The deck is protocol/fixtures/one-move-deck; CI builds it; locally:
 //
-//   node ci/ci-decks.mjs --only one-move-deck.zip
+//   node ci/tests/ci-decks.mjs --only one-move-deck.zip
 
 import { test, expect, type Browser, type Locator, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";

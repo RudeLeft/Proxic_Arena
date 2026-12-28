@@ -58,7 +58,7 @@ import kotlin.test.assertTrue
  *
  * The package is built here (basics and Lightning Bolt, with generated
  * pictures) rather than taken from the real export, which is gitignored:
- * this test proves the import, so it must run on CI (ci/expected-skips.txt).
+ * this test proves the import, so it must run on CI (ci/tests/expected-skips.txt).
  * Since spec 0165 the pictures are [TestWebp]'s, which the real `dwebp`
  * reads (CI installs it; this PC skips the class anyway, with no worker).
  */

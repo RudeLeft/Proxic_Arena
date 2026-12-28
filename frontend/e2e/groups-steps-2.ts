@@ -1,5 +1,5 @@
 // Phase 12 Gate 9, batch 2's own recipe steps (TGT, CH, TR): the browser half of
-// scripts/phase12/steps_batch2.py, by the same names. Loaded by groups-driver.ts loadSteps.
+// scripts/card-groups/steps_batch2.py, by the same names. Loaded by groups-driver.ts loadSteps.
 //
 //   {"custom": "onStack", "name": "<card>"}
 //       true once an entry of that name shows on a seat's stack (a trigger waiting to be

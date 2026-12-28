@@ -8,7 +8,7 @@
 //           picture at all, so nothing there can fail; let through, the
 //           pictures load and the words are gone.
 //
-// The deck is spec 0230's halves deck (ci/decks.json builds it): Bonecrusher
+// The deck is spec 0230's halves deck (ci/tests/decks.json builds it): Bonecrusher
 // Giant has rules text, Fire // Ice two halves of it, Hill Giant none.
 
 import { test, expect, type Page } from "@playwright/test";
@@ -43,7 +43,7 @@ async function openDeck(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
-  test.skip(!existsSync(DECK), "the halves deck is built by ci/decks.json");
+  test.skip(!existsSync(DECK), "the halves deck is built by ci/tests/decks.json");
   await signIn(page);
   await clearEverything(page);
   await clearDecks(page);

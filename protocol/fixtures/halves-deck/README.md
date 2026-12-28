@@ -19,4 +19,4 @@ Windows Deck Builder sent these cards: one for Bonecrusher Giant, one for Fire
 // Ice under its first half "Fire", one for Akki Lavarunner (none for Tok-Tok)
 and one for Blazing Firesinger (none for Seething Song):
 
-    node scripts/make-ci-deck.mjs "Test Deck/halves-deck.zip" protocol/fixtures/halves-deck "--no-picture=Ice"
+    node scripts/decks/make-ci-deck.mjs "Test Deck/halves-deck.zip" protocol/fixtures/halves-deck "--no-picture=Ice"

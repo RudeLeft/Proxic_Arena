@@ -2,7 +2,7 @@
 
 The deck both seats bring to `frontend/e2e/match-groups.spec.ts` with `PROXIC_GROUP_BATCH=0213`:
 the six things Phase 12 Decision 87 shows (spec 0213, `docs/features/0213-six-more-things-shown.md`),
-each played in a real game by a recipe in `scripts/phase12/recipes/groups-0213.json`.
+each played in a real game by a recipe in `scripts/card-groups/recipes/groups-0213.json`.
 
 ```text
 Groups 0213 Deck.txt  62 cards: 50 basic lands (10 of each) and the 12 other cards the recipes
@@ -18,7 +18,7 @@ The shots are local: build the package with real pictures under `local/` (never 
 docs/testing/GATE_9_REAL_PICTURES.md):
 
 ```text
-node scripts/make-ci-deck.mjs --pictures "Test Deck/Testing Deck/real_cards" local/group-decks/groups-0213-pictures.zip protocol/fixtures/groups-0213
+node scripts/decks/make-ci-deck.mjs --pictures "Test Deck/Testing Deck/real_cards" local/group-decks/groups-0213-pictures.zip protocol/fixtures/groups-0213
 ```
 
 and play it with `PROXIC_GROUP_DECKS=<main checkout>/local/group-decks`. No CI job plays it: the

@@ -17,7 +17,7 @@
 // Every wait is on a state, never an animation's length. The deck is
 // protocol/fixtures/stack-hand-off-deck. CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/stack-hand-off-deck.zip" protocol/fixtures/stack-hand-off-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/stack-hand-off-deck.zip" protocol/fixtures/stack-hand-off-deck
 
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";

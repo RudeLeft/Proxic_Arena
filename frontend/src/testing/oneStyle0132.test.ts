@@ -8,7 +8,7 @@
 // gone from the page files and from the page stylesheets.
 //
 // F-0132-H is typeScale.test.ts. The card-title font's trim check (F-0132-B,
-// scripts/check-card-title-font.py) went with Amendment 1: the full font is
+// scripts/lab/check-card-title-font.py) went with Amendment 1: the full font is
 // kept, so there is no trim to check.
 
 import { readFileSync, readdirSync } from "node:fs";

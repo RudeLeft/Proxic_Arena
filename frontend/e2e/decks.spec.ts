@@ -198,7 +198,7 @@ test("an illegal deck lists every problem at once", async ({ page }) => {
   // string form needed quoting that the first attempt got wrong.
   // An array has nothing to quote.
   execFileSync("node", [
-    join(process.cwd(), "..", "scripts", "make-zip.mjs"),
+    join(process.cwd(), "..", "scripts", "decks", "make-zip.mjs"),
     illegal,
     join(directory, "Illegal Deck.txt"),
   ]);
@@ -242,7 +242,7 @@ function delverPackage(directory: string) {
   writeFileSync(join(fixture, "Delver.txt"), "// Delver Zoom\n\n4 Delver of Secrets\n56 Island\n");
   const zip = join(directory, "delver.zip");
   execFileSync("node", [
-    join(process.cwd(), "..", "scripts", "make-ci-deck.mjs"),
+    join(process.cwd(), "..", "scripts", "decks", "make-ci-deck.mjs"),
     zip,
     fixture,
     "Insectile Aberration",
@@ -322,7 +322,7 @@ function mountainPackage(directory: string, file: string, name: string, mountain
   const list = join(directory, `${file}.txt`);
   writeFileSync(list, `// ${name}\n\n${mountains} Mountain\n`);
   const zip = join(directory, `${file}.zip`);
-  execFileSync("node", [join(process.cwd(), "..", "scripts", "make-zip.mjs"), zip, list]);
+  execFileSync("node", [join(process.cwd(), "..", "scripts", "decks", "make-zip.mjs"), zip, list]);
   return zip;
 }
 
@@ -494,7 +494,11 @@ function apePackage(directory: string) {
   mkdirSync(fixture);
   writeFileSync(join(fixture, "Ape.txt"), "// Ape Pictures\n\n60 Forest\n\n// Tokens\n1 Ape\n");
   const zip = join(directory, "ape.zip");
-  execFileSync("node", [join(process.cwd(), "..", "scripts", "make-ci-deck.mjs"), zip, fixture]);
+  execFileSync("node", [
+    join(process.cwd(), "..", "scripts", "decks", "make-ci-deck.mjs"),
+    zip,
+    fixture,
+  ]);
   return zip;
 }
 

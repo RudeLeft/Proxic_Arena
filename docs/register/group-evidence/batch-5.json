@@ -6,7 +6,7 @@
   "MECH"
  ],
  "stack": "B (8081), in turns with batch 1",
- "what": "Gate 9 evidence, one entry per behaviour group of these families. Hand-kept (the batch's builder and its tools write it); scripts/phase12/evidence.py --check guards it.",
+ "what": "Gate 9 evidence, one entry per behaviour group of these families. Hand-kept (the batch's builder and its tools write it); scripts/card-groups/evidence.py --check guards it.",
  "groups": {
   "MECH-PLUMBING": {
    "bg": "BG-184",
@@ -1298,7 +1298,7 @@
    "proposedDisposition": null,
    "decisionRef": "Decision 92",
    "defectRef": null,
-   "notes": "Decision 92 (owner 2026-12-17, Canvas 39): spec 0218 plays the sticker cards. Proven by the Lab scenario stickers (scripts/check-stickers.py: goblin, prancers, elephant, pin, mutate -- a name, a size paid with tickets, the name position, a free ability sticker, the keep-stickers question), the Lab's trace checks over them, and the real-click game match-stickers.spec.ts (shots from both seats; the window also at 3840x2160 in local/notes/phase-12/shots/0218/). Was unsupported-pending-stickers (Decision 88; Decision 2)."
+   "notes": "Decision 92 (owner 2026-12-17, Canvas 39): spec 0218 plays the sticker cards. Proven by the Lab scenario stickers (scripts/lab/check-stickers.py: goblin, prancers, elephant, pin, mutate -- a name, a size paid with tickets, the name position, a free ability sticker, the keep-stickers question), the Lab's trace checks over them, and the real-click game match-stickers.spec.ts (shots from both seats; the window also at 3840x2160 in local/notes/phase-12/shots/0218/). Was unsupported-pending-stickers (Decision 88; Decision 2)."
   },
   "MECH:Recruit": {
    "bg": "BG-310",
@@ -1454,7 +1454,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": "B5-D2 resolved by spec 0205 (docs/features/0205-gate-9-word-window-mark-fixes.md): the put-back report reads its place from the ability (ActionReports.putBackPlace: bottom, shuffled or top). Lab (scripts/check-fixes-0205.py seek: said and to \"bottom\") and real clicks on stack C, both seats."
+   "notes": "B5-D2 resolved by spec 0205 (docs/features/0205-gate-9-word-window-mark-fixes.md): the put-back report reads its place from the ability (ActionReports.putBackPlace: bottom, shuffled or top). Lab (scripts/lab/check-fixes-0205.py seek: said and to \"bottom\") and real clicks on stack C, both seats."
   },
   "MECH:SetInMotion": {
    "bg": "BG-314",
@@ -1538,7 +1538,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": "B5-D3 resolved by spec 0205 (docs/features/0205-gate-9-word-window-mark-fixes.md): a face-up Room with both doors locked is named by its Original state (ViewerSnapshot.cardName), never \"Face-down\"; real face-down cards stay hidden (WordFixes0205Test.aFaceDownCardIsStillHidden). Lab (scripts/check-fixes-0205.py room, both seats) and real clicks on stack C, both seats (seat 2 shot with a run-only witness.hidden so the driver shot both pages; the recipe is unchanged)."
+   "notes": "B5-D3 resolved by spec 0205 (docs/features/0205-gate-9-word-window-mark-fixes.md): a face-up Room with both doors locked is named by its Original state (ViewerSnapshot.cardName), never \"Face-down\"; real face-down cards stay hidden (WordFixes0205Test.aFaceDownCardIsStillHidden). Lab (scripts/lab/check-fixes-0205.py room, both seats) and real clicks on stack C, both seats (seat 2 shot with a run-only witness.hidden so the driver shot both pages; the recipe is unchanged)."
   },
   "ZM:Battlefield>Ante": {
    "bg": "BG-316",
@@ -4762,7 +4762,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": "Worked through by hand for Decision 8; every step strict in scripts/check-worked-cards.py (Lab scenario worked-cards): all ten cards, with each vote result where there is a vote. With no planar deck the planar part does nothing and the game goes on (CR 701.31a)."
+   "notes": "Worked through by hand for Decision 8; every step strict in scripts/lab/check-worked-cards.py (Lab scenario worked-cards): all ten cards, with each vote result where there is a vote. With no planar deck the planar part does nothing and the game goes on (CR 701.31a)."
   },
   "ZM-OUTSIDE-REVEAL": {
    "bg": "BG-397",
@@ -4825,7 +4825,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": "Fixed by spec 0236 (was P12-G9-FOUND-NOTHING): 'your sideboard has no card it can take' is said only when that is so, not when the player chose to stop. Lab: scripts/check-worked-cards.py extrapolate*, turtles-forever*."
+   "notes": "Fixed by spec 0236 (was P12-G9-FOUND-NOTHING): 'your sideboard has no card it can take' is said only when that is so, not when the player chose to stop. Lab: scripts/lab/check-worked-cards.py extrapolate*, turtles-forever*."
   },
   "MECH-COOLNESS": {
    "bg": "BG-398",
@@ -4868,7 +4868,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": "Fixed by spec 0242 (Decision 105 S6 A; was P12-G9-COOLNESS): the score is sent (players[i].coolness) and shown in the status row for both players, with what it means on a click. Spec 0236 fixed the other half: her reset no longer asks the player to order identical badges. Lab: scripts/check-worked-cards.py rainbow-dash (40%: nothing; 120%: mana and a card; nothing after the reset) and rainbow-dash-leaves (the score stays when she is exiled). The only card of the group."
+   "notes": "Fixed by spec 0242 (Decision 105 S6 A; was P12-G9-COOLNESS): the score is sent (players[i].coolness) and shown in the status row for both players, with what it means on a click. Spec 0236 fixed the other half: her reset no longer asks the player to order identical badges. Lab: scripts/lab/check-worked-cards.py rainbow-dash (40%: nothing; 120%: mana and a card; nothing after the reset) and rainbow-dash-leaves (the score stays when she is exiled). The only card of the group."
   }
  }
 }

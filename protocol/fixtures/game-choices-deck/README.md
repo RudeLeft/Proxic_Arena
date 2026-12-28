@@ -15,6 +15,6 @@ Game Choices Test Deck.txt    20 Island, 14 Plains, 12 Mountain, 6 Swamp, 4 Fore
 ```
 
 Both seats bring it; spec 0098's test deal and spec 0195's battlefield give
-each its cards. CI builds the package with `scripts/make-ci-deck.mjs`:
+each its cards. CI builds the package with `scripts/decks/make-ci-deck.mjs`:
 
-    node scripts/make-ci-deck.mjs "Test Deck/game-choices-deck.zip" protocol/fixtures/game-choices-deck
+    node scripts/decks/make-ci-deck.mjs "Test Deck/game-choices-deck.zip" protocol/fixtures/game-choices-deck

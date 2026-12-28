@@ -21,8 +21,8 @@ plays; the host, who restarted it, gets no window.
 
 Used by `frontend/e2e/match-karn.spec.ts` and
 `match-passing.spec.ts`. CI builds the package with
-`scripts/make-ci-deck.mjs`, which generates placeholder art. The
-worker-level check (`scripts/check-karn.py`) uses its own non-legal
+`scripts/decks/make-ci-deck.mjs`, which generates placeholder art. The
+worker-level check (`scripts/lab/check-karn.py`) uses its own non-legal
 decks (far more Karns; since spec 0102, the second seat's has Enlightened
 Tutors, to leave a game-1 report open) and a test deal, so it never
 depends on the draw.

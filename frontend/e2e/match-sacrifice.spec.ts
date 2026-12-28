@@ -13,7 +13,7 @@
 // sacrifice-deck): Swamps, Innocent Blood, and creatures with nothing to
 // activate. CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/sacrifice-deck.zip" protocol/fixtures/sacrifice-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/sacrifice-deck.zip" protocol/fixtures/sacrifice-deck
 
 //
 // Spec 0112 (F-0112-E, AGENTS TEST-012) -- the second test: Barter in
@@ -26,7 +26,7 @@
 // words, the graveyard counts). The deck is protocol/fixtures/barter-deck;
 // locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/barter-deck.zip" protocol/fixtures/barter-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/barter-deck.zip" protocol/fixtures/barter-deck
 
 import { test, expect, type Browser, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";

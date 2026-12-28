@@ -1,7 +1,7 @@
 # Gate 9 shots with real card pictures (local only)
 
 The Gate 9 group shots (`frontend/e2e/match-groups.spec.ts`, Phase 12) play
-with decks built by `scripts/make-ci-deck.mjs`, which draws every card as a
+with decks built by `scripts/decks/make-ci-deck.mjs`, which draws every card as a
 solid colour block. That is right for CI, which has no card artwork, but the
 owner cannot tell one block from another in a screenshot. This option puts
 the real pictures in, for local shots only.
@@ -11,7 +11,7 @@ the real pictures in, for local shots only.
 From the main checkout:
 
 ```text
-node scripts/make-ci-deck.mjs --pictures "Test Deck/Testing Deck/real_cards" local/group-decks/groups-3-pictures.zip protocol/fixtures/groups-3
+node scripts/decks/make-ci-deck.mjs --pictures "Test Deck/Testing Deck/real_cards" local/group-decks/groups-3-pictures.zip protocol/fixtures/groups-3
 ```
 
 Change the `3` (both places) for another batch. Each card whose name has a
@@ -43,8 +43,8 @@ on the stack and the real Island in the scry window and on the battlefield
 - Packages with real pictures are Wizards artwork: they live under `local/`
   (git-ignored) and are never committed (AGENTS.md GIT-001), never written
   into `protocol/fixtures/` or `Test Deck/`.
-- No CI deck uses `--pictures`: `node ci/ci-decks.mjs --self-test` fails if a
-  deck of `ci/decks.json` does.
+- No CI deck uses `--pictures`: `node ci/tests/ci-decks.mjs --self-test` fails if a
+  deck of `ci/tests/decks.json` does.
 - Without `--pictures` the script builds exactly what it built before: all
-  of CI's decks (then listed in `ci.yml`, now in `ci/decks.json`) were built with the old and new script and compared
+  of CI's decks (then listed in `ci.yml`, now in `ci/tests/decks.json`) were built with the old and new script and compared
   byte for byte when the option was added.

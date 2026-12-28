@@ -12,6 +12,6 @@ One Move Test Deck.txt   4 Polluted Delta: "Pay 1 life and sacrifice Polluted De
 ```
 
 Both seats bring it; spec 0098's test deal and spec 0195's battlefield give
-the host its cards. CI builds the package with `scripts/make-ci-deck.mjs`:
+the host its cards. CI builds the package with `scripts/decks/make-ci-deck.mjs`:
 
-    node scripts/make-ci-deck.mjs "Test Deck/one-move-deck.zip" protocol/fixtures/one-move-deck
+    node scripts/decks/make-ci-deck.mjs "Test Deck/one-move-deck.zip" protocol/fixtures/one-move-deck

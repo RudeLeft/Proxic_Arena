@@ -11,6 +11,6 @@ Mana Colours Test Deck.txt   32 two-colour lands with {B}, 28 black one- and two
 ```
 
 Used by `frontend/e2e/match-mana-colours.spec.ts`. CI builds the package
-with `scripts/make-ci-deck.mjs`:
+with `scripts/decks/make-ci-deck.mjs`:
 
-    node scripts/make-ci-deck.mjs "Test Deck/mana-colours-deck.zip" protocol/fixtures/mana-colours-deck
+    node scripts/decks/make-ci-deck.mjs "Test Deck/mana-colours-deck.zip" protocol/fixtures/mana-colours-deck

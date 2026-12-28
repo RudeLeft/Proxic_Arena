@@ -1,6 +1,6 @@
 // Spec 0273 -- the same results and the same counts as the Windows Deck
 // Builder, for the 258 searches its own code answered over the test cards
-// (testdata/windows-expected.json.gz; scripts/search-windows-expected.py says
+// (testdata/windows-expected.json.gz; scripts/upkeep/search-windows-expected.py says
 // how it was made). Each search is checked whole: the printings found and
 // their order, every live count, every number range and every word list.
 

@@ -14,9 +14,9 @@
 //     attacking, wear the tap mark.
 //
 // The renders themselves are counted in fixes0225.test.tsx and by the speed
-// kit (ci/measure.mjs). Dealt (spec 0098), the green deck
+// kit (ci/speed/measure.mjs). Dealt (spec 0098), the green deck
 // (protocol/fixtures/green-deck); CI builds it. Locally:
-//   node scripts/make-ci-deck.mjs "Test Deck/green-deck.zip" protocol/fixtures/green-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/green-deck.zip" protocol/fixtures/green-deck
 
 import { expect, test, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";

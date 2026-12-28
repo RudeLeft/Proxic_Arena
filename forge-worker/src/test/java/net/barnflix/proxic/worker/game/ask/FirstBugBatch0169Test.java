@@ -40,7 +40,7 @@ import java.util.List;
  * from the pinned resources): B2 the play log's countered check over an empty
  * stack, B3 a spell's cost is its mana cost, B5 the attach effect's second
  * ask answered by the target click. The games themselves are
- * scripts/play-a-game.py (B2, B3) and the browser's match-attachments spec
+ * scripts/engine/play-a-game.py (B2, B3) and the browser's match-attachments spec
  * (B5), on the local stack.
  */
 class FirstBugBatch0169Test {

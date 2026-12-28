@@ -9,15 +9,15 @@
 // https://proxic.barnflix.net (PHASE 1 AMENDMENT 1).
 
 import { defineConfig, devices } from "@playwright/test";
-// P11-B7: PROXIC_E2E_CPU=4 slows every page's CPU (ci/ci-speed.mjs); off by default.
+// P11-B7: PROXIC_E2E_CPU=4 slows every page's CPU (ci/speed/ci-speed.mjs); off by default.
 import "./e2e/cpu-slowdown";
 
 // The game specs (frontend/e2e/match*.spec.ts) play real games and take
 // ~90% of the suite's time; CI deals them over several machines by
-// measured time (ci/browser-shard.mjs) and runs everything else on one.
+// measured time (ci/tests/browser-shard.mjs) and runs everything else on one.
 // One pattern and its complement, so every spec is in exactly one
 // project and a new spec can never fall between them. Kept in step with
-// MATCH_SPEC in ci/browser-shard.mjs. Run with no --project, both run.
+// MATCH_SPEC in ci/tests/browser-shard.mjs. Run with no --project, both run.
 const MATCH_SPEC = /(^|[\\/])match[^\\/]*\.spec\.ts$/;
 
 const chromium = {
@@ -59,7 +59,7 @@ export default defineConfig({
   // One retry on CI only, 0 here (owner 2026-11-28, "Sweep + one logged
   // retry"; AGENTS TEST-013 item 4). A test that passes only on its retry is
   // a flake, never a pass: Playwright marks it "flaky" in the JSON report
-  // below, and ci/flaky-report.mjs lists it in the job summary and as a
+  // below, and ci/tests/flaky-report.mjs lists it in the job summary and as a
   // warning at its first attempt's failing line; that attempt's trace and
   // screenshot stay in test-results/ (retain-on-failure keeps every failed
   // attempt's) and are uploaded. A test that fails twice fails the job.
@@ -71,7 +71,7 @@ export default defineConfig({
   // which is worse than a slower suite: it teaches you to re-run
   // failures instead of reading them.
   workers: 1,
-  // CI also writes the JSON report ci/flaky-report.mjs reads (PROXIC_E2E_JSON
+  // CI also writes the JSON report ci/tests/flaky-report.mjs reads (PROXIC_E2E_JSON
   // names it when a job runs Playwright more than once).
   reporter: process.env.CI
     ? [

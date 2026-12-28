@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Spec 0116 -- a spell on the stack is offered once as a target, as the
  * spell ("Lightning Bolt on the stack"), never also as its card. The games
  * (Spellskite, Deflecting Swat, Counterspell, Remand, Unsubstantiate) are
- * scripts/check-spell-choices.py; the real click is
+ * scripts/lab/check-spell-choices.py; the real click is
  * frontend/e2e/match-spell-choices.spec.ts.
  */
 class SpellTargetOnceTest {

@@ -18,5 +18,5 @@ mana on Blight Mamba's regeneration every turn (the spell pattern also
 matched the ability) and nobody became the monarch. The spec now casts
 only "Name · {cost} · Type" options and tries the cards for whatever is
 still unseen first (87103a2). Used by `frontend/e2e/match-state.spec.ts`;
-the worker-level check (`scripts/check-player-state.py`) also covers
+the worker-level check (`scripts/lab/check-player-state.py`) also covers
 day/night and uses its own non-legal deck.

@@ -19,7 +19,7 @@
 // The deck is protocol/fixtures/interaction-deck, dealt (spec 0098). CI builds it;
 // locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/interaction-deck.zip" protocol/fixtures/interaction-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/interaction-deck.zip" protocol/fixtures/interaction-deck
 
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";

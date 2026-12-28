@@ -40,5 +40,5 @@ different card.
 
 Everything else in Test Deck (ci-deck.zip, the numbers, loyalty, crop
 decks and the rest) is built by the project itself, no export needed:
-    node scripts/make-ci-deck.mjs "Test Deck/<name>.zip" protocol/fixtures/<folder> [flags]
-with the exact pairs listed in ci/decks.json.
+    node scripts/decks/make-ci-deck.mjs "Test Deck/<name>.zip" protocol/fixtures/<folder> [flags]
+with the exact pairs listed in ci/tests/decks.json.

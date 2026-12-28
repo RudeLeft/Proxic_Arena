@@ -143,7 +143,7 @@ RUN addgroup -S proxic && adduser -S -G proxic proxic
 # (OpenSSL 3.5.10 with high-rated CVEs, expat, zlib, BusyBox), and a
 # current digest does not mean current packages. So this stage takes
 # Alpine's newest 3.24 builds at build time; the base digest still fixes
-# the Alpine release and the JRE. ci/check-os-fixes.sh proves it on every
+# the Alpine release and the JRE. ci/run/check-os-fixes.sh proves it on every
 # candidate image (nothing left `apk list --upgradable`).
 #
 # PROXIC_REVISION (the commit; CI passes it) keys this layer, so a build

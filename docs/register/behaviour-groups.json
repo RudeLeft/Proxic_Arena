@@ -1,5 +1,5 @@
 {
- "what": "Behaviour groups for the Phase 12 coverage register: groups by what the game screen has to do. Made by scripts/phase12/groups.py; do not edit by hand.",
+ "what": "Behaviour groups for the Phase 12 coverage register: groups by what the game screen has to do. Made by scripts/card-groups/groups.py; do not edit by hand.",
  "labels": "Card-to-group mapping: RUN (program over every script). Screen pieces: SOURCE where they name a worker question or snapshot field, THINK as to whether that piece is what a player needs; nothing here was seen on screen.",
  "groupCount": 400,
  "groupsWithCards": 399,

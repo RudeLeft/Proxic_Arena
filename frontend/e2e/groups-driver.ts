@@ -1,6 +1,6 @@
 // Phase 12 Gate 9 (Decisions 8, 66, 67) -- the browser half of a behaviour-group recipe.
 //
-// A recipe (scripts/phase12/recipes/recipe.schema.json) is played in a REAL game on the
+// A recipe (scripts/card-groups/recipes/recipe.schema.json) is played in a REAL game on the
 // local stack, with real clicks through the existing helpers (TEST-003, TEST-012): the
 // seats are dealt the recipe's hand, top and -- spec 0195 -- battlefield, then each step
 // is done the way a player does it (the card's line in "List choices", a board card
@@ -12,7 +12,7 @@
 //   <SHOTS>/<group>--<moment>--seat<N>.json       the sidecar: groups, card id and name, rect, sha256
 //
 // A "replay" recipe (no question, target, cost or click -- Decision 67) is not clicked:
-// its Lab game's recorded boards (scripts/lab_groups.py "shoot" -> <trace>.moments.json)
+// its Lab game's recorded boards (scripts/lab/lab_groups.py "shoot" -> <trace>.moments.json)
 // are pushed into the real game page through routeWebSocket (match-given.spec.ts's
 // pattern), each card given the real game's picture of the same name, and shot the same
 // way, the sidecar saying `kind: "replay"`.
@@ -78,7 +78,7 @@ export type Step = {
   custom?: string;
 };
 /**
- * One check, in the Lab's words (scripts/phase12/steps_batch3.py): {"player": 1,
+ * One check, in the Lab's words (scripts/card-groups/steps_batch3.py): {"player": 1,
  * "handCount": 0}, {"player": 2, "life": 17}, {"player": 1, "graveyardCount": 3},
  * {"card": "Hill Giant", "zone": "battlefield", "power": 5}, {"absent": "Hill Giant"},
  * any of them with "op": "ge" | "le". Other keys are the batch's own (stack, turnAtLeast...).
@@ -143,7 +143,7 @@ export const SHOTS =
 /** Where the Lab's recorded boards are (the traces folder check-groups.py wrote). */
 export const MOMENTS = process.env.PROXIC_GROUP_MOMENTS ?? "";
 
-const RECIPES = join(process.cwd(), "..", "scripts", "phase12", "recipes");
+const RECIPES = join(process.cwd(), "..", "scripts", "card-groups", "recipes");
 export const ROUTINE = new Set([
   "mulliganKeepHand",
   "chooseStartingPlayer",
@@ -184,7 +184,7 @@ export async function loadSteps(batch: string): Promise<Record<string, StepHandl
  * word -- a confirm the routine would answer the first way, or a window only the real
  * client opens ("browser": true, the order of two triggers, a "Pay 2 life?" offer, which
  * the Lab's worker answers by itself). Made standard from Batch 3's own step; the Lab half
- * is scripts/lab_groups.py's answer_button.
+ * is scripts/lab/lab_groups.py's answer_button.
  */
 const answerButton: StepHandler = async (ctx, step) => {
   const label = (step as Step & { label?: string }).label ?? "";
@@ -921,7 +921,7 @@ const pictureOf = (c: Card): Card => {
   return out;
 };
 
-/** The recorded Lab boards of a replay recipe (scripts/lab_groups.py's moments file). */
+/** The recorded Lab boards of a replay recipe (scripts/lab/lab_groups.py's moments file). */
 export function momentsOf(
   batch: string,
   recipe: Recipe,

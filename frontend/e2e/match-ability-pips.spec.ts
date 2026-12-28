@@ -4,7 +4,7 @@
 // The fault: once the ability had landed on the stack, its paid pips stood in a tall column
 // over the ability's words (Gemstone Array's charge, The Mind Stone's harness, Fleecemane
 // Lion's monstrosity). They now sit under the card, side by side, as a spell's cost row sits
-// under its casting card. Each game is a Gate 9 batch-4 recipe (scripts/phase12/recipes/
+// under its casting card. Each game is a Gate 9 batch-4 recipe (scripts/card-groups/recipes/
 // groups-4.json, its deck protocol/fixtures/groups-4), played by real clicks through
 // groups-driver.ts, with two steps of its own:
 //
@@ -18,7 +18,7 @@
 //
 // The deck is protocol/fixtures/groups-4. CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/groups-4-deck.zip" protocol/fixtures/groups-4
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/groups-4-deck.zip" protocol/fixtures/groups-4
 
 import { expect, test, type Browser, type BrowserContext } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";

@@ -22,7 +22,7 @@
 //
 // The deck is protocol/fixtures/webp-deck. CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/webp-deck.zip" protocol/fixtures/webp-deck --crops
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/webp-deck.zip" protocol/fixtures/webp-deck --crops
 //
 // PROXIC_WEBP_DECK=<package> plays the same game with another deck holding
 // Forests and Llanowar Elves -- a real one (Basic_Mono_Green_60_Card_Deck),

@@ -1,11 +1,11 @@
 // Phase 11's loading measure (P11-E1, rule P11-R6), from the 2026-11-19
 // deep dive's scratch kit. Not part of the browser suite: run it through
-// ci/measure.mjs (three runs per engine, compared), against the local stack
+// ci/speed/measure.mjs (three runs per engine, compared), against the local stack
 // on :8080:
 //
-//   node ci/measure.mjs loading                       Chromium and WebKit, every link
-//   node ci/measure.mjs loading --engines firefox     where Firefox starts (CI's Linux)
-//   node ci/measure.mjs loading --links local,slow4g  fewer links
+//   node ci/speed/measure.mjs loading                       Chromium and WebKit, every link
+//   node ci/speed/measure.mjs loading --engines firefox     where Firefox starts (CI's Linux)
+//   node ci/speed/measure.mjs loading --links local,slow4g  fewer links
 //
 // Every page -- sign-in, lobby, Hall, Deck Depot, Deck Builder, Account, Admin and each of
 // its tabs, Status; then a room, the game and spectate -- cold (a new

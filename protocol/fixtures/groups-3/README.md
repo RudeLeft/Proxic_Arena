@@ -2,7 +2,7 @@
 
 The deck both seats bring to `frontend/e2e/match-groups.spec.ts` with
 `PROXIC_GROUP_BATCH=3` (Phase 12 Gate 9, `local/notes/phase-12/gate-9/GROUP_VERIFICATION_PLAN.md`).
-Every card a batch 3 recipe (`scripts/phase12/recipes/groups-3.json`) deals -- to the hand, the
+Every card a batch 3 recipe (`scripts/card-groups/recipes/groups-3.json`) deals -- to the hand, the
 top or the battlefield (spec 0195) -- must be in the deck that recipe is played with: the deal takes
 the named cards from the deck.
 
@@ -21,7 +21,7 @@ deck), and at least four of each basic land it uses. Part b's recipes are listed
 names its deck in `groups-3.json` (`"fixture": "groups-3b"`), so `match-groups.spec.ts` loads
 `groups-3b-pictures.zip` (or `Test Deck/groups-3b-deck.zip`) for it; the rest load `groups-3-*`.
 
-CI builds part a with `scripts/make-ci-deck.mjs "Test Deck/groups-3-deck.zip" protocol/fixtures/groups-3`.
+CI builds part a with `scripts/decks/make-ci-deck.mjs "Test Deck/groups-3-deck.zip" protocol/fixtures/groups-3`.
 The shots are local: build each part (with `--pictures`, docs/testing/GATE_9_REAL_PICTURES.md) as
 `groups-3-pictures.zip` in its own folder, and play the part's recipes with `PROXIC_GROUP_ONLY`.
 The host keeps a deck by its package name, so delete the host's `groups-3-pictures` deck between

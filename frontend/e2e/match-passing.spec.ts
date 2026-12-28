@@ -156,7 +156,7 @@ test("a turn with nothing to play: the act button says Passing and why, no notic
 // Dealt (spec 0098). The deck is protocol/fixtures/passing-deck. CI builds
 // it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/passing-deck.zip" protocol/fixtures/passing-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/passing-deck.zip" protocol/fixtures/passing-deck
 
 const passingPackage = join(process.cwd(), "..", "Test Deck", "passing-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";

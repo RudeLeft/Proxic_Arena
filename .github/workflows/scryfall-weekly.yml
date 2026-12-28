@@ -29,5 +29,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          python3 -I scripts/scryfall-weekly.py --report "$RUNNER_TEMP/report.md" --issue
+          python3 -I scripts/upkeep/scryfall-weekly.py --report "$RUNNER_TEMP/report.md" --issue
           cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"

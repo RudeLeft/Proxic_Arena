@@ -1,7 +1,7 @@
 # The Gate 9 batch 5 fifth deck: creatures to mill and reveal
 
 The deck both seats bring to `frontend/e2e/match-groups.spec.ts` for the batch 5 recipes
-(`scripts/phase12/recipes/groups-5.json`) marked `"fixture": "groups-5e"`: ZMALL:Several>Battlefield (Random
+(`scripts/card-groups/recipes/groups-5.json`) marked `"fixture": "groups-5e"`: ZMALL:Several>Battlefield (Random
 Encounter) and ZMALL:Several>Hand (Cantankerous Keepers), whose moves the groups-5b deck did not
 show on screen (the Canvas 36 tool gaps, Phase 12
 Decision 88).
@@ -15,4 +15,4 @@ Random Encounter shuffles before it mills four, so most of the deck is creatures
 Keepers mills four from the top, which its recipe deals as Llanowar Elves. Open Format: 60-100
 cards, at most 4 of a card that is not a basic land.
 
-CI builds the package with `scripts/make-ci-deck.mjs "Test Deck/groups-5e-deck.zip" protocol/fixtures/groups-5e`.
+CI builds the package with `scripts/decks/make-ci-deck.mjs "Test Deck/groups-5e-deck.zip" protocol/fixtures/groups-5e`.

@@ -20,4 +20,4 @@ Cancel or Pass.
 
 Used by `frontend/e2e/match-sacrifice.spec.ts` and
 `match-lands-stay-put.spec.ts`. CI builds the package
-with `scripts/make-ci-deck.mjs`.
+with `scripts/decks/make-ci-deck.mjs`.

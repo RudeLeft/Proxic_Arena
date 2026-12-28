@@ -117,7 +117,7 @@ you were asked to do, stop and say so.
 | `docs/standards/FONTS.md` | The font standard (spec 0288): two fonts, eight sizes, and which one goes where (UI-021). |
 | `docs/register/` | The live registers Phase 12 began: `RULES_FIDELITY.md` and `RULES_DISCREPANCIES.md` (ARCH-007), the rules index `CR_RULE_NUMBERS.txt`, the card register's behaviour groups and their evidence, and the compliance matrix, each kept up to date by the scripts and checks that read it. |
 | `docs/decisions/DECISIONS.md`, `docs/decisions/CANVAS_INDEX.md` | Owner decisions from Decision 130 (1-129 are in `docs/history/phases/phase-12/PHASE_12_DECISIONS.md`) and every canvas, Canvas 1 on. |
-| `docs/testing/PREFLIGHT.md` | The local preflight run before every push (`node ci/preflight.mjs`, TEST-013). |
+| `docs/testing/PREFLIGHT.md` | The local preflight run before every push (`node ci/run/preflight.mjs`, TEST-013). |
 | `docs/operations/SOFTWARE_INDEX.md` | Every piece of software we use: version, where it is set, shipped or not, held and why, how to check for updates. Kept in step with the code (ENV-005). |
 | `docs/decisions/` | Lasting decision records (`0001-phase1-toolchain-conflict.md`; `0002-forge-2-0-16.md`, the move to forge-2.0.16, spec 0129). |
 | `docs/architecture/PHASE_00_ACCEPTED_DECISIONS.md` | **The locked architecture.** Read before any production code. |
@@ -142,7 +142,7 @@ you were asked to do, stop and say so.
 | `docs/architecture/MATCH_STATE_VISIBILITY.md` | **Who may see what, decided by Forge.** Read before touching `ViewerSnapshot`. |
 | `docs/architecture/MATCH_ACTION_MODEL.md` | How a player acts; selection vs action. |
 | `docs/architecture/MATCH_ASSET_AUTHORIZATION.md` | Card pictures during a match: identity, authorization, retrieval. |
-| `docs/architecture/PLAYER_WORDS.md` | How player-facing words are written (specs 0113-0115), with the exceptions; `scripts/check-wording.py` enforces them. |
+| `docs/architecture/PLAYER_WORDS.md` | How player-facing words are written (specs 0113-0115), with the exceptions; `scripts/traces/check-wording.py` enforces them. |
 | `docs/testing/MECHANICS_LAB_COVERAGE.md` | The card-by-card regression ledger (generated; edit `mechanics-lab-status.json`). |
 | `Test Deck/` | Mechanics Lab corpus. Read-only test input. |
 
@@ -248,7 +248,7 @@ you were asked to do, stop and say so.
   ("if none of the contents benefits us right now don't save an archive
   just delete it"). Its lessons are in `docs/history/` and in these rules;
   its Complete Build Plan is kept in the owner's git-ignored
-  `local/notes/`. `scripts/check-integrity.py` no longer checks it.
+  `local/notes/`. `scripts/records/check-integrity.py` no longer checks it.
   _REVIEW._
 - **ISO-002 — RETIRED 2026-12-26 (owner, by prompt):** the Windows Deck
   Builder (`Proxic_Deck_Builder`) is retired: the owner signed the check
@@ -256,7 +256,7 @@ you were asked to do, stop and say so.
   missing", Decision 171; `docs/history/phases/phase-13/NOTHING_MISSING.md`). Decks are
   made on the page. Its folder and its own repository are the owner's to
   archive: never write into them or delete them. Arena's builds and tests
-  need nothing from it; only `scripts/search-windows-expected.py`, which
+  need nothing from it; only `scripts/upkeep/search-windows-expected.py`, which
   made a test's stored answers, reads it. _REVIEW._
 - **ISO-003 — MUST NOT:** Treat copied code as correct because it worked
   before. Ask whether it still matches current Forge, still matches the
@@ -317,7 +317,7 @@ Inherited from `PHASE_00 §0.3–0.5`, and binding on every phase.
   appears only inside dated or commit-pinned evidence. *(Owner decision
   2026-11-18: line numbers went stale with every code change, and the
   documentation audit could not reach a clean pass.)* Gate:
-  `scripts/check-doc-refs.py`, in CI. _AUTO._
+  `scripts/records/check-doc-refs.py`, in CI. _AUTO._
 
 ---
 
@@ -384,7 +384,7 @@ Inherited from `PHASE_00 §0.3–0.5`, and binding on every phase.
   and status, and is never hidden or worked around in the page or the
   worker (ARCH-002); a fix in Forge follows VEND-002. "None found" is a
   written statement of what was checked. **Gate:**
-  `scripts/check-rules-fidelity.py` in CI's checks job (self-tested,
+  `scripts/records/check-rules-fidelity.py` in CI's checks job (self-tested,
   spec 0209): every spec in `docs/features/` numbered 0169 or later has a
   row in RULES_FIDELITY.md naming at least one CR number or "presentation
   only" (or "see the careful rows" when its careful row names one; a spec
@@ -434,9 +434,9 @@ CARD-003 came with P13-02 (spec 0270), CARD-004 with P13-09 (spec 0279).)*
   test-design choice, not a ban). **Gate:** `cards/ScryfallTest` (the
   headers, the 100 ms spacing, the 30 seconds after a 429),
   `cards/CardListUpdateTest` (once a day, "could not check", 04:00 in
-  `PROXIC_CARD_LIST_ZONE`), `scripts/scryfall-weekly.py --self-test` in CI
+  `PROXIC_CARD_LIST_ZONE`), `scripts/upkeep/scryfall-weekly.py --self-test` in CI
   (the weekly check's spacing, headers and new-word report), and
-  `scripts/check-test-switch.py` (the stand-in's switch
+  `scripts/records/check-test-switch.py` (the stand-in's switch
   `PROXIC_TEST_SCRYFALL_URL` is never set for production). _AUTO._
 - **CARD-003 — MUST:** Keep card pictures as Scryfall's rules ask: never
   cover, crop or cut off a card's artist and copyright line (art crops are
@@ -517,9 +517,9 @@ Release-blocking. Treat every rule here as security, not presentation.
   A guard that blanks the card for everyone passes a leak-only check and
   is also wrong: a player may look at their own face-down permanents
   (CR 708.5). Both halves of the asymmetry are requirements. Gates:
-  `scripts/check-face-down.py` in CI's Mechanics Lab (a face-down
+  `scripts/lab/check-face-down.py` in CI's Mechanics Lab (a face-down
   creature: its controller is shown the card, the other player
-  nothing that names it) and `scripts/check-hidden-information.py`
+  nothing that names it) and `scripts/traces/check-hidden-information.py`
   over every Lab game, each seat's board and the public one. _AUTO._
 - **HID-004 — MUST NOT:** Call a hidden-information guard verified by a
   run in which it never fired. A filter that blanks nothing and a filter
@@ -534,12 +534,12 @@ Release-blocking. Treat every rule here as security, not presentation.
 
 - **PROTO-001 — MUST:** Give a decision candidate the same id the
   snapshot uses for the same object. The client must never match by name.
-  Gate: `scripts/check-snapshot-first.py` over every Mechanics Lab game
+  Gate: `scripts/traces/check-snapshot-first.py` over every Mechanics Lab game
   in CI: each card a question's options name is in that seat's board
   under the same id. _AUTO._
 - **PROTO-002 — MUST:** Send sufficient viewer state **before** an
   interaction that references a newly relevant object. Gate:
-  `scripts/check-snapshot-first.py` over every Mechanics Lab game in CI
+  `scripts/traces/check-snapshot-first.py` over every Mechanics Lab game in CI
   (and over the boards as the page rebuilds them). _AUTO._
 - **PROTO-003 — MUST:** Keep `objectId` and `actionId` distinct. One
   object may expose several actions; keying options by object id silently
@@ -669,7 +669,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   Enter to the asking window's lit gold button (a focused button keeps
   its own, a table card or life total not; no number keys, Decision 41); nothing listens for those keys
   on its own. A new layer needs the
-  owner's approval and a spec. **Gate:** `node ci/check-layers.mjs` in
+  owner's approval and a spec. **Gate:** `node ci/look/check-layers.mjs` in
   CI's checks job (self-tested) fails any `z-index`/`zIndex` under
   `frontend/src/battlefield` that is a bare number or a name not in
   layers.ts; `layers.test.tsx` (F-0170-A..F) holds the list monotonic
@@ -678,7 +678,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   a window. **Since spec 0238 (Decision 103)** the gate also reads a layer
   that is chosen, kept in a constant, set by `setProperty` or written on the
   next line, and the page sheets' rules for the game's pieces (the chat, the
-  Belt mark: `ci/game-scope.mjs`), whose older layer numbers are counted in `ci/page-looks.json` and only
+  Belt mark: `ci/look/game-scope.mjs`), whose older layer numbers are counted in `ci/look/page-looks.json` and only
   shrink (since spec 0260 part 2 finished spec 0259 item 2, their colours and spacing are
   gated: UI-010, UI-015). An opening window takes the keyboard
   and a closing one gives it back to what had it (`focusHold.ts`; never from
@@ -700,7 +700,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   colour used for something else, needs the owner's approval and a
   spec. Every game window takes the one window family; buttons are the
   one set (main, second, unavailable); keyboard focus is the one white
-  ring on `:focus-visible` only. **Gate:** `node ci/check-colours.mjs`
+  ring on `:focus-visible` only. **Gate:** `node ci/look/check-colours.mjs`
   in CI's checks job (self-tested) fails any colour literal (hex,
   `rgb()`, `hsl()`, a colour word) in `frontend/src/battlefield/**`,
   `ReportDialog.tsx`, `report.css` and `Hourglass.tsx` outside
@@ -715,9 +715,9 @@ Release-blocking. Treat every rule here as security, not presentation.
   `styles.css`) is gated, not counted: every rule names a
   colour from the list, a page's own `--pa-*` name holds a `var(--c-…)`, and
   the pages' own colours are named in the palette at their exact values;
-  `ci/page-looks.json` no longer counts colours. Since spec 0260 part 2c the
+  `ci/look/page-looks.json` no longer counts colours. Since spec 0260 part 2c the
   custom properties are a sheet, `colours.css`, written from colours.ts by
-  `node ci/check-colours.mjs --write-css` and read by `styles.css` (no script
+  `node ci/look/check-colours.mjs --write-css` and read by `styles.css` (no script
   writes them, so the first paint has them); the gate fails a stale one.
   **Since spec 0262 (Decision 128):** the gate also reads every page component
   (each `.tsx` under `frontend/src`) and fails a name in the list that no code
@@ -736,10 +736,10 @@ Release-blocking. Treat every rule here as security, not presentation.
   2026-12-18, spec 0232, Phase 12 Decision 102 S1 A): "a"/"an" and "one"
   for one thing, "once", "twice", "first" to "tenth", "both" and "no cards"
   stay words, and quoted card text stays as printed
-  (`docs/architecture/PLAYER_WORDS.md`); `scripts/check-wording.py
+  (`docs/architecture/PLAYER_WORDS.md`); `scripts/traces/check-wording.py
   --source` holds the same number rule for the other pages and the
   server's messages. **Gate:**
-  `node ci/check-words.mjs` in CI's checks job (self-tested) reads every
+  `node ci/look/check-words.mjs` in CI's checks job (self-tested) reads every
   player string under `frontend/src/battlefield`, in the match's words
   (`cancelWords.ts`, `questionWords.ts`, `resultWords.ts` and
   `targetWords.ts` in `frontend/src/match`)
@@ -836,7 +836,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   `match-cast-landing`, `match-cast-moves`, `match-cast-step-aside` (the
   journey measured frame by frame, steps per frame time, spec 0184c); the Lab's
   `check-stack-rests.py` and `check-hidden-information.py` (no face
-  before it is cast); and `node ci/check-stack-fades.mjs` in CI's checks
+  before it is cast); and `node ci/look/check-stack-fades.mjs` in CI's checks
   job (self-tested, spec 0209), which fails an `opacity` transition,
   fading keyframes or a dim on a stack card's or the casting card's own
   selector, and a Web Animation of the casting card below full strength,
@@ -898,7 +898,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   the hand's gem at every card size); worker `States0186Test` and
   `PlayerStatesTest`; the Lab's `check-states.py`,
   `check-player-sigils.py` and `check-hidden-information.py` (only public
-  states on a face-down card); and `node ci/check-sigils.mjs` in CI's
+  states on a face-down card); and `node ci/look/check-sigils.mjs` in CI's
   checks job (self-tested, spec 0209): the rims are the six and each
   sigil's rim is its group's; no sigil file or sigil style rule reads a
   gold or theirs colour (protection's mana rounds excepted, the mana's
@@ -934,7 +934,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   look). The one exception: a shadow that reads the element's own variables
   (the card's height, a pointer or merge colour) stays in its rule, as a
   root name can't see them. Code that reads a sheet's text reads it through
-  `lookTokens.ts` `withLookTokens`. **Gate:** `node ci/check-look-tokens.mjs`
+  `lookTokens.ts` `withLookTokens`. **Gate:** `node ci/look/check-look-tokens.mjs`
   in CI's checks job (self-tested) fails, in `frontend/src/battlefield/*.css`,
   a `box-shadow` or `text-shadow` that is not `none` or one name, a
   `drop-shadow()`, a time other than zero, a curve, a name not in the list;
@@ -958,7 +958,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   styles, the motion tables) from `lookValues.ts`, the list's TypeScript
   mirror (`T[450]`, `EASE.glide`, `SHADOW.badge`, `DROP.breath`, `O[60]`,
   `SPACE.n5`; `curveOf(EASE.glide)` where code samples a curve itself). The
-  mirror is WRITTEN from `look-tokens.css` (`node ci/check-look-tokens.mjs
+  mirror is WRITTEN from `look-tokens.css` (`node ci/look/check-look-tokens.mjs
   --write-mirror`), never by hand: a new value goes into the list first.
   Colours stay COLOUR's names (UI-010). Left as written: a value worked out
   at run time, a shadow layer whose colour or size is worked out at run time
@@ -975,7 +975,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   that differs from the list; a mirror name the list lacks; and a list name
   neither a sheet nor the code reads; `lookValues.test.ts` (F-0235-A). Since spec 0238: an opacity in %, and the page sheets' rules for the game's
   pieces (their older shadows, border widths, weights and line heights
-  counted in `ci/page-looks.json`, only shrinking).
+  counted in `ci/look/page-looks.json`, only shrinking).
   Since spec 0259 (Decision 125, item 2) every corner radius in the page
   sheets (`shell/*.css`, the page folders' sheets that `shell/app.css` brings in, `report.css`,
   `styles.css`) is gated, not counted:
@@ -998,7 +998,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   `ESCAPE_ORDER`, a close-up's click-away, and the placement beside its card
   (spec 0173). A new window is a `frame` in `FRAMES` and a `<WindowShell`,
   never a copy of its markup. The game menu (a menu of buttons, no title,
-  footer or Peek) is not a window. **Gate:** `node ci/check-windows.mjs` in
+  footer or Peek) is not a window. **Gate:** `node ci/look/check-windows.mjs` in
   CI's checks job (self-tested) fails, in `frontend/src/battlefield` (tests,
   `Dev*Page`s and `catalog/` aside) outside `GameWindow.tsx`, a frame class
   or one of the shell's parts (`gs-win-btn`, `gs-win-peek`, `gs-win-head`,
@@ -1033,7 +1033,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   0068, spec 0262). A card in a button carries its note on the button
   (`cardNote`), so the Tab key's focus shows it (spec 0262, F-0262-N). A piece shared with the pages (`FitName`, `BeltMark`,
   `Avatar`, `LobbyChat`) takes the note when the game draws it and keeps
-  its `title` on the pages. **Gate:** `node ci/check-notes.mjs` in CI's
+  its `title` on the pages. **Gate:** `node ci/look/check-notes.mjs` in CI's
   checks job (self-tested) fails a `title=` on an element (or on
   `WindowButton`), a `title` key in a spread object,
   `setAttribute("title", ...)`, `.title =` and an SVG `<title>` in
@@ -1062,7 +1062,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   nothing differs. Code asks ONE helper, `reducedMotion()`
   (`frontend/src/battlefield/motion/reducedMotion.ts`); a sheet stops a movement
   in `@media (prefers-reduced-motion: reduce)`. A fade that moves nothing, a
-  light and a countdown may stay. **Gate:** `node ci/check-motion.mjs` in
+  light and a countdown may stay. **Gate:** `node ci/look/check-motion.mjs` in
   CI's checks job (self-tested) fails a moving animation or transition in a
   battlefield sheet that no reduced rule stops, an `.animate()` that moves
   in a function that never asks, and a second reading of the setting; its
@@ -1073,7 +1073,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   2026-12-18, Phase 12 Decision 103, spec 0239): two pieces that share a
   class get each other's look (the known cards on top of the library were
   cut off by the chat window's `overflow: hidden`). A second piece gets a
-  name of its own. **Gate:** `node ci/check-style-names.mjs` in CI's checks
+  name of its own. **Gate:** `node ci/look/check-style-names.mjs` in CI's checks
   job (self-tested) fails a class that has rules of its own in two places
   of the battlefield's sheets and that two files put on an element; its
   `ALLOW` list names each exception and why, and a stale one fails. _AUTO._
@@ -1100,7 +1100,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   2026-12-25, Decision 166, spec 0290). Players', decks' and cards' names
   and a card's printed words stay as written. A game window's title and
   buttons go through `Titled`. The table is `docs/standards/CAPITALS.md`.
-  **Gate:** `node ci/check-capitals.mjs` in CI's checks job, and
+  **Gate:** `node ci/look/check-capitals.mjs` in CI's checks job, and
   `frontend/src/testing/mainWords.test.ts`. _AUTO._
 
 ---
@@ -1196,7 +1196,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   1. **A test that fails without the fix** (TEST-004). Green on its own
      proves the test runs, not that it bites.
   2. **Drive the real thing.** Not the test suite — the application:
-     `scripts/play-a-game.py` for anything Forge decides,
+     `scripts/engine/play-a-game.py` for anything Forge decides,
      `frontend/e2e/match.spec.ts` against the local stack for anything a
      player sees. Both run in about a minute and neither needs a second
      person.
@@ -1223,7 +1223,7 @@ Release-blocking. Treat every rule here as security, not presentation.
      touched, TEST-012's game, tsc/eslint/prettier/vitest, and the
      worker or server gates if touched. Re-run tsc/eslint/vitest after
      every amendment edit, before pushing. **Before every push, run
-     `node ci/preflight.mjs`** (`docs/testing/PREFLIGHT.md`), the quick
+     `node ci/run/preflight.mjs`** (`docs/testing/PREFLIGHT.md`), the quick
      check: the whole gate (worker and server tests, the frontend checks,
      and every script check of CI's checks job, the wording and
      doc-reference checks included), then the browser spec files the change
@@ -1231,24 +1231,24 @@ Release-blocking. Treat every rule here as security, not presentation.
      fails it. *(amended 2026-12-05, owner, by prompt: spec 0152; cut to
      the quick check 2026-12-24, owner, by prompt: spec 0280, Decision 156.)*
   2. **One path to main:** every change reaches main through
-     `node ci/test-first.mjs`: the commit waits its turn in the line for
+     `node ci/run/test-first.mjs`: the commit waits its turn in the line for
      main (one change tests at a time, whichever chat sent it; `--status`
      shows the line, `--leave` gives up a place), is rebased on origin/main
      if main moved, runs the whole of CI's `ci.yml` on a test branch
      `test/<sha>`, and main is fast-forwarded to that same commit only when
      every part passed. Never push to main around the line: it throws away
      the run in progress. Main's own run then only promotes the image that
-     passed (`ci.yml` "What changed": `ci/tested.py`), so nothing runs
-     twice. Documentation alone (ci/changes.py's rule) needs no run, and
+     passed (`ci.yml` "What changed": `ci/run/tested.py`), so nothing runs
+     twice. Documentation alone (ci/run/changes.py's rule) needs no run, and
      lands as soon as nobody is testing. GitHub and this PC
-     start every test stack the same way (`ci/test-stack.sh`,
+     start every test stack the same way (`ci/run/test-stack.sh`,
      `docker-compose.ci.yml`). The speed test (match-speed) runs on no
      push: `.github/workflows/speed-daily.yml` plays it on 5 machines once
      a day and judges the median of each number against the same limits
-     (`ci/speed-median.mjs`, `frontend/e2e/speed-budgets.ts`); a red day is
+     (`ci/speed/speed-median.mjs`, `frontend/e2e/speed-budgets.ts`); a red day is
      a defect to fix (item 4), never a block on a push or a release. CI's
      run of a commit is the current RUN for the full Lab and browser suite
-     (EVID-004). `node ci/preflight.mjs --full [--all]` replays it locally
+     (EVID-004). `node ci/run/preflight.mjs --full [--all]` replays it locally
      only on a day GitHub cannot run. *(amended 2026-12-05, owner, by
      prompt: spec 0152; replaced 2026-12-24, owner, by prompt: spec 0280,
      Decision 156; it folds in spec 0269's Lab-first run.)*
@@ -1273,10 +1273,10 @@ Release-blocking. Treat every rule here as security, not presentation.
      within 2 weeks, it is fixed before other test work. A passed test that
      used half or more of its time (or of its longest step's) is a close
      call: CI lists it in the job summary and keeps the rows 30 days
-     (`ci/close-calls.mjs`, report only). *(amended 2026-12-24, owner, by
+     (`ci/tests/close-calls.mjs`, report only). *(amended 2026-12-24, owner, by
      prompt: spec 0280, Decision 156.)* A test that fails both attempts
      fails the job. **Gate:**
-     `ci/flaky-report.mjs` after every browser run in CI, and its
+     `ci/tests/flaky-report.mjs` after every browser run in CI, and its
      `--self-test` in CI's checks; `retries` in
      `frontend/playwright.config.ts` is 1 only when `CI` is set.
   5. **No scripted game left to luck:** a test game that needs a card or a
@@ -1287,24 +1287,24 @@ Release-blocking. Treat every rule here as security, not presentation.
      seat 1 plays first unless a game says otherwise (`lab.py` `Game.first`);
      and no Lab scenario replays its own games (`tries=`). *(added
      2026-12-23, owner, by prompt: spec 0271, Decision 148; gate:
-     `node ci/check-luck.mjs` and its `--self-test` in CI's checks job.)*
+     `node ci/tests/check-luck.mjs` and its `--self-test` in CI's checks job.)*
 
   **Gate (items 1-2, specs 0152 and 0280):** in CI's checks job,
-  `node ci/preflight.mjs --self-test` (its gate runs every script step of
+  `node ci/run/preflight.mjs --self-test` (its gate runs every script step of
   that job and everything the local gate ran; the quick plan runs only the
   change's own spec files on one stack; `--all` deals every game spec but
-  match-speed), `node ci/test-first.mjs --self-test` and
-  `python3 -I ci/tested.py --self-test` (the test branch's verdict: every
-  part present and passed), `node ci/browser-shard.mjs --check` (match-speed
+  match-speed), `node ci/run/test-first.mjs --self-test` and
+  `python3 -I ci/run/tested.py --self-test` (the test branch's verdict: every
+  part present and passed), `node ci/tests/browser-shard.mjs --check` (match-speed
   on no push machine, and the daily workflow runs it),
-  `node ci/speed-median.mjs --self-test`, `node ci/close-calls.mjs
-  --self-test`, `python3 -I scripts/check-test-switch.py` (GitHub's and
-  this PC's stacks set the same switches), `node ci/touch.mjs --self-test` (the touch
+  `node ci/speed/speed-median.mjs --self-test`, `node ci/tests/close-calls.mjs
+  --self-test`, `python3 -I scripts/records/check-test-switch.py` (GitHub's and
+  this PC's stacks set the same switches), `node ci/tests/touch.mjs --self-test` (the touch
   map selects every board spec for a battlefield change, `bench-scenes`
   included, none for documentation, every game spec for an unmapped file),
-  `node ci/ci-decks.mjs --self-test` and
-  `node ci/check-browser-skips.mjs --self-test`; and on every machine of CI's
-  browser-tests job, `ci/check-browser-skips.mjs` over its own report, so the list of
+  `node ci/tests/ci-decks.mjs --self-test` and
+  `node ci/tests/check-browser-skips.mjs --self-test`; and on every machine of CI's
+  browser-tests job, `ci/tests/check-browser-skips.mjs` over its own report, so the list of
   skips CI makes stays true.
   _REVIEW._
 - **TEST-014 — MUST:** Test what the player sees. A test reads what is on
@@ -1315,22 +1315,22 @@ Release-blocking. Treat every rule here as security, not presentation.
   takes `alt=""` --, visually hidden text). Keyboard play stays: Tab order,
   focus rings, arrow keys, Enter and Space. *(added 2026-12-18, owner, by
   prompt: Phase 12 Decision 109, spec 0247; since 2026-12-21 none at all,
-  Decision 125, spec 0260)* **Gate:** `node ci/check-spoken.mjs` in CI's
+  Decision 125, spec 0260)* **Gate:** `node ci/look/check-spoken.mjs` in CI's
   checks job (self-tested) fails any such piece in `frontend/src` (tests
   aside); since spec 0262 a role however it reaches an element (in a
   constant, a choice, an object spread onto it, or `createElement`), and
   an SVG's `focusable`; `alt={""}` passes as `alt=""` does. _AUTO (no pieces); REVIEW (what a test reads)._
 - **TEST-015 — MUST:** Follow the testing standard,
   `docs/standards/TESTING.md`: rules T1-T11, each with its check. Where
-  today's tests break a rule, `ci/testing-offenders.json` lists them and
+  today's tests break a rule, `ci/tests/testing-offenders.json` lists them and
   may only shrink: a new offender is refused, and a cleaned file lowers
-  its list (`node ci/check-testing.mjs --shrink`). The deadline rules (a
+  its list (`node ci/tests/check-testing.mjs --shrink`). The deadline rules (a
   close call for a week, a flake seen twice and still open, a run over its
   time budget) turn the daily run red and never block a push. *(added
   2026-12-25, owner, by prompt: spec 0280 stage 2, Decision 156, Canvas
-  74 section 11 option A.)* **Gate:** `node ci/check-testing.mjs
-  --self-test && node ci/check-testing.mjs` in CI's checks job (and so in
-  the preflight gate); `node ci/check-testing.mjs --overdue` in
+  74 section 11 option A.)* **Gate:** `node ci/tests/check-testing.mjs
+  --self-test && node ci/tests/check-testing.mjs` in CI's checks job (and so in
+  the preflight gate); `node ci/tests/check-testing.mjs --overdue` in
   `.github/workflows/speed-daily.yml`. _AUTO._
 
 ---
@@ -1339,7 +1339,7 @@ Release-blocking. Treat every rule here as security, not presentation.
 
 - **ENV-001 — MUST:** Set toolchain environment variables explicitly in
   the same shell invocation that uses them. A fresh tool call does not
-  inherit a variable set earlier in the session. Gate: `ci/preflight.mjs`
+  inherit a variable set earlier in the session. Gate: `ci/run/preflight.mjs`
   stops (exit 2) when `JAVA_HOME_25_X64` or `GRADLE_OPTS` is not set in
   its own shell. _AUTO._
 - **ENV-002 — MUST NOT:** Hardcode one machine's absolute paths, or
@@ -1354,7 +1354,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   is not current packages — the Temurin JRE image was rebuilt 2026-11-20,
   before Alpine's late-November fixes (OpenSSL 3.5.10 with high-rated
   CVEs, expat, zlib, BusyBox), found by the second platform audit of
-  2026-12-02. Gate: `ci/check-os-fixes.sh` on every candidate image (CI
+  2026-12-02. Gate: `ci/run/check-os-fixes.sh` on every candidate image (CI
   "Server tests (1/2)", the step before the Lab timings; their own job
   until spec 0152 Amendment 2) fails if anything in it is still
   `apk list --upgradable`. _AUTO._
@@ -1368,7 +1368,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   the same commit. *(Owner 2026-12-02, by prompt: "Yes, add the check";
   three platform audits that day each found software the last had
   missed, and the index is the one list of all of it.)* Gate:
-  `scripts/check-software-index.py` (and its `--self-test`), in CI's
+  `scripts/records/check-software-index.py` (and its `--self-test`), in CI's
   "Static analysis and unit tests". _AUTO._
 
 ---

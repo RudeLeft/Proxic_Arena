@@ -25,7 +25,7 @@
 // The deck is protocol/fixtures/card-name-deck: 52 Mountains, four
 // of each card. CI builds it; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/card-name-deck.zip" protocol/fixtures/card-name-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/card-name-deck.zip" protocol/fixtures/card-name-deck
 
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";

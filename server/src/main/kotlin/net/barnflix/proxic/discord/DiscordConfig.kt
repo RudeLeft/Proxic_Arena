@@ -15,7 +15,7 @@ package net.barnflix.proxic.discord
 // PROXIC_TEST_DISCORD_URL is a TEST ONLY switch, like PROXIC_TEST_DEALS: it
 // points every call (the API, the live connection, the pictures) at a
 // stand-in Discord. It is never set in production
-// (scripts/check-test-switch.py).
+// (scripts/records/check-test-switch.py).
 
 /** Where Discord's API, live connection and pictures are, and the bot's settings. */
 class DiscordConfig(

@@ -16,6 +16,6 @@ Spec 0110 moved the card being cast from the middle of the table to the
 stack's next slot: only the right-hand end of a line is under it now, and
 identical cards stack, so the line needs that many different creatures.
 Both seats bring it; spec 0098's test deal gives the host its cards. CI
-builds the package with `scripts/make-ci-deck.mjs`:
+builds the package with `scripts/decks/make-ci-deck.mjs`:
 
-    node scripts/make-ci-deck.mjs "Test Deck/step-aside-deck.zip" protocol/fixtures/step-aside-deck
+    node scripts/decks/make-ci-deck.mjs "Test Deck/step-aside-deck.zip" protocol/fixtures/step-aside-deck

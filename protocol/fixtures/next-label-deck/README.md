@@ -12,6 +12,6 @@ Next Label Test Deck.txt   20 Island, 12 Swamp
 ```
 
 Both seats bring it. Used by `frontend/e2e/match-next-label.spec.ts`. CI
-builds the package with `scripts/make-ci-deck.mjs`:
+builds the package with `scripts/decks/make-ci-deck.mjs`:
 
-    node scripts/make-ci-deck.mjs "Test Deck/next-label-deck.zip" protocol/fixtures/next-label-deck
+    node scripts/decks/make-ci-deck.mjs "Test Deck/next-label-deck.zip" protocol/fixtures/next-label-deck

@@ -4,9 +4,9 @@
 # spec 0146 every green push to main moved :latest, so "Check for Updates"
 # offered work in progress. Now ci.yml's last job moves :main and :<sha>,
 # and THIS moves :latest (and :<version>) when a release is published --
-# scripts/release.py, with the owner's OK, which refuses any commit without
+# scripts/upkeep/release.py, with the owner's OK, which refuses any commit without
 # a full green CI run. Nothing is built: the release's commit's :<sha>,
-# the exact bytes that passed, is retagged (ci/release_latest.py, which
+# the exact bytes that passed, is retagged (ci/run/release_latest.py, which
 # says what it checks). Drafts and pre-releases never move it.
 #
 # By hand (Actions -> Release -> Run workflow): name a published release's
@@ -51,12 +51,12 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           sparse-checkout: ci
-      # Retried: ghcr.io drops connections now and then (ci/ghcr-login.sh).
+      # Retried: ghcr.io drops connections now and then (ci/run/ghcr-login.sh).
       - name: Sign in to ghcr.io
         env:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: sh ci/ghcr-login.sh
+        run: sh ci/run/ghcr-login.sh
       - name: Move latest to the release's tested image
         env:
           GH_TOKEN: ${{ github.token }}
@@ -65,7 +65,7 @@ jobs:
         # bash, so pipefail: a refusal fails the job even through tee.
         shell: bash
         run: |
-          python3 -I ci/release_latest.py "$TAG" $DRY_RUN | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 -I ci/run/release_latest.py "$TAG" $DRY_RUN | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Sign out of ghcr.io
         if: always()
         run: docker logout ghcr.io

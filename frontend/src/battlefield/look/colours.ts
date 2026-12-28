@@ -3,10 +3,10 @@
 // name from here: the style sheets read them as CSS custom properties
 // (`--c-<name>`, and `--c-<name>-rgb` for a see-through use:
 // `rgb(var(--c-gold-82-rgb) / 40%)`) from colours.css, which
-// `node ci/check-colours.mjs --write-css` writes from this list (styles.css
+// `node ci/look/check-colours.mjs --write-css` writes from this list (styles.css
 // reads it, so it is there at the first paint); the code reads `COLOUR` and `tint()`. A
 // colour written any other way under frontend/src/battlefield, in the report
-// dialog, the hourglass or the page sheets fails the build (ci/check-colours.mjs,
+// dialog, the hourglass or the page sheets fails the build (ci/look/check-colours.mjs,
 // AGENTS UI-010).
 //
 // Two kinds of name, one list:

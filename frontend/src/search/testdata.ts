@@ -1,7 +1,7 @@
 // Spec 0273 -- the search's test files, read once for every search test:
 // the file the server makes from the test cards (server CardSearchTest keeps
 // it the same), and what the Windows Deck Builder's own code answered for
-// 258 searches over the same cards (scripts/search-windows-expected.py).
+// 258 searches over the same cards (scripts/upkeep/search-windows-expected.py).
 
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";

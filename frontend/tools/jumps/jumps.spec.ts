@@ -3,7 +3,7 @@
 // Replays Mechanics Lab games' boards into a real game page, one board
 // after another, and records where every card is drawn on every frame
 // (whatever element draws it: on the table, in a hand, being cast, its
-// flight, its stack entry, a leaving ghost). scripts/check-jumps.py then
+// flight, its stack entry, a leaving ghost). scripts/upkeep/check-jumps.py then
 // follows each card and lists every jump, pop-in and unseen move.
 //
 // The next board is sent only once the page is idle: no animation that
@@ -13,9 +13,9 @@
 // drops frames by itself, BATTLEFIELD_RENDERING.md §6) and a folder of Lab
 // traces. Run against the local stack on :8080:
 //
-//   python -I scripts/check-<scenario>.py <jar> <res> <traces>/<name>.jsonl
+//   python -I scripts/lab/check-<scenario>.py <jar> <res> <traces>/<name>.jsonl
 //   AUDIT_DIR=<traces> JUMPS_OUT=<out> npx playwright test -c playwright.jumps.config.ts --headed
-//   python -I scripts/check-jumps.py <traces> <out>
+//   python -I scripts/upkeep/check-jumps.py <traces> <out>
 //
 // JUMPS_ONLY=<regex> picks traces; JUMPS_CLIPS='[{"trace":"x","seat":1,"board":6}]'
 // instead films those boards at a tenth of the speed, a screenshot every

@@ -1,5 +1,5 @@
 {
- "what": "Phase 12 Gate 9: each behaviour group's machine check and on-screen check (Decisions 8, 66, 67). Made by scripts/phase12/evidence.py from register/group-evidence/batch-N.json; do not edit by hand.",
+ "what": "Phase 12 Gate 9: each behaviour group's machine check and on-screen check (Decisions 8, 66, 67). Made by scripts/card-groups/evidence.py from register/group-evidence/batch-N.json; do not edit by hand.",
  "rule": "verified + defect + dispositions + open = groups; verified only with a machine PASS and a seen shot",
  "totals": {
   "groups": 400,

@@ -2,7 +2,7 @@
 //
 // Concede is FORGE's concession: a real loss, and Forge names the
 // winner. Abandon stays, for a stuck or broken game, and has no winner.
-// Both ask first. scripts/check-concede.py proves the worker half
+// Both ask first. scripts/lab/check-concede.py proves the worker half
 // against Forge (on your move, while the other player is asked, mid-cast,
 // refused in the mulligan); this proves what both players are shown.
 

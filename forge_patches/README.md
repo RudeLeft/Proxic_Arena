@@ -8,7 +8,7 @@ directory, applied in order by the Docker build to a fresh clone of the pinned
 commit in `../forge-pin.properties`. Patch 0002 was approved too and was
 dropped at the move to forge-2.0.16 (owner, 2026-11-29; below), its file
 removed; its record stays here. The vendored checkout under
-`spikes/` is never edited (`scripts/check-integrity.py` holds it to the
+`spikes/` is never edited (`scripts/records/check-integrity.py` holds it to the
 pin). A patched Forge must be reproducible from upstream plus these
 files, and nothing else.
 
@@ -34,7 +34,7 @@ update's before/after report.
 | Applies to | Forge `583714b8bfbd9cb04f8bc39ad95861190caf7691` (forge-2.0.16; written for `4ec5f1a2`, forge-2.0.15, and applies to both unchanged), `forge-game/src/main/java/forge/game/GameAction.java` |
 | Change | One call, `game.copyLastState()`, at the end of `GameAction.runOpeningHandActions` |
 | Approved | By the owner, 2026-10-20 ("Fix it in the engine") |
-| Regression test | `scripts/check-leyline.py` (in CI) |
+| Regression test | `scripts/lab/check-leyline.py` (in CI) |
 
 **The defect.** Forge applies a "would be put into a graveyard"
 replacement only for permanents in its LAST-KNOWN-STATE copy of the
@@ -85,7 +85,7 @@ away is gone upstream too. Forge 2.0.16's `FCollection.get(obj)` -- the
 lookup the patch replaced -- now builds a hash table for any collection
 over 64 elements (`FCollection`, "LAZY_HASH_THRESHOLD"), and
 `getReplacementList` skips a card with no replacement effects before it
-looks anything up. `scripts/check-token-speed.py` without the patch, on
+looks anything up. `scripts/engine/check-token-speed.py` without the patch, on
 the development machine: **38.9 s** for the activation that makes 2,048
 Goblins (forge-2.0.15: 110 s without, 41 s with), inside CI's 100 s
 budget, which is unchanged. The owner decided on that measurement: no
@@ -98,7 +98,7 @@ row is closed).
 | Applies to | Forge `4ec5f1a2c32fa90ecb983a72b9eb47aa5c5d7676` (forge-2.0.15), `forge-game/src/main/java/forge/game/replacement/ReplacementHandler.java` |
 | Change | In `getReplacementList`, the last-known battlefield is put in a `HashMap` once per call, and each card is looked up there instead of with `CardCollectionView.get(card)` |
 | Approved | By the owner, 2026-10-21 ("Patch Forge + slim our updates"), after the measurement below |
-| Regression test | `scripts/check-token-speed.py` (in CI) |
+| Regression test | `scripts/engine/check-token-speed.py` (in CI) |
 
 **The defect.** Krenko, Mob Boss with a few thousand Goblins took 10-15
 minutes per activation on the live server (owner report). Sampled
@@ -136,7 +136,7 @@ inherent to its design; not patched.
 | Change | `CombatUtil.checkPropagandaEffects` and `payRequiredBlockCosts` get an overload that records each paid tax's payment (the old signatures unchanged, calling it with `null`); `PhaseHandler` refunds this attempt's paid attack taxes with Forge's own `ManaRefundService` when a declined tax makes the attack illegal and the declaration starts over, and refunds a blocker's paid taxes when the "can't block alone" pass removes it |
 | Approved | By the owner, 2026-12-15 ("Patch the engine", Phase 12 Decision 82) |
 | Spec | `docs/features/0217-forge-patch-0003-combat-tax-refund.md` (RD-001) |
-| Regression test | `scripts/check-cost-forms.py rd-001` and `rd-001-block` (in CI, `cost-forms`) |
+| Regression test | `scripts/lab/check-cost-forms.py rd-001` and `rd-001-block` (in CI, `cost-forms`) |
 
 **The defect** (RD-001, reproduced by spec 0208). Propaganda; Mogg
 Flunkies (can't attack alone) and Grizzly Bears attack. The Flunkies' {2}

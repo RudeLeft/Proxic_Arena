@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * seat may not identify (an item of null, as PlayLog builds it from Forge's
  * two visibility questions) never reaches that seat's line by name or id,
  * and the seat that may see it is told. The real game, with Forge deciding
- * the visibility, is scripts/check-play-log.py and check-hidden-log.py.
+ * the visibility, is scripts/lab/check-play-log.py and check-hidden-log.py.
  */
 class PlayLogTest {
 

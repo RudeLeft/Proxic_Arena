@@ -13,6 +13,6 @@ Trample Walkers Test Deck.txt   23 Forest, 23 Swamp
 
 Both seats bring it; spec 0098's test deal gives the host Forests, three
 Ornithopters and Thrasta, and the guest Swamps, a Forest, two Lilianas and
-a Grizzly Bears. CI builds the package with `scripts/make-ci-deck.mjs`:
+a Grizzly Bears. CI builds the package with `scripts/decks/make-ci-deck.mjs`:
 
-    node scripts/make-ci-deck.mjs "Test Deck/trample-walkers-deck.zip" protocol/fixtures/trample-walkers-deck
+    node scripts/decks/make-ci-deck.mjs "Test Deck/trample-walkers-deck.zip" protocol/fixtures/trample-walkers-deck

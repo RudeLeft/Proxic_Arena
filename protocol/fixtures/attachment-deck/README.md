@@ -16,6 +16,6 @@ pacified. The case that matters most is Pacifism: the host's Aura on
 the guest's creature, which the board once drew nowhere at all.
 
 Used by `frontend/e2e/match-attachments.spec.ts`. CI builds the package
-with `scripts/make-ci-deck.mjs`. The worker-level check
-(`scripts/check-attachments.py`) uses its own decks and adds Control
+with `scripts/decks/make-ci-deck.mjs`. The worker-level check
+(`scripts/lab/check-attachments.py`) uses its own decks and adds Control
 Magic.

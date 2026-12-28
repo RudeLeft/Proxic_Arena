@@ -1,10 +1,10 @@
 // Phase 11's repaint measure (P11-C5) and the busy board's (P11-B2). Not
-// part of the browser suite: run it through ci/measure.mjs (three runs,
+// part of the browser suite: run it through ci/speed/measure.mjs (three runs,
 // compared), against the local stack on :8080, with nothing else using the
 // shared test accounts:
 //
-//   node ci/measure.mjs repaint                    both tests, 3 runs
-//   node ci/measure.mjs repaint --grep "repaint:"  only the repaint rows
+//   node ci/speed/measure.mjs repaint                    both tests, 3 runs
+//   node ci/speed/measure.mjs repaint --grep "repaint:"  only the repaint rows
 //
 // 1. "repaint": the replayed table (bench.ts, as the redraw measure's), at
 //    10, 40 and 100 permanents a side, and the busy board (B2: 40 a side,

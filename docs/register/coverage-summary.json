@@ -1,5 +1,5 @@
 {
- "what": "Coverage register summary, made by scripts/phase12/groups.py from the pinned Forge card scripts (forge-2.0.16, 583714b8).",
+ "what": "Coverage register summary, made by scripts/card-groups/groups.py from the pinned Forge card scripts (forge-2.0.16, 583714b8).",
  "labels": "Counts: RUN. Reasons for excluded and unsupported: SOURCE (Forge CardRules.isVariant; Arena CardPool.describe, ForgeRuntime.lookup and giveStickerSheets).",
  "meaning": {
   "accounted": "every rules line of the script was placed in at least one behaviour group; says nothing about playing correctly",
@@ -141,7 +141,7 @@
   },
   "planechaseOnlyEffectOnDeckCard": {
    "count": 10,
-   "meaning": "a card that can be in a deck but has a Planechase effect; with no planar deck that part does nothing (group MECH-PLANAR-IDLE, played in scripts/check-worked-cards.py)",
+   "meaning": "a card that can be in a deck but has a Planechase effect; with no planar deck that part does nothing (group MECH-PLANAR-IDLE, played in scripts/lab/check-worked-cards.py)",
    "names": [
     "Fractured Powerstone",
     "Missy",

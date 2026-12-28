@@ -21,7 +21,7 @@
 // Every screen is shot from both seats (PROXIC_SHOTS, default test-results/seen/sideboard).
 // The decks: CI builds them; locally, with real pictures (local only):
 //
-//   node scripts/make-ci-deck.mjs --pictures "Test Deck/Testing Deck/real_cards" \
+//   node scripts/decks/make-ci-deck.mjs --pictures "Test Deck/Testing Deck/real_cards" \
 //     local/group-decks/p0215/sideboard-deck.zip protocol/fixtures/sideboard-deck
 //   PROXIC_SIDEBOARD_DECKS=<main checkout>/local/group-decks/p0215
 

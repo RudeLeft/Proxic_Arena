@@ -9,7 +9,7 @@
   "GRANT"
  ],
  "stack": "E (8084)",
- "what": "Gate 9 evidence, one entry per behaviour group of these families. Hand-kept (the batch's builder and its tools write it); scripts/phase12/evidence.py --check guards it.",
+ "what": "Gate 9 evidence, one entry per behaviour group of these families. Hand-kept (the batch's builder and its tools write it); scripts/card-groups/evidence.py --check guards it.",
  "groups": {
   "CNT-P1P1": {
    "bg": "BG-119",
@@ -437,7 +437,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": "The recipe plays Thrull Parasite (picked: Fate Transfer). B4-D2 resolved by spec 0205 (docs/features/0205-gate-9-word-window-mark-fixes.md): the engine's glued \"fromBoot Nipper\" is mended in the stack words (PlainWords.tidyJoins). Lab (scripts/check-fixes-0205.py counter) and real clicks on stack C."
+   "notes": "The recipe plays Thrull Parasite (picked: Fate Transfer). B4-D2 resolved by spec 0205 (docs/features/0205-gate-9-word-window-mark-fixes.md): the engine's glued \"fromBoot Nipper\" is mended in the stack words (PlainWords.tidyJoins). Lab (scripts/lab/check-fixes-0205.py counter) and real clicks on stack C."
   },
   "ST-GOAD": {
    "bg": "BG-171",
@@ -1368,7 +1368,7 @@
    "proposedDisposition": null,
    "decisionRef": "Decision 87",
    "defectRef": null,
-   "notes": "The recipe plays Leyline of Sanctity (picked: Dryad of the Ilysian Grove). Proposed partial-backlog: the player keywords hexproof, shroud and protection are sent and shown since spec 0185 (Leyline of Sanctity witnessed); extra land plays and hand-size changes (Dryad of the Ilysian Grove, Reliquary Tower) are still not shown. Not verified: only the hexproof player status is shown; the plan's partial-backlog stands. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/phase12/recipes/groups-0213.json)."
+   "notes": "The recipe plays Leyline of Sanctity (picked: Dryad of the Ilysian Grove). Proposed partial-backlog: the player keywords hexproof, shroud and protection are sent and shown since spec 0185 (Leyline of Sanctity witnessed); extra land plays and hand-size changes (Dryad of the Ilysian Grove, Reliquary Tower) are still not shown. Not verified: only the hexproof player status is shown; the plan's partial-backlog stands. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/card-groups/recipes/groups-0213.json)."
   },
   "SA-CONTROL": {
    "bg": "BG-214",
@@ -2656,7 +2656,7 @@
    "proposedDisposition": null,
    "decisionRef": "Decision 87",
    "defectRef": null,
-   "notes": "Proposed partial-backlog: the skip happens (no board is ever in an upkeep under Eon Hub, turns 2-3) but nothing on screen says so; the register's SKIP report is not sent. Not verified: nothing on screen says the upkeep was skipped. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/phase12/recipes/groups-0213.json)."
+   "notes": "Proposed partial-backlog: the skip happens (no board is ever in an upkeep under Eon Hub, turns 2-3) but nothing on screen says so; the register's SKIP report is not sent. Not verified: nothing on screen says the upkeep was skipped. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/card-groups/recipes/groups-0213.json)."
   },
   "RP-MANA": {
    "bg": "BG-243",
@@ -3011,7 +3011,7 @@
    "proposedDisposition": null,
    "decisionRef": "Decision 87",
    "defectRef": null,
-   "notes": "Recipe played and witnessed: Mind Bend's lasting change is played; nothing says how long. The indirect-showable proposal stands for the owner. Not verified: nothing on the board shows Mind Bend's change or that it lasts. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/phase12/recipes/groups-0213.json). Spec 0237: the Lab recipe is now Mind Bend on Black Knight (white to red), held on both seats' boards into the next turn; on Craw Wurm, which has no color word, it proved nothing."
+   "notes": "Recipe played and witnessed: Mind Bend's lasting change is played; nothing says how long. The indirect-showable proposal stands for the owner. Not verified: nothing on the board shows Mind Bend's change or that it lasts. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/card-groups/recipes/groups-0213.json). Spec 0237: the Lab recipe is now Mind Bend on Black Knight (white to red), held on both seats' boards into the next turn; on Craw Wurm, which has no color word, it proved nothing."
   },
   "GRANT-KW-TEMP": {
    "bg": "BG-279",
@@ -3187,7 +3187,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": "Worked through by hand for Decision 8; every step strict in scripts/check-worked-cards.py (Lab scenario worked-cards): ballot-broker, ballot-broker-no, tivit, valeyard-*. The extra vote decides the result and can be declined (CR 701.38d). One extra vote is a yes or no, two or more a number, and both say what gives them (spec 0243)."
+   "notes": "Worked through by hand for Decision 8; every step strict in scripts/lab/check-worked-cards.py (Lab scenario worked-cards): ballot-broker, ballot-broker-no, tivit, valeyard-*. The extra vote decides the result and can be declined (CR 701.38d). One extra vote is a yes or no, two or more a number, and both say what gives them (spec 0243)."
   },
   "SA-VOTE-EXTRA": {
    "bg": "BG-391",
@@ -3242,7 +3242,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": "Worked through by hand for Decision 8; every step strict in scripts/check-worked-cards.py (Lab scenario worked-cards): bragos-representative. The only card of the group."
+   "notes": "Worked through by hand for Decision 8; every step strict in scripts/lab/check-worked-cards.py (Lab scenario worked-cards): bragos-representative. The only card of the group."
   },
   "SA-VOTE-CONTROL": {
    "bg": "BG-392",
@@ -3297,7 +3297,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": "Worked through by hand for Decision 8; every step strict in scripts/check-worked-cards.py (Lab scenario worked-cards): the Illusion of Choice games. Each window says whose vote it is (spec 0243). The only card of the group."
+   "notes": "Worked through by hand for Decision 8; every step strict in scripts/lab/check-worked-cards.py (Lab scenario worked-cards): the Illusion of Choice games. Each window says whose vote it is (spec 0243). The only card of the group."
   },
   "SA-VILLAIN-EXTRA": {
    "bg": "BG-393",
@@ -3352,7 +3352,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": "Worked through by hand for Decision 8; every step strict in scripts/check-worked-cards.py (Lab scenario worked-cards): the Valeyard games (CR 701.55c). The only card of the group."
+   "notes": "Worked through by hand for Decision 8; every step strict in scripts/lab/check-worked-cards.py (Lab scenario worked-cards): the Valeyard games (CR 701.55c). The only card of the group."
   },
   "SA-LETHAL-POWER": {
    "bg": "BG-396",
@@ -3423,7 +3423,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": "Worked through by hand for Decision 8; every step strict in scripts/check-worked-cards.py (Lab scenario worked-cards): the Zilortha games (CR 120.6, 702.19b, 704.5g). The recipe's own witness proves the block only; the lethal amount is proved by those games and the shots. The card says the damage still needed: '7 to kill' (spec 0243). The only card of the group."
+   "notes": "Worked through by hand for Decision 8; every step strict in scripts/lab/check-worked-cards.py (Lab scenario worked-cards): the Zilortha games (CR 120.6, 702.19b, 704.5g). The recipe's own witness proves the block only; the lethal amount is proved by those games and the shots. The card says the damage still needed: '7 to kill' (spec 0243). The only card of the group."
   },
   "SA-IGNORE-COST": {
    "bg": "BG-394",
@@ -3482,7 +3482,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": "Fixed by spec 0236 (was P12-G9-IGNORE): the player the effect binds is offered the cost whoever controls the permanent (CR 116.2d). Lab: scripts/check-worked-cards.py damping-engine, volraths-curse, lost-in-thought, leonin-arbiter and the *-own games."
+   "notes": "Fixed by spec 0236 (was P12-G9-IGNORE): the player the effect binds is offered the cost whoever controls the permanent (CR 116.2d). Lab: scripts/lab/check-worked-cards.py damping-engine, volraths-curse, lost-in-thought, leonin-arbiter and the *-own games."
   },
   "SA-SEARCH-CONTROL": {
    "bg": "BG-395",
@@ -3531,7 +3531,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": "Fixed by spec 0236 (was P12-G9-AGENT-SIDEBOARD and P12-G9-AGENT-WORDS); its own two sentences by spec 0242 (Decision 105 S9 B). The search is made by Opposition Agent's player (CR 724.3); a card outside the game is never shown to them (724.4) and nobody is told they play the turn (724.2). Lab: scripts/check-worked-cards.py opposition-agent* (found, nothing found, searched because of the other player's spell), mindslaver-*; scripts/check-deep-dive-3.py outside_arbiter, outside_huntmaster (the same under Mindslaver), outside_own."
+   "notes": "Fixed by spec 0236 (was P12-G9-AGENT-SIDEBOARD and P12-G9-AGENT-WORDS); its own two sentences by spec 0242 (Decision 105 S9 B). The search is made by Opposition Agent's player (CR 724.3); a card outside the game is never shown to them (724.4) and nobody is told they play the turn (724.2). Lab: scripts/lab/check-worked-cards.py opposition-agent* (found, nothing found, searched because of the other player's spell), mindslaver-*; scripts/lab/check-deep-dive-3.py outside_arbiter, outside_huntmaster (the same under Mindslaver), outside_own."
   }
  }
 }

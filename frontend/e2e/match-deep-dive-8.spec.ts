@@ -18,7 +18,7 @@
 // Screenshots go to PROXIC_SHOTS (0267-*.png). The numbers deck is
 // protocol/fixtures/numbers-deck; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/numbers-deck.zip" protocol/fixtures/numbers-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/numbers-deck.zip" protocol/fixtures/numbers-deck
 
 import { expect, test, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";

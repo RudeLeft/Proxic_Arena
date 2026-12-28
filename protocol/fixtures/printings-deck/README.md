@@ -12,7 +12,7 @@ real_cards/Mountain [DD1-60].webp, [DD1-61], [DD1-62]
 ```
 
 The folder holds only the deck list; the pictures are made when the
-package is built (`scripts/make-ci-deck.mjs --printings`).
+package is built (`scripts/decks/make-ci-deck.mjs --printings`).
 
 That is what the Windows Deck Builder sent from 1.4.3 (retired, spec
 0295): the deck's first printing of a name is the name's picture, and each
@@ -24,5 +24,5 @@ Used by `frontend/e2e/match-printing-pictures.spec.ts`. CI builds it;
 locally:
 
 ```text
-node scripts/make-ci-deck.mjs "Test Deck/printings-deck.zip" protocol/fixtures/printings-deck --printings
+node scripts/decks/make-ci-deck.mjs "Test Deck/printings-deck.zip" protocol/fixtures/printings-deck --printings
 ```

@@ -21,5 +21,5 @@ half. Used by `frontend/e2e/match-reports-comfort.spec.ts`. CI builds the
 package; locally:
 
 ```text
-node scripts/make-ci-deck.mjs "Test Deck/reports-comfort-deck.zip" protocol/fixtures/reports-comfort-deck
+node scripts/decks/make-ci-deck.mjs "Test Deck/reports-comfort-deck.zip" protocol/fixtures/reports-comfort-deck
 ```

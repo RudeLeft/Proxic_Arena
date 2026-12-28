@@ -10,4 +10,4 @@ Sideboard Unused Deck.txt  60 cards: 28 Mountain, 28 Plains, four Shock
 // Sideboard               2 cards: Lava Axe, Flame Slash (left out)
 ```
 
-CI builds the package with `scripts/make-ci-deck.mjs "Test Deck/sideboard-unused-deck.zip" protocol/fixtures/sideboard-unused-deck`.
+CI builds the package with `scripts/decks/make-ci-deck.mjs "Test Deck/sideboard-unused-deck.zip" protocol/fixtures/sideboard-unused-deck`.

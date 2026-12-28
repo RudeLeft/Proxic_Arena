@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Spec 0103, item 4 (F-0103-D, F-0103-D2 (1)-(4)) -- the cards a player put
  * on top of its own library in its own order. Alice is seat 1, Bob seat 2.
  * Alice's Brainstorm put back Forest (card:30) and then Lightning Bolt
- * (card:31): Bolt on top. The game itself is scripts/check-known-top.py.
+ * (card:31): Bolt on top. The game itself is scripts/lab/check-known-top.py.
  */
 class KnownTopsTest {
 

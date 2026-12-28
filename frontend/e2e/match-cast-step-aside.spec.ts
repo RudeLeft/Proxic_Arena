@@ -19,7 +19,7 @@
 //
 // CI builds the deck; locally:
 //
-//   node scripts/make-ci-deck.mjs "Test Deck/step-aside-deck.zip" protocol/fixtures/step-aside-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/step-aside-deck.zip" protocol/fixtures/step-aside-deck
 
 import { expect, test, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";

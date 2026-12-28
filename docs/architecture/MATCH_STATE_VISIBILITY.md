@@ -56,14 +56,14 @@ or `printing`.
   card shown in the hand before. The worker turns the number back when the
   page answers with it.
 
-Proven by the two worlds test, `scripts/check-seen-worlds.py`: the same game
+Proven by the two worlds test, `scripts/lab/check-seen-worlds.py`: the same game
 with another hidden card, and everything sent to the player who looked, and to
 the spectators, compared line by line (17 games).
 
 Proven over the traces of every Mechanics Lab regression game, round by
 round: 21,236 hand-card sightings, none sent to a seat Forge had not
 shown it to, including Mindslaver's master and Karn's hand exile
-(P6-G, `scripts/check-hidden-hands.py`), and on the live site over 835
+(P6-G, `scripts/traces/check-hidden-hands.py`), and on the live site over 835
 snapshots (P6-BK).
 
 ## A card's id, once it is hidden (2026-11-08)
@@ -91,7 +91,7 @@ cards already are). A card that no longer exists (a token gone from the
 battlefield) is in no hidden zone and keeps its id. The page pairs a move
 without a card with the card gone from the board it drew before, so a
 Bolt bounced to the other player's hand still flies there as a back
-(`fromSnapshot` `withLeavers`). `scripts/check-hidden-hands.py` now looks
+(`fromSnapshot` `withLeavers`). `scripts/traces/check-hidden-hands.py` now looks
 at every string that is a card id, under any key.
 
 Since P11-D3 (2026-11-22) the server sends `payments` and `rolls` to a
@@ -109,7 +109,7 @@ spectator, the public view), so every id it names is in one of them (P11-R4:
 names it"); no other seat's board, and nothing of the game's, is an input.
 "Card:7 is gone from the stack" is what the two whole boards say too.
 Nothing is decided about visibility there either. The gate: in the Lab,
-`scripts/check-deltas.py` rebuilds every seat's and the public stream and
+`scripts/traces/check-deltas.py` rebuilds every seat's and the public stream and
 holds the id rule, then every hidden check reads the rebuilt boards and must
 say what it said over the worker's; in every browser game, the test-only
 `whole` beside each delta is compared with what the page rebuilt.
@@ -162,7 +162,7 @@ never the other seat's, never the public view's), each card under a
 stand-in id ("known:SEAT:I"), and only while those cards are exactly the
 library's top cards: a draw pops the first, any other card moved into or
 within that library or a shuffle forgets it. Proven by `KnownTopsTest`,
-`scripts/check-known-top.py` and `check-hidden-tops.py` (F-0103-D2).
+`scripts/lab/check-known-top.py` and `check-hidden-tops.py` (F-0103-D2).
 
 **A report card's link to the table** (spec 0103, items 1 and 2;
 owner-approved 2026-11-18, option A of the CONFLICT raised while building
@@ -209,7 +209,7 @@ Rot, the caster reads "Pat discarded Savannah Lions and Shock.") and
 know it -- their own card, a card now in a public zone, or one Forge
 revealed to them -- and otherwise `faceDown: true, known: false` with no
 name; ids are `action:<n>:<i>`, never a card's own (`ActionReports`,
-`scripts/check-who-did-it.py`). `stamp` orders it against `reveal`: the
+`scripts/lab/check-who-did-it.py`). `stamp` orders it against `reveal`: the
 newer is shown. Amendment 13 (item 7): the seat that made the choices
 (the actor; for a discard the target chooses, the target) is sent no
 `action` for it, and Forge's reveal to it during that effect is not a
@@ -219,7 +219,7 @@ newer is shown. Amendment 13 (item 7): the seat that made the choices
 ## Face-down objects
 
 A morph cast face down (Willbender), across 60 frames (P6-I,
-`scripts/check-face-down.py`, `frontend/e2e/match-face-down.spec.ts`):
+`scripts/lab/check-face-down.py`, `frontend/e2e/match-face-down.spec.ts`):
 
 - its **controller** sees the real name, marked face down;
 - the **opponent** sees "Face-down", `known: false`, and only what the
@@ -246,7 +246,7 @@ continuous effect: name and face, types, power/toughness, keywords,
 counters, attachments, controller. Under Humility a Serra Angel is a
 1/1 with no keywords; under March of the Machines a Mind Stone is a 2/2
 artifact creature; Mind Bend turns forestwalk into islandwalk (P6-AL,
-`scripts/check-characteristics.py`, `check-text-effects.py`). Nothing is
+`scripts/lab/check-characteristics.py`, `check-text-effects.py`). Nothing is
 derived from printed text.
 
 A card with several faces carries `face` (Forge's state name) and
@@ -358,14 +358,14 @@ the first public view built; ids go through `keepShownIds` and
 (seat 0's own log, never mixed with a player's) and sends them, whole,
 to a spectator on connect. Proven by `PlayLogTest` (the public seat's
 lines name no drawn card, no reveal reaches it) and Lab
-`scripts/check-spectator.py` (every public line over a real game with
+`scripts/lab/check-spectator.py` (every public line over a real game with
 face-down creatures: no hand card's id, no face-down name, no name the
 public table never showed face up, draws as "a card", the log from line
 1; a mutation that named every card for the public seat was caught).
 
-Proven over Mechanics Lab traces by `scripts/check-hidden-log.py` (every
+Proven over Mechanics Lab traces by `scripts/traces/check-hidden-log.py` (every
 card a line names is one that seat's own snapshots named; no line points
 at a card in another seat's hand; every line arrives in its own
-revision's snapshot), and from both seats by `scripts/check-play-log.py`
+revision's snapshot), and from both seats by `scripts/lab/check-play-log.py`
 (draws, a face-down cast, a Bolt, combat), both in CI (the second as a
 Lab game in CI's Mechanics Lab list).

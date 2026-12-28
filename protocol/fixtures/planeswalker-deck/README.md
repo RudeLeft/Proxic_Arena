@@ -89,11 +89,11 @@ meeting: code that exists, is tested, and is never called.
 Used by `frontend/e2e/match-loyalty.spec.ts` and
 `match-ability-menu.spec.ts`, as `Test Deck/loyalty-deck.zip`.
 
-The zip is built at test time by `scripts/make-ci-deck.mjs`, which
+The zip is built at test time by `scripts/decks/make-ci-deck.mjs`, which
 takes a fixture directory as its second argument:
 
 ```bash
-node scripts/make-ci-deck.mjs "Test Deck/loyalty-deck.zip" protocol/fixtures/planeswalker-deck
+node scripts/decks/make-ci-deck.mjs "Test Deck/loyalty-deck.zip" protocol/fixtures/planeswalker-deck
 ```
 
 Artwork is generated from the decklist, one flat-coloured rectangle

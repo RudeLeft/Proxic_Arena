@@ -5,7 +5,7 @@
 // hands it the server's messages itself), for the report window and its
 // pictures; the real Board, handed one board and then the next, for the word
 // pills that are gone. Who is sent which window is the worker's
-// (ActionReportsTest) and the Mechanics Lab's (scripts/check-card-actions.py).
+// (ActionReportsTest) and the Mechanics Lab's (scripts/lab/check-card-actions.py).
 
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

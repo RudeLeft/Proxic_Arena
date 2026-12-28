@@ -52,7 +52,7 @@ They are recorded below.
   doesn't refund previous attackers"). For blocks, removing an unpaid blocker can then remove others
   (a "can't block alone" creature) after their tax was paid, with no refund and no new declaration.
 - **Evidence**: SOURCE (pinned Forge 2.0.16, `PhaseHandler` and `CombatUtil`, read 2026-12-14),
-  and **RUN** (spec 0208, Lab `scripts/check-cost-forms.py rd-001`, three games on 2026-12-14, the
+  and **RUN** (spec 0208, Lab `scripts/lab/check-cost-forms.py rd-001`, three games on 2026-12-14, the
   same every time): seat 2 has Propaganda; seat 1 has Mogg Flunkies ("can't attack or block alone"),
   Grizzly Bears and five Mountains. Seat 1 declares both. Forge asks the Flunkies' {2} first: paid,
   two Mountains tapped. It asks the Bears' {2}: declined. The Bears leave the attack, the Flunkies

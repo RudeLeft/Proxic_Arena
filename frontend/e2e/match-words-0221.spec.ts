@@ -13,7 +13,7 @@
 //     draw 2 cards?" with "Yes, ..." / "No").
 //
 // Uses protocol/fixtures/words-0221-deck, dealt (spec 0098). Locally:
-//   node scripts/make-ci-deck.mjs "Test Deck/words-0221-deck.zip" protocol/fixtures/words-0221-deck
+//   node scripts/decks/make-ci-deck.mjs "Test Deck/words-0221-deck.zip" protocol/fixtures/words-0221-deck
 
 import { expect, test, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";

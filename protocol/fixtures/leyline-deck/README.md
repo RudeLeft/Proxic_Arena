@@ -21,7 +21,7 @@ you may begin the game with it on the battlefield." No mana, no
 stack.
 
 Used by `frontend/e2e/match-leyline.spec.ts` and `match-opening-hand.spec.ts`. CI builds the package
-with `scripts/make-ci-deck.mjs`, which generates placeholder art.
-The worker-level check (`scripts/check-leyline.py`) uses its own,
+with `scripts/decks/make-ci-deck.mjs`, which generates placeholder art.
+The worker-level check (`scripts/lab/check-leyline.py`) uses its own,
 non-legal deck with far more Leylines, because the worker does not
 check format and needs two in one hand every time.

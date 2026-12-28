@@ -46,8 +46,8 @@ import static org.junit.jupiter.api.Assertions.fail;
  * to PlayerController is Forge's own default.
  *
  * The rest of the gate needs the repository, not just the worker:
- * scripts/check-question-record.py (every piece of evidence exists and
- * runs in CI) and scripts/check-questions-asked.py (every answered
+ * scripts/records/check-question-record.py (every piece of evidence exists and
+ * runs in CI) and scripts/traces/check-questions-asked.py (every answered
  * question was really asked in that CI run's Mechanics Lab games).
  */
 class ForgeQuestionRecordTest {

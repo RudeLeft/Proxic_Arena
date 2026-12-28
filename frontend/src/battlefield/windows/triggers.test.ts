@@ -162,7 +162,7 @@ describe("many copies of one trigger (W-06)", () => {
   });
 });
 
-// Spec 0236 (D-26). The stack and questions of a real game (scripts/check-deep-dive-3.py
+// Spec 0236 (D-26). The stack and questions of a real game (scripts/lab/check-deep-dive-3.py
 // d26_two_triggers): Dimir Guildmage (blue and black) entered, and Brineborn Cutthroat in answer.
 describe("Yes to both answers only the copies it was said about (spec 0236)", () => {
   const DIRE = "Dire Undercurrents";

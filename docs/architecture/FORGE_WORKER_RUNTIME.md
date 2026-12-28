@@ -27,7 +27,7 @@ mismatch (below).
 `forge_patches/README.md`). A second, `0002`, was dropped at the move to
 forge-2.0.16 (owner 2026-11-29, spec 0129). The local Forge checkout
 `spikes/forge-phase0a/forge-upstream` (a git-ignored clone, not in the
-repository) is never edited (VEND-001); `scripts/check-integrity.py`
+repository) is never edited (VEND-001); `scripts/records/check-integrity.py`
 checks it is at the pinned commit with no change (the main checkout's
 copy is still forge-2.0.15, so the script reports it there;
 `docs/operations/SOFTWARE_INDEX.md`). That script reads the commit from `forge-pin.properties`

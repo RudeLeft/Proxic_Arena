@@ -1,7 +1,7 @@
 // Spec 0238 (Phase 12 Decision 103, AGENTS UI-018): with the player's
 // reduced-motion setting on, nothing on the game screen moves.
 //
-// ci/check-motion.mjs reads the sheets and the code; this is the same rule in
+// ci/look/check-motion.mjs reads the sheets and the code; this is the same rule in
 // a real browser, on the developer board (its changes clicked through) and on
 // the catalog with every piece drawn. The same pages with motion on are the
 // control: they must move, or the recorder is blind.

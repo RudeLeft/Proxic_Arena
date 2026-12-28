@@ -47,7 +47,7 @@ import {
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
-// Built by scripts/make-ci-deck.mjs from
+// Built by scripts/decks/make-ci-deck.mjs from
 // protocol/fixtures/planeswalker-deck/. Skipped rather than failed
 // when absent, like every other spec that needs a package: a
 // missing fixture is a setup gap, not a defect in the code.
@@ -159,7 +159,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
     // --- PLAY, until the decision under test appears -------------
     //
     // Played the way a person does, for the reason
-    // scripts/play-a-game.py explains at length: a strategy that
+    // scripts/engine/play-a-game.py explains at length: a strategy that
     // always takes the first option taps every land for mana it
     // never spends, and then cannot pay for anything. Lands
     // first, then any action that is NOT a mana ability.

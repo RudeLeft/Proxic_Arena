@@ -129,7 +129,7 @@ describe("F-0170-A · the one list (Standard 1, items 1 and 2)", () => {
     expect(text).toContain("--screen-over-page: 20;");
   });
 
-  it("every layer name the two sheets use exists, and no z-index is a bare number (ci/check-layers.mjs)", () => {
+  it("every layer name the two sheets use exists, and no z-index is a bare number (ci/look/check-layers.mjs)", () => {
     const names = new Set(LAYER_ORDER.map((n) => `--layer-${n}`));
     for (const sheet of ["game.css", "battlefield.css"]) {
       const used = [...src(sheet).matchAll(/var\((--layer-[a-z]+)\)/g)].map((m) => m[1]!);
@@ -137,9 +137,13 @@ describe("F-0170-A · the one list (Standard 1, items 1 and 2)", () => {
       for (const name of used) expect(names.has(name), `${sheet}: ${name}`).toBe(true);
       expect(src(sheet)).not.toMatch(/z-index:\s*-?\d/);
     }
-    const out = execFileSync("node", [join(process.cwd(), "..", "ci", "check-layers.mjs")], {
-      encoding: "utf8",
-    });
+    const out = execFileSync(
+      "node",
+      [join(process.cwd(), "..", "ci", "look", "check-layers.mjs")],
+      {
+        encoding: "utf8",
+      },
+    );
     expect(out).toContain("every z-index under frontend/src/battlefield is a layer name");
   }, 30_000);
 });

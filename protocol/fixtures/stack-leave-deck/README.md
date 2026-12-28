@@ -13,6 +13,6 @@ Stack Leave Test Deck.txt  22 Mountain, 22 Island
 
 Both seats bring it; spec 0098's test deal gives each seat its cards,
 whoever goes first. Used by `frontend/e2e/match-stack-leave.spec.ts`.
-CI builds the package with `scripts/make-ci-deck.mjs`:
+CI builds the package with `scripts/decks/make-ci-deck.mjs`:
 
-    node scripts/make-ci-deck.mjs "Test Deck/stack-leave-deck.zip" protocol/fixtures/stack-leave-deck
+    node scripts/decks/make-ci-deck.mjs "Test Deck/stack-leave-deck.zip" protocol/fixtures/stack-leave-deck

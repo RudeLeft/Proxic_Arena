@@ -26,8 +26,8 @@ Three packages are built from it:
   or later, then send the deck again." (`OLD_PICTURE_FORMAT`).
 
 Used by `frontend/e2e/match-wording-pages.spec.ts`. CI builds all three with
-`scripts/make-ci-deck.mjs`:
+`scripts/decks/make-ci-deck.mjs`:
 
-    node scripts/make-ci-deck.mjs "Test Deck/pages-deck.zip" protocol/fixtures/pages-deck
-    node scripts/make-ci-deck.mjs "Test Deck/pages-bad-picture-deck.zip" protocol/fixtures/pages-deck "--not-a-picture=Lightning Bolt"
-    node scripts/make-ci-deck.mjs "Test Deck/pages-old-pictures-deck.zip" protocol/fixtures/pages-deck --old-pictures
+    node scripts/decks/make-ci-deck.mjs "Test Deck/pages-deck.zip" protocol/fixtures/pages-deck
+    node scripts/decks/make-ci-deck.mjs "Test Deck/pages-bad-picture-deck.zip" protocol/fixtures/pages-deck "--not-a-picture=Lightning Bolt"
+    node scripts/decks/make-ci-deck.mjs "Test Deck/pages-old-pictures-deck.zip" protocol/fixtures/pages-deck --old-pictures

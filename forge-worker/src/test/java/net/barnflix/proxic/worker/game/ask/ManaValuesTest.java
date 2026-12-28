@@ -29,7 +29,7 @@ import java.util.List;
  * the real card scripts, so the test asks what Forge says the ability is
  * rather than restating it. The game itself (Bob taps Dismal Backwater and
  * Birds, Alice gets no window; Voice of All's colour still gives one) is
- * scripts/check-card-actions.py and the browser's match-mana-colours spec.
+ * scripts/lab/check-card-actions.py and the browser's match-mana-colours spec.
  */
 class ManaValuesTest {
 

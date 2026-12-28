@@ -11,7 +11,7 @@
 //   4. the guest says something, and Chat & Log counts it.
 // Screenshots go to PROXIC_SHOTS (0256b-*.png), at 1920x1080 and 2560x1440.
 //
-//   node ci/ci-decks.mjs --only next-label-deck.zip
+//   node ci/tests/ci-decks.mjs --only next-label-deck.zip
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";

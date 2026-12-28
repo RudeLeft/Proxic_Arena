@@ -9,7 +9,7 @@
 // it there) and pops out into its own browser window, which keeps up with
 // the game and puts the chat back when it closes.
 //
-// scripts/check-play-log.py and check-hidden-log.py prove the worker half
+// scripts/lab/check-play-log.py and check-hidden-log.py prove the worker half
 // against Forge (a face-down cast, combat, every Lab game's lines); this
 // proves what each player is shown.
 

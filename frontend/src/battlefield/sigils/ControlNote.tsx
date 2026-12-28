@@ -19,7 +19,7 @@
 //   - over every window and the chat (LEVEL.note), since a window's own
 //     buttons have notes; it never takes the pointer.
 //
-// `ci/check-notes.mjs` (AGENTS UI-017) fails a `title` on a game-screen control.
+// `ci/look/check-notes.mjs` (AGENTS UI-017) fails a `title` on a game-screen control.
 
 import { overlaps } from "../windows/chatPlace";
 import { capital, countWords } from "../../base/words";

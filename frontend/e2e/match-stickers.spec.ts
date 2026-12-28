@@ -14,7 +14,7 @@
 //    name sticker on _____ Goblin. It's now <word> Goblin."). The host is told nothing (Q6 A).
 //
 // Every screen is shot (PROXIC_SHOTS, default test-results/seen/stickers). The deck: CI
-// builds it with scripts/make-ci-deck.mjs "Test Deck/stickers-deck.zip"
+// builds it with scripts/decks/make-ci-deck.mjs "Test Deck/stickers-deck.zip"
 // protocol/fixtures/stickers-deck; PROXIC_STICKER_DECKS points elsewhere.
 
 import { test, expect, type Page } from "@playwright/test";

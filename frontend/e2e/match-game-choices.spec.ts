@@ -10,7 +10,7 @@
 //
 // The deck is protocol/fixtures/game-choices-deck; CI builds it; locally:
 //
-//   node ci/ci-decks.mjs --only game-choices-deck.zip
+//   node ci/tests/ci-decks.mjs --only game-choices-deck.zip
 //
 // PROXIC_GAME_CHOICES_DECK: another package of the same list (real pictures, local only).
 
