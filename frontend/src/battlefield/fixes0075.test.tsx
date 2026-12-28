@@ -13,7 +13,7 @@ import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
 import type { SnapshotCard } from "../match/board";
 import { reduceMatch, type MatchState } from "../match/state";
 import { Board, type BoardCard } from "./Board";
-import { syntheticBoard } from "./fixture";
+import { syntheticBoard } from "./dev/fixture";
 import { RollsOverlay, ROLL_LINGER_MS } from "./DiceWindows";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { layout } from "./layout";

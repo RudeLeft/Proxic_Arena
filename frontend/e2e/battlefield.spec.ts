@@ -24,7 +24,7 @@ import {
   syntheticBoard,
   syntheticFans,
   type SyntheticBoard,
-} from "../src/battlefield/fixture";
+} from "../src/battlefield/dev/fixture";
 import { fanBoxes, fanMore, fanReach } from "../src/battlefield/pileFan";
 import {
   HAND_ORIGIN,

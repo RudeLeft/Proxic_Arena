@@ -14,7 +14,7 @@ import { Board } from "./Board";
 import { CombatAim } from "./CombatAim";
 import { routePoints, type Route } from "./effects";
 import { fireArrow, insideCard, type ArrowCard, type ArrowEnd } from "./fireArrow";
-import { combatScript } from "./fixture";
+import { combatScript } from "./dev/fixture";
 import { geometry, TAPPED_ORIGIN, type Box } from "./layout";
 import type { Point } from "./motion";
 

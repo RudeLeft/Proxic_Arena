@@ -4,10 +4,10 @@
 // every time it is asked for; nothing here is a game, and nothing reaches
 // the server.
 
-import type { FanCard } from "./pileFan";
-import type { BoardCard, BoardHandCard } from "./Board";
-import type { AnchorId } from "./motion";
-import type { CombatView, DamageWave, StackView } from "./Board";
+import type { FanCard } from "../pileFan";
+import type { BoardCard, BoardHandCard } from "../Board";
+import type { AnchorId } from "../motion";
+import type { CombatView, DamageWave, StackView } from "../Board";
 
 /** mulberry32: small, fast, deterministic. */
 function random(seed: number): () => number {

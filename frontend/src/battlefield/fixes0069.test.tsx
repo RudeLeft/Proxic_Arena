@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AimPointer, aimPath } from "./AimPointer";
 import { TargetBeam } from "./Arrows";
 import { Board, type StackView } from "./Board";
-import { combatScript } from "./fixture";
+import { combatScript } from "./dev/fixture";
 import { geometry, inCombat, layout } from "./layout";
 import { gameText } from "../testing/gameFiles";
 

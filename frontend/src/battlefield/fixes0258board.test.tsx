@@ -9,7 +9,7 @@
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board } from "./Board";
-import { combatScript } from "./fixture";
+import { combatScript } from "./dev/fixture";
 import { LAYER, LEVEL } from "./look/layers";
 
 const size = { width: 1920, height: 1080 };

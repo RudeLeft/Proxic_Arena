@@ -473,7 +473,7 @@ describe("the build's list of each page's files", () => {
       // The dev pages (/dev/board, /dev/bench, spec 0198's /dev/catalog, spec 0273's /dev/search) load nothing early.
       .filter(
         (m) =>
-          !m.startsWith("battlefield/Dev") &&
+          !m.startsWith("battlefield/dev/") &&
           !m.startsWith("battlefield/catalog/Dev") &&
           !m.startsWith("search/Dev"),
       );

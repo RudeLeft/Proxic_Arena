@@ -27,7 +27,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { cpus, totalmem } from "node:os";
-import { BUDGETS, SCENES, type SceneName } from "../src/battlefield/benchBudgets";
+import { BUDGETS, SCENES, type SceneName } from "../src/battlefield/dev/benchBudgets";
 import { signIn } from "./helpers";
 import { percentile } from "./speed-kit";
 

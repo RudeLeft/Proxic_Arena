@@ -67,7 +67,7 @@
     "frontend/src/battlefield/fixes0076.test.tsx",
     "frontend/src/battlefield/fixes0087.test.tsx",
     "frontend/src/battlefield/fixes0087screen.test.tsx",
-    "frontend/src/battlefield/fixes0090.test.tsx",
+    "frontend/src/battlefield/dev/fixes0090.test.tsx",
     "frontend/src/battlefield/fixes0125.test.tsx",
     "frontend/src/battlefield/fixes0175screen.test.tsx",
     "frontend/src/battlefield/sigils/fixes0178.test.tsx",
@@ -2367,7 +2367,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0090.test.tsx",
+    "frontend/src/battlefield/dev/fixes0090.test.tsx",
     "frontend/src/battlefield/look/look.test.ts"
    ],
    "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
@@ -2393,7 +2393,7 @@
    "meets": "yes",
    "checked": "2026-12-13",
    "tests": [
-    "frontend/src/battlefield/fixes0090.test.tsx",
+    "frontend/src/battlefield/dev/fixes0090.test.tsx",
     "frontend/e2e/match-private-attack.spec.ts"
    ],
    "standard": "Standard 4 item 2",

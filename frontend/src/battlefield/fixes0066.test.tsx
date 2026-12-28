@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, LANDED_FADE_MS, RISE_MS, STACK_IN_MS, type StackView } from "./Board";
 import { paced } from "./motion";
 import { castOnItsWay, spellOf } from "./GameScreen";
-import { combatScript } from "./fixture";
+import { combatScript } from "./dev/fixture";
 import { inCombat, layout } from "./layout";
 import { STACK_READ_SCALE } from "./effects";
 import { boardFromSnapshot } from "./fromSnapshot";

@@ -16,7 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Snapshot, SnapshotCard } from "../match/board";
 import { AwayWindow } from "./AwayWindow";
 import { Board, WASH_MS, liveAimed, type BoardCard } from "./Board";
-import { combatScript } from "./fixture";
+import { combatScript } from "./dev/fixture";
 import { holdingWindow, useHoldsFocus } from "./focusHold";
 import { GONE_MARGIN_MS, useGoneAfter } from "./goneAfter";
 import { BigCard, NO_LABEL, targetName } from "./windowParts";

@@ -17,7 +17,7 @@ import { readNoun, targetWords } from "../match/targetWords";
 import { Board, type StackView } from "./Board";
 import { snapCard, snapshot } from "./catalog/madeUp";
 import { sameTrigger } from "./triggers";
-import { combatScript } from "./fixture";
+import { combatScript } from "./dev/fixture";
 import { Inspect, ZoneViewer } from "./GameScreen";
 import { geometry } from "./layout";
 import { OrderTray } from "./TriggerWindows";

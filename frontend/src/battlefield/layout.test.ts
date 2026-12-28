@@ -30,8 +30,8 @@ import {
   type LayoutInput,
   type Viewport,
 } from "./layout";
-import { syntheticBoard } from "./fixture";
-import { SCENARIO_NAMES, scenarioBoard } from "./scenarios";
+import { syntheticBoard } from "./dev/fixture";
+import { SCENARIO_NAMES, scenarioBoard } from "./dev/scenarios";
 
 const VIEWPORTS: Viewport[] = [
   // AGENTS UI-006 (owner 2026-10-30): the supported screen is 1920x1080,

@@ -37,8 +37,8 @@ const Shell = lazyPage(() => import("./Shell").then((m) => ({ default: m.Shell }
 
 // BATTLEFIELD_RENDERING.md §6: a synthetic board for development. Loaded
 // on demand so the board's code and fonts are not in every page's bundle.
-const DevBoardPage = lazyPage(() => import("../battlefield/DevBoardPage"));
-const DevBenchPage = lazyPage(() => import("../battlefield/DevBenchPage"));
+const DevBoardPage = lazyPage(() => import("../battlefield/dev/DevBoardPage"));
+const DevBenchPage = lazyPage(() => import("../battlefield/dev/DevBenchPage"));
 // Spec 0198 -- the component catalog: every battlefield piece, drawn by the game's own code.
 const DevCatalogPage = lazyPage(() => import("../battlefield/catalog/DevCatalogPage"));
 // Spec 0273 -- the card search, measured (a developer page: administrators only).

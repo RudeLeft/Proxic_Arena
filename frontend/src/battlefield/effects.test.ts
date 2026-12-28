@@ -28,9 +28,9 @@ import {
   STACK_PEEK,
   STACK_PEEK_MIN,
 } from "./effects";
-import { combatScript } from "./fixture";
+import { combatScript } from "./dev/fixture";
 import { anchors, LIFE_R, plateRects } from "./motion";
-import { SCENARIO_NAMES, scenarioBoard } from "./scenarios";
+import { SCENARIO_NAMES, scenarioBoard } from "./dev/scenarios";
 
 /**
  * Lines — BATTLEFIELD_RENDERING.md §7 step 5, PHASE 7 AMENDMENTS 4 and 7

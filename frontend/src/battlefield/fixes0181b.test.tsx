@@ -8,7 +8,7 @@ import { withLookTokens } from "./look/lookTokens";
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type StackView } from "./Board";
-import { combatScript } from "./fixture";
+import { combatScript } from "./dev/fixture";
 import { REST_RING, REST_RING_X, REST_RING_Y } from "./Board";
 import { geometry } from "./layout";
 import { INSIDE } from "./look/layers";

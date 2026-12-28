@@ -13,7 +13,7 @@
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type StackView } from "./Board";
-import { combatScript } from "./fixture";
+import { combatScript } from "./dev/fixture";
 
 const size = { width: 1920, height: 1080 };
 beforeEach(() => {

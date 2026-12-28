@@ -42,8 +42,8 @@ import {
   returnFrames,
   riffleFrames,
 } from "./motion";
-import { applyChanges, syntheticBoard } from "./fixture";
-import { SCENARIO_NAMES, scenarioBoard } from "./scenarios";
+import { applyChanges, syntheticBoard } from "./dev/fixture";
+import { SCENARIO_NAMES, scenarioBoard } from "./dev/scenarios";
 import { gameFiles, gameModule } from "../testing/gameFiles";
 
 /**

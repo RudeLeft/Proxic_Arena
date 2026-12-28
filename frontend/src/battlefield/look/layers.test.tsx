@@ -11,7 +11,7 @@ import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AimLayerContext, AimPointer } from "../AimPointer";
 import { Board } from "../Board";
-import { combatScript } from "../fixture";
+import { combatScript } from "../dev/fixture";
 import { keyOwners, resetKeyOwners, typing, useKeyOwner } from "../keys";
 import { KnownTop } from "../knownTop";
 import {

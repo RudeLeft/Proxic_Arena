@@ -26,7 +26,7 @@ import {
 import { LAYER } from "./look/layers";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { BAND_EDGE, geometry, layout, type Box } from "./layout";
-import { syntheticBoard } from "./fixture";
+import { syntheticBoard } from "./dev/fixture";
 import { hurry } from "./motion";
 import type { Snapshot } from "../match/board";
 import { EMPTY_MATCH, reduceMatch } from "../match/state";

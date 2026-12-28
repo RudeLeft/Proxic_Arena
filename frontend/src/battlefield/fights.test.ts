@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { paced } from "./motion";
 import { TAPPED_ORIGIN, inCombat, layout, type Box } from "./layout";
 import { pointOn } from "./effects";
-import { combatScript } from "./fixture";
+import { combatScript } from "./dev/fixture";
 import {
   FIGHT_BEAT_MS,
   FIGHTS_FASTEST,

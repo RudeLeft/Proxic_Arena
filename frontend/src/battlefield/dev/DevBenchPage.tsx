@@ -33,15 +33,15 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
-import { Board, type BoardCard } from "./Board";
+import { Board, type BoardCard } from "../Board";
 // The game screen's own marks (the "you can pick this" glow) and windows.
-import "./game.css";
+import "../game.css";
 import { benchScene, SCENE_FACES, type BenchScene, type SceneBoard } from "./benchScenes";
-import { RevealTray } from "./RevealTray";
+import { RevealTray } from "../RevealTray";
 import { syntheticBoard } from "./fixture";
-import { geometry } from "./layout";
-import { MOVE_MS } from "./motion";
-import type { SnapshotReveal } from "../match/board";
+import { geometry } from "../layout";
+import { MOVE_MS } from "../motion";
+import type { SnapshotReveal } from "../../match/board";
 
 function number(params: URLSearchParams, key: string, fallback: number, max: number): number {
   const raw = params.get(key);

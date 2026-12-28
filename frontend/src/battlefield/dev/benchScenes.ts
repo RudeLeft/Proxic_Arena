@@ -9,16 +9,16 @@
 // storm's are made by the page's own parser (fromSnapshot) from the shapes
 // the worker sends, as in a game.
 
-import type { SnapshotReveal } from "../match/board";
-import { EMPTY_MATCH, reduceMatch } from "../match/state";
-import type { AnchorId } from "./motion";
-import { MOVE_MS, SWEEP_MS, fateMs } from "./motion";
-import { FIGHTS_MAX_MS } from "./fights";
-import { TOKEN_AFTER_MS, TOKEN_MS, tokenStart } from "./piles";
-import { boardFromSnapshot } from "./fromSnapshot";
-import { openReports } from "./reports";
+import type { SnapshotReveal } from "../../match/board";
+import { EMPTY_MATCH, reduceMatch } from "../../match/state";
+import type { AnchorId } from "../motion";
+import { MOVE_MS, SWEEP_MS, fateMs } from "../motion";
+import { FIGHTS_MAX_MS } from "../fights";
+import { TOKEN_AFTER_MS, TOKEN_MS, tokenStart } from "../piles";
+import { boardFromSnapshot } from "../fromSnapshot";
+import { openReports } from "../reports";
 import { SCENES, type SceneName } from "./benchBudgets";
-import { T } from "./look/lookValues";
+import { T } from "../look/lookValues";
 export { SCENES, type SceneName };
 import type {
   BoardCard,
@@ -27,7 +27,7 @@ import type {
   DamageWave,
   OpponentHandCard,
   StackView,
-} from "./Board";
+} from "../Board";
 
 /** What one board of a scene sets on the Board (the rest stays empty). */
 export interface SceneBoard {

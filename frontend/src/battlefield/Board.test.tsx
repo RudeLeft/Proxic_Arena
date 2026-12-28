@@ -4,7 +4,7 @@ import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { asTransform } from "../testing/test-css";
 import { Board, SLOT_CARD, type BoardCard, type Merge, type Return, type StackView } from "./Board";
-import { applyChanges, combatScript, syntheticBoard } from "./fixture";
+import { applyChanges, combatScript, syntheticBoard } from "./dev/fixture";
 import { TAPPED_ORIGIN, inCombat, layout } from "./layout";
 import { anchors, LIFE_R, paced, placement, RETURN_MS, type AnchorId } from "./motion";
 import { pointOn, TIP_GAP } from "./effects";
