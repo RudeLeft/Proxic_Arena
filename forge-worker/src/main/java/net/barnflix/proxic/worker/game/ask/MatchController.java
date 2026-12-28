@@ -132,7 +132,7 @@ public final class MatchController extends GeneratedControllerBase {
                             // Mandatory: there is no third answer.
                             true,
                             // Spec 0113 (W1-178) -- "Keep this hand of 7 cards, or mulligan?"
-                            keepWords(player.getCardsIn(forge.game.zone.ZoneType.Hand).size()),
+                            ActionWords.keepWords(player.getCardsIn(forge.game.zone.ZoneType.Hand).size()),
                             pending -> host.publishDecision(pending, labels));
             return !"mulligan:again".equals(choice);
         } catch (InterruptedException e) {
@@ -184,7 +184,7 @@ public final class MatchController extends GeneratedControllerBase {
                                 new java.util.ArrayList<>(byId.keySet()),
                                 true,
                                 // Spec 0113 (W1-179) -- it goes to the bottom (London mulligan).
-                                tuckWords(cardsToReturn - back.size()),
+                                ActionWords.tuckWords(cardsToReturn - back.size()),
                                 pending -> host.publishDecision(pending, labels));
                 picked = byId.get(choice);
             } catch (InterruptedException e) {
@@ -461,7 +461,7 @@ public final class MatchController extends GeneratedControllerBase {
                             : "Costs something different";
             java.util.List<String> by = costChangers(sa, player, less > 0);
             // Spec 0113 (W1-220) -- "Costs {1} less (Goblin Electromancer and Baral)".
-            out.addProperty("why", costWhyWords(change, by));
+            out.addProperty("why", ActionWords.costWhyWords(change, by));
             return out;
         } catch (RuntimeException e) {
             System.err.println("proxic: current cost failed for " + card + ": " + e);
@@ -1528,7 +1528,7 @@ public final class MatchController extends GeneratedControllerBase {
                     : target instanceof SpellAbility spell && spell.getHostCard() != null
                     ? ViewerSnapshot.nameFor(spell.getHostCard(), player.getView()) : String.valueOf(target));
         }
-        String prompt = newTargetWords(sa.getHostCard().getName(), sa.isCopied(), now, optional);
+        String prompt = ActionWords.newTargetWords(sa.getHostCard().getName(), sa.isCopied(), now, optional);
         boolean was = choosingNewTargets;
         choosingNewTargets = true;
         try {
@@ -1690,7 +1690,7 @@ public final class MatchController extends GeneratedControllerBase {
             }
             // Spec 0113 (W1-003, W1-183, W1-250) -- the spell or ability by its card's name.
             java.util.List<String> stackWords = new java.util.ArrayList<>();
-            onStack.forEach((id, spell) -> stackWords.add(onStackWords(spell.getHostCard() == null ? null
+            onStack.forEach((id, spell) -> stackWords.add(ActionWords.onStackWords(spell.getHostCard() == null ? null
                     : ViewerSnapshot.nameFor(spell.getHostCard(), player.getView()), spell.isSpell())));
             java.util.List<String> stackShown = targetLabels(stackWords);
             int on = 0;
@@ -2206,7 +2206,7 @@ public final class MatchController extends GeneratedControllerBase {
         how.add("divide", split);
         host.offerSubject(ability);
         // Spec 0113 (W1-184) -- "How much damage goes to Bob? (Five left to divide.)"
-        String prompt = divideWords(String.valueOf(ability.getApi()), target instanceof forge.game.card.Card card
+        String prompt = ActionWords.divideWords(String.valueOf(ability.getApi()), target instanceof forge.game.card.Card card
                 ? ViewerSnapshot.nameFor(card, player.getView()) : String.valueOf(target), left);
         try {
             String choice = askArranged(how, "divideAsYouChoose", new java.util.ArrayList<>(labels.keySet()),
@@ -3894,7 +3894,7 @@ public final class MatchController extends GeneratedControllerBase {
                 break;
             }
             // Spec 0113 (W1-193) -- "First of 2 mana: which color?"
-            String answer = askOne("specifyManaCombo", manaComboWords(source, n, manaAmount, different), labels, true);
+            String answer = askOne("specifyManaCombo", ActionWords.manaComboWords(source, n, manaAmount, different), labels, true);
             String id = answer == null ? labels.keySet().iterator().next() : answer;
             result.merge(Byte.parseByte(id.substring("color:".length())), 1, Integer::sum);
         }
@@ -4344,7 +4344,7 @@ public final class MatchController extends GeneratedControllerBase {
         pilesSay(sa, how);
         java.util.List<String> texts =
                 java.util.List.of(pile("Pile 1", pile1, firstShown), pile("Pile 2", pile2, secondShown));
-        return shownNow(seen, how, () -> askIndex("chooseCardsPile", texts, true, asked(card, "choose a pile."))) == 0;
+        return shownNow(seen, how, () -> askIndex("chooseCardsPile", texts, true, ActionWords.asked(card, "choose a pile."))) == 0;
     }
 
     /** "Pile 1: Island, Lightning Bolt", or "Pile 1: 2 face-down cards". */
@@ -4374,7 +4374,7 @@ public final class MatchController extends GeneratedControllerBase {
         String card = sa.getHostCard() == null ? null : sa.getHostCard().getName();
         String who = tgtCard == null ? "it" : ViewerSnapshot.nameFor(tgtCard, player.getView());
         return options.get(Math.max(0, askIndex("chooseKeywordForPump", options, true,
-                asked(card, "choose what " + who + " gains."))));
+                ActionWords.asked(card, "choose what " + who + " gains."))));
     }
 
     /**
@@ -4415,7 +4415,7 @@ public final class MatchController extends GeneratedControllerBase {
         }
         String card = sa.getHostCard() == null ? null : sa.getHostCard().getName();
         String what = message == null ? "choose one." : message.replace("Choose Room to ", "choose a door to ") + ".";
-        return states.get(Math.max(0, askIndex("chooseSingleCardState", labels, true, asked(card, what))));
+        return states.get(Math.max(0, askIndex("chooseSingleCardState", labels, true, ActionWords.asked(card, what))));
     }
 
     /**
@@ -5477,7 +5477,7 @@ public final class MatchController extends GeneratedControllerBase {
         while (!left.isEmpty()) {
             java.util.List<String> texts = new java.util.ArrayList<>();
             // Spec 0113 (W1-212, W1-260) -- "Kicker {2}{R}", never Forge's en dash.
-            left.forEach(v -> texts.add(optionalCostWords(String.valueOf(v))));
+            left.forEach(v -> texts.add(ActionWords.optionalCostWords(String.valueOf(v))));
             int picked = askIndex("chooseOptionalCosts", texts, false,
                     "Pay any optional costs for " + chosen.getHostCard().getName()
                             + (taken.isEmpty() ? "?" : "? (" + PlainWords.capitalNumber(taken.size())
@@ -7467,7 +7467,7 @@ public final class MatchController extends GeneratedControllerBase {
         String other = host != null && host.isAdventureCard()
                 ? host.getState(forge.card.CardStateName.Secondary).getName() : null;
         String cast = castLine(sa, what);
-        what = cast != null ? cast : actionWords(what, zone, other);
+        what = cast != null ? cast : ActionWords.actionWords(what, zone, other);
         // Spec 0197 -- Forge writes the power-up keyword "Power-Up" before its
         // dash; the card prints "Power-up" (as exhaust's "Exhaust" is printed),
         // so the label says it the card's way and its dash is the card's own.
@@ -7495,7 +7495,7 @@ public final class MatchController extends GeneratedControllerBase {
     static String castLine(SpellAbility sa, String what) {
         forge.game.card.Card host = sa == null ? null : sa.getHostCard();
         if (host == null || !sa.isSpell() || host.isFaceDown() || host.isInstant() || host.isSorcery()
-                || !(what.isEmpty() || POWER_TOUGHNESS.matcher(what).matches())) {
+                || !(what.isEmpty() || ActionWords.POWER_TOUGHNESS.matcher(what).matches())) {
             return null;
         }
         String name = host.getName();
@@ -7969,147 +7969,6 @@ public final class MatchController extends GeneratedControllerBase {
             return;
         }
         reports.anteRemoved(player, mine);
-    }
-
-    // --- Spec 0113: the question words, as plain functions -------------------------------
-
-    private static final java.util.regex.Pattern PLAY_LAND_BY =
-            java.util.regex.Pattern.compile("^Play land by (.+?)$");
-    private static final java.util.regex.Pattern CAST_BY = java.util.regex.Pattern.compile(
-            "^(.*?)\\s*\\bby ([A-Z][^()]*?)\\s*(\\((by paying [^)]*?)(?: instead of paying (?:its|this spell's) mana cost)?\\))?"
-                    + "\\s*(\\((may [^)]*)\\))?\\s*$");
-    private static final java.util.regex.Pattern POWER_TOUGHNESS = java.util.regex.Pattern.compile(
-            "^(?:(.+?) - )?((?:Legendary |Snow |Artifact |Enchantment |Kindred |Tribal )*Creature)(?: [A-Z][A-Za-z' ]*?)?"
-                    + " (\\d+|\\*) / (\\d+|\\*)$");
-
-    /**
-     * Spec 0113 (W1-219, W1-262, W1-331, W1-332, W1-350) -- what an action
-     * does, in its menu line, from Forge's SpellAbility text with the name
-     * taken off: "Creature 3 / 1" is "3/1 creature"; "Play land by Courser of
-     * Kruphix" is "Play this land from the top of your library (Courser of
-     * Kruphix)"; "... by Bolas's Citadel (by paying 1 life ...)" is "Cast it by
-     * paying 1 life (Bolas's Citadel)"; "Creature 4 / 3 by Stomp" for an
-     * adventurer in exile is "Cast it from exile (after Stomp)"; "Grizzly
-     * Bears - Creature 2 / 2" is "Grizzly Bears, a 2/2 creature". [zone] where
-     * the card is now (our word); [adventure] its adventure's name, or null.
-     */
-    public static String actionWords(String what, String zone, String adventure) {
-        if (what == null || what.isBlank()) {
-            return what;
-        }
-        String w = what.replaceAll("(?<=\\S) \\(\\d+\\)", "").replaceAll("\\s{2,}", " ").trim();
-        String from = zone == null ? "" : switch (zone) {
-            case "library" -> " from the top of your library";
-            case "exile" -> " from exile";
-            case "graveyard" -> " from your graveyard";
-            default -> "";
-        };
-        java.util.regex.Matcher land = PLAY_LAND_BY.matcher(w);
-        if (land.matches()) {
-            return "Play this land" + from + " (" + land.group(1).trim() + ")";
-        }
-        java.util.regex.Matcher by = CAST_BY.matcher(w);
-        if (by.matches() && !by.group(2).isBlank()) {
-            String source = by.group(2).trim();
-            String rest = by.group(1).trim();
-            if (by.group(4) != null) {
-                return "Cast it " + by.group(4).trim() + " (" + source + ")";
-            }
-            if (adventure != null && adventure.equals(source)) {
-                return "Cast it" + from + " (after " + source + ")";
-            }
-            java.util.regex.Matcher face = POWER_TOUGHNESS.matcher(rest);
-            if (face.matches() && face.group(1) != null) {
-                return creatureWords(face) + " (" + source + ")";
-            }
-            return "Cast it" + from + " (" + source + ")";
-        }
-        java.util.regex.Matcher pt = POWER_TOUGHNESS.matcher(w);
-        if (pt.matches()) {
-            return pt.group(1) != null ? creatureWords(pt)
-                    : pt.group(3) + "/" + pt.group(4) + " " + pt.group(2).toLowerCase(java.util.Locale.ROOT);
-        }
-        return w;
-    }
-
-    /** "Grizzly Bears, a 2/2 creature". */
-    private static String creatureWords(java.util.regex.Matcher m) {
-        return m.group(1).trim() + ", a " + m.group(3) + "/" + m.group(4) + " "
-                + m.group(2).toLowerCase(java.util.Locale.ROOT);
-    }
-
-    /** W1-178 -- "Keep this hand of 7 cards, or mulligan?" */
-    public static String keepWords(int cards) {
-        return "Keep this hand of " + PlainWords.count(cards, "card") + ", or mulligan?";
-    }
-
-    /** W1-179 -- "Choose a card to put on the bottom (2 to go)." */
-    public static String tuckWords(int toGo) {
-        return "Choose a card to put on the bottom (" + PlainWords.number(toGo) + " to go).";
-    }
-
-    /** W1-220 -- "Costs {1} less (Goblin Electromancer and Baral)"; no cards named: the change alone. */
-    public static String costWhyWords(String change, java.util.List<String> by) {
-        return by == null || by.isEmpty() ? change : change + " (" + PlainWords.and(by) + ")";
-    }
-
-    /**
-     * W1-182 -- "New target for the copy of Lightning Bolt (now targeting
-     * Bob). Or pass to keep its targets." ([copy] a copy's; [now] its targets
-     * by name; [optional] a pass keeps them.)
-     */
-    public static String newTargetWords(String card, boolean copy, java.util.List<String> now, boolean optional) {
-        return "New target for " + (copy ? "the copy of " : "") + card
-                + (now.isEmpty() ? "" : " (now targeting " + PlainWords.and(now) + ")") + "."
-                + (optional ? " Or pass to keep its targets." : "");
-    }
-
-    /** W1-003 -- a spell or an ability on the stack, as a target: "Lightning Bolt on the stack", "Prodigal Pyromancer's ability". */
-    public static String onStackWords(String card, boolean spell) {
-        if (card == null || card.isBlank()) {
-            return spell ? "A spell on the stack" : "An ability on the stack";
-        }
-        return spell ? card + " on the stack" : card + "'s ability";
-    }
-
-    /** W1-184 -- "How much damage goes to Bob? (Five left to divide.)", by the ability's kind (Forge's ApiType). */
-    public static String divideWords(String api, String target, int left) {
-        String asked = switch (api) {
-            case "DealDamage" -> "How much damage goes to " + target + "?";
-            case "PreventDamage" -> "How much damage do you prevent for " + target + "?";
-            case "PutCounter" -> "How many counters go on " + target + "?";
-            default -> "How much goes to " + target + "?";
-        };
-        return asked + " (" + PlainWords.capitalNumber(left) + " left to divide.)";
-    }
-
-    /** W1-193 -- "First of 2 mana from Manamorphose: which color?" ([source] null: no card). */
-    public static String manaComboWords(String source, int n, int of, boolean different) {
-        String from = source == null || source.isBlank() ? "" : " from " + source;
-        if (of == 1) {
-            return "Which color" + (from.isEmpty() ? "" : " of mana" + from) + "?";
-        }
-        String nth = n >= 1 && n <= 10 ? ORDINALS[n - 1] : "Number " + n;
-        return nth + " of " + PlainWords.number(of) + " mana" + from
-                + (different ? ", each a different color" : "") + ": which color?";
-    }
-
-    private static final String[] ORDINALS = {"First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh",
-        "Eighth", "Ninth", "Tenth"};
-
-    /** W1-212, W1-260 -- Forge's "Kicker – {2}{R}" (OptionalCostValue's en dash) as "Kicker {2}{R}". */
-    public static String optionalCostWords(String forge) {
-        return forge == null ? null : forge.replaceAll("\\s*[–—]\\s*", " ").replaceAll("\\s+-\\s+", " ").trim();
-    }
-
-    /** W1-198 -- "Fact or Fiction: choose a pile."; no card: "Choose a pile.", never "Choose: choose ...". */
-    public static String asked(String card, String question) {
-        return card == null || card.isBlank() ? PlainWords.capital(question) : card + ": " + question;
-    }
-
-    /** Spec 0113 (W1-218) -- "Ante isn't played, so every copy of A and B was taken out of your deck." */
-    public static String anteWords(java.util.List<String> names) {
-        return "Ante isn't played, so every copy of " + PlainWords.and(names) + " was taken out of your deck.";
     }
 
     /**

@@ -11,6 +11,7 @@ import forge.game.spellability.SpellAbility;
 import forge.game.zone.ZoneType;
 
 import net.barnflix.proxic.worker.game.ask.MatchController;
+import net.barnflix.proxic.worker.game.ask.ActionWords;
 import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
 
 import java.util.ArrayList;
@@ -2516,7 +2517,7 @@ public final class ActionReports {
             }
             out.add("cards", cards);
             out.addProperty("said", report.kind == Kind.NO_COMPANION ? noCompanionWords(names(report.ante))
-                    : MatchController.anteWords(names(report.ante)));
+                    : ActionWords.anteWords(names(report.ante)));
             return out;
         }
         Words w = new Words(reader, report.actor);
@@ -2872,7 +2873,7 @@ public final class ActionReports {
             // Spec 0107 (Q5c A), the spec's words.
             case TRAMPLE_KEPT -> trampleKeptWords(who, its, r);
             // Spec 0124 -- rendered on its own (render), never through here.
-            case ANTE -> MatchController.anteWords(names(r.ante));
+            case ANTE -> ActionWords.anteWords(names(r.ante));
         };
     }
 

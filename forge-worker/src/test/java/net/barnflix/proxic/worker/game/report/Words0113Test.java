@@ -8,6 +8,7 @@ import com.google.gson.JsonObject;
 
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.ask.MatchController;
+import net.barnflix.proxic.worker.game.ask.ActionWords;
 import net.barnflix.proxic.worker.game.run.PriorityStops;
 import net.barnflix.proxic.worker.game.combat.CombatChoices;
 import net.barnflix.proxic.worker.game.pay.MatchCostDecision;
@@ -293,30 +294,30 @@ class Words0113Test {
     @Test
     void w1_218_ante() {
         assertEquals("Ante isn't played, so every copy of Contract from Below and Darkpact was taken out of your deck.",
-                MatchController.anteWords(List.of("Contract from Below", "Darkpact")));
+                ActionWords.anteWords(List.of("Contract from Below", "Darkpact")));
     }
 
     // --- Part 4: questions, costs, buttons and reasons -------------------------------------
 
     @Test
     void w1_178_179_180_mulligan() {
-        assertEquals("Keep this hand of 7 cards, or mulligan?", MatchController.keepWords(7));
-        assertEquals("Choose a card to put on the bottom (2 to go).", MatchController.tuckWords(2));
+        assertEquals("Keep this hand of 7 cards, or mulligan?", ActionWords.keepWords(7));
+        assertEquals("Choose a card to put on the bottom (2 to go).", ActionWords.tuckWords(2));
         assertEquals("One", PlainWords.capitalNumber(1));
     }
 
     @Test
     void w1_182_270_newTarget() {
         assertEquals("New target for the copy of Lightning Bolt (now targeting Bob). Or pass to keep its targets.",
-                MatchController.newTargetWords("Lightning Bolt", true, List.of("Bob"), true));
+                ActionWords.newTargetWords("Lightning Bolt", true, List.of("Bob"), true));
         assertEquals("New target for Lightning Bolt (now targeting Grizzly Bears).",
-                MatchController.newTargetWords("Lightning Bolt", false, List.of("Grizzly Bears"), false));
+                ActionWords.newTargetWords("Lightning Bolt", false, List.of("Grizzly Bears"), false));
     }
 
     @Test
     void w1_003_183_250_onTheStack() {
-        assertEquals("Lightning Bolt on the stack", MatchController.onStackWords("Lightning Bolt", true));
-        assertEquals("Slayer of the Wicked's ability", MatchController.onStackWords("Slayer of the Wicked", false));
+        assertEquals("Lightning Bolt on the stack", ActionWords.onStackWords("Lightning Bolt", true));
+        assertEquals("Slayer of the Wicked's ability", ActionWords.onStackWords("Slayer of the Wicked", false));
         assertEquals(List.of("Slayer of the Wicked's ability (first)", "Slayer of the Wicked's ability (second)"),
                 MatchController.targetLabels(List.of("Slayer of the Wicked's ability",
                         "Slayer of the Wicked's ability")));
@@ -325,7 +326,7 @@ class Words0113Test {
     @Test
     void w1_184_divide() {
         assertEquals("How much damage goes to Bob? (5 left to divide.)",
-                MatchController.divideWords("DealDamage", "Bob", 5));
+                ActionWords.divideWords("DealDamage", "Bob", 5));
     }
 
     @Test
@@ -342,15 +343,15 @@ class Words0113Test {
 
     @Test
     void w1_193_manaCombo() {
-        assertEquals("First of 2 mana: which color?", MatchController.manaComboWords(null, 1, 2, false));
+        assertEquals("First of 2 mana: which color?", ActionWords.manaComboWords(null, 1, 2, false));
         assertEquals("Second of 3 mana from Manamorphose, each a different color: which color?",
-                MatchController.manaComboWords("Manamorphose", 2, 3, true));
+                ActionWords.manaComboWords("Manamorphose", 2, 3, true));
     }
 
     @Test
     void w1_198_noHost() {
-        assertEquals("Choose a pile.", MatchController.asked(null, "choose a pile."));
-        assertEquals("Fact or Fiction: choose a pile.", MatchController.asked("Fact or Fiction", "choose a pile."));
+        assertEquals("Choose a pile.", ActionWords.asked(null, "choose a pile."));
+        assertEquals("Fact or Fiction: choose a pile.", ActionWords.asked("Fact or Fiction", "choose a pile."));
     }
 
     @Test
@@ -360,7 +361,7 @@ class Words0113Test {
 
     @Test
     void w1_212_260_optionalCosts() {
-        assertEquals("Kicker {2}{R}", MatchController.optionalCostWords("Kicker – {2}{R}"));
+        assertEquals("Kicker {2}{R}", ActionWords.optionalCostWords("Kicker – {2}{R}"));
     }
 
     @Test
@@ -372,15 +373,15 @@ class Words0113Test {
 
     @Test
     void w1_219_262_331_332_350_actionWords() {
-        assertEquals("2/2 creature", MatchController.actionWords("Creature 2 / 2", "hand", null));
+        assertEquals("2/2 creature", ActionWords.actionWords("Creature 2 / 2", "hand", null));
         assertEquals("Play this land from the top of your library (Courser of Kruphix)",
-                MatchController.actionWords("Play land by Courser of Kruphix (50)", "library", null));
+                ActionWords.actionWords("Play land by Courser of Kruphix (50)", "library", null));
         assertEquals("Cast it from exile (after Stomp)",
-                MatchController.actionWords("Creature 4 / 3 by Stomp (41)", "exile", "Stomp"));
-        assertEquals("Cast it by paying 1 life (Bolas's Citadel)", MatchController.actionWords(
+                ActionWords.actionWords("Creature 4 / 3 by Stomp (41)", "exile", "Stomp"));
+        assertEquals("Cast it by paying 1 life (Bolas's Citadel)", ActionWords.actionWords(
                 "Lightning Bolt deals 3 damage to any target. by Bolas's Citadel (21) (by paying 1 life instead of "
                         + "paying its mana cost)", "library", null));
-        assertEquals("Grizzly Bears, a 2/2 creature (Gonti, Lord of Luxury)", MatchController.actionWords(
+        assertEquals("Grizzly Bears, a 2/2 creature (Gonti, Lord of Luxury)", ActionWords.actionWords(
                 "Grizzly Bears - Creature 2 / 2 by Gonti, Lord of Luxury (17) (may spend mana as though it were mana "
                         + "of any type)", "exile", null));
     }
@@ -388,7 +389,7 @@ class Words0113Test {
     @Test
     void w1_220_costWhy() {
         assertEquals("Costs {1} less (Goblin Electromancer and Baral)",
-                MatchController.costWhyWords("Costs {1} less", List.of("Goblin Electromancer", "Baral")));
+                ActionWords.costWhyWords("Costs {1} less", List.of("Goblin Electromancer", "Baral")));
     }
 
     @Test
