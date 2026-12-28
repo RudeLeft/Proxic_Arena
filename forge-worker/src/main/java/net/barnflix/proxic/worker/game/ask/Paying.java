@@ -61,7 +61,7 @@ final class Paying {
             return false;
         }
         seat.host.offerSubject(sa);
-        return seat.askYesNo("confirmPayment", YesNoWords.payment("Pay " + words + " for " + name + "?"), false);
+        return seat.yesOrNo.askYesNo("confirmPayment", YesNoWords.payment("Pay " + words + " for " + name + "?"), false);
     }
 
     /**

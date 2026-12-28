@@ -408,7 +408,7 @@ final class Numbers {
         seat.host.offerSubject(sa);
         String what = prompt == null || prompt.isBlank() ? keyword.getTitle() : prompt;
         if (max == 1) {
-            return seat.askYesNo("chooseNumberForKeywordCost", what, false) ? 1 : 0;
+            return seat.yesOrNo.askYesNo("chooseNumberForKeywordCost", what, false) ? 1 : 0;
         }
         int ceiling = ceilingFor(0, max);
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
@@ -490,7 +490,7 @@ final class Numbers {
         String lets = VoteWords.extra(from, max);
         if (min == 0 && max == 1) {
             seat.host.offerSubject(sa, player.getView());
-            return seat.askYesNo("confirmAction", new YesNoWords.Words("Vote one more time? " + lets, "Vote again", "No"), false)
+            return seat.yesOrNo.askYesNo("confirmAction", new YesNoWords.Words("Vote one more time? " + lets, "Vote again", "No"), false)
                     ? 1 : 0;
         }
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
@@ -549,7 +549,7 @@ final class Numbers {
             int bid, Player winner) {
         // Spec 0113 (W1-202) -- "Top the bid? Bob's bid is 5 life."
         // Spec 0221 (Decision 95 S7) -- "Top the bid?" over its line; the buttons say what happens.
-        return seat.askYesNo("confirmBidAction", new YesNoWords.Words("Top the bid? "
+        return seat.yesOrNo.askYesNo("confirmBidAction", new YesNoWords.Words("Top the bid? "
                 + (winner == player ? "Your" : winner.getName() + "'s") + " bid is " + bid + " life.",
                 "Top the bid", "Don't top it"), false);
     }

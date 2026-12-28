@@ -96,6 +96,8 @@ public final class MatchController extends GeneratedControllerBase {
 
     final TriggerOrder triggers = new TriggerOrder(this);
 
+    final YesOrNo yesOrNo = new YesOrNo(this);
+
     public MatchController(Game game, Player player, LobbyPlayer lobbyPlayer, GameHost host,
                            int actedForSeat, int authorisedSeat) {
         super(game, player, lobbyPlayer);
@@ -941,48 +943,10 @@ public final class MatchController extends GeneratedControllerBase {
         return targeting.chooseTarget(sa, allTargets);
     }
 
-    /**
-     * A vote -- Phase 8, 37 cards (Council's Judgment, Expropriate, the
-     * Will of the council and Council's dilemma cards). A port of Forge's
-     * human controller: a vote between named choices is "choose what it
-     * does", one between things on the board is "choose one" -- both already
-     * answered. Forge counts the votes and tells everyone. Was a loud stub.
-     */
     @Override
     public Object vote(SpellAbility sa, String prompt, List<Object> options,
             com.google.common.collect.ListMultimap<Object, Player> votes, Player forPlayer, boolean optional) {
-        // Spec 0243 (Decision 106, S7 A) -- whose vote it is: theirs, or with
-        // Illusion of Choice another player's that this one chooses.
-        host.voteOf(sa, seatOfPlayer(forPlayer), player.getView());
-        try {
-            return castVote(sa, options, optional);
-        } finally {
-            host.voteOf(null, 0, null);
-        }
-    }
-
-    private Object castVote(SpellAbility sa, List<Object> options, boolean optional) {
-        // Forge's prompt is "Council's Judgment (47) Vote:" -- its own card
-        // number has no place on the page. A vote comes from a resolving
-        // spell or ability, so the card's name is public.
-        String asked = sa.getHostCard().getName() + ": vote for one.";
-        if (sa.hasParam("Choices")) {
-            List<SpellAbility> modes = new java.util.ArrayList<>();
-            for (Object o : options) {
-                if (o instanceof SpellAbility mode) {
-                    modes.add(mode);
-                }
-            }
-            List<SpellAbility> chosen = chooseSpellAbilitiesForEffect(modes, sa, asked, 1, null);
-            return chosen.isEmpty() ? null : chosen.get(0);
-        }
-        forge.util.collect.FCollection<forge.game.GameEntity> entities = new forge.util.collect.FCollection<>();
-        for (Object o : options) {
-            if (o instanceof forge.game.GameEntity entity) {
-                entities.add(entity);
-            }
-        }
-        return oneChoice.chooseOne(entities, null, sa, asked, optional, false);
+        return yesOrNo.vote(sa, prompt, options, votes, forPlayer, optional);
     }
 
     /**
@@ -1485,80 +1449,13 @@ public final class MatchController extends GeneratedControllerBase {
         return namesAndColors.chooseCardName(sa, faces, valid, message);
     }
 
-    /**
-     * Heads or tails, and its relatives — P6-AM.
-     *
-     * FORGE FLIPS THE COIN. This is only the call, and the
-     * difference matters: the outcome is the engine's, so a
-     * reconnect cannot reroll it and a duplicate answer cannot
-     * either — the gate has already closed the question by then.
-     *
-     * Forge supplies a default for the cases where nobody can be
-     * asked, and it is used when the wait is interrupted.
-     */
     @Override
     public boolean chooseBinary(
             SpellAbility sa,
             String question,
             forge.game.player.PlayerController.BinaryChoiceType kind,
             Boolean defaultVal) {
-        java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
-        labels.put("binary:yes", firstOf(kind));
-        labels.put("binary:no", secondOf(kind));
-        // Phase 9 W-17 -- which kind, so only a coin call reads as one.
-        String answer = arranged(layout("binary", kind.name()), () ->
-                askOne(
-                        "chooseBinary",
-                        question == null || question.isBlank() ? labelOf(kind) : question,
-                        labels,
-                        true));
-        if (answer == null) {
-            return defaultVal != null && defaultVal;
-        }
-        return "binary:yes".equals(answer);
-    }
-
-    /** The question asked when Forge gives none, one per kind of binary choice (firstOf and secondOf name the two sides). */
-    private static String labelOf(
-            forge.game.player.PlayerController.BinaryChoiceType kind) {
-        return switch (kind) {
-            case HeadsOrTails -> "Call the coin.";
-            case TapOrUntap -> "Tap or untap?";
-            case PlayOrDraw -> "Play or draw?";
-            case OddsOrEvens -> "Odds or evens?";
-            case UntapOrLeaveTapped -> "Untap, or leave it tapped?";
-            case LeftOrRight -> "Left or right?";
-            case AddOrRemove -> "Add or remove?";
-            case IncreaseOrDecrease -> "Increase or decrease?";
-        };
-    }
-
-    private static String firstOf(
-            forge.game.player.PlayerController.BinaryChoiceType kind) {
-        return switch (kind) {
-            case HeadsOrTails -> "Heads";
-            case TapOrUntap -> "Tap";
-            case PlayOrDraw -> "Play";
-            case OddsOrEvens -> "Odds";
-            case UntapOrLeaveTapped -> "Untap";
-            case LeftOrRight -> "Left";
-            case AddOrRemove -> "Add";
-            case IncreaseOrDecrease -> "Increase";
-        };
-    }
-
-    private static String secondOf(
-            forge.game.player.PlayerController.BinaryChoiceType kind) {
-        return switch (kind) {
-            case HeadsOrTails -> "Tails";
-            case TapOrUntap -> "Untap";
-            case PlayOrDraw -> "Draw";
-            case OddsOrEvens -> "Evens";
-            case UntapOrLeaveTapped -> "Leave it tapped";
-            case LeftOrRight -> "Right";
-            case AddOrRemove -> "Remove";
-            case IncreaseOrDecrease -> "Decrease";
-        };
+        return yesOrNo.chooseBinary(sa, question, kind, defaultVal);
     }
 
     /** Ask, and give back the chosen id, or null for a pass. */
@@ -1592,96 +1489,9 @@ public final class MatchController extends GeneratedControllerBase {
         triggers.orderAndPlaySimultaneousSa(activePlayerSAs);
     }
 
-    /**
-     * A yes-or-no question, asked properly.
-     *
-     * Forge has a great many of these — use this trigger? pay
-     * this cost? take this action? — and they are all the same
-     * shape: two explicit answers, neither of them a pass.
-     *
-     * Deliberately NOT modelled as "one option, and passing
-     * means no". A pass is "I decline to act"; "no" is an
-     * answer. Collapsing them would mean a disconnected player
-     * silently answering no to everything, which §6.112 forbids
-     * for exactly this reason.
-     *
-     * @param fallback what to assume if the worker is shutting
-     *                 down mid-question. Chosen by the caller,
-     *                 because the safe answer differs: declining
-     *                 an optional trigger is safe, and declining
-     *                 a mandatory payment is not.
-     */
-    boolean askYesNo(String kind, String question, boolean fallback) {
-        // Spec 0113 (W1-254, W1-343..W1-346) -- Forge's question in our words, tidied.
-        String said = host.tidy(PlainWords.forgeWords(question));
-        if ("chooseNumberForKeywordCost".equals(kind)) {
-            // An "up to once" extra cost (Offspring, Casualty): the window
-            // reads its yes as the cost's own line (spec 0204), as before.
-            return askYesNo(kind, new YesNoWords.Words(null, PlayLines.yesLabel(said), "No"), fallback);
-        }
-        return askYesNo(kind, YesNoWords.plain(said), fallback);
-    }
-
-    /**
-     * Spec 0221 (Phase 12 Decision 95 S7) -- a yes-or-no question in our
-     * words: [words]' title as the question's prompt (the window's title, so
-     * the page never builds one from a label), its buttons' own words; the
-     * yes and the no told by their roles (GameHost#roleOf), not their words.
-     */
-    boolean askYesNo(String kind, YesNoWords.Words words, boolean fallback) {
-        java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
-        labels.put("confirm:yes", words.yes());
-        labels.put("confirm:no", words.no());
-        try {
-            String choice =
-                    host.gate().ask(
-                            actedForSeat,
-                            authorisedSeat,
-                            kind,
-                            new java.util.ArrayList<>(labels.keySet()),
-                            true,
-                            words.title(),
-                            pending -> host.publishDecision(pending, labels));
-            return "confirm:yes".equals(choice);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return fallback;
-        }
-    }
-
-    /**
-     * Use this optional trigger? — §6.105.
-     *
-     * Forge's own short-circuit is ported first and it is not an
-     * optimisation: a trigger that COSTS something can always be
-     * declined by not paying, so asking here as well would ask
-     * the same question twice and let a player say yes and then
-     * find they had already said no.
-     */
     @Override
     public boolean confirmTrigger(forge.game.trigger.WrappedAbility wrapper) {
-        SpellAbility sa = wrapper.getWrappedAbility();
-        if (sa.hasParam("Cost") && !"0".equals(sa.getParam("Cost"))) {
-            return true;
-        }
-        String card = ViewerSnapshot.nameFor(wrapper.getTrigger().getHostCard(), player.getView());
-        // Phase 9 W-04: the bubble shows the card asking, by name.
-        host.offerSubject(wrapper, player.getView());
-        // Spec 0172 (Decision 31, proposal 3c row 1) -- what the trigger does, in
-        // the card's words ("Boggart Shenanigans may deal 1 damage to target
-        // player or planeswalker."): the window's line, and its title as the
-        // action ("Deal 1 damage?"), the card in the WHO line.
-        host.offerEffect(Targets.triggerEffect(wrapper.getTrigger().toString(), card));
-        return askYesNo(
-                "confirmTrigger",
-                // Spec 0221 (Decision 95 S7, proposal 3c row 1) -- our sentence for
-                // the kind, no possessive: the card is in the window's WHO line,
-                // and the page's title is the trigger's own action when it has
-                // one ("Deal 1 damage?").
-                YesNoWords.TRIGGER,
-                // Declining an OPTIONAL trigger is the safe
-                // answer when nobody is there to say.
-                false);
+        return yesOrNo.confirmTrigger(wrapper);
     }
 
     @Override
@@ -1709,17 +1519,6 @@ public final class MatchController extends GeneratedControllerBase {
         return oneChoice.chooseSingleEntityForEffect(optionList, delayedReveal, sa, title, isOptional, targetedPlayer, params);
     }
 
-    /**
-     * "Do you want to do this?" — the general form.
-     *
-     * Forge supplies the wording every time, which is what makes
-     * these answerable: the kind says it is a confirmation and
-     * the message says what of.
-     *
-     * When `options` is non-empty this is not a yes/no at all —
-     * Forge is offering its own named answers, and they are
-     * shown instead of inventing Yes and No.
-     */
     @Override
     public boolean confirmAction(
             SpellAbility sa,
@@ -1728,49 +1527,16 @@ public final class MatchController extends GeneratedControllerBase {
             List<String> options,
             forge.game.card.Card cardToShow,
             java.util.Map<String, Object> params) {
-        if (options != null && !options.isEmpty()) {
-            java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
-            for (String option : options) {
-                labels.put("choice:" + labels.size(), option);
-            }
-            // Spec 0236 (E16) -- the engine's words put plainly, as every yes/no question's are.
-            String asked = PlainWords.forgeWords(message);
-            try {
-                String choice =
-                        host.gate().ask(
-                                actedForSeat,
-                                authorisedSeat,
-                                "confirmAction",
-                                new java.util.ArrayList<>(labels.keySet()),
-                                true,
-                                asked,
-                                pending -> host.publishDecision(pending, labels));
-                // Forge's own convention: the FIRST option is the
-                // affirmative one.
-                return "choice:0".equals(choice);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return false;
-            }
-        }
-        // Spec 0221 (Decision 95 S7) -- our sentence for the ability's kind when there is one.
-        YesNoWords.Words ours = YesNoWords.forAction(sa, mode);
-        if (ours != null) {
-            return askYesNo("confirmAction", ours, false);
-        }
-        return askYesNo("confirmAction", engineWords("confirmAction", sa == null ? null : sa.getHostCard(), message), false);
+        return yesOrNo.confirmAction(sa, mode, message, options, cardToShow, params);
     }
 
-    /** Apply this replacement effect? Forge asks; the player answers. */
     @Override
     public boolean confirmReplacementEffect(
             forge.game.replacement.ReplacementEffect replacement,
             SpellAbility effect,
             forge.game.GameEntity affected,
             String question) {
-        return askYesNo("confirmReplacementEffect",
-                engineWords("confirmReplacementEffect", replacement == null ? null : replacement.getHostCard(), question),
-                false);
+        return yesOrNo.confirmReplacementEffect(replacement, effect, affected, question);
     }
 
     @Override
@@ -1779,39 +1545,13 @@ public final class MatchController extends GeneratedControllerBase {
             forge.game.player.PlayerActionConfirmMode mode,
             String message,
             String logic) {
-        return askYesNo("confirmStaticApplication", engineWords("confirmStaticApplication", host, message), false);
+        return yesOrNo.confirmStaticApplication(host, mode, message, logic);
     }
 
-    /**
-     * Spec 0172 (Phase 12 Standard 3, proposal 3d rule 4) -- a yes/no question
-     * in the engine's own words: when none of our patterns rewrites it
-     * (PlainWords#forgeWords leaves it as it is), it is recorded in the
-     * worker's log with its kind and card. Returns [question] unchanged.
-     */
-    static String engineWords(String kind, forge.game.card.Card card, String question) {
-        if (question != null && question.replaceAll("[ \t]+", " ").trim()
-                .equals(PlainWords.forgeWords(question))) {
-            PlainWords.recordFallback(kind, card == null ? null : card.getName(), question);
-        }
-        return question;
-    }
-
-    /**
-     * Pay this optional cost?
-     *
-     * Declining is the safe fallback: not paying means the thing
-     * does not happen, which is recoverable. Paying something
-     * nobody agreed to is not.
-     */
     @Override
     public boolean confirmPayment(
             forge.game.cost.CostPart costPart, String question, SpellAbility sa) {
-        if (paying != null && paying.asked(costPart)) {
-            return true; // spec 0243: agreed to with the rest of the cost
-        }
-        // Spec 0221 -- a payment: "Pay" / "Don't pay", the engine's question cleaned as its title.
-        return askYesNo("confirmPayment", YesNoWords.payment(host.tidy(PlainWords.forgeWords(
-                engineWords("confirmPayment", sa == null ? null : sa.getHostCard(), question)))), false);
+        return yesOrNo.confirmPayment(costPart, question, sa);
     }
 
     /**
