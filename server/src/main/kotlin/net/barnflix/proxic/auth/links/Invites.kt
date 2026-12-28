@@ -270,7 +270,7 @@ fun Invites.hasAccount(email: String): Boolean = EmailAddresses(dataSource).used
 /** Email addresses: checked for shape, compared in lower case. */
 object Emails {
     private val SHAPE = Regex("^[^@\\s]{1,64}@[^@\\s.]+(\\.[^@\\s.]+)+$")
-    private const val MAX = 254
+    const val MAX = 254
 
     fun normalize(email: String): String? {
         val trimmed = email.trim().lowercase(Locale.ROOT)

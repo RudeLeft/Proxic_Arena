@@ -35,6 +35,39 @@ class LoginThrottle(
 
     private val failures = ConcurrentHashMap<String, Attempts>()
 
+    /**
+     * Counts a guess BEFORE it is checked, or answers the seconds to wait.
+     * The check is slow on purpose: counted after it, any number of guesses
+     * sent together were all let in. A right password clears the count
+     * ([recordSuccess]); a check that never happened is given back ([giveBack]).
+     */
+    fun begin(
+        source: String,
+        email: String,
+    ): Long? {
+        var wait: Long? = null
+        failures.compute(keyOf(source, email)) { _, existing ->
+            val now = clock()
+            val elapsed = existing?.let { Duration.between(it.first, now) }
+            when {
+                existing == null || elapsed == null || elapsed >= window -> Attempts(1, now)
+                existing.count < maxAttempts -> existing.copy(count = existing.count + 1)
+                else -> existing.also { wait = (window - elapsed).seconds.coerceAtLeast(1) }
+            }
+        }
+        return wait
+    }
+
+    /** A guess [begin] counted that could not be checked (the database did not answer). */
+    fun giveBack(
+        source: String,
+        email: String,
+    ) {
+        failures.computeIfPresent(keyOf(source, email)) { _, counted ->
+            if (counted.count <= 1) null else counted.copy(count = counted.count - 1)
+        }
+    }
+
     /** Seconds the caller must wait, or null when it may proceed. */
     fun retryAfter(
         source: String,
@@ -95,3 +128,13 @@ class LoginThrottle(
         email: String,
     ) = "$source|${SignInNames.normalize(email)}"
 }
+
+/** One guess that [LoginThrottle.begin] let in, checked in its turn; given back when the check itself fails. */
+internal suspend fun <T> LoginThrottle.guess(
+    source: String,
+    email: String,
+    check: () -> T,
+): T =
+    runCatching { PasswordHasher.inTurn(check) }
+        .onFailure { giveBack(source, email) }
+        .getOrThrow()

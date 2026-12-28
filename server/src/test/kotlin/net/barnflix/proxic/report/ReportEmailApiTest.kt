@@ -95,7 +95,7 @@ class ReportEmailApiTest {
     ): HttpResponse =
         client.post("/api/auth/login") {
             contentType(ContentType.Application.Json)
-            from?.let { header("X-Forwarded-For", it) }
+            from?.let { header("CF-Connecting-IP", it) }
             setBody("""{"email":"${emailOf(username)}","password":"$secret"}""")
         }
 

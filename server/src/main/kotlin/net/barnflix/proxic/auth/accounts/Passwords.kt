@@ -1,5 +1,6 @@
 package net.barnflix.proxic.auth.accounts
 
+import net.barnflix.proxic.auth.links.EmailChanges
 import net.barnflix.proxic.auth.signin.AuthEvent
 import net.barnflix.proxic.auth.signin.AuthResult
 import net.barnflix.proxic.auth.signin.PasswordHasher
@@ -31,7 +32,7 @@ fun Accounts.passwordMatches(
                     }
                 }
         }
-    // Spec 0241: checked with no connection held, as [Accounts.verifiedUser] does.
+    // Spec 0241: checked with no connection held, as [Accounts.login] does.
     val storedHash = row?.first ?: dummyHash
     val matches = PasswordHasher.verify(password, storedHash)
     if (row == null || !matches || row.second != AccountStatus.ACTIVE.name) return false
@@ -81,7 +82,8 @@ internal fun Accounts.rehash(
 
 /**
  * A new password and everything that ends with it, on the caller's
- * transaction: any reset link still out (spec 0026)
+ * transaction: any reset link still out (spec 0026), any change of email
+ * still waiting (whoever asked for it may be who the change is against)
  * and every session (§3.36). Returns the sessions ended.
  */
 internal fun savePassword(
@@ -105,5 +107,6 @@ internal fun savePassword(
             it.setObject(1, userId)
             it.executeUpdate()
         }
+    EmailChanges.cancelWaiting(connection, userId)
     return revokeAllFor(connection, userId)
 }

@@ -5,6 +5,7 @@ import io.ktor.server.routing.*
 import io.ktor.server.websocket.*
 import io.ktor.websocket.*
 import kotlinx.serialization.json.Json
+import net.barnflix.proxic.auth.signin.originAcceptable
 import net.barnflix.proxic.base.LogContext
 import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.start.BuildInfo
@@ -77,6 +78,11 @@ private suspend fun DefaultWebSocketServerSession.sendEnvelope(
 
 internal fun Route.systemWebSocket(config: ServerConfig) {
     webSocket("/ws/system") {
+        // Our own pages only, as every other socket (AuthGates).
+        if (!call.originAcceptable(config)) {
+            close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "unexpected origin"))
+            return@webSocket
+        }
         // §1.100 — concurrent connection ceiling. Counted on
         // entry and released in the finally below, so a client
         // that disconnects rudely does not leak a slot.

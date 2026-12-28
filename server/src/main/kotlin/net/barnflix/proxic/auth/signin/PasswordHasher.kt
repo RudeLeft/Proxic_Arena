@@ -1,5 +1,6 @@
 package net.barnflix.proxic.auth.signin
 
+import kotlinx.coroutines.sync.withPermit
 import org.bouncycastle.crypto.generators.Argon2BytesGenerator
 import org.bouncycastle.crypto.params.Argon2Parameters
 import java.security.MessageDigest
@@ -66,9 +67,23 @@ object PasswordHasher {
      * Spec 0241 -- how many passwords are worked out at once. Each takes
      * [MEMORY_KIB], and since sign-in left the request threads nothing else
      * bounds how many arrive together (64 at once would be 4 GB); the rest
-     * wait their turn. One per core as the request threads had it, at most 8.
+     * wait their turn. One per core as the request threads had it, at most 8, and never more
+     * than fit in a quarter of the memory the server may use.
      */
-    private val atOnce = Semaphore(Runtime.getRuntime().availableProcessors().coerceIn(2, 8), true)
+    private val most =
+        Runtime.getRuntime().let { machine ->
+            val fit = machine.maxMemory() / (4L * MEMORY_KIB * 1024)
+            minOf(machine.availableProcessors().coerceIn(2, 8), fit.coerceIn(1, 8).toInt())
+        }
+    private val atOnce = Semaphore(most, true)
+    private val turns = kotlinx.coroutines.sync.Semaphore(most)
+
+    /**
+     * A request's password work, in its turn. Waiting here holds no thread;
+     * waiting for [atOnce] does, and sign-ins sent together took every thread
+     * the other requests need.
+     */
+    suspend fun <T> inTurn(work: () -> T): T = turns.withPermit { work() }
 
     private val random = SecureRandom()
     private val encoder: Base64.Encoder = Base64.getEncoder().withoutPadding()

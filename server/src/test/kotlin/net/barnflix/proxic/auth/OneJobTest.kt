@@ -102,6 +102,13 @@ class OneJobTest {
     }
 
     @Test
+    fun `a sign-in still being checked when the password changes opens nothing`() {
+        val meanwhile = FailingDataSource(source(), "FOR SHARE") { accounts().changePassword(pat.userId, new) }
+        assertIs<LoginResult.Failed>(accounts(meanwhile).login(emailOf("Pat"), old))
+        assertIs<LoginResult.Success>(login(new))
+    }
+
+    @Test
     fun `disabling an account that cannot end the sessions leaves it as it was`() {
         breaking("UPDATE user_session SET revoked_at") {
             accounts(it).setStatus(pat.userId, AccountStatus.DISABLED)

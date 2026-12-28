@@ -11,6 +11,7 @@ import net.barnflix.proxic.auth.signin.revokeAllFor
 import net.barnflix.proxic.base.inTransaction
 import net.barnflix.proxic.web.ErrorWords
 import java.sql.Connection
+import java.sql.Timestamp
 import java.util.UUID
 import javax.sql.DataSource
 
@@ -107,39 +108,15 @@ class Accounts(
         email: String,
         password: String,
     ): LoginResult {
-        val user = verifiedUser(email, password) ?: return LoginResult.Failed
-        val (sessionId, token) = sessions.open(user.userId)
-        return LoginResult.Success(Principal(user, sessionId), token)
-    }
-
-    /**
-     * Check a password WITHOUT opening a session: the user whose
-     * password it is, or null. [login] opens the session; the Account
-     * page's "current password" (§3.35) only checks. Until 2026-11-18
-     * that route called [login], which opened a session row only for
-     * [changePassword] to revoke it.
-     */
-    fun verifiedUser(
-        email: String,
-        password: String,
-    ): User? =
-        // Spec 0241: the connection goes back before the password is
-        // checked. The check is slow on purpose, and held one of the
-        // server's ten connections for as long as it took.
-        dataSource.connection.use { findForLogin(it, SignInNames.normalize(email)) }.let { row ->
-            // §3.44 — do the same work either way. The result is
-            // discarded; the TIME is the point.
-            val storedHash = row?.passwordHash ?: dummyHash
-            val passwordMatches = PasswordHasher.verify(password, storedHash)
-
-            // §3.108 — a disabled account fails exactly like a wrong
-            // password. Saying "disabled" confirms the name exists.
-            if (row == null || !passwordMatches || row.user.status != AccountStatus.ACTIVE) return null
-
-            // §3.105 — the only moment the plaintext is available.
-            if (PasswordHasher.needsRehash(storedHash)) rehash(row.user.userId, storedHash, password)
-            row.user
+        val row = verified(email, password) ?: return LoginResult.Failed
+        // The check is slow: a password changed or an account disabled meanwhile
+        // ended every session, and this one must not open after it.
+        return dataSource.inTransaction { connection ->
+            if (!stillStands(connection, row)) return@inTransaction LoginResult.Failed
+            val (sessionId, token) = sessions.open(connection, row.user.userId)
+            LoginResult.Success(Principal(row.user, sessionId), token)
         }
+    }
 
     /**
      * §3.35, §3.36 — change a password and revoke every session.
@@ -262,6 +239,7 @@ internal fun Accounts.userCreated(user: User) =
 private data class LoginRow(
     val user: User,
     val passwordHash: String,
+    val passwordChangedAt: Timestamp,
 )
 
 /** PostgreSQL's "unique_violation". */
@@ -345,9 +323,52 @@ private fun findForLogin(
                         status = AccountStatus.valueOf(rows.getString(5)),
                     ),
                 passwordHash = rows.getString(6),
+                passwordChangedAt = rows.getTimestamp(7),
             )
         }
     }
 
 private const val FOR_LOGIN =
-    "SELECT user_id, email, display_name, role, status, password_hash FROM app_user WHERE email = ?"
+    "SELECT user_id, email, display_name, role, status, password_hash, password_changed_at " +
+        "FROM app_user WHERE email = ?"
+
+/**
+ * Check a password WITHOUT opening a session: the account whose password it
+ * is, as read, or null. [Accounts.login] opens the session. The Account page's
+ * "current password" (§3.35) is [passwordMatches].
+ */
+private fun Accounts.verified(
+    email: String,
+    password: String,
+): LoginRow? =
+    // Spec 0241: the connection goes back before the password is
+    // checked. The check is slow on purpose, and held one of the
+    // server's ten connections for as long as it took.
+    dataSource.connection.use { findForLogin(it, SignInNames.normalize(email)) }.let { row ->
+        // §3.44 — do the same work either way. The result is
+        // discarded; the TIME is the point.
+        val storedHash = row?.passwordHash ?: dummyHash
+        val passwordMatches = PasswordHasher.verify(password, storedHash)
+
+        // §3.108 — a disabled account fails exactly like a wrong
+        // password. Saying "disabled" confirms the name exists.
+        if (row == null || !passwordMatches || row.user.status != AccountStatus.ACTIVE) return null
+
+        // §3.105 — the only moment the plaintext is available.
+        if (PasswordHasher.needsRehash(storedHash)) rehash(row.user.userId, storedHash, password)
+        row
+    }
+
+/** The account as [row] was read: still active, its password not changed since; held so until the caller is done. */
+private fun stillStands(
+    connection: Connection,
+    row: LoginRow,
+): Boolean =
+    connection
+        .prepareStatement(
+            "SELECT 1 FROM app_user WHERE user_id = ? AND password_changed_at = ? AND status = 'ACTIVE' FOR SHARE",
+        ).use {
+            it.setObject(1, row.user.userId)
+            it.setTimestamp(2, row.passwordChangedAt)
+            it.executeQuery().use { rows -> rows.next() }
+        }

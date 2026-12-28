@@ -1,5 +1,10 @@
 package net.barnflix.proxic.auth.signin
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -126,5 +131,20 @@ class PasswordHasherTest {
         val millis = samples.sorted()[2]
         println("ARGON2 median=${millis}ms samples=$samples")
         assertTrue(millis > 20, "hashing took ${millis}ms; the cost looks too low")
+    }
+
+    @Test
+    fun `sign-ins waiting their turn hold up no other request`() {
+        val release = java.util.concurrent.CountDownLatch(1)
+        runBlocking {
+            val signIns = List(200) { launch(Dispatchers.IO) { PasswordHasher.inTurn { release.await() } } }
+            delay(300)
+            val other = launch(Dispatchers.IO) { }
+            delay(1_000)
+            val answered = other.isCompleted
+            release.countDown()
+            signIns.joinAll()
+            assertTrue(answered, "every thread was taken by a waiting sign-in")
+        }
     }
 }

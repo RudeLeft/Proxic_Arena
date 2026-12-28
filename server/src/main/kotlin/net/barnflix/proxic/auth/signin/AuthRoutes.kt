@@ -18,6 +18,7 @@ import net.barnflix.proxic.auth.accounts.LoginResult
 import net.barnflix.proxic.auth.accounts.SignInNames
 import net.barnflix.proxic.auth.accounts.User
 import net.barnflix.proxic.auth.accounts.accountRoutes
+import net.barnflix.proxic.auth.links.Emails
 import net.barnflix.proxic.auth.links.ResetDesk
 import net.barnflix.proxic.auth.links.joinRoutes
 import net.barnflix.proxic.auth.links.resetRoutes
@@ -128,22 +129,24 @@ fun Route.authRoutes(
                         "Enter your email and password.",
                     )
 
+            // No address is longer: anything past it only fills the log and the counts.
+            val email = SignInNames.normalize(body.email).take(Emails.MAX)
             val source = call.clientSource()
-            throttle.retryAfter(source, body.email)?.let { seconds ->
+            throttle.begin(source, email)?.let { seconds ->
                 // §3.94 — a throttled attempt is its own event. It
                 // is the one that says somebody is TRYING.
                 call.application.log.authEvent(
                     AuthEvent.LOGIN_THROTTLED,
                     AuthResult.REFUSED,
-                    account = SignInNames.normalize(body.email),
+                    account = email,
                 )
-                signIns?.record(SignInKind.THROTTLED, body.email, source)
+                signIns?.record(SignInKind.THROTTLED, email, source)
                 return@post call.respondThrottled(seconds)
             }
 
-            when (val result = accounts.login(body.email, body.password)) {
+            when (val result = throttle.guess(source, email) { accounts.login(email, body.password) }) {
                 is LoginResult.Success -> {
-                    throttle.recordSuccess(source, body.email)
+                    throttle.recordSuccess(source, email)
                     call.application.log.authEvent(
                         AuthEvent.LOGIN_SUCCESS,
                         AuthResult.SUCCESS,
@@ -151,7 +154,7 @@ fun Route.authRoutes(
                         userId = result.principal.user.userId,
                         sessionId = result.principal.sessionId,
                     )
-                    signIns?.record(SignInKind.SIGNED_IN, body.email, source, result.principal.user.userId)
+                    signIns?.record(SignInKind.SIGNED_IN, email, source, result.principal.user.userId)
                     call.issueSession(config, result)
                     val user = result.principal.user
                     call.respond(
@@ -161,16 +164,15 @@ fun Route.authRoutes(
                 }
 
                 else -> {
-                    throttle.recordFailure(source, body.email)
                     // §3.96 — the ATTEMPTED email is recorded (spec 0154), which
                     // is what makes a brute-force attempt legible.
                     // The password is not, not even its length.
                     call.application.log.authEvent(
                         AuthEvent.LOGIN_FAILURE,
                         AuthResult.FAILURE,
-                        account = SignInNames.normalize(body.email),
+                        account = email,
                     )
-                    signIns?.record(SignInKind.FAILED, body.email, source)
+                    signIns?.record(SignInKind.FAILED, email, source)
                     // §3.42, §3.43 — one message, one status, every
                     // time. 401 and nothing that distinguishes an
                     // unknown user from a wrong password.
@@ -291,9 +293,8 @@ internal suspend fun ApplicationCall.respondThrottled(seconds: Long) {
  * is the real client — but it is a HEADER, and a header is only
  * trustworthy when nothing but the proxy can set it.
  *
- * Here that holds: the server is not reachable except through the
- * tunnel or the LAN port, and a LAN caller forging the header can
- * only throttle themselves differently.
+ * The server is reachable only through the tunnel, which sets the
+ * header itself, and the LAN port. No other header is believed.
  *
  * PHASE_11 P11-E9 -- the peer's address as written, never its name.
  * `remoteHost` looks the address up in reverse DNS on the request's
@@ -301,9 +302,10 @@ internal suspend fun ApplicationCall.respondThrottled(seconds: Long) {
  * 1.1 s, and it was most of a local sign-in's 1.2 s.
  */
 internal fun ApplicationCall.clientSource(): String =
-    request.header("CF-Connecting-IP")
-        ?: request.header("X-Forwarded-For")?.substringBefore(',')?.trim()
-        ?: request.local.remoteAddress
+    request.header("CF-Connecting-IP")?.take(MAX_ADDRESS) ?: request.local.remoteAddress
+
+/** An IPv6 address with a zone is under 64; anything longer is not an address. */
+private const val MAX_ADDRESS = 64
 
 internal fun ApplicationCall.issueSession(
     config: ServerConfig,

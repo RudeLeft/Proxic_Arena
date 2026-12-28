@@ -293,9 +293,11 @@ spec 0154; `LoginThrottle`):
 10 failed attempts per 15 minutes
 ```
 
-The source is `CF-Connecting-IP`, else the first `X-Forwarded-For`
-address, else the TCP peer's address as written (`clientSource` in
-`AuthRoutes.kt`). Never the peer's name: a reverse DNS lookup of
+A guess is counted before it is checked (`LoginThrottle.begin`), so
+guesses sent together count like guesses sent in turn.
+
+The source is `CF-Connecting-IP`, else the TCP peer's address as
+written (`clientSource` in `AuthRoutes.kt`). Never the peer's name: a reverse DNS lookup of
 Docker's bridge address made every local sign-in take about 1.1 s
 until 2026-11-22 (Phase 11, P11-E9).
 

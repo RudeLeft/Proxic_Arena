@@ -7,9 +7,11 @@ import ch.qos.logback.classic.turbo.TurboFilter
 import ch.qos.logback.core.spi.FilterReply
 import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.get
+import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call
 import io.ktor.server.request.receive
@@ -334,4 +336,22 @@ class LimitsTest {
         // connection is closed before it is ever asked to answer.
         assertTrue(Limits.WS_PING_SECONDS < Limits.WS_TIMEOUT_SECONDS)
     }
+
+    @Test
+    fun `another site's page is not let into the system socket, our own is`() =
+        testApplication {
+            application { module(config()) }
+            val client = createClient { install(ClientWebSockets) }
+
+            suspend fun first(origin: String): String? {
+                var got: String? = null
+                client.webSocket("/ws/system", request = { header(HttpHeaders.Origin, origin) }) {
+                    val frame = withTimeoutOrNull(5_000) { incoming.receiveCatching().getOrNull() }
+                    got = (frame as? Frame.Text)?.readText()
+                }
+                return got
+            }
+            assertEquals(null, first("https://elsewhere.example"))
+            assertTrue("HELLO" in first(config().publicOrigin).orEmpty())
+        }
 }

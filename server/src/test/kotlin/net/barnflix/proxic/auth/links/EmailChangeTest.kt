@@ -154,6 +154,16 @@ class EmailChangeTest {
         }
 
     @Test
+    fun `a new password ends a change of email still waiting`() =
+        withDesk { desk, accounts, addresses ->
+            val pat = accounts.findByName("Pat")!!
+            assertIs<EmailChangeSend.Sent>(desk.requestEmailChange(pat, "somebody.else@example.com"))
+            accounts.changePassword(pat.userId, "another fine passphrase")
+            assertEquals(EmailConfirm.Invalid, desk.changes.confirm(lastCode()))
+            assertEquals(emailOf("Pat"), addresses.of(pat.userId))
+        }
+
+    @Test
     fun `a link lasts an hour, a newer one or an admin's change ends it, and an address in use is refused`() =
         withDesk { desk, accounts, addresses ->
             val pat = accounts.findByName("Pat")!!

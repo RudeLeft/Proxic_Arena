@@ -23,6 +23,7 @@ import net.barnflix.proxic.auth.signin.authEvent
 import net.barnflix.proxic.auth.signin.clearSession
 import net.barnflix.proxic.auth.signin.clientSource
 import net.barnflix.proxic.auth.signin.csrfOk
+import net.barnflix.proxic.auth.signin.guess
 import net.barnflix.proxic.auth.signin.requireAuth
 import net.barnflix.proxic.auth.signin.respondThrottled
 import net.barnflix.proxic.auth.signin.view
@@ -70,7 +71,7 @@ fun Route.accountRoutes(
         // it was neither, so a session could guess without limit).
         val source = call.clientSource()
         val key = principal.user.email
-        throttle.retryAfter(source, key)?.let { seconds ->
+        throttle.begin(source, key)?.let { seconds ->
             call.application.log.authEvent(
                 AuthEvent.LOGIN_THROTTLED,
                 AuthResult.REFUSED,
@@ -81,8 +82,7 @@ fun Route.accountRoutes(
             )
             return@post call.respondThrottled(seconds)
         }
-        if (!accounts.passwordMatches(principal.user.userId, body.currentPassword)) {
-            throttle.recordFailure(source, key)
+        if (!throttle.guess(source, key) { accounts.passwordMatches(principal.user.userId, body.currentPassword) }) {
             return@post call.respondError(
                 HttpStatusCode.Unauthorized,
                 "INVALID_CREDENTIALS",
@@ -96,7 +96,9 @@ fun Route.accountRoutes(
 
         // §3.94 — Accounts records the event (never the password), and
         // that every session died with it (§3.36).
-        accounts.changePassword(principal.user.userId, body.newPassword, principal.user.email)
+        PasswordHasher.inTurn {
+            accounts.changePassword(principal.user.userId, body.newPassword, principal.user.email)
+        }
         resets?.let { desk -> call.application.launch(Dispatchers.IO) { desk.passwordChanged(principal.user) } }
         // Every session died, including this one (§3.36), so the
         // cookie is cleared rather than left pointing at a revoked
