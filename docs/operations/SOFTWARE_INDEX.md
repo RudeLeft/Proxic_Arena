@@ -100,6 +100,9 @@ Direct versions are in `gradle.properties`; the whole graph is locked in
 | JetBrains annotations | 23.0.0 | `server/gradle.lockfile`, through Kotlin | Yes | Follows Kotlin (26.1.0 exists; markers only, no code runs). |
 | alpn-api | 1.1.3.v20160715 | `server/gradle.lockfile`, through Ktor | Yes | The last one ever made; unused on Java 9+. |
 
+- After changing a server library's version, run `./gradlew :server:dependencies --write-locks`
+  and commit `server/gradle.lockfile` with the change; never edit that file by hand.
+
 ### Server tests
 
 | Software | Version we use | Where it's set | Shipped? | Status |
@@ -133,6 +136,9 @@ libraries packed inside it, plus Forge's data files in `/app/forge/res`.
 | **Guava** (inside the worker jar, from forge-core) | 33.3.1-android (2024) | Forge's `forge-core/pom.xml` | Yes | Forge's. **Has a high-rated advisory, GHSA-xxph-c9ww-hj94** (fixed in 33.7.2). Not reachable: it needs Java-serialized input, and the worker reads only JSON. Report only (VEND rules). |
 | Other libraries inside the worker jar: commons-lang3 3.18.0, commons-text 1.12.0, commons-math3 3.6.1, rssreader 3.8.2, tinylog 2.7.0 (with SLF4J API 2.0.11), Sentry 8.21.1 (never started, sends nothing), jgrapht 1.5.2, jheaps 0.14, apfloat 1.10.1, failureaccess 1.0.2, and annotation jars (jsr305, j2objc, checker-qual 3.43.0, error_prone 2.50.0) | Forge's | Forge's `pom.xml` files | Yes | Forge's. All behind their newest; none has an advisory. Forge's own `master` has not moved them. |
 | Forge's data files (`/app/forge/res`: card scripts, editions, tokens; also Forge's fonts, music and sounds the server never uses) | 479 MB, with the pin | `Dockerfile` `worker` stage | Yes | Forge's. |
+
+- The weekly Forge check only reports: it opens one issue for each new release and never changes
+  the pinned version.
 
 ## 5. The web pages
 
@@ -249,12 +255,19 @@ owner's call. Nothing here ships.
 
 | Hold | Why | What lifts it |
 | --- | --- | --- |
-| Kotlin 2.0.21 (and with it: Ktor 3.2.4, kotlinx, Kotlin stdlib 2.1.21, JUnit 5, the server's Java 17 code level, Gradle on Java 17) | Owner decision 2 (spec 0130): detekt 1.23.8, the newest stable, reads only Kotlin 2.0; JetBrains no longer fixes Kotlin 2.0. | A stable detekt for newer Kotlin (2.0.0-alpha.7 on 2026-11-29). Then all of it moves together, with the proof spec 0130 describes. |
+| Kotlin 2.0.21 (and with it: Ktor 3.2.4, kotlinx, Kotlin stdlib 2.1.21, JUnit 5, the server's Java 17 code level, Gradle on Java 17) | Owner decision 2 (spec 0130): detekt 1.23.8, the newest stable, reads only Kotlin 2.0; JetBrains no longer fixes Kotlin 2.0. | A stable detekt for newer Kotlin (2.0.0-alpha.7 on 2026-11-29). Then all of it moves together, proved by all local gates, the image built and running on a second local stack, and one game played with real clicks. |
 | PostgreSQL 18.7 (not 19) | Owner decision 3: the newest that is stable and supported; 19 has no bug-fix release. | PostgreSQL 19.1, then a runbook like `POSTGRES_18_UPGRADE.md`. |
 | Node 24 | Owner decision 5. | The owner's word. |
 | TypeScript 5.9 | Owner decision 4; typescript-eslint also stops below 6.1. | The owner's word and a typescript-eslint for the newer TypeScript. |
 | The database image's packages | We use Docker's image as published. | Each time Docker rebuilds `postgres:18.7-alpine` (last taken 2026-12-25), its new digest here. |
 | Guava and Forge's other libraries | Forge's choice (VEND rules). | A Forge release that moves them, taken by owner decision. |
+
+- React Compiler and its lint rules: off (owner's choice). The game screen and board read refs
+  while drawing on purpose, to keep track of movement, so the Compiler skips them and its rules
+  report intended code.
+- The signed-in gate on `/api` uses Ktor's older `intercept`, which Ktor marks as going away. It
+  stays until a change to the gate is planned; a Ktor version that removes it forces that
+  change.
 
 ## How to check each layer for updates
 
@@ -319,6 +332,11 @@ anything; the image ones need an image built on a local stack
    tracker (YouTrack) and release notes, not only as advisories.
 8. **Java.** Adoptium:
    `https://api.adoptium.net/v3/assets/latest/25/hotspot?image_type=jre&os=alpine-linux&architecture=x64`.
+- After a React update, prove the speed tests still measure: `e2e/speed-kit.ts` reads React's
+  internal tree, so a change there can make it read nothing and still pass.
+- In CI, sign-ins to ghcr.io and pulls of the tested image go through `ci/run/ghcr-login.sh` and
+  `ci/run/retry.sh`, because ghcr.io drops connections. The token reaches docker on stdin, never
+  on a command line.
 
 ## How the check reads this page
 

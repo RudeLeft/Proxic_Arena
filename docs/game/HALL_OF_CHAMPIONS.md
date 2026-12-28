@@ -67,6 +67,9 @@ Code: the server in `server/src/main/kotlin/net/barnflix/proxic/hall/`, with `lo
 - An administrator can reset it. Then nobody holds it and the next game's winner takes it.
 - The holder's small Belt picture shows beside their name in the Players list, rooms, chat and the game **(owner)**.
 - The Lobby reminds the holder from one day before it is due.
+- An administrator can reset the Belt (RESET must be typed): from then nobody holds it, and the
+  next game's winner takes it. The reset is saved as a dated row and no game is removed, so the
+  Hall still works out the same past from the saved games (owner's choice).
 
 ## Badges
 

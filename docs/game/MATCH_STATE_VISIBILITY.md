@@ -66,6 +66,10 @@ shown it to, including Mindslaver's master and Karn's hand exile
 (P6-G, `scripts/traces/check-hidden-hands.py`), and on the live site over 835
 snapshots (P6-BK).
 
+- A player's sideboard stays theirs while somebody else answers for them (Mindslaver, Opposition
+  Agent). Its cards are never offered, named or shown to the player in control, although that
+  player does see the hand.
+
 ## A card's id, once it is hidden (2026-11-08)
 
 A card keeps its id for the whole match, across zones (Phase 0A), so an
@@ -126,6 +130,19 @@ that remembers ids can tell it is the same card. That is the Phase 0A
 identity decision (CR 400.7 not reflected in the id), not a leak of this
 snapshot.
 
+- A hidden card that leaves the other player's hand is always drawn leaving from the middle of
+  their fan, worked out from the hand count alone. The page is never told, and never shows,
+  which of the hidden cards it was.
+- While a spell is still being cast it is face down to everyone but its caster, so each mana
+  paid tells the others only its color and where it came from. The cost, what is still owed and
+  the symbol each mana paid go to the payer alone.
+- A pile card a viewer may not identify is marked usable for a public reason only (an effect
+  lets a player play it, or it was foretold or plotted), even when it turns out to be a land
+  that can't be cast. Leaving it out would tell the viewer what it is.
+- The play log asks again at the end of each round about every card it named: a card the game
+  has since turned face down (Hideaway) loses its name for a reader who may not identify it. A
+  log line written at the moment of the move is not safe by itself.
+
 ## Libraries
 
 **A snapshot's library is a count**, for every player including the
@@ -182,6 +199,9 @@ companions -- never the stack, never a hidden zone), then stripped again by
 Checked by `TableLinksTest` and `check-hidden-tops.py` (whose
 `--self-test` fails a link to a library card).
 
+- Known limit: a new choice about the top of your library replaces what was remembered below it.
+  A scry of 1 kept on top of a known pair remembers only that one card.
+
 ## Reveals and known hidden cards
 
 When Forge reveals cards to a player ("look at the top card",
@@ -216,6 +236,12 @@ newer is shown. Amendment 13 (item 7): the seat that made the choices
 `reveal` (`WhoChooses.choosingNow`; no reveal is a notice since spec
 0097, item 9): it saw the cards in its own question.
 
+- A report is read from the game once for each reader, the first time it is told, and that text
+  and those cards are kept while its window is open. Never read an open report again from the
+  game: it would follow its cards into places the reader can't see (a card shuffled away and
+  then drawn). Only the link to the card on the reader's own board, and the place of a fizzled
+  spell still leaving the stack, are read afresh.
+
 ## Face-down objects
 
 A morph cast face down (Willbender), across 60 frames (P6-I,
@@ -230,6 +256,19 @@ A morph cast face down (Willbender), across 60 frames (P6-I,
 
 A face-down card in exile stays "Face-down" the same way.
 
+- Whether a returned card was public is judged by the move as it happened, never by the card as
+  it is now: back in a hand it is a new, face-up object, so asking the card names a card that
+  was exiled face down (Bottled Cloister, Necropotence).
+- Forge often exiles a card first and turns it face down afterwards, so a name noted during the
+  move must be dropped again before the play log is sent.
+- The line that says why an ability triggered leaves the cause out when it would name a hidden
+  card: one that is face down, or one now in a hand or library that came from a zone the other
+  player cannot see.
+- A card the viewer may not identify carries only the states and keywords on the public list. A
+  new card state counts as private, and the hidden-information check fails, until someone
+  decides it is public and adds it to the list. Its keywords never include the one that turns it
+  face up (Morph, Megamorph, Disguise).
+
 ## Private decisions
 
 A `DECISION_REQUEST` goes only to the player Forge is waiting on; the
@@ -238,6 +277,19 @@ reconnect (§6.111). Option labels may name cards from a hidden zone
 (a library search, a scry) because they go to that player alone; P6-L's
 check confirms every such card is either in that player's snapshot or
 named by the option's own label.
+
+- The waiting line and its ring may name only what everyone can see: the resolving stack entry,
+  a face-up card on the battlefield, or the spell being cast. The worker never sets the public
+  subject (`about.seen`) for a card in a hand or a face-down card, and the server passes on only
+  those shapes.
+- Attackers and blockers being picked are private until they are sent. Forge already records
+  them while the player is still choosing, so the worker takes them out of every other viewer's
+  board (the card's attacking or blocking flag and the combat entry) until the declaration is
+  done; the declaring player's own board shows them (owner's choice).
+- When another player chooses a spell's modes (Library of Lat-Nam), the option ids name the card
+  only if that player controls it or it is face up on the battlefield, in a graveyard, in exile
+  or in the command zone; otherwise the id is just `mode:N`. Forge asks for modes while the card
+  is still in the caster's hand, so naming it would give away a hidden card.
 
 ## Current characteristics
 
@@ -312,6 +364,14 @@ hand or a library is never listed, so the list says nothing the board
 does not. The names and type lines a search returns are Forge's card
 data for every card in Magic, not game state.
 
+## The game's numbers
+
+- The numbers saved for badges and records are counted from one seat's boards only (the lowest
+  seat a player holds), so each change counts once. The public view can't be used, because it is
+  built only while somebody watches.
+- The count reads only what both players can see: never a hand, a library, exile or a face-down
+  card's identity, and it keeps no card id. A new number must obey the same limit.
+
 ## Kept boards and catch-up (P11-D6, spec 0119)
 
 A page that comes back after a stall is sent the boards it missed from the
@@ -322,8 +382,9 @@ the seat's own list (the seat is the session's, never the page's word), and a
 spectator's only the public view's. They go through the new connection's own
 stream, so every delta is made from two of the seat's own boards. The page
 learns exactly what it would have if the line had never stalled, only later.
-The "While you were away" window lists only the seat's own play log lines, up
-to the board on the table (HID-005). The gate: `check-deltas.py`'s resume
+After a longer drop the play log opens at the first missed line, under "While
+you were away", and holds only the seat's own lines, up to the board on the
+table (HID-005). The gate: `check-deltas.py`'s resume
 pass, then the hidden checks over its rebuilt traces.
 
 ## The play log (spec 0064)

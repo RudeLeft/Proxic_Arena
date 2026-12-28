@@ -148,6 +148,14 @@ A start that fails records `FAILED_STARTUP` with a code
 gives the room back
 (P6-AT).
 
+- A failed start is recorded only over a match that is still `LAUNCHING`. Ending a game before
+  turn 1 stops the worker, which also fails the start, and that failure must not overwrite the
+  ended match.
+- A worker message the server can't read is always logged as `WORKER_MESSAGE_UNREADABLE`. If it
+  was a question, the start or the result (`NEEDED`), the match fails at once, because the game
+  would otherwise wait for ever with nobody asked. Any other lost message is only logged, since
+  the next board or search replaces it.
+
 ## Ktor restart
 
 **A running match does not survive a server restart, by design.** The
@@ -185,6 +193,10 @@ runs spec 0056's stop above. Docker allows a little longer
 (`stop_grace_period: 2h5m` in both compose files; 30 seconds before spec
 0146).
 
+- A stopped game can't be replayed back to where it was: Forge draws from an unseeded random
+  source, and an update may change Forge itself. So an update waits for games to end instead of
+  trying to resume them (owner's choice).
+
 ## Abandon
 
 `POST /api/matches/{id}/abandon`, **any participant** -- the trapped case
@@ -209,6 +221,11 @@ losing.
 - Card artwork is served from the pictures stored with each deck
   (imported, or put in Deck Depot from the Deck Builder); nothing is
   copied per match.
+- The clean-ups of game records, engine logs and half-sent uploads delete by age only through
+  `SweptFolder`; use it for any new one. The folder is named in code, never taken from data or a
+  request; a link or Windows junction below the data folder is neither opened nor deleted; and a
+  file whose name the clean-up does not know is left alone. The data folder itself may be a
+  link.
 
 ## Measured (P6-AY, local stack, 2026-10-20)
 

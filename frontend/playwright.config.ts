@@ -5,8 +5,9 @@
 // stack on 127.0.0.1:8080, which is what makes P1-C evidence rather
 // than a screenshot I looked at once.
 //
-// Override with PROXIC_E2E_URL to point at any deployment, including
-// https://proxic.barnflix.net.
+// Override with PROXIC_E2E_URL to point at another TEST stack. Never at
+// the live site: many specs delete the account's decks, close its room and
+// end its game. Only production.spec.ts is safe there.
 
 import { defineConfig, devices } from "@playwright/test";
 // PROXIC_E2E_CPU=4 slows every page's CPU (ci/speed/ci-speed.mjs); off by default.

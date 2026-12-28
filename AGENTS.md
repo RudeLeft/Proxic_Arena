@@ -114,6 +114,7 @@ you were asked to do, stop and say so.
 | `docs/development/SCREEN_STANDARDS.md` | Phase 12's approved standards (Standards 1-7, each with its decisions): binding on the game screen and the pages. |
 | `docs/build-and-test/TESTING.md` | The testing standard (spec 0280 stage 2): rules T1-T11, each with its check, and the shrink-only offender lists (TEST-015). |
 | `docs/development/CAPITALS.md` | The capitals standard (spec 0290): what has its main words capitalized, what only its first (UI-022). |
+| `docs/development/CODE_MAP.md` | Where new code goes, and the few traps in moving it. |
 | `docs/development/FONTS.md` | The font standard (spec 0288): two fonts, eight sizes, and which one goes where (UI-021). |
 | `docs/register/` | The live registers Phase 12 began: `RULES_FIDELITY.md` and `RULES_DISCREPANCIES.md` (ARCH-007), the rules index `CR_RULE_NUMBERS.txt`, the card register's behaviour groups and their evidence, and the compliance matrix, each kept up to date by the scripts and checks that read it. |
 | `docs/decisions/DECISIONS.md`, `docs/decisions/CANVAS_INDEX.md` | Owner decisions from Decision 130 (1-129 are in `docs/history/phases/phase-12/PHASE_12_DECISIONS.md`) and every canvas, Canvas 1 on. |
@@ -134,6 +135,7 @@ you were asked to do, stop and say so.
 | `docs/architecture/AUTHENTICATION.md` | How identity works: hashing, sessions, cookies, CSRF, the admin tool. Read before touching anything in `auth/`. |
 | `docs/architecture/AUTHORIZATION.md` | What an identity may do at the HTTP level. |
 | `docs/game/DECK_DEPOT.md` | Deck ownership, private libraries and sharing. |
+| `docs/game/DECK_BUILDER.md` | The Deck Builder page's rules: searching, printings, working decks, stats, formats, and what was left out on purpose. |
 | `docs/game/HALL_OF_CHAMPIONS.md` | The Hall's rules: rating, seasons, the Belt, badges, records and the page. |
 | `docs/architecture/DECK_AUTHORIZATION.md` | **The deck access rules.** The reference the lobby and match phases are told to use — `canUseDeck`, not a client's claim. |
 | `docs/architecture/MATCH_RUNTIME.md` | How a match launches, runs, ends and fails; restarts; cleanup. |
@@ -278,17 +280,20 @@ keeps its number and its substance.)*
   _REVIEW._
 - **PHASE-002 — MUST NOT:** Silently change an approved feature spec, or
   anything in `docs/history/` — the frozen phase documents are never
-  edited at all. Amendments to an approved spec are explicit, dated and
-  owner-approved (see `PHASE_00 §0.85`). _USER._
+  edited at all. An amendment to an approved spec states the reason, the
+  requirement it affects, the old decision, the new decision, the
+  evidence, the owner's approval and the date. _USER._
 - **PHASE-003 — MUST:** Escalate when reality contradicts a feature spec,
-  an architecture document or a frozen phase document's rule, using
-  `PHASE_00 §0.81`'s CONFLICT format: requirement, observed reality,
+  an architecture document or a frozen phase document's rule, in this
+  order: requirement, observed reality,
   evidence, impact, options, recommendation, question. Do not silently
   follow the document, and do not silently depart from it. _REVIEW._
 - **PHASE-004 — MUST:** Give every deferred item a **trigger** — the
   condition that makes it blocking again — and record it: in the feature
   spec that defers it, or in `ROADMAP.md`. Phase 0B's register is frozen
-  with the rest of the history, but its triggers still apply. A deferred
+  with the rest of the history; the one trigger of it still open: voting
+  among more than two players has never been run, and must be tested
+  before any mode with more than two players is offered. A deferred
   question with a trigger is engineering; without one it is a bug with a
   long fuse. _REVIEW._
 ---
@@ -299,7 +304,11 @@ Inherited from `PHASE_00 §0.3–0.5`, and binding on every phase.
 
 - **EVID-001 — MUST:** Distinguish what we know, what we think, and what
   we have actually run. Label material findings
-  `UPSTREAM-DOC` / `SOURCE` / `RUN` / `BENCHMARK` / `INFERENCE` / `USER`.
+  `UPSTREAM-DOC` (Forge's official documents say so), `SOURCE` (read in
+  Forge's code at the pinned commit), `RUN` (a real test against the
+  pinned build did it), `BENCHMARK` (measured), `INFERENCE` (reasoned,
+  not yet verified) or `USER` (the owner decided it). Documents and
+  source do not prove how Forge behaves when it runs.
   _REVIEW._
 - **EVID-002 — MUST NOT:** Write "Forge supports X" when the evidence is
   "a class related to X exists". An `INFERENCE` may never satisfy a gate

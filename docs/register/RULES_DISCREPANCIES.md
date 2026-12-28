@@ -126,6 +126,19 @@ They are recorded below.
   exceptions, and listed with the patches in `forge_patches/README.md` ("Proxic's rule exceptions")
   so a question about patches includes them.
 
+## RD-004 — "Each player sacrifices" is carried out one player at a time
+
+- **What**: Barter in Blood, Innocent Blood and other effects where each player sacrifices.
+- **Official rule**: CR 101.4: the players choose in turn order, then the actions happen together.
+- **Expected**: every choice is made first, then all the creatures leave at once.
+- **Actual**: Forge sacrifices one player's choice before it asks the next player.
+- **Evidence**: SOURCE (Forge's `SacrificeEffect`, whose loop over the players both asks and sacrifices) and
+  RUN (`frontend/e2e/match-sacrifice.spec.ts`, a real game of Barter in Blood).
+- **Where it comes from**: Forge. Arena does not work around it.
+- **Impact**: the order of "dies" triggers can differ.
+- **Coverage records**: `frontend/e2e/match-sacrifice.spec.ts` and `barterScreen.test.tsx`.
+- **Status**: **open**: not yet put to the owner by name.
+
 ## Notes checked and found not to be discrepancies
 
 - **A locked Room's name** (spec 0205): CR 709.5 gives a Room with both doors locked no name for

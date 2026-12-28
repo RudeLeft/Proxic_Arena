@@ -87,6 +87,12 @@ client expects: Renew and unearth from the graveyard, an adventure
 creature cast from exile, Memory (aftermath) from the graveyard, a
 suspended spell, a Leyline from the opening hand (P6-BH, P6-AC).
 
+- The other player's permanent can offer you an action: an ability anybody may activate, or
+  Forge's "ignore this effect" (Leonin Arbiter, Damping Engine, Oona's Prowler). It is offered
+  whenever you are asked. On its own it is a reason to stop only in your own main phases with
+  nothing on the stack, or while that permanent is attacking or blocking; otherwise such a card
+  would stop the game at every step.
+
 ## The question loop
 
 A turn is a series of `DECISION_REQUEST`s. `chooseSpellAbilityToPlay`
@@ -95,6 +101,37 @@ then asks, one question at a time and in Forge's order, the targets,
 modes, X, optional and additional costs, and mana -- each with its own
 id. Passing a target or payment question cancels the cast, as in
 Forge.
+
+- An action that was chosen and left the game unchanged is not offered again until the game
+  changes; without this Forge offers it for ever. A choice the player backed out of (a pass, or
+  Cancel while choosing targets) is not such an action and must stay on offer, so any new "back
+  out" answer that is not a pass must call `DecisionGate.notePlayerBackedOut`. Arena never works
+  out what a player can afford to screen an action: that would be a second rules engine.
+- When cards are picked one at a time, the picks are only marks until the picking is over; Forge
+  gets the whole list then, so taking one back undoes nothing in the game. There is no take-back
+  when at most one card can be picked, when a player is among the choices, or in the window that
+  splits cards into two piles.
+- Every card the table draws as clickable must be in the game screen's `visible` list (hand,
+  battlefield, stack, pile fans, library top, companions). A card left out opens the "Your move"
+  window and a click on it does nothing. A card that is not drawn stays out of the list on
+  purpose, so its option is still offered in the window.
+- On the page, anything that belongs to one question (a selection, an open list, offers) is kept
+  with that question's `decisionId` through `useQuestionState`. Never clear it in an effect: the
+  next question would be drawn once with the last one's state.
+- A question the page answers for the player ("Yes to all") counts as answered until the game
+  takes the answer, so no window is drawn for it.
+- A cost the rules make compulsory ("When you cast a spell, sacrifice Standstill") is not asked
+  as a yes or no and has no Cancel; only which card pays it is asked. Forge's `Cost.isMandatory`
+  decides.
+- One window may collect answers the game asks for one at a time (an order, scry's two rows,
+  piles). The page then sends each answer only when the next question is of the expected kind
+  and offers exactly that option; at the first that does not fit, the rest is dropped and the
+  player is asked. Nothing is guessed.
+- While a creature is selected but not yet pointed at what it attacks or blocks, the act button
+  is locked: point it or unselect it (Esc) first. (owner's choice)
+- Mana tapped for a cost can be taken back only while Forge can undo the ability, the ability
+  did nothing else (a pain land's damage) and none of its mana has been used. Otherwise the land
+  says why it can't.
 
 ## Nested interaction contexts
 
@@ -126,6 +163,14 @@ built every one a game can reach, and none is unbuilt now
 (`forge-worker/src/test/resources/forge-questions.tsv`). A question Forge
 adds later still fails loudly until it is built (STUB-001).
 
+- A question kind added to `forge-questions.tsv` as asked also needs its own window title on the
+  page: `everyQuestion.test.ts` reads that record and fails for a kind that gets the fallback
+  title or filler help line.
+- Fallback words are always recorded so they can be replaced: a yes-or-no question with no
+  sentence of ours keeps the engine's cleaned sentence and is written to the worker's log, and
+  an option with no label shows the last-resort words and is written to the page's log. A new
+  fallback must record itself too.
+
 ## Phase 7 contract
 
 Phase 7 builds the battlefield on this model and must:
@@ -133,9 +178,6 @@ Phase 7 builds the battlefield on this model and must:
 - keep every option reachable -- a shortcut may shorten a path, never
   hide a legal action (§6.142, Phase 7 §7.29, §7.32);
 - render an unknown question kind with a generic, usable fallback from
-  the protocol data (the current page already does: every kind is a list
-  of labelled options plus Pass where allowed);
+  the protocol data: a list of labelled options plus Pass where allowed;
 - offer **inspect** for any visible object without it being an action;
-- address the open findings from the first live game: every priority
-  stop is asked, unpayable spells are offered, and a refused attack
-  does not say why (Phase 7 §7.32a, decided in §7.53, §7.54, §7.61).
+- say why, at the card, when something is refused or can't be done.

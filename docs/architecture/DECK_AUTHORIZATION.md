@@ -79,7 +79,8 @@ drift apart.
 | asset not in that deck | `404` | §4.68 |
 
 **404 bodies are uniform.** The application's §1.44 handler rewrites
-every 404 into one shape, so a route's `DECK_NOT_FOUND` never reaches
+every 404 of a route into one shape (only a missing file under `/assets/`
+keeps its own words), so a route's `DECK_NOT_FOUND` never reaches
 a client. That makes §4.65 stronger than it asks for: error codes
 cannot leak a difference that does not exist.
 

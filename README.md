@@ -616,6 +616,10 @@ than one that does not boot.
 
 Generate a session secret with `openssl rand -hex 32`.
 
+- A setting that holds a secret is a private field read through a function, and its class writes
+  its own `toString` that says only `<set>` or `<unset>`. The one Kotlin generates for a data
+  class would print the secret the first time anyone logged the settings.
+
 ## Folder layout
 
 ```text
@@ -661,6 +665,9 @@ ci/look/                   the checks of the owner's standards (AGENTS UI rules)
 ci/run/                    preflight (docs/build-and-test/PREFLIGHT.md), test-first, test stacks, release promotion
 ci/speed/                  the measuring kit and the daily speed run's judge
 ```
+
+- This project names no licence of its own (owner's choice). Notices that belong to other
+  people's work, such as the fonts' licence files, stay.
 
 ## Where to start reading
 

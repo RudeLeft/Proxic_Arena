@@ -88,6 +88,23 @@ Source proposal: `standards/GATE_4_LAYERS_PROPOSAL.md` (Canvas 4 v1). Built as s
     0086's rail lift (mechanism replaced by the portal, intent kept). Kept: specs 0069/0070 looks,
     0063 timing, 0128 away window, 0110 casting card, Phase 9 W-00 rule 5, Amendment 12, Canvas 3 B4.
 
+### More rules of this standard
+
+- The floating game chat never covers your hand or the column with the act button: the chat
+  moves, never the table. In its own browser window it is still drawn by the game page, so it
+  closes when that page is refreshed or left (owner's choice).
+- The loading screen never holds the table up. It shows only when loading takes longer than 0.4
+  s, the table is drawn under its ending at once, and it ends on a timer, not on animation
+  frames, because a tab in the background draws no frames.
+- A list opened to look at closes by its cross or by a click outside it, and that click does
+  nothing else: it never also plays or picks the card under it. (owner's choice)
+- The rail (`.gs-rail`) is scaled with a transform, so it is its own stacking context: a layer
+  number set inside it only orders things inside the rail and can never lift a piece over the
+  cards. That is why everything that opens from a plate goes through the portal (`PopOut.tsx`).
+- An open question window never blocks the table: cards, hand and plates stay clickable, because
+  many questions are answered there. Only the Tab key is held inside the window; do not make the
+  table inert.
+
 ## Standard 2 — The look of the game screen (Gate 3; Decisions 24-26, 2026-12-10)
 
 Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. Built.
@@ -272,6 +289,22 @@ Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. B
     check keeps new ones on it." Faces and deck icons keep UI-008's five sizes; mana symbols are words
     and follow the text.
 
+### More rules of this standard
+
+- Every dropped connection has one and the same pause look, whichever player drops and whatever
+  the game was doing: a dimmed table, "Game paused" with a clock on the act button, the plate's
+  sign, and a window shown once per drop. It names the player and never uses a pronoun (owner's
+  choice).
+- The pause look appears 1.5 s after the drop, so a quick refresh shows nothing, but at once
+  when the player tries a move. A click during "is back" only ends the look and never acts.
+  Spectators get the act button's words and the plate's sign only, with no dim and no window
+  (owner's choice).
+- The away window stands in front of the waiting player's own windows, so before turn 1 they can
+  end the game without first answering their opening-hand question. "Keep waiting" puts it away
+  again (owner's choice).
+- The top right of the table holds only connection and site notices. What the game itself has to
+  tell a player is a report window, never a notice there (owner's choice).
+
 ## Standard 3 — Messages and words on the battlefield (Gate 5; Decisions 23, 29-33, 2026-12-10)
 
 Source: `standards/GATE_5_WORDS_PROPOSAL.md` (research), Canvas 9 v1, v2 and v3. Built, first as
@@ -383,6 +416,37 @@ spec 0172. Number words became digits since: Decision 102, spec 0232.
    ("Waiting: Update coming · ..."), no count.
 10. **Not in this standard:** where windows point (Gate 6); card states, tags and icons (Gate 7);
     the Report dialog and other pages.
+
+### More rules of this standard
+
+- As a rule a report never goes to the player who made the choice or played the card, because
+  they already know; it goes to the other player, so they understand what happened. This covers
+  extra turns and extra combats too: whoever played the card gets no window, and a player given
+  a turn by someone else does (owner's choice).
+- The exceptions are told to the one who did it as well: a spell or ability that did nothing
+  (its targets gone, or its cost not paid), a coin flip (luck, not a choice), and a look at a
+  hand or library with no cards in it (owner's choice).
+- A creature that survives (umbra armor, a shield, indestructible) never gets a report window:
+  the table shows it (owner's choice).
+- The colour of mana an ability or spell makes is never shown as a window or notice to anyone.
+  Real choices (a named colour, a coin flip, a named card) still are (owner's choice).
+- A report can be replayed (its medallion or the R key, at half speed) only while the table is
+  still the board that report came with. The next board removes the offer, so a replay always
+  ends on what the table already shows (owner's choice).
+- A choice of a card or player is asked in the card's own words only where Forge's title is
+  generic (a card moved between zones, a card or a player chosen). Elsewhere Forge's title
+  stays, because it names the choice better ("Choose your Ring-bearer").
+- A bounce, a return or a counter gets no report window when the table already showed all of it:
+  every card shown was a target of the resolving spell or ability, all landed face up in one
+  kind of place (hand, graveyard, exile or battlefield), nothing hidden was looked at, revealed
+  or shuffled, and nothing else moved but a draw or the source itself. Anything else keeps its
+  window, and the play log always keeps its line (owner's choice).
+- A report window dims the table only after a click on one of its pictures. Clicking that
+  picture again, clicking the table or closing the window brings the table back; pointing at a
+  picture never dims (owner's choice).
+- Triggers count as copies of each other only when player, card, words and targets all match.
+  The worker removes Forge's "(Targeting: ...)" note from the words, so the page must compare
+  the `targets` field to tell two copies with different targets apart.
 
 ## Standard 4 — Clicks and choices on the battlefield (Gate 6; Decisions 35-44, 2026-12-11)
 
@@ -499,6 +563,28 @@ question, window and choice, now and in future.
     place.
 14. **Not in this standard:** card states, tags, icons and the close-up (Gate 7).
 
+### More rules of this standard
+
+- The discard down to hand size at the end of the turn is an exception to "one pick = the click
+  answers": a click on a hand card only picks it, and only the act button ("Discard Elvish
+  Warrior") discards. A wrong click costs nothing (owner's choice).
+- The game's refusal of the last answer, and "Playing for <player>" when you answer for the
+  other seat, are drawn by the shared window frame (`WindowFactLines`), not by each window. A
+  window that draws its own shell must include it, as the opening hand does.
+- The graveyard and exile viewer lists cards newest first, and shows copies as one only when
+  nothing tells them apart: same name and picture, no counters, not exiled by something, not
+  playable from there.
+- The reason shown on a wrong click is read off the game's own facts and never decides anything:
+  what is offered stays Forge's answer, whatever the note says. When no fact explains it, the
+  note says so plainly instead of guessing. It never names a face-down or hidden card. (owner's
+  choice)
+- A creature that can't block says which rule stops it, in that card's own words; with more than
+  two different reasons it says "It can't block any of the attackers." (owner's choice)
+- Cancel at "Choose one" is offered only on the caster's own first, required mode pick of a
+  spell or ability being cast from priority. It is never offered on a triggered ability, a copy,
+  modes another player chooses, a later pick, or a "choose up to" pick, where passing already
+  means no mode. (owner's choice)
+
 ## Standard 5 — Casting a card and the stack (Gate 7a; Decisions 45-48, 2026-12-11)
 
 Canvas 11 and 11 v2. Research and film: `standards/GATE_7A_CASTING_STACK_PROPOSAL.md`. Binding on
@@ -592,6 +678,23 @@ Amended by Decisions 58, 61, 62 and 64 (specs 0189, 0190, 0192), and 66, 70, 86 
     timings are re-measured with any change); transform/opacity only; no new per-snapshot data unless
     measured (Phase 11); nothing jumps (Phase 10); Gate 6's far spot beside the stack stays clear;
     Standards 1-4 apply.
+
+### More rules of this standard
+
+- When a permanent leaves while a spell or ability on the stack still aims at it, its place
+  stays on the table as a dashed outline with its name until that spell or ability is done. The
+  outline has its own id, never the card's, so nothing can be done with it (owner's choice).
+- While a card under the casting card is spent, sacrificed or tapped to pay for the spell, the
+  casting card slides just far enough to uncover it, on both players' screens, then returns to
+  its place at the stack. With reduced motion it goes see-through for that moment instead
+  (owner's choice).
+- The whole game screen has one pointer; it does not change with the action. Text boxes keep the
+  text cursor and resizing the chat keeps its arrows (owner's choice).
+- When a spell's target changes, the board is held for a moment so its pointer is seen on the
+  new target before the spell resolves (owner's choice).
+- The question box that waits for a cast card to reach its place waits 1.8 seconds at most
+  (`RISE_CAP_MS`), then shows anyway, so a hidden tab or a card that is never drawn can't hold a
+  question back.
 
 ## Standard 6 — Card information (Gate 7; Decisions 49-51, 2026-12-11)
 
@@ -720,6 +823,34 @@ Amended by Decisions 56, 64 and 65 (specs 0188, 0192, 0193), and 69, 77, 85, 87,
     new per-snapshot data only on change and measured (Phase 11); nothing jumps (Phase 10); Standards
     1-5 apply.
 
+### More rules of this standard
+
+- A close-up never shows a half-painted card: the table's small picture stays until the sharp
+  one has arrived whole. During a game the close-ups of cards in view are fetched ahead, each
+  once and two at a time, so they never crowd out the game.
+- Pointing at a hand card shows the whole printed card at 2.6 times its size, clear above the
+  hand; the hand card itself only rises a little, so every card stays under the pointer. The
+  other player's revealed cards do the same below their hand (owner's choice).
+- The pile fan shows at most seven places, whole cards that never overlap. Past seven, the
+  newest six show and the last place is "Open Pile", which opens the pile viewer; the cards you
+  may play glow there and a click plays them, so no play is out of reach (owner's choice).
+- Every save looks the same way: the shield is fully up 0.15 seconds before the hit (on the
+  canvas clock), and a grey number rises, 0 or the damage lived through (owner's choice).
+- "Bigger text" in the game menu is kept in this browser only (`proxic.biggerText`); there are
+  no player preferences on the server (owner's choice).
+- Both cards of a soulbond pair wear a link mark, pointing at one lifts its partner, and the
+  close-up says "Paired with" and the partner's name. A face-down partner the viewer may not
+  identify is "a face-down creature" (owner's choice).
+- When a card's marks do not all fit, they fold in this order: "more abilities" first, then what
+  the card is, then combat, then can't and must; protection and survival fold last (owner's
+  choice).
+- These are left off a player's plate on purpose: graveyard and devotion counts, the cost of
+  attacking you, doubled damage, cards playable from a pile, and starting life (owner's choice).
+- Every frame that holds a card picture on a page rounds by the printed card's own curve,
+  `--pa-card-curve`, never by a radius of its own. (owner's choice)
+- A card drawn in a game window shows its whole name, wrapped to a second line if needed, and
+  only power and toughness at its foot. (owner's choice)
+
 ## Standard 7 — Pages (Decision 129 Q4 A, 2026-12-22, spec 0263)
 
 The pages around the game: the Lobby, Deck Depot, Account, the Hall, sign-in, watching and the rest. Only page decisions
@@ -745,6 +876,65 @@ spec's gates; the records under "How the standards are checked" cover Standards 
 5. **Lists name everything (Decision 124, spec 0257):** the owner: "Whenever we can avoid it we need to stay away from
    N+ wording/options". The Lobby's Voice Chat faces strip ends "See All 11" (everyone, not "more"); Deck Depot's
    "Can't be played yet" line names every card, never "and N more" (item 4).
+
+### More rules of this standard
+
+- Every notice is the same card, top right, on the pages and the table: newest on top, three at
+  a time, and none replaces another. News goes after 8 seconds and waits while pointed at; a
+  question or a problem stays until it is answered or closed (owner's choice).
+- A notice never takes the keyboard focus. On the table, one with nothing to click lets clicks
+  through to the card under it.
+- The notice that a new version is ready waits until the player's game is over.
+- The only sound is a soft chime when a question arrives (an invitation or a request to join).
+  The Sounds switch on the Account page turns it off for that browser.
+- A player's picture that fails to load shows a grey outline, never a broken-image sign, and
+  tries again by itself: after 1, 2, 4 and 8 seconds, then every 30, and at once when the page
+  reconnects or is looked at again.
+- Outside the game, a title stands alone: no explanation or count beside or under it. The one
+  exception is the chat's unread count (owner's choice).
+- A page draws what it read last time at once and reads again behind it (`useKept`); kept data
+  belongs to one signed-in person, lives in memory only and goes at sign-out. What a page reads
+  on opening is listed once, in `early/earlyPages.ts`, and starts beside the sign-in check: a
+  new page, or a new opening read, is added there.
+- A page does no repeated work while its tab is hidden: use `everyWhileShown`, and `useMinute`
+  for words that move with the clock ("Last seen", "Away"), never `Date.now()` while drawing.
+  Admin reads only its open section, not every list.
+- The Lobby's Online and Offline groups are always open, and a player who can't be invited shows
+  a word ("In a game") or nothing, never a greyed button (owner's choice).
+- Account fits 1920x1080 without scrolling.
+- The pages share one frame (`main.pa-frame`): the title and the first box sit at the same
+  height on the Lobby, the Hall of Champions, Deck Depot, Account and Admin, so nothing jumps
+  when you switch pages. The Lobby, the Hall and Deck Depot fill the window inside 20 px sides,
+  with no maximum width; Account (1,400 px) and Admin (1,800 px) are centred (owner's choice).
+- The scrollbar's place is always kept, so a page that scrolls is as wide as one that does not.
+  On the Hall, in a window 1,100 px wide or more, the app element scrolls and not the window:
+  anything that reads or keeps the scroll position must handle both.
+- The page bar stays locked at the top of every page that has the page frame, with a soft shadow
+  only while the page is scrolled; the game screen, `/watch` and the sign-in pages do not lock
+  it (owner's choice). Whatever is scrolled to or reached with Tab must stop below the bar: the
+  bar's measured height is `--pa-bar-height`, used as the scroll padding.
+- A button's label stays on one line, uncut, with room for it to be 20% wider (owner's choice).
+  The browser tests measure this with `expectOneLine` (`frontend/e2e/oneLine.ts`); use it for a
+  new long label.
+- Two stand-in avatars are never mixed up: a player who has chosen none gets the owner's picture
+  (`no-avatar.webp`), and the grey outline (`default.svg`) shows only while a chosen picture is
+  still loading (owner's choice).
+- The notice that an update is coming has no close mark and never fades: it stays until the
+  update hold ends (owner's choice).
+- Every window on a page uses `usePageWindow`: the focus goes into it, Tab stays in it, Escape
+  closes it, and the focus returns to what opened it. A row of tabs, a set of choices or a menu
+  uses `arrowKeys`. The game's own windows use `GameWindow` and `focusHold.ts` instead, where
+  the window itself takes the focus and not a button, because a focused button would take Enter
+  and Space from the act button and Peek.
+- After an Admin action the open section's list and the numbers are read again before the page
+  says how it went, reads begun before the action are dropped, and the other sections' kept
+  lists are forgotten. The page never shows the old list as if it were the new one (owner's
+  choice).
+- Only timers that refresh what is on screen stop in a hidden tab. Clocks that decide something
+  keep running: going away, the lobby connection's beat, the game connection's silence check.
+- An answer that names a person carries their avatar, and the page passes it to `learnAvatars`,
+  so the right face is there at the first draw. A person whose avatar is not known has the
+  default face, never an empty circle (owner's choice).
 
 ## How the standards are checked (Gate 9; Decisions 66-68, 80, 93)
 

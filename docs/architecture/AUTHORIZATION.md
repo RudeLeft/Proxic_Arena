@@ -93,6 +93,20 @@ was no authentication to require yet.
 server's own container (Docker's check runs there), and the version
 needs a session, like every other `/api` address.
 
+- Only a successful answer under `/assets` may be kept; a refusal, a missing file or an error is
+  sent `no-store`. The answer itself decides this, never the address, or a failure during an
+  update's restart is kept for a year and the picture stays broken.
+- Every HTTP request body is counted as it is read, not only judged by its declared length, so a
+  body sent without a length is stopped at its route's limit too: 1 MB, deck import 150 MB,
+  problem reports 32 MiB. Over the limit the answer is always 413 `BODY_TOO_LARGE`, even when
+  the route catches its own failed read; WebSocket frames have their own limit instead.
+- Every `/api` answer is sent `private, no-store` unless its route sets its own rule (a picture,
+  the deck rules). Each answer belongs to one person, so no shared cache such as Cloudflare may
+  hold it.
+- Only the sign-in screen's own built files may be kept by Cloudflare. Every other built file is
+  kept by the browser alone (`private`), because a shared copy would hand a signed-in page's
+  code to a stranger (owner's choice).
+
 ### Decks have owners (Phase 4)
 
 Phase 3 left decks unowned (§3.86). Phase 4 gave every deck an owner
@@ -102,6 +116,23 @@ anyone else is told it does not exist (404). One place answers it,
 `DeckAccess.kt`; see `docs/game/DECK_DEPOT.md`.
 
 ---
+
+## Limits for each player
+
+- A player may send 20 reports an hour. At most 2 card checks per player run at once, as each
+  starts a process of its own; the next waits. Only a player's latest proxy PDF is kept. A game
+  connection is answered with the whole board at most once a second, and a game's record keeps
+  at most 500 refused answers.
+- An open game connection asks again every 30 seconds whether its player is still signed in, as
+  the lobby's does.
+
+## Compressed answers
+
+- The server compresses its answers only, never unpacks a compressed request: the body limit
+  counts the bytes a route reads, so a small packed body must not become a large one. Keep the
+  compression mode at `CompressResponse` (Ktor's default does both).
+- A route that sends its own gzip, or whose answer carries a secret, goes on the
+  `NEVER_COMPRESSED` list. An answer gzipped twice cannot be read.
 
 ## Admin-only operations
 
@@ -155,6 +186,22 @@ every active administrator's row locked, so two administrators
 disabling each other at once cannot leave none.
 
 ---
+
+- A player's report holds a copy of the game record, with both players' hidden cards, so nothing
+  of it is ever sent back to a player: only administrators read, download or delete it. The game
+  record goes along only if the player leaves it ticked, and only for a game they played in.
+- An idea keeps only its words, its picture, the page and the version, whatever else the page
+  sent. The page's own log stays in the browser's memory (the last 15 minutes) and leaves it
+  only inside a report the player sends.
+- Admin's purge deletes one player's finished games, finished games before a date, or everything
+  but the accounts (a fresh start). Each shows its counts first and needs PURGE typed, which the
+  server checks too; a game being played is never touched, and a fresh start is refused while
+  one is (owner's choice).
+- A fresh start also deletes decks, pictures, rooms, reports, the lobby chat, sign-in history
+  and Belt resets. Accounts and the record of administrators' actions stay.
+- A red dot on the header's Admin word tells administrators, and nobody else, that the card list
+  check has failed three days running or that the picture copy stopped because the disk is
+  nearly full. It never shows in a game, and it goes once the fault is fixed (owner's choice).
 
 ## Disabled users
 

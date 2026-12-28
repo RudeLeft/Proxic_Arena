@@ -83,6 +83,41 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
   to know is on the screen. A button or card that is only a picture is
   named by its hover note (UI-017, Decision 127), whose words follow the
   same rules as any other.
+- Every player is "they" and "their", never "he" or "she".
+- Several cards of one name take a plural ("3 Goblin Pikers"); a name whose plural would read
+  wrong becomes "2 copies of Fact or Fiction". A name that starts with "The" takes no "your" or
+  "Pat's" before it.
+- "None" is said only of an answer that came. A page whose read failed says what could not be
+  loaded and offers Try Again ("The rooms could not be loaded."), and one still waiting says it
+  is loading. Use the pieces in `ui/LoadState.tsx` for every new list or box.
+- The player who splits piles for somebody else's card reads what the caster will do with them,
+  in sentences the worker knows by pattern. A card with no known sentence gets no line at all,
+  never a guessed one (owner's choice).
+- In List choices, casting a permanent spell normally reads "Cast <name>." and then the card's
+  own words without reminder text, never Forge's type line ("Creature 2 / 2"). (owner's choice)
+- When a word is missing, the page still never shows an id or code: a player with no name is
+  "the other player" ("Your opponent" on the result), an option with no label is "This choice".
+- A fault on our side is never told as the player's mistake. Only a 401 says the email or
+  password is incorrect; any other failed sign-in without its own sentence says "Signing in
+  didn't work just now."
+- An instruction keeps every limit the card sets: how many (exactly or "up to"), whose,
+  "another", the order, and whether it may or must be done. A short line that drops one is
+  wrong. (owner's choice)
+- Say "target" only when the card targets ("Choose a target creature"); a choice that does not
+  target says "Choose a creature". Hexproof, shroud and ward depend on the difference. (owner's
+  choice)
+- One fact is told three ways: the player asked reads an instruction, the other player reads a
+  waiting line that says who is doing what, and the play log reads the event. None of them ever
+  names a card its reader may not see. (owner's choice)
+- Use the rules' own verbs exactly: destroyed, sacrificed, died, exiled, countered. A card put
+  onto the battlefield is never "cast". Name who did it when the game knows ("Bob sacrificed
+  ..."), and use the passive only when nobody is known. (owner's choice)
+- Each button word has one meaning: "Cancel" backs out, "Don't ..." declines something optional,
+  "Done" ends a choice of several, and "No" stands only beside "Yes". A sentence never names a
+  button that is not on the screen. (owner's choice)
+- A refusal names the card and the reason ("Mogg Flunkies can't attack alone."); the engine's
+  own reason is used only when no sentence of ours fits. (owner's choice)
+- A name takes "'s" even when it ends in s. (owner's choice)
 
 ## Where the rules live in code
 
@@ -153,10 +188,21 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
   "5 minutes ago", "up 3 days", "closes in 2 hours", "1 hour 5 min". "Pat vs Sam" stays.)* No enum or exception class names, no "(s)", no server
   `detail` glued into the page's own sentence. A stored failure code is
   sent as the code and worded by the page (`games.ts` `REASON_WORDS`,
-  "Problem (CODE)" in the tooltip as the last resort); the worker's own
-  failure detail stays in the server log. The admin pages stay outside the
+  "Problem (CODE)" in the tooltip as the last resort). For a game that
+  stopped while it was played, Admin also shows the worker's own failure
+  detail; no player page does. The admin pages stay outside the
   CI source sweep (`PAGE_EXEMPT`, `SERVER_EXEMPT`).
 - **PROTO-006.** No page behaviour and no test locator hangs on these
   words: tests read a window's words from the window and assert them; they
   find a card by its name bar, picture or hover note (Decision 127) and a
   page control by its native role or a data attribute.
+- Pages show the `detail` of a server error as it was sent, so a player's error sentence is
+  corrected in the Kotlin, not on the page. The error code beside it is the contract and does
+  not change with the words.
+- Two page functions still read engine English, only to reword it: `winWords` (Forge's "has won
+  due to effect of '...'") and `plainPrompt` (cuts "You are looking at ..."). Check both when
+  Forge or the worker changes those sentences.
+- When no pattern of ours fits an engine sentence, it is shown cleaned but unchanged in meaning,
+  never losing a number, a "may", an "up to" or a target. It is also written once to the
+  worker's log as `proxic: engine words: kind=..., card=..., text=...`; those lines are the list
+  of sentences still to be worded.

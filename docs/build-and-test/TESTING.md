@@ -30,6 +30,10 @@ Stage 3 of spec 0280 empties the lists one feature area at a time.
 | T10 | **Time budgets.** A GitHub run takes under 30 min, each machine under 15, and the local check under 15. `T10budgets` lists, by job name, the machines allowed longer for now: today's time-outs, lowered by stages 3 and 4. | `node ci/tests/check-testing.mjs --overdue` (yesterday's passed runs, each timed from its latest attempt) | daily |
 | T11 | **Speed tests never gate a release.** The speed test runs daily on 5 machines and is judged on the median of each number (`ci/speed/speed-median.mjs`), never on a push. | `node ci/tests/browser-shard.mjs --check` | every change |
 
+- To test a slow or stuck game connection, use the relay in `frontend/e2e/slow-link.ts`.
+  Chrome's own network slowdown does not reach WebSocket messages, so a test built on it proves
+  nothing.
+
 ## Where the checks run
 
 - **Every change** (T1-T5, T8's wording, T9, T11): CI's checks job, which the local quick check
@@ -37,6 +41,73 @@ Stage 3 of spec 0280 empties the lists one feature area at a time.
 - **Daily** (T7, T8's rows seen twice, T10): the "Overdue" job of `.github/workflows/speed-daily.yml` at 10:00 UTC.
   It turns that run red and names what is overdue, and the test chat fixes it. It never blocks a push: nobody's
   change caused it (owner 2026-12-25, option A).
+- The jump check is run by hand, not in CI. It replays Mechanics Lab games in a real page,
+  records every card on every frame and lists each jump, pop-in and unseen move. Against the
+  local stack on :8080: make traces with the `scripts/lab/check-*.py` scenarios; from
+  `frontend/`, set `AUDIT_DIR=<traces>` and `JUMPS_OUT=<out>` and run `npx playwright test -c
+  playwright.jumps.config.ts --headed`; then run `python -I scripts/upkeep/check-jumps.py
+  <traces> <out>` from the repository root. It needs a real window, because headless Edge drops
+  frames by itself.
+- A new kind of jump it reports is looked at by eye (`JUMPS_CLIPS` films a board at a tenth of
+  the speed) before it is believed. The player's own cast can't be judged by a replay.
+
+## The card register
+
+- The card register sorts every card script in the pinned Forge into behaviour groups. A group
+  is defined by what the game screen has to do (a question, a mark, a report, an arrow), not by
+  keyword. It keeps three claims apart and never mixes them: accounted for (every rules line was
+  placed in a group), checked by machine (a Mechanics Lab game or browser test passed), and seen
+  on screen. "Accounted for" is the weakest: it says nothing about the card playing correctly.
+  (owner's choice)
+- A rules line that fits no group is recorded as unknown and listed. It is never put into a
+  catch-all group to make the count come out.
+- Group numbers (BG-001 on) never change, because the evidence is tied to them. Add a new group
+  at the end of `LATE` in `scripts/card-groups/groups.py`, never in the middle of the list.
+- To rebuild the register after a Forge update, run `population.py <forge-src> <out-dir>`, then
+  `groups.py <forge-src> <out-dir>`, then `evidence.py`, all in `scripts/card-groups/`. The
+  card-to-group list they make (`coverage-register.jsonl`, 22 MB) is not in git: it lives in
+  `local/notes/phase-12/register/`, and `evidence.py` and `pick-representatives.py` read it
+  there. Without it, CI only accepts the committed totals while the verified groups are
+  unchanged.
+
+## Mechanics Lab scenarios
+
+- A scenario for a question checks five things: the right player was asked; the options are
+  exactly Forge's; the pick is what happens on the board afterwards; the other player learns
+  nothing hidden; and nothing was answered for the player. Pick an option other than the first
+  and read the board after it, because an answer that is ignored often looks like the first
+  option.
+- A Lab game that never reached its moment is INCONCLUSIVE (exit 2), never a pass, and CI plays
+  it once more; a wrong answer or a crash is WRONG (exit 1) and is never replayed.
+
+## Server tests
+
+- A `@Test` method must return nothing. JUnit does not run one that returns a value, and the
+  suite still passes, so a helper used as a test's whole body (`= withConnection { ... }`) takes
+  a `(Connection) -> Unit`.
+- A server test class may skip tests on GitHub only when `ci/tests/expected-skips.txt` names it,
+  with how many may skip and why; any other skip fails the run.
+- A test that a limit refuses comes with a test that an ordinary request just inside it still
+  passes: a limit that refuses everything would pass the first alone.
+
+## Browser test traps
+
+- A test deck is found again by its package's file name, so a stack that already holds it keeps
+  the old cards. When a fixture deck changes, give its package a new name
+  (`last-jumps-deck-2.zip`).
+- A dealt test game is queued for a pair of accounts, not a room. Two tests using the same pair
+  on one stack at once can take each other's deal.
+- The speed test runs with Playwright's trace and screenshots off, because they run inside the
+  page and are counted as the page's own work.
+- A test that sends its own boards calls `takeOver` first, and only once the game has opened on
+  every page: a board sent while a page is closing its opening window is never drawn.
+- The "match" project keeps its 300 seconds because Playwright writes a failed game's trace,
+  about 500 MB, inside the project's limit; at 45 seconds the trace was cut off.
+- The speed test plays a shuffled game on purpose: its limits were measured on shuffled games,
+  and a dealt one times a cast with a third of the updates.
+- To stop the other player's page while timing one, use `Debugger.pause`.
+  `Page.setWebLifecycleState "frozen"` does nothing to a page that is not hidden, and a page
+  without a window is never hidden.
 
 ## What does not change
 

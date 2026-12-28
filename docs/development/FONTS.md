@@ -44,3 +44,9 @@ Canvas 94 (spec 0298), checked by `deck-builder-looks.spec.ts`.
 | Digits have equal widths, so a changing number doesn't shake | by eye |
 | A sign neither font has is drawn (`frontend/src/ui/Sign.tsx`), never typed. Emoji in the chat stay | by eye |
 | Emails ask for Inter and use 12, 14, 16 and 22; a mail program may show its own font | by eye |
+
+- The text sizes are written in `rem`, so a player's own browser text size is followed (owner's
+  choice). Checked by `typeScale.test.ts`.
+- Inter comes twice: small files with the everyday letters, declared last so they are used
+  first, and whole files for the rest. Both name their letters in `unicode-range`; without that
+  list on the whole files, one emoji would fetch over 100 KB and still not be in it.

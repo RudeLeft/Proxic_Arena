@@ -277,6 +277,10 @@ that fails stops nothing else.
 | What Print Proxies fetched and made (spec 0279) | `data/temp/print-png/`, `data/temp/print-pdf/` | With the row above: daily, once a day old |
 | Pictures neither a deck nor the picture copy has held for 30 days (specs 0052 and 0270) | `data/art/` | Weekly |
 
+- Reports are not on this list: each keeps its own copies in `data/bug-reports/<number>/`, so it
+  outlives the 30-day clean-up of game records, and stays until an administrator deletes it or
+  makes a fresh start.
+
 ## Everyday commands
 
 From the project folder, where `.env` sets `COMPOSE_FILE`:
@@ -355,6 +359,16 @@ PROXIC_SMTP_FROM=Proxic Arena <you@gmail.com>
 The tab's password is encrypted with a key made from
 `PROXIC_SESSION_SECRET`: if that secret is ever changed, type the email
 password into the tab again.
+
+- The same email account sends each player report to every active administrator with an email
+  address. It is sent after the report is saved and never holds up or fails the player; a send
+  that fails is a line in the log (`EMAIL_NOT_SENT`). (owner's choice)
+- At most 10 report emails go out in an hour, then one email says how many more came in. Admin's
+  Reports has the switch, Email New Reports, on by default.
+- A report's picture may be up to 10 MB. Raising that limit needs a check against the mail
+  provider's: a picture grows by about a third inside an email, and Gmail takes 25 MB.
+- Changing the mail server or its username means typing the email password again. The saved one
+  is never sent to a different server (owner's choice).
 
 ## Your time zone (optional, but choose it before the first game)
 

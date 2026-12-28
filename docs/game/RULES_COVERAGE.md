@@ -55,6 +55,28 @@ Forge's own desktop screen does the checking, so Arena's worker must.
 | A card in another player's graveyard or exile that a player may use (Gonti's, Hostage Taker's: CR 109.5's "you may cast") is offered to that player, as its own cards are (FMT-003) | `MatchController` adds Forge's own `Player#getCardsActivatableInExternalZones` to the player's zones; the offer is still Forge's (`getAllPossibleAbilities`, its restrictions and timing). Before spec 0087 such a card was never offered | `check-piles gonti` |
 | What is offered: Forge's `getAllPossibleAbilities`, screened by its own restrictions and timing, and a required target exists (Forge `TargetRestrictions.hasCandidates`, spec 0108); a charm (its mode first) and an "up to" target stay offered, and what is left out for want of a target says why ("There's no attacking creature to target."). *(2026-12-22, a documentation check: since spec 0264 the restrictions and timing are asked of the card as it is cast (`CanPay.allowedNow`, Forge's `getAlternateHost`), so a foretold Saw It Coming is an instant; and a target on the stack is counted with Forge's `getNumCandidates`, since `hasCandidates` answers yes for any stack target, so with nothing to counter it is greyed, "No spell to counter".)* | `MatchController.chooseSpellAbilityToPlay`'s offer loop, `WhyNot.targetless` / `WhyNot.noTarget` | `check-no-target`; `ForetoldTest` (spec 0264) |
 
+- A spell on the stack is offered once as a target, as the spell itself (`target:stack:<id>`,
+  "Lightning Bolt on the stack"), never also as its card (owner's choice). Forge's candidate
+  list holds the card too when the target zone includes the stack, but an answer with the card
+  makes counter, copy, change-target and gain-control effects silently do nothing.
+
+## The question record
+
+- Every question Forge can put to a player, and every cost kind, has one row in
+  `forge-worker/src/test/resources/forge-questions.tsv` with a status and its proof: ASKS (put
+  to the player; a Mechanics Lab game must really ask it), TELLS (the player is informed,
+  privately when it is private), ENGINE (housekeeping with no choice in it), UNREACHABLE (cannot
+  arise under Open Format; a test asserts why), ROUTES-TO (forwards to another row),
+  NOT-A-QUESTION (a property) and UNBUILT (stops the match loudly). A status changes only
+  together with its evidence.
+- Three checks hold the record: `ForgeQuestionRecordTest` (a row for every entry in the compiled
+  Forge, and a status that matches the code), `scripts/records/check-question-record.py` (the
+  evidence exists and runs in CI) and `scripts/traces/check-questions-asked.py` (every ASKS
+  question was really asked in that run's Lab games).
+- The record cannot see a method that quietly returns a sensible-looking default: to the checks
+  it counts as answered. When adding or changing an answer in the worker, check by hand that it
+  is not choosing for the player, and list every answer given without asking in the table below.
+
 ## Every answer Arena gives without asking -- and why it is not a guess
 
 Phase 8 point 5: nothing is answered for a player. These are the only
@@ -65,6 +87,7 @@ own human screen or a rule that leaves no choice:
 |---|---|---|
 | A priority pass with nothing on the stack, outside the stops rule's moments | pass | One rule for everyone, nothing to set (spec 0035; was PHASE_07 Amendment 13) |
 | A priority pass with something on the stack but nothing you could do | pass | Nothing to choose |
+| A required choice whose only candidate is a target the same ability already holds (Equip: Forge asks again over the target just clicked) | that target | The player's own click chose it. An optional choice, or a candidate the ability did not target, is still asked (`TargetRefusalsTest`) |
 | The pass that lets the top of the stack resolve when nobody was asked about it (both seats passed for) | pass, held first: the boards mark the top `rest` and the game thread waits 2.5 s plus the card's arrival allowance (3400 ms a cast spell since spec 0105 Amendment 2, owner 2026-11-20; 700 an ability, trigger or copy), 0.8 s for each further one in a run; nothing about who is asked or what resolves changes (`StackRests`, `GameHost.restBeforePass`) | Spec 0105 (owner Q2 B): a spell nobody could answer resolved before either screen drew it on the stack. `check-stack-rests` |
 | Your own Main 1 with nothing you could play (no land to play, nothing payable) | pass, and the rest of the turn too -- said on the act button ("Passing" / "Nothing to play", with the reason in its hover note: "Nothing to play: One land; no land in hand"; spec 0097 item 2, a notice before), each step held 0.4 s so the turn moves where you can see it. Since spec 0124 it is re-checked at every such point (`PriorityStops#passedTurn`): a card drawn that can be played ends it, a land played gives a fresh reason, and once something you could play was passed up it does not come back that turn; while the other player acts the button says their move | Spec 0061, item 2: the turn used to vanish in a tenth of a second, unexplained |
 | Your OWN spell or trigger on top, and you could act | asked, as a **response window**: your page passes after a visible 5-second countdown you let run out (a click on it passes at once); the pause in its circle holds it until you pass, and a tab not in front never counts down (Phase 9 Amendments 13, 15) | Phase 8 Amendment 4, specs 0005 and 0035 |
@@ -94,6 +117,21 @@ pool is asked (the 17 the Gate 9 research listed: exile from the top of a
 library or a single graveyard, totals, shared type, different or same
 names, Jotun Grunt's upkeep), so the net is a backstop
 (`CantPayYetTest`, Lab `check-cost-forms.py`).
+
+- A trigger's own "you may pay" mana cost is asked as yes or no before the payment. When Forge's
+  own check says it can't be paid it is not asked, because not paying is the only answer, and
+  both players get a report that says so (owner's choice).
+- A changed trample split is used once, for the first damage it meets. With double strike the
+  second damage step goes back to the usual split.
+- Copies of one trigger (same card name, same words apart from the cause and card numbers) are
+  not asked for an order, because any order gives the same result. When the ability reads what
+  caused it (`Triggered...`), the full words are compared, so a difference in cause keeps the
+  question. (owner's choice)
+- "Which applies first?" is not asked when all the replacement effects read the same apart from
+  card numbers (two Leylines of the Void): the first is taken and their permanents pulse.
+  (owner's choice)
+- An answer given once for all copies of a trigger is still sent copy by copy, and ends when
+  another card's trigger asks or a new batch starts.
 
 ## Cards Arena does not cover
 

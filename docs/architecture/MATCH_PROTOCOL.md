@@ -141,6 +141,12 @@ State before the question: a question names objects by id, so the board
 that holds them arrives first. Proven over every question of every
 regression game (P6-L, `scripts/traces/check-snapshot-first.py`).
 
+- At page start the game's early connection is opened before the lobby's. A browser opens only
+  one WebSocket to a host at a time, so with the lobby first a reloaded game waits behind it
+  (owner's choice).
+- The lobby and the game keep separate connections. Joined into one, a lobby drop would pause
+  the game, and private game data would share a line with the lobby's (owner's choice).
+
 ### Server → browser
 
 ```text
@@ -260,6 +266,10 @@ asked). It is a label only: nothing is answered on its strength, the
 server still decides who may answer, and nothing about the question
 travels with it.
 
+- The server rebuilds each decision option from the fields it knows, so a new option field from
+  the worker is silently dropped until it is added to `DecisionOption` (read and write) on the
+  server as well as to the page.
+
 ### Browser → server
 
 ```text
@@ -333,6 +343,16 @@ page draws a ring on that stack card and moves on with the next board.
 not a Forge player id, not a state version: a client that could supply
 those could answer for somebody else or defeat the staleness check
 (§6.100). The answering seat is the authenticated user's.
+
+- With nothing on the stack, the rule never stops at your own upkeep, draw, beginning of combat,
+  end of combat or end step, nor at the opponent's upkeep, draw or main phases, unless a card
+  you hold works only in that step. These skipped moments are accepted, and players get no
+  setting for them (owner's choice).
+- A pause tells the other player that you hold something you could play. That is accepted; do
+  not hide it with false pauses (owner's choice).
+- The 5-second countdown belongs to the page alone: the server and the worker wait for an answer
+  for as long as it takes. It starts again from 5 when the tab comes back to the front or a
+  paused game goes on.
 
 ## Viewer snapshots
 
@@ -437,6 +457,14 @@ reader's own board shows it. Spec 0107: the attacking player's priority question
 carry "Change split" options, each with its `fight` (a blocked trampler that can trample over); a changed
 split that kept the extra on the blockers is an `action` report (TRAMPLE_KEPT) for the defender only.
 What may appear is `docs/game/MATCH_STATE_VISIBILITY.md`; every field is in `protocol/README.md`.
+
+- Forge keeps no source for a change made by a spell or ability that resolved (its static id is
+  0). The worker records the source while it resolves (`Causes`); a change it did not see made
+  is said as "an effect", never guessed.
+- Known limit: `counterFrom` names whatever was resolving when the counters were put on, so its
+  number can include extra counters added by another card (Hardened Scales, Doubling Season).
+- Forge's "hidden" keywords ("CARDNAME can't block.") are rules that are not printed on the
+  card. The word does not mean secret information, so they may be sent to both players.
 
 ## Identity
 
@@ -552,6 +580,9 @@ away window opens 10 minutes after the drop or once that budget is spent.
 Refresh, two tabs and a closed browser are covered by P6-R/S/T/BB;
 on the live site a page reloaded mid-game was back in the same match
 (P6-BK).
+
+- A refused "End the game" for an away player is told to the player who pressed it, never to the
+  away player.
 
 ## End and failure
 

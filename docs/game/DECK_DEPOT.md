@@ -204,6 +204,13 @@ Depot deck's printing in place (`POST /api/decks/{id}/printing`, the deck's owne
 administrator it is shared with): the cards are the same, so `version` stays and the record is
 kept (Decision 155 narrows Decision 140 Q7); the working deck made from it follows.
 
+- A deck holds one picked picture for each token name, so two different tokens with the same
+  name wear the same picked picture in a game.
+- The sheet holds every main-deck copy, then the sideboard, then one of each token and Role
+  sheet the deck makes. More tokens only fill the empty places on the last page; they never add
+  another. Tokens that look different print separately. Unticking a part leaves it out of the
+  PDF, never out of the deck (owner's choice).
+
 ### Where decks come from
 
 A gold **Build a New Deck** button, first in the library, makes a new
@@ -231,6 +238,10 @@ re-import by the same owner is refused and names the existing deck,
 because that deck is theirs to be told about. Storage cost of a
 second owner's copy, measured: zero image bytes — artwork is
 content-addressed.
+
+- The Deck Depot never opens a deck by itself, because that would load all its card pictures
+  before anyone asked. Cards show at Large until the player picks another size, which that
+  computer remembers (owner's choice).
 
 ### Names, and renaming (PHASE_07 §7.65)
 
@@ -293,6 +304,9 @@ was a red NOT PLAYABLE YET tag on it), and under the deck's
 name one red line names every such card ("Can't be played yet: Oracle of
 the Alpha and Faceless Agent", never "and N more"). Such a deck is still
 refused at the table (owner decision D2).
+
+- The words kept with a deck's card are for its front face only. A two-faced card turned over
+  whose back picture fails shows the back face's name and no words.
 
 ### Share, revoke, delete
 

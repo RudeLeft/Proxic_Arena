@@ -63,6 +63,12 @@ responses **by identity**, and proved that removing those guards let
 they were not sent for. Identity has to exist before it can be
 checked.
 
+- Socket compression is the server's own, not Ktor's `WebSocketDeflateExtension`: Ktor's puts no
+  limit on what a small frame may grow to when unpacked. Ours stops at the largest message
+  allowed and ends the connection.
+- Each connection has its own compressor, fed only what that connection may see. Never share one
+  between viewers: the size of a message could then give away another viewer's hidden cards.
+
 ## Rules that outlive Phase 1
 
 - Client behaviour must never depend on parsing human-readable text
@@ -1549,6 +1555,15 @@ option.fight        0107 a "Change split" option ("split:card:N", label
                         comes again. It reaches the asked seat only, like
                         every question, and never any board.
 ```
+
+- `card.makes`: on a land, the mana its own abilities make now, in the order W U B R G C (Blood
+  Moon's Hallowed Fountain makes R); public. It is absent for a land with no mana ability and
+  for mana Forge works out only when it is made: never a guess from the name or type.
+- `casting` is only there while a payment question is open. A spell with nothing to pay
+  (Memnite, a free cast from exile) is first seen on the stack, so where it came from is read
+  from its move to the stack.
+- A suspended card cast at 0 leaves exile one board before its spell is on the stack; for that
+  board it is in no list, only in `moves`.
 
 
 ## Only what changed (Phase 11 P11-D4, spec 0117, 2026-11-23)

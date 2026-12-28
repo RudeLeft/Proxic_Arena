@@ -111,6 +111,19 @@ against Forge's `GameEventRollDie`, and a roll that is not the planned one
 stops the game (`LabDiceTest`, Lab `groups-5` MECH:ClaimThePrize). Never in
 a real game: `scripts/records/check-test-switch.py`.
 
+- `CostAdjustment.checkRequirement(SpellAbility, StaticAbility)` (private, static) is read to
+  name the cards that change a spell's cost, by Forge's own test. If Forge changes it, the words
+  say the change without names ("Costs {1} less") and nothing else breaks;
+  `TargetWordsTest.forgeStillHasTheCostTest` and `scripts/lab/check-costs.py` "warchief" cover
+  it.
+- `ReplacementHandler.replaceDamageList` (private) is read to tell how much damage was
+  prevented, which Forge never announces. If Forge changes it, prevented damage is simply not
+  told; `SurvivorsTest.forgeStillHasTheDamageList` and `scripts/lab/check-survivors.py`
+  "holy-day" cover it.
+- Before proposing a patch, confirm that the defect is Forge's, that the newest Forge has not
+  already fixed it, and that Arena can't adapt around it without changing a rule. Then consider
+  reporting or fixing it upstream; a local patch is the last choice.
+
 ## Forge adapter strategy
 
 **Strategy A — a Proxic-owned `PlayerController`**, on `forge-core` +
@@ -317,6 +330,30 @@ accept the new pin
 ```
 
 Never silently; never because it compiles (AGENTS VEND-005).
+
+- `ManaPayment.payFromAbility` repeats Forge's `ManaPool.payManaFromAbility` step for step, so
+  that Arena knows which symbol each mana paid. It uses only public Forge code, so a Forge
+  change does not break the build: compare the two methods by hand on every Forge update. The
+  Lab's `check-mana-balls` fails on a symbol paid wrongly.
+- Regenerate both generated bases, not one: `scripts/engine/generate-controller-base.py` (the
+  questions Forge can ask) and `scripts/engine/generate-cost-decision-base.py` (the costs it can
+  ask to be paid). Each diff is the change in what Arena must answer, and a new method stays a
+  loud stop until it is built.
+- `scripts/engine/forge-release-report.py` compares two Forge checkouts before a move: new
+  questions and costs, whether each Forge patch still applies, and cards added, changed or gone.
+- Forge no longer marks a destroyed card, so the worker works it out: a "card destroyed" event
+  marks the next card move, unless Forge is checking state-based actions at that moment. That is
+  why Murder's target "was destroyed" while a creature with lethal damage "died". Check this
+  order of events again at every Forge update.
+- The before and after report of a Forge update states: the old and new commit, the reason, the
+  build results of Forge and of the worker, the compatibility tests, behavior changes, adapter
+  changes needed, and known regressions.
+- On a Forge update, run `ForgeQuestionRecordTest` as soon as the worker builds, and give every
+  new or changed question a row before any other work: a question Forge added has no row, so the
+  build fails until it is classified.
+- On a Forge update, rebuild the card register and look at what is new: a card whose lines land
+  in "unknown" needs a group, and a new group needs a machine check and a look on screen before
+  it counts as verified.
 
 ## Required Forge compatibility tests
 

@@ -269,6 +269,26 @@ also be loaded by its printing id, which says nothing about a game.)
 
 ---
 
+## The card list and the picture copy
+
+- The card list lives in two slots: a new list is loaded into the spare one and readers switch
+  only when it is whole. A file with fewer than 100,000 printings is refused. If the supertypes
+  cannot be read from the Comprehensive Rules, the last list's are kept and the Admin page says
+  so.
+- The gap between two downloads of the card file is 23 hours, not 24, so the 04:00 check can
+  download every day. A download that breaks off counts, so it is not tried again until that gap
+  is over. (owner's choice)
+- `server/src/main/resources/cards/scryfall-known.json` is the one list of Scryfall's words,
+  read by the server and by the weekly check (`scripts/upkeep/scryfall-weekly.py`). The check
+  keeps one GitHub issue; adding the new words to that file closes it on the next run.
+- The picture copy's Stop is kept in the database, so it lasts through a restart until Resume.
+  Below its free-space floor the copy stops itself and also waits for Resume. A printing that
+  fails is tried again an hour later; ten failures in a row pause the run for ten minutes.
+  (owner's choice)
+- A picture somebody opens before the copy has reached it is fetched and kept at once, also
+  while the copy is stopped. A printing whose picture Scryfall marks "missing" or "placeholder"
+  counts as having none. (owner's choice)
+
 ## 6. Open questions
 
 *All four are answered now:* (1) yes, `4 Lightning Bolt [SET:NUM]` with

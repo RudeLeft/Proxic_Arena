@@ -332,6 +332,111 @@ rather than teleports.
 
 ---
 
+### Movement
+
+- Table movement is a Web Animation inside the board, never a page timer: only then does a click
+  hurry it, and only then does it stay right in a slowed film. A number that ran on a timer
+  vanished before it showed. Endless glows and countdowns are left alone by the hurry.
+- A board already holds the result of a whole damage step, while its fights still play one by
+  one. So anything caused by the damage (a trigger rising to the stack, a number, the dead
+  leaving) waits for `holdLeft()`, and a new effect must wait for it too, or it shows before the
+  hit.
+- A player's life and poison count step by step as each hit lands, and always settle on the
+  game's own number. A number on a card never counts: it switches to the new value in one step
+  while the "+N" or "−N" rises (owner's choice).
+- A card or stack entry that stands for several (a pile, "×N") keeps one React key while its
+  members come and go. A key taken from its first member rebuilds the card, which pops in, each
+  time that member leaves.
+- A trigger or ability rises out of the place its source is now (its card, a pile, the hand, the
+  spell that caused it). If the viewer never saw the source, it appears at the stack: the page
+  never guesses (owner's choice).
+- The end-of-game banner waits until the last hit has landed and the loser's count shows the
+  losing number, but never longer than 3 seconds. Who lost, and how, is the game's own result,
+  never read from life totals.
+
+### Traps, and why things are done this way
+
+- When the page holds a board, it later draws only the newest one. The boards it skipped must
+  hand their one-time moments (survivors, phasing, flickers, damage, life changes, card moves)
+  to the board that is drawn, or the player never sees them. Only boards never drawn are
+  carried, so nothing plays twice. A new one-time field on the board must be added there too.
+- A step message copies the board already drawn, with its revision and moves unchanged. Its
+  moves must be dropped, or the same movement plays again on every step.
+- A card nothing happened to keeps its object and its drawing between boards. A kept drawing
+  must call the latest click handler through a stable function (`pickNow`, `inspectNow`), never
+  the handler it was drawn with, or it answers an old question; and its key must hold everything
+  it is drawn from.
+- A pile's number changes when the card lands on its tile, not when the board arrives, and a new
+  board carries on the changes the last one has not reached. A spell is counted by its card id,
+  not its stack id, and flies to the pile the game sent it to (exile for flashback or an
+  Adventure). A token is never counted (owner's choice).
+- Card ids stay the same across a restarted game, so nothing may be compared from one game to
+  the next: the restart is drawn as a sweep to an empty table, then the new game's board on that
+  empty table. The other player's report window holds the sweep until it is closed or 4 seconds
+  pass; whoever restarted the game sees it at once (owner's choice).
+- Table movement runs 1.25 times slower than the times on the canvases (`PACE`). Waits, limits,
+  loops and the hurry on a click are not slowed. Every new timing constant must be classified in
+  `motion.test.ts`, which fails until it is (owner's choice).
+- The arrival allowances in the worker (`ARRIVE_SPELL_MS`, `ARRIVE_ABILITY_MS`) must cover the
+  page's own flight times. A change that makes a card reach the stack later raises the allowance
+  in the same change, and the page's safety wait `SPELL_WAIT_MS` stays at least 500 ms above the
+  longest rest.
+- A button drawn on the board's card layer needs `pointer-events: auto`, because that layer lets
+  clicks through. Unit tests cannot see this, since their pretend browser ignores the style
+  sheet on a click; only a real click in a real browser proves it.
+- An idle game screen runs almost no looping animation, because each loop costs paint on every
+  frame. The player being asked has only the breath on cards they can play; the waiting player
+  has only the glow on the other player's plate; nothing hidden loops. Any other loop runs only
+  during the moment it belongs to.
+- Sigil tiles on cards use no blur or filter, because a board can carry thirty of them; the full
+  drawing with filters is only for the close-up and a sigil's note.
+- The parts of a card (`CardFace`, `CardBadges`, `ManaCost`, `SizeFigure`) skip a redraw by
+  comparing what their props hold (`sameProps`). Functions are compared by identity, so pass
+  stable callbacks: a new function at each drawing makes every card redraw on every update.
+- Under zoom, Firefox draws an element placed by `transform` in the wrong spot while its
+  `translate` animates. An entrance on such an element animates `transform` with
+  `animation-composition: add` instead.
+- Nothing on the battlefield jumps. A card that changes place, side or form gets there by a
+  movement the player can follow, appearing and leaving included, and it ends exactly where the
+  layout puts it. (owner's choice)
+- How a card leaves the table says why: destroyed, died or sacrificed cracks, darkens and glides
+  to the graveyard; exiled brightens in pale light and glides to exile; used up as a cost (a
+  Treasure, a fetch land) folds flat and goes. When three or more are killed or exiled at once,
+  outside fights, a pale flash sweeps the table first and they go together; used-up cards never
+  count toward that. (owner's choice)
+- A stolen creature is pulled across on a gold line; a card that transforms or is turned face up
+  lifts, flips and settles; a merge pulls the two cards together in a flash; a card going back
+  to a hand or library lifts and glides, turning face down on the way when it goes somewhere
+  hidden. (owner's choice)
+- The board that brings combat damage has already lost the dead and ended the blocks. So from
+  its first frame every card is pinned where it stood until the fights have played, then all go
+  home together; the pin is set while drawing, not by an effect.
+- A big combat speeds up as a whole: past 8 seconds in all, every fight time is scaled down, to
+  no less than 0.3 of its length.
+- Two traps for a new movement. One that starts after a delay must hold its first frame while it
+  waits (`fill: "backwards"` or `"both"`), or the card shows at its new place first and jumps
+  back. A mark tied to a moving card ends with its own animation, so a click that hurries one
+  hurries both; a one-off mark over the table also needs `useGoneAfter`, because in a hidden tab
+  an animation may never end.
+- A face-down permanent is drawn as a card back for both players, its controller included; only
+  a player the server allows to know the card also gets its name.
+- The effects overlay (`.bf-effects`) keeps `will-change: transform`. Without it, each card that
+  starts to move makes the browser redraw window-sized layers two or three times per cast or
+  combat step.
+- What the cards are playing is read once for the whole table, not card by card between the
+  animations being started. Asking each card in turn makes the browser work out every style
+  again each time.
+- The card layer (`.bf-cards`) covers the whole board, the rail included, and takes no clicks
+  itself (`pointer-events: none`). Each piece inside it that should be clicked must turn clicks
+  on for itself, as `.bf-slot` does, so the gaps let clicks through to what lies below.
+- The board uses `overflow: clip`, never `hidden`: a hidden box can still be scrolled when
+  something near its edge takes focus, which slides the whole table.
+- A mark that plays once is removed by its own timer (its length plus a small margin,
+  `useGoneAfter`), never only by its animation's end: in a hidden or hurried tab the animation
+  may never end and the mark would stay. (owner's choice)
+- "Pointed at" is worked out from what is still on the table, not only from the pointer leaving:
+  a card that goes away under the pointer sends no leave event, so its arrow would stay.
+
 ## 6. Verification, cheapest first
 
 | Tier | Tool | Asserts | Evidence class |
@@ -361,6 +466,15 @@ first paint of a 40-permanent board <= 300 ms after snapshot     BENCHMARK
 Measured with a dev route that generates a synthetic board:
 `?permanents=N&faces=M&seed=S`. The route is also how an agent inspects
 the board reproducibly.
+
+- A cast or a combat is held to the page's own JavaScript per game update, never per second: a
+  per-second figure follows how fast the test's players act, not the page (owner's choice).
+- The slowest frame at the end of a game is judged only in a visible window (`npx playwright
+  test e2e/match-speed.spec.ts --headed`), because without one the browser itself finishes that
+  frame slowly. GitHub's runs never judge it (owner's choice).
+- `/dev/board` draws only the board, always as seat 1: no plates, windows, action button or real
+  questions. It proves card layout and motion; windows, clicks that answer a question and the
+  other seat's view need the real game page.
 
 ### Measured (step 6, 2026-10-22)
 
@@ -420,6 +534,17 @@ browser drew, the hidden-card check on what is rendered, and the
 one-line assertions. That trade is to be made with numbers.
 
 ---
+
+- A drawn card lifts off its owner's Library tile, and the tile's number drops as each card
+  leaves. A draw made by a spell waits until the spell has resolved and any mill from that
+  library is over, then goes card by card (owner's choice).
+- The other player's drawn cards are matched to the new backs in their hand by place only. The
+  board never gives their ids, and an animation must not ask for one.
+- When "prevent the next N" stops part of a hit, its count ticks down and the usual red number
+  shows, with no pale shield. When all of it is stopped, a pale shield and a grey 0 show.
+  Players and creatures look the same (owner's choice).
+- A lone block refused because of menace makes the attacker's menace square pop on both screens
+  at the refusal; the block itself does not move (owner's choice).
 
 ## 7. Build order
 

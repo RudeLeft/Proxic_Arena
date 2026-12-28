@@ -287,6 +287,10 @@ to start if either player is already in a room or a match. This is PHASE_06 P6-B
 
 ---
 
+- Never point the ordinary browser tests at the live site: several of them delete every deck the
+  signed-in account owns, close its room and abandon its game. Only
+  `frontend/e2e/production.spec.ts` is safe there.
+
 ## Rolling back
 
 Every build is published under its commit as well as `main`, and every

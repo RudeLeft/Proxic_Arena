@@ -285,6 +285,18 @@ Failures answer `403` with `BAD_ORIGIN` or `CSRF_FAILED`.
 
 ---
 
+- The server's test engine sends no `Origin` header, and a request without one passes the origin
+  check, so an ordinary server test cannot see a fault there. After a change to the check, test
+  it with the header set by hand and sign in once through a real browser.
+
+## Browser protections
+
+- Every response carries a Content-Security-Policy that lets the page load scripts, styles,
+  fonts and connections from Arena itself only, and lets no other site put Arena in a frame.
+  Never add `unsafe-eval`, inline scripts or another site's address to make a library work: pick
+  a library, or a build of it, that runs without them. `unsafe-inline` is allowed for styles
+  alone, because React writes style attributes.
+
 ## Login rate protection
 
 In-process, keyed on `source + normalized email` (the username until
@@ -378,6 +390,13 @@ and nowhere else, which a test asserts directly.
 
 ---
 
+- Page code is fetched ahead with `modulepreload` links, never `fetch()` (Safari's engine
+  downloads it twice) and never `preload as=script` (Chrome's engine remembers a refusal, so the
+  page would not load after signing in). Styles are fetched ahead only once the server has
+  confirmed the session, because Safari's engine remembers a refused style.
+- The game's code is fetched ahead while the player sits in a room, and nothing more is fetched
+  ahead once Start match is pressed. If the match does not start, fetching goes on.
+
 ## Administration
 
 `arena-admin`, run inside the container:
@@ -448,6 +467,15 @@ the lifetime of the process.
 > called. A cleanup function nothing runs is not cleanup.
 
 ---
+
+- "Last seen" is one database expression, used by the Lobby and Admin alike: the latest of the
+  player's session activity, their last sign-in and the time kept with the account. Anything
+  that deletes sessions or sign-in rows first saves that time to the account, in the same
+  transaction (`LastSeen.keepSessions`, `keepSignIns`), so it is never lost (owner's choice).
+- No timed clean-up deletes game results, the Hall's history, imported decks, accounts or
+  Admin's record of who did what. Only a person removes those: a player deletes their own deck,
+  and Admin's purge removes games or starts fresh. Admin's record is never deleted. (owner's
+  choice)
 
 ## The authenticated WebSocket
 
@@ -533,6 +561,12 @@ chooses their own password. The Admin page has no way to set a password
   real-click run can follow a confirmation or reset link.
 
 ---
+
+- If a second reset or email-change message cannot be sent, the link before it works again.
+- A new password also ends a waiting email change. When an administrator is made a player or
+  disabled, the invitations they sent and nobody has used end with it. (owner's choice)
+- Passwords worked out at once never take more than a quarter of the server's memory, whatever
+  the number of cores.
 
 ## What is deliberately not here
 

@@ -114,6 +114,9 @@ everything ran and passed.
 6. **The summary**: what was selected and why, the gate step by step, each
    stack's files, times and counts, the skips, and the speed comparisons
    the change needs (`node ci/speed/measure.mjs touched`).
+- The line is kept as refs on origin, outside branches so they start no workflow:
+  `refs/proxic/turn` is the commit testing now, `refs/proxic/line/...` the ones waiting. A
+  change of documentation alone goes before waiting code. (owner's choice)
 
 ## Speed comparisons
 

@@ -356,7 +356,7 @@ lines follow (`creature-2`, ...):
   (land line, then the creatures' line, `SHARE_SHOW`) is gone from the
   code; they stand at the land row's right end, the rest at the right end
   of the middle line, which they share with the creatures' last row when
-  the creatures need that line too (`planRegionSide`). The front line is still never shared. The paragraph
+  the creatures need that line too (`planRegionSide`). In combat the front line may be shared too (§7f). The paragraph
   is kept as the record of spec 0059.
   **Amended 2026-11-07 (spec 0059 item 10, owner: "share a line before
   shrinking").** A side with more kinds of line than its band holds no
@@ -379,8 +379,7 @@ lines follow (`creature-2`, ...):
   three lines) nothing changes. The two kinds keep to their own stretches
   of the line (`Line.rect` is each kind's stretch, `shared: true`); when
   they would meet, both squeeze by about the same share and the gap holds,
-  so no card of one ever lies on a card of the other. **The front line is
-  never shared.** Line ids do not change with sharing (`other-1`,
+  so no card of one ever lies on a card of the other. Line ids do not change with sharing (`other-1`,
   `land-1`, `creature-2` stay the cards' lines), so a sharing that begins
   or ends is a Glide, never a jump (P10-R1). A 7-card side in combat (two
   attackers, a creature, an artifact, three lands) stays at full size; on
@@ -559,6 +558,20 @@ The owner's decisions "D+F", "Tokens by the lands" and "Normal + Compact
 
 `layout.test.ts` "the battlefield holds still (spec 0256)";
 `boardHoldsStill.test.tsx`; `e2e/match-battlefield-steady.spec.ts`.
+
+- Two cards pile only when everything the board shows about them matches, so a pile never hides
+  a difference that could change a choice. Anything new the board learns about a card must be
+  added to `identity`, or make the card stand alone in `pileKey`; only the artwork is left out
+  on purpose.
+- These always stand alone: a face-down card, a card with an attachment or attached to another,
+  a blocker that faces no pile of twins, a soulbond-paired card, a card holding others, and a
+  card being paid with or held in place.
+
+## 7h. A waiting companion's column
+
+- A companion waiting beside a plate has its own box in the table's geometry. That side's lines,
+  hand and pile fan, and the stack's lane, all keep clear of it, and every helper must read that
+  one geometry rather than work out its own (owner's choice for the companion's place).
 
 ## 8. Provenance
 

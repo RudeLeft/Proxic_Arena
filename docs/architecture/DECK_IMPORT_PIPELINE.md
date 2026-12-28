@@ -112,6 +112,10 @@ deck-sized body.
 The uploaded filename is a **label**, used for display. It is never
 used as a path.
 
+- Ktor caps one multipart part at 50 MiB unless told otherwise, and a deck package may be 150
+  MB. The route therefore passes its own body limit as `formFieldLimit`; without it, a package
+  over 50 MiB fails.
+
 ### Staging
 
 ```text
@@ -244,6 +248,10 @@ files made in the browser (spec 0287): Every Card's Details (.JSON,
 Goblin Guide (ZEN) 126`, then `Sideboard`, `Attractions` and `Contraptions`
 when the deck has them; read back, it gives the same deck.
 
+- The server keeps the engine's card pool on disk by Forge commit and `POOL_REVISION`. Raise
+  `POOL_REVISION` whenever the worker's card pool answer changes shape or meaning without a new
+  Forge; otherwise the old pool is used for ever.
+
 ### Picture validation
 
 Magic bytes (a WebP only since spec 0165: `RIFF....WEBP`; PNG, JPEG
@@ -324,6 +332,10 @@ showed "All card pictures are WebP", 2026-12-07), and a PNG or JPEG no
 longer arrives. The weekly clean-up still empties `art/retired/`
 (`PictureCleanup.deleteRetired`) until its 30 days are over.
 
+- The picture encoder runs as its own process, at low priority and with a time limit, and never
+  as a library inside the server: a crash or hang in it then cannot take live games down, and
+  its security fixes arrive with the image.
+
 ### Cleanup
 
 Staging is removed after success, failure, exception and abandonment
@@ -359,6 +371,10 @@ spec 0270 any signed-in player can load any printing's picture (`GET
 /api/card-pictures/{printingId}`); that says nothing about a game,
 because a hidden card's picture is never named to a player who may not
 see it.
+
+- Storing a picture that is already there renews its file's time. The weekly clean-up reads that
+  time, so a picture in a deck being sent is never deleted from under it; keep this whenever the
+  storing code changes.
 
 ### Unraid-backed persistent storage
 

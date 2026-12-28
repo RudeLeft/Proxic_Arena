@@ -169,6 +169,11 @@ them (spec 0246).
 names and printings**, resolved by the server from the stored import;
 the worker never sees a deck id or the database (§6.107).
 
+- Any new timed wait that Arena itself adds on the game's thread must go through
+  `DecisionGate.waitOut`, never a plain sleep, or it keeps running while the game is paused.
+  That wait counts to a deadline, not down in pieces, because summed pieces can stop short of
+  the end forever.
+
 ## Bootstrap and handshake
 
 The worker sends `WORKER_READY` first. The server checks, before
@@ -209,6 +214,36 @@ Exception: Forge asked for X`), and `GAME_ENDED` carries the counts of
 questions asked and of unbuilt controller and cost methods reached
 (`asked`, `stubsReached`, `costsReached`; `WorkerMain.addCounters`) --
 never a silent default (AGENTS STUB-002).
+
+## The worker's own loop guards
+
+- Forge's limit on repeated priority turns works only for its computer player, so for a real
+  player a choice that never takes effect is offered again forever, at full CPU with no error.
+  The worker therefore carries its own guards, and they must stay: 50,000 priority windows ends
+  the match with an error, and a payment that has not moved after 8 answered choices stops.
+
+## Traps when reading Forge
+
+- Forge moves a resolved spell's card off the stack after it says the spell resolved, while that
+  spell is still the top entry. That move must not be read as a new effect starting, or the next
+  spell is reported as countered.
+- Forge moves no card and gives no reason when an ability is countered, so the worker tells the
+  page (`left`). The page must never guess a counter from an entry disappearing, because a
+  resolved ability disappears the same way.
+- A search of Forge's card scripts does not prove that a question or cost can never come up:
+  Forge builds some of them in Java from a keyword (Specialize's colour cost).
+- Offer Pass on a question only where Forge can take "nothing" as the answer. While an ability
+  resolves, some of Forge's code uses the answer unchecked, and a null ends the match
+  (cumulative upkeep paid from a single graveyard).
+- An empty card name does not mean the card is face down: a Room with both doors locked has an
+  empty name and is face up. Ask Forge whether the card is face down.
+- When a card carries two marks under one name, `Card.getSVar` returns the earliest. Read how a
+  permanent was cast (dash, blitz, warp) from `getCastSA()`.
+- Read each card state on its own through `States.read`, so one that Forge cannot answer is left
+  out and logged without losing the others.
+- Use Forge's `getRegisteredPlayers()`, not `getPlayers()`, for anything sent or counted per
+  player: Forge removes a player who has lost from `getPlayers()`, so the final board would
+  reach only the winner and show only the winner.
 
 ## Temporary directories
 

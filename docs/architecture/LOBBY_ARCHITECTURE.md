@@ -69,6 +69,9 @@ now (presence) -- nothing about a deck.
 
 ---
 
+- On the Lobby an invitation shows only as its card in the page. On every other page it is a
+  pop-up, and its Accept goes to the Lobby (owner's choice).
+
 ## Membership and seats
 
 `room_member`, keyed `(room_id, user_id)`.
@@ -226,6 +229,34 @@ player who closed their tab cannot answer Forge's first prompt.
 
 ---
 
+- A player is away after 5 minutes with no mouse, keyboard, wheel or touch; a hidden tab gets
+  none, so it goes away too. A game that is asking them something holds them active, and with
+  several tabs they are away only when every tab is (owner's choice).
+- The page tells the server only when active turns to away or back, never each movement.
+
+## Voice (Discord)
+
+- Rooms and games never call Discord. The lobby only nudges `DiscordVoice`, which works on its
+  own thread, reads the open rooms itself and makes Discord match them. A Discord failure is
+  logged and shown to administrators, and only hides the voice buttons.
+- No table channel is stored in the database. After a restart, a channel under Proxic Tables
+  that is named as exactly one open room is that room's again, and every other channel there is
+  emptied into Lobby and deleted. So nobody should keep a channel of their own in that category.
+- When the host closes or leaves the room, everyone in its channel goes to Lobby at once; a room
+  that closes any other way waits one minute. A linked player who leaves is moved to Lobby only
+  if they are in that room's channel. A player the host removes is not moved. (owner's choice)
+- Faces from Discord are fetched by the server and served from `/api/voice/faces/{id}`: the
+  page's pictures all come from Arena (`img-src 'self'`), and a player's browser asks Discord
+  for nothing until the player opens it.
+- One Discord account belongs to at most one Arena account. Linking uses a random `state` that
+  works once and is tied to the player and their session; the access token is revoked at once
+  and never stored.
+- A plain click on a voice button tries the Discord app first and opens the browser only if the
+  page still has the focus after 2 seconds (owner's choice). The link keeps its https address,
+  so a middle click or "Copy link" still works.
+- The page must know before the click whether the bot moves the player or Discord opens
+  (`VOICE_YOU`): a browser can block a tab opened after waiting for an answer.
+
 ## Realtime
 
 **One socket: `/ws/user`** — the authenticated connection Phase 3
@@ -256,6 +287,13 @@ Authors edit and delete their own lines; administrators delete any line
 they can see (`lobby/ChatDesk.kt`, `lobby/ChatStore.kt`).
 
 ---
+
+- Make a new `Frame` for every connection a message goes to: sending uses a frame up, so one
+  frame given to two connections reaches the second one empty. Queue the text, and build the
+  frame as it leaves.
+- In a socket's receive loop, a timeout (a quiet player) and a closed channel (a player who has
+  gone) are different results and are handled apart. Treated as one, a dead connection spins,
+  asks the database on every pass and never announces the departure.
 
 ## Room state machine
 
@@ -337,6 +375,9 @@ Persisted rooms are why a server restart, a browser refresh and a
 network blip do not destroy a lobby (§5.119).
 
 ---
+
+- Spectators see the game's public play log only: they are not shown the players' chat and can't
+  write in it (owner's choice).
 
 ## Expiration
 
