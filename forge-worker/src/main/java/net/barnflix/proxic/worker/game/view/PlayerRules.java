@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.view;
 
 import forge.game.Game;
 import forge.game.StaticEffect;
@@ -13,7 +13,9 @@ import forge.game.staticability.StaticAbility;
 import forge.game.staticability.StaticAbilityMode;
 import forge.game.zone.Zone;
 import forge.game.zone.ZoneType;
-import net.barnflix.proxic.worker.game.PlayerStates.State;
+import net.barnflix.proxic.worker.game.view.PlayerStates.State;
+
+import net.barnflix.proxic.worker.game.Skips;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;

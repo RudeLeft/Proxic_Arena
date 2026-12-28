@@ -16,7 +16,7 @@ import forge.game.replacement.ReplacementType;
  * is (the card's owner, Forge's createEffect) and what it skips (the
  * replacement's own parameters), never the card's text.
  */
-final class Skips {
+public final class Skips {
 
     private Skips() {
     }
@@ -25,7 +25,7 @@ final class Skips {
     record Skip(String step, int turns) {}
 
     /** What [effect] skips, or null when it is not a skip effect. */
-    static Skip of(Card effect) {
+    public static Skip of(Card effect) {
         if (effect == null) {
             return null;
         }
@@ -41,7 +41,7 @@ final class Skips {
     }
 
     /** "Number$2" (SkipTurnEffect's own SVar) -> 2; anything else -> 1. */
-    static int turns(String svar) {
+    public static int turns(String svar) {
         if (svar != null && svar.startsWith("Number$")) {
             try {
                 return Math.max(1, Integer.parseInt(svar.substring("Number$".length()).trim()));

@@ -33,7 +33,7 @@ import java.util.Map;
  * reader may see that card -- a card in a hidden zone has its id stripped
  * from every snapshot (HiddenIds), which covers this field too.
  */
-final class Copies {
+public final class Copies {
 
     /** Each game's record (one Forge game per worker; a restart keeps the Game). */
     private static final Map<Game, Copies> BY_GAME =
@@ -46,7 +46,7 @@ final class Copies {
     }
 
     /** The record for [game], made on first use. */
-    static Copies of(Game game) {
+    public static Copies of(Game game) {
         synchronized (BY_GAME) {
             return BY_GAME.computeIfAbsent(game, g -> new Copies());
         }
@@ -140,7 +140,7 @@ final class Copies {
     }
 
     /** The batch a copy was made in, or null (not a copy put onto the stack). */
-    String groupOf(SpellAbility sa) {
+    public String groupOf(SpellAbility sa) {
         return sa == null ? null : groups.get(sa.getId());
     }
 
@@ -151,7 +151,7 @@ final class Copies {
      * arrived and is no longer listed; once Forge's stack is not frozen,
      * everything put has arrived.
      */
-    java.util.List<SpellAbility> waiting(Game game) {
+    public java.util.List<SpellAbility> waiting(Game game) {
         java.util.Set<SpellAbility> arrived = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         for (SpellAbilityStackInstance each : game.getStack()) {
             arrived.add(each.getSpellAbility());
@@ -170,7 +170,7 @@ final class Copies {
     }
 
     /** Is [sa] the copy being asked "new target?" now. */
-    boolean isAiming(SpellAbility sa) {
+    public boolean isAiming(SpellAbility sa) {
         return sa != null && sa == aiming;
     }
 
@@ -180,7 +180,7 @@ final class Copies {
      * (CR 707.10b, SpellAbility#getOriginalAbility, set by
      * CardFactory#copySpellAbilityAndPossiblyHost).
      */
-    static SpellAbilityStackInstance originalEntry(Game game, SpellAbility sa) {
+    public static SpellAbilityStackInstance originalEntry(Game game, SpellAbility sa) {
         if (sa == null || !sa.isCopied()) {
             return null;
         }
@@ -206,7 +206,7 @@ final class Copies {
      * each creature on the battlefield as the board is described, and kept,
      * so the spell still knows its creature while it is cast and resolves.
      */
-    void notePrepared(Card creature) {
+    public void notePrepared(Card creature) {
         Card spell = creature == null ? null : creature.getPreparedSpell();
         if (spell != null) {
             preparedOn.put(spell.getId(), creature.getId());
@@ -224,7 +224,7 @@ final class Copies {
      * straight onto the stack. Forge makes it a token (CopyPermanentEffect
      * #getProtoType for prepare; PlayEffect "CopyCard" sets the copied card).
      */
-    boolean isCastCopy(Card card) {
+    public boolean isCastCopy(Card card) {
         return card != null && card.isToken() && !card.isCopiedSpell()
                 && (card.getCopiedPermanent() != null || preparedOn.containsKey(card.getId())
                 || card.getCurrentStateName() == forge.card.CardStateName.PreparedSpell);
@@ -266,7 +266,7 @@ final class Copies {
     }
 
     /** Is [card] a copy: a permanent entered as one, a token copy, or a copied spell. */
-    static boolean isCopy(Card card) {
+    public static boolean isCopy(Card card) {
         if (card == null) {
             return false;
         }
@@ -298,7 +298,7 @@ final class Copies {
     }
 
     /** The card [card] is a copy of, as the game now has it (by id), or null. */
-    Card originalOf(Game game, Card card) {
+    public Card originalOf(Game game, Card card) {
         if (card == null) {
             return null;
         }
@@ -334,7 +334,7 @@ final class Copies {
      * the copy was made from (Fork's target, Grapeshot itself for its storm
      * copies), while it is still on the stack; null otherwise.
      */
-    static SpellAbilityStackInstance copiedEntry(Game game, Card copy) {
+    public static SpellAbilityStackInstance copiedEntry(Game game, Card copy) {
         if (copy == null || !copy.isCopiedSpell() || copy.getCopiedPermanent() == null) {
             return null;
         }
@@ -354,7 +354,7 @@ final class Copies {
      * stack's entries -- NOT the top of the stack: a storm trigger that just
      * made its copies has them on top of it.
      */
-    static SpellAbility resolved(Game game, forge.game.event.GameEventSpellResolved event) {
+    public static SpellAbility resolved(Game game, forge.game.event.GameEventSpellResolved event) {
         if (event == null || event.spell() == null) {
             return null;
         }
@@ -373,7 +373,7 @@ final class Copies {
      * card it copies (a Clone of Bob's Serra Angel looks like Bob's Angel),
      * or null when that is [card]'s own owner or nothing is known.
      */
-    forge.game.player.Player artOwner(Game game, Card card) {
+    public forge.game.player.Player artOwner(Game game, Card card) {
         Card original = originalOf(game, card);
         if (original == null || original.getOwner() == null || original.getOwner() == card.getOwner()) {
             return null;

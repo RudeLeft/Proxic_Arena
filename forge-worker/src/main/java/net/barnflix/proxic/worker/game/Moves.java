@@ -34,25 +34,25 @@ import java.util.Map;
  * travels only with a named card, so it tells nobody anything the board
  * does not already show.
  */
-final class Moves {
+public final class Moves {
 
     private Moves() {
     }
 
     /** One zone change. Seats are Arena seats; null when unknown or no zone. */
-    record Move(int card, String from, Integer fromSeat, String to, Integer toSeat, boolean faceDown, String why,
+    public record Move(int card, String from, Integer fromSeat, String to, Integer toSeat, boolean faceDown, String why,
             Integer into, String where, String name, Integer power, Integer toughness, Integer via) {
 
-        Move(int card, String from, Integer fromSeat, String to, Integer toSeat, boolean faceDown, String why) {
+        public Move(int card, String from, Integer fromSeat, String to, Integer toSeat, boolean faceDown, String why) {
             this(card, from, fromSeat, to, toSeat, faceDown, why, null, null, null, null, null, null);
         }
 
-        Move(int card, String from, Integer fromSeat, String to, Integer toSeat, boolean faceDown, String why,
+        public Move(int card, String from, Integer fromSeat, String to, Integer toSeat, boolean faceDown, String why,
                 Integer into) {
             this(card, from, fromSeat, to, toSeat, faceDown, why, into, null, null, null, null, null);
         }
 
-        Move(int card, String from, Integer fromSeat, String to, Integer toSeat, boolean faceDown, String why,
+        public Move(int card, String from, Integer fromSeat, String to, Integer toSeat, boolean faceDown, String why,
                 Integer into, String where, String name, Integer power, Integer toughness) {
             this(card, from, fromSeat, to, toSeat, faceDown, why, into, where, name, power, toughness, null);
         }
@@ -275,7 +275,7 @@ final class Moves {
     }
 
     /** The moves as `viewer` may know them. */
-    static JsonArray forViewer(List<Move> moves, Integer viewer) {
+    public static JsonArray forViewer(List<Move> moves, Integer viewer) {
         return forViewer(moves, viewer, java.util.Set.of());
     }
 
@@ -286,7 +286,7 @@ final class Moves {
      * `spent: true`, with the card only, so the page folds them away
      * instead of showing them killed.
      */
-    static JsonArray forViewer(List<Move> moves, Integer viewer, java.util.Set<Integer> spent) {
+    public static JsonArray forViewer(List<Move> moves, Integer viewer, java.util.Set<Integer> spent) {
         JsonArray out = new JsonArray();
         for (Move move : moves) {
             JsonObject entry = new JsonObject();

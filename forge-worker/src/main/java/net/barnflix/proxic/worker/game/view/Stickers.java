@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.view;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -36,7 +36,7 @@ import java.util.Set;
  * identify is never described past "face down" (ViewerSnapshot), so a
  * sticker never says what a hidden card is.
  */
-final class Stickers {
+public final class Stickers {
 
     private Stickers() {
     }
@@ -137,7 +137,7 @@ final class Stickers {
      * engine's own parameters give (too dear, the wrong kind); the card it
      * goes on; the owner's tickets.
      */
-    static JsonObject window(Player owner, List<Sticker> options, Card target, SpellAbility sa) {
+    public static JsonObject window(Player owner, List<Sticker> options, Card target, SpellAbility sa) {
         JsonObject out = new JsonObject();
         if (target != null) {
             out.addProperty("target", "card:" + target.getId());
@@ -224,7 +224,7 @@ final class Stickers {
     }
 
     /** One answer's words (the button's label; the page draws the sheet): "Minotaur (name)", "5/4 (size), 5 tickets". */
-    static String label(Sticker s, boolean free) {
+    public static String label(Sticker s, boolean free) {
         String what = switch (s.getKind()) {
             case NAME -> s.getWord();
             case ART -> "Art sticker " + s.getSlot().replaceAll("[^0-9]", "");
@@ -301,7 +301,7 @@ final class Stickers {
      * on Aerialephant. It's now 5/4." [before] is the card's name before the
      * sticker; [after] its new name (a name sticker) or null. Pure.
      */
-    static String reportWords(String actor, String before, StickerKind kind, String word, String text, int power,
+    public static String reportWords(String actor, String before, StickerKind kind, String word, String text, int power,
             int toughness, String after) {
         String put = actor + " put " + article(kindWords(kind)) + " " + kindWords(kind) + " sticker on " + before + ".";
         return switch (kind) {

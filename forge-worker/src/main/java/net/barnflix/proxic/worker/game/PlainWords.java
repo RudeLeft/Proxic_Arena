@@ -711,7 +711,7 @@ public final class PlainWords {
      * this creature", "a other blue card", "a instant", "from stack"), put
      * right. The card's own name is never one of these.
      */
-    static String brokenEnglish(String text) {
+    public static String brokenEnglish(String text) {
         if (text == null) {
             return null;
         }

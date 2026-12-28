@@ -3,7 +3,7 @@ package net.barnflix.proxic.worker.game.pay;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
-import net.barnflix.proxic.worker.game.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
 
 import java.util.ArrayList;
 import java.util.Collection;

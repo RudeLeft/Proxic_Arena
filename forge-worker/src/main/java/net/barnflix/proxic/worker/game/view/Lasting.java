@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.view;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -58,7 +58,7 @@ import java.util.Map;
  * up in a public zone (PlayerStates#said). How long a text change lasts is the
  * changing part's own Duration ("Permanent": for the rest of the game).
  */
-final class Lasting {
+public final class Lasting {
 
     private Lasting() {
     }
@@ -254,7 +254,7 @@ final class Lasting {
      * -- the phase is already the one beginning). Taken back if the step then
      * begins after all ({@link #began}).
      */
-    static void replaced(Game game, ReplacementEffect chosen) {
+    public static void replaced(Game game, ReplacementEffect chosen) {
         if (game == null || chosen == null || chosen.getMode() != ReplacementType.BeginPhase) {
             return;
         }

@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.view;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -12,6 +12,8 @@ import forge.game.card.Card;
 import forge.game.phase.PhaseType;
 import forge.game.spellability.SpellAbility;
 import org.junit.jupiter.api.Test;
+
+import net.barnflix.proxic.worker.game.RealCardsTest;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;

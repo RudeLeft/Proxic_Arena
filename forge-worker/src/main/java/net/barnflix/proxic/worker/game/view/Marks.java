@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.view;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -11,6 +11,8 @@ import forge.game.spellability.SpellAbility;
 import forge.game.staticability.StaticAbility;
 import forge.game.staticability.StaticAbilityMode;
 import forge.game.zone.ZoneType;
+
+import net.barnflix.proxic.worker.game.Causes;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -272,7 +274,7 @@ public final class Marks {
      * Growth's +3/+3, Seasoned Dungeoneer's protection, Mutavault's 2/2), in
      * Forge's three tables. Causes records who made each as it happens.
      */
-    static Set<Long> resolvedStamps(Card card) {
+    public static Set<Long> resolvedStamps(Card card) {
         Set<Long> out = new java.util.TreeSet<>();
         for (var cell : card.getPTBoostTable().cellSet()) {
             if (cell.getColumnKey() == 0) {
@@ -323,7 +325,7 @@ public final class Marks {
      * included). When they differ, or none of its parts is such a kind, null:
      * which part made which change is not known, so nothing is said.
      */
-    static String untilOf(SpellAbility sa) {
+    public static String untilOf(SpellAbility sa) {
         Set<String> durations = new LinkedHashSet<>();
         int parts = 0;
         for (SpellAbility part = sa; part != null; part = part.getSubAbility()) {
@@ -347,7 +349,7 @@ public final class Marks {
      * "Giant Growth", "Seasoned Dungeoneer's trigger", "Mutavault's ability",
      * "a copy of Giant Growth". Null for a face-down card's (hidden).
      */
-    static String makerOf(SpellAbility sa) {
+    public static String makerOf(SpellAbility sa) {
         Card host = sa == null ? null : sa.getHostCard();
         if (host == null || host.isFaceDown()) {
             return null;

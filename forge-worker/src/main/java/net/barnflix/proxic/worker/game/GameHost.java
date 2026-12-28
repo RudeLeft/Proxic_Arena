@@ -24,6 +24,10 @@ import net.barnflix.proxic.worker.game.lab.LabDice;
 import net.barnflix.proxic.worker.game.lab.Timing;
 import net.barnflix.proxic.worker.game.pay.OneMove;
 import net.barnflix.proxic.worker.game.pay.Payments;
+import net.barnflix.proxic.worker.game.view.Lasting;
+import net.barnflix.proxic.worker.game.view.Spent;
+import net.barnflix.proxic.worker.game.view.States;
+import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
 
 import java.util.ArrayList;
 import java.util.List;

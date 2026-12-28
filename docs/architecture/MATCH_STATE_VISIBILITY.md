@@ -1,7 +1,7 @@
 # Match state visibility
 
 PHASE_06 §6.179. What each player is sent, and why. Written from
-`forge-worker/.../game/ViewerSnapshot.java`, `MatchController.java`
+`forge-worker/.../game/view/ViewerSnapshot.java`, `MatchController.java`
 and the checks that ran against real games. **Forge decides what a
 player may see; nothing here substitutes a simplified rule** ("hand
 hidden, battlefield visible" is the version §6.43 forbids).

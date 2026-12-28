@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.view;
 
 import forge.game.card.Card;
 import forge.game.keyword.Keyword;

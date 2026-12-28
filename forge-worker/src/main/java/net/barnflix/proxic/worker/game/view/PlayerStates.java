@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.view;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -64,7 +64,7 @@ import java.util.Map;
  * so a player with none costs nothing; the board's delta sends a player whole
  * only when something on it changed (P11-D4).
  */
-final class PlayerStates {
+public final class PlayerStates {
 
     private PlayerStates() {
     }
@@ -191,7 +191,7 @@ final class PlayerStates {
     }
 
     /** [player]'s states, or null when it has none. */
-    static JsonArray of(Game game, Player player, Map<Player, Integer> seatOf) {
+    public static JsonArray of(Game game, Player player, Map<Player, Integer> seatOf) {
         List<State> out = new ArrayList<>();
         for (KeywordInterface kw : player.getKeywords().getValues()) {
             String title = kw.getOriginal();

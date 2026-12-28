@@ -15,7 +15,7 @@ import forge.game.zone.ZoneType;
 import net.barnflix.proxic.worker.game.DecisionGate;
 import net.barnflix.proxic.worker.game.GameHost;
 import net.barnflix.proxic.worker.game.PlainWords;
-import net.barnflix.proxic.worker.game.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

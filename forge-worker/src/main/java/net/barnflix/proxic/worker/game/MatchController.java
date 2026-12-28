@@ -14,6 +14,10 @@ import net.barnflix.proxic.worker.game.pay.NumberCosts;
 import net.barnflix.proxic.worker.game.pay.OneMove;
 import net.barnflix.proxic.worker.game.pay.PayingFor;
 import net.barnflix.proxic.worker.game.pay.Payments;
+import net.barnflix.proxic.worker.game.view.LibraryTops;
+import net.barnflix.proxic.worker.game.view.PileUses;
+import net.barnflix.proxic.worker.game.view.Stickers;
+import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;

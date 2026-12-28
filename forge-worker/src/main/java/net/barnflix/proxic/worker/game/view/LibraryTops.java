@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.view;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -31,7 +31,7 @@ import java.util.Set;
  * [{seat, how: "cast"}], each player who may play it from there -- told only
  * with the card, to a viewer who may see it.
  */
-final class LibraryTops {
+public final class LibraryTops {
 
     private LibraryTops() {
     }
@@ -66,7 +66,7 @@ final class LibraryTops {
             new java.util.IdentityHashMap<>());
 
     /** [cards] are shown to [looker] for a question, until the returned step is run. */
-    static Runnable searching(java.util.List<Card> cards, Player looker) {
+    public static Runnable searching(java.util.List<Card> cards, Player looker) {
         java.util.List<Card> only = cards.stream()
                 .filter(card -> card.isInZone(ZoneType.Library) && !card.mayPlayerLook(looker)
                         && !SEARCHED.containsKey(card))

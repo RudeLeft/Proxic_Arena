@@ -30,7 +30,7 @@ import net.barnflix.proxic.worker.ForgeRuntime;
 import net.barnflix.proxic.worker.game.ActionReports;
 import net.barnflix.proxic.worker.game.GameHost;
 import net.barnflix.proxic.worker.game.MatchController;
-import net.barnflix.proxic.worker.game.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
 
 import java.io.File;
 import java.nio.file.Files;

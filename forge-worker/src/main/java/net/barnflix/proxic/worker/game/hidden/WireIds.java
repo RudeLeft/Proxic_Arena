@@ -5,7 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 
-import net.barnflix.proxic.worker.game.Marks;
+import net.barnflix.proxic.worker.game.view.Marks;
 
 import java.util.ArrayList;
 import java.util.HashMap;

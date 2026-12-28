@@ -255,7 +255,7 @@ export const ALLOW = [
     ],
     // Spec 0232 -- the engine's own words, matched to be read, never shown.
     [
-        "forge-worker/src/main/java/net/barnflix/proxic/worker/game/States.java",
+        "forge-worker/src/main/java/net/barnflix/proxic/worker/game/view/States.java",
         "number word",
         /^CARDNAME must be blocked by two or more creatures if able\.$/,
         "Forge's keyword line, matched (hasStartOfKeyword) to read a lure; never shown",
@@ -617,7 +617,7 @@ function selfTest() {
     cases += 1;
     const planted = faults(
         skipped.slice(1).map((text) => ({
-            file: "forge-worker/src/main/java/net/barnflix/proxic/worker/game/Stickers.java",
+            file: "forge-worker/src/main/java/net/barnflix/proxic/worker/game/view/Stickers.java",
             line: 1,
             text,
         })),

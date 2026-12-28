@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.view;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -11,6 +11,10 @@ import forge.game.player.Player;
 import forge.game.player.PlayerView;
 import forge.game.zone.ZoneType;
 
+import net.barnflix.proxic.worker.game.Causes;
+import net.barnflix.proxic.worker.game.Copies;
+import net.barnflix.proxic.worker.game.GameHost;
+import net.barnflix.proxic.worker.game.PlainWords;
 import net.barnflix.proxic.worker.game.hidden.SeenHands;
 
 import java.util.Map;
@@ -844,7 +848,7 @@ public final class ViewerSnapshot {
      * down (the P6-I / §6.44 trap). Face-down cards are named by
      * {@link #nameFor}, never by this.
      */
-    static String cardName(Card card) {
+    public static String cardName(Card card) {
         if (card.getCurrentStateName() == forge.card.CardStateName.EmptyRoom) {
             String room = card.getState(forge.card.CardStateName.Original).getName();
             if (room != null && !room.isEmpty()) {
@@ -858,7 +862,7 @@ public final class ViewerSnapshot {
      * Spec 0205 -- the same for a face-up card's view (a reveal, a move):
      * a locked Room's two door names, as Forge's own card panel draws it.
      */
-    static String cardName(CardView view) {
+    public static String cardName(CardView view) {
         if (view.getCurrentState() != null
                 && view.getCurrentState().getState() == forge.card.CardStateName.EmptyRoom) {
             CardView.CardStateView left = view.getLeftSplitState();
@@ -876,7 +880,7 @@ public final class ViewerSnapshot {
      * its current name is the top card's: the bottom Grizzly Bears read
      * "Gemrazer" (found by check-shapes.py). Its original state is its own.
      */
-    static String ownName(Card part, PlayerView viewer) {
+    public static String ownName(Card part, PlayerView viewer) {
         if (part.isFaceDown()) {
             return nameFor(part, viewer);
         }
@@ -1119,12 +1123,12 @@ public final class ViewerSnapshot {
      * controller only) stay hidden.
      */
     /** Forge's two questions (HID-002) of [card] for [viewer]. */
-    static boolean maySee(Card card, PlayerView viewer) {
+    public static boolean maySee(Card card, PlayerView viewer) {
         CardView view = card.getView();
         return view.canBeShownTo(viewer) && view.canFaceDownBeShownTo(viewer);
     }
 
-    static boolean publicly(CardView view, java.util.Set<Player> players) {
+    public static boolean publicly(CardView view, java.util.Set<Player> players) {
         if (players.isEmpty()) {
             return false;
         }
@@ -1155,7 +1159,7 @@ public final class ViewerSnapshot {
     }
 
     /** A card as [viewer] may know it -- a question's "looking at" cards (spec 0001 D3). */
-    static JsonObject describeFor(Card card, PlayerView viewer, Map<Player, Integer> seatOf) {
+    public static JsonObject describeFor(Card card, PlayerView viewer, Map<Player, Integer> seatOf) {
         return describe(card, viewer, seatOf);
     }
 
@@ -1163,11 +1167,11 @@ public final class ViewerSnapshot {
      * Spec 0103, item 4 -- a card its owner put on top of its own library in
      * an order it chose (KnownTops): described as shown to that owner.
      */
-    static JsonObject describeShown(Card card, PlayerView owner, Map<Player, Integer> seatOf) {
+    public static JsonObject describeShown(Card card, PlayerView owner, Map<Player, Integer> seatOf) {
         return describe(card, owner, seatOf, true);
     }
 
-    static JsonObject describe(Card card, PlayerView viewer, Map<Player, Integer> seatOf) {
+    public static JsonObject describe(Card card, PlayerView viewer, Map<Player, Integer> seatOf) {
         return describe(card, viewer, seatOf, false);
     }
 
@@ -1682,7 +1686,7 @@ public final class ViewerSnapshot {
      * for a card with no text (a vanilla creature, a basic land's mana is
      * its type's).
      */
-    static String rulesText(CardView view, CardView.CardStateView state, String name) {
+    public static String rulesText(CardView view, CardView.CardStateView state, String name) {
         if (view == null || state == null || view.isFaceDown()) {
             return null;
         }

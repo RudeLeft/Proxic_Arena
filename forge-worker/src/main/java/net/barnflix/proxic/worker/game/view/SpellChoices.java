@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.view;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -10,6 +10,8 @@ import forge.game.keyword.Keyword;
 import forge.game.spellability.AbilitySub;
 import forge.game.spellability.AlternativeCost;
 import forge.game.spellability.SpellAbility;
+
+import net.barnflix.proxic.worker.game.PlainWords;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,7 +28,7 @@ import java.util.List;
  * spell: the caller passes `hidden` from the same check that blanks its
  * description).
  */
-final class SpellChoices {
+public final class SpellChoices {
 
     private SpellChoices() {
     }
@@ -61,7 +63,7 @@ final class SpellChoices {
      * (Forge's CharmEffect#chainAbilities appends a copy of each chosen
      * mode as a sub-ability, in printed order); matched by its words.
      */
-    static JsonArray modes(SpellAbility sa) {
+    public static JsonArray modes(SpellAbility sa) {
         if (sa.getApi() != ApiType.Charm) {
             return null;
         }

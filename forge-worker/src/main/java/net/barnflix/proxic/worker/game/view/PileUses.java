@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.view;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -51,7 +51,7 @@ import java.util.Map;
  * foretold or plotted it -- the public reasons -- whatever it turns out to
  * be, and its use is a plain "cast".
  */
-final class PileUses {
+public final class PileUses {
 
     private PileUses() {
     }
@@ -163,7 +163,7 @@ final class PileUses {
     }
 
     /** In a graveyard or an exile: the piles this spec lights. */
-    static boolean inPile(Card card) {
+    public static boolean inPile(Card card) {
         Zone zone = card.getZone();
         return zone != null && (zone.is(ZoneType.Graveyard) || zone.is(ZoneType.Exile));
     }

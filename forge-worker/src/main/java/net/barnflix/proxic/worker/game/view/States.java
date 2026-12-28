@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.view;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -22,6 +22,9 @@ import forge.game.staticability.StaticAbilityMustAttack;
 import forge.game.trigger.Trigger;
 import forge.game.trigger.TriggerType;
 import forge.game.zone.ZoneType;
+
+import net.barnflix.proxic.worker.game.Copies;
+import net.barnflix.proxic.worker.game.PlainWords;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -60,7 +63,7 @@ import java.util.Set;
  * type or name). Sent as one {@code states} object, only when the card has one, so
  * the per-card update (P11-D4) sends it only when it changes.
  */
-final class States {
+public final class States {
 
     private States() {
     }
@@ -69,7 +72,7 @@ final class States {
      * [card]'s states as the page reads them, or null for none. [known]: the
      * viewer may identify the card (the face-down branch passes false).
      */
-    static JsonObject of(Card card, Map<Player, Integer> seatOf, boolean known) {
+    public static JsonObject of(Card card, Map<Player, Integer> seatOf, boolean known) {
         if (card == null || !card.isInPlay() || card.isPhasedOut()) {
             return null;
         }
@@ -237,14 +240,14 @@ final class States {
     private static final Set<String> SAID = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /** How many state reads have failed (tests read it). */
-    static final java.util.concurrent.atomic.AtomicInteger FAILED = new java.util.concurrent.atomic.AtomicInteger();
+    public static final java.util.concurrent.atomic.AtomicInteger FAILED = new java.util.concurrent.atomic.AtomicInteger();
 
     /**
      * Spec 0205 -- one state read; if Forge can't answer it, that sigil is
      * left out (a sigil is presentation) and the failure is said on the
      * worker's log, once per state and error, with the card.
      */
-    static void read(String what, Card card, Runnable reading) {
+    public static void read(String what, Card card, Runnable reading) {
         try {
             reading.run();
         } catch (RuntimeException e) {
@@ -551,10 +554,10 @@ final class States {
     }
 
     /** Forge's events: a control change resolving is recorded; a card that moves is forgotten. */
-    static final class Listener {
+    public static final class Listener {
         private final Game game;
 
-        Listener(Game game) {
+        public Listener(Game game) {
             this.game = game;
         }
 

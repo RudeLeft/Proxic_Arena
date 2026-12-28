@@ -10,6 +10,8 @@ import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 import forge.game.zone.ZoneType;
 
+import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -171,7 +173,7 @@ public final class ActionReports {
         int leaving = -1;
     }
 
-    enum Kind { SEARCH, DIG, REVEAL_TOP, REORDER, SCRY, SURVEIL, PUT_BACK, LOOK_HAND, CHOOSE_DISCARD, DISCARD, MILL,
+    public enum Kind { SEARCH, DIG, REVEAL_TOP, REORDER, SCRY, SURVEIL, PUT_BACK, LOOK_HAND, CHOOSE_DISCARD, DISCARD, MILL,
         /** Spec 0074, Amendment 1 -- a spell countered. */
         COUNTER,
         /** Spec 0074, Amendment 1 -- cards out of a graveyard or exile (Raise Dead, Unearth, Bojuka Bog). */
@@ -1942,7 +1944,7 @@ public final class ActionReports {
      * as the companion's), the card as it is on the table, the sentence
      * [said]. Art stickers too: they change nothing but count as stickers.
      */
-    void stickerPut(Player owner, Card target, String said) {
+    public void stickerPut(Player owner, Card target, String said) {
         for (Player reader : game.getRegisteredPlayers()) {
             if (reader == owner) {
                 continue;
@@ -1964,7 +1966,7 @@ public final class ActionReports {
     private static final java.util.regex.Pattern CARD_ID = java.util.regex.Pattern.compile("card:\\d+");
 
     /** Spec 0218 -- every part of a report card that names another card by its id, dropped. */
-    static void withoutCardIds(JsonObject entry) {
+    public static void withoutCardIds(JsonObject entry) {
         for (String key : new ArrayList<>(entry.keySet())) {
             if (CARD_ID.matcher(entry.get(key).toString()).find()) {
                 entry.remove(key);
@@ -2914,7 +2916,7 @@ public final class ActionReports {
     }
 
     /** Spec 0086 (10 B) -- "Extra turn: this is Alice's turn again." ([player] null: the reader's own). */
-    static String extraTurnWords(String player) {
+    public static String extraTurnWords(String player) {
         return "Extra turn: this is " + (player == null ? "your" : player + "'s") + " turn again.";
     }
 
@@ -2994,7 +2996,7 @@ public final class ActionReports {
      * was told to both when the subject was the other player); the others as
      * before (Amendment 13, item 7: not to the one who chose).
      */
-    static <P> boolean tells(Kind kind, P reader, P actor, P subject, P chooser) {
+    public static <P> boolean tells(Kind kind, P reader, P actor, P subject, P chooser) {
         return switch (kind) {
             // Spec 0075: a bounce is told to the player whose card it was, when the other player did it.
             case BOUNCE -> reader == subject && reader != actor;

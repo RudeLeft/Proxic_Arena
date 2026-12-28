@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.view;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -39,13 +39,13 @@ import java.util.List;
  * (an exception reading it), the answer is "not spent": the defeated look
  * stays, as the spec asks.
  */
-final class Spent {
+public final class Spent {
 
     private Spent() {
     }
 
     /** Whether the card Forge is sacrificing now was spent (see the class comment). */
-    static boolean isSpent(Game game, int cardId) {
+    public static boolean isSpent(Game game, int cardId) {
         if (game == null) {
             return false;
         }
@@ -75,7 +75,7 @@ final class Spent {
      * the source being a creature that is not the resolving card itself
      * (Prodigal Sorcerer's ping is its own: no bite). Null otherwise.
      */
-    static String fightKind(Game game, forge.game.card.CardView source) {
+    public static String fightKind(Game game, forge.game.card.CardView source) {
         if (game == null || source == null) {
             return null;
         }
@@ -115,7 +115,7 @@ final class Spent {
      * blockers: []} (only the biter strikes). The hit A->B of a fight whose
      * B->A is already told is the same fight.
      */
-    static void addFight(JsonArray fights, String kind, String source, String target) {
+    public static void addFight(JsonArray fights, String kind, String source, String target) {
         for (int i = 0; i < fights.size(); i++) {
             JsonObject f = fights.get(i).getAsJsonObject();
             String attacker = f.get("attacker").getAsString();
@@ -139,7 +139,7 @@ final class Spent {
      * when the ability is not a crew or nothing was tapped. Public: the
      * vehicle and its crew are on the battlefield, tapped for all to see.
      */
-    static JsonObject crewed(SpellAbility sa) {
+    public static JsonObject crewed(SpellAbility sa) {
         if (sa == null || sa.getHostCard() == null) {
             return null;
         }

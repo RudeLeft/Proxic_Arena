@@ -11,7 +11,7 @@ import net.barnflix.proxic.worker.game.ActionReports;
 import net.barnflix.proxic.worker.game.DecisionGate;
 import net.barnflix.proxic.worker.game.GameHost;
 import net.barnflix.proxic.worker.game.PlainWords;
-import net.barnflix.proxic.worker.game.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
 import net.barnflix.proxic.worker.game.WhyNot;
 
 import java.util.ArrayList;

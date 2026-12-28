@@ -9,6 +9,8 @@ import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 import forge.game.zone.ZoneType;
 
+import net.barnflix.proxic.worker.game.view.Marks;
+
 /**
  * Spec 0045 -- what caused what, read from Forge's own events as they
  * happen, never worked out afterwards from the board.
@@ -28,7 +30,7 @@ import forge.game.zone.ZoneType;
  * filled only by the controller Forge told (MatchController#reveal):
  * Forge calls that on the controller of each player entitled to see.
  */
-final class Causes {
+public final class Causes {
 
     /** How many counter origins a card keeps, newest last. */
     private static final int ORIGINS_KEPT = 4;
@@ -42,7 +44,7 @@ final class Causes {
      * made outside a resolution or before the record began (said as "an
      * effect", never guessed).
      */
-    record Made(String from, String until) {}
+    public record Made(String from, String until) {}
 
     private static final Made UNKNOWN = new Made(null, null);
 
@@ -121,12 +123,12 @@ final class Causes {
         this.actions = new ActionReports(game, revealKeys);
     }
 
-    ActionReports actions() {
+    public ActionReports actions() {
         return actions;
     }
 
     /** Forge showed this seat this card in its latest reveal. */
-    boolean revealedTo(int seat, int cardId) {
+    public boolean revealedTo(int seat, int cardId) {
         Reveal reveal = reveals.get(seat);
         // Spec 0104: a reveal now stays on screen past its turn; what it lets a
         // report name is still only this turn's (as when it was cleared then).
@@ -260,7 +262,7 @@ final class Causes {
      * kept as unknown, so no later resolution claims it; records of changes
      * Forge has since ended are dropped.
      */
-    Made madeOf(Card card, long stamp) {
+    public Made madeOf(Card card, long stamp) {
         java.util.Map<Long, Made> kept = made.computeIfAbsent(card.getId(),
                 id -> new java.util.concurrent.ConcurrentHashMap<>());
         Made by = kept.putIfAbsent(stamp, UNKNOWN);
@@ -268,7 +270,7 @@ final class Causes {
     }
 
     /** Spec 0187 -- a board is being read: drop ended changes and raise the floor. */
-    void boardRead() {
+    public void boardRead() {
         floor = game.getTimestamp();
         made.forEach((id, kept) -> {
             Card card = game.findById(id);
@@ -285,7 +287,7 @@ final class Causes {
     }
 
     /** Where this card's counters came from, oldest first; null when unknown. */
-    JsonArray counterOrigins(Card card) {
+    public JsonArray counterOrigins(Card card) {
         java.util.Deque<JsonObject> kept = counterFrom.get(card.getId());
         if (kept == null) {
             return null;
@@ -303,7 +305,7 @@ final class Causes {
      * plainly; any other kind in Forge's own words. Null for a spell or
      * an activated ability, which nothing "caused".
      */
-    String why(SpellAbility sa) {
+    public String why(SpellAbility sa) {
         if (sa == null || !sa.isTrigger() || sa.getTrigger() == null) {
             return null;
         }
@@ -567,7 +569,7 @@ final class Causes {
      * The latest pulse, as the cards' ids that are face up on the battlefield
      * now -- public, so the same for every viewer -- or null.
      */
-    JsonObject pulseFor() {
+    public JsonObject pulseFor() {
         Pulse now = pulse;
         if (now == null) {
             return null;
@@ -717,7 +719,7 @@ final class Causes {
      * described as SHOWN to this seat (Forge revealed them to it), and
      * each carries where it went once that is settled.
      */
-    JsonObject revealFor(int seat, java.util.function.Function<Card, JsonObject> shown) {
+    public JsonObject revealFor(int seat, java.util.function.Function<Card, JsonObject> shown) {
         Reveal reveal = reveals.get(seat);
         if (reveal == null || shownToAnother(seat, reveal)) {
             return null;
