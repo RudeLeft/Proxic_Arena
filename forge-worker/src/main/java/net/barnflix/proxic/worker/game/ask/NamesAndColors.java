@@ -364,11 +364,11 @@ final class NamesAndColors {
         // own words, and the cards this player can see whose names are
         // allowed: they glow, and a click names one.
         com.google.gson.JsonObject how = nameLayout(sa, new java.util.HashSet<>(names));
-        seat.host.offerSubject(sa);
+        seat.host.questionFacts.offerSubject(sa);
         while (true) {
             String choice;
-            com.google.gson.JsonObject before = seat.host.arrange();
-            seat.host.arranging(how);
+            com.google.gson.JsonObject before = seat.host.questionFacts.arrange();
+            seat.host.questionFacts.arranging(how);
             try {
                 // Mandatory: Forge's chooser has no cancel here.
                 choice = seat.host.gate().ask(
@@ -380,7 +380,7 @@ final class NamesAndColors {
                 Thread.currentThread().interrupt();
                 return "";
             } finally {
-                seat.host.arranging(before);
+                seat.host.questionFacts.arranging(before);
             }
             String name = labels.get(choice);
             if (name == null) {
@@ -401,7 +401,7 @@ final class NamesAndColors {
             }
             // Not a name this effect accepts. Forge asks again; spec 0097,
             // item 6: the naming window asking again says why, in red.
-            seat.host.offerRefused(seat.actedForSeat, nameRefused(name));
+            seat.host.questionFacts.offerRefused(seat.actedForSeat, nameRefused(name));
         }
     }
 

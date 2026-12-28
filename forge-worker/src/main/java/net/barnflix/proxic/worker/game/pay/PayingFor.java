@@ -12,7 +12,7 @@ import forge.game.spellability.SpellAbility;
 import forge.game.staticability.StaticAbility;
 import forge.game.zone.ZoneType;
 
-import net.barnflix.proxic.worker.game.run.GameHost;
+import net.barnflix.proxic.worker.game.run.QuestionFacts;
 import net.barnflix.proxic.worker.game.ask.OneChoice;
 import net.barnflix.proxic.worker.game.report.PlainWords;
 import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
@@ -123,7 +123,7 @@ public final class PayingFor {
         about.addProperty("tax", verb);
         about.addProperty("creature", name);
         about.addProperty("card", "card:" + creature.getId());
-        String seen = GameHost.seenSubject(creature.getGame(), creature, ZoneType.Battlefield);
+        String seen = QuestionFacts.seenSubject(creature.getGame(), creature, ZoneType.Battlefield);
         if (seen != null && creature.isInPlay()) {
             about.addProperty("seen", seen);
         }

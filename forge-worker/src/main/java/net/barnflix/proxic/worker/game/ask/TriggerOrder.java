@@ -92,11 +92,11 @@ final class TriggerOrder {
                     sources.add(id, source);
                 }
             }
-            com.google.gson.JsonObject before = seat.host.arrange();
+            com.google.gson.JsonObject before = seat.host.questionFacts.arrange();
             if (sources.size() > 0) {
                 com.google.gson.JsonObject how = new com.google.gson.JsonObject();
                 how.add("sources", sources);
-                seat.host.arranging(how);
+                seat.host.questionFacts.arranging(how);
             }
             try {
                 String choice =
@@ -117,7 +117,7 @@ final class TriggerOrder {
                 Thread.currentThread().interrupt();
                 break;
             } finally {
-                seat.host.arranging(before);
+                seat.host.questionFacts.arranging(before);
             }
         }
         ordered.addAll(remaining);

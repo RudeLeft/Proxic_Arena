@@ -157,7 +157,7 @@ class DeepDive0267Test {
         CostDiscard discard = sa.getPayCosts().getCostParts().stream().filter(CostDiscard.class::isInstance)
                 .map(CostDiscard.class::cast).findFirst().orElseThrow();
         AtomicReference<JsonObject> picking = new AtomicReference<>();
-        host.onDecision((pending, labels) -> picking.set(host.picking()));
+        host.onDecision((pending, labels) -> picking.set(host.questionFacts.picking()));
         MatchCostDecision costs = new MatchCostDecision(alice, false, sa, hopper, host, 1, 1);
         Thread t = run("spec-0267-discard", () -> costs.visit(discard));
         DecisionGate.Pending q = nextQuestion();
@@ -176,7 +176,7 @@ class DeepDive0267Test {
     /** Asks [sa]'s targets on its caster's thread; returns the target window as published. */
     private JsonObject targetWindow(SpellAbility sa) throws Exception {
         AtomicReference<JsonObject> arrange = new AtomicReference<>();
-        host.onDecision((pending, labels) -> arrange.set(host.arrange()));
+        host.onDecision((pending, labels) -> arrange.set(host.questionFacts.arrange()));
         MatchController controller = (MatchController) sa.getActivatingPlayer().getController();
         Thread t = run("spec-0267-targets", () -> controller.chooseTargetsFor(sa));
         DecisionGate.Pending q = nextQuestion();

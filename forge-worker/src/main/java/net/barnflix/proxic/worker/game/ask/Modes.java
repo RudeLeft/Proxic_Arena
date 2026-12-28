@@ -157,15 +157,15 @@ final class Modes {
             forge.game.spellability.AbilitySub picked;
             // Phase 9 Amendment 21: how many, so the window can count and
             // the player can tick them all at once.
-            com.google.gson.JsonObject before = seat.host.arrange();
-            seat.host.arranging(modesLayout(sa, remaining, chosen, min, num, allowRepeat, spentPawprint, possible));
+            com.google.gson.JsonObject before = seat.host.questionFacts.arrange();
+            seat.host.questionFacts.arranging(modesLayout(sa, remaining, chosen, min, num, allowRepeat, spentPawprint, possible));
             // Spec 0173 (Decision 35) -- which card the modes are for, so the
             // window points at it (Abrade in the hand, lifted, before it is cast).
             // Spec 0180b -- another player's card is named as this chooser may
             // know it (never its id while it is in a hand, nor its payment).
-            seat.host.offerSubject(sa, choosesOwn(sa.getHostCard(), player) ? null : player.getView());
+            seat.host.questionFacts.offerSubject(sa, choosesOwn(sa.getHostCard(), player) ? null : player.getView());
             if (cancels) {
-                seat.host.subjectBacksOutOfCast(sa.getHostCard());
+                seat.host.questionFacts.subjectBacksOutOfCast(sa.getHostCard());
             }
             try {
                 String choice =
@@ -192,7 +192,7 @@ final class Modes {
                 Thread.currentThread().interrupt();
                 picked = null;
             } finally {
-                seat.host.arranging(before);
+                seat.host.questionFacts.arranging(before);
             }
 
             if (picked == null) {

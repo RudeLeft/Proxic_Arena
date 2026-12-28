@@ -376,7 +376,7 @@ public final class WorkerMain {
                         // Spec 0097 -- why the last answer was refused (an attack a
                         // rule forbids, a name the card won't take), on the question
                         // asked again, for the seat it was refused for.
-                        String refusedWords = GAME.takeRefused(pending.actedForSeat());
+                        String refusedWords = GAME.questionFacts.takeRefused(pending.actedForSeat());
                         if (refusedWords != null) {
                             ask.addProperty("refused", GAME.cardNames.tidy(refusedWords));
                         }
@@ -397,16 +397,16 @@ public final class WorkerMain {
                             ask.add("options", options);
                             // Phase 9 W-12 -- the card asking, and the window's
                             // title, words and the cards it may name.
-                            if (GAME.subject() != null) {
-                                ask.add("about", GAME.cardNames.tidyAbout(GAME.subject()));
+                            if (GAME.questionFacts.subject() != null) {
+                                ask.add("about", GAME.cardNames.tidyAbout(GAME.questionFacts.subject()));
                             }
                             // Spec 0173 -- the resolving stack entry it belongs to.
-                            String resolvingNow = GAME.resolving();
+                            String resolvingNow = GAME.questionFacts.resolving();
                             if (resolvingNow != null) {
                                 ask.addProperty("resolving", resolvingNow);
                             }
-                            if (GAME.arrange() != null) {
-                                ask.add("arrange", GAME.arrange());
+                            if (GAME.questionFacts.arrange() != null) {
+                                ask.add("arrange", GAME.questionFacts.arrange());
                             }
                             send(GAME.seenCards.wired(pending.authorisedSeat(), ask));
                             return;
@@ -425,28 +425,28 @@ public final class WorkerMain {
                             // Spec 0172 (proposal 3d rule 2) -- a yes/no question's
                             // yes and no told as roles, so the page never reads
                             // them from a label's first word.
-                            String role = net.barnflix.proxic.worker.game.run.GameHost.roleOf(id);
+                            String role = net.barnflix.proxic.worker.game.run.QuestionFacts.roleOf(id);
                             if (role != null) {
                                 option.addProperty("role", role);
                             }
                             // §7.61 B5 -- what this option is about.
-                            String object = GAME.objectIdOf(id);
+                            String object = GAME.questionFacts.objectIdOf(id);
                             if (object != null) {
                                 option.addProperty("objectId", object);
                             }
                             // §7.61 B8 -- present only when Forge says it
                             // cannot be paid now (dimmed, still choosable).
-                            if (!GAME.payable(id)) {
+                            if (!GAME.questionFacts.payable(id)) {
                                 option.addProperty("payable", false);
                             }
                             // What a spell costs right now (Forge's reckoning).
-                            String cost = GAME.costOf(id);
+                            String cost = GAME.questionFacts.costOf(id);
                             if (cost != null) {
                                 option.addProperty("cost", cost);
                             }
                             // Spec 0057, item 5 -- what this option does with a
                             // card that can be played or discarded for something.
-                            JsonObject use = GAME.useOf(id);
+                            JsonObject use = GAME.questionFacts.useOf(id);
                             if (use != null) {
                                 option.add("use", use);
                             }
@@ -462,14 +462,14 @@ public final class WorkerMain {
                         }
                         ask.add("options", options);
                         // B7 -- why the player's other cards cannot act now.
-                        java.util.Map<String, String> why = GAME.unavailable();
+                        java.util.Map<String, String> why = GAME.questionFacts.unavailable();
                         if (!why.isEmpty()) {
                             JsonObject reasons = new JsonObject();
                             why.forEach((k, v) -> reasons.addProperty(k, GAME.cardNames.tidy(v)));
                             ask.add("unavailable", reasons);
                         }
                         // Phase 9 W-16 -- abilities not offered now, and why.
-                        java.util.Map<String, java.util.List<String[]>> notNow = GAME.notNow();
+                        java.util.Map<String, java.util.List<String[]>> notNow = GAME.questionFacts.notNow();
                         if (!notNow.isEmpty()) {
                             JsonObject byObject = new JsonObject();
                             notNow.forEach((objectId, list) -> {
@@ -492,40 +492,40 @@ public final class WorkerMain {
                         }
                         // Phase 9 Amendment 13 -- the mana still due, as its own
                         // field (the buttons no longer repeat it).
-                        if (GAME.owing() != null) {
-                            ask.addProperty("owing", GAME.owing());
+                        if (GAME.questionFacts.owing() != null) {
+                            ask.addProperty("owing", GAME.questionFacts.owing());
                         }
                         // What backing out of this question undoes (owner 2026-10-22).
-                        if (GAME.subject() != null) {
-                            ask.add("about", GAME.cardNames.tidyAbout(GAME.subject()));
+                        if (GAME.questionFacts.subject() != null) {
+                            ask.add("about", GAME.cardNames.tidyAbout(GAME.questionFacts.subject()));
                         }
                         // Spec 0173 (Decision 35) -- the stack entry this question
                         // belongs to while it resolves: its window points at that card.
-                        String resolving = GAME.resolving();
+                        String resolving = GAME.questionFacts.resolving();
                         if (resolving != null) {
                             ask.addProperty("resolving", resolving);
                         }
                         // Spec 0005 -- a response window: the asked player's own
                         // spell or trigger is on top, and their page counts down.
-                        if (GAME.responseWindow()) {
+                        if (GAME.questionFacts.responseWindow()) {
                             ask.addProperty("window", true);
                         }
                         // Spec 0001 D3 -- the library cards this player is looking at.
-                        if (GAME.looking() != null) {
-                            ask.add("looking", GAME.looking());
+                        if (GAME.questionFacts.looking() != null) {
+                            ask.add("looking", GAME.questionFacts.looking());
                         }
                         // Phase 9 W-07..W-10 -- how the tray lays the question out.
-                        if (GAME.arrange() != null) {
-                            ask.add("arrange", GAME.arrange());
+                        if (GAME.questionFacts.arrange() != null) {
+                            ask.add("arrange", GAME.questionFacts.arrange());
                         }
                         // Spec 0070 -- the cards picked so far for a cost, and what it does to them.
-                        if (GAME.picking() != null) {
-                            ask.add("picking", GAME.picking());
+                        if (GAME.questionFacts.picking() != null) {
+                            ask.add("picking", GAME.questionFacts.picking());
                         }
                         // Spec 0112 -- an "each player" sacrifice: the seats asked
                         // after this one (the server's, for the waiting line) and
                         // what the players before them sacrificed.
-                        JsonObject turns = GAME.sacrificeTurns();
+                        JsonObject turns = GAME.questionFacts.sacrificeTurns();
                         if (turns != null) {
                             turns.entrySet().forEach(e -> ask.add(e.getKey(), e.getValue()));
                         }

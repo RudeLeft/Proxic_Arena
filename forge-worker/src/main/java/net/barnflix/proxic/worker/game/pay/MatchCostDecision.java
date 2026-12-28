@@ -345,14 +345,14 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
         if (phase != Phase.ASK) {
             return live.get();
         }
-        host.costWords(words, ability);
+        host.questionFacts.costWords(words, ability);
         unchoose();
         try {
             T answer = live.get();
             kept.add(answer);
             return answer;
         } finally {
-            host.costWords(null, null);
+            host.questionFacts.costWords(null, null);
         }
     }
 
@@ -406,7 +406,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
         if (ability.getPayCosts() != null && ability.getPayCosts().hasTapCost()) {
             cards.add(source);
         }
-        host.tappedByCost(cards);
+        host.questionFacts.tappedByCost(cards);
     }
 
     /** The card chosen to be exiled for this cost, for a mana cost that is that card's own. */
@@ -427,7 +427,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
     /** Spec 0057, item 7 -- Forge reveals these to the other players next: who revealed what, and for what. */
     void revealingNow(PaymentDecision decided) {
         if (!decided.cards.isEmpty()) {
-            host.payingByReveal(decided.cards, player, ability);
+            host.questionFacts.payingByReveal(decided.cards, player, ability);
         }
     }
 
@@ -1493,7 +1493,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
         int n = cost.getAbilityAmount(ability);
         forge.card.ColorSet picked = choice("choose a color", () -> {
             // The window points at the card being specialized (spec 0173).
-            host.offerSubject(ability);
+            host.questionFacts.offerSubject(ability);
             return player.getController().chooseColors(
                     source.getName() + ": choose a color.", ability, n, n, forge.card.ColorSet.WUBRG);
         });
@@ -2189,13 +2189,13 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
         java.util.List<String> picked = new java.util.ArrayList<>();
         chosen.forEach(card -> picked.add("card:" + card.getId()));
         // What backing out of this cost undoes (owner 2026-10-22).
-        host.offerSubject(ability);
+        host.questionFacts.offerSubject(ability);
         if (pay != null) {
-            host.offerPicking(needed > 0 ? CostPicks.picking(pay, chosen, player.getView(), needed, needed)
+            host.questionFacts.offerPicking(needed > 0 ? CostPicks.picking(pay, chosen, player.getView(), needed, needed)
                     : CostPicks.picking(pay, chosen, player.getView()));
         }
         if (!why.isEmpty()) {
-            host.offerUnavailable(why);
+            host.questionFacts.offerUnavailable(why);
         }
         try {
             String choice = host.gate().ask(
@@ -2540,9 +2540,9 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
 
     /** The question of [confirm], with [act] on its button ("Pay both"). */
     private boolean confirmAsk(String prompt, String act) {
-        host.offerSubject(ability);
+        host.questionFacts.offerSubject(ability);
         Card card = ability == null ? null : ability.getHostCard();
-        host.offerCostChoice(act, ability == null || ability.isSpell() ? null
+        host.questionFacts.offerCostChoice(act, ability == null || ability.isSpell() ? null
                 : PlainWords.effectWords(ability.getParamOrDefault("SpellDescription",
                         String.valueOf(ability.getDescription())), card == null ? null : card.getName()));
         try {

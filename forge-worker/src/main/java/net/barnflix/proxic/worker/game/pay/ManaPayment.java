@@ -120,7 +120,7 @@ public final class ManaPayment {
             throws InterruptedException {
         String lastRemaining = toPay.toString();
         int stalled = 0;
-        tappedByCost = host.takeTappedByCost();
+        tappedByCost = host.questionFacts.takeTappedByCost();
         // P6-AN, Dismember: a Phyrexian symbol may be paid with 2 life
         // instead of its colour -- a port of Forge's own human input,
         // where clicking your life total does it. The life is LOST only
@@ -161,11 +161,11 @@ public final class ManaPayment {
                 labels.put(PHYREXIAN, "Pay 2 life instead (you have " + (player.getLife() - lifeToLose) + ")");
             }
 
-            host.offerSubject(paidFor);
+            host.questionFacts.offerSubject(paidFor);
             offerPurpose(paidFor);
             // Spec 0203 -- a tax or an "unless": what the payment is for.
-            host.dressPayment(paidFor);
-            host.offerOwing(toPay.toString());
+            host.questionFacts.dressPayment(paidFor);
+            host.questionFacts.offerOwing(toPay.toString());
             // Spec 0183 -- what was tapped for this payment and can be taken
             // back wears the TAP sign, and a click on it takes it back; a
             // tapped permanent that can't be, says why at the card.
@@ -185,8 +185,8 @@ public final class ManaPayment {
             tappedBefore(tapped, paidFor, why);
             java.util.Map<String, String> picked = new java.util.LinkedHashMap<>();
             backs.forEach((objectId, one) -> picked.put(objectId, ViewerSnapshot.nameFor(one.card, player.getView())));
-            host.offerPicking(picked.isEmpty() ? null : CostPicks.picking(CostPicks.MANA, picked));
-            host.offerUnavailable(why);
+            host.questionFacts.offerPicking(picked.isEmpty() ? null : CostPicks.picking(CostPicks.MANA, picked));
+            host.questionFacts.offerUnavailable(why);
             String choice =
                     host.gate().ask(
                             actedForSeat,
@@ -523,7 +523,7 @@ public final class ManaPayment {
         // Spec 0113 (W1-333) -- a face-down card has no name to say: "the face-down creature".
         String name = card.isFaceDown() || card.getName().isBlank() ? "the face-down creature" : card.getName();
         String[] words = PlainWords.payFor(way, name, effect);
-        host.offerPurpose(words[0], words[1]);
+        host.questionFacts.offerPurpose(words[0], words[1]);
     }
 
     /** "Channel · Pay 1 life: Add {C}." */
@@ -549,8 +549,8 @@ public final class ManaPayment {
             byId.put(id, ability);
             labels.put(id, abilityLabel(card, ability));
         }
-        host.offerSubject(paidFor);
-        host.dressPayment(paidFor);
+        host.questionFacts.offerSubject(paidFor);
+        host.questionFacts.dressPayment(paidFor);
         String choice =
                 host.gate().ask(
                         actedForSeat,
@@ -665,7 +665,7 @@ public final class ManaPayment {
      * (or improvise, waterbend) for this, or before this payment began.
      */
     private void tappedBefore(List<Tapped> tapped, SpellAbility paidFor, java.util.Map<String, String> why) {
-        java.util.Map<Integer, String> convoked = host.convoked(paidFor);
+        java.util.Map<Integer, String> convoked = host.questionFacts.convoked(paidFor);
         for (Card card : player.getCardsIn(ZoneType.Battlefield)) {
             if (!card.isTapped() || tapped.stream().anyMatch(one -> one.card == card)) {
                 continue;

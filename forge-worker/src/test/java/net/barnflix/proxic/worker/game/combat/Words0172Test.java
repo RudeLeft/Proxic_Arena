@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.barnflix.proxic.worker.game.run.GameHost;
+import net.barnflix.proxic.worker.game.run.QuestionFacts;
 import net.barnflix.proxic.worker.game.report.PlainWords;
 
 import java.util.List;
@@ -20,10 +21,10 @@ class Words0172Test {
     @Test
     void yesAndNoAreRolesNotWords() {
         // Proposal 3d rule 2.
-        assertEquals("yes", GameHost.roleOf("confirm:yes"));
-        assertEquals("no", GameHost.roleOf("confirm:no"));
-        assertNull(GameHost.roleOf("choice:0"));
-        assertNull(GameHost.roleOf("target:card:4"));
+        assertEquals("yes", QuestionFacts.roleOf("confirm:yes"));
+        assertEquals("no", QuestionFacts.roleOf("confirm:no"));
+        assertNull(QuestionFacts.roleOf("choice:0"));
+        assertNull(QuestionFacts.roleOf("target:card:4"));
     }
 
     @Test

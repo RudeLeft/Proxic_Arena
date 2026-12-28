@@ -142,10 +142,10 @@ public final class CombatChoices {
             }
             // Last, so the first option is still an attacker.
             offered.addAll(takeBack.keySet());
-            host.offerUnavailable(why);
+            host.questionFacts.offerUnavailable(why);
 
-            com.google.gson.JsonObject before = host.arrange();
-            host.arranging(attackLayout(attackable));
+            com.google.gson.JsonObject before = host.questionFacts.arrange();
+            host.questionFacts.arranging(attackLayout(attackable));
             String choice;
             try {
                 choice = host.gate().ask(
@@ -158,7 +158,7 @@ public final class CombatChoices {
                         ATTACK_PROMPT,
                         pending -> host.publishDecision(pending, labels));
             } finally {
-                host.arranging(before);
+                host.questionFacts.arranging(before);
             }
 
             if (DecisionGate.PASS.equals(choice)) {
@@ -217,7 +217,7 @@ public final class CombatChoices {
     private com.google.gson.JsonObject attackLayout(java.util.Set<GameEntity> attackable) {
         com.google.gson.JsonArray ids = new com.google.gson.JsonArray();
         for (GameEntity each : attackable) {
-            String id = host.objectIdOf((each instanceof Card ? "defender:card:" : "defender:player:") + each.getId());
+            String id = host.questionFacts.objectIdOf((each instanceof Card ? "defender:card:" : "defender:player:") + each.getId());
             if (id != null) {
                 ids.add(id);
             }
@@ -251,7 +251,7 @@ public final class CombatChoices {
         }
         // Spec 0097, item 5 -- on the combat button, where the player acted
         // (the attackers stay selected): the words of the question asked again.
-        host.offerRefused(actedForSeat, refusalWords(combat));
+        host.questionFacts.offerRefused(actedForSeat, refusalWords(combat));
         return false;
     }
 
@@ -428,7 +428,7 @@ public final class CombatChoices {
             }
         }
         // Spec 0097, item 5 -- on the combat button, as the attack's.
-        host.offerRefused(actedForSeat, blockRefused(problem, menace));
+        host.questionFacts.offerRefused(actedForSeat, blockRefused(problem, menace));
         // Spec 0125, item 1 -- refused for menace: every board, once (the
         // attacker's menace square pops on both screens at the refusal).
         Integer attackerId = BlockRefusals.menaceAttacker(problem, id -> combat.getAttackers().stream()
@@ -440,7 +440,7 @@ public final class CombatChoices {
                     combat.getBlockers(attacker).forEach(b -> blockers.add(b.getId()));
                 }
             }
-            host.offerBlockRefused(new BlockRefusals.Refused(attackerId, blockers));
+            host.questionFacts.offerBlockRefused(new BlockRefusals.Refused(attackerId, blockers));
         }
         return false;
     }
@@ -537,7 +537,7 @@ public final class CombatChoices {
             java.util.List<String> offered = new ArrayList<>(blockerById.keySet());
             // Last, so the first option is still a blocker.
             offered.addAll(takeBack.keySet());
-            host.offerUnavailable(why);
+            host.questionFacts.offerUnavailable(why);
             String choice =
                     host.gate().ask(
                             actedForSeat,
@@ -633,7 +633,7 @@ public final class CombatChoices {
 
         // Spec 0253 -- asked even with one it can block: the player may have pointed
         // at another, and is told why not. A pass goes back to choosing blockers.
-        host.offerUnavailable(why);
+        host.questionFacts.offerUnavailable(why);
         String choice =
                 host.gate().ask(
                         actedForSeat,
@@ -736,12 +736,12 @@ public final class CombatChoices {
             throws InterruptedException {
         com.google.gson.JsonObject how = new com.google.gson.JsonObject();
         how.add("damage", fightJson(attacker, blockers, damage, defender, trampleOver, divides));
-        com.google.gson.JsonObject before = host.arrange();
-        host.arranging(how);
+        com.google.gson.JsonObject before = host.questionFacts.arrange();
+        host.questionFacts.arranging(how);
         try {
             return assignByPoint(attacker, blockers, damage, defender, assigned, trampleOver, divides);
         } finally {
-            host.arranging(before);
+            host.questionFacts.arranging(before);
         }
     }
 

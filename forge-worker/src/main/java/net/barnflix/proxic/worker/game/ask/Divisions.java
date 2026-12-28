@@ -46,7 +46,7 @@ final class Divisions {
                     one.addProperty("lethal", Math.max(0, card.getLethalDamage()));
                 }
             } else if (target instanceof Player who) {
-                one.addProperty("object", seat.host.objectIdOf("target:player:" + who.getId()));
+                one.addProperty("object", seat.host.questionFacts.objectIdOf("target:player:" + who.getId()));
             }
             targets.add(one);
         }
@@ -97,7 +97,7 @@ final class Divisions {
         split.add("values", values);
         com.google.gson.JsonObject how = new com.google.gson.JsonObject();
         how.add("divide", split);
-        seat.host.offerSubject(ability);
+        seat.host.questionFacts.offerSubject(ability);
         // Spec 0113 (W1-184) -- "How much damage goes to Bob? (Five left to divide.)"
         String prompt = ActionWords.divideWords(String.valueOf(ability.getApi()), target instanceof forge.game.card.Card card
                 ? ViewerSnapshot.nameFor(card, player.getView()) : String.valueOf(target), left);

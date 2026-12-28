@@ -177,7 +177,7 @@ class PayingFor0203Test {
         assertEquals(List.of(propaganda), PayingFor.taxSources(bears, false), "Forge's own loop finds Propaganda");
 
         AtomicReference<JsonObject> subject = new AtomicReference<>();
-        host.onDecision((pending, labels) -> subject.set(host.subject() == null ? null : host.subject().deepCopy()));
+        host.onDecision((pending, labels) -> subject.set(host.questionFacts.subject() == null ? null : host.questionFacts.subject().deepCopy()));
         AtomicBoolean paid = new AtomicBoolean(true);
         Thread t = run(() -> CombatUtil.checkPropagandaEffects(game, bears, combat, List.of()), paid);
         Asked q = waitForQuestion(subject);
@@ -239,8 +239,8 @@ class PayingFor0203Test {
         AtomicReference<JsonObject> subject = new AtomicReference<>();
         AtomicReference<String> owing = new AtomicReference<>();
         host.onDecision((pending, labels) -> {
-            subject.set(host.subject() == null ? null : host.subject().deepCopy());
-            owing.set(host.owing());
+            subject.set(host.questionFacts.subject() == null ? null : host.questionFacts.subject().deepCopy());
+            owing.set(host.questionFacts.owing());
         });
         AtomicBoolean paid = new AtomicBoolean(true);
         Thread t = run(() -> CombatUtil.checkPropagandaEffects(game, bears, combat, List.of()), paid);
@@ -275,7 +275,7 @@ class PayingFor0203Test {
         assertEquals(List.of(archangel), PayingFor.taxSources(wall, true));
 
         AtomicReference<JsonObject> subject = new AtomicReference<>();
-        host.onDecision((pending, labels) -> subject.set(host.subject() == null ? null : host.subject().deepCopy()));
+        host.onDecision((pending, labels) -> subject.set(host.questionFacts.subject() == null ? null : host.questionFacts.subject().deepCopy()));
         AtomicBoolean paid = new AtomicBoolean(true);
         Thread t = run(() -> CombatUtil.payRequiredBlockCosts(game, wall, archangel), paid);
         Asked q = waitForQuestion(subject);
@@ -326,7 +326,7 @@ class PayingFor0203Test {
         assertEquals("Giant Growth is countered.", str(unless.facts(), "decline"));
 
         AtomicReference<JsonObject> subject = new AtomicReference<>();
-        host.onDecision((pending, labels) -> subject.set(host.subject() == null ? null : host.subject().deepCopy()));
+        host.onDecision((pending, labels) -> subject.set(host.questionFacts.subject() == null ? null : host.questionFacts.subject().deepCopy()));
         AtomicBoolean paid = new AtomicBoolean(true);
         Thread t = run(() -> alice.getController().payCostToPreventEffect(cost, counter, false,
                 new PlayerCollection(alice)), paid);
@@ -345,9 +345,9 @@ class PayingFor0203Test {
         assertFalse(t.isAlive());
         assertFalse(paid.get(), "passed: not paid, so the counter happens");
         // Ended: the next payment is not dressed.
-        host.offerSubject(counter);
-        host.dressPayment(counter);
-        assertNull(host.subject().get("cancel"), "the dress lasts only for its payment");
+        host.questionFacts.offerSubject(counter);
+        host.questionFacts.dressPayment(counter);
+        assertNull(host.questionFacts.subject().get("cancel"), "the dress lasts only for its payment");
     }
 
     /**

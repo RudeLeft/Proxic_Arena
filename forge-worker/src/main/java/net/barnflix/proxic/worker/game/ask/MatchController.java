@@ -239,13 +239,13 @@ public final class MatchController extends GeneratedControllerBase {
     /** One question, asked with [how] laid out for the page. */
     String askArranged(com.google.gson.JsonObject how, String kind, java.util.List<String> ids,
             boolean mandatory, String prompt, java.util.Map<String, String> labels) throws InterruptedException {
-        com.google.gson.JsonObject before = host.arrange();
-        host.arranging(how);
+        com.google.gson.JsonObject before = host.questionFacts.arrange();
+        host.questionFacts.arranging(how);
         try {
             return host.gate().ask(actedForSeat, authorisedSeat, kind, ids, mandatory, prompt,
                     pending -> host.publishDecision(pending, labels));
         } finally {
-            host.arranging(before);
+            host.questionFacts.arranging(before);
         }
     }
 

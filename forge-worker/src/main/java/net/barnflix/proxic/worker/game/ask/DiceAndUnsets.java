@@ -175,7 +175,7 @@ public final class DiceAndUnsets {
         how.add("stickers", Stickers.window(player, options, target, sa));
         String on = target == null ? "it" : ViewerSnapshot.nameFor(target, player.getView());
         if (sa != null) {
-            seat.host.offerSubject(sa, player.getView());
+            seat.host.questionFacts.offerSubject(sa, player.getView());
         }
         int picked = seat.looking.arranged(how, () -> seat.askIndex("chooseSticker", labels, !isOptional,
                 "Choose a sticker. It goes on " + on + "."));

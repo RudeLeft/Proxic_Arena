@@ -103,14 +103,14 @@ public final class Looking {
         // Spec 0245 -- a search shows the library's top card in its window, not on the library.
         Runnable over = LibraryTops.searching(cards, player);
         cards.forEach(card -> card.addMayLookTemp(player));
-        com.google.gson.JsonObject before = seat.host.arrange();
+        com.google.gson.JsonObject before = seat.host.questionFacts.arrange();
         try {
-            seat.host.lookingAt(cards, player.getView());
-            seat.host.arranging(how);
+            seat.host.questionFacts.lookingAt(cards, player.getView());
+            seat.host.questionFacts.arranging(how);
             return asking.ask();
         } finally {
-            seat.host.arranging(before);
-            seat.host.stopLooking();
+            seat.host.questionFacts.arranging(before);
+            seat.host.questionFacts.stopLooking();
             cards.forEach(card -> card.removeMayLookTemp(player));
             over.run();
         }
@@ -130,12 +130,12 @@ public final class Looking {
 
     /** Only a layout, no cards to show: Brainstorm's "these go on top". */
     <R> R arranged(com.google.gson.JsonObject how, java.util.function.Supplier<R> ask) {
-        com.google.gson.JsonObject before = seat.host.arrange();
-        seat.host.arranging(how);
+        com.google.gson.JsonObject before = seat.host.questionFacts.arrange();
+        seat.host.questionFacts.arranging(how);
         try {
             return ask.get();
         } finally {
-            seat.host.arranging(before);
+            seat.host.questionFacts.arranging(before);
         }
     }
 

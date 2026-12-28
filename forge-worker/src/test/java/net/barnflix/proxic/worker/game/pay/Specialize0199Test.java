@@ -184,7 +184,7 @@ class Specialize0199Test {
         AtomicReference<JsonObject> subject = new AtomicReference<>();
         host.onDecision((pending, l) -> {
             labels.set(l);
-            subject.set(host.subject());
+            subject.set(host.questionFacts.subject());
         });
         MatchCostDecision costs = new MatchCostDecision(alice, false, sa, skanos, host, 1, 1);
         CostChooseColor colour = part(sa, CostChooseColor.class);

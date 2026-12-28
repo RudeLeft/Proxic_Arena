@@ -228,7 +228,7 @@ final class Playing {
                 unpayable.add(option.getKey());
             }
         }
-        seat.host.offerUnpayable(unpayable);
+        seat.host.questionFacts.offerUnpayable(unpayable);
 
         // Owner 2026-10-21 — what each spell costs RIGHT NOW: Forge's own
         // reckoning (the AI's, in test mode -- what payable() above
@@ -253,7 +253,7 @@ final class Playing {
                 CanPay.CHECKING.set(wasChecking);
             }
         }
-        seat.host.offerCosts(costs);
+        seat.host.questionFacts.offerCosts(costs);
         // Spec 0057, item 5 -- a card in hand that can be played OR thrown
         // away for something (cycling, landcycling, channel): which option is
         // which, so the menu can make the play the main choice and mark the
@@ -267,7 +267,7 @@ final class Playing {
                 uses.put(id, down);
             }
         });
-        seat.host.offerUses(uses);
+        seat.host.questionFacts.offerUses(uses);
 
         // B7 (owner 2026-10-21) -- a card in hand with nothing offered:
         // why, read off Forge's facts, for when the player clicks it.
@@ -283,7 +283,7 @@ final class Playing {
                 why.put("card:" + card.getId(), WhyNot.play(card, player, noTarget.values()));
             }
         }
-        seat.host.offerUnavailable(why);
+        seat.host.questionFacts.offerUnavailable(why);
 
         // Phase 9 W-16 -- the abilities of the player's permanents that are
         // NOT offered now, each with why ("Needs 7 loyalty"), so the menu
@@ -333,7 +333,7 @@ final class Playing {
         // what it can't do now. Words only, read off Forge's facts (WhyNot).
         seat.lines.missingPlays(byId, uses).forEach((objectId, row) ->
                 notNow.computeIfAbsent(objectId, k -> new java.util.ArrayList<>()).add(0, row));
-        seat.host.offerNotNow(notNow);
+        seat.host.questionFacts.offerNotNow(notNow);
 
         // PHASE_07 §7.53, AMENDMENT 13 -- a step this player does not stop
         // at, with nothing on the stack they could answer: passed for, as
@@ -342,8 +342,8 @@ final class Playing {
         if (!seat.host.stops().shouldAsk(seat.actedForSeat, player, player.getGame(),
                 seat.actedForSeat != seat.authorisedSeat, byId, unpayable, !splits.isEmpty())) {
             // Not asked: nothing set for this question may ride on the next.
-            seat.host.offerUnavailable(java.util.Map.of());
-            seat.host.offerNotNow(java.util.Map.of());
+            seat.host.questionFacts.offerUnavailable(java.util.Map.of());
+            seat.host.questionFacts.offerNotNow(java.util.Map.of());
             // Spec 0061, item 2 -- your own turn passed because nothing could
             // be played: its steps then move where the player can see them
             // (a short pause at each). Spec 0097, item 2: said on the act
@@ -379,7 +379,7 @@ final class Playing {
         // brings (publishDecision) say so; nothing else about it changes.
         seat.host.stops().asked(seat.actedForSeat);
         // Spec 0005 -- your own spell or trigger on top: the page counts down.
-        seat.host.offerResponseWindow(seat.host.stops().responseWindow(seat.actedForSeat, player, player.getGame(),
+        seat.host.questionFacts.offerResponseWindow(seat.host.stops().responseWindow(seat.actedForSeat, player, player.getGame(),
                 seat.actedForSeat != seat.authorisedSeat));
 
         // Spec 0107 -- each "Change split" carries its fight (the page's button and window).
@@ -534,7 +534,7 @@ final class Playing {
         for (SpellAbility sa : abilities) {
             byId.put("action:" + byId.size() + ":card:" + hostCard.getId(), sa);
         }
-        seat.host.offerSubject(hostCard);
+        seat.host.questionFacts.offerSubject(hostCard);
         try {
             String choice =
                     seat.host.gate().ask(

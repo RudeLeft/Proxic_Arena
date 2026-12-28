@@ -125,9 +125,9 @@ final class Numbers {
                 }
             }
         });
-        seat.host.offerSubject(ability);
-        seat.host.offerCosts(costs);
-        seat.host.offerUnpayable(unpayable);
+        seat.host.questionFacts.offerSubject(ability);
+        seat.host.questionFacts.offerCosts(costs);
+        seat.host.questionFacts.offerUnpayable(unpayable);
         String oracle = ability.getHostCard().getOracleText();
         com.google.gson.JsonObject how = numberLayout(byId.values(),
                 priced || extraEach != null ? canMake : null, null, extra ? extraEach : null,
@@ -405,7 +405,7 @@ final class Numbers {
         if (max <= 0) {
             return 0;
         }
-        seat.host.offerSubject(sa);
+        seat.host.questionFacts.offerSubject(sa);
         String what = prompt == null || prompt.isBlank() ? keyword.getTitle() : prompt;
         if (max == 1) {
             return seat.yesOrNo.askYesNo("chooseNumberForKeywordCost", what, false) ? 1 : 0;
@@ -433,8 +433,8 @@ final class Numbers {
                 }
             }
         }
-        seat.host.offerCosts(costs);
-        seat.host.offerUnpayable(unpayable);
+        seat.host.questionFacts.offerCosts(costs);
+        seat.host.questionFacts.offerUnpayable(unpayable);
         com.google.gson.JsonObject how = numberLayout(values, each == null ? null : canMake,
                 keyword.getKeyword() == null ? null : keyword.getKeyword().toString(), each,
                 NumberCosts.sentence(sa.getHostCard().getOracleText(), "kicked|for each time"));
@@ -489,7 +489,7 @@ final class Numbers {
         sources.forEach(card -> from.merge(ViewerSnapshot.nameFor(card, player.getView()), 1, Integer::sum));
         String lets = VoteWords.extra(from, max);
         if (min == 0 && max == 1) {
-            seat.host.offerSubject(sa, player.getView());
+            seat.host.questionFacts.offerSubject(sa, player.getView());
             return seat.yesOrNo.askYesNo("confirmAction", new YesNoWords.Words("Vote one more time? " + lets, "Vote again", "No"), false)
                     ? 1 : 0;
         }
@@ -501,7 +501,7 @@ final class Numbers {
         }
         com.google.gson.JsonObject how = numberLayout(values, null, null, null, lets);
         how.getAsJsonObject("number").addProperty("counts", "votes");
-        seat.host.offerSubject(sa, player.getView());
+        seat.host.questionFacts.offerSubject(sa, player.getView());
         String answer = seat.looking.arranged(how, () -> seat.askOne("chooseNumber", "How many extra votes?", labels, true));
         return answer == null ? min : Integer.parseInt(answer.substring("number:".length()));
     }
@@ -518,7 +518,7 @@ final class Numbers {
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
         values.forEach(value -> labels.put("number:" + value, String.valueOf(value)));
         // Phase 9 Amendment 14 -- named by its card, and its values for the dial.
-        seat.host.offerSubject(sa);
+        seat.host.questionFacts.offerSubject(sa);
         String says = sa == null || sa.getHostCard() == null ? null
                 : NumberCosts.sentence(sa.getHostCard().getOracleText(), "that much|that many|the amount|\\bX\\b");
         String answer = seat.looking.arranged(numberLayout(values, null, null, null, says),

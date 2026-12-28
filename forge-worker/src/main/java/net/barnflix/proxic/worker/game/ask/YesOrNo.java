@@ -33,11 +33,11 @@ final class YesOrNo {
             com.google.common.collect.ListMultimap<Object, Player> votes, Player forPlayer, boolean optional) {
         // Spec 0243 (Decision 106, S7 A) -- whose vote it is: theirs, or with
         // Illusion of Choice another player's that this one chooses.
-        seat.host.voteOf(sa, seat.seatOfPlayer(forPlayer), player.getView());
+        seat.host.questionFacts.voteOf(sa, seat.seatOfPlayer(forPlayer), player.getView());
         try {
             return castVote(sa, options, optional);
         } finally {
-            seat.host.voteOf(null, 0, null);
+            seat.host.questionFacts.voteOf(null, 0, null);
         }
     }
 
@@ -213,12 +213,12 @@ final class YesOrNo {
         }
         String card = ViewerSnapshot.nameFor(wrapper.getTrigger().getHostCard(), player.getView());
         // Phase 9 W-04: the bubble shows the card asking, by name.
-        seat.host.offerSubject(wrapper, player.getView());
+        seat.host.questionFacts.offerSubject(wrapper, player.getView());
         // Spec 0172 (Decision 31, proposal 3c row 1) -- what the trigger does, in
         // the card's words ("Boggart Shenanigans may deal 1 damage to target
         // player or planeswalker."): the window's line, and its title as the
         // action ("Deal 1 damage?"), the card in the WHO line.
-        seat.host.offerEffect(Targets.triggerEffect(wrapper.getTrigger().toString(), card));
+        seat.host.questionFacts.offerEffect(Targets.triggerEffect(wrapper.getTrigger().toString(), card));
         return askYesNo(
                 "confirmTrigger",
                 // Spec 0221 (Decision 95 S7, proposal 3c row 1) -- our sentence for

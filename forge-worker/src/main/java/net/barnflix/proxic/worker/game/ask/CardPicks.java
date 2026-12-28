@@ -188,7 +188,7 @@ final class CardPicks {
         }
         // Spec 0071 -- the picks so far stay in the window, signed, and can
         // be taken back; not where that would be wrong (CostPicks.takesBack).
-        com.google.gson.JsonObject outer = how != null ? how : seat.host.arrange();
+        com.google.gson.JsonObject outer = how != null ? how : seat.host.questionFacts.arrange();
         boolean split = outer != null && outer.has("split");
         String to = outer != null && outer.has("to") ? outer.get("to").getAsString() : null;
         CostPicks.Pay signed = CostPicks.takesBack(
@@ -278,7 +278,7 @@ final class CardPicks {
                     java.util.List<String> pickedIds = new java.util.ArrayList<>();
                     pickedCards.forEach(card -> pickedIds.add("card:" + card.getId()));
                     answers = CostPicks.answers(byId.keySet(), pickedIds);
-                    seat.host.offerPicking(CostPicks.picking(pay, pickedCards, player.getView(), min, max));
+                    seat.host.questionFacts.offerPicking(CostPicks.picking(pay, pickedCards, player.getView(), min, max));
                 }
                 try {
                     String choice =
@@ -353,7 +353,7 @@ final class CardPicks {
         pickedCards.forEach(card -> pickedIds.add("card:" + card.getId()));
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
         labels.put(CostPicks.DONE, "Done");
-        seat.host.offerPicking(CostPicks.picking(pay, pickedCards, player.getView(), min, max));
+        seat.host.questionFacts.offerPicking(CostPicks.picking(pay, pickedCards, player.getView(), min, max));
         try {
             String choice = seat.host.gate().ask(seat.actedForSeat, seat.authorisedSeat, kind,
                     CostPicks.answers(labels.keySet(), pickedIds), false, title,
@@ -402,7 +402,7 @@ final class CardPicks {
             return forge.game.card.CardCollection.EMPTY;
         }
         int least = Math.min(min, most);
-        seat.host.offerSubject(sa, player.getView());
+        seat.host.questionFacts.offerSubject(sa, player.getView());
         // Forge's own English, and what is asking -- often the other
         // player's card: "Diabolic Edict: sacrifice a creature".
         String what = message == null || message.isBlank() ? "permanent" : message;
@@ -420,7 +420,7 @@ final class CardPicks {
         // them sacrificed (for this player's window), on every question of it.
         boolean sacrifice = "choosePermanentsToSacrifice".equals(kind);
         if (sacrifice) {
-            seat.host.offerSacrificeTurns(SacrificeTurns.facts(player.getGame(), sa, player,
+            seat.host.questionFacts.offerSacrificeTurns(SacrificeTurns.facts(player.getGame(), sa, player,
                     each -> each.getController() instanceof MatchController asked
                             ? asked.authorisedSeat : seat.host.seatOf(each.getOriginalLobbyPlayer()),
                     each -> seat.host.seatOf(each.getOriginalLobbyPlayer())));
@@ -430,7 +430,7 @@ final class CardPicks {
             chosen = new forge.game.card.CardCollection(pickSeveral(kind, valid, least, most, title, ""));
         } finally {
             if (sacrifice) {
-                seat.host.offerSacrificeTurns(null);
+                seat.host.questionFacts.offerSacrificeTurns(null);
             }
         }
         if (sacrifice) {
@@ -459,7 +459,7 @@ final class CardPicks {
         if (options == null || options.size() < amount) {
             return null;
         }
-        seat.host.offerSubject(sa, player.getView());
+        seat.host.questionFacts.offerSubject(sa, player.getView());
         // Spec 0208 -- Jotun Grunt's cumulative upkeep (two cards from a
         // single graveyard): the player says no at "from whose graveyard?",
         // which Forge asks first. Here Forge's own code cannot take a pass
@@ -498,7 +498,7 @@ final class CardPicks {
             String line = what.replace("%d", String.valueOf(amount - chosen.size()));
             java.util.List<String> picked = new java.util.ArrayList<>();
             chosen.forEach(card -> picked.add("card:" + card.getId()));
-            seat.host.offerPicking(CostPicks.picking(pay, chosen, player.getView()));
+            seat.host.questionFacts.offerPicking(CostPicks.picking(pay, chosen, player.getView()));
             try {
                 String choice = seat.host.gate().ask(seat.actedForSeat, seat.authorisedSeat, "chooseCardsForCost",
                         CostPicks.answers(byId.keySet(), picked), !mayPass,
@@ -652,12 +652,12 @@ final class CardPicks {
 
     /** As [#arranged], for a gate question asked directly (spec 0061, item 3). */
     private String arrangedAsk(com.google.gson.JsonObject how, Looking.Asking<String> ask) throws InterruptedException {
-        com.google.gson.JsonObject before = seat.host.arrange();
-        seat.host.arranging(how);
+        com.google.gson.JsonObject before = seat.host.questionFacts.arrange();
+        seat.host.questionFacts.arranging(how);
         try {
             return ask.ask();
         } finally {
-            seat.host.arranging(before);
+            seat.host.questionFacts.arranging(before);
         }
     }
 

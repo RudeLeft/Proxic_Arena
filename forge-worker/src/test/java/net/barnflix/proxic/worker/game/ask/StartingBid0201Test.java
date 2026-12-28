@@ -153,7 +153,7 @@ class StartingBid0201Test {
         AtomicReference<JsonObject> arranged = new AtomicReference<>();
         host.onDecision((pending, l) -> {
             labels.set(l);
-            arranged.set(host.arrange());
+            arranged.set(host.questionFacts.arrange());
         });
         AtomicReference<Throwable> failed = new AtomicReference<>();
         Thread run = new Thread(() -> sa.getApi().getSpellEffect().resolve(sa), "spec-0201-resolve");
@@ -225,7 +225,7 @@ class StartingBid0201Test {
         AtomicReference<JsonObject> arranged = new AtomicReference<>();
         host.onDecision((pending, l) -> {
             labels.set(l);
-            arranged.set(host.arrange());
+            arranged.set(host.questionFacts.arrange());
         });
         AtomicReference<Integer> answer = new AtomicReference<>(-1);
         MatchController controller = (MatchController) alice.getController();

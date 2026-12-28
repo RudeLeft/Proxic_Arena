@@ -30,6 +30,7 @@ import org.junit.jupiter.api.Test;
 
 import net.barnflix.proxic.worker.ForgeRuntime;
 import net.barnflix.proxic.worker.game.run.GameHost;
+import net.barnflix.proxic.worker.game.run.QuestionFacts;
 
 import java.io.File;
 import java.nio.file.Files;
@@ -174,7 +175,7 @@ class Choosing0180Test {
         // ability until the next payment: never said at the mode step.
         about.addProperty("untap", "true");
         about.addProperty("kept", "Treasure");
-        GameHost.backsOutOfCast(about, abrade);
+        QuestionFacts.backsOutOfCast(about, abrade);
         assertEquals("cast", about.get("cancel").getAsString());
         assertEquals("hand", about.get("from").getAsString());
         assertNull(about.get("untap"), "nothing is paid at the mode step");
@@ -183,10 +184,10 @@ class Choosing0180Test {
         Card fromGrave = CardFactory.getCard(StaticData.instance().getCommonCards().getCard("Abrade"), alice, game);
         fromGrave.setZone(alice.getZone(ZoneType.Graveyard));
         JsonObject again = new JsonObject();
-        GameHost.backsOutOfCast(again, fromGrave);
+        QuestionFacts.backsOutOfCast(again, fromGrave);
         assertEquals("graveyard", again.get("from").getAsString(), "cast from a graveyard goes back there");
 
-        GameHost.backsOutOfCast(null, abrade); // nothing asked about: no harm
+        QuestionFacts.backsOutOfCast(null, abrade); // nothing asked about: no harm
     }
 
     /**

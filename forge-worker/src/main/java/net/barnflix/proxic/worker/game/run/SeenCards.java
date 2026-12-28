@@ -169,7 +169,7 @@ public final class SeenCards {
             @Override
             public boolean beingCast(int card) {
                 forge.game.card.Card now = current.findById(card);
-                return now != null && zone(card) == forge.game.zone.ZoneType.Stack && GameHost.notOnStack(current, now);
+                return now != null && zone(card) == forge.game.zone.ZoneType.Stack && QuestionFacts.notOnStack(current, now);
             }
 
             @Override

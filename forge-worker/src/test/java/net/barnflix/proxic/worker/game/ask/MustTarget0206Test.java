@@ -156,7 +156,7 @@ class MustTarget0206Test {
         AtomicReference<Map<String, String>> why = new AtomicReference<>();
         host.onDecision((pending, l) -> {
             labels.set(l);
-            why.set(host.unavailable());
+            why.set(host.questionFacts.unavailable());
         });
         MatchController controller = (MatchController) alice.getController();
         AtomicReference<Boolean> chosen = new AtomicReference<>();
@@ -228,9 +228,9 @@ class MustTarget0206Test {
         }
         t.join(5000);
         assertEquals(Boolean.FALSE, setUp.get(), "the engine refuses targets without the Flagbearer");
-        assertEquals("Agony Warp wasn't cast: you must choose a Flagbearer if you can.", host.takeRefused(1),
+        assertEquals("Agony Warp wasn't cast: you must choose a Flagbearer if you can.", host.questionFacts.takeRefused(1),
                 "told on Alice's next question, not dropped");
-        assertNull(host.takeRefused(2), "Bob is told nothing");
+        assertNull(host.questionFacts.takeRefused(2), "Bob is told nothing");
     }
 
     /** F-0206-C's words: a spell, an ability, and no rule found. */

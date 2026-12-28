@@ -60,7 +60,7 @@ final class Paying {
             }
             return false;
         }
-        seat.host.offerSubject(sa);
+        seat.host.questionFacts.offerSubject(sa);
         return seat.yesOrNo.askYesNo("confirmPayment", YesNoWords.payment("Pay " + words + " for " + name + "?"), false);
     }
 
@@ -163,7 +163,7 @@ final class Paying {
         if (seat.paying != null && seat.paying.getPlayer() == payer && payingFor == ability) {
             return seat.paying;
         }
-        return seat.host.costMove(new OneMove(new MatchCostDecision(
+        return seat.host.questionFacts.costMove(new OneMove(new MatchCostDecision(
                 payer, effect, ability, ability.getHostCard(),
                 seat.host, seat.actedForSeat, seat.authorisedSeat), payer, effect, ability));
     }
@@ -283,11 +283,11 @@ final class Paying {
             // what passing does. Mana only: a confirm for another kind of
             // cost keeps Forge's own "(or: ...)" words, which a prompt drops.
             PayingFor.Unless unless = PayingFor.unless(sa, cost, player.getView());
-            seat.host.payingAbout(sa, unless.facts(), false, player);
+            seat.host.questionFacts.payingAbout(sa, unless.facts(), false, player);
             try {
                 return payWhileResolving(cost, sa, unless.line());
             } finally {
-                seat.host.payingAbout(null, null, false);
+                seat.host.questionFacts.payingAbout(null, null, false);
             }
         }
         return payWhileResolving(cost, sa, prompt);
@@ -310,11 +310,11 @@ final class Paying {
         List<forge.game.card.Card> sources = PayingFor.taxSources(card, blocks);
         if (!sources.isEmpty()) {
             PayingFor.Tax tax = PayingFor.tax(card, sources, blocks, player.getView());
-            seat.host.payingAbout(sa, tax.about(), true);
+            seat.host.questionFacts.payingAbout(sa, tax.about(), true);
             try {
                 return payWhileResolving(cost, sa, tax.line());
             } finally {
-                seat.host.payingAbout(null, null, false);
+                seat.host.questionFacts.payingAbout(null, null, false);
             }
         }
         String asked = blocks
@@ -485,7 +485,7 @@ final class Paying {
             String choice;
             java.util.List<String> pickedIds = new java.util.ArrayList<>();
             chosen.keySet().forEach(card -> pickedIds.add("card:" + card.getId()));
-            seat.host.offerPicking(CostPicks.picking(CostPicks.TAP, chosen.keySet(), player.getView()));
+            seat.host.questionFacts.offerPicking(CostPicks.picking(CostPicks.TAP, chosen.keySet(), player.getView()));
             try {
                 choice = seat.host.gate().ask(
                         seat.actedForSeat,
@@ -553,7 +553,7 @@ final class Paying {
         // until the cost is paid.
         if (!CanPay.CHECKING.get() && !chosen.isEmpty()) {
             // Spec 0183 -- so the mana payment after it can say why these stay tapped.
-            seat.host.noteConvoked(sa, keyword.toLowerCase(java.util.Locale.ROOT), chosen.keySet());
+            seat.host.questionFacts.noteConvoked(sa, keyword.toLowerCase(java.util.Locale.ROOT), chosen.keySet());
             Payments.Payment payment = seat.host.payments().open(sa, manaCost.toString(), true);
             forge.game.mana.ManaCostBeingPaid owing = new forge.game.mana.ManaCostBeingPaid(manaCost);
             for (java.util.Map.Entry<forge.game.card.Card, forge.card.mana.ManaCostShard> one : chosen.entrySet()) {
@@ -627,7 +627,7 @@ final class Paying {
      */
     public List<forge.game.cost.CostPart> orderCosts(List<forge.game.cost.CostPart> costs) {
         List<forge.game.cost.CostPart> ordered = inPayingOrder(costs);
-        OneMove move = seat.host.costMove(null);
+        OneMove move = seat.host.questionFacts.costMove(null);
         if (move != null) {
             // Backed out: Forge's first part, the mana, is then "can't be paid".
             move.ask(ordered, costs);

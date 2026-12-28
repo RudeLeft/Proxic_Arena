@@ -4,6 +4,7 @@ import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 
 import net.barnflix.proxic.worker.game.run.GameHost;
+import net.barnflix.proxic.worker.game.run.QuestionFacts;
 import net.barnflix.proxic.worker.game.report.ActionReports;
 import net.barnflix.proxic.worker.game.report.Causes;
 import net.barnflix.proxic.worker.game.report.PlainWords;
@@ -183,7 +184,7 @@ final class Reveals {
             text = said + ": " + String.join(", ", names);
             // Spec 0057, item 7 -- a reveal paid as a cost (Wren's Run
             // Vanquisher's Elf): who, what and why, as a report.
-            GameHost.CostReveal paid = own ? null : seat.host.costRevealOf(ids);
+            QuestionFacts.CostReveal paid = own ? null : seat.host.questionFacts.costRevealOf(ids);
             Causes.Told told = paid == null ? null : toldOf(paid, names, zone);
             // Spec 0207 (Phase 12 Decision 76) -- a card that specialized, flipped or
             // was turned face up: the engine shows it to the other player as
@@ -227,7 +228,7 @@ final class Reveals {
      * a card whose additional cost is "reveal ... or pay {3}" -- else "to pay
      * for" the card. Only the cards Forge revealed are named.
      */
-    private Causes.Told toldOf(GameHost.CostReveal paid, java.util.List<String> names,
+    private Causes.Told toldOf(QuestionFacts.CostReveal paid, java.util.List<String> names,
             forge.game.zone.ZoneType zone) {
         SpellAbility sa = paid.ability();
         forge.game.card.Card spell = sa == null ? null : sa.getHostCard();

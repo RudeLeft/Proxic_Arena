@@ -311,7 +311,7 @@ public final class Targets {
 
     private void subjectStops() {
         if (choosingNewTargets) {
-            seat.host.subjectSays("cancel", "stop");
+            seat.host.questionFacts.subjectSays("cancel", "stop");
         }
     }
 
@@ -415,7 +415,7 @@ public final class Targets {
                 if (candidates.isEmpty() && ability.getTargets().size() < min) {
                     // The engine's client cancels here (TargetSelection: "the spell
                     // can't be cast"); the player is told why, never left guessing.
-                    seat.host.offerRefused(seat.actedForSeat, mustTargetRefused(ability));
+                    seat.host.questionFacts.offerRefused(seat.actedForSeat, mustTargetRefused(ability));
                     return false;
                 }
             }
@@ -466,12 +466,12 @@ public final class Targets {
             com.google.gson.JsonObject how = new com.google.gson.JsonObject();
             how.add("targets", targetsSoFar(ability, enough, min, most, cancellable));
 
-            seat.host.offerSubject(ability);
+            seat.host.questionFacts.offerSubject(ability);
             subjectStops();
             // Phase 9 W-06: one of several copies going on the stack
             // together -- "2 of 7", so one answer can serve them all.
             if (seat.triggers.copiesTotal > 1 && ability.isTrigger()) {
-                seat.host.offerCopies(seat.triggers.copyNumber, seat.triggers.copiesTotal);
+                seat.host.questionFacts.offerCopies(seat.triggers.copyNumber, seat.triggers.copiesTotal);
             }
             // Spec 0176 (Decision 40) -- why each card on the battlefield and
             // each player not offered can't be chosen, for a wrong click's note.
@@ -483,15 +483,15 @@ public final class Targets {
                 String must = mustChooseNote(candidates);
                 for (forge.game.GameEntity entity : leftOut) {
                     String id = entity instanceof forge.game.card.Card card ? "card:" + card.getId()
-                            : seat.host.objectIdOf("target:player:" + entity.getId());
+                            : seat.host.questionFacts.objectIdOf("target:player:" + entity.getId());
                     if (id != null && why.containsKey(id)) {
                         why.put(id, must);
                     }
                 }
             }
-            seat.host.offerUnavailable(why);
-            com.google.gson.JsonObject before = seat.host.arrange();
-            seat.host.arranging(how);
+            seat.host.questionFacts.offerUnavailable(why);
+            com.google.gson.JsonObject before = seat.host.questionFacts.arrange();
+            seat.host.questionFacts.arranging(how);
             try {
                 String choice =
                         seat.host.gate().ask(
@@ -540,7 +540,7 @@ public final class Targets {
                 Thread.currentThread().interrupt();
                 return false;
             } finally {
-                seat.host.arranging(before);
+                seat.host.questionFacts.arranging(before);
             }
         }
 
@@ -563,13 +563,13 @@ public final class Targets {
         }
         com.google.gson.JsonObject how = new com.google.gson.JsonObject();
         how.add("targets", targetsSoFar(ability, true, min, most, cancellable));
-        seat.host.offerSubject(ability);
+        seat.host.questionFacts.offerSubject(ability);
         subjectStops();
         if (seat.triggers.copiesTotal > 1 && ability.isTrigger()) {
-            seat.host.offerCopies(seat.triggers.copyNumber, seat.triggers.copiesTotal);
+            seat.host.questionFacts.offerCopies(seat.triggers.copyNumber, seat.triggers.copiesTotal);
         }
-        com.google.gson.JsonObject before = seat.host.arrange();
-        seat.host.arranging(how);
+        com.google.gson.JsonObject before = seat.host.questionFacts.arrange();
+        seat.host.questionFacts.arranging(how);
         try {
             String choice = seat.host.gate().ask(seat.actedForSeat, seat.authorisedSeat, "chooseTargetsFor",
                     CostPicks.answers(labels.keySet(), chosenIds(ability)), false, prompt,
@@ -586,7 +586,7 @@ public final class Targets {
             Thread.currentThread().interrupt();
             return null;
         } finally {
-            seat.host.arranging(before);
+            seat.host.questionFacts.arranging(before);
         }
     }
 
@@ -602,7 +602,7 @@ public final class Targets {
             if (target instanceof forge.game.card.Card card) {
                 id = "card:" + card.getId();
             } else if (target instanceof Player who) {
-                id = seat.host.objectIdOf("target:player:" + who.getId());
+                id = seat.host.questionFacts.objectIdOf("target:player:" + who.getId());
             } else if (target instanceof SpellAbility spell) {
                 for (forge.game.spellability.SpellAbilityStackInstance instance : player.getGame().getStack()) {
                     if (instance.getSpellAbility() == spell) {
@@ -653,7 +653,7 @@ public final class Targets {
             }
         }
         for (Player each : player.getGame().getPlayers()) {
-            String id = seat.host.objectIdOf("target:player:" + each.getId());
+            String id = seat.host.questionFacts.objectIdOf("target:player:" + each.getId());
             if (id != null && !offered.contains(each) && !chosen.contains(each)) {
                 why.put(id, WhyNot.target(ability, each, player));
             }
@@ -814,7 +814,7 @@ public final class Targets {
             if (target instanceof forge.game.card.Card card) {
                 id = "card:" + card.getId();
             } else if (target instanceof Player who) {
-                id = seat.host.objectIdOf("target:player:" + who.getId());
+                id = seat.host.questionFacts.objectIdOf("target:player:" + who.getId());
             } else if (target instanceof SpellAbility spell) {
                 for (forge.game.spellability.SpellAbilityStackInstance instance : player.getGame().getStack()) {
                     if (instance.getSpellAbility() == spell) {
@@ -956,7 +956,7 @@ public final class Targets {
             byId.put(id, n);
             labels.put(id, name + " (targeted by " + spell + ")");
         }
-        seat.host.offerSubject(sa, player.getView());
+        seat.host.questionFacts.offerSubject(sa, player.getView());
         try {
             String choice = seat.host.gate().ask(seat.actedForSeat, seat.authorisedSeat, "chooseTarget",
                     new java.util.ArrayList<>(byId.keySet()), true,

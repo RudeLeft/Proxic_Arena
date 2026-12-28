@@ -91,16 +91,16 @@ class Subject0173Test {
         Player alice = game.getPlayers().get(0);
         Card shenanigans = card(game, alice, "Boggart Shenanigans");
         assertEquals("card:" + shenanigans.getId(),
-                GameHost.seenSubject(game, shenanigans, ZoneType.Battlefield));
+                QuestionFacts.seenSubject(game, shenanigans, ZoneType.Battlefield));
         // In a hand: never.
-        assertNull(GameHost.seenSubject(game, shenanigans, ZoneType.Hand));
-        assertNull(GameHost.seenSubject(game, shenanigans, ZoneType.Library));
-        assertNull(GameHost.seenSubject(game, shenanigans, ZoneType.Graveyard));
+        assertNull(QuestionFacts.seenSubject(game, shenanigans, ZoneType.Hand));
+        assertNull(QuestionFacts.seenSubject(game, shenanigans, ZoneType.Library));
+        assertNull(QuestionFacts.seenSubject(game, shenanigans, ZoneType.Graveyard));
         // Face down on the battlefield: never.
         Card morph = card(game, alice, "Raging Goblin");
         morph.turnFaceDown(true);
-        assertNull(GameHost.seenSubject(game, morph, ZoneType.Battlefield));
-        assertNull(GameHost.seenSubject(game, null, ZoneType.Battlefield));
+        assertNull(QuestionFacts.seenSubject(game, morph, ZoneType.Battlefield));
+        assertNull(QuestionFacts.seenSubject(game, null, ZoneType.Battlefield));
     }
 
     /** F-0173-D: the spell being cast (in the stack zone, not yet an entry) is "casting". */
@@ -108,19 +108,19 @@ class Subject0173Test {
     void theSpellBeingCastIsCasting() {
         Game game = game();
         Card shock = card(game, game.getPlayers().get(0), "Shock");
-        assertEquals("casting", GameHost.seenSubject(game, shock, ZoneType.Stack));
+        assertEquals("casting", QuestionFacts.seenSubject(game, shock, ZoneType.Stack));
     }
 
     /** F-0173-E: nothing resolving, no stack entry; resolving over an empty stack, none either. */
     @Test
     void resolvingNamesNoEntryWhenNothingResolves() {
         Game game = game();
-        assertNull(GameHost.resolvingOf(null, false, null));
-        assertNull(GameHost.resolvingOf(game, false, null));
+        assertNull(QuestionFacts.resolvingOf(null, false, null));
+        assertNull(QuestionFacts.resolvingOf(game, false, null));
         game.getStack().setResolving(true);
-        assertNull(GameHost.resolvingOf(game, false, null), "an empty stack has no top");
+        assertNull(QuestionFacts.resolvingOf(game, false, null), "an empty stack has no top");
         game.getStack().setResolving(false);
-        assertNull(new GameHost().resolving(), "no game yet");
+        assertNull(new GameHost().questionFacts.resolving(), "no game yet");
     }
 
     /** F-0173-A: a spell from the asker's hand, not yet an entry (Abrade's "Choose one"), is named for the asker. */
@@ -130,11 +130,11 @@ class Subject0173Test {
         Player alice = game.getPlayers().get(0);
         Card abrade = card(game, alice, "Abrade");
         abrade.setCastFrom(alice.getZone(ZoneType.Hand));
-        org.junit.jupiter.api.Assertions.assertTrue(GameHost.castFromHand(game, abrade, ZoneType.Stack));
+        org.junit.jupiter.api.Assertions.assertTrue(QuestionFacts.castFromHand(game, abrade, ZoneType.Stack));
         // Not in the stack zone: not this case.
-        org.junit.jupiter.api.Assertions.assertFalse(GameHost.castFromHand(game, abrade, ZoneType.Hand));
+        org.junit.jupiter.api.Assertions.assertFalse(QuestionFacts.castFromHand(game, abrade, ZoneType.Hand));
         // Cast from the graveyard (flashback): not a hand card.
         abrade.setCastFrom(alice.getZone(ZoneType.Graveyard));
-        org.junit.jupiter.api.Assertions.assertFalse(GameHost.castFromHand(game, abrade, ZoneType.Stack));
+        org.junit.jupiter.api.Assertions.assertFalse(QuestionFacts.castFromHand(game, abrade, ZoneType.Stack));
     }
 }

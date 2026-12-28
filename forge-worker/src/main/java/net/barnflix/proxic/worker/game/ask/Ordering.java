@@ -222,10 +222,10 @@ final class Ordering {
     private <R> R looking(java.util.List<forge.game.card.Card> cards, java.util.function.Supplier<R> ask) {
         cards.forEach(card -> card.addMayLookTemp(player));
         try {
-            seat.host.lookingAt(cards, player.getView());
+            seat.host.questionFacts.lookingAt(cards, player.getView());
             return ask.get();
         } finally {
-            seat.host.stopLooking();
+            seat.host.questionFacts.stopLooking();
             cards.forEach(card -> card.removeMayLookTemp(player));
         }
     }

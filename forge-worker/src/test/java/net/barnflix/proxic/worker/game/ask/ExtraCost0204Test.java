@@ -144,14 +144,14 @@ class ExtraCost0204Test {
             Map<String, String> costs = new java.util.HashMap<>();
             java.util.Set<String> unpayable = new java.util.HashSet<>();
             for (String id : pending.options()) {
-                if (host.costOf(id) != null) {
-                    costs.put(id, host.costOf(id));
+                if (host.questionFacts.costOf(id) != null) {
+                    costs.put(id, host.questionFacts.costOf(id));
                 }
-                if (!host.payable(id)) {
+                if (!host.questionFacts.payable(id)) {
                     unpayable.add(id);
                 }
             }
-            seen.set(new Asked(pending, l, host.arrange(), costs, unpayable));
+            seen.set(new Asked(pending, l, host.questionFacts.arrange(), costs, unpayable));
         });
         MatchController controller = (MatchController) alice.getController();
         Thread run = new Thread(() -> answer.set(controller.announceRequirements(sa, min, max, announce)),
@@ -292,7 +292,7 @@ class ExtraCost0204Test {
         Card top = put("Grizzly Bears", alice, ZoneType.Library);
         MatchController controller = (MatchController) alice.getController();
         AtomicReference<JsonObject> arranged = new AtomicReference<>();
-        host.onDecision((pending, l) -> arranged.set(host.arrange()));
+        host.onDecision((pending, l) -> arranged.set(host.questionFacts.arrange()));
 
         Thread clash = new Thread(() -> controller.willPutCardOnTop(top), "spec-0204-clash");
         clash.setDaemon(true);

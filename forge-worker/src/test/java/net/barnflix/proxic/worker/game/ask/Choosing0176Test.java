@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
 
 import net.barnflix.proxic.worker.ForgeRuntime;
 import net.barnflix.proxic.worker.game.run.GameHost;
+import net.barnflix.proxic.worker.game.run.QuestionFacts;
 import net.barnflix.proxic.worker.game.pay.CostPicks;
 
 import java.io.File;
@@ -169,13 +170,13 @@ class Choosing0176Test {
         Player alice = game.getPlayers().get(0);
         JsonObject about = new JsonObject();
         SpellAbility shock = card(game, alice, "Shock").getFirstSpellAbility();
-        GameHost.refundFacts(about, shock, null);
+        QuestionFacts.refundFacts(about, shock, null);
         assertFalse(about.has("untap"));
         assertFalse(about.has("kept"));
         // Another player's question names nothing of the asker's payment.
-        GameHost.refundFacts(about, shock, alice.getView());
+        QuestionFacts.refundFacts(about, shock, alice.getView());
         assertFalse(about.has("kept"));
-        GameHost.refundFacts(about, null, null);
+        QuestionFacts.refundFacts(about, null, null);
         assertFalse(about.has("untap"));
     }
 }
