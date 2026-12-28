@@ -8,6 +8,8 @@ import forge.game.ability.ApiType;
 import forge.game.card.Card;
 import forge.game.spellability.SpellAbility;
 
+import net.barnflix.proxic.worker.game.combat.CombatDamage;
+
 import java.util.List;
 
 /**

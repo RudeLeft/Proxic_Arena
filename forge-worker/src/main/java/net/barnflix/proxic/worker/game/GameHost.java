@@ -10,6 +10,11 @@ import forge.game.Match;
 import forge.game.player.Player;
 import forge.game.player.RegisteredPlayer;
 
+import net.barnflix.proxic.worker.game.combat.BlockRefusals;
+import net.barnflix.proxic.worker.game.combat.CombatChoices;
+import net.barnflix.proxic.worker.game.combat.CombatDamage;
+import net.barnflix.proxic.worker.game.combat.DamagePlans;
+import net.barnflix.proxic.worker.game.combat.PrivateCombat;
 import net.barnflix.proxic.worker.game.hidden.HiddenIds;
 import net.barnflix.proxic.worker.game.hidden.KnownTops;
 import net.barnflix.proxic.worker.game.hidden.SeenHands;
@@ -409,7 +414,7 @@ public final class GameHost {
      * top first. Was (owner 2026-10-22) the top of the stack only. Admins and
      * logs only, never a player's screen.
      */
-    static String whereWords(int turn, String activePlayer, String step, java.util.List<String> stack,
+    public static String whereWords(int turn, String activePlayer, String step, java.util.List<String> stack,
             boolean resolving, String asked) {
         StringBuilder b = new StringBuilder(" -- turn ").append(turn);
         if (activePlayer != null) {
@@ -960,7 +965,7 @@ public final class GameHost {
     }
 
     /** Spec 0075 -- who did what (ActionReports), once a game has begun; null before. */
-    ActionReports actions() {
+    public ActionReports actions() {
         Causes now = causes;
         return now == null ? null : now.actions();
     }
@@ -1024,7 +1029,7 @@ public final class GameHost {
     /** Spec 0107 -- the trample splits changed with "Change split", per seat, until damage. */
     private final DamagePlans plans = new DamagePlans();
 
-    DamagePlans plans() {
+    public DamagePlans plans() {
         return plans;
     }
 
@@ -2791,7 +2796,7 @@ public final class GameHost {
         return paidFor != null && paidFor == convokedFor ? convoked : java.util.Map.of();
     }
 
-    void offerUnavailable(java.util.Map<String, String> byObject) {
+    public void offerUnavailable(java.util.Map<String, String> byObject) {
         unavailable = byObject;
     }
 
@@ -2819,14 +2824,14 @@ public final class GameHost {
      */
     private final java.util.Map<Integer, String> refused = new java.util.concurrent.ConcurrentHashMap<>();
 
-    void offerRefused(int seat, String words) {
+    public void offerRefused(int seat, String words) {
         refused.put(seat, words);
     }
 
     /** Spec 0125, item 1 -- lone blocks refused for menace, for every board of the next round. */
     private final java.util.List<BlockRefusals.Refused> blockRefusedNow = new java.util.ArrayList<>();
 
-    void offerBlockRefused(BlockRefusals.Refused refusal) {
+    public void offerBlockRefused(BlockRefusals.Refused refusal) {
         synchronized (blockRefusedNow) {
             blockRefusedNow.add(refusal);
         }
@@ -3156,12 +3161,12 @@ public final class GameHost {
      * false) or blockers: until [declared], every other board is drawn as
      * if none were chosen yet (PrivateCombat).
      */
-    void declaring(int seat, boolean blocks) {
+    public void declaring(int seat, boolean blocks) {
         declaring = new PrivateCombat.Declaring(seat, blocks);
     }
 
     /** Spec 0177 -- the declaration is done (accepted, or the question ended): everyone sees it. */
-    void declared() {
+    public void declared() {
         declaring = null;
     }
 
@@ -3597,7 +3602,7 @@ public final class GameHost {
      */
     private volatile com.google.gson.JsonObject arrange = null;
 
-    void arranging(com.google.gson.JsonObject how) {
+    public void arranging(com.google.gson.JsonObject how) {
         arrange = how;
     }
 
@@ -3655,7 +3660,7 @@ public final class GameHost {
      * place a decision leaves this class, and the state goes out
      * of it first.
      */
-    void publishDecision(DecisionGate.Pending pending, java.util.Map<String, String> labels) {
+    public void publishDecision(DecisionGate.Pending pending, java.util.Map<String, String> labels) {
         if (pending.searchable()) {
             java.util.List<String> ids = new java.util.ArrayList<>(pending.options());
             java.util.List<String> names = new java.util.ArrayList<>(ids.size());

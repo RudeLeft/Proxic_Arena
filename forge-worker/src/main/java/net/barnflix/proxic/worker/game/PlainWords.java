@@ -692,7 +692,7 @@ public final class PlainWords {
      * text, so it joins the discovery list. Nothing is invented to fill the
      * gap. Returns the line written, or null when it was already recorded.
      */
-    static String recordFallback(String kind, String card, String text) {
+    public static String recordFallback(String kind, String card, String text) {
         if (text == null || text.isBlank()) {
             return null;
         }
@@ -1012,7 +1012,7 @@ public final class PlainWords {
      * Spec 0236 (E16) -- a card in a sentence both players may read: its name,
      * or "the face-down creature" for one that has none to say.
      */
-    static String said(forge.game.card.Card card) {
+    public static String said(forge.game.card.Card card) {
         return card.isFaceDown() || card.getName().isBlank() ? "the face-down creature" : card.getName();
     }
 

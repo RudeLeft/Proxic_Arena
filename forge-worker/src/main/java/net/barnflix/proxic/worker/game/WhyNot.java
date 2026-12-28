@@ -29,13 +29,13 @@ import java.util.regex.Pattern;
  * says, and one not offered stays unclickable. When no fact explains
  * it, the sentence says so plainly rather than guessing.
  */
-final class WhyNot {
+public final class WhyNot {
 
     private WhyNot() {
     }
 
     /** A creature of the attacking player that is not offered as an attacker. */
-    static String attack(Card creature) {
+    public static String attack(Card creature) {
         if (creature.isTapped()) {
             return "It's tapped, so it can't attack.";
         }
@@ -49,7 +49,7 @@ final class WhyNot {
     }
 
     /** Why [creature] can't block any of [attackers]: the rule that stops it, in its card's own words. */
-    static String block(Card creature, List<Card> attackers) {
+    public static String block(Card creature, List<Card> attackers) {
         if (creature.isTapped()) {
             return "It's tapped, so it can't block.";
         }

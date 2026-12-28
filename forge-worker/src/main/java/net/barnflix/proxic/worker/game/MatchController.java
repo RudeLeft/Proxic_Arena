@@ -5,6 +5,7 @@ import forge.game.Game;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 
+import net.barnflix.proxic.worker.game.combat.CombatChoices;
 import net.barnflix.proxic.worker.game.lab.Timing;
 
 import java.util.List;

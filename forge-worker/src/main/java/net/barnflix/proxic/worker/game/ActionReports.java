@@ -636,7 +636,7 @@ public final class ActionReports {
      * was assigned (a null key the defender's share). Held until the damage
      * step is over, then told to [defending] only (tells).
      */
-    void trampleKept(Card attacker, Iterable<Card> blockers, Map<Card, Integer> split, Player defending,
+    public void trampleKept(Card attacker, Iterable<Card> blockers, Map<Card, Integer> split, Player defending,
             int damage) {
         Player actor = attacker.getController();
         if (actor == null || defending == null) {

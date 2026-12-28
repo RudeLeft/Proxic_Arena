@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.combat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -9,6 +9,9 @@ import forge.game.combat.Combat;
 import forge.game.phase.PhaseType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import net.barnflix.proxic.worker.game.RealCardsTest;
+import net.barnflix.proxic.worker.game.WhyNot;
 
 import java.util.List;
 

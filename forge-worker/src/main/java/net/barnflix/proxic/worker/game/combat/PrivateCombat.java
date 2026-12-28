@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.combat;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -18,20 +18,20 @@ import java.util.Set;
  * The rules are untouched: only what another viewer is told, and only
  * until the declaration is done.
  */
-final class PrivateCombat {
+public final class PrivateCombat {
 
     private PrivateCombat() {
     }
 
     /** Who is declaring, and which half of combat: null when nobody is. */
-    record Declaring(int seat, boolean blocks) {
+    public record Declaring(int seat, boolean blocks) {
     }
 
     /**
      * [snapshot] for a viewer who is not the one declaring: the attackers
      * (or blockers) in [ids] taken out, as if not declared yet.
      */
-    static void hide(JsonObject snapshot, Set<String> ids, boolean blocks) {
+    public static void hide(JsonObject snapshot, Set<String> ids, boolean blocks) {
         if (ids.isEmpty()) {
             return;
         }

@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.combat;
 
 import forge.game.GameEntity;
 import forge.game.card.Card;
@@ -6,6 +6,13 @@ import forge.game.combat.Combat;
 import forge.game.combat.CombatUtil;
 import forge.game.player.Player;
 import forge.game.zone.ZoneType;
+
+import net.barnflix.proxic.worker.game.ActionReports;
+import net.barnflix.proxic.worker.game.DecisionGate;
+import net.barnflix.proxic.worker.game.GameHost;
+import net.barnflix.proxic.worker.game.PlainWords;
+import net.barnflix.proxic.worker.game.ViewerSnapshot;
+import net.barnflix.proxic.worker.game.WhyNot;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -43,7 +50,7 @@ import java.util.List;
  * any creature back out of combat ("unattack:" / "unblock:" options,
  * also a click on that creature on the board).
  */
-final class CombatChoices {
+public final class CombatChoices {
 
     private final GameHost host;
     private final int actedForSeat;
@@ -51,7 +58,7 @@ final class CombatChoices {
     /** Whose question it is: names follow what THEY may know (P6-I). */
     private final forge.game.player.PlayerView viewer;
 
-    CombatChoices(GameHost host, int actedForSeat, int authorisedSeat, forge.game.player.PlayerView viewer) {
+    public CombatChoices(GameHost host, int actedForSeat, int authorisedSeat, forge.game.player.PlayerView viewer) {
         this.host = host;
         this.actedForSeat = actedForSeat;
         this.authorisedSeat = authorisedSeat;
@@ -71,7 +78,7 @@ final class CombatChoices {
      * only the seat choosing sees them (GameHost.declaring); everyone sees
      * them once the declaration is done.
      */
-    void declareAttackers(Player attacker, Combat combat) throws InterruptedException {
+    public void declareAttackers(Player attacker, Combat combat) throws InterruptedException {
         host.declaring(authorisedSeat, false);
         try {
             declareAttackersAsked(attacker, combat);
@@ -253,7 +260,7 @@ final class CombatChoices {
      * broken restriction first (Mogg Flunkies attacking alone), then a
      * creature left home that must attack, then the general words.
      */
-    static String refusalWords(Combat combat) {
+    public static String refusalWords(Combat combat) {
         String broken = restrictionBroken(combat);
         return broken != null ? broken : attackRefused(mustAttackLeftOut(combat));
     }
@@ -269,7 +276,7 @@ final class CombatChoices {
      * that must attack was left home instead, or a reason we have no words
      * for, which is recorded).
      */
-    static String restrictionBroken(Combat combat) {
+    public static String restrictionBroken(Combat combat) {
         forge.game.combat.AttackConstraints constraints = combat.getAttackConstraints();
         java.util.Map<Card, GameEntity> attackers = combat.getAttackersAndDefenders();
         for (java.util.Map.Entry<Card, GameEntity> each : attackers.entrySet()) {
@@ -301,7 +308,7 @@ final class CombatChoices {
     }
 
     /** Spec 0221 -- one broken restriction's words, by Forge's restriction type; null for one with none. */
-    static String restrictionWords(String card, forge.game.combat.AttackRestrictionType type) {
+    public static String restrictionWords(String card, forge.game.combat.AttackRestrictionType type) {
         return switch (type) {
             case NOT_ALONE -> card + " can't attack alone. Choose another attacker with it.";
             case ONLY_ALONE -> card + " can only attack alone. Attack with it alone, or without it.";
@@ -323,7 +330,7 @@ final class CombatChoices {
      * whole attack ([at] null), Crawlspace's for one player or planeswalker
      * ([at] its name); none at all ("Only no creatures") is said as can't.
      */
-    static String tooMany(int max, String at) {
+    public static String tooMany(int max, String at) {
         String where = at == null ? "" : " " + at;
         if (max == 0) {
             return "No creature can attack" + where + " this combat. Change your attackers.";
@@ -339,7 +346,7 @@ final class CombatChoices {
      * (CombatUtil#canAttack) and not in the attack. Forge refused the attack;
      * this only picks the words. Null when there is none.
      */
-    static String[] mustAttackLeftOut(Combat combat) {
+    public static String[] mustAttackLeftOut(Combat combat) {
         Player attacking = combat.getAttackingPlayer();
         if (attacking == null) {
             return null;
@@ -359,7 +366,7 @@ final class CombatChoices {
     }
 
     /** Spec 0186 -- the refusal's words, naming the creature that must attack when there is one. */
-    static String attackRefused(String[] leftOut) {
+    public static String attackRefused(String[] leftOut) {
         if (leftOut == null) {
             return ATTACK_REFUSED;
         }
@@ -368,14 +375,14 @@ final class CombatChoices {
     }
 
     /** Spec 0097, item 5 -- the canvas's words for a refused attack. */
-    static final String ATTACK_REFUSED =
+    public static final String ATTACK_REFUSED =
             "That attack breaks a rule: a creature must attack, or one can't attack alone. Change your attackers.";
 
     /**
      * A refused block in Forge's own reason; Forge names cards with their
      * game id ("Boggart Brute (38)"), the player sees names.
      */
-    static String blockRefused(String problem) {
+    public static String blockRefused(String problem) {
         return blockRefused(problem, java.util.Set.of());
     }
 
@@ -390,7 +397,7 @@ final class CombatChoices {
      * one creature." (or "by only two creatures"); any other reason (spec
      * 0172): "That block isn't allowed: " and Forge's reason, recorded.
      */
-    static String blockRefused(String problem, java.util.Set<String> menace) {
+    public static String blockRefused(String problem, java.util.Set<String> menace) {
         String plain = problem.replaceAll("\\s\\(\\d+\\)", "").trim();
         java.util.regex.Matcher few = TOO_FEW.matcher(plain);
         if (few.matches()) {
@@ -485,7 +492,7 @@ final class CombatChoices {
      * only the seat choosing sees them (GameHost.declaring); everyone sees
      * them once the declaration is done.
      */
-    void declareBlockers(Player defender, Combat combat) throws InterruptedException {
+    public void declareBlockers(Player defender, Combat combat) throws InterruptedException {
         host.declaring(authorisedSeat, true);
         try {
             declareBlockersAsked(defender, combat);
@@ -580,7 +587,7 @@ final class CombatChoices {
      * decision offers them ({@link #offered}), and those already blocking:
      * ["card:N", ...] for every viewer. Public: the board is seen by all.
      */
-    static com.google.gson.JsonArray candidatesJson(forge.game.Game game, boolean open) {
+    public static com.google.gson.JsonArray candidatesJson(forge.game.Game game, boolean open) {
         com.google.gson.JsonArray out = new com.google.gson.JsonArray();
         Combat combat = open ? game.getCombat() : null;
         if (combat == null || combat.getAttackers().isEmpty()) {
@@ -668,7 +675,7 @@ final class CombatChoices {
      * whenever trample can carry damage over, so the choice stays
      * theirs. Every other split is asked as before.
      */
-    java.util.Map<Card, Integer> assignCombatDamage(
+    public java.util.Map<Card, Integer> assignCombatDamage(
             Card attacker,
             forge.game.card.CardCollectionView blockers,
             int damage,
@@ -768,7 +775,7 @@ final class CombatChoices {
     }
 
     /** Spec 0107 -- "Change split": a priority option per trampler that can trample over. */
-    static final String SPLIT = "split:card:";
+    public static final String SPLIT = "split:card:";
 
     /** Spec 0107 -- the attacker is its own player's to assign (not Defensive Formation's defender). */
     private boolean ownAttacker(Card attacker) {
@@ -894,7 +901,7 @@ final class CombatChoices {
      * them, to the walker or beyond); unblocked, when it beats the walker's
      * loyalty (some can reach the walker's controller, CR 702.19c).
      */
-    static List<Card> trampleSplits(Player player, forge.game.Game game) {
+    public static List<Card> trampleSplits(Player player, forge.game.Game game) {
         List<Card> out = new ArrayList<>();
         if (game.getPhaseHandler().getPhase() != forge.game.phase.PhaseType.COMBAT_DECLARE_BLOCKERS
                 || !player.equals(game.getPhaseHandler().getPlayerTurn())) {
@@ -937,7 +944,7 @@ final class CombatChoices {
     }
 
     /** Spec 0107 -- the "Change split" option's fight: today's, plus the split made for the player. */
-    static com.google.gson.JsonObject splitFight(Card attacker, Combat combat) {
+    public static com.google.gson.JsonObject splitFight(Card attacker, Combat combat) {
         // Spec 0162: the planeswalker trampled over is in it, last.
         forge.game.card.CardCollectionView blockers = damageOrder(attacker, combat);
         int damage = attacker.getNetCombatDamage();
@@ -952,7 +959,7 @@ final class CombatChoices {
      * [attacker], asked now; the answer is kept (DamagePlans) for damage.
      * Nothing goes to Forge: it is not a game action.
      */
-    void changeSplit(Card attacker, Combat combat) throws InterruptedException {
+    public void changeSplit(Card attacker, Combat combat) throws InterruptedException {
         // Spec 0162: the planeswalker trampled over is split to as Forge will
         // hand it over at damage (last), so the plan fits there; the player
         // past it is the walker's controller.

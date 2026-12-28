@@ -21,9 +21,11 @@ import forge.game.player.PlayerController;
 import forge.game.player.RegisteredPlayer;
 import forge.game.zone.ZoneType;
 import forge.item.PaperCard;
-import net.barnflix.proxic.worker.ForgeRuntime;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import net.barnflix.proxic.worker.ForgeRuntime;
+import net.barnflix.proxic.worker.game.combat.CombatChoices;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;

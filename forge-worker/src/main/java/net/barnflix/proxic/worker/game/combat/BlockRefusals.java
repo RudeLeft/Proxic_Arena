@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.combat;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -28,13 +28,13 @@ import java.util.regex.Pattern;
  * before. Public: the attacker and the tentative block are already on every
  * board (`combat.blocks`), and the snapshot's ids pass HiddenIds like any.
  */
-final class BlockRefusals {
+public final class BlockRefusals {
 
     private BlockRefusals() {
     }
 
     /** One refused lone block: the menace attacker and the creatures that tried to block it. */
-    record Refused(int attacker, List<Integer> blockers) {}
+    public record Refused(int attacker, List<Integer> blockers) {}
 
     private static final Pattern TOO_FEW =
             Pattern.compile("^(.+?)\\s\\((\\d+)\\) cannot be blocked with (\\d+) creatures you've assigned\\.?$");
@@ -56,7 +56,7 @@ final class BlockRefusals {
     }
 
     /** The round's refusals as the snapshot says them (one per attacker), and [now] emptied: told once. */
-    static JsonArray drain(List<Refused> now) {
+    public static JsonArray drain(List<Refused> now) {
         JsonArray out = new JsonArray();
         List<Refused> taken;
         synchronized (now) {

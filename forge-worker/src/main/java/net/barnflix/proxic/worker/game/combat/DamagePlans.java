@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.combat;
 
 import forge.game.card.Card;
 import forge.game.combat.Combat;
@@ -21,7 +21,7 @@ import java.util.Map;
  * applies whatever map it is given; the fit check below only decides
  * whether the plan is still the player's answer or must be asked again.
  */
-final class DamagePlans {
+public final class DamagePlans {
 
     /** One plan: the blockers, what each gets, and the defender's share. */
     record Plan(Combat combat, List<Integer> blockers, int damage, Map<Integer, Integer> toBlockers,

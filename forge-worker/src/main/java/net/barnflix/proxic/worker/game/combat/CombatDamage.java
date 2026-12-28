@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.combat;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -30,13 +30,13 @@ import java.util.List;
  * Everything here is public: combat and damage are seen by both players
  * (§7.61 B4, B13), and an id is all a face-down creature is named by.
  */
-final class CombatDamage {
+public final class CombatDamage {
 
     private CombatDamage() {
     }
 
     /** The step a PhaseType begins, or null for one that deals no combat damage. */
-    static String stepOf(forge.game.phase.PhaseType phase) {
+    public static String stepOf(forge.game.phase.PhaseType phase) {
         if (phase == forge.game.phase.PhaseType.COMBAT_FIRST_STRIKE_DAMAGE) {
             return "first-strike";
         }
@@ -47,7 +47,7 @@ final class CombatDamage {
     }
 
     /** One fight: an attacker, what it attacks, and its blockers. */
-    static JsonObject fight(String attacker, JsonObject defender, List<String> blockers) {
+    public static JsonObject fight(String attacker, JsonObject defender, List<String> blockers) {
         JsonObject fight = new JsonObject();
         fight.addProperty("attacker", attacker);
         fight.add("defender", defender);
@@ -65,7 +65,7 @@ final class CombatDamage {
      * last hit recorded; a replacement that changed the amount (a doubler)
      * leaves the gain unnamed rather than misnamed.
      */
-    static boolean gainedFrom(List<JsonObject> hits, String source, int gained) {
+    public static boolean gainedFrom(List<JsonObject> hits, String source, int gained) {
         if (source == null || gained <= 0) {
             return false;
         }
@@ -79,7 +79,7 @@ final class CombatDamage {
     }
 
     /** A life gained: by whom, how much, and from what when that is known. */
-    static JsonObject gain(int seat, int amount, String source) {
+    public static JsonObject gain(int seat, int amount, String source) {
         JsonObject gain = new JsonObject();
         gain.addProperty("player", seat);
         gain.addProperty("amount", amount);
@@ -90,7 +90,7 @@ final class CombatDamage {
     }
 
     /** The wave as sent: the hits, and for combat damage its step, fights and gains. */
-    static JsonObject wave(String key, List<JsonObject> hits, String step, JsonArray fights, List<JsonObject> gains) {
+    public static JsonObject wave(String key, List<JsonObject> hits, String step, JsonArray fights, List<JsonObject> gains) {
         JsonObject damage = new JsonObject();
         damage.addProperty("key", key);
         JsonArray list = new JsonArray();

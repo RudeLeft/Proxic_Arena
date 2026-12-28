@@ -776,7 +776,7 @@ public final class ViewerSnapshot {
      * "Face-down" for anybody else: a label is as much on the wire as
      * a snapshot.
      */
-    static String nameFor(Card card, PlayerView viewer) {
+    public static String nameFor(Card card, PlayerView viewer) {
         // An effect piece is named by the card that made it: "Channel".
         if (effectPiece(card) && card.getEffectSource() != null) {
             return nameFor(card.getEffectSource(), viewer);

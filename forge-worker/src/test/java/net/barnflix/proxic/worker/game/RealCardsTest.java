@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.Map;
 
 /** A game of real cards with no match behind it: Alice and Bob, cards put where a test needs them. */
-abstract class RealCardsTest {
+public abstract class RealCardsTest {
 
     @BeforeAll
     protected static void loadForge() {

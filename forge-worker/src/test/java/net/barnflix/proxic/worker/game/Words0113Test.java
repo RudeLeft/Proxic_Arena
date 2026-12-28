@@ -5,6 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+
+import net.barnflix.proxic.worker.game.combat.CombatChoices;
+
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
