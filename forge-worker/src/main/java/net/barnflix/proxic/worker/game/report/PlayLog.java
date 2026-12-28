@@ -101,7 +101,7 @@ public final class PlayLog {
     final Game game;
     private final java.util.function.Function<Player, Integer> seatOf;
 
-    private final List<Fact> pending = new ArrayList<>();
+    final List<Fact> pending = new ArrayList<>();
     private int dropped;
     private final Map<Integer, Integer> numbered = new HashMap<>();
     /** Cards public where they are now, as every seat may name them. */
@@ -112,6 +112,8 @@ public final class PlayLog {
     final Set<Integer> landsPlayed = new HashSet<>();
 
     public final MoveLines moveLines = new MoveLines(this);
+
+    final CombatLines combatLines = new CombatLines(this);
 
     public PlayLog(Game game, java.util.function.Function<Player, Integer> seatOf) {
         this.game = game;
@@ -130,7 +132,7 @@ public final class PlayLog {
         return out;
     }
 
-    private Player playerOf(PlayerView view) {
+    Player playerOf(PlayerView view) {
         if (view == null) {
             return null;
         }
@@ -282,20 +284,20 @@ public final class PlayLog {
     }
 
     /** Each seat's view of one card, into the fact's items. */
-    private void addCard(Fact fact, Card card, CardView view) {
+    void addCard(Fact fact, Card card, CardView view) {
         for (Player viewer : readers()) {
             fact.itemsFor(readerSeat(viewer)).add(cardFor(card, view, viewer));
         }
     }
 
-    private void addPlayer(Fact fact, int seat) {
+    void addPlayer(Fact fact, int seat) {
         for (Player viewer : readers()) {
             fact.itemsFor(readerSeat(viewer)).add(player(seat));
         }
     }
 
     /** An item no reader may identify (a hidden source), for every reader. */
-    private void addHidden(Fact fact) {
+    void addHidden(Fact fact) {
         for (Player viewer : readers()) {
             fact.itemsFor(readerSeat(viewer)).add(null);
         }
@@ -443,7 +445,7 @@ public final class PlayLog {
     }
 
     /** A library-to-hand move becomes a draw, or not, once Forge has counted it. */
-    private void settleLast() {
+    void settleLast() {
         if (pending.isEmpty()) {
             return;
         }
@@ -791,16 +793,16 @@ public final class PlayLog {
         } else if (event instanceof forge.game.event.GameEventSpellResolved resolved) {
             controlGained(resolved);
         } else if (event instanceof forge.game.event.GameEventAttackersDeclared attack) {
-            attacked(attack);
+            combatLines.attacked(attack);
         } else if (event instanceof forge.game.event.GameEventBlockersDeclared blocks) {
-            blocked(blocks);
+            combatLines.blocked(blocks);
         } else if (event instanceof forge.game.event.GameEventCardDamaged hit && hit.amount() > 0) {
-            damage(hit.source(), hit.amount(), fact -> addCard(fact, find(hit.card()), hit.card()), 0);
+            combatLines.damage(hit.source(), hit.amount(), fact -> addCard(fact, find(hit.card()), hit.card()), 0);
         } else if (event instanceof forge.game.event.GameEventPlayerDamaged hit && hit.amount() > 0) {
             int target = seat(hit.target());
-            damage(hit.source(), hit.amount(), fact -> addPlayer(fact, target), target);
+            combatLines.damage(hit.source(), hit.amount(), fact -> addPlayer(fact, target), target);
         } else if (event instanceof forge.game.event.GameEventPlayerLivesChanged lives) {
-            lifeChanged(lives);
+            combatLines.lifeChanged(lives);
         } else if (event instanceof forge.game.event.GameEventPlayerPoisoned poison && poison.amount() > 0) {
             int who = seat(poison.receiver());
             int amount = poison.amount();
@@ -1044,174 +1046,6 @@ public final class PlayLog {
             return " until the end of the turn";
         }
         return "";
-    }
-
-    private void attacked(forge.game.event.GameEventAttackersDeclared attack) {
-        int by = seat(attack.player());
-        attack.attackersMap().asMap().forEach((defender, attackers) -> {
-            if (attackers.isEmpty()) {
-                return;
-            }
-            Fact fact = fact("combat");
-            if (defender instanceof PlayerView who) {
-                addPlayer(fact, seat(who));
-            } else if (defender instanceof CardView card) {
-                addCard(fact, find(card), card);
-            } else {
-                addHidden(fact);
-            }
-            for (CardView attacker : attackers) {
-                addCard(fact, find(attacker), attacker);
-            }
-            fact.phrase = (s, items) -> {
-                JsonArray out = new JsonArray();
-                out.add(player(by));
-                text(out, " attacked ");
-                part(out, items.get(0), "a permanent");
-                text(out, " with ");
-                list(out, items.subList(1, items.size()), "a face-down creature", "face-down creatures");
-                return out;
-            };
-            add(fact);
-        });
-    }
-
-    private void blocked(forge.game.event.GameEventBlockersDeclared blocks) {
-        forge.game.combat.Combat combat = game.getCombat();
-        Player defending = playerOf(blocks.defendingPlayer());
-        if (combat == null || defending == null) {
-            return;
-        }
-        int who = seat(defending);
-        boolean attacked = false;
-        boolean any = false;
-        for (Card attacker : combat.getAttackers()) {
-            forge.game.GameEntity defender = combat.getDefenderByAttacker(attacker);
-            Player target = defender instanceof Player p ? p
-                    : defender instanceof Card c ? c.getController() : null;
-            if (target != defending) {
-                continue;
-            }
-            attacked = true;
-            List<Card> blockers = new ArrayList<>();
-            for (Card blocker : combat.getBlockers(attacker)) {
-                if (blocker.getController() == defending) {
-                    blockers.add(blocker);
-                }
-            }
-            if (blockers.isEmpty()) {
-                continue;
-            }
-            any = true;
-            Fact fact = fact("combat");
-            addCard(fact, attacker, null);
-            for (Card blocker : blockers) {
-                addCard(fact, blocker, null);
-            }
-            fact.phrase = (s, items) -> {
-                JsonArray out = new JsonArray();
-                out.add(player(who));
-                text(out, " blocked ");
-                part(out, items.get(0), "a face-down creature");
-                text(out, " with ");
-                list(out, items.subList(1, items.size()), "a face-down creature", "face-down creatures");
-                return out;
-            };
-            add(fact);
-        }
-        if (attacked && !any) {
-            Fact fact = fact("combat");
-            fact.phrase = (s, items) -> {
-                JsonArray out = new JsonArray();
-                out.add(player(who));
-                text(out, " did not block");
-                return out;
-            };
-            add(fact);
-        }
-    }
-
-    private void damage(CardView source, int amount, java.util.function.Consumer<Fact> target, int playerHit) {
-        Card from = find(source);
-        Fact fact = fact("damage");
-        fact.key = "damage:" + (source == null ? "none" : source.getId()) + ":" + amount;
-        if (source != null) {
-            addCard(fact, from, source);
-        } else {
-            addHidden(fact);
-        }
-        target.accept(fact);
-        // Spec 0113 (W1-173) -- no source at all is "something", never a creature.
-        String unseen = source == null ? "something" : "a face-down creature";
-        fact.phrase = (s, items) -> {
-            JsonArray out = new JsonArray();
-            // Item 0 of a merged run is every source again: show the first.
-            part(out, items.get(0), unseen);
-            text(out, " dealt " + amount + " damage to ");
-            List<JsonElement> targets = new ArrayList<>();
-            for (int i = 1; i < items.size(); i += 2) {
-                targets.add(items.get(i));
-            }
-            list(out, targets, "a face-down creature", "face-down creatures");
-            return out;
-        };
-        // A life loss Forge reported first is this damage: one line, with the total.
-        if (playerHit > 0 && !pending.isEmpty()) {
-            Fact last = pending.get(pending.size() - 1);
-            if (last.lossSeat == playerHit && last.lossAmount == amount) {
-                pending.remove(pending.size() - 1);
-                last.life.forEach(fact.life::add);
-            }
-        }
-        add(fact);
-    }
-
-    private void lifeChanged(forge.game.event.GameEventPlayerLivesChanged lives) {
-        int who = seat(lives.player());
-        int change = lives.newLives() - lives.oldLives();
-        if (change == 0) {
-            return;
-        }
-        JsonObject total = new JsonObject();
-        total.addProperty("seat", who);
-        total.addProperty("total", lives.newLives());
-        settleLast();
-        if (change < 0 && !pending.isEmpty()) {
-            // Damage Forge reported first: the total goes on its line.
-            Fact last = pending.get(pending.size() - 1);
-            if (last.key != null && last.key.startsWith("damage:") && last.key.endsWith(":" + (-change))
-                    && hitsPlayer(last, who)) {
-                last.life.add(total);
-                return;
-            }
-        }
-        Fact fact = fact("life");
-        fact.life.add(total);
-        int amount = Math.abs(change);
-        if (change < 0) {
-            fact.lossSeat = who;
-            fact.lossAmount = amount;
-        }
-        fact.phrase = (s, items) -> {
-            JsonArray out = new JsonArray();
-            out.add(player(who));
-            text(out, (change > 0 ? " gained " : " lost ") + amount + " life");
-            return out;
-        };
-        add(fact);
-    }
-
-    private static boolean hitsPlayer(Fact fact, int seat) {
-        for (List<JsonElement> items : fact.items.values()) {
-            for (JsonElement item : items) {
-                if (item != null && item.isJsonObject() && item.getAsJsonObject().has("player")
-                        && item.getAsJsonObject().get("player").getAsInt() == seat) {
-                    return true;
-                }
-            }
-            return false;
-        }
-        return false;
     }
 
     /** Remember (or forget) the card's public name, as it is now. */
