@@ -19,7 +19,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
 import { EMPTY_MATCH, reduceMatch, type MatchState } from "../../match/state";
 import { FLIGHT_END_OPACITY } from "./CastingCard";
-import { STACK_READ_SCALE, STACK_SCALE, stackBadgeRects, stackSpotBoxes } from "../effects";
+import { STACK_READ_SCALE, STACK_SCALE, stackBadgeRects, stackSpotBoxes } from "../motion/effects";
 import { expectNearPx } from "../../testing/test-css";
 import { geometry as layoutGeometry } from "../layout";
 import { castingStackBox } from "./stepAside";

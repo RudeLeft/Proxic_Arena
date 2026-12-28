@@ -45,12 +45,12 @@ import { TWIN } from "../card/CardBadges";
 import type { Box, Geometry } from "../layout";
 import { manaSymbols, symbolUrl } from "../card/ManaCost";
 import { assignBalls, litShadow, type PaidStep, type PayPip } from "./manaBalls";
-import { paced, MOVE_EASING, MOVE_MS, glideFramesAs, lateFade } from "../motion";
+import { paced, MOVE_EASING, MOVE_MS, glideFramesAs, lateFade } from "../motion/motion";
 import { castingStackBox, runFrames, runMs, type AsideRun, type Offset } from "./stepAside";
 import { COLOUR } from "../look/colours";
 import { RulesWords } from "../card/RulesWords";
 import { EASE, O, SPACE, T } from "../look/lookValues";
-import { reducedMotion } from "../reducedMotion";
+import { reducedMotion } from "../motion/reducedMotion";
 
 /**
  * Spec 0072 -- the other player's card's Glide (A-00) into or out of its

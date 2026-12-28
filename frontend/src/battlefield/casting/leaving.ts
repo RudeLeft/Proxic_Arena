@@ -1,7 +1,7 @@
 // Spec 0184 (Phase 12 Standard 5 items 7 and 9; Decisions 46 E5 A and 47 E7 b)
 // -- leaving the stack, and an ability paid like a spell: the pure parts.
 
-import { STACK_SCALE } from "../effects";
+import { STACK_SCALE } from "../motion/effects";
 import { EASE, T } from "../look/lookValues";
 
 /**

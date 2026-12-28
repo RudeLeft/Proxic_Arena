@@ -17,7 +17,7 @@ import { CastingCard, HOLD_MS } from "./CastingCard";
 import { snapshot } from "../catalog/madeUp";
 import { holdingWindow, useHoldsFocus } from "../focusHold";
 import { geometry } from "../layout";
-import { anchors, boxAt } from "../motion";
+import { anchors, boxAt } from "../motion/motion";
 import { waitingLine } from "../plate/stops";
 
 let reduce = false;

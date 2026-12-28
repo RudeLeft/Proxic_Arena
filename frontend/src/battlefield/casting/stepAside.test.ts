@@ -16,10 +16,10 @@ import {
   stackBadgeRects,
   stackMarkAt,
   stackSpotBoxes,
-} from "../effects";
+} from "../motion/effects";
 import { geometry, type Box } from "../layout";
 import { BALL_LAG_MS, BALL_MS, POP_MS } from "./manaBalls";
-import { MOVE_MS, paced } from "../motion";
+import { MOVE_MS, paced } from "../motion/motion";
 import {
   ASIDE_MS,
   BESIDE_GAP,

@@ -19,7 +19,7 @@
 // Spec 0292: Side + beside the +, for the sideboard; both add the printing on show.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { reducedMotion } from "../battlefield/reducedMotion";
+import { reducedMotion } from "../battlefield/motion/reducedMotion";
 import { Tag } from "./FilterTag";
 import { BuilderList, HEAD, ROW, type ListProps } from "./BuilderList";
 import {

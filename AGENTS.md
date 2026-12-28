@@ -1060,7 +1060,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   0238): with it on, what would glide, turn, grow, shake or loop is at its
   end at once, and what is held for reading is held as long; with it off,
   nothing differs. Code asks ONE helper, `reducedMotion()`
-  (`frontend/src/battlefield/reducedMotion.ts`); a sheet stops a movement
+  (`frontend/src/battlefield/motion/reducedMotion.ts`); a sheet stops a movement
   in `@media (prefers-reduced-motion: reduce)`. A fade that moves nothing, a
   light and a countdown may stay. **Gate:** `node ci/check-motion.mjs` in
   CI's checks job (self-tested) fails a moving animation or transition in a

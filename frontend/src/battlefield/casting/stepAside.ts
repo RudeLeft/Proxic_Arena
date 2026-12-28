@@ -23,12 +23,12 @@ import {
   stackBadgeRects,
   stackManyW,
   stackSpotBoxes,
-} from "../effects";
+} from "../motion/effects";
 import type { Box, Geometry } from "../layout";
 import { stackLane } from "../companion";
 import { ABILITY_PAY_SCALE } from "./leaving";
 import { BALL_LAG_MS, BALL_MS, POP_MS } from "./manaBalls";
-import { curveOf, paced, MOVE_MS, SPENT_BEAT_MS, SPENT_FOLD_MS } from "../motion";
+import { curveOf, paced, MOVE_MS, SPENT_BEAT_MS, SPENT_FOLD_MS } from "../motion/motion";
 import { PEEL_MS } from "../piles";
 import { EASE, O, T } from "../look/lookValues";
 

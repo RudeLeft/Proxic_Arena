@@ -32,9 +32,9 @@ import {
   BADGE_POP_MS,
   useBadgeChanges,
   type Playing,
-} from "../sizeTicks";
-import { paced } from "../motion";
-import { onLifeClocks, preventedBlowIn } from "../lifeTicks";
+} from "../motion/sizeTicks";
+import { paced } from "../motion/motion";
+import { onLifeClocks, preventedBlowIn } from "../motion/lifeTicks";
 import { capital } from "../../base/words";
 import { Hourglass } from "../../ui/Hourglass";
 import { COLOUR } from "../look/colours";

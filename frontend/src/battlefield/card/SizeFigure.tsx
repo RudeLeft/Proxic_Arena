@@ -25,8 +25,8 @@ import {
   useShownSize,
   type Playing,
   type Size,
-} from "../sizeTicks";
-import { curveOf } from "../motion";
+} from "../motion/sizeTicks";
+import { curveOf } from "../motion/motion";
 import { EASE } from "../look/lookValues";
 
 /** What the number is drawn from: the board's size, and what is printed. */

@@ -11,9 +11,9 @@
 
 import type { SnapshotReveal } from "../../match/board";
 import { EMPTY_MATCH, reduceMatch } from "../../match/state";
-import type { AnchorId } from "../motion";
-import { MOVE_MS, SWEEP_MS, fateMs } from "../motion";
-import { FIGHTS_MAX_MS } from "../fights";
+import type { AnchorId } from "../motion/motion";
+import { MOVE_MS, SWEEP_MS, fateMs } from "../motion/motion";
+import { FIGHTS_MAX_MS } from "../motion/fights";
 import { TOKEN_AFTER_MS, TOKEN_MS, tokenStart } from "../piles";
 import { boardFromSnapshot } from "../fromSnapshot";
 import { openReports } from "../reports";

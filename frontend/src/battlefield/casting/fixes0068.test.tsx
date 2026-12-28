@@ -13,7 +13,7 @@ import { expectNearPx } from "../../testing/test-css";
 import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
 import { reduceMatch, type MatchState } from "../../match/state";
 import { FLIP_MS, HOLD_MS, castingStackBox } from "./CastingCard";
-import { stackSpotBoxes } from "../effects";
+import { stackSpotBoxes } from "../motion/effects";
 import { placeWindow, tableFor, windowAsk } from "./pointing";
 import type { Question } from "../interaction";
 import { geometry as layoutGeometry, type Box } from "../layout";

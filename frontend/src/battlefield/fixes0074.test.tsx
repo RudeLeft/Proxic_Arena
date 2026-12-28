@@ -10,7 +10,7 @@ import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { asTransform } from "../testing/test-css";
 import { Board, type BoardCard, type BoardHandCard, type StackView } from "./Board";
-import { anchors, AT_ZONE_SCALE, paced, type AnchorId } from "./motion";
+import { anchors, AT_ZONE_SCALE, paced, type AnchorId } from "./motion/motion";
 import { geometry } from "./layout";
 import type { TileMove } from "./fromSnapshot";
 import {
@@ -30,7 +30,7 @@ import {
   SWEPT_MS,
   strikeBeamFrames,
   strikeFlare,
-} from "./graves";
+} from "./motion/graves";
 
 const size = { width: 1920, height: 1080 };
 const g = geometry(size);

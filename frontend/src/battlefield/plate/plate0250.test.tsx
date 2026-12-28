@@ -13,7 +13,7 @@ import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
 import type { PlayerState } from "../../match/board";
 import { asPlayerStates } from "../../match/readBoard";
 import { reduceMatch, type MatchState } from "../../match/state";
-import { endLifeSteps } from "../lifeTicks";
+import { endLifeSteps } from "../motion/lifeTicks";
 import { plateNotePlace } from "../sigils/ControlNote";
 import {
   FOUR_PILES,

@@ -17,11 +17,11 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import type { SnapshotPayment } from "../../match/board";
 import type { Box, Geometry } from "../layout";
-import { curveOf, paced, hurry } from "../motion";
+import { curveOf, paced, hurry } from "../motion/motion";
 import { offsetAt, type AsideRun } from "./stepAside";
 import { COLOUR } from "../look/colours";
 import { EASE, O, T } from "../look/lookValues";
-import { reducedMotion } from "../reducedMotion";
+import { reducedMotion } from "../motion/reducedMotion";
 
 /** One ball's flight (the canvas's look C: 0.62 s). */
 export const BALL_MS = paced(T[620]);

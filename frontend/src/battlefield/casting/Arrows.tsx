@@ -3,9 +3,9 @@
 // on what it targets (T4 + L3). (The shield-and-steel block mark, B4, gave
 // way to the blue tether, spec 0188.) All motion is CSS or SVG animation (nothing per frame in
 // script); with "reduce motion" each is a still picture.
-import { pathOf, routeAt, type Route } from "../effects";
+import { pathOf, routeAt, type Route } from "../motion/effects";
 import { firePath, type FireShape } from "./fireArrow";
-import type { Point } from "../motion";
+import type { Point } from "../motion/motion";
 import { COLOUR } from "../look/colours";
 
 const f1 = (n: number) => n.toFixed(1);

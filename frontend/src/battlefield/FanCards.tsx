@@ -8,13 +8,13 @@
 // puts it; Board.tsx moves it (rising out of its tile, back into it, closing
 // the gap) on the board's clock, so a click hurries it (A-00).
 
-import { Breath } from "./Breath";
+import { Breath } from "./motion/Breath";
 import { TargetPointer } from "./casting/TargetPointer";
 import type { CSSProperties, ReactNode } from "react";
 import type { Box } from "./layout";
 import { type FanCard, type FanMore, type FanZone } from "./pileFan";
 import { noteAttrs } from "./sigils/ControlNote";
-import { paced } from "./motion";
+import { paced } from "./motion/motion";
 import { Hourglass } from "../ui/Hourglass";
 import { COLOUR } from "./look/colours";
 import { FanMark, sigilH } from "./sigils/SigilParts";

@@ -17,7 +17,7 @@ import type { Decision } from "../../match/decision";
 import { EMPTY_MATCH, reduceMatch, type MatchState } from "../../match/state";
 import { cancelWords } from "../../match/cancelWords";
 import { cancelsCast, mustChoose } from "./choosing";
-import { endLifeSteps } from "../lifeTicks";
+import { endLifeSteps } from "../motion/lifeTicks";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),

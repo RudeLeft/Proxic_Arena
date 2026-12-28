@@ -16,12 +16,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
 import type { Snapshot } from "../match/board";
 import { reduceMatch, type MatchState } from "../match/state";
-import { AT_ZONE_SCALE, MOVE_MS, anchors, paced } from "./motion";
+import { AT_ZONE_SCALE, MOVE_MS, anchors, paced } from "./motion/motion";
 import { geometry as layoutGeometry } from "./layout";
 import { Board, type BoardHandCard } from "./Board";
 import { boardFromSnapshot, type TileMove } from "./fromSnapshot";
 import { freeCast } from "./casting/theirCast";
-import { DISCARD_BEAT_MS, DISCARD_MS, MILL_BEAT_MS, MILL_MS } from "./graves";
+import { DISCARD_BEAT_MS, DISCARD_MS, MILL_BEAT_MS, MILL_MS } from "./motion/graves";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),

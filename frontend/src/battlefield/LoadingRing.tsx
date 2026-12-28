@@ -13,8 +13,8 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { symbolUrl } from "./card/ManaCost";
 import { COLOUR, tint } from "./look/colours";
 import { EASE, T } from "./look/lookValues";
-import { curveOf } from "./motion";
-import { reducedMotion } from "./reducedMotion";
+import { curveOf } from "./motion/motion";
+import { reducedMotion } from "./motion/reducedMotion";
 import { WUBRG, type ColourLetter } from "../base/words";
 
 /** The colour pie, clockwise from the top, as on the back of a card. */

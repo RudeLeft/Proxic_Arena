@@ -5,10 +5,10 @@
 // it (A-00); with reduce motion it simply shows the new face.
 
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { paced, hurry } from "../motion";
+import { paced, hurry } from "../motion/motion";
 import { COLOUR } from "../look/colours";
 import { T } from "../look/lookValues";
-import { reducedMotion } from "../reducedMotion";
+import { reducedMotion } from "../motion/reducedMotion";
 
 const SUN = (
   <svg viewBox="0 0 20 20">

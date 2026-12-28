@@ -9,11 +9,11 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { CommandWords } from "../../match/board";
-import { paced, hurry } from "../motion";
+import { paced, hurry } from "../motion/motion";
 import { PopOut } from "./PopOut";
 import { COLOUR } from "../look/colours";
 import { EASE, T } from "../look/lookValues";
-import { reducedMotion } from "../reducedMotion";
+import { reducedMotion } from "../motion/reducedMotion";
 
 /** A click or a key hurries [ref]'s movements to their end, as the board does (A-00). */
 export function useHurry(ref: { current: Element | null }, active: boolean) {

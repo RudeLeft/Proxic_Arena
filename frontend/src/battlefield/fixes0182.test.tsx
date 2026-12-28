@@ -28,7 +28,7 @@ import { Board, type BoardCard } from "./Board";
 import { CardBadges } from "./card/CardBadges";
 import { cardMarks, givenLine, keywordCounter } from "./sigils/marks";
 import { asGivenBy } from "../match/readCards";
-import { sizeOf } from "./sizeTicks";
+import { sizeOf } from "./motion/sizeTicks";
 import { wordsOf } from "../testing/test-screen";
 
 const size = { width: 1920, height: 1080 };

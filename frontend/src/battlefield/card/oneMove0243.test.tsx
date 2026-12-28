@@ -17,7 +17,7 @@ import { boardFromSnapshot } from "../fromSnapshot";
 import { voteLine, voteTitle } from "../GameScreen";
 import { dialWords } from "../QuestionWindows";
 import { SizeFigure } from "./SizeFigure";
-import { sizeChanges, sizeOf } from "../sizeTicks";
+import { sizeChanges, sizeOf } from "../motion/sizeTicks";
 
 const ask = (over: Record<string, unknown>): Decision =>
   reduceMatch(EMPTY_MATCH, {

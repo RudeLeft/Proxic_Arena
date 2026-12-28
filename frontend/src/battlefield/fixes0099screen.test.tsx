@@ -12,7 +12,7 @@ import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
 import { reduceMatch, type MatchState } from "../match/state";
 import { libraryTopBox } from "./LibraryTop";
 import { geometry } from "./layout";
-import { anchors, boxAt } from "./motion";
+import { anchors, boxAt } from "./motion/motion";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),

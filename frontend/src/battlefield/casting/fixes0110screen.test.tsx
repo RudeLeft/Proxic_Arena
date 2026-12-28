@@ -31,7 +31,7 @@ import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
 import { reduceMatch, type MatchState } from "../../match/state";
 import { FLIP_MS, HOLD_MS } from "./CastingCard";
 import { geometry as layoutGeometry, type Box } from "../layout";
-import { STACK_READ_SCALE } from "../effects";
+import { STACK_READ_SCALE } from "../motion/effects";
 import { BALLS_LONGEST_MS } from "./manaBalls";
 import { castingStackBox } from "./stepAside";
 import { gameText } from "../../testing/gameFiles";

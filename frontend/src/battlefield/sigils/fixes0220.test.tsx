@@ -20,7 +20,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
 import type { Snapshot, SnapshotCard } from "../../match/board";
 import { reduceMatch, type MatchState } from "../../match/state";
-import { endLifeSteps } from "../lifeTicks";
+import { endLifeSteps } from "../motion/lifeTicks";
 import { cardMarks, columnSigils, holdsOf, protectionColours } from "./marks";
 import { BigCard } from "../windowParts";
 import { Sigil } from "./SigilParts";

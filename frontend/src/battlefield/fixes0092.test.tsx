@@ -14,7 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
 import { reduceMatch, type MatchState } from "../match/state";
 import { Board, type BoardCard } from "./Board";
-import { ZZ_GAP_MS, ZZ_LOOP_MS, ZZ_SYNC_AT } from "./breathMotion";
+import { ZZ_GAP_MS, ZZ_LOOP_MS, ZZ_SYNC_AT } from "./motion/breathMotion";
 import { STATE_BAND, ZZZ_BAND } from "./card/CardBadges";
 import { gameText } from "../testing/gameFiles";
 

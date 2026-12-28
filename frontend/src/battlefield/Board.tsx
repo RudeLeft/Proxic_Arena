@@ -31,7 +31,7 @@ import { UI_BASE_HEIGHT } from "./uiScale";
 import { useScreenTabOrder } from "./tabOrder";
 import { useStackRoll } from "./stackRoll";
 import { sameContent, sameProps } from "./sameProps";
-import { reducedMotion } from "./reducedMotion";
+import { reducedMotion } from "./motion/reducedMotion";
 import {
   memo,
   Fragment,
@@ -166,7 +166,7 @@ import {
   placement,
   type AnchorId,
   type Point,
-} from "./motion";
+} from "./motion/motion";
 import { FireArrow, TargetBeam } from "./casting/Arrows";
 import { fireArrow, type FireShape } from "./casting/fireArrow";
 import {
@@ -200,7 +200,7 @@ import {
   type Port,
   type Route,
   type TargetRef,
-} from "./effects";
+} from "./motion/effects";
 import { ensureLayerStyles, INSIDE, LAYER, LEAVING_LIFT, LEVEL } from "./look/layers";
 import { AimLayerContext } from "./casting/AimPointer";
 import {
@@ -215,7 +215,7 @@ import {
   SLASH_NUMBER_MS,
   type FightPlan,
   type Stand,
-} from "./fights";
+} from "./motion/fights";
 import {
   changeSteps,
   endLifeSteps,
@@ -223,7 +223,7 @@ import {
   lifeStillPlaying,
   planChanges,
   startLifeSteps,
-} from "./lifeTicks";
+} from "./motion/lifeTicks";
 import type { LifeChanges } from "../match/board";
 import {
   badgeFrames,
@@ -284,7 +284,7 @@ import {
   type Pose,
   type ShowTo,
   type TileChange,
-} from "./graves";
+} from "./motion/graves";
 import type {
   Moments,
   Opening,
@@ -317,8 +317,8 @@ import {
   wardMarks,
   wardRingMarks,
   type SurviveMark,
-} from "./survive";
-import { GHOST_AT as UMBRA_GHOST_AT, umbraGhostBox, umbraMarks, umbraTimes } from "./umbra";
+} from "./motion/survive";
+import { GHOST_AT as UMBRA_GHOST_AT, umbraGhostBox, umbraMarks, umbraTimes } from "./motion/umbra";
 import { type PayMark, type PayTone } from "./casting/payPicks";
 import { PaySign } from "./casting/PaySign";
 import { PickGem } from "./casting/PickGem";
@@ -359,9 +359,9 @@ import {
   whyPulseFrames,
   combatPopFrames,
   COMBAT_POP_MS,
-} from "./markMotion";
+} from "./motion/markMotion";
 import { RoomFace } from "./card/RoomDoors";
-import { Breath } from "./Breath";
+import { Breath } from "./motion/Breath";
 import {
   FLY_SYNC_AT,
   ZZ_GAP_MS,
@@ -371,10 +371,10 @@ import {
   driftInStep,
   followStarted,
   pauseFlyers,
-} from "./breathMotion";
+} from "./motion/breathMotion";
 import { TargetPointer } from "./casting/TargetPointer";
 import { XMedallion, modeLines, xmedRight } from "./card/SpellMarks";
-import { useGoneAfter } from "./goneAfter";
+import { useGoneAfter } from "./motion/goneAfter";
 import {
   ALIVE_BACK_MS,
   ALIVE_PULSE_MS,
@@ -384,7 +384,7 @@ import {
   numberInFrames,
   ptFloat,
   ringMark,
-} from "./alive";
+} from "./motion/alive";
 import {
   COPY_FLIP_AT,
   COPY_GHOST_MS,
@@ -431,9 +431,9 @@ import {
   useSizeClock,
   type PlayedSize,
   type SizeChanges,
-} from "./sizeTicks";
+} from "./motion/sizeTicks";
 
-export type { TargetRef } from "./effects";
+export type { TargetRef } from "./motion/effects";
 
 /** A permanent as the board needs it: layout's fields plus its picture. */
 export interface BoardCard extends LayoutCard {

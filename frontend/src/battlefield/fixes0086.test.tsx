@@ -30,10 +30,16 @@ import {
   PlayerFlights,
   poolIn,
   poolOut,
-} from "./flights";
+} from "./motion/flights";
 import { heldPool, releaseAllPools } from "./poolHeld";
 import { TestPlate } from "./plate/testPlate";
-import { Rolling, TurnSweep, turnBecameYours, turnBeganFor, usePlateLight } from "./turnStart";
+import {
+  Rolling,
+  TurnSweep,
+  turnBecameYours,
+  turnBeganFor,
+  usePlateLight,
+} from "./motion/turnStart";
 import { ReportMarkPicture } from "./RevealTray";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { layout } from "./layout";

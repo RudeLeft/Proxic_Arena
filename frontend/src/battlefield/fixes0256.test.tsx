@@ -7,9 +7,9 @@
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type BoardCard, type PiledCard, type StackView } from "./Board";
-import { withSpellBoxes } from "./effects";
+import { withSpellBoxes } from "./motion/effects";
 import { geometry } from "./layout";
-import { HURRY_MS, MOVE_MS, hurry } from "./motion";
+import { HURRY_MS, MOVE_MS, hurry } from "./motion/motion";
 import type { FanCard } from "./pileFan";
 import { gameText } from "../testing/gameFiles";
 

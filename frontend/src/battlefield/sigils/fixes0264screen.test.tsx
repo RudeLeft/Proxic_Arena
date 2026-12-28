@@ -22,7 +22,7 @@ import { reduceMatch, type MatchState } from "../../match/state";
 import { shortAsk } from "../../match/questionWords";
 import { noteOn, wordsOf } from "../../testing/test-screen";
 import { plateNotePlace } from "./ControlNote";
-import { endLifeSteps } from "../lifeTicks";
+import { endLifeSteps } from "../motion/lifeTicks";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),

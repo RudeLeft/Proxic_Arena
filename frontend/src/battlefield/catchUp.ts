@@ -36,7 +36,7 @@ import type { Snapshot } from "../match/board";
 import type { PlayLogLine } from "../match/playLog";
 import type { CatchUp } from "../match/state";
 import { FLIP_MS, FLY_MS, HOLD_MS as REVEAL_HOLD_MS } from "./casting/CastingCard";
-import { MOVE_MS, SETTLE_MS } from "./motion";
+import { MOVE_MS, SETTLE_MS } from "./motion/motion";
 import { T } from "./look/lookValues";
 
 /** Owner decision 5, Q1 B -- the missed moments play at three times their speed. */

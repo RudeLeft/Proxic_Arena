@@ -16,17 +16,17 @@
 // holds (to 0.9 s), and settles onto the tile (0.4 s, its glow fading).
 
 import { sameProps } from "./sameProps";
-import { Breath } from "./Breath";
+import { Breath } from "./motion/Breath";
 import { memo, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { SnapshotCard } from "../match/board";
 import type { Box, Geometry } from "./layout";
-import { paced, anchors } from "./motion";
+import { paced, anchors } from "./motion/motion";
 import { PILE_H, pileW } from "./plate/plate";
 import { pictureUrl } from "../cards/closeUp";
-import { besideTile, SHOW_SCALE } from "./graves";
+import { besideTile, SHOW_SCALE } from "./motion/graves";
 import { COLOUR, tint } from "./look/colours";
 import { O, T } from "./look/lookValues";
-import { reducedMotion } from "./reducedMotion";
+import { reducedMotion } from "./motion/reducedMotion";
 import { cardNoteAttrs } from "./sigils/ControlNote";
 
 /** The rise out of the tile, the hold, the settle (the canvas's 0.3, 0.6, 0.4 s). */

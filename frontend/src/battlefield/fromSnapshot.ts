@@ -15,7 +15,7 @@ import type { LifeChanges, Snapshot, SnapshotCard, StackEntry, SurviveHow } from
 import type { StatePeople } from "../cards/cardStates";
 import { stateCards } from "./sigils/stateCards";
 import { sameContent } from "./sameProps";
-import { sizeChanges, type SizeChanges } from "./sizeTicks";
+import { sizeChanges, type SizeChanges } from "./motion/sizeTicks";
 import type {
   BoardCard,
   BoardHandCard,
@@ -27,7 +27,7 @@ import type {
   Return,
   StackView,
 } from "./Board";
-import type { AnchorId, Fate } from "./motion";
+import type { AnchorId, Fate } from "./motion/motion";
 import { sameTrigger, stackWords } from "./triggers";
 import { copyKey, copyThing, joinsAimed, sameCopy } from "./copies";
 import { fanCards, onTheirWay, type FanCard } from "./pileFan";

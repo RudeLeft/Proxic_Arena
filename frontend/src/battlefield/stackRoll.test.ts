@@ -2,7 +2,7 @@
 // The board itself, with the wheel, a drag and a click: fixes0245.test.tsx.
 
 import { describe, expect, it } from "vitest";
-import { STACK_READ_SCALE, stackPlaces, stackSpotBoxes, stripStep } from "./effects";
+import { STACK_READ_SCALE, stackPlaces, stackSpotBoxes, stripStep } from "./motion/effects";
 import { geometry } from "./layout";
 import { rolledNow, wheelStrips } from "./stackRoll";
 

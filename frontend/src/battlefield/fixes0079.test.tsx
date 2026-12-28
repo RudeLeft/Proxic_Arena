@@ -11,7 +11,7 @@ import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type BoardCard, type StackView } from "./Board";
 import { RevealTray } from "./RevealTray";
-import { anchors, FLIP_MS, MOVE_MS, paced } from "./motion";
+import { anchors, FLIP_MS, MOVE_MS, paced } from "./motion/motion";
 import { geometry } from "./layout";
 import {
   COPY_FLIP_AT,

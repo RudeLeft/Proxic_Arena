@@ -12,7 +12,7 @@
 // options Forge sent; what a viewer may not see was never sent (§7.45).
 
 import { useFocusBy, useKeyOwner } from "./keys";
-import { useGoneAfter } from "./goneAfter";
+import { useGoneAfter } from "./motion/goneAfter";
 import { ENTER_ORDER, ESCAPE_ORDER, SPACE_ORDER } from "./look/layers";
 import { PopOut } from "./plate/PopOut";
 import { AimPointer } from "./casting/AimPointer";
@@ -32,7 +32,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { useShownPlate } from "./lifeTicks";
+import { useShownPlate } from "./motion/lifeTicks";
 import { useQuestionState } from "./questionState";
 import { DayMedallion } from "./card/DayMedallion";
 import libraryArt from "../assets/zones/library.webp";
@@ -140,10 +140,10 @@ import {
   wrongWords,
 } from "./casting/choosing";
 import { BURST_MS, LoadingRing, useVortexHandover } from "./LoadingRing";
-import { STACK_READ_SCALE, stackSpotBoxes } from "./effects";
+import { STACK_READ_SCALE, stackSpotBoxes } from "./motion/effects";
 import { payingAbility, watchedAbility } from "./casting/leaving";
 import { OPPONENT_HAND_ORIGIN, type Box, type Geometry } from "./layout";
-import { PACE, paced, anchors, boxAt } from "./motion";
+import { PACE, paced, anchors, boxAt } from "./motion/motion";
 import {
   castCancelled,
   castOrigin,
@@ -224,13 +224,13 @@ import {
   useShownPrevent,
   type PlateOpen,
 } from "./plate/PlateRows";
-import { PlayerFlights } from "./flights";
+import { PlayerFlights } from "./motion/flights";
 import type { CompanionSides } from "./companion";
 import { useHurry } from "./plate/playerMarks";
-import { reducedMotion } from "./reducedMotion";
+import { reducedMotion } from "./motion/reducedMotion";
 import { manaLines, plateMarks, plateWho, poisonOf, type MarkFacts } from "./plate/plateMarks";
 import { PLATE_LEFT } from "./plate/plate";
-import { Rolling, TurnSweep, usePlateLight } from "./turnStart";
+import { Rolling, TurnSweep, usePlateLight } from "./motion/turnStart";
 import {
   BANNER_AT,
   BANNER_MS,
@@ -250,8 +250,8 @@ import {
   shardFrames,
   type EndHow,
   type Ending,
-} from "./gameEnd";
-import { lifeLanded, useLifeLanded } from "./lifeTicks";
+} from "./motion/gameEnd";
+import { lifeLanded, useLifeLanded } from "./motion/lifeTicks";
 import { AwayWindow } from "./AwayWindow";
 import { PauseAct, PauseWindow, droppedWord, usePauseLook, type PlateLink } from "./pause";
 import { CATCH_UP_RATE, quicken, useCatchUp } from "./catchUp";

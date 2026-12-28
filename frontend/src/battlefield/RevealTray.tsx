@@ -23,7 +23,7 @@ import { COLOUR } from "./look/colours";
 import { noteAttrs } from "./sigils/ControlNote";
 import { EASE, SPACE } from "./look/lookValues";
 import { andList, capital, colourLetter } from "../base/words";
-import { reducedMotion } from "./reducedMotion";
+import { reducedMotion } from "./motion/reducedMotion";
 import { Titled } from "./Titled";
 
 /** Where a revealed card went, as the tray says it. */

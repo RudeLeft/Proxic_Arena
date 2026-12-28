@@ -11,8 +11,8 @@
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type BoardCard, type StackView } from "./Board";
-import { hurry, paced } from "./motion";
-import { SHOW_MS } from "./graves";
+import { hurry, paced } from "./motion/motion";
+import { SHOW_MS } from "./motion/graves";
 import {
   CardBadges,
   MARK_OUT_MS,
@@ -29,7 +29,7 @@ import {
   HELD_IN_MS,
   WHY_PULSE_MS,
   heldFlyFrames,
-} from "./markMotion";
+} from "./motion/markMotion";
 import { boardFromSnapshot, type TileMove } from "./fromSnapshot";
 import { layout, TAB_W } from "./layout";
 import type { Snapshot } from "../match/board";

@@ -40,7 +40,7 @@ import { benchScene, SCENE_FACES, type BenchScene, type SceneBoard } from "./ben
 import { RevealTray } from "../RevealTray";
 import { syntheticBoard } from "./fixture";
 import { geometry } from "../layout";
-import { MOVE_MS } from "../motion";
+import { MOVE_MS } from "../motion/motion";
 import type { SnapshotReveal } from "../../match/board";
 
 function number(params: URLSearchParams, key: string, fallback: number, max: number): number {

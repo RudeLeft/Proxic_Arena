@@ -9,7 +9,7 @@
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type BoardCard, type BoardHandCard, type StackView } from "./Board";
-import { paced, type AnchorId } from "./motion";
+import { paced, type AnchorId } from "./motion/motion";
 import {
   TOKEN_AFTER_MS,
   TOKEN_BEAT_ABILITY_MS,
@@ -31,7 +31,7 @@ import {
   umbraGhostBox,
   umbraMarks,
   umbraTimes,
-} from "./umbra";
+} from "./motion/umbra";
 import {
   DEAL_BEAT_MS,
   DEAL_MS,
@@ -45,7 +45,7 @@ import {
 } from "./opening";
 import type { Snapshot } from "../match/board";
 import { EMPTY_MATCH, reduceMatch } from "../match/state";
-import type { CombatWave } from "./fights";
+import type { CombatWave } from "./motion/fights";
 
 const size = { width: 1920, height: 1080 };
 type Call = {

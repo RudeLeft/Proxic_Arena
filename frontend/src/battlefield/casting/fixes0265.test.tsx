@@ -20,7 +20,7 @@ import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../../lobby/state";
 import { reduceMatch, type MatchState } from "../../match/state";
-import { endLifeSteps } from "../lifeTicks";
+import { endLifeSteps } from "../motion/lifeTicks";
 import { leave, noteOn, point, wordsOf } from "../../testing/test-screen";
 import { AbilityPaying } from "./AbilityPaying";
 import { CARD_NOTE_W, cardNotePlace, type NoteRect } from "../sigils/ControlNote";

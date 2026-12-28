@@ -15,7 +15,7 @@ import type { Snapshot } from "../match/board";
 import { EMPTY_MATCH, reduceMatch, type MatchState } from "../match/state";
 import { carryMoments } from "./carry";
 import { boardFromSnapshot, keepCards, tableCards, type BoardData } from "./fromSnapshot";
-import { sizeChanges } from "./sizeTicks";
+import { sizeChanges } from "./motion/sizeTicks";
 
 type Row = Record<string, unknown>;
 

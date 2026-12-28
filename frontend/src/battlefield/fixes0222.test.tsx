@@ -18,7 +18,7 @@ import { AwayWindow } from "./AwayWindow";
 import { Board, WASH_MS, liveAimed, type BoardCard } from "./Board";
 import { combatScript } from "./dev/fixture";
 import { holdingWindow, useHoldsFocus } from "./focusHold";
-import { GONE_MARGIN_MS, useGoneAfter } from "./goneAfter";
+import { GONE_MARGIN_MS, useGoneAfter } from "./motion/goneAfter";
 import { BigCard, NO_LABEL, targetName } from "./windowParts";
 import { gameFiles } from "../testing/gameFiles";
 

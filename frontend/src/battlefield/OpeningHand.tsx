@@ -27,8 +27,8 @@ import {
   turnDownFrames,
 } from "./opening";
 import { useHurry } from "./plate/playerMarks";
-import { reducedMotion } from "./reducedMotion";
-import { paced } from "./motion";
+import { reducedMotion } from "./motion/reducedMotion";
+import { paced } from "./motion/motion";
 import { COLOUR, tint } from "./look/colours";
 import { screenZoom } from "./uiScale";
 import { EASE, T } from "./look/lookValues";

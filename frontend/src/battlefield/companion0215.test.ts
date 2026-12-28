@@ -31,7 +31,7 @@ import {
   type CompanionSides,
 } from "./companion";
 import { cornerButtons } from "./plate/cornerButtons";
-import { STACK_READ_SCALE, STACK_SCALE, stackBadgeRects, stackSpotBoxes } from "./effects";
+import { STACK_READ_SCALE, STACK_SCALE, stackBadgeRects, stackSpotBoxes } from "./motion/effects";
 import {
   geometry,
   HAND_ORIGIN,
@@ -44,7 +44,7 @@ import {
   type Side,
   type Viewport,
 } from "./layout";
-import { handReadBox } from "./motion";
+import { handReadBox } from "./motion/motion";
 import { fanBoxes, fanMore, fanReach, type FanCard } from "./pileFan";
 import { castingStackBox, UNDER } from "./casting/stepAside";
 import { uiScaleFor } from "./uiScale";

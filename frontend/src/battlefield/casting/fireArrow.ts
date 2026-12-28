@@ -10,8 +10,8 @@
 // geometry: what may attack or block is the game's.
 
 import type { Box } from "../layout";
-import type { Point } from "../motion";
-import { pathOf, pointOn, ringEdge, routePoints, type Port, type Route } from "../effects";
+import type { Point } from "../motion/motion";
+import { pathOf, pointOn, ringEdge, routePoints, type Port, type Route } from "../motion/effects";
 
 /** A card an arrow leaves or ends on: where it is drawn, and the point it turns about. */
 export interface ArrowCard {

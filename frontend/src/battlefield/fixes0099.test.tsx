@@ -17,7 +17,7 @@ import { Board, type BoardCard, type StackView } from "./Board";
 import { FAN_RISE_MS } from "./FanCards";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { geometry } from "./layout";
-import { anchors, type AnchorId } from "./motion";
+import { anchors, type AnchorId } from "./motion/motion";
 import type { FanCard } from "./pileFan";
 const size = { width: 1920, height: 1080 };
 type Call = {

@@ -13,7 +13,7 @@ import { STYLE_PX } from "../testing/test-css";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
 import { reduceMatch, type MatchState } from "../match/state";
 import { geometry } from "./layout";
-import { HAND_READ, HAND_RISE } from "./motion";
+import { HAND_READ, HAND_RISE } from "./motion/motion";
 import { DISCARD_KIND } from "./casting/discard";
 import { gameText } from "../testing/gameFiles";
 

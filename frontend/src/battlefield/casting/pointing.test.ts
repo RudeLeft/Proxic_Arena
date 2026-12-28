@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import type { Snapshot, SnapshotCard } from "../../match/board";
 import type { Decision } from "../../match/decision";
 import { castingStackBox } from "./CastingCard";
-import { stackSpotBoxes } from "../effects";
+import { stackSpotBoxes } from "../motion/effects";
 import type { Question } from "../interaction";
 import { geometry as layoutGeometry, type Box, type Rect } from "../layout";
 import {

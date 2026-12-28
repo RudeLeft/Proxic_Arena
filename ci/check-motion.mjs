@@ -1,6 +1,6 @@
 // Spec 0238 (Phase 12 Decision 103, deep dive 3 B2, B11 and B14; AGENTS UI-018)
 // -- every movement on the game screen obeys the player's reduced-motion
-// setting, and one helper reads it (frontend/src/battlefield/reducedMotion.ts).
+// setting, and one helper reads it (frontend/src/battlefield/motion/reducedMotion.ts).
 //
 // Fails the build when:
 //

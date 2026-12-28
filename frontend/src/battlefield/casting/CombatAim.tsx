@@ -10,11 +10,11 @@ import { useContext, useEffect, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { AimLayerContext } from "./AimPointer";
 import { FireArrow, paintFire, type FireTone } from "./Arrows";
-import { TIP_GAP } from "../effects";
+import { TIP_GAP } from "../motion/effects";
 import { fireArrow, type ArrowCard, type ArrowEnd, type FireShape } from "./fireArrow";
 import { TAPPED_ORIGIN, type Box, type Geometry } from "../layout";
-import { LIFE_R } from "../motion";
-import { reducedMotion } from "../reducedMotion";
+import { LIFE_R } from "../motion/motion";
+import { reducedMotion } from "../motion/reducedMotion";
 import { screenZoom, unzoomRect } from "../uiScale";
 
 export function CombatAim({

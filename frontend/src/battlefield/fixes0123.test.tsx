@@ -27,7 +27,7 @@ import {
 } from "./Board";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { geometry } from "./layout";
-import { anchors, paced, type AnchorId } from "./motion";
+import { anchors, paced, type AnchorId } from "./motion/motion";
 import { DRAW_BEAT_MS } from "./opening";
 import type { FanCard } from "./pileFan";
 

@@ -6,7 +6,7 @@
 
 import type { FanCard } from "../pileFan";
 import type { BoardCard, BoardHandCard } from "../Board";
-import type { AnchorId } from "../motion";
+import type { AnchorId } from "../motion/motion";
 import type { CombatView, DamageWave, StackView } from "../Board";
 
 /** mulberry32: small, fast, deterministic. */

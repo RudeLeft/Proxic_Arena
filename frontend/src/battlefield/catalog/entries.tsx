@@ -954,7 +954,7 @@ const MARKS: EntryDef[] = [
     id: "marks-choosable",
     name: "The choosable gold glow",
     what: "A card you can choose breathes gold.",
-    file: "battlefield/Breath.tsx",
+    file: "battlefield/motion/Breath.tsx",
     component: "<Breath> (through Board choosable)",
     example: "one choosable creature",
     draw: () => oneCard({}, { choosable: new Set(["card:101"]) }),

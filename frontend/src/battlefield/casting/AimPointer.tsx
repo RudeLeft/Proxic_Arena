@@ -17,10 +17,10 @@ import { createContext, useContext, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { screenZoom, unzoomRect } from "../uiScale";
 import { Beam, Ripple } from "./Arrows";
-import { effectSizes, rectEdge } from "../effects";
+import { effectSizes, rectEdge } from "../motion/effects";
 import { LAYER } from "../look/layers";
 import type { Box, Geometry } from "../layout";
-import { reducedMotion } from "../reducedMotion";
+import { reducedMotion } from "../motion/reducedMotion";
 
 /** The group inside the board's arrow SVG the aiming beam draws into (Board.tsx). */
 export const AimLayerContext = createContext<SVGGElement | null>(null);
