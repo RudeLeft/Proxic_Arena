@@ -453,6 +453,23 @@ class PictureCopyTest {
     }
 
     @Test
+    fun `a picture that another look has just copied is not fetched again`() {
+        val id = ids().first()
+        lateinit var job: PictureCopy
+        var first = true
+        val between =
+            FailingDataSource(dataSource, "WHERE p.id = ?") {
+                if (first) {
+                    first = false
+                    assertIs<PictureCopy.LookResult.Copied>(job.look(id, 0))
+                }
+            }
+        job = copy(from = PictureCopyStore(between))
+        assertIs<PictureCopy.LookResult.Copied>(job.look(id, 0))
+        assertEquals(1, pictures.requests("/png/"))
+    }
+
+    @Test
     fun `pictures being fetched hold up no other request`() {
         val job = copy()
         val fetched = CountDownLatch(1)

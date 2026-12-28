@@ -50,9 +50,12 @@ class FirstLooks internal constructor(
         if (work.faces.none { it.face == face }) return PictureCopy.LookResult.NoPicture
         val future =
             inFlight.computeIfAbsent(printingId) {
-                CompletableFuture.supplyAsync({ copier.copy(work, PictureCopy.LOOK) }, looks).whenComplete { _, _ ->
-                    inFlight.remove(printingId)
-                }
+                CompletableFuture
+                    .supplyAsync({
+                        // Another look may have ended since this one asked.
+                        if (store.copied(printingId, face) == null) copier.copy(work, PictureCopy.LOOK)
+                    }, looks)
+                    .whenComplete { _, _ -> inFlight.remove(printingId) }
             }
         // Through a Deferred: a page that leaves stops waiting, and the copy goes on for the others.
         val failure =
