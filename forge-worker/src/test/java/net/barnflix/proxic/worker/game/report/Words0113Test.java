@@ -179,35 +179,35 @@ class Words0113Test {
 
     @Test
     void w1_161_328_330_366_367_revealTitles() {
-        assertEquals("Looking at Alice's hand", PlainWords.revealTitle(null, false, "Alice's", "hand"));
+        assertEquals("Looking at Alice's hand", EngineWords.revealTitle(null, false, "Alice's", "hand"));
         assertEquals("Alice's transformed cards",
-                PlainWords.revealTitle("Transformed cards in ", true, "Alice's", "battlefield"));
+                EngineWords.revealTitle("Transformed cards in ", true, "Alice's", "battlefield"));
         assertEquals("A face-down card left Alice's battlefield for their graveyard",
-                PlainWords.revealTitle("Face-down card leaves the Alice's Battlefield:  Alice's graveyard", false,
+                EngineWords.revealTitle("Face-down card leaves the Alice's Battlefield:  Alice's graveyard", false,
                         "Alice's", "battlefield"));
         assertEquals("Ancestral Vision is suspended in Alice's exile with 4 time counters",
-                PlainWords.revealTitle("Ancestral Vision is suspended with 4 time counters in ", true, "Alice's",
+                EngineWords.revealTitle("Ancestral Vision is suspended with 4 time counters in ", true, "Alice's",
                         "exile"));
         assertEquals("Goblin Ringleader revealed cards from your library",
-                PlainWords.revealTitle("Goblin Ringleader - Revealing cards from ", true, "your", "library"));
+                EngineWords.revealTitle("Goblin Ringleader - Revealing cards from ", true, "your", "library"));
         // Spec 0224 -- our verb, "chose" (Decision 29: never "pick").
         assertEquals("Alice chose cards from Bob's library",
-                PlainWords.revealTitle("Alice picked card(s) from ", true, "Bob's", "library"));
+                EngineWords.revealTitle("Alice picked card(s) from ", true, "Bob's", "library"));
     }
 
     /** Spec 0224 -- Forge's "Alice picked Goblin" (a type chosen) is told with "chose". */
     @Test
     void forgesPickedIsChose() {
-        assertEquals("Alice chose Goblin", PlainWords.chose("Alice picked Goblin"));
-        assertEquals("You chose Elf Warrior", PlainWords.chose("You picked Elf Warrior"));
-        assertEquals("Alice flipped a coin", PlainWords.chose("Alice flipped a coin"));
-        assertNull(PlainWords.chose(null));
+        assertEquals("Alice chose Goblin", EngineWords.chose("Alice picked Goblin"));
+        assertEquals("You chose Elf Warrior", EngineWords.chose("You picked Elf Warrior"));
+        assertEquals("Alice flipped a coin", EngineWords.chose("Alice flipped a coin"));
+        assertNull(EngineWords.chose(null));
     }
 
     @Test
     void w1_162_revealSaid() {
         assertEquals("Pat revealed Llanowar Elves from their hand.",
-                PlainWords.revealSaid("Pat", List.of("Llanowar Elves"), "hand"));
+                EngineWords.revealSaid("Pat", List.of("Llanowar Elves"), "hand"));
     }
 
     @Test
@@ -341,7 +341,7 @@ class Words0113Test {
         assertEquals("You are looking at Island.",
                 Looking.revealedWords("You are looking at:", List.of("Island")));
         assertEquals("Choose a card to put into your hand. You are looking at Island, Island, Impulse and Impulse.",
-                PlainWords.forgeWords("Choose card(s) to put into hand You are looking at Island, Island, Impulse "
+                EngineWords.forgeWords("Choose card(s) to put into hand You are looking at Island, Island, Impulse "
                         + "and Impulse."));
     }
 
@@ -457,51 +457,51 @@ class Words0113Test {
     void w1_309_313_343_348_362_365_forgeWords() {
         // Lead, from the F-0113-E rerun: Forge's count, its "(or: Sacrifices X)" and its "Creature 1 / 2".
         assertEquals("Choose one untapped Island to return to hand. (or sacrifice Lotus Atoll)",
-                PlainWords.forgeWords("Choose 1 untapped Island to return to hand. (or: Sacrifices Lotus Atoll)"));
+                EngineWords.forgeWords("Choose 1 untapped Island to return to hand. (or: Sacrifices Lotus Atoll)"));
         assertEquals("Choose one land you don't control to gain control.",
-                PlainWords.forgeWords("Choose 1 land you don't control to gain control."));
+                EngineWords.forgeWords("Choose 1 land you don't control to gain control."));
         assertEquals("Giant Killer · {0} · 1/2 creature (without paying its mana cost)",
-                PlainWords.forgeWords("Giant Killer · {0} · Creature 1 / 2 (without paying its mana cost)"));
-        assertEquals("Tap five untapped Elves you control", PlainWords.forgeWords("Tap five untapped Elfs you control"));
+                EngineWords.forgeWords("Giant Killer · {0} · Creature 1 / 2 (without paying its mana cost)"));
+        assertEquals("Tap five untapped Elves you control", EngineWords.forgeWords("Tap five untapped Elfs you control"));
         assertEquals("2 creatures", PlainWords.counted(2, "creature"));
         assertEquals("5 Elves", PlainWords.counted(5, "Elf"));
         assertEquals("Goblin Bangchuckers: call the coin flip.",
-                PlainWords.forgeWords("Goblin Bangchuckers - Call coin flip"));
-        assertEquals("Choose which mana to make", PlainWords.forgeWords("Select Mana to Produce"));
+                EngineWords.forgeWords("Goblin Bangchuckers - Call coin flip"));
+        assertEquals("Choose which mana to make", EngineWords.forgeWords("Select Mana to Produce"));
         assertEquals("Choose a kind of counter to put on Savannah Lions.",
-                PlainWords.forgeWords("Select counter type to add to Savannah Lions"));
+                EngineWords.forgeWords("Select counter type to add to Savannah Lions"));
         assertEquals("Change the target of Lightning Bolt?",
-                PlainWords.forgeWords("Do you want to change targets of Lightning Bolt"));
-        assertEquals("Spend 3 energy?", PlainWords.forgeWords("Do you want to spend 3 Energy counter"));
+                EngineWords.forgeWords("Do you want to change targets of Lightning Bolt"));
+        assertEquals("Spend 3 energy?", EngineWords.forgeWords("Do you want to spend 3 Energy counter"));
         assertEquals("Stop searching? You can still choose one more card.",
-                PlainWords.forgeWords("Cancel Search? Up to 1 more card(s) can be selected."));
+                EngineWords.forgeWords("Cancel Search? Up to 1 more card(s) can be selected."));
         assertEquals("Make Ebony Fly a 3/3 Insect artifact creature with flying until end of turn?",
-                PlainWords.forgeWords("Ebony Fly has base power and toughness 3/3  and becomes an artifact creature "
+                EngineWords.forgeWords("Ebony Fly has base power and toughness 3/3  and becomes an artifact creature "
                         + "Insect and  gains flying until end of turn."));
-        assertEquals("Choose a card.", PlainWords.forgeWords("Choose a card "));
-        assertEquals("Choose a card to meld with.", PlainWords.forgeWords("Choose card to meld with"));
-        assertEquals("Which creature goes on top?", PlainWords.forgeWords("Choose which creature to be the top"));
+        assertEquals("Choose a card.", EngineWords.forgeWords("Choose a card "));
+        assertEquals("Choose a card to meld with.", EngineWords.forgeWords("Choose card to meld with"));
+        assertEquals("Which creature goes on top?", EngineWords.forgeWords("Choose which creature to be the top"));
         assertEquals("Choose a card to change the roll of 4.",
-                PlainWords.forgeWords("Choose a card to modify die result 4"));
+                EngineWords.forgeWords("Choose a card to modify die result 4"));
         assertEquals("Choose a creature to swap its power or toughness with the roll of 5.",
-                PlainWords.forgeWords("Choose a card to swap its Power or Toughness with die result 5"));
-        assertEquals("Choose a card from Bob's hand", PlainWords.forgeWords("Select a card from Bob's hand"));
+                EngineWords.forgeWords("Choose a card to swap its Power or Toughness with die result 5"));
+        assertEquals("Choose a card from Bob's hand", EngineWords.forgeWords("Select a card from Bob's hand"));
         assertEquals("Choose up to 2 cards from your library (up to 2, or pass)",
-                PlainWords.forgeWords("Choose up to 2 cards from your library (up to 2, or pass)"));
+                EngineWords.forgeWords("Choose up to 2 cards from your library (up to 2, or pass)"));
     }
 
     @Test
     void w1_338_342_347_brokenEnglish() {
-        assertEquals("Tap five untapped Elves you control", PlainWords.forgeWords("Tap five untapped Elfs you control"));
+        assertEquals("Tap five untapped Elves you control", EngineWords.forgeWords("Tap five untapped Elfs you control"));
         assertEquals("Untap two tapped creatures you control",
-                PlainWords.forgeWords("Untap two  tapped creaturess you control"));
-        assertEquals("Remove a counter from this creature", PlainWords.forgeWords("Remove a counter from a this creature"));
-        assertEquals("exile another blue card", PlainWords.forgeWords("exile a other blue card"));
+                EngineWords.forgeWords("Untap two  tapped creaturess you control"));
+        assertEquals("Remove a counter from this creature", EngineWords.forgeWords("Remove a counter from a this creature"));
+        assertEquals("exile another blue card", EngineWords.forgeWords("exile a other blue card"));
         assertEquals("You choose an instant or sorcery card from it.",
-                PlainWords.forgeWords("You choose a instant or sorcery card from it."));
+                EngineWords.forgeWords("You choose a instant or sorcery card from it."));
         assertEquals("Exile an instant or sorcery spell from the stack",
-                PlainWords.forgeWords("Exile an instant or sorcery spell from stack"));
-        assertEquals("a one-shot", PlainWords.forgeWords("a one-shot"));
+                EngineWords.forgeWords("Exile an instant or sorcery spell from stack"));
+        assertEquals("a one-shot", EngineWords.forgeWords("a one-shot"));
     }
 
     // --- Safety net 2, wired on the board -------------------------------------------------

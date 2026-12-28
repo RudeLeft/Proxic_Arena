@@ -11,6 +11,7 @@ import forge.game.zone.ZoneType;
 
 import net.barnflix.proxic.worker.game.report.Copies;
 import net.barnflix.proxic.worker.game.report.PlainWords;
+import net.barnflix.proxic.worker.game.report.EngineWords;
 
 import java.util.Map;
 
@@ -666,6 +667,6 @@ public final class CardFacts {
                 .replaceAll(" *\n *", "\n")
                 .replaceAll("\n{2,}", "\n")
                 .trim();
-        return PlainWords.brokenEnglish(words);
+        return EngineWords.brokenEnglish(words);
     }
 }

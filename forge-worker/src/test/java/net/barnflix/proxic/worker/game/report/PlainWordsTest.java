@@ -100,12 +100,12 @@ class PlainWordsTest {
     @Test
     void aCostRevealSaysWhoWhatAndWhy() {
         assertEquals("Pat revealed Llanowar Elves from their hand.",
-                PlainWords.revealSaid("Pat", List.of("Llanowar Elves"), "hand"));
+                EngineWords.revealSaid("Pat", List.of("Llanowar Elves"), "hand"));
         assertEquals("to cast Wren's Run Vanquisher for {1}{G} instead of {4}{G}",
-                PlainWords.revealWhy("Wren's Run Vanquisher", true, "{1}{G}", "{4}{G}"));
+                EngineWords.revealWhy("Wren's Run Vanquisher", true, "{1}{G}", "{4}{G}"));
         assertEquals("to pay for Wren's Run Vanquisher",
-                PlainWords.revealWhy("Wren's Run Vanquisher", true, "{1}{G}", null));
-        assertEquals("to pay for Kindred Dominance", PlainWords.revealWhy("Kindred Dominance", false, null, null));
+                EngineWords.revealWhy("Wren's Run Vanquisher", true, "{1}{G}", null));
+        assertEquals("to pay for Kindred Dominance", EngineWords.revealWhy("Kindred Dominance", false, null, null));
     }
     // --- spec 0058, item 3: Gempalm Incinerator's X, counted --------------------------
 

@@ -9,7 +9,7 @@ import net.barnflix.proxic.worker.game.report.ActionReports;
 import net.barnflix.proxic.worker.game.report.WhoChooses;
 import net.barnflix.proxic.worker.game.report.ReportWords;
 import net.barnflix.proxic.worker.game.report.Causes;
-import net.barnflix.proxic.worker.game.report.PlainWords;
+import net.barnflix.proxic.worker.game.report.EngineWords;
 
 import java.util.List;
 
@@ -182,7 +182,7 @@ final class Reveals {
         {
             // Spec 0113 (W1-161, W1-328..W1-330, W1-366, W1-367) -- our own
             // zone words, and Forge's reveal messages in ours.
-            String said = PlainWords.revealTitle(message, addSuffix, whose, ReportWords.zoneWords(zone));
+            String said = EngineWords.revealTitle(message, addSuffix, whose, ReportWords.zoneWords(zone));
             text = said + ": " + String.join(", ", names);
             // Spec 0057, item 7 -- a reveal paid as a cost (Wren's Run
             // Vanquisher's Elf): who, what and why, as a report.
@@ -195,7 +195,7 @@ final class Reveals {
             // chosen colour's plate and no "where it went" (nothing moved). The
             // engine never shows it to the player who did it (GameAction#reveal's
             // dontRevealToOwner), so that player gets no window.
-            if (told == null && !own && PlainWords.changedReveal(message, addSuffix)) {
+            if (told == null && !own && EngineWords.changedReveal(message, addSuffix)) {
                 told = changedInPlace(ids, owner);
             }
             // Spec 0083 (17, owner) -- a card revealed from an opening hand
@@ -206,7 +206,7 @@ final class Reveals {
             if (told == null && !own && owner != null && zone == forge.game.zone.ZoneType.Hand
                     && player.getGame().getPhaseHandler().getTurn() == 0) {
                 told = new Causes.Told(seat.seatOfPlayer(owner), names.get(0),
-                        PlainWords.revealSaid(owner.getName(), names, "opening hand"), null);
+                        EngineWords.revealSaid(owner.getName(), names, "opening hand"), null);
             }
             // Spec 0045 -- the cards themselves, face up in a tray,
             // for this seat alone (Forge told this controller). Spec 0075:
@@ -238,7 +238,7 @@ final class Reveals {
             return null;
         }
         String where = zone == null ? "hand" : ReportWords.zoneWords(zone);
-        String said = PlainWords.revealSaid(paid.payer().getName(), names, where);
+        String said = EngineWords.revealSaid(paid.payer().getName(), names, where);
         String paidPrice = null;
         String instead = null;
         if (sa.isSpell() && sa.getPayCosts() != null && sa.getPayCosts().hasManaCost()) {
@@ -265,7 +265,7 @@ final class Reveals {
                 }
             }
         }
-        String why = PlainWords.revealWhy(spell.getName(), sa.isSpell(), paidPrice, instead);
+        String why = EngineWords.revealWhy(spell.getName(), sa.isSpell(), paidPrice, instead);
         return new Causes.Told(seat.seatOfPlayer(paid.payer()), spell.getName(), said, why);
     }
 
@@ -293,14 +293,14 @@ final class Reveals {
             String sentence;
             String from;
             if (card.isSpecialized() && specializedColour(state) != null) {
-                sentence = PlainWords.specializedInto(before, now);
+                sentence = EngineWords.specializedInto(before, now);
                 from = before;
                 colour = ids.size() == 1 ? specializedColour(state) : null;
             } else if (state == forge.card.CardStateName.Flipped) {
-                sentence = PlainWords.flippedInto(before, now);
+                sentence = EngineWords.flippedInto(before, now);
                 from = before;
             } else if (state == forge.card.CardStateName.Original && card.wasTurnedFaceUpThisTurn()) {
-                sentence = PlainWords.turnedFaceUp(now);
+                sentence = EngineWords.turnedFaceUp(now);
                 from = now;
             } else {
                 return null;

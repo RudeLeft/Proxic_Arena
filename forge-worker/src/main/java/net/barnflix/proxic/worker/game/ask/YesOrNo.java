@@ -5,6 +5,7 @@ import forge.game.spellability.SpellAbility;
 
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.report.PlainWords;
+import net.barnflix.proxic.worker.game.report.EngineWords;
 import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.List;
@@ -161,7 +162,7 @@ final class YesOrNo {
      */
     boolean askYesNo(String kind, String question, boolean fallback) {
         // Spec 0113 (W1-254, W1-343..W1-346) -- Forge's question in our words, tidied.
-        String said = seat.host.cardNames.tidy(PlainWords.forgeWords(question));
+        String said = seat.host.cardNames.tidy(EngineWords.forgeWords(question));
         if ("chooseNumberForKeywordCost".equals(kind)) {
             // An "up to once" extra cost (Offspring, Casualty): the window
             // reads its yes as the cost's own line (spec 0204), as before.
@@ -255,7 +256,7 @@ final class YesOrNo {
                 labels.put("choice:" + labels.size(), option);
             }
             // Spec 0236 (E16) -- the engine's words put plainly, as every yes/no question's are.
-            String asked = PlainWords.forgeWords(message);
+            String asked = EngineWords.forgeWords(message);
             try {
                 String choice =
                         seat.host.gate().ask(
@@ -309,8 +310,8 @@ final class YesOrNo {
      */
     static String engineWords(String kind, forge.game.card.Card card, String question) {
         if (question != null && question.replaceAll("[ \t]+", " ").trim()
-                .equals(PlainWords.forgeWords(question))) {
-            PlainWords.recordFallback(kind, card == null ? null : card.getName(), question);
+                .equals(EngineWords.forgeWords(question))) {
+            EngineWords.recordFallback(kind, card == null ? null : card.getName(), question);
         }
         return question;
     }
@@ -328,7 +329,7 @@ final class YesOrNo {
             return true; // spec 0243: agreed to with the rest of the cost
         }
         // Spec 0221 -- a payment: "Pay" / "Don't pay", the engine's question cleaned as its title.
-        return askYesNo("confirmPayment", YesNoWords.payment(seat.host.cardNames.tidy(PlainWords.forgeWords(
+        return askYesNo("confirmPayment", YesNoWords.payment(seat.host.cardNames.tidy(EngineWords.forgeWords(
                 engineWords("confirmPayment", sa == null ? null : sa.getHostCard(), question)))), false);
     }
 }

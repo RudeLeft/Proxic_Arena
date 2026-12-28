@@ -5,6 +5,7 @@ import forge.game.spellability.SpellAbility;
 
 import net.barnflix.proxic.worker.game.report.ActionReports;
 import net.barnflix.proxic.worker.game.report.PlainWords;
+import net.barnflix.proxic.worker.game.report.EngineWords;
 
 import java.util.List;
 
@@ -142,13 +143,13 @@ public final class ToldValues {
             return new ActionReports.Value(who, ours, null, null);
         }
         // Spec 0224 -- Forge's "Alice picked Goblin" says our verb, "chose".
-        String words = PlainWords.chose(PlainWords.humanise(forgeWords == null ? "" : forgeWords.trim()));
+        String words = EngineWords.chose(PlainWords.humanise(forgeWords == null ? "" : forgeWords.trim()));
         if (words.isEmpty() || words.contains(" effect's value for ")) {
             words = name + " chose " + PlainWords.tidy(said.split("\\R", 2)[0]);
         } else {
             // Spec 0172 (proposal 3d rule 4) -- the engine's own sentence reached
             // the report: recorded for the discovery list.
-            PlainWords.recordFallback("toldValue", card, words);
+            EngineWords.recordFallback("toldValue", card, words);
         }
         return new ActionReports.Value(who, words.endsWith(".") ? words : words + ".", null, null);
     }

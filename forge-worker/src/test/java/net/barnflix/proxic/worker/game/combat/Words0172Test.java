@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.barnflix.proxic.worker.game.run.GameEnd;
 import net.barnflix.proxic.worker.game.run.QuestionFacts;
-import net.barnflix.proxic.worker.game.report.PlainWords;
+import net.barnflix.proxic.worker.game.report.EngineWords;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -42,11 +42,11 @@ class Words0172Test {
     void engineWordsAreRecordedOnce() {
         // Proposal 3d rule 4.
         String text = "Spec 0172 test words " + System.nanoTime();
-        String line = PlainWords.recordFallback("confirmAction", "Mogg Flunkies", text);
+        String line = EngineWords.recordFallback("confirmAction", "Mogg Flunkies", text);
         assertEquals("proxic: engine words: kind=confirmAction, card=Mogg Flunkies, text=" + text, line);
-        assertNull(PlainWords.recordFallback("confirmAction", "Mogg Flunkies", text));
-        assertNull(PlainWords.recordFallback("confirmAction", null, "  "));
-        assertTrue(PlainWords.recordFallback("blockRefused", null, text + " again").contains("card=-"));
+        assertNull(EngineWords.recordFallback("confirmAction", "Mogg Flunkies", text));
+        assertNull(EngineWords.recordFallback("confirmAction", null, "  "));
+        assertTrue(EngineWords.recordFallback("blockRefused", null, text + " again").contains("card=-"));
     }
 
     @Test

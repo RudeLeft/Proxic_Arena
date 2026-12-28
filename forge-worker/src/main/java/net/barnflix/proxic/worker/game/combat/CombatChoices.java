@@ -11,6 +11,7 @@ import net.barnflix.proxic.worker.game.report.ActionReports;
 import net.barnflix.proxic.worker.game.run.DecisionGate;
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.report.PlainWords;
+import net.barnflix.proxic.worker.game.report.EngineWords;
 import net.barnflix.proxic.worker.game.view.CardNames;
 import net.barnflix.proxic.worker.game.ask.WhyNot;
 
@@ -319,7 +320,7 @@ public final class CombatChoices {
             case NEED_BLACK_OR_GREEN -> card + " can't attack unless a black or green creature also attacks."
                     + " Choose one with it.";
             default -> {
-                PlainWords.recordFallback("attackRefused", card, type.name());
+                EngineWords.recordFallback("attackRefused", card, type.name());
                 yield null;
             }
         };
@@ -411,7 +412,7 @@ public final class CombatChoices {
         }
         // Spec 0172 (proposal 3c row 15, 3d rule 4) -- no pattern for Forge's
         // reason: its words, said as ours, and recorded for the discovery list.
-        PlainWords.recordFallback("blockRefused", null, plain);
+        EngineWords.recordFallback("blockRefused", null, plain);
         return "That block isn't allowed: " + plain;
     }
 
