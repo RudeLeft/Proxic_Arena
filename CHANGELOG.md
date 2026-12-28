@@ -4,6 +4,19 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.146.0 — 2026-12-28
+
+- **Choosing targets:** a second token in the same pile can be chosen. Before, the second click took the first one back.
+- **The turn button says whose turn is really next** with an extra or skipped turn, such as Time Warp's. It also names a card in a graveyard when a spell targets one: "Your Reanimate at Griselbrand".
+- **Choosing X for a triggered ability**, dividing damage, cranking contraptions and copied triggers: the windows now say exactly what your choice does. When the defending player divides a trampler's damage, what is left over goes to the right player.
+- **Dice:** a roll changed to 0 or to more than the die's sides shows its real number.
+- **Fights play in the right order.** Shields, sparks and leaving cards wait for the blow they belong to, and one creature blocking two attackers shows both fights.
+- **Very large life changes and very fast fights** no longer show the error screen.
+- **Coming back after a dropped connection:** you see the moves you missed play out.
+- **Notes and lists close with what they describe,** and don't open again by themselves later in the game.
+- **Smaller fixes:** two Curses at once both get their light, Indestructible from a counter shows once, a card's cost goes back to normal when the effect ends, and the attack arrow stays at your pointer while you choose more attackers.
+- **For whoever runs the server:** nothing to do, and no setting changes.
+
 ## 1.145.0 — 2026-12-28
 
 - **Hidden cards stay hidden in more places.** In a few rare games, a report or a copied face-down card could give the other player a hint about a card they should not know.
