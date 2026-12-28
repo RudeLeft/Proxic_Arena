@@ -12,7 +12,8 @@
 
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Board, type BoardCard, type StackView } from "./Board";
+import { Board } from "./Board";
+import { type BoardCard, type StackView } from "./boardTypes";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { type Moments, type Survive } from "./boardData";
 import { WHY_PULSE_MS, whyPulseFrames } from "../motion/markMotion";

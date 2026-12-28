@@ -3,7 +3,9 @@
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { asTransform } from "../../testing/test-css";
-import { Board, SLOT_CARD, type BoardCard, type Merge, type Return, type StackView } from "./Board";
+import { Board } from "./Board";
+import { SLOT_CARD } from "../motion/drawn";
+import { type BoardCard, type Merge, type Return, type StackView } from "./boardTypes";
 import { applyChanges, combatScript, syntheticBoard } from "../dev/fixture";
 import { TAPPED_ORIGIN } from "./sizes";
 import { inCombat } from "./membership";

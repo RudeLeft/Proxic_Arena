@@ -11,7 +11,8 @@
 import { withLookTokens } from "../look/lookTokens";
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Board, type StackView } from "./Board";
+import { Board } from "./Board";
+import { type StackView } from "./boardTypes";
 import { combatScript } from "../dev/fixture";
 import { gameText } from "../../testing/gameFiles";
 

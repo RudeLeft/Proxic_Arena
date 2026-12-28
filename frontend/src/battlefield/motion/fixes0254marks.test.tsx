@@ -11,7 +11,8 @@
 import { cloneElement } from "react";
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Board, type BoardCard, type StackView } from "../board/Board";
+import { Board } from "../board/Board";
+import { type BoardCard, type StackView } from "../board/boardTypes";
 import { COMBAT_POP_MS } from "./markMotion";
 import { endSizeSteps, redrawSizes, sizeChanges, type SizeChanges } from "./sizeTicks";
 import { gameText } from "../../testing/gameFiles";

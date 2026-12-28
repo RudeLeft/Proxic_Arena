@@ -10,7 +10,8 @@
 
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Board, type BoardCard, type StackView } from "./Board";
+import { Board } from "./Board";
+import { type BoardCard, type StackView } from "./boardTypes";
 import { hurry, paced } from "../motion/motion";
 import { SHOW_MS } from "../motion/graves";
 import {

@@ -8,7 +8,8 @@
 
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Board, type BoardCard } from "./Board";
+import { Board } from "./Board";
+import { type BoardCard } from "./boardTypes";
 
 const size = { width: 1920, height: 1080 };
 beforeEach(() => {

@@ -3,7 +3,7 @@
 // table, so the layout's tests and the dev page (`/dev/board?scenario=`)
 // keep looking at the same boards. Nothing here is a game.
 
-import type { BoardCard, BoardHandCard } from "../board/Board";
+import type { BoardCard, BoardHandCard } from "../board/boardTypes";
 import { syntheticScan } from "./fixture";
 
 type Copies = string | [string, number];

@@ -24,7 +24,8 @@
 
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Board, type BoardCard } from "../board/Board";
+import { Board } from "../board/Board";
+import { type BoardCard } from "../board/boardTypes";
 import {
   BADGE_H,
   BADGE_ROOF,

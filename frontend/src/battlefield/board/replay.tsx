@@ -22,7 +22,7 @@ import type { Snapshot } from "../../match/board";
 import { Board } from "./Board";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { exilePile } from "./handCards";
-import type { PiledCard } from "./Board";
+import type { PiledCard } from "./boardTypes";
 
 /** The replay's speed: half (the owner's "at half speed"). */
 export const REPLAY_RATE = 0.5;

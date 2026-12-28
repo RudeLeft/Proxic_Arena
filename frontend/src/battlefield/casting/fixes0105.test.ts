@@ -10,7 +10,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { LANDED_FADE_MS, RISE_MS, SPELL_WAIT_MS, STACK_IN_MS } from "../board/Board";
+import { LANDED_FADE_MS, RISE_MS, SPELL_WAIT_MS, STACK_IN_MS } from "../motion/boardTimes";
 import { BALL_MS } from "./manaBalls";
 import { PACE, paced } from "../motion/motion";
 import { FLIP_MS, FLY_MS, HOLD_MS, DECIDE_MS } from "./castingTimes";

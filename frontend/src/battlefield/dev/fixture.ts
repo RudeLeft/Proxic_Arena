@@ -5,9 +5,9 @@
 // the server.
 
 import type { FanCard } from "../board/pileFan";
-import type { BoardCard, BoardHandCard } from "../board/Board";
+import type { BoardCard, BoardHandCard } from "../board/boardTypes";
 import type { AnchorId } from "../motion/motion";
-import type { CombatView, DamageWave, StackView } from "../board/Board";
+import type { CombatView, DamageWave, StackView } from "../board/boardTypes";
 
 /** mulberry32: small, fast, deterministic. */
 function random(seed: number): () => number {

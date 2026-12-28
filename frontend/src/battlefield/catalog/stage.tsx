@@ -17,7 +17,8 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { Board, type BoardProps } from "../board/Board";
+import { Board } from "../board/Board";
+import { type BoardProps } from "../board/boardTypes";
 import { geometry } from "../board/geometry";
 import { type Geometry } from "../board/layoutTypes";
 import { sigilH } from "../sigils/SigilParts";

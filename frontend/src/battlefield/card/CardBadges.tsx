@@ -10,7 +10,7 @@
 
 import { sameProps } from "../board/sameProps";
 import { memo, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { counterWords } from "../board/Board";
+import { counterWords } from "./counterWords";
 import { columnSigils, sortMarks, type CardMark, type ColumnFacts } from "../sigils/marks";
 import { SHIELD, SIGILS } from "../sigils/sigils";
 import {

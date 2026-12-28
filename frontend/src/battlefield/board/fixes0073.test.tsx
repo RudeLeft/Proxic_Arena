@@ -8,7 +8,8 @@
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { asTransform } from "../../testing/test-css";
-import { Board, type BoardCard, type BoardHandCard, type StackView } from "./Board";
+import { Board } from "./Board";
+import { type BoardCard, type BoardHandCard, type StackView } from "./boardTypes";
 import { MOVE_MS, type AnchorId } from "../motion/motion";
 import { PEEL_MS, TOKEN_AFTER_MS, TOKEN_BEAT_ABILITY_MS, TOKEN_BEAT_MS, TOKEN_MS } from "./piles";
 import type { CombatWave } from "../motion/fights";

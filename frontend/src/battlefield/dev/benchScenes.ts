@@ -27,7 +27,7 @@ import type {
   DamageWave,
   OpponentHandCard,
   StackView,
-} from "../board/Board";
+} from "../board/boardTypes";
 
 /** What one board of a scene sets on the Board (the rest stays empty). */
 export interface SceneBoard {

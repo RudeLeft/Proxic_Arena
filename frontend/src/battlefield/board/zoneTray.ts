@@ -2,7 +2,7 @@
 // "what has changed": the words and the grouping, apart from the drawing.
 
 import type { SeenHand, SeenSince, SnapshotCard } from "../../match/board";
-import { counterName } from "./Board";
+import { counterName } from "../card/counterWords";
 import { capital, someWords } from "../../base/words";
 
 /** Spec 0215 -- "sideboard": your own, from the Sideboard tile (nothing to choose). */

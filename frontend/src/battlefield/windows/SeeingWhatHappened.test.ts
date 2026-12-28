@@ -2,7 +2,7 @@
 // what a stack object does, where revealed cards went.
 
 import { describe, expect, it } from "vitest";
-import { counterName, counterWords } from "../board/Board";
+import { counterName, counterWords } from "../card/counterWords";
 import { libraryWarning, libraryWords } from "../board/pileWords";
 import { wentWords } from "./RevealTray";
 import { stackWords } from "./triggers";

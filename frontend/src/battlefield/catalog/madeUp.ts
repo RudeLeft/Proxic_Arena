@@ -5,7 +5,7 @@
 
 import type { Snapshot, SnapshotCard, SnapshotPlayer, StackEntry } from "../../match/board";
 import type { Decision, DecisionOption } from "../../match/decision";
-import type { BoardCard, StackView } from "../board/Board";
+import type { BoardCard, StackView } from "../board/boardTypes";
 import type { Question } from "../board/interaction";
 import type { Anchor } from "../windows/GameWindow";
 import type { Geometry } from "../board/layoutTypes";

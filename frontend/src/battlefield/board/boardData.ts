@@ -11,7 +11,7 @@ import type {
   OpponentHandCard,
   Return,
   StackView,
-} from "./Board";
+} from "./boardTypes";
 import type { AnchorId, Fate } from "../motion/motion";
 import type { FanCard } from "./pileFan";
 

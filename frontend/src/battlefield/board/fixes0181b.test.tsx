@@ -7,9 +7,10 @@
 import { withLookTokens } from "../look/lookTokens";
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Board, type StackView } from "./Board";
+import { Board } from "./Board";
+import { type StackView } from "./boardTypes";
 import { combatScript } from "../dev/fixture";
-import { REST_RING, REST_RING_X, REST_RING_Y } from "./Board";
+import { REST_RING, REST_RING_X, REST_RING_Y } from "../motion/boardTimes";
 import { geometry } from "./geometry";
 import { INSIDE } from "../look/layers";
 import { gameText } from "../../testing/gameFiles";

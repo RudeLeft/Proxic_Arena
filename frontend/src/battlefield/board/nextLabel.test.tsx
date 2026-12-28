@@ -6,7 +6,8 @@
 
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Board, type BoardCard, type StackView } from "./Board";
+import { Board } from "./Board";
+import { type BoardCard, type StackView } from "./boardTypes";
 
 /** Where your plate's top stands, and how tall the label is: its look, and 20 px a name shown. */
 let plateTop = 1000;

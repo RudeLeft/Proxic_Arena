@@ -48,7 +48,7 @@
 //   - the card's middle strip may hold tapped again: Board.tsx draws the
 //     strip from anything but `middleSigils(...)`, or marks.tsx's
 //     `middleSigils` no longer leaves "tapped" out;
-//   - the tap mark is not drawn: no `<TapMark` in Board.tsx, or no `.bf-tap`
+//   - the tap mark is not drawn: no `<TapMark` in tableCard.tsx, or no `.bf-tap`
 //     rule placed by `--tap-left` / `--tap-top` (never the middle's 50%);
 //   - the gold TAP corner sign comes back on the table: Board.tsx draws the
 //     table card's `<PaySign tone={k.act.pay.tone} />` without leaving the
@@ -57,7 +57,7 @@
 //   - the round, white-ringed seen sign comes back: PaySign.tsx takes a
 //     `seen` prop or draws `bf-seen-sign`, or Board.tsx draws a
 //     `<PaySign ... seen`;
-//   - the eye is not drawn as a mark: Board.tsx draws no `<SeenMark`, or no
+//   - the eye is not drawn as a mark: handCard.tsx draws no `<SeenMark`, or no
 //     `.bf-seen` rule places it at --seen-left / --seen-edge, or that rule
 //     draws a ring (a border or a round radius).
 //   The "seen" sigil wears the bone rim (it is a state of a hand card, the
@@ -787,11 +787,11 @@ export function checkRepo() {
     );
     for (const name of SIGIL_FILES)
         faults.push(
-            ...checkSigilFile(rel(join(BATTLEFIELD, name)), read(name)),
+            ...checkSigilFile(rel(gameFile(BATTLEFIELD, name)), read(name)),
         );
     faults.push(
         ...checkTapMark(
-            { file: rel(gameFile(BATTLEFIELD, "Board.tsx")), text: read("Board.tsx") },
+            { file: rel(gameFile(BATTLEFIELD, "tableCard.tsx")), text: read("tableCard.tsx") },
             { file: rel(gameFile(BATTLEFIELD, "marks.tsx")), text: read("marks.tsx") },
             {
                 file: rel(gameFile(BATTLEFIELD, "battlefield.css")),
@@ -811,7 +811,7 @@ export function checkRepo() {
     );
     faults.push(
         ...checkSeenMark(
-            { file: rel(gameFile(BATTLEFIELD, "Board.tsx")), text: read("Board.tsx") },
+            { file: rel(gameFile(BATTLEFIELD, "handCard.tsx")), text: read("handCard.tsx") },
             { file: rel(gameFile(BATTLEFIELD, "PaySign.tsx")), text: read("PaySign.tsx") },
             {
                 file: rel(gameFile(BATTLEFIELD, "battlefield.css")),
@@ -1133,7 +1133,7 @@ function selfTest() {
             { file: "marks.tsx", text: marks },
             { file: "battlefield.css", text: css },
         );
-    const boardText = read("Board.tsx");
+    const boardText = read("tableCard.tsx");
     const marksText = read("marks.tsx");
     expect(tapCase(boardText, marksText, sheet), 0, "the tap mark as it is");
     expect(
@@ -1184,10 +1184,11 @@ function selfTest() {
             { file: "battlefield.css", text: css },
         );
     const payText = read("PaySign.tsx");
-    expect(seenCase(boardText, payText, sheet), 0, "the seen eye as it is");
+    const handText = read("handCard.tsx");
+    expect(seenCase(handText, payText, sheet), 0, "the seen eye as it is");
     expect(
         seenCase(
-            boardText.replace(
+            handText.replace(
                 '<SeenMark h={sigilH(k.drawnH)} corner="top-left" />',
                 '<PaySign tone="reveal" seen corner="top-left" />',
             ),
@@ -1198,13 +1199,13 @@ function selfTest() {
         "the round seen sign back in your hand",
     );
     expect(
-        seenCase(boardText.replace(/<SeenMark\b/g, "<Nothing"), payText, sheet),
+        seenCase(handText.replace(/<SeenMark\b/g, "<Nothing"), payText, sheet),
         1,
         "no seen mark drawn",
     );
     expect(
         seenCase(
-            boardText,
+            handText,
             payText.replace("  tone: PayTone;", "  tone: PayTone;\n  seen?: boolean;"),
             sheet,
         ),
@@ -1213,7 +1214,7 @@ function selfTest() {
     );
     expect(
         seenCase(
-            boardText,
+            handText,
             payText,
             sheet.replace(
                 "  pointer-events: none;\n}\n.bf-seen.bf-seen-bottom-left",

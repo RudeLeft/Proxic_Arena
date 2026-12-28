@@ -13,7 +13,7 @@ import { PlayerFlights, flyingFrom } from "./flights";
 import { followStarted } from "./breathMotion";
 import { LibraryTop } from "../windows/LibraryTop";
 import { sameProps } from "../board/sameProps";
-import { CardFace } from "../board/Board";
+import { CardFace } from "../card/CardFace";
 import { CardBadges } from "../card/CardBadges";
 import { SizeFigure } from "../card/SizeFigure";
 import { ManaCost } from "../card/ManaCost";

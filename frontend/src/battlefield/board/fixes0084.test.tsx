@@ -9,7 +9,9 @@
 
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Board, RISE_MS, type BoardCard, type StackView } from "./Board";
+import { Board } from "./Board";
+import { RISE_MS } from "../motion/boardTimes";
+import { type BoardCard, type StackView } from "./boardTypes";
 import { COIN_MS, RIFFLE_MS, SPENT_BEAT_MS, SPENT_FLAT, fateMs, paced } from "../motion/motion";
 import { ALIVE_MOTE_COUNT, ALIVE_MOTES_MS, ALIVE_PULSE_MS } from "../motion/alive";
 import { boardFromSnapshot } from "./fromSnapshot";

@@ -7,14 +7,9 @@
 
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  Board,
-  CASCADE_FROM,
-  RISE_MS,
-  SHOW_LIFT_AT,
-  type BoardCard,
-  type StackView,
-} from "./Board";
+import { Board } from "./Board";
+import { CASCADE_FROM, RISE_MS, SHOW_LIFT_AT } from "../motion/boardTimes";
+import { type BoardCard, type StackView } from "./boardTypes";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { geometry } from "./geometry";
 import { type Box } from "./layoutTypes";

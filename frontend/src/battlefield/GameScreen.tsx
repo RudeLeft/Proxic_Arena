@@ -40,7 +40,8 @@ import { resultText, SERVER_UPDATE_WORDS, serverWasUpdated } from "../match/resu
 import { headingFor, headingOf, optionalCostTitle } from "../match/questionWords";
 import { cancelWords } from "../match/cancelWords";
 import { targetTitle } from "../match/targetWords";
-import { Board, type PiledCard } from "./board/Board";
+import { Board } from "./board/Board";
+import { type PiledCard } from "./board/boardTypes";
 import { boardFromSnapshot, keepCards } from "./board/fromSnapshot";
 import { exilePile } from "./board/handCards";
 import type { BoardData } from "./board/boardData";

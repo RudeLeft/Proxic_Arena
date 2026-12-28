@@ -1,7 +1,7 @@
 // The hand's cards, the other player's hand, and the cards playable from exile.
 
 import type { Snapshot, SnapshotCard } from "../../match/board";
-import type { BoardHandCard, OpponentHandCard } from "./Board";
+import type { BoardHandCard, OpponentHandCard } from "./boardTypes";
 import { preparedSpells } from "./tableCards";
 
 /** Spec 0082 -- the exile pile as drawn: without the spells prepared on a creature. */

@@ -53,7 +53,7 @@ vi.mock("../../shell/LobbyConnection", () => ({
 
 const { GameScreen } = await import("../GameScreen");
 const { castOnItsWay, announcedFromHand, CAST_PLACE } = await import("./castOnItsWay");
-const { LANDED_FADE_MS } = await import("../board/Board");
+const { LANDED_FADE_MS } = await import("../motion/boardTimes");
 
 type Recorded = { element: Element; frames: Keyframe[]; animation: Animation };
 let animations: Recorded[] = [];

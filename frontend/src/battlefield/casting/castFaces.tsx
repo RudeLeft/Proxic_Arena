@@ -2,7 +2,7 @@
 
 import type { SnapshotCard } from "../../match/board";
 import { closeUpOf, SharpCard } from "../../cards/closeUp";
-import { figure } from "../board/Board";
+import { figure } from "../card/CardFace";
 import { TWIN } from "../card/CardBadges";
 import { RulesWords } from "../card/RulesWords";
 

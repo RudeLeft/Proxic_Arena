@@ -10,7 +10,8 @@
 import { render } from "@testing-library/react";
 import { paced } from "./motion";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Board, type BoardCard, type StackView } from "../board/Board";
+import { Board } from "../board/Board";
+import { type BoardCard, type StackView } from "../board/boardTypes";
 import { boardFromSnapshot } from "../board/fromSnapshot";
 import { type Survive } from "../board/boardData";
 import { cardMarks } from "../sigils/marks";

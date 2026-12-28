@@ -11,7 +11,8 @@
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Snapshot, SnapshotCard } from "../../match/board";
-import { Board, type BoardCard } from "./Board";
+import { Board } from "./Board";
+import { type BoardCard } from "./boardTypes";
 import {
   BADGE_FLOOR,
   BADGE_FLOOR_MANA,

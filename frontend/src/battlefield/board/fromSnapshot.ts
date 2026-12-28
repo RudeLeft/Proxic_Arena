@@ -14,7 +14,7 @@
 import type { Snapshot, StackEntry, SurviveHow } from "../../match/board";
 import { sameContent } from "./sameProps";
 import { sizeChanges, type SizeChanges } from "../motion/sizeTicks";
-import type { Merge, Return, StackView } from "./Board";
+import type { Merge, Return, StackView } from "./boardTypes";
 import type { AnchorId } from "../motion/motion";
 import { stackWords } from "../windows/triggers";
 import { copyKey } from "./copies";

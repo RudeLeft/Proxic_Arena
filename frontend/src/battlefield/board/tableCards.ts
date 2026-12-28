@@ -3,7 +3,7 @@
 import type { Snapshot, SnapshotCard } from "../../match/board";
 import type { StatePeople } from "../../cards/cardStates";
 import { stateCards } from "../sigils/stateCards";
-import type { BoardCard, HeldCard } from "./Board";
+import type { BoardCard, HeldCard } from "./boardTypes";
 
 /**
  * Spec 0083 (15 A) -- a Room on the table is drawn as its two doors, the

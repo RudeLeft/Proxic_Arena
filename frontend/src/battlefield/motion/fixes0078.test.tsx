@@ -11,7 +11,8 @@ import { cloneElement } from "react";
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { paced } from "./motion";
-import { Board, type BoardCard, type StackView } from "../board/Board";
+import { Board } from "../board/Board";
+import { type BoardCard, type StackView } from "../board/boardTypes";
 import {
   BADGE_LEAD_MS,
   countSpan,

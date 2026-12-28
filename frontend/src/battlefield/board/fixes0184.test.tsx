@@ -8,7 +8,8 @@
 
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Board, type BoardCard, type BoardHandCard, type StackView } from "./Board";
+import { Board } from "./Board";
+import { type BoardCard, type BoardHandCard, type StackView } from "./boardTypes";
 import { anchors, paced, type AnchorId } from "../motion/motion";
 import { geometry } from "./geometry";
 import type { TileMove } from "./boardData";

@@ -9,7 +9,9 @@
 
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Board, PHASE_IN_MS, type BoardCard, type StackView } from "../board/Board";
+import { Board } from "../board/Board";
+import { PHASE_IN_MS } from "./boardTimes";
+import { type BoardCard, type StackView } from "../board/boardTypes";
 import { BANISH_MS, MOVE_MS, hurry } from "./motion";
 import { SHOW_MS } from "./graves";
 import { BADGE_FLOOR, BADGE_ROOF, MARK_H, placeBadges } from "../card/CardBadges";

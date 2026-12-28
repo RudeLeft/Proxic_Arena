@@ -61,7 +61,7 @@ export const ALLOW_CSS = [
  * (`display: none`); which piece it is, the .tsx named says.
  */
 export const PART_OF = [
-    [".bf-mote", ".bf-motes"], // Board.tsx Motes
+    [".bf-mote", ".bf-motes"], // marksDrawn.tsx Motes
     [".bf-merge-flash", ".bf-merge"], // Board.tsx, the fusions
     [".bf-merge-ring", ".bf-merge"],
     [".bf-merge-spark", ".bf-merge"],
@@ -88,6 +88,15 @@ export const ALLOW_CODE = [
     ["playerMarks.tsx", "DungeonMap", 2, "`step` is set only past its reducedMotion() guard"],
     ["turnStart.tsx", "Rolling", 2, "`old` is set only when reducedMotion() is false"],
     ["turnStart.tsx", "TurnSweep", 1, "`sweeping` is set only when reducedMotion() is false"],
+    // Spec 0306 -- the Board's own movements, each called by it only past its `!still` guard.
+    ["drawn.ts", "glide", 1, "Board.tsx glides only past its `!still` guard"],
+    ["drawn.ts", "tickBadge", 2, "Board.tsx ticks only past its `!still` guard"],
+    ["drawn.ts", "tickMany", 2, "Board.tsx ticks only past its `!still` guard"],
+    ["drawn.ts", "tickTile", 2, "Board.tsx ticks only past its `!still` guard"],
+    ["playFans.ts", "playFans", 12, "Board.tsx plays the fans only past its `!still` guard"],
+    ["GhostCard.tsx", "GhostCard", 1, "`unseen` is set only past Board.tsx's `!still` guard"],
+    ["marksDrawn.tsx", "FightMarkDrawn", 1, "Board.tsx makes a fight's marks only past its reducedMotion() guard"],
+    ["marksDrawn.tsx", "ReturnMarkView", 1, "Board.tsx makes the marks only past its `!still` guard"],
 ];
 
 const blank = (s) => s.replace(/[^\n]/g, " ");

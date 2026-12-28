@@ -19,7 +19,7 @@ import { endLifeSteps } from "../motion/lifeTicks";
 import { openingOf } from "./gameMoments";
 import { RESTART_HOLD_MS, betweenGames } from "../windows/restart";
 import { carryMoments } from "./carry";
-import { gameFiles, gameText } from "../../testing/gameFiles";
+import { gameFiles } from "../../testing/gameFiles";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),

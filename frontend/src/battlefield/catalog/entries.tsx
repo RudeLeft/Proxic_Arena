@@ -95,7 +95,7 @@ import { PICTURE_M } from "../../ui/pictureSizes";
 import { RESTING_WORDS } from "../plate/stops";
 import { NOTHING_NOW, WAIT_YOUR_TURN } from "../casting/choosing";
 import { NO_LABEL } from "../windows/noLabel";
-import type { BoardCard, BoardHandCard, CombatView, StackView } from "../board/Board";
+import type { BoardCard, BoardHandCard, CombatView, StackView } from "../board/boardTypes";
 import type { Snapshot, SnapshotCard, SnapshotPlayer } from "../../match/board";
 import {
   BoardStage,
@@ -995,7 +995,7 @@ const MARKS: EntryDef[] = [
     id: "card-words",
     name: "A card with no picture (its words)",
     what: "Spec 0220 (Decision 95 S4 A): a card or token the deck brought no picture for shows its name, type and rules text, mana symbols drawn, in the picture's place.",
-    file: "battlefield/board/Board.tsx, battlefield/card/RulesWords.tsx",
+    file: "battlefield/card/CardFace.tsx, battlefield/card/RulesWords.tsx",
     component: "<CardFace> (text)",
     example: "Llanowar Elves, {T}: Add {G}.",
     draw: () =>

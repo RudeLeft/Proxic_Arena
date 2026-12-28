@@ -9,7 +9,8 @@
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Board, type BoardCard, type StackView } from "./Board";
+import { Board } from "./Board";
+import { type BoardCard, type StackView } from "./boardTypes";
 import { combatScript } from "../dev/fixture";
 import { BALL_LAG_MS } from "../casting/manaBalls";
 import {

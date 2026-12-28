@@ -3,7 +3,7 @@
 
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { TablePointer } from "./Board";
+import { TablePointer } from "../casting/TablePointer";
 import { endSizeSteps, startSizeSteps } from "../motion/sizeTicks";
 import { gameText } from "../../testing/gameFiles";
 

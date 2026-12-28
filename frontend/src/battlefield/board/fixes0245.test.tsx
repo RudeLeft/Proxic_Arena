@@ -14,7 +14,8 @@ import { isRebalanced, listedName, realName, realWords } from "../../cards/cardN
 import type { SeenHand } from "../../match/board";
 import type { Decision } from "../../match/decision";
 import { readNoun, targetWords } from "../../match/targetWords";
-import { Board, type StackView } from "./Board";
+import { Board } from "./Board";
+import { type StackView } from "./boardTypes";
 import { snapCard, snapshot } from "../catalog/madeUp";
 import { sameTrigger } from "../windows/triggers";
 import { combatScript } from "../dev/fixture";

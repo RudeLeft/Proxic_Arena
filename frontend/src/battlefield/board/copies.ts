@@ -24,7 +24,7 @@
 //         name faint inside; nothing slides into it until every spell aimed
 //         at it is done. Then the gap closes with the Glide.
 
-import type { BoardCard, StackView } from "./Board";
+import type { BoardCard, StackView } from "./boardTypes";
 import { glideAt, poseOf, track, type Pose } from "../motion/graves";
 import type { Box } from "./layoutTypes";
 import { curveOf, paced, FLIP_MS, MOVE_MS } from "../motion/motion";

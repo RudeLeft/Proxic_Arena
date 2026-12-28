@@ -18,13 +18,13 @@ import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Snapshot } from "../../match/board";
 import { EMPTY_MATCH, reduceMatch } from "../../match/state";
+import { Board } from "./Board";
 import {
-  Board,
   type BoardCard,
   type BoardHandCard,
   type OpponentHandCard,
   type StackView,
-} from "./Board";
+} from "./boardTypes";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { geometry } from "./geometry";
 import { anchors, paced, type AnchorId } from "../motion/motion";

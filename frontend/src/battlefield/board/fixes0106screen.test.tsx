@@ -51,7 +51,7 @@ vi.mock("../../shell/LobbyConnection", () => ({
 }));
 
 const { GameScreen } = await import("../GameScreen");
-const { STACK_IN_MS } = await import("./Board");
+const { STACK_IN_MS } = await import("../motion/boardTimes");
 const { MOVE_MS, PACE, SETTLE_MS, paced } = await import("../motion/motion");
 const { FAN_MORE_MS, FAN_RISE_MS } = await import("./FanCards");
 const { MILL_BEAT_MS, MILL_MS } = await import("../motion/graves");

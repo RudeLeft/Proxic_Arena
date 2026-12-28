@@ -18,7 +18,7 @@ import { FanCardView } from "./FanCards";
 import { symbolUrl } from "../card/ManaCost";
 import type { Box, Geometry } from "./layoutTypes";
 import type { FanCard } from "./pileFan";
-import { CardFace } from "./Board";
+import { CardFace } from "../card/CardFace";
 import { CUT_MARK, RulesWords, cutLines } from "../card/RulesWords";
 import { SeenMark, sigilH } from "../sigils/SigilParts";
 import { SIGILS } from "../sigils/sigils";

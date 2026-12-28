@@ -8,7 +8,8 @@
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { asTransform } from "../../testing/test-css";
-import { Board, type StackView } from "./Board";
+import { Board } from "./Board";
+import { type StackView } from "./boardTypes";
 import { FAN_CLOSE_MS, FAN_RISE_MS, FAN_SINK_MS } from "./FanCards";
 import {
   FAN_H,
