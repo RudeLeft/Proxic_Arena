@@ -1,6 +1,6 @@
 # 0307 — Our code around the rules engine in folders, and the largest files split
 
-**Status:** Approved, being built. Approved by the owner 2026-12-27, by prompt ("Approve the layout", Canvas 101; Decision 183). Phase 15, area 7.
+**Status:** Built, released in 1.144.0 (2026-12-28). Approved by the owner 2026-12-27, by prompt ("Approve the layout", Canvas 101; Decision 183). Phase 15, area 7.
 
 **Rules:** Presentation only -- where our own code beside the rules engine lives; no Magic rule changes. Every rule, question,
 word and report stays as it is. Forge's own code is not touched: official 2.0.16 with patches 0001 and 0003, as before.

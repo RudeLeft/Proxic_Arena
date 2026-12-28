@@ -4,6 +4,11 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.144.0 — 2026-12-28
+
+- **Our code around the rules engine is sorted into folders and small files.** The engine itself is not touched, and nothing looks or plays differently.
+- **For whoever runs the server:** nothing to do, and no setting changes.
+
 ## 1.143.0 — 2026-12-27
 
 - **The game screen's code is sorted into folders and small files.** Nothing looks or plays differently.
