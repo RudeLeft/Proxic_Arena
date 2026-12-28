@@ -4,8 +4,8 @@ import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 
 import net.barnflix.proxic.worker.game.report.ActionReports;
-import net.barnflix.proxic.worker.game.report.PlainWords;
 import net.barnflix.proxic.worker.game.report.EngineWords;
+import net.barnflix.proxic.worker.game.report.PlainWords;
 
 import java.util.List;
 

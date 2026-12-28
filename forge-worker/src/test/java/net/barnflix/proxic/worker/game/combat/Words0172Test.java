@@ -4,9 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import net.barnflix.proxic.worker.game.report.EngineWords;
 import net.barnflix.proxic.worker.game.run.GameEnd;
 import net.barnflix.proxic.worker.game.run.QuestionFacts;
-import net.barnflix.proxic.worker.game.report.EngineWords;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;

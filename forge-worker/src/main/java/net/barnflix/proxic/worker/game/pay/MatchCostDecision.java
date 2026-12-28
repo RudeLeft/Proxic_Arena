@@ -6,11 +6,11 @@ import forge.game.cost.PaymentDecision;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 
+import net.barnflix.proxic.worker.game.ask.GeneratedControllerBase;
+import net.barnflix.proxic.worker.game.report.CostSentences;
+import net.barnflix.proxic.worker.game.report.PlainWords;
 import net.barnflix.proxic.worker.game.run.DecisionGate;
 import net.barnflix.proxic.worker.game.run.GameHost;
-import net.barnflix.proxic.worker.game.ask.GeneratedControllerBase;
-import net.barnflix.proxic.worker.game.report.PlainWords;
-import net.barnflix.proxic.worker.game.report.CostSentences;
 import net.barnflix.proxic.worker.game.view.CardNames;
 
 /**

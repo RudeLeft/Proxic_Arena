@@ -10,9 +10,9 @@ import net.barnflix.proxic.worker.game.hidden.WireIds;
 import net.barnflix.proxic.worker.game.report.ActionReports;
 import net.barnflix.proxic.worker.game.report.Causes;
 import net.barnflix.proxic.worker.game.report.Moves;
-import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
 import net.barnflix.proxic.worker.game.view.CardFacts;
 import net.barnflix.proxic.worker.game.view.CardNames;
+import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
 
 import java.util.ArrayList;
 import java.util.List;

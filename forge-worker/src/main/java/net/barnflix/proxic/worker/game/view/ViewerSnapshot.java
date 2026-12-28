@@ -11,11 +11,11 @@ import forge.game.player.Player;
 import forge.game.player.PlayerView;
 import forge.game.zone.ZoneType;
 
+import net.barnflix.proxic.worker.game.hidden.SeenHands;
 import net.barnflix.proxic.worker.game.report.Causes;
 import net.barnflix.proxic.worker.game.report.Copies;
-import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.report.PlainWords;
-import net.barnflix.proxic.worker.game.hidden.SeenHands;
+import net.barnflix.proxic.worker.game.run.GameHost;
 
 import java.util.Map;
 

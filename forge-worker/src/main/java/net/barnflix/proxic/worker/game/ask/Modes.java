@@ -3,8 +3,8 @@ package net.barnflix.proxic.worker.game.ask;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 
-import net.barnflix.proxic.worker.game.run.DecisionGate;
 import net.barnflix.proxic.worker.game.report.PlainWords;
+import net.barnflix.proxic.worker.game.run.DecisionGate;
 
 import java.util.List;
 

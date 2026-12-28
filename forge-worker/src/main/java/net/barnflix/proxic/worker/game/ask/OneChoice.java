@@ -3,11 +3,11 @@ package net.barnflix.proxic.worker.game.ask;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 
-import net.barnflix.proxic.worker.game.run.DecisionGate;
-import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.report.ActionReports;
 import net.barnflix.proxic.worker.game.report.Causes;
 import net.barnflix.proxic.worker.game.report.PlainWords;
+import net.barnflix.proxic.worker.game.run.DecisionGate;
+import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.List;

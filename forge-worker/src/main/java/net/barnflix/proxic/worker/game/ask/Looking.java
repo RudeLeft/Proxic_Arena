@@ -3,8 +3,8 @@ package net.barnflix.proxic.worker.game.ask;
 import forge.game.player.Player;
 
 import net.barnflix.proxic.worker.game.report.PlainWords;
-import net.barnflix.proxic.worker.game.view.LibraryTops;
 import net.barnflix.proxic.worker.game.view.CardNames;
+import net.barnflix.proxic.worker.game.view.LibraryTops;
 
 import java.util.List;
 

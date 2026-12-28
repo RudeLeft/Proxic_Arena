@@ -5,10 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import com.google.gson.JsonParser;
 
-import net.barnflix.proxic.worker.game.report.PlainWords;
-import net.barnflix.proxic.worker.game.report.CostSentences;
 import net.barnflix.proxic.worker.game.ask.VoteWords;
 import net.barnflix.proxic.worker.game.lab.LabDeal;
+import net.barnflix.proxic.worker.game.report.CostSentences;
+import net.barnflix.proxic.worker.game.report.PlainWords;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

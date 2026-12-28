@@ -11,9 +11,9 @@ import net.barnflix.proxic.worker.game.report.DestroyWatch;
 import net.barnflix.proxic.worker.game.report.Moves;
 import net.barnflix.proxic.worker.game.report.StackLeft;
 import net.barnflix.proxic.worker.game.report.Survivors;
+import net.barnflix.proxic.worker.game.view.CardNames;
 import net.barnflix.proxic.worker.game.view.Lasting;
 import net.barnflix.proxic.worker.game.view.Spent;
-import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.ArrayList;
 import java.util.List;

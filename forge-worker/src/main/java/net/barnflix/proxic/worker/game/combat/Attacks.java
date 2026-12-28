@@ -7,12 +7,12 @@ import forge.game.combat.CombatUtil;
 import forge.game.player.Player;
 import forge.game.zone.ZoneType;
 
+import net.barnflix.proxic.worker.game.ask.WhyNot;
+import net.barnflix.proxic.worker.game.report.EngineWords;
+import net.barnflix.proxic.worker.game.report.PlainWords;
 import net.barnflix.proxic.worker.game.run.DecisionGate;
 import net.barnflix.proxic.worker.game.run.GameHost;
-import net.barnflix.proxic.worker.game.report.PlainWords;
-import net.barnflix.proxic.worker.game.report.EngineWords;
 import net.barnflix.proxic.worker.game.view.CardNames;
-import net.barnflix.proxic.worker.game.ask.WhyNot;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

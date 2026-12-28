@@ -5,10 +5,10 @@ import forge.game.Game;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 
-import net.barnflix.proxic.worker.game.run.DecisionGate;
-import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.combat.CombatChoices;
 import net.barnflix.proxic.worker.game.pay.OneMove;
+import net.barnflix.proxic.worker.game.run.DecisionGate;
+import net.barnflix.proxic.worker.game.run.GameHost;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;

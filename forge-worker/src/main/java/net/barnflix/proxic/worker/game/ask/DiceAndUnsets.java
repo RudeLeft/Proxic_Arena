@@ -5,8 +5,8 @@ import forge.game.spellability.SpellAbility;
 
 import net.barnflix.proxic.worker.game.pay.CostPicks;
 import net.barnflix.proxic.worker.game.report.PlainWords;
-import net.barnflix.proxic.worker.game.view.Stickers;
 import net.barnflix.proxic.worker.game.view.CardNames;
+import net.barnflix.proxic.worker.game.view.Stickers;
 
 import java.util.List;
 

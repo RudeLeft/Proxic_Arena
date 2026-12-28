@@ -10,8 +10,8 @@ import forge.game.player.PlayerView;
 import forge.game.zone.ZoneType;
 
 import net.barnflix.proxic.worker.game.report.Copies;
-import net.barnflix.proxic.worker.game.report.PlainWords;
 import net.barnflix.proxic.worker.game.report.EngineWords;
+import net.barnflix.proxic.worker.game.report.PlainWords;
 
 import java.util.Map;
 

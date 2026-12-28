@@ -11,9 +11,9 @@ import com.google.gson.JsonObject;
 import forge.game.zone.ZoneType;
 
 import net.barnflix.proxic.worker.game.report.ActionReports;
-import net.barnflix.proxic.worker.game.report.ReportWords;
 import net.barnflix.proxic.worker.game.report.Causes;
 import net.barnflix.proxic.worker.game.report.MoveLines;
+import net.barnflix.proxic.worker.game.report.ReportWords;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;

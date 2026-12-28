@@ -19,10 +19,10 @@ import net.barnflix.proxic.worker.game.lab.LabDice;
 import net.barnflix.proxic.worker.game.lab.Timing;
 import net.barnflix.proxic.worker.game.pay.Payments;
 import net.barnflix.proxic.worker.game.report.ActionReports;
-import net.barnflix.proxic.worker.game.report.ReportWords;
 import net.barnflix.proxic.worker.game.report.Causes;
 import net.barnflix.proxic.worker.game.report.Copies;
 import net.barnflix.proxic.worker.game.report.PlayLog;
+import net.barnflix.proxic.worker.game.report.ReportWords;
 import net.barnflix.proxic.worker.game.view.States;
 
 import java.util.ArrayList;
@@ -69,6 +69,7 @@ public final class GameHost {
     public final CardNamesKept cardNames = new CardNamesKept(this);
 
     public final SeenCards seenCards = new SeenCards(this);
+
     private final CountDownLatch running = new CountDownLatch(1);
     private final CountDownLatch finished = new CountDownLatch(1);
     private final AtomicReference<String> outcome = new AtomicReference<>();
