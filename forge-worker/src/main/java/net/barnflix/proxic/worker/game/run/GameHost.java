@@ -29,7 +29,6 @@ import net.barnflix.proxic.worker.game.report.ActionReports;
 import net.barnflix.proxic.worker.game.report.Causes;
 import net.barnflix.proxic.worker.game.report.Copies;
 import net.barnflix.proxic.worker.game.report.DestroyWatch;
-import net.barnflix.proxic.worker.game.report.LifeChanges;
 import net.barnflix.proxic.worker.game.report.Moves;
 import net.barnflix.proxic.worker.game.report.PlayLog;
 import net.barnflix.proxic.worker.game.report.StackLeft;
@@ -67,6 +66,8 @@ import java.util.concurrent.atomic.AtomicReference;
  *   FAILED_RUNTIME   startGame threw
  */
 public final class GameHost {
+
+    final DamageWatch damageWatch = new DamageWatch(this);
 
     public final QuestionFacts questionFacts = new QuestionFacts(this);
 
@@ -225,7 +226,7 @@ public final class GameHost {
         watchCauses(created);
         // §7.61 B13 -- damage as Forge dealt it, for the board's impact
         // and numbers (PHASE 7 AMENDMENT 4).
-        created.subscribeToEvents(new DamageLog());
+        created.subscribeToEvents(damageWatch.new DamageLog());
         // Phase 10 A-00 -- every card's move, where from, where to, why.
         created.subscribeToEvents(new MoveLog());
         // Spec 0079 -- what each token copy copied, recorded as it enters.
@@ -788,7 +789,7 @@ public final class GameHost {
     }
 
     /** §7.53 — each player's stops: when they are asked, and when passed for. */
-    private final PriorityStops stops = new PriorityStops();
+    final PriorityStops stops = new PriorityStops();
 
     public PriorityStops stops() {
         return stops;
@@ -969,7 +970,7 @@ public final class GameHost {
      * per step, and with thousands of tokens (Krenko, Mob Boss) each one
      * is large; the board itself goes out when something asks.
      */
-    private void publishStep(Game current) {
+    void publishStep(Game current) {
         com.google.gson.JsonObject step = new com.google.gson.JsonObject();
         forge.game.phase.PhaseHandler ph = current.getPhaseHandler();
         java.util.Map<Player, Integer> seats = seatsByPlayer(current);
@@ -1006,274 +1007,6 @@ public final class GameHost {
     }
 
     /**
-     * Damage dealt since the last snapshot round, as Forge reported it.
-     * Snapshots go out with every question and each combat damage step
-     * gives priority, so one round's hits are one wave: the first-strike
-     * step and the regular step arrive separately (PHASE 7 AMENDMENT 7).
-     */
-    private final java.util.List<com.google.gson.JsonObject> damageDealt =
-            java.util.Collections.synchronizedList(new java.util.ArrayList<>());
-
-    private final class DamageLog {
-        @com.google.common.eventbus.Subscribe
-        public void on(forge.game.event.GameEvent event) {
-            if (event instanceof forge.game.event.GameEventTurnPhase step) {
-                // Snapshots go out with questions, and a combat where nobody
-                // can do anything asks none: the blocks were never shown and
-                // first-strike and regular damage arrived as one wave (found
-                // by check-board-data.py). So each combat damage step, and
-                // the end of combat, sends the board as it stands -- the
-                // blocks, then each step's damage as its own wave.
-                forge.game.phase.PhaseType phase = step.phase();
-                boolean combatStep = phase == forge.game.phase.PhaseType.COMBAT_FIRST_STRIKE_DAMAGE
-                        || phase == forge.game.phase.PhaseType.COMBAT_DAMAGE
-                        || phase == forge.game.phase.PhaseType.COMBAT_END;
-                if (combatStep || !damageDealt.isEmpty() || !lifeChanges.isEmpty()) {
-                    publishSnapshots();
-                    // Phase 10 A-13: a damage step begins -- Forge's combat as
-                    // it stands now, before anyone dies, is who fights whom.
-                    beginDamageStep(CombatDamage.stepOf(phase));
-                } else if (stops.active()) {
-                    // AMENDMENT 13: with stops, most steps ask nobody, so each
-                    // step is announced -- the step bar walks through them
-                    // instead of jumping from one question to the next. Just
-                    // the step, not the whole board (publishStep).
-                    Game current = game;
-                    if (current != null) {
-                        publishStep(current);
-                    }
-                }
-                return;
-            }
-            if (event instanceof forge.game.event.GameEventSpellResolved && damageStep != null) {
-                // Something resolved: the step's combat damage, if any, is long
-                // dealt (all of it prevented, else it was sent at the first
-                // priority). What follows is not combat damage.
-                synchronized (damageDealt) {
-                    if (damageDealt.isEmpty() && preventing.isEmpty()) {
-                        beginDamageStep(null);
-                    }
-                }
-                return;
-            }
-            if (event instanceof forge.game.event.GameEventCardDamaged hit && hit.amount() > 0) {
-                com.google.gson.JsonObject target = new com.google.gson.JsonObject();
-                target.addProperty("object", "card:" + hit.card().getId());
-                com.google.gson.JsonObject entry = record(hit.source(), target, hit.amount());
-                if (hit.type() == forge.game.event.GameEventCardDamaged.DamageType.Deathtouch) {
-                    entry.addProperty("deathtouch", true);
-                }
-                // Spec 0084, item 4 -- a fight or bite spell's hit, as the
-                // spell resolving says (never a combat step's).
-                String fight = damageStep == null ? Spent.fightKind(game, hit.source()) : null;
-                if (fight != null && hit.source() != null) {
-                    synchronized (spellFights) {
-                        Spent.addFight(spellFights, fight, "card:" + hit.source().getId(),
-                                "card:" + hit.card().getId());
-                    }
-                }
-            } else if (event instanceof forge.game.event.GameEventPlayerLivesChanged lives) {
-                lifeChanged(lives);
-            } else if (event instanceof forge.game.event.GameEventPlayerPoisoned poisoned) {
-                // Spec 0077 -- poison, told as poison (never as life).
-                Integer seat = seatOfPlayer(poisoned.receiver());
-                if (seat != null) {
-                    lifeChanges.poisoned(seat, poisoned.amount(), damageStep != null);
-                }
-            } else if (event instanceof forge.game.event.GameEventPlayerDamaged hit && hit.amount() > 0) {
-                Game current = game;
-                if (current == null) {
-                    return;
-                }
-                for (Player player : current.getRegisteredPlayers()) {
-                    if (player.getId() == hit.target().getId()) {
-                        Integer seat = seatOf.get(player.getOriginalLobbyPlayer());
-                        com.google.gson.JsonObject target = new com.google.gson.JsonObject();
-                        target.addProperty("player", seat == null ? 0 : seat);
-                        com.google.gson.JsonObject entry = record(hit.source(), target, hit.amount());
-                        // Spec 0077 (the bug): Forge marks an infect hit, which
-                        // gives poison and takes no life (CR 120.3b). The page
-                        // must not count it off the life total.
-                        if (hit.infect()) {
-                            entry.addProperty("infect", true);
-                        }
-                        lifeChanges.damaged(seat == null ? 0 : seat,
-                                hit.source() == null ? null : "card:" + hit.source().getId(),
-                                hit.amount(), hit.infect(), damageStep != null);
-                    }
-                }
-            }
-        }
-
-        /**
-         * Spec 0077 -- every life change, with its kind and source (LifeChanges);
-         * and, in a combat damage step, lifelink's gains for the fights (A-13).
-         */
-        private void lifeChanged(forge.game.event.GameEventPlayerLivesChanged lives) {
-            Integer changedSeat = seatOfPlayer(lives.player());
-            String gainSource = null;
-            forge.game.card.CardView last = lastSource;
-            if (lives.newLives() > lives.oldLives() && last != null && last.getController() != null
-                    && last.getController().getId() == lives.player().getId()) {
-                synchronized (damageDealt) {
-                    if (CombatDamage.gainedFrom(damageDealt, "card:" + last.getId(),
-                            lives.newLives() - lives.oldLives())) {
-                        gainSource = "card:" + last.getId();
-                    }
-                }
-            }
-            if (changedSeat != null) {
-                lifeChanges.lives(changedSeat, lives.oldLives(), lives.newLives(), gainSource,
-                        resolvingCard(), damageStep != null);
-            }
-            if (lives.newLives() > lives.oldLives() && damageStep != null) {
-                combatGain(lives);
-            }
-        }
-
-        private void combatGain(forge.game.event.GameEventPlayerLivesChanged lives) {
-            // Phase 10 A-13: lifelink -- Forge gains the life right after
-            // the lifelinker's own damage (GameAction.dealDamage), so the
-            // source is the last hit's, when its controller gained exactly
-            // what it dealt; otherwise the gain is told without a source.
-            Game current = game;
-            if (current == null) {
-                return;
-            }
-            for (Player player : current.getRegisteredPlayers()) {
-                if (player.getId() != lives.player().getId()) {
-                    continue;
-                }
-                Integer seat = seatOf.get(player.getOriginalLobbyPlayer());
-                int gained = lives.newLives() - lives.oldLives();
-                String source = null;
-                forge.game.card.CardView last = lastSource;
-                if (last != null && last.getController() != null
-                        && last.getController().getId() == player.getId()) {
-                    synchronized (damageDealt) {
-                        if (CombatDamage.gainedFrom(damageDealt, "card:" + last.getId(), gained)) {
-                            source = "card:" + last.getId();
-                        }
-                    }
-                }
-                lifeGained.add(CombatDamage.gain(seat == null ? 0 : seat, gained, source));
-            }
-        }
-
-        /** The card whose spell or ability is resolving now, as "card:N", or null. */
-        private String resolvingCard() {
-            Game current = game;
-            if (current == null || !current.getStack().isResolving()) {
-                return null;
-            }
-            forge.game.spellability.SpellAbility top = current.getStack().peekAbility();
-            forge.game.card.Card host = top == null ? null : top.getHostCard();
-            return host == null ? null : "card:" + host.getId();
-        }
-
-        private com.google.gson.JsonObject record(
-                forge.game.card.CardView source, com.google.gson.JsonObject target, int amount) {
-            com.google.gson.JsonObject entry = new com.google.gson.JsonObject();
-            if (source != null) {
-                entry.addProperty("source", "card:" + source.getId());
-            }
-            entry.add("target", target);
-            entry.addProperty("amount", amount);
-            damageDealt.add(entry);
-            lastSource = source;
-            return entry;
-        }
-    }
-
-    /**
-     * Phase 10 A-13 (Amendment 15) -- the combat damage step under way:
-     * "first-strike" or "regular" from the moment it begins until its damage
-     * is sent, else null. Its damage is the first wave sent after it begins
-     * (the step deals all of it at once, before anyone gets priority); the
-     * questions Forge asks while assigning it carry no damage yet.
-     */
-    private volatile String damageStep;
-    /** Forge's combat when the step began: who fights whom (CombatDamage). */
-    private com.google.gson.JsonArray stepFights;
-    /** Each attacker of a planeswalker or battle, and how much damage history it had then. */
-    private final java.util.Map<forge.game.card.Card, Integer> walkerAttackers = new java.util.IdentityHashMap<>();
-    /** Life gained while the step's damage was dealt (lifelink). */
-    private final java.util.List<com.google.gson.JsonObject> lifeGained =
-            java.util.Collections.synchronizedList(new java.util.ArrayList<>());
-    /** Spec 0077 -- every life and poison change since the last round. */
-    private final LifeChanges lifeChanges = new LifeChanges();
-    /** The source of the last hit recorded: a lifelink gain follows its source's hits. */
-    private volatile forge.game.card.CardView lastSource;
-
-    private void beginDamageStep(String step) {
-        damageStep = null;
-        stepFights = null;
-        walkerAttackers.clear();
-        lifeGained.clear();
-        lastSource = null;
-        Game current = game;
-        forge.game.combat.Combat combat = current == null ? null : current.getCombat();
-        if (step == null || combat == null || combat.getAttackers().isEmpty()) {
-            return;
-        }
-        java.util.Map<Player, Integer> seats = seatsByPlayer(current);
-        com.google.gson.JsonArray fights = new com.google.gson.JsonArray();
-        for (forge.game.card.Card attacker : combat.getAttackers()) {
-            forge.game.GameEntity defender = combat.getDefenderByAttacker(attacker);
-            com.google.gson.JsonObject target = new com.google.gson.JsonObject();
-            if (defender instanceof Player player) {
-                target.addProperty("player", seats.getOrDefault(player, 0));
-            } else if (defender instanceof forge.game.card.Card card) {
-                target.addProperty("object", "card:" + card.getId());
-                // Forge fires no damage event for a planeswalker or battle that
-                // is not a creature (Card.addDamageAfterPrevention only removes
-                // counters), so its hits are read from Forge's own damage record.
-                walkerAttackers.put(attacker, attacker.getDamageHistory().getAllDmgInstances().size());
-            }
-            java.util.List<String> blockers = new java.util.ArrayList<>();
-            for (forge.game.card.Card blocker : combat.getBlockers(attacker)) {
-                blockers.add("card:" + blocker.getId());
-            }
-            fights.add(CombatDamage.fight("card:" + attacker.getId(), target, blockers));
-        }
-        stepFights = fights;
-        damageStep = step;
-    }
-
-    /**
-     * Phase 10 A-13 -- combat damage to a planeswalker or battle that is not a
-     * creature, from each of its attackers' damage history (Forge's record:
-     * CardDamageHistory.getAllDmgInstances, and Game.getDamageLKI for what
-     * each instance hit). Public API, no reflection. A creature (a
-     * planeswalker made one) has its hit already, from GameEventCardDamaged.
-     */
-    private void walkerHits(Game current) {
-        for (java.util.Map.Entry<forge.game.card.Card, Integer> entry : walkerAttackers.entrySet()) {
-            forge.game.card.Card attacker = entry.getKey();
-            java.util.List<org.apache.commons.lang3.tuple.Pair<Integer, Boolean>> dealt =
-                    attacker.getDamageHistory().getAllDmgInstances();
-            for (int i = entry.getValue(); i < dealt.size(); i++) {
-                org.apache.commons.lang3.tuple.Pair<Integer, Boolean> instance = dealt.get(i);
-                if (!Boolean.TRUE.equals(instance.getRight())) {
-                    continue;
-                }
-                org.apache.commons.lang3.tuple.Pair<forge.game.card.Card, forge.game.GameEntity> what =
-                        current.getDamageLKI(instance);
-                if (what != null && what.getRight() instanceof forge.game.card.Card hit && !hit.isCreature()) {
-                    com.google.gson.JsonObject target = new com.google.gson.JsonObject();
-                    target.addProperty("object", "card:" + hit.getId());
-                    com.google.gson.JsonObject one = new com.google.gson.JsonObject();
-                    one.addProperty("source", "card:" + attacker.getId());
-                    one.add("target", target);
-                    one.addProperty("amount", instance.getLeft());
-                    damageDealt.add(one);
-                }
-            }
-            entry.setValue(dealt.size());
-        }
-    }
-
-    /**
      * Phase 10 A-00 -- the cards moved since the last snapshot round, as
      * Forge moved them (Moves). Sent with the round's snapshots, each seat
      * told only what it may see, then cleared.
@@ -1298,7 +1031,7 @@ public final class GameHost {
     private final java.util.List<com.google.gson.JsonObject> crewedNow =
             java.util.Collections.synchronizedList(new java.util.ArrayList<>());
     /** Spec 0084, item 4 -- this round's fight and bite spells' fights (Spent.addFight). */
-    private final com.google.gson.JsonArray spellFights = new com.google.gson.JsonArray();
+    final com.google.gson.JsonArray spellFights = new com.google.gson.JsonArray();
 
     private final class MoveLog {
         @com.google.common.eventbus.Subscribe
@@ -1501,7 +1234,7 @@ public final class GameHost {
     private final java.util.List<Survivors.Survived> survived =
             java.util.Collections.synchronizedList(new java.util.ArrayList<>());
     /** Spec 0080 -- damage events a prevention effect was chosen for, not yet told. */
-    private final java.util.List<Survivors.Pending> preventing =
+    final java.util.List<Survivors.Pending> preventing =
             java.util.Collections.synchronizedList(new java.util.ArrayList<>());
 
     /**
@@ -1538,7 +1271,7 @@ public final class GameHost {
         }
         String preventedBy = Survivors.preventedBy(chosen);
         java.util.Map<Player, Integer> seats = seatsByPlayer(current);
-        synchronized (damageDealt) {
+        synchronized (damageWatch.damageDealt) {
             for (Object[] event : Survivors.preventing(current, chosen)) {
                 if (preventing.stream().anyMatch(p -> p.event() == event[0])) {
                     continue;
@@ -1553,7 +1286,7 @@ public final class GameHost {
                     continue;
                 }
                 preventing.add(new Survivors.Pending(event[0], source, target, (Integer) event[3],
-                        damageDealt.size(), preventedBy));
+                        damageWatch.damageDealt.size(), preventedBy));
             }
         }
     }
@@ -1717,7 +1450,7 @@ public final class GameHost {
     }
 
     /** The Arena seat of this Forge player. */
-    private Integer seatOfPlayer(forge.game.player.PlayerView view) {
+    Integer seatOfPlayer(forge.game.player.PlayerView view) {
         Player player = playerOf(view);
         return player == null ? null : seatOf.get(player.getOriginalLobbyPlayer());
     }
@@ -1940,7 +1673,7 @@ public final class GameHost {
             // one, so the opening board said "game 0".
             if (event instanceof forge.game.event.GameEventGameRestarted restarted) {
                 int now = epoch.incrementAndGet();
-                lifeChanges.clear();
+                damageWatch.lifeChanges.clear();
                 // Spec 0103, item 4 -- a restarted game's libraries are new.
                 seenCards.knownTops = new KnownTops();
                 seenCards.forgetSeen();
@@ -1979,22 +1712,22 @@ public final class GameHost {
         // B13: this round's damage, sent once, to every seat (damage is
         // public). The key is the round's, so a board plays it once.
         com.google.gson.JsonObject damage = null;
-        String step = damageStep;
+        String step = damageWatch.damageStep;
         if (step != null) {
-            walkerHits(current);
+            damageWatch.walkerHits(current);
         }
-        synchronized (damageDealt) {
+        synchronized (damageWatch.damageDealt) {
             // Spec 0080 -- prevented hits, once Forge has finished replacing
             // the damage (a replacement question can publish mid-way).
             if (!preventing.isEmpty() && !Survivors.replacingDamage(current)) {
                 java.util.List<com.google.gson.JsonObject> all = Survivors.withPrevented(
-                        new java.util.ArrayList<>(damageDealt), java.util.List.copyOf(preventing));
-                damageDealt.clear();
-                damageDealt.addAll(all);
+                        new java.util.ArrayList<>(damageWatch.damageDealt), java.util.List.copyOf(preventing));
+                damageWatch.damageDealt.clear();
+                damageWatch.damageDealt.addAll(all);
                 preventing.clear();
             }
             // Spec 0080 -- a creature dealt lethal damage that stays: indestructible.
-            for (com.google.gson.JsonObject hit : damageDealt) {
+            for (com.google.gson.JsonObject hit : damageWatch.damageDealt) {
                 com.google.gson.JsonObject target = hit.getAsJsonObject("target");
                 if (hit.get("amount").getAsInt() > 0 && target != null && target.has("object")) {
                     String id = target.get("object").getAsString();
@@ -2009,16 +1742,16 @@ public final class GameHost {
                     }
                 }
             }
-            if (!damageDealt.isEmpty()) {
+            if (!damageWatch.damageDealt.isEmpty()) {
                 // Phase 10 A-13: a damage step's own damage says so, with who
                 // fought whom and the life it gained; the step is then over
                 // (a spell cast later in the step is a wave of its own).
                 java.util.List<com.google.gson.JsonObject> gains;
-                synchronized (lifeGained) {
-                    gains = java.util.List.copyOf(lifeGained);
+                synchronized (damageWatch.lifeGained) {
+                    gains = java.util.List.copyOf(damageWatch.lifeGained);
                 }
-                damage = CombatDamage.wave("damage:" + revision, damageDealt, step, stepFights, gains);
-                damageDealt.clear();
+                damage = CombatDamage.wave("damage:" + revision, damageWatch.damageDealt, step, damageWatch.stepFights, gains);
+                damageWatch.damageDealt.clear();
                 // Spec 0084, item 4 -- a fight or bite spell's damage: who
                 // fought whom, in a combat step's shape, marked `fight`.
                 synchronized (spellFights) {
@@ -2028,13 +1761,13 @@ public final class GameHost {
                     }
                 }
                 if (step != null) {
-                    beginDamageStep(null);
+                    damageWatch.beginDamageStep(null);
                 }
             }
         }
         // Spec 0077 -- this round's life and poison changes, told to everyone
         // (life is public), each with its kind; sources stripped per seat below.
-        com.google.gson.JsonObject life = lifeChanges.flush("life:" + revision);
+        com.google.gson.JsonObject life = damageWatch.lifeChanges.flush("life:" + revision);
         // Phase 10 A-00: this round's moves, each seat its own view of them.
         java.util.List<Moves.Move> moved;
         synchronized (movesMade) {
