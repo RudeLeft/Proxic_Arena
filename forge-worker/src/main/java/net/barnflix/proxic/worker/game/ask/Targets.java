@@ -470,8 +470,8 @@ public final class Targets {
             subjectStops();
             // Phase 9 W-06: one of several copies going on the stack
             // together -- "2 of 7", so one answer can serve them all.
-            if (seat.copiesTotal > 1 && ability.isTrigger()) {
-                seat.host.offerCopies(seat.copyNumber, seat.copiesTotal);
+            if (seat.triggers.copiesTotal > 1 && ability.isTrigger()) {
+                seat.host.offerCopies(seat.triggers.copyNumber, seat.triggers.copiesTotal);
             }
             // Spec 0176 (Decision 40) -- why each card on the battlefield and
             // each player not offered can't be chosen, for a wrong click's note.
@@ -565,8 +565,8 @@ public final class Targets {
         how.add("targets", targetsSoFar(ability, true, min, most, cancellable));
         seat.host.offerSubject(ability);
         subjectStops();
-        if (seat.copiesTotal > 1 && ability.isTrigger()) {
-            seat.host.offerCopies(seat.copyNumber, seat.copiesTotal);
+        if (seat.triggers.copiesTotal > 1 && ability.isTrigger()) {
+            seat.host.offerCopies(seat.triggers.copyNumber, seat.triggers.copiesTotal);
         }
         com.google.gson.JsonObject before = seat.host.arrange();
         seat.host.arranging(how);
