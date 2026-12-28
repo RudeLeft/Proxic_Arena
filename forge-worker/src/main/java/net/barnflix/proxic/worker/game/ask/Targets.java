@@ -6,6 +6,7 @@ import forge.game.spellability.SpellAbility;
 import net.barnflix.proxic.worker.game.run.DecisionGate;
 import net.barnflix.proxic.worker.game.pay.CostPicks;
 import net.barnflix.proxic.worker.game.report.PlainWords;
+import net.barnflix.proxic.worker.game.report.CostSentences;
 import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.List;
@@ -83,7 +84,7 @@ public final class Targets {
                 // Spec 0058, item 3: "deal 3 damage ... (3 Goblins on the
                 // battlefield)", the X counted now (and again on resolving).
                 Integer x = countedX(ability);
-                return x == null ? said : PlainWords.countedX(said, x, false);
+                return x == null ? said : CostSentences.countedX(said, x, false);
             }
         }
         String cost = "";
@@ -107,11 +108,11 @@ public final class Targets {
         String prompt = effect.startsWith(name) ? effect : name + ": " + effect;
         Integer x = countedX(ability);
         if (x != null) {
-            prompt = PlainWords.countedX(prompt, x, false); // Spec 0058, item 3
+            prompt = CostSentences.countedX(prompt, x, false); // Spec 0058, item 3
         }
         if (!cost.isEmpty() && choosesForCost(ability)) {
             cost = PlainWords.named(cost, name); // Spec 0205: "Sacrifice CARDNAME" (Sinister Concoction)
-            prompt += " Next, you'll pay its cost: " + PlainWords.costInSentence(cost) + ".";
+            prompt += " Next, you'll pay its cost: " + CostSentences.costInSentence(cost) + ".";
         }
         return prompt;
     }

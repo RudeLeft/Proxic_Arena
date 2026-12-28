@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
 import net.barnflix.proxic.worker.game.report.ReportReader;
-import net.barnflix.proxic.worker.game.report.PlainWords;
+import net.barnflix.proxic.worker.game.report.CostSentences;
 
 /** Spec 0258 (Phase 12 Decision 125) -- the worker's words for the game screen's questions. */
 class Words0258Test {
@@ -26,7 +26,7 @@ class Words0258Test {
     @Test
     void aForetellIsPaidToForetell() {
         // Item 19: "Pay {2} to foretell Saw It Coming", never "for Saw It Coming's ability".
-        String[] words = PlainWords.payFor("foretell", "Saw It Coming", "Counter target spell.");
+        String[] words = CostSentences.payFor("foretell", "Saw It Coming", "Counter target spell.");
         assertEquals("to foretell Saw It Coming", words[0]);
         assertEquals(null, words[1]);
     }

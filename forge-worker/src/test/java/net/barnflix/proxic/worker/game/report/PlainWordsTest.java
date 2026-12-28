@@ -49,22 +49,22 @@ class PlainWordsTest {
 
     @Test
     void theButtonIsTheCostsAction() {
-        assertEquals("Sacrifice", PlainWords.costAct("Sacrifice Elvish Eulogist?"));
-        assertEquals("Exile", PlainWords.costAct("Exile Grizzly Bears?"));
+        assertEquals("Sacrifice", CostSentences.costAct("Sacrifice Elvish Eulogist?"));
+        assertEquals("Exile", CostSentences.costAct("Exile Grizzly Bears?"));
         // Spec 0208 (Canvas 32 v2): Arc-Slogger's yes is "Exile ten".
-        assertEquals("Exile ten", PlainWords.costAct("Exile the top ten cards of your library?"));
-        assertEquals("Exile", PlainWords.costAct("Exile the top card of your library?"));
+        assertEquals("Exile ten", CostSentences.costAct("Exile the top ten cards of your library?"));
+        assertEquals("Exile", CostSentences.costAct("Exile the top card of your library?"));
         // Spec 0208 -- the engine's selection rules never reach a label.
         assertEquals("Exile one or more black cards from your graveyard",
                 PlainWords.tidy("Exile 1+ black cardwithTotalManaSymbols_Black_GE15 cards from your graveyard"));
         assertEquals("Exile three black cards from your graveyard instead of paying {4}{B}{B}",
                 PlainWords.tidy("Exile three black FromTopGrave cards from your graveyard instead of paying {4}{B}{B}"));
         assertEquals("Sacrifice three artifact tokens", PlainWords.tidy("Sacrifice three artifact tokens"));
-        assertEquals("Discard", PlainWords.costAct("Discard your hand (3 cards)?"));
-        assertEquals("Pay 2 life", PlainWords.costAct("Pay 2 life? You have 20."));
-        assertEquals("Pay 3 energy", PlainWords.costAct("Pay 3 energy? You have 4."));
-        assertEquals("Take 2 damage", PlainWords.costAct("Have Gutless Ghoul deal 2 damage to you?"));
-        assertEquals("Pay", PlainWords.costAct("Somebody: get two counters?"));
+        assertEquals("Discard", CostSentences.costAct("Discard your hand (3 cards)?"));
+        assertEquals("Pay 2 life", CostSentences.costAct("Pay 2 life? You have 20."));
+        assertEquals("Pay 3 energy", CostSentences.costAct("Pay 3 energy? You have 4."));
+        assertEquals("Take 2 damage", CostSentences.costAct("Have Gutless Ghoul deal 2 damage to you?"));
+        assertEquals("Pay", CostSentences.costAct("Somebody: get two counters?"));
     }
 
     @Test
@@ -82,17 +82,17 @@ class PlainWordsTest {
     @Test
     void discardingSaysWhatIsLost() {
         assertEquals("Discard Forgotten Cave and draw a card. You won't have it as a land.",
-                PlainWords.discardLine("Forgotten Cave", "Draw a card.", true));
+                CostSentences.discardLine("Forgotten Cave", "Draw a card.", true));
         assertEquals("Discard Krosan Tusker and draw a card. You won't cast it.",
-                PlainWords.discardLine("Krosan Tusker", "Draw a card.", false));
+                CostSentences.discardLine("Krosan Tusker", "Draw a card.", false));
         assertEquals("Discard Twisted Abomination and search your library for a Swamp card, reveal it, put it into "
                         + "your hand, then shuffle. You won't cast it.",
-                PlainWords.discardLine("Twisted Abomination", PlainWords.effectWords(
+                CostSentences.discardLine("Twisted Abomination", PlainWords.effectWords(
                         "({2}, Discard this card: Search your library for a Swamp card, reveal it, put it into your "
                                 + "hand, then shuffle.)", "Twisted Abomination"), false));
-        assertEquals("Cycle it instead", PlainWords.discardTitle("cycling", "Cycling"));
-        assertEquals("Swampcycle it instead", PlainWords.discardTitle("landcycling", "Swampcycling"));
-        assertEquals("Channel instead", PlainWords.discardTitle("channel", "Channel —"));
+        assertEquals("Cycle it instead", CostSentences.discardTitle("cycling", "Cycling"));
+        assertEquals("Swampcycle it instead", CostSentences.discardTitle("landcycling", "Swampcycling"));
+        assertEquals("Channel instead", CostSentences.discardTitle("channel", "Channel —"));
     }
 
     // --- item 7: a reveal paid as a cost ----------------------------------------------
@@ -116,18 +116,18 @@ class PlainWordsTest {
         assertEquals("Gempalm Incinerator may deal X damage to target creature, where X is the number of Goblins "
                 + "on the battlefield.", said);
         assertEquals("Gempalm Incinerator may deal 3 damage to target creature (3 Goblins on the battlefield).",
-                PlainWords.countedX(said, 3, false));
+                CostSentences.countedX(said, 3, false));
         assertEquals("Gempalm Incinerator may deal 1 damage to target creature (1 Goblin).",
-                PlainWords.countedX(said, 1, true));
+                CostSentences.countedX(said, 1, true));
         assertEquals("deal 3 damage to a creature (3 Goblins)",
-                PlainWords.thenWords(PlainWords.countedX(said, 3, true), "Gempalm Incinerator"));
+                CostSentences.thenWords(CostSentences.countedX(said, 3, true), "Gempalm Incinerator"));
         // A target used as a noun keeps it (owner walk-through 2026-11-21, Spellskite).
         assertEquals("Change a target of a spell or ability to Spellskite",
-                PlainWords.thenWords("Change a target of target spell or ability to Spellskite.", null));
+                CostSentences.thenWords("Change a target of target spell or ability to Spellskite.", null));
         // Nothing says what X counts: unchanged. A mana {X} is never touched.
-        assertEquals("Deal X damage.", PlainWords.countedX("Deal X damage.", 3, false));
+        assertEquals("Deal X damage.", CostSentences.countedX("Deal X damage.", 3, false));
         assertEquals("Pay {X}: it gets +2/+2 (2 Elves you control).",
-                PlainWords.countedX("Pay {X}: it gets +X/+X, where X is the number of Elves you control.", 2, false));
+                CostSentences.countedX("Pay {X}: it gets +X/+X, where X is the number of Elves you control.", 2, false));
     }
 
     // --- spec 0108, item 12: Forge's code notes on a stack entry ------------------------

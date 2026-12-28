@@ -5,6 +5,7 @@ import forge.game.spellability.SpellAbility;
 
 import net.barnflix.proxic.worker.game.report.Copies;
 import net.barnflix.proxic.worker.game.report.PlainWords;
+import net.barnflix.proxic.worker.game.report.CostSentences;
 import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.List;
@@ -171,7 +172,7 @@ final class TriggerOrder {
         out.addProperty("name", name);
         out.addProperty("place", origin == parts.get(0) ? "top" : "underneath");
         String effect = trigger == null ? "" : Targets.triggerEffect(trigger.toString(), name);
-        String says = PlainWords.capital(PlainWords.thenWords(effect, name));
+        String says = PlainWords.capital(CostSentences.thenWords(effect, name));
         if (!says.isEmpty()) {
             out.addProperty("says", says + ".");
         }

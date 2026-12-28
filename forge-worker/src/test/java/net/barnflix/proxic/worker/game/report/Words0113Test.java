@@ -399,12 +399,12 @@ class Words0113Test {
     @Test
     void w1_222_333_334_335_payFor() {
         assertEquals("Gempalm Incinerator goes to your graveyard, then: Gempalm Incinerator deals 2 damage.",
-                PlainWords.payFor("cycling", "Gempalm Incinerator", "Gempalm Incinerator deals 2 damage.")[1]);
+                CostSentences.payFor("cycling", "Gempalm Incinerator", "Gempalm Incinerator deals 2 damage.")[1]);
         assertEquals("for the face-down creature's ability",
-                PlainWords.payFor("other", "the face-down creature", "")[0]);
+                CostSentences.payFor("other", "the face-down creature", "")[0]);
         assertEquals("to use Mindslaver",
-                PlainWords.payFor("other", "Mindslaver", "You control target player during that player's next turn.")[0]);
-        assertEquals("to regenerate River Boa", PlainWords.payFor("other", "River Boa", "Regenerate River Boa.")[0]);
+                CostSentences.payFor("other", "Mindslaver", "You control target player during that player's next turn.")[0]);
+        assertEquals("to regenerate River Boa", CostSentences.payFor("other", "River Boa", "Regenerate River Boa.")[0]);
     }
 
     @Test
@@ -427,7 +427,7 @@ class Words0113Test {
     @Test
     void w1_244_discardLine() {
         assertEquals("Discard Gempalm Incinerator. Then Gempalm Incinerator deals 2 damage. You won't cast it.",
-                PlainWords.discardLine("Gempalm Incinerator", "Gempalm Incinerator deals 2 damage.", false));
+                CostSentences.discardLine("Gempalm Incinerator", "Gempalm Incinerator deals 2 damage.", false));
     }
 
     @Test

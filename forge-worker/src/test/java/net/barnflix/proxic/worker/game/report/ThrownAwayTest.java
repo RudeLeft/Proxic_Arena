@@ -99,18 +99,18 @@ class ThrownAwayTest {
     void payToCycleForgottenCave() {
         assertArrayEquals(new String[] {"to cycle Forgotten Cave",
             "Then Forgotten Cave goes to your graveyard and you draw a card."},
-                PlainWords.payFor("cycling", "Forgotten Cave", "Draw a card."));
+                CostSentences.payFor("cycling", "Forgotten Cave", "Draw a card."));
     }
 
     @Test
     void otherAbilitiesSayWhatTheyDo() {
         assertArrayEquals(new String[] {"to equip a creature with Bonesplitter", null},
-                PlainWords.payFor("equip", "Bonesplitter", "Attach to target creature you control."));
+                CostSentences.payFor("equip", "Bonesplitter", "Attach to target creature you control."));
         assertArrayEquals(new String[] {"to draw a card with Jayemdae Tome", null},
-                PlainWords.payFor("other", "Jayemdae Tome", "Draw a card."));
+                CostSentences.payFor("other", "Jayemdae Tome", "Draw a card."));
         // Words that don't read on after "to": the card's ability, its words under it.
         assertArrayEquals(new String[] {"for Prodigal Sorcerer's ability",
             "Prodigal Sorcerer deals 1 damage to any target."},
-                PlainWords.payFor("other", "Prodigal Sorcerer", "Prodigal Sorcerer deals 1 damage to any target."));
+                CostSentences.payFor("other", "Prodigal Sorcerer", "Prodigal Sorcerer deals 1 damage to any target."));
     }
 }

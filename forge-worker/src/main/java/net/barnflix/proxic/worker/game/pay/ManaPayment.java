@@ -15,6 +15,7 @@ import forge.game.zone.ZoneType;
 import net.barnflix.proxic.worker.game.run.DecisionGate;
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.report.PlainWords;
+import net.barnflix.proxic.worker.game.report.CostSentences;
 import net.barnflix.proxic.worker.game.view.CardNames;
 
 import java.util.ArrayList;
@@ -522,7 +523,7 @@ public final class ManaPayment {
                 card.getName());
         // Spec 0113 (W1-333) -- a face-down card has no name to say: "the face-down creature".
         String name = card.isFaceDown() || card.getName().isBlank() ? "the face-down creature" : card.getName();
-        String[] words = PlainWords.payFor(way, name, effect);
+        String[] words = CostSentences.payFor(way, name, effect);
         host.questionFacts.offerPurpose(words[0], words[1]);
     }
 

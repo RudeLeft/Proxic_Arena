@@ -10,6 +10,7 @@ import net.barnflix.proxic.worker.game.run.DecisionGate;
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.ask.GeneratedControllerBase;
 import net.barnflix.proxic.worker.game.report.PlainWords;
+import net.barnflix.proxic.worker.game.report.CostSentences;
 import net.barnflix.proxic.worker.game.view.CardNames;
 
 /**
@@ -1120,7 +1121,7 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
     }
 
     private boolean confirmAsk(String prompt) {
-        return confirmAsk(prompt, PlainWords.costAct(prompt));
+        return confirmAsk(prompt, CostSentences.costAct(prompt));
     }
 
     /** The question of [confirm], with [act] on its button ("Pay both"). */

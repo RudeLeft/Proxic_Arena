@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import com.google.gson.JsonParser;
 
 import net.barnflix.proxic.worker.game.report.PlainWords;
+import net.barnflix.proxic.worker.game.report.CostSentences;
 import net.barnflix.proxic.worker.game.ask.VoteWords;
 import net.barnflix.proxic.worker.game.lab.LabDeal;
 
@@ -91,8 +92,8 @@ class OneMove0243Test {
     void theEnginesWordsReadAsEnglish() {
         assertEquals("another creature", PlainWords.counted(1, "another creature"));
         assertEquals("pay 1 life, sacrifice another creature",
-                PlainWords.costInSentence("Pay 1 life, Sacrifice another creature"));
-        assertEquals("{1}{B}, {T}, sacrifice a Goat", PlainWords.costInSentence("{1}{B}, {T}, Sacrifice a Goat"));
+                CostSentences.costInSentence("Pay 1 life, Sacrifice another creature"));
+        assertEquals("{1}{B}, {T}, sacrifice a Goat", CostSentences.costInSentence("{1}{B}, {T}, Sacrifice a Goat"));
         assertEquals("Search your library for an Island or Swamp card",
                 PlainWords.articles("Search your library for a Island or Swamp card"));
         // Right already, so left alone: by the sound, and the A that is no article.

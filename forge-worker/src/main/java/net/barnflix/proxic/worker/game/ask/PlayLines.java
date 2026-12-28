@@ -5,6 +5,7 @@ import forge.game.spellability.SpellAbility;
 
 import net.barnflix.proxic.worker.game.report.ReportWords;
 import net.barnflix.proxic.worker.game.report.PlainWords;
+import net.barnflix.proxic.worker.game.report.CostSentences;
 import net.barnflix.proxic.worker.game.view.ViewerSnapshot;
 import net.barnflix.proxic.worker.game.view.CardFacts;
 import net.barnflix.proxic.worker.game.view.CardNames;
@@ -47,11 +48,11 @@ public final class PlayLines {
                 continue;
             }
             String said = Targets.triggerEffect(trigger.toString(), card.getName());
-            String counted = PlainWords.countedX(said, x, true);
+            String counted = CostSentences.countedX(said, x, true);
             if (said.isEmpty() || counted.equals(said)) {
                 continue;
             }
-            return PlainWords.thenWords(counted, card.getName());
+            return CostSentences.thenWords(counted, card.getName());
         }
         return null;
     }
@@ -288,7 +289,7 @@ public final class PlayLines {
                         String keyword = "landcycling".equals(way)
                                 ? sa.getParamOrDefault("PrecostDesc", "")
                                 : "channel".equals(way) ? sa.getParamOrDefault("PrecostDesc", "") : "Cycling";
-                        use.addProperty("title", PlainWords.discardTitle(way, keyword));
+                        use.addProperty("title", CostSentences.discardTitle(way, keyword));
                         forge.game.cost.Cost costs = sa.getPayCosts();
                         if (costs != null && costs.hasManaCost()) {
                             String mana = costs.getTotalMana().toString().trim();
@@ -306,7 +307,7 @@ public final class PlayLines {
                             String e = effect.trim();
                             effect = (e.endsWith(".") ? e.substring(0, e.length() - 1) : e) + ", then " + then + ".";
                         }
-                        use.addProperty("line", PlainWords.discardLine(card.getName(), effect, card.isLand()));
+                        use.addProperty("line", CostSentences.discardLine(card.getName(), effect, card.isLand()));
                     }
                 }
                 uses.put(id, use);
