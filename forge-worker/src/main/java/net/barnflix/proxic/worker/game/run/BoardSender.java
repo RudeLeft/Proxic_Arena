@@ -63,11 +63,11 @@ public final class BoardSender {
                 if (seats.getOrDefault(player, 0) != seat) {
                     continue;
                 }
-                if (reports.controlledForASearch(player)) {
+                if (reports.turnReports.controlledForASearch(player)) {
                     entry.remove("controlledBy");
                     continue;
                 }
-                forge.game.card.Card source = reports.controlSource(player);
+                forge.game.card.Card source = reports.turnReports.controlSource(player);
                 if (source != null) {
                     entry.addProperty("controlledFrom", "card:" + source.getId());
                 }
@@ -84,7 +84,7 @@ public final class BoardSender {
         // opening hands kept), then goes to its deck's owner.
         ActionReports reports = gameHost.actions();
         if (reports != null && current.getPhaseHandler().getTurn() > 0) {
-            reports.releaseAnte();
+            reports.turnReports.releaseAnte();
         }
         gameHost.seenCards.settleSeen();
         long revision = gameHost.gate.bumpStateVersion();

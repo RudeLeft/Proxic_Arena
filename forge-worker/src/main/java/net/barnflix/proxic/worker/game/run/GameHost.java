@@ -882,7 +882,7 @@ public final class GameHost {
                     // are cleared for every reader, so the RESTART window
                     // shows alone (they never gather into it).
                     reports.forgetAll();
-                    reports.restarted(restarted.whoRestarted(), now);
+                    reports.turnReports.restarted(restarted.whoRestarted(), now);
                 }
             }
         }

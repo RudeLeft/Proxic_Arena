@@ -138,7 +138,7 @@ final class Reveals {
         if (mine.isEmpty() || reports == null) {
             return;
         }
-        reports.anteRemoved(player, mine);
+        reports.turnReports.anteRemoved(player, mine);
     }
 
     /**

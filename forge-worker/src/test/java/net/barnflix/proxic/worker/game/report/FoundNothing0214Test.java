@@ -231,7 +231,7 @@ class FoundNothing0214Test {
         put(alice, "Lurrus of the Dream-Den", ZoneType.Library);
         put(alice, "Lurrus of the Dream-Den", ZoneType.Library);
         put(bob, "Grizzly Bears", ZoneType.Library);
-        reports.releaseAnte();
+        reports.turnReports.releaseAnte();
         JsonObject forAlice = reports.reportFor(alice, id -> true, c -> new JsonObject(), p -> p == alice ? 1 : 2);
         JsonObject forBob = reports.reportFor(bob, id -> true, c -> new JsonObject(), p -> p == alice ? 1 : 2);
         assertNotNull(forAlice);
@@ -244,7 +244,7 @@ class FoundNothing0214Test {
                 "still in the deck: never \"out of the game\" as an ante card is");
         assertTrue(forBob == null || !forBob.toString().contains("companion"), "Bob is told nothing: " + forBob);
         int before = forAlice.toString().length();
-        reports.releaseAnte();
+        reports.turnReports.releaseAnte();
         JsonObject again = reports.reportFor(alice, id -> true, c -> new JsonObject(), p -> p == alice ? 1 : 2);
         assertEquals(before, again.toString().length(), "told once a game, not each snapshot");
     }

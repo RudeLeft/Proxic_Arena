@@ -142,7 +142,7 @@ class SurvivorsTest {
     @Test
     void noEffectNoLifeSentence() {
         // No effect card (Slip Out the Back's phasing): nothing held, nothing said.
-        assertFalse(ActionReports.lifeHeldBy(null, null, null));
+        assertFalse(TurnReports.lifeHeldBy(null, null, null));
     }
 
     /**

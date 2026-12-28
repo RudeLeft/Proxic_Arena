@@ -183,7 +183,7 @@ class Sideboard0215Test {
         ActionReports reports = new ActionReports(game, new AtomicLong());
         Card lurrus = put(alice, "Lurrus of the Dream-Den", ZoneType.Command);
         assertTrue(ViewerSnapshot.isCompanion(lurrus));
-        reports.releaseAnte();
+        reports.turnReports.releaseAnte();
         JsonObject forBob = reports.reportFor(bob, id -> false, Sideboard0215Test::named, p -> p == alice ? 1 : 2);
         JsonObject forAlice = reports.reportFor(alice, id -> false, Sideboard0215Test::named, p -> p == alice ? 1 : 2);
         assertNotNull(forBob, "Bob is told");
@@ -202,7 +202,7 @@ class Sideboard0215Test {
         newGame();
         ActionReports reports = new ActionReports(game, new AtomicLong());
         put(alice, "Lurrus of the Dream-Den", ZoneType.Sideboard);
-        reports.releaseAnte();
+        reports.turnReports.releaseAnte();
         JsonObject forAlice = reports.reportFor(alice, id -> true, Sideboard0215Test::named, p -> p == alice ? 1 : 2);
         assertTrue(forAlice == null || !forAlice.toString().contains("no sideboard"), String.valueOf(forAlice));
     }
