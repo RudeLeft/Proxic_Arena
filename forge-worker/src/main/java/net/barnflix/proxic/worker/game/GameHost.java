@@ -10,6 +10,10 @@ import forge.game.Match;
 import forge.game.player.Player;
 import forge.game.player.RegisteredPlayer;
 
+import net.barnflix.proxic.worker.game.hidden.HiddenIds;
+import net.barnflix.proxic.worker.game.hidden.KnownTops;
+import net.barnflix.proxic.worker.game.hidden.SeenHands;
+import net.barnflix.proxic.worker.game.hidden.WireIds;
 import net.barnflix.proxic.worker.game.lab.LabDeal;
 import net.barnflix.proxic.worker.game.lab.LabDice;
 import net.barnflix.proxic.worker.game.lab.Timing;
@@ -912,13 +916,13 @@ public final class GameHost {
     }
 
     /** Spec 0214 -- who was last told their card found nothing outside the game, and the words; for tests. */
-    record FoundNothing(Player player, forge.game.card.Card source, String said) {
+    public record FoundNothing(Player player, forge.game.card.Card source, String said) {
     }
 
     private volatile FoundNothing lastFoundNothing;
 
     /** Spec 0214 -- the last "found nothing" report of this match, or null. */
-    FoundNothing lastFoundNothing() {
+    public FoundNothing lastFoundNothing() {
         return lastFoundNothing;
     }
 

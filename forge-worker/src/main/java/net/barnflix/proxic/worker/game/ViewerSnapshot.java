@@ -11,6 +11,8 @@ import forge.game.player.Player;
 import forge.game.player.PlayerView;
 import forge.game.zone.ZoneType;
 
+import net.barnflix.proxic.worker.game.hidden.SeenHands;
+
 import java.util.Map;
 
 /**
@@ -51,7 +53,7 @@ import java.util.Map;
  * already encodes — that is precisely why it is Forge's job and
  * not ours.
  */
-final class ViewerSnapshot {
+public final class ViewerSnapshot {
 
     private ViewerSnapshot() {
     }
@@ -63,7 +65,7 @@ final class ViewerSnapshot {
      *               because §6.46 forbids identifying anything by
      *               name and a display name is not unique.
      */
-    static JsonObject of(
+    public static JsonObject of(
             Game game,
             Player viewer,
             Map<Player, Integer> seatOf,
@@ -75,7 +77,7 @@ final class ViewerSnapshot {
     }
 
     /** The same, with who has seen which hand card (spec 0070, Amendment 1); null: nobody. */
-    static JsonObject of(
+    public static JsonObject of(
             Game game,
             Player viewer,
             Map<Player, Integer> seatOf,
@@ -1622,7 +1624,7 @@ final class ViewerSnapshot {
      * the companion the engine moved there at the game's start (it puts no
      * other companion there). Never one of the engine's own effect pieces.
      */
-    static boolean isCompanion(Card card) {
+    public static boolean isCompanion(Card card) {
         return card != null && !card.isImmutable()
                 && !card.getKeywords(forge.game.keyword.Keyword.COMPANION).isEmpty();
     }

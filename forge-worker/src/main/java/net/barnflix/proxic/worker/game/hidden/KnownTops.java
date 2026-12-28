@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.hidden;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -47,7 +47,7 @@ import java.util.function.IntFunction;
  * Known limit (STUB-005): a new answer replaces what was known below it (a
  * scry 1 kept on top over a known Brainstorm pair remembers the one card).
  */
-final class KnownTops {
+public final class KnownTops {
 
     private final Map<Integer, List<Integer>> known = new HashMap<>();
     private final Map<Integer, List<Integer>> pending = new HashMap<>();
@@ -55,7 +55,7 @@ final class KnownTops {
     private final Map<Integer, java.util.Set<Integer>> arrived = new HashMap<>();
 
     /** [seat] chose to put these cards, top first, on top of its own library. */
-    synchronized void chose(int seat, List<Integer> topFirst) {
+    public synchronized void chose(int seat, List<Integer> topFirst) {
         if (topFirst == null || topFirst.isEmpty()) {
             return;
         }
@@ -64,7 +64,7 @@ final class KnownTops {
     }
 
     /** A card was moved into (or within) [seat]'s library. */
-    synchronized void movedIn(int seat, int cardId) {
+    public synchronized void movedIn(int seat, int cardId) {
         List<Integer> waiting = pending.get(seat);
         if (waiting != null && waiting.contains(cardId)) {
             // The answer being carried out: known once all of it is in.
@@ -81,7 +81,7 @@ final class KnownTops {
     }
 
     /** A card left [seat]'s library (drawn, milled, exiled...). */
-    synchronized void movedOut(int seat, int cardId) {
+    public synchronized void movedOut(int seat, int cardId) {
         List<Integer> list = known.get(seat);
         if (list != null && !list.isEmpty()) {
             if (list.get(0) == cardId) {
@@ -98,7 +98,7 @@ final class KnownTops {
     }
 
     /** [seat]'s library was shuffled: nothing about its order is known. */
-    synchronized void shuffled(int seat) {
+    public synchronized void shuffled(int seat) {
         known.remove(seat);
         pending.remove(seat);
         arrived.remove(seat);
@@ -144,7 +144,7 @@ final class KnownTops {
      * it (shown to its owner), under a stand-in id. Nothing when nothing is
      * known. Returns how many cards were added.
      */
-    int addTo(JsonObject snapshot, int ownerSeat, List<Integer> library, IntFunction<JsonObject> describe) {
+    public int addTo(JsonObject snapshot, int ownerSeat, List<Integer> library, IntFunction<JsonObject> describe) {
         List<Integer> cards = knownFor(ownerSeat, library);
         if (cards.isEmpty()) {
             return 0;

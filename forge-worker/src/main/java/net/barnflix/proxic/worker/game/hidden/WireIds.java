@@ -1,9 +1,11 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.hidden;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+
+import net.barnflix.proxic.worker.game.Marks;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -45,7 +47,7 @@ import java.util.regex.Pattern;
  * card's earlier life in sight (a payment made for it, a roll, a report's
  * link, a move) loses the id, or the two lives would be joined again. Pure.
  */
-final class WireIds {
+public final class WireIds {
 
     /** Above any id Forge gives a card. */
     static final int FIRST = 1_000_001;
@@ -54,7 +56,7 @@ final class WireIds {
     private static final Pattern TEXT_ID = Pattern.compile("\\s*\\((\\d+)\\)");
 
     /** How far each numbered history had come when a card last came into sight. */
-    record Marks(int payment, int roll, long report) {
+    public record Marks(int payment, int roll, long report) {
     }
 
     private record Arrival(int viewer, int card, boolean fromHand) {
@@ -71,7 +73,7 @@ final class WireIds {
     private final Map<Integer, Set<Integer>> open = new HashMap<>();
 
     /** [viewers]: every seat, and the public view's 0. */
-    WireIds(List<Integer> viewers) {
+    public WireIds(List<Integer> viewers) {
         this.viewers = List.copyOf(viewers);
         viewers.forEach(v -> {
             byViewer.put(v, new HashMap<>());
@@ -88,7 +90,7 @@ final class WireIds {
     }
 
     /** Whether [viewer] can't see into this zone at all. */
-    static boolean hidden(int viewer, String zone, Integer seat) {
+    public static boolean hidden(int viewer, String zone, Integer seat) {
         return switch (zone == null ? "nowhere" : zone) {
             case "library" -> true;
             case "hand", "sideboard" -> seat == null || seat != viewer;
@@ -96,7 +98,7 @@ final class WireIds {
         };
     }
 
-    synchronized void moved(int card, String from, Integer fromSeat, String to, Integer toSeat, Marks now) {
+    public synchronized void moved(int card, String from, Integer fromSeat, String to, Integer toSeat, Marks now) {
         for (int viewer : viewers) {
             boolean was = hidden(viewer, from, fromSeat);
             if (hidden(viewer, to, toSeat)) {
@@ -115,7 +117,7 @@ final class WireIds {
     }
 
     /** The cards of other players' hands the game shows [viewer] now, by the game's own ids. */
-    synchronized void shows(int viewer, Set<Integer> cards) {
+    public synchronized void shows(int viewer, Set<Integer> cards) {
         open.put(viewer, Set.copyOf(cards));
         sent.get(viewer).addAll(cards);
     }
@@ -125,7 +127,7 @@ final class WireIds {
      * (viewer, card) says whether that viewer may know what it is now, [left]
      * the ones out of a hand they have looked at.
      */
-    synchronized void settle(BiPredicate<Integer, Integer> known, List<SeenHands.Left> left) {
+    public synchronized void settle(BiPredicate<Integer, Integer> known, List<SeenHands.Left> left) {
         for (Arrival one : arrivals) {
             Map<Integer, Integer> mine = byViewer.get(one.viewer());
             if (one.fromHand() && open.get(one.viewer()).contains(one.card())) {
@@ -151,19 +153,19 @@ final class WireIds {
     }
 
     /** A card of another player's hand named in a question: a number for it, until it leaves that hand. */
-    synchronized void inQuestion(int viewer, int card) {
+    public synchronized void inQuestion(int viewer, int card) {
         byViewer.get(viewer).computeIfAbsent(card, k -> fresh(viewer));
     }
 
     /** The number [card] goes by for [viewer] ("card:N"): the game's own when it has no other. */
-    synchronized String name(int viewer, String card) {
+    public synchronized String name(int viewer, String card) {
         return exchange(card, byViewer.getOrDefault(viewer, Map.of()));
     }
 
     // --- frames --------------------------------------------------------------------------------
 
     /** [snapshot] as [viewer] is sent it (changed in place, after HiddenIds). */
-    synchronized void board(int viewer, JsonObject snapshot) {
+    public synchronized void board(int viewer, JsonObject snapshot) {
         Map<Integer, Integer> mine = byViewer.getOrDefault(viewer, Map.of());
         if (mine.isEmpty()) {
             return;
@@ -186,7 +188,7 @@ final class WireIds {
     }
 
     /** [ask], or any frame without a history, as [viewer] is sent it: a copy. */
-    synchronized JsonObject question(int viewer, JsonObject ask, Map<Integer, Integer> inHand) {
+    public synchronized JsonObject question(int viewer, JsonObject ask, Map<Integer, Integer> inHand) {
         Map<Integer, Integer> mine = new HashMap<>(byViewer.getOrDefault(viewer, Map.of()));
         mine.putAll(inHand);
         if (mine.isEmpty()) {
@@ -202,7 +204,7 @@ final class WireIds {
      * game's own, of a card that goes by another for them) is nobody's: were
      * it taken, trying ids would tell which card lies face down.
      */
-    synchronized String answer(int viewer, String actionId, Map<Integer, Integer> inHand) {
+    public synchronized String answer(int viewer, String actionId, Map<Integer, Integer> inHand) {
         if (actionId == null) {
             return null;
         }
@@ -374,7 +376,7 @@ final class WireIds {
     }
 
     /** A report card's link to a card still seen in a hand: by the number it goes by there. */
-    static void linkHand(JsonObject snapshot, Map<Integer, Integer> inHand) {
+    public static void linkHand(JsonObject snapshot, Map<Integer, Integer> inHand) {
         JsonElement action = snapshot.get("action");
         if (inHand.isEmpty() || action == null || !action.isJsonObject()) {
             return;

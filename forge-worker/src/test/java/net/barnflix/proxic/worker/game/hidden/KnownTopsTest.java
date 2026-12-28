@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.hidden;
 
 import com.google.gson.JsonObject;
 import org.junit.jupiter.api.Test;

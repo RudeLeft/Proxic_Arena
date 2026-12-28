@@ -1,4 +1,4 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.hidden;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -51,23 +51,23 @@ import java.util.Set;
  * cards are turned face down only after they have moved. Pure, so it is
  * tested without a game.
  */
-final class SeenHands {
+public final class SeenHands {
 
     /**
      * One zone change, as the table saw it. [name] null: nobody was shown
      * what it is. [key] is the whole card's name ("Bonecrusher Giant" for
      * Stomp), by which it is found on the list.
      */
-    record Fact(int card, String from, Integer fromSeat, String to, Integer toSeat, boolean faceDown, String name,
+    public record Fact(int card, String from, Integer fromSeat, String to, Integer toSeat, boolean faceDown, String name,
             String key, String printing, String where, boolean resolving) {
     }
 
     /** One card as it was shown: its whole name, name, printing and picture, taken once. */
-    record Shown(int card, String key, String name, String printing, JsonObject face) {
+    public record Shown(int card, String key, String name, String printing, JsonObject face) {
     }
 
     /** What the table can see of a card now, and a hand's size. */
-    interface Table {
+    public interface Table {
         /** The public zone it is in ("battlefield", "stack", "exile", "graveyard", "command"), or null. */
         String publicZone(int card);
 
@@ -167,7 +167,7 @@ final class SeenHands {
     }
 
     /** A card that left a looked-at hand: the number it keeps when the looker is sure which it was, else null. */
-    record Left(int viewer, int card, Integer wire) {
+    public record Left(int viewer, int card, Integer wire) {
     }
 
     private final Map<Integer, Set<Integer>> seenBy = new HashMap<>();
@@ -206,7 +206,7 @@ final class SeenHands {
     // --- the owner's eye --------------------------------------------------------------------
 
     /** [seat] was shown these cards while they are in a hand not its own. */
-    synchronized void saw(int seat, Collection<Integer> cardIds) {
+    public synchronized void saw(int seat, Collection<Integer> cardIds) {
         keepNow();
         for (int id : cardIds) {
             seenBy.computeIfAbsent(id, k -> new HashSet<>()).add(seat);
@@ -220,7 +220,7 @@ final class SeenHands {
     }
 
     /** The viewer's own hand: `seen` on each card another seat has seen. */
-    void markOwnHand(JsonArray hand, int viewerSeat) {
+    public void markOwnHand(JsonArray hand, int viewerSeat) {
         for (JsonElement element : hand) {
             JsonObject card = element.getAsJsonObject();
             Integer id = idOf(card);
@@ -239,7 +239,7 @@ final class SeenHands {
      * not on the list is new; one that is may be the same card, and says
      * nothing more.
      */
-    synchronized void look(int viewer, int owner, int turn, int handSize, List<Shown> shown, WireIds wires) {
+    public synchronized void look(int viewer, int owner, int turn, int handSize, List<Shown> shown, WireIds wires) {
         if (shown.isEmpty() || viewer == owner) {
             return;
         }
@@ -276,7 +276,7 @@ final class SeenHands {
     }
 
     /** A card changed zone. Read by the next {@link #settle}, in order. */
-    synchronized void moved(Fact fact) {
+    public synchronized void moved(Fact fact) {
         if (!looks.isEmpty() || !seenBy.isEmpty()) {
             waiting.add(fact);
         }
@@ -303,7 +303,7 @@ final class SeenHands {
     }
 
     /** Every fact that has waited, read against the table as it is now. */
-    synchronized List<Left> settle(Table table) {
+    public synchronized List<Left> settle(Table table) {
         List<Left> left = new ArrayList<>();
         if (before != null) {
             copyFrom(before);
@@ -523,7 +523,7 @@ final class SeenHands {
      * The cards of [owner]'s hand [viewer] still sees for certain, by the
      * game's own id, each under the number it goes by for that viewer.
      */
-    synchronized Map<Integer, JsonObject> live(int viewer, int owner) {
+    public synchronized Map<Integer, JsonObject> live(int viewer, int owner) {
         Look look = looks.getOrDefault(viewer, Map.of()).get(owner);
         Map<Integer, JsonObject> out = new LinkedHashMap<>();
         if (look != null && !look.frozen) {
@@ -538,7 +538,7 @@ final class SeenHands {
     }
 
     /** The number each such card goes by for [viewer], by the game's own id. */
-    synchronized Map<Integer, Integer> wires(int viewer) {
+    public synchronized Map<Integer, Integer> wires(int viewer) {
         Map<Integer, Integer> out = new HashMap<>();
         for (Look look : looks.getOrDefault(viewer, Map.of()).values()) {
             if (!look.frozen) {
@@ -549,7 +549,7 @@ final class SeenHands {
     }
 
     /** True when [seat] still sees this card for certain in the hand it is in. */
-    synchronized boolean seenBy(int cardId, int seat) {
+    public synchronized boolean seenBy(int cardId, int seat) {
         return wires(seat).containsKey(cardId);
     }
 
@@ -557,7 +557,7 @@ final class SeenHands {
      * Each hand [viewer] has seen and can't be sure of any more, as it was
      * seen, with what everybody saw happen to it since (protocol `seenHands`).
      */
-    synchronized JsonArray frozenFor(int viewer) {
+    public synchronized JsonArray frozenFor(int viewer) {
         JsonArray out = new JsonArray();
         looks.getOrDefault(viewer, Map.of()).forEach((owner, look) -> {
             if (!look.frozen) {

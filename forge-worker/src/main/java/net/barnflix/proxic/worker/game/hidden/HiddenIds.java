@@ -1,8 +1,10 @@
-package net.barnflix.proxic.worker.game;
+package net.barnflix.proxic.worker.game.hidden;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+
+import net.barnflix.proxic.worker.game.PlayLog;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -35,7 +37,7 @@ import java.util.regex.Pattern;
  * battlefield) is in no hidden zone, and keeps its id: the page still flies
  * it to the graveyard (its why, "died", for the shatter).
  */
-final class HiddenIds {
+public final class HiddenIds {
 
     private HiddenIds() {
     }
@@ -72,7 +74,7 @@ final class HiddenIds {
      * every player's library, every hand but the viewer's own. [players]
      * maps each player's cards by zone: {hand, library} -> card ids.
      */
-    static Set<String> hiddenZones(Map<Integer, Map<String, List<Integer>>> players, Integer viewer) {
+    public static Set<String> hiddenZones(Map<Integer, Map<String, List<Integer>>> players, Integer viewer) {
         Set<String> out = new HashSet<>();
         for (Map.Entry<Integer, Map<String, List<Integer>>> player : players.entrySet()) {
             for (Map.Entry<String, List<Integer>> zone : player.getValue().entrySet()) {
@@ -89,7 +91,7 @@ final class HiddenIds {
     }
 
     /** Forge's hands and libraries, by seat, for [hiddenZones]. */
-    static Map<Integer, Map<String, List<Integer>>> zonesOf(forge.game.Game game,
+    public static Map<Integer, Map<String, List<Integer>>> zonesOf(forge.game.Game game,
             Map<forge.game.player.Player, Integer> seats) {
         Map<Integer, Map<String, List<Integer>>> out = new java.util.LinkedHashMap<>();
         for (forge.game.player.Player player : game.getRegisteredPlayers()) {
@@ -121,7 +123,7 @@ final class HiddenIds {
      * Hideaway card, 2026-11-18). Every other link is removed, in the newest report and
      * each gathered one. Returns how many were removed.
      */
-    static int keepTableLinks(JsonObject snapshot) {
+    public static int keepTableLinks(JsonObject snapshot) {
         JsonElement action = snapshot.get("action");
         if (action == null || !action.isJsonObject()) {
             return 0;
@@ -200,7 +202,7 @@ final class HiddenIds {
      * source says "unseen" (the page flies no ball from it); an id in a list
      * is dropped from the list. Returns how many were removed.
      */
-    static int strip(JsonObject snapshot, Set<String> hidden) {
+    public static int strip(JsonObject snapshot, Set<String> hidden) {
         Set<String> drop = new HashSet<>(hidden);
         drop.removeAll(shown(snapshot));
         if (drop.isEmpty()) {

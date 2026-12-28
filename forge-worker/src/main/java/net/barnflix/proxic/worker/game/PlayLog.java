@@ -44,7 +44,7 @@ import java.util.Set;
  * reconnect. A round is bounded (ROUND_LIMIT), and runs of the same thing
  * are one line ("Alice created 12 Goblin tokens", "Bob drew 7 cards").
  */
-final class PlayLog {
+public final class PlayLog {
 
     /** At most this many lines in one round; the rest is one OVERFLOW line (flush). */
     static final int ROUND_LIMIT = 300;
@@ -109,7 +109,7 @@ final class PlayLog {
     private final DestroyWatch destroying = new DestroyWatch();
     private final Set<Integer> landsPlayed = new HashSet<>();
 
-    PlayLog(Game game, java.util.function.Function<Player, Integer> seatOf) {
+    public PlayLog(Game game, java.util.function.Function<Player, Integer> seatOf) {
         this.game = game;
         this.seatOf = seatOf;
     }
@@ -256,7 +256,7 @@ final class PlayLog {
     }
 
     /** Spec 0067 -- the seat the public log is written for (GameHost.PUBLIC_SEAT). */
-    static final int PUBLIC_SEAT = GameHost.PUBLIC_SEAT;
+    public static final int PUBLIC_SEAT = GameHost.PUBLIC_SEAT;
 
     private Card find(CardView view) {
         return view == null ? null : game.findById(view.getId());
@@ -497,7 +497,7 @@ final class PlayLog {
      * This round's lines, per seat, numbered per seat, each with the
      * round's revision; then forgotten. Called once per snapshot round.
      */
-    synchronized Map<Integer, JsonArray> flush(long revision) {
+    public synchronized Map<Integer, JsonArray> flush(long revision) {
         settleLast();
         Map<Integer, JsonArray> out = new LinkedHashMap<>();
         List<Player> all = players();
@@ -631,7 +631,7 @@ final class PlayLog {
      * `source`, anywhere but the play log itself): the cards that viewer's
      * board shows right now.
      */
-    static java.util.Set<String> cardIds(JsonElement node) {
+    public static java.util.Set<String> cardIds(JsonElement node) {
         java.util.Set<String> out = new HashSet<>();
         collect(node, out);
         return out;
@@ -740,7 +740,7 @@ final class PlayLog {
 
     // --- Forge's events ------------------------------------------------------------------------
 
-    final class Listener {
+    public final class Listener {
         @com.google.common.eventbus.Subscribe
         public void on(forge.game.event.GameEvent event) {
             synchronized (PlayLog.this) {

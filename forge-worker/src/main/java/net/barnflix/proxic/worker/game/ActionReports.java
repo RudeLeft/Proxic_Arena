@@ -34,7 +34,7 @@ import java.util.Map;
  * has resolved. What KIND of action it was is the resolving ability's own
  * (its ApiType and parameters), never guessed from the board.
  */
-final class ActionReports {
+public final class ActionReports {
 
     /** One card the effect moved; face down as it left (spec 0075: a bounced morph stays a back). */
     private record Move(int cardId, Player owner, ZoneType from, ZoneType to, boolean faceDown) {
@@ -393,7 +393,7 @@ final class ActionReports {
         book.prune(game.getRegisteredPlayers());
     }
 
-    ActionReports(Game game, java.util.concurrent.atomic.AtomicLong keys) {
+    public ActionReports(Game game, java.util.concurrent.atomic.AtomicLong keys) {
         this.game = game;
         this.keys = keys;
     }
@@ -1835,7 +1835,7 @@ final class ActionReports {
      * kept, every "start in play" asked): each waiting ante report is made,
      * for its deck's owner alone (ReportBook's onlyFor). Cheap when none wait.
      */
-    void releaseAnte() {
+    public void releaseAnte() {
         if (!companionsChecked) {
             companionsChecked = true;
             tellCompanions();
@@ -1983,7 +1983,7 @@ final class ActionReports {
     }
 
     /** Spec 0214 (Decision 88's words) -- "Burning Wish found nothing: this deck has no sideboard." */
-    static String foundNothingWords(String card) {
+    public static String foundNothingWords(String card) {
         return foundNothingWords(card, false);
     }
 
@@ -1992,7 +1992,7 @@ final class ActionReports {
      * the effect can take: "Burning Wish found nothing: your sideboard has no
      * card it can take."
      */
-    static String foundNothingWords(String card, boolean hasSideboard) {
+    public static String foundNothingWords(String card, boolean hasSideboard) {
         return (card == null || card.isBlank() ? "Your card" : card) + " found nothing: "
                 + (hasSideboard ? "your sideboard has no card it can take." : "this deck has no sideboard.");
     }
@@ -2420,7 +2420,7 @@ final class ActionReports {
      * {@code revealedTo} says whether Forge showed that card to the reader;
      * {@code shown} draws a card the reader may see.
      */
-    JsonObject reportFor(Player reader, java.util.function.Predicate<Integer> revealedTo,
+    public JsonObject reportFor(Player reader, java.util.function.Predicate<Integer> revealedTo,
             java.util.function.Function<Card, JsonObject> shown, java.util.function.ToIntFunction<Player> seatOf) {
         if (reader == null) {
             return null;

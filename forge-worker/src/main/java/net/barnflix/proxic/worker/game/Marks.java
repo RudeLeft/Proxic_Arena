@@ -43,7 +43,7 @@ import java.util.Set;
  * (Card#getExiledWith and the holder's own lists).</li>
  * </ul>
  */
-final class Marks {
+public final class Marks {
 
     private Marks() {
     }
