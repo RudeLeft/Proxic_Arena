@@ -1,11 +1,11 @@
 {
   "_comment": [
-    "Spec 0152: which browser specs and which speed measures a change needs (ci/tests/touch.mjs reads this; ci/run/preflight.mjs and ci/speed/measure.mjs use it).",
+    "Which browser specs and which speed measures a change needs (ci/tests/touch.mjs reads this; ci/run/preflight.mjs and ci/speed/measure.mjs use it).",
     "Each changed file takes the FIRST rule whose paths match it (globs from the repository root: ** any folders, * any name part). A file no rule matches is UNMAPPED and selects every game spec and every board measure: the safe default.",
     "specs: spec file names (frontend/e2e/), or @game (every game spec, match*.spec.ts), @self (the changed spec itself), @importers (every spec that imports the changed file, directly or through other e2e files), @deck-users (every spec that reads a deck ci/tests/decks.json builds from the changed fixture folder).",
     "paths: globs, or @deck-folders (every fixture folder ci/tests/decks.json builds a deck from, whatever its name).",
     "measures: names from 'measures' below, or @board (every board measure). docs: true marks documentation as CI's ci/run/changes.py defines it; a change of documentation alone needs no browser run at all.",
-    "The preflight always runs every spec of the 'other' project as well (spec 0152 decision 1), so a rule names the game specs a change needs; it names an 'other' spec too where that spec is the point (the board specs), so the selection says why.",
+    "The preflight always runs every spec of the 'other' project as well, so a rule names the game specs a change needs; it names an 'other' spec too where that spec is the point (the board specs), so the selection says why.",
     "Why the battlefield selects every game spec: every game spec draws the board and clicks on it (match-helpers.ts reads card positions), so a battlefield change can break any of them; 0150's hand-picked set missed one."
   ],
   "speed": ["match-speed.spec.ts", "bench-scenes.spec.ts"],

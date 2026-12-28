@@ -1,4 +1,4 @@
-# PHASE_01 §1.109. Also read by ktlint, so the two deliberate
+# Also read by ktlint, so the two deliberate
 # departures from its defaults are recorded here with their reasons.
 
 root = true
@@ -22,8 +22,7 @@ indent_size = 2
 ktlint_standard_no-wildcard-imports = disabled
 # detekt's MaxLineLength (config/detekt.yml) is 120. ktlint's own default
 # for its code style is 140, and from ktlint 1.x's newer rules on it JOINS
-# lines up to that length, so the two tools disagreed (spec 0130 step 3,
-# ktlint 1.8.0). One limit, the one detekt already had.
+# lines up to that length, so the two tools disagreed (ktlint 1.8.0). One limit, the one detekt already had.
 max_line_length = 120
 
 [*.md]

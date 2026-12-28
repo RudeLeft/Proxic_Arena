@@ -1,6 +1,6 @@
 {
   "_comment": [
-    "Decks for the Phase 6 harnesses -- PHASE_06 §6.105, §6.106.",
+    "Decks for the Phase 6 harnesses.",
     "",
     "ONE definition, read by scripts/engine/play-a-game.py and",
     "scripts/engine/survey-decisions.py. They must agree: the workflow is",

@@ -1,12 +1,12 @@
 # Plays one real game on the live site as two players and records what it
-# saw -- PHASE_06 P6-BK. See frontend/e2e/production.spec.ts for what is
+# saw. See frontend/e2e/production.spec.ts for what is
 # checked.
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\upkeep\run-production-check.ps1
 #
 # -HostUser and -GuestUser are the two players' display names, as the live
 # site shows them (the test invites and finds the guest, and the shared
-# deck, by name). Since spec 0154 a player signs in with an email, so the
+# deck, by name). A player signs in with an email, so the
 # run also needs each player's sign-in email: -HostEmail and -GuestEmail,
 # or it asks for them. They go to the test as PROXIC_E2E_EMAIL and
 # PROXIC_E2E_EMAIL_2 (frontend/e2e/helpers.ts emailOf), as the test stacks'

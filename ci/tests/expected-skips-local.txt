@@ -1,4 +1,4 @@
-# Server test classes that may skip in the LOCAL preflight only (spec 0152),
+# Server test classes that may skip in the LOCAL preflight only,
 # on top of ci/tests/expected-skips.txt, and why. CI never reads this file: there
 # these classes run, and a skip fails the build.
 #
@@ -7,7 +7,7 @@
 # libwebp-tools); the rest of each class runs with the stand-in encoder.
 # On a PC that has both, they run.
 #
-# `dwebp` is needed on the PC all the same: since spec 0161 every card
+# `dwebp` is needed on the PC all the same: every card
 # picture is a WebP, and without it the deck tests fail, not skip. Google's
 # Windows build of libwebp works for `dwebp`, but its `cwebp` reads only
 # what Windows' own picture reader (WIC) knows, not the PPM the server

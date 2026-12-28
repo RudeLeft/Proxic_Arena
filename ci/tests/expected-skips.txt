@@ -11,7 +11,7 @@
 # (protocol/fixtures/ci-deck) is a legal stand-in for "a valid
 # package", but it cannot stand in for "a real export" -- these
 # tests assert that specific export's card count, distinct names and
-# artwork, which is the whole point of PHASE_02 §2.3.
+# artwork, which is the whole point.
 #
 # What covers them instead on CI: the browser tier imports the
 # fixture through the real page and the real pipeline, so import,
@@ -19,7 +19,7 @@
 # What is NOT covered here is the shape of a genuine export, which
 # is checked on a developer's machine where that file exists.
 #
-# One class per line, then how many of its tests may skip (spec 0237; the
+# One class per line, then how many of its tests may skip (the
 # numbers are CI run 50368918590's). More is an error: a class allowed one
 # skip could lose all of its tests otherwise. DeckApiTest, DeckImportTest and
 # PackageImportWordsTest skip whole. Anything else is a comment.

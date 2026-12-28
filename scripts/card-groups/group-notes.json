@@ -19,70 +19,70 @@
  "_screen": {
   "_what": "Corrections to a group's screen column (behaviour-groups.json) once its piece is built; groups.py applies them over its own defaults. Gate 9 Batch 0, 2026-12-13: specs 0185/0186 built these states as sigils (released in 1.97.0). Specs 0196/0197 (2026-12-13, on main, not released): chosen name, Case solved, exhaust/power-up used, harnessed, a battle's protector.",
   "ST-GOAD": {
-   "marksOrState": "goaded sigil, 'Goaded by ...' (spec 0186)"
+   "marksOrState": "goaded sigil, 'Goaded by ...'"
   },
   "ST-DETAIN": {
-   "marksOrState": "detained sigil (spec 0186)"
+   "marksOrState": "detained sigil"
   },
   "ST-ATTR-SUSPECTED": {
-   "marksOrState": "suspected sigil (spec 0186)"
+   "marksOrState": "suspected sigil"
   },
   "ST-ATTR-SADDLED": {
-   "marksOrState": "saddled sigil (spec 0186)"
+   "marksOrState": "saddled sigil"
   },
   "ST-EXERT": {
-   "marksOrState": "exerted sigil (spec 0186)"
+   "marksOrState": "exerted sigil"
   },
   "BASE-CLASS": {
-   "marksOrState": "Class level sigil with its number (spec 0186)"
+   "marksOrState": "Class level sigil with its number"
   },
   "BASE-VEHICLE": {
-   "marksOrState": "tapped; saddled sigil (spec 0186); crewed not sent"
+   "marksOrState": "tapped; saddled sigil; crewed not sent"
   },
   "CH-COLOR": {
-   "marksOrState": "chosen colour sigil, 'Chosen: ...' (spec 0186)"
+   "marksOrState": "chosen colour sigil, 'Chosen: ...'"
   },
   "CH-TYPE": {
-   "marksOrState": "chosen type sigil, 'Chosen: ...' (spec 0186)"
+   "marksOrState": "chosen type sigil, 'Chosen: ...'"
   },
   "BASE-BATTLE": {
-   "marksOrState": "counters (defense); protector sigil (spec 0197)"
+   "marksOrState": "counters (defense); protector sigil"
   },
   "BASE-CASE": {
-   "marksOrState": "Case solved sigil (spec 0197)"
+   "marksOrState": "Case solved sigil"
   },
   "ST-ATTR-SOLVED": {
-   "marksOrState": "Case solved sigil (spec 0197)"
+   "marksOrState": "Case solved sigil"
   },
   "ST-ATTR-HARNESSED": {
-   "marksOrState": "harnessed sigil (spec 0197)"
+   "marksOrState": "harnessed sigil"
   },
   "CH-NAME": {
-   "marksOrState": "chosen name on the card, 'Named: ...' (spec 0196)"
+   "marksOrState": "chosen name on the card, 'Named: ...'"
   },
   "ACT-LIMIT": {
-   "marksOrState": "playable, why; exhaust / power-up battery, used or not (spec 0197)"
+   "marksOrState": "playable, why; exhaust / power-up battery, used or not"
   },
   "ST-NO-UNTAP": {
-   "marksOrState": "doesn't-untap sigil while tapped, 'next' or 'always' (spec 0186)"
+   "marksOrState": "doesn't-untap sigil while tapped, 'next' or 'always'"
   },
   "ST-MONSTROUS": {
-   "marksOrState": "counters; monstrous and renowned sigils (spec 0186)"
+   "marksOrState": "counters; monstrous and renowned sigils"
   },
   "SA-MUST-COMBAT": {
-   "marksOrState": "must-attack and must-be-blocked (lure) sigils (spec 0186); must block not marked"
+   "marksOrState": "must-attack and must-be-blocked (lure) sigils; must block not marked"
   },
   "SA-TARGET-RULE": {
-   "marksOrState": "player hexproof / shroud / protection sigils on the plate (spec 0185)"
+   "marksOrState": "player hexproof / shroud / protection sigils on the plate"
   },
   "RP-GAME-END": {
-   "marksOrState": "can't-lose player sigil on the plate (spec 0185)"
+   "marksOrState": "can't-lose player sigil on the plate"
   },
   "SA-PLAYER-LIFE": {
-   "marksOrState": "life-can't-change player sigil on the plate (spec 0185); can't gain / can't pay not marked"
+   "marksOrState": "life-can't-change player sigil on the plate; can't gain / can't pay not marked"
   },
   "ST-LEAVES-EOT": {
-   "marksOrState": "leaves-at-end-of-turn sigil for unearth, dash, blitz, warp and its own end-step trigger (spec 0186); another card's delayed exile not marked"
+   "marksOrState": "leaves-at-end-of-turn sigil for unearth, dash, blitz, warp and its own end-step trigger; another card's delayed exile not marked"
   }
  }
 }
