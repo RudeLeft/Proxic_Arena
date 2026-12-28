@@ -7,7 +7,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 185; Canvas 103 (`docs/decisions/CANVAS_INDEX.md`); spec 0309 (`ROADMAP.md`).
+**Next free numbers:** Decision 186; Canvas 104 (`docs/decisions/CANVAS_INDEX.md`); spec 0309 (`ROADMAP.md`).
 
 ---
 
@@ -896,3 +896,17 @@ word and report in a game stays as it is, and Forge's own code is not touched.
 **Owner, 2026-12-28, by prompt (Canvas 102):** "Approve the layout". Spec 0308. The app does not change. What still applies in
 an old paper is copied into its guide, comments say their own reason, and the owner sees the full list before any paper or
 leftover is removed.
+
+## Decision 185 — The old papers and the leftovers go, and the game screen is read in full
+
+**Owner, 2026-12-28, by prompt (Canvas 103):**
+
+- **Old papers:** "Remove papers, keep canvases", after asking "do we need the canvases". The finished specs and phase papers leave
+  the project and stay in its history under the Git tag `with-old-papers`. The owner's decisions, the canvas index and the canvases
+  on the owner's PC stay.
+- **Leftovers:** remove both lists: two early test programs, two old test records, and old build files on the owner's PC.
+- **Old working copies:** remove the 63 finished ones.
+- **The full read:** "Game screen only". The scripts, checks and tests stay as they were sorted and compared, and Phase 15's closing
+  notes say so.
+- **The server's status connection** (`/ws/system`), which no page used: remove it.
+- **1.145.0:** release when green.
