@@ -2573,4 +2573,14 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
     public boolean paysRightAfterDecision() {
         return true;
     }
+
+    /** What is paid for, for the files this class is split into: the engine keeps it to its subclasses. */
+    SpellAbility getAbility() {
+        return ability;
+    }
+
+    /** The card it is of; as {@link #getAbility}. */
+    Card getSource() {
+        return source;
+    }
 }

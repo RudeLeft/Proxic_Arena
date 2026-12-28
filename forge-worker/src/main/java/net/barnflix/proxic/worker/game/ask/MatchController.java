@@ -5728,7 +5728,7 @@ public final class MatchController extends GeneratedControllerBase {
         // (orderMoveToZoneList) asked of the player (CR 401.4).
         if (destination == forge.game.zone.ZoneType.Library && origin != null
                 && origin.contains(forge.game.zone.ZoneType.Hand)
-                && orderedMoveToTopOfLibrary(destination, sa)) {
+                && toTopOfOwnLibrary(destination, sa)) {
             return arranged(layout("to", "top"), () -> chooseEntitiesForEffect(
                     fetchList, min, max, delayedReveal, sa, putBackWords(max), decider, null));
         }
@@ -5803,7 +5803,7 @@ public final class MatchController extends GeneratedControllerBase {
             return cards;
         }
 
-        boolean topOfDeck = orderedMoveToTopOfLibrary(destinationZone, source);
+        boolean topOfDeck = toTopOfOwnLibrary(destinationZone, source);
         // Phase 9 W-07 -- Impulse's "the rest on the bottom": Forge's
         // orderedMoveToTopOfLibrary reads LibraryPosition (or
         // RevealedLibraryPosition), never LibraryPosition2, so Dig's
@@ -8552,5 +8552,10 @@ public final class MatchController extends GeneratedControllerBase {
     /** How many times this seat was offered priority. Diagnostics. */
     public int priorityWindows() {
         return priorityWindows.get();
+    }
+
+    /** The engine's own answer, for the files this class is split into: it is kept to its subclasses. */
+    boolean toTopOfOwnLibrary(forge.game.zone.ZoneType zone, SpellAbility source) {
+        return orderedMoveToTopOfLibrary(zone, source);
     }
 }
