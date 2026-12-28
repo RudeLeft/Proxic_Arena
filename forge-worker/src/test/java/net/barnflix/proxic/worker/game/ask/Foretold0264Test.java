@@ -153,7 +153,7 @@ class Foretold0264Test {
         SpellAbility cast = foretoldCast(saw);
         SpellAbility step = WhyNot.targetless(cast);
         assertNotNull(step, "nothing to counter: not offered live");
-        assertEquals("No spell to counter", MatchController.cantChooseWhy(step.getDescription(), true));
+        assertEquals("No spell to counter", Modes.cantChooseWhy(step.getDescription(), true));
         // The same in hand: "Counter target spell" has nothing to target.
         Card inHand = put(alice, "Saw It Coming", ZoneType.Hand);
         SpellAbility fromHand = inHand.getFirstSpellAbility();

@@ -96,15 +96,15 @@ class ModeLeak0180bTest {
         Player alice = game.getPlayers().get(0);
         Player bob = game.getPlayers().get(1);
         Card lib = in(game, alice, "Library of Lat-Nam", ZoneType.Hand);
-        assertEquals("mode:0", MatchController.modeId(0, lib, bob));
-        assertEquals("mode:2", MatchController.modeId(2, lib, bob));
-        assertFalse(MatchController.choosesOwn(lib, bob), "Bob's subject is named as Bob may know it");
+        assertEquals("mode:0", Modes.modeId(0, lib, bob));
+        assertEquals("mode:2", Modes.modeId(2, lib, bob));
+        assertFalse(Modes.choosesOwn(lib, bob), "Bob's subject is named as Bob may know it");
         // Nor from her library, or the stack zone while it is still being cast.
-        assertEquals("mode:1", MatchController.modeId(1, in(game, alice, "Library of Lat-Nam", ZoneType.Library), bob));
+        assertEquals("mode:1", Modes.modeId(1, in(game, alice, "Library of Lat-Nam", ZoneType.Library), bob));
         Card casting = in(game, alice, "Library of Lat-Nam", ZoneType.Hand);
         casting.setZone(game.getStackZone());
         assertEquals(ZoneType.Stack, casting.getZone().getZoneType());
-        assertEquals("mode:1", MatchController.modeId(1, casting, bob));
+        assertEquals("mode:1", Modes.modeId(1, casting, bob));
     }
 
     /** Today's ids are kept where nothing is hidden: the chooser's own card, or a public one. */
@@ -114,13 +114,13 @@ class ModeLeak0180bTest {
         Player alice = game.getPlayers().get(0);
         Player bob = game.getPlayers().get(1);
         Card abrade = in(game, alice, "Abrade", ZoneType.Hand);
-        assertEquals("mode:0:card:" + abrade.getId(), MatchController.modeId(0, abrade, alice));
-        assertTrue(MatchController.choosesOwn(abrade, alice));
+        assertEquals("mode:0:card:" + abrade.getId(), Modes.modeId(0, abrade, alice));
+        assertTrue(Modes.choosesOwn(abrade, alice));
         Card prince = in(game, alice, "Charming Prince", ZoneType.Battlefield);
-        assertEquals("mode:1:card:" + prince.getId(), MatchController.modeId(1, prince, bob),
+        assertEquals("mode:1:card:" + prince.getId(), Modes.modeId(1, prince, bob),
                 "a face-up permanent is everyone's");
         prince.turnFaceDown(true);
-        assertEquals("mode:1", MatchController.modeId(1, prince, bob), "a face-down one is not");
-        assertEquals("mode:0", MatchController.modeId(0, null, alice), "no card");
+        assertEquals("mode:1", Modes.modeId(1, prince, bob), "a face-down one is not");
+        assertEquals("mode:0", Modes.modeId(0, null, alice), "no card");
     }
 }

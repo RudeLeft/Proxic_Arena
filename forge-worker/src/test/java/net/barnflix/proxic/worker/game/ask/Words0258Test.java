@@ -13,14 +13,14 @@ class Words0258Test {
     @Test
     void aModeTheRulesLeaveOutSaysWhyInTheCardsWords() {
         // Item 2: Cryptic Command with nothing on the stack.
-        assertEquals("No spell to counter", MatchController.cantChooseWhy("Counter target spell.", true));
+        assertEquals("No spell to counter", Modes.cantChooseWhy("Counter target spell.", true));
         assertEquals("No permanent to return",
-                MatchController.cantChooseWhy("Return target permanent to its owner's hand.", true));
-        assertEquals("No artifact to destroy", MatchController.cantChooseWhy("Destroy target artifact.", true));
+                Modes.cantChooseWhy("Return target permanent to its owner's hand.", true));
+        assertEquals("No artifact to destroy", Modes.cantChooseWhy("Destroy target artifact.", true));
         assertEquals("No creature an opponent controls to exile",
-                MatchController.cantChooseWhy("Exile target creature an opponent controls.", true));
-        assertEquals("Nothing it can target", MatchController.cantChooseWhy("Each opponent loses 2 life.", true));
-        assertEquals("Can't be chosen now", MatchController.cantChooseWhy("Draw a card.", false));
+                Modes.cantChooseWhy("Exile target creature an opponent controls.", true));
+        assertEquals("Nothing it can target", Modes.cantChooseWhy("Each opponent loses 2 life.", true));
+        assertEquals("Can't be chosen now", Modes.cantChooseWhy("Draw a card.", false));
     }
 
     @Test

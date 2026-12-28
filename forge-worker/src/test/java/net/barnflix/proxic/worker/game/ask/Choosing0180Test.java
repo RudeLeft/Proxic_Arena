@@ -112,10 +112,10 @@ class Choosing0180Test {
         Player alice = game.getPlayers().get(0);
         Card abrade = inHand(game, alice, "Abrade");
         SpellAbility sa = spell(abrade, alice);
-        assertTrue(MatchController.cancelsAtModes(sa, alice, abrade.getId(), 0, 1),
+        assertTrue(Modes.cancelsAtModes(sa, alice, abrade.getId(), 0, 1),
                 "Abrade's Choose one, cast by Alice from her move: Cancel");
         // Escalate's and "one or more"'s first pick too (min 1, several in all).
-        assertTrue(MatchController.cancelsAtModes(sa, alice, abrade.getId(), 0, 2), "choose two's first pick");
+        assertTrue(Modes.cancelsAtModes(sa, alice, abrade.getId(), 0, 2), "choose two's first pick");
     }
 
     /** F-0180-A -- every other mode question keeps today's answer: no Cancel. */
@@ -127,21 +127,21 @@ class Choosing0180Test {
         Card abrade = inHand(game, alice, "Abrade");
         SpellAbility sa = spell(abrade, alice);
         int id = abrade.getId();
-        assertFalse(MatchController.cancelsAtModes(sa, alice, -1, 0, 1),
+        assertFalse(Modes.cancelsAtModes(sa, alice, -1, 0, 1),
                 "not cast from priority (an effect casts it, or nothing is being cast)");
-        assertFalse(MatchController.cancelsAtModes(sa, alice, id + 1000, 0, 1),
+        assertFalse(Modes.cancelsAtModes(sa, alice, id + 1000, 0, 1),
                 "another card is the one being cast");
-        assertFalse(MatchController.cancelsAtModes(sa, alice, id, 1, 1),
+        assertFalse(Modes.cancelsAtModes(sa, alice, id, 1, 1),
                 "a later pick: Pass means no more modes");
-        assertFalse(MatchController.cancelsAtModes(sa, alice, id, 0, 0),
+        assertFalse(Modes.cancelsAtModes(sa, alice, id, 0, 0),
                 "choose up to: Pass means no mode");
-        assertFalse(MatchController.cancelsAtModes(sa, bob, id, 0, 1),
+        assertFalse(Modes.cancelsAtModes(sa, bob, id, 0, 1),
                 "another player asked the modes (an opponent chooses)");
-        assertFalse(MatchController.cancelsAtModes(null, alice, id, 0, 1), "no ability");
+        assertFalse(Modes.cancelsAtModes(null, alice, id, 0, 1), "no ability");
 
         SpellAbility copy = sa.copy(abrade, alice, false, true);
         copy.setCopied(true);
-        assertFalse(MatchController.cancelsAtModes(copy, alice, id, 0, 1), "a copy of the spell");
+        assertFalse(Modes.cancelsAtModes(copy, alice, id, 0, 1), "a copy of the spell");
     }
 
     /** F-0180-A -- a modal trigger, even of the card being cast: no Cancel. */
@@ -157,7 +157,7 @@ class Choosing0180Test {
         WrappedAbility wrapped = new WrappedAbility(trigger, sa, null);
         wrapped.setActivatingPlayer(alice);
         assertTrue(wrapped.isTrigger());
-        assertFalse(MatchController.cancelsAtModes(wrapped, alice, prince.getId(), 0, 1),
+        assertFalse(Modes.cancelsAtModes(wrapped, alice, prince.getId(), 0, 1),
                 "Charming Prince's enter trigger is not a spell being cast");
     }
 
