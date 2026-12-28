@@ -1,6 +1,6 @@
 # 0306 — The game screen's files in folders, and the largest ones split
 
-**Status:** Approved, being built. Approved by the owner 2026-12-27, by prompt ("Approve the layout", Canvas 100; Decision 182). Phase 15, area 6.
+**Status:** Built, released in 1.143.0 (2026-12-27). Approved by the owner 2026-12-27, by prompt ("Approve the layout", Canvas 100; Decision 182). Phase 15, area 6.
 
 **Rules:** Presentation only -- where the game screen's code lives; no Magic rule changes. Every look, word, click and movement
 stays as it is.

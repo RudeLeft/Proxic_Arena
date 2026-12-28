@@ -18,7 +18,7 @@ From here the project grows **one feature at a time** (owner decision,
 2026-11-06 with **1.45.0**, Phase 10 (animation: nothing on the
 battlefield jumps) closed 2026-11-19 with **1.73.0**, and Phase 11
 (efficiency) was accepted 2026-11-29 and **1.77.0** released 2026-11-29;
-the specs since then shipped in 1.78.0-1.142.0 (the latest, 2026-12-27).
+the specs since then shipped in 1.78.0-1.143.0 (the latest, 2026-12-27).
 Phase 12 (Battlefield Standardization) ran 2026-12-08 to 2026-12-22 and was
 accepted on 2026-12-22 with **1.119.0** (`docs/history/phases/phase-12/`).
 Phase 13 (the Deck Builder in Arena) ran 2026-12-23 to 2026-12-26 and was
@@ -352,7 +352,7 @@ accepted on 2026-12-26 with **1.138.0** (`docs/history/phases/phase-13/`).
 | 0303 | Phase 15, the server: decks, rooms, card pictures, accounts, reports and Discord do what they already promise (Decisions 177, 178) | **Built**, released in 1.141.0 (2026-12-27) | `docs/features/0303-server-keeps-its-promises.md` |
 | 0304 | Phase 15, the server's files in folders and the largest ones split (Decision 180) | **Built**, released in 1.141.0 (2026-12-27) | `docs/features/0304-server-folders.md` |
 | 0305 | Phase 15, area 5: sign-ins end everywhere they are used, and one account's requests have limits (Decisions 177, 178, 181) | **Built**, released in 1.142.0 (2026-12-27) | `docs/features/0305-limits-and-sign-ins.md` |
-| 0306 | Phase 15, the game screen's files in folders and the largest ones split (Decision 182) | **Approved**, being built | `docs/features/0306-game-screen-folders.md` |
+| 0306 | Phase 15, the game screen's files in folders and the largest ones split (Decision 182) | **Built**, released in 1.143.0 (2026-12-27) | `docs/features/0306-game-screen-folders.md` |
 | Phase 14 | **Sound effects** -- the owner's sound-effects phase (sound effects only, no music), moved from 13 by Decision 136; its own paper when it starts. After Phase 15 (Decision 174) | Not started | — |
 | Phase 15 | **The full audit, refactor and security review** -- moved from 14 by Decision 136; it also takes Gate 10 (the owner's play-through) and the jump check by hand, the two items Phase 12 carried out (Decisions 96, 97, 129 and 136). The automatic jump tests keep running on every change. It takes the second tidy-up too, repeated until everything is covered (Decision 174) | **LOCKED and ACTIVE** 2026-12-26 (owner: "i approve Draft 4, start the pilot"; Decision 175); the pilot, on the Hall of Champions, is running | `PHASE_15_FULL_AUDIT_LOCKED.md` |
 | Phase 12 | **Battlefield Standardization** -- one standard for the game screen's layers and input, look, words, clicks and choices, casting and the stack, card information, and (Decision 129) the pages; every card and ability accounted for (400 behaviour groups, 385 checked by machine and by eye, 15 settled by the owner). From the owner's master prompt | **Done** -- accepted 2026-12-22 (Decision 129), in 1.119.0; Gates 1-9 passed, Gate 10 and the hand jump check moved to Phase 15 (Decision 136) | `docs/history/phases/phase-12/` |
